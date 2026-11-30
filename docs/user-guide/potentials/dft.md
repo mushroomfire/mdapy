@@ -89,6 +89,7 @@ an error that says what to install.
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment, as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom, as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
@@ -102,7 +103,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -149,6 +150,13 @@ PAW pseudopotentials count, the one-center corrections of PAW do not. Unlike the
 spheres, they need no radius, and they change smoothly as the atoms move, as the labels of
 a model of charges and moments need. They depend on the pseudopotentials, whose free atoms
 set the shares: compare them across labels computed with the same files.
+
+With `bader=True` each computation also shares the density by Bader's surfaces of zero
+flux, as [`ElectronicStructure.bader`](../properties/electronic-structure.md#results) does:
+`last` holds `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, and a
+result the columns `bader_charge` and `bader_moment`. Bader's charges are larger than
+Hirshfeld's, which share every point among all atoms near it, and they jump when a
+surface of zero flux passes a saddle of the density as the atoms move.
 
 ### Slabs and the dipole correction
 

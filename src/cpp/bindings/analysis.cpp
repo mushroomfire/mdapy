@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "analysis/bader.h"
 #include "analysis/dislocations.h"
 #include "analysis/distribution.h"
 #include "analysis/elastic_strain.h"
@@ -540,6 +541,31 @@ nb::tuple isosurface(nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::de
     }
     return nb::make_tuple(as_array(std::move(found.vertices)), as_array(std::move(found.faces)),
                           as_array(std::move(found.shifts)));
+}
+
+nb::tuple basins(nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu> reference,
+                 nb::ndarray<const double, nb::ndim<4>, nb::c_contig, nb::device::cpu> integrands,
+                 nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu> offsets,
+                 nb::ndarray<const double, nb::shape<-1>, nb::c_contig, nb::device::cpu> weights,
+                 double vacuum, nb::handle progress, const CancelToken* cancel) {
+    const std::array<std::int64_t, 3> n = {static_cast<std::int64_t>(reference.shape(0)),
+                                           static_cast<std::int64_t>(reference.shape(1)),
+                                           static_cast<std::int64_t>(reference.shape(2))};
+    for (int d = 0; d < 3; ++d)
+        if (static_cast<std::int64_t>(integrands.shape(static_cast<std::size_t>(d) + 1)) != n[static_cast<std::size_t>(d)])
+            throw std::invalid_argument("the integrands on the grid of the reference");
+    if (offsets.shape(0) != weights.shape(0)) throw std::invalid_argument("a weight for each offset");
+    const int count = static_cast<int>(integrands.shape(0));
+    analysis::Basins found;
+    run_released(
+        [&](const Control& control) {
+            found = analysis::basins(reference.data(), integrands.data(), count, n, offsets.data(),
+                                     weights.data(), static_cast<int>(offsets.shape(0)), vacuum, control);
+        },
+        progress, cancel);
+    // the sums (maxima, count + 1) flat
+    return nb::make_tuple(as_array(std::move(found.maxima)), as_array(std::move(found.sums)),
+                          as_array(std::move(found.vacuum)));
 }
 
 nb::tuple elastic_strain(Positions3 positions, Matrix3 matrix, Matrix3 inverse, Origin3 origin,
@@ -1161,6 +1187,9 @@ void bind_analysis(nb::module_& m) {
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("isosurface", &isosurface, nb::arg("values"), nb::arg("pbc"), nb::arg("level"),
           nb::arg("left_handed"));
+    m.def("basins", &basins, nb::arg("reference"), nb::arg("integrands"), nb::arg("offsets"),
+          nb::arg("weights"), nb::arg("vacuum"), nb::arg("progress").none() = nb::none(),
+          nb::arg("cancel").none() = nb::none());
     m.def("elastic_strain", &elastic_strain, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("inverse"), nb::arg("origin"), nb::arg("pbc"), nb::arg("crystal"), nb::arg("a"),
           nb::arg("axial"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);

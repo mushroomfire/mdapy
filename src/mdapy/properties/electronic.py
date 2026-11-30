@@ -11,6 +11,7 @@ potentials on the grid.
 """
 
 from mdapy.properties._electronic import (
+    BaderResult,
     ElectronicBandStructure,
     ElectronicDOS,
     ElectronicStructure,
@@ -22,6 +23,7 @@ from mdapy.properties._electronic import (
 )
 
 __all__ = [
+    "BaderResult",
     "ElectronicBandStructure",
     "ElectronicDOS",
     "ElectronicStructure",

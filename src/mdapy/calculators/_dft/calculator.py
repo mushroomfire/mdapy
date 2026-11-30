@@ -226,6 +226,12 @@ class DFT(Calculator):
         their free atoms. They go into ``last`` and become the columns
         ``hirshfeld_charge`` and ``hirshfeld_moment`` of a result. Default
         False.
+    bader : bool, optional
+        Also Bader's charge, volume and with spin moment of each atom: the
+        valence density shared among the basins of its maxima, with the
+        partial core charges of the pseudopotentials. They go into ``last``
+        and become the columns ``bader_charge`` and ``bader_moment`` of a
+        result. Default False.
     basis_correction : bool or float64, optional
         Add to the virial the Pulay stress of the incomplete basis, -2/3 of
         dE/dln(encut) on its diagonal, so that it is that of energies at a
@@ -298,7 +304,10 @@ class DFT(Calculator):
         below 0.05 Bohr magnetons for each atom started with a moment, which
         also warns), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
-        Bohr magnetons), with ``basis_correction`` and the virial
+        Bohr magnetons), with ``bader`` ``bader_charges`` ((N,) float64
+        elementary charges), ``bader_volumes`` ((N,) float64 Å³) and with spin
+        ``bader_moments`` ((N,) float64 Bohr magnetons), with
+        ``basis_correction`` and the virial
         ``basis_derivative`` (eV per atom, dE/dln(encut)) and
         ``basis_correction`` ((3, 3) float64 eV, the Pulay stress added to the
         virial), with ``dipole_correction`` ``dipole`` (e·Å, the dipole of
@@ -370,6 +379,7 @@ class DFT(Calculator):
         symmetry: bool | None = None,
         moment_radius: float | None = None,
         hirshfeld: bool = False,
+        bader: bool = False,
         basis_correction: bool | float = False,
         dipole_correction: int | str | None = None,
         precision: str = "double",
@@ -451,6 +461,7 @@ class DFT(Calculator):
             raise InvalidParameter("moment_radius must be positive")
         self.moment_radius = None if moment_radius is None else float(moment_radius)
         self.hirshfeld = bool(hirshfeld)
+        self.bader = bool(bader)
         if not isinstance(basis_correction, bool) and not (
             isinstance(basis_correction, (int, float))
             and math.isfinite(basis_correction)
@@ -633,6 +644,7 @@ class DFT(Calculator):
             else bool(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
+            "bader": self.bader,
             "basis_correction": self.basis_correction,
             "dipole_correction": self.dipole_correction,
             "precision": "mixed" if setup["mixed"] else "double",
@@ -1019,6 +1031,10 @@ class DFT(Calculator):
         per_atom = None
         if self.hirshfeld:
             per_atom = self.__hirshfeld(r, cell, fractional, kinds, pseudos, ecutrho)
+        if self.bader:
+            per_atom = (per_atom or {}) | self.__bader(
+                r, cell, fractional, kinds, pseudos, ecutrho
+            )
         info: dict[str, Any] = {"dft": record}
         if r["spins"] == 2:
             # with each label, to compare the magnetic states of a set
@@ -1069,6 +1085,28 @@ class DFT(Calculator):
                 )
             energies.append(float(lower["energy"]))
         return (3 * energies[0] - 4 * energies[1] + energies[2]) / (2 * 0.05) * HARTREE
+
+    def __bader(self, r, cell, fractional, kinds, pseudos, ecutrho):
+        """Bader's charges, volumes (and moments) of the field r into last,
+        and as the columns of the result."""
+        from mdapy.calculators._dft import bader, scf
+
+        bohr_cell = np.asarray(cell, dtype=float) / BOHR
+        miller, _, _, _ = loader.module().sphere(
+            bohr_cell, [0.0, 0.0, 0.0], ecutrho / HARTREE, tuple(r["grid"])
+        )
+        found = bader.analyze(
+            r["density"], bohr_cell, fractional, kinds,
+            np.array([pp.valence for pp in pseudos], dtype=float),
+            miller, scf.form_factors(bohr_cell, pseudos, miller)[1],
+        )  # fmt: skip
+        self.last["bader_charges"] = found["charges"]
+        self.last["bader_volumes"] = found["volumes"] * BOHR**3
+        columns = {"bader_charge": found["charges"]}
+        if found["moments"] is not None:
+            self.last["bader_moments"] = found["moments"]
+            columns["bader_moment"] = found["moments"]
+        return columns
 
     def __hirshfeld(self, r, cell, fractional, kinds, pseudos, ecutrho):
         """Hirshfeld's charges (and moments) of the field r into last, and

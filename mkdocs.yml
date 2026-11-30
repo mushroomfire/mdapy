@@ -340,6 +340,7 @@ nav:
               - Green–Kubo: user-guide/properties/green-kubo.md
               - HNEMD: user-guide/properties/hnemd.md
               - NEMD: user-guide/properties/nemd.md
+              - Rates of events: user-guide/properties/transition-rates.md
           - Thermodynamics:
               - Quasi-harmonic approximation: user-guide/properties/quasi-harmonic.md
               - Free energy: user-guide/properties/free-energy.md

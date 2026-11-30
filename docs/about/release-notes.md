@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)`: the rate of a
+  thermally activated event in harmonic transition state theory (Vineyard), from its
+  barrier and the normal modes of its initial state and its saddle point, such as those
+  of `neb`, as a `VineyardResult` with its `rate(temperature)`; with any calculator. The
+  modes of a perfect crystal are its phonons at the wave vectors its box holds. See
+  [rates of events](../user-guide/properties/transition-rates.md).
 - `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
   or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
   primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`

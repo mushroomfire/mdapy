@@ -265,6 +265,12 @@ and their alloys, *Phys. Rev. B* **33**, 7983 (1986).
 [doi:10.1103/PhysRevB.33.7983](https://doi.org/10.1103/PhysRevB.33.7983)
 { #foiles1986 }
 
+**Francis and Payne (1990).** G. P. Francis and M. C. Payne, Finite basis set
+corrections to total energy pseudopotential calculations, *J. Phys.: Condens. Matter*
+**2**, 4395 (1990).
+[doi:10.1088/0953-8984/2/19/007](https://doi.org/10.1088/0953-8984/2/19/007)
+{ #francis1990 }
+
 **Franzblau (1991).** D. S. Franzblau, Computation of ring statistics for
 network models of solids, *Phys. Rev. B* **44**, 4925 (1991).
 [doi:10.1103/PhysRevB.44.4925](https://doi.org/10.1103/PhysRevB.44.4925)

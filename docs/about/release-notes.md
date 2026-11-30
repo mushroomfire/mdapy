@@ -9,6 +9,12 @@
   vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
   stress around them to 0.6 % in 1024 sites. See
   [elastic dipoles](../user-guide/properties/elastic-dipole.md).
+- `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
+  −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
+  energies at a fixed cutoff, as labels of several volumes are: estimated at each
+  computation from two more fields at lower cutoffs (`True`), or given in eV per atom
+  from an earlier `last["basis_derivative"]`. See
+  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
 - `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
   density shared among the atoms in proportion to the densities of their free atoms; in
   `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
@@ -326,7 +332,7 @@
   state, vacancy, surface and phonons against the DFT's; the elastic constants of
   aluminium against the mesh of k-points.
 
-## 2.2.1 (not released)
+## 2.2.1
 
 A fix of 2.2.0:
 

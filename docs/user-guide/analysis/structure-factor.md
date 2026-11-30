@@ -125,9 +125,8 @@ with plot.style():
 $q$ = 3.09, 4.36 and 5.34 Å⁻¹; their antiferromagnetic moments at (100), (111) and
 (210), $q$ = 2.18, 3.78 and 4.88 Å⁻¹, where the atoms cancel.*
 
-The moments can come from the DFT, as the columns `hirshfeld_moment` of
-[`DFT(hirshfeld=True)`](../potentials/dft.md#charges-and-moments-of-the-atoms), or from
-any other source, a moment per atom. The weighted factor is in the square of the
+The moments can come from the [DFT](../potentials/dft.md) or from any other source, a
+moment per atom in a column. The weighted factor is in the square of the
 unit of the weight, here μB²: at a Bragg reflection of the order it is $N m^2$. The
 form factor of the moments and the polarization factor of neutrons, which depend on
 the instrument, are not included. The correlation of the moments in real space, the

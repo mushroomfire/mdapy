@@ -600,6 +600,29 @@ def test_masses_comments_only_for_types_of_one_element(tmp_path):
     assert "\n1 60.0\n2 58.6934 # Ni\n" in text
 
 
+@pytest.mark.parametrize(
+    "masses",
+    [
+        "2 1.008 # H\n1 15.9994 # O",  # the comments name the elements
+        "2 1.008\n1 15.9994",  # the masses do
+        "H 1.008\nO 15.9994",  # by the labels of the types
+    ],
+)
+def test_masses_in_any_order_give_the_element_of_each_type(tmp_path, masses):
+    # LAMMPS's read_data takes the lines of Masses in any order (issue #163)
+    labels = "Atom Type Labels\n\n1 O\n2 H\n\n" if masses.startswith("H") else ""
+    path = tmp_path / "water.data"
+    path.write_text(
+        "water\n\n3 atoms\n2 atom types\n\n0 10 xlo xhi\n0 10 ylo yhi\n0 10 zlo zhi\n\n"
+        f"{labels}Masses\n\n{masses}\n\nAtoms # atomic\n\n"
+        "1 1 5.0 5.0 5.0\n2 2 5.9 5.0 5.0\n3 2 4.7 5.9 5.0\n"
+    )
+    system = mdapy.io.read(path)
+    assert system["type"].tolist() == [1, 2, 2]
+    assert system["element"].tolist() == ["O", "H", "H"]
+    np.testing.assert_array_equal(system["mass"], [15.9994, 1.008, 1.008])
+
+
 def test_info_masses_fill_types_without_atoms(tmp_path):
     info = {"lammps": {"atom_types": 3, "masses": [1.0, float("nan"), 3.0, 4.0]}}
     system = mdapy.System(np.zeros((1, 3)), 5.0, types=[2], info=info)

@@ -216,6 +216,12 @@ class DFT(Calculator):
         moment of each atom is integrated. Default none: half the shortest
         distance between two atoms of the cell, their periodic images
         included, the same for all atoms, so that the spheres do not overlap.
+    hirshfeld : bool, optional
+        Also Hirshfeld's charge of each atom, and with spin its moment: the
+        density shared among the atoms in proportion to the densities of
+        their free atoms. They go into ``last`` and become the columns
+        ``hirshfeld_charge`` and ``hirshfeld_moment`` of a result. Default
+        False.
     precision : str, optional
         ``"double"``, or ``"mixed"``: the first steps of the self-consistent
         field in single precision, the last in double, for GPUs of little
@@ -271,7 +277,9 @@ class DFT(Calculator):
         stayed that of ``magmoms``) and ``moments_lost`` (with spin, whether
         the moments it started with are gone: an absolute magnetization
         below 0.05 Bohr magnetons for each atom started with a moment, which
-        also warns), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
+        also warns), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
+        elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
+        Bohr magnetons), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
         (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
         2l + 1) float64, a spin channel each), ``net_force`` (eV/Å, taken out
         of the forces), ``kpoints`` (the mesh), ``grid`` (the FFT grid),
@@ -336,6 +344,7 @@ class DFT(Calculator):
         restart: bool | str = False,
         symmetry: bool | None = None,
         moment_radius: float | None = None,
+        hirshfeld: bool = False,
         precision: str = "double",
         kernels: str = "mdapy",
         comm: Any = None,
@@ -414,6 +423,7 @@ class DFT(Calculator):
         if moment_radius is not None and not moment_radius > 0:
             raise InvalidParameter("moment_radius must be positive")
         self.moment_radius = None if moment_radius is None else float(moment_radius)
+        self.hirshfeld = bool(hirshfeld)
         if precision not in ("double", "mixed", "auto"):
             raise InvalidParameter("precision must be 'double', 'mixed' or 'auto'")
         self.precision = precision
@@ -574,6 +584,7 @@ class DFT(Calculator):
             if self.symmetry is None
             else bool(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
+            "hirshfeld": self.hirshfeld,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
         }
@@ -879,6 +890,7 @@ class DFT(Calculator):
             else None,
             "grid": tuple(r["grid"]),
             "smooth_grid": tuple(r["smooth_grid"]),
+            "density_cutoff": ecutrho / HARTREE,
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
@@ -918,6 +930,9 @@ class DFT(Calculator):
             self.__ground["becsum"] = np.asarray(r["becsum"], dtype=float)
         if "magnetic_moments" in self.last:
             self.__ground["magnetic_moments"] = self.last["magnetic_moments"]
+        per_atom = None
+        if self.hirshfeld:
+            per_atom = self.__hirshfeld(r, cell, fractional, kinds, pseudos, ecutrho)
         info: dict[str, Any] = {"dft": record}
         if r["spins"] == 2:
             # with each label, to compare the magnetic states of a set
@@ -939,7 +954,30 @@ class DFT(Calculator):
             virial=virial,
             volume=system.box.volume,
             info=info,
+            per_atom=per_atom,
         )
+
+    def __hirshfeld(self, r, cell, fractional, kinds, pseudos, ecutrho):
+        """Hirshfeld's charges (and moments) of the field r into last, and
+        as the columns of the result."""
+        from mdapy.calculators._dft import hirshfeld, scf
+
+        bohr_cell = np.asarray(cell, dtype=float) / BOHR
+        miller, _, _, _ = loader.module().sphere(
+            bohr_cell, [0.0, 0.0, 0.0], ecutrho / HARTREE, tuple(r["grid"])
+        )
+        atom_f = scf.form_factors(bohr_cell, pseudos, miller)[2]
+        charges, moments = hirshfeld.partition(
+            r["density"], miller, atom_f, fractional, kinds,
+            np.array([pp.valence for pp in pseudos], dtype=float),
+            abs(np.linalg.det(bohr_cell)),
+        )  # fmt: skip
+        self.last["hirshfeld_charges"] = charges
+        columns = {"hirshfeld_charge": charges}
+        if moments is not None:
+            self.last["hirshfeld_moments"] = moments
+            columns["hirshfeld_moment"] = moments
+        return columns
 
     def _fixed_density(self, system: System) -> dict[str, Any]:
         """The self-consistent state of a system, for the bands at its
@@ -956,8 +994,9 @@ class DFT(Calculator):
             What ``_bands`` takes: the density and the cell it belongs to,
             with ``fermi`` (float64, eV), ``spins`` and ``bands`` (int32),
             ``reciprocal``, the (3, 3) float64 reciprocal lattice vectors in
-            1/Å, and ``symmetric`` (bool), whether the field used operations
-            of the crystal besides the identity.
+            1/Å, ``density_cutoff`` (hartree) and ``symmetric`` (bool),
+            whether the field used operations of the crystal besides the
+            identity.
 
         Raises
         ------

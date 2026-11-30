@@ -9,3 +9,5 @@
 ::: mdapy.properties.electronic.ElectronicBandStructure
 
 ::: mdapy.properties.electronic.ElectronicDOS
+
+::: mdapy.properties.electronic.VolumetricField

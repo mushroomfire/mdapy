@@ -321,6 +321,7 @@ nav:
       - Properties:
           - Defects:
               - Defect energies: user-guide/properties/defect-energies.md
+              - Elastic dipoles: user-guide/properties/elastic-dipole.md
               - Stacking faults at finite temperature: user-guide/properties/stacking-fault-temperature.md
           - Elastic constants:
               - Elastic constants: user-guide/properties/elastic-constants.md

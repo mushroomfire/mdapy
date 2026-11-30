@@ -175,6 +175,8 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `atomic_virials` | per-atom virials, (N, 3, 3) (eV) |
 | `stress` | stress, (3, 3) (GPa), positive under tension: −`virial` / volume |
 | elastic constants | (6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy |
+| elastic dipole | of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: `ElasticDipoleResult.dipole`, from `elastic_dipole` |
+| relaxation volume | of a point defect, the change of volume of a crystal free of stress around it; the tensor S P of the compliance and the elastic dipole, (3, 3) (Å³): `ElasticDipoleResult.relaxation_volume` |
 | `force_constants` | second derivatives of the energy with respect to the positions of two atoms, (n, nS, 3, 3) (eV/Å²), between the atoms of a cell and of its supercell |
 | `ForceConstants` | the second order force constants `second` of a cell in a supercell, from an array or a file; `phonons()` gives their `Phonons` |
 | `second` | of `ForceConstants`: the second order force constants, (n, nS, 3, 3) (eV/Å²), as the `force_constants` of `Phonons` |

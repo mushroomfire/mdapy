@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
+  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
+  and with the elastic constants its relaxation volume tensor, as an
+  `ElasticDipoleResult`; with any calculator. A
+  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
+  stress around them to 0.6 % in 1024 sites. See
+  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
 - `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each

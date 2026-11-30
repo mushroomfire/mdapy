@@ -16484,7 +16484,10 @@ insulators.</p>
             <td>
               <div class="doc-md-description">
                 <p>The first magnetic moments in Bohr magnetons, by element or one per
-atom; with them the spins are collinear. Default none: no spin.</p>
+atom; with them the spins are collinear. The magnetization stays
+theirs for the first steps of a computation from the free atoms,
+until the total density has settled (<code>last["held_steps"]</code>).
+Default none: no spin.</p>
               </div>
             </td>
             <td>
@@ -16902,8 +16905,12 @@ iterations of the eigensolver over all steps, k-points and spins),
 spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin:
 the magnetization density, spin up minus spin down of the density on
 the grid, integrated within a sphere of <code>moment_radius</code> around each
-atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius
-used), with DFT+U <code>hubbard_energy</code> (eV) and <code>hubbard_occupations</code>
+atom, in the order of the atoms), <code>moment_radius</code> (Å, the radius
+used), <code>held_steps</code> (with spin, the first steps whose magnetization
+stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether
+the moments it started with are gone: an absolute magnetization
+below 0.05 Bohr magnetons for each atom started with a moment, which
+also warns), with DFT+U <code>hubbard_energy</code> (eV) and <code>hubbard_occupations</code>
 (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
 2l + 1) float64, a spin channel each), <code>net_force</code> (eV/Å, taken out
 of the forces), <code>kpoints</code> (the mesh), <code>grid</code> (the FFT grid),
@@ -17177,7 +17184,33 @@ forces always come.</p>
             <td>
               <div class="doc-md-description">
                 <p>The energy in eV, the forces in eV/Å, and the virial in eV when
-asked.</p>
+asked; its <code>info</code> holds the record of the computation as
+<code>dft</code> and, with spin, <code>magnetization</code> and
+<code>absolute_magnetization</code> in Bohr magnetons.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the moments the computation started with are gone at its end
+(<code>last["moments_lost"]</code>).</p>
               </div>
             </td>
           </tr>

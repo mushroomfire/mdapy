@@ -11864,6 +11864,19 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT</code> with <code>magmoms</code>: the magnetization stays that of the first moments for the first
+  steps of a computation from the free atoms, while the total density alone is mixed,
+  until the Hartree energy of its residual is below 0.27 eV per atom (12 steps at most;
+  <code>last["held_steps"]</code>, and the log marks them). The bands of the first steps do not
+  carry the moments they are given, and a magnetization mixed from them ended in states
+  of smaller moments or none, 50 to 320 meV per atom too high: six of seven small cells of
+  Co2CrNi, Ni3Fe and FeNi at most volumes, CrCoNi2, and nickel expanded by 4 to 6 %. Held,
+  all of them reach the lowest state, in as many steps as before where they did. A
+  computation whose moments are gone at
+  its end warns and sets <code>last["moments_lost"]</code>; the log has a column <code>absolute</code>, the
+  absolute magnetization of each step; with spin a result keeps <code>magnetization</code> and
+  <code>absolute_magnetization</code> in its <code>info</code>, with each label. See
+  <a href="../../user-guide/potentials/dft/#the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a>.</li>
 <li><code>StructureFactor(weight=...)</code>: each atom weighed by a column, a component or an
   expression over the columns in the sums of the direct method; the magnetic moments of
   the atoms give the magnetic structure factor, where a magnetic order scatters, such as

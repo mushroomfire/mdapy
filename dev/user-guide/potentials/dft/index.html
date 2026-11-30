@@ -6048,6 +6048,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-first-moments-and-the-magnetic-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first moments and the magnetic state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11158,6 +11169,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-first-moments-and-the-magnetic-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first moments and the magnetic state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11309,7 +11331,7 @@ an error that says what to install.</p>
 <td>mapping or (N,) float64</td>
 <td><code>None</code></td>
 <td>Bohr magneton</td>
-<td>the first magnetic moments, by element or one per atom; with them the spins are collinear</td>
+<td>the first magnetic moments, by element or one per atom; with them the spins are collinear, and the magnetization stays theirs for the first steps, while the density settles (<a href="#the-first-moments-and-the-magnetic-state">below</a>)</td>
 </tr>
 <tr>
 <td><code>hubbard</code></td>
@@ -11464,7 +11486,7 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
+<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
 </tr>
 <tr>
 <td><code>log</code>, <code>start</code></td>
@@ -11504,13 +11526,13 @@ labels of a set only with the same <code>moment_radius</code>.</p>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a># machine: 12th Gen Intel(R) Core(TM) i5-12600K, 16 logical CPUs, 16 usable, 31.0 GB of memory
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>#
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a># calculation 1: 4 atoms, Al 4; mesh 2 2 2, 6 k-points, 8 operations, 10 bands, grid 24 24 24
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a># parameters: {"mdapy": "2.2.0", "arguments": {"encut": 300.0, "ecutrho": 1200.0, "kpoints": [2, 2, 2], "kspacing": 0.25, "smearing": "gaussian", "sigma": 0.2, "magmoms": null, "hubbard": {}, "functional": "pbe_pw", "tolerance": 1e-06, "max_iterations": 100, "mixing": 0.7, "magnetic_mixing": 1.0, "kerker": 1.5, "preconditioner": "kerker", "bands": 10, "seed": 0, "restart": false, "symmetry": true, "moment_radius": null, "precision": "double", "kernels": "mdapy"}, "pseudopotentials": {"Al": {"file": "Al_std.upf", "sha256": "b02eaa07c5d98f5eeae1bec4155854a7a94ea3635ca6b42e914f3f7ebd6912fb"}}, "internal": {"offset": [0.0, 0.0, 0.0], "minimum": 0.0, "history": 8, "metric_weight": 20.0, "davidson_iterations": 100, "davidson_basis": 2, "correct_forces": true, "magnetic_kerker": 0.0, "atomic_start": true, "kpoint_threads": 0, "first_tolerance": 0.0, "conditioning": 1000000.0, "output_energies": false, "adaptive_damping": false, "first_held": 0}, "environment": {}, "gpu": "NVIDIA RTX A2000 12GB", "processes": 1}
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a># calculation  step         free_energy     change   residual  magnetization      fermi  davidson      wall
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>            1     1       -250.09668526        nan   4.48e-01         0.0000     8.0558        39      0.11
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>            1     2       -250.00546055   9.12e-02   8.03e-02         0.0000     8.0607        30      0.16
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>            1     3       -249.97892058   2.65e-02   8.11e-05         0.0000     8.0699        22      0.21
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>            1     4       -249.97899110  -7.05e-05   4.58e-07         0.0000     8.0696        38      0.25
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>            1     5       -249.97899131  -2.10e-07   2.63e-08         0.0000     8.0696        36      0.29
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a># parameters: {"mdapy": "2.2.0", "arguments": {"encut": 300.0, "ecutrho": 1200.0, "kpoints": [2, 2, 2], "kspacing": 0.25, "smearing": "gaussian", "sigma": 0.2, "magmoms": null, "hubbard": {}, "functional": "pbe_pw", "tolerance": 1e-06, "max_iterations": 100, "mixing": 0.7, "magnetic_mixing": 1.0, "kerker": 1.5, "preconditioner": "kerker", "bands": 10, "seed": 0, "restart": false, "symmetry": true, "moment_radius": null, "precision": "double", "kernels": "mdapy"}, "pseudopotentials": {"Al": {"file": "Al_std.upf", "sha256": "b02eaa07c5d98f5eeae1bec4155854a7a94ea3635ca6b42e914f3f7ebd6912fb"}}, "internal": {"offset": [0.0, 0.0, 0.0], "minimum": 0.0, "history": 8, "metric_weight": 20.0, "davidson_iterations": 100, "davidson_basis": 2, "correct_forces": true, "magnetic_kerker": 0.0, "atomic_start": true, "kpoint_threads": 0, "first_tolerance": 0.0, "conditioning": 1000000.0, "output_energies": false, "adaptive_damping": false, "first_held": 0, "hold": 0.27211386245988, "hold_steps": 12}, "environment": {}, "gpu": "NVIDIA RTX A2000 12GB", "processes": 1}
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a># calculation  step         free_energy     change   residual  magnetization  absolute      fermi  davidson      wall
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>            1     1       -250.09668526        nan   4.48e-01         0.0000    0.0000     8.0558        39      0.11
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>            1     2       -250.00546055   9.12e-02   8.03e-02         0.0000    0.0000     8.0607        30      0.16
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>            1     3       -249.97892058   2.65e-02   8.11e-05         0.0000    0.0000     8.0699        22      0.21
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>            1     4       -249.97899110  -7.05e-05   4.58e-07         0.0000    0.0000     8.0696        38      0.25
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>            1     5       -249.97899131  -2.10e-07   2.63e-08         0.0000    0.0000     8.0696        36      0.29
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a># calculation 1: converged in 5 steps, 0.86 s; energy -249.978991 eV, largest force 0.184590 eV/Å, pressure -4.4583 GPa
 </code></pre></div>
 <p><code>log</code> takes a path, or a stream such as <code>sys.stdout</code>. The first computation of a
@@ -11521,7 +11543,8 @@ the GPU and the machine. Each computation then writes:</p>
   symmetry, the bands and the FFT grid;</li>
 <li>its parameters as one line of JSON, when they differ from the last ones written;</li>
 <li>a row for every step of the self-consistent field, the steps in single precision of
-  <code>precision="mixed"</code> marked where they begin and end;</li>
+  <code>precision="mixed"</code> marked where they begin and end, and with spin the steps whose
+  magnetization stays that of <code>magmoms</code>;</li>
 <li>its end: the steps, the seconds, the energy, the largest force and, with the virial,
   the pressure; or, if it stopped, where and why.</li>
 </ul>
@@ -11567,6 +11590,11 @@ of every computation as one table; its first column tells them apart.</p>
 <td>the moment of the cell, 0 without spin</td>
 </tr>
 <tr>
+<td><code>absolute</code></td>
+<td>Bohr magneton</td>
+<td>the integral of the absolute magnetization over the cell, which also counts moments that cancel; 0 without spin</td>
+</tr>
+<tr>
 <td><code>fermi</code></td>
 <td>eV</td>
 <td>the Fermi level</td>
@@ -11584,7 +11612,7 @@ of every computation as one table; its first column tells them apart.</p>
 </tbody>
 </table>
 <p>The log costs the run nothing it does not already have. The numbers of a step are those
-the self-consistent field tests its convergence with, already on the processor, so
+the self-consistent field keeps of each step, already on the processor, so
 nothing more comes from the GPU. Without a log, no step is reported. Under MPI the first
 process writes; threads that share a GPU give each calculator its own file.</p>
 <h3 id="what-each-label-keeps">What each label keeps<a class="headerlink" href="#what-each-label-keeps" title="Permanent link">&para;</a></h3>
@@ -11592,8 +11620,10 @@ process writes; threads that share a GPU give each calculator its own file.</p>
 <code>"auto"</code> resolved: the mixing, <code>ecutrho</code>, the mesh, the bands, the symmetry, the precision
 and the kernels, as they ran. Its result keeps them in <code>info["dft"]</code>, which <code>attach</code> puts
 into the frame and <code>write</code> into each frame of an extended XYZ file. A label so says how it
-was computed, with or without a log. A later version of MDAPY, whose defaults may change,
-computes it again from them:</p>
+was computed, with or without a log. With spin the result also keeps <code>magnetization</code> and
+<code>absolute_magnetization</code> in its <code>info</code>, so that the magnetic states of the labels of a set
+can be compared from the file. A later version of MDAPY, whose defaults may change,
+computes a label again from its record:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
@@ -11993,33 +12023,74 @@ the file or a Hubbard element with an ultrasoft or PAW pseudopotential; <code>Mi
 and <a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
 when the self-consistent field does not converge, with its last energies.</p>
 <h2 id="when-the-self-consistent-field-does-not-converge">When the self-consistent field does not converge<a class="headerlink" href="#when-the-self-consistent-field-does-not-converge" title="Permanent link">&para;</a></h2>
-<p>The defaults suit bulk cells. Cells of metal and vacuum, surfaces, vacancies,
-and magnetic alloys converge better with the preconditioner of the local density
-of states, which screens the metal and not the vacuum, and keeps the moments of a
-magnet from wandering among nearby orders or falling to none:</p>
+<p>The defaults suit bulk cells, magnetic ones included. Cells of metal and vacuum, surfaces,
+vacancies, random packings and concentrated magnetic alloys such as CrCoNi converge
+better with the preconditioner of the local density of states, which screens the metal and
+not the vacuum; dilute magnetic alloys with PAW, such as FeNi, better with the default:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculationFailed</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">)</span>
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="k">except</span> <span class="n">CalculationFailed</span><span class="p">:</span>  <span class="c1"># slower still: a smaller share of the residual, more steps</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>              <span class="n">mixing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">])</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">])</span>
 </code></pre></div>
-<p>A magnet can converge to more than one state, and the first moments choose among them.
-Cells of four atoms of Co2CrNi, started with −1, 1.5 and 0.6 Bohr magnetons on Cr, Co
-and Ni, ended in 6 of 20 cells in states of smaller moments, or none, 50 to 110 meV per
-atom above a ferrimagnetic one; started with twice those moments, as above, all reached
-it, in fewer steps. In these cells it made no difference whether the first moment sat
-over the valence or in the d shell; its size did. Start each atom at or above the moment it is expected
-to carry, its high-spin moment when unsure. A state of small moments, once converged,
-holds: restarted with its magnetization doubled, it came back. Compare
-<code>last["magnetization"]</code> and <code>last["absolute_magnetization"]</code> across the labels of a set,
-and start them alike.</p>
+<h2 id="the-first-moments-and-the-magnetic-state">The first moments and the magnetic state<a class="headerlink" href="#the-first-moments-and-the-magnetic-state" title="Permanent link">&para;</a></h2>
+<p>A magnet has more than one self-consistent state: moments of other sizes and signs, and
+always the state without moments. <code>magmoms</code> chooses among them, by the signs and the sizes
+of the moments the atoms start with. Give each atom about the moment it is expected to
+carry, with its sign:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">})</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"absolute_magnetization"</span><span class="p">])</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"held_steps"</span><span class="p">])</span>
+</code></pre></div>
+<p>For the first steps the magnetization stays that of <code>magmoms</code>, and the total density alone
+is mixed: until the Hartree energy of the residual of the total density is below 0.27 eV
+per atom, 12 steps at most. <code>last["held_steps"]</code> counts these steps, and the log marks
+where they begin and end. In the potential of superposed free atoms, which the first
+step has, the bands do not carry the moments they are given, however tightly they are
+solved. In a cell of Co2CrNi started as above, with 3.6 Bohr magnetons on Co and Ni and −1
+on Cr, the first step returns 0.6 and −0.5, the second 2.2 and −0.1, and the steps after,
+as the density settles, 2.0 and −1.2: near the 2.1 and −2.2 of the ferrimagnet the cell
+converges to. A magnetization mixed from the first steps has lost its start before the
+density is right, and the run ends where those steps left it, in a state of smaller
+moments or none, tens of meV per atom too high. A computation from a ground state
+(<code>restart</code>, <code>start</code>) holds nothing: its magnetization is that of its state.</p>
+<p>What tells a wrong state:</p>
+<ul>
+<li>A computation whose moments are gone at its end warns, and <code>last["moments_lost"]</code> is
+  <code>True</code>: the absolute magnetization is below 0.05 Bohr magnetons for each atom that
+  started with a moment. That is the state without spin, the ground state of a cell that
+  is not magnetic and otherwise a stationary state above it.</li>
+<li><code>last["magnetic_moments"]</code> gives the moment of each atom, and the log the magnetization
+  and the absolute magnetization of every step. With each label, <code>info["magnetization"]</code>
+  and <code>info["absolute_magnetization"]</code> go into the file: compare them across the labels of
+  a set, and start the cells of a set alike.</li>
+<li>Two patterns of signs are two states, whatever the sizes. Where the order is not known,
+  as for atoms of chromium, manganese or fcc iron that neighbour each other, compute the
+  patterns and keep the lowest:</li>
+</ul>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">patterns</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="s2">"ferrimagnetic"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="s2">"ferromagnetic"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="p">}</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">states</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">magmoms</span> <span class="ow">in</span> <span class="n">patterns</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">magmoms</span><span class="p">)</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">])</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Its <a href="../../../performance/dft/">speed against Quantum ESPRESSO</a> on GPUs and processors is on
 its own page. The <a href="../dft-verification/">verification</a> adds the equations of state of 72 elements against

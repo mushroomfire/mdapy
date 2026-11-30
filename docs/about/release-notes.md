@@ -287,6 +287,16 @@
   state, vacancy, surface and phonons against the DFT's; the elastic constants of
   aluminium against the mesh of k-points.
 
+## 2.2.1 (not released)
+
+A fix of 2.2.0:
+
+- LAMMPS data files: the element of each atom type follows its line of `Masses` by the
+  type the line names, not by its place in the section. Lines in another order than the
+  types, which LAMMPS's `read_data` takes, gave the atoms the elements of other types
+  (`2 1.008 # H` before `1 15.9994 # O` made type 1 H); the masses were right
+  ([#163](https://github.com/mushroomfire/mdapy/issues/163)).
+
 ## 2.2.0
 
 MDAPY 2.2: its own molecular dynamics engine, on the processor and on NVIDIA GPUs, made

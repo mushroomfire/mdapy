@@ -7711,6 +7711,8 @@
       
         
       
+        
+      
     
     
     
@@ -7855,6 +7857,34 @@
     
   
     NEMD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/transition-rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rates of events
   
 
     
@@ -11924,6 +11954,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)</code>: the rate of a
+  thermally activated event in harmonic transition state theory (Vineyard), from its
+  barrier and the normal modes of its initial state and its saddle point, such as those
+  of <code>neb</code>, as a <code>VineyardResult</code> with its <code>rate(temperature)</code>; with any calculator. The
+  modes of a perfect crystal are its phonons at the wave vectors its box holds. See
+  <a href="../../user-guide/properties/transition-rates/">rates of events</a>.</li>
 <li><code>ElectronicStructure.unfold(primitive, path)</code>: the bands of a supercell, of an alloy
   or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
   primitive cell, each state with its spectral weight, as an <code>UnfoldedBandStructure</code>

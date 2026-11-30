@@ -7713,6 +7713,8 @@
       
         
       
+        
+      
     
     
     
@@ -7857,6 +7859,34 @@
     
   
     NEMD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/transition-rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rates of events
   
 
     
@@ -11865,6 +11895,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <tr>
 <td>elastic constants</td>
 <td>(6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy</td>
+</tr>
+<tr>
+<td>attempt frequency</td>
+<td>of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): <code>VineyardResult.prefactor</code>, from <code>vineyard_rate</code>, whose <code>rate(temperature)</code> multiplies it by exp(−barrier / k_B T)</td>
 </tr>
 <tr>
 <td>elastic dipole</td>

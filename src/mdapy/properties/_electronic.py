@@ -15,6 +15,9 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy.calculators._base import Calculator
+from mdapy.core.box import Box
+from mdapy.core.mesh import TriangleMesh
+from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.properties import _paths
@@ -98,6 +101,60 @@ class ElectronicDOS:
 
     def __post_init__(self):
         _read_only(self.energies, self.dos, self.mesh)
+
+
+@dataclass(frozen=True)
+class VolumetricField(Result):
+    """A field on the grid of the DFT over the box.
+
+    Attributes
+    ----------
+    values : numpy.ndarray
+        (n1, n2, n3) float64 values, ``values[i, j, k]`` at the point
+        origin + (i / n1) a + (j / n2) b + (k / n3) c of the box of vectors
+        a, b and c.
+    box : Box
+        The box the grid divides, periodic along a, b and c.
+    unit : str
+        The unit of the values.
+    """
+
+    values: np.ndarray
+    box: Box
+    unit: str
+
+    def integral(self) -> float:
+        """The integral of the field over the box: the mean of its values
+        times the volume, in the unit times Å³ (electrons of a density)."""
+        return float(self.values.mean() * self.box.volume)
+
+    def isosurface(self, level: float) -> TriangleMesh:
+        """The surface where the field crosses a level.
+
+        Parameters
+        ----------
+        level : float64
+            The value of the field on the surface, in its unit.
+
+        Returns
+        -------
+        TriangleMesh
+            The triangles of the surface in the box, across its periodic
+            boundaries, their normals pointing to lower values.
+
+        Raises
+        ------
+        InvalidParameter
+            For a level that is not finite.
+        """
+        from mdapy.analysis import isosurface
+
+        # isosurface takes the values at the centers of the cells of a grid:
+        # those of this one are at their corners, half a cell lower
+        counts = np.array(self.values.shape, dtype=float)
+        half = 0.5 * (self.box.matrix / counts[:, None]).sum(axis=0)
+        cells = Box(self.box.matrix, origin=self.box.origin - half, pbc=True)
+        return isosurface(self.values, cells, level)
 
 
 class ElectronicStructure:
@@ -235,6 +292,96 @@ class ElectronicStructure:
             energies=self.energies(k, bands=bands),
             fermi=self.fermi,
             labels=labels,
+        )
+
+    def density(self) -> VolumetricField:
+        """The density of the valence electrons of the self-consistent field,
+        both spins, with the augmentation charges of ultrasoft and PAW
+        pseudopotentials.
+
+        Returns
+        -------
+        VolumetricField
+            Electrons per Å³ on the grid of the density; its integral is the
+            number of valence electrons.
+        """
+        from mdapy.calculators._dft.calculator import BOHR
+
+        rho = np.asarray(self.__fixed["density"])
+        total = rho.sum(axis=0) if self.spins == 2 else rho
+        return self.__field(total / BOHR**3, "e/Å^3")
+
+    def magnetization(self) -> VolumetricField:
+        """The magnetization density, spin up less spin down, of the
+        self-consistent field.
+
+        Returns
+        -------
+        VolumetricField
+            Bohr magnetons per Å³ on the grid of the density; its integral is
+            the magnetization of the cell.
+
+        Raises
+        ------
+        InvalidParameter
+            For a field without spin.
+        """
+        if self.spins != 2:
+            raise InvalidParameter("the field has no spin: DFT(magmoms=...) gives one")
+        from mdapy.calculators._dft.calculator import BOHR
+
+        rho = np.asarray(self.__fixed["density"])
+        return self.__field((rho[0] - rho[1]) / BOHR**3, "muB/Å^3")
+
+    def electrostatic_potential(self) -> VolumetricField:
+        """The electrostatic potential energy of an electron in the
+        self-consistent field: the Hartree potential of the valence electrons
+        and the local part of the pseudopotentials, the potential that the
+        eigenvalues and the Fermi level are measured in, without exchange and
+        correlation.
+
+        Returns
+        -------
+        VolumetricField
+            eV on the grid of the density, of the zero of the eigenvalues:
+            the Hartree potential averages to zero over the cell.
+        """
+        from mdapy.calculators._dft import loader, scf
+        from mdapy.calculators._dft.calculator import HARTREE
+
+        fixed = self.__fixed
+        cell = np.asarray(fixed["cell"], dtype=float)
+        grid = tuple(fixed["grid"])
+        _dft = loader.module()
+        miller, _, _, _ = _dft.sphere(
+            cell, [0.0, 0.0, 0.0], fixed["density_cutoff"], grid
+        )
+        local_f = np.ascontiguousarray(
+            scf.form_factors(cell, fixed["pseudos"], miller)[0]
+        )
+        kinds = np.ascontiguousarray(fixed["kinds"], dtype=np.int32)
+        local = _dft.structure_sum(
+            np.ascontiguousarray(miller, dtype=np.int32),
+            np.ascontiguousarray(fixed["positions"], dtype=float),
+            kinds, np.ones(len(kinds)), local_f,
+        )  # fmt: skip
+        rho = np.asarray(fixed["density"])
+        total = rho.sum(axis=0) if self.spins == 2 else rho
+        index = tuple(np.mod(miller, grid).T)
+        components = np.fft.fftn(total)[index] / total.size
+        g2 = np.square(miller @ (2 * math.pi * np.linalg.inv(cell).T)).sum(axis=1)
+        hartree = np.zeros(len(miller), dtype=complex)
+        hartree[g2 > 0] = 4 * math.pi * components[g2 > 0] / g2[g2 > 0]
+        box = np.zeros(grid, dtype=complex)
+        box[index] = hartree + local
+        potential = np.fft.ifftn(box).real * box.size
+        return self.__field(potential * HARTREE, "eV")
+
+    def __field(self, values: np.ndarray, unit: str) -> VolumetricField:
+        return VolumetricField(
+            values=np.ascontiguousarray(values, dtype=float),
+            box=Box(self.system.box.matrix, origin=self.system.box.origin, pbc=True),
+            unit=unit,
         )
 
     def dos(

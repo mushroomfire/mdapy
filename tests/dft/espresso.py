@@ -101,10 +101,44 @@ def _run(
     return out, xml
 
 
+@functools.lru_cache(maxsize=None)
+def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
+    """pw.x of an input, then pp.x with each of inputs, which writes plot0,
+    plot1, ... (filplot, ten digits): the output, the XML data file and the
+    texts of those files."""
+    exe, post = shutil.which("pw.x"), shutil.which("pp.x")
+    if exe is None or post is None:
+        pytest.skip("no pw.x or pp.x")
+    env = {**os.environ, "OMP_NUM_THREADS": str(threads)}
+    with tempfile.TemporaryDirectory() as work:
+        Path(work, "pw.in").write_text(text)
+        out = subprocess.run([exe, "-in", "pw.in"], cwd=work, capture_output=True,
+                             text=True, env=env, check=True, timeout=1800).stdout  # fmt: skip
+        if "convergence has been achieved" not in out:
+            raise RuntimeError("pw.x did not converge:\n" + out[-3000:])
+        xml = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
+        cubes = []
+        for i, settings in enumerate(inputs):
+            Path(work, f"pp{i}.in").write_text(settings)
+            subprocess.run([post, "-in", f"pp{i}.in"], cwd=work, capture_output=True,
+                           text=True, env=env, check=True, timeout=1800)  # fmt: skip
+            cubes.append(Path(work, f"plot{i}").read_text())
+        return out, xml, tuple(cubes)
+
+
+def filplot(text: str, grid) -> np.ndarray:
+    """The values of a filplot of pp.x on the grid (n1, n2, n3): the last
+    n1 n2 n3 numbers of the file, the first index the fastest, as Fortran
+    writes them (its cube files keep five digits, these ten)."""
+    n1, n2, n3 = grid
+    values = np.array(text.split()[-n1 * n2 * n3 :], dtype=float)
+    return values.reshape(n3, n2, n1).transpose(2, 1, 0)
+
+
 def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fixed",
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
-        dos_mesh=None, dos_inputs=()):  # fmt: skip
+        dos_mesh=None, dos_inputs=(), plots=()):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -123,7 +157,10 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     dos.x after it with each of dos_inputs, the settings of its namelist
     &dos besides outdir and fildos: the columns of each output (energy in eV,
     the density of states, up and down with spin, in states per eV, and
-    their integral) as dos, a list of (F, 3 or 4) arrays."""
+    their integral) as dos, a list of (F, 3 or 4) arrays. With plots, numbers
+    of pp.x's plot_num, its fields after the first run on the FFT grid of the
+    density as plots, a dict of (n1, n2, n3) arrays in pp.x's units (electrons
+    per bohr^3, rydberg)."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -186,6 +223,17 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
                 orbital, u = hubbard[el]
                 lines.append(f"U {label}-{orbital.lower()} {u / EV:.12f}")
     text = "\n".join(lines) + "\n"
+    if plots:
+        inputs = tuple(
+            f"&inputpp\n  prefix = 'pwscf', outdir = './tmp', filplot = 'plot{i}', "
+            f"plot_num = {n}\n/\n&plot\n  iflag = 3, output_format = 6, "
+            f"fileout = 'pp{i}.cube'\n/\n"
+            for i, n in enumerate(plots)
+        )
+        out, xml, files = _plots_run(text, threads, inputs)
+        result = parse(out, xml, len(cart))
+        result["plots"] = {n: filplot(f, result["grid"]) for n, f in zip(plots, files)}
+        return result
     if dos_mesh is not None:
         return _mesh_run(lines, text, folder, threads, len(cart), cell, alat,
                          dos_mesh, band_count, dos_inputs, hubbard)  # fmt: skip

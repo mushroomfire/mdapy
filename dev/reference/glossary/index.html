@@ -12014,7 +12014,19 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 </tr>
 <tr>
 <td><code>VolumetricField</code></td>
-<td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code> and <code>isosurface</code></td>
+<td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code>, <code>isosurface</code> and <code>planar_average</code></td>
+</tr>
+<tr>
+<td>planar average</td>
+<td>of a <code>VolumetricField</code>, its mean over each plane of the grid that two box vectors span, along the third: the profile of the potential or the density across a slab</td>
+</tr>
+<tr>
+<td>dipole correction</td>
+<td>of <code>DFT(dipole_correction=...)</code>, for a slab or a molecule with vacuum along a cell vector: a sawtooth potential along it that cancels the field of the dipoles of the periodic images in the vacuum, its jump in the middle of the vacuum, as Quantum ESPRESSO's <code>dipfield</code>; its energy, forces and stress are added, and <code>last["dipole"]</code> holds the dipole across the vacuum</td>
+</tr>
+<tr>
+<td>work function</td>
+<td>of a surface, the energy from the Fermi level up to the vacuum level, the electrostatic potential energy of an electron in the vacuum: <code>ElectronicStructure.work_function()</code>, of the upper and lower surfaces of a slab</td>
 </tr>
 <tr>
 <td>electronic density of states</td>

@@ -10159,6 +10159,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.work_function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        work_function
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10224,6 +10235,17 @@
     <span class="md-ellipsis">
       
         isosurface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.VolumetricField.planar_average" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        planar_average
       
     </span>
   </a>
@@ -11397,6 +11419,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.work_function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        work_function
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11462,6 +11495,17 @@
     <span class="md-ellipsis">
       
         isosurface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.VolumetricField.planar_average" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        planar_average
       
     </span>
   </a>
@@ -12651,7 +12695,8 @@ the magnetization of the cell.</p>
 self-consistent field: the Hartree potential of the valence electrons
 and the local part of the pseudopotentials, the potential that the
 eigenvalues and the Fermi level are measured in, without exchange and
-correlation.</p>
+correlation; with the dipole correction of the calculator, its
+sawtooth too.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -12676,6 +12721,112 @@ correlation.</p>
               <div class="doc-md-description">
                 <p>eV on the grid of the density, of the zero of the eigenvalues:
 the Hartree potential averages to zero over the cell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.work_function" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">work_function</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.work_function" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">work_function</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The work function of a slab: the energy from the Fermi level up to
+the vacuum level, the electrostatic potential energy of an electron in
+the vacuum.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>axis</code>
+            </td>
+            <td>
+                  <code>int32 or <span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The box vector across the vacuum, 0, 1, 2 or x, y, z. Default
+that of the calculator's <code>dipole_correction</code>, else z.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(2,) float64 in eV: of the upper surface of the slab in the cell,
+facing the vacuum along the axis vector, and of the lower one.
+With the dipole correction, from the vacuum levels on the two
+sides of the jump of its sawtooth; without it, from the planar
+average of the potential in the middle of the widest gap between
+the atoms, the same for both.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an axis that is not 0, 1, 2, x, y or z, or another than that
+of the dipole correction.</p>
               </div>
             </td>
           </tr>
@@ -13310,6 +13461,105 @@ boundaries, their normals pointing to lower values.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a level that is not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.VolumetricField.planar_average" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">planar_average</span>
+
+
+<a href="#mdapy.properties.electronic.VolumetricField.planar_average" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">planar_average</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The field averaged over each plane of the grid that the other two
+box vectors span, along one box vector.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>axis</code>
+            </td>
+            <td>
+                  <code>int32 or <span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The box vector along which, 0, 1, 2 or x, y, z. Default z.</p>
+              </div>
+            </td>
+            <td>
+                  <code>2</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n,) float64 the distance of each plane from the origin across
+the planes, in Å, and (n,) float64 the mean of the field on it.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an axis that is not 0, 1, 2, x, y or z.</p>
               </div>
             </td>
           </tr>

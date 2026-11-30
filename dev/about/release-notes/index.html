@@ -11954,6 +11954,15 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(dipole_correction=...)</code>: the dipole correction of a slab, or a molecule, along a cell
+  vector across its vacuum: a sawtooth potential cancels the field of the dipoles of
+  the periodic images, its jump in the middle of the vacuum, as Quantum ESPRESSO's
+  <code>dipfield</code>, with its energy, its forces on the ions and its stress (pw.x gives no stress
+  with it); <code>last["dipole"]</code>. <code>ElectronicStructure.work_function()</code>: the work functions
+  of the two surfaces of a slab, and <code>VolumetricField.planar_average()</code>: the profile
+  of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
+  and pp.x with <code>tefield</code> and <code>dipfield</code>. See
+  <a href="../../user-guide/potentials/dft/#slabs-and-the-dipole-correction">slabs and the dipole correction</a>.</li>
 <li><code>mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)</code>: the rate of a
   thermally activated event in harmonic transition state theory (Vineyard), from its
   barrier and the normal modes of its initial state and its saddle point, such as those

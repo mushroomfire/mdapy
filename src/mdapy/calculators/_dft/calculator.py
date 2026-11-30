@@ -11,6 +11,7 @@ import inspect
 import math
 import os
 import time
+import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,7 @@ SCF_UNITS = {
     "density_tolerance": HARTREE,
     "magnetic_kerker": 1.0 / BOHR,
     "first_tolerance": HARTREE,
+    "hold": HARTREE,
 }
 # hartree: the residual of the bands of the first step of a computation from a
 # ground state of a file, as the SCF takes it from the state of the one before
@@ -47,8 +49,12 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels",
+    "kernels", "hold_steps",
 })  # fmt: skip
+
+# Bohr magnetons of absolute magnetization for each atom started with a
+# moment, below which the moments of a computation count as lost
+_LOST_MOMENT = 0.05
 
 # the residual norm (hartree) of every band of a pass at a fixed density: the
 # error of an eigenvalue is its square over the gap to the bands not solved
@@ -137,7 +143,10 @@ class DFT(Calculator):
         The width of the smearing in eV. Default 0.1.
     magmoms : mapping or sequence of float64, optional
         The first magnetic moments in Bohr magnetons, by element or one per
-        atom; with them the spins are collinear. Default none: no spin.
+        atom; with them the spins are collinear. The magnetization stays
+        theirs for the first steps of a computation from the free atoms,
+        until the total density has settled (``last["held_steps"]``).
+        Default none: no spin.
     hubbard : mapping of str to (str, float64), optional
         DFT+U of Dudarev: for an element the label of one of the
         pseudo-orbitals of its file (such as ``"3d"``) and U in eV, on
@@ -213,6 +222,13 @@ class DFT(Calculator):
         their free atoms. They go into ``last`` and become the columns
         ``hirshfeld_charge`` and ``hirshfeld_moment`` of a result. Default
         False.
+    basis_correction : bool or float64, optional
+        Add to the virial the Pulay stress of the incomplete basis, -2/3 of
+        dE/dln(encut) on its diagonal, so that it is that of energies at a
+        fixed cutoff: True estimates the derivative at each computation from
+        two more fields at cutoffs lower by e^-0.05 and e^-0.1; a number
+        gives it in eV per atom, such as ``last["basis_derivative"]`` of an
+        earlier computation. Default False.
     precision : str, optional
         ``"double"``, or ``"mixed"``: the first steps of the self-consistent
         field in single precision, the last in double, for GPUs of little
@@ -263,10 +279,17 @@ class DFT(Calculator):
         spin), ``magnetic_moments`` ((N,) float64 Bohr magnetons, with spin:
         the magnetization density, spin up minus spin down of the density on
         the grid, integrated within a sphere of ``moment_radius`` around each
-        atom, in the order of the atoms) and ``moment_radius`` (Å, the radius
-        used), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
+        atom, in the order of the atoms), ``moment_radius`` (Å, the radius
+        used), ``held_steps`` (with spin, the first steps whose magnetization
+        stayed that of ``magmoms``) and ``moments_lost`` (with spin, whether
+        the moments it started with are gone: an absolute magnetization
+        below 0.05 Bohr magnetons for each atom started with a moment, which
+        also warns), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
-        Bohr magnetons), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
+        Bohr magnetons), with ``basis_correction`` and the virial
+        ``basis_derivative`` (eV per atom, dE/dln(encut)) and
+        ``basis_correction`` ((3, 3) float64 eV, the Pulay stress added to the
+        virial), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
         (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
         2l + 1) float64, a spin channel each), ``net_force`` (eV/Å, taken out
         of the forces), ``kpoints`` (the mesh), ``grid`` (the FFT grid),
@@ -332,6 +355,7 @@ class DFT(Calculator):
         symmetry: bool | None = None,
         moment_radius: float | None = None,
         hirshfeld: bool = False,
+        basis_correction: bool | float = False,
         precision: str = "double",
         kernels: str = "mdapy",
         comm: Any = None,
@@ -411,6 +435,18 @@ class DFT(Calculator):
             raise InvalidParameter("moment_radius must be positive")
         self.moment_radius = None if moment_radius is None else float(moment_radius)
         self.hirshfeld = bool(hirshfeld)
+        if not isinstance(basis_correction, bool) and not (
+            isinstance(basis_correction, (int, float))
+            and math.isfinite(basis_correction)
+        ):
+            raise InvalidParameter(
+                f"basis_correction must be True, False or a number, not {basis_correction!r}"
+            )
+        self.basis_correction = (
+            basis_correction
+            if isinstance(basis_correction, bool)
+            else float(basis_correction)
+        )
         if precision not in ("double", "mixed", "auto"):
             raise InvalidParameter("precision must be 'double', 'mixed' or 'auto'")
         self.precision = precision
@@ -572,6 +608,7 @@ class DFT(Calculator):
             else bool(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
+            "basis_correction": self.basis_correction,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
         }
@@ -670,7 +707,15 @@ class DFT(Calculator):
         -------
         CalculatorResult
             The energy in eV, the forces in eV/Å, and the virial in eV when
-            asked.
+            asked; its ``info`` holds the record of the computation as
+            ``dft`` and, with spin, ``magnetization`` and
+            ``absolute_magnetization`` in Bohr magnetons.
+
+        Warns
+        -----
+        UserWarning
+            If the moments the computation started with are gone at its end
+            (``last["moments_lost"]``).
 
         Raises
         ------
@@ -762,10 +807,11 @@ class DFT(Calculator):
                 )
 
         def on_step(
-            step, energy, accuracy, magnetization, fermi, davidson, single, accepted
-        ):
+            step, energy, accuracy, magnetization, absolute, fermi, davidson, single,
+            accepted, held,
+        ):  # fmt: skip
             writer.step(step, energy * HARTREE, accuracy * HARTREE, magnetization,
-                        fermi * HARTREE, davidson, single, accepted)  # fmt: skip
+                        absolute, fermi * HARTREE, davidson, single, accepted, held)  # fmt: skip
 
         began = time.perf_counter()
         try:
@@ -791,8 +837,29 @@ class DFT(Calculator):
         energy = float(r["energy"]) * HARTREE
         forces = r["forces"] * HARTREE / BOHR
         virial = None
+        basis = None
         if stress:
             virial = -r["strain_derivative"] * HARTREE
+            if self.basis_correction is not False:
+                # the Pulay stress: at a fixed cutoff a strained cell has the
+                # plane waves of a cutoff strained alike, dln(cutoff) = -2/3
+                # dln(V), which the derivative at fixed Miller indices lacks
+                if self.basis_correction is True:
+                    derivative = self.__basis_derivative(
+                        r, cell, fractional, kinds, pseudos, options
+                    )
+                else:
+                    derivative = self.basis_correction * len(system)
+                basis = (derivative / len(system), -2.0 / 3.0 * derivative * np.eye(3))
+                virial = virial + basis[1]
+        # moments that were started and are gone: the state without spin
+        lost = False
+        if moments is not None:
+            magnetic = int(np.count_nonzero(moments))
+            lost = (
+                magnetic > 0
+                and float(r["absolute_magnetization"]) < _LOST_MOMENT * magnetic
+            )
         if writer.on:
             largest = float(np.linalg.norm(forces, axis=1).max())
             summary = (
@@ -808,6 +875,8 @@ class DFT(Calculator):
             if virial is not None:
                 pressure = np.trace(virial) / (3 * system.box.volume)
                 summary += f", pressure {pressure * units.EV_PER_A3_TO_GPA:.4f} GPa"
+            if lost:
+                summary += "; the moments it started with are gone"
             writer.end(summary)
         self.last = {
             "calculation": number,
@@ -871,12 +940,16 @@ class DFT(Calculator):
             "fermi": float(r["fermi"]) * HARTREE,
             "symmetric": int(r["operations"]) > 1,
         }
+        if basis is not None:
+            self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
         if r["spins"] == 2:
             self.last["magnetization"] = float(r["magnetization"])
             self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
+            self.last["held_steps"] = int(np.sum(r["held"]))
+            self.last["moments_lost"] = bool(lost)
             # the density is (up, down) in electrons per bohr^3 on the grid of
             # the atoms' cell; the grid sums to r["magnetization"]
             m = (r["density"][0] - r["density"][1]) / BOHR**3
@@ -906,14 +979,56 @@ class DFT(Calculator):
         per_atom = None
         if self.hirshfeld:
             per_atom = self.__hirshfeld(r, cell, fractional, kinds, pseudos, ecutrho)
+        info: dict[str, Any] = {"dft": record}
+        if r["spins"] == 2:
+            # with each label, to compare the magnetic states of a set
+            info["magnetization"] = self.last["magnetization"]
+            info["absolute_magnetization"] = self.last["absolute_magnetization"]
+        if lost:
+            warnings.warn(
+                f"the magnetic moments are gone: {magnetic} atoms started with moments "
+                f"and the cell ends with an absolute magnetization of "
+                f"{self.last['absolute_magnetization']:.4f} Bohr magnetons. This is the "
+                "state without spin: the ground state of a cell that is not magnetic, "
+                "otherwise a stationary state above it. If moments are expected, start "
+                "from larger ones or from another pattern of signs (magmoms)",
+                stacklevel=2,
+            )
         return CalculatorResult(
             energy=energy,
             forces=forces,
             virial=virial,
             volume=system.box.volume,
-            info={"dft": record},
+            info=info,
             per_atom=per_atom,
         )
+
+    def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:
+        """dE/dln(encut) in eV of the field r: from its free energy and those
+        of two more fields at cutoffs of the plane waves and of the density
+        lower by e^-0.05 and e^-0.1, on the same FFT grids, from its density;
+        the second-order difference at its cutoff."""
+        from mdapy.calculators._dft import scf
+
+        more = dict(options)
+        more.update(
+            stress=False, state=None, grid=tuple(r["grid"]),
+            smooth_grid=tuple(r["smooth_grid"]), start_density=r["density"],
+            start_becsum=r.get("becsum"),
+        )  # fmt: skip
+        energies = [float(r["energy"])]
+        for step in (0.05, 0.10):
+            factor = math.exp(-step)
+            more["density_cutoff"] = options["density_cutoff"] * factor
+            lower = scf.run(
+                cell / BOHR, fractional, kinds, pseudos, self.encut * factor / HARTREE, **more
+            )  # fmt: skip
+            if not lower["converged"]:
+                raise CalculationFailed(
+                    "the field at a lower cutoff for the basis correction did not converge"
+                )
+            energies.append(float(lower["energy"]))
+        return (3 * energies[0] - 4 * energies[1] + energies[2]) / (2 * 0.05) * HARTREE
 
     def __hirshfeld(self, r, cell, fractional, kinds, pseudos, ecutrho):
         """Hirshfeld's charges (and moments) of the field r into last, and

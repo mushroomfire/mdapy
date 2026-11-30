@@ -16,6 +16,7 @@ from mdapy.properties._electronic import (
     ElectronicStructure,
     OrbitalPopulations,
     ProjectedDOS,
+    UnfoldedBandStructure,
     VolumetricField,
     electronic_structure,
 )
@@ -26,6 +27,7 @@ __all__ = [
     "ElectronicStructure",
     "OrbitalPopulations",
     "ProjectedDOS",
+    "UnfoldedBandStructure",
     "VolumetricField",
     "electronic_structure",
 ]

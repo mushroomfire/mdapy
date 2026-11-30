@@ -104,6 +104,67 @@ class ElectronicDOS:
 
 
 @dataclass(frozen=True)
+class UnfoldedBandStructure(Result):
+    """The energies of the electrons of a supercell along a path through the
+    Brillouin zone of a primitive cell, each with its spectral weight there.
+
+    Attributes
+    ----------
+    k : numpy.ndarray
+        (P, 3) float64 wave vectors in units of the reciprocal lattice vectors
+        of the primitive cell.
+    distances : numpy.ndarray
+        (P,) float64 distance of each wave vector along the path, in 1/Å.
+    energies : numpy.ndarray
+        (S, P, B) float64 energies of the supercell in eV relative to
+        ``fermi``, ascending at each wave vector; S = 2 with spin.
+    weights : numpy.ndarray
+        (S, P, B) float64 the spectral weight of each state at the wave
+        vector, from 0 to 1: the part of it with the translational symmetry
+        of the primitive cell at that wave vector.
+    fermi : float64
+        The Fermi level of the self-consistent field in eV.
+    labels : tuple of (float64, str)
+        The distance and the label of each special point.
+    """
+
+    k: np.ndarray
+    distances: np.ndarray
+    energies: np.ndarray
+    weights: np.ndarray
+    fermi: float
+    labels: tuple[tuple[float, str], ...]
+
+    def spectral(self, energies: ArrayLike, sigma: float = 0.05) -> np.ndarray:
+        """The spectral function: the weight of the states near each energy at
+        each wave vector.
+
+        Parameters
+        ----------
+        energies : array_like of float64
+            (F,) energies in eV relative to the Fermi level.
+        sigma : float64, optional
+            Width in eV of a Gaussian for each state. Default 0.05.
+
+        Returns
+        -------
+        numpy.ndarray
+            (S, P, F) float64 weights per eV.
+
+        Raises
+        ------
+        InvalidParameter
+            For a sigma that is not positive.
+        """
+        if not sigma > 0:
+            raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        grid = np.asarray(energies, dtype=float).reshape(-1)
+        x = (grid[None, None, None, :] - self.energies[..., None]) / sigma
+        g = np.exp(-0.5 * x * x) / (sigma * math.sqrt(2 * math.pi))
+        return (self.weights[..., None] * g).sum(axis=2)
+
+
+@dataclass(frozen=True)
 class ProjectedDOS(Result):
     """The electronic density of states of the cell projected on the
     pseudo-orbitals of its atoms, made orthonormal as Löwdin did.
@@ -412,6 +473,106 @@ class ElectronicStructure:
             [index[int(atoms[a]), label] for a, label, _ in channels] for atoms in ops.atoms
         ])  # fmt: skip
         return ops.rotations, moved
+
+    def unfold(
+        self,
+        primitive: System,
+        path: str | Sequence[Sequence[tuple[str, ArrayLike]]],
+        *,
+        points: int = 51,
+        bands: int | None = None,
+    ) -> UnfoldedBandStructure:
+        """The bands of a supercell, such as an alloy or a crystal with a
+        defect, unfolded onto a path through the Brillouin zone of a primitive
+        cell: at each wave vector of the path every state of the supercell,
+        weighed by the part of it that has the translational symmetry of the
+        primitive cell at that wave vector.
+
+        Parameters
+        ----------
+        primitive : System
+            The primitive cell, whose lattice vectors the box of the system is
+            an integer combination of, such as ``primitive_cell`` of the
+            crystal without its defect.
+        path : str or sequence of sequences of (str, array_like)
+            As ``band_structure``, in the primitive cell: "auto", "sc",
+            "fcc", "bcc" or "hexagonal", or the sections of a path in units
+            of its reciprocal lattice vectors.
+        points : int32, optional
+            Number of wave vectors on each line, its ends included.
+            Default 51.
+        bands : int32, optional
+            Number of bands of the supercell, from the lowest. Default that of
+            the self-consistent field.
+
+        Returns
+        -------
+        UnfoldedBandStructure
+            The wave vectors, their distances, the energies of the supercell
+            relative to the Fermi level, their spectral weights, the Fermi
+            level and the labels of the special points.
+
+        Raises
+        ------
+        ImportError
+            For path "auto" without seekpath.
+        InvalidParameter
+            For a box that is not a supercell of the primitive cell, a path as
+            ``band_structure`` refuses it, fewer than 2 points or bands that
+            are not positive.
+        CalculationFailed
+            If a band does not converge.
+        """
+        cell = self.system.box.matrix
+        base = primitive.box.matrix
+        matrix = cell @ np.linalg.inv(base)
+        whole = np.round(matrix)
+        if (
+            not np.allclose(matrix, whole, atol=1e-5)
+            or round(abs(np.linalg.det(whole))) < 1
+        ):
+            raise InvalidParameter("the box is not a supercell of the primitive cell")
+        if path == "auto":
+            sections = _paths.auto_path(primitive, _kinds(primitive))
+        elif isinstance(path, str):
+            sections = _paths.standard_path(
+                base, primitive_cell(primitive).box.matrix, path
+            )
+        else:
+            sections = _paths.given_path(path)
+        reciprocal = 2 * math.pi * np.linalg.inv(base).T
+        k, distances, labels, _ = _paths.sample(sections, points, reciprocal)
+        # the wave vectors in units of the reciprocal vectors of the supercell
+        kpoints = k @ whole.T
+        inverse = np.linalg.inv(whole)
+        count = self.bands if bands is None else int(bands)
+        if count < 1:
+            raise InvalidParameter(f"bands must be at least 1, not {bands!r}")
+        weights = np.zeros((self.spins, len(k), count))
+
+        def on_pass(first: int, state) -> None:
+            for j in range(first, len(k)):
+                for s in range(self.spins):
+                    try:
+                        miller, psi = state.bands(s, j - first)
+                    except ValueError:  # the wave vectors of the next pass
+                        return
+                    weights[s, j] = _unfolded(
+                        psi[:count], miller, kpoints[j], k[j], inverse
+                    )
+
+        e = (
+            self.__calculator._bands(self.__fixed, kpoints, count, on_pass=on_pass)
+            - self.fermi
+        )
+        return UnfoldedBandStructure(
+            k=k,
+            distances=distances,
+            energies=e,
+            weights=_degenerate_mean(e, weights),
+            fermi=self.fermi,
+            labels=labels,
+        )
 
     def projected_dos(
         self,
@@ -729,6 +890,25 @@ def _degenerate_mean(energies: np.ndarray, values: np.ndarray) -> np.ndarray:
                 if last - first > 1:
                     out[s, k, first:last] = out[s, k, first:last].mean(axis=0)
     return out
+
+
+def _unfolded(
+    psi: np.ndarray,
+    miller: np.ndarray,
+    kpoint: np.ndarray,
+    k: np.ndarray,
+    inverse: np.ndarray,
+) -> np.ndarray:
+    """(B,) the spectral weights at the wave vector k of the primitive cell
+    (fractions of its reciprocal vectors) of the bands psi (B, n) of a
+    supercell at kpoint (fractions of its own), on the plane waves of Miller
+    indices miller (n, 3): of each band the share of |c|^2 on the plane waves
+    kpoint + G that differ from k by a reciprocal vector of the primitive cell,
+    inverse the inverse of the integer matrix of the supercell, M^-1."""
+    q = (np.asarray(miller, dtype=float) + kpoint) @ inverse.T - k
+    keep = (np.abs(q - np.round(q)) < 1e-6).all(axis=1)
+    squared = np.abs(psi) ** 2
+    return squared[:, keep].sum(axis=1) / squared.sum(axis=1)
 
 
 def _channels(kinds, pseudos) -> tuple[list, np.ndarray]:

@@ -11424,6 +11424,11 @@ equilibrium area stays above that of the relaxed sheet: with this model up to so
 <td>tuple of <code>System</code></td>
 <td>the relaxed cell at each area</td>
 </tr>
+<tr>
+<td><code>electronic_free_energies</code></td>
+<td>(A, T) float64 or <code>None</code></td>
+<td>with <code>electrons</code>, the free energy per atom of the excited electrons at each area and temperature in eV</td>
+</tr>
 </tbody>
 </table>
 <p>The free energy is fitted, at each temperature <span class="arithmatex">\(T\)</span>, by a cubic polynomial in

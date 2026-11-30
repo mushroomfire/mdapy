@@ -8073,6 +8073,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11109,6 +11126,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11173,7 +11207,8 @@
 <h1 id="quasi-harmonic-approximation">Quasi-harmonic approximation<a class="headerlink" href="#quasi-harmonic-approximation" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.properties.thermodynamics.quasi_harmonic(system, calculator, temperatures, *,
 volumes=None, pressures=None, pressure=0.0, supercell=None, mesh=20,
-displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None)</code> gives the thermal expansion, bulk modulus,
+displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None,
+electrons=False)</code> gives the thermal expansion, bulk modulus,
 heat capacity and Gibbs energy of a crystal at finite temperature from its
 <a href="../phonons/">phonons</a> at several volumes.</p>
 <!-- skip-test -->
@@ -11333,6 +11368,13 @@ default nine volumes it is good to about 1 %.</p>
 <td></td>
 <td>use the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>, in the phonons, as in <a href="../phonons/"><code>phonons</code></a>: <code>True</code>, <code>False</code>, or by default whenever spglib is installed</td>
 </tr>
+<tr>
+<td><code>electrons</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>also the electrons excited across the Fermi level at each volume, from the density of states of each relaxed cell (<a href="#electrons">below</a>); needs the calculator <a href="../../potentials/dft/"><code>DFT</code></a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
@@ -11419,12 +11461,38 @@ default nine volumes it is good to about 1 %.</p>
 <td></td>
 <td>the relaxed cell at each volume</td>
 </tr>
+<tr>
+<td><code>electronic_free_energies</code></td>
+<td>(V, T) float64 or <code>None</code></td>
+<td>eV</td>
+<td>with <code>electrons</code>, the free energy of the excited electrons at each volume and temperature</td>
+</tr>
 </tbody>
 </table>
+<h3 id="electrons">Electrons<a class="headerlink" href="#electrons" title="Permanent link">&para;</a></h3>
+<p>In a metal, the electrons excited across the Fermi level add to the free energy, the
+entropy and the heat capacity, and through the change of their free energy with the
+volume to the expansion; most in transition metals, whose d bands put many states at the
+Fermi level. With <code>electrons=True</code> and the calculator <code>DFT</code>, each relaxed cell also gives
+the <a href="../electronic-structure/#results">thermal properties of its electrons</a>, at the
+density of states of its self-consistent field:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">quasi_harmonic</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">dft</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1501</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                        <span class="n">supercell</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">electrons</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">result</span><span class="o">.</span><span class="n">electronic_free_energies</span>  <span class="c1"># eV per atom at each volume and temperature</span>
+</code></pre></div>
+<p>The static energies are the free energies of the calculator's smearing, which already
+hold some of the electrons' at a temperature near its width: take the smearing of
+Marzari and Vanderbilt or of Methfessel and Paxton, whose free energy is close to the
+energy at 0 K, and not that of Fermi and Dirac or of Gauss.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>quasi_harmonic</code> raises <code>InvalidParameter</code> for a box neither periodic in
 every direction nor that of a sheet, a negative temperature,
-both volumes and pressures, fewer than five of them, a relaxation that does
+both volumes and pressures, fewer than five of them, <code>electrons</code> with another
+calculator than <code>DFT</code>, a relaxation that does
 not converge within <code>max_steps</code>, imaginary frequencies at a volume, and an
 equilibrium volume outside the volumes, as well as for the errors of
 <a href="../phonons/"><code>phonons</code></a>. It also raises it, before the phonons of the grid,
@@ -11486,19 +11554,19 @@ volume, which the default volumes reach: give it volumes up to 1.07.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>At each temperature <span class="arithmatex">\(T\)</span>, the free energy</p>
 <div class="arithmatex">\[
-F(V, T) = E(V) + F_\mathrm{vib}(V, T) + PV,
+F(V, T) = E(V) + F_\mathrm{vib}(V, T) + F_\mathrm{el}(V, T) + PV,
 \]</div>
 <p>with <span class="arithmatex">\(E\)</span> the static energy, <span class="arithmatex">\(F_\mathrm{vib}\)</span> the harmonic free energy
-of the vibrations at volume <span class="arithmatex">\(V\)</span> and <span class="arithmatex">\(P\)</span> the pressure (<code>pressure</code>), is fit by the third-order Birch–Murnaghan
+of the vibrations at volume <span class="arithmatex">\(V\)</span>, <span class="arithmatex">\(F_\mathrm{el}\)</span> that of the electrons with <code>electrons</code>
+(else 0) and <span class="arithmatex">\(P\)</span> the pressure (<code>pressure</code>), is fit by the third-order Birch–Murnaghan
 form, a cubic polynomial in <span class="arithmatex">\(V^{-2/3}\)</span>, by least squares. Its minimum is the
 equilibrium volume <span class="arithmatex">\(V(T)\)</span> and the Gibbs energy <span class="arithmatex">\(G = F(V(T), T)\)</span>, its
 curvature there the bulk modulus <span class="arithmatex">\(B_T = V\,\partial^2F/\partial V^2\)</span>. The
-entropy <span class="arithmatex">\(S_\mathrm{vib}\)</span> and the heat capacity <span class="arithmatex">\(C_V\)</span> of the vibrations,
-fit alike, give at <span class="arithmatex">\(V(T)\)</span> the entropy <span class="arithmatex">\(S\)</span>, the volumetric thermal expansion
-<span class="arithmatex">\(\alpha\)</span> and the heat capacity at constant pressure <span class="arithmatex">\(C_P\)</span>:</p>
+entropy <span class="arithmatex">\(S = S_\mathrm{vib} + S_\mathrm{el}\)</span> and the heat capacity <span class="arithmatex">\(C_V\)</span> of the
+vibrations and the electrons, fit alike, give at <span class="arithmatex">\(V(T)\)</span> the entropy, the volumetric
+thermal expansion <span class="arithmatex">\(\alpha\)</span> and the heat capacity at constant pressure <span class="arithmatex">\(C_P\)</span>:</p>
 <div class="arithmatex">\[
-S = S_\mathrm{vib}, \qquad
-\alpha = \frac{1}{B_T}\left(\frac{\partial S_\mathrm{vib}}{\partial V}\right)_T, \qquad
+\alpha = \frac{1}{B_T}\left(\frac{\partial S}{\partial V}\right)_T, \qquad
 C_P = C_V + T V B_T \alpha^2.
 \]</div>
 

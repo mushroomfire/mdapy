@@ -11631,7 +11631,7 @@
 
 
 <a href="#mdapy.properties.thermodynamics.quasi_harmonic" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">quasi_harmonic</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">volumes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pressures</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">0.0001</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">quasi_harmonic</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">volumes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pressures</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">0.0001</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">electrons</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -11871,6 +11871,25 @@ GPa. Default 1e-4.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>electrons</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also the electrons excited across the Fermi level, at the density of
+states of each relaxed cell, as <code>ElectronicStructure.thermal</code>
+gives them: their free energy, entropy and heat capacity. Needs the
+calculator <code>DFT</code>. Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -11928,7 +11947,8 @@ the area, the area modulus and the thermal expansion of the area.</p>
               <div class="doc-md-description">
                 <p>For a box neither periodic in every direction nor that of a sheet, a
 negative temperature, both volumes and pressures, fewer than five of
-them, a relaxation that does not converge, a pair of atoms that
+them, <code>electrons</code> with another calculator than <code>DFT</code>, a
+relaxation that does not converge, a pair of atoms that
 reaches the cutoff of the calculator between the volumes, imaginary
 frequencies at a volume, or an equilibrium volume outside the
 volumes.</p>
@@ -11956,7 +11976,7 @@ volumes.</p>
   </span>
 
 <a href="#mdapy.properties.thermodynamics.QuasiHarmonicResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">QuasiHarmonicResult</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">gibbs_energy</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">bulk_modulus</span><span class="p">,</span> <span class="n">thermal_expansion</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">volumes</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">free_energies</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="p">())</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">QuasiHarmonicResult</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">gibbs_energy</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">bulk_modulus</span><span class="p">,</span> <span class="n">thermal_expansion</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">volumes</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">free_energies</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="p">(),</span> <span class="n">electronic_free_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -12025,7 +12045,8 @@ approximation, per atom.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T,) float64 Gibbs energy in eV: the static energy, the free energy of the
-vibrations and the pressure times the volume.</p>
+vibrations, with <code>electrons</code> that of the electrons, and the pressure
+times the volume.</p>
               </div>
             </td>
           </tr>
@@ -12118,6 +12139,18 @@ in eV.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.QuasiHarmonicResult.electronic_free_energies">electronic_free_energies</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>electrons</code>, (V, T) float64 free energy of the electrons excited
+across the Fermi level at each volume and temperature in eV.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -12163,7 +12196,7 @@ in eV.</p>
   </span>
 
 <a href="#mdapy.properties.thermodynamics.SheetQuasiHarmonicResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SheetQuasiHarmonicResult</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">gibbs_energy</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">area_modulus</span><span class="p">,</span> <span class="n">thermal_expansion</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">areas</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">free_energies</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="p">())</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SheetQuasiHarmonicResult</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">gibbs_energy</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">area_modulus</span><span class="p">,</span> <span class="n">thermal_expansion</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">areas</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">free_energies</span><span class="p">,</span> <span class="n">cells</span><span class="o">=</span><span class="p">(),</span> <span class="n">electronic_free_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -12232,7 +12265,8 @@ approximation, per atom.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T,) float64 Gibbs energy in eV: the static energy, the free energy of the
-vibrations and the pressure times the area.</p>
+vibrations, with <code>electrons</code> that of the electrons, and the pressure
+times the area.</p>
               </div>
             </td>
           </tr>
@@ -12322,6 +12356,18 @@ in eV.</p>
             <td>
               <div class="doc-md-description">
                 <p>The relaxed cell at each area.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.SheetQuasiHarmonicResult.electronic_free_energies">electronic_free_energies</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>electrons</code>, (A, T) float64 free energy of the electrons excited
+across the Fermi level at each area and temperature in eV.</p>
               </div>
             </td>
           </tr>

@@ -11954,6 +11954,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.thermal(temperatures)</code>: the free energy, energy, entropy and heat
+  capacity of the electrons excited across the Fermi level, per atom, with their chemical
+  potential, at the density of states of the self-consistent field by the linear
+  tetrahedron method on a mesh of 0.05 1/Å; and <code>quasi_harmonic(..., electrons=True)</code>
+  with <code>DFT</code>, which adds them at each volume (<code>electronic_free_energies</code>). Aluminium from
+  750 to 3000 K agrees with self-consistent fields of Fermi–Dirac occupations to 0.3 %.</li>
 <li><code>DFT(constrain_moments=...)</code>: the moment of each atom held at its value in <code>magmoms</code>, in
   spheres whose weights fall smoothly to their outer radius, Quantum ESPRESSO's rule for
   the radii; <code>"exact"</code> (and <code>True</code>) to 1e-4 Bohr magneton by multipliers found run by run,

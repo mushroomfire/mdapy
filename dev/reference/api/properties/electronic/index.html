@@ -10191,6 +10191,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.thermal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thermal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -11473,6 +11484,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.thermal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thermal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -11762,7 +11784,7 @@ of several processes, or a system it does not take.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -11990,7 +12012,7 @@ not positive.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12156,7 +12178,7 @@ that are not positive.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12340,7 +12362,7 @@ are not positive.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12508,7 +12530,7 @@ sigma or bands that are not positive.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -12582,7 +12604,7 @@ each, and the spilling of the occupied states.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -13089,11 +13111,142 @@ sigma or bands that are not positive.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>CalculationFailed</code>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>If a band does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.thermal" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">thermal</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.thermal" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Thermodynamic properties of the electrons excited across the Fermi
+level, at the density of states of the self-consistent field, which
+the temperature does not change, by the linear tetrahedron method.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperatures in K, not negative.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of
+a mesh through Γ, as in <code>dos</code>. Default the fewest that leave at
+most 0.05 1/Å between neighbours along each.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="mdapy.properties._electronic.ElectronicThermalProperties">ElectronicThermalProperties</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Per atom, at each temperature: the free energy, the energy, the
+entropy and the heat capacity of the excitations, and the
+chemical potential that keeps the number of electrons.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a negative temperature or a mesh that is not one or three
+positive integers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge, or if the bands do not reach 20 kT
+above the chemical potential at the highest temperature.</p>
               </div>
             </td>
           </tr>

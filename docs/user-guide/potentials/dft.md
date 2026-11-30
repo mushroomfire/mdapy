@@ -89,6 +89,7 @@ an error that says what to install.
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap |
+| `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
 | `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | Whose kernels run on the GPU. `"mdapy"`: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. `"vendor"`: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `dft`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; `last["provenance"]` keeps which one ran |
 | `comm` | mpi4py communicator | `None` | | processes that compute each configuration together, one GPU each, sharing its k-points and spins; every process calls `compute` with the same system and gets the whole result; without `gpu` each takes the GPU of its rank on its machine |
@@ -457,8 +458,10 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   self-consistent. Their mean, which only the FFT grid leaves, is taken out
   and kept in `last["net_force"]`.
 - **The virial** is the derivative of the energy under a strain that keeps the
-  Miller indices of the plane waves. It lacks the Pulay stress of an
-  incomplete basis: test the cutoff, as with VASP, by the change of the stress.
+  Miller indices of the plane waves, as Quantum ESPRESSO's and VASP's stresses are.
+  Energies at a fixed cutoff, as the labels of different volumes are, take more plane
+  waves in a larger cell, and their derivative differs from it by the Pulay stress of
+  the incomplete basis ([below](#the-pulay-stress)).
 
 The constructor raises `InvalidParameter` for a cutoff, width, tolerance or
 mesh that is not positive, an unknown smearing, or a folder that does not
@@ -468,6 +471,44 @@ atom of the wrong number; `ValueError` for a Hubbard orbital that is not in
 the file or a Hubbard element with an ultrasoft or PAW pseudopotential; `MissingProperty` without an `element` column;
 and [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
 when the self-consistent field does not converge, with its last energies.
+
+### The Pulay stress
+
+A strained cell keeps the plane waves of its sphere in the derivative that gives the
+virial. At a fixed cutoff a cell under a strain ε holds instead the plane waves of a
+cutoff strained alike: an expansion lets more in, and the energy falls with them. The
+pressure of energies at a fixed cutoff, −dE/dV over volumes computed alike, is
+therefore that of the virial less
+
+$$
+\frac{2}{3V}\frac{\partial E}{\partial \ln E_\text{cut}},
+$$
+
+the Pulay stress of the incomplete basis
+([Francis and Payne (1990)](../../reference/references.md#francis1990)), with $V$ the volume
+and $E_\text{cut}$ `encut`; it vanishes as the cutoff converges, and the energy falls
+with the cutoff, so a virial without it is too low, and cells relaxed with it too
+small. With `basis_correction=True` each computation with the virial runs two more
+fields, at cutoffs of the plane waves and the density lower by $e^{-0.05}$ and
+$e^{-0.1}$ from its density on the same grids, takes the derivative of the three
+energies and adds $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ to the
+diagonal of the virial. It depends little on the structure: for a set of labels,
+estimate it once and give it as a number, in eV per atom, which costs nothing more:
+
+<!-- skip-test -->
+```python
+dft = DFT(250.0, basis_correction=True)
+dft.compute(cell, ("energy", "forces", "virial"))
+derivative = dft.last["basis_derivative"]  # eV per atom
+labels = DFT(250.0, basis_correction=derivative)  # the same correction, no more fields
+```
+
+`last["basis_correction"]` holds the (3, 3) virial added, in eV. Silicon at 250 eV,
+well below the cutoff its PseudoDojo pseudopotential wants, has a Pulay stress of
+0.7 GPa: the pressure of its energies at that cutoff over nine volumes, which equal
+those of Quantum ESPRESSO to 1e-6 eV, is 2.07 GPa; the virial gives 1.34 GPa without
+the correction and 2.15 GPa with it. Forces need no correction: the plane
+waves do not move with the atoms.
 
 ## When the self-consistent field does not converge
 

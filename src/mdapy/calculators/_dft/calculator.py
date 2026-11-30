@@ -207,6 +207,13 @@ class DFT(Calculator):
         moment of each atom is integrated. Default none: half the shortest
         distance between two atoms of the cell, their periodic images
         included, the same for all atoms, so that the spheres do not overlap.
+    basis_correction : bool or float64, optional
+        Add to the virial the Pulay stress of the incomplete basis, -2/3 of
+        dE/dln(encut) on its diagonal, so that it is that of energies at a
+        fixed cutoff: True estimates the derivative at each computation from
+        two more fields at cutoffs lower by e^-0.05 and e^-0.1; a number
+        gives it in eV per atom, such as ``last["basis_derivative"]`` of an
+        earlier computation. Default False.
     precision : str, optional
         ``"double"``, or ``"mixed"``: the first steps of the self-consistent
         field in single precision, the last in double, for GPUs of little
@@ -258,7 +265,9 @@ class DFT(Calculator):
         the magnetization density, spin up minus spin down of the density on
         the grid, integrated within a sphere of ``moment_radius`` around each
         atom, in the order of the atoms) and ``moment_radius`` (Å, the radius
-        used), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
+        used), with ``basis_correction`` and the virial ``basis_derivative``
+        (eV per atom, dE/dln(encut)) and ``basis_correction`` ((3, 3) float64
+        eV, the Pulay stress added to the virial), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
         (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
         2l + 1) float64, a spin channel each), ``net_force`` (eV/Å, taken out
         of the forces), ``kpoints`` (the mesh), ``grid`` (the FFT grid),
@@ -323,6 +332,7 @@ class DFT(Calculator):
         restart: bool | str = False,
         symmetry: bool | None = None,
         moment_radius: float | None = None,
+        basis_correction: bool | float = False,
         precision: str = "double",
         kernels: str = "mdapy",
         comm: Any = None,
@@ -401,6 +411,18 @@ class DFT(Calculator):
         if moment_radius is not None and not moment_radius > 0:
             raise InvalidParameter("moment_radius must be positive")
         self.moment_radius = None if moment_radius is None else float(moment_radius)
+        if not isinstance(basis_correction, bool) and not (
+            isinstance(basis_correction, (int, float))
+            and math.isfinite(basis_correction)
+        ):
+            raise InvalidParameter(
+                f"basis_correction must be True, False or a number, not {basis_correction!r}"
+            )
+        self.basis_correction = (
+            basis_correction
+            if isinstance(basis_correction, bool)
+            else float(basis_correction)
+        )
         if precision not in ("double", "mixed", "auto"):
             raise InvalidParameter("precision must be 'double', 'mixed' or 'auto'")
         self.precision = precision
@@ -561,6 +583,7 @@ class DFT(Calculator):
             if self.symmetry is None
             else bool(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
+            "basis_correction": self.basis_correction,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
         }
@@ -780,8 +803,21 @@ class DFT(Calculator):
         energy = float(r["energy"]) * HARTREE
         forces = r["forces"] * HARTREE / BOHR
         virial = None
+        basis = None
         if stress:
             virial = -r["strain_derivative"] * HARTREE
+            if self.basis_correction is not False:
+                # the Pulay stress: at a fixed cutoff a strained cell has the
+                # plane waves of a cutoff strained alike, dln(cutoff) = -2/3
+                # dln(V), which the derivative at fixed Miller indices lacks
+                if self.basis_correction is True:
+                    derivative = self.__basis_derivative(
+                        r, cell, fractional, kinds, pseudos, options
+                    )
+                else:
+                    derivative = self.basis_correction * len(system)
+                basis = (derivative / len(system), -2.0 / 3.0 * derivative * np.eye(3))
+                virial = virial + basis[1]
         if writer.on:
             largest = float(np.linalg.norm(forces, axis=1).max())
             summary = (
@@ -852,6 +888,8 @@ class DFT(Calculator):
             "fermi": float(r["fermi"]) * HARTREE,
             "symmetric": int(r["operations"]) > 1,
         }
+        if basis is not None:
+            self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
@@ -891,6 +929,33 @@ class DFT(Calculator):
             volume=system.box.volume,
             info={"dft": record},
         )
+
+    def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:
+        """dE/dln(encut) in eV of the field r: from its free energy and those
+        of two more fields at cutoffs of the plane waves and of the density
+        lower by e^-0.05 and e^-0.1, on the same FFT grids, from its density;
+        the second-order difference at its cutoff."""
+        from mdapy.calculators._dft import scf
+
+        more = dict(options)
+        more.update(
+            stress=False, state=None, grid=tuple(r["grid"]),
+            smooth_grid=tuple(r["smooth_grid"]), start_density=r["density"],
+            start_becsum=r.get("becsum"),
+        )  # fmt: skip
+        energies = [float(r["energy"])]
+        for step in (0.05, 0.10):
+            factor = math.exp(-step)
+            more["density_cutoff"] = options["density_cutoff"] * factor
+            lower = scf.run(
+                cell / BOHR, fractional, kinds, pseudos, self.encut * factor / HARTREE, **more
+            )  # fmt: skip
+            if not lower["converged"]:
+                raise CalculationFailed(
+                    "the field at a lower cutoff for the basis correction did not converge"
+                )
+            energies.append(float(lower["energy"]))
+        return (3 * energies[0] - 4 * energies[1] + energies[2]) / (2 * 0.05) * HARTREE
 
     def _fixed_density(self, system: System) -> dict[str, Any]:
         """The self-consistent state of a system, for the bands at its

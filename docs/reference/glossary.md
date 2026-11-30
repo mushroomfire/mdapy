@@ -92,6 +92,7 @@ one name everywhere.
 | structure descriptor | The mean of the descriptors of the atoms of a frame, one point per frame. |
 | farthest point sampling | Choosing points one by one, each the farthest from those chosen before. |
 | label | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |
+| Pulay stress | of plane waves at a fixed cutoff: the stress the incomplete basis adds to the derivative of energies at a fixed cutoff with respect to strain, beyond that at fixed Miller indices, (2/3V) ∂E/∂ln E_cut on the diagonal; `DFT(basis_correction=...)` |
 | parameters of a computation | Every parameter a computation of DFT took, its defaults and `"auto"` resolved, with the SHA-256 of its pseudopotentials: `DFT.last["parameters"]`, kept with each label in `info["dft"]`. |
 | parity plot | The predictions of a model against the labels, one point each; on the diagonal where they agree. |
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |

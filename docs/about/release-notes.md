@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
+  −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
+  energies at a fixed cutoff, as labels of several volumes are: estimated at each
+  computation from two more fields at lower cutoffs (`True`), or given in eV per atom
+  from an earlier `last["basis_derivative"]`. See
+  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
 - `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
   field of a crystal by `DFT` once, then the energies of the electrons at any wave
   vectors in its potential (`energies`), band structures along the paths of the phonons

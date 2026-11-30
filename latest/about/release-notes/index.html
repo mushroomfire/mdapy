@@ -10100,6 +10100,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#221" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#220" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10690,6 +10701,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#221" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#220" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11146,6 +11168,15 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
+<h2 id="221">2.2.1<a class="headerlink" href="#221" title="Permanent link">&para;</a></h2>
+<p>A fix of 2.2.0:</p>
+<ul>
+<li>LAMMPS data files: the element of each atom type follows its line of <code>Masses</code> by the
+  type the line names, not by its place in the section. Lines in another order than the
+  types, which LAMMPS's <code>read_data</code> takes, gave the atoms the elements of other types
+  (<code>2 1.008 # H</code> before <code>1 15.9994 # O</code> made type 1 H); the masses were right
+  (<a href="https://github.com/mushroomfire/mdapy/issues/163">#163</a>).</li>
+</ul>
 <h2 id="220">2.2.0<a class="headerlink" href="#220" title="Permanent link">&para;</a></h2>
 <p>MDAPY 2.2: its own molecular dynamics engine, on the processor and on NVIDIA GPUs, made
 for materials and machine-learned potentials, with the controls of mechanical and thermal

@@ -6098,6 +6098,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#moments-held-by-a-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moments held by a constraint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11348,6 +11359,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#moments-held-by-a-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moments held by a constraint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11618,7 +11640,21 @@ an error that says what to install.</p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap</td>
+<td>with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with <code>constrain_moments</code>, the outer radius of the spheres of the constraint</td>
+</tr>
+<tr>
+<td><code>constrain_moments</code></td>
+<td>bool or str</td>
+<td><code>False</code></td>
+<td><code>True</code>, <code>"exact"</code>, <code>"penalty"</code></td>
+<td>with <code>magmoms</code>, hold the moment of each atom, that of a sphere around it, at its value in <code>magmoms</code>: <code>True</code> or <code>"exact"</code> to 1e-4 Bohr magneton, <code>"penalty"</code> by the energy <code>constraint_strength</code> (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's <code>constrained_magnetization = "atomic"</code> (<a href="#moments-held-by-a-constraint">below</a>)</td>
+</tr>
+<tr>
+<td><code>constraint_strength</code></td>
+<td>float64</td>
+<td>1.0</td>
+<td>eV per Bohr magneton²</td>
+<td>λ, the strength of the constraint</td>
 </tr>
 <tr>
 <td><code>basis_correction</code></td>
@@ -11682,7 +11718,7 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
+<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>constrain_moments</code> <code>magnetic_moments</code> those of the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å, their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code> ((N,) float64 eV per Bohr magneton) and <code>constraint_steps</code> (<a href="#moments-held-by-a-constraint">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
 </tr>
 <tr>
 <td><code>log</code>, <code>start</code></td>
@@ -12379,6 +12415,49 @@ moments or none, tens of meV per atom too high. A computation from a ground stat
 <a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">])</span>
 <a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
+<h2 id="moments-held-by-a-constraint">Moments held by a constraint<a class="headerlink" href="#moments-held-by-a-constraint" title="Permanent link">&para;</a></h2>
+<p>With <code>constrain_moments</code>, the moment of each atom is held at its value in <code>magmoms</code>. The
+energy, the forces and the virial are those of the cell with those moments, a state the
+self-consistent field would leave without the hold: the energy of moments larger or
+smaller than the ground state's, as in the longitudinal fluctuations of a magnet heated
+toward its Curie point, or labels of moments, energies and forces for a model of both:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.6</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">):</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="n">m</span><span class="p">},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>    <span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"constraint_fields"</span><span class="p">])</span>
+</code></pre></div>
+<p>The moment of atom I is M<sub>I</sub> = Σ w(|r − τ<sub>I</sub>|) m(r) dV over the grid, m
+the magnetization density, w 1 within the inner radius of its sphere and 0 beyond the
+outer one, 1.2 times longer, between them a cubic of zero slope at both ends. By default
+the outer radius is 0.99 of half the distance from the atom's species to the nearest
+atom, periodic images included, as Quantum ESPRESSO takes it, so that no two spheres meet;
+<code>moment_radius</code> gives one for all atoms. The values are the moments of those spheres,
+which depend on their radii. The energy of the constraint,
+Σ μ0<sub>I</sub> (M<sub>I</sub> − m<sub>I</sub>) + λ (M<sub>I</sub> − m<sub>I</sub>)²
+with λ the <code>constraint_strength</code>, puts the field
+μ<sub>I</sub> = μ0<sub>I</sub> + 2λ (M<sub>I</sub> − m<sub>I</sub>) into the potential
+of each sphere, w μ<sub>I</sub> added to that of spin up and taken from that of spin down.</p>
+<ul>
+<li><code>True</code> or <code>"exact"</code>: the self-consistent field runs again from its last density, each
+  μ0<sub>I</sub> raised by 2λ (M<sub>I</sub> − m<sub>I</sub>), until every moment is
+  within 1e-4 Bohr magneton of its value; <code>last["constraint_steps"]</code> counts the runs. The
+  energy of the constraint is then below 1e-5 eV, and the energy that of the held state.
+  A larger λ reaches the values in fewer runs; after 50 the computation raises
+  <code>CalculationFailed</code>.</li>
+<li><code>"penalty"</code>: one self-consistent field with λ (M<sub>I</sub> − m<sub>I</sub>)² alone,
+  Quantum ESPRESSO's <code>constrained_magnetization = "atomic"</code> with its <code>lambda</code>. The moments
+  stop short of their values, the nearer the larger λ, and the energy holds that of the
+  constraint.</li>
+</ul>
+<p>In both, <code>last["constraint_fields"]</code> gives μ<sub>I</sub> in eV per Bohr magneton, minus
+the derivative of the energy by the value m<sub>I</sub>: the force on the moment, as
+the forces are on the atoms. The forces and the virial hold the terms of the spheres as
+they move with the atoms and strain with the cell. Along a relaxation or molecular
+dynamics give <code>moment_radius</code>: the default radius follows the shortest distance, and
+the forces do not count its change.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Its <a href="../../../performance/dft/">speed against Quantum ESPRESSO</a> on GPUs and processors is on
 its own page. The <a href="../dft-verification/">verification</a> adds the equations of state of 72 elements against
@@ -12455,6 +12534,18 @@ to 1e-5 eV; a slab of three layers of aluminium (111) with silicon on one side
 cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
 both sides of the water is flat, and the two vacuum levels differ by 4πp/A, the step of
 a layer of dipoles p per area A.</p>
+<p>With the constraint of the moments against <code>pw.x</code> with <code>constrained_magnetization =
+"atomic"</code> and the same <code>lambda</code> (<code>"penalty"</code>, with the linear edge of the weights of
+<code>pw.x</code> where MDAPY's are smooth): fcc nickel held at 5.4 Bohr magnetons, <code>pw.x</code>'s
+<code>starting_magnetization</code> times the valence, agrees in the radius of the spheres to 1e-4
+bohr, in the moment of the sphere to the 1e-4 Bohr magneton <code>pw.x</code> prints, in the energy
+of the constraint to 1e-7 hartree, in the energy without it, which is <code>pw.x</code>'s total, to
+1e-7 hartree, and in the magnetization to 1e-5 Bohr magneton. <code>pw.x</code> leaves the terms of
+the spheres out of the forces. In two atoms of bcc iron held at 1.3 and 3.1 Bohr magnetons,
+where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the derivative
+by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
+1e-7 hartree. With <code>"exact"</code>, the derivative of the energy by the value of a moment agrees
+with −μ to 2e-5 eV per Bohr magneton.</p>
 <p>What differs is Quantum ESPRESSO's own:</p>
 <ul>
 <li>Its Ewald sum is converged to about 1e-7 Ry.</li>

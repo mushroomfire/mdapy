@@ -11289,6 +11289,21 @@ occupied level.</p>
 <td><code>VolumetricField</code></td>
 <td>the electrostatic potential energy of an electron, eV</td>
 </tr>
+<tr>
+<td><code>projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)</code></td>
+<td><code>ProjectedDOS</code></td>
+<td>the density of states projected on the pseudo-orbitals of the atoms</td>
+</tr>
+<tr>
+<td><code>populations()</code></td>
+<td><code>OrbitalPopulations</code></td>
+<td>the electrons of the pseudo-orbitals of the atoms, and with spin their moments</td>
+</tr>
+<tr>
+<td><code>unfold(primitive, path, *, points=51, bands=None)</code></td>
+<td><code>UnfoldedBandStructure</code></td>
+<td>the bands of a supercell unfolded onto a path of a primitive cell</td>
+</tr>
 </tbody>
 </table>
 <p><code>bands</code> is the number of bands from the lowest, by default that of the
@@ -11459,6 +11474,172 @@ self-consistent field, where the Hartree potential averages to zero over the cel
 </tr>
 </tbody>
 </table>
+<p><strong>Projections on the atoms.</strong> The states project on the pseudo-orbitals of the atoms
+that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
+as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
+ESPRESSO's <code>projwfc.x</code> makes them. <code>projected_dos</code> gives the density of states of each
+atom and pseudo-orbital, its m together, as <code>dos</code> gives the whole, and <code>populations</code>
+the electrons of each in the self-consistent field, and with spin its moment:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">))</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">})</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">populations</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">populations</span><span class="p">()</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">populations</span><span class="o">.</span><span class="n">channels</span>  <span class="c1"># ((0, '3S', 0), (0, '3P', 1), (0, '3D', 2), (0, '4S', 0))</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">populations</span><span class="o">.</span><span class="n">populations</span>  <span class="c1"># electrons: 1.98, 6.00, 6.84, 0.96</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">populations</span><span class="o">.</span><span class="n">moments</span>  <span class="c1"># μB: 0.00, 0.00, 2.41, -0.06</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">pdos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">projected_dos</span><span class="p">(</span><span class="n">energies</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1401</span><span class="p">),</span> <span class="n">bands</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">d</span> <span class="o">=</span> <span class="n">pdos</span><span class="o">.</span><span class="n">channels</span><span class="o">.</span><span class="n">index</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"3D"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">)):</span>  <span class="c1"># up, then down below</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">pdos</span><span class="o">.</span><span class="n">energies</span><span class="p">,</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">pdos</span><span class="o">.</span><span class="n">dos</span><span class="p">[</span><span class="n">s</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.6"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="n">style</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">pdos</span><span class="o">.</span><span class="n">energies</span><span class="p">,</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">pdos</span><span class="o">.</span><span class="n">projected</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">],</span> <span class="n">ls</span><span class="o">=</span><span class="n">style</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electronic-projected"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Projected density of states of iron" src="../images/electronic-projected.png" /></p>
+<p><em>The density of states of ferromagnetic iron, up above and down below, gray, and that of
+its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
+up states filled, its down states half empty, the 2.4 μB of the 3d.</em></p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>channels</code></td>
+<td>tuple of (int32, str, int32)</td>
+<td>the atom, the label of its pseudo-orbital and its l of each channel</td>
+</tr>
+<tr>
+<td><code>projected</code></td>
+<td>(S, C, F) float64</td>
+<td>of <code>ProjectedDOS</code>: the density of each channel, per eV</td>
+</tr>
+<tr>
+<td><code>dos</code>, <code>energies</code>, <code>fermi</code>, <code>mesh</code></td>
+<td></td>
+<td>of <code>ProjectedDOS</code>: as <code>ElectronicDOS</code></td>
+</tr>
+<tr>
+<td><code>populations</code></td>
+<td>(C,) float64</td>
+<td>of <code>OrbitalPopulations</code>: the electrons of each channel, both spins</td>
+</tr>
+<tr>
+<td><code>moments</code></td>
+<td>(C,) float64 or <code>None</code></td>
+<td>of <code>OrbitalPopulations</code>: with spin the electrons up less down of each channel, μB</td>
+</tr>
+<tr>
+<td><code>of_atoms()</code></td>
+<td>(N,) float64</td>
+<td>of <code>OrbitalPopulations</code>: the electrons of each atom</td>
+</tr>
+<tr>
+<td><code>spilling</code></td>
+<td>float64</td>
+<td>the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in <code>ProjectedDOS</code>, of the occupied states in <code>OrbitalPopulations</code></td>
+</tr>
+</tbody>
+</table>
+<p>The pseudo-orbitals span the states near the atoms; the states far above the Fermi
+level, and those between the atoms, spill out of them, so that the channels add up to
+the whole density less the spilling. The density of each channel with the tetrahedron
+method weighs each tetrahedron by the mean of the weights at its corners; the states of
+a degenerate set share their projections equally, which the eigensolver would split at
+random. With the symmetry of the field, one wave vector of each star is solved and the
+operations carry its projections to the atoms they move.</p>
+<p><strong>Unfolded bands.</strong> The bands of a supercell, of an alloy or a crystal with a defect,
+fold into its small Brillouin zone. <code>unfold</code> carries them back onto a path through the
+zone of the primitive cell: at each wave vector of that path every state of the
+supercell, with its spectral weight, the part of it that has the translational
+symmetry of the primitive cell at that wave vector:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">primitive</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">silicon</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">elements</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">cell</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">elements</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"C"</span>  <span class="c1"># one carbon atom among 16</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">elements</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">400.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">unfolded</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">unfold</span><span class="p">(</span><span class="n">primitive</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">31</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">a</span> <span class="o">=</span> <span class="n">unfolded</span><span class="o">.</span><span class="n">spectral</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">13.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mi">1801</span><span class="p">))</span>  <span class="c1"># (1, P, 1801) per eV</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">unfolded_bands</span><span class="p">(</span><span class="n">unfolded</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">13</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electronic-unfolded"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Unfolded bands of carbon in silicon" src="../images/electronic-unfolded.png" /></p>
+<p><em>The bands of 15 silicon atoms and one carbon atom unfolded onto the path of silicon's
+primitive cell, each state a dot of area proportional to its weight: along most of the
+path the bands of silicon, as on the first picture; near X, L and W the bands of
+silicon split, and faint states with little weight anywhere lie between them.</em></p>
+<p><code>primitive</code> is the primitive cell whose lattice vectors the box of the system is an
+integer combination of, here <code>primitive_cell</code> of the crystal without its defect;
+<code>path</code>, <code>points</code> and <code>bands</code> are those of <code>band_structure</code> in that cell. <code>bands</code>
+counts the bands of the supercell, a multiple of those of the primitive cell: 40 here
+for 16 atoms, the 32 occupied and 8 empty.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>k</code></td>
+<td>(P, 3) float64</td>
+<td>the wave vectors, in units of the reciprocal lattice vectors of the primitive cell</td>
+</tr>
+<tr>
+<td><code>distances</code></td>
+<td>(P,) float64</td>
+<td>their distance along the path in 1/Å</td>
+</tr>
+<tr>
+<td><code>energies</code></td>
+<td>(S, P, B) float64</td>
+<td>the energies of the supercell in eV relative to <code>fermi</code>, ascending at each wave vector</td>
+</tr>
+<tr>
+<td><code>weights</code></td>
+<td>(S, P, B) float64</td>
+<td>the spectral weight of each state, from 0 to 1</td>
+</tr>
+<tr>
+<td><code>fermi</code></td>
+<td>float64</td>
+<td>the Fermi level in eV</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>tuple of (float64, str)</td>
+<td>the distance and label of each special point</td>
+</tr>
+<tr>
+<td><code>spectral(energies, sigma=0.05)</code></td>
+<td>(S, P, F) float64</td>
+<td>the spectral function, the weights of the states with a Gaussian of width <code>sigma</code> eV each, per eV</td>
+</tr>
+</tbody>
+</table>
+<p>In a perfect crystal the weights are 0 or 1: each state of the supercell is a state
+of the primitive cell at one of the wave vectors that fold onto its own, and the
+weights of a state over those wave vectors add up to 1. A defect mixes them, and the
+weights spread. The states of a degenerate set share their weights equally.
+<code>plot.unfolded_bands(unfolded, ax=None, color=None, size=4.0)</code> draws each state of a
+weight above 1 % as a dot of area <code>size</code> times its weight in points², with spin up and
+down in two colors.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
 <code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
@@ -11468,7 +11649,11 @@ field does not converge. <code>energies</code>, <code>band_structure</code> and 
 that are not three numbers each, <code>band_structure</code> for a path as the phonons raise
 it, and <code>dos</code> for a mesh that is not one or three positive integers or a <code>sigma</code>
 that is not positive; all three raise <code>CalculationFailed</code> when a band does not
-converge. <code>magnetization</code> raises <code>InvalidParameter</code> for a field without spin.</p>
+converge. <code>magnetization</code> raises <code>InvalidParameter</code> for a field without spin;
+<code>projected_dos</code> raises what <code>dos</code> raises, and it and <code>populations</code> <code>CalculationFailed</code>
+when a band does not converge. <code>unfold</code> raises <code>InvalidParameter</code> for a box that is not
+a supercell of the primitive cell and what <code>band_structure</code> raises; <code>spectral</code> raises
+<code>InvalidParameter</code> for a <code>sigma</code> that is not positive.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
 <div class="arithmatex">\[
@@ -11485,6 +11670,20 @@ the energies at their corners, interpolated linearly inside
 correction of the latter). With <code>sigma</code>, each delta function is a Gaussian
 <span class="arithmatex">\(\exp(-(E - \varepsilon)^2/2\sigma^2)/(\sigma\sqrt{2\pi})\)</span>; Quantum ESPRESSO's
 <code>degauss</code> is <span class="arithmatex">\(\sqrt 2\,\sigma\)</span>.</p>
+<p>The spectral weight of a state <span class="arithmatex">\(\psi_{n\mathbf K} = \sum_{\mathbf G} c_n(\mathbf K +
+\mathbf G)\, e^{i(\mathbf K + \mathbf G)\cdot\mathbf r}\)</span> of the supercell at a wave
+vector <span class="arithmatex">\(\mathbf k\)</span> of the primitive cell that folds onto <span class="arithmatex">\(\mathbf K\)</span> is</p>
+<div class="arithmatex">\[
+P_{n\mathbf K}(\mathbf k) = \frac{\sum_{\mathbf g} |c_n(\mathbf k + \mathbf g)|^2}
+{\sum_{\mathbf G} |c_n(\mathbf K + \mathbf G)|^2},
+\]</div>
+<p>the sum above over the reciprocal lattice vectors <span class="arithmatex">\(\mathbf g\)</span> of the primitive cell,
+those of the plane waves of the state that are <span class="arithmatex">\(\mathbf k\)</span> plus one of them
+(<a href="../../../reference/references/#popescu2012">Popescu and Zunger (2012)</a>). With
+ultrasoft and PAW pseudopotentials the coefficients are those of the smooth part of
+the state. The spectral function is
+<span class="arithmatex">\(A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))\)</span>,
+each delta function a Gaussian of width <code>sigma</code>.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
 pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
@@ -11505,18 +11704,31 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   symmetry: the densities of MDAPY's sums on the same energies agree to the four
   digits <code>dos.x</code> writes, half a unit of the last at most, for silicon (6 × 6 × 6)
   and iron with spin (5 × 5 × 5).</li>
+<li><strong>Projections.</strong> <code>projwfc.x</code> after <code>pw.x</code> on the same k-points: the Löwdin charges
+  of each atom by l and the spilling of silicon, and of PAW iron with spin its charges
+  and polarizations by l, to the four digits it prints; the density of states of a
+  p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
+  of the field changes the projected densities of wurtzite SiC, whose operations move
+  its atoms, by less than 2e-5 against every k-point of the mesh solved.</li>
 <li><strong>Densities and potentials.</strong> <code>pp.x</code> after <code>pw.x</code> on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
   1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.</li>
+<li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
+  perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
+  primitive cell: each degenerate set weighs a whole number of states to 1e-6, those
+  states are the bands of the primitive cell to 0.05 eV (the two fields on meshes of
+  their own), and at the four wave vectors of the primitive cell that fold onto Γ of
+  the cubic cell the weights of each state add up to 1 to 1e-6.</li>
 </ul>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p>The DFT as on <a href="../../potentials/dft/">its page</a>; the paths
 (<a href="../../../reference/references/#setyawan2010">Setyawan and Curtarolo (2010)</a>,
 <a href="../../../reference/references/#hinuma2017">Hinuma et al. (2017)</a> for
-<code>"auto"</code> and fcc), and the tetrahedron method
+<code>"auto"</code> and fcc), the tetrahedron method
 (<a href="../../../reference/references/#lehmann1972">Lehmann and Taut (1972)</a>,
-<a href="../../../reference/references/#blochl1994">Blöchl et al. (1994)</a>).</p>
+<a href="../../../reference/references/#blochl1994">Blöchl et al. (1994)</a>), and for
+unfolded bands <a href="../../../reference/references/#popescu2012">Popescu and Zunger (2012)</a>.</p>
 </div>
 
 

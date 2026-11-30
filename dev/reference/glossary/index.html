@@ -11971,6 +11971,14 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>the energies of the electrons along a path through the Brillouin zone, in eV relative to the Fermi level, (S, P, B) with S the spins: <code>ElectronicBandStructure</code></td>
 </tr>
 <tr>
+<td>unfolded band structure</td>
+<td>the bands of a supercell, of an alloy or a crystal with a defect, carried back onto a path through the Brillouin zone of a primitive cell, each state with its spectral weight there, the part of it with the translational symmetry of the primitive cell at that wave vector, from 0 to 1: <code>UnfoldedBandStructure</code>, from <code>ElectronicStructure.unfold</code></td>
+</tr>
+<tr>
+<td>projected density of states, Löwdin populations</td>
+<td>the states projected on the pseudo-orbitals of the atoms made orthonormal as Löwdin did: the density of states of each atom and pseudo-orbital (<code>ProjectedDOS</code>), and the electrons and moments of each in the self-consistent field (<code>OrbitalPopulations</code>); the spilling is the part of the states outside them</td>
+</tr>
+<tr>
 <td><code>VolumetricField</code></td>
 <td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code> and <code>isosurface</code></td>
 </tr>

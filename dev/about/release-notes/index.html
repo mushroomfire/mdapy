@@ -11924,6 +11924,18 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.unfold(primitive, path)</code>: the bands of a supercell, of an alloy
+  or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
+  primitive cell, each state with its spectral weight, as an <code>UnfoldedBandStructure</code>
+  with its <code>spectral</code> function; <code>plot.unfolded_bands</code> draws them. A perfect crystal
+  unfolds onto the bands of its primitive cell. See
+  <a href="../../user-guide/properties/electronic-structure/#results">unfolded bands</a>.</li>
+<li><code>ElectronicStructure.projected_dos(...)</code> and <code>populations()</code>: the density of states of
+  each atom and pseudo-orbital, and the electrons and moments of each in the
+  self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
+  Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
+  the Löwdin charges and polarizations equal those of Quantum ESPRESSO's <code>projwfc.x</code>.
+  See <a href="../../user-guide/properties/electronic-structure/#results">projections on the atoms</a>.</li>
 <li><code>mdapy.properties.defects.activation_volume(initial, saddle, calculator)</code>: how a stress
   changes the barrier of a thermally activated event, from its initial state and its
   saddle point, such as those of <code>neb</code>: the change of the elastic dipole and, with the

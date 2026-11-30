@@ -875,6 +875,11 @@ Temperature effects on the universal equation of state of solids, *Phys. Rev. B*
 [doi:10.1103/PhysRevB.35.1945](https://doi.org/10.1103/PhysRevB.35.1945)
 { #vinet1987 }
 
+**Vineyard (1957).** G. H. Vineyard, Frequency factors and isotope effects in solid state
+rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
+[doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
+{ #vineyard1957 }
+
 **Voronoi (1908).** G. Voronoi, Nouvelles applications des paramètres
 continus à la théorie des formes quadratiques. Deuxième mémoire. Recherches
 sur les parallélloèdres primitifs, *J. Reine Angew. Math.* **134**, 198

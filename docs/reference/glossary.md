@@ -175,6 +175,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `atomic_virials` | per-atom virials, (N, 3, 3) (eV) |
 | `stress` | stress, (3, 3) (GPa), positive under tension: −`virial` / volume |
 | elastic constants | (6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy |
+| attempt frequency | of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): `VineyardResult.prefactor`, from `vineyard_rate`, whose `rate(temperature)` multiplies it by exp(−barrier / k_B T) |
 | elastic dipole | of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: `ElasticDipoleResult.dipole`, from `elastic_dipole` |
 | activation volume | of a thermally activated event, such as the jump of a vacancy: the tensor S ΔP of the compliance and the change of the elastic dipole from the initial state to the saddle point, (3, 3) (Å³), by whose product with a stress the barrier falls: `ActivationVolumeResult.volume`, from `activation_volume` |
 | relaxation volume | of a point defect, the change of volume of a crystal free of stress around it; the tensor S P of the compliance and the elastic dipole, (3, 3) (Å³): `ElasticDipoleResult.relaxation_volume` |

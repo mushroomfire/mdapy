@@ -2,6 +2,11 @@
 
 ## 2.3.0 (not released)
 
+- `StructureFactor(weight=...)`: each atom weighed by a column, a component or an
+  expression over the columns in the sums of the direct method; the magnetic moments of
+  the atoms give the magnetic structure factor, where a magnetic order scatters, such as
+  antiferromagnetic chromium at (100). See
+  [weighted by a property of the atoms](../user-guide/analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
 - `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
   field of a crystal by `DFT` once, then the energies of the electrons at any wave
   vectors in its potential (`energies`), band structures along the paths of the phonons

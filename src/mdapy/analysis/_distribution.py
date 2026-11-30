@@ -243,7 +243,9 @@ class StructureFactorResult(Result):
         (bins + 1,) float64 edges of the bins in 1/Å.
     s : numpy.ndarray
         (bins,) float64, the structure factor; with the direct method, averaged over
-        the vectors of each bin and NaN in bins without vectors.
+        the vectors of each bin and NaN in bins without vectors. With a weight,
+        the mean of |sum_j w_j exp(i q . r_j)|^2 / N, in the square of the
+        unit of the weight.
     vectors : numpy.ndarray or None
         (bins,) int64 number of vectors in each bin, one of each pair q, -q,
         with the direct method; None with the Debye method.
@@ -253,7 +255,7 @@ class StructureFactorResult(Result):
         the sum of S_aa and twice S_ab; empty without an element column.
     faber_ziman : dict
         (bins,) Faber-Ziman partial factor A_ab of each pair, keyed as
-        ``partial``.
+        ``partial``; empty with a weight.
     method : str
         ``"direct"`` or ``"debye"``.
     """
@@ -300,6 +302,11 @@ class StructureFactor:
     cutoff : float64, optional
         Largest distance of the Debye method in Å; default half the length
         of the longest lattice vector.
+    weight : str, optional
+        A column of one value per atom, a component or an expression over
+        the columns, that weighs each atom in the sums over the atoms, as its
+        magnetic moment gives the magnetic structure factor; direct method
+        only. Default none: each atom weighs 1.
     """
 
     def __init__(
@@ -309,6 +316,7 @@ class StructureFactor:
         *,
         method: str = "direct",
         cutoff: float | None = None,
+        weight: str | None = None,
     ):
         if not q_max > 0:
             raise InvalidParameter(f"q_max must be positive, not {q_max!r}")
@@ -321,10 +329,13 @@ class StructureFactor:
                 "cutoff must be positive and is used by the Debye method only, "
                 f"not {cutoff!r}"
             )
+        if weight is not None and method != "direct":
+            raise InvalidParameter("weight takes the direct method")
         self.q_max = float(q_max)
         self.bins = int(bins)
         self.method = method
         self.cutoff = None if cutoff is None else float(cutoff)
+        self.weight = weight
 
     def compute(
         self,
@@ -365,6 +376,13 @@ class StructureFactor:
         edges = np.linspace(0.0, self.q_max, bins + 1)
         q = 0.5 * (edges[1:] + edges[:-1])
         if self.method == "direct":
+            weight = None
+            if self.weight is not None:
+                weight = np.ascontiguousarray(system[self.weight], dtype=np.float64)
+                if weight.shape != (n,) or not np.isfinite(weight).all():
+                    raise InvalidParameter(
+                        f"weight {self.weight!r} must give one finite number per atom"
+                    )
             sums, vectors = _native.structure_factor(
                 np.ascontiguousarray(system["positions"]),
                 np.ascontiguousarray(system.box.matrix),
@@ -373,8 +391,9 @@ class StructureFactor:
                 self.q_max,
                 bins,
                 0,
-                progress,
-                _native_token(cancel),
+                weight=weight,
+                progress=progress,
+                cancel=_native_token(cancel),
             )
             with np.errstate(invalid="ignore", divide="ignore"):
                 s = sums.sum(axis=(0, 1)) / n / vectors if n else np.full(bins, np.nan)
@@ -412,9 +431,11 @@ class StructureFactor:
         if found is not None and n:
             for (a, b), value in pairs.items():
                 partial[names[a], names[b]] = value
-                faber_ziman[names[a], names[b]] = (
-                    value - (fractions[a] if a == b else 0.0)
-                ) / (fractions[a] * fractions[b]) + 1.0
+                # Faber and Ziman's normalization is that of atoms of weight 1
+                if self.weight is None:
+                    faber_ziman[names[a], names[b]] = (
+                        value - (fractions[a] if a == b else 0.0)
+                    ) / (fractions[a] * fractions[b]) + 1.0
         return StructureFactorResult(
             q=q,
             edges=edges,
@@ -427,6 +448,8 @@ class StructureFactor:
 
     def __repr__(self) -> str:
         extra = f", cutoff={self.cutoff!r}" if self.cutoff is not None else ""
+        if self.weight is not None:
+            extra += f", weight={self.weight!r}"
         return (
             f"StructureFactor(q_max={self.q_max!r}, bins={self.bins}, "
             f"method={self.method!r}{extra})"

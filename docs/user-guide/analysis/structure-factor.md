@@ -46,6 +46,7 @@ constant; between them $S(q)$ stays near zero.*
 | `bins` | int32 | 200 | | number of bins of equal width from 0 to `q_max` |
 | `method` | str | `"direct"` | | `"direct"`, the sum over the wave vectors that fit the box, or `"debye"`, the transform of the radial distribution function |
 | `cutoff` | float64 | `None` | Å | with the Debye method, the largest distance of the radial distribution function; default half the length of the longest lattice vector |
+| `weight` | str | `None` | | with the direct method, a column of one value per atom, a component or an expression over the columns, that weighs each atom: its magnetic moment gives the magnetic structure factor ([below](#weighted-by-a-property-of-the-atoms)); by default each atom weighs 1 |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
 arguments of [every analysis](overview.md#parameters); the box must be
@@ -68,28 +69,79 @@ A `StructureFactorResult`:
 | `s` | (bins,) float64 | S(q); with the direct method NaN in bins without wave vectors |
 | `vectors` | (bins,) int64 or `None` | with the direct method, the number of wave vectors in each bin, one of each pair $\pm\mathbf q$ |
 | `partial` | dict of (str, str) to (bins,) float64 | $S_{ab}(q)$ of each pair of elements `(a, b)`, `a` not after `b` by atomic number |
-| `faber_ziman` | dict of (str, str) to (bins,) float64 | $A_{ab}(q)$, keyed as `partial` |
+| `faber_ziman` | dict of (str, str) to (bins,) float64 | $A_{ab}(q)$, keyed as `partial`; empty with a `weight` |
 | `method` | str | `"direct"` or `"debye"` |
 | `pair(a, b)` | (bins,) float64 | $S_{ab}(q)$, with `a` and `b` in either order |
 
 ## Errors
 
 The constructor raises `InvalidParameter` for a `q_max` that is not
-positive, fewer than one bin, an unknown method, or a `cutoff` that is not
-positive or given to the direct method; `compute` raises it for a box that
+positive, fewer than one bin, an unknown method, a `cutoff` that is not
+positive or given to the direct method, or a `weight` with the Debye method;
+`compute` raises it for a `weight` that does not give one finite number per
+atom, a box that
 is not periodic in every direction, a neighbor list given to the direct
 method or one that does not fit, more than 10<sup>8</sup> wave vectors for the
 direct method, which would take 1.6 GB, and `pair` for a pair of elements without a
 factor.
 
+## Weighted by a property of the atoms
+
+With `weight`, each atom counts by the value of a column in the sums over the atoms.
+The magnetic moments of the atoms give the magnetic structure factor, where the
+magnetic order of a crystal scatters: in antiferromagnetic bcc chromium, the moments
+of the corners against those of the centers of the cubic cells scatter at (100), where
+the atoms alone do not:
+
+```python
+import numpy as np
+from mdapy.analysis import StructureFactor
+from mdapy.build import build_crystal
+from mdapy.visualization import plot
+
+a = 2.88
+chromium = build_crystal("bcc", a, elements="Cr", repeat=(6, 6, 6))
+fractions = chromium["positions"] / a
+corner = np.isclose(fractions, np.round(fractions)).all(axis=1)
+chromium = chromium.with_columns(moment=np.where(corner, 0.6, -0.6))  # μB
+
+atoms = StructureFactor(q_max=5.6, bins=280).compute(chromium)
+magnetic = StructureFactor(q_max=5.6, bins=280, weight="moment").compute(chromium)
+
+with plot.style():
+    fig, ax = plot.figure("single")
+    shown = np.isfinite(atoms.s)
+    ax.plot(atoms.q[shown], atoms.s[shown] / len(chromium), label="atoms, S / N")
+    ax.plot(magnetic.q[shown], magnetic.s[shown] / len(chromium) / 0.36,
+            label="moments, S / N m²")  # fmt: skip
+    ax.set_xlabel("q (1/Å)")
+    ax.legend()
+    plot.save(fig, "images/magnetic-structure-factor", formats=("png",))
+```
+
+![Magnetic structure factor](images/magnetic-structure-factor.png)
+
+*The atoms of bcc chromium scatter at (110), (200) and (211) of the cubic cell,
+$q$ = 3.09, 4.36 and 5.34 Å⁻¹; their antiferromagnetic moments at (100), (111) and
+(210), $q$ = 2.18, 3.78 and 4.88 Å⁻¹, where the atoms cancel.*
+
+The moments can come from the DFT, as the columns `hirshfeld_moment` of
+[`DFT(hirshfeld=True)`](../potentials/dft.md#charges-and-moments-of-the-atoms), or from
+any other source, a moment per atom. The weighted factor is in the square of the
+unit of the weight, here μB²: at a Bragg reflection of the order it is $N m^2$. The
+form factor of the moments and the polarization factor of neutrons, which depend on
+the instrument, are not included. The correlation of the moments in real space, the
+mean of the product of two moments a distance apart, is a
+[spatial correlation](spatial-correlation.md) of the column of the moments.
+
 ## Definition
 
-With $\rho_a(\mathbf q) = \sum_{j \in a} e^{i\mathbf q \cdot \mathbf r_j}$
-the density of element $a$ at wave vector $\mathbf q$ and $N$ the number of
-atoms,
+With $\rho_a(\mathbf q) = \sum_{j \in a} w_j e^{i\mathbf q \cdot \mathbf r_j}$
+the density of element $a$ at wave vector $\mathbf q$, $w_j$ the weight of atom $j$
+(1 without `weight`), and $N$ the number of atoms,
 
 $$
-S(\mathbf q) = \frac{1}{N} \Big| \sum_j e^{i\mathbf q \cdot \mathbf r_j} \Big|^2,
+S(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j e^{i\mathbf q \cdot \mathbf r_j} \Big|^2,
 \qquad
 S_{ab}(\mathbf q) = \frac{1}{N} \operatorname{Re}\big[\rho_a(\mathbf q)\, \rho_b(\mathbf q)^*\big],
 $$

@@ -67,6 +67,7 @@ one name everywhere.
 | ring | A closed path of bonds through distinct atoms; a shortest-path ring has no two atoms closer through the network than along it. |
 | covalent bond | A pair of atoms closer than the sum of their covalent radii and 0.45 Å, as pictures draw them. |
 | bond length distribution | The counts of the lengths of the bonds of a topology, each measured to the nearest periodic image, in total and for each pair of elements. |
+| magnetic structure factor | the structure factor with each atom weighed by its magnetic moment, (1/N) \|Σ m_j exp(i q · r_j)\|² (μB²), which peaks where a magnetic order scatters: `StructureFactor(weight=...)` |
 | isosurface | The surface where a field over the box, such as a binned property of the atoms, equals a level; it bounds the regions where the field is above it. |
 | voxel | A cell of a grid that divides the box along its vectors, with the value of a field. |
 | coordination polyhedron | The convex hull of the neighbors of an atom, such as the octahedron of oxygen about the titanium of a perovskite. |

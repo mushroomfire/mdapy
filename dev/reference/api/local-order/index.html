@@ -14413,7 +14413,7 @@ element column.</p>
 
 
 <a href="#mdapy.analysis.StructureFactor" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'direct'</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'direct'</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -14495,6 +14495,25 @@ of the radial distribution function up to <code>cutoff</code>.</p>
               <div class="doc-md-description">
                 <p>Largest distance of the Debye method in Å; default half the length
 of the longest lattice vector.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>weight</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A column of one value per atom, a component or an expression over
+the columns, that weighs each atom in the sums over the atoms, as its
+magnetic moment gives the magnetic structure factor; direct method
+only. Default none: each atom weighs 1.</p>
               </div>
             </td>
             <td>
@@ -14700,7 +14719,9 @@ need an <code>element</code> column.</p>
             <td>
               <div class="doc-md-description">
                 <p>(bins,) float64, the structure factor; with the direct method, averaged over
-the vectors of each bin and NaN in bins without vectors.</p>
+the vectors of each bin and NaN in bins without vectors. With a weight,
+the mean of |sum_j w_j exp(i q . r_j)|^2 / N, in the square of the
+unit of the weight.</p>
               </div>
             </td>
           </tr>
@@ -14737,7 +14758,7 @@ the sum of S_aa and twice S_ab; empty without an element column.</p>
             <td>
               <div class="doc-md-description">
                 <p>(bins,) Faber-Ziman partial factor A_ab of each pair, keyed as
-<code>partial</code>.</p>
+<code>partial</code>; empty with a weight.</p>
               </div>
             </td>
           </tr>

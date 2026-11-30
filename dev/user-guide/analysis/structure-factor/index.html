@@ -4560,6 +4560,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weighted-by-a-property-of-the-atoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weighted by a property of the atoms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11060,6 +11071,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weighted-by-a-property-of-the-atoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weighted by a property of the atoms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11184,6 +11206,13 @@ constant; between them <span class="arithmatex">\(S(q)\)</span> stays near zero.
 <td>Å</td>
 <td>with the Debye method, the largest distance of the radial distribution function; default half the length of the longest lattice vector</td>
 </tr>
+<tr>
+<td><code>weight</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td>with the direct method, a column of one value per atom, a component or an expression over the columns, that weighs each atom: its magnetic moment gives the magnetic structure factor (<a href="#weighted-by-a-property-of-the-atoms">below</a>); by default each atom weighs 1</td>
+</tr>
 </tbody>
 </table>
 <p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
@@ -11233,7 +11262,7 @@ chosen well below half the box for large systems.</p>
 <tr>
 <td><code>faber_ziman</code></td>
 <td>dict of (str, str) to (bins,) float64</td>
-<td><span class="arithmatex">\(A_{ab}(q)\)</span>, keyed as <code>partial</code></td>
+<td><span class="arithmatex">\(A_{ab}(q)\)</span>, keyed as <code>partial</code>; empty with a <code>weight</code></td>
 </tr>
 <tr>
 <td><code>method</code></td>
@@ -11249,18 +11278,61 @@ chosen well below half the box for large systems.</p>
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>The constructor raises <code>InvalidParameter</code> for a <code>q_max</code> that is not
-positive, fewer than one bin, an unknown method, or a <code>cutoff</code> that is not
-positive or given to the direct method; <code>compute</code> raises it for a box that
+positive, fewer than one bin, an unknown method, a <code>cutoff</code> that is not
+positive or given to the direct method, or a <code>weight</code> with the Debye method;
+<code>compute</code> raises it for a <code>weight</code> that does not give one finite number per
+atom, a box that
 is not periodic in every direction, a neighbor list given to the direct
 method or one that does not fit, more than 10<sup>8</sup> wave vectors for the
 direct method, which would take 1.6 GB, and <code>pair</code> for a pair of elements without a
 factor.</p>
+<h2 id="weighted-by-a-property-of-the-atoms">Weighted by a property of the atoms<a class="headerlink" href="#weighted-by-a-property-of-the-atoms" title="Permanent link">&para;</a></h2>
+<p>With <code>weight</code>, each atom counts by the value of a column in the sums over the atoms.
+The magnetic moments of the atoms give the magnetic structure factor, where the
+magnetic order of a crystal scatters: in antiferromagnetic bcc chromium, the moments
+of the corners against those of the centers of the cubic cells scatter at (100), where
+the atoms alone do not:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">StructureFactor</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">2.88</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">chromium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">fractions</span> <span class="o">=</span> <span class="n">chromium</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">/</span> <span class="n">a</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">corner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">fractions</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">fractions</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">chromium</span> <span class="o">=</span> <span class="n">chromium</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">moment</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">corner</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6</span><span class="p">))</span>  <span class="c1"># μB</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">280</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">chromium</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">magnetic</span> <span class="o">=</span> <span class="n">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">280</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"moment"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">chromium</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">shown</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">atoms</span><span class="o">.</span><span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">atoms</span><span class="o">.</span><span class="n">q</span><span class="p">[</span><span class="n">shown</span><span class="p">],</span> <span class="n">atoms</span><span class="o">.</span><span class="n">s</span><span class="p">[</span><span class="n">shown</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">chromium</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"atoms, S / N"</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">magnetic</span><span class="o">.</span><span class="n">q</span><span class="p">[</span><span class="n">shown</span><span class="p">],</span> <span class="n">magnetic</span><span class="o">.</span><span class="n">s</span><span class="p">[</span><span class="n">shown</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">chromium</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.36</span><span class="p">,</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>            <span class="n">label</span><span class="o">=</span><span class="s2">"moments, S / N m²"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"q (1/Å)"</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/magnetic-structure-factor"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Magnetic structure factor" src="../images/magnetic-structure-factor.png" /></p>
+<p><em>The atoms of bcc chromium scatter at (110), (200) and (211) of the cubic cell,
+<span class="arithmatex">\(q\)</span> = 3.09, 4.36 and 5.34 Å⁻¹; their antiferromagnetic moments at (100), (111) and
+(210), <span class="arithmatex">\(q\)</span> = 2.18, 3.78 and 4.88 Å⁻¹, where the atoms cancel.</em></p>
+<p>The moments can come from the <a href="../../potentials/dft/">DFT</a> or from any other source, a
+moment per atom in a column. The weighted factor is in the square of the
+unit of the weight, here μB²: at a Bragg reflection of the order it is <span class="arithmatex">\(N m^2\)</span>. The
+form factor of the moments and the polarization factor of neutrons, which depend on
+the instrument, are not included. The correlation of the moments in real space, the
+mean of the product of two moments a distance apart, is a
+<a href="../spatial-correlation/">spatial correlation</a> of the column of the moments.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\rho_a(\mathbf q) = \sum_{j \in a} e^{i\mathbf q \cdot \mathbf r_j}\)</span>
-the density of element <span class="arithmatex">\(a\)</span> at wave vector <span class="arithmatex">\(\mathbf q\)</span> and <span class="arithmatex">\(N\)</span> the number of
-atoms,</p>
+<p>With <span class="arithmatex">\(\rho_a(\mathbf q) = \sum_{j \in a} w_j e^{i\mathbf q \cdot \mathbf r_j}\)</span>
+the density of element <span class="arithmatex">\(a\)</span> at wave vector <span class="arithmatex">\(\mathbf q\)</span>, <span class="arithmatex">\(w_j\)</span> the weight of atom <span class="arithmatex">\(j\)</span>
+(1 without <code>weight</code>), and <span class="arithmatex">\(N\)</span> the number of atoms,</p>
 <div class="arithmatex">\[
-S(\mathbf q) = \frac{1}{N} \Big| \sum_j e^{i\mathbf q \cdot \mathbf r_j} \Big|^2,
+S(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j e^{i\mathbf q \cdot \mathbf r_j} \Big|^2,
 \qquad
 S_{ab}(\mathbf q) = \frac{1}{N} \operatorname{Re}\big[\rho_a(\mathbf q)\, \rho_b(\mathbf q)^*\big],
 \]</div>
@@ -11310,28 +11382,28 @@ gives OVITO's numbers.</p>
   at large <span class="arithmatex">\(q\)</span> and stays finite at small <span class="arithmatex">\(q\)</span>.</li>
 </ul>
 <p>The alloy above with both integrands:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="mf">7.2</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">720</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># the bins of the radial distribution function</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">window</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">r</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>  <span class="c1"># sin(πr/cutoff) / (πr/cutoff)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">density</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">uniform</span> <span class="o">=</span> <span class="p">(</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="mi">4</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="o">*</span> <span class="n">density</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="o">/</span> <span class="n">debye</span><span class="o">.</span><span class="n">q</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="o">*</span> <span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">r</span><span class="p">))</span> <span class="o">*</span> <span class="n">window</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="o">*</span> <span class="mf">0.01</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">debye</span><span class="o">.</span><span class="n">s</span> <span class="o">+</span> <span class="n">uniform</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"with g(r), as OVITO"</span><span class="p">)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">debye</span><span class="o">.</span><span class="n">s</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"with g(r) − 1, mdapy"</span><span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"q (1/Å)"</span><span class="p">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"S(q)"</span><span class="p">)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/structure-factor-ovito"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="mf">7.2</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">720</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># the bins of the radial distribution function</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">window</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">r</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>  <span class="c1"># sin(πr/cutoff) / (πr/cutoff)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">density</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">uniform</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="mi">4</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="o">*</span> <span class="n">density</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="o">/</span> <span class="n">debye</span><span class="o">.</span><span class="n">q</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="o">*</span> <span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">r</span><span class="p">))</span> <span class="o">*</span> <span class="n">window</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="o">*</span> <span class="mf">0.01</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">debye</span><span class="o">.</span><span class="n">s</span> <span class="o">+</span> <span class="n">uniform</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"with g(r), as OVITO"</span><span class="p">)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">debye</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">debye</span><span class="o">.</span><span class="n">s</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"with g(r) − 1, mdapy"</span><span class="p">)</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"q (1/Å)"</span><span class="p">)</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"S(q)"</span><span class="p">)</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/structure-factor-ovito"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Debye structure factors with g(r) and with g(r) − 1" src="../images/structure-factor-ovito.png" /></p>
 <p><em>The Debye structure factor of the alloy from <span class="arithmatex">\(g(r)\)</span>, as OVITO computes

@@ -110,6 +110,8 @@ occupied level.
 | `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
 | `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
+| `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms |
+| `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments |
 
 `bands` is the number of bands from the lowest, by default that of the
 self-consistent field, which holds a few empty ones above the occupied: ask for
@@ -210,6 +212,57 @@ self-consistent field, where the Hartree potential averages to zero over the cel
 | `integral()` | float64 | the integral over the box, the mean of the values times the volume |
 | `isosurface(level)` | `TriangleMesh` | the surface where the field crosses the level, across the periodic boundaries, for [`render`](../visualization/rendering.md) (`mesh=`) |
 
+**Projections on the atoms.** The states project on the pseudo-orbitals of the atoms
+that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
+as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
+ESPRESSO's `projwfc.x` makes them. `projected_dos` gives the density of states of each
+atom and pseudo-orbital, its m together, as `dos` gives the whole, and `populations`
+the electrons of each in the self-consistent field, and with spin its moment:
+
+<!-- skip-test -->
+```python
+iron = primitive_cell(build_crystal("bcc", 2.83, elements="Fe"))
+dft = DFT(1200.0, kspacing=0.2, smearing="marzari-vanderbilt", magmoms={"Fe": 2.5})
+structure = electronic_structure(iron, dft)
+populations = structure.populations()
+populations.channels  # ((0, '3S', 0), (0, '3P', 1), (0, '3D', 2), (0, '4S', 0))
+populations.populations  # electrons: 1.98, 6.00, 6.84, 0.96
+populations.moments  # μB: 0.00, 0.00, 2.41, -0.06
+
+pdos = structure.projected_dos(energies=np.linspace(-8.0, 6.0, 1401), bands=16)
+d = pdos.channels.index((0, "3D", 2))
+with plot.style():
+    fig, ax = plot.figure("single")
+    for s, sign, style in ((0, 1, "-"), (1, -1, "--")):  # up, then down below
+        ax.plot(pdos.energies, sign * pdos.dos[s], color="0.6", ls=style)
+        ax.plot(pdos.energies, sign * pdos.projected[s, d], ls=style)
+    plot.save(fig, "images/electronic-projected", formats=("png",))
+```
+
+![Projected density of states of iron](images/electronic-projected.png)
+
+*The density of states of ferromagnetic iron, up above and down below, gray, and that of
+its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
+up states filled, its down states half empty, the 2.4 μB of the 3d.*
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `channels` | tuple of (int32, str, int32) | the atom, the label of its pseudo-orbital and its l of each channel |
+| `projected` | (S, C, F) float64 | of `ProjectedDOS`: the density of each channel, per eV |
+| `dos`, `energies`, `fermi`, `mesh` | | of `ProjectedDOS`: as `ElectronicDOS` |
+| `populations` | (C,) float64 | of `OrbitalPopulations`: the electrons of each channel, both spins |
+| `moments` | (C,) float64 or `None` | of `OrbitalPopulations`: with spin the electrons up less down of each channel, μB |
+| `of_atoms()` | (N,) float64 | of `OrbitalPopulations`: the electrons of each atom |
+| `spilling` | float64 | the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in `ProjectedDOS`, of the occupied states in `OrbitalPopulations` |
+
+The pseudo-orbitals span the states near the atoms; the states far above the Fermi
+level, and those between the atoms, spill out of them, so that the channels add up to
+the whole density less the spilling. The density of each channel with the tetrahedron
+method weighs each tetrahedron by the mean of the weights at its corners; the states of
+a degenerate set share their projections equally, which the eigensolver would split at
+random. With the symmetry of the field, one wave vector of each star is solved and the
+operations carry its projections to the atoms they move.
+
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` for a calculator that is not
@@ -220,7 +273,9 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge. `magnetization` raises `InvalidParameter` for a field without spin.
+converge. `magnetization` raises `InvalidParameter` for a field without spin;
+`projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
+when a band does not converge.
 
 ## Definition
 
@@ -263,6 +318,12 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   symmetry: the densities of MDAPY's sums on the same energies agree to the four
   digits `dos.x` writes, half a unit of the last at most, for silicon (6 × 6 × 6)
   and iron with spin (5 × 5 × 5).
+- **Projections.** `projwfc.x` after `pw.x` on the same k-points: the Löwdin charges
+  of each atom by l and the spilling of silicon, and of PAW iron with spin its charges
+  and polarizations by l, to the four digits it prints; the density of states of a
+  p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
+  of the field changes the projected densities of wurtzite SiC, whose operations move
+  its atoms, by less than 2e-5 against every k-point of the mesh solved.
 - **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
   1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.

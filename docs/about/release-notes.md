@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
+  each atom and pseudo-orbital, and the electrons and moments of each in the
+  self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
+  Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
+  the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
+  See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
 - `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
   changes the barrier of a thermally activated event, from its initial state and its
   saddle point, such as those of `neb`: the change of the elastic dipole and, with the

@@ -475,9 +475,10 @@ when the self-consistent field does not converge, with its last energies.
 
 ## When the self-consistent field does not converge
 
-The defaults suit bulk cells. Cells of metal and vacuum, surfaces and vacancies converge
+The defaults suit bulk cells, magnetic ones included. Cells of metal and vacuum, surfaces,
+vacancies, random packings and concentrated magnetic alloys such as CrCoNi converge
 better with the preconditioner of the local density of states, which screens the metal and
-not the vacuum:
+not the vacuum; dilute magnetic alloys with PAW, such as FeNi, better with the default:
 
 <!-- skip-test -->
 ```python

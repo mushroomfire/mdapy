@@ -2,7 +2,8 @@
 
 `mdapy.properties.thermodynamics.quasi_harmonic(system, calculator, temperatures, *,
 volumes=None, pressures=None, pressure=0.0, supercell=None, mesh=20,
-displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None)` gives the thermal expansion, bulk modulus,
+displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None,
+electrons=False)` gives the thermal expansion, bulk modulus,
 heat capacity and Gibbs energy of a crystal at finite temperature from its
 [phonons](phonons.md) at several volumes.
 
@@ -85,6 +86,7 @@ default nine volumes it is good to about 1 %.
 | `max_stress` | float64 | 1e-4 | GPa | convergence of the relaxation of the box |
 | `max_steps` | int32 | 5000 | | largest number of steps of each relaxation |
 | `symmetry` | bool or `None` | `None` | | use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), in the phonons, as in [`phonons`](phonons.md): `True`, `False`, or by default whenever spglib is installed |
+| `electrons` | bool | `False` | | also the electrons excited across the Fermi level at each volume, from the density of states of each relaxed cell ([below](#electrons)); needs the calculator [`DFT`](../potentials/dft.md) |
 
 ## Results
 
@@ -104,12 +106,38 @@ It returns a `QuasiHarmonicResult`, all per atom; arrays are read-only.
 | `energies` | (V,) float64 | eV | the static energy at each volume |
 | `free_energies` | (V, T) float64 | eV | the free energy of the vibrations at each volume and temperature |
 | `cells` | tuple of `System` | | the relaxed cell at each volume |
+| `electronic_free_energies` | (V, T) float64 or `None` | eV | with `electrons`, the free energy of the excited electrons at each volume and temperature |
+
+### Electrons
+
+In a metal, the electrons excited across the Fermi level add to the free energy, the
+entropy and the heat capacity, and through the change of their free energy with the
+volume to the expansion; most in transition metals, whose d bands put many states at the
+Fermi level. With `electrons=True` and the calculator `DFT`, each relaxed cell also gives
+the [thermal properties of its electrons](electronic-structure.md#results), at the
+density of states of its self-consistent field:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(500.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)
+result = quasi_harmonic(primitive_cell(crystal), dft, np.arange(0, 1501, 100),
+                        supercell=3, electrons=True)  # fmt: skip
+result.electronic_free_energies  # eV per atom at each volume and temperature
+```
+
+The static energies are the free energies of the calculator's smearing, which already
+hold some of the electrons' at a temperature near its width: take the smearing of
+Marzari and Vanderbilt or of Methfessel and Paxton, whose free energy is close to the
+energy at 0 K, and not that of Fermi and Dirac or of Gauss.
 
 ## Errors
 
 `quasi_harmonic` raises `InvalidParameter` for a box neither periodic in
 every direction nor that of a sheet, a negative temperature,
-both volumes and pressures, fewer than five of them, a relaxation that does
+both volumes and pressures, fewer than five of them, `electrons` with another
+calculator than `DFT`, a relaxation that does
 not converge within `max_steps`, imaginary frequencies at a volume, and an
 equilibrium volume outside the volumes, as well as for the errors of
 [`phonons`](phonons.md). It also raises it, before the phonons of the grid,
@@ -153,20 +181,20 @@ volume, which the default volumes reach: give it volumes up to 1.07.
 At each temperature $T$, the free energy
 
 $$
-F(V, T) = E(V) + F_\mathrm{vib}(V, T) + PV,
+F(V, T) = E(V) + F_\mathrm{vib}(V, T) + F_\mathrm{el}(V, T) + PV,
 $$
 
 with $E$ the static energy, $F_\mathrm{vib}$ the harmonic free energy
-of the vibrations at volume $V$ and $P$ the pressure (`pressure`), is fit by the third-order Birch–Murnaghan
+of the vibrations at volume $V$, $F_\mathrm{el}$ that of the electrons with `electrons`
+(else 0) and $P$ the pressure (`pressure`), is fit by the third-order Birch–Murnaghan
 form, a cubic polynomial in $V^{-2/3}$, by least squares. Its minimum is the
 equilibrium volume $V(T)$ and the Gibbs energy $G = F(V(T), T)$, its
 curvature there the bulk modulus $B_T = V\,\partial^2F/\partial V^2$. The
-entropy $S_\mathrm{vib}$ and the heat capacity $C_V$ of the vibrations,
-fit alike, give at $V(T)$ the entropy $S$, the volumetric thermal expansion
-$\alpha$ and the heat capacity at constant pressure $C_P$:
+entropy $S = S_\mathrm{vib} + S_\mathrm{el}$ and the heat capacity $C_V$ of the
+vibrations and the electrons, fit alike, give at $V(T)$ the entropy, the volumetric
+thermal expansion $\alpha$ and the heat capacity at constant pressure $C_P$:
 
 $$
-S = S_\mathrm{vib}, \qquad
-\alpha = \frac{1}{B_T}\left(\frac{\partial S_\mathrm{vib}}{\partial V}\right)_T, \qquad
+\alpha = \frac{1}{B_T}\left(\frac{\partial S}{\partial V}\right)_T, \qquad
 C_P = C_V + T V B_T \alpha^2.
 $$

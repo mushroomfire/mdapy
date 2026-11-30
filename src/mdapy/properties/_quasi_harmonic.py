@@ -16,6 +16,7 @@ from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
+from mdapy.properties._electronic import electronic_structure
 from mdapy.properties._phonons import (
     _JUMP,
     _crossing,
@@ -43,7 +44,8 @@ class QuasiHarmonicResult(Result):
         (T,) float64 equilibrium volume in Å³.
     gibbs_energy : numpy.ndarray
         (T,) float64 Gibbs energy in eV: the static energy, the free energy of the
-        vibrations and the pressure times the volume.
+        vibrations, with ``electrons`` that of the electrons, and the pressure
+        times the volume.
     entropy : numpy.ndarray
         (T,) float64 entropy in eV/K.
     bulk_modulus : numpy.ndarray
@@ -61,6 +63,9 @@ class QuasiHarmonicResult(Result):
         in eV.
     cells : tuple of System
         The relaxed cell at each volume.
+    electronic_free_energies : numpy.ndarray or None
+        With ``electrons``, (V, T) float64 free energy of the electrons excited
+        across the Fermi level at each volume and temperature in eV.
     """
 
     temperatures: np.ndarray
@@ -75,6 +80,7 @@ class QuasiHarmonicResult(Result):
     energies: np.ndarray
     free_energies: np.ndarray
     cells: tuple[System, ...] = ()
+    electronic_free_energies: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -92,7 +98,8 @@ class SheetQuasiHarmonicResult(Result):
         (T,) float64 equilibrium area in Å².
     gibbs_energy : numpy.ndarray
         (T,) float64 Gibbs energy in eV: the static energy, the free energy of the
-        vibrations and the pressure times the area.
+        vibrations, with ``electrons`` that of the electrons, and the pressure
+        times the area.
     entropy : numpy.ndarray
         (T,) float64 entropy in eV/K.
     area_modulus : numpy.ndarray
@@ -110,6 +117,9 @@ class SheetQuasiHarmonicResult(Result):
         in eV.
     cells : tuple of System
         The relaxed cell at each area.
+    electronic_free_energies : numpy.ndarray or None
+        With ``electrons``, (A, T) float64 free energy of the electrons excited
+        across the Fermi level at each area and temperature in eV.
     """
 
     temperatures: np.ndarray
@@ -124,6 +134,7 @@ class SheetQuasiHarmonicResult(Result):
     energies: np.ndarray
     free_energies: np.ndarray
     cells: tuple[System, ...] = ()
+    electronic_free_energies: np.ndarray | None = None
 
 
 class _Fit:
@@ -311,6 +322,7 @@ def quasi_harmonic(
     max_stress: float = 1e-4,
     max_steps: int = 5000,
     symmetry: bool | None = None,
+    electrons: bool = False,
 ) -> QuasiHarmonicResult | SheetQuasiHarmonicResult:
     """Thermodynamic properties of a crystal in the quasi-harmonic
     approximation: harmonic phonons at several volumes; of a sheet, at
@@ -355,6 +367,11 @@ def quasi_harmonic(
     symmetry : bool, optional
         Use the symmetry of the cells in the phonons, as in
         ``phonons``. Default whenever spglib is installed.
+    electrons : bool, optional
+        Also the electrons excited across the Fermi level, at the density of
+        states of each relaxed cell, as ``ElectronicStructure.thermal``
+        gives them: their free energy, entropy and heat capacity. Needs the
+        calculator ``DFT``. Default False.
 
     Returns
     -------
@@ -369,7 +386,8 @@ def quasi_harmonic(
     InvalidParameter
         For a box neither periodic in every direction nor that of a sheet, a
         negative temperature, both volumes and pressures, fewer than five of
-        them, a relaxation that does not converge, a pair of atoms that
+        them, ``electrons`` with another calculator than ``DFT``, a
+        relaxation that does not converge, a pair of atoms that
         reaches the cutoff of the calculator between the volumes, imaginary
         frequencies at a volume, or an equilibrium volume outside the
         volumes.
@@ -381,6 +399,13 @@ def quasi_harmonic(
     if pressures is not None and volumes is not None:
         raise InvalidParameter("give pressures or volumes, not both")
     n = len(system)
+    if electrons:
+        from mdapy.calculators._dft.calculator import DFT
+
+        if not isinstance(calculator, DFT):
+            raise InvalidParameter(
+                f"the electrons need the calculator DFT, not {calculator!r}"
+            )
     if supercell is None:  # the same supercell at every volume
         default = _default_sheet_supercell if sheet else _default_supercell
         supercell = default(system.box.matrix, 2 * calculator.cutoff)
@@ -429,7 +454,7 @@ def quasi_harmonic(
                 f"is not smooth at its cutoff. Use {kind}s or pressures all on one "
                 "side of the crossing, or a potential smooth at its cutoff"
             )
-    cells, energies, free, entropy, capacity = [], [], [], [], []
+    cells, energies, free, entropy, capacity, hot = [], [], [], [], [], []
     for where, relaxed in grid:
         try:
             thermal = phonons(
@@ -453,11 +478,20 @@ def quasi_harmonic(
         free.append(thermal.free_energy)
         entropy.append(thermal.entropy)
         capacity.append(thermal.heat_capacity)
+        if electrons:
+            excited = electronic_structure(relaxed.system, calculator).thermal(
+                temperatures
+            )
+            hot.append(excited.free_energy)
+            entropy[-1] = entropy[-1] + excited.entropy
+            capacity[-1] = capacity[-1] + excited.heat_capacity
     order = np.argsort([_size(c, sheet) for c in cells])
     cells = tuple(cells[k] for k in order)
     per_atom = np.array([_size(c, sheet) / n for c in cells])
     energies = np.array(energies)[order]
     free, entropy, capacity = (np.array(x)[order] for x in (free, entropy, capacity))
+    hot = np.array(hot)[order] if electrons else None
+    total = free if hot is None else free + hot
     if sheet:  # N/m to eV/Å², and a fit in 1/A
         work = pressure / units.EV_PER_A2_TO_J_PER_M2 * per_atom
         power, kind = -1.0, "area"
@@ -466,7 +500,7 @@ def quasi_harmonic(
         power, kind = -2 / 3, "volume"
     results = []
     for k, t in enumerate(temperatures):
-        fit = _Fit(per_atom, energies + free[:, k] + work, power)
+        fit = _Fit(per_atom, energies + total[:, k] + work, power)
         found = fit.minimum()
         if found is None:
             raise InvalidParameter(
@@ -504,6 +538,7 @@ def quasi_harmonic(
             energies=energies,
             free_energies=free,
             cells=cells,
+            electronic_free_energies=hot,
         )
     return QuasiHarmonicResult(
         temperatures=temperatures,
@@ -518,4 +553,5 @@ def quasi_harmonic(
         energies=energies,
         free_energies=free,
         cells=cells,
+        electronic_free_energies=hot,
     )

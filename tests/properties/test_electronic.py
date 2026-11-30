@@ -8,11 +8,15 @@ without the DFT: the linear tetrahedron method against the dense sum over
 every tetrahedron and energy of the phonons' code, the Gaussians against a
 loop over every state, each band integrating to 1. Against dos.x of Quantum
 ESPRESSO in tests/dft/test_dos.py, through the calculator in
-tests/dft/test_electronic.py."""
+tests/dft/test_electronic.py. The thermal properties of the electrons of a
+density of states against Sommerfeld's results, their thermodynamic
+identities, and a gap; against the self-consistent Fermi-Dirac occupations
+of the DFT in tests/dft/test_electronic.py."""
 
 import numpy as np
 import pytest
 
+from mdapy import units
 from mdapy.properties import _electronic
 from mdapy.properties._phonons import _mesh, _tetrahedra, _tetrahedron_dos
 
@@ -83,3 +87,78 @@ def test_gaussians_against_every_state():
     brute /= sigma * np.sqrt(2 * np.pi)
     np.testing.assert_allclose(ours, brute, rtol=1e-12, atol=1e-14)
     np.testing.assert_allclose(np.trapezoid(ours, grid, axis=1), 5.0, atol=1e-6)
+
+
+KB = units.BOLTZMANN
+TEMPERATURES = np.array([0.0, 10.0, 300.0, 1000.0, 3000.0])
+
+
+def test_the_electrons_of_a_flat_density_of_states():
+    # Sommerfeld's results hold exactly: U = pi^2/6 g (kT)^2, S = C = pi^2/3 g k^2 T
+    e = np.linspace(-15.0, 15.0, 3001)
+    energy, entropy, capacity, mu = _electronic._thermal(
+        e, np.full_like(e, 0.7), TEMPERATURES
+    )
+    t = TEMPERATURES[1:]
+    np.testing.assert_allclose(
+        energy[1:], np.pi**2 / 6 * 0.7 * (KB * t) ** 2, rtol=1e-7
+    )
+    np.testing.assert_allclose(entropy[1:], np.pi**2 / 3 * 0.7 * KB**2 * t, rtol=1e-7)
+    # the window of 20 kT leaves out e^-20 of the integral of x^2 f (1 - f)
+    np.testing.assert_allclose(capacity[1:], np.pi**2 / 3 * 0.7 * KB**2 * t, rtol=1e-6)
+    np.testing.assert_allclose(mu, 0.0, atol=1e-12)
+    assert energy[0] == entropy[0] == capacity[0] == 0.0
+
+
+def test_free_electrons_at_low_temperatures():
+    # g = sqrt(e + E_F): mu = -pi^2/6 (kT)^2 g'/g and C = pi^2/3 g k^2 T to
+    # leading order in T
+    fermi = 5.0
+    e = np.linspace(-fermi - 1.0, 15.0, 8001)
+    g = np.sqrt(np.clip(e + fermi, 0.0, None))
+    t = np.array([10.0, 100.0])
+    _, _, capacity, mu = _electronic._thermal(e, g, t)
+    slope = 0.5 / fermi
+    np.testing.assert_allclose(mu, -(np.pi**2) / 6 * (KB * t) ** 2 * slope, rtol=1e-4)
+    np.testing.assert_allclose(
+        capacity, np.pi**2 / 3 * np.sqrt(fermi) * KB**2 * t, rtol=1e-4
+    )
+
+
+@pytest.mark.parametrize("t", [300.0, 1500.0])
+def test_the_thermodynamic_identities_of_the_electrons(t):
+    # S = -dF/dT and C = dU/dT of a density of states with structure, by
+    # central differences
+    e = np.linspace(-6.0, 15.0, 8001)
+    g = np.clip(1 + 0.5 * np.sin(3 * e) + 0.3 * np.cos(7 * e), 0.0, None) * (e > -5)
+    h = 0.01 * t
+    around = np.array([t - h, t, t + h])
+    energy, entropy, capacity, _ = _electronic._thermal(e, g, around)
+    free = energy - around * entropy
+    assert -(free[2] - free[0]) / (2 * h) == pytest.approx(entropy[1], rel=1e-5)
+    assert (energy[2] - energy[0]) / (2 * h) == pytest.approx(capacity[1], rel=1e-4)
+
+
+def test_the_electrons_of_a_gap():
+    # bands alike on both sides of a gap of 2 eV: the chemical potential in its
+    # middle, the free energy of the few electrons across it
+    e = np.linspace(-10.0, 12.0, 22001)
+    g = ((e < 0) | (e >= 2.0)) * 1.0
+    t = np.array([300.0, 3000.0])
+    energy, entropy, _, mu = _electronic._thermal(e, g, t)
+    assert mu[1] == pytest.approx(1.0, abs=1e-3)
+    # the Fermi level at the bottom of the upper bands: down to the middle
+    mirrored = ((e <= -2.0) | (e > 0)) * 1.0
+    assert _electronic._thermal(e, mirrored, t)[3, 1] == pytest.approx(-1.0, abs=1e-3)
+    assert abs(energy[0] - t[0] * entropy[0]) < 1e-15
+    # electrons and holes, each e^(-G/2kT) kT per eV of states
+    kt = KB * t[1]
+    assert energy[1] - t[1] * entropy[1] == pytest.approx(
+        -2 * kt * kt * np.exp(-1.0 / kt), rel=0.05
+    )
+
+
+def test_states_missing_above_the_bands():
+    e = np.linspace(-5.0, 1.0, 100)
+    with pytest.raises(_electronic._Short):
+        _electronic._thermal(e, np.ones(100), np.array([1000.0]))

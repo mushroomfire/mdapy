@@ -14,12 +14,13 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike
 
+from mdapy import units
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
-from mdapy.errors import InvalidParameter
+from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _paths
 from mdapy.properties._phonons import (
     _kinds,
@@ -34,11 +35,28 @@ from mdapy.properties._phonons import (
 # the largest distance in 1/Å (with 2 pi) between neighbours of the default
 # mesh of the density of states along each reciprocal lattice vector
 _SPACING = 0.15
+# that of the thermal properties of the electrons, whose integrals over the
+# Fermi surface converge slowly: 4 % of the free energy of aluminium at the
+# spacing of the density of states, 0.3 % at this one
+_THERMAL_SPACING = 0.05
 # number of energies of the density of states by default
 _ENERGIES = 1001
 # the largest number of pairs of a tetrahedron and an energy inside it at a
 # time
 _PAIRS = 1 << 21
+# the thermal properties of the electrons: their integrals over the energies
+# reach this many kT beyond the Fermi level and the chemical potential, where
+# the occupations are within e^-20 of 1 or 0
+_REACH = 20.0
+# the points of those integrals per kT, at most this far apart in eV, and the
+# spacing in eV of the density of states they take
+_PER_KT = 100
+_FINEST = 1e-3
+_DOS_STEP = 2e-3
+# more bands, by this factor, when those of the self-consistent field do not
+# reach far enough above the Fermi level, at most this many times
+_MORE_BANDS = 1.5
+_BAND_TRIES = 6
 
 
 @dataclass(frozen=True)
@@ -101,6 +119,46 @@ class ElectronicDOS:
 
     def __post_init__(self):
         _read_only(self.energies, self.dos, self.mesh)
+
+
+@dataclass(frozen=True)
+class ElectronicThermalProperties:
+    """Thermodynamic properties of the electrons excited across the Fermi
+    level at a fixed density of states, per atom.
+
+    Attributes
+    ----------
+    temperatures : numpy.ndarray
+        (T,) float64 temperatures in K.
+    free_energy : numpy.ndarray
+        (T,) float64 Helmholtz free energy of the excitations in eV, 0 at 0 K.
+    energy : numpy.ndarray
+        (T,) float64 energy of the excitations in eV, 0 at 0 K.
+    entropy : numpy.ndarray
+        (T,) float64 entropy in eV/K.
+    heat_capacity : numpy.ndarray
+        (T,) float64 heat capacity at constant volume in eV/K.
+    chemical_potential : numpy.ndarray
+        (T,) float64 chemical potential of the electrons in eV relative to
+        the Fermi level of the self-consistent field.
+    """
+
+    temperatures: np.ndarray
+    free_energy: np.ndarray
+    energy: np.ndarray
+    entropy: np.ndarray
+    heat_capacity: np.ndarray
+    chemical_potential: np.ndarray
+
+    def __post_init__(self):
+        _read_only(
+            self.temperatures,
+            self.free_energy,
+            self.energy,
+            self.entropy,
+            self.heat_capacity,
+            self.chemical_potential,
+        )
 
 
 @dataclass(frozen=True)
@@ -989,15 +1047,28 @@ class ElectronicStructure:
         CalculationFailed
             If a band does not converge.
         """
-        from mdapy.calculators._dft import symmetry as symmetries
-
         if sigma is not None and not sigma > 0:
             raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        counts, e, where = self.__on_mesh(mesh, bands)
+        if energies is None:
+            margin = 0.5 + (0.0 if sigma is None else 3 * sigma)
+            grid = np.linspace(e.min() - margin, e[..., -1].min(), _ENERGIES)
+        else:
+            grid = np.asarray(energies, dtype=float).reshape(-1)
+        return self.__dos(counts, e, where, grid, sigma)
+
+    def __on_mesh(
+        self, mesh: int | ArrayLike | None, bands: int | None, spacing: float = _SPACING
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The counts of the mesh, by default the fewest with at most spacing
+        1/Å between neighbours, the energies (S, K', B) of one wave vector of
+        each star of the mesh, and the star of each wave vector (K,)."""
+        from mdapy.calculators._dft import symmetry as symmetries
+
         fixed = self.__fixed
-        reciprocal = fixed["reciprocal"]
         if mesh is None:
-            lengths = np.linalg.norm(reciprocal, axis=1)
-            counts = np.maximum(1, np.ceil(lengths / _SPACING - 1e-9)).astype(int)
+            lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
+            counts = np.maximum(1, np.ceil(lengths / spacing - 1e-9)).astype(int)
         else:
             counts = _repeat(mesh, "mesh")
         k = _mesh(counts)
@@ -1009,16 +1080,15 @@ class ElectronicStructure:
                 fixed["cell"], fixed["positions"], fixed["kinds"], fixed["moments"]
             ).rotations
         first, where = np.unique(symmetries.stars(k, rotations), return_inverse=True)
-        e = self.energies(k[first], bands=bands)
-        if energies is None:
-            margin = 0.5 + (0.0 if sigma is None else 3 * sigma)
-            grid = np.linspace(e.min() - margin, e[..., -1].min(), _ENERGIES)
-        else:
-            grid = np.asarray(energies, dtype=float).reshape(-1)
+        return counts, self.energies(k[first], bands=bands), where
+
+    def __dos(self, counts, e, where, grid, sigma) -> ElectronicDOS:
         if sigma is None:
-            dos = _tetrahedron_sum(e[:, where], counts, reciprocal, grid)
+            dos = _tetrahedron_sum(
+                e[:, where], counts, self.__fixed["reciprocal"], grid
+            )
         else:
-            dos = _gaussian_sum(e, np.bincount(where) / len(k), grid, float(sigma))
+            dos = _gaussian_sum(e, np.bincount(where) / len(where), grid, float(sigma))
         # without spin each state holds two electrons
         return ElectronicDOS(
             energies=grid,
@@ -1027,9 +1097,153 @@ class ElectronicStructure:
             mesh=counts.astype(np.int32),
         )
 
+    def thermal(
+        self, temperatures: ArrayLike, *, mesh: int | ArrayLike | None = None
+    ) -> ElectronicThermalProperties:
+        """Thermodynamic properties of the electrons excited across the Fermi
+        level, at the density of states of the self-consistent field, which
+        the temperature does not change, by the linear tetrahedron method.
+
+        Parameters
+        ----------
+        temperatures : array_like of float64
+            Temperatures in K, not negative.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of
+            a mesh through Γ, as in ``dos``. Default the fewest that leave at
+            most 0.05 1/Å between neighbours along each.
+
+        Returns
+        -------
+        ElectronicThermalProperties
+            Per atom, at each temperature: the free energy, the energy, the
+            entropy and the heat capacity of the excitations, and the
+            chemical potential that keeps the number of electrons.
+
+        Raises
+        ------
+        InvalidParameter
+            For a negative temperature or a mesh that is not one or three
+            positive integers.
+        CalculationFailed
+            If a band does not converge, or if the bands do not reach 20 kT
+            above the chemical potential at the highest temperature.
+        """
+        temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
+        if temperatures.ndim != 1 or not (temperatures >= 0).all():
+            raise InvalidParameter("temperatures must not be negative")
+        reach = _REACH * units.BOLTZMANN * float(temperatures.max(initial=0.0))
+        bands = self.bands
+        for _ in range(_BAND_TRIES):
+            counts, e, where = self.__on_mesh(mesh, bands, _THERMAL_SPACING)
+            # from below the deepest states the temperatures reach to the
+            # lowest energy of the highest band, above which states are missing
+            low = max(-reach - 1.0, float(e.min()) - 0.5)
+            grid = _DOS_STEP * np.arange(
+                np.floor(low / _DOS_STEP), np.floor(e[..., -1].min() / _DOS_STEP) + 1
+            )
+            dos = self.__dos(counts, e, where, grid, None)
+            try:
+                values = _thermal(dos.energies, dos.dos.sum(axis=0), temperatures)
+                break
+            except _Short:
+                bands = math.ceil(_MORE_BANDS * bands)
+        else:
+            raise CalculationFailed(
+                f"{bands} bands do not reach {_REACH:g} kT above the chemical "
+                f"potential at {temperatures.max():g} K"
+            )
+        n = len(self.system)
+        energy, entropy, capacity, potential = values
+        return ElectronicThermalProperties(
+            temperatures=temperatures,
+            free_energy=(energy - temperatures * entropy) / n,
+            energy=energy / n,
+            entropy=entropy / n,
+            heat_capacity=capacity / n,
+            chemical_potential=potential,
+        )
+
 
 # eV: bands of a k-point closer than this are one degenerate set
 _DEGENERATE = 1e-5
+
+
+class _Short(Exception):
+    """The density of states ends below the energies that a temperature
+    needs."""
+
+
+def _occupation(x: np.ndarray) -> np.ndarray:
+    """1 / (e^x + 1) of any x."""
+    return 0.5 * (1.0 - np.tanh(0.5 * x))
+
+
+def _thermal(
+    energies: np.ndarray, density: np.ndarray, temperatures: np.ndarray
+) -> np.ndarray:
+    """(4, T): the energy (eV, 0 at 0 K), the entropy (eV/K), the heat
+    capacity (eV/K) and the chemical potential (eV) of electrons of the
+    density of states density (F,), states per eV at energies (F,) in eV
+    relative to the Fermi level, ascending, which the temperature does not
+    change, at temperatures (T,) in K. Below energies[0] there are no states
+    to excite; above energies[-1] none are known, and a temperature that
+    reaches there raises _Short."""
+    out = np.zeros((4, len(temperatures)))
+    top = float(energies[-1])
+    for i, t in enumerate(temperatures):
+        if t == 0:
+            continue
+        kt = units.BOLTZMANN * float(t)
+        step = min(kt / _PER_KT, _FINEST)
+
+        def grid(mu: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            # nodes on multiples of the step, the Fermi level one of them
+            low = min(0.0, mu) - _REACH * kt
+            high = max(0.0, mu) + _REACH * kt
+            if high > top:
+                raise _Short
+            e = step * np.arange(np.floor(low / step), np.ceil(high / step) + 1)
+            filled = np.where(e < 0, 1.0, np.where(e > 0, 0.0, 0.5))
+            return e, np.interp(e, energies, density, left=0.0), filled
+
+        def excess(mu: float) -> float:
+            e, g, filled = grid(mu)
+            return float(np.trapezoid(g * (_occupation((e - mu) / kt) - filled), e))
+
+        # the chemical potential that keeps the number of electrons, by
+        # bisection: the excess grows with it
+        low, high = -kt, kt
+        while excess(low) > 0:
+            low -= 2 * (high - low)
+        while excess(high) < 0:
+            high += 2 * (high - low)
+        while high - low > 1e-12 * kt:
+            middle = 0.5 * (low + high)
+            if excess(middle) < 0:
+                low = middle
+            else:
+                high = middle
+        mu = 0.5 * (low + high)
+        e, g, filled = grid(mu)
+        x = (e - mu) / kt
+        f = _occupation(x)
+        # the integrand of the energy bends at the Fermi level, a node: the
+        # trapezoids miss step^2 / 12 times the change of its slope there
+        energy = np.trapezoid(g * e * (f - filled), e) + step * step / 12 * float(
+            np.interp(0.0, energies, density, left=0.0)
+        )
+        a = np.abs(x)
+        entropy = units.BOLTZMANN * np.trapezoid(
+            g * (np.log1p(np.exp(-a)) + a * _occupation(a)), e
+        )
+        # w = -df/de; the chemical potential moves with T to keep the number
+        w = f * _occupation(-x) / kt
+        states = np.trapezoid(g * w, e)
+        slope = -np.trapezoid(g * w * (e - mu), e) / (t * states) if states > 0 else 0.0
+        capacity = np.trapezoid(g * (e - mu) * w * ((e - mu) / t + slope), e)
+        out[:, i] = energy, entropy, capacity, mu
+    return out
 
 
 def _degenerate_mean(energies: np.ndarray, values: np.ndarray) -> np.ndarray:

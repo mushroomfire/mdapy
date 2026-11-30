@@ -13,7 +13,10 @@ k-points are solved together, nor the lower ones on how many are asked; k and
 equals that of every k-point of the mesh; below the gap of silicon it holds
 its 8 electrons; with Gaussians as wide as the smearing, on the mesh of the
 field, it holds the occupations of iron, its electrons and its
-magnetization. The errors."""
+magnetization. The free energy of the electrons of aluminium at a
+temperature against self-consistent fields with Fermi-Dirac occupations of
+width kT, and the bands it adds where those of the field are too few. The
+errors."""
 
 import os
 
@@ -252,3 +255,57 @@ def test_errors(dft, structure, folder, monkeypatch):
     monkeypatch.setattr(module, "_BAND_TOLERANCE", 1e-18)
     with pytest.raises(CalculationFailed, match="bands did not converge"):
         structure.energies([0.1, 0.2, 0.3])
+
+
+def _aluminium():
+    h = 4.04 / 2
+    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
+    return mdapy.System(np.zeros((1, 3)), mdapy.Box(cell), elements=["Al"])
+
+
+def test_electrons_at_a_temperature(folder, monkeypatch):
+    espresso.pseudo("Al_std.upf")
+    al = _aluminium()
+    kb = mdapy.units.BOLTZMANN
+
+    def fermi_dirac(t, **more):
+        return DFT(300.0, pseudopotentials=folder, kpoints=(32, 32, 32), sigma=kb * t,
+                   smearing="fermi-dirac", tolerance=1e-9, **more)  # fmt: skip
+
+    cold = fermi_dirac(750.0)
+    f = [cold.compute(al).energy, fermi_dirac(3000.0).compute(al).energy]
+    structure = electronic_structure(al, cold)
+    hot = structure.thermal([0.0, 750.0, 3000.0], mesh=32)
+    assert hot.free_energy[0] == hot.entropy[0] == hot.heat_capacity[0] == 0.0
+    # Mermin's free energy of the field at 3000 K over that at 750 K, -0.0413
+    # eV: the meshes of 32 leave 1 %, as the square of their spacing
+    change = hot.free_energy[2] - hot.free_energy[1]
+    print(
+        f"\nF_el(3000 K) - F_el(750 K) {change:.6f} eV, Fermi-Dirac {f[1] - f[0]:.6f} eV"
+    )
+    assert change == pytest.approx(f[1] - f[0], rel=0.015)
+    # F = U - TS, and a heat capacity near the entropy, as Sommerfeld has them
+    assert hot.free_energy[2] - hot.energy[2] == pytest.approx(-3000 * hot.entropy[2])
+    assert hot.heat_capacity[1] == pytest.approx(hot.entropy[1], rel=0.05)
+    # four bands of the field, too few at 3000 K: the bands it adds give the
+    # same, the fields alike to their tolerance
+    few = electronic_structure(al, fermi_dirac(750.0, bands=4))
+    asked = []
+    on_mesh = ElectronicStructure._ElectronicStructure__on_mesh
+
+    def counting(self, mesh, bands, *spacing):
+        asked.append(bands)
+        return on_mesh(self, mesh, bands, *spacing)
+
+    monkeypatch.setattr(ElectronicStructure, "_ElectronicStructure__on_mesh", counting)
+    np.testing.assert_allclose(
+        few.thermal([750.0, 3000.0], mesh=32).free_energy,
+        hot.free_energy[1:],
+        atol=1e-6,
+    )
+    assert asked[0] == 4 and asked[-1] > 4
+    with pytest.raises(InvalidParameter, match="not be negative"):
+        structure.thermal([-1.0])
+    monkeypatch.setattr(_electronic, "_BAND_TRIES", 1)
+    with pytest.raises(CalculationFailed, match="do not reach 20 kT"):
+        few.thermal([20000.0], mesh=4)

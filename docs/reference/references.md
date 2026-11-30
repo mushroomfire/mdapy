@@ -530,6 +530,11 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
 { #meija2016 }
 
+**Mermin (1965).** N. D. Mermin, Thermal properties of the inhomogeneous electron gas,
+*Phys. Rev.* **137**, A1441 (1965).
+[doi:10.1103/PhysRev.137.A1441](https://doi.org/10.1103/PhysRev.137.A1441)
+{ #mermin1965 }
+
 **Methfessel and Paxton (1989).** M. Methfessel and A. T. Paxton,
 High-precision sampling for Brillouin-zone integration in metals, *Phys. Rev.
 B* **40**, 3616 (1989).

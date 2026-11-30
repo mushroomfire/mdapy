@@ -11,6 +11,11 @@
   [charges and moments of the atoms](../user-guide/potentials/dft.md#charges-and-moments-of-the-atoms).
 - `CalculatorResult.per_atom`: other values of each atom by column name, which become
   columns as the forces do.
+- `ElectronicStructure.density()`, `magnetization()` and `electrostatic_potential()`: the
+  fields of the self-consistent field on its grid as a `VolumetricField`, in e/Å³, μB/Å³
+  and eV, with its `integral()` and the `isosurface(level)` that `render` draws; equal to
+  those of Quantum ESPRESSO's `pp.x` point by point. See
+  [densities and potentials](../user-guide/properties/electronic-structure.md#results).
 - `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
   field of a crystal by `DFT` once, then the energies of the electrons at any wave
   vectors in its potential (`energies`), band structures along the paths of the phonons

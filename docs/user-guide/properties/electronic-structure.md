@@ -9,7 +9,8 @@
 self-consistent field of a crystal once with the calculator
 [`DFT`](../potentials/dft.md), and then gives the energies of the electrons at any wave
 vectors in the potential of that density: band structures along a path through the
-Brillouin zone and densities of states.
+Brillouin zone and densities of states; and its fields on the grid, the density, the
+magnetization and the electrostatic potential.
 
 <!-- skip-test -->
 ```python
@@ -106,6 +107,9 @@ occupied level.
 | `energies(k, *, bands=None)` | (S, K, B) or (S, B) float64 | the energies at K wave vectors or one, ascending; S = 2 with spin, up then down |
 | `band_structure(path, *, points=51, bands=None)` | `ElectronicBandStructure` | the energies along a path |
 | `dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ElectronicDOS` | the density of states |
+| `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
+| `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
+| `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
 
 `bands` is the number of bands from the lowest, by default that of the
 self-consistent field, which holds a few empty ones above the occupied: ask for
@@ -162,6 +166,50 @@ magnetization.
 [`mdapy.visualization.plot`](../visualization/plots.md) draw them, the density with
 the energies upward to put beside the bands.
 
+**Densities and potentials.** The fields of the self-consistent field on its grid of
+the density:
+
+<!-- skip-test -->
+```python
+from mdapy.visualization import render
+
+silicon = build_crystal("diamond", 5.431, elements="Si")  # the cubic cell
+structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
+density = structure.density()  # e/Å³
+density.integral()  # 32 valence electrons
+render(
+    silicon, "images/electronic-density.png", radius=0.45, mesh=density.isosurface(0.45)
+)
+
+iron = build_crystal("bcc", 2.83, elements="Fe")
+dft = DFT(1200.0, kspacing=0.2, smearing="marzari-vanderbilt", magmoms={"Fe": 2.5})
+m = electronic_structure(iron, dft).magnetization()  # μB/Å³
+m.integral(), dft.last["magnetization"]  # the same
+render(iron, "images/electronic-magnetization.png", radius=0.25, mesh=m.isosurface(1.5))
+```
+
+![Valence density of silicon](images/electronic-density.png){ width="49%" }
+![Magnetization of iron](images/electronic-magnetization.png){ width="49%" }
+
+*Left: where the valence density of silicon is 0.45 e/Å³, on the bonds between
+neighboring atoms. Right: where the magnetization of bcc iron is 1.5 μB/Å³, in the
+d shells of its atoms, at the corner and the center of the cubic cell.*
+
+`density` holds both spins and, with ultrasoft and PAW pseudopotentials, the
+augmentation charges, as the field mixes it; it integrates to the valence electrons.
+`electrostatic_potential` is the Hartree potential of that density and the local part
+of the pseudopotentials, as an electron feels them, without exchange and correlation:
+the potential the eigenvalues and `fermi` are measured in, with the zero of the
+self-consistent field, where the Hartree potential averages to zero over the cell.
+
+| Attribute or method | Type | Meaning |
+|---|---|---|
+| `values` | (n1, n2, n3) float64 | the field at the points origin + (i/n1) **a** + (j/n2) **b** + (k/n3) **c** of the box |
+| `box` | `Box` | the box of the system |
+| `unit` | str | `"e/Å^3"`, `"muB/Å^3"` or `"eV"` |
+| `integral()` | float64 | the integral over the box, the mean of the values times the volume |
+| `isosurface(level)` | `TriangleMesh` | the surface where the field crosses the level, across the periodic boundaries, for [`render`](../visualization/rendering.md) (`mesh=`) |
+
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` for a calculator that is not
@@ -172,7 +220,7 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge.
+converge. `magnetization` raises `InvalidParameter` for a field without spin.
 
 ## Definition
 
@@ -215,6 +263,9 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   symmetry: the densities of MDAPY's sums on the same energies agree to the four
   digits `dos.x` writes, half a unit of the last at most, for silicon (6 × 6 × 6)
   and iron with spin (5 × 5 × 5).
+- **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
+  the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
+  1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.
 
 !!! quote "Please cite"
     The DFT as on [its page](../potentials/dft.md); the paths

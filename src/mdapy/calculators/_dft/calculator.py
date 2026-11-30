@@ -858,6 +858,7 @@ class DFT(Calculator):
             else None,
             "grid": tuple(r["grid"]),
             "smooth_grid": tuple(r["smooth_grid"]),
+            "density_cutoff": ecutrho / HARTREE,
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
@@ -944,8 +945,9 @@ class DFT(Calculator):
             What ``_bands`` takes: the density and the cell it belongs to,
             with ``fermi`` (float64, eV), ``spins`` and ``bands`` (int32),
             ``reciprocal``, the (3, 3) float64 reciprocal lattice vectors in
-            1/Å, and ``symmetric`` (bool), whether the field used operations
-            of the crystal besides the identity.
+            1/Å, ``density_cutoff`` (hartree) and ``symmetric`` (bool),
+            whether the field used operations of the crystal besides the
+            identity.
 
         Raises
         ------

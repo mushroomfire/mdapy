@@ -1,0 +1,123 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""The fields of the electronic structure on the grid: the density, the
+magnetization and the electrostatic potential against pp.x 7.6 run live after
+pw.x on the same input (plot_num 0, 6 and 11), point by point on the same
+grid, silicon and iron with spin; the density integrates to the valence
+electrons and the magnetization to that of the field. Without a GPU, a
+VolumetricField of a Gaussian: its integral and the surface where it crosses
+a level, around its center."""
+
+import math
+
+import numpy as np
+import pytest
+
+import mdapy
+from mdapy.errors import InvalidParameter
+from mdapy.properties.electronic import VolumetricField, electronic_structure
+
+from dft import espresso, gpu
+
+BOHR = 0.529177210903
+HARTREE = 27.211386245988
+RY = HARTREE / 2
+
+
+def test_a_gaussian_field():
+    box = mdapy.Box(
+        [[8.0, 0.0, 0.0], [1.0, 7.0, 0.0], [0.5, 0.5, 9.0]], origin=[1.0, -2.0, 0.5]
+    )
+    counts = (40, 36, 44)
+    frac = np.stack(np.meshgrid(*[np.arange(n) / n for n in counts], indexing="ij"), -1)
+    center = np.array([0.4, 0.55, 0.5])
+    # periodic: the Gaussian and its images in the cells around
+    values = np.zeros(counts)
+    for shift in np.stack(np.meshgrid(*[[-1, 0, 1]] * 3, indexing="ij"), -1).reshape(
+        -1, 3
+    ):
+        apart = (frac - center + shift) @ box.matrix
+        values += np.exp(-np.square(apart).sum(-1) / (2 * 0.8**2))
+    values *= 3.0 / (2 * math.pi * 0.8**2) ** 1.5
+    field = VolumetricField(values=values, box=box, unit="e/Å^3")
+    assert field.integral() == pytest.approx(3.0, rel=1e-6)
+    assert not field.values.flags.writeable
+    # a sphere around the center, of the radius where the Gaussian has the level
+    level = 0.05
+    mesh = field.isosurface(level)
+    vertices = np.asarray(mesh.vertices)
+    middle = box.origin + center @ box.matrix
+    np.testing.assert_allclose(vertices.mean(axis=0), middle, atol=0.02)
+    radius = 0.8 * math.sqrt(2 * math.log(3.0 / (2 * math.pi * 0.64) ** 1.5 / level))
+    distances = np.linalg.norm(vertices - middle, axis=1)
+    np.testing.assert_allclose(distances, radius, atol=0.05)
+
+
+@pytest.fixture(scope="module")
+def silicon():
+    _dft = gpu.device()
+    from mdapy.calculators import DFT
+
+    file = espresso.pseudo("Si_std.upf")
+    h = 5.431 / 2
+    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
+    fractions = np.array([[0.01, -0.02, 0.0], [0.27, 0.25, 0.23]])
+    system = mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Si", "Si"])
+    dft = DFT(encut=12 * HARTREE, kpoints=(2, 2, 2), smearing="fixed", functional="pbe_pw",
+              tolerance=1e-10, pseudopotentials={"Si": file}, symmetry=False)  # fmt: skip
+    structure = electronic_structure(system, dft)
+    kpoints, weights = _dft.monkhorst_pack([2, 2, 2], [0.0, 0.0, 0.0], True)
+    qe = espresso.run(cell / BOHR, fractions, ["Si", "Si"], {"Si": file}, 12.0, kpoints,
+                      weights, conv_thr=1e-14, plots=(0, 11))  # fmt: skip
+    assert dft.last["grid"] == qe["grid"]
+    return structure, qe
+
+
+def test_silicon_against_pp(silicon):
+    structure, qe = silicon
+    density = structure.density()
+    assert density.values.shape == qe["plots"][0].shape and density.unit == "e/Å^3"
+    worst = np.abs(density.values * BOHR**3 - qe["plots"][0]).max()
+    print(
+        f"\nSi density: max |n - n_QE| = {worst:.1e} e/bohr^3 of {qe['plots'][0].max():.3f}"
+    )
+    # the two fields to their own tolerances
+    assert worst < 1e-7
+    assert density.integral() == pytest.approx(8.0, abs=1e-8)
+    potential = structure.electrostatic_potential()
+    reference = qe["plots"][11] * RY
+    worst = np.abs(potential.values - reference).max()
+    print(
+        f"Si potential: max |V - V_QE| = {worst:.1e} eV over {np.ptp(reference):.1f} eV"
+    )
+    assert worst < 1e-5 and potential.unit == "eV"
+    with pytest.raises(InvalidParameter, match="no spin"):
+        structure.magnetization()
+
+
+def test_iron_magnetization_against_pp():
+    _dft = gpu.device()
+    from mdapy.calculators import DFT
+
+    file = espresso.pseudo("Fe_std.upf")
+    h = 2.87 / 2
+    cell = np.array([[-h, h, h], [h, -h, h], [h, h, -h]])
+    system = mdapy.System(np.zeros((1, 3)), mdapy.Box(cell), elements=["Fe"])
+    dft = DFT(encut=25 * HARTREE, kpoints=(3, 3, 3), smearing="gaussian", sigma=0.01 * HARTREE,
+              functional="pbe_pw", tolerance=1e-10, pseudopotentials={"Fe": file},
+              magmoms={"Fe": 2.5}, symmetry=False)  # fmt: skip
+    structure = electronic_structure(system, dft)
+    kpoints, weights = _dft.monkhorst_pack([3, 3, 3], [0.0, 0.0, 0.0], True)
+    qe = espresso.run(cell / BOHR, [[0.0, 0.0, 0.0]], ["Fe"], {"Fe": file}, 25.0, kpoints,
+                      weights, "gaussian", 0.01, conv_thr=1e-14, magmoms=[2.5], beta=0.3,
+                      maxstep=300, plots=(6,))  # fmt: skip
+    assert dft.last["grid"] == qe["grid"]
+    m = structure.magnetization()
+    worst = np.abs(m.values * BOHR**3 - qe["plots"][6]).max()
+    print(f"\nFe magnetization: max |m - m_QE| = {worst:.1e} muB/bohr^3")
+    # QE's spin-polarized PBE takes a rounded constant (test_spin.py)
+    assert worst < 1e-7 and m.unit == "muB/Å^3"
+    assert m.integral() == pytest.approx(dft.last["magnetization"], abs=1e-8)

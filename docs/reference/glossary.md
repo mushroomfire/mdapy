@@ -298,6 +298,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | kinetic energy cutoff of the plane waves of DFT (eV), as VASP's ENCUT | `encut` | `cutoff`, `ecutwfc` |
 | largest spacing of a mesh of k-points (1/Å, 2π included), as VASP's KSPACING | `kspacing` | `kpoint_density`, `kdens` |
 | first magnetic moments of the atoms of DFT (Bohr magnetons) | `magmoms` | `magmom`, `starting_magnetization` |
+| moments of the atoms of DFT held at `magmoms`, and the strength of the hold (eV per Bohr magneton²) | `constrain_moments`, `constraint_strength` | `constrained_magnetization`, `lambda`, `I_CONSTRAINED_M` |
 | smearing of the occupations of DFT and its width (eV) | `smearing`, `sigma` | `ismear`, `degauss` |
 | DFT+U of Dudarev: the pseudo-orbital and U (eV) of each element | `hubbard`, dict of str to (str, float64) | `ldau`, `hubbard_u`, `U` |
 | preconditioner of the mixing of the density of DFT: Kerker's, or of the local density of states at the Fermi level | `preconditioner`, `"kerker"` or `"ldos"` | `mixing_mode`, `imix` |

@@ -295,6 +295,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                    basis, input.kernels);
     if (input.dipole_axis >= 0)
         pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
+    if (!input.constraint_targets.empty())
+        pot.set_constraint(input.sphere_offsets, input.sphere_points, input.sphere_weights, input.constraint_targets,
+                           input.constraint_multipliers, input.constraint_strength);
     std::unique_ptr<Potentials> pot_s;
     std::size_t ng_s = 0;
     if (two_grids) {
@@ -1012,8 +1015,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             hubbard_energy = result.hubbard - hubbard_vn;
         }
-        const double energy = band - e.hxc_density + e.hartree + e.xc + e.dipole_energy + input.ewald + occ.entropy +
-                              paw_energy + hubbard_energy;
+        const double energy = band - e.hxc_density + e.hartree + e.xc + e.dipole_energy + e.constraint_energy +
+                              input.ewald + occ.entropy + paw_energy + hubbard_energy;
         if (two_grids) {
             // the smooth density on the start of the dense sphere
             pot_s->to_sphere(rho_s.data(), smooth_g.data(), ns);
@@ -1061,7 +1064,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                         for (std::size_t i = 0; i < becsum[s].size(); ++i) paw_o -= onecenter[s][i] * becsum[s][i];
                 }
                 step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(spins)) +
-                                     e_o.hartree + e_o.xc + e_o.dipole_energy + input.ewald + occ.entropy + paw_o;
+                                     e_o.hartree + e_o.xc + e_o.dipole_energy + e_o.constraint_energy + input.ewald +
+                                     occ.entropy + paw_o;
             }
         }
         step.fermi = occ.fermi;
@@ -1086,6 +1090,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.hartree = e.hartree;
         result.xc = e.xc;
         result.dipole_energy = e.dipole_energy;
+        result.constraint_energy = e.constraint_energy;
         result.entropy = occ.entropy;
         result.fermi = occ.fermi;
         result.lowest_empty = occ.lowest_empty;
@@ -1394,6 +1399,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     const PotentialEnergies e_out = pot.compute(rho_out.data(), hxc_out.data());
     result.dipole = e_out.dipole;
     result.dipole_field = e_out.field;
+    result.constraint_moments = e_out.moments;
+    result.constraint_fields = e_out.fields;
     if (ions.has_atom_factors()) {
         // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins
         std::vector<double> a(spins * points), b(spins * points);
@@ -1496,7 +1503,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 return -omega * (v[g].x * cslope[g].x + v[g].y * cslope[g].y) / std::sqrt(g2_of(g));
             });
         }
-        add_diagonal(e.xc - (e.hxc_density - e.dipole_density - 2.0 * e.hartree) - vxc_core);
+        add_diagonal(e.xc - (e.hxc_density - e.dipole_density - e.constraint_density - 2.0 * e.hartree) - vxc_core);
         const auto gga = pot.gga_strain();
         for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += gga[static_cast<std::size_t>(d)];
         if (ultrasoft || hubbard) {

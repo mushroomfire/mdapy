@@ -56,6 +56,11 @@ SCF_WITHOUT_UNITS = frozenset({
 # moment, below which the moments of a computation count as lost
 _LOST_MOMENT = 0.05
 
+# the moments of the atoms within this of their targets (Bohr magnetons) end
+# the steps of their multipliers, at most this many
+_CONSTRAINT_TOLERANCE = 1e-4
+_CONSTRAINT_STEPS = 50
+
 # Å, the least vacuum of the dipole correction: the density of a surface
 # reaches a few Å into it, and the jump of the sawtooth must find none
 _LEAST_VACUUM = 5.0
@@ -220,6 +225,8 @@ class DFT(Calculator):
         moment of each atom is integrated. Default none: half the shortest
         distance between two atoms of the cell, their periodic images
         included, the same for all atoms, so that the spheres do not overlap.
+        With ``constrain_moments``, the outer radius of the spheres of the
+        constraint, the same for all atoms.
     hirshfeld : bool, optional
         Also Hirshfeld's charge of each atom, and with spin its moment: the
         density shared among the atoms in proportion to the densities of
@@ -239,6 +246,21 @@ class DFT(Calculator):
         two more fields at cutoffs lower by e^-0.05 and e^-0.1; a number
         gives it in eV per atom, such as ``last["basis_derivative"]`` of an
         earlier computation. Default False.
+    constrain_moments : bool or str, optional
+        With ``magmoms``, hold the moment M of each atom, that of a sphere
+        around it, at its value m in ``magmoms`` (``moment_radius`` the outer
+        radius of the spheres in Å; by default 0.99 of half the distance from
+        its species to the nearest atom, periodic images included). True or
+        ``"exact"``: to 1e-4 Bohr magnetons, the self-consistent field run
+        again with the multiplier of each atom until the moments are reached;
+        ``"penalty"``: by the energy ``constraint_strength`` (M - m)^2 alone,
+        which leaves M short of m, as Quantum ESPRESSO's
+        ``constrained_magnetization = "atomic"``. The energy, the forces and
+        the virial are those of the constrained state, the energy of the
+        constraint included. Default False.
+    constraint_strength : float64, optional
+        The strength of the constraint in eV per Bohr magneton squared.
+        Default 1.
     dipole_correction : int32 or str, optional
         For a slab, or a molecule, separated from its periodic images by
         vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
@@ -302,7 +324,13 @@ class DFT(Calculator):
         stayed that of ``magmoms``) and ``moments_lost`` (with spin, whether
         the moments it started with are gone: an absolute magnetization
         below 0.05 Bohr magnetons for each atom started with a moment, which
-        also warns), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
+        also warns), with ``constrain_moments`` ``magnetic_moments`` those of
+        the spheres of the constraint, ``constraint_radii`` ((N,) float64 Å,
+        their outer radii), ``constraint_energy`` (eV), ``constraint_fields``
+        ((N,) float64 eV per Bohr magneton, the field on the moment of each
+        atom, minus the derivative of the energy by its value in
+        ``magmoms``) and ``constraint_steps`` (the runs of the
+        self-consistent field), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
         Bohr magnetons), with ``bader`` ``bader_charges`` ((N,) float64
         elementary charges), ``bader_volumes`` ((N,) float64 Å³) and with spin
@@ -381,6 +409,8 @@ class DFT(Calculator):
         hirshfeld: bool = False,
         bader: bool = False,
         basis_correction: bool | float = False,
+        constrain_moments: bool | str = False,
+        constraint_strength: float = 1.0,
         dipole_correction: int | str | None = None,
         precision: str = "double",
         kernels: str = "mdapy",
@@ -474,6 +504,14 @@ class DFT(Calculator):
             if isinstance(basis_correction, bool)
             else float(basis_correction)
         )
+        if constrain_moments not in (False, True, "exact", "penalty"):
+            raise InvalidParameter(
+                f"constrain_moments must be False, True, 'exact' or 'penalty', not {constrain_moments!r}"
+            )
+        self.constrain_moments = constrain_moments
+        if not constraint_strength > 0:
+            raise InvalidParameter("constraint_strength must be positive")
+        self.constraint_strength = float(constraint_strength)
         if isinstance(dipole_correction, bool):
             raise InvalidParameter(
                 f"dipole_correction is an axis, 0, 1, 2 or x, y, z, not {dipole_correction!r}"
@@ -647,6 +685,8 @@ class DFT(Calculator):
             "bader": self.bader,
             "basis_correction": self.basis_correction,
             "dipole_correction": self.dipole_correction,
+            "constrain_moments": self.constrain_moments,
+            "constraint_strength": self.constraint_strength,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
         }
@@ -765,6 +805,7 @@ class DFT(Calculator):
         CalculationFailed
             If the self-consistent field does not converge.
         """
+        from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import dipole as dipoles
         from mdapy.calculators._dft import ground, scf
         from mdapy.calculators._dft import moments as moments_of
@@ -824,6 +865,18 @@ class DFT(Calculator):
                     f"between the atoms is {gap * BOHR:.2f} Å, less than {_LEAST_VACUUM} Å"
                 )
             options["dipole"] = (self.dipole_correction, start, width)
+        if self.constrain_moments:
+            if moments is None:
+                raise InvalidParameter(
+                    "constrain_moments holds the moments at magmoms: give magmoms"
+                )
+            inner = None
+            if self.moment_radius is not None:
+                inner = np.full(
+                    len(elements), self.moment_radius / constraints.OUTER / BOHR
+                )
+            options["constraint"] = {"targets": moments, "radii": inner,
+                                     "strength": self.constraint_strength / HARTREE}  # fmt: skip
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
@@ -868,6 +921,32 @@ class DFT(Calculator):
                 cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                 on_start=on_start, on_step=on_step if writer.on else None,
             )  # fmt: skip
+            constraint_steps = 1
+            if "constraint" in options and self.constrain_moments != "penalty":
+                # the multipliers, step by step, until the moments are the targets
+                multipliers = np.zeros(len(elements))
+                strength = options["constraint"]["strength"]
+                while r["converged"]:
+                    off = r["constraint_moments"] - moments
+                    if np.abs(off).max() < _CONSTRAINT_TOLERANCE:
+                        break
+                    if constraint_steps == _CONSTRAINT_STEPS:
+                        raise CalculationFailed(
+                            f"the moments did not reach their targets in {constraint_steps} "
+                            f"steps of the multipliers, {np.abs(off).max():.1e} Bohr magnetons "
+                            "away: raise constraint_strength"
+                        )
+                    multipliers = multipliers + 2.0 * strength * off
+                    more = dict(options, start_density=r["density"], start_becsum=r.get("becsum"),
+                                first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
+                    more["constraint"] = dict(
+                        options["constraint"], multipliers=multipliers
+                    )
+                    r = scf.run(
+                        cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **more,
+                        on_step=on_step if writer.on else None,
+                    )  # fmt: skip
+                    constraint_steps += 1
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise
@@ -1009,6 +1088,19 @@ class DFT(Calculator):
                 m, cell, fractional @ cell, radius
             )
             self.last["moment_radius"] = float(radius)
+            if "constraint_moments" in r:
+                # the moments of the spheres of the constraint
+                self.last["magnetic_moments"] = np.asarray(
+                    r["constraint_moments"], dtype=float
+                )
+                self.last["constraint_radii"] = (
+                    r["constraint_radii"] * constraints.OUTER * BOHR
+                )
+                self.last["constraint_energy"] = float(r["constraint_energy"]) * HARTREE
+                self.last["constraint_fields"] = (
+                    np.asarray(r["constraint_fields"]) * HARTREE
+                )
+                self.last["constraint_steps"] = constraint_steps
         spin_axis = (lambda a: a) if r["spins"] == 2 else (lambda a: a[None])
         self.__ground = {
             "parameters": record,

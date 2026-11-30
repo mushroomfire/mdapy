@@ -2,6 +2,14 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(constrain_moments=...)`: the moment of each atom held at its value in `magmoms`, in
+  spheres whose weights fall smoothly to their outer radius, Quantum ESPRESSO's rule for
+  the radii; `"exact"` (and `True`) to 1e-4 Bohr magneton by multipliers found run by run,
+  `"penalty"` by λ (M − m)² alone as `pw.x`'s `constrained_magnetization = "atomic"`, whose
+  moments, energy and magnetization it matches; the forces and the virial with the terms
+  of the moving spheres, which `pw.x` leaves out, agreeing with differences of the energy;
+  `last` holds the moments, the radii, the energy of the constraint and the field on each
+  moment, minus the derivative of the energy by its value.
 - `DFT` without spin: where the density is negative, as the tails of the partial core
   charges leave it in a vacuum, the potential of the gradient corrections is the
   derivative of their energy, which Quantum ESPRESSO's is not; the stress of a molecule

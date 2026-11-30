@@ -13,6 +13,7 @@ import math
 import numpy as np
 
 from . import augmentation, loader, paw, radial
+from . import constraint as constraints
 from . import dipole as dipoles
 from . import symmetry as symmetries
 
@@ -273,6 +274,7 @@ def run(
     hold: float = 1e-2,
     hold_steps: int = 12,
     dipole=None,
+    constraint=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -377,7 +379,16 @@ def run(
     energy, its field on the ions in the forces and its strain derivative in
     the stress; the result then holds dipole_energy (hartree, of the last
     input density), dipole (e bohr, of the output density, the ions positive)
-    and dipole_field (E = 4 pi p / Omega)."""
+    and dipole_field (E = 4 pi p / Omega). constraint, a dict of targets (N,)
+    (Bohr magnetons), strength (hartree per Bohr magneton^2) and optionally
+    multipliers (N,) (hartree per Bohr magneton, zeros by default), radii
+    (N,) the inner radii of the spheres (bohr, Quantum ESPRESSO's rule by
+    default) and shape ("smooth" or "linear"), holds the moment of each atom
+    in its sphere near its target (constraint.py), with spin: the energy
+    holds that of the constraint, the forces and the stress its terms as the
+    spheres move with the atoms; the result then holds constraint_energy
+    (hartree, of the last input density), constraint_moments and
+    constraint_fields (of the output density) and constraint_radii."""
     if preconditioner not in ("kerker", "ldos"):
         raise ValueError("preconditioner must be 'kerker' or 'ldos'")
     if precision not in ("double", "mixed", "auto"):
@@ -499,6 +510,34 @@ def run(
             dipole_axis=axis, dipole_start=start, dipole_width=width,
             dipole_ions=dipoles.ions(positions, charges, axis, start, width),
         )  # fmt: skip
+    spheres = constraint_arguments = None
+    if constraint is not None:
+        if spins != 2:
+            raise ValueError("the constraint of the moments needs spin: give magmoms")
+        targets = np.asarray(constraint["targets"], dtype=float)
+        radii = constraint.get("radii")
+        if radii is None:
+            radii = constraints.inner_radii(cell, positions, kinds)
+        radii = np.asarray(radii, dtype=float)
+        multipliers = constraint.get("multipliers")
+        multipliers = (
+            np.zeros(len(kinds))
+            if multipliers is None
+            else np.asarray(multipliers, dtype=float)
+        )
+        if (
+            targets.shape != (len(kinds),)
+            or multipliers.shape != (len(kinds),)
+            or radii.shape != (len(kinds),)
+        ):
+            raise ValueError("a target, a multiplier and a radius for each atom")
+        spheres = constraints.spheres(
+            cell, grid, positions, radii, constraint.get("shape", "smooth")
+        )
+        constraint_arguments = (
+            spheres["offsets"], spheres["points"], spheres["weights"], targets, multipliers,
+            float(constraint["strength"]),
+        )  # fmt: skip
     e_ewald, f_ewald, s_ewald = _dft.ewald(
         cell,
         np.ascontiguousarray(positions @ cell),
@@ -593,6 +632,7 @@ def run(
         bool(output_energies), bool(adaptive_damping), int(first_held),
         preconditioner == "ldos", mixed, kernels, on_step,
         float(hold), int(hold_steps) if holding else 0, **dipole_arguments,
+        constraint=constraint_arguments,
     )  # fmt: skip
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
@@ -608,6 +648,16 @@ def run(
     if stress:
         result["strain_derivative"] = result["strain_derivative"] + s_ewald
     forces = result["forces"] + f_ewald
+    if spheres is not None:
+        # the energy of the constraint as the spheres move with the atoms
+        m = result["density"][0] - result["density"][1]
+        fields = result["constraint_fields"]
+        forces = forces + constraints.forces(spheres, m, volume, fields)
+        if stress:
+            result["strain_derivative"] = result[
+                "strain_derivative"
+            ] + constraints.strain_derivative(spheres, m, volume, fields)
+        result["constraint_radii"] = radii
     if dipole is not None:
         # the field of the dipole on the ions, and its energy as the strain
         # moves the charges with the cell

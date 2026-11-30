@@ -67,6 +67,7 @@ one name everywhere.
 | ring | A closed path of bonds through distinct atoms; a shortest-path ring has no two atoms closer through the network than along it. |
 | covalent bond | A pair of atoms closer than the sum of their covalent radii and 0.45 Å, as pictures draw them. |
 | bond length distribution | The counts of the lengths of the bonds of a topology, each measured to the nearest periodic image, in total and for each pair of elements. |
+| magnetic structure factor | the structure factor with each atom weighed by its magnetic moment, (1/N) \|Σ m_j exp(i q · r_j)\|² (μB²), which peaks where a magnetic order scatters: `StructureFactor(weight=...)` |
 | isosurface | The surface where a field over the box, such as a binned property of the atoms, equals a level; it bounds the regions where the field is above it. |
 | voxel | A cell of a grid that divides the box along its vectors, with the value of a field. |
 | coordination polyhedron | The convex hull of the neighbors of an atom, such as the octahedron of oxygen about the titanium of a perovskite. |
@@ -224,6 +225,8 @@ column of fixed-size arrays of length 3 and use the plural name.
 | device | where a calculator computes: `"cpu"`, or `"cuda"` on a GPU: NVIDIA's with CUDA, or AMD's with ROCm |
 | GPU part | the compiled code of MDAPY for the GPU, the package `mdapy-cuda12` (NVIDIA) or `mdapy-rocm6` (AMD), or built into MDAPY: the module `_cuda` or `_hip` of the potentials and molecular dynamics, and `_dft` of the plane-wave DFT, which with CUDA needs NVIDIA's cuBLAS, cuFFT and cuSOLVER, the extra `dft` |
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
+| held moments | of the DFT with spin: the magnetization of the input density kept at that of `magmoms` for the first steps of a computation from the free atoms, in which the total density alone is mixed, until the Hartree energy of the residual of the total density is below 0.27 eV per atom, 12 steps at most; `DFT.last["held_steps"]` counts them. See [The first moments and the magnetic state](../user-guide/potentials/dft.md#the-first-moments-and-the-magnetic-state) |
+| absolute magnetization | of the DFT with spin: the integral of the absolute value of the magnetization density over the cell, in Bohr magnetons, which also counts moments that cancel in `magnetization`; `DFT.last["absolute_magnetization"]`, the column `absolute` of the log. Below 0.05 for each atom started with a moment, the moments are lost: `DFT.last["moments_lost"]` |
 | memory pool | of the DFT on the GPU: the memory that the stream-ordered allocator of CUDA or HIP reserves from the device for the arrays of the runs, and reuses from one array to the next; a run gives back to the device at its end what the pool holds beyond the use of its steps. `DFT.last["gpu_memory"]` holds what was `in_use` by the arrays, `reserved` by the pool and in use on the `device` |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |

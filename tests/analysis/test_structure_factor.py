@@ -13,8 +13,9 @@ from mdapy.errors import InvalidParameter
 from lattices import crystal
 
 
-def reference(system, q_max, bins, names):
-    """Sums over the wave vectors of the half space, written out with NumPy."""
+def reference(system, q_max, bins, names, weights=None):
+    """Sums over the wave vectors of the half space, written out with NumPy,
+    each atom weighed by weights (1 without)."""
     m = system.box.matrix
     b = 2 * np.pi * np.linalg.inv(m).T
     reach = np.ceil(q_max * np.linalg.norm(m, axis=1) / (2 * np.pi)).astype(int)
@@ -33,9 +34,11 @@ def reference(system, q_max, bins, names):
     q, length = q[length <= q_max], length[length <= q_max]
     which = np.minimum((length / q_max * bins).astype(int), bins - 1)
     elements = system.table["element"].to_numpy()
-    rho = np.stack(
-        [np.exp(1j * system["positions"][elements == e] @ q.T).sum(0) for e in names]
-    )
+    w = np.ones(len(system)) if weights is None else np.asarray(weights)
+    rho = np.stack([
+        (w[elements == e, None] * np.exp(1j * system["positions"][elements == e] @ q.T)).sum(0)
+        for e in names
+    ])  # fmt: skip
     sums = np.zeros((len(names), len(names), bins))
     for a in range(len(names)):
         for c in range(len(names)):
@@ -97,6 +100,74 @@ def test_matches_numpy():
     check_sum_rule(result)
     with pytest.raises(InvalidParameter, match="no partial factor"):
         result.pair("Cu", "Fe")
+
+
+def test_weights_match_numpy():
+    system = crystal("fcc", 3.6, (2, 2, 3), jitter=0.2, seed=3)
+    rng = np.random.default_rng(4)
+    system = system.with_columns(
+        element=rng.choice(["Fe", "Ni"], len(system)),
+        moment=rng.normal(1.0, 1.5, len(system)),
+    )
+    result = StructureFactor(4.0, bins=25, weight="moment").compute(system)
+    assert "weight='moment'" in repr(StructureFactor(4.0, weight="moment"))
+    names = ("Fe", "Ni")
+    sums, vectors = reference(system, 4.0, 25, names, system["moment"])
+    np.testing.assert_array_equal(result.vectors, vectors)
+    filled = vectors > 0
+    np.testing.assert_allclose(
+        result.s[filled], sums.sum(axis=(0, 1))[filled] / len(system) / vectors[filled],
+        rtol=1e-10,
+    )  # fmt: skip
+    np.testing.assert_allclose(
+        result.pair("Fe", "Ni")[filled], sums[0, 1][filled] / len(system) / vectors[filled],
+        rtol=1e-9, atol=1e-12,
+    )  # fmt: skip
+    check_sum_rule(result)
+    # Faber and Ziman's partial factors are those of atoms of weight 1
+    assert result.faber_ziman == {}
+    # weights of 1 are no weights; an expression over the columns weighs too
+    ones = StructureFactor(4.0, bins=25, weight="moment * 0 + 1").compute(system)
+    plain = StructureFactor(4.0, bins=25).compute(system)
+    np.testing.assert_allclose(ones.s[filled], plain.s[filled], rtol=1e-12)
+
+
+def test_an_antiferromagnet_shows_its_magnetic_peak():
+    # bcc chromium with the moments of the corners against those of the
+    # centers: the magnetic structure factor peaks at (100) of the cubic cell,
+    # where the atoms alone have none, and has none at (110), where they peak
+    a = 2.88
+    system = crystal("bcc", a, (4, 4, 4))
+    corner = np.all(
+        np.isclose(np.mod(system["positions"] / a + 1e-6, 1.0), 1e-6), axis=1
+    )
+    assert corner.sum() == len(system) // 2
+    system = system.with_columns(moment=np.where(corner, 1.0, -1.0))
+    bins = 400
+    magnetic = StructureFactor(4.0, bins=bins, weight="moment").compute(system)
+    atoms = StructureFactor(4.0, bins=bins).compute(system)
+
+    def at(result, hkl):
+        return result.s[int(2 * np.pi * np.linalg.norm(hkl) / a / 4.0 * bins)]
+
+    n = len(system)
+    assert at(magnetic, (1, 0, 0)) == pytest.approx(n) and at(
+        atoms, (1, 0, 0)
+    ) == pytest.approx(0, abs=1e-9)
+    assert at(magnetic, (1, 1, 0)) == pytest.approx(0, abs=1e-9) and at(
+        atoms, (1, 1, 0)
+    ) == pytest.approx(n)
+
+
+def test_weights_errors():
+    system = crystal("fcc", 3.6, (2, 2, 2))
+    with pytest.raises(InvalidParameter, match="weight takes the direct method"):
+        StructureFactor(4.0, method="debye", weight="mass")
+    with pytest.raises(InvalidParameter, match="one finite number per atom"):
+        StructureFactor(4.0, weight="positions").compute(system)
+    nan = system.with_columns(moment=np.full(len(system), np.nan))
+    with pytest.raises(InvalidParameter, match="one finite number per atom"):
+        StructureFactor(4.0, weight="moment").compute(nan)
 
 
 def check_sum_rule(result):

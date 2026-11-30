@@ -131,7 +131,7 @@ void count_neighbors(const double* positions, std::int64_t n, const double* matr
 }
 
 void wave_densities(const double* positions, std::int64_t n, const double* matrix,
-                    const std::int32_t* type, int types, double q_max,
+                    const std::int32_t* type, const double* weight, int types, double q_max,
                     std::vector<double>& lengths, std::vector<double>& rho_re,
                     std::vector<double>& rho_im, std::int64_t block, const Control& control) {
     constexpr double kTwoPi = 6.283185307179586476925;
@@ -224,14 +224,17 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
             size, 0,
             [&](std::int64_t begin, std::int64_t end) {
                 for (std::int64_t a = begin; a < end; ++a) {
-                    const double* x = positions + 3 * order[static_cast<std::size_t>(first + a)];
+                    const std::int64_t atom = order[static_cast<std::size_t>(first + a)];
+                    const double* x = positions + 3 * atom;
                     for (int d = 0; d < 3; ++d) {
-                        // q . r = h f_1 + k f_2 + l f_3 with f_d = r . b_d
+                        // q . r = h f_1 + k f_2 + l f_3 with f_d = r . b_d; the
+                        // weight of the atom on the phases of the first direction
                         const double f = x[0] * b[d][0] + x[1] * b[d][1] + x[2] * b[d][2];
+                        const double w = (d == 0 && weight != nullptr) ? weight[atom] : 1.0;
                         for (int h = -reach[d]; h <= reach[d]; ++h) {
                             const auto at = static_cast<std::size_t>((h + reach[d]) * size + a);
-                            re[d][at] = std::cos(h * f);
-                            im[d][at] = std::sin(h * f);
+                            re[d][at] = w * std::cos(h * f);
+                            im[d][at] = w * std::sin(h * f);
                         }
                     }
                 }
@@ -288,12 +291,12 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
 }
 
 void structure_factor(const double* positions, std::int64_t n, const double* matrix,
-                      const std::int32_t* type, int types, double q_max, int bins,
-                      std::vector<double>& sums, std::vector<std::int64_t>& vectors,
+                      const std::int32_t* type, const double* weight, int types, double q_max,
+                      int bins, std::vector<double>& sums, std::vector<std::int64_t>& vectors,
                       std::int64_t block, const Control& control) {
     std::vector<double> lengths, rho_re, rho_im;
-    wave_densities(positions, n, matrix, type, types, q_max, lengths, rho_re, rho_im, block,
-                   control);
+    wave_densities(positions, n, matrix, type, weight, types, q_max, lengths, rho_re, rho_im,
+                   block, control);
     const auto count = static_cast<std::int64_t>(lengths.size());
     // the products by pair of types, summed in bins
     const std::size_t pairs = static_cast<std::size_t>(types) * types;

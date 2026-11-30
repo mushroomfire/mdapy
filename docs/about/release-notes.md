@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
+  changes the barrier of a thermally activated event, from its initial state and its
+  saddle point, such as those of `neb`: the change of the elastic dipole and, with the
+  elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
+  jump of a vacancy in tungsten agrees with the barriers of bands found again in
+  strained boxes to 0.5 %. See
+  [activation volumes](../user-guide/properties/activation-volume.md).
 - `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
   dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
   and with the elastic constants its relaxation volume tensor, as an

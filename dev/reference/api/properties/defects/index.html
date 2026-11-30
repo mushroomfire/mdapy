@@ -7137,6 +7137,8 @@
       
         
       
+        
+      
     
     
     
@@ -7225,6 +7227,34 @@
     
   
     Elastic dipoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../user-guide/properties/activation-volume/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Activation volumes
   
 
     
@@ -10054,6 +10084,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#activation-volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Activation volumes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Activation volumes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.activation_volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        activation_volume
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.ActivationVolumeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActivationVolumeResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stacking-faults-at-finite-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11242,6 +11311,45 @@
     <span class="md-ellipsis">
       
         ElasticDipoleResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#activation-volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Activation volumes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Activation volumes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.activation_volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        activation_volume
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.ActivationVolumeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActivationVolumeResult
       
     </span>
   </a>
@@ -12498,6 +12606,279 @@ relaxation volume. None without elastic constants.</p>
             <td>
               <div class="doc-md-description">
                 <p>The crystal with the defect, relaxed in the box of the perfect one.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="activation-volumes">Activation volumes<a class="headerlink" href="#activation-volumes" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.defects.activation_volume" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">activation_volume</span>
+
+
+<a href="#mdapy.properties.defects.activation_volume" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">activation_volume</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">saddle</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elastic</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The activation volume of a thermally activated event, such as the
+jump of a vacancy, from its initial state and its saddle point.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>initial</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The initial state, a minimum of the energy, periodic.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>saddle</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The saddle point, the same atoms in the same box, such as the image of
+highest energy of <code>neb</code> with the climbing image.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Computes the energy and the virial.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elastic</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ElasticResult
+
+
+  
+      dataclass
+   (mdapy.properties._elastic.ElasticResult)" href="../elastic/#mdapy.properties.elastic.ElasticResult">ElasticResult</a> or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elastic constants of the crystal, (6, 6) float64 in GPa in Voigt
+order as <code>elastic_constants</code> gives them, for the activation volume
+tensor. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ActivationVolumeResult
+
+
+  
+      dataclass
+   (mdapy.properties._activation_volume.ActivationVolumeResult)" href="#mdapy.properties.defects.ActivationVolumeResult">ActivationVolumeResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The barrier in eV, the change of the elastic dipole in eV and, with
+elastic constants, the activation volume tensor in Å³.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a state is not periodic in every direction, the two differ in
+their atoms or their box, the calculator does not compute the energy
+and the virial, or the elastic constants are not (6, 6) or cannot be
+inverted.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.defects.ActivationVolumeResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ActivationVolumeResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.defects.ActivationVolumeResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ActivationVolumeResult</span><span class="p">(</span><span class="n">barrier</span><span class="p">,</span> <span class="n">dipole</span><span class="p">,</span> <span class="n">volume</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The activation volume of an event.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ActivationVolumeResult.barrier">barrier</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy of the saddle point less that of the initial state, eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ActivationVolumeResult.dipole">dipole</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 the elastic dipole of the saddle point less that of
+the initial state, eV: a strain of the box lowers the barrier by
+its product with it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ActivationVolumeResult.volume">volume</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 activation volume tensor in Å³: a stress lowers the
+barrier by its product with it; its trace is the activation volume.
+None without elastic constants.</p>
               </div>
             </td>
           </tr>

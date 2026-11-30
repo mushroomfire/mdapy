@@ -7135,6 +7135,8 @@
       
         
       
+        
+      
     
     
     
@@ -7223,6 +7225,34 @@
     
   
     Elastic dipoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/activation-volume/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Activation volumes
   
 
     
@@ -11894,6 +11924,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>mdapy.properties.defects.activation_volume(initial, saddle, calculator)</code>: how a stress
+  changes the barrier of a thermally activated event, from its initial state and its
+  saddle point, such as those of <code>neb</code>: the change of the elastic dipole and, with the
+  elastic constants, the activation volume tensor, as an <code>ActivationVolumeResult</code>. The
+  jump of a vacancy in tungsten agrees with the barriers of bands found again in
+  strained boxes to 0.5 %. See
+  <a href="../../user-guide/properties/activation-volume/">activation volumes</a>.</li>
 <li><code>mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)</code>: the elastic
   dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
   and with the elastic constants its relaxation volume tensor, as an

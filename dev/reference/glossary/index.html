@@ -7137,6 +7137,8 @@
       
         
       
+        
+      
     
     
     
@@ -7225,6 +7227,34 @@
     
   
     Elastic dipoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/activation-volume/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Activation volumes
   
 
     
@@ -11839,6 +11869,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <tr>
 <td>elastic dipole</td>
 <td>of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: <code>ElasticDipoleResult.dipole</code>, from <code>elastic_dipole</code></td>
+</tr>
+<tr>
+<td>activation volume</td>
+<td>of a thermally activated event, such as the jump of a vacancy: the tensor S ΔP of the compliance and the change of the elastic dipole from the initial state to the saddle point, (3, 3) (Å³), by whose product with a stress the barrier falls: <code>ActivationVolumeResult.volume</code>, from <code>activation_volume</code></td>
 </tr>
 <tr>
 <td>relaxation volume</td>

@@ -14,6 +14,12 @@
   Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
   the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
   See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
+- `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
+  −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
+  energies at a fixed cutoff, as labels of several volumes are: estimated at each
+  computation from two more fields at lower cutoffs (`True`), or given in eV per atom
+  from an earlier `last["basis_derivative"]`. See
+  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
 - `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
   density shared among the atoms in proportion to the densities of their free atoms; in
   `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
@@ -28,6 +34,24 @@
   and eV, with its `integral()` and the `isosurface(level)` that `render` draws; equal to
   those of Quantum ESPRESSO's `pp.x` point by point. See
   [densities and potentials](../user-guide/properties/electronic-structure.md#results).
+- `DFT` with `magmoms`: the magnetization stays that of the first moments for the first
+  steps of a computation from the free atoms, while the total density alone is mixed,
+  until the Hartree energy of its residual is below 0.27 eV per atom (12 steps at most;
+  `last["held_steps"]`, and the log marks them). The bands of the first steps do not
+  carry the moments they are given, and a magnetization mixed from them ended in states
+  of smaller moments or none, 50 to 320 meV per atom too high: six of seven small cells of
+  Co2CrNi, Ni3Fe and FeNi at most volumes, CrCoNi2, and nickel expanded by 4 to 6 %. Held,
+  all of them reach the lowest state, in as many steps as before where they did. A
+  computation whose moments are gone at
+  its end warns and sets `last["moments_lost"]`; the log has a column `absolute`, the
+  absolute magnetization of each step; with spin a result keeps `magnetization` and
+  `absolute_magnetization` in its `info`, with each label. See
+  [The first moments and the magnetic state](../user-guide/potentials/dft.md#the-first-moments-and-the-magnetic-state).
+- `StructureFactor(weight=...)`: each atom weighed by a column, a component or an
+  expression over the columns in the sums of the direct method; the magnetic moments of
+  the atoms give the magnetic structure factor, where a magnetic order scatters, such as
+  antiferromagnetic chromium at (100). See
+  [weighted by a property of the atoms](../user-guide/analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
 - `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
   field of a crystal by `DFT` once, then the energies of the electrons at any wave
   vectors in its potential (`energies`), band structures along the paths of the phonons

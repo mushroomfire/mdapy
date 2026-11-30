@@ -53,10 +53,11 @@ void count_neighbors_list(std::int64_t n, const std::int64_t* offsets, const ind
 // The reciprocal lattice vectors q = h b1 + k b2 + l b3 of a periodic box with
 // 0 < |q| <= q_max, one of each pair +q, -q, and the density of each type at
 // each: lengths |q| (count), rho_re and rho_im (count x types), rho_t the sum
-// of exp(i q . r) over the atoms of type t. matrix: rows a1, a2, a3. The atoms
-// are taken in blocks of block atoms (0: as many as fit 256 MB of tables).
+// of w exp(i q . r) over the atoms of type t, w the weight of each atom (1 for
+// all without weight). matrix: rows a1, a2, a3. The atoms are taken in blocks
+// of block atoms (0: as many as fit 256 MB of tables).
 void wave_densities(const double* positions, std::int64_t n, const double* matrix,
-                    const std::int32_t* type, int types, double q_max,
+                    const std::int32_t* type, const double* weight, int types, double q_max,
                     std::vector<double>& lengths, std::vector<double>& rho_re,
                     std::vector<double>& rho_im, std::int64_t block = 0,
                     const Control& control = {});
@@ -64,12 +65,13 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
 // Static structure factor of a periodic box at every reciprocal lattice
 // vector q = h b1 + k b2 + l b3 with 0 < |q| <= q_max, one of each pair +q,
 // -q: sums over bins of equal width of Re(rho_a(q) rho_b(q)*) for the types a,
-// b (types x types x bins, rho_t the sum of exp(i q . r) over the atoms of
-// type t), and the number of vectors in each bin. matrix: rows a1, a2, a3.
-// The atoms are taken in blocks of block atoms (0: as many as fit 256 MB of
-// tables).
+// b (types x types x bins, rho_t the sum of w exp(i q . r) over the atoms of
+// type t, w the weight of each atom, 1 without weight), and the number of
+// vectors in each bin. matrix: rows a1, a2, a3. The atoms are taken in blocks
+// of block atoms (0: as many as fit 256 MB of tables).
 void structure_factor(const double* positions, std::int64_t n, const double* matrix,
-                      const std::int32_t* type, int types, double q_max, int bins,
+                      const std::int32_t* type, const double* weight, int types, double q_max,
+                      int bins,
                       std::vector<double>& sums, std::vector<std::int64_t>& vectors,
                       std::int64_t block = 0, const Control& control = {});
 

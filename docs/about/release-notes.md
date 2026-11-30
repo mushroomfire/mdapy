@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.thermal(temperatures)`: the free energy, energy, entropy and heat
+  capacity of the electrons excited across the Fermi level, per atom, with their chemical
+  potential, at the density of states of the self-consistent field by the linear
+  tetrahedron method on a mesh of 0.05 1/Å; and `quasi_harmonic(..., electrons=True)`
+  with `DFT`, which adds them at each volume (`electronic_free_energies`). Aluminium from
+  750 to 3000 K agrees with self-consistent fields of Fermi–Dirac occupations to 0.3 %.
 - `DFT(constrain_moments=...)`: the moment of each atom held at its value in `magmoms`, in
   spheres whose weights fall smoothly to their outer radius, Quantum ESPRESSO's rule for
   the radii; `"exact"` (and `True`) to 1e-4 Bohr magneton by multipliers found run by run,

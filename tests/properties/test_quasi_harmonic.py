@@ -122,6 +122,84 @@ def test_invalid_arguments(copper):
         quasi_harmonic(shaken, potential, [300.0], max_steps=1, **OPTIONS)
 
 
+class _Electrons:
+    """In place of the electronic structure of a cell: the free energy
+    c V of its electrons, and those of a flat density of states of g per
+    atom, at every volume."""
+
+    def __init__(self, system, c, g):
+        self.volume = system.box.volume / len(system)
+        self.c, self.g = c, g
+
+    def thermal(self, temperatures):
+        from mdapy.properties.electronic import ElectronicThermalProperties
+
+        t = np.asarray(temperatures, dtype=float)
+        kt = units.BOLTZMANN * t
+        energy = np.pi**2 / 6 * self.g * kt**2
+        entropy = np.pi**2 / 3 * self.g * units.BOLTZMANN * kt
+        return ElectronicThermalProperties(
+            temperatures=t,
+            free_energy=energy - t * entropy + self.c * self.volume,
+            energy=energy + self.c * self.volume,
+            entropy=entropy,
+            heat_capacity=entropy,
+            chemical_potential=np.zeros_like(t),
+        )
+
+
+def _with_electrons(monkeypatch, cell, potential, c, g, **options):
+    from mdapy.calculators._dft import calculator
+    from mdapy.properties import _quasi_harmonic
+
+    # the potential stands for the DFT
+    monkeypatch.setattr(calculator, "DFT", type(potential))
+    monkeypatch.setattr(
+        _quasi_harmonic, "electronic_structure", lambda s, _: _Electrons(s, c, g)
+    )
+    return quasi_harmonic(cell, potential, electrons=True, **options, **OPTIONS)
+
+
+def test_electrons_alike_at_every_volume(monkeypatch, copper, heating):
+    # they add their free energy, entropy and heat capacity, and change
+    # neither the volume nor its modulus nor the expansion
+    potential, _, cell = copper
+    t = heating.temperatures
+    hot = _with_electrons(monkeypatch, cell, potential, 0.0, 0.5, temperatures=t)
+    excited = _Electrons(cell, 0.0, 0.5).thermal(t)
+    assert hot.electronic_free_energies.shape == (9, len(t))
+    assert heating.electronic_free_energies is None
+    for name in ("volume", "bulk_modulus", "thermal_expansion"):
+        np.testing.assert_allclose(
+            getattr(hot, name), getattr(heating, name), rtol=1e-9, atol=1e-15
+        )
+    np.testing.assert_allclose(
+        hot.gibbs_energy, heating.gibbs_energy + excited.free_energy, rtol=1e-12
+    )
+    np.testing.assert_allclose(
+        hot.entropy, heating.entropy + excited.entropy, rtol=1e-9
+    )
+    np.testing.assert_allclose(
+        hot.heat_capacity, heating.heat_capacity + excited.heat_capacity, rtol=1e-9
+    )
+
+
+def test_electrons_that_press(monkeypatch, copper):
+    # a free energy c V of the electrons is the work of a pressure c
+    potential, _, cell = copper
+    c = 0.3 * units.GPA_TO_EV_PER_A3
+    hot = _with_electrons(monkeypatch, cell, potential, c, 0.0, temperatures=[300.0])
+    pressed = quasi_harmonic(cell, potential, [300.0], pressure=0.3, **OPTIONS)
+    np.testing.assert_allclose(hot.volume, pressed.volume, rtol=1e-10)
+    np.testing.assert_allclose(hot.gibbs_energy, pressed.gibbs_energy, rtol=1e-10)
+
+
+def test_electrons_need_the_dft(copper):
+    potential, _, cell = copper
+    with pytest.raises(InvalidParameter, match="electrons need the calculator DFT"):
+        quasi_harmonic(cell, potential, [300.0], electrons=True)
+
+
 def test_unstable_volumes():
     # springs under compression at every volume: imaginary frequencies
     cell = build_crystal("sc", 2.5, elements="Ar")

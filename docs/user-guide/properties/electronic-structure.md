@@ -107,6 +107,7 @@ occupied level.
 | `energies(k, *, bands=None)` | (S, K, B) or (S, B) float64 | the energies at K wave vectors or one, ascending; S = 2 with spin, up then down |
 | `band_structure(path, *, points=51, bands=None)` | `ElectronicBandStructure` | the energies along a path |
 | `dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ElectronicDOS` | the density of states |
+| `thermal(temperatures, *, mesh=None)` | `ElectronicThermalProperties` | the free energy, entropy and heat capacity of the electrons excited across the Fermi level, per atom |
 | `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
 | `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
@@ -170,6 +171,40 @@ magnetization.
 `plot.electronic_dos(dos, ax=None)` of
 [`mdapy.visualization.plot`](../visualization/plots.md) draw them, the density with
 the energies upward to put beside the bands.
+
+**Electrons at a temperature.** In a metal, heat excites electrons from below the Fermi
+level to above it, which adds to the free energy, the entropy and the heat capacity of the
+crystal, most where the density of states at the Fermi level is high. `thermal` gives
+them per atom at each temperature, with the chemical potential that keeps the number of
+electrons, from the density of states of the self-consistent field, which the temperature
+does not change; the [quasi-harmonic approximation](quasi-harmonic.md) adds them to those
+of the vibrations at each volume:
+
+<!-- skip-test -->
+```python
+from mdapy import units
+
+hot = electronic_structure(aluminium, dft).thermal(np.arange(0, 3001, 250))
+hot.free_energy  # eV per atom: -0.0028 at 750 K, -0.044 at 3000 K
+hot.heat_capacity / units.BOLTZMANN  # Boltzmann constants per atom: 0.17 at 1500 K
+```
+
+The density of states comes by the linear tetrahedron method, on a mesh through Γ of
+`mesh` wave vectors along each reciprocal lattice vector, by default the fewest with at
+most 0.05 1/Å between neighbors: finer than that of `dos`, because the integrals over
+the Fermi surface converge only as the square of the spacing. The bands must reach 20 kT
+above the chemical potential at the highest temperature, where the occupations are
+e<sup>−20</sup>; where those of the field do not, `thermal` solves half as many more, as
+often as it takes, up to six times.
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `temperatures` | (T,) float64 | the temperatures in K |
+| `free_energy` | (T,) float64 | the free energy of the excited electrons in eV per atom, 0 at 0 K |
+| `energy` | (T,) float64 | their energy in eV per atom, 0 at 0 K |
+| `entropy` | (T,) float64 | their entropy in eV/K per atom |
+| `heat_capacity` | (T,) float64 | their heat capacity at constant volume in eV/K per atom |
+| `chemical_potential` | (T,) float64 | the chemical potential of the electrons in eV relative to `fermi` |
 
 **Densities and potentials.** The fields of the self-consistent field on its grid of
 the density:
@@ -446,7 +481,9 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge. `magnetization` raises `InvalidParameter` for a field without spin;
+converge. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
+`dos` does, and `CalculationFailed` when a band does not converge or the bands do not
+reach 20 kT above the chemical potential after six tries. `magnetization` raises `InvalidParameter` for a field without spin;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
 when a band does not converge. `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
@@ -492,6 +529,21 @@ the state. The spectral function is
 $A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$,
 each delta function a Gaussian of width `sigma`.
 
+The thermal properties of the electrons are those of a density of states $g(E)$,
+summed over the spins, that the temperature does not change, as in Mermin's free energy
+([Mermin (1965)](../../reference/references.md#mermin1965)) at a fixed density. With the
+occupation $f(E) = 1/(e^{(E - \mu)/kT} + 1)$, the chemical potential $\mu(T)$ keeps the
+number of electrons, $\int g f\, dE = \int_{-\infty}^{E_F} g\, dE$, and
+
+$$
+U = \int g E f\, dE - \int_{-\infty}^{E_F} g E\, dE, \qquad
+S = -k \int g \left[f \ln f + (1 - f) \ln (1 - f)\right] dE, \qquad
+F = U - TS, \qquad C_V = \frac{dU}{dT},
+$$
+
+the integrals by trapezoids a hundredth of $kT$ apart, at most 1 meV, within 20 $kT$
+of $E_F$ and $\mu$, of the density of states between its points 2 meV apart.
+
 ## How the results compare with Quantum ESPRESSO
 
 Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
@@ -533,6 +585,16 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of
   aluminium (111) alike on both sides has the same work function, 4.19 eV, with the
   correction and without it.
+- **Electrons at a temperature.** Against MDAPY's self-consistent field with Fermi–Dirac
+  occupations of width $kT$, whose free energy is Mermin's: for aluminium, the free energy
+  from 750 to 3000 K, −0.04145 eV per atom on meshes of 64³ and 80³ wave vectors, agrees
+  to 0.3 % with the default mesh of `thermal`, and to 1e-6 eV extrapolated from meshes of
+  64³ and 96³, as the square of their spacing. The first step at 3000 K from the density
+  at 750 K, at which the density is fixed, gives the self-consistent free energy to
+  1e-6 eV: the density barely changes with the temperature, the density of states does
+  the rest. The mesh of `dos`, 0.15 1/Å, would leave 4 %. Without the DFT, flat densities
+  of states give Sommerfeld's results to 1e-7, free electrons his limits at low
+  temperatures, and other densities $S = -\partial F/\partial T$ and $C_V = \partial U/\partial T$.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

@@ -140,6 +140,7 @@ equilibrium area stays above that of the relaxed sheet: with this model up to so
 | `areas`, `energies` | (A,) float64 | the areas per atom of the phonons in Å² and the static energy at each in eV |
 | `free_energies` | (A, T) float64 | the vibrational free energy per atom at each area and temperature in eV |
 | `cells` | tuple of `System` | the relaxed cell at each area |
+| `electronic_free_energies` | (A, T) float64 or `None` | with `electrons`, the free energy per atom of the excited electrons at each area and temperature in eV |
 
 The free energy is fitted, at each temperature $T$, by a cubic polynomial in
 $1/A$, with $A$ the area per atom, the form of the third-order Birch–Murnaghan

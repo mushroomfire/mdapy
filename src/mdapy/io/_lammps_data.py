@@ -469,17 +469,18 @@ def _label_problem(label: str) -> bool:
 
 
 def _guess_elements(
-    used: np.ndarray, masses: list[tuple[str, float, str]] | None, labels: tuple | None
+    used: np.ndarray, masses: dict[int, tuple[float, str]] | None, labels: tuple | None
 ) -> dict[int, str] | None:
-    """Element of each used type, if one source names them all."""
+    """Element of each used type, if one source names them all; masses holds
+    the mass and the comment of each type of the Masses section, by type."""
 
     def complete(found: dict[int, str]) -> dict[int, str] | None:
         return found if all(int(t) in found for t in used) else None
 
     if masses is not None:
         comments = {
-            i + 1: words[0]
-            for i, (_, _, comment) in enumerate(masses)
+            t: words[0]
+            for t, (_, comment) in masses.items()
             if (words := comment.split()) and words[0] in _SYMBOL_SET
         }
         if found := complete(comments):
@@ -490,9 +491,9 @@ def _guess_elements(
             return found
     if masses is not None:
         found = {}
-        for i, (_, mass, _) in enumerate(masses):
+        for t, (mass, _) in masses.items():
             try:
-                found[i + 1] = element_from_mass(mass)
+                found[t] = element_from_mass(mass)
             except InvalidParameter:
                 pass
         return complete(found)
@@ -614,10 +615,13 @@ def _combine(
     if contents.coeffs:
         lammps["coeffs"] = contents.coeffs
 
-    masses = None
+    masses = by_type = None
     if contents.masses is not None:
         masses = np.full(header.types["atom"], np.nan)
-        for i, (word, mass, _) in enumerate(contents.masses):
+        # the lines of the section may come in any order, or name the types
+        # by their labels: the mass and comment of each type by its number
+        by_type = {}
+        for i, (word, mass, comment) in enumerate(contents.masses):
             number = _type_numbers(
                 reader,
                 (np.zeros(1, np.uint32), [word]),
@@ -627,6 +631,7 @@ def _combine(
                 contents.masses_line + i,
             )[0]
             masses[number - 1] = mass
+            by_type[int(number)] = (mass, comment)
         columns["mass"] = _by_code(masses[numbers - 1], codes)
         lammps["masses"] = tuple(masses.tolist())
     if "atom" in contents.labels:
@@ -643,7 +648,7 @@ def _combine(
         named = dict(enumerate(elements, start=1))
     else:
         named = _guess_elements(
-            np.unique(numbers), contents.masses, contents.labels.get("atom")
+            np.unique(numbers), by_type, contents.labels.get("atom")
         )
     if named:
         symbols = [named.get(t, "X") for t in range(header.types["atom"] + 1)]

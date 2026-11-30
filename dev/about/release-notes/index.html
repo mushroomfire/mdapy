@@ -10783,6 +10783,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#221-not-released" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1 (not released)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#220" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11377,6 +11388,17 @@
     <span class="md-ellipsis">
       
         2.3.0 (not released)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#221-not-released" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1 (not released)
       
     </span>
   </a>
@@ -12126,6 +12148,15 @@
   of aluminium labelled by MDAPY's DFT, a NEP model trained on them, and its equation of
   state, vacancy, surface and phonons against the DFT's; the elastic constants of
   aluminium against the mesh of k-points.</li>
+</ul>
+<h2 id="221-not-released">2.2.1 (not released)<a class="headerlink" href="#221-not-released" title="Permanent link">&para;</a></h2>
+<p>A fix of 2.2.0:</p>
+<ul>
+<li>LAMMPS data files: the element of each atom type follows its line of <code>Masses</code> by the
+  type the line names, not by its place in the section. Lines in another order than the
+  types, which LAMMPS's <code>read_data</code> takes, gave the atoms the elements of other types
+  (<code>2 1.008 # H</code> before <code>1 15.9994 # O</code> made type 1 H); the masses were right
+  (<a href="https://github.com/mushroomfire/mdapy/issues/163">#163</a>).</li>
 </ul>
 <h2 id="220">2.2.0<a class="headerlink" href="#220" title="Permanent link">&para;</a></h2>
 <p>MDAPY 2.2: its own molecular dynamics engine, on the processor and on NVIDIA GPUs, made

@@ -293,6 +293,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     }
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, ns, options.xc_threshold,
                    basis, input.kernels);
+    if (input.dipole_axis >= 0)
+        pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
     std::unique_ptr<Potentials> pot_s;
     std::size_t ng_s = 0;
     if (two_grids) {
@@ -772,10 +774,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (auto& worker : workers)
             if (worker->error) std::rethrow_exception(worker->error);
     };
+    double last_field = 0.0;  // of the dipole correction, of the last rho_in
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         // the potential of rho_in
         if (iteration == 1) result.times.setup += clock.lap();
         const PotentialEnergies e = pot.compute(rho_in.data(), hxc.data());
+        last_field = e.field;
         update_strengths(hxc);
         double paw_energy = 0.0, hubbard_energy = 0.0, hubbard_vn = 0.0;
         if (paw) {
@@ -1008,8 +1012,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             hubbard_energy = result.hubbard - hubbard_vn;
         }
-        const double energy =
-            band - e.hxc_density + e.hartree + e.xc + input.ewald + occ.entropy + paw_energy + hubbard_energy;
+        const double energy = band - e.hxc_density + e.hartree + e.xc + e.dipole_energy + input.ewald + occ.entropy +
+                              paw_energy + hubbard_energy;
         if (two_grids) {
             // the smooth density on the start of the dense sphere
             pot_s->to_sphere(rho_s.data(), smooth_g.data(), ns);
@@ -1057,7 +1061,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                         for (std::size_t i = 0; i < becsum[s].size(); ++i) paw_o -= onecenter[s][i] * becsum[s][i];
                 }
                 step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(spins)) +
-                                     e_o.hartree + e_o.xc + input.ewald + occ.entropy + paw_o;
+                                     e_o.hartree + e_o.xc + e_o.dipole_energy + input.ewald + occ.entropy + paw_o;
             }
         }
         step.fermi = occ.fermi;
@@ -1081,6 +1085,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.one_electron = band - e.hxc_density;
         result.hartree = e.hartree;
         result.xc = e.xc;
+        result.dipole_energy = e.dipole_energy;
         result.entropy = occ.entropy;
         result.fermi = occ.fermi;
         result.lowest_empty = occ.lowest_empty;
@@ -1341,7 +1346,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     {
         DeviceArray<Complex> rho_g, vxc_g;
         rho_g.upload(out_g.data(), ng);
+        // without the sawtooth of the dipole correction, which acts on the
+        // electrons and not on the core charge (its force on the ions the
+        // caller adds); the augmentation below keeps it
+        pot.add_dipole(hxc.data(), ns, -last_field);
         pot.to_sphere(hxc.data(), components.data(), ns);
+        pot.add_dipole(hxc.data(), ns, last_field);
         std::vector<Complex> v(spins * ng);
         components.download(v.data(), v.size());
         for (std::size_t g = 0; g < ng; ++g) {
@@ -1382,6 +1392,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // last potentials computed, whose gradients the stress of GGA takes)
     DeviceArray<double> hxc_out(spins * points);
     const PotentialEnergies e_out = pot.compute(rho_out.data(), hxc_out.data());
+    result.dipole = e_out.dipole;
+    result.dipole_field = e_out.field;
     if (ions.has_atom_factors()) {
         // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins
         std::vector<double> a(spins * points), b(spins * points);
@@ -1458,7 +1470,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // exchange and correlation of rho_out: delta [E_xc - int V_xc (rho + rho_core)]
         // - Omega sum Re[conj(V_xc) S c'] G_a G_b / |G| + the gradients of GGA
         const PotentialEnergies& e = e_out;
+        // V_xc alone, without the sawtooth of the dipole correction, whose
+        // strain derivative the caller adds; the ultrasoft terms below keep it
+        pot.add_dipole(hxc_out.data(), ns, -e.field);
         pot.to_sphere(hxc_out.data(), components.data(), ns);
+        pot.add_dipole(hxc_out.data(), ns, e.field);
         std::vector<Complex> v(spins * ng);
         components.download(v.data(), v.size());
         for (std::size_t g = 0; g < ng; ++g) {
@@ -1480,7 +1496,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 return -omega * (v[g].x * cslope[g].x + v[g].y * cslope[g].y) / std::sqrt(g2_of(g));
             });
         }
-        add_diagonal(e.xc - (e.hxc_density - 2.0 * e.hartree) - vxc_core);
+        add_diagonal(e.xc - (e.hxc_density - e.dipole_density - 2.0 * e.hartree) - vxc_core);
         const auto gga = pot.gga_strain();
         for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += gga[static_cast<std::size_t>(d)];
         if (ultrasoft || hubbard) {

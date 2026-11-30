@@ -89,6 +89,7 @@ an error that says what to install.
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment, as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
@@ -101,7 +102,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -148,6 +149,36 @@ PAW pseudopotentials count, the one-center corrections of PAW do not. Unlike the
 spheres, they need no radius, and they change smoothly as the atoms move, as the labels of
 a model of charges and moments need. They depend on the pseudopotentials, whose free atoms
 set the shares: compare them across labels computed with the same files.
+
+### Slabs and the dipole correction
+
+A slab whose two surfaces differ, such as one with molecules adsorbed on one side, carries
+a dipole across the vacuum. Its periodic images then put a false field in the vacuum and
+across the slab. With `dipole_correction` along the cell vector across the vacuum, a
+sawtooth potential cancels that field
+([Neugebauer and Scheffler 1992](../../reference/references.md#neugebauer1992),
+[Bengtsson 1999](../../reference/references.md#bengtsson1999)), as Quantum ESPRESSO's
+`dipfield` does:
+
+<!-- skip-test -->
+```python
+dft = DFT(500.0, kpoints=(8, 8, 1), dipole_correction="z")
+result = dft.compute(slab, ("energy", "forces", "virial"))
+dft.last["dipole"]  # e·Å, across the vacuum
+```
+
+The sawtooth rises with a slope that cancels the field everywhere but in a narrow region in
+the middle of the widest gap between the atoms along that vector, where it falls back:
+a tenth of the cell, or a third of the gap when that is less. The gap must be at least
+5 Å, so that the density of the surfaces does not reach the jump. Each density of the
+self-consistent field has its own dipole and its own sawtooth, as the Hartree potential
+does. The energy holds that of the correcting field, 2πp²/Ω for a dipole p in a cell of
+volume Ω; the forces hold its push on the ions; the virial holds the change of that
+energy with the strain, where Quantum ESPRESSO gives no stress with the correction. The potential is then flat on
+both sides of the slab, and the work functions of its two surfaces
+([`work_function`](../properties/electronic-structure.md#results)) differ by the step of
+the dipole layer. A slab alike on both sides has no dipole, and the correction changes
+nothing.
 
 ## The log and the parameters of each computation
 
@@ -490,6 +521,11 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
 - **Forces** with Quantum ESPRESSO's correction for a density not quite
   self-consistent. Their mean, which only the FFT grid leaves, is taken out
   and kept in `last["net_force"]`.
+- **The dipole correction** adds the sawtooth to the potential of each density, its
+  energy and its forces on the ions, and the derivative of its energy under a strain at
+  fixed fractions of the charges; with ultrasoft and PAW pseudopotentials the strengths
+  of the projectors and the stress of the augmentation charges see the sawtooth too, as
+  they see the rest of the potential.
 - **The virial** is the derivative of the energy under a strain that keeps the
   Miller indices of the plane waves, as Quantum ESPRESSO's and VASP's stresses are.
   Energies at a fixed cutoff, as the labels of different volumes are, take more plane
@@ -665,6 +701,18 @@ to the 8 digits Quantum ESPRESSO prints, in the traces of the occupations to
 1e-5, in the forces to 1e-6 hartree/bohr, in the stress to 0.003 kbar, in the
 occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
 Bohr magneton.
+
+With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
+of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule
+upright in a box (norm-conserving) agrees in the energy to 3e-9 hartree, in the forces to
+2e-7 hartree/bohr and in the dipole to the four digits `pw.x` prints, its electrostatic
+potential with the sawtooth point by point to 2e-6 eV over 100 eV, and its work functions
+to 1e-5 eV; a slab of three layers of aluminium (111) with silicon on one side
+(ultrasoft) in the energy to 3e-9 hartree and in the forces to 2e-9 hartree/bohr.
+`pw.x` gives no stress with the correction; MDAPY's agrees with differences of strained
+cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
+both sides of the water is flat, and the two vacuum levels differ by 4πp/A, the step of
+a layer of dipoles p per area A.
 
 What differs is Quantum ESPRESSO's own:
 

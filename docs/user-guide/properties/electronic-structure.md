@@ -113,6 +113,7 @@ occupied level.
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms |
 | `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell |
+| `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV |
 
 `bands` is the number of bands from the lowest, by default that of the
 self-consistent field, which holds a few empty ones above the occupied: ask for
@@ -203,7 +204,9 @@ augmentation charges, as the field mixes it; it integrates to the valence electr
 `electrostatic_potential` is the Hartree potential of that density and the local part
 of the pseudopotentials, as an electron feels them, without exchange and correlation:
 the potential the eigenvalues and `fermi` are measured in, with the zero of the
-self-consistent field, where the Hartree potential averages to zero over the cell.
+self-consistent field, where the Hartree potential averages to zero over the cell. With
+the calculator's [dipole correction](../potentials/dft.md#slabs-and-the-dipole-correction)
+it holds its sawtooth too.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -212,6 +215,62 @@ self-consistent field, where the Hartree potential averages to zero over the cel
 | `unit` | str | `"e/Å^3"`, `"muB/Å^3"` or `"eV"` |
 | `integral()` | float64 | the integral over the box, the mean of the values times the volume |
 | `isosurface(level)` | `TriangleMesh` | the surface where the field crosses the level, across the periodic boundaries, for [`render`](../visualization/rendering.md) (`mesh=`) |
+| `planar_average(axis=2)` | tuple of (n,) float64 | the distance in Å of each plane of the grid spanned by the other two box vectors, and the mean of the field on it |
+
+**Work functions.** The work function of a surface is the energy from the Fermi level up
+to the vacuum level, the electrostatic potential energy of an electron in the vacuum far
+from it. A slab whose two surfaces differ needs the calculator's
+[dipole correction](../potentials/dft.md#slabs-and-the-dipole-correction), across its
+vacuum; the potential is then flat on both sides of the slab, at two vacuum levels:
+
+<!-- skip-test -->
+```python
+import mdapy
+
+# aluminium (111), four layers stacked ABCA, oxygen in the fcc hollows of the top
+a, layer = 4.04 / np.sqrt(2), 4.04 / np.sqrt(3)
+box = mdapy.Box(
+    [[a, 0, 0], [a / 2, a * np.sqrt(3) / 2, 0], [0, 0, 3 * layer + 0.7 + 16.0]]
+)
+sites = [[0, 0, 0], [1 / 3, 1 / 3, 0], [2 / 3, 2 / 3, 0], [0, 0, 0], [1 / 3, 1 / 3, 0]]
+heights = np.array([0, 1, 2, 3, 3]) * layer + [0, 0, 0, 0, 0.7] + 2.0
+slab = mdapy.System(np.array(sites) @ box.matrix + np.outer(heights, [0, 0, 1]), box,
+                    elements=["Al"] * 4 + ["O"])  # fmt: skip
+
+options = dict(kpoints=(12, 12, 1), smearing="marzari-vanderbilt", sigma=0.1)
+structure = electronic_structure(slab, DFT(600.0, **options, dipole_correction="z"))
+w = structure.work_function()  # [4.68, 4.04] eV: the oxygen side, then the clean side
+z, v = structure.electrostatic_potential().planar_average()  # Å, eV
+plain = electronic_structure(slab, DFT(600.0, **options))
+z, v0 = plain.electrostatic_potential().planar_average()
+plain.work_function()  # [4.33, 4.33] eV: the middle of the vacuum
+with plot.style():
+    fig, ax = plot.figure("single")
+    ax.plot(z, v - structure.fermi, label="with the dipole correction")
+    ax.plot(z, v0 - plain.fermi, ls="--", label="without")
+    ax.set_ylim(-3, 6)
+    ax.text(11.3, w[0] + 0.3, f"oxygen side: {w[0]:.2f} eV", fontsize="x-small")
+    ax.text(
+        23.2, w[1] - 0.6, f"clean side: {w[1]:.2f} eV", fontsize="x-small", ha="right"
+    )
+    plot.save(fig, "images/electronic-work-function", formats=("png",))
+```
+
+![Electrostatic potential across a slab](images/electronic-work-function.png)
+
+*The electrostatic potential energy of an electron averaged over the planes of four
+layers of aluminium (111) with oxygen on top, from the Fermi level. With the dipole
+correction the vacuum is flat on both sides of the jump of the sawtooth, at 4.68 eV above
+the oxygen and 4.04 eV below the clean side. Without it a false field slopes across the
+vacuum, and its middle gives 4.33 eV for both.*
+
+`work_function` gives the work function of the upper surface of the slab in the cell,
+which faces the vacuum along the box vector, and of the lower one. With the dipole
+correction the vacuum levels are the planar averages next to the jump of its sawtooth,
+on either side of it, and `axis` is that of the correction. Without it, `axis` (z by
+default) is the box vector across the vacuum, and the vacuum level is the planar average
+in the middle of the widest gap between the atoms, the same for both surfaces: right for
+a slab alike on both sides, whose potential is flat there.
 
 **Projections on the atoms.** The states project on the pseudo-orbitals of the atoms
 that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
@@ -335,6 +394,9 @@ converge. `magnetization` raises `InvalidParameter` for a field without spin;
 when a band does not converge. `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
 `InvalidParameter` for a `sigma` that is not positive.
+`work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
+another than that of the dipole correction; `planar_average` for an axis that is not one
+of those.
 
 ## Definition
 
@@ -403,6 +465,11 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 - **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
   1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.
+- **Work functions.** A water molecule in a box with the dipole correction, against `pw.x`
+  with `tefield` and `dipfield` and `pp.x` after it: the potential with its sawtooth point
+  by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of
+  aluminium (111) alike on both sides has the same work function, 4.19 eV, with the
+  correction and without it.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

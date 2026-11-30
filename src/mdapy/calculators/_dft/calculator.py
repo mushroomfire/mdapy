@@ -965,6 +965,13 @@ class DFT(Calculator):
             "grid": tuple(r["grid"]),
             "smooth_grid": tuple(r["smooth_grid"]),
             "density_cutoff": ecutrho / HARTREE,
+            # the k-points of the field, their weights and the occupations of
+            # their bands (spins, k-points, bands), for the populations
+            "kpoints": np.asarray(r["kpoints"], dtype=float),
+            "weights": np.asarray(r["weights"], dtype=float),
+            "occupations": np.asarray(r["occupations"], dtype=float).reshape(
+                int(r["spins"]), len(r["kpoints"]), -1
+            ),
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
@@ -1100,7 +1107,8 @@ class DFT(Calculator):
             What ``_bands`` takes: the density and the cell it belongs to,
             with ``fermi`` (float64, eV), ``spins`` and ``bands`` (int32),
             ``reciprocal``, the (3, 3) float64 reciprocal lattice vectors in
-            1/Å, ``density_cutoff`` (hartree) and ``symmetric`` (bool),
+            1/Å, ``density_cutoff`` (hartree), the ``kpoints``, ``weights``
+            and ``occupations`` of the field, and ``symmetric`` (bool),
             whether the field used operations of the crystal besides the
             identity.
 
@@ -1125,6 +1133,7 @@ class DFT(Calculator):
         bands: int | None = None,
         *,
         memory: float = 1.0e9,
+        on_pass: Any = None,
     ) -> np.ndarray:
         """The eigenvalues at any k-points in the potential of a
         self-consistent density, every band converged, in double precision.
@@ -1142,6 +1151,10 @@ class DFT(Calculator):
         memory : float64, optional
             Bytes that the bands of the k-points solved together may take on
             the GPU; more k-points go in several passes. Default 1e9.
+        on_pass : callable, optional
+            Called after each pass with the index of its first k-point and
+            the state that keeps its bands (``State.bands(spin, k)``, k
+            counted from that first one). Default none.
 
         Returns
         -------
@@ -1175,6 +1188,7 @@ class DFT(Calculator):
         self.__select_device()
         parts = []
         for first in range(0, len(kpoints), step):
+            state = loader.module().State() if on_pass is not None else None
             r = scf.run(
                 ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
                 cutoff,
@@ -1186,13 +1200,15 @@ class DFT(Calculator):
                 functional=self.functional, magmoms=ground["moments"], stress=False,
                 symmetry=False, gamma=False, start_density=ground["density"],
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
-                first_held=count, dipole=ground["dipole"],
+                first_held=count, state=state, dipole=ground["dipole"],
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 raise CalculationFailed(
                     f"{int(r['unconverged'][0])} bands did not converge at the k-points "
                     f"{first} to {min(first + step, len(kpoints)) - 1}"
                 )
+            if on_pass is not None:
+                on_pass(first, state)
             e = np.asarray(r["eigenvalues"]) * HARTREE
             parts.append(e.reshape(ground["spins"], -1, solved)[:, :, :count])
         return np.concatenate(parts, axis=1)

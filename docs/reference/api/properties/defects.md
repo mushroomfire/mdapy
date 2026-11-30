@@ -16,6 +16,18 @@
 
 ::: mdapy.properties.defects.StackingFaultResult
 
+## Elastic dipoles
+
+::: mdapy.properties.defects.elastic_dipole
+
+::: mdapy.properties.defects.ElasticDipoleResult
+
+## Activation volumes
+
+::: mdapy.properties.defects.activation_volume
+
+::: mdapy.properties.defects.ActivationVolumeResult
+
 ## Stacking faults at finite temperature
 
 ::: mdapy.properties.defects.stacking_fault_free_energy

@@ -152,6 +152,11 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 [doi:10.1063/1.3489925](https://doi.org/10.1063/1.3489925)
 { #ceriotti2010 }
 
+**Clouet et al. (2018).** E. Clouet, C. Varvenne and T. Jourdan, Elastic modeling of
+point-defects and their interaction, *Comput. Mater. Sci.* **147**, 49 (2018).
+[doi:10.1016/j.commatsci.2018.01.053](https://doi.org/10.1016/j.commatsci.2018.01.053)
+{ #clouet2018 }
+
 **Cococcioni and de Gironcoli (2005).** M. Cococcioni and S. de Gironcoli,
 Linear response approach to the calculation of the effective interaction
 parameters in the LDA+U method, *Phys. Rev. B* **71**, 035105 (2005).
@@ -642,6 +647,12 @@ based fingerprint for local crystalline order, *J. Chem. Phys.* **147**,
 [doi:10.1063/1.4998408](https://doi.org/10.1063/1.4998408)
 { #piaggi2017 }
 
+**Popescu and Zunger (2012).** V. Popescu and A. Zunger, Extracting E versus k⃗
+effective band structure from supercell calculations on alloys and impurities,
+*Phys. Rev. B* **85**, 085201 (2012).
+[doi:10.1103/PhysRevB.85.085201](https://doi.org/10.1103/PhysRevB.85.085201)
+{ #popescu2012 }
+
 **Prandini et al. (2018).** G. Prandini, A. Marrazzo, I. E. Castelli, N. Mounet and
 N. Marzari, Precision and efficiency in solid-state pseudopotential calculations,
 *npj Comput. Mater.* **4**, 72 (2018).
@@ -846,6 +857,11 @@ training and grading a 85 element optimized norm-conserving pseudopotential
 table, *Comput. Phys. Commun.* **226**, 39 (2018).
 [doi:10.1016/j.cpc.2018.01.012](https://doi.org/10.1016/j.cpc.2018.01.012)
 { #vansetten2018 }
+
+**Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
+defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).
+[doi:10.1103/PhysRevB.96.224103](https://doi.org/10.1103/PhysRevB.96.224103)
+{ #varvenne2017 }
 
 **Varvenne et al. (2016).** C. Varvenne, A. Luque, W. G. Nöhring and
 W. A. Curtin, Average-atom interatomic potential for random alloys,

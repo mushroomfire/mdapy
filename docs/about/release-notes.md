@@ -11,6 +11,32 @@
   of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
   and pp.x with `tefield` and `dipfield`. See
   [slabs and the dipole correction](../user-guide/potentials/dft.md#slabs-and-the-dipole-correction).
+- `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
+  or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
+  primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
+  with its `spectral` function; `plot.unfolded_bands` draws them. A perfect crystal
+  unfolds onto the bands of its primitive cell. See
+  [unfolded bands](../user-guide/properties/electronic-structure.md#results).
+- `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
+  each atom and pseudo-orbital, and the electrons and moments of each in the
+  self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
+  Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
+  the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
+  See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
+- `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
+  changes the barrier of a thermally activated event, from its initial state and its
+  saddle point, such as those of `neb`: the change of the elastic dipole and, with the
+  elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
+  jump of a vacancy in tungsten agrees with the barriers of bands found again in
+  strained boxes to 0.5 %. See
+  [activation volumes](../user-guide/properties/activation-volume.md).
+- `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
+  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
+  and with the elastic constants its relaxation volume tensor, as an
+  `ElasticDipoleResult`; with any calculator. A
+  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
+  stress around them to 0.6 % in 1024 sites. See
+  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
 - `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each

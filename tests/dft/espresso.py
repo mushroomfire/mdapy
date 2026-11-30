@@ -126,6 +126,60 @@ def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
         return out, xml, tuple(cubes)
 
 
+@functools.lru_cache(maxsize=None)
+def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
+    """pw.x of an input, then projwfc.x with the settings of its namelist
+    besides prefix, outdir and filpdos: the output and XML of pw.x, the output
+    of projwfc.x and the texts of its files of the projected density of
+    states by name."""
+    exe, post = shutil.which("pw.x"), shutil.which("projwfc.x")
+    if exe is None or post is None:
+        pytest.skip("no pw.x or projwfc.x")
+    env = {**os.environ, "OMP_NUM_THREADS": str(threads)}
+    with tempfile.TemporaryDirectory() as work:
+        Path(work, "pw.in").write_text(text)
+        out = subprocess.run([exe, "-in", "pw.in"], cwd=work, capture_output=True,
+                             text=True, env=env, check=True, timeout=1800).stdout  # fmt: skip
+        if "convergence has been achieved" not in out:
+            raise RuntimeError("pw.x did not converge:\n" + out[-3000:])
+        xml = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
+        Path(work, "projwfc.in").write_text(
+            f"&projwfc\n  prefix = 'pwscf', outdir = './tmp', filpdos = 'pdos', {settings}\n/\n"
+        )
+        projected = subprocess.run([post, "-in", "projwfc.in"], cwd=work, capture_output=True,
+                                   text=True, env=env, check=True, timeout=1800).stdout  # fmt: skip
+        files = {f.name: f.read_text() for f in Path(work).glob("pdos.pdos_atm*")}
+        return out, xml, projected, files
+
+
+def lowdin(text: str) -> dict:
+    """The Löwdin charges of an output of projwfc.x: of each atom (from 0)
+    its total charge and its charge of each l ("s", "p", "d", "f"), and with
+    spin those of each spin and the polarization likewise, as {"charge":
+    {atom: {...}}, "up": ..., "down": ..., "polarization": ..., "spilling":
+    float}."""
+    found = {"charge": {}, "up": {}, "down": {}, "polarization": {}}
+    atom = None
+    for line in text.splitlines():
+        head = re.match(r"\s*Atom #\s*(\d+):\s*total charge\s*=\s*([-\d.]+)", line)
+        spin = re.match(r"\s*(spin up|spin down|polarization)\s*=\s*([-\d.]+)", line)
+        if head:
+            atom, kind, total = int(head.group(1)) - 1, "charge", head.group(2)
+        elif spin and atom is not None:
+            kind = {"spin up": "up", "spin down": "down"}.get(
+                spin.group(1), "polarization"
+            )
+            total = spin.group(2)
+        else:
+            continue
+        entry = found[kind].setdefault(atom, {"total": float(total)})
+        for label, value in re.findall(r"\b([spdf])\s*=\s*([-\d.]+)", line):
+            entry[label] = float(value)
+    spilling = re.search(r"Spilling Parameter:\s*([-\d.]+)", text)
+    found["spilling"] = float(spilling.group(1)) if spilling else None
+    return found
+
+
 def filplot(text: str, grid) -> np.ndarray:
     """The values of a filplot of pp.x on the grid (n1, n2, n3): the last
     n1 n2 n3 numbers of the file, the first index the fastest, as Fortran
@@ -138,7 +192,7 @@ def filplot(text: str, grid) -> np.ndarray:
 def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fixed",
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
-        dos_mesh=None, dos_inputs=(), plots=(), control=""):  # fmt: skip
+        dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control=""):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -160,8 +214,10 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     their integral) as dos, a list of (F, 3 or 4) arrays. With plots, numbers
     of pp.x's plot_num, its fields after the first run on the FFT grid of the
     density as plots, a dict of (n1, n2, n3) arrays in pp.x's units (electrons
-    per bohr^3, rydberg). control adds settings to the namelist &control,
-    extra to &system."""
+    per bohr^3, rydberg). With projwfc, the settings of projwfc.x run after
+    the first: its Löwdin charges (``lowdin``) as lowdin, its files of the
+    projected density of states by name as pdos and its output as projwfc.
+    control adds settings to the namelist &control, extra to &system."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -225,6 +281,13 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
                 orbital, u = hubbard[el]
                 lines.append(f"U {label}-{orbital.lower()} {u / EV:.12f}")
     text = "\n".join(lines) + "\n"
+    if projwfc is not None:
+        out, xml, projected, files = _projwfc_run(text, threads, projwfc)
+        result = parse(out, xml, len(cart))
+        result["lowdin"] = lowdin(projected)
+        result["pdos"] = files
+        result["projwfc"] = projected
+        return result
     if plots:
         inputs = tuple(
             f"&inputpp\n  prefix = 'pwscf', outdir = './tmp', filplot = 'plot{i}', "

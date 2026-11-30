@@ -110,6 +110,9 @@ occupied level.
 | `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
 | `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
+| `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms |
+| `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments |
+| `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV |
 
 `bands` is the number of bands from the lowest, by default that of the
@@ -269,6 +272,113 @@ default) is the box vector across the vacuum, and the vacuum level is the planar
 in the middle of the widest gap between the atoms, the same for both surfaces: right for
 a slab alike on both sides, whose potential is flat there.
 
+**Projections on the atoms.** The states project on the pseudo-orbitals of the atoms
+that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
+as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
+ESPRESSO's `projwfc.x` makes them. `projected_dos` gives the density of states of each
+atom and pseudo-orbital, its m together, as `dos` gives the whole, and `populations`
+the electrons of each in the self-consistent field, and with spin its moment:
+
+<!-- skip-test -->
+```python
+iron = primitive_cell(build_crystal("bcc", 2.83, elements="Fe"))
+dft = DFT(1200.0, kspacing=0.2, smearing="marzari-vanderbilt", magmoms={"Fe": 2.5})
+structure = electronic_structure(iron, dft)
+populations = structure.populations()
+populations.channels  # ((0, '3S', 0), (0, '3P', 1), (0, '3D', 2), (0, '4S', 0))
+populations.populations  # electrons: 1.98, 6.00, 6.84, 0.96
+populations.moments  # μB: 0.00, 0.00, 2.41, -0.06
+
+pdos = structure.projected_dos(energies=np.linspace(-8.0, 6.0, 1401), bands=16)
+d = pdos.channels.index((0, "3D", 2))
+with plot.style():
+    fig, ax = plot.figure("single")
+    for s, sign, style in ((0, 1, "-"), (1, -1, "--")):  # up, then down below
+        ax.plot(pdos.energies, sign * pdos.dos[s], color="0.6", ls=style)
+        ax.plot(pdos.energies, sign * pdos.projected[s, d], ls=style)
+    plot.save(fig, "images/electronic-projected", formats=("png",))
+```
+
+![Projected density of states of iron](images/electronic-projected.png)
+
+*The density of states of ferromagnetic iron, up above and down below, gray, and that of
+its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
+up states filled, its down states half empty, the 2.4 μB of the 3d.*
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `channels` | tuple of (int32, str, int32) | the atom, the label of its pseudo-orbital and its l of each channel |
+| `projected` | (S, C, F) float64 | of `ProjectedDOS`: the density of each channel, per eV |
+| `dos`, `energies`, `fermi`, `mesh` | | of `ProjectedDOS`: as `ElectronicDOS` |
+| `populations` | (C,) float64 | of `OrbitalPopulations`: the electrons of each channel, both spins |
+| `moments` | (C,) float64 or `None` | of `OrbitalPopulations`: with spin the electrons up less down of each channel, μB |
+| `of_atoms()` | (N,) float64 | of `OrbitalPopulations`: the electrons of each atom |
+| `spilling` | float64 | the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in `ProjectedDOS`, of the occupied states in `OrbitalPopulations` |
+
+The pseudo-orbitals span the states near the atoms; the states far above the Fermi
+level, and those between the atoms, spill out of them, so that the channels add up to
+the whole density less the spilling. The density of each channel with the tetrahedron
+method weighs each tetrahedron by the mean of the weights at its corners; the states of
+a degenerate set share their projections equally, which the eigensolver would split at
+random. With the symmetry of the field, one wave vector of each star is solved and the
+operations carry its projections to the atoms they move.
+
+**Unfolded bands.** The bands of a supercell, of an alloy or a crystal with a defect,
+fold into its small Brillouin zone. `unfold` carries them back onto a path through the
+zone of the primitive cell: at each wave vector of that path every state of the
+supercell, with its spectral weight, the part of it that has the translational
+symmetry of the primitive cell at that wave vector:
+
+<!-- skip-test -->
+```python
+silicon = build_crystal("diamond", 5.431, elements="Si")
+primitive = primitive_cell(silicon)
+cell = build_crystal("diamond", 5.431, elements="Si", repeat=(2, 1, 1))
+elements = list(cell["element"])
+elements[0] = "C"  # one carbon atom among 16
+alloy = cell.with_columns(element=elements)
+
+structure = electronic_structure(alloy, DFT(400.0, kspacing=0.25, smearing="fixed"))
+unfolded = structure.unfold(primitive, "fcc", points=31, bands=40)
+a = unfolded.spectral(np.linspace(-13.0, 5.0, 1801))  # (1, P, 1801) per eV
+with plot.style():
+    fig, ax = plot.figure("single")
+    plot.unfolded_bands(unfolded, ax=ax, size=6.0)
+    ax.set_ylim(-13, 5)
+    plot.save(fig, "images/electronic-unfolded", formats=("png",))
+```
+
+![Unfolded bands of carbon in silicon](images/electronic-unfolded.png)
+
+*The bands of 15 silicon atoms and one carbon atom unfolded onto the path of silicon's
+primitive cell, each state a dot of area proportional to its weight: along most of the
+path the bands of silicon, as on the first picture; near X, L and W the bands of
+silicon split, and faint states with little weight anywhere lie between them.*
+
+`primitive` is the primitive cell whose lattice vectors the box of the system is an
+integer combination of, here `primitive_cell` of the crystal without its defect;
+`path`, `points` and `bands` are those of `band_structure` in that cell. `bands`
+counts the bands of the supercell, a multiple of those of the primitive cell: 40 here
+for 16 atoms, the 32 occupied and 8 empty.
+
+| Attribute or method | Type | Meaning |
+|---|---|---|
+| `k` | (P, 3) float64 | the wave vectors, in units of the reciprocal lattice vectors of the primitive cell |
+| `distances` | (P,) float64 | their distance along the path in 1/Å |
+| `energies` | (S, P, B) float64 | the energies of the supercell in eV relative to `fermi`, ascending at each wave vector |
+| `weights` | (S, P, B) float64 | the spectral weight of each state, from 0 to 1 |
+| `fermi` | float64 | the Fermi level in eV |
+| `labels` | tuple of (float64, str) | the distance and label of each special point |
+| `spectral(energies, sigma=0.05)` | (S, P, F) float64 | the spectral function, the weights of the states with a Gaussian of width `sigma` eV each, per eV |
+
+In a perfect crystal the weights are 0 or 1: each state of the supercell is a state
+of the primitive cell at one of the wave vectors that fold onto its own, and the
+weights of a state over those wave vectors add up to 1. A defect mixes them, and the
+weights spread. The states of a degenerate set share their weights equally.
+`plot.unfolded_bands(unfolded, ax=None, color=None, size=4.0)` draws each state of a
+weight above 1 % as a dot of area `size` times its weight in points², with spin up and
+down in two colors.
+
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` for a calculator that is not
@@ -279,7 +389,11 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge. `magnetization` raises `InvalidParameter` for a field without spin.
+converge. `magnetization` raises `InvalidParameter` for a field without spin;
+`projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
+when a band does not converge. `unfold` raises `InvalidParameter` for a box that is not
+a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
+`InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; `planar_average` for an axis that is not one
 of those.
@@ -304,6 +418,23 @@ correction of the latter). With `sigma`, each delta function is a Gaussian
 $\exp(-(E - \varepsilon)^2/2\sigma^2)/(\sigma\sqrt{2\pi})$; Quantum ESPRESSO's
 `degauss` is $\sqrt 2\,\sigma$.
 
+The spectral weight of a state $\psi_{n\mathbf K} = \sum_{\mathbf G} c_n(\mathbf K +
+\mathbf G)\, e^{i(\mathbf K + \mathbf G)\cdot\mathbf r}$ of the supercell at a wave
+vector $\mathbf k$ of the primitive cell that folds onto $\mathbf K$ is
+
+$$
+P_{n\mathbf K}(\mathbf k) = \frac{\sum_{\mathbf g} |c_n(\mathbf k + \mathbf g)|^2}
+{\sum_{\mathbf G} |c_n(\mathbf K + \mathbf G)|^2},
+$$
+
+the sum above over the reciprocal lattice vectors $\mathbf g$ of the primitive cell,
+those of the plane waves of the state that are $\mathbf k$ plus one of them
+([Popescu and Zunger (2012)](../../reference/references.md#popescu2012)). With
+ultrasoft and PAW pseudopotentials the coefficients are those of the smooth part of
+the state. The spectral function is
+$A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$,
+each delta function a Gaussian of width `sigma`.
+
 ## How the results compare with Quantum ESPRESSO
 
 Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
@@ -325,6 +456,12 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   symmetry: the densities of MDAPY's sums on the same energies agree to the four
   digits `dos.x` writes, half a unit of the last at most, for silicon (6 × 6 × 6)
   and iron with spin (5 × 5 × 5).
+- **Projections.** `projwfc.x` after `pw.x` on the same k-points: the Löwdin charges
+  of each atom by l and the spilling of silicon, and of PAW iron with spin its charges
+  and polarizations by l, to the four digits it prints; the density of states of a
+  p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
+  of the field changes the projected densities of wurtzite SiC, whose operations move
+  its atoms, by less than 2e-5 against every k-point of the mesh solved.
 - **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
   1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.
@@ -333,11 +470,18 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of
   aluminium (111) alike on both sides has the same work function, 4.19 eV, with the
   correction and without it.
+- **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
+  perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
+  primitive cell: each degenerate set weighs a whole number of states to 1e-6, those
+  states are the bands of the primitive cell to 0.05 eV (the two fields on meshes of
+  their own), and at the four wave vectors of the primitive cell that fold onto Γ of
+  the cubic cell the weights of each state add up to 1 to 1e-6.
 
 !!! quote "Please cite"
     The DFT as on [its page](../potentials/dft.md); the paths
     ([Setyawan and Curtarolo (2010)](../../reference/references.md#setyawan2010),
     [Hinuma et al. (2017)](../../reference/references.md#hinuma2017) for
-    `"auto"` and fcc), and the tetrahedron method
+    `"auto"` and fcc), the tetrahedron method
     ([Lehmann and Taut (1972)](../../reference/references.md#lehmann1972),
-    [Blöchl et al. (1994)](../../reference/references.md#blochl1994)).
+    [Blöchl et al. (1994)](../../reference/references.md#blochl1994)), and for
+    unfolded bands [Popescu and Zunger (2012)](../../reference/references.md#popescu2012).

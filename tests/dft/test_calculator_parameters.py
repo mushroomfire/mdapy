@@ -61,7 +61,10 @@ def without_gpu_part(monkeypatch):
      ({"magnetic_mixing": 0.0}, "magnetic_mixing must be positive"),
      ({"restart": "first_order"}, "restart must be False, True, 'atomic' or 'second_order'"),
      ({"gpu": -1}, "gpu must be at least 0"),
-     ({"comm": object()}, "comm must be a communicator of mpi4py, not <object")],
+     ({"comm": object()}, "comm must be a communicator of mpi4py, not <object"),
+     ({"basis_correction": "auto"}, "basis_correction must be True, False or a number, not 'auto'"),
+     ({"basis_correction": float("nan")}, "basis_correction must be True, False or a number, not nan"),
+     ({"basis_correction": None}, "basis_correction must be True, False or a number, not None")],
 )  # fmt: skip
 def test_what_is_refused(tmp_path, options, message):
     options = {"encut": 600.0, "pseudopotentials": tmp_path, **options}
@@ -96,7 +99,8 @@ def test_the_pseudopotentials(tmp_path, monkeypatch):
      {"magmoms": {"Fe": 2.5}, "magnetic_mixing": 1.6, "moment_radius": 1.2},
      {"hubbard": {"Fe": ("3d", 4.0), "Ni": ["3d", 0]}}, {"precision": "auto", "kernels": "vendor"},
      {"preconditioner": "ldos", "restart": "second_order"}, {"restart": True, "symmetry": False},
-     {"gpu": 0, "comm": Communicator()}, {"comm": Communicator(), "bands": 12, "seed": 3}],
+     {"gpu": 0, "comm": Communicator()}, {"comm": Communicator(), "bands": 12, "seed": 3},
+     {"basis_correction": True}, {"basis_correction": 0.01}],
 )  # fmt: skip
 def test_what_reaches_the_gpu_part(tmp_path, options):
     with pytest.raises(InvalidParameter, match=NO_GPU_PART):

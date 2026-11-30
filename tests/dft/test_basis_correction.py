@@ -8,13 +8,11 @@ at a fixed cutoff over nine volumes equal to those of pw.x 7.6 run live, whose
 fit gives the pressure -dE/dV of energies at a fixed cutoff; the virial of a
 fixed basis misses it by the Pulay stress, which the correction takes away;
 the derivative given as a number does what its estimate does; nothing more
-without the virial; the errors."""
+without the virial (its refused values in test_calculator_parameters.py)."""
 
 import numpy as np
-import pytest
 
 import mdapy
-from mdapy.errors import InvalidParameter
 
 from dft import espresso, gpu
 
@@ -94,11 +92,3 @@ def test_the_correction_gives_the_pressure_of_a_fixed_cutoff():
     # without the virial nothing is added
     given.compute(silicon(1.0), ("energy", "forces"))
     assert "basis_derivative" not in given.last
-
-
-@pytest.mark.parametrize("value", ["auto", float("nan"), None])
-def test_errors(value):
-    from mdapy.calculators import DFT
-
-    with pytest.raises(InvalidParameter, match="basis_correction must be"):
-        DFT(300.0, basis_correction=value)

@@ -17,6 +17,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include "dft/core/device.h"
@@ -35,6 +36,11 @@ struct PotentialEnergies {
     // along the axis (e bohr, the ions positive) and the field E = 4 pi p /
     // Omega of the periodic images that the sawtooth cancels
     double dipole_energy = 0.0, dipole_density = 0.0, dipole = 0.0, field = 0.0;
+    // with the constraint of the moments (Potentials::set_constraint): its
+    // energy, int V_c (rho_up - rho_down) (a part of hxc_density), and of each
+    // atom the moment M_I in its sphere and the field mu_I on it
+    double constraint_energy = 0.0, constraint_density = 0.0;
+    std::vector<double> moments, fields;
 };
 
 class Potentials {
@@ -59,6 +65,18 @@ public:
     // energy E_dip = Omega E^2 / (8 pi) = 2 pi p^2 / Omega. axis -1 for none
     // (the default).
     void set_dipole(int axis, double start, double width, double ions);
+
+    // The constraint of the moments of the atoms, an augmented Lagrangian: the
+    // moment of atom I is M_I = sum of w m dV over the points of its sphere,
+    // points[offsets[I] .. offsets[I + 1]) of the grid with their weights w
+    // (each point in one sphere at most), m = rho_up - rho_down. compute then
+    // adds +-mu_I w to the potentials of spin up and down, mu_I = multipliers_I
+    // + 2 strength (M_I - targets_I), and the energy sum_I multipliers_I (M_I -
+    // targets_I) + strength (M_I - targets_I)^2. With spin only; no atoms for
+    // none (the default).
+    void set_constraint(const std::vector<std::int64_t>& offsets, const std::vector<std::int64_t>& points,
+                        const std::vector<double>& weights, const std::vector<double>& targets,
+                        const std::vector<double>& multipliers, double strength);
 
     // Adds V_dip = -field d saw(x) of a density of that field (its
     // PotentialEnergies::field) to count functions on the grid, on the
@@ -117,6 +135,13 @@ private:
     DeviceArray<double> saw_;
     int dipole_axis_ = -1;
     double dipole_ions_ = 0.0, plane_distance_ = 0.0;
+    // the constraint: the points of the spheres, their atoms and weights, and
+    // of each atom its target, multiplier and field
+    DeviceArray<std::int64_t> sphere_offsets_, sphere_points_;
+    DeviceArray<int> sphere_atoms_;
+    DeviceArray<double> sphere_weights_, moments_, fields_;
+    std::vector<double> targets_, multipliers_;
+    double strength_ = 0.0;
 };
 
 }  // namespace mdapy::dft

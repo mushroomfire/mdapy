@@ -164,6 +164,33 @@ __global__ void combine_kernel(std::size_t points, int spin, const double* hartr
     hxc[i] = hartree[i] + v[2 * i + spin] - (divergence == nullptr ? 0.0 : divergence[i]);
 }
 
+// out[a] = sum over the points of the sphere of atom a of w (up - down), a
+// block an atom, in an order that is always the same
+__global__ void sphere_moments(const std::int64_t* offsets, const std::int64_t* points, const double* weights,
+                               const double* up, const double* down, double* out) {
+    const int a = static_cast<int>(blockIdx.x);
+    double value = 0.0;
+    for (std::int64_t e = offsets[a] + threadIdx.x; e < offsets[a + 1]; e += blockDim.x) {
+        const std::int64_t p = points[e];
+        value += weights[e] * (up[p] - down[p]);
+    }
+    __shared__ double partial[kThreads];
+    partial[threadIdx.x] = value;
+    __syncthreads();
+    for (int s = kThreads / 2; s > 0; s >>= 1) {
+        if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[a] = partial[0];
+}
+
+// v[p] += sign mu_a w at the points p of the spheres
+__global__ void sphere_fields(std::size_t count, const std::int64_t* points, const int* atoms,
+                              const double* weights, const double* fields, double sign, double* v) {
+    const std::size_t e = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (e < count) v[points[e]] += sign * fields[atoms[e]] * weights[e];
+}
+
 // y += a x
 __global__ void add_scaled(std::size_t n, double a, const double* x, double* y) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -269,6 +296,35 @@ void Potentials::set_dipole(int axis, double start, double width, double ions) {
     saw_.upload(values.data(), values.size());
     dipole_axis_ = axis;
     dipole_ions_ = ions;
+}
+
+void Potentials::set_constraint(const std::vector<std::int64_t>& offsets, const std::vector<std::int64_t>& points,
+                                const std::vector<double>& weights, const std::vector<double>& targets,
+                                const std::vector<double>& multipliers, double strength) {
+    const std::size_t atoms = targets.size();
+    if (atoms == 0) {
+        targets_.clear();
+        return;
+    }
+    if (spins_ != 2) throw std::invalid_argument("the constraint of the moments needs spin");
+    if (offsets.size() != atoms + 1 || multipliers.size() != atoms || offsets.front() != 0 ||
+        static_cast<std::size_t>(offsets.back()) != points.size() || weights.size() != points.size())
+        throw std::invalid_argument("the spheres of the constraint: offsets, points, weights, targets");
+    if (!(strength >= 0.0)) throw std::invalid_argument("the strength of the constraint is not negative");
+    std::vector<int> owner(points.size());
+    for (std::size_t a = 0; a < atoms; ++a)
+        for (std::int64_t e = offsets[a]; e < offsets[a + 1]; ++e) owner[static_cast<std::size_t>(e)] = static_cast<int>(a);
+    for (const std::int64_t p : points)
+        if (p < 0 || static_cast<std::size_t>(p) >= fft_.points()) throw std::invalid_argument("a point of a sphere off the grid");
+    sphere_offsets_.upload(offsets.data(), offsets.size());
+    sphere_points_.upload(points.data(), points.size());
+    sphere_atoms_.upload(owner.data(), owner.size());
+    sphere_weights_.upload(weights.data(), weights.size());
+    moments_.resize(atoms);
+    fields_.resize(atoms);
+    targets_ = targets;
+    multipliers_ = multipliers;
+    strength_ = strength;
 }
 
 void Potentials::add_dipole(double* values, int count, double field) {
@@ -383,6 +439,25 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
         amplitude = -out.field * plane_distance_;
         out.dipole_density = amplitude * electrons;
     }
+    // the constraint of the moments: those of the spheres, their fields and
+    // energy
+    const std::size_t constrained = targets_.size();
+    if (constrained > 0) {
+        sphere_moments<<<static_cast<unsigned>(constrained), kThreads>>>(
+            sphere_offsets_.data(), sphere_points_.data(), sphere_weights_.data(), rho, rho + points, moments_.data());
+        launched("the moments of the spheres");
+        out.moments.resize(constrained);
+        moments_.download(out.moments.data(), constrained);
+        out.fields.resize(constrained);
+        for (std::size_t a = 0; a < constrained; ++a) {
+            out.moments[a] *= dv;
+            const double off = out.moments[a] - targets_[a];
+            out.fields[a] = multipliers_[a] + 2.0 * strength_ * off;
+            out.constraint_energy += multipliers_[a] * off + strength_ * off * off;
+            out.constraint_density += out.fields[a] * out.moments[a];
+        }
+        fields_.upload(out.fields.data(), constrained);
+    }
     // the potential of each spin
     double* divergence = work_.data() + points;
     DeviceArray<double>& h = flux_;
@@ -409,6 +484,13 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
             add_scaled<<<blocks(points), kThreads>>>(points, amplitude, saw_.data(),
                                                      hxc + static_cast<std::size_t>(s) * points);
             launched("the dipole correction");
+        }
+        if (constrained > 0) {
+            const std::size_t entries = sphere_points_.size();
+            sphere_fields<<<blocks(entries), kThreads>>>(entries, sphere_points_.data(), sphere_atoms_.data(),
+                                                         sphere_weights_.data(), fields_.data(), s == 0 ? 1.0 : -1.0,
+                                                         hxc + static_cast<std::size_t>(s) * points);
+            launched("the fields of the constraint");
         }
         dot_kernel<<<blocks(points), kThreads>>>(points, hxc + static_cast<std::size_t>(s) * points,
                                                  rho + static_cast<std::size_t>(s) * points, sum.data());

@@ -40,6 +40,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -123,6 +124,13 @@ struct ScfInput {
     // -1 for none
     int dipole_axis = -1;
     double dipole_start = 0.0, dipole_width = 0.0, dipole_ions = 0.0;
+    // the constraint of the moments of the atoms (Potentials::set_constraint):
+    // the points of the sphere of each atom with their weights, the targets
+    // and multipliers (Bohr magnetons, hartree / Bohr magneton) and the
+    // strength (hartree / Bohr magneton^2); no targets for none
+    std::vector<std::int64_t> sphere_offsets, sphere_points;
+    std::vector<double> sphere_weights, constraint_targets, constraint_multipliers;
+    double constraint_strength = 0.0;
 };
 
 struct ScfOptions {
@@ -224,6 +232,10 @@ struct ScfResult {
     // (in energy), and the dipole (e bohr) and its field E of rho_out, whose
     // force on an ion of charge Z is -Z E along the normal
     double dipole_energy = 0.0, dipole = 0.0, dipole_field = 0.0;
+    // with the constraint: its energy (in energy) of the last rho_in, and the
+    // moment in its sphere and the field on each atom of rho_out
+    double constraint_energy = 0.0;
+    std::vector<double> constraint_moments, constraint_fields;
     std::vector<std::vector<double>> becsum;  // the last output occupations of each spin, with augmentation or DFT+U
     std::vector<ScfStep> steps;
     ScfTimes times;

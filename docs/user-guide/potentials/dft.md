@@ -91,7 +91,9 @@ an error that says what to install.
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment, as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom, as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
-| `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap |
+| `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
+| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"` ([below](#moments-held-by-a-constraint)) |
+| `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
 | `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | Whose kernels run on the GPU. `"mdapy"`: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. `"vendor"`: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `dft`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; `last["provenance"]` keeps which one ran |
@@ -103,7 +105,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -667,6 +669,54 @@ for name, magmoms in patterns.items():
 lowest = min(states, key=lambda name: states[name][0])
 ```
 
+## Moments held by a constraint
+
+With `constrain_moments`, the moment of each atom is held at its value in `magmoms`. The
+energy, the forces and the virial are those of the cell with those moments, a state the
+self-consistent field would leave without the hold: the energy of moments larger or
+smaller than the ground state's, as in the longitudinal fluctuations of a magnet heated
+toward its Curie point, or labels of moments, energies and forces for a model of both:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+for m in (1.6, 2.0, 2.4, 2.8):
+    dft = DFT(600.0, magmoms={"Fe": m}, constrain_moments=True, moment_radius=1.2)
+    energy = dft.compute(cell).energy
+    print(m, energy, dft.last["magnetic_moments"], dft.last["constraint_fields"])
+```
+
+The moment of atom I is M<sub>I</sub> = Σ w(|r − τ<sub>I</sub>|) m(r) dV over the grid, m
+the magnetization density, w 1 within the inner radius of its sphere and 0 beyond the
+outer one, 1.2 times longer, between them a cubic of zero slope at both ends. By default
+the outer radius is 0.99 of half the distance from the atom's species to the nearest
+atom, periodic images included, as Quantum ESPRESSO takes it, so that no two spheres meet;
+`moment_radius` gives one for all atoms. The values are the moments of those spheres,
+which depend on their radii. The energy of the constraint,
+Σ μ0<sub>I</sub> (M<sub>I</sub> − m<sub>I</sub>) + λ (M<sub>I</sub> − m<sub>I</sub>)²
+with λ the `constraint_strength`, puts the field
+μ<sub>I</sub> = μ0<sub>I</sub> + 2λ (M<sub>I</sub> − m<sub>I</sub>) into the potential
+of each sphere, w μ<sub>I</sub> added to that of spin up and taken from that of spin down.
+
+- `True` or `"exact"`: the self-consistent field runs again from its last density, each
+  μ0<sub>I</sub> raised by 2λ (M<sub>I</sub> − m<sub>I</sub>), until every moment is
+  within 1e-4 Bohr magneton of its value; `last["constraint_steps"]` counts the runs. The
+  energy of the constraint is then below 1e-5 eV, and the energy that of the held state.
+  A larger λ reaches the values in fewer runs; after 50 the computation raises
+  `CalculationFailed`.
+- `"penalty"`: one self-consistent field with λ (M<sub>I</sub> − m<sub>I</sub>)² alone,
+  Quantum ESPRESSO's `constrained_magnetization = "atomic"` with its `lambda`. The moments
+  stop short of their values, the nearer the larger λ, and the energy holds that of the
+  constraint.
+
+In both, `last["constraint_fields"]` gives μ<sub>I</sub> in eV per Bohr magneton, minus
+the derivative of the energy by the value m<sub>I</sub>: the force on the moment, as
+the forces are on the atoms. The forces and the virial hold the terms of the spheres as
+they move with the atoms and strain with the cell. Along a relaxation or molecular
+dynamics give `moment_radius`: the default radius follows the shortest distance, and
+the forces do not count its change.
+
 ## How the results compare with Quantum ESPRESSO
 
 Its [speed against Quantum ESPRESSO](../../performance/dft.md) on GPUs and processors is on
@@ -721,6 +771,19 @@ to 1e-5 eV; a slab of three layers of aluminium (111) with silicon on one side
 cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
 both sides of the water is flat, and the two vacuum levels differ by 4πp/A, the step of
 a layer of dipoles p per area A.
+
+With the constraint of the moments against `pw.x` with `constrained_magnetization =
+"atomic"` and the same `lambda` (`"penalty"`, with the linear edge of the weights of
+`pw.x` where MDAPY's are smooth): fcc nickel held at 5.4 Bohr magnetons, `pw.x`'s
+`starting_magnetization` times the valence, agrees in the radius of the spheres to 1e-4
+bohr, in the moment of the sphere to the 1e-4 Bohr magneton `pw.x` prints, in the energy
+of the constraint to 1e-7 hartree, in the energy without it, which is `pw.x`'s total, to
+1e-7 hartree, and in the magnetization to 1e-5 Bohr magneton. `pw.x` leaves the terms of
+the spheres out of the forces. In two atoms of bcc iron held at 1.3 and 3.1 Bohr magnetons,
+where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the derivative
+by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
+1e-7 hartree. With `"exact"`, the derivative of the energy by the value of a moment agrees
+with −μ to 2e-5 eV per Bohr magneton.
 
 What differs is Quantum ESPRESSO's own:
 

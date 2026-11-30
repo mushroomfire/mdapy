@@ -837,8 +837,19 @@ NB_MODULE(_dft, m) {
            bool gamma, nb::object pools, nb::object hubbard, int kpoint_threads, double first_tolerance,
            double conditioning, bool output_energies, bool adaptive_damping, int first_held, bool ldos, bool mixed_precision,
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
-           double dipole_start, double dipole_width, double dipole_ions) {
+           double dipole_start, double dipole_width, double dipole_ions, nb::object constraint) {
             mdapy::dft::ScfInput in;
+            if (!constraint.is_none()) {
+                // (offsets, points, weights, targets, multipliers, strength)
+                auto c = nb::cast<nb::tuple>(constraint);
+                if (c.size() != 6) throw std::invalid_argument("the constraint is six things");
+                in.sphere_offsets = nb::cast<std::vector<std::int64_t>>(c[0]);
+                in.sphere_points = nb::cast<std::vector<std::int64_t>>(c[1]);
+                in.sphere_weights = nb::cast<std::vector<double>>(c[2]);
+                in.constraint_targets = nb::cast<std::vector<double>>(c[3]);
+                in.constraint_multipliers = nb::cast<std::vector<double>>(c[4]);
+                in.constraint_strength = nb::cast<double>(c[5]);
+            }
             in.dipole_axis = dipole_axis;
             in.dipole_start = dipole_start;
             in.dipole_width = dipole_width;
@@ -1074,6 +1085,11 @@ NB_MODULE(_dft, m) {
             out["xc"] = r.xc;
             out["ewald"] = r.ewald;
             out["entropy"] = r.entropy;
+            if (!r.constraint_moments.empty()) {
+                out["constraint_energy"] = r.constraint_energy;
+                out["constraint_moments"] = array_of(r.constraint_moments, {r.constraint_moments.size()});
+                out["constraint_fields"] = array_of(r.constraint_fields, {r.constraint_fields.size()});
+            }
             if (dipole_axis >= 0) {
                 out["dipole_energy"] = r.dipole_energy;
                 out["dipole"] = r.dipole;
@@ -1146,7 +1162,8 @@ NB_MODULE(_dft, m) {
         nb::arg("adaptive_damping") = false, nb::arg("first_held") = 0, nb::arg("ldos") = false,
         nb::arg("mixed_precision") = false, nb::arg("kernels") = "mdapy", nb::arg("on_step").none() = nb::none(),
         nb::arg("hold") = 0.0, nb::arg("hold_steps") = 0, nb::arg("dipole_axis") = -1,
-        nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0);
+        nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0,
+        nb::arg("constraint").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

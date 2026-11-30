@@ -8,6 +8,20 @@
   Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
   the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
   See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
+- `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
+  changes the barrier of a thermally activated event, from its initial state and its
+  saddle point, such as those of `neb`: the change of the elastic dipole and, with the
+  elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
+  jump of a vacancy in tungsten agrees with the barriers of bands found again in
+  strained boxes to 0.5 %. See
+  [activation volumes](../user-guide/properties/activation-volume.md).
+- `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
+  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
+  and with the elastic constants its relaxation volume tensor, as an
+  `ElasticDipoleResult`; with any calculator. A
+  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
+  stress around them to 0.6 % in 1024 sites. See
+  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
 - `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each
@@ -331,7 +345,7 @@
   state, vacancy, surface and phonons against the DFT's; the elastic constants of
   aluminium against the mesh of k-points.
 
-## 2.2.1 (not released)
+## 2.2.1
 
 A fix of 2.2.0:
 

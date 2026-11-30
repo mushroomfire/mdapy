@@ -325,7 +325,7 @@
   state, vacancy, surface and phonons against the DFT's; the elastic constants of
   aluminium against the mesh of k-points.
 
-## 2.2.1 (not released)
+## 2.2.1
 
 A fix of 2.2.0:
 

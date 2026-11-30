@@ -2,6 +2,11 @@
 
 ## 2.3.0 (not released)
 
+- `DFT` without spin: where the density is negative, as the tails of the partial core
+  charges leave it in a vacuum, the potential of the gradient corrections is the
+  derivative of their energy, which Quantum ESPRESSO's is not; the stress of a molecule
+  in a vacuum agrees with differences of the energy three times better (3e-6 hartree
+  for water in 2900 bohr³), the energies unchanged to 1e-9 hartree.
 - `ElectronicStructure.bader()` and `DFT(bader=True)`: Bader's charge, volume and with
   spin moment of each atom, as a `BaderResult`, by the weight method of Yu and Trinkle on
   the grid of the density, any cell, the basins those of the valence density with the

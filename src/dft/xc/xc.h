@@ -186,7 +186,10 @@ MDAPY_HD T correlation_gradient(Functional functional, const T& n, const T& zeta
 //     the energy n e(|n|, zeta), the potentials those of that point;
 //   - without spin (polarized false) the gradient terms come where |n| > 1e-6
 //     and |grad n|^2 > 1e-10, of |n| and its gradient, their energy with the
-//     sign of n unless signed_gradient is false (QE's one-center PAW);
+//     sign of n unless signed_gradient is false (QE's one-center PAW), and
+//     their potentials the derivatives of that energy where n < 0 too, which
+//     Quantum ESPRESSO's are not (the sign of n left off the derivative by
+//     sigma, or by n without signed_gradient);
 //   - with spin, the exchange of each spin where n > 1e-10, n_s > 1e-10 and
 //     |grad n_s|^2 > 1e-20, and the correlation where n (not |n|) > 1e-6 and
 //     |grad n|^2 > 1e-12, with zeta within 1 - 1e-6.

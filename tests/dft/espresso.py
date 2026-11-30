@@ -138,7 +138,7 @@ def filplot(text: str, grid) -> np.ndarray:
 def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fixed",
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
-        dos_mesh=None, dos_inputs=(), plots=()):  # fmt: skip
+        dos_mesh=None, dos_inputs=(), plots=(), control=""):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -160,7 +160,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     their integral) as dos, a list of (F, 3 or 4) arrays. With plots, numbers
     of pp.x's plot_num, its fields after the first run on the FFT grid of the
     density as plots, a dict of (n1, n2, n3) arrays in pp.x's units (electrons
-    per bohr^3, rydberg)."""
+    per bohr^3, rydberg). control adds settings to the namelist &control,
+    extra to &system."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -187,7 +188,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     lines = [
         "&control",
         f'  calculation = "scf", pseudo_dir = "{folder}", outdir = "./tmp",',
-        "  verbosity = 'high', tprnfor = .true., tstress = .true.",
+        "  verbosity = 'high', tprnfor = .true., tstress = .true."
+        + (f", {control}" if control else ""),
         "/",
         "&system",
         f"  ibrav = 0, celldm(1) = {alat:.15f}, nat = {len(symbols)}, "
@@ -406,6 +408,10 @@ def parse(out: str, xml: str, nk: int) -> dict:
             part = re.findall(rf"-> {label}\s*=\s*(\S+)\s*Ry", out)
             if part:
                 result["paw_" + key] = float(part[-1]) * RY
+    # the dipole correction: the last dipole of the cell, e bohr, four decimals
+    found = re.findall(r"Dipole\s+(-?[\d.]+) Ry au", out)
+    if found:
+        result["dipole"] = float(found[-1])
     result["text"] = out
     return result
 

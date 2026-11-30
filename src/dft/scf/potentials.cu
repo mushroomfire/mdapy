@@ -164,6 +164,22 @@ __global__ void combine_kernel(std::size_t points, int spin, const double* hartr
     hxc[i] = hartree[i] + v[2 * i + spin] - (divergence == nullptr ? 0.0 : divergence[i]);
 }
 
+// y += a x
+__global__ void add_scaled(std::size_t n, double a, const double* x, double* y) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i < n) y[i] += a * x[i];
+}
+
+// Quantum ESPRESSO's saw: rising with slope 1 from -(1 - width) / 2 to (1 -
+// width) / 2 but in [start, start + width) of the period 1, where it falls
+// back
+double saw(double start, double width, double x) {
+    const double z = x - start;
+    const double y = z - std::floor(z);
+    if (y <= width) return (0.5 - y / width) * (1.0 - width);
+    return (-0.5 + (y - width) / (1.0 - width)) * (1.0 - width);
+}
+
 // sums (6 a block, sums[6 block + d]) = sum over the points of the block of
 // sum_s h_s,a grad n_s,b, h_s the flux of GGA, for the pairs xx yy zz yz xz xy
 __global__ void gga_stress_kernel(std::size_t points, const double* grads, const double* vs, double* sums) {
@@ -228,6 +244,41 @@ void Potentials::set_core(const double* core) {
         return;
     }
     core_.upload(core, fft_.points());
+}
+
+void Potentials::set_dipole(int axis, double start, double width, double ions) {
+    if (axis < 0) {
+        dipole_axis_ = -1;
+        saw_.resize(0);
+        return;
+    }
+    if (axis > 2) throw std::invalid_argument("the axis of the dipole correction is 0, 1 or 2");
+    if (!(width > 0.0 && width < 1.0)) throw std::invalid_argument("the width of the sawtooth is in (0, 1)");
+    const auto& b = lattice_.b[static_cast<std::size_t>(axis)];
+    plane_distance_ = 2.0 * kPi / std::sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+    const std::size_t n1 = static_cast<std::size_t>(grid_[0]), n2 = static_cast<std::size_t>(grid_[1]),
+                      n3 = static_cast<std::size_t>(grid_[2]);
+    const std::size_t along = static_cast<std::size_t>(grid_[static_cast<std::size_t>(axis)]);
+    std::vector<double> line(along), values(n1 * n2 * n3);
+    for (std::size_t i = 0; i < along; ++i)
+        line[i] = saw(start, width, static_cast<double>(i) / static_cast<double>(along));
+    for (std::size_t i = 0; i < n1; ++i)
+        for (std::size_t j = 0; j < n2; ++j)
+            for (std::size_t k = 0; k < n3; ++k)
+                values[(i * n2 + j) * n3 + k] = line[axis == 0 ? i : axis == 1 ? j : k];
+    saw_.upload(values.data(), values.size());
+    dipole_axis_ = axis;
+    dipole_ions_ = ions;
+}
+
+void Potentials::add_dipole(double* values, int count, double field) {
+    if (dipole_axis_ < 0) return;
+    const std::size_t points = fft_.points();
+    for (int c = 0; c < count; ++c) {
+        add_scaled<<<blocks(points), kThreads>>>(points, -field * plane_distance_, saw_.data(),
+                                                 values + static_cast<std::size_t>(c) * points);
+        launched("the dipole correction");
+    }
 }
 
 void Potentials::to_sphere(const double* values, Complex* components, int count) {
@@ -315,6 +366,23 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
     dot_kernel<<<blocks(points), kThreads>>>(points, f_.data(), nullptr, sum.data());
     launched("the XC energy");
     out.xc = dv * total(sum, blocks(points));
+    // the dipole correction: the dipole of the density with the ions, its
+    // field and energy; V_dip = -E d saw
+    double amplitude = 0.0;
+    if (dipole_axis_ >= 0) {
+        double electrons = 0.0;  // int rho saw
+        for (int s = 0; s < spins_; ++s) {
+            dot_kernel<<<blocks(points), kThreads>>>(points, rho + static_cast<std::size_t>(s) * points, saw_.data(),
+                                                     sum.data());
+            launched("the dipole of the electrons");
+            electrons += dv * total(sum, blocks(points));
+        }
+        out.dipole = (dipole_ions_ - electrons) * plane_distance_;
+        out.field = 4.0 * kPi * out.dipole / lattice_.volume;
+        out.dipole_energy = lattice_.volume * out.field * out.field / (8.0 * kPi);
+        amplitude = -out.field * plane_distance_;
+        out.dipole_density = amplitude * electrons;
+    }
     // the potential of each spin
     double* divergence = work_.data() + points;
     DeviceArray<double>& h = flux_;
@@ -337,6 +405,11 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
         combine_kernel<<<blocks(points), kThreads>>>(points, s, hartree, v_.data(), div_ptr,
                                                     hxc + static_cast<std::size_t>(s) * points);
         launched("the potential");
+        if (dipole_axis_ >= 0) {
+            add_scaled<<<blocks(points), kThreads>>>(points, amplitude, saw_.data(),
+                                                     hxc + static_cast<std::size_t>(s) * points);
+            launched("the dipole correction");
+        }
         dot_kernel<<<blocks(points), kThreads>>>(points, hxc + static_cast<std::size_t>(s) * points,
                                                  rho + static_cast<std::size_t>(s) * points, sum.data());
         launched("int V rho");

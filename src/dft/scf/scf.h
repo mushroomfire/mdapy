@@ -117,6 +117,12 @@ struct ScfInput {
     // the operations of the crystal, the k-points then irreducible; none for
     // the identity alone
     SymmetryInput symmetry;
+    // the dipole correction of a slab along the cell vector dipole_axis, its
+    // sawtooth falling back in [start, start + width) of the fractions along
+    // it, and the sum over the ions of Z_I saw(x_I) (Potentials::set_dipole);
+    // -1 for none
+    int dipole_axis = -1;
+    double dipole_start = 0.0, dipole_width = 0.0, dipole_ions = 0.0;
 };
 
 struct ScfOptions {
@@ -214,6 +220,10 @@ struct ScfResult {
     std::array<double, 6> strain{};
     double onecenter = 0.0;  // E^1 of PAW of the last input occupations
     double hubbard = 0.0;    // E_U of DFT+U of the last input occupations
+    // with the dipole correction: the energy of its field, of the last rho_in
+    // (in energy), and the dipole (e bohr) and its field E of rho_out, whose
+    // force on an ion of charge Z is -Z E along the normal
+    double dipole_energy = 0.0, dipole = 0.0, dipole_field = 0.0;
     std::vector<std::vector<double>> becsum;  // the last output occupations of each spin, with augmentation or DFT+U
     std::vector<ScfStep> steps;
     ScfTimes times;

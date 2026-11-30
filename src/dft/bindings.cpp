@@ -836,8 +836,13 @@ NB_MODULE(_dft, m) {
            nb::object onecenter, nb::object becsum, nb::object paw, nb::object orbitals, nb::object symmetry,
            bool gamma, nb::object pools, nb::object hubbard, int kpoint_threads, double first_tolerance,
            double conditioning, bool output_energies, bool adaptive_damping, int first_held, bool ldos, bool mixed_precision,
-           const std::string& kernels, nb::object on_step, double hold, int hold_steps) {
+           const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
+           double dipole_start, double dipole_width, double dipole_ions) {
             mdapy::dft::ScfInput in;
+            in.dipole_axis = dipole_axis;
+            in.dipole_start = dipole_start;
+            in.dipole_width = dipole_width;
+            in.dipole_ions = dipole_ions;
             in.gamma = gamma;
             in.kernels = mdapy::dft::kernels_of(kernels);
             if (!pools.is_none()) {
@@ -1069,6 +1074,11 @@ NB_MODULE(_dft, m) {
             out["xc"] = r.xc;
             out["ewald"] = r.ewald;
             out["entropy"] = r.entropy;
+            if (dipole_axis >= 0) {
+                out["dipole_energy"] = r.dipole_energy;
+                out["dipole"] = r.dipole;
+                out["dipole_field"] = r.dipole_field;
+            }
             out["fermi"] = r.fermi;
             out["lowest_empty"] = r.lowest_empty;
             out["magnetization"] = r.magnetization;
@@ -1135,7 +1145,8 @@ NB_MODULE(_dft, m) {
         nb::arg("conditioning") = 1e6, nb::arg("output_energies") = false,
         nb::arg("adaptive_damping") = false, nb::arg("first_held") = 0, nb::arg("ldos") = false,
         nb::arg("mixed_precision") = false, nb::arg("kernels") = "mdapy", nb::arg("on_step").none() = nb::none(),
-        nb::arg("hold") = 0.0, nb::arg("hold_steps") = 0);
+        nb::arg("hold") = 0.0, nb::arg("hold_steps") = 0, nb::arg("dipole_axis") = -1,
+        nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

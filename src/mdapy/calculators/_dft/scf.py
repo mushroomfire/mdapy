@@ -13,6 +13,7 @@ import math
 import numpy as np
 
 from . import augmentation, loader, paw, radial
+from . import dipole as dipoles
 from . import symmetry as symmetries
 
 _FUNCTIONALS = {
@@ -271,6 +272,7 @@ def run(
     on_step=None,
     hold: float = 1e-2,
     hold_steps: int = 12,
+    dipole=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -368,7 +370,14 @@ def run(
     magnetization loses the start. The history of the mixing starts anew when the moments are let
     go. Not from start_density or a state, nor with adaptive_damping or
     moments that are all zero. The result holds held (1 for the steps whose
-    magnetization was not taken)."""
+    magnetization was not taken). dipole, (axis, start, width), corrects the
+    field of the dipoles of the periodic images of a slab along the cell
+    vector axis with the sawtooth of dipole.saw, as Quantum ESPRESSO's
+    dipfield: its potential in that of each density, its energy in the
+    energy, its field on the ions in the forces and its strain derivative in
+    the stress; the result then holds dipole_energy (hartree, of the last
+    input density), dipole (e bohr, of the output density, the ions positive)
+    and dipole_field (E = 4 pi p / Omega)."""
     if preconditioner not in ("kerker", "ldos"):
         raise ValueError("preconditioner must be 'kerker' or 'ldos'")
     if precision not in ("double", "mixed", "auto"):
@@ -483,6 +492,13 @@ def run(
             hubbard_of[s] = (len(angular[s]) - 1, float(u))
             hubbard_electrons[s] = float(pp.orbitals[found[0]].occupation)
     charges = np.array([pseudos[s].valence for s in kinds])
+    dipole_arguments = {}
+    if dipole is not None:
+        axis, start, width = int(dipole[0]), float(dipole[1]), float(dipole[2])
+        dipole_arguments = dict(
+            dipole_axis=axis, dipole_start=start, dipole_width=width,
+            dipole_ions=dipoles.ions(positions, charges, axis, start, width),
+        )  # fmt: skip
     e_ewald, f_ewald, s_ewald = _dft.ewald(
         cell,
         np.ascontiguousarray(positions @ cell),
@@ -576,7 +592,7 @@ def run(
         hubbard_of, int(kpoint_threads), float(first_tolerance), float(conditioning),
         bool(output_energies), bool(adaptive_damping), int(first_held),
         preconditioner == "ldos", mixed, kernels, on_step,
-        float(hold), int(hold_steps) if holding else 0,
+        float(hold), int(hold_steps) if holding else 0, **dipole_arguments,
     )  # fmt: skip
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
@@ -592,6 +608,15 @@ def run(
     if stress:
         result["strain_derivative"] = result["strain_derivative"] + s_ewald
     forces = result["forces"] + f_ewald
+    if dipole is not None:
+        # the field of the dipole on the ions, and its energy as the strain
+        # moves the charges with the cell
+        field = float(result["dipole_field"])
+        forces = forces + dipoles.forces(cell, charges, axis, field)
+        if stress:
+            result["strain_derivative"] = result[
+                "strain_derivative"
+            ] + dipoles.strain_derivative(cell, axis, field)
     if ops is not None:
         forces = symmetries.forces(ops, forces)
         if stress:

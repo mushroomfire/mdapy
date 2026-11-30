@@ -56,6 +56,10 @@ SCF_WITHOUT_UNITS = frozenset({
 # moment, below which the moments of a computation count as lost
 _LOST_MOMENT = 0.05
 
+# Å, the least vacuum of the dipole correction: the density of a surface
+# reaches a few Å into it, and the jump of the sawtooth must find none
+_LEAST_VACUUM = 5.0
+
 # the residual norm (hartree) of every band of a pass at a fixed density: the
 # error of an eigenvalue is its square over the gap to the bands not solved
 _BAND_TOLERANCE = 1e-6
@@ -222,6 +226,14 @@ class DFT(Calculator):
         their free atoms. They go into ``last`` and become the columns
         ``hirshfeld_charge`` and ``hirshfeld_moment`` of a result. Default
         False.
+    dipole_correction : int32 or str, optional
+        For a slab, or a molecule, separated from its periodic images by
+        vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
+        along that vector cancels the field of the dipoles of the images in
+        the vacuum, its jump in the middle of the widest gap between the
+        atoms, as Quantum ESPRESSO's ``dipfield``; its energy, its field on
+        the ions and its stress are added. The gap must be at least 5 Å.
+        Default none.
     precision : str, optional
         ``"double"``, or ``"mixed"``: the first steps of the self-consistent
         field in single precision, the last in double, for GPUs of little
@@ -279,7 +291,10 @@ class DFT(Calculator):
         below 0.05 Bohr magnetons for each atom started with a moment, which
         also warns), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
-        Bohr magnetons), with DFT+U ``hubbard_energy`` (eV) and ``hubbard_occupations``
+        Bohr magnetons), with ``dipole_correction`` ``dipole`` (e·Å, the
+        dipole of the cell along the normal of the other two cell vectors,
+        toward the axis vector, the ions positive), with DFT+U
+        ``hubbard_energy`` (eV) and ``hubbard_occupations``
         (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
         2l + 1) float64, a spin channel each), ``net_force`` (eV/Å, taken out
         of the forces), ``kpoints`` (the mesh), ``grid`` (the FFT grid),
@@ -345,6 +360,7 @@ class DFT(Calculator):
         symmetry: bool | None = None,
         moment_radius: float | None = None,
         hirshfeld: bool = False,
+        dipole_correction: int | str | None = None,
         precision: str = "double",
         kernels: str = "mdapy",
         comm: Any = None,
@@ -424,6 +440,15 @@ class DFT(Calculator):
             raise InvalidParameter("moment_radius must be positive")
         self.moment_radius = None if moment_radius is None else float(moment_radius)
         self.hirshfeld = bool(hirshfeld)
+        if isinstance(dipole_correction, bool):
+            raise InvalidParameter(
+                f"dipole_correction is an axis, 0, 1, 2 or x, y, z, not {dipole_correction!r}"
+            )
+        if dipole_correction is not None:
+            from mdapy.build._defects import _axis
+
+            dipole_correction = _axis(dipole_correction)
+        self.dipole_correction = dipole_correction
         if precision not in ("double", "mixed", "auto"):
             raise InvalidParameter("precision must be 'double', 'mixed' or 'auto'")
         self.precision = precision
@@ -585,6 +610,7 @@ class DFT(Calculator):
             else bool(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
+            "dipole_correction": self.dipole_correction,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
         }
@@ -703,6 +729,7 @@ class DFT(Calculator):
         CalculationFailed
             If the self-consistent field does not converge.
         """
+        from mdapy.calculators._dft import dipole as dipoles
         from mdapy.calculators._dft import ground, scf
         from mdapy.calculators._dft import moments as moments_of
 
@@ -751,6 +778,16 @@ class DFT(Calculator):
             symmetry=self.symmetry, comm=self.comm, precision=self.precision,
             kernels=self.kernels,
         )  # fmt: skip
+        if self.dipole_correction is not None:
+            start, width, gap = dipoles.region(
+                cell / BOHR, fractional, self.dipole_correction
+            )
+            if gap * BOHR < _LEAST_VACUUM:
+                raise InvalidParameter(
+                    f"the dipole correction needs vacuum along its axis: the widest gap "
+                    f"between the atoms is {gap * BOHR:.2f} Å, less than {_LEAST_VACUUM} Å"
+                )
+            options["dipole"] = (self.dipole_correction, start, width)
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
@@ -895,7 +932,10 @@ class DFT(Calculator):
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
             "symmetric": int(r["operations"]) > 1,
+            "dipole": options.get("dipole"),
         }
+        if "dipole" in options:
+            self.last["dipole"] = float(r["dipole"]) * BOHR
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
@@ -1080,7 +1120,7 @@ class DFT(Calculator):
                 functional=self.functional, magmoms=ground["moments"], stress=False,
                 symmetry=False, gamma=False, start_density=ground["density"],
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
-                first_held=count,
+                first_held=count, dipole=ground["dipole"],
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 raise CalculationFailed(

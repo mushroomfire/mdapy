@@ -156,6 +156,34 @@ class VolumetricField(Result):
         cells = Box(self.box.matrix, origin=self.box.origin - half, pbc=True)
         return isosurface(self.values, cells, level)
 
+    def planar_average(self, axis: int | str = 2) -> tuple[np.ndarray, np.ndarray]:
+        """The field averaged over each plane of the grid that the other two
+        box vectors span, along one box vector.
+
+        Parameters
+        ----------
+        axis : int32 or str, optional
+            The box vector along which, 0, 1, 2 or x, y, z. Default z.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            (n,) float64 the distance of each plane from the origin across
+            the planes, in Å, and (n,) float64 the mean of the field on it.
+
+        Raises
+        ------
+        InvalidParameter
+            For an axis that is not 0, 1, 2, x, y or z.
+        """
+        from mdapy.build._defects import _axis
+
+        k = _axis(axis)
+        values = self.values.mean(axis=tuple(a for a in range(3) if a != k))
+        normal = np.linalg.inv(self.box.matrix).T[k]
+        spacing = 1.0 / float(np.linalg.norm(normal)) / len(values)
+        return np.arange(len(values)) * spacing, values
+
 
 class ElectronicStructure:
     """The electronic structure of a crystal at the density of its
@@ -338,7 +366,8 @@ class ElectronicStructure:
         self-consistent field: the Hartree potential of the valence electrons
         and the local part of the pseudopotentials, the potential that the
         eigenvalues and the Fermi level are measured in, without exchange and
-        correlation.
+        correlation; with the dipole correction of the calculator, its
+        sawtooth too.
 
         Returns
         -------
@@ -346,6 +375,7 @@ class ElectronicStructure:
             eV on the grid of the density, of the zero of the eigenvalues:
             the Hartree potential averages to zero over the cell.
         """
+        from mdapy.calculators._dft import dipole as dipoles
         from mdapy.calculators._dft import loader, scf
         from mdapy.calculators._dft.calculator import HARTREE
 
@@ -375,7 +405,66 @@ class ElectronicStructure:
         box = np.zeros(grid, dtype=complex)
         box[index] = hartree + local
         potential = np.fft.ifftn(box).real * box.size
+        if fixed["dipole"] is not None:
+            axis, start, width = fixed["dipole"]
+            charges = [fixed["pseudos"][k].valence for k in kinds]
+            ions = dipoles.ions(fixed["positions"], charges, axis, start, width)
+            field = dipoles.field_of(total, cell, axis, start, width, ions)
+            potential += dipoles.potential(cell, grid, axis, start, width, field)
         return self.__field(potential * HARTREE, "eV")
+
+    def work_function(self, axis: int | str | None = None) -> np.ndarray:
+        """The work function of a slab: the energy from the Fermi level up to
+        the vacuum level, the electrostatic potential energy of an electron in
+        the vacuum.
+
+        Parameters
+        ----------
+        axis : int32 or str, optional
+            The box vector across the vacuum, 0, 1, 2 or x, y, z. Default
+            that of the calculator's ``dipole_correction``, else z.
+
+        Returns
+        -------
+        numpy.ndarray
+            (2,) float64 in eV: of the upper surface of the slab in the cell,
+            facing the vacuum along the axis vector, and of the lower one.
+            With the dipole correction, from the vacuum levels on the two
+            sides of the jump of its sawtooth; without it, from the planar
+            average of the potential in the middle of the widest gap between
+            the atoms, the same for both.
+
+        Raises
+        ------
+        InvalidParameter
+            For an axis that is not 0, 1, 2, x, y or z, or another than that
+            of the dipole correction.
+        """
+        from mdapy.build._defects import _axis
+        from mdapy.calculators._dft import dipole as dipoles
+
+        fixed = self.__fixed
+        if axis is not None:
+            axis = _axis(axis)
+        if fixed["dipole"] is not None:
+            along, start, width = fixed["dipole"]
+            if axis is not None and axis != along:
+                raise InvalidParameter(
+                    f"the dipole correction is along the axis {along}, not {axis}"
+                )
+            # the planes of the grid next to the jump, on either side of it
+            _, values = self.electrostatic_potential().planar_average(along)
+            n = len(values)
+            upper = values[math.floor(start * n + 1e-9) % n]
+            lower = values[math.ceil((start + width) * n - 1e-9) % n]
+        else:
+            along = 2 if axis is None else axis
+            start, width, _ = dipoles.region(fixed["cell"], fixed["positions"], along)
+            # the plane of the grid nearest the middle of the gap, for both
+            _, values = self.electrostatic_potential().planar_average(along)
+            n = len(values)
+            upper = lower = values[round((start + 0.5 * width) * n) % n]
+        return np.array([upper, lower]) - self.fermi
 
     def __field(self, values: np.ndarray, unit: str) -> VolumetricField:
         return VolumetricField(

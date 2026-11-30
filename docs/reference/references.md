@@ -68,6 +68,11 @@ Stafström, Negative Poisson's ratios as a common feature of cubic metals, *Natu
 [doi:10.1038/32842](https://doi.org/10.1038/32842)
 { #baughman1998 }
 
+**Bengtsson (1999).** L. Bengtsson, Dipole correction for surface supercell
+calculations, *Phys. Rev. B* **59**, 12301 (1999).
+[doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
+{ #bengtsson1999 }
+
 **Birch (1947).** F. Birch, Finite elastic strain of cubic crystals,
 *Phys. Rev.* **71**, 809 (1947).
 [doi:10.1103/PhysRev.71.809](https://doi.org/10.1103/PhysRev.71.809)
@@ -550,6 +555,12 @@ mechanics. II. Vibrational levels, *Phys. Rev.* **34**, 57 (1929).
 extreme pressures, *Proc. Natl. Acad. Sci. USA* **30**, 244 (1944).
 [doi:10.1073/pnas.30.9.244](https://doi.org/10.1073/pnas.30.9.244)
 { #murnaghan1944 }
+
+**Neugebauer and Scheffler (1992).** J. Neugebauer and M. Scheffler, Adsorbate-substrate
+and adsorbate-adsorbate interactions of Na and K adlayers on Al(111), *Phys. Rev. B*
+**46**, 16067 (1992).
+[doi:10.1103/PhysRevB.46.16067](https://doi.org/10.1103/PhysRevB.46.16067)
+{ #neugebauer1992 }
 
 **Nguyen and Molinero (2015).** A. H. Nguyen and V. Molinero,
 Identification of clathrate hydrates, hexagonal ice, cubic ice, and liquid

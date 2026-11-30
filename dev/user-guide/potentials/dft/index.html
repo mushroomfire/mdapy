@@ -11600,6 +11600,13 @@ an error that says what to install.</p>
 <td>also Hirshfeld's charge of each atom, and with spin its moment, as the columns <code>hirshfeld_charge</code> and <code>hirshfeld_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
 </tr>
 <tr>
+<td><code>bader</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>also Bader's charge, volume and with spin moment of each atom, as the columns <code>bader_charge</code> and <code>bader_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
+</tr>
+<tr>
 <td><code>dipole_correction</code></td>
 <td>int32 or str</td>
 <td><code>None</code></td>
@@ -11675,7 +11682,7 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
+<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
 </tr>
 <tr>
 <td><code>log</code>, <code>start</code></td>
@@ -11724,6 +11731,12 @@ PAW pseudopotentials count, the one-center corrections of PAW do not. Unlike the
 spheres, they need no radius, and they change smoothly as the atoms move, as the labels of
 a model of charges and moments need. They depend on the pseudopotentials, whose free atoms
 set the shares: compare them across labels computed with the same files.</p>
+<p>With <code>bader=True</code> each computation also shares the density by Bader's surfaces of zero
+flux, as <a href="../../properties/electronic-structure/#results"><code>ElectronicStructure.bader</code></a> does:
+<code>last</code> holds <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, and a
+result the columns <code>bader_charge</code> and <code>bader_moment</code>. Bader's charges are larger than
+Hirshfeld's, which share every point among all atoms near it, and they jump when a
+surface of zero flux passes a saddle of the density as the atoms move.</p>
 <h3 id="slabs-and-the-dipole-correction">Slabs and the dipole correction<a class="headerlink" href="#slabs-and-the-dipole-correction" title="Permanent link">&para;</a></h3>
 <p>A slab whose two surfaces differ, such as one with molecules adsorbed on one side, carries
 a dipole across the vacuum. Its periodic images then put a false field in the vacuum and

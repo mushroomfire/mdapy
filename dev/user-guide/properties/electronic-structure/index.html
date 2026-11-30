@@ -11335,6 +11335,11 @@ occupied level.</p>
 <td>the bands of a supercell unfolded onto a path of a primitive cell</td>
 </tr>
 <tr>
+<td><code>bader()</code></td>
+<td><code>BaderResult</code></td>
+<td>Bader's charge, volume and with spin moment of each atom</td>
+</tr>
+<tr>
 <td><code>work_function(axis=None)</code></td>
 <td>(2,) float64</td>
 <td>of a slab, the work functions of its upper and lower surfaces, eV</td>
@@ -11731,6 +11736,84 @@ weights spread. The states of a degenerate set share their weights equally.
 <code>plot.unfolded_bands(unfolded, ax=None, color=None, size=4.0)</code> draws each state of a
 weight above 1 % as a dot of area <code>size</code> times its weight in points², with spin up and
 down in two colors.</p>
+<p><strong>Bader charges.</strong> <code>bader()</code> shares the valence density among the atoms by the surfaces
+of zero flux of its gradient (<a href="../../../reference/references/#bader1990">Bader 1990</a>):
+the basin of each maximum, the points from which the density rises to it. Each atom gets
+the electrons of its basin, the charge its valence less those, and its volume:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># rutile</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="mf">4.594</span><span class="p">,</span> <span class="mf">2.959</span><span class="p">,</span> <span class="mf">0.305</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">]))</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">fractions</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="n">u</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>             <span class="p">[</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">rutile</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">System</span><span class="p">(</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span> <span class="o">@</span> <span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ti"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"O"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="p">)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">rutile</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">))</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">bader</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">bader</span><span class="p">()</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">bader</span><span class="o">.</span><span class="n">charges</span>  <span class="c1"># e: 2.27 on Ti, -1.13 on O</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">bader</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># Å³: 7.2 and 12.0</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="n">charged</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">rutile</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">bader_charge</span><span class="o">=</span><span class="n">bader</span><span class="o">.</span><span class="n">charges</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">render</span><span class="p">(</span><span class="n">charged</span><span class="p">,</span> <span class="s2">"images/electronic-bader.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"bader_charge"</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"coolwarm"</span><span class="p">,</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>       <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">),</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"Bader charge (e)"</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+</code></pre></div>
+<p><img alt="Bader charges of rutile" src="../images/electronic-bader.png" /></p>
+<p><em>Rutile seen along c, each atom colored by its Bader charge: titanium gives oxygen 2.27
+electrons, 1.13 to each of the two oxygens of its formula.</em></p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>charges</code></td>
+<td>(N,) float64</td>
+<td>the valence of each atom less the electrons of its basin, e</td>
+</tr>
+<tr>
+<td><code>volumes</code></td>
+<td>(N,) float64</td>
+<td>the volume of each basin, Å³</td>
+</tr>
+<tr>
+<td><code>moments</code></td>
+<td>(N,) float64 or <code>None</code></td>
+<td>with spin, the magnetization of each basin, μB</td>
+</tr>
+<tr>
+<td><code>nonnuclear</code></td>
+<td>(A, 3) float64</td>
+<td>the positions in Å of maxima farther than 0.53 Å from every atom</td>
+</tr>
+<tr>
+<td><code>vacuum_electrons</code>, <code>vacuum_volume</code></td>
+<td>float64</td>
+<td>the electrons and the volume (Å³) of the vacuum</td>
+</tr>
+</tbody>
+</table>
+<p>The basins follow the weight method of
+<a href="../../../reference/references/#yu2011">Yu and Trinkle (2011)</a>: each point of the grid of
+the density goes to its neighbors of higher density in proportion to the flux through
+the faces of its Voronoi cell, in any cell, so that a point on a surface between basins
+goes to both in part and the charges converge quickly with the grid. The valence density
+of a pseudopotential need not have a maximum at its nucleus: the basins are those of the
+valence density with the partial core charges of the pseudopotentials, which put one
+there, as the surfaces of VASP's charges are those of the all-electron density with the
+cores; the electrons counted are the valence ones, with the augmentation charges of
+ultrasoft and PAW pseudopotentials. A maximum away from every atom, as metals of low
+density can have, gives its basin to the nearest atom and is listed in <code>nonnuclear</code>.
+Where the density with the cores is below 1e-3 e/Å³, in a vacuum, the points belong to
+no atom. With spin, the magnetization is shared with the same basins, so that the moments
+add up to the magnetization.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
 <code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
@@ -11804,6 +11887,12 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
   of the field changes the projected densities of wurtzite SiC, whose operations move
   its atoms, by less than 2e-5 against every k-point of the mesh solved.</li>
+<li><strong>Bader charges.</strong> critic2's weight method (<code>YT</code>), run live on the same density and
+  reference written as cube files: the charges and the volumes of the basins of zinc-blende
+  SiC to 5e-9 e and 2e-7 bohr³, those of two Gaussians in an orthogonal cell to the nine
+  digits critic2 prints; in a skewed cell, whose faces critic2 takes otherwise, to 1e-5 e.
+  The basins of two Gaussians of one width meet on a plane, and their electrons, error
+  functions, are reached as the square of the spacing of the grid.</li>
 <li><strong>Densities and potentials.</strong> <code>pp.x</code> after <code>pw.x</code> on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
   1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.</li>

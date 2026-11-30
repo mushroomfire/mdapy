@@ -10159,6 +10159,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.bader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.work_function" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10293,6 +10304,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.BaderResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaderResult
+      
+    </span>
+  </a>
   
 </li>
       
@@ -11419,6 +11441,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.bader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.work_function" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11553,6 +11586,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.BaderResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaderResult
+      
+    </span>
+  </a>
   
 </li>
       
@@ -12735,6 +12779,59 @@ the Hartree potential averages to zero over the cell.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.electronic.ElectronicStructure.bader" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">bader</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.bader" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">bader</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Bader's partition of the valence density among the atoms, by the
+weight method of Yu and Trinkle on the grid of the density: the
+basins of the maxima of the valence density with the partial core
+charges of the pseudopotentials, which put a maximum at each nucleus.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="BaderResult
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.BaderResult)" href="#mdapy.properties.electronic.BaderResult">BaderResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The charge, the volume and with spin the moment of each atom, the
+maxima away from the atoms, and the vacuum, where the density
+with the cores is below 1e-3 e/Å³.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.electronic.ElectronicStructure.work_function" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">work_function</span>
 
@@ -13864,6 +13961,147 @@ pseudo-orbitals.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.BaderResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">BaderResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.BaderResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BaderResult</span><span class="p">(</span><span class="n">charges</span><span class="p">,</span> <span class="n">volumes</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">nonnuclear</span><span class="p">,</span> <span class="n">vacuum_electrons</span><span class="p">,</span> <span class="n">vacuum_volume</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>Bader's partition of the valence density among the atoms.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.charges">charges</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the valence of each atom less the electrons of its
+basin, elementary charges.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.volumes">volumes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the volume of each basin in Å³.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.moments">moments</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With spin, (N,) float64 the magnetization of each basin in Bohr
+magnetons; None without.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.nonnuclear">nonnuclear</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(A, 3) float64 positions in Å of the maxima farther than 0.53 Å from
+every atom, whose basins went to the nearest atom; empty for none.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.vacuum_electrons">vacuum_electrons</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The electrons where the density is below the vacuum, in no basin.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.BaderResult.vacuum_volume">vacuum_volume</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The volume of the vacuum in Å³.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 

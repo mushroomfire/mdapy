@@ -11954,6 +11954,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.bader()</code> and <code>DFT(bader=True)</code>: Bader's charge, volume and with
+  spin moment of each atom, as a <code>BaderResult</code>, by the weight method of Yu and Trinkle on
+  the grid of the density, any cell, the basins those of the valence density with the
+  partial core charges of the pseudopotentials; maxima away from the atoms listed; in
+  <code>last</code> and as the columns <code>bader_charge</code> and <code>bader_moment</code> of the labels. They equal
+  critic2's weight method on the same field to 5e-9 e. See
+  <a href="../../user-guide/properties/electronic-structure/#results">Bader charges</a>.</li>
 <li><code>DFT(dipole_correction=...)</code>: the dipole correction of a slab, or a molecule, along a cell
   vector across its vacuum: a sawtooth potential cancels the field of the dipoles of
   the periodic images, its jump in the middle of the vacuum, as Quantum ESPRESSO's

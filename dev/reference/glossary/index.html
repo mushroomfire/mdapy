@@ -12009,6 +12009,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>the bands of a supercell, of an alloy or a crystal with a defect, carried back onto a path through the Brillouin zone of a primitive cell, each state with its spectral weight there, the part of it with the translational symmetry of the primitive cell at that wave vector, from 0 to 1: <code>UnfoldedBandStructure</code>, from <code>ElectronicStructure.unfold</code></td>
 </tr>
 <tr>
+<td>Bader charges</td>
+<td>the valence density shared among the atoms by the surfaces of zero flux of its gradient, the basin of each maximum, on the grid of the DFT by the weight method of Yu and Trinkle: the charge, the volume and with spin the moment of each atom (<code>BaderResult</code>, from <code>ElectronicStructure.bader</code>, and <code>DFT(bader=True)</code>)</td>
+</tr>
+<tr>
 <td>projected density of states, Löwdin populations</td>
 <td>the states projected on the pseudo-orbitals of the atoms made orthonormal as Löwdin did: the density of states of each atom and pseudo-orbital (<code>ProjectedDOS</code>), and the electrons and moments of each in the self-consistent field (<code>OrbitalPopulations</code>); the spilling is the part of the states outside them</td>
 </tr>

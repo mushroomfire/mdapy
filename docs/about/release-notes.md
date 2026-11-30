@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
+  or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
+  primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
+  with its `spectral` function; `plot.unfolded_bands` draws them. A perfect crystal
+  unfolds onto the bands of its primitive cell. See
+  [unfolded bands](../user-guide/properties/electronic-structure.md#results).
 - `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
   each atom and pseudo-orbital, and the electrons and moments of each in the
   self-consistent field, the states projected on the pseudo-orbitals made orthonormal as

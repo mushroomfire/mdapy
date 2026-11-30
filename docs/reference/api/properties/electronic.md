@@ -15,3 +15,5 @@
 ::: mdapy.properties.electronic.ProjectedDOS
 
 ::: mdapy.properties.electronic.OrbitalPopulations
+
+::: mdapy.properties.electronic.UnfoldedBandStructure

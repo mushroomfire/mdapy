@@ -698,6 +698,51 @@ def electronic_bands(result: Any, *, ax: Any = None, color: str | None = None) -
     return ax
 
 
+def unfolded_bands(
+    result: Any, *, ax: Any = None, color: str | None = None, size: float = 4.0
+) -> Any:
+    """The bands of a supercell unfolded onto the path of a primitive cell,
+    a ``mdapy.properties.electronic.UnfoldedBandStructure``: each state a dot
+    of area proportional to its spectral weight, those below 1 % left out;
+    with spin, up blue and down orange-red.
+
+    Parameters
+    ----------
+    result : UnfoldedBandStructure
+        The unfolded bands.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    color : str, optional
+        One color for every state.
+    size : float64, optional
+        The area in points^2 of a dot of weight 1. Default 4.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    spins = len(result.energies)
+    for s in range(spins):
+        x = np.broadcast_to(result.distances[:, None], result.energies[s].shape)
+        shown = result.weights[s] > 0.01
+        ax.scatter(x[shown], result.energies[s][shown], s=size * result.weights[s][shown],
+                   color=color or COLORS[3 if s else 0], linewidths=0,
+                   label=("up", "down")[s] if spins == 2 else None)  # fmt: skip
+    for x, _ in result.labels:
+        ax.axvline(x, color="0.75", lw=0.5, zorder=0)
+    ax.axhline(0.0, color="0.5", lw=0.5, ls=":", zorder=0)
+    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
+    ax.set_xlim(result.distances[0], result.distances[-1])
+    ax.set_ylabel("$E - E_F$ (eV)")
+    if spins == 2:
+        ax.legend(
+            loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=2, borderaxespad=0.2
+        )
+    return ax
+
+
 def electronic_dos(result: Any, *, ax: Any = None) -> Any:
     """The electronic density of states of a
     ``mdapy.properties.electronic.ElectronicDOS``, energies relative to the

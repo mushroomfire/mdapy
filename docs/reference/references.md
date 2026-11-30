@@ -625,6 +625,12 @@ based fingerprint for local crystalline order, *J. Chem. Phys.* **147**,
 [doi:10.1063/1.4998408](https://doi.org/10.1063/1.4998408)
 { #piaggi2017 }
 
+**Popescu and Zunger (2012).** V. Popescu and A. Zunger, Extracting E versus k⃗
+effective band structure from supercell calculations on alloys and impurities,
+*Phys. Rev. B* **85**, 085201 (2012).
+[doi:10.1103/PhysRevB.85.085201](https://doi.org/10.1103/PhysRevB.85.085201)
+{ #popescu2012 }
+
 **Prandini et al. (2018).** G. Prandini, A. Marrazzo, I. E. Castelli, N. Mounet and
 N. Marzari, Precision and efficiency in solid-state pseudopotential calculations,
 *npj Comput. Mater.* **4**, 72 (2018).

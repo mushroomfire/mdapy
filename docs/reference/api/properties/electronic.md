@@ -16,4 +16,6 @@
 
 ::: mdapy.properties.electronic.OrbitalPopulations
 
+::: mdapy.properties.electronic.BaderResult
+
 ::: mdapy.properties.electronic.UnfoldedBandStructure

@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.bader()` and `DFT(bader=True)`: Bader's charge, volume and with
+  spin moment of each atom, as a `BaderResult`, by the weight method of Yu and Trinkle on
+  the grid of the density, any cell, the basins those of the valence density with the
+  partial core charges of the pseudopotentials; maxima away from the atoms listed; in
+  `last` and as the columns `bader_charge` and `bader_moment` of the labels. They equal
+  critic2's weight method on the same field to 5e-9 e. See
+  [Bader charges](../user-guide/properties/electronic-structure.md#results).
 - `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)`: the rate of a
   thermally activated event in harmonic transition state theory (Vineyard), from its
   barrier and the normal modes of its initial state and its saddle point, such as those

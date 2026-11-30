@@ -287,6 +287,37 @@ class VolumetricField(Result):
         return isosurface(self.values, cells, level)
 
 
+@dataclass(frozen=True)
+class BaderResult(Result):
+    """Bader's partition of the valence density among the atoms.
+
+    Attributes
+    ----------
+    charges : numpy.ndarray
+        (N,) float64 the valence of each atom less the electrons of its
+        basin, elementary charges.
+    volumes : numpy.ndarray
+        (N,) float64 the volume of each basin in Å³.
+    moments : numpy.ndarray or None
+        With spin, (N,) float64 the magnetization of each basin in Bohr
+        magnetons; None without.
+    nonnuclear : numpy.ndarray
+        (A, 3) float64 positions in Å of the maxima farther than 0.53 Å from
+        every atom, whose basins went to the nearest atom; empty for none.
+    vacuum_electrons : float64
+        The electrons where the density is below the vacuum, in no basin.
+    vacuum_volume : float64
+        The volume of the vacuum in Å³.
+    """
+
+    charges: np.ndarray
+    volumes: np.ndarray
+    moments: np.ndarray | None
+    nonnuclear: np.ndarray
+    vacuum_electrons: float
+    vacuum_volume: float
+
+
 class ElectronicStructure:
     """The electronic structure of a crystal at the density of its
     self-consistent field.
@@ -783,6 +814,41 @@ class ElectronicStructure:
         box[index] = hartree + local
         potential = np.fft.ifftn(box).real * box.size
         return self.__field(potential * HARTREE, "eV")
+
+    def bader(self) -> BaderResult:
+        """Bader's partition of the valence density among the atoms, by the
+        weight method of Yu and Trinkle on the grid of the density: the
+        basins of the maxima of the valence density with the partial core
+        charges of the pseudopotentials, which put a maximum at each nucleus.
+
+        Returns
+        -------
+        BaderResult
+            The charge, the volume and with spin the moment of each atom, the
+            maxima away from the atoms, and the vacuum, where the density
+            with the cores is below 1e-3 e/Å³.
+        """
+        from mdapy.calculators._dft import bader, loader, scf
+        from mdapy.calculators._dft.calculator import BOHR
+
+        fixed = self.__fixed
+        cell = np.asarray(fixed["cell"], dtype=float)
+        miller, _, _, _ = loader.module().sphere(
+            cell, [0.0, 0.0, 0.0], fixed["density_cutoff"], tuple(fixed["grid"])
+        )
+        found = bader.analyze(
+            fixed["density"], cell, fixed["positions"], fixed["kinds"],
+            np.array([pp.valence for pp in fixed["pseudos"]], dtype=float),
+            miller, scf.form_factors(cell, fixed["pseudos"], miller)[1],
+        )  # fmt: skip
+        return BaderResult(
+            charges=found["charges"],
+            volumes=found["volumes"] * BOHR**3,
+            moments=found["moments"],
+            nonnuclear=np.asarray(found["nonnuclear"]).reshape(-1, 3) @ cell * BOHR,
+            vacuum_electrons=found["vacuum_electrons"],
+            vacuum_volume=found["vacuum_volume"] * BOHR**3,
+        )
 
     def __field(self, values: np.ndarray, unit: str) -> VolumetricField:
         return VolumetricField(

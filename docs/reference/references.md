@@ -52,6 +52,10 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 [doi:10.1063/1.1723844](https://doi.org/10.1063/1.1723844)
 { #axilrod1943 }
 
+**Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
+University Press, Oxford, 1990).
+{ #bader1990 }
+
 **Bartók, Kondor and Csányi (2013).** A. P. Bartók, R. Kondor and G. Csányi,
 On representing chemical environments, *Phys. Rev. B* **87**, 184115 (2013).
 [doi:10.1103/PhysRevB.87.184115](https://doi.org/10.1103/PhysRevB.87.184115)
@@ -935,6 +939,11 @@ potentials: Case studies on thermal properties of materials, *J. Chem. Phys.* **
 064109 (2025).
 [doi:10.1063/5.0241006](https://doi.org/10.1063/5.0241006)
 { #ying2025 }
+
+**Yu and Trinkle (2011).** M. Yu and D. R. Trinkle, Accurate and efficient algorithm for
+Bader charge integration, *J. Chem. Phys.* **134**, 064111 (2011).
+[doi:10.1063/1.3553716](https://doi.org/10.1063/1.3553716)
+{ #yu2011 }
 
 **Zhang et al. (2018).** X. Zhang, B. Grabowski, F. Körmann, A. V. Ruban, Y. Gong, R. C.
 Reed, T. Hickel and J. Neugebauer, Temperature dependence of the stacking-fault Gibbs

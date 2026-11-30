@@ -9,6 +9,15 @@
   `last` and as the columns `bader_charge` and `bader_moment` of the labels. They equal
   critic2's weight method on the same field to 5e-9 e. See
   [Bader charges](../user-guide/properties/electronic-structure.md#results).
+- `DFT(dipole_correction=...)`: the dipole correction of a slab, or a molecule, along a cell
+  vector across its vacuum: a sawtooth potential cancels the field of the dipoles of
+  the periodic images, its jump in the middle of the vacuum, as Quantum ESPRESSO's
+  `dipfield`, with its energy, its forces on the ions and its stress (pw.x gives no stress
+  with it); `last["dipole"]`. `ElectronicStructure.work_function()`: the work functions
+  of the two surfaces of a slab, and `VolumetricField.planar_average()`: the profile
+  of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
+  and pp.x with `tefield` and `dipfield`. See
+  [slabs and the dipole correction](../user-guide/potentials/dft.md#slabs-and-the-dipole-correction).
 - `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)`: the rate of a
   thermally activated event in harmonic transition state theory (Vineyard), from its
   barrier and the normal modes of its initial state and its saddle point, such as those

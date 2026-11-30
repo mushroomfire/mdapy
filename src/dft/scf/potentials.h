@@ -29,7 +29,12 @@ namespace mdapy::dft {
 struct PotentialEnergies {
     double hartree = 0.0;     // E_H
     double xc = 0.0;          // E_xc of the density with the core charge
-    double hxc_density = 0.0;  // sum over spins of int (V_H + V_xc,s) rho_s
+    double hxc_density = 0.0;  // sum over spins of int (V_H + V_xc,s + V_dip) rho_s
+    // with the dipole correction (Potentials::set_dipole): the energy of its
+    // field, int V_dip rho (a part of hxc_density), the dipole of the cell
+    // along the axis (e bohr, the ions positive) and the field E = 4 pi p /
+    // Omega of the periodic images that the sawtooth cancels
+    double dipole_energy = 0.0, dipole_density = 0.0, dipole = 0.0, field = 0.0;
 };
 
 class Potentials {
@@ -42,6 +47,23 @@ public:
 
     // The core charge on the grid, n1 n2 n3 values on the host; none by default.
     void set_core(const double* core);
+
+    // The dipole correction of a slab (Bengtsson), as Quantum ESPRESSO's
+    // dipfield: with x the fraction of the cell along the vector axis (0, 1
+    // or 2) and d the distance between the lattice planes of the other two,
+    // the sawtooth saw(x) rises with slope 1 but in [start, start + width),
+    // where it falls back. Each density then has the dipole p = (ions - int
+    // rho saw) d along the normal of those planes, ions = sum_I Z_I saw(x_I),
+    // the field E = 4 pi p / Omega of the periodic images, the potential
+    // V_dip = -E d saw(x) that compute adds to that of each spin, and the
+    // energy E_dip = Omega E^2 / (8 pi) = 2 pi p^2 / Omega. axis -1 for none
+    // (the default).
+    void set_dipole(int axis, double start, double width, double ions);
+
+    // Adds V_dip = -field d saw(x) of a density of that field (its
+    // PotentialEnergies::field) to count functions on the grid, on the
+    // device: -field takes it out again. Nothing without the dipole correction.
+    void add_dipole(double* values, int count, double field);
 
     // The Hartree and exchange-correlation potential of each spin, V_H + V_xc,s,
     // from the densities rho (spins x points on the device) into hxc (the same
@@ -90,6 +112,11 @@ private:
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> sum_, flux_;
     DeviceArray<Complex> vh_, flux_g_, div_;
+    // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
+    // sum over the ions and the distance between the planes (bohr)
+    DeviceArray<double> saw_;
+    int dipole_axis_ = -1;
+    double dipole_ions_ = 0.0, plane_distance_ = 0.0;
 };
 
 }  // namespace mdapy::dft

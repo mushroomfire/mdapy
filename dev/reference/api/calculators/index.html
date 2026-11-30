@@ -12174,7 +12174,7 @@ fit the system.</p>
   </span>
 
 <a href="#mdapy.calculators.CalculatorResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per_atom</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -12279,6 +12279,18 @@ a DFT under <code>dft</code>.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.CalculatorResult.per_atom">per_atom</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Other values of each atom by column name, (N,) or (N, ...) arrays,
+such as <code>hirshfeld_charge</code> of a DFT.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -12340,7 +12352,8 @@ a DFT under <code>dft</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p><code>forces</code>, <code>atomic_energies</code> and <code>atomic_virials</code>, where computed.</p>
+        <p><code>forces</code>, <code>atomic_energies</code> and <code>atomic_virials</code>, where
+computed, and the entries of <code>per_atom</code>.</p>
 
 
     </div>
@@ -12361,9 +12374,9 @@ a DFT under <code>dft</code>.</p>
     <div class="doc doc-contents ">
 
         <p>The system with these values as columns and information.</p>
-<p><code>forces</code>, <code>atomic_energies</code> and <code>atomic_virials</code> become
-columns; <code>energy</code>, <code>virial</code> and the entries of <code>info</code> become
-entries of the system's <code>info</code>.</p>
+<p><code>forces</code>, <code>atomic_energies</code>, <code>atomic_virials</code> and the entries
+of <code>per_atom</code> become columns; <code>energy</code>, <code>virial</code> and the
+entries of <code>info</code> become entries of the system's <code>info</code>.</p>
 
 
     </div>
@@ -16328,7 +16341,7 @@ order.</p>
 
 
 <a href="#mdapy.calculators.DFT" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -16761,6 +16774,26 @@ included, the same for all atoms, so that the spheres do not overlap.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>hirshfeld</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also Hirshfeld's charge of each atom, and with spin its moment: the
+density shared among the atoms in proportion to the densities of
+their free atoms. They go into <code>last</code> and become the columns
+<code>hirshfeld_charge</code> and <code>hirshfeld_moment</code> of a result. Default
+False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>precision</code>
             </td>
             <td>
@@ -16910,7 +16943,9 @@ used), <code>held_steps</code> (with spin, the first steps whose magnetization
 stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether
 the moments it started with are gone: an absolute magnetization
 below 0.05 Bohr magnetons for each atom started with a moment, which
-also warns), with DFT+U <code>hubbard_energy</code> (eV) and <code>hubbard_occupations</code>
+also warns), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64
+elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64
+Bohr magnetons), with DFT+U <code>hubbard_energy</code> (eV) and <code>hubbard_occupations</code>
 (the occupations of the orbitals of each Hubbard atom, (spins, 2l + 1,
 2l + 1) float64, a spin channel each), <code>net_force</code> (eV/Å, taken out
 of the forces), <code>kpoints</code> (the mesh), <code>grid</code> (the FFT grid),

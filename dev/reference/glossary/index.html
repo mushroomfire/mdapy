@@ -11594,6 +11594,12 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>charge</td>
 </tr>
 <tr>
+<td><code>hirshfeld_charge</code>, <code>hirshfeld_moment</code></td>
+<td>float64, float64</td>
+<td>e, Bohr magneton</td>
+<td>Hirshfeld's charge of an atom, its valence less the electrons of its share of the density, and with spin its share of the magnetization; each point shared in proportion to the densities of the free atoms (<code>DFT(hirshfeld=True)</code>)</td>
+</tr>
+<tr>
 <td><code>image</code></td>
 <td>(3,) int32</td>
 <td></td>
@@ -11887,6 +11893,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <tr>
 <td>electronic band structure</td>
 <td>the energies of the electrons along a path through the Brillouin zone, in eV relative to the Fermi level, (S, P, B) with S the spins: <code>ElectronicBandStructure</code></td>
+</tr>
+<tr>
+<td><code>VolumetricField</code></td>
+<td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code> and <code>isosurface</code></td>
 </tr>
 <tr>
 <td>electronic density of states</td>

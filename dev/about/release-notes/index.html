@@ -11864,6 +11864,20 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(hirshfeld=True)</code>: Hirshfeld's charge of each atom, and with spin its moment, the
+  density shared among the atoms in proportion to the densities of their free atoms; in
+  <code>last</code> (<code>hirshfeld_charges</code>, <code>hirshfeld_moments</code>) and as the columns <code>hirshfeld_charge</code>
+  and <code>hirshfeld_moment</code> of a result and of the frames it is attached to, so that labels
+  carry them for models of charges and moments. They add up to zero in a neutral cell and
+  to the magnetization. See
+  <a href="../../user-guide/potentials/dft/#charges-and-moments-of-the-atoms">charges and moments of the atoms</a>.</li>
+<li><code>CalculatorResult.per_atom</code>: other values of each atom by column name, which become
+  columns as the forces do.</li>
+<li><code>ElectronicStructure.density()</code>, <code>magnetization()</code> and <code>electrostatic_potential()</code>: the
+  fields of the self-consistent field on its grid as a <code>VolumetricField</code>, in e/Å³, μB/Å³
+  and eV, with its <code>integral()</code> and the <code>isosurface(level)</code> that <code>render</code> draws; equal to
+  those of Quantum ESPRESSO's <code>pp.x</code> point by point. See
+  <a href="../../user-guide/properties/electronic-structure/#results">densities and potentials</a>.</li>
 <li><code>DFT</code> with <code>magmoms</code>: the magnetization stays that of the first moments for the first
   steps of a computation from the free atoms, while the total density alone is mixed,
   until the Hartree energy of its residual is below 0.27 eV per atom (12 steps at most;

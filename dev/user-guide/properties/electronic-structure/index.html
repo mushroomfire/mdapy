@@ -11077,7 +11077,8 @@ same input, as <a href="#how-the-results-compare-with-quantum-espresso">below</a
 self-consistent field of a crystal once with the calculator
 <a href="../../potentials/dft/"><code>DFT</code></a>, and then gives the energies of the electrons at any wave
 vectors in the potential of that density: band structures along a path through the
-Brillouin zone and densities of states.</p>
+Brillouin zone and densities of states; and its fields on the grid, the density, the
+magnetization and the electrostatic potential.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -11213,6 +11214,21 @@ occupied level.</p>
 <td><code>ElectronicDOS</code></td>
 <td>the density of states</td>
 </tr>
+<tr>
+<td><code>density()</code></td>
+<td><code>VolumetricField</code></td>
+<td>the density of the valence electrons on the grid, e/Å³</td>
+</tr>
+<tr>
+<td><code>magnetization()</code></td>
+<td><code>VolumetricField</code></td>
+<td>with spin, the magnetization density, spin up less spin down, μB/Å³</td>
+</tr>
+<tr>
+<td><code>electrostatic_potential()</code></td>
+<td><code>VolumetricField</code></td>
+<td>the electrostatic potential energy of an electron, eV</td>
+</tr>
 </tbody>
 </table>
 <p><code>bands</code> is the number of bands from the lowest, by default that of the
@@ -11317,6 +11333,72 @@ magnetization.</p>
 <code>plot.electronic_dos(dos, ax=None)</code> of
 <a href="../../visualization/plots/"><code>mdapy.visualization.plot</code></a> draw them, the density with
 the energies upward to put beside the bands.</p>
+<p><strong>Densities and potentials.</strong> The fields of the self-consistent field on its grid of
+the density:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>  <span class="c1"># the cubic cell</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">density</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">density</span><span class="p">()</span>  <span class="c1"># e/Å³</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">density</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 valence electrons</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">render</span><span class="p">(</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">silicon</span><span class="p">,</span> <span class="s2">"images/electronic-density.png"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">density</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">0.45</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">})</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">m</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">magnetization</span><span class="p">()</span>  <span class="c1"># μB/Å³</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">m</span><span class="o">.</span><span class="n">integral</span><span class="p">(),</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the same</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">render</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="s2">"images/electronic-magnetization.png"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">1.5</span><span class="p">))</span>
+</code></pre></div>
+<p><img alt="Valence density of silicon" src="../images/electronic-density.png" width="49%" />
+<img alt="Magnetization of iron" src="../images/electronic-magnetization.png" width="49%" /></p>
+<p><em>Left: where the valence density of silicon is 0.45 e/Å³, on the bonds between
+neighboring atoms. Right: where the magnetization of bcc iron is 1.5 μB/Å³, in the
+d shells of its atoms, at the corner and the center of the cubic cell.</em></p>
+<p><code>density</code> holds both spins and, with ultrasoft and PAW pseudopotentials, the
+augmentation charges, as the field mixes it; it integrates to the valence electrons.
+<code>electrostatic_potential</code> is the Hartree potential of that density and the local part
+of the pseudopotentials, as an electron feels them, without exchange and correlation:
+the potential the eigenvalues and <code>fermi</code> are measured in, with the zero of the
+self-consistent field, where the Hartree potential averages to zero over the cell.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>values</code></td>
+<td>(n1, n2, n3) float64</td>
+<td>the field at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong> of the box</td>
+</tr>
+<tr>
+<td><code>box</code></td>
+<td><code>Box</code></td>
+<td>the box of the system</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>str</td>
+<td><code>"e/Å^3"</code>, <code>"muB/Å^3"</code> or <code>"eV"</code></td>
+</tr>
+<tr>
+<td><code>integral()</code></td>
+<td>float64</td>
+<td>the integral over the box, the mean of the values times the volume</td>
+</tr>
+<tr>
+<td><code>isosurface(level)</code></td>
+<td><code>TriangleMesh</code></td>
+<td>the surface where the field crosses the level, across the periodic boundaries, for <a href="../../visualization/rendering/"><code>render</code></a> (<code>mesh=</code>)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
 <code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
@@ -11326,7 +11408,7 @@ field does not converge. <code>energies</code>, <code>band_structure</code> and 
 that are not three numbers each, <code>band_structure</code> for a path as the phonons raise
 it, and <code>dos</code> for a mesh that is not one or three positive integers or a <code>sigma</code>
 that is not positive; all three raise <code>CalculationFailed</code> when a band does not
-converge.</p>
+converge. <code>magnetization</code> raises <code>InvalidParameter</code> for a field without spin.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
 <div class="arithmatex">\[
@@ -11363,6 +11445,9 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   symmetry: the densities of MDAPY's sums on the same energies agree to the four
   digits <code>dos.x</code> writes, half a unit of the last at most, for silicon (6 × 6 × 6)
   and iron with spin (5 × 5 × 5).</li>
+<li><strong>Densities and potentials.</strong> <code>pp.x</code> after <code>pw.x</code> on the same grid, point by point:
+  the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
+  1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.</li>
 </ul>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>

@@ -2,6 +2,15 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
+  density shared among the atoms in proportion to the densities of their free atoms; in
+  `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
+  and `hirshfeld_moment` of a result and of the frames it is attached to, so that labels
+  carry them for models of charges and moments. They add up to zero in a neutral cell and
+  to the magnetization. See
+  [charges and moments of the atoms](../user-guide/potentials/dft.md#charges-and-moments-of-the-atoms).
+- `CalculatorResult.per_atom`: other values of each atom by column name, which become
+  columns as the forces do.
 - `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
   field of a crystal by `DFT` once, then the energies of the electrons at any wave
   vectors in its potential (`energies`), band structures along the paths of the phonons

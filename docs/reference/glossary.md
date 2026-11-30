@@ -133,6 +133,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `type_label` | str | | name of the atom type, for example a force-field type |
 | `mass` | float64 | amu | mass |
 | `charge` | float64 | e | charge |
+| `hirshfeld_charge`, `hirshfeld_moment` | float64, float64 | e, Bohr magneton | Hirshfeld's charge of an atom, its valence less the electrons of its share of the density, and with spin its share of the magnetization; each point shared in proportion to the densities of the free atoms (`DFT(hirshfeld=True)`) |
 | `image` | (3,) int32 | | periodic image flags |
 | `atom_name` | str | | name of the atom in its residue, as in PDB files, such as `CA` |
 | `residue`, `residue_number` | str, int64 | | name and number of the residue of an atom, as in PDB files |

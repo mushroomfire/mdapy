@@ -83,6 +83,14 @@ def test_results_attach_to_systems(potential):
         stress, -result.virial / system.box.volume * mdapy.units.EV_PER_A3_TO_GPA
     )
     assert not result.forces.flags.writeable
+    # other values of each atom, such as the charges of a DFT, become columns
+    charges = np.linspace(-0.5, 0.5, len(system))
+    more = CalculatorResult(
+        forces=result.forces, per_atom={"hirshfeld_charge": charges}
+    )
+    assert set(more.columns()) == {"forces", "hirshfeld_charge"}
+    assert not more.per_atom["hirshfeld_charge"].flags.writeable
+    np.testing.assert_array_equal(more.attach(system)["hirshfeld_charge"], charges)
     with pytest.raises(InvalidParameter, match="virial was not computed"):
         CalculatorResult(energy=1.0).stress
     with pytest.raises(InvalidParameter, match="volume"):

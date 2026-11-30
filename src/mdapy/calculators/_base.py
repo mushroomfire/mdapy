@@ -109,6 +109,9 @@ class CalculatorResult(Result):
     info : dict or None
         What the calculator keeps with its labels, such as the parameters of
         a DFT under ``dft``.
+    per_atom : dict or None
+        Other values of each atom by column name, (N,) or (N, ...) arrays,
+        such as ``hirshfeld_charge`` of a DFT.
     """
 
     energy: float | None = None
@@ -118,6 +121,7 @@ class CalculatorResult(Result):
     atomic_virials: np.ndarray | None = None
     volume: float | None = None
     info: dict | None = None
+    per_atom: dict | None = None
 
     @property
     def stress(self) -> np.ndarray:
@@ -129,16 +133,19 @@ class CalculatorResult(Result):
         return -self.virial / self.volume * units.EV_PER_A3_TO_GPA
 
     def columns(self) -> dict[str, np.ndarray]:
-        """``forces``, ``atomic_energies`` and ``atomic_virials``, where computed."""
+        """``forces``, ``atomic_energies`` and ``atomic_virials``, where
+        computed, and the entries of ``per_atom``."""
         names = ("forces", "atomic_energies", "atomic_virials")
-        return {n: getattr(self, n) for n in names if getattr(self, n) is not None}
+        out = {n: getattr(self, n) for n in names if getattr(self, n) is not None}
+        out.update(self.per_atom or {})
+        return out
 
     def attach(self, system: System) -> System:
         """The system with these values as columns and information.
 
-        ``forces``, ``atomic_energies`` and ``atomic_virials`` become
-        columns; ``energy``, ``virial`` and the entries of ``info`` become
-        entries of the system's ``info``.
+        ``forces``, ``atomic_energies``, ``atomic_virials`` and the entries
+        of ``per_atom`` become columns; ``energy``, ``virial`` and the
+        entries of ``info`` become entries of the system's ``info``.
         """
         info = {
             name: getattr(self, name)

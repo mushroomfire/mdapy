@@ -7135,6 +7135,8 @@
       
         
       
+        
+      
     
     
     
@@ -7195,6 +7197,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../user-guide/properties/elastic-dipole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elastic dipoles
   
 
     
@@ -9985,6 +10015,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#elastic-dipoles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic dipoles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Elastic dipoles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.elastic_dipole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        elastic_dipole
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.ElasticDipoleResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ElasticDipoleResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stacking-faults-at-finite-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11146,6 +11215,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#elastic-dipoles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic dipoles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Elastic dipoles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.elastic_dipole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        elastic_dipole
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.defects.ElasticDipoleResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ElasticDipoleResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stacking-faults-at-finite-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12068,6 +12176,328 @@ Default True.</p>
             <td>
               <div class="doc-md-description">
                 <p>The area of the fault in Å².</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="elastic-dipoles">Elastic dipoles<a class="headerlink" href="#elastic-dipoles" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.defects.elastic_dipole" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">elastic_dipole</span>
+
+
+<a href="#mdapy.properties.defects.elastic_dipole" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">elastic_dipole</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">defect</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elastic</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">relax</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.0001</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The elastic dipole of a point defect, from the stress it leaves in the
+box of the perfect crystal.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>perfect</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The perfect crystal, periodic, best in the box of its relaxed lattice.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>defect</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The crystal with the defect, such as a vacancy or an interstitial, in
+the same box, large enough that the defect is far from its images.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Computes the virial, and energies and forces to relax the positions.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elastic</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ElasticResult
+
+
+  
+      dataclass
+   (mdapy.properties._elastic.ElasticResult)" href="../elastic/#mdapy.properties.elastic.ElasticResult">ElasticResult</a> or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elastic constants of the perfect crystal, (6, 6) float64 in GPa
+in Voigt order as <code>elastic_constants</code> gives them, for the
+relaxation volume. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>relax</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Relax the positions of both crystals in their box. False takes them
+as they are, such as a saddle point of a path. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_force</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Convergence of the minimizations in eV/Å. Default 1e-4.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0001</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_steps</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest number of steps of each minimization. Default 10000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10000</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ElasticDipoleResult
+
+
+  
+      dataclass
+   (mdapy.properties._elastic_dipole.ElasticDipoleResult)" href="#mdapy.properties.defects.ElasticDipoleResult">ElasticDipoleResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The (3, 3) elastic dipole in eV, the relaxation volume tensor in Å³
+with elastic constants, and the relaxed crystal with the defect.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a crystal is not periodic in every direction, the two boxes
+differ, the calculator computes no virial, a minimization does not
+converge, or the elastic constants are not (6, 6) or cannot be
+inverted.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.defects.ElasticDipoleResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ElasticDipoleResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.defects.ElasticDipoleResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ElasticDipoleResult</span><span class="p">(</span><span class="n">dipole</span><span class="p">,</span> <span class="n">relaxation_volume</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The elastic dipole of a point defect.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ElasticDipoleResult.dipole">dipole</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 elastic dipole in eV: the volume times the stress the
+defect leaves in the box of the perfect crystal, negative of it, so
+that it is positive for a defect that pushes the crystal apart.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ElasticDipoleResult.relaxation_volume">relaxation_volume</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 relaxation volume tensor in Å³, the strain the dipole
+gives a crystal free of stress times its volume; its trace is the
+relaxation volume. None without elastic constants.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.defects.ElasticDipoleResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The crystal with the defect, relaxed in the box of the perfect one.</p>
               </div>
             </td>
           </tr>

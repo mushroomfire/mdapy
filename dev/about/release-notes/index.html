@@ -7133,6 +7133,8 @@
       
         
       
+        
+      
     
     
     
@@ -7193,6 +7195,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/elastic-dipole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elastic dipoles
   
 
     
@@ -11864,6 +11894,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)</code>: the elastic
+  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
+  and with the elastic constants its relaxation volume tensor, as an
+  <code>ElasticDipoleResult</code>; with any calculator. A
+  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
+  stress around them to 0.6 % in 1024 sites. See
+  <a href="../../user-guide/properties/elastic-dipole/">elastic dipoles</a>.</li>
 <li><code>DFT(basis_correction=...)</code>: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(<code>encut</code>) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each

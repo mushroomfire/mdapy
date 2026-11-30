@@ -7135,6 +7135,8 @@
       
         
       
+        
+      
     
     
     
@@ -7195,6 +7197,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/elastic-dipole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elastic dipoles
   
 
     
@@ -11805,6 +11835,14 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <tr>
 <td>elastic constants</td>
 <td>(6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy</td>
+</tr>
+<tr>
+<td>elastic dipole</td>
+<td>of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: <code>ElasticDipoleResult.dipole</code>, from <code>elastic_dipole</code></td>
+</tr>
+<tr>
+<td>relaxation volume</td>
+<td>of a point defect, the change of volume of a crystal free of stress around it; the tensor S P of the compliance and the elastic dipole, (3, 3) (Å³): <code>ElasticDipoleResult.relaxation_volume</code></td>
 </tr>
 <tr>
 <td><code>force_constants</code></td>

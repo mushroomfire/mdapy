@@ -27,3 +27,9 @@
 ::: mdapy.properties.transport.nemd
 
 ::: mdapy.properties.transport.NEMD
+
+## Rates of events
+
+::: mdapy.properties.transport.vineyard_rate
+
+::: mdapy.properties.transport.VineyardResult

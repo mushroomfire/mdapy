@@ -140,26 +140,45 @@ def stars(kpoints: np.ndarray, rotations: np.ndarray) -> np.ndarray:
     """Of each k-point of a full mesh kpoints (K, 3), fractions of the
     reciprocal vectors, the index of the first of its star under R^T and -1
     met in the mesh, (K,) int64."""
+    return star_operations(kpoints, rotations)[0]
+
+
+def star_operations(
+    kpoints: np.ndarray, rotations: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Of each k-point of a full mesh kpoints (K, 3), fractions of the
+    reciprocal vectors, the first of its star met in the mesh, the operation
+    (an index into rotations, the first identity for the first of the star
+    itself) and the sign s with k = s R^T k_first modulo the reciprocal
+    lattice: three (K,) arrays, int64, int64 and float64."""
     kpoints = np.asarray(kpoints, dtype=float)
+    rotations = np.asarray(rotations)
 
     def key(k):
         wrapped = k - np.floor(k + 1e-9)
         return tuple(np.round(wrapped * 1e6).astype(np.int64))
 
+    identity = int(
+        np.flatnonzero(
+            (rotations == np.eye(3, dtype=rotations.dtype)).all(axis=(1, 2))
+        )[0]
+    )
     where = {}
     for i, k in enumerate(kpoints):
         where.setdefault(key(k), i)
     owner = np.full(len(kpoints), -1)
+    operation = np.full(len(kpoints), identity)
+    signs = np.ones(len(kpoints))
     for i, k in enumerate(kpoints):
         if owner[i] >= 0:
             continue
         owner[i] = i
-        for r in rotations:
+        for index, r in enumerate(rotations):
             for sign in (1.0, -1.0):
                 j = where.get(key(sign * (r.T @ k)))
                 if j is not None and owner[j] < 0:
-                    owner[j] = i
-    return owner
+                    owner[j], operation[j], signs[j] = i, index, sign
+    return owner, operation, signs
 
 
 def harmonics(cartesian: np.ndarray, lmax: int = 3) -> list[list[np.ndarray]]:

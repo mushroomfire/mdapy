@@ -104,6 +104,75 @@ class ElectronicDOS:
 
 
 @dataclass(frozen=True)
+class ProjectedDOS(Result):
+    """The electronic density of states of the cell projected on the
+    pseudo-orbitals of its atoms, made orthonormal as Löwdin did.
+
+    Attributes
+    ----------
+    energies : numpy.ndarray
+        (F,) float64 energies in eV relative to ``fermi``.
+    dos : numpy.ndarray
+        (S, F) float64 the whole density of states per eV of the cell; S = 2
+        with spin, up then down, else 1 with both spins together.
+    projected : numpy.ndarray
+        (S, C, F) float64 the density of each channel of ``channels`` per eV.
+    channels : tuple of (int32, str, int32)
+        The atom, the label of its pseudo-orbital (such as "3D") and its
+        angular momentum l of each channel, all m of it together.
+    spilling : float64
+        The mean over the states of the part of each outside the
+        pseudo-orbitals, from 0; ``dos`` less the sum of ``projected``.
+    fermi : float64
+        The Fermi level of the self-consistent field in eV.
+    mesh : numpy.ndarray
+        (3,) int32 number of wave vectors along each reciprocal lattice
+        vector.
+    """
+
+    energies: np.ndarray
+    dos: np.ndarray
+    projected: np.ndarray
+    channels: tuple[tuple[int, str, int], ...]
+    spilling: float
+    fermi: float
+    mesh: np.ndarray
+
+
+@dataclass(frozen=True)
+class OrbitalPopulations(Result):
+    """The electrons of the pseudo-orbitals of the atoms in the
+    self-consistent field, as Löwdin counted them.
+
+    Attributes
+    ----------
+    channels : tuple of (int32, str, int32)
+        The atom, the label of its pseudo-orbital and its angular momentum l
+        of each channel.
+    populations : numpy.ndarray
+        (C,) float64 the electrons of each channel, both spins.
+    moments : numpy.ndarray or None
+        (C,) float64 with spin the electrons up less down of each channel, in
+        Bohr magnetons.
+    spilling : float64
+        The mean over the occupied states of the part of each outside the
+        pseudo-orbitals.
+    """
+
+    channels: tuple[tuple[int, str, int], ...]
+    populations: np.ndarray
+    moments: np.ndarray | None
+    spilling: float
+
+    def of_atoms(self) -> np.ndarray:
+        """(N,) float64 the electrons of each atom, its channels together."""
+        atoms = max(a for a, _, _ in self.channels) + 1
+        out = np.zeros(atoms)
+        np.add.at(out, [a for a, _, _ in self.channels], self.populations)
+        return out
+
+
+@dataclass(frozen=True)
 class VolumetricField(Result):
     """A field on the grid of the DFT over the box.
 
@@ -294,6 +363,183 @@ class ElectronicStructure:
             labels=labels,
         )
 
+    def __projected(self, k: np.ndarray, bands: int | None):
+        """The energies (S, K, B) relative to the Fermi level at k-points k,
+        the weights (S, K, B, C) of each state in the channels and their sums
+        (S, K, B) over all functions, which fall short of 1 by the
+        spilling."""
+        from mdapy.calculators._dft import projections
+
+        fixed = self.__fixed
+        kinds, pseudos = fixed["kinds"], fixed["pseudos"]
+        channels, summed = _channels(kinds, pseudos)
+        count = self.bands if bands is None else int(bands)
+        parts = np.zeros((self.spins, len(k), count, len(channels)))
+        totals = np.zeros((self.spins, len(k), count))
+
+        def on_pass(first: int, state) -> None:
+            for j in range(first, len(k)):
+                for s in range(self.spins):
+                    try:
+                        miller, psi = state.bands(s, j - first)
+                    except ValueError:  # the k-points of the next pass
+                        return
+                    w, total = projections.weights(
+                        psi[:count], miller, k[j], fixed["cell"], fixed["positions"],
+                        kinds, pseudos,
+                    )  # fmt: skip
+                    parts[s, j] = w @ summed
+                    totals[s, j] = total
+
+        e = self.__calculator._bands(fixed, k, bands, on_pass=on_pass) - self.fermi
+        return e, _degenerate_mean(e, parts), _degenerate_mean(e, totals), channels
+
+    def __permutations(self, channels) -> tuple[np.ndarray, np.ndarray]:
+        """The rotations of the field's operations (the identity alone
+        without them) and, for each, the channel of each channel's atom
+        moved by it: (R, 3, 3) int32 and (R, C) int64."""
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        fixed = self.__fixed
+        if not fixed["symmetric"]:
+            ops = symmetries.identity(len(fixed["kinds"]))
+        else:
+            ops = symmetries.operations(
+                fixed["cell"], fixed["positions"], fixed["kinds"], fixed["moments"]
+            )
+        index = {(a, label): i for i, (a, label, _) in enumerate(channels)}
+        moved = np.array([
+            [index[int(atoms[a]), label] for a, label, _ in channels] for atoms in ops.atoms
+        ])  # fmt: skip
+        return ops.rotations, moved
+
+    def projected_dos(
+        self,
+        mesh: int | ArrayLike | None = None,
+        *,
+        energies: ArrayLike | None = None,
+        sigma: float | None = None,
+        bands: int | None = None,
+    ) -> ProjectedDOS:
+        """The density of states projected on the pseudo-orbitals of the
+        atoms, made orthonormal as Löwdin did, as ``dos`` gives the whole.
+
+        Parameters
+        ----------
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of
+            a mesh through Γ. Default the fewest that leave at most
+            0.15 1/Å between neighbours along each.
+        energies : array_like of float64, optional
+            The energies in eV relative to the Fermi level at which to give
+            the density. Default as ``dos``.
+        sigma : float64, optional
+            Width in eV of a Gaussian for each state; by default the linear
+            tetrahedron method.
+        bands : int32, optional
+            Number of bands, from the lowest. Default that of the
+            self-consistent field.
+
+        Returns
+        -------
+        ProjectedDOS
+            The energies, the whole density, the density of each channel,
+            the channels, the spilling, the Fermi level and the mesh.
+
+        Raises
+        ------
+        InvalidParameter
+            For a mesh that is not one or three positive integers, or a
+            sigma or bands that are not positive.
+        CalculationFailed
+            If a band does not converge.
+        """
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        if sigma is not None and not sigma > 0:
+            raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        if bands is not None and int(bands) < 1:
+            raise InvalidParameter(f"bands must be at least 1, not {bands!r}")
+        reciprocal = self.__fixed["reciprocal"]
+        if mesh is None:
+            lengths = np.linalg.norm(reciprocal, axis=1)
+            counts = np.maximum(1, np.ceil(lengths / _SPACING - 1e-9)).astype(int)
+        else:
+            counts = _repeat(mesh, "mesh")
+        k = _mesh(counts)
+        channels, _ = _channels(self.__fixed["kinds"], self.__fixed["pseudos"])
+        rotations, moved = self.__permutations(channels)
+        owner, operation, _ = symmetries.star_operations(k, rotations)
+        first, where = np.unique(owner, return_inverse=True)
+        e, parts, totals, channels = self.__projected(k[first], bands)
+        # a k-point R^T k of the star (or its opposite) has the weights of
+        # the atoms that the operation moves onto them
+        full = np.take_along_axis(
+            parts[:, where], moved[operation][None, :, None, :], axis=3
+        )
+        if energies is None:
+            margin = 0.5 + (0.0 if sigma is None else 3 * sigma)
+            grid = np.linspace(e.min() - margin, e[..., -1].min(), _ENERGIES)
+        else:
+            grid = np.asarray(energies, dtype=float).reshape(-1)
+        weights = np.bincount(where) / len(k)
+        if sigma is None:
+            whole = _tetrahedron_sum(e[:, where], counts, reciprocal, grid)
+            projected = _tetrahedron_sum(e[:, where], counts, reciprocal, grid, full)
+        else:
+            whole = _gaussian_sum(e, weights, grid, float(sigma))
+            projected = _gaussian_sum(e[:, where], np.full(len(k), 1 / len(k)), grid,
+                                      float(sigma), full)  # fmt: skip
+        spilling = float(1.0 - np.tensordot(weights, totals.mean(axis=(0, 2)), 1))
+        return ProjectedDOS(
+            energies=grid,
+            dos=whole * (2 / self.spins),
+            projected=projected * (2 / self.spins),
+            channels=tuple(channels),
+            spilling=spilling,
+            fermi=self.fermi,
+            mesh=counts.astype(np.int32),
+        )
+
+    def populations(self) -> OrbitalPopulations:
+        """The electrons of the pseudo-orbitals of the atoms, as Löwdin
+        counted them: the occupied states of the self-consistent field on its
+        k-points, projected on the pseudo-orbitals made orthonormal.
+
+        Returns
+        -------
+        OrbitalPopulations
+            The channels, the electrons of each, with spin the moment of
+            each, and the spilling of the occupied states.
+
+        Raises
+        ------
+        CalculationFailed
+            If a band does not converge.
+        """
+        fixed = self.__fixed
+        occupations = fixed["occupations"]
+        e, parts, totals, channels = self.__projected(
+            fixed["kpoints"], occupations.shape[2]
+        )
+        _, moved = self.__permutations(channels)
+        # each spin's electrons in each channel, over the k-points of the
+        # field; with its symmetry its k-points are one of each star, and the
+        # average over the operations moves each atom's share to the others
+        held = np.einsum("k,skb,skbc->sc", fixed["weights"], occupations, parts)
+        held = held[:, moved].mean(axis=1) * (2 / self.spins)
+        filled = np.einsum("k,skb->", fixed["weights"], occupations)
+        spilling = float(
+            1.0
+            - np.einsum("k,skb,skb->", fixed["weights"], occupations, totals) / filled
+        )
+        return OrbitalPopulations(
+            channels=tuple(channels),
+            populations=held.sum(axis=0),
+            moments=held[0] - held[1] if self.spins == 2 else None,
+            spilling=spilling,
+        )
+
     def density(self) -> VolumetricField:
         """The density of the valence electrons of the self-consistent field,
         both spins, with the augmentation charges of ultrasoft and PAW
@@ -466,19 +712,74 @@ class ElectronicStructure:
         )
 
 
+# eV: bands of a k-point closer than this are one degenerate set
+_DEGENERATE = 1e-5
+
+
+def _degenerate_mean(energies: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """values (S, K, B, ...) of the bands of energies (S, K, B), ascending,
+    each replaced by their mean over its degenerate set, whose split among the
+    bands of the set the eigensolver chooses at random."""
+    out = np.array(values, dtype=float)
+    for s in range(energies.shape[0]):
+        for k in range(energies.shape[1]):
+            e = energies[s, k]
+            starts = np.flatnonzero(np.concatenate([[True], np.diff(e) > _DEGENERATE]))
+            for first, last in zip(starts, np.append(starts[1:], len(e))):
+                if last - first > 1:
+                    out[s, k, first:last] = out[s, k, first:last].mean(axis=0)
+    return out
+
+
+def _channels(kinds, pseudos) -> tuple[list, np.ndarray]:
+    """The channels (atom, label, l) of the pseudo-orbitals of the atoms, and
+    (F, C) the sum over m of the functions of projections.labels into them."""
+    from mdapy.calculators._dft import projections
+
+    labels = projections.labels(kinds, pseudos)
+    channels = list(dict.fromkeys((a, o) for a, o, _, _ in labels))
+    index = {c: i for i, c in enumerate(channels)}
+    summed = np.zeros((len(labels), len(channels)))
+    for f, (a, o, _, _) in enumerate(labels):
+        summed[f, index[a, o]] = 1.0
+    named = [
+        (
+            int(a),
+            pseudos[kinds[a]].orbitals[o].label,
+            int(pseudos[kinds[a]].orbitals[o].angular),
+        )
+        for a, o in channels
+    ]
+    return named, summed
+
+
 def _tetrahedron_sum(
-    energies: np.ndarray, counts: np.ndarray, reciprocal: np.ndarray, grid: np.ndarray
+    energies: np.ndarray,
+    counts: np.ndarray,
+    reciprocal: np.ndarray,
+    grid: np.ndarray,
+    parts: np.ndarray | None = None,
 ) -> np.ndarray:
     """(S, F) density of states of energies (S, K, B) on the mesh of counts
     (in the order of _mesh) at the energies grid (F,), ascending: of each
     band the mean of those of the tetrahedra of the mesh, summed over the
-    bands; each band integrates to 1."""
+    bands; each band integrates to 1. With parts (S, K, B, C), the weights of
+    each state in C channels, (S, C, F): each tetrahedron of a band weighed by
+    the mean of the weights at its corners."""
     tetrahedra = _tetrahedra(counts, reciprocal)
-    out = np.zeros((len(energies), len(grid)))
+    channels = None if parts is None else parts.shape[-1]
+    shape = (
+        (len(energies), len(grid))
+        if parts is None
+        else (len(energies), channels, len(grid))
+    )
+    out = np.zeros(shape)
     # the energies of the grid inside each tetrahedron alone, at most about
     # _PAIRS pairs at a time
     for s, values in enumerate(energies):
         corners = np.sort(values[tetrahedra], axis=1).transpose(0, 2, 1).reshape(-1, 4)
+        if parts is not None:
+            weights = parts[s][tetrahedra].mean(axis=1).reshape(-1, channels)
         low = np.searchsorted(grid, corners[:, 0], side="right")
         width = np.maximum(np.searchsorted(grid, corners[:, 3], side="left") - low, 0)
         ends = np.cumsum(width)
@@ -494,21 +795,38 @@ def _tetrahedron_sum(
             value = _tetrahedron_density(
                 *(corners[row, j] for j in range(4)), grid[index]
             )
-            out[s] += np.bincount(index, weights=value, minlength=len(grid))
+            if parts is None:
+                out[s] += np.bincount(index, weights=value, minlength=len(grid))
+            else:
+                for c in range(channels):
+                    out[s, c] += np.bincount(
+                        index, weights=value * weights[row, c], minlength=len(grid)
+                    )
     return out / len(tetrahedra)
 
 
 def _gaussian_sum(
-    energies: np.ndarray, weights: np.ndarray, grid: np.ndarray, sigma: float
+    energies: np.ndarray,
+    weights: np.ndarray,
+    grid: np.ndarray,
+    sigma: float,
+    parts: np.ndarray | None = None,
 ) -> np.ndarray:
     """(S, F) density of states of energies (S, K, B) at wave vectors of
     weights (K,) adding up to one, at the energies grid (F,): a Gaussian of
-    width sigma for each state, summed over the bands."""
-    out = np.zeros((len(energies), len(grid)))
+    width sigma for each state, summed over the bands. With parts (S, K, B,
+    C), the weights of each state in C channels, (S, C, F)."""
+    shape = (
+        (len(energies), len(grid))
+        if parts is None
+        else (len(energies), parts.shape[-1], len(grid))
+    )
+    out = np.zeros(shape)
     for s, values in enumerate(energies):
         for k, w in enumerate(weights):
             x = (grid[None, :] - values[k][:, None]) / sigma
-            out[s] += w * np.exp(-0.5 * x * x).sum(axis=0)
+            g = np.exp(-0.5 * x * x)
+            out[s] += w * (g.sum(axis=0) if parts is None else parts[s, k].T @ g)
     return out / (sigma * math.sqrt(2 * math.pi))
 
 

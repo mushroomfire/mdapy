@@ -1222,7 +1222,30 @@ NB_MODULE(_dft, m) {
             const int steps = s.steps;
             s = mdapy::dft::ScfState();
             s.steps = steps;
-        });
+        })
+        // The bands of a spin and k-point that the last run kept, copied to the
+        // processor: the Miller indices of their plane waves (n, 3) and their
+        // coefficients (bands, n), complex bands only.
+        .def(
+            "bands",
+            [](const mdapy::dft::ScfState& s, int spin, std::size_t k) {
+                if (spin < 0 || spin >= s.spins || k >= s.kpoints.size())
+                    throw std::invalid_argument("no bands of this spin and k-point");
+                if (s.gamma) throw std::invalid_argument("the real bands of Gamma are not given");
+                const auto& psi = s.psi[static_cast<std::size_t>(spin) * s.kpoints.size() + k];
+                const auto& miller = s.millers[k];
+                const std::size_t n = miller.size(), nb = static_cast<std::size_t>(s.bands);
+                if (psi.size() != n * nb) throw std::invalid_argument("the bands of this k-point are another pool's");
+                int* rows = nullptr;
+                auto indices = new_array<int>({n, 3}, rows);
+                for (std::size_t g = 0; g < n; ++g)
+                    for (std::size_t d = 0; d < 3; ++d) rows[3 * g + d] = miller[g][d];
+                std::complex<double>* c = nullptr;
+                auto coefficients = new_array<std::complex<double>>({nb, n}, c);
+                psi.download(reinterpret_cast<Complex*>(c), psi.size());
+                return nb::make_tuple(indices, coefficients);
+            },
+            nb::arg("spin"), nb::arg("k"));
 
     // the coefficients of the second-order extrapolation from the positions
     // (n, 3) in fractions of the cell (3, 3) at the last three steps and the next

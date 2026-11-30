@@ -729,6 +729,15 @@ What differs is Quantum ESPRESSO's own:
   paramagnetic one takes (1 − ln 2)/π². This moves the energy of iron by 1e-6
   hartree, and with PAW by 4e-6 more through the one-center densities. A NumPy
   evaluation of the difference on MDAPY's densities accounts for it to 1e-8.
+- Without spin, where the density is negative, as the Fourier tails of the partial core
+  charges leave it in a vacuum, its gradient corrections take the energy of |n| with the
+  sign of n but the potential of |n| without it: the potential is not the derivative of
+  the energy there. MDAPY's is. The energies agree all the same, to 1e-9 hartree for a
+  water molecule in a box of 2900 bohr³, whose stress differs from Quantum ESPRESSO's by
+  2e-9 hartree/bohr³ (0.06 MPa) and agrees with differences of the energy at a fixed
+  basis to 3e-6 hartree, Quantum ESPRESSO's to 9e-6. What remains is the thresholds of
+  the gradient corrections, below which they are left out (1e-6 e/bohr³): the energy is
+  not smooth where the density crosses them, and differences see the crossings.
 
 The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane

@@ -113,13 +113,27 @@ def test_negative_densities_with_gradients():
     g = np.array([[1e-4, 0.0, 0.0]])
     f, v, vs = _dft.xc("pbe", tiny, g)
     assert vs[0, 0] != 0.0 and vs[0, 1] == 0.0 and vs[0, 2] == 0.0
-    # without spin, the energy of |n| with its sign, its potentials as they are
+    # without spin, the energy of |n| with its sign: by n the potential of |n|,
+    # by sigma that of |n| with the sign, Quantum ESPRESSO leaving it off
     n = np.array([[0.25, 0.25], [-0.25, -0.25]])
     s2 = np.tile([0.01, 0.01, 0.01], (2, 1))
     f, v, vs = _dft.xc("pbe", n, s2, polarized=False)
     assert f[1] == pytest.approx(-f[0], rel=1e-14)
     np.testing.assert_allclose(v[1], v[0], rtol=1e-14)
-    np.testing.assert_allclose(vs[1], vs[0], rtol=1e-14)
+    np.testing.assert_allclose(vs[1], -vs[0], rtol=1e-14)
+    # the potentials are the derivatives of the energy, of either sign, with the
+    # sign of the gradient terms or without (QE's one-center PAW)
+    h = 1e-6
+    for signed in (True, False):
+        f, v, vs = _dft.xc("pbe", n, s2, polarized=False, signed_gradient=signed)
+        up = np.array([[h, 0.0]])
+        by_n = (_dft.xc("pbe", n + up, s2, polarized=False, signed_gradient=signed)[0]
+                - _dft.xc("pbe", n - up, s2, polarized=False, signed_gradient=signed)[0]) / (2 * h)  # fmt: skip
+        uu = np.array([[h, 0.0, 0.0]])
+        by_sigma = (_dft.xc("pbe", n, s2 + uu, polarized=False, signed_gradient=signed)[0]
+                    - _dft.xc("pbe", n, s2 - uu, polarized=False, signed_gradient=signed)[0]) / (2 * h)  # fmt: skip
+        np.testing.assert_allclose(v[:, 0], by_n, rtol=1e-7)
+        np.testing.assert_allclose(vs[:, 0], by_sigma, rtol=1e-7)
 
 
 def test_without_spin_as_with():

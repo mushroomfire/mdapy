@@ -40,12 +40,15 @@ __global__ void xc_kernel(Functional functional, std::size_t count, const double
                     const D3 nn = D3::input(an, 0), g2 = D3::input(grad2, 1);
                     const D3 e = 2.0 * xc::exchange_gradient(0.5 * nn, 0.25 * g2, mu) +
                                  xc::correlation_gradient(functional, nn, D3(0.0), g2);
+                    // the derivatives of that energy: of sign e(|n|) by sigma
+                    // with the sign, of e(|n|) by n with the sign (where n < 0)
+                    const double by_n = signed_gradient ? 1.0 : sign, by_sigma = signed_gradient ? sign : 1.0;
                     out += (signed_gradient ? sign : 1.0) * e.v;
-                    vu += e.d[0];
-                    vd += e.d[0];
-                    suu += e.d[1];
-                    sud += 2.0 * e.d[1];
-                    sdd += e.d[1];
+                    vu += by_n * e.d[0];
+                    vd += by_n * e.d[0];
+                    suu += by_sigma * e.d[1];
+                    sud += 2.0 * by_sigma * e.d[1];
+                    sdd += by_sigma * e.d[1];
                 }
             } else {
                 // exchange where n > 1e-10, of each spin above 1e-10

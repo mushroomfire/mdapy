@@ -11425,6 +11425,10 @@ one name everywhere.</p>
 <td>A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict.</td>
 </tr>
 <tr>
+<td>Pulay stress</td>
+<td>of plane waves at a fixed cutoff: the stress the incomplete basis adds to the derivative of energies at a fixed cutoff with respect to strain, beyond that at fixed Miller indices, (2/3V) ∂E/∂ln E_cut on the diagonal; <code>DFT(basis_correction=...)</code></td>
+</tr>
+<tr>
 <td>parameters of a computation</td>
 <td>Every parameter a computation of DFT took, its defaults and <code>"auto"</code> resolved, with the SHA-256 of its pseudopotentials: <code>DFT.last["parameters"]</code>, kept with each label in <code>info["dft"]</code>.</td>
 </tr>

@@ -11864,6 +11864,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(basis_correction=...)</code>: the Pulay stress of the incomplete basis in the virial,
+  −2/3 of dE/dln(<code>encut</code>) on its diagonal, so that the stress is the derivative of
+  energies at a fixed cutoff, as labels of several volumes are: estimated at each
+  computation from two more fields at lower cutoffs (<code>True</code>), or given in eV per atom
+  from an earlier <code>last["basis_derivative"]</code>. See
+  <a href="../../user-guide/potentials/dft/#the-pulay-stress">the Pulay stress</a>.</li>
 <li><code>DFT(hirshfeld=True)</code>: Hirshfeld's charge of each atom, and with spin its moment, the
   density shared among the atoms in proportion to the densities of their free atoms; in
   <code>last</code> (<code>hirshfeld_charges</code>, <code>hirshfeld_moments</code>) and as the columns <code>hirshfeld_charge</code>

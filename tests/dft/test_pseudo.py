@@ -94,16 +94,20 @@ def test_what_is_refused(tmp_path, options, message):
 
 
 def test_the_file_of_an_element_in_a_folder(tmp_path):
-    """{element}.upf, or the one {element}_* or {element}.* of it, the element
-    and the extension in either case, as the files of SSSP are named."""
+    """{element}.upf, or the one {element}_*, {element}.* or {element}-* of it,
+    the element and the extension in either case, as the files of SSSP and
+    PseudoDojo are named."""
     from mdapy.calculators._dft.calculator import _find_pseudopotential
 
     for name in ["ni_pbe_v1.4.uspp.F.UPF", "s_pbe_v1.4.uspp.F.UPF", "sb_pbe_v1.4.uspp.F.UPF",
-                 "Sb_other.upf", "Hg.us.z_12.uspp.gbrv.v1.upf", "Al.upf", "Al_extra.upf", "notes.txt"]:  # fmt: skip
+                 "Sb_other.upf", "Hg.us.z_12.uspp.gbrv.v1.upf", "Al.upf", "Al_extra.upf", "notes.txt",
+                 "Au-sp_r.upf", "C-low.upf", "Cr.upf"]:  # fmt: skip
         (tmp_path / name).write_text("")
     assert _find_pseudopotential(tmp_path, "Ni").name == "ni_pbe_v1.4.uspp.F.UPF"
     assert _find_pseudopotential(tmp_path, "S").name == "s_pbe_v1.4.uspp.F.UPF"
     assert _find_pseudopotential(tmp_path, "Hg").name == "Hg.us.z_12.uspp.gbrv.v1.upf"
+    assert _find_pseudopotential(tmp_path, "Au").name == "Au-sp_r.upf"
+    assert _find_pseudopotential(tmp_path, "C").name == "C-low.upf"  # not Cr.upf
     assert (
         _find_pseudopotential(tmp_path, "Al").name == "Al.upf"
     )  # the plain name first

@@ -50,7 +50,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric",
+    "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -81,8 +81,9 @@ _SMEARINGS = (
 
 def _find_pseudopotential(folder: Path, element: str) -> Path:
     """The UPF of an element in a folder: {element}.upf, or the one file
-    {element}_*.upf or {element}.*.upf, the element and the extension in
-    either case (GBRV writes ni_pbe_v1.4.uspp.F.UPF)."""
+    {element}_*.upf, {element}.*.upf or {element}-*.upf, the element and the
+    extension in either case (GBRV writes ni_pbe_v1.4.uspp.F.UPF, PseudoDojo
+    Au-sp_r.upf)."""
     for name in (f"{element}.upf", f"{element}.UPF"):
         if (folder / name).is_file():
             return folder / name
@@ -92,7 +93,7 @@ def _find_pseudopotential(folder: Path, element: str) -> Path:
         for p in folder.iterdir()
         if p.is_file()
         and p.suffix.lower() == ".upf"
-        and p.name.lower().startswith((low + "_", low + "."))
+        and p.name.lower().startswith((low + "_", low + ".", low + "-"))
     )
     if len(found) != 1:
         what = "none" if not found else ", ".join(p.name for p in found)
@@ -167,6 +168,16 @@ class DFT(Calculator):
         fitted with those of other codes, such as the spheres of VASP's PAW,
         do not carry over. Norm-conserving pseudopotentials only. Default
         none.
+    spin_orbit : bool, optional
+        Spin-orbit coupling: the bands are spinors and the projectors of the
+        fully relativistic pseudopotentials act through the states of total
+        angular momentum j = l +- 1/2. Without magmoms the magnetization is
+        held at zero (a nonmagnetic crystal, its bands in Kramers pairs);
+        with them, numbers along z or vectors, it follows the moments, whose
+        direction then matters. Norm-conserving pseudopotentials, fully
+        relativistic for the heavy elements (scalar-relativistic ones act
+        alike on both spins); fully relativistic ones need it. Not with
+        symmetry, DFT+U or the constraint of the moments. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -400,6 +411,7 @@ class DFT(Calculator):
         sigma: float = 0.1,
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
+        spin_orbit: bool = False,
         functional: str | None = None,
         tolerance: float = 1e-6,
         max_iterations: int = 100,
@@ -491,6 +503,7 @@ class DFT(Calculator):
                     "hubbard maps an element to the label of a pseudo-orbital and U >= 0 in eV"
                 )
             self.hubbard[str(element)] = (value[0], float(value[1]))
+        self.spin_orbit = bool(spin_orbit)
         self.functional = functional
         self.tolerance = float(tolerance)
         self.symmetry = symmetry
@@ -856,14 +869,21 @@ class DFT(Calculator):
         fractional = system.box.to_fractional(system["positions"]) % 1.0
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
-        if moments is not None and moments.ndim == 2:
+        if self.spin_orbit or (moments is not None and moments.ndim == 2):
             refused = [name for name, on in (("hirshfeld", self.hirshfeld), ("bader", self.bader),
                                               ("constrain_moments", self.constrain_moments),
                                               ("hubbard", bool(self.hubbard)), ("start", self.start is not None))
                        if on]  # fmt: skip
             if refused:
                 raise InvalidParameter(
-                    "noncollinear magmoms take none of " + ", ".join(refused) + " yet"
+                    (
+                        "spin_orbit takes"
+                        if self.spin_orbit
+                        else "noncollinear magmoms take"
+                    )
+                    + " none of "
+                    + ", ".join(refused)
+                    + " yet"
                 )
         mixing = self.mixing
         if mixing is None:
@@ -904,6 +924,8 @@ class DFT(Calculator):
             options["dipole"] = (self.dipole_correction, start, width)
         if self.__kinetic:  # for the electronic structure
             options["kinetic"] = True
+        if self.spin_orbit:
+            options["spin_orbit"] = True
         if self.constrain_moments:
             if moments is None:
                 raise InvalidParameter(
@@ -1130,6 +1152,7 @@ class DFT(Calculator):
             self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
             self.last["held_steps"] = int(np.sum(r["held"]))
             self.last["moments_lost"] = bool(lost)
+        if r["spins"] == 4 and radius is not None:  # magnetized, not spin-orbit alone
             self.last["magnetic_moments"] = np.stack(
                 [
                     moments_of.magnetic_moments(

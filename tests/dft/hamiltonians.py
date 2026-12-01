@@ -70,10 +70,27 @@ class Gaussians:
     )
 
 
-def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0, spinor=False):
+# the total angular momenta of the projectors of ANGULAR, for spin-orbit
+TOTAL = [0.5, 1.5, 0.5, 2.5, 2.5]
+
+
+def spin_orbit_strengths(dij):
+    """D on spinors of the Gaussian projectors, each of the j of TOTAL."""
+    from types import SimpleNamespace
+
+    from mdapy.calculators._dft import spin_orbit
+
+    projectors = [
+        SimpleNamespace(angular=ell, total_angular=j) for ell, j in zip(ANGULAR, TOTAL)
+    ]
+    return spin_orbit.strengths(SimpleNamespace(projectors=projectors, dij=dij))
+
+
+def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0, spinor=False, spin_orbit=False):
     """The Hamiltonian of k and its parts, of a cutoff in hartree; potential
     and nonlocal_ scale the local potential and D (0 for free electrons); with
-    spinor, of spinors, v then (4, n1, n2, n3)."""
+    spinor, of spinors, v then (4, n1, n2, n3); with spin_orbit, D on spinors
+    of the j of TOTAL (spin_orbit_strengths)."""
     _dft = loader.module()
     half = 5.431 / 2 / BOHR
     a = np.array([[0, half, half], [half, 0, half], [half, half, 0]])
@@ -85,7 +102,8 @@ def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0, spinor=False):
     dij = nonlocal_ * (dij + dij.T)
     positions = np.array([[0.0, 0.0, 0.0], [0.27, 0.25, 0.25]])
     h = _dft.Hamiltonian(a, grid, cutoff, [table], [Gaussians.angular], [dij], radial.DQ,
-                         positions, np.array([0, 0], dtype=np.int32), spinor=spinor)  # fmt: skip
+                         positions, np.array([0, 0], dtype=np.int32), spinor=spinor,
+                         spin_orbit=[spin_orbit_strengths(dij)] if spin_orbit else None)  # fmt: skip
     h.set_k(k)
     if spinor:
         v = potential * rng.normal(size=(4, *grid))
@@ -108,6 +126,30 @@ def spinor_reference(h, a, grid, table, dij, positions, v, k):
     beta, matrix = reference(h, a, grid, table, dij, positions, v[0], k)
     bx, by, bz = (local(v[i], h.miller, grid) for i in (1, 2, 3))
     return beta, np.block([[matrix + bz, bx - 1j * by], [bx + 1j * by, matrix - bz]])
+
+
+def spin_orbit_reference(h, a, grid, table, dij, positions, v, k):
+    """The matrix of H of spinors with spin-orbit in NumPy, (2 n, 2 n): the
+    nonlocal part beta D_so beta^H of each atom on both spins together."""
+    beta, matrix = spinor_reference(h, a, grid, table, dij, positions, v, k)
+    n = beta.shape[1]
+    scalar = (
+        reference(h, a, grid, table, dij, positions, v[0], k)[1]
+        - reference(h, a, grid, table, 0.0 * dij, positions, v[0], k)[1]
+    )
+    matrix[:n, :n] -= scalar
+    matrix[n:, n:] -= scalar
+    so = spin_orbit_strengths(dij)  # one atom: (spin, column)
+    width = so.shape[0] // 2
+    for atom in range(len(positions)):
+        rows = beta[atom * width : (atom + 1) * width]
+        for s in range(2):
+            for t in range(2):
+                block = so[s * width : (s + 1) * width, t * width : (t + 1) * width]
+                matrix[s * n : (s + 1) * n, t * n : (t + 1) * n] += (
+                    rows.T @ block @ rows.conj()
+                )
+    return beta, matrix
 
 
 def reference(h, a, grid, table, dij, positions, v, k):

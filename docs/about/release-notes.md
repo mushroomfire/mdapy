@@ -2,6 +2,14 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(spin_orbit=True)`: spin-orbit coupling on spinors with fully relativistic
+  norm-conserving pseudopotentials (PseudoDojo FR), without magnetism (the magnetization
+  held at zero, levels in Kramers pairs) or with moments, whose direction then changes the
+  energy. Against `pw.x` with `lspinorb`: gold off its sites in a sheared cell, the energy
+  to 2e-8 hartree, the forces to 3e-7 hartree/bohr, the stress to 1e-8 and the levels to
+  1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
+  to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
+  `Au-sp_r.upf`.
 - `ElectronicStructure.dielectric(mesh)`: the high-frequency dielectric tensor and the
   Born effective charges of an insulator by density-functional perturbation theory, the
   response of the bands to a homogeneous electric field on a mesh through Γ, as

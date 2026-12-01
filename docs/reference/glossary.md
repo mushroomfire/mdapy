@@ -307,6 +307,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | moments of the atoms of DFT held at `magmoms`, and the strength of the hold (eV per Bohr magneton²) | `constrain_moments`, `constraint_strength` | `constrained_magnetization`, `lambda`, `I_CONSTRAINED_M` |
 | smearing of the occupations of DFT and its width (eV) | `smearing`, `sigma` | `ismear`, `degauss` |
 | DFT+U of Dudarev: the pseudo-orbital and U (eV) of each element | `hubbard`, dict of str to (str, float64) | `ldau`, `hubbard_u`, `U` |
+| spin-orbit coupling of DFT, on spinors with fully relativistic pseudopotentials | `spin_orbit`, bool | `lspinorb`, `LSORBIT`, `soc` |
 | preconditioner of the mixing of the density of DFT: Kerker's, or of the local density of states at the Fermi level | `preconditioner`, `"kerker"` or `"ldos"` | `mixing_mode`, `imix` |
 | arithmetic of the self-consistent field of DFT: double, single then double, or by the GPU | `precision`, `"double"`, `"mixed"` or `"auto"` | `fp32`, `single_precision` |
 | whose kernels DFT runs on the GPU: MDAPY's own, or the GPU libraries of the vendor throughout | `kernels`, `"mdapy"` or `"vendor"` | `backend`, `fft`, `library`, `use_cufft` |

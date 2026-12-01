@@ -47,6 +47,10 @@ struct SpeciesProjectors {
     // steps and points, for the first bands; empty for none
     std::vector<double> orbital_tables;  // (orbitals, points)
     std::vector<int> orbital_angular;    // (orbitals)
+    // of spinors with spin-orbit, D of the species on both spins, (2 w, 2 w)
+    // complex by columns as pairs (re, im), rows and columns (spin, column) with
+    // the spin the slowest, w its projector columns; empty for D alike on both
+    std::vector<double> spin_orbit;
 };
 
 struct Atom {
@@ -100,6 +104,11 @@ public:
     // precision.
     void set_spinor(bool on);
     bool spinor() const noexcept { return spinor_; }
+    // Spinors with spin-orbit: some species gave SpeciesProjectors::spin_orbit,
+    // and their projections of a band, up and down (2 projectors()), take D on
+    // both spins together, (2 projectors(), 2 projectors()) block diagonal by
+    // atom, the species without it D alike on both spins.
+    bool spin_orbit() const noexcept { return has_spin_orbit_; }
     // the rows of a band: 2 n of spinors, else n
     std::size_t rows() const noexcept { return spinor_ ? 2 * sphere_.size() : sphere_.size(); }
     // the projections of a band, (projections(), count): of spinors those of
@@ -288,6 +297,14 @@ private:
     const BandGroup* group_ = nullptr;
     std::size_t part_first_ = 0, part_rows_ = 0;  // of a group, the rows of this process
     DeviceArray<Complex> dmatrix_;  // (projectors, projectors), block diagonal
+    bool has_spin_orbit_ = false;
+    DeviceArray<Complex> spin_orbit_;  // (2 projectors, 2 projectors): D on spinors
+    // the columns of the collinear code are the components of spinors, up and
+    // down of each band in turn (AsColumns): D takes their pairs
+    bool component_columns_ = false;
+    // dp = D p of count columns of projections; of component columns with
+    // spin-orbit, D on spinors on each pair
+    void strengths_times(const Complex* p, int count, Complex* dp);
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma
     bool has_overlap_ = false;

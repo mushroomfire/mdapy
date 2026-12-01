@@ -16,6 +16,7 @@ from . import augmentation, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
 from . import symmetry as symmetries
+from .spin_orbit import strengths as spin_orbit_strengths
 
 _FUNCTIONALS = {
     "PBE": "pbe_pw",
@@ -266,6 +267,7 @@ def run(
     kinetic: bool = False,
     dielectric: bool = False,
     dielectric_tolerance: float = 1e-10,
+    spin_orbit: bool = False,
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
@@ -453,6 +455,20 @@ def run(
         density_cutoff = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
     volume = abs(np.linalg.det(cell))
     electrons = float(sum(pseudos[s].valence for s in kinds))
+    relativistic = [pseudos[s].spin_orbit for s in sorted(set(kinds))]
+    if any(relativistic) and not spin_orbit:
+        raise ValueError(
+            "fully relativistic pseudopotentials take spin_orbit=True; their "
+            "projectors of j = l - 1/2 and l + 1/2 act on spinors"
+        )
+    # with spin-orbit the bands are spinors: of moments along z without
+    # vectors, of none without magnetization
+    magnetized = True
+    if spin_orbit:
+        if magmoms is None:
+            magmoms, magnetized = np.zeros((len(kinds), 3)), False
+        elif np.ndim(magmoms) == 1:
+            magmoms = np.outer(np.asarray(magmoms, dtype=float), [0.0, 0.0, 1.0])
     default_bands = bands is None
     if bands is None:
         occupied = math.ceil(electrons / 2)
@@ -758,6 +774,8 @@ def run(
         exchange_each_step=bool(exchange_each_step),
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
+        spin_orbit=[spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
+        magnetization=magnetized,
         )  # fmt: skip
     finally:
         for c in split:

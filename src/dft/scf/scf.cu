@@ -2004,8 +2004,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (meta || options.kinetic) {
         // tau of the last bands: that of the last step with a meta-GGA, made
         // now otherwise, a share of the bands on each process of a group
-        if (!meta) {
-            if (nc) throw std::invalid_argument("the kinetic energy density of spinors is not yet");
+        if (!meta) {  // of spinors that of the charge
             tau_out.resize(spins * points);
             tau_out.zero();
             for (std::size_t k = 0; k < nk; ++k) {

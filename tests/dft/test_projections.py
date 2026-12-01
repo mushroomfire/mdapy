@@ -6,14 +6,18 @@
 """The projections of the bands on the pseudo-orbitals of the atoms. Without a
 GPU, on public pseudopotentials: the Löwdin functions themselves taken as
 bands project on one function each, wholly (norm-conserving, and ultrasoft with
-its overlap); a state outside their span projects on none; the labels and the
-channels. With a GPU, against projwfc.x 7.6 run live after pw.x on the same
+its overlap), and so do those of spinors, on the orbitals with each spin and
+on the states |l j m_j> of orbitals of a fully relativistic species (made
+from the public one by giving its orbitals j); a spinor along a direction has
+its spin along it; a state outside their span projects on none; the labels
+and the channels; the stars without time reversal. With a GPU, against projwfc.x 7.6 run live after pw.x on the same
 input: the Löwdin charges of silicon and of PAW iron with spin (its
 charges and polarizations by l) and the spilling, to the digits it prints; the
 projected density of states of silicon with Gaussians against its files; the
 symmetry of the field unfolding the projections of wurtzite SiC as every
 k-point of the mesh gives them."""
 
+import dataclasses
 import math
 
 import numpy as np
@@ -148,6 +152,117 @@ def test_a_species_without_orbitals_and_the_stars():
         image = sign[j] * (ops.rotations[operation[j]].T @ k[owner[j]]) - k[j]
         np.testing.assert_allclose(image - np.round(image), 0.0, atol=1e-9)
     np.testing.assert_array_equal(symmetry.stars(k, ops.rotations), owner)
+
+
+def relativistic(pp):
+    """pp with orbitals of j: l - 1/2 and l + 1/2 of each l > 0 (the same
+    radial function), 1/2 of l = 0, as a fully relativistic file has them."""
+    orbitals = []
+    for o in pp.orbitals:
+        for j in sorted({abs(o.angular - 0.5), o.angular + 0.5}):
+            orbitals.append(dataclasses.replace(o, total_angular=j))
+    return dataclasses.replace(pp, orbitals=tuple(orbitals))
+
+
+def spinor_functions(pp, miller):
+    """The functions of projections.labels of spinors on the two atoms made
+    orthonormal, (F, 2, n)."""
+    from mdapy.calculators._dft import radial
+
+    reciprocal = 2 * math.pi * np.linalg.inv(CELL).T
+    shifted = miller + KPOINT
+    q = shifted @ reciprocal
+    volume = abs(np.linalg.det(CELL))
+    qmax = float(np.linalg.norm(q, axis=1).max()) + 1.0
+    phi = []
+    for f in FRACTIONS:
+        phase = np.exp(-2j * math.pi * (shifted @ f))
+        scalar = projections._functions(radial.orbital_table(pp, qmax, volume),
+                                        [o.angular for o in pp.orbitals], q, phase)  # fmt: skip
+        phi.append(projections._spinor_functions(scalar, pp.orbitals))
+    phi = np.concatenate(phi)
+    overlap = np.einsum("fsn,gsn->fg", np.conj(phi), phi)
+    values, vectors = np.linalg.eigh(overlap)
+    inverse_root = (vectors / np.sqrt(values)) @ np.conj(vectors).T
+    return np.einsum("gf,gsn->fsn", inverse_root, phi)
+
+
+@pytest.mark.parametrize("fully", [False, True])
+def test_spinors_of_the_loewdin_functions_project_on_themselves(fully):
+    pp = read_upf(public.path("Al.pz-vbc.UPF"))
+    if fully:
+        pp = relativistic(pp)
+    miller = plane_waves()
+    bands = spinor_functions(pp, miller)
+    labels = projections.labels([0, 0], [pp], spinors=True)
+    # each orbital twice with spin, or 2j + 1 states of each j: 2 (2l + 1) of
+    # each l either way
+    assert len(labels) == len(bands) == 2 * 2 * sum(2 * l + 1 for l in (0, 1))  # noqa: E741
+    weights, totals = projections.weights(
+        bands, miller, KPOINT, CELL, FRACTIONS, [0, 0], [pp]
+    )
+    np.testing.assert_allclose(weights, np.eye(len(labels)), atol=1e-10)
+    np.testing.assert_allclose(totals, 1.0, atol=1e-10)
+    if fully:
+        # a p orbital with spin up lies in the span of p 1/2 and p 3/2 alone
+        scalar = read_upf(public.path("Al.pz-vbc.UPF"))
+        plain = loewdin_bands(scalar, miller)
+        up = np.zeros((1, 2, len(miller)), dtype=complex)
+        up[0, 0] = plain[1]  # the first p function of the first atom
+        w, total = projections.weights(
+            up, miller, KPOINT, CELL, FRACTIONS, [0, 0], [pp]
+        )
+        assert total[0] == pytest.approx(1.0, abs=1e-10)
+        shares = [w[0, [i for i, x in enumerate(labels) if x[:2] == (0, o)]].sum()
+                  for o in range(len(pp.orbitals))]  # fmt: skip
+        assert shares[0] == pytest.approx(0.0, abs=1e-10)
+        assert shares[1] > 0.1 and shares[2] > 0.1
+        assert shares[1] + shares[2] == pytest.approx(1.0, abs=1e-10)
+
+
+def test_the_spin_of_a_spinor():
+    pp = read_upf(public.path("Al.pz-vbc.UPF"))
+    miller = plane_waves()
+    plain = loewdin_bands(pp, miller)
+    # (cos t/2, e^ip sin t/2) of a p function: its spin along (t, p), in the
+    # channel of that orbital alone
+    t, p = 0.7, 2.1
+    band = np.zeros((1, 2, len(miller)), dtype=complex)
+    band[0, 0] = np.cos(t / 2) * plain[2]
+    band[0, 1] = np.exp(1j * p) * np.sin(t / 2) * plain[2]
+    a = projections.amplitudes(band, miller, KPOINT, CELL, FRACTIONS, [0, 0], [pp])
+    spin = projections.moments(a, [0, 0], [pp])
+    assert spin.shape == (1, 4, 3)
+    direction = [np.sin(t) * np.cos(p), np.sin(t) * np.sin(p), np.cos(t)]
+    np.testing.assert_allclose(spin[0, 1], direction, atol=1e-10)
+    np.testing.assert_allclose(np.delete(spin[0], 1, axis=0), 0.0, atol=1e-10)
+
+
+def test_spinors_take_norm_conserving_pseudopotentials():
+    pp = read_upf(public.path("Al.pbe-n-rrkjus_psl.1.0.0.UPF"))
+    miller = plane_waves()
+    with pytest.raises(ValueError, match="norm-conserving"):
+        projections.amplitudes(np.zeros((1, 2, len(miller)), dtype=complex), miller,
+                               KPOINT, CELL, FRACTIONS, [0, 0], [pp])  # fmt: skip
+
+
+def test_the_channels_of_spinors():
+    from mdapy.properties._electronic import _channels
+
+    pp = relativistic(read_upf(public.path("Al.pz-vbc.UPF")))
+    channels, summed = _channels([0, 0], [pp], spinors=True)
+    assert [c[1] for c in channels[:3]] == ["3S1/2", "3P1/2", "3P3/2"]
+    assert [c[2] for c in channels[:3]] == [0, 1, 1]
+    np.testing.assert_array_equal(summed.sum(axis=0), [2, 2, 4] * 2)
+    # the stars without time reversal: k and -k apart
+    from mdapy.calculators._dft import symmetry
+
+    k = np.array([[0.25, 0.0, 0.0], [-0.25, 0.0, 0.0], [0.5, 0.0, 0.0]])
+    identity = np.eye(3, dtype=np.int32)[None]
+    np.testing.assert_array_equal(symmetry.stars(k, identity), [0, 0, 2])
+    np.testing.assert_array_equal(
+        symmetry.stars(k, identity, reversal=False), [0, 1, 2]
+    )
 
 
 # with a GPU, against projwfc.x

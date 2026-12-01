@@ -75,7 +75,7 @@ class ElectronicBandStructure:
         (P,) float64 distance of each wave vector along the path, in 1/Å.
     energies : numpy.ndarray
         (S, P, B) float64 energies in eV relative to ``fermi``, ascending at
-        each wave vector; S = 2 with spin, up then down, else 1.
+        each wave vector; S = 2 with collinear spin, up then down, else 1.
     fermi : float64
         The Fermi level of the self-consistent field in eV; with fixed
         occupations its highest occupied level. ``energies + fermi`` are the
@@ -104,8 +104,8 @@ class ElectronicDOS:
     energies : numpy.ndarray
         (F,) float64 energies in eV relative to ``fermi``.
     dos : numpy.ndarray
-        (S, F) float64 states per eV of the cell; S = 2 with spin, up then
-        down, else 1 with both spins together. Below the Fermi level it
+        (S, F) float64 states per eV of the cell; S = 2 with collinear spin,
+        up then down, else 1 with both spins together. Below the Fermi level it
         integrates to the number of electrons, to the accuracy of the mesh.
     fermi : float64
         The Fermi level of the self-consistent field in eV; with fixed
@@ -178,7 +178,7 @@ class UnfoldedBandStructure(Result):
         (P,) float64 distance of each wave vector along the path, in 1/Å.
     energies : numpy.ndarray
         (S, P, B) float64 energies of the supercell in eV relative to
-        ``fermi``, ascending at each wave vector; S = 2 with spin.
+        ``fermi``, ascending at each wave vector; S = 2 with collinear spin.
     weights : numpy.ndarray
         (S, P, B) float64 the spectral weight of each state at the wave
         vector, from 0 to 1: the part of it with the translational symmetry
@@ -236,11 +236,12 @@ class ProjectedDOS(Result):
         (F,) float64 energies in eV relative to ``fermi``.
     dos : numpy.ndarray
         (S, F) float64 the whole density of states per eV of the cell; S = 2
-        with spin, up then down, else 1 with both spins together.
+        with collinear spin, up then down, else 1 with both spins together.
     projected : numpy.ndarray
         (S, C, F) float64 the density of each channel of ``channels`` per eV.
     channels : tuple of (int32, str, int32)
-        The atom, the label of its pseudo-orbital (such as "3D") and its
+        The atom, the label of its pseudo-orbital (such as "3D", of a fully
+        relativistic pseudopotential with j, such as "5D5/2") and its
         angular momentum l of each channel, all m of it together.
     spilling : float64
         The mean over the states of the part of each outside the
@@ -298,12 +299,15 @@ class OrbitalPopulations(Result):
     ----------
     channels : tuple of (int32, str, int32)
         The atom, the label of its pseudo-orbital and its angular momentum l
-        of each channel.
+        of each channel; of a fully relativistic pseudopotential the label
+        with j, such as "5D5/2".
     populations : numpy.ndarray
         (C,) float64 the electrons of each channel, both spins.
     moments : numpy.ndarray or None
-        (C,) float64 with spin the electrons up less down of each channel, in
-        Bohr magnetons.
+        (C,) float64 with collinear spin the electrons up less down of each
+        channel, in Bohr magnetons; (C, 3) float64 of magnetized spinors on
+        scalar-relativistic pseudo-orbitals, the vector of each channel;
+        None otherwise.
     spilling : float64
         The mean over the occupied states of the part of each outside the
         pseudo-orbitals.
@@ -417,7 +421,8 @@ class BaderResult(Result):
         (N,) float64 the volume of each basin in Å³.
     moments : numpy.ndarray or None
         With spin, (N,) float64 the magnetization of each basin in Bohr
-        magnetons; None without.
+        magnetons, of magnetized spinors (N, 3) float64 its vector; None
+        without.
     nonnuclear : numpy.ndarray
         (A, 3) float64 positions in Å of the maxima farther than 0.53 Å from
         every atom, whose basins went to the nearest atom; empty for none.
@@ -451,7 +456,10 @@ class ElectronicStructure:
         The Fermi level of the self-consistent field in eV; with fixed
         occupations its highest occupied level.
     spins : int32
-        2 with spin, else 1.
+        2 with collinear spin, else 1.
+    spinors : bool
+        Whether the bands are spinors, of spin-orbit coupling or noncollinear
+        magmoms: one set, each band holding one electron.
     bands : int32
         Number of bands of the self-consistent field at each wave vector.
     """
@@ -467,12 +475,27 @@ class ElectronicStructure:
         self.__fixed = calculator._fixed_density(system)
         self.system = system
         self.fermi = float(self.__fixed["fermi"])
-        self.spins = int(self.__fixed["spins"])
+        self.spinors = int(self.__fixed["spins"]) == 4
+        self.spins = 2 if int(self.__fixed["spins"]) == 2 else 1
         self.bands = int(self.__fixed["bands"])
+        # the electrons of a state; magnetized spinors break time reversal, the
+        # energies of k and -k then differ
+        self.__occupancy = 1.0 if self.spinors else 2.0 / self.spins
+        self.__magnetized = self.spinors and self.__fixed["moments"] is not None
+        self.__reversal = not self.__magnetized
 
     def __repr__(self) -> str:
         atoms = f"{len(self.system)} atom" + ("s" if len(self.system) > 1 else "")
-        return f"ElectronicStructure({atoms}, {self.spins} spin, {self.bands} bands)"
+        kind = "spinors" if self.spinors else f"{self.spins} spin"
+        return f"ElectronicStructure({atoms}, {kind}, {self.bands} bands)"
+
+    def __total(self, values: np.ndarray) -> np.ndarray:
+        """The total of a field of the electrons: of both spins, of spinors
+        its charge."""
+        values = np.asarray(values)
+        if self.spins == 2:
+            return values.sum(axis=0)
+        return values[0] if self.spinors and values.ndim == 4 else values
 
     def energies(self, k: ArrayLike, *, bands: int | None = None) -> np.ndarray:
         """The energies of the electrons at wave vectors.
@@ -572,19 +595,24 @@ class ElectronicStructure:
             labels=labels,
         )
 
-    def __projected(self, k: np.ndarray, bands: int | None):
+    def __projected(self, k: np.ndarray, bands: int | None, spin: bool = False):
         """The energies (S, K, B) relative to the Fermi level at k-points k,
         the weights (S, K, B, C) of each state in the channels and their sums
-        (S, K, B) over all functions, which fall short of 1 by the
-        spilling."""
+        (S, K, B) over all functions, which fall short of 1 by the spilling,
+        the channels, and with spin, of magnetized spinors on
+        scalar-relativistic pseudo-orbitals, the spin (S, K, B, C, 3) of each
+        state in each channel (None otherwise)."""
         from mdapy.calculators._dft import projections
 
         fixed = self.__fixed
         kinds, pseudos = fixed["kinds"], fixed["pseudos"]
-        channels, summed = _channels(kinds, pseudos)
+        channels, summed = _channels(kinds, pseudos, self.spinors)
         count = self.bands if bands is None else int(bands)
         parts = np.zeros((self.spins, len(k), count, len(channels)))
         totals = np.zeros((self.spins, len(k), count))
+        vectors = None
+        if spin and self.__magnetized and not any(pp.spin_orbit for pp in pseudos):
+            vectors = np.zeros((self.spins, len(k), count, len(channels), 3))
 
         def on_pass(first: int, state) -> None:
             for j in range(first, len(k)):
@@ -593,20 +621,28 @@ class ElectronicStructure:
                         miller, psi = state.bands(s, j - first)
                     except ValueError:  # the k-points of the next pass
                         return
-                    w, total = projections.weights(
+                    a = projections.amplitudes(
                         psi[:count], miller, k[j], fixed["cell"], fixed["positions"],
                         kinds, pseudos,
                     )  # fmt: skip
+                    w = np.abs(a) ** 2
                     parts[s, j] = w @ summed
-                    totals[s, j] = total
+                    totals[s, j] = w.sum(axis=1)
+                    if vectors is not None:
+                        vectors[s, j] = projections.moments(a, kinds, pseudos)
 
+        shared = (parts, totals) if vectors is None else (parts, totals, vectors)
         e = (
-            self.__calculator._bands(
-                fixed, k, bands, on_pass=on_pass, shared=(parts, totals)
-            )
+            self.__calculator._bands(fixed, k, bands, on_pass=on_pass, shared=shared)
             - self.fermi
         )
-        return e, _degenerate_mean(e, parts), _degenerate_mean(e, totals), channels
+        return (
+            e,
+            _degenerate_mean(e, parts),
+            _degenerate_mean(e, totals),
+            channels,
+            None if vectors is None else _degenerate_mean(e, vectors),
+        )
 
     def __permutations(self, channels) -> tuple[np.ndarray, np.ndarray]:
         """The rotations of the field's operations (the identity alone
@@ -783,11 +819,13 @@ class ElectronicStructure:
         else:
             counts = _repeat(mesh, "mesh")
         k = _mesh(counts)
-        channels, _ = _channels(self.__fixed["kinds"], self.__fixed["pseudos"])
+        channels, _ = _channels(
+            self.__fixed["kinds"], self.__fixed["pseudos"], self.spinors
+        )
         rotations, moved = self.__permutations(channels)
-        owner, operation, _ = symmetries.star_operations(k, rotations)
+        owner, operation, _ = symmetries.star_operations(k, rotations, self.__reversal)
         first, where = np.unique(owner, return_inverse=True)
-        e, parts, totals, channels = self.__projected(k[first], bands)
+        e, parts, totals, channels, _ = self.__projected(k[first], bands)
         # a k-point R^T k of the star (or its opposite) has the weights of
         # the atoms that the operation moves onto them
         full = np.take_along_axis(
@@ -809,8 +847,8 @@ class ElectronicStructure:
         spilling = float(1.0 - np.tensordot(weights, totals.mean(axis=(0, 2)), 1))
         return ProjectedDOS(
             energies=grid,
-            dos=whole * (2 / self.spins),
-            projected=projected * (2 / self.spins),
+            dos=whole * self.__occupancy,
+            projected=projected * self.__occupancy,
             channels=tuple(channels),
             spilling=spilling,
             fermi=self.fermi,
@@ -835,15 +873,20 @@ class ElectronicStructure:
         """
         fixed = self.__fixed
         occupations = fixed["occupations"]
-        e, parts, totals, channels = self.__projected(
-            fixed["kpoints"], occupations.shape[2]
+        e, parts, totals, channels, vectors = self.__projected(
+            fixed["kpoints"], occupations.shape[2], spin=True
         )
         _, moved = self.__permutations(channels)
         # each spin's electrons in each channel, over the k-points of the
         # field; with its symmetry its k-points are one of each star, and the
         # average over the operations moves each atom's share to the others
         held = np.einsum("k,skb,skbc->sc", fixed["weights"], occupations, parts)
-        held = held[:, moved].mean(axis=1) * (2 / self.spins)
+        held = held[:, moved].mean(axis=1) * self.__occupancy
+        moments = held[0] - held[1] if self.spins == 2 else None
+        if vectors is not None:  # spinors, without symmetry
+            moments = np.einsum(
+                "k,skb,skbcx->cx", fixed["weights"], occupations, vectors
+            )
         filled = np.einsum("k,skb->", fixed["weights"], occupations)
         spilling = float(
             1.0
@@ -852,7 +895,7 @@ class ElectronicStructure:
         return OrbitalPopulations(
             channels=tuple(channels),
             populations=held.sum(axis=0),
-            moments=held[0] - held[1] if self.spins == 2 else None,
+            moments=moments,
             spilling=spilling,
         )
 
@@ -869,31 +912,58 @@ class ElectronicStructure:
         """
         from mdapy.calculators._dft.calculator import BOHR
 
-        rho = np.asarray(self.__fixed["density"])
-        total = rho.sum(axis=0) if self.spins == 2 else rho
-        return self.__field(total / BOHR**3, "e/Å^3")
+        return self.__field(self.__total(self.__fixed["density"]) / BOHR**3, "e/Å^3")
 
-    def magnetization(self) -> VolumetricField:
-        """The magnetization density, spin up less spin down, of the
-        self-consistent field.
+    def magnetization(self, direction: ArrayLike | None = None) -> VolumetricField:
+        """The magnetization density of the self-consistent field: spin up less
+        spin down, or of noncollinear spins its component along a direction.
+
+        Parameters
+        ----------
+        direction : array_like of float64, optional
+            (3,) the Cartesian direction of the component, of noncollinear
+            spins only. Default that of the magnetization of the cell, z where
+            it is zero.
 
         Returns
         -------
         VolumetricField
             Bohr magnetons per Å³ on the grid of the density; its integral is
-            the magnetization of the cell.
+            the magnetization of the cell, of noncollinear spins along the
+            direction.
 
         Raises
         ------
         InvalidParameter
-            For a field without spin.
+            For a field without magnetization, a direction of collinear spins
+            or a direction of zero length.
         """
-        if self.spins != 2:
-            raise InvalidParameter("the field has no spin: DFT(magmoms=...) gives one")
         from mdapy.calculators._dft.calculator import BOHR
 
         rho = np.asarray(self.__fixed["density"])
-        return self.__field((rho[0] - rho[1]) / BOHR**3, "muB/Å^3")
+        if self.spins == 2:
+            if direction is not None:
+                raise InvalidParameter("collinear spins have no direction to choose")
+            return self.__field((rho[0] - rho[1]) / BOHR**3, "muB/Å^3")
+        if not self.__magnetized:
+            what = "magnetization" if self.spinors else "spin"
+            raise InvalidParameter(
+                f"the field has no {what}: DFT(magmoms=...) gives one"
+            )
+        if direction is None:
+            whole = rho[1:].reshape(3, -1).sum(axis=1)
+            size = np.linalg.norm(whole)
+            unit = (
+                whole / size
+                if size > 1e-8 * rho[0].sum()
+                else np.array([0.0, 0.0, 1.0])
+            )
+        else:
+            unit = np.asarray(direction, dtype=float).reshape(3)
+            if not np.linalg.norm(unit) > 0:
+                raise InvalidParameter("the direction must not be zero")
+            unit = unit / np.linalg.norm(unit)
+        return self.__field(np.tensordot(unit, rho[1:], 1) / BOHR**3, "muB/Å^3")
 
     def dielectric(self, mesh: int | ArrayLike | None = None) -> DielectricResponse:
         """The high-frequency dielectric tensor and the Born effective charges
@@ -919,11 +989,16 @@ class ElectronicStructure:
         InvalidParameter
             For a mesh that is not positive, or with the settings the
             response does not take yet (ultrasoft or PAW pseudopotentials,
-            r2SCAN, HSE06, the dipole correction).
+            spinors, r2SCAN, HSE06, the dipole correction).
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """
         fixed = self.__fixed
+        if self.spinors:
+            raise InvalidParameter(
+                "the dielectric response takes no spinors (spin_orbit or noncollinear "
+                "magmoms) yet"
+            )
         if mesh is None:
             # the same count along the three vectors: the mesh of q / n of the
             # reciprocal lattice, whatever basis the cell has, keeps its symmetry
@@ -950,8 +1025,7 @@ class ElectronicStructure:
         """
         from mdapy.calculators._dft.calculator import BOHR, HARTREE
 
-        tau = np.asarray(self.__fixed["kinetic_density"])
-        total = tau.sum(axis=0) if self.spins == 2 else tau
+        total = self.__total(self.__fixed["kinetic_density"])
         return self.__field(total * HARTREE / BOHR**3, "eV/Å^3")
 
     def elf(self) -> VolumetricField:
@@ -971,16 +1045,22 @@ class ElectronicStructure:
         VolumetricField
             Values from 0 to 1 on the grid of the density: near 1 where the
             electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.
+
+        Raises
+        ------
+        InvalidParameter
+            For magnetized spinors.
         """
         from mdapy.calculators._dft import loader
 
         fixed = self.__fixed
         cell = np.asarray(fixed["cell"], dtype=float)
         grid = tuple(fixed["grid"])
+        if self.__magnetized:
+            raise InvalidParameter("the ELF of magnetized spinors is not yet")
         rho = np.asarray(fixed["density"])
-        tau = np.asarray(fixed["kinetic_density"])
-        spins = rho if self.spins == 2 else rho[None]
-        total_tau = tau.sum(axis=0) if self.spins == 2 else tau
+        spins = rho if self.spins == 2 else self.__total(rho)[None]
+        total_tau = self.__total(fixed["kinetic_density"])
         # the gradients of each spin density from its components on the sphere
         miller, _, _, _ = loader.module().sphere(
             cell, [0.0, 0.0, 0.0], fixed["density_cutoff"], grid
@@ -1038,8 +1118,7 @@ class ElectronicStructure:
             np.ascontiguousarray(fixed["positions"], dtype=float),
             kinds, np.ones(len(kinds)), local_f,
         )  # fmt: skip
-        rho = np.asarray(fixed["density"])
-        total = rho.sum(axis=0) if self.spins == 2 else rho
+        total = self.__total(fixed["density"])
         index = tuple(np.mod(miller, grid).T)
         components = np.fft.fftn(total)[index] / total.size
         g2 = np.square(miller @ (2 * math.pi * np.linalg.inv(cell).T)).sum(axis=1)
@@ -1226,7 +1305,9 @@ class ElectronicStructure:
             rotations = symmetries.operations(
                 fixed["cell"], fixed["positions"], fixed["kinds"], fixed["moments"]
             ).rotations
-        first, where = np.unique(symmetries.stars(k, rotations), return_inverse=True)
+        first, where = np.unique(
+            symmetries.stars(k, rotations, self.__reversal), return_inverse=True
+        )
         return counts, self.energies(k[first], bands=bands), where
 
     def __dos(self, counts, e, where, grid, sigma) -> ElectronicDOS:
@@ -1236,10 +1317,10 @@ class ElectronicStructure:
             )
         else:
             dos = _gaussian_sum(e, np.bincount(where) / len(where), grid, float(sigma))
-        # without spin each state holds two electrons
+        # without spin each state holds two electrons, a spinor one
         return ElectronicDOS(
             energies=grid,
-            dos=dos * (2 / self.spins),
+            dos=dos * self.__occupancy,
             fermi=self.fermi,
             mesh=counts.astype(np.int32),
         )
@@ -1416,7 +1497,8 @@ def _unfolded(
     inverse: np.ndarray,
 ) -> np.ndarray:
     """(B,) the spectral weights at the wave vector k of the primitive cell
-    (fractions of its reciprocal vectors) of the bands psi (B, n) of a
+    (fractions of its reciprocal vectors) of the bands psi (B, n), or (B, 2,
+    n) of spinors, of a
     supercell at kpoint (fractions of its own), on the plane waves of Miller
     indices miller (n, 3): of each band the share of |c|^2 on the plane waves
     kpoint + G that differ from k by a reciprocal vector of the primitive cell,
@@ -1424,28 +1506,31 @@ def _unfolded(
     q = (np.asarray(miller, dtype=float) + kpoint) @ inverse.T - k
     keep = (np.abs(q - np.round(q)) < 1e-6).all(axis=1)
     squared = np.abs(psi) ** 2
+    if squared.ndim == 3:  # spinors, both components
+        squared = squared.sum(axis=1)
     return squared[:, keep].sum(axis=1) / squared.sum(axis=1)
 
 
-def _channels(kinds, pseudos) -> tuple[list, np.ndarray]:
+def _channels(kinds, pseudos, spinors: bool = False) -> tuple[list, np.ndarray]:
     """The channels (atom, label, l) of the pseudo-orbitals of the atoms, and
-    (F, C) the sum over m of the functions of projections.labels into them."""
+    (F, C) the sum over m (and the spin) of the functions of
+    projections.labels into them; the label of an orbital of a fully
+    relativistic pseudopotential with its j, such as "5D5/2"."""
     from mdapy.calculators._dft import projections
 
-    labels = projections.labels(kinds, pseudos)
+    labels = projections.labels(kinds, pseudos, spinors)
     channels = list(dict.fromkeys((a, o) for a, o, _, _ in labels))
     index = {c: i for i, c in enumerate(channels)}
     summed = np.zeros((len(labels), len(channels)))
     for f, (a, o, _, _) in enumerate(labels):
         summed[f, index[a, o]] = 1.0
-    named = [
-        (
-            int(a),
-            pseudos[kinds[a]].orbitals[o].label,
-            int(pseudos[kinds[a]].orbitals[o].angular),
-        )
-        for a, o in channels
-    ]
+    named = []
+    for a, o in channels:
+        orbital = pseudos[kinds[a]].orbitals[o]
+        label = orbital.label
+        if orbital.total_angular is not None:
+            label += f"{round(2 * orbital.total_angular)}/2"
+        named.append((int(a), label, int(orbital.angular)))
     return named, summed
 
 

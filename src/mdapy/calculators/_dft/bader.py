@@ -99,31 +99,39 @@ def analyze(
     miller: np.ndarray | None = None,
     core_f: np.ndarray | None = None,
 ) -> dict:
-    """The Bader charges of a field: density (n1, n2, n3), or (2, n1, n2, n3)
-    of spin up and down, electrons per bohr^3 on the grid of the cell (rows,
+    """The Bader charges of a field: density (n1, n2, n3), (2, n1, n2, n3)
+    of spin up and down, or (4, n1, n2, n3) of spinors (n, mx, my, mz),
+    electrons per bohr^3 on the grid of the cell (rows,
     bohr), partitioned with the partial core charges core_f (species, n), on
     the sphere of Miller indices miller (n, 3), per unit volume of the cell
     (none without cores). The charge of each atom is its valence (valence of
     each species) less the electrons of its basin; with spin also the moment
-    of its basin. Volumes in bohr^3, the maxima away from the atoms in
-    fractions of the cell."""
+    of its basin, of spinors with magnetization its vector (N, 3). Volumes in
+    bohr^3, the maxima away from the atoms in fractions of the cell."""
     from mdapy.calculators._dft import hirshfeld
 
     rho = np.asarray(density, dtype=float)
-    spin = rho.ndim == 4
-    total = rho.sum(axis=0) if spin else rho
+    spinors = rho.ndim == 4 and len(rho) == 4
+    spin = rho.ndim == 4 and (not spinors or bool(np.any(rho[1:])))
+    total = rho[0] if spinors else (rho.sum(axis=0) if spin else rho)
     reference = total.copy()
     if core_f is not None:
         components = np.zeros(len(miller), dtype=complex)
         for _, part in hirshfeld._atoms(miller, core_f, fractions, kinds):
             components += part.sum(axis=0)
         reference += hirshfeld._on_grid(components, miller, total.shape)
-    integrands = [total] + ([rho[0] - rho[1]] if spin else [])
+    if spinors:
+        integrands = list(rho) if spin else [total]
+    else:
+        integrands = [total] + ([rho[0] - rho[1]] if spin else [])
     found = partition(reference, np.array(integrands), cell, fractions)
     charges = np.asarray(valence, dtype=float)[np.asarray(kinds)] - found["sums"][:, 0]
+    moments = None
+    if spin:
+        moments = found["sums"][:, 1:] if spinors else found["sums"][:, 1]
     return {
         "charges": charges,
-        "moments": found["sums"][:, 1] if spin else None,
+        "moments": moments,
         "volumes": found["volumes"],
         "nonnuclear": found["nonnuclear"],
         "vacuum_electrons": float(found["vacuum"][0]),

@@ -213,9 +213,9 @@ struct ScfOptions {
     // the response of the last bands to a homogeneous electric field
     // (dft/response/dielectric.h): ScfResult::dielectric and
     // force_derivatives, to dielectric_tolerance of the root mean square of
-    // its change of the potential (hartree); an insulator without spin,
-    // norm-conserving, every k-point of a mesh on one process, without
-    // symmetry
+    // its change of the potential (hartree); an insulator, without spin or
+    // with collinear spins, norm-conserving, every k-point of a mesh on one
+    // process, without symmetry
     bool dielectric = false;
     double dielectric_tolerance = 1e-10;
     // the damping of each step adapted (Herbst and Levitt): steps tried and

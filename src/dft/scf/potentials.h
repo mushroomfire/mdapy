@@ -94,6 +94,16 @@ public:
     // into vtau.
     PotentialEnergies compute(const double* rho, double* hxc, const double* tau = nullptr, double* vtau = nullptr);
 
+    // The change of the Hartree and exchange-correlation potential of each
+    // spin by a change drho of the densities rho (spins x points each, on the
+    // device), the derivative of compute along drho, into dhxc: V_H of drho
+    // without G = 0, and the derivatives of v_s and of the flux of GGA, each
+    // point's by a central difference of its own inputs (rho_s with the core,
+    // sigma) along their changes, a step of 1e-4 of their size at that point,
+    // through the gradients and the divergence of compute. Not of a meta-GGA,
+    // nor of noncollinear spins; the state of compute is that of rho after it.
+    void respond(const double* rho, const double* drho, double* dhxc);
+
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
     // into hxc (V, Bx, By, Bz): as Quantum ESPRESSO with nspin = 4, the
     // densities of spin up and down along m, (n +- s) / 2 with s = sign |m|,
@@ -145,6 +155,8 @@ private:
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> along_, along_hxc_, signs_;  // noncollinear: up and down along m, their potentials, the signs
     DeviceArray<double> sum_, flux_;
+    DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
+        drho_;  // of respond
     DeviceArray<Complex> vh_, flux_g_, div_;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)

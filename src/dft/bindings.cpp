@@ -832,6 +832,33 @@ NB_MODULE(_dft, m) {
         nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"),
         nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10, nb::arg("kernels") = "mdapy");
 
+    // the change of V_H + V_xc of each spin by a change drho (spins, n1, n2,
+    // n3) of the densities rho, Potentials::respond
+    m.def(
+        "potential_response",
+        [](Matrix a, double cutoff, const std::string& name, Spins rho, Spins drho, nb::object core,
+           double threshold) {
+            const Int3 g{static_cast<int>(rho.shape(1)), static_cast<int>(rho.shape(2)),
+                         static_cast<int>(rho.shape(3))};
+            const int spins = static_cast<int>(rho.shape(0));
+            if (drho.size() != rho.size()) throw std::invalid_argument("drho is shaped as rho");
+            mdapy::dft::Potentials pot(lattice_of(a), g, cutoff, functional_of(name), spins, threshold, nullptr,
+                                       mdapy::dft::Kernels::Mdapy);
+            if (!core.is_none()) pot.set_core(nb::cast<Grid3>(core).data());
+            DeviceArray<double> r, d, out(rho.size());
+            r.upload(rho.data(), rho.size());
+            d.upload(drho.data(), drho.size());
+            pot.respond(r.data(), d.data(), out.data());
+            double* host = nullptr;
+            auto result = new_array<double>({static_cast<std::size_t>(spins), static_cast<std::size_t>(g[0]),
+                                             static_cast<std::size_t>(g[1]), static_cast<std::size_t>(g[2])},
+                                            host);
+            out.download(host, out.size());
+            return result;
+        },
+        nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("drho"),
+        nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10);
+
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
     // psi (bands, plane waves): eigenvalues, eigenvectors (bands, plane waves),
     // iterations, converged bands and the largest residual norm; with single,

@@ -1356,14 +1356,12 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With spin, DFT+U, ultrasoft or PAW pseudopotentials or r2SCAN.
+            With ultrasoft or PAW pseudopotentials, r2SCAN or HSE06.
         CalculationFailed
             If a band or the response does not converge, or for a metal.
         """
         from mdapy.calculators._dft import scf
 
-        if ground["spins"] != 1:
-            raise InvalidParameter("the dielectric response without spin, for now")
         occupied = math.ceil(
             sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
         )
@@ -1379,7 +1377,8 @@ class DFT(Calculator):
                 smooth_grid=ground["smooth_grid"], max_iterations=1, davidson_iterations=300,
                 seed=self.seed, functional=self.functional, stress=False, symmetry=False,
                 gamma=False, start_density=ground["density"], first_tolerance=_BAND_TOLERANCE,
-                first_held=solved, dipole=ground["dipole"], dielectric=True,
+                first_held=solved, dipole=ground["dipole"], magmoms=ground["moments"],
+                dielectric=True,
             )  # fmt: skip
         except ValueError as error:
             if "insulator" in str(error):

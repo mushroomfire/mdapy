@@ -654,8 +654,18 @@ def run(
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
-    result = _dft.scf(
-        cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
+    # one set of spinors at each k-point with noncollinear spin
+    pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
+    if group is not None and spins == 4:
+        for c in split:
+            c.Free()
+        raise ValueError(
+            "noncollinear spin takes at most one process for each k-point; "
+            "band groups are of collinear bands for now"
+        )
+    try:
+        result = _dft.scf(
+            cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
         positions, kinds, kpoints, weights, local_f, core_f, local_s, core_s,
         atom_f if correct_forces else None,
         np.ascontiguousarray(density),
@@ -667,16 +677,19 @@ def run(
         state, magnetic_kerker, augmented,
         None if smooth_grid == grid else list(smooth_grid), callback, becsum,
         data if callback is None else None, orbitals if atomic_start else None,
-        None if ops is None else symmetries.payload(ops), bool(gamma), _pools(comm),
+        None if ops is None else symmetries.payload(ops), bool(gamma), pools,
         hubbard_of, int(kpoint_threads), float(first_tolerance), float(conditioning),
         bool(output_energies), bool(adaptive_damping), int(first_held),
         preconditioner == "ldos", mixed, kernels, on_step,
         float(hold), int(hold_steps) if holding else 0, **dipole_arguments,
-        constraint=constraint_arguments,
+        constraint=constraint_arguments, group=group,
         spin_axis=_spin_axis(spins, magmoms, functional or functional_of(pseudos)),
         band_axis=_parallel_axis(spins, magmoms),
         atom_axes=None if spins != 4 else [tuple(float(v) for v in m) for m in magmoms],
-    )  # fmt: skip
+        )  # fmt: skip
+    finally:
+        for c in split:
+            c.Free()
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
             result["becsum"], kinds, angular, hubbard_of, spins
@@ -757,20 +770,68 @@ def _spin_axis(spins, magmoms, functional):
     return _parallel_axis(spins, magmoms)
 
 
-def _pools(comm):
-    """(rank, ranks, allreduce) of an mpi4py communicator of several
-    processes, allreduce returning the sum of an array over them; None for
-    one."""
+# how the processes of a band group on one node pass their data: "device"
+# (their GPUs directly) or "host"; the tests run both
+_GROUP_TRANSPORT = "device"
+
+
+def _split(comm, pairs):
+    """The pools and the band group of this process among those of an mpi4py
+    communicator: as many pools as divide the processes without being more
+    than the pairs of spin and k-point, the processes taken rank by rank, and
+    the processes of each pool a band group that shares the plane waves of its
+    bands. (rank, ranks, allreduce) of the pools, the sum over them of an array
+    of each pool, and (rank, size, sum, exchange, gather, barrier, device) of
+    the group (see the module _dft), None for one; and the communicators made,
+    to free after the run."""
     if comm is None or comm.Get_size() == 1:
-        return None
+        return None, None, []
     from mpi4py import MPI
+
+    size, rank = comm.Get_size(), comm.Get_rank()
+    pools = max(d for d in range(1, min(size, max(pairs, 1)) + 1) if size % d == 0)
+    members = size // pools
+    pool, member = divmod(rank, members)
+    split = []
+    if members == 1:
+        across = comm
+    else:
+        across = comm.Split(color=member, key=pool)  # one process of each pool
+        within = comm.Split(color=pool, key=member)
+        split = [across, within]
 
     def allreduce(x):
         out = np.empty_like(x)
-        comm.Allreduce(np.ascontiguousarray(x), out, op=MPI.SUM)
+        across.Allreduce(np.ascontiguousarray(x), out, op=MPI.SUM)
         return out
 
-    return comm.Get_rank(), comm.Get_size(), allreduce
+    pool_tuple = None if pools == 1 else (pool, pools, allreduce)
+    if members == 1:
+        return pool_tuple, None, split
+
+    # in place, on the pinned buffers of the run
+    def total(x):  # the same bits on every process: reduced on one, sent to all
+        if member == 0:
+            within.Reduce(MPI.IN_PLACE, x, op=MPI.SUM, root=0)
+        else:
+            within.Reduce(x, None, op=MPI.SUM, root=0)
+        within.Bcast(x, root=0)
+
+    def exchange(send, sends, recv, recvs):
+        within.Alltoallv([send, list(sends)], [recv, list(recvs)])
+
+    def gather(send, recv, counts):
+        within.Allgatherv(send, [recv, list(counts)])
+
+    # device to device when the group shares a node
+    node = within.Split_type(MPI.COMM_TYPE_SHARED)
+    device = _GROUP_TRANSPORT == "device" and node.Get_size() == members
+    node.Free()
+    return (
+        pool_tuple,
+        (member, members, total, exchange, gather, within.Barrier, device),
+        split,
+    )
 
 
 def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):

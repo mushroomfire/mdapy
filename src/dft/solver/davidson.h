@@ -22,7 +22,13 @@
 // band that converges is checked again with all the others before a restart
 // and at the end, and opened again if it no longer is. With the real bands of
 // Gamma (Hamiltonian::gamma) the products, the subspace and the projections
-// are real (dft/hamiltonian/gamma.h).
+// are real (dft/hamiltonian/gamma.h). With a band group of several processes
+// (dft/core/group.h), each holds the rows of its part of the plane waves of
+// the basis: the products over the plane waves are summed over the group, H
+// is applied to whole columns after a transpose and back, and the small
+// eigenproblems and Cholesky factors are those of rank 0; the bands come in
+// and go out as the rows of each process (BandGroup::first and rows of
+// Hamiltonian::rows).
 
 #pragma once
 
@@ -32,6 +38,7 @@
 
 #include "dft/blas/blas.h"
 #include "dft/core/device.h"
+#include "dft/core/group.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lapack/lapack.h"
 
@@ -51,8 +58,12 @@ public:
     Davidson(const Davidson&) = delete;
     Davidson& operator=(const Davidson&) = delete;
 
+    // The band group of the solves from now on, or none; it must outlive them.
+    void set_group(const BandGroup* group) noexcept { group_ = group; }
+
     // The count lowest eigenpairs of h: psi (plane waves, count) on the
-    // device, the guess in, the eigenvectors out; eigenvalues on the host.
+    // device, of a band group (rows of this process, count), the guess in,
+    // the eigenvectors out; eigenvalues on the host.
     // A band is converged when the norm of its residual H psi - e psi is
     // below tolerance; the first tight bands take tolerance, the others
     // loose_tolerance (empty bands of metals).
@@ -81,9 +92,22 @@ private:
     void eigh_real(double* a, int n, int count = -1);
     // column c of the projections p, Complex or real
     Complex* projection(Complex* p, std::size_t c) const;
+    // p = <beta|w> of m columns, summed over the group
+    void project(Hamiltonian& h, const Complex* w, int m, Complex* p);
+    // sums over the group of the parts of out (ka, kb), or the decisions of
+    // rank 0 (eigenpairs, factors) on every process; nothing without a group
+    void sum(void* device, std::size_t rows, std::size_t columns, std::size_t ld) const;
+    void share(void* device, std::size_t elements) const;
+    std::size_t element() const noexcept { return gamma_ ? sizeof(double) : sizeof(Complex); }
 
     bool gamma_ = false;  // real bands of Gamma
     int projectors_ = 0;
+    // the band group, and of the solve: whether it is shared, the first row of
+    // this process and whether its rows hold G = 0
+    const BandGroup* group_ = nullptr;
+    bool shared_ = false, zero_ = true;
+    std::size_t first_row_ = 0;
+    DeviceArray<Complex> whole_, hwhole_, pscratch_;  // whole columns; projections of H w
 
     Blas blas_;
     Lapack lapack_;

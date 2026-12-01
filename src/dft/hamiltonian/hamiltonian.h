@@ -29,6 +29,7 @@
 
 #include "dft/blas/blas.h"
 #include "dft/core/device.h"
+#include "dft/core/group.h"
 #include "dft/fft/fft.h"
 #include "dft/lattice/lattice.h"
 
@@ -125,6 +126,23 @@ public:
     void add_nonlocal(const Complex* p, int count, Complex* hpsi);
     void add_overlap(const Complex* p, int count, Complex* spsi);
     void overlap_projections(const Complex* p, int count, Complex* out);
+    // The band group whose processes share the plane waves of the bands
+    // (dft/core/group.h), set before the k-points: with several, this process
+    // holds the projectors of its rows of the plane waves alone, [part_first(),
+    // part_first() + part_rows()); the diagonals are those of its rows, and
+    // the occupations of the projectors, the nonlocal forces and the strain
+    // derivative take the rows of this process of all the bands, (part_rows(),
+    // count), and come out whole, their sums over the group made here. H,
+    // its projections and S of whole columns are refused then; the solver
+    // takes the parts below, the projections of a part being its share of
+    // their sum over the group.
+    void set_group(const BandGroup* group);
+    bool split() const noexcept { return group_ != nullptr && group_->shared(); }
+    std::size_t part_first() const noexcept { return split() ? part_first_ : 0; }
+    std::size_t part_rows() const noexcept { return split() ? part_rows_ : sphere_.size(); }
+    void project_part(const Complex* psi, int count, Complex* p);
+    void add_nonlocal_part(const Complex* p, int count, Complex* hpsi);
+    void add_overlap_part(const Complex* p, int count, Complex* spsi);
     // The same in single precision, for the bands of the single-precision
     // steps: the potential, the projectors and their strengths and overlaps
     // those set, rounded when they change. With the real bands of Gamma, real
@@ -177,7 +195,8 @@ public:
     const DeviceArray<Complex>& beta() const noexcept { return beta_; }
     const DeviceArray<double>& kinetic() const noexcept { return kinetic_; }
     // The pseudo-orbitals of every atom at the k-point, (plane waves,
-    // atomic_functions()) on the device, as the projectors are built.
+    // atomic_functions()) on the device, as the projectors are built; of a
+    // band group, the rows of this process, (part_rows(), atomic_functions()).
     int atomic_functions() const noexcept { return atomic_; }
     void atomic(Complex* out) const;
 
@@ -191,6 +210,8 @@ private:
     }
     mutable DeviceArray<double> diagonal_partial_;  // (atoms, plane waves): the share of each atom
     int batch() const noexcept;  // bands per batch of FFTs
+    // of a band group, bytes of doubles on the device summed over it in place
+    void sum_parts(void* device, std::size_t bytes) const;
     void single();               // the single-precision copies, when stale
 
     Lattice lattice_;
@@ -215,7 +236,9 @@ private:
     bool k_set_ = false;
     DeviceArray<double> kinetic_, q_;  // |k+G|^2 / 2 and the Cartesian k+G (n, 3)
     DeviceArray<std::int64_t> box_;
-    DeviceArray<Complex> beta_;     // (plane waves, projectors)
+    DeviceArray<Complex> beta_;     // (plane waves, projectors); of a group, (part_rows_, projectors)
+    const BandGroup* group_ = nullptr;
+    std::size_t part_first_ = 0, part_rows_ = 0;  // of a group, the rows of this process
     DeviceArray<Complex> dmatrix_;  // (projectors, projectors), block diagonal
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma

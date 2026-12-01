@@ -593,7 +593,14 @@ void Hamiltonian::set_k(const Vec3& k) {
     kinetic_.assign(sphere_.kinetic.data(), n);
     box_.assign(sphere_.box.data(), n);
     if (gamma_) partner_.assign(sphere_.partner.data(), n);
-    beta_.reserve(n * static_cast<std::size_t>(projectors_));
+    if (split()) {  // the rows of this process of the plane waves
+        if (n < static_cast<std::size_t>(group_->size()))
+            throw std::invalid_argument("fewer plane waves than processes in the band group");
+        part_first_ = group_->first(n);
+        part_rows_ = group_->rows(n);
+    }
+    const std::size_t held = part_rows();
+    beta_.reserve(held * static_cast<std::size_t>(projectors_));
     // the Cartesian k+G of the plane waves
     std::vector<double> q(3 * n);
     for (std::size_t g = 0; g < n; ++g)
@@ -658,8 +665,9 @@ void Hamiltonian::set_k(const Vec3& k) {
     const double reach = (rc.points - 4) * rc.dq;
     if (!(std::sqrt(2.0 * *std::max_element(sphere_.kinetic.begin(), sphere_.kinetic.end())) <= reach))
         throw std::invalid_argument("the tables of the projectors stop short of the sphere");
-    projector_kernel<<<blocks(n * columns.size()), kThreads>>>(
-        n, static_cast<int>(columns.size()), m.data(), rc, cols.data(), tables_.data(), beta_.data());
+    projector_kernel<<<blocks(held * columns.size()), kThreads>>>(held, static_cast<int>(columns.size()),
+                                                                  m.data() + 3 * part_first(), rc, cols.data(),
+                                                                  tables_.data(), beta_.data());
     check_cuda(cudaGetLastError(), "the projectors");
     reciprocal_ = rc;
     k_ = k;
@@ -691,8 +699,10 @@ void Hamiltonian::atomic(Complex* out) const {
         throw std::invalid_argument("the tables of the orbitals stop short of the sphere");
     DeviceArray<Column> cols;
     cols.assign(columns.data(), columns.size());
-    projector_kernel<<<blocks(n * columns.size()), kThreads>>>(n, static_cast<int>(columns.size()), miller_.data(),
-                                                              reciprocal_, cols.data(), orbital_tables_.data(), out);
+    const std::size_t rows = part_rows();  // of a band group, those of this process
+    projector_kernel<<<blocks(rows * columns.size()), kThreads>>>(rows, static_cast<int>(columns.size()),
+                                                                 miller_.data() + 3 * part_first(), reciprocal_,
+                                                                 cols.data(), orbital_tables_.data(), out);
     check_cuda(cudaGetLastError(), "the atomic orbitals");
 }
 
@@ -800,8 +810,11 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
         nonlocal_forces(psi, 2 * count, columns.weights.data(), forces, columns.e());
         return;
     }
-    const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_);
+    // of a band group, the rows of this process; the projections summed
+    const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_);
     if (n == 0 || count == 0 || projectors_ == 0) return;
+    const bool zero = part_first() == 0;
+    const double* q = q_.data() + 3 * part_first();
     if (forces.size() != 3 * atoms_.size()) throw std::invalid_argument("forces are (atoms, 3)");
     const std::size_t m = static_cast<std::size_t>(count);
     if (gamma_) {
@@ -810,7 +823,8 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
         DeviceArray<double> p(np * m), dp(np * m), qp(np * m), w(m), s(np);
         DeviceArray<Complex> qpsi(n * m);
         w.upload(weights, m);
-        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_);
+        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_, 0.0, zero);
+        sum_parts(p.data(), np * m * sizeof(double));
         dgemm(blas_, Op::N, Op::N, projectors_, count, projectors_, 1.0, dreal_.data(), projectors_,
               p.data(), projectors_, 0.0, dp.data(), projectors_);
         if (has_overlap_) {
@@ -825,9 +839,10 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
         }
         std::vector<double> sums(np);
         for (int d = 0; d < 3; ++d) {
-            times_iq_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q_.data(), psi, qpsi.data());
+            times_iq_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q, psi, qpsi.data());
             check_cuda(cudaGetLastError(), "i G times the bands");
-            gamma_inner(blas_, n, beta_.data(), projectors_, qpsi.data(), count, qp.data(), projectors_);
+            gamma_inner(blas_, n, beta_.data(), projectors_, qpsi.data(), count, qp.data(), projectors_, 0.0, zero);
+            sum_parts(qp.data(), np * m * sizeof(double));
             real_sums_kernel<<<blocks(np), kThreads>>>(projectors_, count, w.data(), dp.data(), qp.data(), s.data());
             check_cuda(cudaGetLastError(), "the sums of the projectors");
             s.download(sums.data(), np);
@@ -843,15 +858,16 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
     DeviceArray<Complex> p(np * m), dp(np * m), qpsi(n * m), qp(np * m);
     DeviceArray<double> w, s(np);
     w.upload(weights, m);
-    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), none = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(n);
-    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, zero, p.data(), projectors_);
-    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, dmatrix_.data(), projectors_, p.data(), projectors_, zero, dp.data(), projectors_);
+    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, none, p.data(), projectors_);
+    sum_parts(p.data(), np * m * sizeof(Complex));
+    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, dmatrix_.data(), projectors_, p.data(), projectors_, none, dp.data(), projectors_);
     if (has_overlap_) {
         // (D - e q) P
         if (eigenvalues == nullptr) throw std::invalid_argument("the forces of ultrasoft bands need their eigenvalues");
         DeviceArray<Complex> qpp(np * m);
-        blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, qmatrix_.data(), projectors_, p.data(), projectors_, zero, qpp.data(), projectors_);
+        blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, qmatrix_.data(), projectors_, p.data(), projectors_, none, qpp.data(), projectors_);
         DeviceArray<double> e;
         e.upload(eigenvalues, m);
         shift_kernel<<<blocks(np * m), kThreads>>>(projectors_, count, e.data(), qpp.data(), dp.data());
@@ -859,9 +875,10 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
     }
     std::vector<double> sums(np);
     for (int d = 0; d < 3; ++d) {
-        times_q_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q_.data(), psi, qpsi.data());
+        times_q_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q, psi, qpsi.data());
         check_cuda(cudaGetLastError(), "k+G times the bands");
-        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, qpsi.data(), nn, zero, qp.data(), projectors_);
+        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, qpsi.data(), nn, none, qp.data(), projectors_);
+        sum_parts(qp.data(), np * m * sizeof(Complex));
         projector_sums<<<blocks(np), kThreads>>>(projectors_, count, w.data(), dp.data(), qp.data(), s.data());
         check_cuda(cudaGetLastError(), "the sums of the projectors");
         s.download(sums.data(), np);
@@ -883,12 +900,18 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         strain_derivative(psi, 2 * count, columns.weights.data(), out, columns.e());
         return;
     }
-    const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
+    // of a band group, the rows of this process; the sums over the plane
+    // waves summed over the group
+    const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
     if (n == 0 || count == 0) return;
+    const bool zero = part_first() == 0;
+    const int* miller = miller_.data() + 3 * part_first();
     // the kinetic energy: -sum_b w_b sum_G |psi|^2 q_a q_b
     DeviceArray<double> sums(6 * m);
-    kinetic_stress_kernel<<<static_cast<unsigned>(count), kThreads>>>(n, q_.data(), psi, sums.data());
+    kinetic_stress_kernel<<<static_cast<unsigned>(count), kThreads>>>(n, q_.data() + 3 * part_first(), psi,
+                                                                     sums.data());
     check_cuda(cudaGetLastError(), "the kinetic stress");
+    sum_parts(sums.data(), 6 * m * sizeof(double));
     std::vector<double> host(6 * m);
     sums.download(host.data(), host.size());
     // the half sphere at Gamma counts twice, G = 0 holding nothing here
@@ -901,7 +924,8 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         DeviceArray<double> p(np * m), dp(np * m), dpsi(np * m), w(m), s(np);
         DeviceArray<Complex> dbeta(n * np);
         w.upload(weights, m);
-        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_);
+        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_, 0.0, zero);
+        sum_parts(p.data(), np * m * sizeof(double));
         dgemm(blas_, Op::N, Op::N, projectors_, count, projectors_, 1.0, dreal_.data(), projectors_,
               p.data(), projectors_, 0.0, dp.data(), projectors_);
         if (has_overlap_) {
@@ -917,11 +941,12 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
         std::vector<double> values(np);
         for (int d = 0; d < 6; ++d) {
-            projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller_.data(), reciprocal_,
+            projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller, reciprocal_,
                                                                   columns_.data(), tables_.data(), pairs[d][0],
                                                                   pairs[d][1], dbeta.data());
             check_cuda(cudaGetLastError(), "the strain of the projectors");
-            gamma_inner(blas_, n, dbeta.data(), projectors_, psi, count, dpsi.data(), projectors_);
+            gamma_inner(blas_, n, dbeta.data(), projectors_, psi, count, dpsi.data(), projectors_, 0.0, zero);
+            sum_parts(dpsi.data(), np * m * sizeof(double));
             real_sums_kernel<<<blocks(np), kThreads>>>(projectors_, count, w.data(), dp.data(), dpsi.data(), s.data());
             check_cuda(cudaGetLastError(), "the sums of the projectors");
             s.download(values.data(), np);
@@ -935,14 +960,15 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
     DeviceArray<Complex> p(np * m), dp(np * m), dbeta(n * np), dpsi(np * m);
     DeviceArray<double> w, s(np);
     w.upload(weights, m);
-    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), none = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(n);
-    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, zero, p.data(), projectors_);
-    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, dmatrix_.data(), projectors_, p.data(), projectors_, zero, dp.data(), projectors_);
+    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, none, p.data(), projectors_);
+    sum_parts(p.data(), np * m * sizeof(Complex));
+    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, dmatrix_.data(), projectors_, p.data(), projectors_, none, dp.data(), projectors_);
     if (has_overlap_) {  // (D - e q) P
         if (eigenvalues == nullptr) throw std::invalid_argument("the stress of ultrasoft bands needs their eigenvalues");
         DeviceArray<Complex> qpp(np * m);
-        blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, qmatrix_.data(), projectors_, p.data(), projectors_, zero, qpp.data(), projectors_);
+        blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, qmatrix_.data(), projectors_, p.data(), projectors_, none, qpp.data(), projectors_);
         DeviceArray<double> e;
         e.upload(eigenvalues, m);
         shift_kernel<<<blocks(np * m), kThreads>>>(projectors_, count, e.data(), qpp.data(), dp.data());
@@ -952,10 +978,11 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
     const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
     std::vector<double> values(np);
     for (int d = 0; d < 6; ++d) {
-        projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller_.data(), rc, columns_.data(),
+        projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller, rc, columns_.data(),
                                                               tables_.data(), pairs[d][0], pairs[d][1], dbeta.data());
         check_cuda(cudaGetLastError(), "the strain of the projectors");
-        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta.data(), nn, psi, nn, zero, dpsi.data(), projectors_);
+        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta.data(), nn, psi, nn, none, dpsi.data(), projectors_);
+        sum_parts(dpsi.data(), np * m * sizeof(Complex));
         projector_real_sums<<<blocks(np), kThreads>>>(projectors_, count, w.data(), dp.data(), dpsi.data(), s.data());
         check_cuda(cudaGetLastError(), "the sums of the projectors");
         s.download(values.data(), np);
@@ -981,7 +1008,7 @@ void Hamiltonian::overlap_diagonal(double* out) const {
     const std::size_t n = sphere_.size();
     if (n == 0) return;
     if (!has_overlap_) {
-        std::vector<double> ones(rows(), 1.0);
+        std::vector<double> ones(split() ? part_rows_ : rows(), 1.0);
         check_cuda(cudaMemcpy(out, ones.data(), ones.size() * sizeof(double), cudaMemcpyHostToDevice), "cudaMemcpy");
         return;
     }
@@ -991,7 +1018,10 @@ void Hamiltonian::overlap_diagonal(double* out) const {
 }
 
 void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const {
-    const std::size_t n = sphere_.size();
+    // of a band group, the rows of this process
+    const std::size_t n = part_rows();
+    if (n == 0) return;
+    if (kinetic != nullptr) kinetic += part_first();
     const int atoms = static_cast<int>(atoms_.size());
     if (atoms > 0 && projectors_ > 0) {
         diagonal_partial_.reserve(n * static_cast<std::size_t>(atoms));
@@ -1011,6 +1041,7 @@ int Hamiltonian::batch() const noexcept {
 }
 
 void Hamiltonian::apply_overlap(const Complex* psi, Complex* spsi, int count) {
+    if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     const std::size_t n = sphere_.size();
     if (n == 0 || count == 0) return;
     check_cuda(cudaMemcpy(spsi, psi, rows() * static_cast<std::size_t>(count) * sizeof(Complex),
@@ -1090,7 +1121,8 @@ void Hamiltonian::add_becsum(const Complex* psi, int count, const double* weight
 void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum) {
     if (spinor_) throw std::logic_error("the occupations of the projectors of spinors are not yet");
     MDAPY_SPAN("add_becsum");
-    const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
+    // of a band group, the rows of this process of every band
+    const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
     if (n == 0 || count == 0 || projectors_ == 0) return;
     if (becsum_offsets_.size() != atoms_.size()) {  // where the pairs of each atom start
         std::vector<std::size_t> offsets;
@@ -1106,7 +1138,8 @@ void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double*
     const unsigned atoms = static_cast<unsigned>(atoms_.size());
     if (gamma_) {  // c = P W P^T, real
         DeviceArray<double> pr(np * m), pw(np * m), c(np * np);
-        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, pr.data(), projectors_);
+        gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, pr.data(), projectors_, 0.0, part_first() == 0);
+        sum_parts(pr.data(), np * m * sizeof(double));
         weigh_real_columns<<<blocks(np * m), kThreads>>>(np, count, weights_.data(), pr.data(), pw.data());
         check_cuda(cudaGetLastError(), "the weighted projections");
         dgemm(blas_, Op::N, Op::T, projectors_, projectors_, count, 1.0, pw.data(), projectors_,
@@ -1120,6 +1153,7 @@ void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double*
     const int nn = static_cast<int>(n);
     DeviceArray<Complex> pc(np * m), pw(np * m), c(np * np);
     blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, zero, pc.data(), projectors_);
+    sum_parts(pc.data(), np * m * sizeof(Complex));
     // c = P W P^H, c_ab = sum_n w_n P_an conj(P_bn), of real part becsum_ab
     weigh_columns<<<blocks(np * m), kThreads>>>(np, count, weights_.data(), pc.data(), pw.data());
     check_cuda(cudaGetLastError(), "the weighted projections");
@@ -1188,6 +1222,7 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
 }
 
 void Hamiltonian::project(const Complex* psi, int count, Complex* p) {
+    if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     MDAPY_SPAN("project");
     if (spinor_) count *= 2;  // each component a column
     if (projectors_ == 0 || count == 0) return;
@@ -1222,6 +1257,7 @@ void add_projected_real(Blas& blas, const Complex* beta, std::size_t n, int proj
 }  // namespace
 
 void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
+    if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     MDAPY_SPAN("add_nonlocal");
     if (spinor_) count *= 2;  // D alike on both components, without spin-orbit
     if (projectors_ == 0 || count == 0) return;
@@ -1235,6 +1271,7 @@ void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
 }
 
 void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
+    if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     MDAPY_SPAN("add_overlap");
     if (spinor_) count *= 2;
     if (!has_overlap_ || projectors_ == 0 || count == 0) return;
@@ -1263,6 +1300,52 @@ void Hamiltonian::overlap_projections(const Complex* p, int count, Complex* out)
         return;
     }
     blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, qmatrix_.data(), projectors_, p, projectors_, zero, out, projectors_);
+}
+
+void Hamiltonian::set_group(const BandGroup* group) {
+    if (spinor_ && group != nullptr && group->shared()) throw std::invalid_argument("band groups of spinors are not yet");
+    group_ = group;
+    k_set_ = false;  // the projectors of the next k-point are those of the rows
+    part_first_ = part_rows_ = 0;
+}
+
+void Hamiltonian::sum_parts(void* device, std::size_t bytes) const {
+    if (split()) group_->sum(static_cast<double*>(device), bytes / sizeof(double));
+}
+
+void Hamiltonian::project_part(const Complex* psi, int count, Complex* p) {
+    MDAPY_SPAN("project");
+    if (projectors_ == 0 || count == 0) return;
+    const std::size_t rows = part_rows();
+    if (gamma_) {
+        gamma_inner(blas_, rows, beta_.data(), projectors_, psi, count, real(p), projectors_, 0.0, part_first() == 0);
+        return;
+    }
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero_c = make_cuDoubleComplex(0.0, 0.0);
+    const int r = static_cast<int>(rows);
+    blas_.gemm(Op::C, Op::N, projectors_, count, r, one, beta_.data(), r, psi, r, zero_c, p, projectors_);
+}
+
+void Hamiltonian::add_nonlocal_part(const Complex* p, int count, Complex* hpsi) {
+    MDAPY_SPAN("add_nonlocal");
+    if (projectors_ == 0 || count == 0) return;
+    if (gamma_) {
+        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, dreal_.data(), real(p), count, scaled_, hpsi);
+        return;
+    }
+    add_projected(blas_, beta_.data(), static_cast<int>(part_rows()), projectors_, dmatrix_.data(), p, count, scaled_,
+                  hpsi);
+}
+
+void Hamiltonian::add_overlap_part(const Complex* p, int count, Complex* spsi) {
+    MDAPY_SPAN("add_overlap");
+    if (!has_overlap_ || projectors_ == 0 || count == 0) return;
+    if (gamma_) {
+        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, qreal_.data(), real(p), count, scaled_, spsi);
+        return;
+    }
+    add_projected(blas_, beta_.data(), static_cast<int>(part_rows()), projectors_, qmatrix_.data(), p, count, scaled_,
+                  spsi);
 }
 
 void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {

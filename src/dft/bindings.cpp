@@ -199,6 +199,23 @@ std::vector<mdapy::dft::Atom> atoms_of(Rows positions, Kinds species) {
 }
 
 template <class T>
+nb::object array_of(const std::vector<T>& values, std::initializer_list<std::size_t> dims);
+
+// NumPy views of count doubles on the host, read-only or writable, valid
+// while the call lasts: by reference, as an array without an owner would
+// otherwise be copied
+nb::object view_of(const double* values, std::size_t count) {
+    const std::size_t shape[1] = {count};
+    return nb::cast(nb::ndarray<nb::numpy, const double, nb::ndim<1>>(values, 1, shape, nb::handle()),
+                    nb::rv_policy::reference);
+}
+nb::object writable_of(double* values, std::size_t count) {
+    const std::size_t shape[1] = {count};
+    return nb::cast(nb::ndarray<nb::numpy, double, nb::ndim<1>>(values, 1, shape, nb::handle()),
+                    nb::rv_policy::reference);
+}
+
+template <class T>
 nb::object array_of(const std::vector<T>& values, std::initializer_list<std::size_t> dims) {
     T* out = nullptr;
     auto result = new_array<T>(dims, out);
@@ -867,7 +884,7 @@ NB_MODULE(_dft, m) {
            double conditioning, bool output_energies, bool adaptive_damping, int first_held, bool ldos, bool mixed_precision,
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
-           nb::object spin_axis, nb::object band_axis, nb::object atom_axes) {
+           nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group) {
             mdapy::dft::ScfInput in;
             if (!spin_axis.is_none()) {
                 // noncollinear: the axis of the sign of |m| in GGA
@@ -875,6 +892,61 @@ NB_MODULE(_dft, m) {
             }
             if (!band_axis.is_none()) in.band_axis = nb::cast<std::array<double, 3>>(band_axis);
             if (!atom_axes.is_none()) in.atom_axes = nb::cast<std::vector<std::array<double, 3>>>(atom_axes);
+            if (!group.is_none()) {
+                // (rank, size, sum, exchange, gather, barrier, device) of a band
+                // group, run with the GIL, each in place on views of host
+                // buffers: sum(x) the sum over the group of a 1-D float64 array
+                // into it, the same on every rank; exchange(send, sends, recv,
+                // recvs) an all-to-all of the counts sends to each rank and recvs
+                // from each into recv; gather(send, recv, counts) every rank's
+                // send in rank order into recv; barrier() returns once every
+                // rank has called it; device whether the processes share a node
+                auto g = nb::cast<nb::tuple>(group);
+                if (g.size() != 7) throw std::invalid_argument("the band group is seven things");
+                in.group_rank = nb::cast<int>(g[0]);
+                in.group_size = nb::cast<int>(g[1]);
+                in.group_device = nb::cast<bool>(g[6]);
+                nb::object sum = g[2], exchange = g[3], gather = g[4], barrier = g[5];
+                in.group_barrier = [barrier]() {
+                    nb::gil_scoped_acquire gil;
+                    try {
+                        barrier();
+                    } catch (nb::python_error& error) {
+                        throw std::runtime_error(std::string("the barrier of the band group: ") + error.what());
+                    }
+                };
+                in.group_sum = [sum](double* x, std::size_t count) {
+                    nb::gil_scoped_acquire gil;
+                    try {
+                        sum(writable_of(x, count));
+                    } catch (nb::python_error& error) {
+                        throw std::runtime_error(std::string("the sum over the band group: ") + error.what());
+                    }
+                };
+                in.group_exchange = [exchange](const double* send, const std::vector<std::size_t>& sends, double* recv,
+                                               const std::vector<std::size_t>& recvs) {
+                    nb::gil_scoped_acquire gil;
+                    try {
+                        std::size_t out = 0, in_count = 0;
+                        for (const auto c : recvs) out += c;
+                        for (const auto c : sends) in_count += c;
+                        exchange(view_of(send, in_count), nb::cast(sends), writable_of(recv, out), nb::cast(recvs));
+                    } catch (nb::python_error& error) {
+                        throw std::runtime_error(std::string("the exchange of the band group: ") + error.what());
+                    }
+                };
+                in.group_gather = [gather](const double* send, std::size_t count, double* recv,
+                                           const std::vector<std::size_t>& counts) {
+                    nb::gil_scoped_acquire gil;
+                    try {
+                        std::size_t out = 0;
+                        for (const auto c : counts) out += c;
+                        gather(view_of(send, count), writable_of(recv, out), nb::cast(counts));
+                    } catch (nb::python_error& error) {
+                        throw std::runtime_error(std::string("the gather of the band group: ") + error.what());
+                    }
+                };
+            }
             if (!constraint.is_none()) {
                 // (offsets, points, weights, targets, multipliers, strength)
                 auto c = nb::cast<nb::tuple>(constraint);
@@ -1203,7 +1275,8 @@ NB_MODULE(_dft, m) {
         nb::arg("hold") = 0.0, nb::arg("hold_steps") = 0, nb::arg("dipole_axis") = -1,
         nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0,
         nb::arg("constraint").none() = nb::none(), nb::arg("spin_axis").none() = nb::none(),
-        nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none());
+        nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none(),
+        nb::arg("group").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

@@ -155,12 +155,32 @@ Complex* Davidson::projection(Complex* p, std::size_t c) const {
     return gamma_ ? reinterpret_cast<Complex*>(real(p) + offset) : p + offset;
 }
 
+void Davidson::project(Hamiltonian& h, const Complex* w, int m, Complex* p) {
+    if (!shared_) {
+        h.project(w, m, p);
+        return;
+    }
+    h.project_part(w, m, p);
+    sum(p, static_cast<std::size_t>(h.projectors()), static_cast<std::size_t>(m),
+        static_cast<std::size_t>(h.projectors()));
+}
+
+void Davidson::sum(void* device, std::size_t rows, std::size_t columns, std::size_t ld) const {
+    if (shared_) group_->sum(device, rows, columns, ld, element());
+}
+
+void Davidson::share(void* device, std::size_t elements) const {
+    if (shared_) group_->share(device, elements * element());
+}
+
 void Davidson::gram(Hamiltonian* h, const Complex* a, const Complex* pa, int ka, const Complex* b,
                      const Complex* pb, int kb, int rows, Complex* out) {
     MDAPY_SPAN("gram");
+    const std::size_t sa = static_cast<std::size_t>(ka), sb = static_cast<std::size_t>(kb);
     if (gamma_) {  // real, over the whole sphere
         double* o = real(out);
-        gamma_inner(blas_, static_cast<std::size_t>(rows), a, ka, b, kb, o, ka);
+        gamma_inner(blas_, static_cast<std::size_t>(rows), a, ka, b, kb, o, ka, 0.0, zero_);
+        sum(o, sa, sb, sa);
         if (h == nullptr) return;
         const int np = h->projections();
         qp_.reserve(static_cast<std::size_t>(np) * kb);
@@ -170,6 +190,7 @@ void Davidson::gram(Hamiltonian* h, const Complex* a, const Complex* pa, int ka,
     }
     // out (ka, kb) = a^H b + pa^H q pb
     blas_.gemm(Op::C, Op::N, ka, kb, rows, kOne, a, rows, b, rows, kZero, out, ka);
+    sum(out, sa, sb, sa);
     if (h == nullptr) return;
     const int np = h->projections();
     qp_.reserve(static_cast<std::size_t>(np) * kb);
@@ -191,7 +212,7 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
     // independence: |w|^2 + pw^H q pw
     sums_.reserve(2 * static_cast<std::size_t>(m));
     if (gamma_)
-        gamma_dots(r, m, w, w, sums_.data());
+        gamma_dots(r, m, w, w, sums_.data(), zero_);
     else
         column_dots<<<m, kThreads>>>(r, w, w, sums_.data());
     if (general) {
@@ -205,6 +226,7 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
     check_cuda(cudaGetLastError(), "the column norms");
     std::vector<double> both(2 * static_cast<std::size_t>(m), 0.0);
     sums_.download(both.data(), general ? both.size() : host.size());
+    if (shared_) group_->sum_host(both.data(), static_cast<std::size_t>(m));  // the rows; the projections are whole
     for (int c = 0; c < m; ++c) {
         const double x = both[static_cast<std::size_t>(c)] + (general ? both[static_cast<std::size_t>(m + c)] : 0.0);
         host[static_cast<std::size_t>(c)] = x > 0.0 ? 1.0 / std::sqrt(x) : 0.0;
@@ -237,7 +259,13 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
         const std::size_t mm = static_cast<std::size_t>(m) * m;
         chol_.reserve(mm);
         copy_bytes(chol_.data(), overlap_.data(), mm * (gamma_ ? sizeof(double) : sizeof(Complex)));
-        const int info = gamma_ ? lapack_.potrf(real(chol_.data()), m) : lapack_.potrf(chol_.data(), m);
+        int info = gamma_ ? lapack_.potrf(real(chol_.data()), m) : lapack_.potrf(chol_.data(), m);
+        if (shared_) {  // the factor and its success of rank 0
+            share(chol_.data(), mm);
+            double flag = info;
+            group_->share_host(&flag, 1);
+            info = static_cast<int>(flag);
+        }
         if (info == 0) {
             diagonal_r_.reserve(static_cast<std::size_t>(m));
             std::vector<double> d(static_cast<std::size_t>(m));
@@ -278,6 +306,10 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
             eigh_real(real(overlap_.data()), m);
         else
             eigh(overlap_.data(), m);
+        if (shared_) {
+            share(overlap_.data(), static_cast<std::size_t>(m) * m);
+            group_->share_host(eigenvalues_.data(), eigenvalues_.size());
+        }
         host = eigenvalues_;
         const double largest = std::max(host.back(), 1e-300);
         int first = 0;
@@ -313,7 +345,7 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
         }
         m = kept;
     }
-    if (general && fresh) h->project(w, m, pw);
+    if (general && fresh) project(*h, w, m, pw);
     return m;
 }
 
@@ -328,12 +360,19 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
 DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                                const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
     MDAPY_SPAN("davidson");
-    const int rows = static_cast<int>(h.rows());
-    if (count < 1 || count > rows) throw std::invalid_argument("from one band to as many as the plane waves");
+    // of a band group, the rows of this process
+    const std::size_t total = h.rows();
+    shared_ = group_ != nullptr && group_->shared();
+    first_row_ = shared_ ? group_->first(total) : 0;
+    zero_ = first_row_ == 0;
+    const int rows = static_cast<int>(shared_ ? group_->rows(total) : total);
+    if (count < 1 || static_cast<std::size_t>(count) > total)
+        throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
     if (max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
     // one Rayleigh-Ritz needs no room to grow
-    const int most = std::min(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), rows);
+    const int most = static_cast<int>(
+        std::min<std::size_t>(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), total));
     const std::size_t n = static_cast<std::size_t>(rows), bands = static_cast<std::size_t>(count);
     // with an overlap, the projections <beta|basis> carry the metric of S and
     // the nonlocal parts of H and S; without, H is applied as it is
@@ -352,6 +391,9 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
     vectors_.reserve((general ? 3 : 2) * n * bands);  // X, HX and SX
     residual_.reserve(n * bands);
     subspace_.reserve(static_cast<std::size_t>(most) * most);
+    // the diagonals of the rows of this process
+    if (shared_ != h.split() || (shared_ && (first_row_ != h.part_first() || n != h.part_rows())))
+        throw std::logic_error("the solver and the Hamiltonian split the plane waves alike");
     diagonal_.reserve(n);
     h.diagonal(diagonal_.data());
     overlap_diagonal_.reserve(n);
@@ -362,6 +404,29 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         MDAPY_SPAN("apply");
         Complex* w = basis_.data() + n * static_cast<std::size_t>(first);
         Complex* hw = hbasis_.data() + n * static_cast<std::size_t>(first);
+        if (shared_) {
+            // the local potential on whole columns, a share of the m on each
+            // process, in blocks whose whole columns on each take 256 MiB at
+            // most, and the projectors on the rows of this one
+            const std::size_t columns = static_cast<std::size_t>(m), size = static_cast<std::size_t>(group_->size());
+            const std::size_t block = std::max<std::size_t>(size, ((std::size_t{256} << 20) / (total * sizeof(Complex))) * size);
+            for (std::size_t c = 0; c < columns; c += block) {
+                const std::size_t these = std::min(block, columns - c), own = group_->rows(these);
+                whole_.reserve(std::max<std::size_t>(total * own, 1));
+                hwhole_.reserve(std::max<std::size_t>(total * own, 1));
+                group_->to_columns(w + n * c, total, static_cast<int>(these), whole_.data());
+                h.apply_local(whole_.data(), hwhole_.data(), static_cast<int>(own));
+                group_->to_rows(hwhole_.data(), total, static_cast<int>(these), hw + n * c);
+            }
+            Complex* pw = projection(pb, static_cast<std::size_t>(first));
+            if (!general) {
+                pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projectors()) * columns, 1));
+                pw = pscratch_.data();
+                project(h, w, m, pw);
+            }
+            h.add_nonlocal_part(pw, m, hw);
+            return;
+        }
         if (!general) {
             h.apply(w, hw, m);
             return;
@@ -369,13 +434,13 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         h.apply_local(w, hw, m);
         h.add_nonlocal(projection(pb, static_cast<std::size_t>(first)), m, hw);
     };
-    copy(basis_.data(), psi, n * bands);
-    if (general) h.project(basis_.data(), count, pb);
+    copy(basis_.data(), psi, n * bands);  // of a band group, the rows of this process
+    if (general) project(h, basis_.data(), count, pb);
     // the guess as it is when it is orthonormal already, as the bands of the
     // step before are
     {
         overlap_.reserve(bands * bands);
-        if (gamma_) gamma_clean(n, count, basis_.data());
+        if (gamma_ && zero_) gamma_clean(n, count, basis_.data());
         gram(metric, basis_.data(), pb, count, basis_.data(), pb, count, rows, overlap_.data());
         double off = 0.0;
         if (gamma_) {
@@ -407,12 +472,17 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
     hsub_.reserve(ld * ld);
     auto grow = [&](int first, int columns) {
         MDAPY_SPAN("grow");
+        const std::size_t height = static_cast<std::size_t>(first + columns), width = static_cast<std::size_t>(columns);
         if (gamma_) {
+            double* block = real(hsub_.data()) + ld * static_cast<std::size_t>(first);
             gamma_inner(blas_, n, basis_.data(), first + columns, hbasis_.data() + n * static_cast<std::size_t>(first),
-                        columns, real(hsub_.data()) + ld * static_cast<std::size_t>(first), most);
+                        columns, block, most, 0.0, zero_);
+            sum(block, height, width, ld);
             return;
         }
-        blas_.gemm(Op::C, Op::N, first + columns, columns, rows, kOne, basis_.data(), rows, hbasis_.data() + n * static_cast<std::size_t>(first), rows, kZero, hsub_.data() + ld * static_cast<std::size_t>(first), most);
+        Complex* block = hsub_.data() + ld * static_cast<std::size_t>(first);
+        blas_.gemm(Op::C, Op::N, first + columns, columns, rows, kOne, basis_.data(), rows, hbasis_.data() + n * static_cast<std::size_t>(first), rows, kZero, block, most);
+        sum(block, height, width, ld);
     };
     grow(0, nbase);
     Complex* x = vectors_.data();
@@ -445,7 +515,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             if (general) {
                 dgemm(blas_, Op::N, Op::N, np, m, nbase, 1.0, real(pb), np, yr, nbase, 0.0, real(px), np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                h.add_overlap(px, m, sx);
+                if (shared_)
+                    h.add_overlap_part(px, m, sx);
+                else
+                    h.add_overlap(px, m, sx);
             }
         } else {
             const Complex* y = subspace_.data();
@@ -462,7 +535,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             if (general) {
                 blas_.gemm(Op::N, Op::N, np, m, nbase, kOne, pb, np, y, nbase, kZero, px, np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                h.add_overlap(px, m, sx);
+                if (shared_)
+                    h.add_overlap_part(px, m, sx);
+                else
+                    h.add_overlap(px, m, sx);
             }
         }
         std::vector<double> e(static_cast<std::size_t>(m));
@@ -472,12 +548,13 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         check_cuda(cudaGetLastError(), "the residuals");
         sums_.reserve(bands);
         if (gamma_)
-            gamma_dots(n, m, residual_.data(), residual_.data(), sums_.data());
+            gamma_dots(n, m, residual_.data(), residual_.data(), sums_.data(), zero_);
         else
             column_norms<<<m, kThreads>>>(n, residual_.data(), sums_.data());
         check_cuda(cudaGetLastError(), "the residual norms");
         std::vector<double> norms(static_cast<std::size_t>(m));
         sums_.download(norms.data(), norms.size());
+        if (shared_) group_->sum_host(norms.data(), norms.size());
         for (int i = 0; i < m; ++i) residuals[static_cast<std::size_t>(which[static_cast<std::size_t>(i)])] = norms[static_cast<std::size_t>(i)];
     };
     auto converged = [&](int b) {
@@ -511,6 +588,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             eigh_real(real(subspace_.data()), nbase, count);
         else
             eigh(subspace_.data(), nbase, count);
+        if (shared_) {  // the eigenpairs of rank 0
+            share(subspace_.data(), static_cast<std::size_t>(nbase) * bands);
+            group_->share_host(eigenvalues_.data(), eigenvalues_.size());
+        }
         lambda = eigenvalues_;
         open.clear();
         for (int b = 0; b < count; ++b)
@@ -580,9 +661,9 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                                                           overlap_diagonal_.data(), scale_.data(),
                                                           residual_.data(), fresh);
         check_cuda(cudaGetLastError(), "the preconditioner");
-        if (gamma_) gamma_clean(n, add, fresh);
+        if (gamma_ && zero_) gamma_clean(n, add, fresh);
         Complex* pfresh = general ? projection(pb, static_cast<std::size_t>(nbase)) : nullptr;
-        if (general) h.project(fresh, add, pfresh);
+        if (general) project(h, fresh, add, pfresh);
         const int kept = orthonormalize(metric, basis_.data(), pb, nbase, fresh, pfresh, add, rows);
         if (kept == 0) return finish(full);  // nothing new: the basis cannot grow
         apply(nbase, kept);

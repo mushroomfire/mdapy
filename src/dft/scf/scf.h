@@ -45,6 +45,7 @@
 #include <vector>
 
 #include "dft/core/device.h"
+#include "dft/core/group.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
 #include "dft/scf/augmentation.h"
@@ -93,6 +94,18 @@ struct ScfInput {
     // its pseudo-orbitals start up and down (along band_axis where zero); empty
     // for none
     std::vector<std::array<double, 3>> atom_axes;
+    // A band group (dft/core/group.h): processes, one GPU each, that share the
+    // plane waves of the bands of each pair of the pool in its solver, every
+    // one of them a member of its own pool above; this one's rank among them,
+    // their number, their sum, exchange, gather and barrier, and whether they
+    // share a node, so that their GPUs pass the data directly. With several,
+    // the pairs are solved one by one and in double precision throughout.
+    int group_rank = 0, group_size = 1;
+    BandGroup::Sum group_sum;
+    BandGroup::Exchange group_exchange;
+    BandGroup::Gather group_gather;
+    BandGroup::Barrier group_barrier;
+    bool group_device = false;
     // the form factors of each species on the sphere of the density, (species,
     // n): of V_loc, and of rho_core or empty without core charges
     std::vector<double> local_factors, core_factors;

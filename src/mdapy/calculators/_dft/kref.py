@@ -7,8 +7,10 @@
 reduced (Shirley) Hamiltonian on a fixed set of plane waves.
 
 At the potential of the field every band of every k lives on one set of plane
-waves, |G| <= sqrt(2 E_cut) + k_max, k folded into the Wigner-Seitz cell of
-the reciprocal lattice. The bands of a coarse mesh on that set, reduced by a
+waves, |G| <= sqrt(2 E_cut) + k_max, k within [-1/2, 1/2] of each reciprocal
+vector (folding into the Wigner-Seitz cell instead made the error of the model
+differ between the meshes: a control variate five times worse on aluminium).
+The bands of a closed coarse mesh on that set, reduced by a
 singular value decomposition to r functions B, give at any k the r x r
 problem H_B(k) = A0 + k.A1 + k^2/2 + P(k)^H D P(k) (dft/reduced). The band
 free energy of the model on two meshes, F(D) - F(mD), estimates the error of
@@ -162,10 +164,11 @@ def basis(vectors, rank: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def eigenvalues(
-    reduced, kpoints: np.ndarray, bands: int, rank: int = 0, chunk: int = 64
+    reduced, kpoints: np.ndarray, bands: int, rank: int = 0, chunk: int = 256
 ) -> np.ndarray:
     """The lowest bands (K, bands) of the reduced Hamiltonian at each k-point,
-    in chunks of k-points."""
+    in chunks of k-points (threads of Python over the small problems were
+    slower than LAPACK's own on the stack)."""
     out = np.empty((len(kpoints), bands))
     for first in range(0, len(kpoints), chunk):
         matrices, overlaps = reduced.matrices(

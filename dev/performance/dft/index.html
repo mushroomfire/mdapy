@@ -9456,6 +9456,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="On several GPUs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#band-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Band groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11146,6 +11163,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="On several GPUs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#band-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Band groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11555,6 +11589,75 @@ PyPI:</p>
 <p>The energies are the same to the last digit printed, 1e-6 eV. What the processes do not
 share, the density on the grid, the mixing and, for PAW, the one-center terms of every
 atom, every process does in full; it takes the rest of the time.</p>
+<h3 id="band-groups">Band groups<a class="headerlink" href="#band-groups" title="Permanent link">&para;</a></h3>
+<p>A cell at Γ has a single pair: its processes form a band group and share the plane waves
+of its bands. Silicon in the diamond structure, every atom moved by a normal draw of
+0.02 Å, PseudoDojo 0.4 norm-conserving at 300 eV, the energy and the forces from the
+free atoms; the memory is the most the arrays of the run held on the GPU of the first
+process. On the node of four NVIDIA Tesla V100-PCIE-32GB, Open MPI 5.0.3:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">1 GPU (s)</th>
+<th style="text-align: right;">2 GPUs (s)</th>
+<th style="text-align: right;">4 GPUs (s)</th>
+<th>Memory on each GPU (GiB), 1 / 2 / 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">12.8</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">7.5</td>
+<td>5.6 / 4.1 / 2.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">80.3</td>
+<td style="text-align: right;">48.9</td>
+<td style="text-align: right;">34.9</td>
+<td>26.7 / 17.0 / 11.4</td>
+</tr>
+</tbody>
+</table>
+<p>On the two NVIDIA GH200 144G HBM3e of a Grace node, Open MPI of conda-forge:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">1 GPU (s)</th>
+<th style="text-align: right;">2 GPUs (s)</th>
+<th>Memory on each GPU (GiB), 1 / 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">2.6</td>
+<td>5.6 / 4.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">15.2</td>
+<td style="text-align: right;">10.3</td>
+<td>26.4 / 16.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">131.8</td>
+<td style="text-align: right;">78.2</td>
+<td>96.2 / 57.9</td>
+</tr>
+</tbody>
+</table>
+<p>The energies are the same to the last digit printed. The GPUs pass the data of the
+group to each other directly; through the processors instead, two V100 take 68.9 s and
+four 56.0 s for 512 atoms, and two GH200 139.3 s for 1000. The small eigenproblems of the
+eigensolver, which the first process solves for all, the density on the grid and the
+mixing are not shared: 216 atoms gain little from a second GPU.</p>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
 <p>What the DFT holds on the GPU, for cells of a training set: fcc aluminium at 600 eV and
 a kspacing of 0.15 1/Å, bcc iron with spin (3 μB per atom) at 900 eV and 0.2 1/Å,
@@ -11765,12 +11868,16 @@ the pseudopotentials, writes the inputs of <code>pw.x</code>, runs MDAPY, reads 
 <p>On several GPUs, one process each:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mpiexec<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>mdapy<span class="w"> </span>perf<span class="w"> </span>Fe54<span class="w"> </span>v100-x4<span class="w"> </span>--mpi
 </code></pre></div>
+<p>The band groups are <code>benchmarks/dft_band_groups.py</code>, a cell of 8 atoms times the cube of
+its first argument, one line of JSON a run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">2</span><span class="w"> </span>python<span class="w"> </span>benchmarks/dft_band_groups.py<span class="w"> </span><span class="m">4</span><span class="w"> </span>pseudo<span class="w">  </span><span class="c1"># Si512 on two GPUs</span>
+</code></pre></div>
 <p>The memory is <code>benchmarks/dft_memory.py</code>, with the PseudoDojo files <code>Al.upf</code> and
 <code>Fe.upf</code> in a folder:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>alone<span class="w"> </span>Al4,Al32,Al108_gamma,Al108,Fe16<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>together<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>after<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span><span class="w"> </span>Al108_gamma
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>report<span class="w"> </span>memory.jsonl
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>alone<span class="w"> </span>Al4,Al32,Al108_gamma,Al108,Fe16<span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>together<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>after<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span><span class="w"> </span>Al108_gamma
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>report<span class="w"> </span>memory.jsonl
 </code></pre></div>
 
 

@@ -12242,7 +12242,8 @@ one GPU runs on several, and it pays for cells of hundreds of atoms; a cell of a
 dozen runs slower on several GPUs than on one. The GPUs of a group on one machine pass
 their data to each other directly; a group across machines passes it through the
 processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
-of 4. Noncollinear spin takes one process for each k-point at most, for now. The
+of 4. The bands of noncollinear spins and of spin-orbit coupling, spinors, form band
+groups alike, each process holding its rows of both components. The
 <a href="../../properties/electronic-structure/#results">electronic structure</a> of a <code>DFT</code> with
 <code>comm</code> shares its wave vectors among the processes too: its band structures, densities
 of states and dielectric response.</p>
@@ -12634,10 +12635,11 @@ the occupied bands of every k' of the mesh, through the screened interaction at
 k − k' + <strong>G</strong> (the q of Quantum ESPRESSO the same mesh): the mesh is the whole one, without
 the symmetry of the crystal or time reversal, for the first field of PBE as for HSE06,
 whose cost grows as the square of its k-points. There are no ultrasoft or PAW
-pseudopotentials, noncollinear spins, spin-orbit coupling or band groups yet. With <code>comm</code>
-the pairs of spin and k-point are shared among pools of one process each, as for PBE
-(<a href="#many-gpus">below</a>), each pool holding the occupied bands of every k-point on the grid
-for the exchange of its own.</p>
+pseudopotentials, noncollinear spins or spin-orbit coupling yet. With <code>comm</code> the pairs of
+spin and k-point are shared among pools as for PBE (<a href="#many-gpus">below</a>), each pool
+holding the occupied bands of every k-point on the grid for the exchange of its own, and
+the processes of a band group, as for a large cell at Γ, share the exchange of the bands,
+each process that of its part of them, each holding every occupied band whole.</p>
 <h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
 <p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
 and a spin-down part and holds one electron, and the magnetization is a vector field

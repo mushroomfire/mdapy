@@ -152,6 +152,15 @@ public:
 
     // H on count bands, column-major (plane waves, count), on the device.
     void apply(const Complex* psi, Complex* hpsi, int count);
+    // dH_k/dk_d of count whole complex bands of one component into out
+    // (overwritten), d a Cartesian direction: (k+G)_d psi and the derivative
+    // of the projectors at a fixed phase, sum_ij (dbeta_i D_ij <beta_j| +
+    // beta_i D_ij <dbeta_j|) psi, so that [H, r_d] = -i dH_k/dk_d. Not with
+    // an overlap, nor at Gamma.
+    void apply_velocity(const Complex* psi, Complex* out, int count, int d);
+    // out += V psi of a potential V on the grid (n1 n2 n3 values on the
+    // device), of count whole complex bands of one component
+    void add_potential(const Complex* psi, Complex* out, int count, const double* potential);
     // S = 1 + sum |beta_a> q_ab <beta_b| on count bands; psi itself without
     // an overlap.
     void apply_overlap(const Complex* psi, Complex* spsi, int count);
@@ -304,6 +313,7 @@ private:
     double mean_tau_potential_ = 0.0;
     DeviceArray<Complex> gradients_;
     DeviceArray<Complex> boxes_, projections_, scaled_;
+    DeviceArray<Complex> dbeta_, dprojections_;  // of apply_velocity
     // the tables of every species on the device, and where each starts
     DeviceArray<double> tables_, orbital_tables_;
     int atomic_ = 0;

@@ -210,6 +210,14 @@ struct ScfOptions {
     // of a hybrid, the exact exchange made again from the bands of each step
     // instead of kept from the start of the run
     bool exchange_each_step = false;
+    // the response of the last bands to a homogeneous electric field
+    // (dft/response/dielectric.h): ScfResult::dielectric and
+    // force_derivatives, to dielectric_tolerance of the root mean square of
+    // its change of the potential (hartree); an insulator without spin,
+    // norm-conserving, every k-point of a mesh on one process, without
+    // symmetry
+    bool dielectric = false;
+    double dielectric_tolerance = 1e-10;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -271,6 +279,13 @@ struct ScfResult {
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)
     double exchange_energy = 0.0, exchange_ace = 0.0;
+    // with ScfOptions::dielectric: epsilon_inf (polarization, field) row by
+    // row, the electrons' dF/dE (atoms, field, force), the steps of the field
+    // and its last residual (hartree)
+    std::vector<double> dielectric, force_derivatives;
+    int dielectric_iterations = 0;
+    double dielectric_residual = 0.0;
+    bool dielectric_converged = false;
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

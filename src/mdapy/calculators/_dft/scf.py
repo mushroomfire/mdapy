@@ -264,6 +264,8 @@ def run(
     output_energies: bool = False,
     adaptive_damping: bool = False,
     kinetic: bool = False,
+    dielectric: bool = False,
+    dielectric_tolerance: float = 1e-10,
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
@@ -349,7 +351,16 @@ def run(
     kinetic_density, tau_s = (1/2) sum_b f_b |grad psi_b|^2 of the last bands
     on the grid, shaped as the density (hartree / bohr^3); start_tau, the first
     of r2scan, shaped likewise (Thomas and Fermi's of the first density by
-    default). preconditioner, of the residual of the total density: "kerker"
+    default). With dielectric, the response of the last bands of an
+    insulator to a homogeneous electric field by density-functional
+    perturbation theory (dft/response/dielectric.h): the result holds
+    dielectric, epsilon_inf (3, 3) (polarization, field), born_charges (N, 3,
+    3) (atom, field, force), dF/dE with the charges of the ions,
+    dielectric_iterations, dielectric_residual (hartree, the root mean square
+    of the change of the potential of the field, below dielectric_tolerance)
+    and dielectric_converged; without spin, symmetry, the real bands of
+    Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
+    second grid, the dipole correction, band groups or pools. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -416,7 +427,7 @@ def run(
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "constraint": constraint is not None,
-                   "adaptive_damping": adaptive_damping}  # fmt: skip
+                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -489,6 +500,18 @@ def run(
             # the first bands tight: loose ones break the symmetry of the first
             # moments, and the angles between them relax slowly (a soft mode)
             first_tolerance = 1e-6
+    if dielectric:  # the response to an electric field, of the whole mesh
+        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
+                   "dipole": dipole is not None}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "dielectric takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        symmetry, gamma = False, False
     ops = None
     wanted = symmetries.available() if symmetry is None else bool(symmetry)
     if wanted and basis_cell is None and spins != 4:
@@ -733,6 +756,8 @@ def run(
         if exchange_occupations is None
         else np.ascontiguousarray(exchange_occupations, dtype=float),
         exchange_each_step=bool(exchange_each_step),
+        dielectric=bool(dielectric),
+        dielectric_tolerance=float(dielectric_tolerance),
         )  # fmt: skip
     finally:
         for c in split:
@@ -743,6 +768,13 @@ def run(
         )
     else:  # the occupations of PAW come with it
         result.pop("hubbard_energy", None)
+    if (
+        "force_derivatives" in result
+    ):  # the Born effective charges: the ions' Z_I on the diagonal
+        valence = np.array([pseudos[k].valence for k in kinds], dtype=float)
+        result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
+            :, None, None
+        ] * np.eye(3)
     if spins == 1:
         for key in ("eigenvalues", "occupations", "density", "kinetic_density"):
             if key in result:

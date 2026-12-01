@@ -11954,6 +11954,22 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure</code> of spinors, of <code>DFT(spin_orbit=True)</code> or noncollinear <code>magmoms</code>:
+  the energies, band structures, densities of states, electrons at a temperature,
+  projections, populations, unfolded bands, density, <code>magnetization(direction)</code> (of
+  noncollinear spins its component along a direction), kinetic energy density, electron
+  localization function (without magnetization), electrostatic potential, Bader's basins
+  and work functions; <code>spinors</code> tells them apart, one set of bands, each holding one
+  electron. Spinors project on each pseudo-orbital with spin up and with spin down, and on
+  the states of l and j of fully relativistic pseudopotentials (channels such as
+  <code>"5D5/2"</code>), as <code>projwfc.x</code> does; the populations and Bader's basins of magnetized
+  spinors have vector moments. Magnetized spinors break time reversal: their densities of
+  states solve k and −k both. Against <code>pw.x</code> with <code>lspinorb</code> and <code>projwfc.x</code>: gold in a
+  sheared cell, its bands to 1.3e-6 eV and its Löwdin charges and spilling to the four
+  digits <code>projwfc.x</code> prints; iron tilted from z, its charges and polarization likewise and
+  its electronic structure that of the collinear field turned. The bands at a fixed
+  density now solve at least as many bands as hold the electrons, also when fewer are
+  asked for, which failed before.</li>
 <li>Band groups of HSE06 and of spinors: the processes of a band group share the exact
   exchange, each building that of its part of the bands from the occupied bands gathered
   whole, and the bands of noncollinear spins and spin-orbit coupling form band groups as

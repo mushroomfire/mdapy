@@ -11962,11 +11962,10 @@ of the cell above, whose three counts differ because its reduced vectors make 60
 and 120°. A mesh that the symmetry of the crystal maps onto itself, the same count
 along three vectors of a primitive cell, gives tensors of that symmetry, as above. The
 charges of the atoms add up to zero only as the mesh and the cutoff grow (−0.007 above).
-For now the response takes norm-conserving pseudopotentials and LDA or GGA functionals,
-without spin, DFT+U or the dipole correction, on one GPU, and crystals without vacuum: in
-the tails of the density of a molecule or a slab the kernel of exchange and correlation,
-a difference of the potential about the density, is not yet accurate enough for the
-response to converge, and <code>dielectric</code> then raises <code>CalculationFailed</code>.</p>
+With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
+and a small smearing finds the moment. For now the response takes norm-conserving
+pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
+correction, on one GPU.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
 <code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
@@ -11985,9 +11984,9 @@ a supercell of the primitive cell and what <code>band_structure</code> raises; <
 <code>InvalidParameter</code> for a <code>sigma</code> that is not positive.
 <code>work_function</code> raises <code>InvalidParameter</code> for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; <code>planar_average</code> for an axis that is not one
-of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does, with spin and
-with what the response does not take yet (ultrasoft or PAW pseudopotentials, r2SCAN, the
-dipole correction), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
+of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does and with what
+the response does not take yet (noncollinear spins, ultrasoft or PAW pseudopotentials,
+r2SCAN, HSE06, the dipole correction), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
@@ -12046,8 +12045,9 @@ vanishes; it is zero where a density is not positive. The gradients come from th
 Fourier components of the density on its sphere.</p>
 <p>The dielectric response follows
 <a href="../../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
-<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>, in hartree atomic units
-without spin. The position operator <span class="arithmatex">\(r_a\)</span> of a crystal enters through its commutator with
+<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>, in hartree atomic units,
+the sums over the bands also over the spins with <span class="arithmatex">\(f\)</span> the occupation of a full band, 2
+without spin and 1 with. The position operator <span class="arithmatex">\(r_a\)</span> of a crystal enters through its commutator with
 the Hamiltonian, <span class="arithmatex">\([H, r_a] = -i\, \partial H_k / \partial k_a\)</span>, the derivative of the
 kinetic energy and of the projectors of the pseudopotentials by the wave vector: for each
 occupied band <span class="arithmatex">\(\psi_v\)</span> of energy <span class="arithmatex">\(\varepsilon_v\)</span>,</p>
@@ -12063,10 +12063,13 @@ occupied band <span class="arithmatex">\(\psi_v\)</span> of energy <span class="
 \Delta n^b = 2 \sum_k w_k \sum_v f\, \mathrm{Re}\left(\psi_v^* \Delta\psi^b_v\right),
 \]</div>
 <p><span class="arithmatex">\(\Delta V^b\)</span> the change of the Hartree potential, without its average, and of the
-exchange-correlation potential by <span class="arithmatex">\(\Delta n^b\)</span>: the central difference of the two about
-the density, the core charge included. They are solved by preconditioned conjugate
+exchange-correlation potential of each spin by <span class="arithmatex">\(\Delta n^b\)</span>, the derivative of that
+potential along it: the change of the derivatives of the energy density at each point by
+the changes of its densities (the core charge included) and of their gradients, a central
+difference of its own inputs with a step of 1e-4 of their size there, then the same
+gradients and divergence as the potential. They are solved by preconditioned conjugate
 gradients and mixed by Anderson's method until <span class="arithmatex">\(\Delta V^b\)</span> changes by less than 1e-10
-hartree, the root mean square on the grid. Then, <span class="arithmatex">\(f = 2\)</span>, <span class="arithmatex">\(\Omega\)</span> the volume of the cell,</p>
+hartree, the root mean square on the grid. Then, <span class="arithmatex">\(\Omega\)</span> the volume of the cell,</p>
 <div class="arithmatex">\[
 \varepsilon^\infty_{ab} = \delta_{ab} - \frac{8\pi}{\Omega} \sum_k w_k \sum_v f\,
 \mathrm{Re} \langle x^a_v | \Delta\psi^b_v \rangle,
@@ -12139,7 +12142,15 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   slope there, nearly all of the commutator on that plane wave. MDAPY's derivative of the
   Hamiltonian by the wave vector agrees with central differences of the Hamiltonian at
   nearby wave vectors, at Γ and elsewhere, to 1e-5 of the largest element (the radial
-  tables of the projectors are cubic between their points, whose slopes step there).</li>
+  tables of the projectors are cubic between their points, whose slopes step there).
+  With collinear spins, triplet CH2 in a box at two opposite wave vectors: with LDA,
+  ε∞ to 5e-8 and the charges to 1e-5; with PBE, 1e-5 and 1e-4, as <code>ph.x</code> leaves out the
+  gradient terms of its kernel where the density is below 1e-6, around the molecule.
+  At a single wave vector without its opposite <code>ph.x</code> keeps the imaginary part of its
+  change of the density, which time reversal would take away, and parts by 2e-3. Water
+  without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
+  the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
+  density there is negative, and the charge of oxygen parts by 3e-4.</li>
 <li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

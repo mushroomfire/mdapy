@@ -567,10 +567,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     Symmetrizer symmetrizer(input.symmetry, pot.sphere().miller);
     if (options.dielectric &&
         (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
+         symmetrizer.active() || input.dipole_axis >= 0))
         throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
-                                    "Gamma, a band group, pools, symmetry or the dipole correction, for now");
+                                    "Gamma, a band group, symmetry or the dipole correction, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -2001,6 +2001,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.density = rho_last.data();
         response.local = local.data();
         response.atoms = static_cast<int>(input.atoms.size());
+        response.mine = mine;
+        if (input.ranks > 1) response.sum = sum;
         DielectricOptions settings;
         settings.tolerance = options.dielectric_tolerance;
         const DielectricResult r = dielectric(response, settings);

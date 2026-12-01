@@ -740,6 +740,133 @@ def _connected(
     return out
 
 
+# the non-analytic correction of polar crystals as phonopy's default (Gonze
+# and Lee): e^2 / (4 pi eps0) in eV Å (phonopy's Hartree times Bohr), about
+# this many reciprocal lattice vectors in the sum, the Gaussian of the largest
+# of them, and the Cartesian wave vector (without 2 pi, 1/Å) below which q is
+# Gamma
+_NAC_FACTOR = 14.39965172592227
+_NAC_G_POINTS = 300
+_NAC_EXP_CUTOFF = 1e-10
+_NAC_GAMMA = 1e-5
+
+
+class _Dipoles:
+    """The dipole-dipole part of the dynamical matrix of a polar crystal, the
+    sum over reciprocal lattice vectors G in a sphere of q + G = K,
+    Z_i.K K.Z_j / (K eps K) exp(-K eps K / 4 Lambda^2) exp(2 pi i G.(r_i -
+    r_j)), less its sum over j at q = 0 on the diagonal, times e^2 4 pi /
+    (4 pi eps0 Omega): phonopy's default method "gonze" (with_full_terms
+    False). Cartesian wave vectors here are without 2 pi, in 1/Å; the term
+    of K = 0 is that of the direction given, d d / (d eps d), or zero."""
+
+    def __init__(
+        self,
+        cell: np.ndarray,
+        fractional: np.ndarray,
+        born: np.ndarray,
+        epsilon: np.ndarray,
+    ):
+        self.born = born
+        self.epsilon = epsilon
+        self.reciprocal = np.linalg.inv(cell).T  # rows, without 2 pi
+        volume = abs(np.linalg.det(cell))
+        self.factor = _NAC_FACTOR * 4 * np.pi / volume
+        cutoff = (3 * _NAC_G_POINTS / (4 * np.pi) / volume) ** (1 / 3)
+        self.Lambda = np.sqrt(
+            -(cutoff**2) * np.trace(epsilon) / 3 / 4 / np.log(_NAC_EXP_CUTOFF)
+        )
+        reach = int(np.ceil(cutoff * np.linalg.norm(cell, axis=1).max())) + 1
+        grid = np.stack(
+            np.meshgrid(*[np.arange(-reach, reach + 1)] * 3, indexing="ij"), -1
+        )
+        g = grid.reshape(-1, 3) @ self.reciprocal
+        self.g = g[(g**2).sum(axis=1) < cutoff**2]
+        along = 2 * np.pi * (self.g @ (fractional @ cell).T)
+        self.phase = np.exp(1j * (along[:, :, None] - along[:, None, :]))  # (G, n, n)
+        total = self.__sum(np.zeros(3), None).sum(axis=2)
+        self.drift = 0.5 * (total + total.conj().transpose(0, 2, 1))  # (n, 3, 3)
+
+    def __parts(self, q_cart: np.ndarray, direction: np.ndarray | None):
+        """K K g(K) of each G and its K, and which K are zero."""
+        k = self.g + q_cart
+        s = np.einsum("ga,ab,gb->g", k, self.epsilon, k)
+        zero = np.linalg.norm(k, axis=1) < _NAC_GAMMA
+        g = np.zeros(len(k))
+        g[~zero] = np.exp(-s[~zero] / (4 * self.Lambda**2)) / s[~zero]
+        kk = k[:, :, None] * k[:, None, :] * g[:, None, None]
+        if direction is not None and zero.any():
+            kk[zero] = np.outer(direction, direction) / (
+                direction @ self.epsilon @ direction
+            )
+        return k, s, g, zero, kk
+
+    def __sum(self, q_cart: np.ndarray, direction: np.ndarray | None) -> np.ndarray:
+        kk = self.__parts(q_cart, direction)[4]
+        return np.einsum("imk,gmn,jnl,gij->ikjl", self.born, kk, self.born, self.phase)
+
+    def matrix(
+        self, q: np.ndarray, masses: np.ndarray, direction: np.ndarray | None = None
+    ) -> np.ndarray:
+        """(3n, 3n) mass-weighted term at the fractional q, eV/(Å² amu)."""
+        n = len(masses)
+        dd = self.__sum(
+            q @ self.reciprocal,
+            None if direction is None else direction @ self.reciprocal,
+        )
+        dd[np.arange(n), :, np.arange(n), :] -= self.drift
+        dd *= self.factor
+        dd /= np.sqrt(np.outer(masses, masses))[:, None, :, None]
+        return dd.reshape(3 * n, 3 * n)
+
+    def derivatives(self, q: np.ndarray, masses: np.ndarray) -> np.ndarray:
+        """(3, 3n, 3n) its derivatives by the Cartesian wave vector with 2 pi,
+        eV Å/(Å² amu); away from K = 0."""
+        n = len(masses)
+        k, s, g, zero, _ = self.__parts(q @ self.reciprocal, None)
+        # d g / d s = -g (1 / (4 Lambda^2) + 1 / s), d s / d K_c = 2 (eps K)_c
+        dg = np.zeros(len(k))
+        dg[~zero] = -g[~zero] * (1 / (4 * self.Lambda**2) + 1 / s[~zero])
+        epsk = 2 * k @ self.epsilon
+        out = np.zeros((3, 3 * n, 3 * n), dtype=complex)
+        eye = np.eye(3)
+        for c in range(3):
+            # d (K_m K_n g) / d K_c
+            dkk = (
+                eye[:, c][None, :, None] * k[:, None, :]
+                + k[:, :, None] * eye[:, c][None, None, :]
+            ) * g[:, None, None]
+            dkk += k[:, :, None] * k[:, None, :] * (dg * epsk[:, c])[:, None, None]
+            dkk[zero] = 0.0
+            dd = np.einsum(
+                "imk,gmn,jnl,gij->ikjl", self.born, dkk, self.born, self.phase
+            )
+            dd *= self.factor / (2 * np.pi)
+            dd /= np.sqrt(np.outer(masses, masses))[:, None, :, None]
+            out[c] = dd.reshape(3 * n, 3 * n)
+        return out
+
+
+def _commensurate(cell: np.ndarray, matrix: np.ndarray) -> np.ndarray:
+    """(S, 3) the wave vectors of the cell that the supercell matrix repeats,
+    each moved to the first Brillouin zone by phonopy's rule: q - rint(q),
+    then the first of q + s, s in (0, 1, -1) cubed, of the smallest length
+    within 0.01 of the shortest reciprocal vector squared."""
+    q = _lattice_points(matrix.T) @ np.linalg.inv(matrix).T
+    q = np.where(q > 1 - 1e-15, q - 1, q)
+    q = q - np.rint(q)
+    order = (0, 1, -1)
+    shifts = np.array([[i, j, k] for i in order for j in order for k in order])
+    reciprocal = np.linalg.inv(cell).T
+    tolerance = 0.01 * (reciprocal**2).sum(axis=1).min()
+    out = []
+    for point in q:
+        every = point + shifts
+        squared = ((every @ reciprocal) ** 2).sum(axis=1)
+        out.append(every[np.flatnonzero(squared < squared.min() + tolerance)[0]])
+    return np.array(out)
+
+
 class Phonons:
     """Harmonic phonons of a crystal from its force constants.
 
@@ -760,6 +887,13 @@ class Phonons:
         respect to the positions of each atom of the cell and of each atom
         of the supercell, which holds S cells, each with the atoms of the
         cell in their order, the first cell that of the cell itself.
+    epsilon : numpy.ndarray or None
+        (3, 3) float64 the high-frequency dielectric tensor of a polar
+        crystal, with ``born_charges``; None without the non-analytic
+        correction (``with_dielectric``).
+    born_charges : numpy.ndarray or None
+        (n, 3, 3) float64 the Born effective charge of each atom in e, the
+        field along the rows and the force along the columns.
     """
 
     def __init__(
@@ -769,6 +903,8 @@ class Phonons:
         force_constants: np.ndarray,
         masses: np.ndarray,
         reference: System | None = None,
+        *,
+        dielectric: tuple[np.ndarray, np.ndarray] | None = None,
     ):
         # reference: the same atoms in the same order, whose geometry picks
         # the periodic images that the force constants of each pair go to;
@@ -835,6 +971,45 @@ class Phonons:
         ]
         self.__masses = masses
         self.__reciprocal = 2 * np.pi * np.linalg.inv(matrix).T
+        self.__reference = reference
+        # the non-analytic correction: the short-range force constants, those
+        # less the dipole-dipole term at the wave vectors of the supercell
+        self.epsilon = self.born_charges = None
+        self.__dipoles = self.__short = None
+        if dielectric is not None:
+            epsilon, born = (np.array(x, dtype=float) for x in dielectric)
+            if epsilon.shape != (3, 3) or born.shape != (n, 3, 3):
+                raise InvalidParameter(
+                    f"epsilon is (3, 3) and born_charges ({n}, 3, 3)"
+                )
+            if self.__sheet:
+                raise InvalidParameter(
+                    "the non-analytic correction of a sheet is not yet"
+                )
+            _read_only(epsilon, born)
+            self.epsilon, self.born_charges = epsilon, born
+            self.__dipoles = _Dipoles(
+                matrix, cell["positions"] @ np.linalg.inv(matrix), born, epsilon
+            )
+            commensurate = _commensurate(matrix, self.supercell)
+            short = np.zeros_like(force_constants)
+            root = np.sqrt(masses[self.__a] * masses[self.__j % n])
+            for q_c in commensurate:
+                d = self.__fourier(q_c[None], self.__constants)[
+                    0
+                ] - self.__dipoles.matrix(q_c, masses)
+                blocks = d.reshape(n, 3, n, 3).transpose(0, 2, 1, 3)[
+                    self.__a, self.__j % n
+                ]
+                phase = self.__weights * np.exp(
+                    -1j * (q_c @ self.__reciprocal) @ self.__vectors.T
+                )
+                np.add.at(
+                    short,
+                    (self.__a, self.__j),
+                    (blocks * (phase * root)[:, None, None]).real / len(commensurate),
+                )
+            self.__short = short[self.__a, self.__j].reshape(-1, 9)
 
     def __repr__(self) -> str:
         cells = round(np.linalg.det(self.supercell))
@@ -849,13 +1024,44 @@ class Phonons:
             raise InvalidParameter("q must be a wave vector or (K, 3) wave vectors")
         return q, single
 
-    def __dynamical(self, q: np.ndarray) -> np.ndarray:
-        """(K, 3n, 3n) dynamical matrices in eV/(Å² amu)."""
+    def with_dielectric(self, epsilon: ArrayLike, born_charges: ArrayLike) -> "Phonons":
+        """These phonons of a polar crystal with the non-analytic correction:
+        the long-range dipole-dipole forces of the Born effective charges
+        screened by the dielectric tensor, which split the longitudinal from
+        the transverse optical modes near Γ, as phonopy's default (Gonze and
+        Lee).
+
+        Parameters
+        ----------
+        epsilon : array_like of float64
+            (3, 3) the high-frequency dielectric tensor, such as
+            ``DielectricResponse.epsilon``.
+        born_charges : array_like of float64
+            (n, 3, 3) the Born effective charge of each atom of the cell, in
+            its order, in e, the field along the rows, such as
+            ``DielectricResponse.born_charges``.
+
+        Returns
+        -------
+        Phonons
+            The same force constants with the correction.
+
+        Raises
+        ------
+        InvalidParameter
+            For tensors of other shapes, or of a sheet.
+        """
+        return Phonons(self.cell, self.supercell, self.force_constants, self.__masses, self.__reference,
+                       dielectric=(np.asarray(epsilon), np.asarray(born_charges)))  # fmt: skip
+
+    def __fourier(self, q: np.ndarray, constants: np.ndarray) -> np.ndarray:
+        """(K, 3n, 3n) the Hermitian Fourier sum of the force constants of the
+        pairs, mass-weighted, eV/(Å² amu)."""
         n = len(self.cell)
         phase = np.exp(1j * (q @ self.__reciprocal) @ self.__vectors.T) * self.__weights
         blocks = np.zeros((len(q), n, n, 9), dtype=complex)
         for a, b, pairs in self.__blocks:
-            blocks[:, a, b] = phase[:, pairs] @ self.__constants[pairs]
+            blocks[:, a, b] = phase[:, pairs] @ constants[pairs]
         masses = np.sqrt(np.outer(self.__masses, self.__masses))
         blocks /= masses[None, :, :, None]
         matrices = (
@@ -864,6 +1070,27 @@ class Phonons:
             .reshape(len(q), 3 * n, 3 * n)
         )
         return 0.5 * (matrices + matrices.conj().transpose(0, 2, 1))
+
+    def __dynamical(
+        self, q: np.ndarray, directions: np.ndarray | None = None
+    ) -> np.ndarray:
+        """(K, 3n, 3n) dynamical matrices in eV/(Å² amu); of a polar crystal
+        with the non-analytic correction, at Γ that of the direction of each
+        wave vector given (K, 3), none without one."""
+        if self.__dipoles is None:
+            return self.__fourier(q, self.__constants)
+        out = self.__fourier(q, self.__short)
+        reciprocal = self.__reciprocal / (2 * np.pi)
+        for k in range(len(q)):
+            direction = None if directions is None else directions[k]
+            decides = q[k] if direction is None else direction
+            if (
+                np.linalg.norm(decides @ reciprocal) < _NAC_GAMMA
+            ):  # Γ without a direction
+                out[k] = self.__fourier(q[k : k + 1], self.__constants)[0]
+            else:
+                out[k] += self.__dipoles.matrix(q[k], self.__masses, direction)
+        return out
 
     def __derivatives(self, q: np.ndarray) -> np.ndarray:
         """(K, 3, 3n, 3n) derivatives of the dynamical matrices with respect
@@ -882,12 +1109,45 @@ class Phonons:
             .transpose(0, 1, 2, 4, 3, 5)
             .reshape(len(q), 3, 3 * n, 3 * n)
         )
+        out = 0.5 * (matrices + matrices.conj().transpose(0, 1, 3, 2))
+        if self.__dipoles is not None:  # of the short-range constants and the dipoles
+            out -= self.__derivatives_of(q, self.__constants)
+            out += self.__derivatives_of(q, self.__short)
+            for k in range(len(q)):
+                out[k] += self.__dipoles.derivatives(q[k], self.__masses)
+        return out
+
+    def __derivatives_of(self, q: np.ndarray, constants: np.ndarray) -> np.ndarray:
+        """(K, 3, 3n, 3n) the derivatives of the Fourier sum of constants."""
+        n = len(self.cell)
+        phase = np.exp(1j * (q @ self.__reciprocal) @ self.__vectors.T) * self.__weights
+        blocks = np.zeros((len(q), 3, n, n, 9), dtype=complex)
+        for a, b, pairs in self.__blocks:
+            for x in range(3):
+                weighted = 1j * phase[:, pairs] * self.__vectors[pairs, x]
+                blocks[:, x, a, b] = weighted @ constants[pairs]
+        masses = np.sqrt(np.outer(self.__masses, self.__masses))
+        blocks /= masses[None, None, :, :, None]
+        matrices = (
+            blocks.reshape(len(q), 3, n, n, 3, 3)
+            .transpose(0, 1, 2, 4, 3, 5)
+            .reshape(len(q), 3, 3 * n, 3 * n)
+        )
         return 0.5 * (matrices + matrices.conj().transpose(0, 1, 3, 2))
 
-    def __solve(self, q: np.ndarray, vectors: bool, chunk: int = 2048):
+    def __solve(
+        self,
+        q: np.ndarray,
+        vectors: bool,
+        chunk: int = 2048,
+        directions: np.ndarray | None = None,
+    ):
         frequencies, modes = [], []
         for start in range(0, len(q), chunk):
-            matrices = self.__dynamical(q[start : start + chunk])
+            matrices = self.__dynamical(
+                q[start : start + chunk],
+                None if directions is None else directions[start : start + chunk],
+            )
             if vectors:
                 values, eigen = np.linalg.eigh(matrices)
                 modes.append(eigen.transpose(0, 2, 1))
@@ -900,7 +1160,9 @@ class Phonons:
         n = len(self.cell)
         return frequencies, np.concatenate(modes).reshape(len(q), 3 * n, n, 3)
 
-    def frequencies(self, q: ArrayLike) -> np.ndarray:
+    def frequencies(
+        self, q: ArrayLike, *, direction: ArrayLike | None = None
+    ) -> np.ndarray:
         """Phonon frequencies at wave vectors.
 
         Parameters
@@ -908,6 +1170,11 @@ class Phonons:
         q : array_like of float64
             A wave vector or (K, 3) wave vectors, in units of the reciprocal
             lattice vectors of the cell.
+        direction : array_like of float64, optional
+            (3,) the direction from which Γ is approached, in units of the
+            reciprocal lattice vectors: with the non-analytic correction, the
+            longitudinal optical modes at Γ along it. Default none: the
+            transverse ones alone at Γ.
 
         Returns
         -------
@@ -916,7 +1183,12 @@ class Phonons:
             as negative.
         """
         q, single = self.__wave_vectors(q)
-        frequencies, _ = self.__solve(q, vectors=False)
+        directions = (
+            None
+            if direction is None
+            else np.broadcast_to(np.asarray(direction, dtype=float), q.shape)
+        )
+        frequencies, _ = self.__solve(q, vectors=False, directions=directions)
         return frequencies[0] if single else frequencies
 
     def modes(self, q: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
@@ -1163,11 +1435,15 @@ class Phonons:
         q, distances, labels, starts = _paths.sample(
             sections, points, self.__reciprocal
         )
+        # each line of the path its own direction, which a polar crystal takes
+        # at Γ
+        lines = q.reshape(-1, int(points), 3)
+        directions = np.repeat(lines[:, -1] - lines[:, 0], int(points), axis=0)
         if connected:
-            frequencies, vectors = self.__solve(q, vectors=True)
+            frequencies, vectors = self.__solve(q, vectors=True, directions=directions)
             frequencies = _connected(frequencies, vectors, starts, _DEGENERATE)
         else:
-            frequencies = self.frequencies(q)
+            frequencies, _ = self.__solve(q, vectors=False, directions=directions)
         return BandStructure(
             q=q,
             distances=distances,

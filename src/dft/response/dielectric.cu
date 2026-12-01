@@ -128,6 +128,10 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
     const double f = ns == 1 ? 2.0 : 1.0, volume = pot.volume();
     Blas blas(h.kernels());
     DielectricResult result;
+    auto own = [&](std::size_t s, std::size_t k) { return !in.mine || in.mine(s, k); };
+    auto reduce = [&](double* x, std::size_t count) {
+        if (in.sum && count > 0) in.sum(x, count);
+    };
     // the potential of the bands of each spin, V_loc + V_Hxc,s of the density
     DeviceArray<double> hxc(ns * points), veff(ns * points);
     pot.compute(in.density, hxc.data());
@@ -161,6 +165,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
         const int nv = in.occupied[s], columns = 3 * nv;
         const std::vector<int> band_of = bands_of(s);
         for (std::size_t k = 0; k < nk; ++k) {
+            if (!own(s, k)) continue;
             h.set_k(in.kpoints[k]);
             const std::size_t n = h.plane_waves(), size = n * static_cast<std::size_t>(columns),
                               block = n * static_cast<std::size_t>(nv);
@@ -201,6 +206,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
             const std::vector<int> band_of = bands_of(s);
             wv.assign(static_cast<std::size_t>(nv), 0.0);
             for (std::size_t k = 0; k < nk; ++k) {
+                if (!own(s, k)) continue;
                 h.set_k(in.kpoints[k]);
                 const std::size_t n = h.plane_waves(), size = n * static_cast<std::size_t>(columns),
                                   block = n * static_cast<std::size_t>(nv);
@@ -227,6 +233,12 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
                 }
             }
         }
+        if (in.sum) {  // the changes of the density of every pool
+            std::vector<double> host(field);
+            dn.download(host.data(), field);
+            reduce(host.data(), field);
+            dn.upload(host.data(), field);
+        }
         // dV_Hxc of dn, the derivative of V_Hxc along it
         for (int b = 0; b < 3; ++b) pot.respond(in.density, at(dn, b, 0), at(dv_out, b, 0));
         dv_out.download(v_out.data(), v_out.size());
@@ -252,6 +264,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
             for (std::size_t s = 0; s < ns; ++s) {
                 const int nv = in.occupied[s];
                 for (std::size_t k = 0; k < nk; ++k) {
+                    if (!own(s, k)) continue;
                     const std::size_t block = x[s * nk + k].size() / 3;
                     column_dots(block / static_cast<std::size_t>(nv), nv, x[s * nk + k].data() + a * block,
                                 dpsi[s * nk + k].data() + b * block, d);
@@ -260,7 +273,13 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
                     sum += in.weights[k] * f * t;
                 }
             }
-            result.epsilon[static_cast<std::size_t>(3 * a + b)] = (a == b ? 1.0 : 0.0) - 8.0 * kPi / volume * sum;
+            result.epsilon[static_cast<std::size_t>(3 * a + b)] = sum;
+        }
+    reduce(result.epsilon.data(), 9);
+    for (int a = 0; a < 3; ++a)
+        for (int b = 0; b < 3; ++b) {
+            double& e = result.epsilon[static_cast<std::size_t>(3 * a + b)];
+            e = (a == b ? 1.0 : 0.0) - 8.0 * kPi / volume * e;
         }
     // the derivatives of the forces: the local term of the change of the
     // whole density, the core term of dV_xc = dV_Hxc - dV_H averaged over the
@@ -296,6 +315,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
             const int nv = in.occupied[s];
             wv.assign(static_cast<std::size_t>(nv), 0.0);
             for (std::size_t k = 0; k < nk; ++k) {
+                if (!own(s, k)) continue;
                 h.set_k(in.kpoints[k]);
                 const std::size_t n = h.plane_waves(), block = n * static_cast<std::size_t>(nv);
                 const Complex* psi = (*in.psi)[s * nk + k].data();
@@ -307,6 +327,8 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
                 h.nonlocal_forces(work.data(), nv, wv.data(), down);
             }
         }
+        reduce(up.data(), up.size());
+        reduce(down.data(), down.size());
         for (std::size_t i = 0; i < atoms; ++i)
             for (int g = 0; g < 3; ++g) {
                 const std::size_t j = 3 * i + static_cast<std::size_t>(g);

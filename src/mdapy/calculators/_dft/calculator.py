@@ -1334,12 +1334,8 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With DFT+U, or with a communicator of several processes.
+            With DFT+U.
         """
-        if self.comm is not None and self.comm.Get_size() > 1:
-            raise InvalidParameter(
-                "the bands at a fixed density run in one process, not yet with comm"
-            )
         if (
             self.magmoms is not None
             and self.__moments(system.table["element"].cast(str).to_list()).ndim == 2
@@ -1401,7 +1397,7 @@ class DFT(Calculator):
                 seed=self.seed, functional=self.functional, stress=False, symmetry=False,
                 gamma=False, start_density=ground["density"], first_tolerance=_BAND_TOLERANCE,
                 first_held=solved, dipole=ground["dipole"], magmoms=ground["moments"],
-                dielectric=True,
+                dielectric=True, comm=self.comm,
             )  # fmt: skip
         except ValueError as error:
             if "insulator" in str(error):
@@ -1459,12 +1455,17 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For k-points that are not (K, 3) or bands that are not positive.
+            For k-points that are not (K, 3) or bands that are not positive,
+            or with a communicator of several processes.
         CalculationFailed
             If a band does not converge.
         """
         from mdapy.calculators._dft import scf
 
+        if self.comm is not None and self.comm.Get_size() > 1:
+            raise InvalidParameter(
+                "the bands at other k-points run in one process, not yet with comm"
+            )
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")

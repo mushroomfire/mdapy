@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Pools of processes over the pairs of spin and k-point, run by mpirun with
-mpi4py (all on one GPU here), against one process: silicon without spin and
-iron of PAW with spin, two and three pools, the three of them holding
+mpi4py (all on one GPU here), against one process: silicon without spin,
+iron of PAW with spin and the dielectric response of silicon carbide, two and
+three pools, the three of them holding
 different numbers of pairs. Band groups, where the processes are more than
 the pairs: the processes of a pool share the plane waves of its bands, with
 the real bands of Gamma (silicon), complex ones (silicon at another
@@ -36,9 +37,15 @@ BOHR = 0.529177210903
 
 def cases():
     si = read_upf(espresso.pseudo("Si_std.upf"))
+    c = read_upf(espresso.pseudo("C_std.upf"))
     fe = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
-    h, b = 5.431 / 2 / BOHR, 2.87 / 2 / BOHR
+    h, b, s = 5.431 / 2 / BOHR, 2.87 / 2 / BOHR, 4.36 / 2 / BOHR
     return {
+        "the dielectric response of silicon carbide": dict(
+            cell=[[0, s, s], [s, 0, s], [s, s, 0]], positions=[[0, 0, 0], [0.26, 0.23, 0.255]], kinds=[0, 1],
+            pseudos=[si, c], cutoff=12.0, kgrid=(2, 2, 2), offset=(0.5, 0.5, 0.5), bands=8, dielectric=True,
+            stress=False,
+        ),
         "silicon": dict(
             cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]], kinds=[0, 0],
             pseudos=[si], cutoff=10.0, kgrid=(2, 2, 2), functional="pbe_pw",
@@ -126,12 +133,45 @@ def run(case, comm=None):
         "magnetization",
         "iterations",
     )
-    return {k: np.asarray(r[k]).tolist() for k in keys}
+    if "dielectric" in r:
+        keys += ("dielectric", "born_charges")
+    return {k: np.asarray(r[k]).tolist() for k in keys if k in r}
+
+
+def electronic(comm=None):
+    """ElectronicStructure.dielectric of silicon carbide through the
+    calculator, and what the bands at other k-points say with comm."""
+    import mdapy
+    from mdapy.calculators import DFT
+    from mdapy.errors import InvalidParameter
+    from mdapy.properties.electronic import electronic_structure
+
+    cell = 0.5 * 4.36 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+    system = mdapy.System(np.array([[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]]) @ cell,
+                          mdapy.Box(cell), elements=["Si", "C"])  # fmt: skip
+    files = {"Si": espresso.pseudo("Si_std.upf"), "C": espresso.pseudo("C_std.upf")}
+    dft = DFT(12 * 27.211386245988, kpoints=(2, 2, 2), smearing="fixed",
+              pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
+    structure = electronic_structure(system, dft)
+    response = structure.dielectric(2)
+    out = {"dielectric": response.epsilon.tolist(),
+           "born_charges": response.born_charges.tolist(),
+           "density": float(np.abs(structure.density().values).sum())}  # fmt: skip
+    try:
+        structure.energies([0.0, 0.0, 0.0])
+    except InvalidParameter as error:
+        out["refused"] = str(error)
+    return out
 
 
 if __name__ == "__main__":  # under mpirun: the results of rank 0
     from mpi4py import MPI
 
+    if sys.argv[2] == "electronic":
+        out = electronic(MPI.COMM_WORLD)
+        if MPI.COMM_WORLD.Get_rank() == 0:
+            Path(sys.argv[1]).write_text(json.dumps(out))
+        sys.exit(0)
     if sys.argv[2] == "groups-host":
         scf._GROUP_TRANSPORT = "host"
     every = groups() if sys.argv[2].startswith("groups") else cases()
@@ -182,10 +222,36 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
             ("eigenvalues", 1e-9),
             ("forces", 1e-9),
             ("strain_derivative", 1e-9),
+            ("dielectric", 1e-9),
+            ("born_charges", 1e-9),
         ]:
+            if key not in one:
+                continue
             np.testing.assert_allclose(
                 many[key], one[key], rtol=0, atol=tolerance, err_msg=f"{name} {key}"
             )
         assert many["magnetization"] == pytest.approx(one["magnetization"], abs=1e-9), (
             name
         )
+
+
+def test_the_dielectric_response_of_the_electronic_structure(tmp_path):
+    """ElectronicStructure.dielectric with a DFT of three processes, three
+    pools of the eight wave vectors of its mesh, against one process; the
+    bands at other k-points refused."""
+    mpirun = shutil.which("mpirun")
+    if mpirun is None:
+        pytest.skip("no mpirun")
+    pytest.importorskip("mpi4py")
+    out = tmp_path / "electronic.json"
+    tests = str(Path(__file__).resolve().parents[1])
+    env = {**os.environ,
+           "PYTHONPATH": os.pathsep.join(filter(None, [tests, os.environ.get("PYTHONPATH")]))}  # fmt: skip
+    subprocess.run([mpirun, "-np", "3", "--oversubscribe", sys.executable, __file__, str(out), "electronic"],
+                   env=env, check=True, timeout=1800)  # fmt: skip
+    many, one = json.loads(out.read_text()), electronic()
+    for key in ("dielectric", "born_charges"):
+        np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-9, err_msg=key)
+    assert many["density"] == pytest.approx(one["density"], rel=1e-10)
+    assert "refused" not in one
+    assert "run in one process, not yet with comm" in many["refused"]

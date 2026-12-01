@@ -278,11 +278,8 @@ def test_the_mesh_and_the_failures(monkeypatch):
         m.setattr(dft, "_dielectric", record)
         response = structure.dielectric()
     lengths = np.linalg.norm(2 * math.pi * np.linalg.inv(cell * BOHR).T, axis=1)
-    assert (
-        response.mesh.tolist()
-        == np.ceil(lengths / 0.25).astype(int).tolist()
-        == seen[0].tolist()
-    )
+    count = int(np.ceil(lengths.max() / 0.25))  # the same along the three vectors
+    assert response.mesh.tolist() == [count] * 3 == seen[0].tolist()
     assert not response.epsilon.flags.writeable
 
     def failing(**result):

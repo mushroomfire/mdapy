@@ -11954,6 +11954,14 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT</code> with noncollinear spin: <code>magmoms</code> of vectors, (N, 3) or by element, make the bands
+  spinors of one electron each and the magnetization a vector field; exchange and
+  correlation along the local magnetization as Quantum ESPRESSO's (with PBE, |m| signed along
+  first moments that all start parallel); <code>last["magnetization"]</code> a vector and
+  <code>last["magnetic_moments"]</code> (N, 3). Moments tilted together give the collinear energy to
+  1e-13 hartree, forces and stress; against <code>pw.x</code> with <code>noncolin</code>, tilted iron and a
+  triangle of chromium at 120 degrees; forces and stress against differences of the energy.
+  Norm-conserving pseudopotentials only, without symmetry, for now.</li>
 <li><code>ElectronicStructure.thermal(temperatures)</code>: the free energy, energy, entropy and heat
   capacity of the electrons excited across the Fermi level, per atom, with their chemical
   potential, at the density of states of the self-consistent field by the linear

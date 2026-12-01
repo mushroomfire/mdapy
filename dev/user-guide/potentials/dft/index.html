@@ -6109,6 +6109,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#noncollinear-magnetism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Noncollinear magnetism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11370,6 +11381,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#noncollinear-magnetism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Noncollinear magnetism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11518,10 +11540,10 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>magmoms</code></td>
-<td>mapping or (N,) float64</td>
+<td>mapping or (N,) float64 or (N, 3) float64</td>
 <td><code>None</code></td>
 <td>Bohr magneton</td>
-<td>the first magnetic moments, by element or one per atom; with them the spins are collinear, and the magnetization stays theirs for the first steps, while the density settles (<a href="#the-first-moments-and-the-magnetic-state">below</a>)</td>
+<td>the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear (<a href="#noncollinear-magnetism">below</a>); the magnetization stays theirs for the first steps, while the density settles (<a href="#the-first-moments-and-the-magnetic-state">below</a>)</td>
 </tr>
 <tr>
 <td><code>hubbard</code></td>
@@ -11718,7 +11740,7 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>constrain_moments</code> <code>magnetic_moments</code> those of the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å, their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code> ((N,) float64 eV per Bohr magneton) and <code>constraint_steps</code> (<a href="#moments-held-by-a-constraint">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
+<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin; noncollinear, <code>magnetization</code> a (3,) float64 vector), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>constrain_moments</code> <code>magnetic_moments</code> those of the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å, their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code> ((N,) float64 eV per Bohr magneton) and <code>constraint_steps</code> (<a href="#moments-held-by-a-constraint">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
 </tr>
 <tr>
 <td><code>log</code>, <code>start</code></td>
@@ -12458,6 +12480,40 @@ the forces are on the atoms. The forces and the virial hold the terms of the sph
 they move with the atoms and strain with the cell. Along a relaxation or molecular
 dynamics give <code>moment_radius</code>: the default radius follows the shortest distance, and
 the forces do not count its change.</p>
+<h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
+<p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
+and a spin-down part and holds one electron, and the magnetization is a vector field
+that turns from point to point, as in the spirals, the triangular and the canted orders of
+frustrated magnets:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># three atoms of a triangular lattice, their moments at 120 degrees in the plane</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="p">)</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
+</code></pre></div>
+<p>A number among vectors in a mapping by element stands along z. Without spin-orbit coupling
+the energy does not depend on the direction of the magnetization as a whole, only on the
+angles between its parts: moments that all start parallel to one direction give the energy,
+the forces, the stress and the levels of the collinear computation, the magnetization along
+that direction. Exchange and correlation take the densities of spin up and down along the
+local magnetization, (n ± |<strong>m</strong>|)/2, as Quantum ESPRESSO does; with PBE, |<strong>m</strong>| takes the
+sign of <strong>m</strong> along the first moments when they all start parallel (Quantum ESPRESSO's
+<code>lsign</code>), so that a magnetization that changes sign keeps the collinear energy. The first
+bands start up and down along that direction (along z otherwise), the first moments are held
+as for collinear spins, and the k-points are those of the whole mesh: time reversal turns
+the moments over. A state the field reaches only by turning moments, as two moments started
+at an angle that is not a stationary one, converges slowly: the angle relaxes over the steps.</p>
+<p>For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
+precision, and none of DFT+U, <code>constrain_moments</code>, <code>hirshfeld</code>, <code>bader</code> or <code>start</code>; the
+<a href="../../properties/electronic-structure/">electronic structure</a> takes collinear spins.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Its <a href="../../../performance/dft/">speed against Quantum ESPRESSO</a> on GPUs and processors is on
 its own page. The <a href="../dft-verification/">verification</a> adds the equations of state of 72 elements against
@@ -12546,6 +12602,19 @@ where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the de
 by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
 1e-7 hartree. With <code>"exact"</code>, the derivative of the energy by the value of a moment agrees
 with −μ to 2e-5 eV per Bohr magneton.</p>
+<p>With noncollinear spin, against <code>pw.x</code> with <code>noncolin</code>: iron tilted 40 degrees from z
+agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr
+magneton (without spin-orbit <code>pw.x</code> lets its direction drift by 1e-4; MDAPY keeps it),
+and gives the collinear energy to 1e-13 hartree with LDA and with PBE. Three atoms of
+chromium on a triangular lattice with their moments at 120 degrees, breathing so that the
+forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
+hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
+2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
+cells to 2e-6 hartree. With PBE and moments that do not start parallel, |<strong>m</strong>| has no sign
+and its gradient a kink where the magnetization vanishes between the atoms: the field
+converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
+stall above tight tolerances, in <code>pw.x</code> as in MDAPY (the same triangle at 20 hartree:
+<code>pw.x</code> stalls at 5e-8 Ry after 67 steps).</p>
 <p>What differs is Quantum ESPRESSO's own:</p>
 <ul>
 <li>Its Ewald sum is converged to about 1e-7 Ry.</li>

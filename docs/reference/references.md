@@ -860,6 +860,12 @@ potentials for multicomponent systems, *Phys. Rev. B* **39**, 5566 (1989).
 [doi:10.1103/PhysRevB.39.5566](https://doi.org/10.1103/PhysRevB.39.5566)
 { #tersoff1989 }
 
+**Theurich and Hill (2001).** G. Theurich and N. A. Hill, Self-consistent treatment of
+spin-orbit coupling in solids using relativistic fully separable ab initio
+pseudopotentials, *Phys. Rev. B* **64**, 073106 (2001).
+[doi:10.1103/PhysRevB.64.073106](https://doi.org/10.1103/PhysRevB.64.073106)
+{ #theurich2001 }
+
 **Thompson et al. (2022).** A. P. Thompson et al., LAMMPS - a flexible
 simulation tool for particle-based materials modeling at the atomic, meso,
 and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).

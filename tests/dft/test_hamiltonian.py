@@ -14,7 +14,13 @@ import numpy as np
 import pytest
 
 from dft import gpu
-from dft.hamiltonians import reference, setup, spinor_reference, ylm
+from dft.hamiltonians import (
+    reference,
+    setup,
+    spin_orbit_reference,
+    spinor_reference,
+    ylm,
+)
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -44,6 +50,19 @@ def test_against_the_matrix_of_numpy(k):
     psi = rng.normal(size=(4, len(matrix))) + 1j * rng.normal(size=(4, len(matrix)))
     np.testing.assert_allclose(h.apply(psi), psi @ matrix.T, rtol=1e-10, atol=1e-10)
     np.testing.assert_allclose(h.diagonal, np.diag(matrix).real, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("k", [[0, 0, 0], [0.125, -0.25, 0.375]])
+def test_spin_orbit_against_the_matrix_of_numpy(k):
+    """Spinors with spin-orbit: D on both spins together, beta D_so beta^H."""
+    h, a, grid, table, dij, positions, v = setup(k, spinor=True, spin_orbit=True)
+    _, matrix = spin_orbit_reference(h, a, grid, table, dij, positions, v, k)
+    n = len(h.miller)
+    assert np.abs(matrix[:n, n:]).max() > 0
+    rng = np.random.default_rng(2)
+    psi = rng.normal(size=(4, len(matrix))) + 1j * rng.normal(size=(4, len(matrix)))
+    np.testing.assert_allclose(h.apply(psi), psi @ matrix.T, rtol=1e-10, atol=1e-10)
+    np.testing.assert_allclose(matrix, matrix.conj().T, atol=1e-12)
 
 
 @pytest.mark.parametrize("k", [[0, 0, 0], [0.125, -0.25, 0.375]])

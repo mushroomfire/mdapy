@@ -96,7 +96,8 @@ const Complex* as_device(const std::complex<double>* p) { return reinterpret_cas
 
 // orbitals, when given: (tables (orbitals, points), angular) of each species
 std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list angular, nb::list dij, double dq,
-                                                     nb::object orbitals = nb::none()) {
+                                                     nb::object orbitals = nb::none(),
+                                                     nb::object spin_orbit = nb::none()) {
     if (nb::len(angular) != nb::len(tables) || nb::len(dij) != nb::len(tables))
         throw std::invalid_argument("tables, angular and dij of every species");
     nb::list chi;
@@ -121,6 +122,22 @@ std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list 
                 throw std::invalid_argument("the orbitals take the points of the projectors");
             sp.orbital_tables.assign(ot.data(), ot.data() + ot.size());
             sp.orbital_angular = nb::cast<std::vector<int>>(o[1]);
+        }
+        if (!spin_orbit.is_none()) {  // of each species None or D on spinors, (2 w, 2 w) complex
+            nb::list so = nb::cast<nb::list>(spin_orbit);
+            if (nb::len(so) != nb::len(tables)) throw std::invalid_argument("spin_orbit of every species");
+            if (!so[s].is_none()) {
+                auto m = nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(
+                    so[s]);
+                const std::size_t w2 = m.shape(0);
+                if (m.shape(1) != w2) throw std::invalid_argument("D on spinors is square");
+                sp.spin_orbit.resize(2 * w2 * w2);
+                for (std::size_t r = 0; r < w2; ++r)
+                    for (std::size_t c = 0; c < w2; ++c) {  // by columns
+                        sp.spin_orbit[2 * (c * w2 + r)] = m(r, c).real();
+                        sp.spin_orbit[2 * (c * w2 + r) + 1] = m(r, c).imag();
+                    }
+            }
         }
         kinds.push_back(std::move(sp));
     }
@@ -681,9 +698,9 @@ NB_MODULE(_dft, m) {
         .def("__init__",
              [](mdapy::dft::Hamiltonian* self, Matrix a, std::array<int, 3> grid, double cutoff,
                 nb::list tables, nb::list angular, nb::list dij, double dq, Rows positions,
-                Kinds species, bool gamma, const std::string& kernels, bool spinor) {
+                Kinds species, bool gamma, const std::string& kernels, bool spinor, nb::object spin_orbit) {
                  new (self) mdapy::dft::Hamiltonian(lattice_of(a), grid_of(grid), cutoff,
-                                                    species_of(tables, angular, dij, dq),
+                                                    species_of(tables, angular, dij, dq, nb::none(), spin_orbit),
                                                     atoms_of(positions, species), nullptr,
                                                     mdapy::dft::kernels_of(kernels));
                  self->set_gamma(gamma);
@@ -691,7 +708,7 @@ NB_MODULE(_dft, m) {
              },
              nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
              nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("gamma") = false,
-             nb::arg("kernels") = "mdapy", nb::arg("spinor") = false)
+             nb::arg("kernels") = "mdapy", nb::arg("spinor") = false, nb::arg("spin_orbit").none() = nb::none())
         .def_prop_ro("spinor", &mdapy::dft::Hamiltonian::spinor)
         .def_prop_ro("rows", &mdapy::dft::Hamiltonian::rows)
         // the four functions V, Bx, By, Bz of spinors, (4, n1, n2, n3)
@@ -943,7 +960,7 @@ NB_MODULE(_dft, m) {
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
-           double dielectric_tolerance) {
+           double dielectric_tolerance, nb::object spin_orbit, bool magnetization) {
             mdapy::dft::ScfInput in;
             if (!exchange_occupations.is_none()) {  // of a hybrid, (sets, k-points, bands)
                 const auto f = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(exchange_occupations);
@@ -1060,7 +1077,7 @@ NB_MODULE(_dft, m) {
             in.grid = grid_of(grid);
             in.cutoff = cutoff;
             in.density_cutoff = density_cutoff;
-            in.species = species_of(tables, angular, dij, dq, orbitals);
+            in.species = species_of(tables, angular, dij, dq, orbitals, spin_orbit);
             in.atoms = atoms_of(positions, species);
             if (kpoints.shape(1) != 3 || weights.shape(0) != kpoints.shape(0))
                 throw std::invalid_argument("k-points (K, 3) and weights (K,)");
@@ -1191,6 +1208,7 @@ NB_MODULE(_dft, m) {
             opt.kinetic = kinetic;
             opt.exchange_each_step = exchange_each_step;
             opt.dielectric = dielectric;
+            opt.magnetization = magnetization;
             opt.dielectric_tolerance = dielectric_tolerance;
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;
@@ -1367,7 +1385,8 @@ NB_MODULE(_dft, m) {
         nb::arg("group").none() = nb::none(), nb::arg("start_tau").none() = nb::none(),
         nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
         nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
-        nb::arg("dielectric_tolerance") = 1e-10);
+        nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
+        nb::arg("magnetization") = true);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

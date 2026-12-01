@@ -66,6 +66,20 @@ def test_norm_conserving(tmp_path, core):
     assert radial.simpson(pp.atom, pp.rab) == pytest.approx(VALENCE, abs=1e-8)
 
 
+def test_spin_orbit(tmp_path):
+    """A fully relativistic file: the j of each projector and orbital."""
+    path = upf_files.write(tmp_path / "X.upf", "NC")
+    plain = read_upf(path)
+    path.write_text(relativistic(path.read_text(encoding="utf-8")))
+    pp = read_upf(path)
+    assert pp.spin_orbit and not plain.spin_orbit
+    assert [p.total_angular for p in pp.projectors] == [0.5, 0.5, 1.5, 2.5]
+    assert [o.total_angular for o in pp.orbitals] == [
+        o.angular + 0.5 for o in pp.orbitals
+    ]
+    np.testing.assert_array_equal(pp.dij, plain.dij)
+
+
 def test_ultrasoft(tmp_path):
     path = upf_files.write(tmp_path / "X.upf", "US")
     pp = read_upf(path)
@@ -169,6 +183,24 @@ def replace(old, new):
     return change
 
 
+def relativistic(text, betas=None):
+    """The file made fully relativistic: has_so and a PP_SPIN_ORB with the j
+    of each projector (l + 1/2, and l - 1/2 for the second of an l) and of
+    each orbital (l + 1/2), the first betas of them."""
+    text = text.replace('has_so="F"', 'has_so="T"', 1)
+    seen, lines = set(), []
+    for i, ell in enumerate(ANGULAR[:betas]):
+        j = ell - 0.5 if ell in seen and ell > 0 else ell + 0.5
+        seen.add(ell)
+        lines.append(f'<PP_RELBETA.{i + 1} index="{i + 1}" lll="{ell}" jjj="{j}"/>')
+    for k, ell in enumerate(re.findall(r'<PP_CHI\.\d+[^>]*\bl="(\d+)"', text)):
+        lines.append(
+            f'<PP_RELWFC.{k + 1} index="{k + 1}" lchi="{ell}" jchi="{int(ell) + 0.5}" nn="1"/>'
+        )
+    block = "<PP_SPIN_ORB>\n" + "\n".join(lines) + "\n</PP_SPIN_ORB>\n"
+    return text.replace("</PP_PSWFC>", "</PP_PSWFC>\n" + block, 1)
+
+
 def shorten(tag):
     """A change of a file: the element tag holding its first values only."""
     return lambda text: re.sub(rf"(<{tag}\b[^>]*>\s*\S+ \S+ \S+ \S+).*?(</{tag}>)", r"\1\n\2",
@@ -179,7 +211,9 @@ V2 = [
     ("NC", replace('<UPF version="2.0.1">', "<UPF>"), "not a UPF file of version 1 or 2"),
     ("NC", lambda t: re.sub(r"<PP_HEADER.*?/>", "", t, flags=re.S), "no PP_HEADER"),
     ("NC", replace('pseudo_type="NC"', 'pseudo_type="1/r"'), "norm-conserving, ultrasoft and PAW"),
-    ("NC", replace('has_so="F"', 'has_so=".TRUE."'), "spin-orbit"),
+    ("NC", replace('has_so="F"', 'has_so=".TRUE."'), "a spin-orbit file without PP_SPIN_ORB"),
+    ("NC", lambda t: relativistic(t, betas=1), "1 of 4 PP_RELBETA"),
+    ("US", replace('has_so="F"', 'has_so="T"'), "spin-orbit ultrasoft and PAW"),
     ("NC", drop("PP_RAB"), "no PP_RAB"),
     ("NC", shorten("PP_LOCAL"), "PP_LOCAL holds 4 of 801 values"),
     ("NC", replace('number_of_proj="4"', 'number_of_proj="5"'), "4 of 5 projectors"),

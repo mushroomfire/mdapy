@@ -1233,6 +1233,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (ultrasoft || hubbard)
                 for (auto& b : becsum) sum(b.data(), b.size());
         }
+        if (nc && !options.magnetization) {  // held at zero: the charge alone
+            double* target = two_grids ? rho_s.data() : rho_out.data();
+            const std::size_t at = two_grids ? points_s : points;
+            check_cuda(cudaMemset(target + at, 0, 3 * at * sizeof(double)), "no magnetization");
+        }
         if (hubbard) {
             // the occupations of the orbitals, symmetric; on a cold start the
             // first output ones are taken as input, as Quantum ESPRESSO does

@@ -27,22 +27,26 @@ _ATTRIBUTE = re.compile(r'([\w.]+)\s*=\s*"([^"]*)"')
 class Projector:
     """A projector: its angular momentum, r beta(r) on the radial mesh, zero
     beyond its cutoff, and the points of the mesh up to that cutoff (the
-    cutoff_radius_index of the file)."""
+    cutoff_radius_index of the file); of a fully relativistic
+    pseudopotential its total angular momentum j, l - 1/2 or l + 1/2."""
 
     angular: int
     r_beta: np.ndarray
     cutoff_index: int
+    total_angular: float | None = None
 
 
 @dataclass(frozen=True)
 class Orbital:
     """A pseudo-orbital of the free atom: its label, angular momentum,
-    occupation and r chi(r)."""
+    occupation and r chi(r); of a fully relativistic pseudopotential its
+    total angular momentum j."""
 
     label: str
     angular: int
     occupation: float
     r_chi: np.ndarray
+    total_angular: float | None = None
 
 
 @dataclass(frozen=True)
@@ -147,6 +151,11 @@ class Pseudopotential:
         return self.q is not None
 
     @property
+    def spin_orbit(self) -> bool:
+        """Fully relativistic: projectors of each j apart."""
+        return any(p.total_angular is not None for p in self.projectors)
+
+    @property
     def kkbeta(self) -> int:
         """The points of the mesh that the projectors and the augmentation
         charges are integrated over: the largest cutoff of the projectors, for
@@ -211,9 +220,10 @@ def read_upf(path: str | Path) -> Pseudopotential:
     Raises
     ------
     InvalidParameter
-        For a file of another kind (spin-orbit), augmentation charges of
-        version 2 without their angular momenta or pseudized inside rinner,
-        or one that misses a part the pseudopotential needs.
+        For a file of another kind (spin-orbit and ultrasoft or PAW),
+        augmentation charges of version 2 without their angular momenta or
+        pseudized inside rinner, or one that misses a part the
+        pseudopotential needs.
     """
     path = Path(path)
     raw = path.read_bytes()
@@ -234,9 +244,11 @@ def read_upf(path: str | Path) -> Pseudopotential:
             f"{path.name}: only norm-conserving, ultrasoft and PAW pseudopotentials "
             f"are supported, not {kind or 'this kind'}"
         )
-    if _flag(head.get("has_so", "F")):
+    relativistic = _flag(head.get("has_so", "F"))
+    if relativistic and ultrasoft:
         raise InvalidParameter(
-            f"{path.name}: spin-orbit pseudopotentials are not supported"
+            f"{path.name}: spin-orbit ultrasoft and PAW pseudopotentials are not "
+            "supported"
         )
     mesh = int(head["mesh_size"])
 
@@ -263,6 +275,27 @@ def read_upf(path: str | Path) -> Pseudopotential:
     count = int(head.get("number_of_proj", len(projectors)))
     if len(projectors) != count:
         raise InvalidParameter(f"{path.name}: {len(projectors)} of {count} projectors")
+    j_beta, j_chi = {}, {}
+    if relativistic:  # the total angular momenta of PP_SPIN_ORB
+        found = _block(text, "PP_SPIN_ORB")
+        if found is None:
+            raise InvalidParameter(
+                f"{path.name}: a spin-orbit file without PP_SPIN_ORB"
+            )
+        for tag, key, out in (
+            ("PP_RELBETA", "jjj", j_beta),
+            ("PP_RELWFC", "jchi", j_chi),
+        ):
+            for m in re.finditer(rf"<{tag}\.(\d+)\b([^>]*?)/?>", found[1]):
+                out[int(m.group(1)) - 1] = _float(
+                    dict(_ATTRIBUTE.findall(m.group(2)))[key]
+                )
+        if len(j_beta) != count:
+            raise InvalidParameter(f"{path.name}: {len(j_beta)} of {count} PP_RELBETA")
+        projectors = tuple(
+            Projector(p.angular, p.r_beta, p.cutoff_index, j_beta[i])
+            for i, p in enumerate(projectors)
+        )
     dij = np.zeros((count, count))
     if count:
         found = _block(text, "PP_DIJ")
@@ -274,8 +307,8 @@ def read_upf(path: str | Path) -> Pseudopotential:
     core = radial("PP_NLCC") if _flag(head.get("core_correction", "F")) else None
     orbitals = tuple(
         Orbital(attributes.get("label", ""), int(attributes["l"]),
-                _float(attributes.get("occupation", "0")), _numbers(body)[:mesh])
-        for attributes, body in _indexed(text, "PP_CHI")
+                _float(attributes.get("occupation", "0")), _numbers(body)[:mesh], j_chi.get(i))
+        for i, (attributes, body) in enumerate(_indexed(text, "PP_CHI"))
     )  # fmt: skip
     q = augmentation = None
     if ultrasoft:

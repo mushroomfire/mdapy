@@ -76,6 +76,7 @@ an error that says what to install.
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([below](#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([below](#the-first-moments-and-the-magnetic-state)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
+| `spin_orbit` | bool | `False` | | spin-orbit coupling on spinors, with fully relativistic pseudopotentials ([below](#spin-orbit-coupling)) |
 | `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"`, `"r2scan"` ([below](#the-r2scan-meta-gga)) or `"hse"` ([below](#the-hse06-hybrid)) |
 | `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it |
 | `max_iterations` | int32 | 100 | | the steps of the self-consistent field before it fails |
@@ -844,6 +845,38 @@ For now, noncollinear spins take norm-conserving pseudopotentials only, no symme
 precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`; the
 [electronic structure](../properties/electronic-structure.md) takes collinear spins.
 
+## Spin-orbit coupling
+
+`spin_orbit=True` couples the spin of the electrons to their motion around the nuclei, which
+splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d
+of gold and tungsten, and ties the direction of a magnetization to the crystal. The bands are
+spinors, as for noncollinear spins, and the pseudopotentials are fully relativistic: each
+projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo's FR sets.
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(800.0, kpoints=(8, 8, 8), spin_orbit=True, pseudopotentials="pd-fr")
+result = dft.compute(gold, ("energy", "forces", "virial"))  # no magnetization
+
+dft = DFT(1200.0, kpoints=(12, 12, 12), spin_orbit=True,
+          magmoms=[[0.0, 0.0, 2.5]], pseudopotentials="pd-fr")  # fmt: skip
+dft.compute(iron)  # magnetized along z; along x gives another energy
+```
+
+The projectors of l and j act through the states of total angular momentum j, as in
+Quantum ESPRESSO ([Theurich and Hill 2001](../../reference/references.md#theurich2001)):
+D_ij of the file times the projector on those states, on both spins at once. Without
+`magmoms` the magnetization is held at zero, the charge density alone, as Quantum ESPRESSO's
+`domag = .false.`: a nonmagnetic crystal, its levels in Kramers pairs. With them, numbers
+along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
+direction now changes the energy: the difference between two directions is the energy of
+magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
+Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
+on both spins; fully relativistic ones need `spin_orbit=True`. Spin-orbit takes what
+noncollinear spins take, for now.
+
 ## How the results compare with Quantum ESPRESSO
 
 Its [speed against Quantum ESPRESSO](../../performance/dft.md) on GPUs and processors is on
@@ -926,6 +959,18 @@ converges more slowly, and at higher cutoffs, which resolve the kinks, its resid
 stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
 `pw.x` stalls at 5e-8 Ry after 67 steps).
 
+With spin-orbit, against `pw.x` with `lspinorb` and PseudoDojo's FR pseudopotentials: two
+atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to
+2e-8 hartree, in the forces to 3e-7 hartree/bohr, in the stress to 1e-8 hartree/bohr³ and in
+the eigenvalues to 1e-7 hartree, every level twice. Tetragonal iron (c/a 1.1, LDA) magnetized along z and
+along x agrees in the energy to 3e-8 hartree and in the magnetization to 1e-6 Bohr
+magneton, its size changing with the direction (2.7421 and 2.7459), and in the energy of
+magnetic anisotropy, 5.4e-5 hartree, to 3e-11; with PBE the magnetized energies part by
+9e-7 hartree, from the rounded constant of Quantum ESPRESSO's spin-polarized PBE (below).
+The forces of gold
+and strain derivative agree with central differences of the energy to 2e-7. Scalar-relativistic
+pseudopotentials with spin-orbit give the field without spin to 1e-9 hartree.
+
 What differs is Quantum ESPRESSO's own:
 
 - Its Ewald sum is converged to about 1e-7 Ry.
@@ -973,6 +1018,7 @@ forces with them before their mean is taken out to 1e-9 hartree/bohr.
     [Furness et al. 2020](../../reference/references.md#furness2020), and for HSE06
     [Heyd et al. 2003](../../reference/references.md#heyd2003) and
     [Lin 2016](../../reference/references.md#lin2016)); the methods:
+    [Theurich and Hill (2001)](../../reference/references.md#theurich2001) for spin-orbit,
     [Davidson (1975)](../../reference/references.md#davidson1975),
     [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996),
     [Kerker (1981)](../../reference/references.md#kerker1981),

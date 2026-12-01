@@ -218,6 +218,10 @@ struct ScfOptions {
     // process, without symmetry
     bool dielectric = false;
     double dielectric_tolerance = 1e-10;
+    // of noncollinear spinors: false holds the magnetization at zero (the
+    // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
+    // spin-orbit without magnetism
+    bool magnetization = true;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;

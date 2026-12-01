@@ -87,13 +87,16 @@ public:
     void share_host(double* host, std::size_t count) const;
 
     // m columns of the rows of this rank, (rows(n), m) on the device, to the
-    // whole columns of this rank, (n, columns of this rank of m)
-    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole) const;
+    // whole columns of this rank, (n, columns of this rank of m). Of
+    // components c, the spinors (2), a column of the rows of a rank is c
+    // blocks of its rows of each component, (c rows(n), m), and a whole
+    // column c blocks of n, (c n, columns of this rank).
+    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components = 1) const;
     // and back: the rows of this rank of the whole columns of every rank
-    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part) const;
-    // (n, count) whole on every rank from the rows of each, part (rows(n),
-    // count) on the device
-    void gather(const Complex* part, std::size_t n, int count, Complex* whole) const;
+    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components = 1) const;
+    // (c n, count) whole on every rank from the rows of each, part (c
+    // rows(n), count) on the device
+    void gather(const Complex* part, std::size_t n, int count, Complex* whole, int components = 1) const;
 
 private:
     // doubles of the host in pinned memory, kept and grown

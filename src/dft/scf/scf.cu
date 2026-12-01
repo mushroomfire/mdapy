@@ -674,7 +674,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (group.shared()) {
                 DeviceArray<Complex> whole;
                 whole.upload(start.data(), start.size());
-                keep_rows(psi[s * nk + k], whole.data(), h.rows(), bands);
+                // of a spinor the rows of this process of each component
+                keep_rows(psi[s * nk + k], whole.data(), h.plane_waves(), (nc ? 2 : 1) * bands);
             } else {
                 psi[s * nk + k].upload(start.data(), start.size());
             }
@@ -688,13 +689,22 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of this pool: the bands of every pool on the grid, each pool's own
     // rows summed into the zero rows of the others
     auto exchange_slot = [&](std::size_t s, std::size_t k) { return static_cast<int>(input.gamma ? s : s * nk + k); };
+    // of a band group, the bands of a pair whole on every process of it, after
+    // set_k of its k-point
+    DeviceArray<Complex> gathered;
+    auto whole_bands = [&](std::size_t pair) -> const Complex* {
+        if (!group.shared()) return psi[pair].data();
+        gathered.resize(h.rows() * bands);
+        group.gather(psi[pair].data(), h.rows(), nb, gathered.data());
+        return gathered.data();
+    };
     auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain) {
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
             if (input.gamma) {
                 if (!mine(s, 0)) continue;  // the spin of another pool
                 h.set_k(input.kpoints[0]);
-                total += h.set_exchange(psi[s].data(), nb, occupations + s * bands, xc::kHseFraction,
+                total += h.set_exchange(whole_bands(s), nb, occupations + s * bands, xc::kHseFraction,
                                         xc::kHseScreening, input.density_cutoff, static_cast<int>(s), strain);
                 continue;
             }
@@ -705,7 +715,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 h.set_k(input.kpoints[k]);
                 for (std::size_t b = 0; b < bands; ++b)
                     held[b] = input.weights[k] * occupations[(s * nk + k) * bands + b];
-                const Complex* of_k = psi[s * nk + k].data();
+                const Complex* of_k = mine(s, k) ? whole_bands(s * nk + k) : nullptr;
                 if (!mine(s, k)) {
                     none.resize(h.plane_waves() * bands);
                     none.zero();
@@ -720,7 +730,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 h.set_k(input.kpoints[k]);
                 std::array<double, 6> t{};
                 total += input.weights[k] *
-                         h.set_exchange_k(psi[s * nk + k].data(), nb, occupations + (s * nk + k) * bands, set,
+                         h.set_exchange_k(whole_bands(s * nk + k), nb, occupations + (s * nk + k) * bands, set,
                                           xc::kHseFraction, xc::kHseScreening, input.density_cutoff,
                                           exchange_slot(s, k), strain != nullptr ? &t : nullptr);
                 if (strain != nullptr)
@@ -733,9 +743,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the exact exchange of the bands the run starts from, as
     // the last run occupied them, compressed and fixed through the run
     if (hybrid) {
-        if (nc || group.shared())
-            throw std::invalid_argument("a hybrid functional takes bands of one component, a pool of processes "
-                                        "at most for each, for now");
+        if (nc) throw std::invalid_argument("a hybrid functional takes bands of one component, for now");
         if (ultrasoft || hubbard || options.adaptive_damping)
             throw std::invalid_argument("a hybrid functional takes norm-conserving pseudopotentials, no DFT+U and "
                                         "no adaptive damping yet");
@@ -868,7 +876,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // linearly dependent
     auto start_atomic = [&](std::size_t row) {
         // the plane waves, and the rows of this process of a band group
-        const std::size_t n = h.rows(), held_rows = group.rows(n);
+        const std::size_t n = h.rows(), held_rows = (nc ? 2 : 1) * group.rows(h.plane_waves());
         // of spinors each orbital up and down: (phi, 0) and (0, phi)
         const int m = (nc ? 2 : 1) * h.atomic_functions(), total = std::max(m, nb);
         if (m > 2 * nb || static_cast<std::size_t>(total) > n) return;
@@ -876,7 +884,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (nc) {  // each orbital up and down along the axis of the first moments
             const std::size_t half = h.plane_waves(), a = static_cast<std::size_t>(h.atomic_functions());
             DeviceArray<Complex> orbitals(half * a);
-            h.atomic(orbitals.data());
+            if (group.shared()) {  // of a band group the rows of each process, gathered
+                DeviceArray<Complex> part(std::max<std::size_t>(group.rows(half) * a, 1));
+                h.atomic(part.data());
+                group.gather(part.data(), half, static_cast<int>(a), orbitals.data());
+            } else {
+                h.atomic(orbitals.data());
+            }
             std::vector<Complex> phi(half * a);
             orbitals.download(phi.data(), phi.size());
             // the axis of the atom of each orbital, in the order of h.atomic
@@ -886,8 +900,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     for (const int l : input.species[static_cast<std::size_t>(input.atoms[i].species)].orbital_angular)
                         for (int q = 0; q < 2 * l + 1; ++q) axes.push_back(input.atom_axes[i]);
             const auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
-            check_cuda(cudaMemcpy(start.data(), both.data(), both.size() * sizeof(Complex), cudaMemcpyHostToDevice),
-                       "cudaMemcpy");
+            if (group.shared()) {  // the rows of this process of each component
+                DeviceArray<Complex> whole, rows;
+                whole.upload(both.data(), both.size());
+                keep_rows(rows, whole.data(), half, 2 * static_cast<std::size_t>(m));
+                check_cuda(cudaMemcpy(start.data(), rows.data(), held_rows * static_cast<std::size_t>(m) * sizeof(Complex),
+                                      cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy");
+            } else {
+                check_cuda(cudaMemcpy(start.data(), both.data(), both.size() * sizeof(Complex), cudaMemcpyHostToDevice),
+                           "cudaMemcpy");
+            }
         } else {
             h.atomic(start.data());  // of a band group, the rows of this process
         }
@@ -1143,7 +1166,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                           eigenvalues.begin() + static_cast<std::ptrdiff_t>((s * nk + k) * bands));
                 if (group.shared()) {  // the share of whole columns of this process
                     shares[s * nk + k].resize(h.rows() * static_cast<std::size_t>(share_count));
-                    group.to_columns(psi[s * nk + k].data(), h.rows(), nb, shares[s * nk + k].data());
+                    group.to_columns(psi[s * nk + k].data(), h.plane_waves(), nb, shares[s * nk + k].data(),
+                                     nc ? 2 : 1);
                 }
             }
         }
@@ -1266,8 +1290,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (ultrasoft || hubbard) h.add_becsum_device(psi[s * nk + k].data(), nb, w.data(), becsum_d[s].data());
             }
         }
-        if (group.shared()) {  // the shares of the band group
-            group.sum(two_grids ? rho_s.data() : rho_out.data(), spins * (two_grids ? points_s : points));
+        if (group.shared()) {  // the shares of the band group, every component (of spinors n and m)
+            group.sum(two_grids ? rho_s.data() : rho_out.data(), parts * (two_grids ? points_s : points));
             if (meta) group.sum(tau_out.data(), spins * points);
         }
         if (ultrasoft || hubbard)
@@ -1951,8 +1975,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (std::size_t s = 0; s < spins; ++s) {
                     if (!mine(s, k)) continue;
                     const std::size_t n = millers[k].size();
-                    DeviceArray<Complex> whole(n * bands);
-                    group.gather(psi[s * nk + k].data(), n, nb, whole.data());
+                    DeviceArray<Complex> whole((nc ? 2 : 1) * n * bands);
+                    group.gather(psi[s * nk + k].data(), n, nb, whole.data(), nc ? 2 : 1);
                     psi[s * nk + k] = std::move(whole);
                 }
         state->millers = std::move(millers);

@@ -160,9 +160,9 @@ void Davidson::project(Hamiltonian& h, const Complex* w, int m, Complex* p) {
         h.project(w, m, p);
         return;
     }
-    h.project_part(w, m, p);
-    sum(p, static_cast<std::size_t>(h.projectors()), static_cast<std::size_t>(m),
-        static_cast<std::size_t>(h.projectors()));
+    h.project_part(w, m, p);  // of a spinor, the projections of both components
+    sum(p, static_cast<std::size_t>(h.projections()), static_cast<std::size_t>(m),
+        static_cast<std::size_t>(h.projections()));
 }
 
 void Davidson::sum(void* device, std::size_t rows, std::size_t columns, std::size_t ld) const {
@@ -360,12 +360,13 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
 DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                                const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
     MDAPY_SPAN("davidson");
-    // of a band group, the rows of this process
-    const std::size_t total = h.rows();
+    // of a band group, the rows of this process, of each component of a
+    // spinor (whose column holds the rows of the first, then of the second)
+    const std::size_t total = h.rows(), components = h.spinor() ? 2 : 1, plane = total / components;
     shared_ = group_ != nullptr && group_->shared();
-    first_row_ = shared_ ? group_->first(total) : 0;
+    first_row_ = shared_ ? group_->first(plane) : 0;
     zero_ = first_row_ == 0;
-    const int rows = static_cast<int>(shared_ ? group_->rows(total) : total);
+    const int rows = static_cast<int>(shared_ ? components * group_->rows(plane) : total);
     if (count < 1 || static_cast<std::size_t>(count) > total)
         throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
@@ -392,7 +393,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
     residual_.reserve(n * bands);
     subspace_.reserve(static_cast<std::size_t>(most) * most);
     // the diagonals of the rows of this process
-    if (shared_ != h.split() || (shared_ && (first_row_ != h.part_first() || n != h.part_rows())))
+    if (shared_ != h.split() || (shared_ && (first_row_ != h.part_first() || n != components * h.part_rows())))
         throw std::logic_error("the solver and the Hamiltonian split the plane waves alike");
     diagonal_.reserve(n);
     h.diagonal(diagonal_.data());
@@ -414,13 +415,13 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                 const std::size_t these = std::min(block, columns - c), own = group_->rows(these);
                 whole_.reserve(std::max<std::size_t>(total * own, 1));
                 hwhole_.reserve(std::max<std::size_t>(total * own, 1));
-                group_->to_columns(w + n * c, total, static_cast<int>(these), whole_.data());
+                group_->to_columns(w + n * c, plane, static_cast<int>(these), whole_.data(), static_cast<int>(components));
                 h.apply_local(whole_.data(), hwhole_.data(), static_cast<int>(own));
-                group_->to_rows(hwhole_.data(), total, static_cast<int>(these), hw + n * c);
+                group_->to_rows(hwhole_.data(), plane, static_cast<int>(these), hw + n * c, static_cast<int>(components));
             }
             Complex* pw = projection(pb, static_cast<std::size_t>(first));
             if (!general) {
-                pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projectors()) * columns, 1));
+                pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projections()) * columns, 1));
                 pw = pscratch_.data();
                 project(h, w, m, pw);
             }

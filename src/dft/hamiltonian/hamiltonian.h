@@ -161,6 +161,8 @@ public:
     // (xx yy zz yz xz xy) of the held bands is added to it: with -delta_ab of
     // half the returned sum, the derivative of the exchange energy of the
     // spin by a homogeneous strain at fixed Miller indices.
+    // Of a band group, psi the whole bands, gathered: each process makes W of
+    // a share of them, summed over the group, and xi is that of rank 0.
     double set_exchange(const Complex* psi, int count, const double* weights, double fraction, double screening,
                         double density_cutoff, int spin = 0, std::array<double, 6>* strain = nullptr);
     void use_exchange(int spin);
@@ -168,22 +170,23 @@ public:
         exchange_count_ = 0;
         spin_count_.assign(spin_count_.size(), 0);
     }
-    // Of a hybrid on k-points (complex bands of one component, one process):
-    // the bands of positive weight among count bands psi of the k-point set
-    // last, u(r) on the grid of the bands, appended to set with their weights.
+    // Of a hybrid on k-points (complex bands of one component): the bands of
+    // positive weight among count whole bands psi of the k-point set last,
+    // u(r) on the grid of the bands, appended to set with their weights.
     void add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set);
     // The exchange of the k-point set last as set_exchange, of the bands psi
     // with every band of set: for the pair of k and k', the kernel at k - k' +
     // G within the sphere of density_cutoff, pi / screening^2 where k - k' + G
     // = 0; compressed as Lin's on psi, kept in slot (use_exchange). Returns
     // sum_b w_b <psi_b|V_x|psi_b> of the weights given; strain as set_exchange,
-    // of these bands with those of set.
+    // of these bands with those of set; of a band group as set_exchange.
     double set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
                           double fraction, double screening, double density_cutoff, int slot,
                           std::array<double, 6>* strain = nullptr);
     bool hybrid() const noexcept { return exchange_count_ > 0; }
     // sum_b w_b <psi_b|V_x|psi_b> of count bands by the compressed operator,
-    // without the fraction
+    // without the fraction; of a band group, of the rows of this process of
+    // the bands, the products summed over the group
     double exchange_expectation(const Complex* psi, int count, const double* weights);
 
     // H on count bands, column-major (plane waves, count), on the device.
@@ -296,6 +299,14 @@ private:
     void apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential);
     // of a band group, bytes of doubles on the device summed over it in place
     void sum_parts(void* device, std::size_t bytes) const;
+    // of the exchange: W (count doubles on the device) of the share of each
+    // process of a band group summed over it, and the strain terms of each,
+    // own, summed and added to strain (alone, own added)
+    void gather_shares(double* wx, std::size_t count, std::array<double, 6>& own,
+                       std::array<double, 6>* strain) const;
+    // of a band group, xi (count doubles on the device) and its expectation
+    // those of rank 0 on every process
+    void share_exchange(double* xi, std::size_t count, double& expectation) const;
     void single();               // the single-precision copies, when stale
 
     Lattice lattice_;

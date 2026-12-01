@@ -12,7 +12,10 @@ the pairs: the processes of a pool share the plane waves of its bands, with
 the real bands of Gamma (silicon), complex ones (silicon at another
 k-point, aluminium of PAW with the preconditioner of the local density of
 states) and spin (iron of PAW at one k-point: two pools of two at four
-processes, a group of three at three), r2SCAN (silicon at Gamma), and a
+processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
+(silicon at Gamma and at a k-point, oxygen with spin at Gamma), spinors
+(triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
+coupling), and a
 second run of silicon from the bands of a first, kept in a state; their data passing device to device, and
 through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
@@ -71,7 +74,29 @@ def groups():
     si = read_upf(espresso.pseudo("Si_std.upf"))
     al = read_upf(espresso.pseudo("pslibrary/Al.pbe-n-kjpaw_psl.1.0.0.UPF"))
     fe = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+    o = read_upf(espresso.pseudo("O_std.upf"))
+    au = read_upf(espresso.pseudo("pd-fr/Au-sp_r.upf"))
+    c, hydrogen = (
+        read_upf(espresso.pseudo("C_std.upf")),
+        read_upf(espresso.pseudo("H_std.upf")),
+    )
+    box = np.diag([10.0, 9.5, 9.0])  # triplet CH2, two electrons more of one spin
+    carbon = np.array([5.0, 4.6, 4.4])
+    bond = [
+        1.08 / BOHR * np.array([x * np.sin(np.radians(67)), np.cos(np.radians(67)), z])
+        for x, z in ((1, 0.05), (-1, -0.03))
+    ]
+    ch2 = np.array([carbon, carbon + bond[0], carbon + bond[1]]) / np.diag(box)
     a, h, b = 5.431 / BOHR, 4.05 / 2 / BOHR, 2.87 / 2 / BOHR
+    shear = np.array([[1.0, 0.02, 0.0], [0.0, 1.0, -0.01], [0.0, 0.0, 1.0]])
+    fcc = (
+        0.5
+        * 4.08
+        / BOHR
+        * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+        @ shear
+    )
+    gold = np.vstack([fcc[0], fcc[1], 2 * fcc[2]])
     cubic = (
         np.array(
             [
@@ -110,6 +135,28 @@ def groups():
             cell=np.eye(3) * a, positions=cubic, kinds=[0] * 8, pseudos=[si], cutoff=8.0, gamma=True,
             functional="pbe_pw", then=cubic + 0.004,
         ),
+        "silicon at Gamma of HSE06": dict(
+            cell=np.eye(3) * a, positions=cubic, kinds=[0] * 8, pseudos=[si], cutoff=8.0, gamma=True,
+            functional="hse",
+        ),
+        "silicon at a k-point of HSE06": dict(
+            cell=[[0, a / 2, a / 2], [a / 2, 0, a / 2], [a / 2, a / 2, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]],
+            kinds=[0, 0], pseudos=[si], cutoff=10.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], functional="hse",
+        ),
+        "oxygen at Gamma of HSE06 with spin": dict(
+            cell=np.diag([8.5, 8.0, 8.5]), positions=[[0.3, 0.5, 0.5], [0.3 + 2.28 / 8.5, 0.52, 0.49]], kinds=[0, 0],
+            pseudos=[o], cutoff=25.0, gamma=True, functional="hse", smearing="gaussian", sigma=0.005,
+            magmoms=[1.0, 1.0], stress=False,
+        ),
+        "triplet CH2 of noncollinear spin, tilted, at one k-point": dict(
+            cell=box, positions=ch2, kinds=[0, 1, 1], pseudos=[c, hydrogen], cutoff=20.0, kpoints=[[0.25, 0.0, 0.0]],
+            weights=[1.0], smearing="gaussian", sigma=0.002, magmoms=[[1.2, 0.0, 1.6], [0, 0, 0], [0, 0, 0]],
+            energy_tolerance=1e-11, density_tolerance=1e-12,
+        ),
+        "gold with spin-orbit coupling at one k-point": dict(
+            cell=gold, positions=[[0.0, 0.0, 0.0], [0.01, -0.02, 0.51]], kinds=[0, 0], pseudos=[au], cutoff=15.0,
+            kpoints=[[0.25, 0.25, 0.25]], weights=[1.0], smearing="gaussian", sigma=0.01, spin_orbit=True,
+        ),
         "iron at one k-point": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
             cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
@@ -126,9 +173,14 @@ def run(case, comm=None):
         np.array(c.pop("positions"), dtype=float),
     )
     arguments = (c.pop("kinds"), c.pop("pseudos"), c.pop("cutoff"))
-    options = dict(
-        energy_tolerance=1e-12, density_tolerance=1e-14, symmetry=False, comm=comm, **c
-    )
+    # the tolerances of the case, if it has its own
+    options = {
+        "energy_tolerance": 1e-12,
+        "density_tolerance": 1e-14,
+        "symmetry": False,
+        "comm": comm,
+        **c,
+    }
     if then is not None:  # the second run from the bands of the first
         state = gpu.module().State()
         scf.run(cell, positions, *arguments, state=state, **options)
@@ -236,6 +288,11 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
     for name, case in every.items():
         one, many = run(case), pooled[name]
         assert many["energy"] == pytest.approx(one["energy"], abs=1e-10), name
+        # the field of HSE06 of a band group, its exchange made again every
+        # step from bands whose sums run in another order, stops within its
+        # tolerance some steps from where one process stops: the energy,
+        # variational, as close, what is first order in the bands to 1e-7
+        loose = 100.0 if which.startswith("groups") and "HSE06" in name else 1.0
         for key, tolerance in [
             ("eigenvalues", 1e-9),
             ("forces", 1e-9),
@@ -246,11 +303,15 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
             if key not in one:
                 continue
             np.testing.assert_allclose(
-                many[key], one[key], rtol=0, atol=tolerance, err_msg=f"{name} {key}"
+                many[key],
+                one[key],
+                rtol=0,
+                atol=loose * tolerance,
+                err_msg=f"{name} {key}",
             )
-        assert many["magnetization"] == pytest.approx(one["magnetization"], abs=1e-9), (
-            name
-        )
+        assert many["magnetization"] == pytest.approx(
+            one["magnetization"], abs=loose * 1e-9
+        ), name
 
 
 def test_the_electronic_structure(tmp_path):

@@ -234,121 +234,132 @@ void BandGroup::sum(void* device, std::size_t rows, std::size_t columns, std::si
     copy_2d(device, ld * bytes, host, width, width, columns, cudaMemcpyHostToDevice);
 }
 
-void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* whole) const {
+// Of components c (2, the spinors), a column of the rows of a rank is c
+// blocks of its rows of each component, and a whole column c blocks of n:
+// each component moves as the rows of one.
+void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components) const {
     MDAPY_SPAN("to_columns");
-    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n);
+    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n), c = static_cast<std::size_t>(components);
     if (size_ == 1) {
         if (n * columns > 0)
-            check_cuda(cudaMemcpy(whole, part, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+            check_cuda(cudaMemcpy(whole, part, c * n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
         return;
     }
     const std::size_t own = rows(columns, rank_);
     std::size_t widest = 0;
     for (int q = 0; q < size_; ++q) widest = std::max(widest, rows(columns, q));
-    if (reserve(n * widest * kComplex)) {
+    if (reserve(c * n * widest * kComplex)) {
         // into the mailbox of rank q its columns as they will be, the rows of
         // this rank in place
         for (int q = 0; q < size_; ++q)
-            send_2d(box(q) + first(n, rank_) * kComplex, n * kComplex, part + mine * first(columns, q), mine * kComplex,
-                    mine * kComplex, rows(columns, q));
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(box(q) + (j * n + first(n, rank_)) * kComplex, c * n * kComplex,
+                        part + j * mine + c * mine * first(columns, q), c * mine * kComplex, mine * kComplex,
+                        rows(columns, q));
         post();
-        send(whole, box(rank_), n * own * kComplex);
+        send(whole, box(rank_), c * n * own * kComplex);
         next();
         return;
     }
     // to rank q the rows of this rank of its columns, which follow each other
     std::vector<std::size_t> sends(static_cast<std::size_t>(size_)), recvs(sends.size());
     for (int q = 0; q < size_; ++q) {
-        sends[static_cast<std::size_t>(q)] = mine * rows(columns, q) * kParts;
-        recvs[static_cast<std::size_t>(q)] = rows(n, q) * own * kParts;
+        sends[static_cast<std::size_t>(q)] = c * mine * rows(columns, q) * kParts;
+        recvs[static_cast<std::size_t>(q)] = c * rows(n, q) * own * kParts;
     }
-    double* send_host = send_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
-    double* recv = recv_.reserve(std::max<std::size_t>(n * own * kParts, 1));
+    double* send_host = send_.reserve(std::max<std::size_t>(c * mine * columns * kParts, 1));
+    double* recv = recv_.reserve(std::max<std::size_t>(c * n * own * kParts, 1));
     if (mine * columns > 0)
-        check_cuda(cudaMemcpy(send_host, part, mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
+        check_cuda(cudaMemcpy(send_host, part, c * mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
     exchange_(send_host, sends, recv, recvs);
     // the block (rows of r, own) of each rank r into its rows of the columns
     std::size_t offset = 0;
     for (int r = 0; r < size_; ++r) {
         const std::size_t height = rows(n, r);
-        copy_2d(whole + first(n, r), n * kComplex, recv + offset, height * kComplex, height * kComplex, own,
-                cudaMemcpyHostToDevice);
-        offset += height * own * kParts;
+        for (std::size_t j = 0; j < c; ++j)
+            copy_2d(whole + j * n + first(n, r), c * n * kComplex, recv + offset + j * height * kParts,
+                    c * height * kComplex, height * kComplex, own, cudaMemcpyHostToDevice);
+        offset += c * height * own * kParts;
     }
 }
 
-void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* part) const {
+void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components) const {
     MDAPY_SPAN("to_rows");
-    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n);
+    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n), c = static_cast<std::size_t>(components);
     if (size_ == 1) {
         if (n * columns > 0)
-            check_cuda(cudaMemcpy(part, whole, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+            check_cuda(cudaMemcpy(part, whole, c * n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
         return;
     }
     const std::size_t own = rows(columns, rank_);
     std::size_t tallest = 0;
     for (int q = 0; q < size_; ++q) tallest = std::max(tallest, rows(n, q));
-    if (reserve(tallest * columns * kComplex)) {
+    if (reserve(c * tallest * columns * kComplex)) {
         // into the mailbox of rank q its rows of the own columns, where they
         // stand among all the columns
         for (int q = 0; q < size_; ++q) {
             const std::size_t height = rows(n, q);
-            send_2d(box(q) + height * first(columns, rank_) * kComplex, height * kComplex, whole + first(n, q),
-                    n * kComplex, height * kComplex, own);
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(box(q) + (c * height * first(columns, rank_) + j * height) * kComplex, c * height * kComplex,
+                        whole + j * n + first(n, q), c * n * kComplex, height * kComplex, own);
         }
         post();
-        send(part, box(rank_), mine * columns * kComplex);
+        send(part, box(rank_), c * mine * columns * kComplex);
         next();
         return;
     }
     std::vector<std::size_t> sends(static_cast<std::size_t>(size_)), recvs(sends.size());
-    double* send_host = send_.reserve(std::max<std::size_t>(n * own * kParts, 1));
+    double* send_host = send_.reserve(std::max<std::size_t>(c * n * own * kParts, 1));
     // to rank r the rows of r of the own columns
     std::size_t offset = 0;
     for (int r = 0; r < size_; ++r) {
         const std::size_t height = rows(n, r);
-        copy_2d(send_host + offset, height * kComplex, whole + first(n, r), n * kComplex, height * kComplex, own,
-                cudaMemcpyDeviceToHost);
-        sends[static_cast<std::size_t>(r)] = height * own * kParts;
-        recvs[static_cast<std::size_t>(r)] = mine * rows(columns, r) * kParts;
-        offset += height * own * kParts;
+        for (std::size_t j = 0; j < c; ++j)
+            copy_2d(send_host + offset + j * height * kParts, c * height * kComplex, whole + j * n + first(n, r),
+                    c * n * kComplex, height * kComplex, own, cudaMemcpyDeviceToHost);
+        sends[static_cast<std::size_t>(r)] = c * height * own * kParts;
+        recvs[static_cast<std::size_t>(r)] = c * mine * rows(columns, r) * kParts;
+        offset += c * height * own * kParts;
     }
-    double* recv = recv_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
+    double* recv = recv_.reserve(std::max<std::size_t>(c * mine * columns * kParts, 1));
     exchange_(send_host, sends, recv, recvs);
     // from each rank the own rows of its columns, which follow each other
     if (mine * columns > 0)
-        check_cuda(cudaMemcpy(part, recv, mine * columns * kComplex, cudaMemcpyHostToDevice), "cudaMemcpy");
+        check_cuda(cudaMemcpy(part, recv, c * mine * columns * kComplex, cudaMemcpyHostToDevice), "cudaMemcpy");
 }
 
-void BandGroup::gather(const Complex* part, std::size_t n, int count, Complex* whole) const {
+void BandGroup::gather(const Complex* part, std::size_t n, int count, Complex* whole, int components) const {
     MDAPY_SPAN("gather");
-    const std::size_t columns = static_cast<std::size_t>(count), mine = rows(n);
+    const std::size_t columns = static_cast<std::size_t>(count), mine = rows(n), c = static_cast<std::size_t>(components);
     if (size_ == 1) {
         if (n * columns > 0)
-            check_cuda(cudaMemcpy(whole, part, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+            check_cuda(cudaMemcpy(whole, part, c * n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
         return;
     }
-    if (reserve(n * columns * kComplex)) {
+    if (reserve(c * n * columns * kComplex)) {
         for (int q = 0; q < size_; ++q)
-            send_2d(box(q) + first(n, rank_) * kComplex, n * kComplex, part, mine * kComplex, mine * kComplex, columns);
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(box(q) + (j * n + first(n, rank_)) * kComplex, c * n * kComplex, part + j * mine,
+                        c * mine * kComplex, mine * kComplex, columns);
         post();
-        send(whole, box(rank_), n * columns * kComplex);
+        send(whole, box(rank_), c * n * columns * kComplex);
         next();
         return;
     }
     std::vector<std::size_t> counts(static_cast<std::size_t>(size_));
-    for (int r = 0; r < size_; ++r) counts[static_cast<std::size_t>(r)] = rows(n, r) * columns * kParts;
-    double* send_host = send_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
-    double* recv = recv_.reserve(std::max<std::size_t>(n * columns * kParts, 1));
+    for (int r = 0; r < size_; ++r) counts[static_cast<std::size_t>(r)] = c * rows(n, r) * columns * kParts;
+    double* send_host = send_.reserve(std::max<std::size_t>(c * mine * columns * kParts, 1));
+    double* recv = recv_.reserve(std::max<std::size_t>(c * n * columns * kParts, 1));
     if (mine * columns > 0)
-        check_cuda(cudaMemcpy(send_host, part, mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
-    gather_(send_host, mine * columns * kParts, recv, counts);
+        check_cuda(cudaMemcpy(send_host, part, c * mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
+    gather_(send_host, c * mine * columns * kParts, recv, counts);
     std::size_t offset = 0;
     for (int r = 0; r < size_; ++r) {
         const std::size_t height = rows(n, r);
-        copy_2d(whole + first(n, r), n * kComplex, recv + offset, height * kComplex, height * kComplex, columns,
-                cudaMemcpyHostToDevice);
-        offset += height * columns * kParts;
+        for (std::size_t j = 0; j < c; ++j)
+            copy_2d(whole + j * n + first(n, r), c * n * kComplex, recv + offset + j * height * kParts,
+                    c * height * kComplex, height * kComplex, columns, cudaMemcpyHostToDevice);
+        offset += c * height * columns * kParts;
     }
 }
 

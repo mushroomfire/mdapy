@@ -82,6 +82,17 @@ struct ScfInput {
     // bands, and whether each has converged). One pool without it.
     int rank = 0, ranks = 1;
     std::function<void(double*, std::size_t)> allreduce;
+    // noncollinear: the axis of the sign of |m| in the gradients of GGA
+    // (Potentials::compute_noncollinear), the direction of moments that all
+    // start parallel; zero for none
+    std::array<double, 3> spin_axis{};
+    // noncollinear: the direction of moments that all start parallel, along
+    // which the first bands are spin up and down (z without); zero for none
+    std::array<double, 3> band_axis{};
+    // noncollinear: the first moment of each atom, along which the spinors of
+    // its pseudo-orbitals start up and down (along band_axis where zero); empty
+    // for none
+    std::vector<std::array<double, 3>> atom_axes;
     // the form factors of each species on the sphere of the density, (species,
     // n): of V_loc, and of rho_core or empty without core charges
     std::vector<double> local_factors, core_factors;
@@ -134,7 +145,11 @@ struct ScfInput {
 };
 
 struct ScfOptions {
-    int spins = 1;  // 1, or 2 for collinear spin
+    // 1, 2 for collinear spin, or 4 for noncollinear spin (as Quantum
+    // ESPRESSO's nspin): bands of spinors, one set per k-point, each band one
+    // electron, the density and the potentials (n, mx, my, mz) and (V, Bx, By,
+    // Bz) on the grid and on the sphere alike
+    int spins = 1;
     int bands = 0;  // per k-point and spin
     double electrons = 0.0;
     Functional functional = Functional::Pbe;
@@ -181,8 +196,9 @@ struct ScfOptions {
 struct ScfStep {
     double energy = 0.0;
     double accuracy = 0.0;  // E_H[rho_out - rho_in], plus the term of m with spin
-    double magnetization = 0.0;  // int m of rho_out, Bohr magnetons
+    double magnetization = 0.0;  // int m of rho_out, Bohr magnetons; noncollinear its length
     double absolute_magnetization = 0.0;  // int |m| of rho_out, Bohr magnetons
+    std::array<double, 3> moment{};       // noncollinear: int m of rho_out, Bohr magnetons
     double fermi = 0.0;
     double tolerance = 0.0;  // of the residuals of the bands
     // the Kohn-Sham free energy of the output density and occupations of the
@@ -217,6 +233,7 @@ struct ScfResult {
     double band = 0.0, one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0, entropy = 0.0;
     double fermi = 0.0, lowest_empty = 0.0;
     double magnetization = 0.0, absolute_magnetization = 0.0;  // int m and int |m|, Bohr magnetons
+    std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)
     std::vector<double> density;                   // the last rho_out(r), (spins, points)
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,

@@ -115,6 +115,8 @@ def _description(elements, species, mesh, setup) -> str:
         text += f", bands on {' '.join(map(str, setup['smooth_grid']))}"
     if setup["spins"] == 2:
         text += ", collinear spins"
+    elif setup["spins"] == 4:
+        text += ", noncollinear spins"
     if setup["gamma"]:
         text += ", real bands at Gamma"
     return text
@@ -654,10 +656,16 @@ class DFT(Calculator):
         from mdapy.calculators._dft import symmetry as symmetries
 
         magmoms = self.magmoms
+
+        # numbers, or the vectors of noncollinear spin as lists
+        def plain(m):
+            value = np.asarray(m, dtype=float)
+            return float(value) if value.ndim == 0 else [float(x) for x in value]
+
         if isinstance(magmoms, Mapping):
-            magmoms = {str(e): float(m) for e, m in magmoms.items()}
+            magmoms = {str(e): plain(m) for e, m in magmoms.items()}
         elif magmoms is not None:
-            magmoms = [float(m) for m in magmoms]
+            magmoms = [plain(m) for m in magmoms]
         arguments = {
             "encut": self.encut,
             "ecutrho": ecutrho,
@@ -751,14 +759,28 @@ class DFT(Calculator):
         )
 
     def __moments(self, elements: list[str]) -> np.ndarray | None:
+        """(N,) moments, or (N, 3) vectors of noncollinear spin (a number among
+        vectors along z)."""
         if self.magmoms is None:
             return None
         if isinstance(self.magmoms, Mapping):
-            return np.array([float(self.magmoms.get(e, 0.0)) for e in elements])
+            values = {e: np.asarray(m, dtype=float) for e, m in self.magmoms.items()}
+            if any(v.shape not in ((), (3,)) for v in values.values()):
+                raise InvalidParameter(
+                    "magmoms holds a number or a 3-vector of each element"
+                )
+            if not any(v.shape == (3,) for v in values.values()):
+                return np.array([float(values.get(e, 0.0)) for e in elements])
+            out = np.zeros((len(elements), 3))
+            for i, e in enumerate(elements):
+                v = values.get(e)
+                if v is not None:
+                    out[i] = v if v.shape == (3,) else (0.0, 0.0, float(v))
+            return out
         moments = np.asarray(self.magmoms, dtype=float)
-        if moments.shape != (len(elements),):
+        if moments.shape not in ((len(elements),), (len(elements), 3)):
             raise InvalidParameter(
-                f"magmoms holds {moments.size} moments for {len(elements)} atoms"
+                f"magmoms holds {len(moments)} moments for {len(elements)} atoms"
             )
         return moments
 
@@ -828,6 +850,15 @@ class DFT(Calculator):
         fractional = system.box.to_fractional(system["positions"]) % 1.0
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
+        if moments is not None and moments.ndim == 2:
+            refused = [name for name, on in (("hirshfeld", self.hirshfeld), ("bader", self.bader),
+                                              ("constrain_moments", self.constrain_moments),
+                                              ("hubbard", bool(self.hubbard)), ("start", self.start is not None))
+                       if on]  # fmt: skip
+            if refused:
+                raise InvalidParameter(
+                    "noncollinear magmoms take none of " + ", ".join(refused) + " yet"
+                )
         mixing = self.mixing
         if mixing is None:
             mixing = 0.7 if moments is None else 0.4
@@ -983,7 +1014,11 @@ class DFT(Calculator):
         # moments that were started and are gone: the state without spin
         lost = False
         if moments is not None:
-            magnetic = int(np.count_nonzero(moments))
+            magnetic = int(
+                np.count_nonzero(
+                    np.linalg.norm(moments.reshape(len(elements), -1), axis=1)
+                )
+            )
             lost = (
                 magnetic > 0
                 and float(r["absolute_magnetization"]) < _LOST_MOMENT * magnetic
@@ -1061,7 +1096,7 @@ class DFT(Calculator):
             "kpoints": np.asarray(r["kpoints"], dtype=float),
             "weights": np.asarray(r["weights"], dtype=float),
             "occupations": np.asarray(r["occupations"], dtype=float).reshape(
-                int(r["spins"]), len(r["kpoints"]), -1
+                2 if int(r["spins"]) == 2 else 1, len(r["kpoints"]), -1
             ),
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
@@ -1076,6 +1111,22 @@ class DFT(Calculator):
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
+        if r["spins"] == 4:
+            # noncollinear: the vector of the cell, the vectors of the atoms
+            self.last["magnetization"] = np.asarray(r["magnetization"], dtype=float)
+            self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
+            self.last["held_steps"] = int(np.sum(r["held"]))
+            self.last["moments_lost"] = bool(lost)
+            self.last["magnetic_moments"] = np.stack(
+                [
+                    moments_of.magnetic_moments(
+                        r["density"][c] / BOHR**3, cell, fractional @ cell, radius
+                    )
+                    for c in (1, 2, 3)
+                ],
+                axis=1,
+            )
+            self.last["moment_radius"] = float(radius)
         if r["spins"] == 2:
             self.last["magnetization"] = float(r["magnetization"])
             self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
@@ -1102,6 +1153,8 @@ class DFT(Calculator):
                 )
                 self.last["constraint_steps"] = constraint_steps
         spin_axis = (lambda a: a) if r["spins"] == 2 else (lambda a: a[None])
+        # noncollinear: one set of bands, the density (n, mx, my, mz)
+        density_axis = (lambda a: a) if r["spins"] != 1 else (lambda a: a[None])
         self.__ground = {
             "parameters": record,
             "elements": elements,
@@ -1110,7 +1163,7 @@ class DFT(Calculator):
             "energy": energy,
             "fermi": self.last["fermi"],
             "forces": forces,
-            "density": spin_axis(r["density"]) / BOHR**3,
+            "density": density_axis(r["density"]) / BOHR**3,
             "kpoints": np.asarray(r["kpoints"], dtype=float),
             "weights": np.asarray(r["weights"], dtype=float),
             "eigenvalues": spin_axis(r["eigenvalues"]) * HARTREE,
@@ -1128,7 +1181,7 @@ class DFT(Calculator):
                 r, cell, fractional, kinds, pseudos, ecutrho
             )
         info: dict[str, Any] = {"dft": record}
-        if r["spins"] == 2:
+        if r["spins"] != 1:
             # with each label, to compare the magnetic states of a set
             info["magnetization"] = self.last["magnetization"]
             info["absolute_magnetization"] = self.last["absolute_magnetization"]
@@ -1250,6 +1303,13 @@ class DFT(Calculator):
         if self.comm is not None and self.comm.Get_size() > 1:
             raise InvalidParameter(
                 "the bands at a fixed density run in one process, not yet with comm"
+            )
+        if (
+            self.magmoms is not None
+            and self.__moments(system.table["element"].cast(str).to_list()).ndim == 2
+        ):
+            raise InvalidParameter(
+                "the bands at a fixed density take collinear spins, not yet noncollinear magmoms"
             )
         if self.hubbard:
             raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")

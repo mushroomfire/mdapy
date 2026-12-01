@@ -88,6 +88,15 @@ public:
     // shape on the device), and the energies.
     PotentialEnergies compute(const double* rho, double* hxc);
 
+    // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
+    // into hxc (V, Bx, By, Bz): as Quantum ESPRESSO with nspin = 4, the
+    // densities of spin up and down along m, (n +- s) / 2 with s = sign |m|,
+    // the sign that of m . axis with an axis (3 values on the host; the
+    // direction of moments that all start parallel) and 1 without, through
+    // compute; then V = (h_up + h_dn) / 2 and B = sign (h_up - h_dn) / 2 m /
+    // |m|, 0 where |m| < 1e-20. The potentials of two spins only.
+    PotentialEnergies compute_noncollinear(const double* rho, double* hxc, const double* axis);
+
     // sum over count functions of int a b (of a when b is null), on the device,
     // count x points each
     double integral(const double* a, const double* b, int count);
@@ -128,6 +137,7 @@ private:
     DeviceArray<Complex> boxes_, components_;
     DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
+    DeviceArray<double> along_, along_hxc_, signs_;  // noncollinear: up and down along m, their potentials, the signs
     DeviceArray<double> sum_, flux_;
     DeviceArray<Complex> vh_, flux_g_, div_;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the

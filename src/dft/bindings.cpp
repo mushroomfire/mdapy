@@ -647,16 +647,45 @@ NB_MODULE(_dft, m) {
         .def("__init__",
              [](mdapy::dft::Hamiltonian* self, Matrix a, std::array<int, 3> grid, double cutoff,
                 nb::list tables, nb::list angular, nb::list dij, double dq, Rows positions,
-                Kinds species, bool gamma, const std::string& kernels) {
+                Kinds species, bool gamma, const std::string& kernels, bool spinor) {
                  new (self) mdapy::dft::Hamiltonian(lattice_of(a), grid_of(grid), cutoff,
                                                     species_of(tables, angular, dij, dq),
                                                     atoms_of(positions, species), nullptr,
                                                     mdapy::dft::kernels_of(kernels));
                  self->set_gamma(gamma);
+                 self->set_spinor(spinor);
              },
              nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
              nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("gamma") = false,
-             nb::arg("kernels") = "mdapy")
+             nb::arg("kernels") = "mdapy", nb::arg("spinor") = false)
+        .def_prop_ro("spinor", &mdapy::dft::Hamiltonian::spinor)
+        .def_prop_ro("rows", &mdapy::dft::Hamiltonian::rows)
+        // the four functions V, Bx, By, Bz of spinors, (4, n1, n2, n3)
+        .def("set_spinor_potential", [](mdapy::dft::Hamiltonian& h, nb::ndarray<const double, nb::ndim<4>, nb::c_contig,
+                                                                                nb::device::cpu> v) {
+            if (v.shape(0) != 4) throw std::invalid_argument("V, Bx, By, Bz");
+            DeviceArray<double> d;
+            d.upload(v.data(), v.size());
+            h.set_potential(d.data());
+        })
+        // sum_b w_b of the density of the bands (count, rows) on the grid: (n1,
+        // n2, n3), of spinors (4, n1, n2, n3), n then mx, my, mz
+        .def("density", [](mdapy::dft::Hamiltonian& h, Coefficients psi,
+                           nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> w,
+                           std::array<int, 3> grid) {
+            const std::size_t points = static_cast<std::size_t>(grid[0]) * grid[1] * grid[2];
+            const std::size_t parts = h.spinor() ? 4 : 1;
+            if (psi.shape(1) != h.rows() || w.shape(0) != psi.shape(0))
+                throw std::invalid_argument("psi is (bands, rows) and w (bands,)");
+            DeviceArray<Complex> a;
+            a.upload(as_device(psi.data()), psi.size());
+            DeviceArray<double> rho(parts * points);
+            rho.zero();
+            h.add_density(a.data(), static_cast<int>(psi.shape(0)), w.data(), rho.data());
+            std::vector<double> out(rho.size());
+            rho.download(out.data(), out.size());
+            return array_of(out, {parts, points});
+        })
         .def_prop_ro("gamma", &mdapy::dft::Hamiltonian::gamma)
         .def("set_k", [](mdapy::dft::Hamiltonian& h, std::array<double, 3> k) {
             h.set_k(Vec3{k[0], k[1], k[2]});
@@ -669,7 +698,7 @@ NB_MODULE(_dft, m) {
         .def("apply", [](mdapy::dft::Hamiltonian& h, Coefficients psi) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
-            if (n != h.plane_waves()) throw std::invalid_argument("psi is (bands, plane waves)");
+            if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a, b(static_cast<std::size_t>(count) * n);
             a.upload(as_device(psi.data()), psi.size());
             h.apply(a.data(), b.data(), count);
@@ -703,7 +732,7 @@ NB_MODULE(_dft, m) {
         .def("apply_overlap", [](mdapy::dft::Hamiltonian& h, Coefficients psi) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
-            if (n != h.plane_waves()) throw std::invalid_argument("psi is (bands, plane waves)");
+            if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a, b(static_cast<std::size_t>(count) * n);
             a.upload(as_device(psi.data()), psi.size());
             h.apply_overlap(a.data(), b.data(), count);
@@ -722,10 +751,10 @@ NB_MODULE(_dft, m) {
         })
         .def_prop_ro("projectors", &mdapy::dft::Hamiltonian::projectors)
         .def_prop_ro("diagonal", [](const mdapy::dft::Hamiltonian& h) {
-            DeviceArray<double> d(h.plane_waves());
+            DeviceArray<double> d(h.rows());
             h.diagonal(d.data());
             double* out = nullptr;
-            auto result = new_array<double>({h.plane_waves()}, out);
+            auto result = new_array<double>({h.rows()}, out);
             d.download(out, d.size());
             return nb::object(result.cast());
         });
@@ -837,8 +866,15 @@ NB_MODULE(_dft, m) {
            bool gamma, nb::object pools, nb::object hubbard, int kpoint_threads, double first_tolerance,
            double conditioning, bool output_energies, bool adaptive_damping, int first_held, bool ldos, bool mixed_precision,
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
-           double dipole_start, double dipole_width, double dipole_ions, nb::object constraint) {
+           double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
+           nb::object spin_axis, nb::object band_axis, nb::object atom_axes) {
             mdapy::dft::ScfInput in;
+            if (!spin_axis.is_none()) {
+                // noncollinear: the axis of the sign of |m| in GGA
+                in.spin_axis = nb::cast<std::array<double, 3>>(spin_axis);
+            }
+            if (!band_axis.is_none()) in.band_axis = nb::cast<std::array<double, 3>>(band_axis);
+            if (!atom_axes.is_none()) in.atom_axes = nb::cast<std::vector<std::array<double, 3>>>(atom_axes);
             if (!constraint.is_none()) {
                 // (offsets, points, weights, targets, multipliers, strength)
                 auto c = nb::cast<nb::tuple>(constraint);
@@ -1037,8 +1073,9 @@ NB_MODULE(_dft, m) {
                 nb::gil_scoped_release release;
                 r = mdapy::dft::run_scf(in, opt, kept);
             }
+            // of noncollinear spins (4) one set of bands, the density four functions
             const std::size_t nk = in.kpoints.size(), nbands = static_cast<std::size_t>(bands),
-                              ns_ = static_cast<std::size_t>(spins);
+                              ns_ = static_cast<std::size_t>(spins), sets = spins == 4 ? 1 : ns_;
             std::vector<double> energies, accuracy, fermi, tolerance, moments, absolute, output, dampings;
             std::vector<int> accepted, single, held;
             std::vector<int> davidson, unconverged;
@@ -1099,8 +1136,10 @@ NB_MODULE(_dft, m) {
             out["lowest_empty"] = r.lowest_empty;
             out["magnetization"] = r.magnetization;
             out["absolute_magnetization"] = r.absolute_magnetization;
-            out["eigenvalues"] = array_of(r.eigenvalues, {ns_, nk, nbands});
-            out["occupations"] = array_of(r.occupations, {ns_, nk, nbands});
+            out["eigenvalues"] = array_of(r.eigenvalues, {sets, nk, nbands});
+            out["occupations"] = array_of(r.occupations, {sets, nk, nbands});
+            if (spins == 4)
+                out["moment"] = array_of(std::vector<double>(r.moment.begin(), r.moment.end()), {3});
             out["density"] = array_of(r.density, {ns_, static_cast<std::size_t>(grid[0]),
                                                   static_cast<std::size_t>(grid[1]), static_cast<std::size_t>(grid[2])});
             out["energies"] = array_of(energies, {ns});
@@ -1111,7 +1150,7 @@ NB_MODULE(_dft, m) {
             out["unconverged"] = array_of(unconverged, {ns});
             out["magnetizations"] = array_of(moments, {ns});
             out["absolute_magnetizations"] = array_of(absolute, {ns});
-            if (spins == 2) out["held"] = array_of(held, {ns});
+            if (spins != 1) out["held"] = array_of(held, {ns});
             // of the pool and the device at the end of each step, bytes
             nb::dict memory;
             memory["in_use"] = array_of(in_use, {ns});
@@ -1163,7 +1202,8 @@ NB_MODULE(_dft, m) {
         nb::arg("mixed_precision") = false, nb::arg("kernels") = "mdapy", nb::arg("on_step").none() = nb::none(),
         nb::arg("hold") = 0.0, nb::arg("hold_steps") = 0, nb::arg("dipole_axis") = -1,
         nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0,
-        nb::arg("constraint").none() = nb::none());
+        nb::arg("constraint").none() = nb::none(), nb::arg("spin_axis").none() = nb::none(),
+        nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

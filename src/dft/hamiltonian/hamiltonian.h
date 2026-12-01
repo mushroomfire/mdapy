@@ -90,12 +90,26 @@ public:
     }
     // Whether the bands of the k-point are real.
     bool gamma() const noexcept { return gamma_; }
+    // Bands of two components, noncollinear spin: a band is a column of 2 n,
+    // its spin up then its spin down on the n plane waves, which the same
+    // memory holds as 2 m columns of n, up and down in turn; the potential of
+    // set_potential then has the four functions V, Bx, By, Bz on the grid, H =
+    // T + V + B . sigma + V_nl, the projectors act on each component alone,
+    // and add_density gives n, mx, my and mz. Not with Gamma, nor in single
+    // precision.
+    void set_spinor(bool on);
+    bool spinor() const noexcept { return spinor_; }
+    // the rows of a band: 2 n of spinors, else n
+    std::size_t rows() const noexcept { return spinor_ ? 2 * sphere_.size() : sphere_.size(); }
+    // the projections of a band, (projections(), count): of spinors those of
+    // each component, up then down
+    int projections() const noexcept { return spinor_ ? 2 * projectors_ : projectors_; }
     Kernels kernels() const noexcept { return blas_.kernels(); }
     // The plane waves of k (fractions of the reciprocal vectors) and their
     // projectors.
     void set_k(const Vec3& k);
     // The effective potential V_loc + V_H + V_xc on the grid, real, n1 n2 n3
-    // values on the device.
+    // values on the device; of spinors 4 n1 n2 n3, V then Bx, By, Bz.
     void set_potential(const double* potential);
 
     // H on count bands, column-major (plane waves, count), on the device.
@@ -137,7 +151,9 @@ public:
     // The diagonal of S on the device, 1 without an overlap.
     void overlap_diagonal(double* out) const;
     // rho (the grid, on the device) += sum_b w_b |psi_b(r)|^2 / Omega of count
-    // bands (plane waves, count) on the device, weights on the host.
+    // bands (plane waves, count) on the device, weights on the host; of
+    // spinors the four functions n, mx, my, mz, m = sum_b w_b psi_b^+ sigma
+    // psi_b / Omega.
     void add_density(const Complex* psi, int count, const double* weights, double* rho);
     // forces (atoms, 3) on the host += those of the projectors on count bands
     // (plane waves, count) on the device of weights w_b (k-point weight, f_max
@@ -204,7 +220,7 @@ private:
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma
     bool has_overlap_ = false;
-    bool gamma_mode_ = false, gamma_ = false;
+    bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays

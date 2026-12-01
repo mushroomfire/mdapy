@@ -59,7 +59,8 @@ struct MixingOptions {
 
 class Mixer {
 public:
-    // g2: |G|^2 of the sphere, 1/bohr^2, G = 0 first; channels 1 or 2
+    // g2: |G|^2 of the sphere, 1/bohr^2, G = 0 first; channels 1, 2 or 4 (the
+    // total density, then the magnetization or its three components)
     Mixer(std::vector<double> g2, double volume, int channels, MixingOptions options);
 
     // The next input density from this step's input and output, (channels, n)

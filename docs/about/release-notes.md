@@ -2,6 +2,14 @@
 
 ## 2.3.0 (not released)
 
+- `DFT` with noncollinear spin: `magmoms` of vectors, (N, 3) or by element, make the bands
+  spinors of one electron each and the magnetization a vector field; exchange and
+  correlation along the local magnetization as Quantum ESPRESSO's (with PBE, |m| signed along
+  first moments that all start parallel); `last["magnetization"]` a vector and
+  `last["magnetic_moments"]` (N, 3). Moments tilted together give the collinear energy to
+  1e-13 hartree, forces and stress; against `pw.x` with `noncolin`, tilted iron and a
+  triangle of chromium at 120 degrees; forces and stress against differences of the energy.
+  Norm-conserving pseudopotentials only, without symmetry, for now.
 - `ElectronicStructure.thermal(temperatures)`: the free energy, energy, entropy and heat
   capacity of the electrons excited across the Fermi level, per atom, with their chemical
   potential, at the density of states of the self-consistent field by the linear

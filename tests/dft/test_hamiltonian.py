@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from dft import gpu
-from dft.hamiltonians import reference, setup, ylm
+from dft.hamiltonians import reference, setup, spinor_reference, ylm
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -44,6 +44,42 @@ def test_against_the_matrix_of_numpy(k):
     psi = rng.normal(size=(4, len(matrix))) + 1j * rng.normal(size=(4, len(matrix)))
     np.testing.assert_allclose(h.apply(psi), psi @ matrix.T, rtol=1e-10, atol=1e-10)
     np.testing.assert_allclose(h.diagonal, np.diag(matrix).real, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("k", [[0, 0, 0], [0.125, -0.25, 0.375]])
+def test_spinors_against_the_matrix_of_numpy(k):
+    # H = T + V + B . sigma + V_nl of each component, up then down in a band
+    h, a, grid, table, dij, positions, v = setup(k, spinor=True)
+    assert h.spinor and h.rows == 2 * len(h.miller)
+    _, matrix = spinor_reference(h, a, grid, table, dij, positions, v, k)
+    rng = np.random.default_rng(1)
+    psi = rng.normal(size=(5, len(matrix))) + 1j * rng.normal(size=(5, len(matrix)))
+    np.testing.assert_allclose(h.apply(psi), psi @ matrix.T, rtol=1e-10, atol=1e-10)
+    # the diagonal of the preconditioner: of V alone, the same on both
+    n = len(h.miller)
+    plain = np.diag(matrix).real[:n] - np.diag(matrix).real[n:]
+    np.testing.assert_allclose(h.diagonal[:n], h.diagonal[n:], rtol=0, atol=0)
+    assert np.abs(plain).max() > 0  # Bz is in the matrix, not in the diagonal
+    # n and m of the spinors on the grid against their transforms
+    w = rng.uniform(0.1, 1.0, size=len(psi))
+    density = h.density(psi, w, list(grid)).reshape(4, *grid)
+    volume = abs(np.linalg.det(a))
+    boxes = np.zeros((len(psi), 2, *grid), dtype=complex)
+    idx = tuple(np.mod(h.miller, grid).T)
+    for b in range(len(psi)):
+        for s in range(2):
+            box = np.zeros(tuple(grid), dtype=complex)
+            box[idx] = psi[b, s * n : (s + 1) * n]
+            boxes[b, s] = np.fft.ifftn(box) * box.size
+    up, down = boxes[:, 0], boxes[:, 1]
+    cross = np.conj(up) * down
+    expected = np.array([
+        np.einsum("b,b...->...", w, abs(up) ** 2 + abs(down) ** 2),
+        np.einsum("b,b...->...", w, 2 * cross.real),
+        np.einsum("b,b...->...", w, 2 * cross.imag),
+        np.einsum("b,b...->...", w, abs(up) ** 2 - abs(down) ** 2),
+    ]) / volume  # fmt: skip
+    np.testing.assert_allclose(density, expected, rtol=1e-10, atol=1e-12)
 
 
 def test_h_is_hermitian():

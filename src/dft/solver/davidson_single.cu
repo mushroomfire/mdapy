@@ -164,7 +164,7 @@ void DavidsonSingle::gram(Hamiltonian* h, const cuComplex* a, const cuComplex* p
         float* o = real(out);
         gamma_inner(blas_, static_cast<std::size_t>(rows), a, ka, b, kb, o, ka);
         if (h == nullptr) return;
-        const int np = h->projectors();
+        const int np = h->projections();
         qp_.reserve(static_cast<std::size_t>(np) * kb);
         h->overlap_projections(pb, kb, qp_.data());
         sgemm(blas_, Op::T, Op::N, ka, kb, np, 1.0f, real(pa), np, real(qp_.data()), np, 1.0f, o, ka);
@@ -172,7 +172,7 @@ void DavidsonSingle::gram(Hamiltonian* h, const cuComplex* a, const cuComplex* p
     }
     gemm(blas_, Op::C, Op::N, ka, kb, rows, kOne, a, rows, b, rows, kZero, out, ka);
     if (h == nullptr) return;
-    const int np = h->projectors();
+    const int np = h->projections();
     qp_.reserve(static_cast<std::size_t>(np) * kb);
     h->overlap_projections(pb, kb, qp_.data());
     gemm(blas_, Op::C, Op::N, ka, kb, np, kOne, pa, np, qp_.data(), np, kOne, out, ka);
@@ -182,7 +182,7 @@ int DavidsonSingle::orthonormalize(Hamiltonian* h, const cuComplex* v, const cuC
                                    cuComplex* pw, int m, int rows) {
     if (m == 0) return 0;
     const bool general = h != nullptr;
-    const int np = general ? h->projectors() : 0;
+    const int np = general ? h->projections() : 0;
     const std::size_t r = static_cast<std::size_t>(rows), p = static_cast<std::size_t>(np);
     overlap_.reserve(static_cast<std::size_t>(std::max(n, m)) * m);
     work_.reserve(std::max(r, p) * m);
@@ -318,15 +318,15 @@ int DavidsonSingle::orthonormalize(Hamiltonian* h, const cuComplex* v, const cuC
 
 DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                                      const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
-    const int rows = static_cast<int>(h.plane_waves());
+    const int rows = static_cast<int>(h.rows());
     if (count < 1 || count > rows) throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
     if (max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
     const int most = std::min(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), rows);
     const std::size_t n = static_cast<std::size_t>(rows), bands = static_cast<std::size_t>(count);
-    const bool general = h.has_overlap() && h.projectors() > 0;
+    const bool general = h.has_overlap() && h.projections() > 0;
     Hamiltonian* metric = general ? &h : nullptr;
-    const int np = general ? h.projectors() : 0;
+    const int np = general ? h.projections() : 0;
     gamma_ = h.gamma();
     projectors_ = np;
     const std::size_t p = static_cast<std::size_t>(np);

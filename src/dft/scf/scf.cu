@@ -91,6 +91,14 @@ __global__ void to_spins_kernel(std::size_t n, const Complex* __restrict__ total
     spins[n + g] = make_cuDoubleComplex(0.5 * (t.x - m.x), 0.5 * (t.y - m.y));
 }
 
+// out = |m| of the three functions of m
+__global__ void length_kernel(std::size_t points, const double* __restrict__ m, double* __restrict__ out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double x = m[i], y = m[points + i], z = m[2 * points + i];
+    out[i] = ::sqrt(x * x + y * y + z * z);
+}
+
 // out = a + f b
 __global__ void step_along_kernel(std::size_t n, const Complex* a, double f, const Complex* b, Complex* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -140,6 +148,45 @@ void to_spins(std::vector<Complex>& c, std::size_t n) {
         c[g] = make_cuDoubleComplex(0.5 * (total.x + m.x), 0.5 * (total.y + m.y));
         c[n + g] = make_cuDoubleComplex(0.5 * (total.x - m.x), 0.5 * (total.y - m.y));
     }
+}
+
+// spinors of the functions phi (n, count) of each column: up along the axis
+// (unit; z when zero) in the columns 2i, down in 2i + 1, of count 2 columns
+// of 2n at most bands of them
+std::vector<Complex> spinors(const std::vector<Complex>& phi, std::size_t n, int count, int bands,
+                             const std::array<double, 3>& axis,
+                             const std::vector<std::array<double, 3>>& axes = {}) {
+    // up = (cos t/2, e^{i p} sin t/2), down = (-e^{-i p} sin t/2, cos t/2)
+    // along the axis of each function (axes, where not zero) or the one axis
+    auto spins_along = [](const std::array<double, 3>& a, Complex* up, Complex* down) {
+        double theta = 0.0, phase = 0.0;
+        const double size = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        if (size > 0.0) {
+            theta = std::acos(std::clamp(a[2] / size, -1.0, 1.0));
+            phase = std::atan2(a[1], a[0]);
+        }
+        const double c = std::cos(0.5 * theta), s = std::sin(0.5 * theta);
+        up[0] = make_cuDoubleComplex(c, 0.0);
+        up[1] = make_cuDoubleComplex(s * std::cos(phase), s * std::sin(phase));
+        down[0] = make_cuDoubleComplex(-s * std::cos(phase), s * std::sin(phase));
+        down[1] = make_cuDoubleComplex(c, 0.0);
+    };
+    std::vector<Complex> out(2 * n * static_cast<std::size_t>(bands), make_cuDoubleComplex(0.0, 0.0));
+    for (int b = 0; b < bands; ++b) {
+        const std::size_t f = static_cast<std::size_t>(b / 2);
+        if (static_cast<int>(f) >= count) break;
+        Complex up[2], down[2];
+        const bool own = f < axes.size() && (axes[f][0] != 0.0 || axes[f][1] != 0.0 || axes[f][2] != 0.0);
+        spins_along(own ? axes[f] : axis, up, down);
+        const Complex* spin = b % 2 == 0 ? up : down;
+        for (int half = 0; half < 2; ++half)
+            for (std::size_t g = 0; g < n; ++g) {
+                const Complex x = phi[f * n + g], a = spin[half];
+                out[(2 * static_cast<std::size_t>(b) + static_cast<std::size_t>(half)) * n + g] =
+                    make_cuDoubleComplex(a.x * x.x - a.y * x.y, a.x * x.y + a.y * x.x);
+            }
+    }
+    return out;
 }
 
 // the index of each Miller index of `to` in `from`, -1 where it is missing
@@ -260,10 +307,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         static_cast<std::size_t>(input.grid[0]) * input.grid[1] * input.grid[2];
     const std::size_t nk = input.kpoints.size();
     const int nb = options.bands, ns = options.spins;
-    if (ns != 1 && ns != 2) throw std::invalid_argument("one or two spins");
-    const std::size_t spins = static_cast<std::size_t>(ns), bands = static_cast<std::size_t>(nb);
+    if (ns != 1 && ns != 2 && ns != 4) throw std::invalid_argument("one, two or four spins");
+    // noncollinear: one set of bands of spinors at each k-point, and the
+    // density and the potentials of four functions, (n, m) and (V, B)
+    const bool nc = ns == 4;
+    const std::size_t spins = nc ? 1 : static_cast<std::size_t>(ns), parts = static_cast<std::size_t>(ns);
+    const std::size_t bands = static_cast<std::size_t>(nb);
     if (nk == 0 || input.weights.size() != nk) throw std::invalid_argument("k-points and their weights");
-    if (input.density.size() != spins * points) throw std::invalid_argument("rho_in of each spin on the grid");
+    if (input.density.size() != parts * points) throw std::invalid_argument("rho_in of each spin on the grid");
     if (nb < 1) throw std::invalid_argument("at least one band");
     if (input.ranks < 1 || input.rank < 0 || input.rank >= input.ranks || (input.ranks > 1 && !input.allreduce))
         throw std::invalid_argument("a pool of the pools, and their sum");
@@ -276,7 +327,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.ranks > 1 && count > 0) input.allreduce(x, count);
     };
     if (options.max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
-    const double f_max = ns == 2 ? 1.0 : 2.0;
+    const double f_max = ns == 1 ? 2.0 : 1.0;
     const Lattice* basis = input.has_basis ? &input.basis : nullptr;
     Clock clock;
     // the bands on the smooth grid, the density and the potentials on the
@@ -291,8 +342,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             throw std::invalid_argument("real bands take the one k-point Gamma");
         h.set_gamma(true);
     }
-    Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, ns, options.xc_threshold,
-                   basis, input.kernels);
+    h.set_spinor(nc);
+    // the potentials of up and down; noncollinear along m (compute_noncollinear)
+    const int pot_spins = nc ? 2 : ns;
+    const double* axis = input.spin_axis[0] != 0.0 || input.spin_axis[1] != 0.0 || input.spin_axis[2] != 0.0
+                             ? input.spin_axis.data()
+                             : nullptr;
+    Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
+                   options.xc_threshold, basis, input.kernels);
     if (input.dipole_axis >= 0)
         pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
     if (!input.constraint_targets.empty())
@@ -301,32 +358,41 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     std::unique_ptr<Potentials> pot_s;
     std::size_t ng_s = 0;
     if (two_grids) {
-        pot_s = std::make_unique<Potentials>(input.lattice, smooth, 4.0 * input.cutoff, options.functional, ns,
-                                             options.xc_threshold, basis, input.kernels);
+        pot_s = std::make_unique<Potentials>(input.lattice, smooth, 4.0 * input.cutoff, options.functional,
+                                             pot_spins, options.xc_threshold, basis, input.kernels);
         ng_s = pot_s->sphere().size();
         if (ng_s > pot.sphere().size()) throw std::invalid_argument("the dense grid is smaller than the smooth one");
         for (std::size_t g = 0; g < ng_s; ++g)
             if (pot_s->sphere().miller[g] != pot.sphere().miller[g])
                 throw std::logic_error("the smooth sphere is not the start of the dense one");
     }
-    DeviceArray<Complex> smooth_g(two_grids ? spins * ng_s : 0);
-    DeviceArray<double> veff_s(two_grids ? points_s : 0), rho_s(two_grids ? spins * points_s : 0);
-    DeviceArray<Complex> veff_dense_g(two_grids ? pot.sphere().size() : 0);
+    // the functions of the potential of the bands: V, and of spinors B too
+    const std::size_t vparts = nc ? 4 : 1;
+    DeviceArray<Complex> smooth_g(two_grids ? parts * ng_s : 0);
+    DeviceArray<double> veff_s(two_grids ? vparts * points_s : 0), rho_s(two_grids ? parts * points_s : 0);
+    DeviceArray<Complex> veff_dense_g(two_grids ? vparts * pot.sphere().size() : 0),
+        veff_smooth_g(two_grids ? vparts * ng_s : 0);
     // V on the dense grid to the Hamiltonian, through the smooth sphere with two
     auto set_potential = [&](const DeviceArray<double>& v) {
         if (!two_grids) {
             h.set_potential(v.data());
             return;
         }
-        pot.to_sphere(v.data(), veff_dense_g.data(), 1);
-        pot_s->from_sphere(veff_dense_g.data(), veff_s.data(), 1);
+        const int c = static_cast<int>(vparts);
+        pot.to_sphere(v.data(), veff_dense_g.data(), c);
+        const std::size_t ng_d = pot.sphere().size();
+        for (std::size_t i = 0; i < vparts; ++i)
+            check_cuda(cudaMemcpy(veff_smooth_g.data() + i * ng_s, veff_dense_g.data() + i * ng_d,
+                                  ng_s * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy");
+        pot_s->from_sphere(veff_smooth_g.data(), veff_s.data(), c);
         h.set_potential(veff_s.data());
     };
     // V_loc and rho_core of the atoms on the grid
     const std::size_t ng = pot.sphere().size();
     Ions ions(input.lattice, pot.sphere(), input.atoms, static_cast<int>(input.species.size()),
               input.local_factors, input.core_factors);
-    DeviceArray<Complex> components(spins * ng);
+    DeviceArray<Complex> components(parts * ng);
     DeviceArray<double> local(points);
     ions.local_components(components.data());
     pot.from_sphere(components.data(), local.data(), 1);
@@ -528,24 +594,31 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (std::size_t k = 0; k < nk; ++k) {
         if (!any_mine(k)) continue;
         h.set_k(input.kpoints[k]);
-        if (bands > h.plane_waves()) throw std::invalid_argument("more bands than plane waves at a k-point");
+        if (bands > h.rows()) throw std::invalid_argument("more bands than plane waves at a k-point");
         millers[k] = h.sphere().miller;
         if (restart) {
             // the bands of the last run on these plane waves
             const auto index = match(state->millers[k], millers[k]);
             DeviceArray<std::int64_t> where;
             where.upload(index.data(), index.size());
-            const std::size_t n = h.plane_waves(), m = state->millers[k].size();
+            // a spinor its two components, each as a band
+            const std::size_t n = h.plane_waves(), m = state->millers[k].size(), columns = nc ? 2 * bands : bands;
             for (std::size_t s = 0; s < spins; ++s) {
                 if (!mine(s, k)) continue;
-                psi[s * nk + k].resize(n * bands);
-                match_kernel<<<blocks(n * bands), kThreads>>>(n, m, nb, where.data(), state->psi[s * nk + k].data(),
-                                                              psi[s * nk + k].data());
+                psi[s * nk + k].resize(n * columns);
+                match_kernel<<<blocks(n * columns), kThreads>>>(n, m, static_cast<int>(columns), where.data(),
+                                                                state->psi[s * nk + k].data(),
+                                                                psi[s * nk + k].data());
                 check_cuda(cudaGetLastError(), "the bands of the last run");
             }
             continue;
         }
-        const auto start = random_bands(h.sphere().kinetic, nb, options.seed * 1000003ULL + k, input.gamma);
+        // of spinors, random functions each up and down along the axis of
+        // the first moments: no magnetization across it to begin with
+        const auto start =
+            nc ? spinors(random_bands(h.sphere().kinetic, (nb + 1) / 2, options.seed * 1000003ULL + k, false),
+                         h.plane_waves(), (nb + 1) / 2, nb, input.band_axis)
+               : random_bands(h.sphere().kinetic, nb, options.seed * 1000003ULL + k, input.gamma);
         for (std::size_t s = 0; s < spins; ++s)
             if (mine(s, k)) psi[s * nk + k].upload(start.data(), start.size());
     }
@@ -553,7 +626,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     std::vector<double> g2(ng);
     for (std::size_t g = 0; g < ng; ++g) g2[g] = 2.0 * pot.sphere().kinetic[g];
     Mixer mixer(g2, input.lattice.volume, ns, options.mixing);
-    DeviceArray<double> rho_in, rho_out, hxc(spins * points), veff(points), hxc_output;
+    DeviceArray<double> rho_in, rho_out, hxc(parts * points), veff(vparts * points), hxc_output;
     // adaptive damping: the step taken last (its input on the sphere, output,
     // potentials of both, output energy and residual), the step of the mixing
     // from it, and the factor on it tried
@@ -567,7 +640,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     DeviceArray<double> absolute_m;  // |m| of the output of a step on the grid
     // the magnetization of the input held while the total density settles
     // (ScfOptions::hold)
-    bool moments_held = ns == 2 && options.hold_steps > 0 && !restart && !adaptive;
+    bool moments_held = ns != 1 && options.hold_steps > 0 && !restart && !adaptive;
     DeviceArray<Complex> ldos_g;
     std::vector<std::vector<double>> taken_becsum, delta_becsum;
     double taken_energy = 0.0, taken_accuracy = 0.0, trial = 1.0, scale = 1.0;
@@ -576,9 +649,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     constexpr int kTrials = 5;           // trials of one step, the last taken whatever it gives
     constexpr double kLeastScale = 0.25;  // of the shares of the mixing, Herbst and Levitt's 0.2 of 0.8
     constexpr double kLeastTrial = 0.05;  // the smallest factor on a step
-    rho_in.upload(input.density.data(), spins * points);
-    rho_out.resize(spins * points);
-    std::vector<Complex> in_g(spins * ng), out_g(spins * ng), last_in;
+    rho_in.upload(input.density.data(), parts * points);
+    rho_out.resize(parts * points);
+    std::vector<Complex> in_g(parts * ng), out_g(parts * ng), last_in;
     pot.to_sphere(rho_in.data(), components.data(), ns);
     components.download(in_g.data(), in_g.size());
     if (ns == 2) to_total(in_g, ng);
@@ -605,7 +678,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             const auto& p = state->past[j];
             const auto index = match(p.miller, pot.sphere().miller);
             const std::size_t m = p.miller.size();
-            for (std::size_t c = 0; c < spins; ++c)
+            for (std::size_t c = 0; c < parts; ++c)
                 for (std::size_t g = 0; g < ng; ++g) {
                     const std::int64_t from = index[g];
                     if (from < 0) continue;
@@ -622,7 +695,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the densities of the steps on the GPU, (total, magnetization) on the
     // sphere: the input, the output, the input of the step (for the forces),
     // and of adaptive damping the input taken and the step from it
-    DeviceArray<Complex> in_d, out_d(spins * ng), last_in_d, taken_in_d, delta_d;
+    DeviceArray<Complex> in_d, out_d(parts * ng), last_in_d, taken_in_d, delta_d;
     in_d.upload(in_g.data(), in_g.size());
     // the input density of the step from in_d, on the grid
     const auto density_in = [&]() {
@@ -630,7 +703,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             to_spins_kernel<<<blocks(ng), kThreads>>>(ng, in_d.data(), components.data());
             check_cuda(cudaGetLastError(), "the spins of the density");
         } else {
-            check_cuda(cudaMemcpy(components.data(), in_d.data(), ng * sizeof(Complex), cudaMemcpyDeviceToDevice),
+            check_cuda(cudaMemcpy(components.data(), in_d.data(), parts * ng * sizeof(Complex),
+                                  cudaMemcpyDeviceToDevice),
                        "cudaMemcpy");
         }
         pot.from_sphere(components.data(), rho_in.data(), ns);
@@ -655,11 +729,29 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // they are when the orbitals are more than twice the bands (memory) or
     // linearly dependent
     auto start_atomic = [&](std::size_t row) {
-        const std::size_t n = h.plane_waves();
-        const int m = h.atomic_functions(), total = std::max(m, nb);
+        const std::size_t n = h.rows();
+        // of spinors each orbital up and down: (phi, 0) and (0, phi)
+        const int m = (nc ? 2 : 1) * h.atomic_functions(), total = std::max(m, nb);
         if (m > 2 * nb || static_cast<std::size_t>(total) > n) return;
         DeviceArray<Complex> start(n * static_cast<std::size_t>(total));
-        h.atomic(start.data());
+        if (nc) {  // each orbital up and down along the axis of the first moments
+            const std::size_t half = h.plane_waves(), a = static_cast<std::size_t>(h.atomic_functions());
+            DeviceArray<Complex> orbitals(half * a);
+            h.atomic(orbitals.data());
+            std::vector<Complex> phi(half * a);
+            orbitals.download(phi.data(), phi.size());
+            // the axis of the atom of each orbital, in the order of h.atomic
+            std::vector<std::array<double, 3>> axes;
+            if (!input.atom_axes.empty())
+                for (std::size_t i = 0; i < input.atoms.size(); ++i)
+                    for (const int l : input.species[static_cast<std::size_t>(input.atoms[i].species)].orbital_angular)
+                        for (int q = 0; q < 2 * l + 1; ++q) axes.push_back(input.atom_axes[i]);
+            const auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            check_cuda(cudaMemcpy(start.data(), both.data(), both.size() * sizeof(Complex), cudaMemcpyHostToDevice),
+                       "cudaMemcpy");
+        } else {
+            h.atomic(start.data());
+        }
         if (m < nb)
             check_cuda(cudaMemcpy(start.data() + n * static_cast<std::size_t>(m),
                                   psi[row].data() + n * static_cast<std::size_t>(m),
@@ -712,7 +804,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     int threads = options.kpoint_threads;
     if (threads == 0) threads = (input.gamma || tasks.size() < 4 || largest * bands > 500000) ? 1 : 8;
     threads = static_cast<int>(std::min<std::size_t>(static_cast<std::size_t>(std::max(threads, 1)), tasks.size()));
-    if (input.gamma) threads = 1;
+    if (input.gamma || nc) threads = 1;
     struct Worker {
         Hamiltonian h;
         Davidson davidson;
@@ -781,7 +873,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         // the potential of rho_in
         if (iteration == 1) result.times.setup += clock.lap();
-        const PotentialEnergies e = pot.compute(rho_in.data(), hxc.data());
+        const PotentialEnergies e =
+            nc ? pot.compute_noncollinear(rho_in.data(), hxc.data(), axis) : pot.compute(rho_in.data(), hxc.data());
         last_field = e.field;
         update_strengths(hxc);
         double paw_energy = 0.0, hubbard_energy = 0.0, hubbard_vn = 0.0;
@@ -878,6 +971,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (!mine(s, k)) continue;
                 add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points, veff.data());
                 check_cuda(cudaGetLastError(), "the effective potential");
+                if (nc)  // and B
+                    check_cuda(cudaMemcpy(veff.data() + points, hxc.data() + points, 3 * points * sizeof(double),
+                                          cudaMemcpyDeviceToDevice),
+                               "cudaMemcpy");
                 set_potential(veff);
                 if (ultrasoft || hubbard) h.set_strengths(strengths[s]);
                 const double loose = std::max(tolerance, 1e-2);
@@ -987,7 +1084,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.ranks > 1) {  // the densities and occupations of every pool
             sum(&band, 1);
             DeviceArray<double>& partial = two_grids ? rho_s : rho_out;
-            std::vector<double> host(spins * (two_grids ? points_s : points));
+            std::vector<double> host(parts * (two_grids ? points_s : points));
             partial.download(host.data(), host.size());
             sum(host.data(), host.size());
             partial.upload(host.data(), host.size());
@@ -1021,7 +1118,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // the smooth density on the start of the dense sphere
             pot_s->to_sphere(rho_s.data(), smooth_g.data(), ns);
             components.zero();
-            for (std::size_t s = 0; s < spins; ++s)
+            for (std::size_t s = 0; s < parts; ++s)
                 check_cuda(cudaMemcpy(components.data() + s * ng, smooth_g.data() + s * ng_s, ng_s * sizeof(Complex),
                                       cudaMemcpyDeviceToDevice),
                            "cudaMemcpy");
@@ -1039,7 +1136,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             to_total_kernel<<<blocks(ng), kThreads>>>(ng, components.data(), out_d.data());
             check_cuda(cudaGetLastError(), "the total density");
         } else {
-            check_cuda(cudaMemcpy(out_d.data(), components.data(), ng * sizeof(Complex), cudaMemcpyDeviceToDevice),
+            check_cuda(cudaMemcpy(out_d.data(), components.data(), parts * ng * sizeof(Complex),
+                                  cudaMemcpyDeviceToDevice),
                        "cudaMemcpy");
         }
         result.times.density += clock.lap();
@@ -1054,8 +1152,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // E^1 of the output occupations less the strengths of the input on them
             step.output_energy = std::numeric_limits<double>::quiet_NaN();
             if (!hubbard) {
-                hxc_output.resize(spins * points);
-                const PotentialEnergies e_o = pot.compute(rho_out.data(), hxc_output.data());
+                hxc_output.resize(parts * points);
+                const PotentialEnergies e_o = nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis)
+                                                 : pot.compute(rho_out.data(), hxc_output.data());
                 double paw_o = 0.0;
                 if (paw) {
                     std::vector<std::vector<double>> strengths_o(spins);
@@ -1063,7 +1162,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     for (std::size_t s = 0; s < spins; ++s)
                         for (std::size_t i = 0; i < becsum[s].size(); ++i) paw_o -= onecenter[s][i] * becsum[s][i];
                 }
-                step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(spins)) +
+                step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(parts)) +
                                      e_o.hartree + e_o.xc + e_o.dipole_energy + e_o.constraint_energy + input.ewald +
                                      occ.entropy + paw_o;
             }
@@ -1078,6 +1177,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             absolute_m.resize(points);
             absolute_difference_kernel<<<blocks(points), kThreads>>>(points, rho_out.data(), rho_out.data() + points,
                                                                     absolute_m.data());
+            check_cuda(cudaGetLastError(), "the absolute magnetization");
+            step.absolute_magnetization = pot.integral(absolute_m.data(), nullptr, 1);
+        } else if (nc) {  // the vector, and the integral of |m|
+            Complex m0[3];
+            for (int c = 0; c < 3; ++c)
+                check_cuda(cudaMemcpy(m0 + c, out_d.data() + static_cast<std::size_t>(c + 1) * ng, sizeof(Complex),
+                                      cudaMemcpyDeviceToHost),
+                           "cudaMemcpy");
+            for (int c = 0; c < 3; ++c) step.moment[static_cast<std::size_t>(c)] = m0[c].x * input.lattice.volume;
+            step.magnetization = std::sqrt(step.moment[0] * step.moment[0] + step.moment[1] * step.moment[1] +
+                                           step.moment[2] * step.moment[2]);
+            absolute_m.resize(points);
+            length_kernel<<<blocks(points), kThreads>>>(points, rho_out.data() + points, absolute_m.data());
             check_cuda(cudaGetLastError(), "the absolute magnetization");
             step.absolute_magnetization = pot.integral(absolute_m.data(), nullptr, 1);
         }
@@ -1104,7 +1216,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // potential) and b = <d rho_out, d V_in - d V_out>, d of this trial
             // from the step taken; a good model (its prediction within a tenth
             // of the change, convex) places the next trial at its minimum
-            const std::size_t n = spins * points;
+            const std::size_t n = parts * points;
             d_out.resize(n);
             d_v.resize(n);
             d_vo.resize(n);
@@ -1114,7 +1226,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             difference_kernel<<<blocks(n), kThreads>>>(n, hxc_output.data(), taken_hxc_out.data(), d_vo.data());
             difference_kernel<<<blocks(n), kThreads>>>(n, taken_hxc_out.data(), taken_hxc.data(), d_r.data());
             check_cuda(cudaGetLastError(), "the differences of a step");
-            const int c = static_cast<int>(spins);
+            const int c = static_cast<int>(parts);
             const double a = pot.integral(d_out.data(), d_r.data(), c);
             const double b = pot.integral(d_out.data(), d_v.data(), c) - pot.integral(d_out.data(), d_vo.data(), c);
             const double change = step.output_energy - taken_energy;
@@ -1203,8 +1315,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // and symmetric; P = 1 - chi0 v_c with chi0 = -D(r) + D(r) D(r') / D
             ldos_r.resize(points);
             DeviceArray<double>& acc = two_grids ? ldos_s : ldos_r;
-            acc.resize(two_grids ? points_s : points);
-            acc.zero();
+            acc.resize(parts == 4 ? 4 * (two_grids ? points_s : points) : (two_grids ? points_s : points));
+            acc.zero();  // of spinors the magnetization too, not taken
             const double width = options.sigma;
             std::vector<double> wd(bands);
             for (std::size_t k = 0; k < nk && width > 0.0; ++k) {
@@ -1272,7 +1384,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
         if (adaptive) {  // this step taken: what the next trials start from
-            const std::size_t n = spins * points;
+            const std::size_t n = parts * points;
             copy_device(taken_out, rho_out, n);
             copy_device(taken_hxc, hxc, n);
             copy_device(taken_hxc_out, hxc_output, n);
@@ -1284,8 +1396,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             trials = 0;
             trial = 1.0;
         }
-        if (holding)
-            check_cuda(cudaMemcpy(out_d.data() + ng, in_d.data() + ng, ng * sizeof(Complex), cudaMemcpyDeviceToDevice),
+        if (holding)  // every component of the magnetization
+            check_cuda(cudaMemcpy(out_d.data() + ng, in_d.data() + ng, (parts - 1) * ng * sizeof(Complex),
+                                  cudaMemcpyDeviceToDevice),
                        "cudaMemcpy");
         // the next input density, and with PAW the occupations of (total,
         // magnetization) along
@@ -1354,10 +1467,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // without the sawtooth of the dipole correction, which acts on the
         // electrons and not on the core charge (its force on the ions the
         // caller adds); the augmentation below keeps it
-        pot.add_dipole(hxc.data(), ns, -last_field);
+        // of noncollinear spins the potential of the charge, V, alone (as
+        // Quantum ESPRESSO with nspin = 4)
+        const int vp = nc ? 1 : ns;
+        pot.add_dipole(hxc.data(), vp, -last_field);
         pot.to_sphere(hxc.data(), components.data(), ns);
-        pot.add_dipole(hxc.data(), ns, last_field);
-        std::vector<Complex> v(spins * ng);
+        pot.add_dipole(hxc.data(), vp, last_field);
+        std::vector<Complex> v(parts * ng);
         components.download(v.data(), v.size());
         for (std::size_t g = 0; g < ng; ++g) {
             Complex x = v[g];
@@ -1395,22 +1511,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.times.forces += clock.lap();
     // V_Hxc of rho_out, for the correction of the forces and the stress (the
     // last potentials computed, whose gradients the stress of GGA takes)
-    DeviceArray<double> hxc_out(spins * points);
-    const PotentialEnergies e_out = pot.compute(rho_out.data(), hxc_out.data());
+    DeviceArray<double> hxc_out(parts * points);
+    const PotentialEnergies e_out = nc ? pot.compute_noncollinear(rho_out.data(), hxc_out.data(), axis)
+                                       : pot.compute(rho_out.data(), hxc_out.data());
     result.dipole = e_out.dipole;
     result.dipole_field = e_out.field;
     result.constraint_moments = e_out.moments;
     result.constraint_fields = e_out.fields;
     if (ions.has_atom_factors()) {
-        // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins
-        std::vector<double> a(spins * points), b(spins * points);
+        // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins; of
+        // noncollinear spins that of the charge
+        const std::size_t averaged = nc ? 1 : spins;
+        std::vector<double> a(parts * points), b(parts * points);
         hxc_out.download(a.data(), a.size());
         hxc.download(b.data(), b.size());
         std::vector<double> dv(points);
         for (std::size_t i = 0; i < points; ++i) {
             double x = 0.0;
-            for (std::size_t s = 0; s < spins; ++s) x += a[s * points + i] - b[s * points + i];
-            dv[i] = x / static_cast<double>(spins);
+            for (std::size_t s = 0; s < averaged; ++s) x += a[s * points + i] - b[s * points + i];
+            dv[i] = x / static_cast<double>(averaged);
         }
         DeviceArray<double> dv_r;
         dv_r.upload(dv.data(), points);
@@ -1479,10 +1598,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         const PotentialEnergies& e = e_out;
         // V_xc alone, without the sawtooth of the dipole correction, whose
         // strain derivative the caller adds; the ultrasoft terms below keep it
-        pot.add_dipole(hxc_out.data(), ns, -e.field);
+        const int vp = nc ? 1 : ns;
+        pot.add_dipole(hxc_out.data(), vp, -e.field);
         pot.to_sphere(hxc_out.data(), components.data(), ns);
-        pot.add_dipole(hxc_out.data(), ns, e.field);
-        std::vector<Complex> v(spins * ng);
+        pot.add_dipole(hxc_out.data(), vp, e.field);
+        std::vector<Complex> v(parts * ng);
         components.download(v.data(), v.size());
         for (std::size_t g = 0; g < ng; ++g) {
             Complex x = v[g];
@@ -1573,8 +1693,21 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     }
     result.onecenter = e1;
     if (mixes_occupations) result.becsum = becsum;
-    result.density.resize(spins * points);
+    result.density.resize(parts * points);
     rho_out.download(result.density.data(), result.density.size());
+    if (nc) {
+        const double dv = input.lattice.volume / static_cast<double>(points);
+        for (std::size_t i = 0; i < points; ++i) {
+            const double x = result.density[points + i], y = result.density[2 * points + i],
+                         z = result.density[3 * points + i];
+            result.moment[0] += x * dv;
+            result.moment[1] += y * dv;
+            result.moment[2] += z * dv;
+            result.absolute_magnetization += std::sqrt(x * x + y * y + z * z) * dv;
+        }
+        result.magnetization = std::sqrt(result.moment[0] * result.moment[0] + result.moment[1] * result.moment[1] +
+                                         result.moment[2] * result.moment[2]);
+    }
     if (ns == 2) {
         const double dv = input.lattice.volume / static_cast<double>(points);
         for (std::size_t i = 0; i < points; ++i) {

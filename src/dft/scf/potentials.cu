@@ -361,6 +361,54 @@ void Potentials::restrict(double* values, int count) {
     from_sphere(components_.data(), values, count);
 }
 
+namespace {
+
+// (n, mx, my, mz) to the densities of spin up and down along m, (n +- s) / 2
+// with s = sign |m|, sign that of m . (ux, uy, uz) with lsign, else 1
+__global__ void along_kernel(std::size_t points, const double* rho, bool lsign, double ux, double uy, double uz,
+                             double* along, double* signs) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    const double n = rho[r], x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
+    const double sign = lsign ? (x * ux + y * uy + z * uz >= 0.0 ? 1.0 : -1.0) : 1.0;
+    const double s = sign * ::sqrt(x * x + y * y + z * z);
+    along[r] = 0.5 * (n + s);
+    along[points + r] = 0.5 * (n - s);
+    signs[r] = sign;
+}
+
+// the potentials of up and down to V and B along m
+__global__ void from_along_kernel(std::size_t points, const double* rho, const double* signs, const double* h,
+                                  double* hxc) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    const double x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
+    const double up = h[r], down = h[points + r], m = ::sqrt(x * x + y * y + z * z);
+    hxc[r] = 0.5 * (up + down);
+    const double b = m > 1e-20 ? signs[r] * 0.5 * (up - down) / m : 0.0;
+    hxc[points + r] = b * x;
+    hxc[2 * points + r] = b * y;
+    hxc[3 * points + r] = b * z;
+}
+
+}  // namespace
+
+PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hxc, const double* axis) {
+    if (spins_ != 2) throw std::logic_error("noncollinear densities take the potentials of two spins");
+    const std::size_t points = fft_.points();
+    along_.resize(2 * points);
+    along_hxc_.resize(2 * points);
+    signs_.resize(points);
+    const bool lsign = axis != nullptr;
+    along_kernel<<<blocks(points), kThreads>>>(points, rho, lsign, lsign ? axis[0] : 0.0, lsign ? axis[1] : 0.0,
+                                               lsign ? axis[2] : 0.0, along_.data(), signs_.data());
+    launched("the densities along m");
+    PotentialEnergies out = compute(along_.data(), along_hxc_.data());
+    from_along_kernel<<<blocks(points), kThreads>>>(points, rho, signs_.data(), along_hxc_.data(), hxc);
+    launched("the noncollinear potentials");
+    return out;
+}
+
 PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
     const std::size_t points = fft_.points(), n = sphere_.size();
     const double dv = lattice_.volume / static_cast<double>(points);

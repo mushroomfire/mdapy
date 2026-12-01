@@ -217,7 +217,8 @@ void launched(const char* what) { check_cuda(cudaGetLastError(), what); }
 
 Mixer::Mixer(std::vector<double> g2, double volume, int channels, MixingOptions options)
     : g2_(std::move(g2)), volume_(volume), channels_(channels), options_(options), n_(g2_.size()) {
-    if (channels < 1 || channels > 2) throw std::invalid_argument("one or two channels of density");
+    if (channels != 1 && channels != 2 && channels != 4)
+        throw std::invalid_argument("one, two or four channels of density");
     if (n_ < 2 || g2_[0] != 0.0) throw std::invalid_argument("the sphere of the density starts at G = 0");
     if (!(options_.beta > 0.0) || options_.history < 1 || !(options_.metric_weight >= 1.0) ||
         options_.kerker < 0.0 || options_.minimum < 0.0 || !(options_.magnetic_beta > 0.0) ||
@@ -229,11 +230,12 @@ Mixer::Mixer(std::vector<double> g2, double volume, int channels, MixingOptions 
         if (g2_[g] > 0.0 && (shortest == 0.0 || g2_[g] < shortest)) shortest = g2_[g];
     const double q1 = (options_.metric_weight - 1.0) * shortest;
     std::vector<double> metric(n_ * channels_, 1.0), precondition(n_ * channels_, options_.magnetic_beta);
-    if (channels_ == 2 && options_.magnetic_kerker > 0.0)
-        for (std::size_t g = 1; g < n_; ++g) {
-            const double x = g2_[g], q = options_.magnetic_kerker;
-            precondition[n_ + g] = options_.magnetic_beta * x / (x + q * q);
-        }
+    if (options_.magnetic_kerker > 0.0)  // each component of the magnetization alike
+        for (int c = 1; c < channels_; ++c)
+            for (std::size_t g = 1; g < n_; ++g) {
+                const double x = g2_[g], q = options_.magnetic_kerker;
+                precondition[static_cast<std::size_t>(c) * n_ + g] = options_.magnetic_beta * x / (x + q * q);
+            }
     for (std::size_t g = 0; g < n_; ++g) {
         const double x = g2_[g];
         metric[g] = g == 0 ? 0.0 : (x + q1) / x;

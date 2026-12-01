@@ -325,24 +325,6 @@ def test_what_hse_refuses():
     with pytest.raises(ValueError, match="hse takes none of noncollinear spin"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
                 symmetry=False, magmoms=np.tile([0.0, 0.0, 1.0], (8, 1)))  # fmt: skip
-
-    class Two:  # a communicator of two processes, refused before it is used
-        def Get_size(self):
-            return 2
-
-    with pytest.raises(
-        ValueError, match=r"one process for each pair of spin and k-point \(1\)"
-    ):
-        scf.run(
-            cell,
-            positions,
-            [0] * 8,
-            [pp],
-            8.0,
-            gamma=True,
-            functional="hse",
-            comm=Two(),
-        )
     with pytest.raises(ValueError, match="hse takes none of spin_orbit"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
                 symmetry=False, spin_orbit=True)  # fmt: skip

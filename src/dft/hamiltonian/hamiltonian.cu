@@ -1281,8 +1281,10 @@ void Hamiltonian::diagonal(double* out) const {
     if (potential_.size() != (spinor_ ? 4 : 1) * fft_.points()) throw std::logic_error("no potential set");
     diagonal_of(kinetic_.data(), mean_potential_, dmatrix_.data(), out);
     check_cuda(cudaGetLastError(), "the diagonal of H");
-    // of spinors the same on both components, the mean of V
-    if (spinor_) check_cuda(cudaMemcpy(out + n, out, n * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
+    // of spinors the same on both components, the mean of V; of a band group
+    // those of the rows of this process
+    const std::size_t part = part_rows();
+    if (spinor_) check_cuda(cudaMemcpy(out + part, out, part * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
 }
 
 void Hamiltonian::overlap_diagonal(double* out) const {
@@ -1290,13 +1292,14 @@ void Hamiltonian::overlap_diagonal(double* out) const {
     const std::size_t n = sphere_.size();
     if (n == 0) return;
     if (!has_overlap_) {
-        std::vector<double> ones(split() ? part_rows_ : rows(), 1.0);
+        std::vector<double> ones((spinor_ ? 2 : 1) * part_rows(), 1.0);
         check_cuda(cudaMemcpy(out, ones.data(), ones.size() * sizeof(double), cudaMemcpyHostToDevice), "cudaMemcpy");
         return;
     }
     diagonal_of(nullptr, 1.0, qmatrix_.data(), out);
     check_cuda(cudaGetLastError(), "the diagonal of S");
-    if (spinor_) check_cuda(cudaMemcpy(out + n, out, n * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
+    const std::size_t part = part_rows();
+    if (spinor_) check_cuda(cudaMemcpy(out + part, out, part * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
 }
 
 void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const {
@@ -1529,7 +1532,7 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
                                  double screening, double density_cutoff, int spin, std::array<double, 6>* strain) {
     MDAPY_SPAN("set_exchange");
     if (!gamma_) throw std::logic_error("exact exchange takes the real bands of Gamma, for now");
-    if (spinor_ || split()) throw std::logic_error("exact exchange is not yet of spinors or band groups");
+    if (spinor_) throw std::logic_error("exact exchange is not yet of spinors");
     const std::size_t n = sphere_.size(), points = fft_.points(), spectrum = fft_.spectrum();
     const Int3& grid = fft_.grid();
     if (exchange_kernel_.size() != spectrum || screening != kernel_screening_ || density_cutoff != kernel_cutoff_) {
@@ -1607,7 +1610,11 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     const unsigned strain_grid = std::min<unsigned>(blocks(spectrum), 1024u);
     DeviceArray<double> strain_partial(strain != nullptr ? 6 * static_cast<std::size_t>(strain_grid) : 0);
     std::vector<double> strain_host(strain_partial.size());
-    for (int i = 0; i < count; ++i) {
+    // of a band group, W of a share of the bands on each process, summed
+    const int lo = split() ? static_cast<int>(group_->first(c)) : 0,
+              hi = split() ? static_cast<int>(group_->first(c, group_->rank() + 1)) : count;
+    std::array<double, 6> own{};
+    for (int i = lo; i < hi; ++i) {
         acc.zero();
         const double* bi = real_bands.data() + static_cast<std::size_t>(i) * points;
         for (std::size_t first = 0; first < h; first += static_cast<std::size_t>(pstep)) {
@@ -1624,7 +1631,7 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
                 const double factor = weights[i] * lattice_.volume * per_point * per_point;
                 for (unsigned b = 0; b < strain_grid; ++b)
                     for (int p = 0; p < 6; ++p)
-                        (*strain)[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
+                        own[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
             }
             kernel_times_kernel<<<blocks(spectrum * m), kThreads>>>(spectrum, m, exchange_kernel_.data(), per_point,
                                                                     spectra.data());
@@ -1637,6 +1644,7 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
         fft_.to_reciprocal(acc.data(), boxes_.data(), 1, window);
         gather_add(boxes_.data(), spectrum, box_.data(), n, 1, per_point, wx.data() + n * static_cast<std::size_t>(i));
     }
+    gather_shares(reinterpret_cast<double*>(wx.data()), 2 * n * c, own, strain);
     gamma_clean(n, count, wx.data());
     // M = psi^T W, -M = L L^T on the host, xi = W L^-T
     DeviceArray<double> m_d(c * c);
@@ -1677,13 +1685,14 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     spin_xi_[slot].resize(n * c);
     gamma_combine(blas_, n, wx.data(), count, r_d.data(), count, count, 1.0, 0.0, spin_xi_[slot].data());
     spin_count_[slot] = count;
+    share_exchange(reinterpret_cast<double*>(spin_xi_[slot].data()), 2 * n * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(spin);
     return expectation;
 }
 
 void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set) {
-    if (gamma_ || spinor_ || split()) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (gamma_ || spinor_) throw std::logic_error("the exchange on k-points of whole complex bands");
     const std::size_t n = sphere_.size(), points = fft_.points();
     if (set.points != 0 && set.points != points) throw std::invalid_argument("bands of one grid");
     set.points = points;
@@ -1711,7 +1720,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                                    double fraction, double screening, double density_cutoff, int slot,
                                    std::array<double, 6>* strain) {
     MDAPY_SPAN("set_exchange_k");
-    if (gamma_ || spinor_ || split()) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (gamma_ || spinor_) throw std::logic_error("the exchange on k-points of whole complex bands");
     const std::size_t n = sphere_.size(), points = fft_.points(), h = set.weights.size(),
                       c = static_cast<std::size_t>(count);
     if (h > 0 && (set.points != points || set.bands.size() != h * points))
@@ -1758,7 +1767,11 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     const unsigned strain_grid = std::min<unsigned>(blocks(points), 1024u);
     DeviceArray<double> strain_partial(strain != nullptr ? 6 * static_cast<std::size_t>(strain_grid) : 0);
     std::vector<double> strain_host(strain_partial.size());
-    for (int i = 0; i < count; ++i) {
+    // of a band group, W of a share of the bands on each process, summed
+    const int lo = split() ? static_cast<int>(group_->first(c)) : 0,
+              hi = split() ? static_cast<int>(group_->first(c, group_->rank() + 1)) : count;
+    std::array<double, 6> own{};
+    for (int i = lo; i < hi; ++i) {
         acc.zero();
         const Complex* bi = real_bands.data() + static_cast<std::size_t>(i) * points;
         for (std::size_t r = 0; r + 1 < starts.size(); ++r) {
@@ -1778,7 +1791,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                     const double factor = weights[i] * lattice_.volume * per_point * per_point;
                     for (unsigned b = 0; b < strain_grid; ++b)
                         for (int p = 0; p < 6; ++p)
-                            (*strain)[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
+                            own[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
                 }
                 kernel_q_kernel<<<blocks(size), kThreads>>>(points, m, frame, per_point, pairs.data());
                 fft_.to_real(pairs.data(), m, -1);
@@ -1790,6 +1803,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
         fft_.to_reciprocal(acc.data(), 1, window);
         gather_add(acc.data(), points, box_.data(), n, 1, per_point, wx.data() + n * static_cast<std::size_t>(i));
     }
+    gather_shares(reinterpret_cast<double*>(wx.data()), 2 * n * c, own, strain);
     // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(n);
@@ -1837,6 +1851,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     spin_xi_[s_].resize(n * c);
     blas_.gemm(Op::N, Op::N, nn, count, count, one, wx.data(), nn, r_d.data(), count, zero, spin_xi_[s_].data(), nn);
     spin_count_[s_] = count;
+    share_exchange(reinterpret_cast<double*>(spin_xi_[s_].data()), 2 * n * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(slot);
     return expectation;
@@ -1844,14 +1859,17 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
 
 double Hamiltonian::exchange_expectation(const Complex* psi, int count, const double* weights) {
     if (exchange_count_ == 0 || count == 0) return 0.0;
-    const std::size_t n = sphere_.size();
-    exchange_work_.reserve(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+    // of a band group, the rows of this process of xi and of the bands
+    const std::size_t whole = sphere_.size(), n = part_rows(), first = part_first();
+    const std::size_t products = static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count);
+    exchange_work_.reserve(products);
     if (!gamma_) {  // complex bands: -sum_b w_b |xi^H psi_b|^2
-        exchange_work_.reserve(2 * static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+        exchange_work_.reserve(2 * products);
         const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
-        const int nn = static_cast<int>(n);
-        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero,
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, static_cast<int>(n), one, exchange_xi_.data() + first,
+                   static_cast<int>(whole), psi, static_cast<int>(n), zero,
                    reinterpret_cast<Complex*>(exchange_work_.data()), exchange_count_);
+        sum_parts(exchange_work_.data(), 2 * products * sizeof(double));
         std::vector<Complex> y(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
         exchange_work_.download(reinterpret_cast<double*>(y.data()), 2 * y.size());
         double out = 0.0;
@@ -1865,8 +1883,19 @@ double Hamiltonian::exchange_expectation(const Complex* psi, int count, const do
         }
         return out;
     }
-    gamma_inner(blas_, n, exchange_xi_.data(), exchange_count_, psi, count, exchange_work_.data(), exchange_count_);
-    std::vector<double> y(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+    const Complex* xi = exchange_xi_.data();
+    DeviceArray<Complex> rows;
+    if (split()) {  // the rows of this process, packed
+        rows.resize(std::max<std::size_t>(n * static_cast<std::size_t>(exchange_count_), 1));
+        check_cuda(cudaMemcpy2D(rows.data(), n * sizeof(Complex), xi + first, whole * sizeof(Complex),
+                                n * sizeof(Complex), static_cast<std::size_t>(exchange_count_),
+                                cudaMemcpyDeviceToDevice),
+                   "cudaMemcpy2D");
+        xi = rows.data();
+    }
+    gamma_inner(blas_, n, xi, exchange_count_, psi, count, exchange_work_.data(), exchange_count_, 0.0, first == 0);
+    sum_parts(exchange_work_.data(), products * sizeof(double));
+    std::vector<double> y(products);
     exchange_work_.download(y.data(), y.size());
     double out = 0.0;
     for (int b = 0; b < count; ++b) {
@@ -2102,7 +2131,6 @@ void Hamiltonian::overlap_projections(const Complex* p, int count, Complex* out)
 }
 
 void Hamiltonian::set_group(const BandGroup* group) {
-    if (spinor_ && group != nullptr && group->shared()) throw std::invalid_argument("band groups of spinors are not yet");
     group_ = group;
     k_set_ = false;  // the projectors of the next k-point are those of the rows
     part_first_ = part_rows_ = 0;
@@ -2112,8 +2140,25 @@ void Hamiltonian::sum_parts(void* device, std::size_t bytes) const {
     if (split()) group_->sum(static_cast<double*>(device), bytes / sizeof(double));
 }
 
+void Hamiltonian::gather_shares(double* wx, std::size_t count, std::array<double, 6>& own,
+                                std::array<double, 6>* strain) const {
+    if (split()) {
+        group_->sum(wx, count);
+        if (strain != nullptr) group_->sum_host(own.data(), own.size());
+    }
+    if (strain != nullptr)
+        for (std::size_t p = 0; p < own.size(); ++p) (*strain)[p] += own[p];
+}
+
+void Hamiltonian::share_exchange(double* xi, std::size_t count, double& expectation) const {
+    if (!split()) return;
+    group_->share(xi, count * sizeof(double));
+    group_->share_host(&expectation, 1);
+}
+
 void Hamiltonian::project_part(const Complex* psi, int count, Complex* p) {
     MDAPY_SPAN("project");
+    if (spinor_) count *= 2;  // each component a column of the rows
     if (projectors_ == 0 || count == 0) return;
     const std::size_t rows = part_rows();
     if (gamma_) {
@@ -2128,6 +2173,17 @@ void Hamiltonian::project_part(const Complex* psi, int count, Complex* p) {
 void Hamiltonian::add_nonlocal_part(const Complex* p, int count, Complex* hpsi) {
     MDAPY_SPAN("add_nonlocal");
     if (projectors_ == 0 || count == 0) return;
+    if (spinor_ && has_spin_orbit_) {  // as add_nonlocal, on the rows
+        scaled_.reserve(2 * static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count));
+        const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+        const int r = static_cast<int>(part_rows());
+        blas_.gemm(Op::N, Op::N, 2 * projectors_, count, 2 * projectors_, one, spin_orbit_.data(), 2 * projectors_,
+                   p, 2 * projectors_, zero, scaled_.data(), 2 * projectors_);
+        blas_.gemm(Op::N, Op::N, r, 2 * count, projectors_, one, beta_.data(), r, scaled_.data(), projectors_, one,
+                   hpsi, r);
+        return;
+    }
+    if (spinor_) count *= 2;  // D alike on both components
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), part_rows(), projectors_, dreal_.data(), real(p), count, scaled_, hpsi);
         return;
@@ -2138,6 +2194,7 @@ void Hamiltonian::add_nonlocal_part(const Complex* p, int count, Complex* hpsi) 
 
 void Hamiltonian::add_overlap_part(const Complex* p, int count, Complex* spsi) {
     MDAPY_SPAN("add_overlap");
+    if (spinor_) count *= 2;
     if (!has_overlap_ || projectors_ == 0 || count == 0) return;
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), part_rows(), projectors_, qreal_.data(), real(p), count, scaled_, spsi);

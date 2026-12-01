@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- Band groups of HSE06 and of spinors: the processes of a band group share the exact
+  exchange, each building that of its part of the bands from the occupied bands gathered
+  whole, and the bands of noncollinear spins and spin-orbit coupling form band groups as
+  collinear bands do, each process holding its rows of both components. Groups of 2, 3
+  and 4 against one process: the energy to 1e-10 hartree (silicon of HSE06 at Γ and at a
+  k-point, oxygen of HSE06 with spin, gold with spin-orbit coupling, tilted triplet
+  CH2 of noncollinear spin).
 - DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
   of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
   with `comm` shares the wave vectors of its band structures, densities of states,

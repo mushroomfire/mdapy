@@ -738,15 +738,7 @@ def run(
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
-    # one set of spinors at each k-point with noncollinear spin
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
-    if group is not None and spins == 4:
-        for c in split:
-            c.Free()
-        raise ValueError(
-            "noncollinear spin takes at most one process for each k-point; "
-            "band groups are of collinear bands for now"
-        )
     try:
         result = _dft.scf(
             cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
@@ -871,15 +863,6 @@ def _hybrid(arguments: dict) -> dict:
         arguments["kpoints"] = np.asarray(full, dtype=float)
         arguments["weights"] = np.asarray(weights, dtype=float)
         arguments["symmetry"] = False
-    comm = arguments["comm"]
-    pairs = (1 if arguments["kpoints"] is None else len(arguments["kpoints"])) * (
-        1 if arguments["magmoms"] is None else 2
-    )
-    if comm is not None and comm.Get_size() > pairs:
-        raise ValueError(
-            f"hse takes at most one process for each pair of spin and k-point ({pairs}), "
-            "no band groups, for now"
-        )
     if arguments["state"] is None:
         arguments["state"] = loader.module().State()
 

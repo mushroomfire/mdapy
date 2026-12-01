@@ -263,6 +263,8 @@ def run(
     conditioning: float = 1e6,
     output_energies: bool = False,
     adaptive_damping: bool = False,
+    kinetic: bool = False,
+    start_tau=None,
     first_held: int = 0,
     preconditioner: str = "kerker",
     kpoints=None,
@@ -341,7 +343,11 @@ def run(
     J. Comput. Phys. 459, 111127 (2022)), and the shares of the mixing
     adapt: the result holds output_energies, accepted (1 for the steps
     taken) and dampings (the factor on each step of the mixing); not with
-    DFT+U. preconditioner, of the residual of the total density: "kerker"
+    DFT+U. With kinetic (and always with r2scan) the result holds
+    kinetic_density, tau_s = (1/2) sum_b f_b |grad psi_b|^2 of the last bands
+    on the grid, shaped as the density (hartree / bohr^3); start_tau, the first
+    of r2scan, shaped likewise (Thomas and Fermi's of the first density by
+    default). preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -696,6 +702,8 @@ def run(
         spin_axis=_spin_axis(spins, magmoms, functional or functional_of(pseudos)),
         band_axis=_parallel_axis(spins, magmoms),
         atom_axes=None if spins != 4 else [tuple(float(v) for v in m) for m in magmoms],
+        start_tau=None if start_tau is None else np.ascontiguousarray(start_tau, dtype=float),
+        kinetic=bool(kinetic),
         )  # fmt: skip
     finally:
         for c in split:
@@ -707,8 +715,9 @@ def run(
     else:  # the occupations of PAW come with it
         result.pop("hubbard_energy", None)
     if spins == 1:
-        for key in ("eigenvalues", "occupations", "density"):
-            result[key] = result[key][0]
+        for key in ("eigenvalues", "occupations", "density", "kinetic_density"):
+            if key in result:
+                result[key] = result[key][0]
     elif (
         spins == 4
     ):  # one set of bands; the density (n, mx, my, mz); the moment a vector

@@ -770,9 +770,9 @@ any functional (`last["net_force"]`; 4e-7 hartree/bohr for silicon at 400 eV, 1e
 700 eV). A larger `ecutrho` makes the grid finer.
 
 For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
-precision (`precision` is then double), and none of DFT+U or adaptive damping; the
-[electronic structure](../properties/electronic-structure.md) at a fixed density takes the
-other functionals.
+precision (`precision` is then double), and none of DFT+U or adaptive damping. The
+[electronic structure](../properties/electronic-structure.md) takes it too: its bands come
+at the density and the kinetic energy density of the field.
 
 ## Noncollinear magnetism
 

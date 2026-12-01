@@ -2,6 +2,11 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
+  of the bands and the electron localization function on the grid, as `VolumetricField`s;
+  against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and
+  3e-7 in the function, silicon and iron with spin. The bands at a fixed density of
+  r2SCAN take the kinetic energy density of the field.
 - `DFT(functional="r2scan")`: the meta-GGA r2SCAN, on the kinetic energy density of the
   bands, which is mixed with the density; libxc's functional to 1e-11 at any point, and
   against `pw.x` built with libxc, silicon and iron with spin in sheared cells, the energy

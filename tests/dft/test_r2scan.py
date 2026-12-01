@@ -185,5 +185,33 @@ def test_the_calculator():
     pbe = DFT(400.0, kpoints=(2, 2, 2), pseudopotentials=files).compute(silicon)
     assert result.energy != pytest.approx(pbe.energy, abs=0.1)
     assert dft.last["provenance"]["functional"] == "r2scan"
-    with pytest.raises(InvalidParameter, match="not yet for r2scan"):
-        electronic_structure(silicon, dft)
+    # the bands at the density and kinetic energy density of the field
+    structure = electronic_structure(silicon, dft)
+    gamma = structure.energies([0.0, 0.0, 0.0], bands=4)
+    assert gamma.shape == (1, 4) and np.isfinite(gamma).all()
+    with pytest.raises(InvalidParameter, match="wave vectors must be"):
+        structure.energies([0.0, 0.0])
+
+
+def test_bands_at_a_fixed_density():
+    """One pass of the bands at the density and the kinetic energy density of
+    a field gives its eigenvalues; Thomas and Fermi's tau instead does not."""
+    cell = fcc(5.431)
+    positions = np.array([[0.01, -0.02, 0.0], [0.27, 0.25, 0.23]])
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    options = dict(kgrid=(2, 2, 2), symmetry=False, **TIGHT)
+    r = scf.run(cell, positions, [0, 0], [pp], 12.0, **options)
+    assert r["kinetic_density"].shape == r["density"].shape
+    fixed = dict(options, max_iterations=1, first_tolerance=1e-10, davidson_iterations=300,
+                 start_density=r["density"], stress=False)  # fmt: skip
+    again = scf.run(
+        cell, positions, [0, 0], [pp], 12.0, start_tau=r["kinetic_density"], **fixed
+    )
+    # the occupied bands, which the field converges tightly
+    np.testing.assert_allclose(
+        again["eigenvalues"][:, :4], r["eigenvalues"][:, :4], atol=1e-8
+    )
+    guess = scf.run(cell, positions, [0, 0], [pp], 12.0, **fixed)
+    assert np.abs(guess["eigenvalues"][:, :4] - r["eigenvalues"][:, :4]).max() > 1e-4
+    with pytest.raises(ValueError, match="first kinetic energy density"):
+        scf.run(cell, positions, [0, 0], [pp], 12.0, start_tau=np.zeros(5), **fixed)

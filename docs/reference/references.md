@@ -72,6 +72,12 @@ Stafström, Negative Poisson's ratios as a common feature of cubic metals, *Natu
 [doi:10.1038/32842](https://doi.org/10.1038/32842)
 { #baughman1998 }
 
+**Becke and Edgecombe (1990).** A. D. Becke and K. E. Edgecombe, A simple measure of
+electron localization in atomic and molecular systems, *J. Chem. Phys.* **92**, 5397
+(1990).
+[doi:10.1063/1.458517](https://doi.org/10.1063/1.458517)
+{ #becke1990 }
+
 **Bengtsson (1999).** L. Bengtsson, Dipole correction for surface supercell
 calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
@@ -701,6 +707,12 @@ A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
+
+**Savin et al. (1992).** A. Savin, O. Jepsen, J. Flad, O. K. Andersen, H. Preuss and
+H. G. von Schnering, Electron localization in solid-state structures of the elements:
+the diamond structure, *Angew. Chem. Int. Ed. Engl.* **31**, 187 (1992).
+[doi:10.1002/anie.199201871](https://doi.org/10.1002/anie.199201871)
+{ #savin1992 }
 
 **Schelling et al. (2002).** P. K. Schelling, S. R. Phillpot and P. Keblinski,
 Comparison of atomic-level simulation methods for computing thermal conductivity,

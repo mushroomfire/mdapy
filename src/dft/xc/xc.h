@@ -15,7 +15,11 @@
 //        on that of PW (PbePw), as Quantum ESPRESSO's PBE; they differ by about
 //        1e-6 of the correlation energy;
 //   r2SCAN: the meta-GGA of Furness et al. (2020), of the kinetic energy
-//        densities too (dft/xc/r2scan.h, evaluate_meta).
+//        densities too (dft/xc/r2scan.h, evaluate_meta);
+//   HSE06: the semilocal part of the hybrid of Heyd, Scuseria and Ernzerhof,
+//        PBE (on PW) less a quarter of its short-range exchange of screening
+//        0.106 1/bohr (dft/xc/hse.h), as Quantum ESPRESSO's "hse"; the
+//        quarter of exact short-range exchange comes from the bands.
 
 #pragma once
 
@@ -26,7 +30,9 @@
 
 namespace mdapy::dft {
 
-enum class Functional : int { LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6 };
+enum class Functional : int {
+    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7
+};
 
 namespace xc {
 
@@ -35,8 +41,12 @@ constexpr double kPi = 3.14159265358979323846264338327950288;
 // Whether a functional has gradient terms (PBE, PBEsol and r2SCAN)
 MDAPY_HD constexpr bool gradient(Functional f) {
     return f == Functional::Pbe || f == Functional::PbePw || f == Functional::PbeSol || f == Functional::PbeSolPw ||
-           f == Functional::R2scan;
+           f == Functional::R2scan || f == Functional::Hse;
 }
+
+// Of a hybrid (HSE06), the share of exact exchange and its screening in 1/bohr
+MDAPY_HD constexpr bool hybrid(Functional f) { return f == Functional::Hse; }
+constexpr double kHseFraction = 0.25, kHseScreening = 0.106;
 
 // Whether it takes the kinetic energy densities too (r2SCAN)
 MDAPY_HD constexpr bool meta(Functional f) { return f == Functional::R2scan; }

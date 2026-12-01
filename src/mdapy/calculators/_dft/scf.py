@@ -265,6 +265,8 @@ def run(
     adaptive_damping: bool = False,
     kinetic: bool = False,
     start_tau=None,
+    exchange_occupations=None,
+    exchange_each_step: bool = False,
     first_held: int = 0,
     preconditioner: str = "kerker",
     kpoints=None,
@@ -399,7 +401,30 @@ def run(
     holds that of the constraint, the forces and the stress its terms as the
     spheres move with the atoms; the result then holds constraint_energy
     (hartree, of the last input density), constraint_moments and
-    constraint_fields (of the output density) and constraint_radii."""
+    constraint_fields (of the output density) and constraint_radii. With
+    functional "hse", the hybrid HSE06 at Gamma (gamma, one k-point, real
+    bands), with spin or without: a field of PBE first, then a field from its
+    bands (exchange_occupations, their occupations, and a state) whose exact
+    exchange is made again from the bands of each step (exchange_each_step;
+    without, that of the bands it starts from all through); should that one
+    not converge, PBE again and fields of a fixed exact exchange, each from the
+    bands of the last, until that of the last bands differs from the one the
+    field held by less than energy_tolerance;
+    the result then holds exchange_energy (hartree) and hybrid_steps, the
+    energy that of the last bands with their own exact exchange."""
+    if functional == "hse":  # the hybrid, of the exact exchange of real bands
+        arguments = dict(locals())
+        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "hubbard": hubbard is not None, "constraint": constraint is not None,
+                   "adaptive_damping": adaptive_damping}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "hse takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        if exchange_occupations is None:
+            return _hybrid(arguments)
     if preconditioner not in ("kerker", "ldos"):
         raise ValueError("preconditioner must be 'kerker' or 'ldos'")
     if precision not in ("double", "mixed", "auto"):
@@ -704,6 +729,10 @@ def run(
         atom_axes=None if spins != 4 else [tuple(float(v) for v in m) for m in magmoms],
         start_tau=None if start_tau is None else np.ascontiguousarray(start_tau, dtype=float),
         kinetic=bool(kinetic),
+        exchange_occupations=None
+        if exchange_occupations is None
+        else np.ascontiguousarray(exchange_occupations, dtype=float),
+        exchange_each_step=bool(exchange_each_step),
         )  # fmt: skip
     finally:
         for c in split:
@@ -763,6 +792,49 @@ def run(
         spins=spins, operations=1 if ops is None else len(ops),
     )  # fmt: skip
     return result
+
+
+# the fields of a hybrid at most, after that of PBE
+_HYBRID_STEPS = 100
+
+
+def _hybrid(arguments: dict) -> dict:
+    """The loop of HSE06 (see run): PBE, then a field of the exact exchange
+    made again at every step from its bands; should it not converge, PBE again
+    and fields of the exact exchange of the bands before, each kept fixed, as
+    Quantum ESPRESSO's outer loop."""
+    if arguments["state"] is None:
+        arguments["state"] = loader.module().State()
+    tolerance = arguments["energy_tolerance"]
+
+    def finish(r, step):  # the energy of the last bands with their own exact exchange
+        change = r["exchange_energy"] - r["exchange_ace"]
+        r["energy"] = r["energy"] + change
+        r["hybrid_steps"] = step
+        return change
+
+    r = run(**dict(arguments, functional="pbe_pw"))
+    if not r["converged"]:
+        return r
+    # every step: some five times fewer steps than fields of a fixed exchange
+    each = dict(
+        arguments,
+        exchange_each_step=True,
+        max_iterations=3 * arguments["max_iterations"],
+    )
+    r = run(**dict(each, exchange_occupations=np.asarray(r["occupations"])))
+    if r["converged"] and abs(finish(r, 1)) < tolerance:
+        return r
+    r = run(**dict(arguments, functional="pbe_pw"))
+    for step in range(1, _HYBRID_STEPS + 1):
+        r = run(**dict(arguments, exchange_occupations=np.asarray(r["occupations"])))
+        change = finish(r, step + 1)
+        if not r["converged"]:
+            return r
+        if abs(change) < tolerance:
+            return r
+    r["converged"] = False
+    return r
 
 
 def _parallel_axis(spins, magmoms):

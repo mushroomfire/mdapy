@@ -341,6 +341,12 @@ Comput. Chem.* **32**, 1456 (2011).
 [doi:10.1002/jcc.21759](https://doi.org/10.1002/jcc.21759)
 { #grimme2011 }
 
+**Heyd et al. (2003).** J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
+based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); erratum
+**124**, 219906 (2006).
+[doi:10.1063/1.1564060](https://doi.org/10.1063/1.1564060)
+{ #heyd2003 }
+
 **Hill (1952).** R. Hill, The elastic behaviour of a crystalline aggregate,
 *Proc. Phys. Soc. A* **65**, 349 (1952).
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
@@ -482,6 +488,11 @@ Solidi B* **54**, 469 (1972).
 density functional theory calculations of solids, *Science* **351**, aad3000
 (2016). [doi:10.1126/science.aad3000](https://doi.org/10.1126/science.aad3000)
 { #lejaeghere2016 }
+
+**Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
+Comput.* **12**, 2242 (2016).
+[doi:10.1021/acs.jctc.6b00092](https://doi.org/10.1021/acs.jctc.6b00092)
+{ #lin2016 }
 
 **Lin et al. (2008).** Z. Lin, R. A. Johnson and L. V. Zhigilei,
 Computational study of the generation of crystal defects in a bcc metal

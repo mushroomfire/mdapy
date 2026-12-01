@@ -76,7 +76,7 @@ an error that says what to install.
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([below](#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([below](#the-first-moments-and-the-magnetic-state)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
-| `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"` or `"r2scan"` ([below](#the-r2scan-meta-gga)) |
+| `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"`, `"r2scan"` ([below](#the-r2scan-meta-gga)) or `"hse"` ([below](#the-hse06-hybrid)) |
 | `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it |
 | `max_iterations` | int32 | 100 | | the steps of the self-consistent field before it fails |
 | `mixing` | float64 | None | | the share of the residual of the density taken at each step; None for 0.7 without spin, as Quantum ESPRESSO, and 0.4 with it |
@@ -519,7 +519,8 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   the correlation energy, 0.01 to 0.25 meV per atom. `"pbesol_pw"` and `"pbesol"`
   are PBEsol likewise; a PBEsol run may take PBE
   pseudopotentials, as Quantum ESPRESSO's `input_dft` does, but PBEsol ones
-  are better. `"r2scan"` is the meta-GGA r2SCAN ([below](#the-r2scan-meta-gga)).
+  are better. `"r2scan"` is the meta-GGA r2SCAN ([below](#the-r2scan-meta-gga)) and `"hse"`
+  the hybrid HSE06 ([below](#the-hse06-hybrid)).
 - **DFT+U** of [Dudarev et al. (1998)](../../reference/references.md#dudarev1998):
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in `hubbard` on Quantum ESPRESSO's
@@ -774,6 +775,35 @@ precision (`precision` is then double), and none of DFT+U or adaptive damping. T
 [electronic structure](../properties/electronic-structure.md) takes it too: its bands come
 at the density and the kinetic energy density of the field.
 
+## The HSE06 hybrid
+
+`functional="hse"` takes the hybrid HSE06 of
+[Heyd, Scuseria and Ernzerhof (2003)](../../reference/references.md#heyd2003): a quarter of
+the exchange of short range is the exact exchange of the bands, screened as
+erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come much nearer
+experiment than those of PBE. For now it takes one cell at Γ, real bands, with spin or
+without:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(500.0, kpoints=(1, 1, 1), functional="hse")
+result = dft.compute(cell, ("energy", "forces"))  # a large cell
+```
+
+The exact exchange of the occupied bands is built from the products of every pair of
+them on the grid of the density, compressed as
+[Lin (2016)](../../reference/references.md#lin2016) does, and built again from the bands
+of every step of the self-consistent field, which a first field of PBE starts. Quantum
+ESPRESSO keeps it fixed through each field and builds it again between fields; the two
+reach the same ground state, this one in about a fifth of the steps for silicon. Should
+one field not reach it, more follow, each with the exact exchange of the last bands held
+fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
+with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
+and the stress are its derivatives. There are no k-points yet, nor ultrasoft or PAW
+pseudopotentials.
+
 ## Noncollinear magnetism
 
 With `magmoms` of vectors the spins are noncollinear: each band is a spinor of a spin-up
@@ -917,6 +947,18 @@ The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane
 waves keep their Miller indices, to 5e-8 hartree.
 
+With HSE06, `pw.x` runs silicon of eight atoms moved off their sites at Γ, one q-point and
+q = 0 without extrapolation or regularization (`x_gamma_extrapolation = .false.`,
+`exxdiv_treatment = 'none'`), both taking π/ω² there: what HSE06 adds to the energy of PBE
+agrees to 1e-8 hartree, the occupied levels to 1e-7 hartree and the forces to 1e-6
+hartree/bohr. The stress agrees with differences of the energy to 2e-7 hartree; that of
+`pw.x` differs from it by a pressure, half the derivative by the volume of the term of
+q + G = 0 (the exchange of each band with itself, π/ω² over the volume), which both energies
+hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides. For triplet O2 in a box with
+spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9 hartree and the
+forces to 6e-7 hartree/bohr; its occupied levels move away from those of `pw.x` by 3e-6
+to 4.4e-6 hartree more than with PBE, a difference not yet explained.
+
 With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
@@ -927,8 +969,10 @@ forces with them before their mean is taken out to 1e-9 hartree/bohr.
     The pseudopotentials ([van Setten et al. 2018](../../reference/references.md#vansetten2018)
     for PseudoDojo) and the functional ([Perdew and Wang 1992](../../reference/references.md#perdew1992),
     [Perdew et al. 1996](../../reference/references.md#perdew1996), for PBEsol
-    [Perdew et al. 2008](../../reference/references.md#perdew2008), and for r2SCAN
-    [Furness et al. 2020](../../reference/references.md#furness2020)); the methods:
+    [Perdew et al. 2008](../../reference/references.md#perdew2008), for r2SCAN
+    [Furness et al. 2020](../../reference/references.md#furness2020), and for HSE06
+    [Heyd et al. 2003](../../reference/references.md#heyd2003) and
+    [Lin 2016](../../reference/references.md#lin2016)); the methods:
     [Davidson (1975)](../../reference/references.md#davidson1975),
     [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996),
     [Kerker (1981)](../../reference/references.md#kerker1981),

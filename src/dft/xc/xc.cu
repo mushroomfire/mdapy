@@ -4,7 +4,10 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "dft/core/check.h"
+#include "dft/xc/r2scan.h"
 #include "dft/xc/xc.h"
+
+#include <stdexcept>
 
 namespace mdapy::dft {
 
@@ -93,10 +96,66 @@ __global__ void xc_kernel(Functional functional, std::size_t count, const double
     vs[3 * i + 2] = sdd;
 }
 
+__global__ void meta_kernel(std::size_t count, const double* rho, const double* sigma, const double* tau,
+                            bool polarized, double* f, double* v, double* vs, double* vt) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= count) return;
+    f[i] = 0.0;
+    for (int k = 0; k < 2; ++k) v[2 * i + k] = vt[2 * i + k] = 0.0;
+    for (int k = 0; k < 3; ++k) vs[3 * i + k] = 0.0;
+    const double floor = 1e-12;  // libxc's density threshold as QE sets it
+    double in[7];
+    if (polarized) {
+        const double u = fabs(rho[2 * i]), d = fabs(rho[2 * i + 1]);
+        if (u + d < floor) return;
+        in[0] = fmax(u, floor);
+        in[1] = fmax(d, floor);
+        in[2] = fmax(sigma[3 * i], 1e-24);
+        in[4] = fmax(sigma[3 * i + 2], 1e-24);
+        const double half = 0.5 * (in[2] + in[4]);
+        in[3] = fmin(fmax(sigma[3 * i + 1], -half), half);
+        in[5] = fmax(tau[2 * i], 1e-10);
+        in[6] = fmax(tau[2 * i + 1], 1e-10);
+    } else {
+        const double n = fabs(rho[2 * i] + rho[2 * i + 1]);
+        if (n < floor) return;
+        const double g2 = fmax(sigma[3 * i] + 2.0 * sigma[3 * i + 1] + sigma[3 * i + 2], 1e-24);
+        const double t = fmax(tau[2 * i] + tau[2 * i + 1], 1e-12);
+        in[0] = in[1] = 0.5 * fmax(n, floor);
+        in[2] = in[3] = in[4] = 0.25 * g2;
+        in[5] = in[6] = 0.5 * t;
+    }
+    using D7 = Dual<7>;
+    D7 x[7];
+    for (int k = 0; k < 7; ++k) x[k] = D7::input(in[k], k);
+    D7 e = xc::r2scan::correlation(x[0], x[1], x[2] + 2.0 * x[3] + x[4], x[5] + x[6]);
+    if (in[0] > floor) e = e + xc::r2scan::exchange_spin(x[0], x[2], x[5]);
+    if (in[1] > floor) e = e + xc::r2scan::exchange_spin(x[1], x[4], x[6]);
+    f[i] = e.v;
+    v[2 * i] = e.d[0];
+    v[2 * i + 1] = e.d[1];
+    vs[3 * i] = e.d[2];
+    vs[3 * i + 1] = e.d[3];
+    vs[3 * i + 2] = e.d[4];
+    vt[2 * i] = e.d[5];
+    vt[2 * i + 1] = e.d[6];
+}
+
 }  // namespace
+
+void evaluate_meta(Functional functional, std::size_t count, const double* rho, const double* sigma, const double* tau,
+                   double* f, double* v, double* vs, double* vt, bool polarized) {
+    if (!xc::meta(functional)) throw std::invalid_argument("not a meta-GGA");
+    if (count == 0) return;
+    const unsigned threads = 128;
+    const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);
+    meta_kernel<<<blocks, threads>>>(count, rho, sigma, tau, polarized, f, v, vs, vt);
+    check_cuda(cudaGetLastError(), "the meta-GGA kernel");
+}
 
 void evaluate_xc(Functional functional, std::size_t count, const double* rho, const double* sigma,
                  double threshold, double* f, double* v, double* vs, bool polarized, bool signed_gradient) {
+    if (xc::meta(functional)) throw std::invalid_argument("a meta-GGA takes the kinetic energy density: evaluate_meta");
     if (count == 0) return;
     const unsigned threads = 128;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);

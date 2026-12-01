@@ -13,7 +13,9 @@
 //   PBE: the exchange and correlation of Perdew, Burke and Ernzerhof (1996),
 //        on the correlation of PW_MOD, as libxc's GGA_X_PBE and GGA_C_PBE, or
 //        on that of PW (PbePw), as Quantum ESPRESSO's PBE; they differ by about
-//        1e-6 of the correlation energy.
+//        1e-6 of the correlation energy;
+//   r2SCAN: the meta-GGA of Furness et al. (2020), of the kinetic energy
+//        densities too (dft/xc/r2scan.h, evaluate_meta).
 
 #pragma once
 
@@ -24,16 +26,20 @@
 
 namespace mdapy::dft {
 
-enum class Functional : int { LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5 };
+enum class Functional : int { LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6 };
 
 namespace xc {
 
 constexpr double kPi = 3.14159265358979323846264338327950288;
 
-// Whether a functional has gradient terms (PBE and PBEsol)
+// Whether a functional has gradient terms (PBE, PBEsol and r2SCAN)
 MDAPY_HD constexpr bool gradient(Functional f) {
-    return f == Functional::Pbe || f == Functional::PbePw || f == Functional::PbeSol || f == Functional::PbeSolPw;
+    return f == Functional::Pbe || f == Functional::PbePw || f == Functional::PbeSol || f == Functional::PbeSolPw ||
+           f == Functional::R2scan;
 }
+
+// Whether it takes the kinetic energy densities too (r2SCAN)
+MDAPY_HD constexpr bool meta(Functional f) { return f == Functional::R2scan; }
 
 // Whether it takes the constants of PW92 correlation with libxc's digits
 // (lda_c_pw_mod) rather than those of the paper, as Quantum ESPRESSO does
@@ -196,5 +202,19 @@ MDAPY_HD T correlation_gradient(Functional functional, const T& n, const T& zeta
 void evaluate_xc(Functional functional, std::size_t count, const double* rho, const double* sigma,
                  double threshold, double* f, double* v, double* vs, bool polarized = true,
                  bool signed_gradient = true);
+
+// A meta-GGA (r2SCAN) at each of count points, of the spin densities rho (2
+// per point), sigma (3) and the kinetic energy densities tau (2), tau_s =
+// (1/2) sum_b f_b |grad psi_b|^2 of each spin (halves of the totals without
+// spin, as rho and sigma): f, v and vs as above, vt (2 per point) the
+// derivatives by tau_up and tau_down. Small values are taken as Quantum
+// ESPRESSO passes them to libxc: with spin, |n_s|, s_uu and s_dd at least
+// 1e-24, s_ud within +-(s_uu + s_dd) / 2, tau_s at least 1e-10; without
+// (polarized false), |n|, |grad n|^2 at least 1e-24 and tau at least 1e-12 of
+// the totals; points of n below 1e-12 give zero, n_s at least 1e-12, and the
+// exchange of a spin of n_s not above 1e-12 none (libxc's density threshold
+// as QE sets it).
+void evaluate_meta(Functional functional, std::size_t count, const double* rho, const double* sigma, const double* tau,
+                   double* f, double* v, double* vs, double* vt, bool polarized = true);
 
 }  // namespace mdapy::dft

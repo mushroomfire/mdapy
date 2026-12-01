@@ -11,8 +11,8 @@ the pairs: the processes of a pool share the plane waves of its bands, with
 the real bands of Gamma (silicon), complex ones (silicon at another
 k-point, aluminium of PAW with the preconditioner of the local density of
 states) and spin (iron of PAW at one k-point: two pools of two at four
-processes, a group of three at three), and a second run of silicon from the
-bands of a first, kept in a state; their data passing device to device, and
+processes, a group of three at three), r2SCAN (silicon at Gamma), and a
+second run of silicon from the bands of a first, kept in a state; their data passing device to device, and
 through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
 
@@ -84,6 +84,10 @@ def groups():
             cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0.01, 0, 0]], kinds=[0], pseudos=[al],
             cutoff=12.0, density_cutoff=96.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
             sigma=0.02, preconditioner="ldos",
+        ),
+        "silicon at Gamma of r2SCAN": dict(
+            cell=np.eye(3) * a, positions=cubic, kinds=[0] * 8, pseudos=[si], cutoff=8.0, gamma=True,
+            functional="r2scan",
         ),
         "silicon at Gamma again": dict(
             cell=np.eye(3) * a, positions=cubic, kinds=[0] * 8, pseudos=[si], cutoff=8.0, gamma=True,

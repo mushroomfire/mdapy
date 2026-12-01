@@ -314,6 +314,7 @@ OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> ato
       gga_(xc::gradient(functional)),
       blas_(kernels) {
     if (spins_ != 1 && spins_ != 2) throw std::invalid_argument("one or two spins");
+    if (xc::meta(functional)) throw std::invalid_argument("PAW takes no meta-GGA yet");
     if (widths.size() != atom_species_.size()) throw std::invalid_argument("the width of each atom");
     offsets_.push_back(0);
     for (const int w : widths) offsets_.push_back(offsets_.back() + static_cast<std::size_t>(w) * (w + 1) / 2);

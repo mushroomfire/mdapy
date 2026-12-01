@@ -169,9 +169,11 @@ class DFT(Calculator):
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
-        ``"lda_pw"`` or ``"lda_pw_mod"``. Default that of the
-        pseudopotentials as Quantum ESPRESSO takes it: ``"pbe_pw"``,
-        ``"pbesol_pw"`` or ``"lda_pw"``.
+        ``"lda_pw"``, ``"lda_pw_mod"`` or ``"r2scan"`` (the meta-GGA, on
+        norm-conserving pseudopotentials of another functional, collinear
+        spins and double precision). Default that of the pseudopotentials as
+        Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
+        ``"lda_pw"``.
     tolerance : float64, optional
         The self-consistent field stops when the energy changes by less than
         this between two steps and the Hartree energy of the change of the
@@ -1314,6 +1316,10 @@ class DFT(Calculator):
             )
         if self.hubbard:
             raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")
+        if self.functional == "r2scan":
+            raise InvalidParameter(
+                "the bands at a fixed density are not yet for r2scan"
+            )
         self.compute(system)
         return dict(self.__fixed)
 

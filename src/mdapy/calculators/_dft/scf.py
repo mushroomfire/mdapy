@@ -431,6 +431,16 @@ def run(
         ):
             raise ValueError("a moment for every atom, at most its valence")
         spins = 4 if noncollinear else 2
+    if functional == "r2scan":  # the meta-GGA, of the kinetic energy densities
+        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "noncollinear spin": spins == 4, "hubbard": hubbard is not None,
+                   "adaptive_damping": adaptive_damping}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "r2scan takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
     if spins == 4:
         refused = {"symmetry": bool(symmetry), "hubbard": hubbard is not None,
                    "constraint": constraint is not None, "adaptive_damping": adaptive_damping,

@@ -285,11 +285,11 @@ __global__ void diagonal_atoms_kernel(std::size_t n, const int* blocks, int proj
 }
 
 // out = kinetic + mean + the sum of the atoms of partial, in their order
-__global__ void diagonal_sum_kernel(std::size_t n, int atoms, const double* kinetic, double mean,
+__global__ void diagonal_sum_kernel(std::size_t n, int atoms, const double* kinetic, double scale, double mean,
                                     const double* partial, double* out) {
     const std::size_t g = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (g >= n) return;
-    double sum = (kinetic == nullptr ? 0.0 : kinetic[g]) + mean;
+    double sum = (kinetic == nullptr ? 0.0 : scale * kinetic[g]) + mean;
     for (int a = 0; a < atoms; ++a) sum += partial[static_cast<std::size_t>(a) * n + g];
     out[g] = sum;
 }
@@ -431,6 +431,48 @@ __global__ void times_iq_kernel(std::size_t n, int count, int d, const double* q
     if (i >= n * count) return;
     const double x = q[3 * (i % n) + static_cast<std::size_t>(d)];
     out[i] = make_cuDoubleComplex(-x * psi[i].y, x * psi[i].x);
+}
+
+__device__ inline double real_product(const Complex& a, const Complex& b) { return a.x * b.x + a.y * b.y; }
+__device__ inline double real_product(double a, double b) { return a * b; }
+
+// out += scale i q_d in, of count bands of n
+__global__ void add_iq_kernel(std::size_t n, int count, int d, const double* q, double scale, const Complex* in,
+                              Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * count) return;
+    const double x = scale * q[3 * (i % n) + static_cast<std::size_t>(d)];
+    out[i].x -= x * in[i].y;
+    out[i].y += x * in[i].x;
+}
+
+// the six sums over the grid of V sum_b w_b Re(conj(a_b) c_b) of the
+// components of the gradients of count bands, a, c in xx yy zz yz xz xy,
+// complex boxes (three of points for each band, the components in turn) or
+// real ones, partial sums of each block
+template <class T>
+__global__ void meta_strain_kernel(std::size_t points, int count, const T* boxes, const double* w, const double* v,
+                                   double* partial) {
+    double sum[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const int pa[6] = {0, 1, 2, 1, 0, 0}, pb[6] = {0, 1, 2, 2, 2, 1};
+    for (std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x; r < points;
+         r += static_cast<std::size_t>(blockDim.x) * gridDim.x) {
+        const double vr = v[r];
+        for (int b = 0; b < count; ++b) {
+            const T* g = boxes + 3 * points * static_cast<std::size_t>(b);
+            for (int p = 0; p < 6; ++p) sum[p] += vr * w[b] * real_product(g[pa[p] * points + r], g[pb[p] * points + r]);
+        }
+    }
+    __shared__ double shared[6][kThreads];
+    for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] = sum[p];
+    __syncthreads();
+    for (int k = kThreads / 2; k > 0; k >>= 1) {
+        if (static_cast<int>(threadIdx.x) < k)
+            for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] += shared[p][threadIdx.x + k];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0)
+        for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
 }
 
 // s_j = sum_b w_b a_jb c_jb, real (projectors, count)
@@ -1029,7 +1071,9 @@ void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex*
             n, blocks_device_.data(), projectors_, beta_.data(), d, diagonal_partial_.data());
         check_cuda(cudaGetLastError(), "the projectors of the diagonal");
     }
-    diagonal_sum_kernel<<<blocks(n), kThreads>>>(n, projectors_ > 0 ? atoms : 0, kinetic, mean,
+    // with a meta-GGA, 1/2 |k+G|^2 times the mean of V_tau more
+    diagonal_sum_kernel<<<blocks(n), kThreads>>>(n, projectors_ > 0 ? atoms : 0, kinetic,
+                                                 1.0 + (meta_ ? mean_tau_potential_ : 0.0), mean,
                                                  diagonal_partial_.data(), out);
 }
 
@@ -1190,7 +1234,32 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
     if (potential_.size() != points) throw std::logic_error("no potential set");
     kinetic_kernel<<<blocks(n * count), kThreads>>>(n, count, kinetic_.data(), psi, hpsi);
     check_cuda(cudaGetLastError(), "the kinetic energy");
-    // the local potential on the grid, in batches of bands
+    apply_potential(psi, hpsi, count, potential_.data());
+    if (meta_) {
+        // -1/2 div(V_tau grad psi) = -1/2 sum_d i q_d F[V_tau F^-1[i q_d psi]],
+        // in batches of bands
+        const int step = std::min(batch(), count);
+        gradients_.reserve(2 * n * static_cast<std::size_t>(step));
+        Complex* in = gradients_.data();
+        Complex* out = gradients_.data() + n * static_cast<std::size_t>(step);
+        for (int first = 0; first < count; first += step) {
+            const int m = std::min(step, count - first);
+            const std::size_t offset = n * static_cast<std::size_t>(first), size = n * static_cast<std::size_t>(m);
+            for (int d = 0; d < 3; ++d) {
+                times_iq_kernel<<<blocks(size), kThreads>>>(n, m, d, q_.data(), psi + offset, in);
+                check_cuda(cudaMemsetAsync(out, 0, size * sizeof(Complex), cudaStreamPerThread), "cudaMemsetAsync");
+                apply_potential(in, out, m, tau_potential_.data());
+                add_iq_kernel<<<blocks(size), kThreads>>>(n, m, d, q_.data(), -0.5, out, hpsi + offset);
+                check_cuda(cudaGetLastError(), "the meta-GGA term");
+            }
+        }
+    }
+    if (gamma_) gamma_clean(n, count, hpsi);
+}
+
+void Hamiltonian::apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential) {
+    const std::size_t n = sphere_.size(), points = fft_.points();
+    // the potential on the grid, in batches of bands
     const int step = std::min(batch(), count);
     boxes_.reserve(points * static_cast<std::size_t>(step));
     if (gamma_) {  // real transforms of real bands
@@ -1202,12 +1271,11 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
             const std::size_t offset = n * static_cast<std::size_t>(first);
             scatter_window(psi + offset, n, box_.data(), partner_.data(), m, boxes_.data(), spectrum_grid(), window);
             fft_.to_real(boxes_.data(), values_.data(), m, window);
-            multiply_real_kernel<<<blocks(points * m), kThreads>>>(points, m, potential_.data(), values_.data());
+            multiply_real_kernel<<<blocks(points * m), kThreads>>>(points, m, potential, values_.data());
             check_cuda(cudaGetLastError(), "the local potential");
             fft_.to_reciprocal(values_.data(), boxes_.data(), m, window);
             gather_add(boxes_.data(), spectrum, box_.data(), n, m, 1.0 / static_cast<double>(points), hpsi + offset);
         }
-        gamma_clean(n, count, hpsi);
         return;
     }
     const int window = fft_.window_of(window_);
@@ -1216,9 +1284,104 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
         const std::size_t offset = n * static_cast<std::size_t>(first);
         scatter_window(psi + offset, n, box_.data(), nullptr, m, boxes_.data(), fft_.grid(), window);
         fft_.to_real(boxes_.data(), m, window);
-        fft_.to_reciprocal(boxes_.data(), m, window, potential_.data());  // V psi on the way
+        fft_.to_reciprocal(boxes_.data(), m, window, potential);  // V psi on the way
         gather_add(boxes_.data(), points, box_.data(), n, m, 1.0 / static_cast<double>(points), hpsi + offset);
     }
+}
+
+void Hamiltonian::set_tau_potential(const double* vtau) {
+    meta_ = vtau != nullptr;
+    if (!meta_) return;
+    if (spinor_) throw std::logic_error("a meta-GGA of spinors is not yet");
+    single_stale_ = true;
+    const std::size_t points = fft_.points();
+    tau_potential_.resize(points);
+    check_cuda(cudaMemcpy(tau_potential_.data(), vtau, points * sizeof(double), cudaMemcpyDeviceToDevice),
+               "cudaMemcpy of V_tau");
+    const unsigned grid = std::min<unsigned>(blocks(points), 1024u);
+    DeviceArray<double>& total = total_;
+    total.reserve(static_cast<std::size_t>(grid) + 1);
+    sum_kernel<<<grid, kThreads>>>(points, tau_potential_.data(), total.data());
+    check_cuda(cudaGetLastError(), "the mean of V_tau");
+    ordered_sums<1>(static_cast<int>(grid), total.data(), &mean_tau_potential_);
+    mean_tau_potential_ /= static_cast<double>(points);
+}
+
+void Hamiltonian::add_tau(const Complex* psi, int count, const double* weights, double* tau) {
+    MDAPY_SPAN("add_tau");
+    const std::size_t n = sphere_.size();
+    if (n == 0 || count == 0) return;
+    if (spinor_) throw std::logic_error("the kinetic energy density of spinors is not yet");
+    // tau = sum_b w_b / 2 sum_d |F^-1[i q_d psi_b]|^2 / Omega, the density of
+    // the components of the gradient with half the weights
+    const int step = std::min(batch(), count);
+    gradients_.reserve(n * static_cast<std::size_t>(step));
+    std::vector<double> half(static_cast<std::size_t>(count));
+    for (int b = 0; b < count; ++b) half[static_cast<std::size_t>(b)] = 0.5 * weights[b];
+    for (int first = 0; first < count; first += step) {
+        const int m = std::min(step, count - first);
+        const std::size_t size = n * static_cast<std::size_t>(m);
+        for (int d = 0; d < 3; ++d) {
+            times_iq_kernel<<<blocks(size), kThreads>>>(n, m, d, q_.data(), psi + n * static_cast<std::size_t>(first),
+                                                        gradients_.data());
+            check_cuda(cudaGetLastError(), "the gradient of the bands");
+            add_density(gradients_.data(), m, half.data() + first, tau);
+        }
+    }
+}
+
+void Hamiltonian::meta_strain(const Complex* psi, int count, const double* weights, std::array<double, 6>& out) {
+    MDAPY_SPAN("meta_strain");
+    const std::size_t n = sphere_.size(), points = fft_.points();
+    if (!meta_ || n == 0 || count == 0) return;
+    // -sum_b w_b int V_tau Re(conj(d_a psi_b) d_b psi_b), on the grid: the
+    // three components of the gradient of each band in real space
+    const int step = std::max(1, std::min(batch() / 3, count));
+    gradients_.reserve(n * static_cast<std::size_t>(step));
+    const unsigned grid = std::min<unsigned>(blocks(points), 1024u);
+    DeviceArray<double> partial(6 * static_cast<std::size_t>(grid)), w;
+    w.upload(weights, static_cast<std::size_t>(count));
+    std::vector<double> host(6 * static_cast<std::size_t>(grid));
+    std::array<double, 6> sums{};
+    const int window = fft_.window_of(window_);
+    if (gamma_) {
+        boxes_.reserve(points * static_cast<std::size_t>(3 * step));
+        values_.reserve(points * static_cast<std::size_t>(3 * step));
+    } else {
+        boxes_.reserve(points * static_cast<std::size_t>(3 * step));
+    }
+    for (int first = 0; first < count; first += step) {
+        const int m = std::min(step, count - first);
+        for (int b = 0; b < m; ++b)
+            for (int d = 0; d < 3; ++d) {
+                const std::size_t slot = 3 * static_cast<std::size_t>(b) + static_cast<std::size_t>(d);
+                times_iq_kernel<<<blocks(n), kThreads>>>(n, 1, d, q_.data(),
+                                                         psi + n * static_cast<std::size_t>(first + b),
+                                                         gradients_.data());
+                check_cuda(cudaGetLastError(), "the gradient of the bands");
+                if (gamma_) {
+                    scatter_window(gradients_.data(), n, box_.data(), partner_.data(), 1,
+                                   boxes_.data() + slot * fft_.spectrum(), spectrum_grid(), window);
+                    fft_.to_real(boxes_.data() + slot * fft_.spectrum(), values_.data() + slot * points, 1, window);
+                } else {
+                    scatter_window(gradients_.data(), n, box_.data(), nullptr, 1, boxes_.data() + slot * points,
+                                   fft_.grid(), window);
+                    fft_.to_real(boxes_.data() + slot * points, 1, window);
+                }
+            }
+        if (gamma_)
+            meta_strain_kernel<double><<<grid, kThreads>>>(points, m, values_.data(), w.data() + first,
+                                                           tau_potential_.data(), partial.data());
+        else
+            meta_strain_kernel<Complex><<<grid, kThreads>>>(points, m, boxes_.data(), w.data() + first,
+                                                            tau_potential_.data(), partial.data());
+        check_cuda(cudaGetLastError(), "the strain of the meta-GGA");
+        partial.download(host.data(), host.size());
+        for (unsigned i = 0; i < grid; ++i)
+            for (int p = 0; p < 6; ++p) sums[static_cast<std::size_t>(p)] += host[6 * i + static_cast<std::size_t>(p)];
+    }
+    // the boxes hold sum_G c_G exp(i (k+G) r), the bands sqrt(Omega) of that
+    for (int p = 0; p < 6; ++p) out[static_cast<std::size_t>(p)] -= sums[static_cast<std::size_t>(p)] / static_cast<double>(points);
 }
 
 void Hamiltonian::project(const Complex* psi, int count, Complex* p) {

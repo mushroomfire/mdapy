@@ -26,6 +26,7 @@
 #pragma once
 
 #include <array>
+#include <functional>
 #include <vector>
 
 #include "dft/core/device.h"
@@ -68,6 +69,11 @@ struct DielectricInput {
     const double* density = nullptr;  // that of H of each spin on the grid, on the device
     const double* local = nullptr;    // V_loc on the grid, on the device
     int atoms = 0;
+    // of pools: the pairs (s, k) of this process, whose bands it holds, and
+    // the sum over the pools of values on the host, the same bits on every
+    // process; all its own and no sum without them
+    std::function<bool(std::size_t, std::size_t)> mine;
+    std::function<void(double*, std::size_t)> sum;
 };
 
 DielectricResult dielectric(const DielectricInput& input, const DielectricOptions& options);

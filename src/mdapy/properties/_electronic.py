@@ -40,7 +40,7 @@ _SPACING = 0.15
 # spacing of the density of states, 0.3 % at this one
 _THERMAL_SPACING = 0.05
 # that of the dielectric response, whose sums over the occupied bands converge
-# sooner: 8 x 8 x 8 for silicon
+# sooner: 9 x 9 x 9 for silicon
 _DIELECTRIC_SPACING = 0.25
 # number of energies of the density of states by default
 _ENERGIES = 1001
@@ -898,8 +898,8 @@ class ElectronicStructure:
         ----------
         mesh : int32 or array_like, optional
             Wave vectors along each reciprocal lattice vector, one count or
-            (3,) int32. Default the fewest with at most 0.25 1/Å between
-            neighbours.
+            (3,) int32. Default the same count along the three vectors, the
+            fewest with at most 0.25 1/Å between neighbours.
 
         Returns
         -------
@@ -918,10 +918,11 @@ class ElectronicStructure:
         """
         fixed = self.__fixed
         if mesh is None:
+            # the same count along the three vectors: the mesh of q / n of the
+            # reciprocal lattice, whatever basis the cell has, keeps its symmetry
             lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
-            counts = np.maximum(
-                1, np.ceil(lengths / _DIELECTRIC_SPACING - 1e-9)
-            ).astype(int)
+            count = max(1, int(np.ceil(lengths.max() / _DIELECTRIC_SPACING - 1e-9)))
+            counts = np.full(3, count)
         else:
             counts = _repeat(mesh, "mesh")
         epsilon, born = self.__calculator._dielectric(fixed, counts)

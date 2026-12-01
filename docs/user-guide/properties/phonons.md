@@ -95,7 +95,7 @@ otherwise.
 | `cell` | `System` | the crystal whose vibrations these are |
 | `supercell` | (3, 3) int64 | matrix of the supercell; read-only |
 | `force_constants` | (n, nS, 3, 3) float64 | force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell (S cells, the cell itself first); read-only; [`ForceConstants`](force-constants.md) writes them for phonopy |
-| `frequencies(q)` | (3n,) or (K, 3n) float64 | frequencies in THz at one or K wave vectors, ascending; imaginary ones negative |
+| `frequencies(q, *, direction=None)` | (3n,) or (K, 3n) float64 | frequencies in THz at one or K wave vectors, ascending; imaginary ones negative; with the non-analytic correction, at Γ those of the direction from which it is approached |
 | `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the (3n, n, 3) or (K, 3n, n, 3) complex polarization vector of each mode |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the group velocity of each mode in Å/ps (THz Å), in the order of the frequencies |
 | `band_structure(path, *, points=51, connected=False)` | `BandStructure` | the frequencies along a path |
@@ -103,6 +103,45 @@ otherwise.
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | the thermodynamic properties of the vibrations |
 | `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the mode Grüneisen parameters, from the phonons at a smaller and a larger volume |
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the displacements of each atom of the cell along each pair of axes, in Å² |
+| `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons of a polar crystal with the non-analytic correction ([below](#results)) |
+| `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of the correction |
+
+**Polar crystals.** In an ionic crystal the long-range Coulomb forces of the atoms that
+move make the dynamical matrix depend on the direction from which **q** reaches Γ: the
+longitudinal optical modes, whose atoms move along **q**, rise above the transverse ones
+(LO-TO splitting), which forces of a finite supercell cannot hold. `with_dielectric` adds
+them from the Born effective charges and the high-frequency dielectric tensor, as
+phonopy's default does ([Gonze and Lee 1997](../../reference/references.md#gonze1997)):
+the dipole-dipole forces, summed over the reciprocal lattice, are taken out of the force
+constants at the wave vectors of the supercell and put back at every **q**, so that the
+dynamical matrix stays that of the force constants at those wave vectors. The charges
+and the tensor come from MDAPY's
+[DFT](electronic-structure.md#results) (`ElectronicStructure.dielectric`) or any code:
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import phonons, primitive_cell
+
+cell = primitive_cell(build_crystal("zincblende", 4.36, elements=["Si", "C"]))
+dft = DFT(800.0, kspacing=0.2, smearing="fixed")
+response = electronic_structure(cell, dft).dielectric(10)
+polar = phonons(cell, dft, supercell=3).with_dielectric(
+    response.epsilon, response.born_charges
+)
+bands = polar.band_structure("auto")  # at Γ each line its own direction
+polar.frequencies([0, 0, 0])  # the transverse modes alone
+polar.frequencies([0, 0, 0], direction=[1, 0, 0])  # LO along a*
+```
+
+At Γ itself the frequencies depend on the direction: `frequencies` without `direction`
+gives the transverse ones and the longitudinal acoustic ones of the force constants,
+with it those approached from that direction; a band structure takes the direction of
+each of its lines, so that Γ between two lines can show two sets. The group velocities
+take the derivative of the correction too. The charges must add up to zero over the
+cell (the acoustic sum rule), the atoms in the order of the cell; a sheet is refused.
 
 **Group velocities.** The velocity of a mode is the derivative of its angular
 frequency with respect to the wave vector, from the derivative of the dynamical
@@ -257,7 +296,8 @@ two wave vectors, or fewer than two points, and `ImportError` for `"auto"`
 without seekpath; `dos`, `thermal` and `thermal_displacements` for a mesh or a `sigma` that is not
 positive, and `thermal` and `thermal_displacements` for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
-stable or the supercell is too small.
+stable or the supercell is too small. `with_dielectric` raises `InvalidParameter` for a
+tensor that is not (3, 3) or charges that are not (n, 3, 3), and for a sheet.
 
 ## Definition
 
@@ -349,3 +389,23 @@ C_V = k_B\frac{x^2 e^x}{(e^x - 1)^2},
 $$
 
 and the sums over the $3nK$ modes are divided by $nK$.
+
+The non-analytic correction of a polar crystal, as phonopy's default (method `"gonze"`),
+adds to the dynamical matrix, mass-weighted, the dipole-dipole term
+
+$$
+C_{ij}(\mathbf q) = \frac{4\pi e^2}{4\pi\varepsilon_0\,\Omega}\Big[\sum_{\mathbf G}
+\frac{(\mathbf K \cdot Z_i)(\mathbf K \cdot Z_j)^{\mathsf T}}{\mathbf K\cdot\varepsilon\mathbf K}
+e^{-\mathbf K\cdot\varepsilon\mathbf K/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j)}
+- \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
+\qquad \mathbf K = \mathbf q + \mathbf G,
+$$
+
+$Z_i$ the Born effective charge of atom $i$, $\varepsilon$ the dielectric tensor and
+$\Omega$ the volume of the cell; the wave vectors here are without 2π. The sum runs over
+the reciprocal lattice vectors in a sphere that holds about 300 of them, and Λ makes the
+Gaussian 1e-10 at its surface; the term of **K** = 0 is
+$\hat{\mathbf d}\hat{\mathbf d}^{\mathsf T}/\hat{\mathbf d}\cdot\varepsilon\hat{\mathbf d}$
+of the direction $\hat{\mathbf d}$ of approach, or zero without one. The force constants
+lose $C$ at the wave vectors of the supercell, each in the first Brillouin zone
+(phonopy's choice among equivalent points on its boundary), before the Fourier sum.

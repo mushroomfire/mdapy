@@ -433,7 +433,9 @@ one GPU runs on several, and it pays for cells of hundreds of atoms; a cell of a
 dozen runs slower on several GPUs than on one. The GPUs of a group on one machine pass
 their data to each other directly; a group across machines passes it through the
 processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
-of 4. Noncollinear spin takes one process for each k-point at most, for now.
+of 4. Noncollinear spin takes one process for each k-point at most, for now. The
+[dielectric response](../properties/electronic-structure.md#results) shares the wave
+vectors of its mesh among pools the same way.
 
 <!-- skip-test -->
 ```python

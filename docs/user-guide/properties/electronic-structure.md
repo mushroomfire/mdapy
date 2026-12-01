@@ -80,7 +80,7 @@ density of states of the two spins, up to the right and down to the left.*
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the crystal, periodic along a, b and c, with an `element` column; best its [primitive cell](phonons.md) |
-| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; not with DFT+U or with a communicator of several processes, for now |
+| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, `dielectric` and the fields of the density only ([below](#results)) |
 
 The self-consistent field runs on the mesh of k-points of the calculator, with its
 smearing, symmetry and every other setting, as `DFT.compute` runs it. Its density
@@ -521,29 +521,52 @@ response.born_charges  # +2.696 for Si and −2.703 for C on the diagonals
 
 The density of the self-consistent field stays fixed for the bands, which are solved on
 every wave vector of the mesh (those of −k from those of k); `mesh` is one count or
-three, by default the fewest with at most 0.25 1/Å between neighbours, 8 × 8 × 8 for
-silicon. Both tensors converge slowly with the mesh, as sums over the occupied bands of
-every wave vector: ε∞ of 3C-SiC moves by up to 0.03 from 10 × 10 × 10 to 12 × 10 × 10, the default
-of the cell above, whose three counts differ because its reduced vectors make 60°, 90°
-and 120°. A mesh that the symmetry of the crystal maps onto itself, the same count
-along three vectors of a primitive cell, gives tensors of that symmetry, as above. The
-charges of the atoms add up to zero only as the mesh and the cutoff grow (−0.007 above).
+three, by default the same count along the three vectors, the fewest with at most
+0.25 1/Å between neighbours: 9 × 9 × 9 for silicon, and 12 × 12 × 12 for the cell of
+3C-SiC above, whose reduced vectors make 60°, 90° and 120° and the longest of whose
+reciprocal vectors sets the count.
+The same count along three vectors of a primitive cell makes the mesh of the reciprocal
+lattice divided by it, whatever basis the cell takes, which the symmetry of the crystal maps
+onto itself: the tensors keep that symmetry. Counts that differ break it, by 0.02 in ε∞ of
+3C-SiC on 12 × 10 × 10 of the cell above.
+Both tensors converge slowly with the mesh, as sums over the occupied bands of every wave
+vector. The charges of the atoms add up to zero only as the mesh and the cutoff grow
+(−0.007 above).
+
 With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
 and a small smearing finds the moment. For now the response takes norm-conserving
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
-correction, on one GPU.
+correction.
+
+With a `DFT` of a communicator of several processes, started by `mpirun`, the wave
+vectors of the mesh (and the spins) are shared among the processes, one GPU each, and
+every process gets the whole response. The fields of the density (`density`,
+`magnetization`, `kinetic_energy_density`, `elf`, `electrostatic_potential`, `bader`,
+`work_function`) are computed on every process; the bands at other wave vectors
+(`energies`, `band_structure`, `dos`, `projected_dos`, `populations`, `unfold`,
+`thermal`) take one process, for now.
+
+<!-- skip-test -->
+```python
+# mpirun -np 4 python sic.py, on a machine of four GPUs
+from mpi4py import MPI
+
+dft = DFT(800.0, kspacing=0.2, smearing="fixed", comm=MPI.COMM_WORLD)
+response = electronic_structure(silicon_carbide, dft).dielectric(10)
+```
 
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` for a calculator that is not
-`DFT`, a `DFT` with DFT+U or with a communicator of several processes, and what
+`DFT`, a `DFT` with DFT+U, and what
 `DFT.compute` raises for the system; `CalculationFailed` when the self-consistent
 field does not converge. `energies`, `band_structure` and `dos` raise
 `InvalidParameter` for `bands` that is not positive, `energies` for wave vectors
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
+converge. With a communicator of several processes `energies`, `band_structure`, `dos`,
+`projected_dos`, `populations`, `unfold` and `thermal` raise `InvalidParameter`. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
 `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. `magnetization` raises `InvalidParameter` for a field without spin;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`

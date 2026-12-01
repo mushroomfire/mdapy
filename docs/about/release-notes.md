@@ -10,6 +10,13 @@
   1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
   to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
   `Au-sp_r.upf`.
+- `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
+  crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
+  frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is
+  not diagonal included; `frequencies(q, direction=...)` and band structures take the
+  direction at Γ. `ElectronicStructure.dielectric` takes the same count along the three
+  vectors by default (9 × 9 × 9 for silicon) and, with a `DFT` of several processes,
+  shares its wave vectors among them as pools.
 - `ElectronicStructure.dielectric(mesh)`: the high-frequency dielectric tensor and the
   Born effective charges of an insulator by density-functional perturbation theory, the
   response of the bands to a homogeneous electric field on a mesh through Γ, as

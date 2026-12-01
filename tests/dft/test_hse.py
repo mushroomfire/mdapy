@@ -330,14 +330,16 @@ def test_what_hse_refuses():
         def Get_size(self):
             return 2
 
-    with pytest.raises(ValueError, match="hse takes none of several processes"):
+    with pytest.raises(
+        ValueError, match=r"one process for each pair of spin and k-point \(1\)"
+    ):
         scf.run(
             cell,
             positions,
             [0] * 8,
             [pp],
             8.0,
-            kgrid=(2, 1, 1),
+            gamma=True,
             functional="hse",
             comm=Two(),
         )

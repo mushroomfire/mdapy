@@ -80,7 +80,7 @@ density of states of the two spins, up to the right and down to the left.*
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the crystal, periodic along a, b and c, with an `element` column; best its [primitive cell](phonons.md) |
-| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, `dielectric` and the fields of the density only ([below](#results)) |
+| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, they share the wave vectors ([below](#results)) |
 
 The self-consistent field runs on the mesh of k-points of the calculator, with its
 smearing, symmetry and every other setting, as `DFT.compute` runs it. Its density
@@ -538,13 +538,15 @@ and a small smearing finds the moment. For now the response takes norm-conservin
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
 correction.
 
-With a `DFT` of a communicator of several processes, started by `mpirun`, the wave
-vectors of the mesh (and the spins) are shared among the processes, one GPU each, and
-every process gets the whole response. The fields of the density (`density`,
-`magnetization`, `kinetic_energy_density`, `elf`, `electrostatic_potential`, `bader`,
-`work_function`) are computed on every process; the bands at other wave vectors
-(`energies`, `band_structure`, `dos`, `projected_dos`, `populations`, `unfold`,
-`thermal`) take one process, for now.
+**Several GPUs.** With a `DFT` of a communicator of several processes, started by
+`mpirun`, the self-consistent field runs on all of them as the
+[DFT](../potentials/dft.md#many-gpus) does, and so does what follows: the bands at other
+wave vectors (`energies`, `band_structure`, `dos`, `projected_dos`, `populations`,
+`unfold`, `thermal`) are shared among the processes, one GPU each, each solving a block of
+the wave vectors, and `dielectric` shares the wave vectors of its mesh (and the spins) as
+the pools of the field do; every process gets the whole result. The fields of the density
+(`density`, `magnetization`, `kinetic_energy_density`, `elf`, `electrostatic_potential`,
+`bader`, `work_function`) are computed on every process.
 
 <!-- skip-test -->
 ```python
@@ -552,7 +554,9 @@ every process gets the whole response. The fields of the density (`density`,
 from mpi4py import MPI
 
 dft = DFT(800.0, kspacing=0.2, smearing="fixed", comm=MPI.COMM_WORLD)
-response = electronic_structure(silicon_carbide, dft).dielectric(10)
+structure = electronic_structure(silicon_carbide, dft)
+response = structure.dielectric(10)
+bands = structure.band_structure("auto")  # the same on every process
 ```
 
 ## Errors
@@ -565,8 +569,7 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge. With a communicator of several processes `energies`, `band_structure`, `dos`,
-`projected_dos`, `populations`, `unfold` and `thermal` raise `InvalidParameter`. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
+converge, on every process of a communicator. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
 `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. `magnetization` raises `InvalidParameter` for a field without spin;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`

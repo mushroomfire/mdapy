@@ -434,8 +434,9 @@ dozen runs slower on several GPUs than on one. The GPUs of a group on one machin
 their data to each other directly; a group across machines passes it through the
 processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
 of 4. Noncollinear spin takes one process for each k-point at most, for now. The
-[dielectric response](../properties/electronic-structure.md#results) shares the wave
-vectors of its mesh among pools the same way.
+[electronic structure](../properties/electronic-structure.md#results) of a `DFT` with
+`comm` shares its wave vectors among the processes too: its band structures, densities
+of states and dielectric response.
 
 <!-- skip-test -->
 ```python
@@ -812,8 +813,10 @@ the occupied bands of every k' of the mesh, through the screened interaction at
 k − k' + **G** (the q of Quantum ESPRESSO the same mesh): the mesh is the whole one, without
 the symmetry of the crystal or time reversal, for the first field of PBE as for HSE06,
 whose cost grows as the square of its k-points. There are no ultrasoft or PAW
-pseudopotentials, noncollinear spins, spin-orbit coupling or several processes (`comm`)
-yet.
+pseudopotentials, noncollinear spins, spin-orbit coupling or band groups yet. With `comm`
+the pairs of spin and k-point are shared among pools of one process each, as for PBE
+([below](#many-gpus)), each pool holding the occupied bands of every k-point on the grid
+for the exchange of its own.
 
 ## Noncollinear magnetism
 

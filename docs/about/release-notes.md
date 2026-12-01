@@ -2,6 +2,11 @@
 
 ## 2.3.0 (not released)
 
+- DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
+  of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
+  with `comm` shares the wave vectors of its band structures, densities of states,
+  projections, unfolded bands and electrons at a temperature among the processes. Against
+  one process to 1e-9 (the projections to 1e-7, the tolerance of the bands).
 - `DFT(spin_orbit=True)`: spin-orbit coupling on spinors with fully relativistic
   norm-conserving pseudopotentials (PseudoDojo FR), without magnetism (the magnetization
   held at zero, levels in Kramers pairs) or with moments, whose direction then changes the

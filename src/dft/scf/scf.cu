@@ -684,12 +684,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // (spins, k-points, bands) as fractions of a full band: at Gamma of real
     // bands in the slot of each spin, on k-points in that of each spin and
     // k-point (exchange_slot); the sum over the spins of sum_k w_k sum_b f_b
-    // <psi_b|V_x|psi_b>, and with strain its derivative terms
+    // <psi_b|V_x|psi_b>, and with strain its derivative terms, of the pairs
+    // of this pool: the bands of every pool on the grid, each pool's own
+    // rows summed into the zero rows of the others
     auto exchange_slot = [&](std::size_t s, std::size_t k) { return static_cast<int>(input.gamma ? s : s * nk + k); };
     auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain) {
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
             if (input.gamma) {
+                if (!mine(s, 0)) continue;  // the spin of another pool
                 h.set_k(input.kpoints[0]);
                 total += h.set_exchange(psi[s].data(), nb, occupations + s * bands, xc::kHseFraction,
                                         xc::kHseScreening, input.density_cutoff, static_cast<int>(s), strain);
@@ -697,14 +700,23 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             ExchangeBands set;
             std::vector<double> held(bands);
+            DeviceArray<Complex> none;  // the bands of another pool, zero here
             for (std::size_t k = 0; k < nk; ++k) {
                 h.set_k(input.kpoints[k]);
                 for (std::size_t b = 0; b < bands; ++b)
                     held[b] = input.weights[k] * occupations[(s * nk + k) * bands + b];
-                h.add_exchange_bands(psi[s * nk + k].data(), nb, held.data(), set);
+                const Complex* of_k = psi[s * nk + k].data();
+                if (!mine(s, k)) {
+                    none.resize(h.plane_waves() * bands);
+                    none.zero();
+                    of_k = none.data();
+                }
+                h.add_exchange_bands(of_k, nb, held.data(), set);
             }
+            sum(reinterpret_cast<double*>(set.host.data()), 2 * set.host.size());
             set.finish();
             for (std::size_t k = 0; k < nk; ++k) {
+                if (!mine(s, k)) continue;
                 h.set_k(input.kpoints[k]);
                 std::array<double, 6> t{};
                 total += input.weights[k] *
@@ -721,8 +733,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the exact exchange of the bands the run starts from, as
     // the last run occupied them, compressed and fixed through the run
     if (hybrid) {
-        if (nc || group.shared() || input.ranks > 1)
-            throw std::invalid_argument("a hybrid functional takes bands of one component in one process, for now");
+        if (nc || group.shared())
+            throw std::invalid_argument("a hybrid functional takes bands of one component, a pool of processes "
+                                        "at most for each, for now");
         if (ultrasoft || hubbard || options.adaptive_damping)
             throw std::invalid_argument("a hybrid functional takes norm-conserving pseudopotentials, no DFT+U and "
                                         "no adaptive damping yet");
@@ -1155,8 +1168,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         double held_exchange = 0.0, fresh_exchange = 0.0;
         if (hybrid && options.exchange_each_step) {
             for (std::size_t k = 0; k < nk; ++k) {
+                if (!any_mine(k)) continue;
                 h.set_k(input.kpoints[k]);
                 for (std::size_t s = 0; s < spins; ++s) {
+                    if (!mine(s, k)) continue;
                     h.use_exchange(exchange_slot(s, k));
                     held_exchange += weights[s * nk + k] *
                                      h.exchange_expectation(psi[s * nk + k].data(), nb,
@@ -1164,6 +1179,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 }
             }
             fresh_exchange = build_exchange(occ.f.data(), nullptr);
+            sum(&held_exchange, 1);
+            sum(&fresh_exchange, 1);
         }
         // the output density and the energy
         rho_out.zero();
@@ -1257,6 +1274,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             for (std::size_t s = 0; s < spins; ++s) becsum_d[s].download(becsum[s].data(), becsum[s].size());
         if (input.ranks > 1) {  // the densities and occupations of every pool
             sum(&band, 1);
+            if (hybrid) sum(&ace, 1);
             DeviceArray<double>& partial = two_grids ? rho_s : rho_out;
             std::vector<double> host(parts * (two_grids ? points_s : points));
             partial.download(host.data(), host.size());
@@ -1915,7 +1933,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     }
     result.times.stress += clock.lap();
     if (hybrid) {  // the exact exchange of the last bands, whose run held that of the first
-        const double exact = build_exchange(result.occupations.data(), nullptr);
+        double exact = build_exchange(result.occupations.data(), nullptr);
+        sum(&exact, 1);
         result.exchange_energy = xc::kHseFraction * 0.5 * f_max * exact;
     }
     if (state != nullptr) {

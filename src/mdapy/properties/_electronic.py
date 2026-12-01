@@ -600,7 +600,12 @@ class ElectronicStructure:
                     parts[s, j] = w @ summed
                     totals[s, j] = total
 
-        e = self.__calculator._bands(fixed, k, bands, on_pass=on_pass) - self.fermi
+        e = (
+            self.__calculator._bands(
+                fixed, k, bands, on_pass=on_pass, shared=(parts, totals)
+            )
+            - self.fermi
+        )
         return e, _degenerate_mean(e, parts), _degenerate_mean(e, totals), channels
 
     def __permutations(self, channels) -> tuple[np.ndarray, np.ndarray]:
@@ -710,7 +715,9 @@ class ElectronicStructure:
                     )
 
         e = (
-            self.__calculator._bands(self.__fixed, kpoints, count, on_pass=on_pass)
+            self.__calculator._bands(
+                self.__fixed, kpoints, count, on_pass=on_pass, shared=(weights,)
+            )
             - self.fermi
         )
         return UnfoldedBandStructure(

@@ -162,7 +162,7 @@ void Davidson::gram(Hamiltonian* h, const Complex* a, const Complex* pa, int ka,
         double* o = real(out);
         gamma_inner(blas_, static_cast<std::size_t>(rows), a, ka, b, kb, o, ka);
         if (h == nullptr) return;
-        const int np = h->projectors();
+        const int np = h->projections();
         qp_.reserve(static_cast<std::size_t>(np) * kb);
         h->overlap_projections(pb, kb, qp_.data());
         dgemm(blas_, Op::T, Op::N, ka, kb, np, 1.0, real(pa), np, real(qp_.data()), np, 1.0, o, ka);
@@ -171,7 +171,7 @@ void Davidson::gram(Hamiltonian* h, const Complex* a, const Complex* pa, int ka,
     // out (ka, kb) = a^H b + pa^H q pb
     blas_.gemm(Op::C, Op::N, ka, kb, rows, kOne, a, rows, b, rows, kZero, out, ka);
     if (h == nullptr) return;
-    const int np = h->projectors();
+    const int np = h->projections();
     qp_.reserve(static_cast<std::size_t>(np) * kb);
     h->overlap_projections(pb, kb, qp_.data());
     blas_.gemm(Op::C, Op::N, ka, kb, np, kOne, pa, np, qp_.data(), np, kOne, out, ka);
@@ -182,7 +182,7 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
     MDAPY_SPAN("orthonormalize");
     if (m == 0) return 0;
     const bool general = h != nullptr;
-    const int np = general ? h->projectors() : 0;
+    const int np = general ? h->projections() : 0;
     const std::size_t r = static_cast<std::size_t>(rows), p = static_cast<std::size_t>(np);
     overlap_.reserve(static_cast<std::size_t>(std::max(n, m)) * m);
     work_.reserve(std::max(r, p) * m);
@@ -328,7 +328,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
 DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                                const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
     MDAPY_SPAN("davidson");
-    const int rows = static_cast<int>(h.plane_waves());
+    const int rows = static_cast<int>(h.rows());
     if (count < 1 || count > rows) throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
     if (max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
@@ -337,9 +337,9 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
     const std::size_t n = static_cast<std::size_t>(rows), bands = static_cast<std::size_t>(count);
     // with an overlap, the projections <beta|basis> carry the metric of S and
     // the nonlocal parts of H and S; without, H is applied as it is
-    const bool general = h.has_overlap() && h.projectors() > 0;
+    const bool general = h.has_overlap() && h.projections() > 0;
     Hamiltonian* metric = general ? &h : nullptr;
-    const int np = general ? h.projectors() : 0;
+    const int np = general ? h.projections() : 0;
     gamma_ = h.gamma();
     projectors_ = np;
     const std::size_t p = static_cast<std::size_t>(np);

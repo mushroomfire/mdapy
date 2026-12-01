@@ -74,7 +74,7 @@ an error that says what to install.
 | `kspacing` | float64 | 0.25 | 1/Å | without `kpoints`, the largest spacing of the mesh, 2π included, as VASP's KSPACING |
 | `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
-| `magmoms` | mapping or (N,) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with them the spins are collinear, and the magnetization stays theirs for the first steps, while the density settles ([below](#the-first-moments-and-the-magnetic-state)) |
+| `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([below](#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([below](#the-first-moments-and-the-magnetic-state)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
 | `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"` or `"lda_pw_mod"` |
 | `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it |
@@ -105,7 +105,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin; noncollinear, `magnetization` a (3,) float64 vector), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -717,6 +717,46 @@ they move with the atoms and strain with the cell. Along a relaxation or molecul
 dynamics give `moment_radius`: the default radius follows the shortest distance, and
 the forces do not count its change.
 
+## Noncollinear magnetism
+
+With `magmoms` of vectors the spins are noncollinear: each band is a spinor of a spin-up
+and a spin-down part and holds one electron, and the magnetization is a vector field
+that turns from point to point, as in the spirals, the triangular and the canted orders of
+frustrated magnets:
+
+<!-- skip-test -->
+```python
+import numpy as np
+
+from mdapy.calculators import DFT
+
+# three atoms of a triangular lattice, their moments at 120 degrees in the plane
+moments = 2.0 * np.array(
+    [[np.cos(t), np.sin(t), 0.0] for t in np.radians([0, 120, 240])]
+)
+dft = DFT(800.0, kpoints=(6, 6, 8), magmoms=moments)
+result = dft.compute(triangle, ("energy", "forces", "virial"))
+dft.last["magnetization"]  # the vector of the cell, near zero
+dft.last["magnetic_moments"]  # (3, 3): the vector of each atom
+```
+
+A number among vectors in a mapping by element stands along z. Without spin-orbit coupling
+the energy does not depend on the direction of the magnetization as a whole, only on the
+angles between its parts: moments that all start parallel to one direction give the energy,
+the forces, the stress and the levels of the collinear computation, the magnetization along
+that direction. Exchange and correlation take the densities of spin up and down along the
+local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does; with PBE, |**m**| takes the
+sign of **m** along the first moments when they all start parallel (Quantum ESPRESSO's
+`lsign`), so that a magnetization that changes sign keeps the collinear energy. The first
+bands start up and down along that direction (along z otherwise), the first moments are held
+as for collinear spins, and the k-points are those of the whole mesh: time reversal turns
+the moments over. A state the field reaches only by turning moments, as two moments started
+at an angle that is not a stationary one, converges slowly: the angle relaxes over the steps.
+
+For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
+precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`; the
+[electronic structure](../properties/electronic-structure.md) takes collinear spins.
+
 ## How the results compare with Quantum ESPRESSO
 
 Its [speed against Quantum ESPRESSO](../../performance/dft.md) on GPUs and processors is on
@@ -784,6 +824,20 @@ where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the de
 by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
 1e-7 hartree. With `"exact"`, the derivative of the energy by the value of a moment agrees
 with −μ to 2e-5 eV per Bohr magneton.
+
+With noncollinear spin, against `pw.x` with `noncolin`: iron tilted 40 degrees from z
+agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr
+magneton (without spin-orbit `pw.x` lets its direction drift by 1e-4; MDAPY keeps it),
+and gives the collinear energy to 1e-13 hartree with LDA and with PBE. Three atoms of
+chromium on a triangular lattice with their moments at 120 degrees, breathing so that the
+forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
+hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
+2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
+cells to 2e-6 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
+and its gradient a kink where the magnetization vanishes between the atoms: the field
+converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
+stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
+`pw.x` stalls at 5e-8 Ry after 67 steps).
 
 What differs is Quantum ESPRESSO's own:
 

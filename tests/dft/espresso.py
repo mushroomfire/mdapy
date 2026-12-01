@@ -197,6 +197,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
     magnetons per atom) collinear spins, a species for each element and moment;
+    with magmoms of 3-vectors noncollinear spins (noncolin, angle1 from z and
+    angle2 from x), the magnetization then a vector;
     symmetric lets QE use the symmetry of the crystal on the k-points given
     (irreducible ones); threads, those of OpenMP; hubbard, element: (orbital
     label, U in hartree), DFT+U on QE's atomic projectors. A dict of the energies and the eigenvalues ((2,) K,
@@ -228,11 +230,26 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         f"degauss = {sigma / RY:.12f}"
     )
     # the species of QE: one per element and first moment
+    noncollinear = magmoms is not None and np.ndim(magmoms) == 2
     moments = [0.0] * len(symbols) if magmoms is None else list(magmoms)
+    if noncollinear:
+        moments = [tuple(float(x) for x in m) for m in magmoms]
     kinds = list(dict.fromkeys(zip(symbols, moments)))
     labels = [f"{el}{i + 1}" for i, (el, _) in enumerate(kinds)]
     spin = ""
-    if magmoms is not None:
+    if magmoms is not None and noncollinear:
+        valence = {el: read_upf(f).valence for el, f in files.items()}
+        parts = []
+        for i, (el, m) in enumerate(kinds):
+            size = float(np.linalg.norm(m))
+            theta = np.degrees(np.arccos(m[2] / size)) if size > 0 else 0.0
+            phi = np.degrees(np.arctan2(m[1], m[0])) if size > 0 else 0.0
+            parts.append(
+                f"starting_magnetization({i + 1}) = {size / valence[el]:.12f}, "
+                f"angle1({i + 1}) = {theta:.12f}, angle2({i + 1}) = {phi:.12f}"
+            )
+        spin = ", noncolin = .true., " + ", ".join(parts)
+    elif magmoms is not None:
         valence = {el: read_upf(f).valence for el, f in files.items()}
         spin = ", nspin = 2, " + ", ".join(
             f"starting_magnetization({i + 1}) = {m / valence[el]:.12f}"
@@ -421,6 +438,12 @@ def parse(out: str, xml: str, nk: int) -> dict:
         magnet = root.find("output/magnetization")
         result["magnetization"] = float(magnet.find("total").text)
         result["absolute_magnetization"] = float(magnet.find("absolute").text)
+    elif bs.find("noncolin").text.strip() == "true":
+        magnet = root.find("output/magnetization")
+        result["magnetization"] = np.array(
+            [float(x) for x in magnet.find("total_vec").text.split()]
+        )
+        result["absolute_magnetization"] = float(magnet.find("absolute").text)
     stress = root.find("output/stress")
     if stress is not None:  # QE's sign: -(1/Omega) dE/d epsilon
         result["stress"] = np.array([float(x) for x in stress.text.split()]).reshape(
@@ -500,7 +523,12 @@ def rounded_gamma(result, cell, positions, kinds, pseudos, density_cutoff) -> fl
     _, core_g, _, _ = scf.radial_parts(
         np.asarray(cell), np.asarray(positions, dtype=float), kinds, pseudos, miller
     )
-    up, down = result["density"]
+    density = result["density"]
+    if len(density) == 4:  # noncollinear: the spins along m
+        size = np.linalg.norm(density[1:], axis=0)
+        up, down = 0.5 * (density[0] + size), 0.5 * (density[0] - size)
+    else:
+        up, down = density
     n = up + down + (0.0 if core_g is None else scf.on_grid(core_g, miller, grid))
     m = up - down
     # |grad n|^2 from the components of n on the sphere, as the GPU's

@@ -294,7 +294,12 @@ def run(
     magmoms, the first
     moments of the atoms in Bohr magnetons, the spins are collinear; the
     eigenvalues and occupations are then (2, K, bands) and the density (2, n1,
-    n2, n3), up and down. With PAW datasets, onecenter(data, becsum) gives E^1
+    n2, n3), up and down. With magmoms (N, 3), vectors, they are noncollinear:
+    bands of spinors, each of one electron (twice as many by default), the
+    k-points without time reversal, no symmetry, norm-conserving
+    pseudopotentials only for now; the eigenvalues and occupations (K, bands),
+    the density (4, n1, n2, n3), n then the magnetization mx, my, mz, and
+    magnetization the vector of the cell. With PAW datasets, onecenter(data, becsum) gives E^1
     and D (spins, pairs) of an atom of paw.onecenter data from its
     occupations; the result then holds onecenter (E^1) and becsum, the
     occupations of all atoms (spins, pairs). With atomic_start the first
@@ -406,6 +411,7 @@ def run(
         density_cutoff = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
     volume = abs(np.linalg.det(cell))
     electrons = float(sum(pseudos[s].valence for s in kinds))
+    default_bands = bands is None
     if bands is None:
         occupied = math.ceil(electrons / 2)
         if smearing == "fixed":
@@ -416,12 +422,35 @@ def run(
     if magmoms is not None:
         magmoms = np.asarray(magmoms, dtype=float)
         valence = np.array([pseudos[s].valence for s in kinds])
-        if magmoms.shape != (len(kinds),) or (np.abs(magmoms) > valence).any():
+        # a vector for every atom: noncollinear spin, bands of spinors
+        noncollinear = magmoms.shape == (len(kinds), 3)
+        size = np.linalg.norm(magmoms, axis=1) if noncollinear else np.abs(magmoms)
+        if (
+            not (noncollinear or magmoms.shape == (len(kinds),))
+            or (size > valence).any()
+        ):
             raise ValueError("a moment for every atom, at most its valence")
-        spins = 2
+        spins = 4 if noncollinear else 2
+    if spins == 4:
+        refused = {"symmetry": bool(symmetry), "hubbard": hubbard is not None,
+                   "constraint": constraint is not None, "adaptive_damping": adaptive_damping,
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "single precision": precision == "mixed", "gamma": bool(gamma)}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "noncollinear spin takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        if default_bands:
+            bands = 2 * bands  # each holds one electron
+        if first_tolerance == 0.0:
+            # the first bands tight: loose ones break the symmetry of the first
+            # moments, and the angles between them relax slowly (a soft mode)
+            first_tolerance = 1e-6
     ops = None
     wanted = symmetries.available() if symmetry is None else bool(symmetry)
-    if wanted and basis_cell is None:
+    if wanted and basis_cell is None and spins != 4:
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
@@ -451,13 +480,23 @@ def run(
         )
     else:
         local_f, core_f, atom_f = form_factors(cell, pseudos, miller)
-    atom_g, moment_g = first_density(atom_f, positions, kinds, pseudos, miller, magmoms)
+    atom_g, moment_g = first_density(
+        atom_f, positions, kinds, pseudos, miller, magmoms if spins == 2 else None
+    )
     density = on_grid(atom_g, miller, grid)
     scale = electrons / (density.mean() * volume)
     density *= scale
     if spins == 2:
         moment = on_grid(moment_g, miller, grid) * scale
         density = np.stack([0.5 * (density + moment), 0.5 * (density - moment)])
+    elif spins == 4:  # (n, mx, my, mz), each component as the collinear one
+        parts = [density]
+        for c in range(3):
+            _, moment_c = first_density(
+                atom_f, positions, kinds, pseudos, miller, magmoms[:, c]
+            )
+            parts.append(on_grid(moment_c, miller, grid) * scale)
+        density = np.stack(parts)
     if start_density is not None:
         density = np.asarray(start_density, dtype=float)
     qmax = math.sqrt(2 * cutoff) + 1.0
@@ -555,14 +594,15 @@ def run(
     elif weights is not None:
         raise ValueError("weights come with kpoints")
     elif ops is None:
-        kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), True)
+        # noncollinear moments are not those of -k: no time reversal
+        kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
         kpoints, weights = symmetries.irreducible(full, ops.rotations)
         kpoints, weights = np.ascontiguousarray(kpoints), np.ascontiguousarray(weights)
     at_gamma = len(kpoints) == 1 and not np.any(kpoints[0])
     if gamma is None:
-        gamma = at_gamma
+        gamma = at_gamma and spins != 4
     elif gamma and not at_gamma:
         raise ValueError("real bands take the one k-point Gamma")
     ultrasoft = any(pp.ultrasoft for pp in pseudos)
@@ -596,11 +636,11 @@ def run(
                 "start_becsum takes the occupations (spins, pairs) of PAW or DFT+U"
             )
         becsum = start_becsum
-    mixed = mixed_precision(precision)
+    mixed = mixed_precision(precision) if spins != 4 else False  # spinors in double
     if hold < 0 or hold_steps < 0:
         raise ValueError("hold and hold_steps must be 0 or more")
     holding = (
-        spins == 2
+        spins != 1
         and start_density is None
         and not adaptive_damping
         and bool(np.any(magmoms != 0.0))
@@ -612,7 +652,7 @@ def run(
             "operations": 1 if ops is None else len(ops), "gamma": bool(gamma),
             "spins": spins, "electrons": electrons, "kernels": kernels, "mixed": mixed,
         })  # fmt: skip
-    if density.shape != ((spins,) if spins == 2 else ()) + tuple(grid):
+    if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
     result = _dft.scf(
         cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
@@ -633,6 +673,9 @@ def run(
         preconditioner == "ldos", mixed, kernels, on_step,
         float(hold), int(hold_steps) if holding else 0, **dipole_arguments,
         constraint=constraint_arguments,
+        spin_axis=_spin_axis(spins, magmoms, functional or functional_of(pseudos)),
+        band_axis=_parallel_axis(spins, magmoms),
+        atom_axes=None if spins != 4 else [tuple(float(v) for v in m) for m in magmoms],
     )  # fmt: skip
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
@@ -643,6 +686,12 @@ def run(
     if spins == 1:
         for key in ("eigenvalues", "occupations", "density"):
             result[key] = result[key][0]
+    elif (
+        spins == 4
+    ):  # one set of bands; the density (n, mx, my, mz); the moment a vector
+        for key in ("eigenvalues", "occupations"):
+            result[key] = result[key][0]
+        result["magnetization"] = result.pop("moment")
     # the forces with those of the ions, less their mean: the net force of a
     # periodic cell is zero but for the grid
     if stress:
@@ -682,6 +731,30 @@ def run(
         spins=spins, operations=1 if ops is None else len(ops),
     )  # fmt: skip
     return result
+
+
+def _parallel_axis(spins, magmoms):
+    """Of noncollinear spin, the direction of the first moment when every
+    moment starts parallel or antiparallel to it, as Quantum ESPRESSO's
+    compute_ux; None otherwise."""
+    if spins != 4:
+        return None
+    size = np.linalg.norm(magmoms, axis=1)
+    moving = magmoms[size > 1e-6]
+    if len(moving) == 0:
+        return None
+    unit = moving / np.linalg.norm(moving, axis=1)[:, None]
+    if (np.linalg.norm(np.cross(unit[0], unit), axis=1) ** 2 >= 1e-6).any():
+        return None
+    return tuple(float(x) for x in unit[0])
+
+
+def _spin_axis(spins, magmoms, functional):
+    """The axis of the sign of |m| in the gradients of GGA (QE's ux and
+    lsign, set for gradient functionals alone); None otherwise."""
+    if not functional.startswith("pbe"):
+        return None
+    return _parallel_axis(spins, magmoms)
 
 
 def _pools(comm):

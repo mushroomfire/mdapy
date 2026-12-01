@@ -5,7 +5,8 @@
 
 """A Hamiltonian of a k-point on the GPU and its matrix built in NumPy, for the
 tests of the Hamiltonian and of the eigensolvers: silicon's cell, projectors of
-Gaussians of l from 0 to 3, a random D and a random local potential."""
+Gaussians of l from 0 to 3, a random D and a random local potential; of
+spinors, random V, Bx, By, Bz."""
 
 import math
 
@@ -69,9 +70,10 @@ class Gaussians:
     )
 
 
-def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0):
+def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0, spinor=False):
     """The Hamiltonian of k and its parts, of a cutoff in hartree; potential
-    and nonlocal_ scale the local potential and D (0 for free electrons)."""
+    and nonlocal_ scale the local potential and D (0 for free electrons); with
+    spinor, of spinors, v then (4, n1, n2, n3)."""
     _dft = loader.module()
     half = 5.431 / 2 / BOHR
     a = np.array([[0, half, half], [half, 0, half], [half, half, 0]])
@@ -83,11 +85,29 @@ def setup(k, cutoff=3.0, potential=1.0, nonlocal_=1.0):
     dij = nonlocal_ * (dij + dij.T)
     positions = np.array([[0.0, 0.0, 0.0], [0.27, 0.25, 0.25]])
     h = _dft.Hamiltonian(a, grid, cutoff, [table], [Gaussians.angular], [dij], radial.DQ,
-                         positions, np.array([0, 0], dtype=np.int32))  # fmt: skip
+                         positions, np.array([0, 0], dtype=np.int32), spinor=spinor)  # fmt: skip
     h.set_k(k)
-    v = potential * rng.normal(size=tuple(grid))
-    h.set_potential(v)
+    if spinor:
+        v = potential * rng.normal(size=(4, *grid))
+        h.set_spinor_potential(v)
+    else:
+        v = potential * rng.normal(size=tuple(grid))
+        h.set_potential(v)
     return h, a, grid, table, dij, positions, v
+
+
+def local(v, m, grid):
+    """The matrix of a function v on the grid between the plane waves m."""
+    vg = np.fft.fftn(v) / v.size
+    diff = np.mod(m[:, None, :] - m[None, :, :], grid)
+    return vg[diff[..., 0], diff[..., 1], diff[..., 2]]
+
+
+def spinor_reference(h, a, grid, table, dij, positions, v, k):
+    """The matrix of H of spinors in NumPy, (2 n, 2 n): up then down."""
+    beta, matrix = reference(h, a, grid, table, dij, positions, v[0], k)
+    bx, by, bz = (local(v[i], h.miller, grid) for i in (1, 2, 3))
+    return beta, np.block([[matrix + bz, bx - 1j * by], [bx + 1j * by, matrix - bz]])
 
 
 def reference(h, a, grid, table, dij, positions, v, k):
@@ -113,8 +133,5 @@ def reference(h, a, grid, table, dij, positions, v, k):
                 if lp == ls:
                     for mm in range(2 * lp + 1):
                         d[first[p] + mm, first[s] + mm] = dij[p, s]
-    vg = np.fft.fftn(v) / v.size
-    diff = np.mod(m[:, None, :] - m[None, :, :], grid)
-    local = vg[diff[..., 0], diff[..., 1], diff[..., 2]]
     kinetic = 0.5 * (q * q).sum(axis=1)
-    return beta, np.diag(kinetic) + local + beta.T @ d @ beta.conj()
+    return beta, np.diag(kinetic) + local(v, m, grid) + beta.T @ d @ beta.conj()

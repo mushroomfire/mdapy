@@ -375,6 +375,43 @@ __global__ void multiply_real_kernel(std::size_t points, int count, const double
     values[i] *= potential[i % points];
 }
 
+// pairs of boxes, up 2b and down 2b+1 of spinor b, times [[V + Bz, Bx - i By],
+// [Bx + i By, V - Bz]], the four functions of potential one after the other
+__global__ void spinor_potential_kernel(std::size_t points, int count, const double* potential, Complex* boxes) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points * count) return;
+    const std::size_t b = i / points, r = i % points;
+    Complex& up = boxes[2 * b * points + r];
+    Complex& down = boxes[(2 * b + 1) * points + r];
+    const double v = potential[r], x = potential[points + r], y = potential[2 * points + r],
+                 z = potential[3 * points + r];
+    const Complex u = up, d = down;
+    up = make_cuDoubleComplex((v + z) * u.x + x * d.x + y * d.y, (v + z) * u.y + x * d.y - y * d.x);
+    down = make_cuDoubleComplex(x * u.x - y * u.y + (v - z) * d.x, x * u.y + y * u.x + (v - z) * d.y);
+}
+
+// rho (n, mx, my, mz, each of points) += sum_b w_b psi_b^+ (1, sigma) psi_b /
+// Omega of spinors in pairs of boxes
+__global__ void density_spinor_kernel(std::size_t points, int count, const Complex* boxes, const double* w,
+                                      double inverse_volume, double* rho) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    double n = 0.0, mx = 0.0, my = 0.0, mz = 0.0;
+    for (int b = 0; b < count; ++b) {
+        const Complex u = boxes[2 * static_cast<std::size_t>(b) * points + r];
+        const Complex d = boxes[(2 * static_cast<std::size_t>(b) + 1) * points + r];
+        const double uu = u.x * u.x + u.y * u.y, dd = d.x * d.x + d.y * d.y;
+        n += w[b] * (uu + dd);
+        mx += w[b] * 2.0 * (u.x * d.x + u.y * d.y);
+        my += w[b] * 2.0 * (u.x * d.y - u.y * d.x);
+        mz += w[b] * (uu - dd);
+    }
+    rho[r] += n * inverse_volume;
+    rho[points + r] += mx * inverse_volume;
+    rho[2 * points + r] += my * inverse_volume;
+    rho[3 * points + r] += mz * inverse_volume;
+}
+
 // rho += sum_b w_b psi_b(r)^2 / Omega of real bands
 __global__ void density_real_kernel(std::size_t points, int count, const double* values, const double* w,
                                     double inverse_volume, double* rho) {
@@ -659,12 +696,18 @@ void Hamiltonian::atomic(Complex* out) const {
     check_cuda(cudaGetLastError(), "the atomic orbitals");
 }
 
+void Hamiltonian::set_spinor(bool on) {
+    if (on && gamma_mode_) throw std::invalid_argument("spinors are not real: not at Gamma alone");
+    if (on != spinor_) potential_.resize(0);  // of the other kind
+    spinor_ = on;
+}
+
 void Hamiltonian::set_potential(const double* potential) {
     MDAPY_SPAN("set_potential");
     single_stale_ = true;
     const std::size_t points = fft_.points();
-    potential_.resize(points);
-    check_cuda(cudaMemcpy(potential_.data(), potential, points * sizeof(double),
+    potential_.resize(spinor_ ? 4 * points : points);
+    check_cuda(cudaMemcpy(potential_.data(), potential, potential_.size() * sizeof(double),
                           cudaMemcpyDeviceToDevice),
                "cudaMemcpy of the potential");
     const unsigned grid = std::min<unsigned>(blocks(points), 1024u);
@@ -680,6 +723,22 @@ void Hamiltonian::add_density(const Complex* psi, int count, const double* weigh
     MDAPY_SPAN("add_density");
     const std::size_t n = sphere_.size(), points = fft_.points();
     if (n == 0 || count == 0) return;
+    if (spinor_) {  // two boxes a band
+        const int step = std::max(1, std::min(batch() / 2, count));
+        boxes_.reserve(2 * points * static_cast<std::size_t>(step));
+        weights_.assign(weights, static_cast<std::size_t>(count));
+        const int window = fft_.window_of(window_);
+        for (int first = 0; first < count; first += step) {
+            const int m = std::min(step, count - first);
+            scatter_window(psi + 2 * n * static_cast<std::size_t>(first), n, box_.data(), nullptr, 2 * m,
+                           boxes_.data(), fft_.grid(), window);
+            fft_.to_real(boxes_.data(), 2 * m, window);
+            density_spinor_kernel<<<blocks(points), kThreads>>>(points, m, boxes_.data(), weights_.data() + first,
+                                                                1.0 / lattice_.volume, rho);
+            check_cuda(cudaGetLastError(), "the density of the spinors");
+        }
+        return;
+    }
     const int step = std::min(batch(), count);
     boxes_.reserve(points * static_cast<std::size_t>(step));
     weights_.assign(weights, static_cast<std::size_t>(count));
@@ -709,8 +768,38 @@ void Hamiltonian::add_density(const Complex* psi, int count, const double* weigh
     }
 }
 
+namespace {
+// the components of count spinors as 2 count bands of n: the weights (and
+// eigenvalues) of each band on both, and the spinor mode off while the
+// collinear code runs on them
+struct AsColumns {
+    bool& spinor;
+    std::vector<double> weights, eigenvalues;
+    AsColumns(bool& on, int count, const double* w, const double* e) : spinor(on) {
+        spinor = false;
+        weights.resize(2 * static_cast<std::size_t>(count));
+        if (e != nullptr) eigenvalues.resize(weights.size());
+        for (int b = 0; b < count; ++b) {
+            const std::size_t i = static_cast<std::size_t>(b);
+            weights[2 * i] = weights[2 * i + 1] = w[i];
+            if (e != nullptr) eigenvalues[2 * i] = eigenvalues[2 * i + 1] = e[i];
+        }
+    }
+    ~AsColumns() { spinor = true; }
+    AsColumns(const AsColumns&) = delete;
+    AsColumns& operator=(const AsColumns&) = delete;
+    const double* e() const { return eigenvalues.empty() ? nullptr : eigenvalues.data(); }
+};
+}  // namespace
+
 void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* weights, std::vector<double>& forces,
                                   const double* eigenvalues) {
+    if (spinor_) {  // without spin-orbit, each component as a band
+        if (has_overlap_) throw std::logic_error("spinors with overlaps are not yet");
+        const AsColumns columns(spinor_, count, weights, eigenvalues);
+        nonlocal_forces(psi, 2 * count, columns.weights.data(), forces, columns.e());
+        return;
+    }
     const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_);
     if (n == 0 || count == 0 || projectors_ == 0) return;
     if (forces.size() != 3 * atoms_.size()) throw std::invalid_argument("forces are (atoms, 3)");
@@ -788,6 +877,12 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
 
 void Hamiltonian::strain_derivative(const Complex* psi, int count, const double* weights,
                                     std::array<double, 6>& out, const double* eigenvalues) {
+    if (spinor_) {  // without spin-orbit, each component as a band
+        if (has_overlap_) throw std::logic_error("spinors with overlaps are not yet");
+        const AsColumns columns(spinor_, count, weights, eigenvalues);
+        strain_derivative(psi, 2 * count, columns.weights.data(), out, columns.e());
+        return;
+    }
     const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
     if (n == 0 || count == 0) return;
     // the kinetic energy: -sum_b w_b sum_G |psi|^2 q_a q_b
@@ -874,9 +969,11 @@ void Hamiltonian::diagonal(double* out) const {
     MDAPY_SPAN("diagonal");
     const std::size_t n = sphere_.size();
     if (n == 0) return;
-    if (potential_.size() != fft_.points()) throw std::logic_error("no potential set");
+    if (potential_.size() != (spinor_ ? 4 : 1) * fft_.points()) throw std::logic_error("no potential set");
     diagonal_of(kinetic_.data(), mean_potential_, dmatrix_.data(), out);
     check_cuda(cudaGetLastError(), "the diagonal of H");
+    // of spinors the same on both components, the mean of V
+    if (spinor_) check_cuda(cudaMemcpy(out + n, out, n * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
 }
 
 void Hamiltonian::overlap_diagonal(double* out) const {
@@ -884,12 +981,13 @@ void Hamiltonian::overlap_diagonal(double* out) const {
     const std::size_t n = sphere_.size();
     if (n == 0) return;
     if (!has_overlap_) {
-        std::vector<double> ones(n, 1.0);
-        check_cuda(cudaMemcpy(out, ones.data(), n * sizeof(double), cudaMemcpyHostToDevice), "cudaMemcpy");
+        std::vector<double> ones(rows(), 1.0);
+        check_cuda(cudaMemcpy(out, ones.data(), ones.size() * sizeof(double), cudaMemcpyHostToDevice), "cudaMemcpy");
         return;
     }
     diagonal_of(nullptr, 1.0, qmatrix_.data(), out);
     check_cuda(cudaGetLastError(), "the diagonal of S");
+    if (spinor_) check_cuda(cudaMemcpy(out + n, out, n * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
 }
 
 void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const {
@@ -915,9 +1013,11 @@ int Hamiltonian::batch() const noexcept {
 void Hamiltonian::apply_overlap(const Complex* psi, Complex* spsi, int count) {
     const std::size_t n = sphere_.size();
     if (n == 0 || count == 0) return;
-    check_cuda(cudaMemcpy(spsi, psi, n * static_cast<std::size_t>(count) * sizeof(Complex), cudaMemcpyDeviceToDevice),
+    check_cuda(cudaMemcpy(spsi, psi, rows() * static_cast<std::size_t>(count) * sizeof(Complex),
+                          cudaMemcpyDeviceToDevice),
                "cudaMemcpy");
     if (!has_overlap_ || projectors_ == 0) return;
+    if (spinor_) count *= 2;  // S alike on both components
     const std::size_t np = static_cast<std::size_t>(projectors_);
     projections_.reserve(np * static_cast<std::size_t>(count));
     if (gamma_) {
@@ -979,6 +1079,7 @@ std::size_t Hamiltonian::becsum_size() const {
 }
 
 void Hamiltonian::add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum) {
+    if (spinor_) throw std::logic_error("the occupations of the projectors of spinors are not yet");
     if (becsum.size() != becsum_size()) throw std::invalid_argument("becsum holds the pairs of each atom");
     DeviceArray<double> out;
     out.upload(becsum.data(), becsum.size());
@@ -987,6 +1088,7 @@ void Hamiltonian::add_becsum(const Complex* psi, int count, const double* weight
 }
 
 void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum) {
+    if (spinor_) throw std::logic_error("the occupations of the projectors of spinors are not yet");
     MDAPY_SPAN("add_becsum");
     const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
     if (n == 0 || count == 0 || projectors_ == 0) return;
@@ -1031,6 +1133,26 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
     MDAPY_SPAN("apply_local");
     const std::size_t n = sphere_.size(), points = fft_.points();
     if (n == 0 || count == 0) return;
+    if (spinor_) {  // 2 count columns of n, up and down in turn
+        if (potential_.size() != 4 * points) throw std::logic_error("no potential set");
+        kinetic_kernel<<<blocks(2 * n * count), kThreads>>>(n, 2 * count, kinetic_.data(), psi, hpsi);
+        check_cuda(cudaGetLastError(), "the kinetic energy");
+        const int step = std::max(1, std::min(batch() / 2, count));
+        boxes_.reserve(2 * points * static_cast<std::size_t>(step));
+        const int window = fft_.window_of(window_);
+        for (int first = 0; first < count; first += step) {
+            const int m = std::min(step, count - first);
+            const std::size_t offset = 2 * n * static_cast<std::size_t>(first);
+            scatter_window(psi + offset, n, box_.data(), nullptr, 2 * m, boxes_.data(), fft_.grid(), window);
+            fft_.to_real(boxes_.data(), 2 * m, window);
+            spinor_potential_kernel<<<blocks(points * m), kThreads>>>(points, m, potential_.data(), boxes_.data());
+            check_cuda(cudaGetLastError(), "the potential of the spinors");
+            fft_.to_reciprocal(boxes_.data(), 2 * m, window);
+            gather_add(boxes_.data(), points, box_.data(), n, 2 * m, 1.0 / static_cast<double>(points),
+                       hpsi + offset);
+        }
+        return;
+    }
     if (potential_.size() != points) throw std::logic_error("no potential set");
     kinetic_kernel<<<blocks(n * count), kThreads>>>(n, count, kinetic_.data(), psi, hpsi);
     check_cuda(cudaGetLastError(), "the kinetic energy");
@@ -1067,6 +1189,7 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
 
 void Hamiltonian::project(const Complex* psi, int count, Complex* p) {
     MDAPY_SPAN("project");
+    if (spinor_) count *= 2;  // each component a column
     if (projectors_ == 0 || count == 0) return;
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(sphere_.size());
@@ -1100,6 +1223,7 @@ void add_projected_real(Blas& blas, const Complex* beta, std::size_t n, int proj
 
 void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
     MDAPY_SPAN("add_nonlocal");
+    if (spinor_) count *= 2;  // D alike on both components, without spin-orbit
     if (projectors_ == 0 || count == 0) return;
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), sphere_.size(), projectors_, dreal_.data(), real(p), count, scaled_,
@@ -1112,6 +1236,7 @@ void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
 
 void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
     MDAPY_SPAN("add_overlap");
+    if (spinor_) count *= 2;
     if (!has_overlap_ || projectors_ == 0 || count == 0) return;
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), sphere_.size(), projectors_, qreal_.data(), real(p), count, scaled_,
@@ -1124,6 +1249,7 @@ void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
 
 void Hamiltonian::overlap_projections(const Complex* p, int count, Complex* out) {
     MDAPY_SPAN("overlap_projections");
+    if (spinor_) count *= 2;
     if (projectors_ == 0 || count == 0) return;
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     if (!has_overlap_) {
@@ -1143,13 +1269,14 @@ void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
     apply_local(psi, hpsi, count);
     if (projectors_ == 0 || sphere_.size() == 0 || count == 0) return;
     // the projectors: P = beta^H psi, H psi += beta D P
-    projections_.reserve(static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count));
+    projections_.reserve(static_cast<std::size_t>(projections()) * static_cast<std::size_t>(count));
     project(psi, count, projections_.data());
     add_nonlocal(projections_.data(), count, hpsi);
 }
 
 
 void Hamiltonian::single() {
+    if (spinor_) throw std::logic_error("spinors run in double precision");
     if (!single_stale_) return;
     const std::size_t n = sphere_.size(), points = fft_.points(), np = static_cast<std::size_t>(projectors_);
     kinetic_f_.resize(n);

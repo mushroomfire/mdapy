@@ -16431,7 +16431,7 @@ order.</p>
 
 
 <a href="#mdapy.calculators.DFT" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bader</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constraint_strength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dipole_correction</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bader</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constraint_strength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dipole_correction</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -16621,6 +16621,30 @@ none.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>spin_orbit</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Spin-orbit coupling: the bands are spinors and the projectors of the
+fully relativistic pseudopotentials act through the states of total
+angular momentum j = l +- 1/2. Without magmoms the magnetization is
+held at zero (a nonmagnetic crystal, its bands in Kramers pairs);
+with them, numbers along z or vectors, it follows the moments, whose
+direction then matters. Norm-conserving pseudopotentials, fully
+relativistic for the heavy elements (scalar-relativistic ones act
+alike on both spins); fully relativistic ones need it. Not with
+symmetry, DFT+U or the constraint of the moments. Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>functional</code>
             </td>
             <td>
@@ -16632,8 +16656,8 @@ none.</p>
 Quantum ESPRESSO's PBE), <code>"pbesol"</code>, <code>"pbesol_pw"</code> (likewise),
 <code>"lda_pw"</code>, <code>"lda_pw_mod"</code>, <code>"r2scan"</code> (the meta-GGA, on
 norm-conserving pseudopotentials of another functional, collinear
-spins and double precision) or <code>"hse"</code> (the hybrid HSE06, at Γ
-alone, for now). Default that of the pseudopotentials as
+spins and double precision) or <code>"hse"</code> (the hybrid HSE06, at Γ or
+on the whole mesh of k-points). Default that of the pseudopotentials as
 Quantum ESPRESSO takes it: <code>"pbe_pw"</code>, <code>"pbesol_pw"</code> or
 <code>"lda_pw"</code>.</p>
               </div>

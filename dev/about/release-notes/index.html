@@ -11954,6 +11954,26 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li>DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
+  of its own pairs with the occupied bands of every pool; <code>ElectronicStructure</code> of a <code>DFT</code>
+  with <code>comm</code> shares the wave vectors of its band structures, densities of states,
+  projections, unfolded bands and electrons at a temperature among the processes. Against
+  one process to 1e-9 (the projections to 1e-7, the tolerance of the bands).</li>
+<li><code>DFT(spin_orbit=True)</code>: spin-orbit coupling on spinors with fully relativistic
+  norm-conserving pseudopotentials (PseudoDojo FR), without magnetism (the magnetization
+  held at zero, levels in Kramers pairs) or with moments, whose direction then changes the
+  energy. Against <code>pw.x</code> with <code>lspinorb</code>: gold off its sites in a sheared cell, the energy
+  to 2e-8 hartree, the forces to 3e-7 hartree/bohr, the stress to 1e-8 and the levels to
+  1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
+  to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
+  <code>Au-sp_r.upf</code>.</li>
+<li><code>Phonons.with_dielectric(epsilon, born_charges)</code>: the non-analytic correction of polar
+  crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
+  frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is
+  not diagonal included; <code>frequencies(q, direction=...)</code> and band structures take the
+  direction at Γ. <code>ElectronicStructure.dielectric</code> takes the same count along the three
+  vectors by default (9 × 9 × 9 for silicon) and, with a <code>DFT</code> of several processes,
+  shares its wave vectors among them as pools.</li>
 <li><code>ElectronicStructure.dielectric(mesh)</code>: the high-frequency dielectric tensor and the
   Born effective charges of an insulator by density-functional perturbation theory, the
   response of the bands to a homogeneous electric field on a mesh through Γ, as
@@ -11966,7 +11986,12 @@
   exchange that of Quantum ESPRESSO's <code>pbexsr</code>. Against <code>pw.x</code> for silicon of eight
   atoms, what HSE06 adds to the PBE energy to 1e-8 hartree, the levels to 1e-7 and the
   forces to 1e-6 hartree/bohr; for triplet O2 with spin, the energy to 1e-9; the stress
-  against differences of the energy to 2e-7 hartree. No k-points yet.</li>
+  against differences of the energy to 2e-7 hartree. On a mesh of k-points (the whole
+  mesh, each k with every k' at k − k' + G): silicon on 2 × 2 × 2 against <code>pw.x</code> with q the
+  same mesh, the energy to 1e-9, forces 5e-8, levels 5e-8; with spin, a crystal of triplet
+  O2 on 2 × 1 × 1 gives the cell twice as long at Γ to 4e-13. <code>pw.x</code> 7.6 halves the stress of
+  exact exchange and leaves the cap of the reduced gradient out of the short-range
+  potential; MDAPY's are the derivatives of the energy.</li>
 <li><code>ElectronicStructure.kinetic_energy_density()</code> and <code>elf()</code>: the kinetic energy density
   of the bands and the electron localization function on the grid, as <code>VolumetricField</code>s;
   against <code>pp.x</code> (<code>plot_num</code> 22 and 8) to 1e-7 of the largest kinetic energy density and

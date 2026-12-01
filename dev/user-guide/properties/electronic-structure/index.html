@@ -11243,7 +11243,7 @@ density of states of the two spins, up to the right and down to the left.</em></
 <td><code>calculator</code></td>
 <td><code>DFT</code></td>
 <td></td>
-<td>the <a href="../../potentials/dft/">DFT</a> whose self-consistent field gives the density; not with DFT+U or with a communicator of several processes, for now</td>
+<td>the <a href="../../potentials/dft/">DFT</a> whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, they share the wave vectors (<a href="#results">below</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -11955,27 +11955,49 @@ potential, until the two agree.</p>
 </table>
 <p>The density of the self-consistent field stays fixed for the bands, which are solved on
 every wave vector of the mesh (those of −k from those of k); <code>mesh</code> is one count or
-three, by default the fewest with at most 0.25 1/Å between neighbours, 8 × 8 × 8 for
-silicon. Both tensors converge slowly with the mesh, as sums over the occupied bands of
-every wave vector: ε∞ of 3C-SiC moves by up to 0.03 from 10 × 10 × 10 to 12 × 10 × 10, the default
-of the cell above, whose three counts differ because its reduced vectors make 60°, 90°
-and 120°. A mesh that the symmetry of the crystal maps onto itself, the same count
-along three vectors of a primitive cell, gives tensors of that symmetry, as above. The
-charges of the atoms add up to zero only as the mesh and the cutoff grow (−0.007 above).
-With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
+three, by default the same count along the three vectors, the fewest with at most
+0.25 1/Å between neighbours: 9 × 9 × 9 for silicon, and 12 × 12 × 12 for the cell of
+3C-SiC above, whose reduced vectors make 60°, 90° and 120° and the longest of whose
+reciprocal vectors sets the count.
+The same count along three vectors of a primitive cell makes the mesh of the reciprocal
+lattice divided by it, whatever basis the cell takes, which the symmetry of the crystal maps
+onto itself: the tensors keep that symmetry. Counts that differ break it, by 0.02 in ε∞ of
+3C-SiC on 12 × 10 × 10 of the cell above.
+Both tensors converge slowly with the mesh, as sums over the occupied bands of every wave
+vector. The charges of the atoms add up to zero only as the mesh and the cutoff grow
+(−0.007 above).</p>
+<p>With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
 and a small smearing finds the moment. For now the response takes norm-conserving
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
-correction, on one GPU.</p>
+correction.</p>
+<p><strong>Several GPUs.</strong> With a <code>DFT</code> of a communicator of several processes, started by
+<code>mpirun</code>, the self-consistent field runs on all of them as the
+<a href="../../potentials/dft/#many-gpus">DFT</a> does, and so does what follows: the bands at other
+wave vectors (<code>energies</code>, <code>band_structure</code>, <code>dos</code>, <code>projected_dos</code>, <code>populations</code>,
+<code>unfold</code>, <code>thermal</code>) are shared among the processes, one GPU each, each solving a block of
+the wave vectors, and <code>dielectric</code> shares the wave vectors of its mesh (and the spins) as
+the pools of the field do; every process gets the whole result. The fields of the density
+(<code>density</code>, <code>magnetization</code>, <code>kinetic_energy_density</code>, <code>elf</code>, <code>electrostatic_potential</code>,
+<code>bader</code>, <code>work_function</code>) are computed on every process.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
+</code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
-<code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
+<code>DFT</code>, a <code>DFT</code> with DFT+U, and what
 <code>DFT.compute</code> raises for the system; <code>CalculationFailed</code> when the self-consistent
 field does not converge. <code>energies</code>, <code>band_structure</code> and <code>dos</code> raise
 <code>InvalidParameter</code> for <code>bands</code> that is not positive, <code>energies</code> for wave vectors
 that are not three numbers each, <code>band_structure</code> for a path as the phonons raise
 it, and <code>dos</code> for a mesh that is not one or three positive integers or a <code>sigma</code>
 that is not positive; all three raise <code>CalculationFailed</code> when a band does not
-converge. <code>thermal</code> raises <code>InvalidParameter</code> for a negative temperature and a mesh as
+converge, on every process of a communicator. <code>thermal</code> raises <code>InvalidParameter</code> for a negative temperature and a mesh as
 <code>dos</code> does, and <code>CalculationFailed</code> when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. <code>magnetization</code> raises <code>InvalidParameter</code> for a field without spin;
 <code>projected_dos</code> raises what <code>dos</code> raises, and it and <code>populations</code> <code>CalculationFailed</code>

@@ -12149,6 +12149,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>of the DFT with spin: the magnetization of the input density kept at that of <code>magmoms</code> for the first steps of a computation from the free atoms, in which the total density alone is mixed, until the Hartree energy of the residual of the total density is below 0.27 eV per atom, 12 steps at most; <code>DFT.last["held_steps"]</code> counts them. See <a href="../../user-guide/potentials/dft/#the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a></td>
 </tr>
 <tr>
+<td>non-analytic correction, LO-TO splitting</td>
+<td>the long-range dipole-dipole forces of a polar crystal added to its phonons from the Born effective charges and the dielectric tensor, which part the longitudinal from the transverse optical modes at Γ (<code>Phonons.with_dielectric</code>). See <a href="../../user-guide/properties/phonons/#results">Phonons</a></td>
+</tr>
+<tr>
 <td>dielectric tensor, Born effective charges</td>
 <td>the response of the electrons of an insulator to a homogeneous electric field by density-functional perturbation theory: ε∞ with the ions held fixed, and the force on each atom per unit of the field, in e (<code>DielectricResponse</code>, from <code>ElectronicStructure.dielectric</code>). See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
 </tr>
@@ -12423,6 +12427,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>DFT+U of Dudarev: the pseudo-orbital and U (eV) of each element</td>
 <td><code>hubbard</code>, dict of str to (str, float64)</td>
 <td><code>ldau</code>, <code>hubbard_u</code>, <code>U</code></td>
+</tr>
+<tr>
+<td>spin-orbit coupling of DFT, on spinors with fully relativistic pseudopotentials</td>
+<td><code>spin_orbit</code>, bool</td>
+<td><code>lspinorb</code>, <code>LSORBIT</code>, <code>soc</code></td>
 </tr>
 <tr>
 <td>preconditioner of the mixing of the density of DFT: Kerker's, or of the local density of states at the Fermi level</td>

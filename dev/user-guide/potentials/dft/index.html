@@ -6142,6 +6142,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#spin-orbit-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spin-orbit coupling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11436,6 +11447,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#spin-orbit-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spin-orbit coupling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11595,6 +11617,13 @@ an error that says what to install.</p>
 <td><code>None</code></td>
 <td>eV</td>
 <td>DFT+U: for an element the label of one of its pseudo-orbitals, such as <code>"3d"</code>, and U</td>
+</tr>
+<tr>
+<td><code>spin_orbit</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>spin-orbit coupling on spinors, with fully relativistic pseudopotentials (<a href="#spin-orbit-coupling">below</a>)</td>
 </tr>
 <tr>
 <td><code>functional</code></td>
@@ -12213,7 +12242,10 @@ one GPU runs on several, and it pays for cells of hundreds of atoms; a cell of a
 dozen runs slower on several GPUs than on one. The GPUs of a group on one machine pass
 their data to each other directly; a group across machines passes it through the
 processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
-of 4. Noncollinear spin takes one process for each k-point at most, for now.</p>
+of 4. Noncollinear spin takes one process for each k-point at most, for now. The
+<a href="../../properties/electronic-structure/#results">electronic structure</a> of a <code>DFT</code> with
+<code>comm</code> shares its wave vectors among the processes too: its band structures, densities
+of states and dielectric response.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># mpirun -np 2 python silicon.py, on a machine of two GPUs</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
@@ -12577,13 +12609,16 @@ at the density and the kinetic energy density of the field.</p>
 <a href="../../../reference/references/#heyd2003">Heyd, Scuseria and Ernzerhof (2003)</a>: a quarter of
 the exchange of short range is the exact exchange of the bands, screened as
 erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come much nearer
-experiment than those of PBE. For now it takes one cell at Γ, real bands, with spin or
-without:</p>
+experiment than those of PBE. It takes Γ alone, real bands, or a mesh of k-points, with
+spin or without:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
 <a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># a large cell</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># a large cell, at Γ</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># the whole mesh, 64 k-points</span>
 </code></pre></div>
 <p>The exact exchange of the occupied bands is built from the products of every pair of
 them on the grid of the density, compressed as
@@ -12594,8 +12629,15 @@ reach the same ground state, this one in about a fifth of the steps for silicon.
 one field not reach it, more follow, each with the exact exchange of the last bands held
 fixed (<code>last["hybrid_steps"]</code> counts the fields). The energy is that of the last bands
 with their own exact exchange, <code>last["exchange_energy"]</code> its share (eV), and the forces
-and the stress are its derivatives. There are no k-points yet, nor ultrasoft or PAW
-pseudopotentials.</p>
+and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
+the occupied bands of every k' of the mesh, through the screened interaction at
+k − k' + <strong>G</strong> (the q of Quantum ESPRESSO the same mesh): the mesh is the whole one, without
+the symmetry of the crystal or time reversal, for the first field of PBE as for HSE06,
+whose cost grows as the square of its k-points. There are no ultrasoft or PAW
+pseudopotentials, noncollinear spins, spin-orbit coupling or band groups yet. With <code>comm</code>
+the pairs of spin and k-point are shared among pools of one process each, as for PBE
+(<a href="#many-gpus">below</a>), each pool holding the occupied bands of every k-point on the grid
+for the exchange of its own.</p>
 <h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
 <p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
 and a spin-down part and holds one electron, and the magnetization is a vector field
@@ -12630,6 +12672,33 @@ at an angle that is not a stationary one, converges slowly: the angle relaxes ov
 <p>For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
 precision, and none of DFT+U, <code>constrain_moments</code>, <code>hirshfeld</code>, <code>bader</code> or <code>start</code>; the
 <a href="../../properties/electronic-structure/">electronic structure</a> takes collinear spins.</p>
+<h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>
+<p><code>spin_orbit=True</code> couples the spin of the electrons to their motion around the nuclei, which
+splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d
+of gold and tungsten, and ties the direction of a magnetization to the crystal. The bands are
+spinors, as for noncollinear spins, and the pseudopotentials are fully relativistic: each
+projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo's FR sets.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># no magnetization</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># magnetized along z; along x gives another energy</span>
+</code></pre></div>
+<p>The projectors of l and j act through the states of total angular momentum j, as in
+Quantum ESPRESSO (<a href="../../../reference/references/#theurich2001">Theurich and Hill 2001</a>):
+D_ij of the file times the projector on those states, on both spins at once. Without
+<code>magmoms</code> the magnetization is held at zero, the charge density alone, as Quantum ESPRESSO's
+<code>domag = .false.</code>: a nonmagnetic crystal, its levels in Kramers pairs. With them, numbers
+along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
+direction now changes the energy: the difference between two directions is the energy of
+magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
+Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
+on both spins; fully relativistic ones need <code>spin_orbit=True</code>. Spin-orbit takes what
+noncollinear spins take, for now.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Its <a href="../../../performance/dft/">speed against Quantum ESPRESSO</a> on GPUs and processors is on
 its own page. The <a href="../dft-verification/">verification</a> adds the equations of state of 72 elements against
@@ -12731,6 +12800,17 @@ and its gradient a kink where the magnetization vanishes between the atoms: the 
 converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
 stall above tight tolerances, in <code>pw.x</code> as in MDAPY (the same triangle at 20 hartree:
 <code>pw.x</code> stalls at 5e-8 Ry after 67 steps).</p>
+<p>With spin-orbit, against <code>pw.x</code> with <code>lspinorb</code> and PseudoDojo's FR pseudopotentials: two
+atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to
+2e-8 hartree, in the forces to 3e-7 hartree/bohr, in the stress to 1e-8 hartree/bohr³ and in
+the eigenvalues to 1e-7 hartree, every level twice. Tetragonal iron (c/a 1.1, LDA) magnetized along z and
+along x agrees in the energy to 3e-8 hartree and in the magnetization to 1e-6 Bohr
+magneton, its size changing with the direction (2.7421 and 2.7459), and in the energy of
+magnetic anisotropy, 5.4e-5 hartree, to 3e-11; with PBE the magnetized energies part by
+9e-7 hartree, from the rounded constant of Quantum ESPRESSO's spin-polarized PBE (below).
+The forces of gold
+and strain derivative agree with central differences of the energy to 2e-7. Scalar-relativistic
+pseudopotentials with spin-orbit give the field without spin to 1e-9 hartree.</p>
 <p>What differs is Quantum ESPRESSO's own:</p>
 <ul>
 <li>Its Ewald sum is converged to about 1e-7 Ry.</li>
@@ -12758,10 +12838,19 @@ agrees to 1e-8 hartree, the occupied levels to 1e-7 hartree and the forces to 1e
 hartree/bohr. The stress agrees with differences of the energy to 2e-7 hartree; that of
 <code>pw.x</code> differs from it by a pressure, half the derivative by the volume of the term of
 q + G = 0 (the exchange of each band with itself, π/ω² over the volume), which both energies
-hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides. For triplet O2 in a box with
-spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9 hartree and the
-forces to 6e-7 hartree/bohr; its occupied levels move away from those of <code>pw.x</code> by 3e-6
-to 4.4e-6 hartree more than with PBE, a difference not yet explained.</p>
+hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides: <code>pw.x</code>'s stress of exact
+exchange is δE_x/(2Ω) + T/4 where the derivative of the energy is δE_x/Ω + T (T the
+derivative of the kernel, <code>exx_stress</code> of <code>exx_bp.f90</code>), which its own bands reproduce to
+2e-9 hartree/bohr³ and differences of its own energies under strain confirm. For triplet O2
+in a box with spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9
+hartree and the forces to 6e-7 hartree/bohr; its occupied levels move away from those of
+<code>pw.x</code> by 3e-6 to 4.4e-6 hartree more than with PBE: beyond s = 8.3, in the tails of the
+density, both hold the reduced gradient of the short-range exchange near 8.57, but the
+potential of <code>pw.x</code> (<code>pbexsr</code>) leaves out the derivative of that cap; <code>pw.x</code> with it put in
+agrees with MDAPY's levels to 4e-7. On a mesh of 2 × 2 × 2 k-points (q the same), two atoms
+of silicon in a sheared cell, one off its site: what HSE06 adds to the energy of PBE agrees
+to 1e-9 hartree, the forces to 5e-8 hartree/bohr and the occupied levels to 5e-8 hartree,
+and the strain derivative agrees with differences of the energy to 1e-7.</p>
 <p>With r2SCAN, <code>pw.x</code> 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
@@ -12776,6 +12865,7 @@ for PseudoDojo) and the functional (<a href="../../../reference/references/#perd
 <a href="../../../reference/references/#furness2020">Furness et al. 2020</a>, and for HSE06
 <a href="../../../reference/references/#heyd2003">Heyd et al. 2003</a> and
 <a href="../../../reference/references/#lin2016">Lin 2016</a>); the methods:
+<a href="../../../reference/references/#theurich2001">Theurich and Hill (2001)</a> for spin-orbit,
 <a href="../../../reference/references/#davidson1975">Davidson (1975)</a>,
 <a href="../../../reference/references/#kresse1996">Kresse and Furthmüller (1996)</a>,
 <a href="../../../reference/references/#kerker1981">Kerker (1981)</a>,

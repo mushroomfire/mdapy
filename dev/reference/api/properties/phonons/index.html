@@ -10111,6 +10111,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.with_dielectric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        with_dielectric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.frequencies" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11449,6 +11460,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.with_dielectric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        with_dielectric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.frequencies" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12008,7 +12030,7 @@ spglib.</p>
 
 
 <a href="#mdapy.properties.phonons.Phonons" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="p">,</span> <span class="n">force_constants</span><span class="p">,</span> <span class="n">masses</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="p">,</span> <span class="n">force_constants</span><span class="p">,</span> <span class="n">masses</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dielectric</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -12069,6 +12091,31 @@ cell in their order, the first cell that of the cell itself.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.Phonons.epsilon">epsilon</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 the high-frequency dielectric tensor of a polar
+crystal, with <code>born_charges</code>; None without the non-analytic
+correction (<code>with_dielectric</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.Phonons.born_charges">born_charges</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n, 3, 3) float64 the Born effective charge of each atom in e, the
+field along the rows and the force along the columns.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -12096,12 +12143,132 @@ cell in their order, the first cell that of the cell itself.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.phonons.Phonons.with_dielectric" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">with_dielectric</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.with_dielectric" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">with_dielectric</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">born_charges</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>These phonons of a polar crystal with the non-analytic correction:
+the long-range dipole-dipole forces of the Born effective charges
+screened by the dielectric tensor, which split the longitudinal from
+the transverse optical modes near Γ, as phonopy's default (Gonze and
+Lee).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>epsilon</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) the high-frequency dielectric tensor, such as
+<code>DielectricResponse.epsilon</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>born_charges</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n, 3, 3) the Born effective charge of each atom of the cell, in
+its order, in e, the field along the rows, such as
+<code>DielectricResponse.born_charges</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The same force constants with the correction.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For tensors of other shapes, or of a sheet.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.phonons.Phonons.frequencies" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">frequencies</span>
 
 
 <a href="#mdapy.properties.phonons.Phonons.frequencies" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">frequencies</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">frequencies</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -12135,6 +12302,25 @@ lattice vectors of the cell.</p>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) the direction from which Γ is approached, in units of the
+reciprocal lattice vectors: with the non-analytic correction, the
+longitudinal optical modes at Γ along it. Default none: the
+transverse ones alone at Γ.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>

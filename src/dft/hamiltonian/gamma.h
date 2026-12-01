@@ -26,9 +26,11 @@
 namespace mdapy::dft {
 
 // out (ka, kb, leading dimension ldo) = <a|b> of the ka columns of a and the
-// kb of b (n, .) over the whole sphere, plus scale times out
+// kb of b (n, .) over the whole sphere, plus scale times out. Without zero,
+// the n rows are a part of the half sphere that does not hold G = 0, as the
+// rows of a rank of a band group after the first: 2 Re sum conj(a) b alone.
 void gamma_inner(Blas& blas, std::size_t n, const Complex* a, int ka, const Complex* b, int kb,
-                 double* out, int ldo, double scale = 0.0);
+                 double* out, int ldo, double scale = 0.0, bool zero = true);
 
 // out (n, m) = alpha a y + beta out, a (n, k) complex, y (k, m) real of
 // leading dimension ldy
@@ -41,8 +43,9 @@ void gamma_solve(Blas& blas, std::size_t n, int m, const double* r, Complex* out
 // Im c_0 = 0 of each of count columns of n
 void gamma_clean(std::size_t n, int count, Complex* c);
 
-// out[c] = <a_c|b_c> over the whole sphere of each of count columns of n
-void gamma_dots(std::size_t n, int count, const Complex* a, const Complex* b, double* out);
+// out[c] = <a_c|b_c> over the whole sphere of each of count columns of n;
+// without zero, of rows without G = 0, as gamma_inner
+void gamma_dots(std::size_t n, int count, const Complex* a, const Complex* b, double* out, bool zero = true);
 
 // The same in single precision.
 void gamma_inner(Blas& blas, std::size_t n, const cuComplex* a, int ka, const cuComplex* b, int kb,

@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(comm=...)` with more processes than pairs of spin and k-point: the processes of each
+  pool form a band group that shares the plane waves of its bands, each holding its part
+  of every band and of the projectors, so that a large cell at Γ runs on several GPUs and
+  its memory is spread over them. The GPUs of a group on one machine pass their data to
+  each other directly; otherwise through the processors. Groups of 2, 3 and 4 give the
+  energy, forces, stress and eigenvalues of one process to 1e-10 hartree, with PAW and
+  with spin. See [Many GPUs](../user-guide/potentials/dft.md#many-gpus).
 - `DFT` with noncollinear spin: `magmoms` of vectors, (N, 3) or by element, make the bands
   spinors of one electron each and the magnetization a vector field; exchange and
   correlation along the local magnetization as Quantum ESPRESSO's (with PBE, |m| signed along

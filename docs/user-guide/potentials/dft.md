@@ -97,7 +97,7 @@ an error that says what to install.
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
 | `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | Whose kernels run on the GPU. `"mdapy"`: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. `"vendor"`: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `dft`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; `last["provenance"]` keeps which one ran |
-| `comm` | mpi4py communicator | `None` | | processes that compute each configuration together, one GPU each, sharing its k-points and spins; every process calls `compute` with the same system and gets the whole result; without `gpu` each takes the GPU of its rank on its machine |
+| `comm` | mpi4py communicator | `None` | | processes that compute each configuration together, one GPU each, sharing its k-points and spins, and where they are more than those, the plane waves of the bands of each ([below](#many-gpus)); every process calls `compute` with the same system and gets the whole result; without `gpu` each takes the GPU of its rank on its machine |
 | `log` | path or stream | `None` | | where every step of the self-consistent field of each computation is written, with the parameters it took ([below](#the-log-and-the-parameters-of-each-computation)) |
 | `start` | path | `None` | | a ground state that `save` wrote, which the first computation starts from ([below](#the-ground-state-in-a-file)) |
 
@@ -422,6 +422,29 @@ dft = DFT(600.0, kpoints=(4, 4, 4), magmoms={"Fe": 2.5}, comm=MPI.COMM_WORLD)
 result = dft.compute(read("fe54.xyz"), ("energy", "forces", "virial"))
 if MPI.COMM_WORLD.Get_rank() == 0:
     print(result.energy)
+```
+
+Where the processes are more than the pairs, as for a large cell at Γ, the processes of
+each pool form a band group: they share the plane waves of its bands, each holding its
+part of every band and of the projectors of the atoms, and solve them together step by
+step. A group spreads the memory of a cell over its GPUs, so that a cell too large for
+one GPU runs on several, and it pays for cells of hundreds of atoms; a cell of a few
+dozen runs slower on several GPUs than on one. The GPUs of a group on one machine pass
+their data to each other directly; a group across machines passes it through the
+processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
+of 4. Noncollinear spin takes one process for each k-point at most, for now.
+
+<!-- skip-test -->
+```python
+# mpirun -np 2 python silicon.py, on a machine of two GPUs
+from mpi4py import MPI
+
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+
+si = build_crystal("diamond", 5.431, elements="Si", repeat=(5, 5, 5))  # 1000 atoms
+dft = DFT(300.0, kpoints=(1, 1, 1), comm=MPI.COMM_WORLD)
+result = dft.compute(si, ("energy", "forces"))
 ```
 
 ## Memory of the GPU

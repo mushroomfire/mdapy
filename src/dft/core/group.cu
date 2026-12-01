@@ -1,0 +1,355 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "dft/core/group.h"
+
+#include "dft/core/profile.h"
+
+#include <algorithm>
+#include <cstring>
+#include <exception>
+#include <stdexcept>
+#include <utility>
+
+namespace mdapy::dft {
+
+namespace {
+
+constexpr std::size_t kComplex = sizeof(Complex);
+constexpr std::size_t kParts = kComplex / sizeof(double);  // doubles of a Complex
+constexpr std::size_t kHandle = sizeof(cudaIpcMemHandle_t);
+constexpr std::size_t kHandleDoubles = (kHandle + sizeof(double) - 1) / sizeof(double);
+constexpr int kThreads = 256;
+
+void copy_2d(void* to, std::size_t to_pitch, const void* from, std::size_t from_pitch, std::size_t width,
+             std::size_t height, cudaMemcpyKind kind) {
+    if (width == 0 || height == 0) return;
+    check_cuda(cudaMemcpy2D(to, to_pitch, from, from_pitch, width, height, kind), "cudaMemcpy2D");
+}
+
+// device to device, also into the mailbox of another process, on the stream
+// of this thread
+void send_2d(void* to, std::size_t to_pitch, const void* from, std::size_t from_pitch, std::size_t width,
+             std::size_t height) {
+    if (width == 0 || height == 0) return;
+    check_cuda(cudaMemcpy2DAsync(to, to_pitch, from, from_pitch, width, height, cudaMemcpyDefault, cudaStreamPerThread),
+               "cudaMemcpy2DAsync");
+}
+
+void send(void* to, const void* from, std::size_t bytes) {
+    if (bytes == 0) return;
+    check_cuda(cudaMemcpyAsync(to, from, bytes, cudaMemcpyDefault, cudaStreamPerThread), "cudaMemcpyAsync");
+}
+
+// out[(i / per) pitch + i % per] = the parts of every rank, slots of count
+// doubles one after the other in the mailbox, added in the order of the ranks
+__global__ void add_slots_kernel(std::size_t count, std::size_t per, std::size_t pitch, int slots, const double* box,
+                                 double* out) {
+    const std::size_t stride = static_cast<std::size_t>(blockDim.x) * gridDim.x;
+    for (std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x; i < count; i += stride) {
+        double s = box[i];
+        for (int r = 1; r < slots; ++r) s += box[static_cast<std::size_t>(r) * count + i];
+        out[(i / per) * pitch + i % per] = s;
+    }
+}
+
+}  // namespace
+
+BandGroup::Pinned::~Pinned() {
+    if (data_ != nullptr) static_cast<void>(cudaFreeHost(data_));
+}
+
+double* BandGroup::Pinned::reserve(std::size_t count) {
+    if (count > size_) {
+        if (data_ != nullptr) static_cast<void>(cudaFreeHost(data_));
+        data_ = nullptr;
+        size_ = 0;
+        void* memory = nullptr;
+        check_cuda(cudaMallocHost(&memory, count * sizeof(double)), "cudaMallocHost");
+        data_ = static_cast<double*>(memory);
+        size_ = count;
+    }
+    return data_;
+}
+
+BandGroup::BandGroup(int rank, int size, Sum sum, Exchange exchange, Gather gather, Barrier barrier, bool device)
+    : rank_(rank), size_(size), sum_(std::move(sum)), exchange_(std::move(exchange)), gather_(std::move(gather)),
+      barrier_(std::move(barrier)), device_(device && size > 1) {
+    if (size_ < 1 || rank_ < 0 || rank_ >= size_) throw std::invalid_argument("a rank of the band group");
+    if (size_ > 1 && (!sum_ || !exchange_ || !gather_))
+        throw std::invalid_argument("a band group of several processes needs its sum, exchange and gather");
+    if (device_ && !barrier_) throw std::invalid_argument("a band group of one node needs its barrier");
+}
+
+BandGroup::~BandGroup() {
+    if (own_ == nullptr) return;
+    // done with the mailboxes of the others; this one is freed once they are
+    // done with it, unless the run fails here alone, when waiting for them
+    // could hang
+    static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
+    close();
+    if (std::uncaught_exceptions() == 0) {
+        try {
+            barrier_();
+        } catch (...) {
+        }
+    }
+    release();
+}
+
+void BandGroup::close() const noexcept {
+    for (std::size_t q = 0; q < mailboxes_.size(); ++q)
+        if (static_cast<int>(q) != rank_ && mailboxes_[q] != nullptr) {
+            static_cast<void>(cudaIpcCloseMemHandle(mailboxes_[q]));
+            mailboxes_[q] = nullptr;
+        }
+}
+
+void BandGroup::release() const noexcept {
+    close();
+    mailboxes_.clear();
+    if (own_ != nullptr) cudaFree(own_);
+    own_ = nullptr;
+    half_ = 0;
+    phase_ = 0;
+}
+
+bool BandGroup::reserve(std::size_t bytes) const {
+    if (!device_) return false;
+    if (bytes <= half_) return true;
+    MDAPY_SPAN("group_mailbox");
+    // nothing may still pass through the old ones
+    if (own_ != nullptr) {
+        check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+        barrier_();
+        close();
+        barrier_();
+        release();
+    }
+    // room to grow, in steps of 256 bytes
+    const std::size_t half = ((std::max<std::size_t>(bytes + bytes / 4, std::size_t{1} << 20) + 255) / 256) * 256;
+    double failed = 0.0;
+    void* memory = nullptr;
+    cudaIpcMemHandle_t handle{};
+    if (cudaMalloc(&memory, 2 * half) != cudaSuccess || cudaIpcGetMemHandle(&handle, memory) != cudaSuccess) {
+        static_cast<void>(cudaGetLastError());
+        failed = 1.0;
+    }
+    own_ = static_cast<char*>(memory);
+    std::vector<double> mine(kHandleDoubles, 0.0), all(kHandleDoubles * static_cast<std::size_t>(size_), 0.0);
+    std::memcpy(mine.data(), &handle, kHandle);
+    gather_(mine.data(), kHandleDoubles, all.data(), std::vector<std::size_t>(static_cast<std::size_t>(size_), kHandleDoubles));
+    sum_(&failed, 1);
+    if (failed == 0.0) {
+        mailboxes_.assign(static_cast<std::size_t>(size_), nullptr);
+        mailboxes_[static_cast<std::size_t>(rank_)] = own_;
+        for (int q = 0; q < size_; ++q) {
+            if (q == rank_) continue;
+            cudaIpcMemHandle_t theirs{};
+            std::memcpy(&theirs, all.data() + kHandleDoubles * static_cast<std::size_t>(q), kHandle);
+            void* opened = nullptr;
+            if (cudaIpcOpenMemHandle(&opened, theirs, cudaIpcMemLazyEnablePeerAccess) != cudaSuccess) {
+                static_cast<void>(cudaGetLastError());
+                failed = 1.0;
+                continue;
+            }
+            mailboxes_[static_cast<std::size_t>(q)] = static_cast<char*>(opened);
+        }
+        sum_(&failed, 1);
+    }
+    if (failed != 0.0) {  // through the host from now on, on every rank
+        close();
+        barrier_();
+        release();
+        device_ = false;
+        return false;
+    }
+    half_ = half;
+    phase_ = 0;
+    return true;
+}
+
+void BandGroup::post() const {
+    check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+    barrier_();
+}
+
+void BandGroup::sum_host(double* host, std::size_t count) const {
+    if (size_ > 1 && count > 0) sum_(host, count);
+}
+
+void BandGroup::share_host(double* host, std::size_t count) const {
+    if (size_ == 1 || count == 0) return;
+    if (rank_ != 0) std::fill(host, host + count, 0.0);
+    sum_(host, count);  // x + 0 + ... = x exactly
+}
+
+void BandGroup::share(void* device, std::size_t bytes) const {
+    if (size_ == 1 || bytes == 0) return;
+    MDAPY_SPAN("group_share");
+    if (bytes % sizeof(double) != 0) throw std::invalid_argument("a share of doubles");
+    if (reserve(bytes)) {
+        if (rank_ == 0)
+            for (int q = 1; q < size_; ++q) send(box(q), device, bytes);
+        post();
+        if (rank_ != 0) send(device, box(rank_), bytes);
+        next();
+        return;
+    }
+    const std::size_t count = bytes / sizeof(double);
+    double* host = send_.reserve(count);
+    if (rank_ == 0)
+        check_cuda(cudaMemcpy(host, device, bytes, cudaMemcpyDeviceToHost), "cudaMemcpy");
+    else
+        std::fill(host, host + count, 0.0);
+    sum_(host, count);
+    check_cuda(cudaMemcpy(device, host, bytes, cudaMemcpyHostToDevice), "cudaMemcpy");
+}
+
+void BandGroup::sum(double* device, std::size_t count) const {
+    sum(device, count, 1, count, sizeof(double));
+}
+
+void BandGroup::sum(void* device, std::size_t rows, std::size_t columns, std::size_t ld, std::size_t bytes) const {
+    if (size_ == 1 || rows == 0 || columns == 0) return;
+    MDAPY_SPAN("group_sum");
+    if (bytes % sizeof(double) != 0) throw std::invalid_argument("a sum of doubles");
+    const std::size_t width = rows * bytes, block = width * columns, count = block / sizeof(double);
+    if (reserve(block * static_cast<std::size_t>(size_))) {
+        for (int q = 0; q < size_; ++q)
+            send_2d(box(q) + block * static_cast<std::size_t>(rank_), width, device, ld * bytes, width, columns);
+        post();
+        const unsigned grid = static_cast<unsigned>(std::min<std::size_t>((count + kThreads - 1) / kThreads, 4096));
+        add_slots_kernel<<<grid, kThreads>>>(count, width / sizeof(double), ld * bytes / sizeof(double), size_,
+                                             reinterpret_cast<const double*>(box(rank_)), static_cast<double*>(device));
+        check_cuda(cudaGetLastError(), "the sum of the band group");
+        next();
+        return;
+    }
+    double* host = send_.reserve(count);
+    copy_2d(host, width, device, ld * bytes, width, columns, cudaMemcpyDeviceToHost);
+    sum_(host, count);
+    copy_2d(device, ld * bytes, host, width, width, columns, cudaMemcpyHostToDevice);
+}
+
+void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* whole) const {
+    MDAPY_SPAN("to_columns");
+    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n);
+    if (size_ == 1) {
+        if (n * columns > 0)
+            check_cuda(cudaMemcpy(whole, part, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+        return;
+    }
+    const std::size_t own = rows(columns, rank_);
+    std::size_t widest = 0;
+    for (int q = 0; q < size_; ++q) widest = std::max(widest, rows(columns, q));
+    if (reserve(n * widest * kComplex)) {
+        // into the mailbox of rank q its columns as they will be, the rows of
+        // this rank in place
+        for (int q = 0; q < size_; ++q)
+            send_2d(box(q) + first(n, rank_) * kComplex, n * kComplex, part + mine * first(columns, q), mine * kComplex,
+                    mine * kComplex, rows(columns, q));
+        post();
+        send(whole, box(rank_), n * own * kComplex);
+        next();
+        return;
+    }
+    // to rank q the rows of this rank of its columns, which follow each other
+    std::vector<std::size_t> sends(static_cast<std::size_t>(size_)), recvs(sends.size());
+    for (int q = 0; q < size_; ++q) {
+        sends[static_cast<std::size_t>(q)] = mine * rows(columns, q) * kParts;
+        recvs[static_cast<std::size_t>(q)] = rows(n, q) * own * kParts;
+    }
+    double* send_host = send_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
+    double* recv = recv_.reserve(std::max<std::size_t>(n * own * kParts, 1));
+    if (mine * columns > 0)
+        check_cuda(cudaMemcpy(send_host, part, mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
+    exchange_(send_host, sends, recv, recvs);
+    // the block (rows of r, own) of each rank r into its rows of the columns
+    std::size_t offset = 0;
+    for (int r = 0; r < size_; ++r) {
+        const std::size_t height = rows(n, r);
+        copy_2d(whole + first(n, r), n * kComplex, recv + offset, height * kComplex, height * kComplex, own,
+                cudaMemcpyHostToDevice);
+        offset += height * own * kParts;
+    }
+}
+
+void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* part) const {
+    MDAPY_SPAN("to_rows");
+    const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n);
+    if (size_ == 1) {
+        if (n * columns > 0)
+            check_cuda(cudaMemcpy(part, whole, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+        return;
+    }
+    const std::size_t own = rows(columns, rank_);
+    std::size_t tallest = 0;
+    for (int q = 0; q < size_; ++q) tallest = std::max(tallest, rows(n, q));
+    if (reserve(tallest * columns * kComplex)) {
+        // into the mailbox of rank q its rows of the own columns, where they
+        // stand among all the columns
+        for (int q = 0; q < size_; ++q) {
+            const std::size_t height = rows(n, q);
+            send_2d(box(q) + height * first(columns, rank_) * kComplex, height * kComplex, whole + first(n, q),
+                    n * kComplex, height * kComplex, own);
+        }
+        post();
+        send(part, box(rank_), mine * columns * kComplex);
+        next();
+        return;
+    }
+    std::vector<std::size_t> sends(static_cast<std::size_t>(size_)), recvs(sends.size());
+    double* send_host = send_.reserve(std::max<std::size_t>(n * own * kParts, 1));
+    // to rank r the rows of r of the own columns
+    std::size_t offset = 0;
+    for (int r = 0; r < size_; ++r) {
+        const std::size_t height = rows(n, r);
+        copy_2d(send_host + offset, height * kComplex, whole + first(n, r), n * kComplex, height * kComplex, own,
+                cudaMemcpyDeviceToHost);
+        sends[static_cast<std::size_t>(r)] = height * own * kParts;
+        recvs[static_cast<std::size_t>(r)] = mine * rows(columns, r) * kParts;
+        offset += height * own * kParts;
+    }
+    double* recv = recv_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
+    exchange_(send_host, sends, recv, recvs);
+    // from each rank the own rows of its columns, which follow each other
+    if (mine * columns > 0)
+        check_cuda(cudaMemcpy(part, recv, mine * columns * kComplex, cudaMemcpyHostToDevice), "cudaMemcpy");
+}
+
+void BandGroup::gather(const Complex* part, std::size_t n, int count, Complex* whole) const {
+    MDAPY_SPAN("gather");
+    const std::size_t columns = static_cast<std::size_t>(count), mine = rows(n);
+    if (size_ == 1) {
+        if (n * columns > 0)
+            check_cuda(cudaMemcpy(whole, part, n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+        return;
+    }
+    if (reserve(n * columns * kComplex)) {
+        for (int q = 0; q < size_; ++q)
+            send_2d(box(q) + first(n, rank_) * kComplex, n * kComplex, part, mine * kComplex, mine * kComplex, columns);
+        post();
+        send(whole, box(rank_), n * columns * kComplex);
+        next();
+        return;
+    }
+    std::vector<std::size_t> counts(static_cast<std::size_t>(size_));
+    for (int r = 0; r < size_; ++r) counts[static_cast<std::size_t>(r)] = rows(n, r) * columns * kParts;
+    double* send_host = send_.reserve(std::max<std::size_t>(mine * columns * kParts, 1));
+    double* recv = recv_.reserve(std::max<std::size_t>(n * columns * kParts, 1));
+    if (mine * columns > 0)
+        check_cuda(cudaMemcpy(send_host, part, mine * columns * kComplex, cudaMemcpyDeviceToHost), "cudaMemcpy");
+    gather_(send_host, mine * columns * kParts, recv, counts);
+    std::size_t offset = 0;
+    for (int r = 0; r < size_; ++r) {
+        const std::size_t height = rows(n, r);
+        copy_2d(whole + first(n, r), n * kComplex, recv + offset, height * kComplex, height * kComplex, columns,
+                cudaMemcpyHostToDevice);
+        offset += height * columns * kParts;
+    }
+}
+
+}  // namespace mdapy::dft

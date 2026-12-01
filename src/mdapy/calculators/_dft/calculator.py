@@ -292,10 +292,11 @@ class DFT(Calculator):
         ``"mdapy"``.
     comm : mpi4py communicator, optional
         Processes that compute each configuration together, one GPU each,
-        sharing its k-points and spins: every process calls ``compute`` with
-        the same system and gets the whole result. Without ``gpu``, each takes
-        the GPU of its rank among the processes of its node. Default none: one
-        process.
+        sharing its k-points and spins, and where they are more than those,
+        the plane waves of the bands of each: every process calls ``compute``
+        with the same system and gets the whole result. Without ``gpu``, each
+        takes the GPU of its rank among the processes of its node. Default
+        none: one process.
     log : str or path-like or stream, optional
         Where every step of the self-consistent field of each computation is
         written, with the parameters the computation took: a file, written

@@ -110,6 +110,33 @@ The energies are the same to the last digit printed, 1e-6 eV. What the processes
 share, the density on the grid, the mixing and, for PAW, the one-center terms of every
 atom, every process does in full; it takes the rest of the time.
 
+### Band groups
+
+A cell at Γ has a single pair: its processes form a band group and share the plane waves
+of its bands. Silicon in the diamond structure, every atom moved by a normal draw of
+0.02 Å, PseudoDojo 0.4 norm-conserving at 300 eV, the energy and the forces from the
+free atoms; the memory is the most the arrays of the run held on the GPU of the first
+process. On the node of four NVIDIA Tesla V100-PCIE-32GB, Open MPI 5.0.3:
+
+| Atoms | 1 GPU (s) | 2 GPUs (s) | 4 GPUs (s) | Memory on each GPU (GiB), 1 / 2 / 4 |
+|---:|---:|---:|---:|---|
+| 216 | 12.8 | 8.8 | 7.5 | 5.6 / 4.1 / 2.9 |
+| 512 | 80.3 | 48.9 | 34.9 | 26.7 / 17.0 / 11.4 |
+
+On the two NVIDIA GH200 144G HBM3e of a Grace node, Open MPI of conda-forge:
+
+| Atoms | 1 GPU (s) | 2 GPUs (s) | Memory on each GPU (GiB), 1 / 2 |
+|---:|---:|---:|---|
+| 216 | 3.0 | 2.6 | 5.6 / 4.1 |
+| 512 | 15.2 | 10.3 | 26.4 / 16.7 |
+| 1000 | 131.8 | 78.2 | 96.2 / 57.9 |
+
+The energies are the same to the last digit printed. The GPUs pass the data of the
+group to each other directly; through the processors instead, two V100 take 68.9 s and
+four 56.0 s for 512 atoms, and two GH200 139.3 s for 1000. The small eigenproblems of the
+eigensolver, which the first process solves for all, the density on the grid and the
+mixing are not shared: 216 atoms gain little from a second GPU.
+
 ## Memory
 
 What the DFT holds on the GPU, for cells of a training set: fcc aluminium at 600 eV and
@@ -207,6 +234,13 @@ On several GPUs, one process each:
 
 ```bash
 mpiexec -n 4 python benchmarks/dft_performance.py mdapy perf Fe54 v100-x4 --mpi
+```
+
+The band groups are `benchmarks/dft_band_groups.py`, a cell of 8 atoms times the cube of
+its first argument, one line of JSON a run:
+
+```bash
+mpirun -np 2 python benchmarks/dft_band_groups.py 4 pseudo  # Si512 on two GPUs
 ```
 
 The memory is `benchmarks/dft_memory.py`, with the PseudoDojo files `Al.upf` and

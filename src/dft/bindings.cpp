@@ -72,6 +72,7 @@ mdapy::dft::Functional functional_of(const std::string& name) {
     if (name == "pbe_pw") return mdapy::dft::Functional::PbePw;
     if (name == "pbesol") return mdapy::dft::Functional::PbeSol;
     if (name == "pbesol_pw") return mdapy::dft::Functional::PbeSolPw;
+    if (name == "r2scan") return mdapy::dft::Functional::R2scan;
     throw std::invalid_argument("no functional named " + name);
 }
 
@@ -635,16 +636,27 @@ NB_MODULE(_dft, m) {
     // volume, its derivatives by the densities (n, 2) and by sigma (n, 3)
     m.def(
         "xc",
-        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, bool signed_gradient) {
+        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, bool signed_gradient,
+           nb::object tau) {
             const mdapy::dft::Functional functional = functional_of(name);
             const std::size_t n = rho.shape(0);
             if (rho.shape(1) != 2 || sigma.shape(0) != n || sigma.shape(1) != 3)
                 throw std::invalid_argument("rho is (n, 2) and sigma (n, 3)");
-            DeviceArray<double> r, s, f(n), v(2 * n), vs(3 * n);
+            DeviceArray<double> r, s, f(n), v(2 * n), vs(3 * n), t, vt(2 * n);
             r.upload(rho.data(), 2 * n);
             s.upload(sigma.data(), 3 * n);
-            mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(),
-                                    v.data(), vs.data(), polarized, signed_gradient);
+            const bool meta = mdapy::dft::xc::meta(functional);
+            if (meta) {  // tau (n, 2) of each spin, halves without spin
+                if (tau.is_none()) throw std::invalid_argument("a meta-GGA takes tau");
+                const Rows kinetic = nb::cast<Rows>(tau);
+                if (kinetic.shape(0) != n || kinetic.shape(1) != 2) throw std::invalid_argument("tau is (n, 2)");
+                t.upload(kinetic.data(), 2 * n);
+                mdapy::dft::evaluate_meta(functional, n, r.data(), s.data(), t.data(), f.data(), v.data(), vs.data(),
+                                          vt.data(), polarized);
+            } else {
+                mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(), v.data(), vs.data(),
+                                        polarized, signed_gradient);
+            }
             double *fo = nullptr, *vo = nullptr, *so = nullptr;
             auto f_out = new_array<double>({n}, fo);
             auto v_out = new_array<double>({n, 2}, vo);
@@ -652,10 +664,14 @@ NB_MODULE(_dft, m) {
             f.download(fo, n);
             v.download(vo, 2 * n);
             vs.download(so, 3 * n);
-            return nb::make_tuple(f_out, v_out, s_out);
+            if (!meta) return nb::make_tuple(f_out, v_out, s_out);
+            double* to = nullptr;
+            auto t_out = new_array<double>({n, 2}, to);
+            vt.download(to, 2 * n);
+            return nb::make_tuple(f_out, v_out, s_out, t_out);
         },
         nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10,
-        nb::arg("polarized") = true, nb::arg("signed_gradient") = true);
+        nb::arg("polarized") = true, nb::arg("signed_gradient") = true, nb::arg("tau").none() = nb::none());
 
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their

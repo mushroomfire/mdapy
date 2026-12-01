@@ -45,15 +45,17 @@ def pseudo(name: str) -> Path:
 @functools.lru_cache(maxsize=None)
 def _run(
     text: str, folder: str, threads: int = 4, bands: str | None = None,
-    dos: tuple[str, ...] = (),
+    dos: tuple[str, ...] = (), libxc: bool = False,
 ) -> tuple:  # fmt: skip
     """pw.x of an input: its output and its XML data file; with bands, the
     input of a second run in the same folder (the bands at the density of the
     first), also the XML of that one; with dos, inputs of dos.x run after the
-    second, which write dos0.dat, dos1.dat, ..., also the texts of those."""
-    exe = shutil.which("pw.x")
+    second, which write dos0.dat, dos1.dat, ..., also the texts of those. With
+    libxc, the pw.x built with libxc that MDAPY_PW_LIBXC names, for the
+    functionals of libxc alone (r2SCAN)."""
+    exe = os.environ.get("MDAPY_PW_LIBXC") if libxc else shutil.which("pw.x")
     if exe is None:
-        pytest.skip("no pw.x")
+        pytest.skip("no pw.x" + (" with libxc (MDAPY_PW_LIBXC)" if libxc else ""))
     if dos and shutil.which("dos.x") is None:
         pytest.skip("no dos.x")
     with tempfile.TemporaryDirectory() as work:
@@ -192,7 +194,7 @@ def filplot(text: str, grid) -> np.ndarray:
 def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fixed",
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
-        dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control=""):  # fmt: skip
+        dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -219,7 +221,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     per bohr^3, rydberg). With projwfc, the settings of projwfc.x run after
     the first: its Löwdin charges (``lowdin``) as lowdin, its files of the
     projected density of states by name as pdos and its output as projwfc.
-    control adds settings to the namelist &control, extra to &system."""
+    control adds settings to the namelist &control, extra to &system; libxc
+    runs the pw.x of MDAPY_PW_LIBXC (a functional of libxc in extra)."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -320,7 +323,7 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         return _mesh_run(lines, text, folder, threads, len(cart), cell, alat,
                          dos_mesh, band_count, dos_inputs, hubbard)  # fmt: skip
     if band_kpoints is None:
-        out, xml = _run(text, folder, threads)
+        out, xml = _run(text, folder, threads, libxc=libxc)
         return parse(out, xml, len(cart))
     # each k-point once: of two equal ones in a row pw.x 7.6 gave PAW iron a
     # level at one that it has not at the other (H of bcc, -1.918 Ha between

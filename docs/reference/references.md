@@ -285,6 +285,12 @@ network models of solids, *Phys. Rev. B* **44**, 4925 (1991).
 [doi:10.1103/PhysRevB.44.4925](https://doi.org/10.1103/PhysRevB.44.4925)
 { #franzblau1991 }
 
+**Furness et al. (2020).** J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew and J. Sun,
+Accurate and numerically efficient r2SCAN meta-generalized gradient approximation,
+*J. Phys. Chem. Lett.* **11**, 8208 (2020); erratum **11**, 9248 (2020).
+[doi:10.1021/acs.jpclett.0c02405](https://doi.org/10.1021/acs.jpclett.0c02405)
+{ #furness2020 }
+
 **Giannozzi et al. (2017).** P. Giannozzi et al., Advanced capabilities for
 materials modelling with Quantum ESPRESSO, *J. Phys.: Condens. Matter* **29**,
 465901 (2017).

@@ -112,6 +112,16 @@ public:
     // The effective potential V_loc + V_H + V_xc on the grid, real, n1 n2 n3
     // values on the device; of spinors 4 n1 n2 n3, V then Bx, By, Bz.
     void set_potential(const double* potential);
+    // Of a meta-GGA, V_tau = dE_xc/d tau of the spin of the bands on the grid
+    // (n1 n2 n3 values on the device), tau = (1/2) sum_b f_b |grad psi_b|^2:
+    // H then holds -1/2 div(V_tau grad psi); null for none. Not of spinors.
+    void set_tau_potential(const double* vtau);
+    bool meta() const noexcept { return meta_; }
+    // tau += sum_b w_b / 2 |grad psi_b|^2 of count whole bands on the grid
+    void add_tau(const Complex* psi, int count, const double* weights, double* tau);
+    // the part of V_tau of dE/d epsilon (xx yy zz yz xz xy), -sum_b w_b int
+    // V_tau Re(conj(d_a psi_b) d_b psi_b), of count whole bands, added to out
+    void meta_strain(const Complex* psi, int count, const double* weights, std::array<double, 6>& out);
 
     // H on count bands, column-major (plane waves, count), on the device.
     void apply(const Complex* psi, Complex* hpsi, int count);
@@ -210,6 +220,8 @@ private:
     }
     mutable DeviceArray<double> diagonal_partial_;  // (atoms, plane waves): the share of each atom
     int batch() const noexcept;  // bands per batch of FFTs
+    // hpsi += F[V F^-1[psi]] of a potential V on the grid, of count bands
+    void apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential);
     // of a band group, bytes of doubles on the device summed over it in place
     void sum_parts(void* device, std::size_t bytes) const;
     void single();               // the single-precision copies, when stale
@@ -248,6 +260,11 @@ private:
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays
     DeviceArray<double> potential_;
+    // of a meta-GGA: V_tau, its mean, and the gradients of the bands
+    bool meta_ = false;
+    DeviceArray<double> tau_potential_;
+    double mean_tau_potential_ = 0.0;
+    DeviceArray<Complex> gradients_;
     DeviceArray<Complex> boxes_, projections_, scaled_;
     // the tables of every species on the device, and where each starts
     DeviceArray<double> tables_, orbital_tables_;

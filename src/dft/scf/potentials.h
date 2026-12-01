@@ -30,7 +30,10 @@ namespace mdapy::dft {
 struct PotentialEnergies {
     double hartree = 0.0;     // E_H
     double xc = 0.0;          // E_xc of the density with the core charge
-    double hxc_density = 0.0;  // sum over spins of int (V_H + V_xc,s + V_dip) rho_s
+    // sum over spins of int (V_H + V_xc,s + V_dip) rho_s, and of a meta-GGA int
+    // V_tau,s tau_s too (tau_density)
+    double hxc_density = 0.0;
+    double tau_density = 0.0;
     // with the dipole correction (Potentials::set_dipole): the energy of its
     // field, int V_dip rho (a part of hxc_density), the dipole of the cell
     // along the axis (e bohr, the ions positive) and the field E = 4 pi p /
@@ -85,8 +88,11 @@ public:
 
     // The Hartree and exchange-correlation potential of each spin, V_H + V_xc,s,
     // from the densities rho (spins x points on the device) into hxc (the same
-    // shape on the device), and the energies.
-    PotentialEnergies compute(const double* rho, double* hxc);
+    // shape on the device), and the energies. Of a meta-GGA, the kinetic
+    // energy densities tau of each spin (the same shape, tau_s = (1/2) sum_b
+    // f_b |grad psi_b|^2, the total without spin) and V_tau,s = dE_xc/d tau_s
+    // into vtau.
+    PotentialEnergies compute(const double* rho, double* hxc, const double* tau = nullptr, double* vtau = nullptr);
 
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
     // into hxc (V, Bx, By, Bz): as Quantum ESPRESSO with nspin = 4, the
@@ -135,7 +141,7 @@ private:
     DeviceArray<double> g_;   // (n, 3) the Cartesian G of the sphere
     DeviceArray<double> core_;
     DeviceArray<Complex> boxes_, components_;
-    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_;
+    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> along_, along_hxc_, signs_;  // noncollinear: up and down along m, their potentials, the signs
     DeviceArray<double> sum_, flux_;

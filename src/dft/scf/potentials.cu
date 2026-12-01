@@ -112,6 +112,26 @@ __global__ void spin_densities(std::size_t points, int spins, const double* rho,
     }
 }
 
+// the kinetic energy densities of the spins, interleaved: halves of tau
+// without spin
+__global__ void spin_taus(std::size_t points, int spins, const double* tau, double* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    if (spins == 1) {
+        out[2 * i] = out[2 * i + 1] = 0.5 * tau[i];
+    } else {
+        out[2 * i] = tau[i];
+        out[2 * i + 1] = tau[points + i];
+    }
+}
+
+// V_tau of a spin from the interleaved derivatives
+__global__ void tau_potential(std::size_t points, int spin, const double* vt, double* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    out[i] = vt[2 * i + spin];
+}
+
 // out = a + b, count components
 __global__ void add_components(std::size_t count, const Complex* a, const Complex* b, Complex* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -409,7 +429,7 @@ PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hx
     return out;
 }
 
-PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
+PotentialEnergies Potentials::compute(const double* rho, double* hxc, const double* tau, double* vtau) {
     const std::size_t points = fft_.points(), n = sphere_.size();
     const double dv = lattice_.volume / static_cast<double>(points);
     PotentialEnergies out;
@@ -465,8 +485,28 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
     f_.resize(points);
     v_.resize(2 * points);
     vs_.resize(3 * points);
-    evaluate_xc(functional_, points, rho_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(),
-                spins_ == 2);
+    const bool meta = xc::meta(functional_);
+    if (meta) {  // of the kinetic energy densities too
+        if (tau == nullptr || vtau == nullptr) throw std::invalid_argument("a meta-GGA takes tau and gives V_tau");
+        taus_.resize(2 * points);
+        vt_.resize(2 * points);
+        spin_taus<<<blocks(points), kThreads>>>(points, spins_, tau, taus_.data());
+        launched("the kinetic energy densities");
+        evaluate_meta(functional_, points, rho_.data(), sigma_.data(), taus_.data(), f_.data(), v_.data(), vs_.data(),
+                      vt_.data(), spins_ == 2);
+        for (int s = 0; s < spins_; ++s) {
+            double* out_s = vtau + static_cast<std::size_t>(s) * points;
+            tau_potential<<<blocks(points), kThreads>>>(points, s, vt_.data(), out_s);
+            launched("V_tau");
+            dot_kernel<<<blocks(points), kThreads>>>(points, out_s, tau + static_cast<std::size_t>(s) * points,
+                                                     sum.data());
+            launched("int V_tau tau");
+            out.tau_density += dv * total(sum, blocks(points));
+        }
+    } else {
+        evaluate_xc(functional_, points, rho_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(),
+                    spins_ == 2);
+    }
     dot_kernel<<<blocks(points), kThreads>>>(points, f_.data(), nullptr, sum.data());
     launched("the XC energy");
     out.xc = dv * total(sum, blocks(points));
@@ -545,6 +585,7 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc) {
         launched("int V rho");
         out.hxc_density += dv * total(sum, blocks(points));
     }
+    out.hxc_density += out.tau_density;
     return out;
 }
 

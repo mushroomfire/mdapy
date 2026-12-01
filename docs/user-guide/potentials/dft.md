@@ -76,7 +76,7 @@ an error that says what to install.
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([below](#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([below](#the-first-moments-and-the-magnetic-state)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
-| `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"` or `"lda_pw_mod"` |
+| `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"` or `"r2scan"` ([below](#the-r2scan-meta-gga)) |
 | `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it |
 | `max_iterations` | int32 | 100 | | the steps of the self-consistent field before it fails |
 | `mixing` | float64 | None | | the share of the residual of the density taken at each step; None for 0.7 without spin, as Quantum ESPRESSO, and 0.4 with it |
@@ -519,7 +519,7 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   the correlation energy, 0.01 to 0.25 meV per atom. `"pbesol_pw"` and `"pbesol"`
   are PBEsol likewise; a PBEsol run may take PBE
   pseudopotentials, as Quantum ESPRESSO's `input_dft` does, but PBEsol ones
-  are better.
+  are better. `"r2scan"` is the meta-GGA r2SCAN ([below](#the-r2scan-meta-gga)).
 - **DFT+U** of [Dudarev et al. (1998)](../../reference/references.md#dudarev1998):
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in `hubbard` on Quantum ESPRESSO's
@@ -740,6 +740,40 @@ they move with the atoms and strain with the cell. Along a relaxation or molecul
 dynamics give `moment_radius`: the default radius follows the shortest distance, and
 the forces do not count its change.
 
+## The r2SCAN meta-GGA
+
+`functional="r2scan"` takes the meta-GGA r2SCAN of
+[Furness et al. (2020)](../../reference/references.md#furness2020), which besides the
+density and its gradient depends on the kinetic energy density of the bands,
+τ = ½ Σ f |∇ψ|² of each spin. It describes the bonds of solids, their lattices and
+energies of formation, and magnets better than PBE, at a few times its cost:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(800.0, kspacing=0.2, functional="r2scan")
+result = dft.compute(system, ("energy", "forces", "virial"))
+```
+
+The functional is libxc's `MGGA_X_R2SCAN` and `MGGA_C_R2SCAN`, written again for the GPU:
+the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
+from the bands at each step and is mixed with the density, as Quantum ESPRESSO mixes it;
+the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
+τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
+the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
+taken, as Quantum ESPRESSO and VASP commonly take them.
+
+A meta-GGA feels the grid more than a GGA: moving all the atoms together changes its
+energy a little, and the forces then sum to a small net force, which is taken out as for
+any functional (`last["net_force"]`; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
+700 eV). A larger `ecutrho` makes the grid finer.
+
+For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
+precision (`precision` is then double), and none of DFT+U or adaptive damping; the
+[electronic structure](../properties/electronic-structure.md) at a fixed density takes the
+other functionals.
+
 ## Noncollinear magnetism
 
 With `magmoms` of vectors the spins are noncollinear: each band is a spinor of a spin-up
@@ -883,11 +917,18 @@ The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane
 waves keep their Miller indices, to 5e-8 hartree.
 
+With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
+cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
+to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
+magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
+forces with them before their mean is taken out to 1e-9 hartree/bohr.
+
 !!! quote "Please cite"
     The pseudopotentials ([van Setten et al. 2018](../../reference/references.md#vansetten2018)
     for PseudoDojo) and the functional ([Perdew and Wang 1992](../../reference/references.md#perdew1992),
-    [Perdew et al. 1996](../../reference/references.md#perdew1996), and for PBEsol
-    [Perdew et al. 2008](../../reference/references.md#perdew2008)); the methods:
+    [Perdew et al. 1996](../../reference/references.md#perdew1996), for PBEsol
+    [Perdew et al. 2008](../../reference/references.md#perdew2008), and for r2SCAN
+    [Furness et al. 2020](../../reference/references.md#furness2020)); the methods:
     [Davidson (1975)](../../reference/references.md#davidson1975),
     [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996),
     [Kerker (1981)](../../reference/references.md#kerker1981),

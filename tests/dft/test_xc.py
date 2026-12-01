@@ -150,3 +150,61 @@ def test_without_spin_as_with():
         for x, y in zip(a[:2], b[:2]):
             np.testing.assert_allclose(x, y, rtol=1e-11)
         np.testing.assert_allclose(a[2] @ SHARE, b[2] @ SHARE, rtol=1e-11)
+
+
+def kinetic(rho, sigma, seed=1):
+    """tau of each spin above its von Weizsaecker bound, alpha from 0 to 5."""
+    rng = np.random.default_rng(seed)
+    weizsaecker = sigma[:, [0, 2]] / (8 * rho)
+    uniform = 0.3 * (6 * np.pi**2) ** (2 / 3) * rho ** (5 / 3)
+    return weizsaecker + uniform * rng.uniform(0.0, 5.0, rho.shape)
+
+
+@pytest.mark.parametrize("polarized", [True, False])
+def test_r2scan_against_libxc(polarized):
+    """r2SCAN against libxc's MGGA_X_R2SCAN and MGGA_C_R2SCAN, of the spin
+    densities, the products of their gradients and the kinetic energy
+    densities: the energy and every derivative."""
+    rho, sigma = points(polarized=polarized)
+    tau = kinetic(rho, sigma)
+    if not polarized:
+        tau[:, 1] = tau[:, 0]
+    f, v, vs, vt = _dft.xc("r2scan", rho, sigma, tau=tau, polarized=polarized)
+    ef = np.zeros(len(rho))
+    ev, evs, evt = np.zeros_like(rho), np.zeros_like(sigma), np.zeros_like(tau)
+    for part in ("mgga_x_r2scan", "mgga_c_r2scan"):
+        func = pylibxc.LibXCFunctional(part, "polarized")
+        out = func.compute(
+            {"rho": rho.ravel(), "sigma": sigma.ravel(), "tau": tau.ravel()}
+        )
+        ef += out["zk"].ravel() * rho.sum(axis=1)
+        ev += out["vrho"].reshape(-1, 2)
+        evs += out["vsigma"].reshape(-1, 3)
+        evt += out["vtau"].reshape(-1, 2)
+    np.testing.assert_allclose(f, ef, rtol=1e-11, atol=1e-14)
+    np.testing.assert_allclose(v, ev, rtol=1e-9, atol=1e-12)
+    np.testing.assert_allclose(vt, evt, rtol=1e-8, atol=1e-12)
+    if not polarized:
+        vs, evs = vs @ SHARE, evs @ SHARE
+    np.testing.assert_allclose(vs, evs, rtol=1e-9, atol=1e-12)
+
+
+def test_r2scan_thresholds():
+    """Small values as Quantum ESPRESSO gives them to libxc: nothing below a
+    density of 1e-12, the exchange of an empty spin none, tau and sigma at
+    their floors; r2SCAN is refused by the kernel of LDA and GGA."""
+    rho = np.array([[4e-13, 4e-13], [0.3, 0.0], [0.3, 0.2]])
+    sigma = np.array([[0.0, 0.0, 0.0], [0.01, 0.0, 0.0], [0.0, 0.0, 0.0]])
+    tau = np.array([[0.0, 0.0], [0.5, 0.0], [0.0, 0.0]])
+    f, v, vs, vt = _dft.xc("r2scan", rho, sigma, tau=tau)
+    assert f[0] == 0.0 and not v[0].any() and not vt[0].any()
+    assert np.isfinite(
+        np.concatenate([f[1:], v[1:].ravel(), vs[1:].ravel(), vt[1:].ravel()])
+    ).all()
+    # the empty spin of the second point gives no exchange: its sigma enters
+    # through |grad n|^2 of the correlation alone, as s_ud does twice
+    assert vs[1, 2] == pytest.approx(vs[1, 1] / 2, rel=1e-14)
+    floor = _dft.xc("r2scan", rho, sigma, tau=np.maximum(tau, 1e-10))
+    np.testing.assert_allclose(f, floor[0], rtol=1e-14)
+    with pytest.raises(ValueError, match="meta-GGA"):
+        _dft.xc("r2scan", rho, sigma)

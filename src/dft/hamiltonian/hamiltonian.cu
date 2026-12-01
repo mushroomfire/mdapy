@@ -841,6 +841,18 @@ void Hamiltonian::strengths_times(const Complex* p, int count, Complex* dp) {
 
 Hamiltonian::~Hamiltonian() = default;
 
+void Hamiltonian::set_fixed_sphere(double k_max) {
+    if (!(k_max >= 0.0)) throw std::invalid_argument("k_max must be 0 or more");
+    if (k_max > 0.0 && (gamma_mode_ || spinor_ || split()))
+        throw std::invalid_argument("a fixed sphere takes complex bands of one component on one process");
+    fixed_ = k_max > 0.0;
+    k_set_ = false;
+    if (!fixed_) return;
+    const double radius = std::sqrt(2.0 * cutoff_) + k_max;
+    fixed_sphere_ = make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, Vec3{0.0, 0.0, 0.0}, 0.5 * radius * radius,
+                                grid_, false);
+}
+
 void Hamiltonian::set_k(const Vec3& k) {
     MDAPY_SPAN("set_k");
     if (gamma_mode_ && (k[0] != 0.0 || k[1] != 0.0 || k[2] != 0.0))
@@ -853,17 +865,32 @@ void Hamiltonian::set_k(const Vec3& k) {
     single_stale_ = true;
     // made once for each k-point: its plane waves sorted on the host took
     // milliseconds, at each of the k-points of each step
-    const Sphere* known = nullptr;
-    for (const auto& [at, s] : spheres_)
-        if (at == k) {
-            known = &s;
-            break;
+    if (fixed_) {  // the plane waves of every k, their |k+G|^2 / 2 at this one
+        sphere_ = fixed_sphere_;
+        for (std::size_t g = 0; g < sphere_.size(); ++g) {
+            double square = 0.0;
+            for (int d = 0; d < 3; ++d) {
+                double x = 0.0;
+                for (int j = 0; j < 3; ++j)
+                    x += (k[static_cast<std::size_t>(j)] + sphere_.miller[g][static_cast<std::size_t>(j)]) *
+                         lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+                square += x * x;
+            }
+            sphere_.kinetic[g] = 0.5 * square;
         }
-    if (known == nullptr) {
-        spheres_.emplace_back(k, make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, cutoff_, grid_, gamma_));
-        known = &spheres_.back().second;
+    } else {
+        const Sphere* known = nullptr;
+        for (const auto& [at, s] : spheres_)
+            if (at == k) {
+                known = &s;
+                break;
+            }
+        if (known == nullptr) {
+            spheres_.emplace_back(k, make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, cutoff_, grid_, gamma_));
+            known = &spheres_.back().second;
+        }
+        sphere_ = *known;
     }
-    sphere_ = *known;
     const std::size_t n = sphere_.size();
     window_ = 0;
     for (const auto& m : sphere_.miller) window_ = std::max(window_, std::abs(m[0]));

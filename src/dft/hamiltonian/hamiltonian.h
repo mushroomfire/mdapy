@@ -132,6 +132,18 @@ public:
     // The plane waves of k (fractions of the reciprocal vectors) and their
     // projectors.
     void set_k(const Vec3& k);
+    // From the next set_k on, one set of plane waves for every k: those of
+    // |G| <= sqrt(2 cutoff) + k_max (bohr^-1), the sphere of Gamma widened to
+    // hold that of each k within k_max of Gamma; set_k then renews only |k+G|^2
+    // / 2, k+G and the projectors (the reduced Hamiltonian of a mesh of
+    // k-points). 0 returns to the sphere of each k. Not of real bands, spinors
+    // or a band group.
+    void set_fixed_sphere(double k_max);
+    bool fixed_sphere() const noexcept { return fixed_; }
+    const Lattice& lattice() const noexcept { return lattice_; }
+    // dp = D p of count columns of projections (projections(), count) on the
+    // device, D of the strengths set last
+    void apply_strengths(const Complex* p, int count, Complex* dp) { strengths_times(p, count, dp); }
     // The effective potential V_loc + V_H + V_xc on the grid, real, n1 n2 n3
     // values on the device; of spinors 4 n1 n2 n3, V then Bx, By, Bz.
     void set_potential(const double* potential);
@@ -320,6 +332,9 @@ private:
     Blas blas_;
     int projectors_ = 0;
 
+    // the plane waves of set_fixed_sphere, when fixed_
+    bool fixed_ = false;
+    Sphere fixed_sphere_;
     // of the k-point
     Sphere sphere_;
     // the spheres of the k-points set so far: each is made once, and the

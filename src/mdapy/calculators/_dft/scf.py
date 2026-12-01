@@ -358,8 +358,8 @@ def run(
     3) (atom, field, force), dF/dE with the charges of the ions,
     dielectric_iterations, dielectric_residual (hartree, the root mean square
     of the change of the potential of the field, below dielectric_tolerance)
-    and dielectric_converged; without spin, symmetry, the real bands of
-    Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
+    and dielectric_converged; without or with collinear spins, not with
+    noncollinear spin, symmetry, the real bands of Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
     second grid, the dipole correction, band groups or pools. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
@@ -501,7 +501,7 @@ def run(
             # moments, and the angles between them relax slowly (a soft mode)
             first_tolerance = 1e-6
     if dielectric:  # the response to an electric field, of the whole mesh
-        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
+        refused = {"noncollinear spin": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
                    "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
                    "dipole": dipole is not None}  # fmt: skip

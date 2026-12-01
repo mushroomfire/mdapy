@@ -6,17 +6,18 @@
 // The response of an insulator to a homogeneous electric field by
 // density-functional perturbation theory (Baroni, de Gironcoli, Dal Corso and
 // Giannozzi, Rev. Mod. Phys. 73, 515 (2001)), as Quantum ESPRESSO's ph.x with
-// epsil: without spin, norm-conserving pseudopotentials, the complex bands of
-// every k-point of a mesh on one process, in hartree atomic units.
+// epsil: without spin or with collinear spins, norm-conserving
+// pseudopotentials, the complex bands of every k-point of a mesh on one
+// process, in hartree atomic units; f the occupation of a full band, 2 without
+// spin and 1 with, the sums over the bands also over the spins.
 //   x_v^a = P_c r_a psi_v from (H - e_v + alpha P_v) x = P_c [H, r_a] psi_v,
 //     [H, r_a] = -i dH_k/dk_a;
 //   for a unit field E_b, V = E.r on the electrons:
 //     (H - e_v + alpha P_v) dpsi_v^b = -(x_v^b + P_c dV^b psi_v),
 //     dn^b = sum_k w_k sum_v f 2 Re(conj(psi_v) dpsi_v^b),
 //     dV^b = dV_Hxc[dn^b], the Hartree potential without G = 0 and the
-//     kernel of exchange and correlation as the central difference of V_Hxc
-//     about the density, until dV^b is the same in and out (Anderson's
-//     mixing of the three);
+//     kernel of exchange and correlation (Potentials::respond), until dV^b is
+//     the same in and out (Anderson's mixing of the three);
 //   epsilon_ab = delta_ab - (8 pi / Omega) sum_k w_k sum_v f Re <x_v^a|dpsi_v^b>;
 //   dF_{I,g}/dE_a of the electrons, -int dn^a dV_loc/du_Ig - sum_k w_k sum_v
 //     f 2 Re <dpsi_v^a|dV_nl/du_Ig|psi_v> - int dV_xc^a dn_core/du_Ig, to
@@ -57,12 +58,14 @@ struct DielectricInput {
     Hamiltonian* h = nullptr;  // its potential is set here
     Potentials* pot = nullptr;
     const Ions* ions = nullptr;
-    std::vector<DeviceArray<Complex>>* psi = nullptr;  // the bands of each k-point, (plane waves, bands)
+    // the bands of each spin and k-point, (plane waves, bands), at s nk + k
+    std::vector<DeviceArray<Complex>>* psi = nullptr;
     std::vector<Vec3> kpoints;
     std::vector<double> weights;      // of the k-points, summing to 1
-    std::vector<double> eigenvalues;  // (k-points, bands)
-    int bands = 0, occupied = 0;
-    const double* density = nullptr;  // that of H on the grid, on the device
+    std::vector<double> eigenvalues;  // (spins, k-points, bands)
+    int bands = 0;
+    std::vector<int> occupied;        // the full bands of each spin, the lowest
+    const double* density = nullptr;  // that of H of each spin on the grid, on the device
     const double* local = nullptr;    // V_loc on the grid, on the device
     int atoms = 0;
 };

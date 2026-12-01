@@ -12,7 +12,6 @@ mesh, SiC off its sites; the tensors turning with the cell and unchanged as
 the atoms move together; what it refuses."""
 
 import math
-import warnings
 
 import numpy as np
 import pytest
@@ -100,6 +99,45 @@ def test_against_ph():
     assert np.trace(r["born_charges"][1]) / 3 < -2.0
 
 
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe_pw"])
+def test_spins_against_ph(functional):
+    """Triplet CH2 in a box at a wave vector off Gamma and its opposite (a
+    set that time reversal maps onto itself: at one alone ph.x keeps the
+    imaginary part of its change of the density), two electrons more up than
+    down, polar: epsilon and Z* with collinear spins. With GGA ph.x leaves out
+    the gradient terms of its kernel where the density is below 1e-6, in the
+    vacuum around the molecule: 1e-5 in epsilon and 1e-4 in Z*."""
+    cell = np.diag([10.0, 9.5, 9.0])
+    angstrom = 1 / BOHR
+    c = np.array([5.0, 4.6, 4.4])
+    h1 = c + 1.08 * angstrom * np.array(
+        [np.sin(np.radians(67)), np.cos(np.radians(67)), 0.05]
+    )
+    h2 = c + 1.08 * angstrom * np.array(
+        [-np.sin(np.radians(66)), np.cos(np.radians(66)), -0.04]
+    )
+    positions = np.array([c, h1, h2]) / np.diag(cell)
+    files = {"C": espresso.pseudo("C_std.upf"), "H": espresso.pseudo("H_std.upf")}
+    pps = [read_upf(files["C"]), read_upf(files["H"])]
+    k = [[0.25, 0.25, 0.25], [-0.25, -0.25, -0.25]]
+    r = scf.run(cell, positions, [0, 1, 1], pps, 25.0, kpoints=k, weights=[0.5, 0.5], smearing="gaussian", sigma=0.002,
+                magmoms=[2.0, 0.0, 0.0], functional=functional, dielectric=True, **TIGHT)  # fmt: skip
+    assert r["converged"] and r["dielectric_converged"]
+    assert r["magnetization"] == pytest.approx(2.0, abs=1e-6)
+    lda = functional == "lda_pw"
+    qe = espresso.run(cell, positions, ["C", "H", "H"], files, 25.0, k, [0.5, 0.5], conv_thr=1e-14, threads=8,
+                      magmoms=[2.0, 0.0, 0.0],
+                      extra="nbnd = 8, tot_magnetization = 2" + (", input_dft = 'sla+pw'" if lda else ""),
+                      phonon="epsil = .true., trans = .false., tr2_ph = 1e-18")  # fmt: skip
+    np.testing.assert_allclose(
+        r["dielectric"], qe["dielectric"], atol=2e-7 if lda else 2e-5
+    )
+    np.testing.assert_allclose(
+        r["born_charges"], qe["born"], atol=2e-5 if lda else 2e-4
+    )
+    np.testing.assert_allclose(r["dielectric"], r["dielectric"].T, atol=1e-9)
+
+
 def test_turned_and_moved():
     """epsilon and Z* turn with the cell, R eps R^T, and stay as all the atoms
     move by one vector."""
@@ -136,17 +174,9 @@ def test_what_the_field_refuses():
         read_upf(espresso.pseudo("Si_std.upf")),
         read_upf(espresso.pseudo("C_std.upf")),
     ]
-    with pytest.raises(ValueError, match="dielectric takes none of spin"):
-        scf.run(
-            cell,
-            positions,
-            [0, 1],
-            pps,
-            12.0,
-            magmoms=[0.5, 0.0],
-            dielectric=True,
-            **TIGHT,
-        )
+    with pytest.raises(ValueError, match="dielectric takes none of noncollinear spin"):
+        scf.run(cell, positions, [0, 1], pps, 12.0, magmoms=[[0.0, 0.0, 0.5], [0.0, 0.0, 0.0]], dielectric=True,
+                **TIGHT)  # fmt: skip
     with pytest.raises(ValueError, match="dielectric takes none of symmetry"):
         scf.run(
             cell, positions, [0, 1], pps, 12.0, symmetry=True, dielectric=True, **TIGHT
@@ -217,13 +247,6 @@ def test_the_electronic_structure():
                 pseudopotentials={"Al": espresso.pseudo("Al_std.upf")})  # fmt: skip
     with pytest.raises(CalculationFailed, match="metal"):
         electronic_structure(al, metal).dielectric(2)
-    magnet = DFT(12 * 27.211386245988, kpoints=(2, 2, 2), smearing="gaussian", sigma=0.2, magmoms={"Al": 0.5},
-                 pseudopotentials={"Al": espresso.pseudo("Al_std.upf")})  # fmt: skip
-    with warnings.catch_warnings():  # its moments are gone
-        warnings.filterwarnings("ignore", "the magnetic moments are gone", UserWarning)
-        magnetic = electronic_structure(al, magnet)
-    with pytest.raises(InvalidParameter, match="without spin"):
-        magnetic.dielectric(2)
 
 
 def test_the_mesh_and_the_failures(monkeypatch):

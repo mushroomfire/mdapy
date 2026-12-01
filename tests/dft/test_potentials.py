@@ -130,3 +130,28 @@ def test_xc_against_libxc():
         total += out["zk"].ravel() * r.sum(axis=1)
     volume = abs(np.linalg.det(a))
     assert xc == pytest.approx(volume / np.prod(grid) * total.sum(), rel=1e-11)
+
+
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe"])
+@pytest.mark.parametrize("spins", [1, 2])
+@pytest.mark.parametrize("with_core", [False, True])
+def test_the_response_of_the_potential(functional, spins, with_core):
+    """Potentials::respond, the change of V_H + V_xc by a change of the
+    densities: central differences of the potential of smooth densities, and
+    the symmetry of its kernel, int dn1 K dn2 = int dn2 K dn1."""
+    a = cell()
+    grid = _dft.fft_grid(a, CUTOFF)
+    rho = np.stack([smooth(a, grid, 1 + s, mean=0.05 / spins) for s in range(spins)])
+    core = smooth(a, grid, 9, mean=0.02) if with_core else None
+    first = np.stack([waves(grid, 30 + s, 0.05 * rho[s].mean()) for s in range(spins)])
+    second = np.stack([waves(grid, 40 + s, 0.05 * rho[s].mean()) for s in range(spins)])
+    change = _dft.potential_response(a, CUTOFF, functional, rho, first, core)
+    eps = 1e-4
+    plus = _dft.potentials(a, CUTOFF, functional, rho + eps * first, core)[0]
+    minus = _dft.potentials(a, CUTOFF, functional, rho - eps * first, core)[0]
+    differences = (plus - minus) / (2 * eps)
+    np.testing.assert_allclose(
+        change, differences, atol=1e-7 * np.abs(differences).max()
+    )
+    other = _dft.potential_response(a, CUTOFF, functional, rho, second, core)
+    assert (first * other).sum() == pytest.approx((second * change).sum(), rel=1e-8)

@@ -910,9 +910,9 @@ class ElectronicStructure:
         Raises
         ------
         InvalidParameter
-            For a mesh that is not positive, with spin, or with the
-            settings the response does not take yet (ultrasoft or PAW
-            pseudopotentials, r2SCAN, the dipole correction).
+            For a mesh that is not positive, or with the settings the
+            response does not take yet (ultrasoft or PAW pseudopotentials,
+            r2SCAN, HSE06, the dipole correction).
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """

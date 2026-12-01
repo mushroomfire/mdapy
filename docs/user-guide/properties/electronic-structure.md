@@ -528,11 +528,10 @@ of the cell above, whose three counts differ because its reduced vectors make 60
 and 120°. A mesh that the symmetry of the crystal maps onto itself, the same count
 along three vectors of a primitive cell, gives tensors of that symmetry, as above. The
 charges of the atoms add up to zero only as the mesh and the cutoff grow (−0.007 above).
-For now the response takes norm-conserving pseudopotentials and LDA or GGA functionals,
-without spin, DFT+U or the dipole correction, on one GPU, and crystals without vacuum: in
-the tails of the density of a molecule or a slab the kernel of exchange and correlation,
-a difference of the potential about the density, is not yet accurate enough for the
-response to converge, and `dielectric` then raises `CalculationFailed`.
+With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
+and a small smearing finds the moment. For now the response takes norm-conserving
+pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
+correction, on one GPU.
 
 ## Errors
 
@@ -553,9 +552,9 @@ a supercell of the primitive cell and what `band_structure` raises; `spectral` r
 `InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; `planar_average` for an axis that is not one
-of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does, with spin and
-with what the response does not take yet (ultrasoft or PAW pseudopotentials, r2SCAN, the
-dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
+of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
+the response does not take yet (noncollinear spins, ultrasoft or PAW pseudopotentials,
+r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge.
 
 ## Definition
@@ -628,8 +627,9 @@ Fourier components of the density on its sphere.
 
 The dielectric response follows
 [Baroni et al. (2001)](../../reference/references.md#baroni2001) and
-[Gonze and Lee (1997)](../../reference/references.md#gonze1997), in hartree atomic units
-without spin. The position operator $r_a$ of a crystal enters through its commutator with
+[Gonze and Lee (1997)](../../reference/references.md#gonze1997), in hartree atomic units,
+the sums over the bands also over the spins with $f$ the occupation of a full band, 2
+without spin and 1 with. The position operator $r_a$ of a crystal enters through its commutator with
 the Hamiltonian, $[H, r_a] = -i\, \partial H_k / \partial k_a$, the derivative of the
 kinetic energy and of the projectors of the pseudopotentials by the wave vector: for each
 occupied band $\psi_v$ of energy $\varepsilon_v$,
@@ -649,10 +649,13 @@ $$
 $$
 
 $\Delta V^b$ the change of the Hartree potential, without its average, and of the
-exchange-correlation potential by $\Delta n^b$: the central difference of the two about
-the density, the core charge included. They are solved by preconditioned conjugate
+exchange-correlation potential of each spin by $\Delta n^b$, the derivative of that
+potential along it: the change of the derivatives of the energy density at each point by
+the changes of its densities (the core charge included) and of their gradients, a central
+difference of its own inputs with a step of 1e-4 of their size there, then the same
+gradients and divergence as the potential. They are solved by preconditioned conjugate
 gradients and mixed by Anderson's method until $\Delta V^b$ changes by less than 1e-10
-hartree, the root mean square on the grid. Then, $f = 2$, $\Omega$ the volume of the cell,
+hartree, the root mean square on the grid. Then, $\Omega$ the volume of the cell,
 
 $$
 \varepsilon^\infty_{ab} = \delta_{ab} - \frac{8\pi}{\Omega} \sum_k w_k \sum_v f\,
@@ -730,6 +733,14 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   Hamiltonian by the wave vector agrees with central differences of the Hamiltonian at
   nearby wave vectors, at Γ and elsewhere, to 1e-5 of the largest element (the radial
   tables of the projectors are cubic between their points, whose slopes step there).
+  With collinear spins, triplet CH2 in a box at two opposite wave vectors: with LDA,
+  ε∞ to 5e-8 and the charges to 1e-5; with PBE, 1e-5 and 1e-4, as `ph.x` leaves out the
+  gradient terms of its kernel where the density is below 1e-6, around the molecule.
+  At a single wave vector without its opposite `ph.x` keeps the imaginary part of its
+  change of the density, which time reversal would take away, and parts by 2e-3. Water
+  without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
+  the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
+  density there is negative, and the charge of oxygen parts by 3e-4.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

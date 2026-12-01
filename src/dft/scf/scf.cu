@@ -566,11 +566,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the symmetry of the crystal, on the density and the occupations
     Symmetrizer symmetrizer(input.symmetry, pot.sphere().miller);
     if (options.dielectric &&
-        (ns != 1 || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
+        (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
          input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
-        throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without spin, "
-                                    "DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of Gamma, a band group, "
-                                    "pools, symmetry or the dipole correction, for now");
+        throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
+                                    "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
+                                    "Gamma, a band group, pools, symmetry or the dipole correction, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -1960,18 +1960,29 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());
     }
     if (options.dielectric) {
-        // the occupied bands of an insulator: every band full or empty alike at every k-point
-        int occupied = 0;
-        for (std::size_t b = 0; b < bands; ++b)
-            if (result.occupations[b] > 0.5) ++occupied;
-        for (std::size_t k = 0; k < nk; ++k)
+        // the occupied bands of an insulator: of each spin every band full or
+        // empty alike at every k-point
+        std::vector<int> occupied(spins, 0);
+        for (std::size_t s = 0; s < spins; ++s) {
+            const double* o = result.occupations.data() + s * nk * bands;
             for (std::size_t b = 0; b < bands; ++b)
-                if (std::abs(result.occupations[k * bands + b] - (static_cast<int>(b) < occupied ? 1.0 : 0.0)) > 1e-8)
-                    throw std::invalid_argument("the dielectric response is of an insulator: every band full or empty");
-        if (static_cast<std::size_t>(occupied) >= bands)
-            throw std::invalid_argument("the dielectric response needs an empty band above the occupied ones");
-        DeviceArray<double> rho_last(points);  // the density of the potential of the last bands
-        pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+                if (o[b] > 0.5) ++occupied[s];
+            for (std::size_t k = 0; k < nk; ++k)
+                for (std::size_t b = 0; b < bands; ++b)
+                    if (std::abs(o[k * bands + b] - (static_cast<int>(b) < occupied[s] ? 1.0 : 0.0)) > 1e-8)
+                        throw std::invalid_argument(
+                            "the dielectric response is of an insulator: every band full or empty");
+            if (occupied[s] == 0 || static_cast<std::size_t>(occupied[s]) >= bands)
+                throw std::invalid_argument("the dielectric response needs full bands and an empty one above them");
+        }
+        DeviceArray<double> rho_last(spins * points);  // the density of each spin of the potential of the last bands
+        if (ns == 2) {
+            to_spins_kernel<<<blocks(ng), kThreads>>>(ng, last_in_d.data(), components.data());
+            check_cuda(cudaGetLastError(), "the spins of the density");
+            pot.from_sphere(components.data(), rho_last.data(), 2);
+        } else {
+            pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        }
         DielectricInput response;
         response.h = &h;
         response.pot = &pot;

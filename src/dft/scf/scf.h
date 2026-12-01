@@ -122,6 +122,11 @@ struct ScfInput {
     // tau_s = (1/2) sum_b f_b |grad psi_b|^2 (as kinetic_density); empty for
     // Thomas and Fermi's of the first density
     std::vector<double> start_tau;
+    // of a hybrid functional (HSE06, at Gamma): the occupations of the bands
+    // of the last run (sets, k-points, bands, of one state each), whose bands
+    // the state restarts from: the exact exchange of those bands, compressed,
+    // stays fixed through the run
+    std::vector<double> exchange_occupations;
     double ewald = 0.0;
     // PAW: the one-center terms of the atoms, from the occupations becsum of
     // each spin (the pairs a <= b of the projector functions of each atom, as
@@ -202,6 +207,9 @@ struct ScfOptions {
     // the kinetic energy density of the last bands, ScfResult::kinetic_density
     // (always with a meta-GGA)
     bool kinetic = false;
+    // of a hybrid, the exact exchange made again from the bands of each step
+    // instead of kept from the start of the run
+    bool exchange_each_step = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -259,6 +267,10 @@ struct ScfResult {
     // with ScfOptions::kinetic or a meta-GGA, tau_s = (1/2) sum_b f_b |grad
     // psi_b|^2 of the last bands, (spins, points), made symmetric as the density
     std::vector<double> kinetic_density;
+    // of a hybrid: its share of the exact exchange energy of the last bands,
+    // exact and by the compressed operator of the run, hartree (the energy
+    // holds the latter; their difference measures the outer loop)
+    double exchange_energy = 0.0, exchange_ace = 0.0;
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

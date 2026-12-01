@@ -73,6 +73,7 @@ mdapy::dft::Functional functional_of(const std::string& name) {
     if (name == "pbesol") return mdapy::dft::Functional::PbeSol;
     if (name == "pbesol_pw") return mdapy::dft::Functional::PbeSolPw;
     if (name == "r2scan") return mdapy::dft::Functional::R2scan;
+    if (name == "hse") return mdapy::dft::Functional::Hse;
     throw std::invalid_argument("no functional named " + name);
 }
 
@@ -901,8 +902,12 @@ NB_MODULE(_dft, m) {
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
-           bool kinetic) {
+           bool kinetic, nb::object exchange_occupations, bool exchange_each_step) {
             mdapy::dft::ScfInput in;
+            if (!exchange_occupations.is_none()) {  // of a hybrid, (sets, k-points, bands)
+                const auto f = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(exchange_occupations);
+                in.exchange_occupations.assign(f.data(), f.data() + f.size());
+            }
             if (!start_tau.is_none()) {  // of a meta-GGA, (spins, n1, n2, n3) or (n1, n2, n3)
                 const auto tau = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(start_tau);
                 in.start_tau.assign(tau.data(), tau.data() + tau.size());
@@ -1143,6 +1148,7 @@ NB_MODULE(_dft, m) {
             opt.mixing.conditioning = conditioning;
             opt.output_energies = output_energies;
             opt.kinetic = kinetic;
+            opt.exchange_each_step = exchange_each_step;
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;
             if (hold < 0.0 || hold_steps < 0) throw std::invalid_argument("hold and hold_steps must be 0 or more");
@@ -1236,6 +1242,10 @@ NB_MODULE(_dft, m) {
                 out["moment"] = array_of(std::vector<double>(r.moment.begin(), r.moment.end()), {3});
             out["density"] = array_of(r.density, {ns_, static_cast<std::size_t>(grid[0]),
                                                   static_cast<std::size_t>(grid[1]), static_cast<std::size_t>(grid[2])});
+            if (mdapy::dft::xc::hybrid(opt.functional)) {
+                out["exchange_energy"] = r.exchange_energy;
+                out["exchange_ace"] = r.exchange_ace;
+            }
             if (!r.kinetic_density.empty())
                 out["kinetic_density"] = array_of(r.kinetic_density,
                                                   {r.kinetic_density.size() / (static_cast<std::size_t>(grid[0]) *
@@ -1305,7 +1315,8 @@ NB_MODULE(_dft, m) {
         nb::arg("constraint").none() = nb::none(), nb::arg("spin_axis").none() = nb::none(),
         nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none(),
         nb::arg("group").none() = nb::none(), nb::arg("start_tau").none() = nb::none(),
-        nb::arg("kinetic") = false);
+        nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
+        nb::arg("exchange_each_step") = false);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

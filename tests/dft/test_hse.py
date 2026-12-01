@@ -1,0 +1,277 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""HSE06 at Gamma: against Quantum ESPRESSO's pw.x 7.6 run live on the same
+cell, pseudopotential, cutoff and FFT grid (input_dft = 'hse', one q-point,
+without the extrapolation and the regularization of q = 0, so that both take
+pi / omega^2 there), silicon of eight atoms moved off their sites: the energy
+of HSE06 over that of PBE, the occupied levels and the forces; the outer loop
+ends with the exact exchange of the last bands that of the field; and what it
+refuses."""
+
+import numpy as np
+import pytest
+
+from mdapy.calculators._dft import scf
+from mdapy.calculators._dft.upf import read_upf
+
+from dft import espresso, gpu
+
+_dft = gpu.module()
+if _dft.device_count() == 0:
+    pytest.skip("no GPU", allow_module_level=True)
+
+BOHR = 0.529177210903
+EXACT = (
+    "nqx1 = 1, nqx2 = 1, nqx3 = 1, x_gamma_extrapolation = .false., "
+    "exxdiv_treatment = 'none'"
+)
+
+
+def silicon():
+    cubic = np.array([[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0], [1, 1, 1], [1, 3, 3], [3, 1, 3],
+                      [3, 3, 1]]) / 4  # fmt: skip
+    cubic = cubic + np.random.default_rng(0).normal(scale=0.01, size=cubic.shape)
+    return np.eye(3) * 5.431 / BOHR, cubic
+
+
+def test_against_pw():
+    cell, positions = silicon()
+    file = espresso.pseudo("Si_std.upf")
+    pp = read_upf(file)
+    options = dict(
+        gamma=True,
+        stress=False,
+        symmetry=False,
+        energy_tolerance=1e-10,
+        density_tolerance=1e-13,
+    )
+    hse = scf.run(
+        cell,
+        positions,
+        [0] * 8,
+        [pp],
+        10.0,
+        functional="hse",
+        **dict(options, stress=True),
+    )
+    pbe = scf.run(cell, positions, [0] * 8, [pp], 10.0, functional="pbe_pw", **options)
+    assert hse["converged"] and hse["hybrid_steps"] == 1
+    # fields of a fixed exact exchange, each from the bands of the last, as
+    # Quantum ESPRESSO's outer loop: the same ground state
+    state = _dft.State()
+    r = scf.run(
+        cell,
+        positions,
+        [0] * 8,
+        [pp],
+        10.0,
+        functional="pbe_pw",
+        state=state,
+        **options,
+    )
+    for _ in range(100):
+        r = scf.run(cell, positions, [0] * 8, [pp], 10.0, functional="hse", state=state,
+                    exchange_occupations=r["occupations"], **options)  # fmt: skip
+        if abs(r["exchange_energy"] - r["exchange_ace"]) < 1e-11:
+            break
+    assert r["energy"] == pytest.approx(hse["energy"], abs=1e-9)
+    assert abs(hse["exchange_energy"] - hse["exchange_ace"]) < 1e-10
+    run = dict(conv_thr=1e-12, threads=8)
+    qe_hse = espresso.run(cell, positions, ["Si"] * 8, {"Si": file}, 10.0, [[0.0, 0.0, 0.0]], [1.0],
+                          extra="input_dft = 'hse', " + EXACT, **run)  # fmt: skip
+    qe_pbe = espresso.run(
+        cell, positions, ["Si"] * 8, {"Si": file}, 10.0, [[0.0, 0.0, 0.0]], [1.0], **run
+    )
+    assert hse["grid"] == qe_hse["grid"]
+    # what exact exchange adds, over the PBE of each
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+    )
+    mine, theirs = (
+        np.asarray(hse["eigenvalues"]).ravel(),
+        np.asarray(qe_hse["eigenvalues"]).ravel(),
+    )
+    np.testing.assert_allclose(mine[:16], theirs[:16], atol=1e-7)
+    np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=1e-6)
+    # the stress: pw.x's differs by a pressure, half the derivative by the
+    # volume of the term of q + G = 0, the exchange of each band with itself
+    # in pi / omega^2 / Omega, whose energy both hold; ours agrees with
+    # differences of the energy (test_stress_against_differences); the rest
+    # parts by up to 1e-6 hartree/bohr^3
+    volume = np.linalg.det(cell)
+    stress = -hse["strain_derivative"] / volume
+    held = np.asarray(hse["occupations"]).ravel()
+    zero = (
+        0.25 * 2 * (-0.5 * np.sum(held**2) * np.pi / 0.106**2 / volume)
+    )  # its energy, f_max 2
+    np.testing.assert_allclose(
+        stress - qe_hse["stress"], 0.5 * zero / volume * np.eye(3), atol=2e-6
+    )
+
+
+def test_stress_against_differences():
+    """The strain derivative of HSE06, its exact exchange with the rest,
+    against central differences of the energy of strained cells whose plane
+    waves keep their Miller indices."""
+    cell, positions = silicon()
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    options = dict(
+        gamma=True,
+        symmetry=False,
+        energy_tolerance=1e-11,
+        density_tolerance=1e-13,
+        functional="hse",
+    )
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, stress=True, **options)
+    step, fd = 5e-5, np.zeros((3, 3))
+    for a, b in [(0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (0, 2)]:
+        e = np.zeros((3, 3))
+        e[a, b] += 0.5 * step
+        e[b, a] += 0.5 * step
+        energies = [
+            scf.run(cell @ (np.eye(3) + s * e), positions, [0] * 8, [pp], 10.0, grid=r["grid"], basis_cell=cell,
+                    stress=False, **options)["energy"]
+            for s in (1, -1)
+        ]  # fmt: skip
+        fd[a, b] = fd[b, a] = (energies[0] - energies[1]) / (2 * step)
+    np.testing.assert_allclose(r["strain_derivative"], fd, atol=2e-7)
+
+
+def test_oxygen_with_spin_against_pw():
+    """Triplet O2 in a box at Gamma, spin up and down each with its own exact
+    exchange: what HSE06 adds to PBE, its shift of the levels, the forces and
+    the moment."""
+    cell = np.diag([11.0, 9.0, 9.5])
+    positions = np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]])
+    file = espresso.pseudo("O_std.upf")
+    pp = read_upf(file)
+    options = dict(gamma=True, stress=False, symmetry=False, energy_tolerance=1e-10, density_tolerance=1e-13,
+                   smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0])  # fmt: skip
+    hse = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="hse", **options)
+    pbe = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="pbe_pw", **options)
+    assert hse["converged"] and hse["magnetization"] == pytest.approx(2.0, abs=1e-8)
+    run = dict(conv_thr=1e-12, magmoms=[1.0, 1.0], beta=0.3, threads=8)
+    args = (
+        cell,
+        positions,
+        ["O", "O"],
+        {"O": file},
+        40.0,
+        [[0.0, 0.0, 0.0]],
+        [1.0],
+        "gaussian",
+        0.005,
+    )
+    qe_hse = espresso.run(*args, extra="input_dft = 'hse', " + EXACT, **run)
+    qe_pbe = espresso.run(*args, **run)
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+    )
+    # the levels of a molecule shift with the mean of the potential, which the
+    # two codes take apart alike for both functionals; with exact exchange the
+    # occupied ones of the two part by 3e-6 to 4.4e-6 hartree more
+    width = np.asarray(hse["eigenvalues"]).shape[-1]
+
+    def shift(r, q):
+        return np.asarray(r["eigenvalues"]) - np.asarray(q["eigenvalues"])[..., :width]
+
+    occupied = np.asarray(hse["occupations"]) > 1e-3
+    np.testing.assert_allclose(
+        shift(hse, qe_hse)[occupied], shift(pbe, qe_pbe)[occupied], atol=1e-5
+    )
+    np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=2e-6)
+
+
+def test_the_loop_when_fields_do_not_converge(monkeypatch):
+    """Should the field of the exact exchange made again at every step not
+    converge, fields of a fixed exact exchange follow and reach the same
+    energy; what the loop returns when one of those, or the first of PBE, does
+    not converge, or the fields run out."""
+    cell, positions = silicon()
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    options = dict(gamma=True, stress=False, symmetry=False, energy_tolerance=1e-7, density_tolerance=1e-10,
+                   functional="hse")  # fmt: skip
+    real, failing = scf.run, set()
+
+    def run(
+        *args, **kwargs
+    ):  # marks the fields of the kinds in failing as not converged
+        r = real(*args, **kwargs)
+        if kwargs.get("functional") == "pbe_pw":
+            kind = "pbe"
+        elif kwargs.get("exchange_occupations") is None:
+            kind = "loop"
+        else:
+            kind = "each" if kwargs.get("exchange_each_step") else "fixed"
+        if kind in failing:
+            r["converged"] = False
+        return r
+
+    monkeypatch.setattr(scf, "run", run)
+    each = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
+    assert each["converged"] and each["hybrid_steps"] == 1
+    failing.add("each")
+    fixed = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
+    assert fixed["converged"] and fixed["hybrid_steps"] > 2
+    assert fixed["energy"] == pytest.approx(each["energy"], abs=1e-6)
+    monkeypatch.setattr(scf, "_HYBRID_STEPS", 1)
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
+    assert not r["converged"] and r["hybrid_steps"] == 2
+    failing.add("fixed")
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
+    assert not r["converged"] and r["hybrid_steps"] == 2
+    failing.add("pbe")
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
+    assert not r["converged"] and "hybrid_steps" not in r
+
+
+def test_what_hse_refuses():
+    cell, positions = silicon()
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    with pytest.raises(ValueError, match="real bands of Gamma"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
+                symmetry=False)  # fmt: skip
+    with pytest.raises(ValueError, match="starts from the bands"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", stress=False, symmetry=False,
+                exchange_occupations=np.ones(16))  # fmt: skip
+    # refused before the field of PBE
+    paw = read_upf(espresso.pseudo("pslibrary/Al.pbe-n-kjpaw_psl.1.0.0.UPF"))
+    with pytest.raises(ValueError, match="hse takes none of ultrasoft or PAW"):
+        scf.run(
+            np.eye(3) * 7.6,
+            np.zeros((1, 3)),
+            [0],
+            [paw],
+            12.0,
+            gamma=True,
+            functional="hse",
+        )
+    with pytest.raises(ValueError, match="hse takes none of adaptive_damping"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
+                adaptive_damping=True)  # fmt: skip
+    with pytest.raises(ValueError, match="hse takes none of hubbard"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
+                hubbard={0: ("3P", 0.1)})  # fmt: skip
+
+
+def test_the_calculator():
+    import mdapy
+    from mdapy.calculators import DFT
+
+    cell, positions = silicon()
+    system = mdapy.System(
+        positions @ cell * BOHR, mdapy.Box(cell * BOHR), elements=["Si"] * 8
+    )
+    files = {"Si": espresso.pseudo("Si_std.upf")}
+    dft = DFT(8 * 27.211386245988, kpoints=(1, 1, 1), functional="hse", pseudopotentials=files,
+              symmetry=False, tolerance=1e-6)  # fmt: skip
+    result = dft.compute(system, ("energy", "forces"))
+    assert dft.last["hybrid_steps"] >= 1 and dft.last["exchange_energy"] < 0.0
+    assert dft.last["provenance"]["functional"] == "hse"
+    pbe = DFT(
+        8 * 27.211386245988, kpoints=(1, 1, 1), pseudopotentials=files, symmetry=False
+    ).compute(system)
+    assert result.energy > pbe.energy

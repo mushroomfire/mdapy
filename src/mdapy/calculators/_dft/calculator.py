@@ -49,7 +49,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels", "hold_steps", "kinetic",
+    "kernels", "hold_steps", "kinetic", "exchange_each_step",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -169,9 +169,10 @@ class DFT(Calculator):
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
-        ``"lda_pw"``, ``"lda_pw_mod"`` or ``"r2scan"`` (the meta-GGA, on
+        ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
         norm-conserving pseudopotentials of another functional, collinear
-        spins and double precision). Default that of the pseudopotentials as
+        spins and double precision) or ``"hse"`` (the hybrid HSE06, at Γ
+        alone, for now). Default that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
     tolerance : float64, optional
@@ -1118,6 +1119,10 @@ class DFT(Calculator):
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
+        # the fields of the outer loop of a hybrid, and its exact exchange
+        if "hybrid_steps" in r:
+            self.last["hybrid_steps"] = int(r["hybrid_steps"])
+            self.last["exchange_energy"] = float(r["exchange_energy"]) * HARTREE
         if r["spins"] == 4:
             # noncollinear: the vector of the cell, the vectors of the atoms
             self.last["magnetization"] = np.asarray(r["magnetization"], dtype=float)

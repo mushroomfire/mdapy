@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(functional="hse")`: the hybrid HSE06 at Γ, real bands, with spin or without: the
+  exact exchange of the bands screened as erfc(0.106 r)/r, compressed as Lin's and built
+  again at every step of the self-consistent field after one of PBE; the short-range PBE
+  exchange that of Quantum ESPRESSO's `pbexsr`. Against `pw.x` for silicon of eight
+  atoms, what HSE06 adds to the PBE energy to 1e-8 hartree, the levels to 1e-7 and the
+  forces to 1e-6 hartree/bohr; for triplet O2 with spin, the energy to 1e-9; the stress
+  against differences of the energy to 2e-7 hartree. No k-points yet.
 - `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
   of the bands and the electron localization function on the grid, as `VolumetricField`s;
   against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and

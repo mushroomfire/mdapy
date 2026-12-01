@@ -122,6 +122,33 @@ public:
     // the part of V_tau of dE/d epsilon (xx yy zz yz xz xy), -sum_b w_b int
     // V_tau Re(conj(d_a psi_b) d_b psi_b), of count whole bands, added to out
     void meta_strain(const Complex* psi, int count, const double* weights, std::array<double, 6>& out);
+    // Of a hybrid functional, at Gamma (real bands): the exchange of count
+    // bands psi (n, count) of the spin of the next solves, each of share w_b
+    // of a state (f_b / 2 without spin, f_b with), screened as erfc(screening
+    // r) / r on the components of the products of the bands within the sphere
+    // of density_cutoff (hartree), V_x phi = -sum_b w_b psi_b (v * (psi_b
+    // phi)), in the adaptively compressed form of Lin (J. Chem. Theory
+    // Comput. 12, 2242 (2016)) exact on the bands given: W = V_x psi, -psi^T W
+    // = L L^T, xi = W L^-T, V_x = -xi xi^T. H then holds fraction V_x. Returns
+    // sum_b w_b <psi_b|V_x|psi_b> of the bands given, exact (twice the
+    // exchange energy of a spin without the fraction).
+    // The operator is kept for spin (0 or 1), and use_exchange chooses the
+    // one H holds.
+    // With strain, sum_ij w_i w_j Omega sum_G dv/dG^2 G_a G_b |rho_ij(G)|^2
+    // (xx yy zz yz xz xy) of the held bands is added to it: with -delta_ab of
+    // half the returned sum, the derivative of the exchange energy of the
+    // spin by a homogeneous strain at fixed Miller indices.
+    double set_exchange(const Complex* psi, int count, const double* weights, double fraction, double screening,
+                        double density_cutoff, int spin = 0, std::array<double, 6>* strain = nullptr);
+    void use_exchange(int spin);
+    void clear_exchange() noexcept {
+        exchange_count_ = 0;
+        spin_count_ = {};
+    }
+    bool hybrid() const noexcept { return exchange_count_ > 0; }
+    // sum_b w_b <psi_b|V_x|psi_b> of count bands by the compressed operator,
+    // without the fraction
+    double exchange_expectation(const Complex* psi, int count, const double* weights);
 
     // H on count bands, column-major (plane waves, count), on the device.
     void apply(const Complex* psi, Complex* hpsi, int count);
@@ -260,6 +287,17 @@ private:
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays
     DeviceArray<double> potential_;
+    // of a hybrid: the compressed operator xi (n, exchange_count_), its
+    // fraction, the screened kernel on the spectrum of real boxes and what
+    // it was made for
+    DeviceArray<Complex> exchange_xi_;  // that of the spin in use
+    int exchange_count_ = 0;
+    std::array<DeviceArray<Complex>, 2> spin_xi_;  // of each spin
+    std::array<int, 2> spin_count_{};
+    double exchange_fraction_ = 0.0;
+    DeviceArray<double> exchange_kernel_, exchange_work_;
+    DeviceArray<double> exchange_strain_;  // (6, spectrum) dv/dG^2 G_a G_b, twice off the plane k3 = 0
+    double kernel_screening_ = -1.0, kernel_cutoff_ = -1.0;
     // of a meta-GGA: V_tau, its mean, and the gradients of the bands
     bool meta_ = false;
     DeviceArray<double> tau_potential_;

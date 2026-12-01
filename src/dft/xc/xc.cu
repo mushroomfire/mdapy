@@ -4,6 +4,7 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "dft/core/check.h"
+#include "dft/xc/hse.h"
 #include "dft/xc/r2scan.h"
 #include "dft/xc/xc.h"
 
@@ -41,8 +42,10 @@ __global__ void xc_kernel(Functional functional, std::size_t count, const double
                 if (an > 1e-6 && grad2 > 1e-10) {
                     // of n and |grad n|^2, the exchange of each half by spin scaling
                     const D3 nn = D3::input(an, 0), g2 = D3::input(grad2, 1);
-                    const D3 e = 2.0 * xc::exchange_gradient(0.5 * nn, 0.25 * g2, mu) +
-                                 xc::correlation_gradient(functional, nn, D3(0.0), g2);
+                    D3 e = 2.0 * xc::exchange_gradient(0.5 * nn, 0.25 * g2, mu) +
+                           xc::correlation_gradient(functional, nn, D3(0.0), g2);
+                    if (xc::hybrid(functional))  // less a share of the short-range PBE exchange
+                        e = e - xc::kHseFraction * xc::hse::short_range_exchange(nn, g2, xc::kHseScreening);
                     // the derivatives of that energy: of sign e(|n|) by sigma
                     // with the sign, of e(|n|) by n with the sign (where n < 0)
                     const double by_n = signed_gradient ? 1.0 : sign, by_sigma = signed_gradient ? sign : 1.0;
@@ -56,13 +59,21 @@ __global__ void xc_kernel(Functional functional, std::size_t count, const double
             } else {
                 // exchange where n > 1e-10, of each spin above 1e-10
                 if (n > 1e-10 && up0 > 1e-10 && s_uu > 1e-20) {
-                    const D3 e = xc::exchange_gradient(D3::input(up0, 0), D3::input(s_uu, 1), mu);
+                    D3 e = xc::exchange_gradient(D3::input(up0, 0), D3::input(s_uu, 1), mu);
+                    if (xc::hybrid(functional))  // by spin scaling, of 2 n_s
+                        e = e - 0.5 * xc::kHseFraction *
+                                    xc::hse::short_range_exchange(2.0 * D3::input(up0, 0), 4.0 * D3::input(s_uu, 1),
+                                                                  xc::kHseScreening);
                     out += e.v;
                     vu += e.d[0];
                     suu += e.d[1];
                 }
                 if (n > 1e-10 && down0 > 1e-10 && s_dd > 1e-20) {
-                    const D3 e = xc::exchange_gradient(D3::input(down0, 0), D3::input(s_dd, 1), mu);
+                    D3 e = xc::exchange_gradient(D3::input(down0, 0), D3::input(s_dd, 1), mu);
+                    if (xc::hybrid(functional))
+                        e = e - 0.5 * xc::kHseFraction *
+                                    xc::hse::short_range_exchange(2.0 * D3::input(down0, 0), 4.0 * D3::input(s_dd, 1),
+                                                                  xc::kHseScreening);
                     out += e.v;
                     vd += e.d[0];
                     sdd += e.d[1];

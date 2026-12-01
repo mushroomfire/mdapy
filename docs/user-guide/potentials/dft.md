@@ -784,15 +784,18 @@ at the density and the kinetic energy density of the field.
 [Heyd, Scuseria and Ernzerhof (2003)](../../reference/references.md#heyd2003): a quarter of
 the exchange of short range is the exact exchange of the bands, screened as
 erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come much nearer
-experiment than those of PBE. For now it takes one cell at Γ, real bands, with spin or
-without:
+experiment than those of PBE. It takes Γ alone, real bands, or a mesh of k-points, with
+spin or without:
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
 
 dft = DFT(500.0, kpoints=(1, 1, 1), functional="hse")
-result = dft.compute(cell, ("energy", "forces"))  # a large cell
+result = dft.compute(cell, ("energy", "forces"))  # a large cell, at Γ
+
+dft = DFT(500.0, kpoints=(4, 4, 4), functional="hse")
+result = dft.compute(silicon, ("energy", "virial"))  # the whole mesh, 64 k-points
 ```
 
 The exact exchange of the occupied bands is built from the products of every pair of
@@ -804,8 +807,13 @@ reach the same ground state, this one in about a fifth of the steps for silicon.
 one field not reach it, more follow, each with the exact exchange of the last bands held
 fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
 with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
-and the stress are its derivatives. There are no k-points yet, nor ultrasoft or PAW
-pseudopotentials.
+and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
+the occupied bands of every k' of the mesh, through the screened interaction at
+k − k' + **G** (the q of Quantum ESPRESSO the same mesh): the mesh is the whole one, without
+the symmetry of the crystal or time reversal, for the first field of PBE as for HSE06,
+whose cost grows as the square of its k-points. There are no ultrasoft or PAW
+pseudopotentials, noncollinear spins, spin-orbit coupling or several processes (`comm`)
+yet.
 
 ## Noncollinear magnetism
 
@@ -1001,10 +1009,19 @@ agrees to 1e-8 hartree, the occupied levels to 1e-7 hartree and the forces to 1e
 hartree/bohr. The stress agrees with differences of the energy to 2e-7 hartree; that of
 `pw.x` differs from it by a pressure, half the derivative by the volume of the term of
 q + G = 0 (the exchange of each band with itself, π/ω² over the volume), which both energies
-hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides. For triplet O2 in a box with
-spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9 hartree and the
-forces to 6e-7 hartree/bohr; its occupied levels move away from those of `pw.x` by 3e-6
-to 4.4e-6 hartree more than with PBE, a difference not yet explained.
+hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides: `pw.x`'s stress of exact
+exchange is δE_x/(2Ω) + T/4 where the derivative of the energy is δE_x/Ω + T (T the
+derivative of the kernel, `exx_stress` of `exx_bp.f90`), which its own bands reproduce to
+2e-9 hartree/bohr³ and differences of its own energies under strain confirm. For triplet O2
+in a box with spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9
+hartree and the forces to 6e-7 hartree/bohr; its occupied levels move away from those of
+`pw.x` by 3e-6 to 4.4e-6 hartree more than with PBE: beyond s = 8.3, in the tails of the
+density, both hold the reduced gradient of the short-range exchange near 8.57, but the
+potential of `pw.x` (`pbexsr`) leaves out the derivative of that cap; `pw.x` with it put in
+agrees with MDAPY's levels to 4e-7. On a mesh of 2 × 2 × 2 k-points (q the same), two atoms
+of silicon in a sheared cell, one off its site: what HSE06 adds to the energy of PBE agrees
+to 1e-9 hartree, the forces to 5e-8 hartree/bohr and the occupied levels to 5e-8 hartree,
+and the strain derivative agrees with differences of the energy to 1e-7.
 
 With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress

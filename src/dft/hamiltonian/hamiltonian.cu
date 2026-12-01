@@ -11,6 +11,7 @@
 #include "dft/xc/dual.h"
 
 #include <algorithm>
+#include <complex>
 #include <cstdlib>
 #include <cmath>
 #include <stdexcept>
@@ -532,6 +533,98 @@ __global__ void exchange_sum_kernel(std::size_t points, int count, const double*
         sum += w[j] * a[at] * v[at];
     }
     acc[r] -= sum;
+}
+
+// of exact exchange on k-points: out_j = conj(a_j) b scale of count complex boxes a and one b
+__global__ void pair_complex_kernel(std::size_t points, int count, const Complex* a, const Complex* b, double scale,
+                                    Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points * count) return;
+    const Complex x = a[i], y = b[i % points];
+    out[i] = make_cuDoubleComplex(scale * (x.x * y.x + x.y * y.y), scale * (x.x * y.y - x.y * y.x));
+}
+// the frame of the screened kernel at q + G on a complex box
+struct KernelFrame {
+    double b[9];  // the reciprocal vectors, rows
+    double q[3];  // Cartesian
+    int n[3];
+    double screening, cutoff;  // the kinetic energy of the sphere, |q + G|^2 / 2 <= cutoff
+};
+// the kernel at q + G of point at, its slope dv/d|q+G|^2 and q + G
+__device__ double screened_kernel(const KernelFrame& f, std::size_t at, double* slope, double* qg) {
+    const int k3 = static_cast<int>(at % f.n[2]);
+    const int k2 = static_cast<int>((at / f.n[2]) % f.n[1]);
+    const int k1 = static_cast<int>(at / (static_cast<std::size_t>(f.n[2]) * f.n[1]));
+    const int m1 = k1 <= f.n[0] / 2 ? k1 : k1 - f.n[0], m2 = k2 <= f.n[1] / 2 ? k2 : k2 - f.n[1],
+              m3 = k3 <= f.n[2] / 2 ? k3 : k3 - f.n[2];
+    double g2 = 0.0;
+    for (int d = 0; d < 3; ++d) {
+        qg[d] = f.q[d] + m1 * f.b[d] + m2 * f.b[3 + d] + m3 * f.b[6 + d];
+        g2 += qg[d] * qg[d];
+    }
+    *slope = 0.0;
+    if (0.5 * g2 > f.cutoff) return 0.0;
+    const double w4 = 4.0 * f.screening * f.screening, pi = 3.14159265358979323846;
+    if (g2 < 1e-12) return pi / (f.screening * f.screening);
+    const double e = ::exp(-g2 / w4);
+    *slope = 4.0 * pi * (e * g2 / w4 - (1.0 - e)) / (g2 * g2);
+    return 4.0 * pi / g2 * (1.0 - e);
+}
+__global__ void kernel_q_kernel(std::size_t points, int count, KernelFrame f, double scale, Complex* boxes) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points * count) return;
+    double slope, qg[3];
+    const double v = screened_kernel(f, i % points, &slope, qg) * scale;
+    boxes[i].x *= v;
+    boxes[i].y *= v;
+}
+// acc -= sum_j w_j a_j v_j of count complex boxes
+__global__ void exchange_sum_complex(std::size_t points, int count, const Complex* a, const Complex* v, const double* w,
+                                     Complex* acc) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    double re = 0.0, im = 0.0;
+    for (int j = 0; j < count; ++j) {
+        const std::size_t at = static_cast<std::size_t>(j) * points + r;
+        const Complex x = a[at], y = v[at];
+        re += w[j] * (x.x * y.x - x.y * y.y);
+        im += w[j] * (x.x * y.y + x.y * y.x);
+    }
+    acc[r].x -= re;
+    acc[r].y -= im;
+}
+// partial sums of each block of sum_j w_j |s_j(q+G)|^2 dv/d|q+G|^2 (q+G)_a (q+G)_b (xx yy zz yz xz xy)
+__global__ void exchange_strain_q_kernel(std::size_t points, int count, KernelFrame f, const Complex* spectra,
+                                         const double* w, double* partial) {
+    double sum[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    for (std::size_t at = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x; at < points;
+         at += static_cast<std::size_t>(blockDim.x) * gridDim.x) {
+        double slope, qg[3];
+        screened_kernel(f, at, &slope, qg);
+        if (slope == 0.0) continue;
+        double s2 = 0.0;
+        for (int j = 0; j < count; ++j) {
+            const Complex c = spectra[static_cast<std::size_t>(j) * points + at];
+            s2 += w[j] * (c.x * c.x + c.y * c.y);
+        }
+        const double t = slope * s2;
+        sum[0] += t * qg[0] * qg[0];
+        sum[1] += t * qg[1] * qg[1];
+        sum[2] += t * qg[2] * qg[2];
+        sum[3] += t * qg[1] * qg[2];
+        sum[4] += t * qg[0] * qg[2];
+        sum[5] += t * qg[0] * qg[1];
+    }
+    __shared__ double shared[6][kThreads];
+    for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] = sum[p];
+    __syncthreads();
+    for (int k = kThreads / 2; k > 0; k >>= 1) {
+        if (static_cast<int>(threadIdx.x) < k)
+            for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] += shared[p][threadIdx.x + k];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0)
+        for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
 }
 
 __device__ inline double real_product(const Complex& a, const Complex& b) { return a.x * b.x + a.y * b.y; }
@@ -1401,17 +1494,28 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
             }
         }
     }
-    if (exchange_count_ > 0) {  // fraction V_x = -fraction xi (xi^T psi)
+    if (exchange_count_ > 0 && gamma_) {  // fraction V_x = -fraction xi (xi^T psi)
         exchange_work_.reserve(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
         gamma_inner(blas_, n, exchange_xi_.data(), exchange_count_, psi, count, exchange_work_.data(),
                     exchange_count_);
         gamma_combine(blas_, n, exchange_xi_.data(), exchange_count_, exchange_work_.data(), exchange_count_, count,
                       -exchange_fraction_, 1.0, hpsi);
+    } else if (exchange_count_ > 0) {  // complex bands: -fraction xi (xi^H psi)
+        exchange_work_.reserve(2 * static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+        Complex* work = reinterpret_cast<Complex*>(exchange_work_.data());
+        const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0),
+                      minus = make_cuDoubleComplex(-exchange_fraction_, 0.0);
+        const int nn = static_cast<int>(n);
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero, work,
+                   exchange_count_);
+        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi_.data(), nn, work, exchange_count_, one,
+                   hpsi, nn);
     }
     if (gamma_) gamma_clean(n, count, hpsi);
 }
 
 void Hamiltonian::use_exchange(int spin) {
+    reserve_slot(spin);
     const std::size_t s = static_cast<std::size_t>(spin);
     exchange_count_ = spin_count_[s];
     if (exchange_count_ == 0) return;
@@ -1568,6 +1672,7 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
         for (std::size_t j = 0; j < c; ++j) r[j * c + i2] = x[i2 * c + j];
     DeviceArray<double> r_d;
     r_d.assign(r.data(), r.size());
+    reserve_slot(spin);
     const std::size_t slot = static_cast<std::size_t>(spin);
     spin_xi_[slot].resize(n * c);
     gamma_combine(blas_, n, wx.data(), count, r_d.data(), count, count, 1.0, 0.0, spin_xi_[slot].data());
@@ -1577,10 +1682,189 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     return expectation;
 }
 
+void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set) {
+    if (gamma_ || spinor_ || split()) throw std::logic_error("the exchange on k-points of whole complex bands");
+    const std::size_t n = sphere_.size(), points = fft_.points();
+    if (set.points != 0 && set.points != points) throw std::invalid_argument("bands of one grid");
+    set.points = points;
+    Vec3 kc{};
+    for (int d = 0; d < 3; ++d)
+        for (int j = 0; j < 3; ++j)
+            kc[static_cast<std::size_t>(d)] += k_[static_cast<std::size_t>(j)] *
+                                               lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+    const int window = fft_.window_of(window_);
+    std::vector<Complex> box(points);
+    boxes_.reserve(points);
+    for (int b = 0; b < count; ++b) {
+        if (!(weights[b] > 0.0)) continue;
+        scatter_window(psi + n * static_cast<std::size_t>(b), n, box_.data(), nullptr, 1, boxes_.data(), fft_.grid(),
+                       window);
+        fft_.to_real(boxes_.data(), 1, window);
+        boxes_.download(box.data(), points);
+        set.host.insert(set.host.end(), box.begin(), box.end());
+        set.kpoints.push_back(kc);
+        set.weights.push_back(weights[b]);
+    }
+}
+
+double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
+                                   double fraction, double screening, double density_cutoff, int slot,
+                                   std::array<double, 6>* strain) {
+    MDAPY_SPAN("set_exchange_k");
+    if (gamma_ || spinor_ || split()) throw std::logic_error("the exchange on k-points of whole complex bands");
+    const std::size_t n = sphere_.size(), points = fft_.points(), h = set.weights.size(),
+                      c = static_cast<std::size_t>(count);
+    if (h > 0 && (set.points != points || set.bands.size() != h * points))
+        throw std::invalid_argument("the bands of the exchange on the grid of these, finished");
+    reserve_slot(slot);
+    exchange_count_ = 0;
+    if (count == 0) return 0.0;
+    const Int3& grid = fft_.grid();
+    KernelFrame frame{};
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j)
+            frame.b[3 * i + j] = lattice_.b[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)];
+        frame.n[i] = grid[static_cast<std::size_t>(i)];
+    }
+    frame.screening = screening;
+    frame.cutoff = density_cutoff;
+    Vec3 kc{};
+    for (int d = 0; d < 3; ++d)
+        for (int j = 0; j < 3; ++j)
+            kc[static_cast<std::size_t>(d)] += k_[static_cast<std::size_t>(j)] *
+                                               lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+    // the bands here in real space
+    const int window = fft_.window_of(window_);
+    DeviceArray<Complex> real_bands(c * points);
+    for (int b = 0; b < count; ++b) {
+        scatter_window(psi + n * static_cast<std::size_t>(b), n, box_.data(), nullptr, 1,
+                       real_bands.data() + points * static_cast<std::size_t>(b), fft_.grid(), window);
+        fft_.to_real(real_bands.data() + points * static_cast<std::size_t>(b), 1, window);
+    }
+    // the runs of the bands of the set at one k-point
+    std::vector<std::size_t> starts;
+    for (std::size_t j = 0; j < h; ++j)
+        if (j == 0 || set.kpoints[j][0] != set.kpoints[j - 1][0] || set.kpoints[j][1] != set.kpoints[j - 1][1] ||
+            set.kpoints[j][2] != set.kpoints[j - 1][2])
+            starts.push_back(j);
+    starts.push_back(h);
+    DeviceArray<double> w_d;
+    w_d.assign(set.weights.data(), h);
+    DeviceArray<Complex> wx(n * c), pairs, acc(points);
+    wx.zero();
+    const std::size_t pstep = std::max<std::size_t>(1, std::min<std::size_t>(h, static_cast<std::size_t>(batch())));
+    pairs.reserve(points * pstep);
+    const double inverse_volume = 1.0 / lattice_.volume, per_point = 1.0 / static_cast<double>(points);
+    const unsigned strain_grid = std::min<unsigned>(blocks(points), 1024u);
+    DeviceArray<double> strain_partial(strain != nullptr ? 6 * static_cast<std::size_t>(strain_grid) : 0);
+    std::vector<double> strain_host(strain_partial.size());
+    for (int i = 0; i < count; ++i) {
+        acc.zero();
+        const Complex* bi = real_bands.data() + static_cast<std::size_t>(i) * points;
+        for (std::size_t r = 0; r + 1 < starts.size(); ++r) {
+            for (int d = 0; d < 3; ++d)
+                frame.q[d] = kc[static_cast<std::size_t>(d)] - set.kpoints[starts[r]][static_cast<std::size_t>(d)];
+            for (std::size_t first = starts[r]; first < starts[r + 1]; first += pstep) {
+                const int m = static_cast<int>(std::min(pstep, starts[r + 1] - first));
+                const std::size_t size = points * static_cast<std::size_t>(m);
+                pair_complex_kernel<<<blocks(size), kThreads>>>(points, m, set.bands.data() + first * points, bi,
+                                                                inverse_volume, pairs.data());
+                fft_.to_reciprocal(pairs.data(), m, -1);
+                if (strain != nullptr && weights[i] > 0.0) {
+                    exchange_strain_q_kernel<<<strain_grid, kThreads>>>(points, m, frame, pairs.data(),
+                                                                        w_d.data() + first, strain_partial.data());
+                    check_cuda(cudaGetLastError(), "the strain of the exact exchange");
+                    strain_partial.download(strain_host.data(), strain_host.size());
+                    const double factor = weights[i] * lattice_.volume * per_point * per_point;
+                    for (unsigned b = 0; b < strain_grid; ++b)
+                        for (int p = 0; p < 6; ++p)
+                            (*strain)[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
+                }
+                kernel_q_kernel<<<blocks(size), kThreads>>>(points, m, frame, per_point, pairs.data());
+                fft_.to_real(pairs.data(), m, -1);
+                exchange_sum_complex<<<blocks(points), kThreads>>>(points, m, set.bands.data() + first * points,
+                                                                   pairs.data(), w_d.data() + first, acc.data());
+                check_cuda(cudaGetLastError(), "the exact exchange");
+            }
+        }
+        fft_.to_reciprocal(acc.data(), 1, window);
+        gather_add(acc.data(), points, box_.data(), n, 1, per_point, wx.data() + n * static_cast<std::size_t>(i));
+    }
+    // M = psi^H W, -M = L L^H on the host, xi = W L^-H
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    const int nn = static_cast<int>(n);
+    DeviceArray<Complex> m_d(c * c);
+    blas_.gemm(Op::C, Op::N, count, count, nn, one, psi, nn, wx.data(), nn, zero, m_d.data(), count);
+    std::vector<Complex> a(c * c);
+    m_d.download(a.data(), a.size());
+    double expectation = 0.0;
+    for (std::size_t b = 0; b < c; ++b) expectation += weights[b] * a[b * c + b].x;
+    using C = std::complex<double>;
+    std::vector<C> l(c * c, C(0.0, 0.0));  // column-major, lower, of -M made Hermitian
+    auto at = [&](std::size_t i2, std::size_t j) {  // -(M + M^H)/2
+        const Complex x = a[j * c + i2], y = a[i2 * c + j];
+        return -0.5 * (C(x.x, x.y) + C(y.x, -y.y));
+    };
+    for (std::size_t j = 0; j < c; ++j) {
+        double d = at(j, j).real();
+        for (std::size_t k = 0; k < j; ++k) d -= std::norm(l[k * c + j]);
+        if (!(d > 0.0)) throw std::runtime_error("the exchange of the bands is not negative definite");
+        const double root = std::sqrt(d);
+        l[j * c + j] = root;
+        for (std::size_t i2 = j + 1; i2 < c; ++i2) {
+            C sum = at(i2, j);
+            for (std::size_t k = 0; k < j; ++k) sum -= l[k * c + i2] * std::conj(l[k * c + j]);
+            l[j * c + i2] = sum / root;
+        }
+    }
+    // X = L^-1 (lower), R = X^H (upper)
+    std::vector<C> x(c * c, C(0.0, 0.0));
+    for (std::size_t col = 0; col < c; ++col)
+        for (std::size_t i2 = col; i2 < c; ++i2) {
+            C sum = i2 == col ? C(1.0, 0.0) : C(0.0, 0.0);
+            for (std::size_t k = col; k < i2; ++k) sum -= l[k * c + i2] * x[col * c + k];
+            x[col * c + i2] = sum / l[i2 * c + i2];
+        }
+    std::vector<Complex> r(c * c, make_cuDoubleComplex(0.0, 0.0));
+    for (std::size_t i2 = 0; i2 < c; ++i2)
+        for (std::size_t j = 0; j < c; ++j) {
+            const C v = std::conj(x[i2 * c + j]);  // R(i2, j) = conj(X(j, i2))
+            r[j * c + i2] = make_cuDoubleComplex(v.real(), v.imag());
+        }
+    DeviceArray<Complex> r_d;
+    r_d.assign(r.data(), r.size());
+    const std::size_t s_ = static_cast<std::size_t>(slot);
+    spin_xi_[s_].resize(n * c);
+    blas_.gemm(Op::N, Op::N, nn, count, count, one, wx.data(), nn, r_d.data(), count, zero, spin_xi_[s_].data(), nn);
+    spin_count_[s_] = count;
+    exchange_fraction_ = fraction;
+    use_exchange(slot);
+    return expectation;
+}
+
 double Hamiltonian::exchange_expectation(const Complex* psi, int count, const double* weights) {
     if (exchange_count_ == 0 || count == 0) return 0.0;
     const std::size_t n = sphere_.size();
     exchange_work_.reserve(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+    if (!gamma_) {  // complex bands: -sum_b w_b |xi^H psi_b|^2
+        exchange_work_.reserve(2 * static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+        const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+        const int nn = static_cast<int>(n);
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero,
+                   reinterpret_cast<Complex*>(exchange_work_.data()), exchange_count_);
+        std::vector<Complex> y(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+        exchange_work_.download(reinterpret_cast<double*>(y.data()), 2 * y.size());
+        double out = 0.0;
+        for (int b = 0; b < count; ++b) {
+            double s = 0.0;
+            for (int k = 0; k < exchange_count_; ++k) {
+                const Complex v = y[static_cast<std::size_t>(b) * exchange_count_ + k];
+                s += v.x * v.x + v.y * v.y;
+            }
+            out -= weights[b] * s;
+        }
+        return out;
+    }
     gamma_inner(blas_, n, exchange_xi_.data(), exchange_count_, psi, count, exchange_work_.data(), exchange_count_);
     std::vector<double> y(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
     exchange_work_.download(y.data(), y.size());

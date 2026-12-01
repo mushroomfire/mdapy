@@ -25,6 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <utility>
+#include <stdexcept>
 #include <vector>
 
 #include "dft/blas/blas.h"
@@ -73,6 +74,19 @@ struct ReciprocalCell {
     int points;
 };
 }  // namespace detail
+
+// Of a hybrid on k-points: the held bands of the k-points, each u(r) on the
+// grid of the bands, the Cartesian k-point of each (1/bohr) and their
+// weights, of the k-point times the occupation; Hamiltonian::add_exchange_bands
+// fills it.
+struct ExchangeBands {
+    std::vector<Vec3> kpoints;      // of each band
+    std::vector<double> weights;    // of each band
+    std::vector<Complex> host;      // (bands, points), gathered on the host
+    DeviceArray<Complex> bands;     // the same on the device, after finish()
+    std::size_t points = 0;
+    void finish() { bands.assign(host.data(), host.size()); }
+};
 
 class Hamiltonian {
 public:
@@ -152,8 +166,21 @@ public:
     void use_exchange(int spin);
     void clear_exchange() noexcept {
         exchange_count_ = 0;
-        spin_count_ = {};
+        spin_count_.assign(spin_count_.size(), 0);
     }
+    // Of a hybrid on k-points (complex bands of one component, one process):
+    // the bands of positive weight among count bands psi of the k-point set
+    // last, u(r) on the grid of the bands, appended to set with their weights.
+    void add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set);
+    // The exchange of the k-point set last as set_exchange, of the bands psi
+    // with every band of set: for the pair of k and k', the kernel at k - k' +
+    // G within the sphere of density_cutoff, pi / screening^2 where k - k' + G
+    // = 0; compressed as Lin's on psi, kept in slot (use_exchange). Returns
+    // sum_b w_b <psi_b|V_x|psi_b> of the weights given; strain as set_exchange,
+    // of these bands with those of set.
+    double set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
+                          double fraction, double screening, double density_cutoff, int slot,
+                          std::array<double, 6>* strain = nullptr);
     bool hybrid() const noexcept { return exchange_count_ > 0; }
     // sum_b w_b <psi_b|V_x|psi_b> of count bands by the compressed operator,
     // without the fraction
@@ -318,8 +345,15 @@ private:
     // it was made for
     DeviceArray<Complex> exchange_xi_;  // that of the spin in use
     int exchange_count_ = 0;
-    std::array<DeviceArray<Complex>, 2> spin_xi_;  // of each spin
-    std::array<int, 2> spin_count_{};
+    std::vector<DeviceArray<Complex>> spin_xi_;  // of each slot: a spin, or a spin and a k-point
+    std::vector<int> spin_count_;
+    void reserve_slot(int slot) {
+        if (slot < 0) throw std::invalid_argument("a slot of the exchange is not negative");
+        if (static_cast<std::size_t>(slot) >= spin_xi_.size()) {
+            spin_xi_.resize(static_cast<std::size_t>(slot) + 1);
+            spin_count_.resize(static_cast<std::size_t>(slot) + 1, 0);
+        }
+    }
     double exchange_fraction_ = 0.0;
     DeviceArray<double> exchange_kernel_, exchange_work_;
     DeviceArray<double> exchange_strain_;  // (6, spectrum) dv/dG^2 G_a G_b, twice off the plane k3 = 0

@@ -415,8 +415,10 @@ def run(
     spheres move with the atoms; the result then holds constraint_energy
     (hartree, of the last input density), constraint_moments and
     constraint_fields (of the output density) and constraint_radii. With
-    functional "hse", the hybrid HSE06 at Gamma (gamma, one k-point, real
-    bands), with spin or without: a field of PBE first, then a field from its
+    functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
+    whole mesh of kgrid and offset without symmetry (the exchange of each
+    k-point with every other at k - k' + G), with spin or without: a field of
+    PBE first, then a field from its
     bands (exchange_occupations, their occupations, and a state) whose exact
     exchange is made again from the bands of each step (exchange_each_step;
     without, that of the bands it starts from all through); should that one
@@ -429,7 +431,9 @@ def run(
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "constraint": constraint is not None,
-                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric)}  # fmt: skip
+                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
+                   "spin_orbit": spin_orbit, "several processes": comm is not None and comm.Get_size() > 1}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -856,6 +860,19 @@ def _hybrid(arguments: dict) -> dict:
     if arguments["state"] is None:
         arguments["state"] = loader.module().State()
     tolerance = arguments["energy_tolerance"]
+    if (
+        arguments["kpoints"] is None
+        and not arguments["gamma"]
+        and tuple(arguments["kgrid"]) != (1, 1, 1)
+    ):
+        # the exchange sums over every k' of the zone: the whole mesh, for
+        # the field of PBE as for that of HSE06, its bands the start of the other
+        full, weights = loader.module().monkhorst_pack(
+            list(arguments["kgrid"]), list(arguments["offset"]), False
+        )
+        arguments["kpoints"] = np.asarray(full, dtype=float)
+        arguments["weights"] = np.asarray(weights, dtype=float)
+        arguments["symmetry"] = False
 
     def finish(r, step):  # the energy of the last bands with their own exact exchange
         change = r["exchange_energy"] - r["exchange_ace"]

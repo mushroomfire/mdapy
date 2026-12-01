@@ -13,6 +13,8 @@ are not zero, a state that the symmetry keeps (energy, forces, stress,
 eigenvalues, moments); its stress against differences of the energy. The
 calculator: moments as vectors, what it refuses."""
 
+import io
+
 import numpy as np
 import pytest
 
@@ -143,9 +145,11 @@ def test_the_calculator_with_vectors():
     options = dict(kpoints=(3, 3, 3), smearing="gaussian", sigma=0.1, tolerance=1e-7,
                    pseudopotentials={"Fe": espresso.pseudo("Fe_std.upf")})  # fmt: skip
     moment = np.array([0.0, 1.5, 2.0])
-    dft = DFT(600.0, **options, magmoms={"Fe": moment})
+    log = io.StringIO()
+    dft = DFT(600.0, **options, magmoms={"Fe": moment}, log=log)
     result = dft.compute(iron, ("energy", "forces", "virial"))
     last = dft.last
+    assert "noncollinear spins" in log.getvalue()
     assert last["magnetization"].shape == (3,) and last["magnetic_moments"].shape == (
         1,
         3,
@@ -178,6 +182,16 @@ def test_the_calculator_with_vectors():
         electronic_structure(iron, dft)
     with pytest.raises(InvalidParameter, match="a number or a 3-vector"):
         DFT(600.0, **options, magmoms={"Fe": (1.0, 2.0)}).compute(iron)
+
+
+def test_what_noncollinear_spin_refuses():
+    pp = read_upf(espresso.pseudo("Fe_std.upf"))
+    cell, x = iron_pair()
+    with pytest.raises(ValueError, match="noncollinear spin takes none of symmetry"):
+        scf.run(cell, x, [0, 0], [pp], 15.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02,
+                magmoms=[[0.0, 0.0, 2.0], [0.0, 2.0, 0.0]], symmetry=True)  # fmt: skip
+    # no axis of the sign of |m| without moments
+    assert scf._parallel_axis(4, np.zeros((2, 3))) is None
 
 
 def test_the_triangle_against_pw():

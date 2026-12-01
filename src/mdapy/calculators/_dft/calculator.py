@@ -39,6 +39,7 @@ SCF_UNITS = {
     "magnetic_kerker": 1.0 / BOHR,
     "first_tolerance": HARTREE,
     "hold": HARTREE,
+    "dielectric_tolerance": HARTREE,
 }
 # hartree: the residual of the bands of the first step of a computation from a
 # ground state of a file, as the SCF takes it from the state of the one before
@@ -49,7 +50,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels", "hold_steps", "kinetic", "exchange_each_step",
+    "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -1331,6 +1332,71 @@ class DFT(Calculator):
         finally:
             self.__kinetic = False
         return dict(self.__fixed)
+
+    def _dielectric(
+        self, ground: dict[str, Any], counts: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The response of an insulator to a homogeneous electric field on a
+        mesh through Γ, the bands in the potential of a self-consistent
+        density.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        counts : numpy.ndarray
+            (3,) int32 wave vectors along each reciprocal lattice vector.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            epsilon_inf, (3, 3) float64, and the Born effective charges,
+            (N, 3, 3) float64 in e.
+
+        Raises
+        ------
+        InvalidParameter
+            With spin, DFT+U, ultrasoft or PAW pseudopotentials or r2SCAN.
+        CalculationFailed
+            If a band or the response does not converge, or for a metal.
+        """
+        from mdapy.calculators._dft import scf
+
+        if ground["spins"] != 1:
+            raise InvalidParameter("the dielectric response without spin, for now")
+        occupied = math.ceil(
+            sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
+        )
+        solved = max(ground["bands"], occupied + 4)
+        self.__select_device()
+        try:
+            r = scf.run(
+                ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
+                self.encut / HARTREE,
+                density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                kgrid=tuple(int(c) for c in counts), smearing=self.smearing,
+                sigma=self.sigma / HARTREE, bands=solved, grid=ground["grid"],
+                smooth_grid=ground["smooth_grid"], max_iterations=1, davidson_iterations=300,
+                seed=self.seed, functional=self.functional, stress=False, symmetry=False,
+                gamma=False, start_density=ground["density"], first_tolerance=_BAND_TOLERANCE,
+                first_held=solved, dipole=ground["dipole"], dielectric=True,
+            )  # fmt: skip
+        except ValueError as error:
+            if "insulator" in str(error):
+                raise CalculationFailed(
+                    f"no dielectric response of a metal: {error}"
+                ) from None
+            raise InvalidParameter(str(error)) from None
+        if int(r["unconverged"][0]) > 0:
+            raise CalculationFailed(
+                f"{int(r['unconverged'][0])} bands did not converge"
+            )
+        if not r["dielectric_converged"]:
+            raise CalculationFailed(
+                "the response to the field did not converge "
+                f"(residual {r['dielectric_residual']:.3g} hartree)"
+            )
+        return np.asarray(r["dielectric"]), np.asarray(r["born_charges"])
 
     def _bands(
         self,

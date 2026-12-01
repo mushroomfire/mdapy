@@ -741,6 +741,19 @@ NB_MODULE(_dft, m) {
             b.download(reinterpret_cast<Complex*>(out), b.size());
             return result;
         })
+        // dH_k/dk_d of the bands (count, rows), d a Cartesian direction
+        .def("apply_velocity", [](mdapy::dft::Hamiltonian& h, Coefficients psi, int d) {
+            const int count = static_cast<int>(psi.shape(0));
+            const std::size_t n = psi.shape(1);
+            if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
+            DeviceArray<Complex> a, b(static_cast<std::size_t>(count) * n);
+            a.upload(as_device(psi.data()), psi.size());
+            h.apply_velocity(a.data(), b.data(), count, d);
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({static_cast<std::size_t>(count), n}, out);
+            b.download(reinterpret_cast<Complex*>(out), b.size());
+            return result;
+        })
         .def_prop_ro("miller", [](const mdapy::dft::Hamiltonian& h) {
             const auto& sphere = h.sphere();
             std::int32_t* out = nullptr;
@@ -902,7 +915,8 @@ NB_MODULE(_dft, m) {
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
-           bool kinetic, nb::object exchange_occupations, bool exchange_each_step) {
+           bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
+           double dielectric_tolerance) {
             mdapy::dft::ScfInput in;
             if (!exchange_occupations.is_none()) {  // of a hybrid, (sets, k-points, bands)
                 const auto f = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(exchange_occupations);
@@ -1149,6 +1163,8 @@ NB_MODULE(_dft, m) {
             opt.output_energies = output_energies;
             opt.kinetic = kinetic;
             opt.exchange_each_step = exchange_each_step;
+            opt.dielectric = dielectric;
+            opt.dielectric_tolerance = dielectric_tolerance;
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;
             if (hold < 0.0 || hold_steps < 0) throw std::invalid_argument("hold and hold_steps must be 0 or more");
@@ -1252,6 +1268,13 @@ NB_MODULE(_dft, m) {
                                                                                grid[1] * grid[2]),
                                                    static_cast<std::size_t>(grid[0]), static_cast<std::size_t>(grid[1]),
                                                    static_cast<std::size_t>(grid[2])});
+            if (!r.dielectric.empty()) {  // (3, 3), and the electrons' dF/dE (atoms, field, force)
+                out["dielectric"] = array_of(r.dielectric, {3, 3});
+                out["force_derivatives"] = array_of(r.force_derivatives, {r.force_derivatives.size() / 9, 3, 3});
+                out["dielectric_iterations"] = r.dielectric_iterations;
+                out["dielectric_residual"] = r.dielectric_residual;
+                out["dielectric_converged"] = r.dielectric_converged;
+            }
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});
@@ -1316,7 +1339,8 @@ NB_MODULE(_dft, m) {
         nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none(),
         nb::arg("group").none() = nb::none(), nb::arg("start_tau").none() = nb::none(),
         nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
-        nb::arg("exchange_each_step") = false);
+        nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
+        nb::arg("dielectric_tolerance") = 1e-10);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

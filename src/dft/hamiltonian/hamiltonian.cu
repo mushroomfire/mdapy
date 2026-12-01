@@ -193,6 +193,52 @@ __global__ void projector_strain_kernel(std::size_t n, int columns, const int* m
     dbeta[static_cast<std::size_t>(c) * n + g] = make_cuDoubleComplex(strain * re, strain * im);
 }
 
+// d beta / d k_d at a fixed phase, du/dq_d (-i)^l exp(-i q.tau), u = t(|q|)
+// Y_lm(q) by duals: the derivative of the phase cancels between the projector
+// and its conjugate in V_nl. At q = 0 that of the interpolated u along d.
+__global__ void projector_gradient_kernel(std::size_t n, int columns, const int* miller, Reciprocal rc,
+                                          const Column* cols, const double* tables, int d, Complex* dbeta) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * columns) return;
+    const std::size_t g = i % n;
+    const int c = static_cast<int>(i / n);
+    const Column col = cols[c];
+    const double f0 = rc.k[0] + miller[3 * g], f1 = rc.k[1] + miller[3 * g + 1],
+                 f2 = rc.k[2] + miller[3 * g + 2];
+    const double q[3] = {f0 * rc.b[0] + f1 * rc.b[3] + f2 * rc.b[6], f0 * rc.b[1] + f1 * rc.b[4] + f2 * rc.b[7],
+                         f0 * rc.b[2] + f1 * rc.b[5] + f2 * rc.b[8]};
+    const double modulus = ::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
+    const double* t = tables + col.table;
+    double du = 0.0;
+    if (modulus < 1e-12) {
+        // u of odd l is odd along each line through q = 0, of even l even:
+        // the derivative of the interpolation along d is its slope at the
+        // first point times Y_lm(e_d), or zero
+        if (col.l % 2 == 1) {
+            const double slope = (-11.0 * t[0] + 18.0 * t[1] - 9.0 * t[2] + 2.0 * t[3]) / (6.0 * rc.dq);
+            du = slope * ylm(col.l, col.m, d == 0 ? 1.0 : 0.0, d == 1 ? 1.0 : 0.0, d == 2 ? 1.0 : 0.0);
+        }
+    } else {
+        using D = Dual<3>;
+        const D x = D::input(q[0], 0), y = D::input(q[1], 1), z = D::input(q[2], 2);
+        const D s = sqrt(x * x + y * y + z * z) / rc.dq;
+        int i0 = static_cast<int>(floor(s.v));
+        if (i0 > rc.points - 4) i0 = rc.points - 4;
+        const D p = s - static_cast<double>(i0), uu = 1.0 - p, v = 2.0 - p, w = 3.0 - p;
+        const D radial = t[i0] * uu * v * w / 6.0 + t[i0 + 1] * p * v * w / 2.0 -
+                         t[i0 + 2] * p * uu * w / 2.0 + t[i0 + 3] * p * uu * v / 6.0;
+        du = (radial * ylm_of(col.l, col.m, x, y, z)).d[d];
+    }
+    const double phase = -2.0 * kPi * (f0 * col.tau[0] + f1 * col.tau[1] + f2 * col.tau[2]);
+    double re = cos(phase), im = sin(phase);
+    for (int k = 0; k < col.l; ++k) {
+        const double old = re;
+        re = im;
+        im = -old;
+    }
+    dbeta[static_cast<std::size_t>(c) * n + g] = make_cuDoubleComplex(du * re, du * im);
+}
+
 // per band b: sum_G |psi|^2 q_a q_b for the six pairs (xx yy zz yz xz xy)
 __global__ void kinetic_stress_kernel(std::size_t n, const double* q, const Complex* psi, double* out) {
     const Complex* column = psi + static_cast<std::size_t>(blockIdx.x) * n;
@@ -1765,6 +1811,40 @@ void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
     projections_.reserve(static_cast<std::size_t>(projections()) * static_cast<std::size_t>(count));
     project(psi, count, projections_.data());
     add_nonlocal(projections_.data(), count, hpsi);
+}
+
+void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, int d) {
+    if (split() || gamma_ || spinor_ || has_overlap_)
+        throw std::logic_error("the velocity of whole complex bands of one component, norm-conserving");
+    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
+    MDAPY_SPAN("apply_velocity");
+    const std::size_t n = sphere_.size();
+    if (n == 0 || count == 0) return;
+    times_q_kernel<<<blocks(n * static_cast<std::size_t>(count)), kThreads>>>(n, count, d, q_.data(), psi, out);
+    check_cuda(cudaGetLastError(), "the velocity");
+    if (projectors_ == 0) return;
+    const std::size_t np = static_cast<std::size_t>(projectors_);
+    dbeta_.reserve(n * np);
+    projector_gradient_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller_.data(), reciprocal_,
+                                                            columns_.data(), tables_.data(), d, dbeta_.data());
+    check_cuda(cudaGetLastError(), "the derivatives of the projectors");
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    const int nn = static_cast<int>(n);
+    projections_.reserve(np * static_cast<std::size_t>(count));
+    dprojections_.reserve(np * static_cast<std::size_t>(count));
+    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, zero, projections_.data(),
+               projectors_);
+    blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta_.data(), nn, psi, nn, zero, dprojections_.data(),
+               projectors_);
+    add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out);
+    add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out);
+}
+
+void Hamiltonian::add_potential(const Complex* psi, Complex* out, int count, const double* potential) {
+    if (split() || gamma_ || spinor_) throw std::logic_error("a potential on whole complex bands of one component");
+    MDAPY_SPAN("add_potential");
+    if (sphere_.size() == 0 || count == 0) return;
+    apply_potential(psi, out, count, potential);
 }
 
 

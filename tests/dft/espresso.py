@@ -154,6 +154,46 @@ def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
         return out, xml, projected, files
 
 
+@functools.lru_cache(maxsize=None)
+def _ph_run(text: str, threads: int, settings: str) -> tuple:
+    """pw.x of an input, then ph.x at Gamma with the settings of its namelist
+    besides prefix, outdir and fildyn: the output and XML of pw.x, the output
+    of ph.x and the text of its tensors.xml."""
+    exe, post = shutil.which("pw.x"), shutil.which("ph.x")
+    if exe is None or post is None:
+        pytest.skip("no pw.x or ph.x")
+    env = {**os.environ, "OMP_NUM_THREADS": str(threads)}
+    with tempfile.TemporaryDirectory() as work:
+        Path(work, "pw.in").write_text(text)
+        out = subprocess.run([exe, "-in", "pw.in"], cwd=work, capture_output=True,
+                             text=True, env=env, check=True, timeout=1800).stdout  # fmt: skip
+        if "convergence has been achieved" not in out:
+            raise RuntimeError("pw.x did not converge:\n" + out[-3000:])
+        xml = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
+        Path(work, "ph.in").write_text(
+            f"phonons\n&inputph\n  prefix = 'pwscf', outdir = './tmp', fildyn = 'dyn', {settings}\n/\n"
+            "0.0 0.0 0.0\n"
+        )
+        response = subprocess.run([post, "-in", "ph.in"], cwd=work, capture_output=True,
+                                  text=True, env=env, check=True, timeout=3600).stdout  # fmt: skip
+        tensors = Path(work, "tmp", "_ph0", "pwscf.phsave", "tensors.xml").read_text()
+        return out, xml, response, tensors
+
+
+def tensors(text: str, atoms: int) -> dict:
+    """epsilon (3, 3) (polarization, field) and the Born effective charges
+    (atoms, 3, 3) (atom, field, force) of ph.x's tensors.xml, before the
+    acoustic sum rule."""
+
+    def values(tag):
+        found = re.search(rf"<{tag}[^>]*>(.*?)</{tag}>", text, re.S)
+        return np.array([float(x) for x in found.group(1).split()])
+
+    epsilon = values("DIELECTRIC_CONSTANT").reshape((3, 3), order="F")
+    born = values("EFFECTIVE_CHARGES_EU").reshape((3, 3, atoms), order="F")
+    return {"epsilon": epsilon, "born": born.transpose(2, 0, 1)}
+
+
 def lowdin(text: str) -> dict:
     """The Löwdin charges of an output of projwfc.x: of each atom (from 0)
     its total charge and its charge of each l ("s", "p", "d", "f"), and with
@@ -194,7 +234,8 @@ def filplot(text: str, grid) -> np.ndarray:
 def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fixed",
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
-        dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False):  # fmt: skip
+        dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False,
+        phonon=None):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -222,7 +263,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     the first: its Löwdin charges (``lowdin``) as lowdin, its files of the
     projected density of states by name as pdos and its output as projwfc.
     control adds settings to the namelist &control, extra to &system; libxc
-    runs the pw.x of MDAPY_PW_LIBXC (a functional of libxc in extra)."""
+    runs the pw.x of MDAPY_PW_LIBXC (a functional of libxc in extra). With
+    phonon, the settings of ph.x's namelist run after the first at Gamma: its
+    tensors (``tensors``) as dielectric and born, and its output as ph."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -301,6 +344,16 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
                 orbital, u = hubbard[el]
                 lines.append(f"U {label}-{orbital.lower()} {u / EV:.12f}")
     text = "\n".join(lines) + "\n"
+    if phonon is not None:
+        out, xml, response, found = _ph_run(text, threads, phonon)
+        result = parse(out, xml, len(cart))
+        got = tensors(found, len(symbols))
+        result["dielectric"], result["born"], result["ph"] = (
+            got["epsilon"],
+            got["born"],
+            response,
+        )
+        return result
     if projwfc is not None:
         out, xml, projected, files = _projwfc_run(text, threads, projwfc)
         result = parse(out, xml, len(cart))

@@ -39,6 +39,9 @@ _SPACING = 0.15
 # Fermi surface converge slowly: 4 % of the free energy of aluminium at the
 # spacing of the density of states, 0.3 % at this one
 _THERMAL_SPACING = 0.05
+# that of the dielectric response, whose sums over the occupied bands converge
+# sooner: 8 x 8 x 8 for silicon
+_DIELECTRIC_SPACING = 0.25
 # number of energies of the density of states by default
 _ENERGIES = 1001
 # the largest number of pairs of a tetrahedron and an energy inside it at a
@@ -256,6 +259,34 @@ class ProjectedDOS(Result):
     spilling: float
     fermi: float
     mesh: np.ndarray
+
+
+@dataclass(frozen=True)
+class DielectricResponse(Result):
+    """The response of the electrons of an insulator to a homogeneous
+    electric field, by density-functional perturbation theory.
+
+    Attributes
+    ----------
+    epsilon : numpy.ndarray
+        (3, 3) float64 the high-frequency dielectric tensor, of the electrons
+        with the ions fixed: the polarization along the rows, the field along
+        the columns.
+    born_charges : numpy.ndarray
+        (N, 3, 3) float64 the Born effective charge of each atom in e, the
+        derivative of the force on it by the field: the field along the rows,
+        the force along the columns.
+    mesh : numpy.ndarray
+        (3,) int32 wave vectors of the mesh along each reciprocal lattice
+        vector.
+    """
+
+    epsilon: np.ndarray
+    born_charges: np.ndarray
+    mesh: np.ndarray
+
+    def __post_init__(self):
+        _read_only(self.epsilon, self.born_charges, self.mesh)
 
 
 @dataclass(frozen=True)
@@ -856,6 +887,47 @@ class ElectronicStructure:
 
         rho = np.asarray(self.__fixed["density"])
         return self.__field((rho[0] - rho[1]) / BOHR**3, "muB/Å^3")
+
+    def dielectric(self, mesh: int | ArrayLike | None = None) -> DielectricResponse:
+        """The high-frequency dielectric tensor and the Born effective charges
+        of an insulator, by density-functional perturbation theory: the
+        response of the bands of the self-consistent field to a homogeneous
+        electric field, on a mesh of wave vectors through Γ.
+
+        Parameters
+        ----------
+        mesh : int32 or array_like, optional
+            Wave vectors along each reciprocal lattice vector, one count or
+            (3,) int32. Default the fewest with at most 0.25 1/Å between
+            neighbours.
+
+        Returns
+        -------
+        DielectricResponse
+            epsilon_inf (3, 3), the Born effective charges (N, 3, 3) in e and
+            the mesh.
+
+        Raises
+        ------
+        InvalidParameter
+            For a mesh that is not positive, with spin, or with the
+            settings the response does not take yet (ultrasoft or PAW
+            pseudopotentials, r2SCAN, the dipole correction).
+        CalculationFailed
+            For a metal, or if a band or the response does not converge.
+        """
+        fixed = self.__fixed
+        if mesh is None:
+            lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
+            counts = np.maximum(
+                1, np.ceil(lengths / _DIELECTRIC_SPACING - 1e-9)
+            ).astype(int)
+        else:
+            counts = _repeat(mesh, "mesh")
+        epsilon, born = self.__calculator._dielectric(fixed, counts)
+        return DielectricResponse(
+            epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
+        )
 
     def kinetic_energy_density(self) -> VolumetricField:
         """The kinetic energy density of the valence electrons of the

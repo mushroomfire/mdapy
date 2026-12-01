@@ -5,13 +5,14 @@
 
 """The electronic structure from the DFT calculator: the bands along a path
 through the Brillouin zone, the density of states, and the densities and
-potentials on the grid.
+potentials on the grid, and the response to an electric field.
 
 >>> from mdapy.properties.electronic import electronic_structure
 """
 
 from mdapy.properties._electronic import (
     BaderResult,
+    DielectricResponse,
     ElectronicBandStructure,
     ElectronicDOS,
     ElectronicStructure,
@@ -25,6 +26,7 @@ from mdapy.properties._electronic import (
 
 __all__ = [
     "BaderResult",
+    "DielectricResponse",
     "ElectronicBandStructure",
     "ElectronicDOS",
     "ElectronicStructure",

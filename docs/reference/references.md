@@ -56,6 +56,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 University Press, Oxford, 1990).
 { #bader1990 }
 
+**Baroni et al. (2001).** S. Baroni, S. de Gironcoli, A. Dal Corso and P. Giannozzi,
+Phonons and related crystal properties from density-functional perturbation theory,
+*Rev. Mod. Phys.* **73**, 515 (2001).
+[doi:10.1103/RevModPhys.73.515](https://doi.org/10.1103/RevModPhys.73.515)
+{ #baroni2001 }
+
 **Bartók, Kondor and Csányi (2013).** A. P. Bartók, R. Kondor and G. Csányi,
 On representing chemical environments, *Phys. Rev. B* **87**, 184115 (2013).
 [doi:10.1103/PhysRevB.87.184115](https://doi.org/10.1103/PhysRevB.87.184115)
@@ -322,6 +328,12 @@ calculate the free energy of arbitrary solids. Application to the fcc and hcp ph
 of hard spheres, *J. Chem. Phys.* **81**, 3188 (1984).
 [doi:10.1063/1.448024](https://doi.org/10.1063/1.448024)
 { #frenkel1984 }
+
+**Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
+charges, dielectric permittivity tensors, and interatomic force constants from
+density-functional perturbation theory, *Phys. Rev. B* **55**, 10355 (1997).
+[doi:10.1103/PhysRevB.55.10355](https://doi.org/10.1103/PhysRevB.55.10355)
+{ #gonze1997 }
 
 **Goerigk and Grimme (2011).** L. Goerigk and S. Grimme, A thorough benchmark of
 density functional methods for general main group thermochemistry, kinetics, and

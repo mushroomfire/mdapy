@@ -2,6 +2,12 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure.dielectric(mesh)`: the high-frequency dielectric tensor and the
+  Born effective charges of an insulator by density-functional perturbation theory, the
+  response of the bands to a homogeneous electric field on a mesh through Γ, as
+  `DielectricResponse`; against `ph.x` (`epsil`) on 3C-SiC off its sites to 1.3e-6, on a
+  mesh without Γ, where `ph.x` drops the slope of the projectors of l = 1 at k + G = 0.
+  Norm-conserving, without spin, for now.
 - `DFT(functional="hse")`: the hybrid HSE06 at Γ, real bands, with spin or without: the
   exact exchange of the bands screened as erfc(0.106 r)/r, compressed as Lin's and built
   again at every step of the self-consistent field after one of PBE; the short-range PBE

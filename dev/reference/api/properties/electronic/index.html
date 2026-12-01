@@ -10148,6 +10148,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kinetic_energy_density
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.elf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        elf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.electrostatic_potential" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11434,6 +11456,28 @@
     <span class="md-ellipsis">
       
         magnetization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kinetic_energy_density
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.elf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        elf
       
     </span>
   </a>
@@ -12733,6 +12777,115 @@ the magnetization of the cell.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a field without spin.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">kinetic_energy_density</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_energy_density</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The kinetic energy density of the valence electrons of the
+self-consistent field, (1/2) sum_b f_b |grad psi_b|^2 over its bands,
+both spins, of the pseudo-wavefunctions.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>eV per Å³ on the grid of the density; its integral is the kinetic
+energy of the bands.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.elf" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">elf</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.elf" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">elf</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The electron localization function of Becke and Edgecombe, in the
+form of Savin et al., of the valence electrons: 1 / (1 + chi^2), with
+chi = (tau - tau_W + 5e-6) / tau_TF, tau the kinetic energy density of
+the bands, tau_W = |grad n|^2 / (8 n) that of a single orbital (von
+Weizsäcker) and tau_TF = (3/10) (3 pi^2)^(2/3) n^(5/3) that of the
+uniform gas (Thomas and Fermi), in hartree atomic units; with spin, the
+sums of tau_W and tau_TF of each spin, tau_TF of a spin (3/10) (6
+pi^2)^(2/3) n_s^(5/3). The small 5e-6 is Quantum ESPRESSO's, of whose
+pp.x (plot_num 8) this is the field; zero where a density is not
+positive.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Values from 0 to 1 on the grid of the density: near 1 where the
+electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.</p>
               </div>
             </td>
           </tr>

@@ -12546,9 +12546,9 @@ energy a little, and the forces then sum to a small net force, which is taken ou
 any functional (<code>last["net_force"]</code>; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
 700 eV). A larger <code>ecutrho</code> makes the grid finer.</p>
 <p>For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
-precision (<code>precision</code> is then double), and none of DFT+U or adaptive damping; the
-<a href="../../properties/electronic-structure/">electronic structure</a> at a fixed density takes the
-other functionals.</p>
+precision (<code>precision</code> is then double), and none of DFT+U or adaptive damping. The
+<a href="../../properties/electronic-structure/">electronic structure</a> takes it too: its bands come
+at the density and the kinetic energy density of the field.</p>
 <h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
 <p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
 and a spin-down part and holds one electron, and the magnetization is a vector field

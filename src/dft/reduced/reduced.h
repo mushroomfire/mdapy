@@ -47,7 +47,7 @@ private:
     int r_;
     std::size_t n_;
     Blas blas_;
-    DeviceArray<Complex> basis_, a0_, a1_, work_, p_, dp_, out_;
+    DeviceArray<Complex> basis_, a0_, a1_, work_, beta_, p_, dp_, m_, out_;
     std::array<std::array<double, 3>, 3> b_{};  // the reciprocal vectors (rows), 1/bohr
 };
 

@@ -851,6 +851,39 @@ void Hamiltonian::set_fixed_sphere(double k_max) {
     const double radius = std::sqrt(2.0 * cutoff_) + k_max;
     fixed_sphere_ = make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, Vec3{0.0, 0.0, 0.0}, 0.5 * radius * radius,
                                 grid_, false);
+    fixed_g_.assign(3 * fixed_sphere_.size(), 0.0);
+    for (std::size_t g = 0; g < fixed_sphere_.size(); ++g)
+        for (int d = 0; d < 3; ++d)
+            for (int j = 0; j < 3; ++j)
+                fixed_g_[3 * g + static_cast<std::size_t>(d)] +=
+                    fixed_sphere_.miller[g][static_cast<std::size_t>(j)] *
+                    lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+}
+
+void Hamiltonian::fixed_projectors(const std::vector<Vec3>& kpoints, Complex* out) const {
+    if (!fixed_ || !k_set_) throw std::logic_error("the projectors of a fixed sphere, after set_k");
+    const std::size_t n = sphere_.size();
+    if (projectors_ == 0 || n == 0 || kpoints.empty()) return;
+    const double reach = (reciprocal_.points - 4) * reciprocal_.dq;
+    for (std::size_t q = 0; q < kpoints.size(); ++q) {
+        // the tables reach every |k + G| of the sphere
+        double c[3] = {0.0, 0.0, 0.0}, largest = 0.0;
+        for (int d = 0; d < 3; ++d)
+            for (int j = 0; j < 3; ++j)
+                c[d] += kpoints[q][static_cast<std::size_t>(j)] * lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+        for (std::size_t g = 0; g < n; ++g) {
+            const double x = fixed_g_[3 * g] + c[0], y = fixed_g_[3 * g + 1] + c[1], z = fixed_g_[3 * g + 2] + c[2];
+            largest = std::max(largest, x * x + y * y + z * z);
+        }
+        if (!(std::sqrt(largest) <= reach))
+            throw std::invalid_argument("the tables of the projectors stop short of the sphere");
+        Reciprocal rc = reciprocal_;
+        for (int i = 0; i < 3; ++i) rc.k[i] = kpoints[q][static_cast<std::size_t>(i)];
+        projector_kernel<<<blocks(n * static_cast<std::size_t>(projectors_)), kThreads>>>(
+            n, projectors_, miller_.data(), rc, columns_.data(), tables_.data(),
+            out + q * n * static_cast<std::size_t>(projectors_));
+    }
+    check_cuda(cudaGetLastError(), "the projectors of a fixed sphere");
 }
 
 void Hamiltonian::set_k(const Vec3& k) {

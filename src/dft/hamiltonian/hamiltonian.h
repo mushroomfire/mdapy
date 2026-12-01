@@ -141,6 +141,10 @@ public:
     void set_fixed_sphere(double k_max);
     bool fixed_sphere() const noexcept { return fixed_; }
     const Lattice& lattice() const noexcept { return lattice_; }
+    // Of a fixed sphere after set_k: the projectors (plane waves, projectors())
+    // at each of the k-points (fractions), one block after another into out
+    // on the device, without changing the k-point set.
+    void fixed_projectors(const std::vector<Vec3>& kpoints, Complex* out) const;
     // dp = D p of count columns of projections (projections(), count) on the
     // device, D of the strengths set last
     void apply_strengths(const Complex* p, int count, Complex* dp) { strengths_times(p, count, dp); }
@@ -335,6 +339,7 @@ private:
     // the plane waves of set_fixed_sphere, when fixed_
     bool fixed_ = false;
     Sphere fixed_sphere_;
+    std::vector<double> fixed_g_;  // the Cartesian G of fixed_sphere_ (n, 3)
     // of the k-point
     Sphere sphere_;
     // the spheres of the k-points set so far: each is made once, and the

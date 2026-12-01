@@ -11359,6 +11359,11 @@ occupied level.</p>
 <td>(2,) float64</td>
 <td>of a slab, the work functions of its upper and lower surfaces, eV</td>
 </tr>
+<tr>
+<td><code>dielectric(mesh=None)</code></td>
+<td><code>DielectricResponse</code></td>
+<td>of an insulator, the high-frequency dielectric tensor and the Born effective charges</td>
+</tr>
 </tbody>
 </table>
 <p><code>bands</code> is the number of bands from the lowest, by default that of the
@@ -11906,6 +11911,62 @@ density can have, gives its basin to the nearest atom and is listed in <code>non
 Where the density with the cores is below 1e-3 e/Å³, in a vacuum, the points belong to
 no atom. With spin, the magnetization is shared with the same basins, so that the moments
 add up to the magnetization.</p>
+<p><strong>Dielectric response.</strong> <code>dielectric</code> gives the high-frequency dielectric tensor of an
+insulator, ε∞, that of the electrons with the ions held fixed, and the Born effective
+charge of each atom, the force on it per unit of a homogeneous electric field, by
+density-functional perturbation theory: the response of the bands of the
+self-consistent field to the field, which changes the density, which changes the
+potential, until the two agree.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">silicon_carbide</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"zincblende"</span><span class="p">,</span> <span class="mf">4.36</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Si"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">])</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 10 × 10 × 10 wave vectors through Γ</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">response</span><span class="o">.</span><span class="n">epsilon</span>  <span class="c1"># 6.964 on the diagonal</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>  <span class="c1"># +2.696 for Si and −2.703 for C on the diagonals</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>epsilon</code></td>
+<td>(3, 3) float64</td>
+<td>ε∞, the polarization along the rows and the field along the columns</td>
+</tr>
+<tr>
+<td><code>born_charges</code></td>
+<td>(N, 3, 3) float64</td>
+<td>the Born effective charge of each atom in e, the field along the rows and the force along the columns</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>(3,) int32</td>
+<td>the wave vectors of the mesh along each reciprocal lattice vector</td>
+</tr>
+</tbody>
+</table>
+<p>The density of the self-consistent field stays fixed for the bands, which are solved on
+every wave vector of the mesh (those of −k from those of k); <code>mesh</code> is one count or
+three, by default the fewest with at most 0.25 1/Å between neighbours, 8 × 8 × 8 for
+silicon. Both tensors converge slowly with the mesh, as sums over the occupied bands of
+every wave vector: ε∞ of 3C-SiC moves by up to 0.03 from 10 × 10 × 10 to 12 × 10 × 10, the default
+of the cell above, whose three counts differ because its reduced vectors make 60°, 90°
+and 120°. A mesh that the symmetry of the crystal maps onto itself, the same count
+along three vectors of a primitive cell, gives tensors of that symmetry, as above. The
+charges of the atoms add up to zero only as the mesh and the cutoff grow (−0.007 above).
+For now the response takes norm-conserving pseudopotentials and LDA or GGA functionals,
+without spin, DFT+U or the dipole correction, on one GPU, and crystals without vacuum: in
+the tails of the density of a molecule or a slab the kernel of exchange and correlation,
+a difference of the potential about the density, is not yet accurate enough for the
+response to converge, and <code>dielectric</code> then raises <code>CalculationFailed</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
 <code>DFT</code>, a <code>DFT</code> with DFT+U or with a communicator of several processes, and what
@@ -11924,7 +11985,10 @@ a supercell of the primitive cell and what <code>band_structure</code> raises; <
 <code>InvalidParameter</code> for a <code>sigma</code> that is not positive.
 <code>work_function</code> raises <code>InvalidParameter</code> for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; <code>planar_average</code> for an axis that is not one
-of those.</p>
+of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does, with spin and
+with what the response does not take yet (ultrasoft or PAW pseudopotentials, r2SCAN, the
+dipole correction), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
+empty, and when a band or the response does not converge.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
 <div class="arithmatex">\[
@@ -11980,6 +12044,39 @@ gas (Thomas and Fermi's), <span class="arithmatex">\(\frac{3}{10}(3\pi^2)^{2/3} 
 constant is Quantum ESPRESSO's, which keeps the function near zero where the density
 vanishes; it is zero where a density is not positive. The gradients come from the
 Fourier components of the density on its sphere.</p>
+<p>The dielectric response follows
+<a href="../../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
+<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>, in hartree atomic units
+without spin. The position operator <span class="arithmatex">\(r_a\)</span> of a crystal enters through its commutator with
+the Hamiltonian, <span class="arithmatex">\([H, r_a] = -i\, \partial H_k / \partial k_a\)</span>, the derivative of the
+kinetic energy and of the projectors of the pseudopotentials by the wave vector: for each
+occupied band <span class="arithmatex">\(\psi_v\)</span> of energy <span class="arithmatex">\(\varepsilon_v\)</span>,</p>
+<div class="arithmatex">\[
+(H - \varepsilon_v + \alpha P_v)\, x^a_v = P_c\, [H, r_a]\, \psi_v,
+\]</div>
+<p>with <span class="arithmatex">\(P_v\)</span> and <span class="arithmatex">\(P_c = 1 - P_v\)</span> the projectors on the occupied and the empty bands and
+<span class="arithmatex">\(\alpha\)</span> twice the width of the occupied bands, gives <span class="arithmatex">\(x^a_v = P_c\, r_a \psi_v\)</span>. A field
+<span class="arithmatex">\(E_b\)</span> adds <span class="arithmatex">\(E_b r_b\)</span> to the potential of the electrons, whose bands change by</p>
+<div class="arithmatex">\[
+(H - \varepsilon_v + \alpha P_v)\, \Delta\psi^b_v = -\left(x^b_v + P_c\, \Delta V^b \psi_v\right),
+\qquad
+\Delta n^b = 2 \sum_k w_k \sum_v f\, \mathrm{Re}\left(\psi_v^* \Delta\psi^b_v\right),
+\]</div>
+<p><span class="arithmatex">\(\Delta V^b\)</span> the change of the Hartree potential, without its average, and of the
+exchange-correlation potential by <span class="arithmatex">\(\Delta n^b\)</span>: the central difference of the two about
+the density, the core charge included. They are solved by preconditioned conjugate
+gradients and mixed by Anderson's method until <span class="arithmatex">\(\Delta V^b\)</span> changes by less than 1e-10
+hartree, the root mean square on the grid. Then, <span class="arithmatex">\(f = 2\)</span>, <span class="arithmatex">\(\Omega\)</span> the volume of the cell,</p>
+<div class="arithmatex">\[
+\varepsilon^\infty_{ab} = \delta_{ab} - \frac{8\pi}{\Omega} \sum_k w_k \sum_v f\,
+\mathrm{Re} \langle x^a_v | \Delta\psi^b_v \rangle,
+\qquad
+Z^*_{I,ab} = Z_I\, \delta_{ab} - \int \Delta n^a \frac{\partial V_\mathrm{loc}}{\partial u_{Ib}}
+- 2 \sum_k w_k \sum_v f\, \mathrm{Re}\langle \Delta\psi^a_v | \frac{\partial V_\mathrm{nl}}{\partial u_{Ib}} | \psi_v \rangle
+- \int \Delta V^a_\mathrm{xc} \frac{\partial n_\mathrm{core}}{\partial u_{Ib}},
+\]</div>
+<p><span class="arithmatex">\(Z_I\)</span> the charge of the ion of atom <span class="arithmatex">\(I\)</span> and <span class="arithmatex">\(u_{Ib}\)</span> its displacement: the derivative of
+the force on it by the field.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
 pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
@@ -12033,6 +12130,16 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   the rest. The mesh of <code>dos</code>, 0.15 1/Å, would leave 4 %. Without the DFT, flat densities
   of states give Sommerfeld's results to 1e-7, free electrons his limits at low
   temperatures, and other densities <span class="arithmatex">\(S = -\partial F/\partial T\)</span> and <span class="arithmatex">\(C_V = \partial U/\partial T\)</span>.</li>
+<li><strong>Dielectric response.</strong> <code>ph.x</code> with <code>epsil = .true.</code> and <code>trans = .false.</code> after
+  <code>pw.x</code> without symmetry, both converged far (<code>tr2_ph = 1e-18</code>), on 3C-SiC with its
+  atoms off their sites and a mesh of 3 × 3 × 3 wave vectors without Γ: ε∞ and the Born
+  effective charges agree to 1.3e-6. On a mesh through Γ they part by more, 1.6e-3 of
+  the dielectric tensor of distorted silicon on 4 × 4 × 4: at k + G = 0, <code>ph.x</code> takes
+  the derivative of the radial part of each projector as zero, where for l = 1 it is its
+  slope there, nearly all of the commutator on that plane wave. MDAPY's derivative of the
+  Hamiltonian by the wave vector agrees with central differences of the Hamiltonian at
+  nearby wave vectors, at Γ and elsewhere, to 1e-5 of the largest element (the radial
+  tables of the projectors are cubic between their points, whose slopes step there).</li>
 <li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those
@@ -12047,8 +12154,11 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
 <a href="../../../reference/references/#hinuma2017">Hinuma et al. (2017)</a> for
 <code>"auto"</code> and fcc), the tetrahedron method
 (<a href="../../../reference/references/#lehmann1972">Lehmann and Taut (1972)</a>,
-<a href="../../../reference/references/#blochl1994">Blöchl et al. (1994)</a>), and for
-unfolded bands <a href="../../../reference/references/#popescu2012">Popescu and Zunger (2012)</a>.</p>
+<a href="../../../reference/references/#blochl1994">Blöchl et al. (1994)</a>), for
+unfolded bands <a href="../../../reference/references/#popescu2012">Popescu and Zunger (2012)</a>,
+and for the dielectric response
+<a href="../../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
+<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>.</p>
 </div>
 
 

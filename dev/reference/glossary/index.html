@@ -12149,6 +12149,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>of the DFT with spin: the magnetization of the input density kept at that of <code>magmoms</code> for the first steps of a computation from the free atoms, in which the total density alone is mixed, until the Hartree energy of the residual of the total density is below 0.27 eV per atom, 12 steps at most; <code>DFT.last["held_steps"]</code> counts them. See <a href="../../user-guide/potentials/dft/#the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a></td>
 </tr>
 <tr>
+<td>dielectric tensor, Born effective charges</td>
+<td>the response of the electrons of an insulator to a homogeneous electric field by density-functional perturbation theory: ε∞ with the ions held fixed, and the force on each atom per unit of the field, in e (<code>DielectricResponse</code>, from <code>ElectronicStructure.dielectric</code>). See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
+</tr>
+<tr>
 <td>ELF</td>
 <td>the electron localization function of Becke and Edgecombe, from the kinetic energy density of the bands, near 1 where electrons pair, ½ in the uniform gas: <code>ElectronicStructure.elf()</code>. See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
 </tr>

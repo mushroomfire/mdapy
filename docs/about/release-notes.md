@@ -29,7 +29,12 @@
   exchange that of Quantum ESPRESSO's `pbexsr`. Against `pw.x` for silicon of eight
   atoms, what HSE06 adds to the PBE energy to 1e-8 hartree, the levels to 1e-7 and the
   forces to 1e-6 hartree/bohr; for triplet O2 with spin, the energy to 1e-9; the stress
-  against differences of the energy to 2e-7 hartree. No k-points yet.
+  against differences of the energy to 2e-7 hartree. On a mesh of k-points (the whole
+  mesh, each k with every k' at k − k' + G): silicon on 2 × 2 × 2 against `pw.x` with q the
+  same mesh, the energy to 1e-9, forces 5e-8, levels 5e-8; with spin, a crystal of triplet
+  O2 on 2 × 1 × 1 gives the cell twice as long at Γ to 4e-13. `pw.x` 7.6 halves the stress of
+  exact exchange and leaves the cap of the reduced gradient out of the short-range
+  potential; MDAPY's are the derivatives of the energy.
 - `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
   of the bands and the electron localization function on the grid, as `VolumetricField`s;
   against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and

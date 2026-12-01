@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""HSE06 at Gamma: against Quantum ESPRESSO's pw.x 7.6 run live on the same
+"""HSE06 at Gamma and on k-points: against Quantum ESPRESSO's pw.x 7.6 run live on the same
 cell, pseudopotential, cutoff and FFT grid (input_dft = 'hse', one q-point,
 without the extrapolation and the regularization of q = 0, so that both take
 pi / omega^2 there), silicon of eight atoms moved off their sites: the energy
@@ -228,12 +228,122 @@ def test_the_loop_when_fields_do_not_converge(monkeypatch):
     assert not r["converged"] and "hybrid_steps" not in r
 
 
+def test_kpoints_against_pw():
+    """HSE06 on a mesh of k-points, the exchange of each with every other
+    at k - k' + G: two atoms of silicon in a sheared cell, one off its site,
+    on 2 x 2 x 2, against pw.x with nqx 2 (q the same mesh); and the strain
+    derivative against differences of the energy."""
+    bohr = 5.431 / BOHR
+    shear = np.array([[1.0, 0.02, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    cell = 0.5 * bohr * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float) @ shear
+    positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.24, 0.255]])
+    file = espresso.pseudo("Si_std.upf")
+    pp = read_upf(file)
+    options = dict(
+        kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13
+    )
+    hse = scf.run(
+        cell, positions, [0, 0], [pp], 10.0, functional="hse", stress=True, **options
+    )
+    pbe = scf.run(
+        cell,
+        positions,
+        [0, 0],
+        [pp],
+        10.0,
+        functional="pbe_pw",
+        stress=False,
+        **options,
+    )
+    assert hse["converged"] and len(hse["kpoints"]) == 8  # the whole mesh
+    full, weights = gpu.module().monkhorst_pack([2, 2, 2], [0, 0, 0], False)
+    full, weights = np.asarray(full), np.asarray(weights)
+    q = "nqx1 = 2, nqx2 = 2, nqx3 = 2, x_gamma_extrapolation = .false., exxdiv_treatment = 'none'"
+    qe_hse = espresso.run(cell, positions, ["Si"] * 2, {"Si": file}, 10.0, full, weights, conv_thr=1e-12,
+                          threads=16, extra="input_dft = 'hse', " + q)  # fmt: skip
+    qe_pbe = espresso.run(
+        cell,
+        positions,
+        ["Si"] * 2,
+        {"Si": file},
+        10.0,
+        full,
+        weights,
+        conv_thr=1e-12,
+        threads=16,
+    )
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=1e-9
+    )
+    np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=5e-8)
+    mine = np.asarray(hse["eigenvalues"]).reshape(8, -1)[:, :4]
+    theirs = np.asarray(qe_hse["eigenvalues"]).reshape(8, -1)[:, :4]
+    shift = (mine - theirs).mean()  # the mean of the potential, as for PBE
+    np.testing.assert_allclose(mine - theirs, shift, atol=5e-8)
+    step = 5e-5
+    strain = np.zeros((3, 3))
+    strain[0, 1] = strain[1, 0] = 0.5 * step
+    energies = [
+        scf.run(cell @ (np.eye(3) + s * strain), positions, [0, 0], [pp], 10.0, grid=hse["grid"], basis_cell=cell,
+                functional="hse", stress=False, **options)["energy"]
+        for s in (1, -1)
+    ]  # fmt: skip
+    assert (energies[0] - energies[1]) / (2 * step) == pytest.approx(
+        hse["strain_derivative"][0, 1], abs=1e-7
+    )
+
+
+def test_kpoints_with_spin_against_a_supercell():
+    """Spin on a mesh of k-points: a crystal of triplet O2 on 2 x 1 x 1 is the
+    cell twice as long at Gamma alone, whose real bands hold the same plane
+    waves; the exchange of each spin of k with the same spin of every k'."""
+    cell = np.diag([6.5, 7.0, 7.5])
+    positions = np.array([[0.2, 0.5, 0.5], [0.2 + 2.28 / 6.5, 0.52, 0.49]])
+    pp = read_upf(espresso.pseudo("O_std.upf"))
+    options = dict(stress=False, symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-14,
+                   smearing="gaussian", sigma=0.005, functional="hse")  # fmt: skip
+    mesh = scf.run(cell, positions, [0, 0], [pp], 30.0, kgrid=(2, 1, 1), magmoms=[1.0, 1.0], **options)  # fmt: skip
+    grid = np.asarray(mesh["grid"]) * [2, 1, 1]
+    twice = np.diag([13.0, 7.0, 7.5])
+    doubled = np.concatenate(
+        [positions * [0.5, 1, 1], positions * [0.5, 1, 1] + [0.5, 0, 0]]
+    )
+    gamma = scf.run(twice, doubled, [0] * 4, [pp], 30.0, gamma=True, grid=grid, magmoms=[1.0] * 4, **options)  # fmt: skip
+    assert mesh["converged"] and gamma["converged"]
+    assert abs(mesh["magnetization"]) > 1.0  # magnetic
+    assert gamma["energy"] == pytest.approx(2 * mesh["energy"], abs=1e-10)
+    assert gamma["magnetization"] == pytest.approx(2 * mesh["magnetization"], abs=1e-10)
+    forces = np.asarray(mesh["forces"])
+    np.testing.assert_allclose(
+        gamma["forces"], np.concatenate([forces, forces]), atol=1e-8
+    )
+
+
 def test_what_hse_refuses():
     cell, positions = silicon()
     pp = read_upf(espresso.pseudo("Si_std.upf"))
-    with pytest.raises(ValueError, match="real bands of Gamma"):
+    with pytest.raises(ValueError, match="hse takes none of noncollinear spin"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
-                symmetry=False)  # fmt: skip
+                symmetry=False, magmoms=np.tile([0.0, 0.0, 1.0], (8, 1)))  # fmt: skip
+
+    class Two:  # a communicator of two processes, refused before it is used
+        def Get_size(self):
+            return 2
+
+    with pytest.raises(ValueError, match="hse takes none of several processes"):
+        scf.run(
+            cell,
+            positions,
+            [0] * 8,
+            [pp],
+            8.0,
+            kgrid=(2, 1, 1),
+            functional="hse",
+            comm=Two(),
+        )
+    with pytest.raises(ValueError, match="hse takes none of spin_orbit"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
+                symmetry=False, spin_orbit=True)  # fmt: skip
     with pytest.raises(ValueError, match="starts from the bands"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", stress=False, symmetry=False,
                 exchange_occupations=np.ones(16))  # fmt: skip

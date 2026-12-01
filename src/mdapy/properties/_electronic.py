@@ -857,6 +857,73 @@ class ElectronicStructure:
         rho = np.asarray(self.__fixed["density"])
         return self.__field((rho[0] - rho[1]) / BOHR**3, "muB/Å^3")
 
+    def kinetic_energy_density(self) -> VolumetricField:
+        """The kinetic energy density of the valence electrons of the
+        self-consistent field, (1/2) sum_b f_b |grad psi_b|^2 over its bands,
+        both spins, of the pseudo-wavefunctions.
+
+        Returns
+        -------
+        VolumetricField
+            eV per Å³ on the grid of the density; its integral is the kinetic
+            energy of the bands.
+        """
+        from mdapy.calculators._dft.calculator import BOHR, HARTREE
+
+        tau = np.asarray(self.__fixed["kinetic_density"])
+        total = tau.sum(axis=0) if self.spins == 2 else tau
+        return self.__field(total * HARTREE / BOHR**3, "eV/Å^3")
+
+    def elf(self) -> VolumetricField:
+        """The electron localization function of Becke and Edgecombe, in the
+        form of Savin et al., of the valence electrons: 1 / (1 + chi^2), with
+        chi = (tau - tau_W + 5e-6) / tau_TF, tau the kinetic energy density of
+        the bands, tau_W = |grad n|^2 / (8 n) that of a single orbital (von
+        Weizsäcker) and tau_TF = (3/10) (3 pi^2)^(2/3) n^(5/3) that of the
+        uniform gas (Thomas and Fermi), in hartree atomic units; with spin, the
+        sums of tau_W and tau_TF of each spin, tau_TF of a spin (3/10) (6
+        pi^2)^(2/3) n_s^(5/3). The small 5e-6 is Quantum ESPRESSO's, of whose
+        pp.x (plot_num 8) this is the field; zero where a density is not
+        positive.
+
+        Returns
+        -------
+        VolumetricField
+            Values from 0 to 1 on the grid of the density: near 1 where the
+            electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.
+        """
+        from mdapy.calculators._dft import loader
+
+        fixed = self.__fixed
+        cell = np.asarray(fixed["cell"], dtype=float)
+        grid = tuple(fixed["grid"])
+        rho = np.asarray(fixed["density"])
+        tau = np.asarray(fixed["kinetic_density"])
+        spins = rho if self.spins == 2 else rho[None]
+        total_tau = tau.sum(axis=0) if self.spins == 2 else tau
+        # the gradients of each spin density from its components on the sphere
+        miller, _, _, _ = loader.module().sphere(
+            cell, [0.0, 0.0, 0.0], fixed["density_cutoff"], grid
+        )
+        index = tuple(np.mod(miller, grid).T)
+        g = miller @ (2 * math.pi * np.linalg.inv(cell).T)
+        positive = np.all(spins > 1e-30, axis=0)
+        weizsaecker = np.zeros(grid)
+        uniform = np.zeros(grid)
+        factor = 0.3 * (3 * math.pi**2 * (2 if self.spins == 2 else 1)) ** (2 / 3)
+        for n in spins:
+            components = np.fft.fftn(n)[index]
+            square = np.zeros(grid)
+            for d in range(3):
+                box = np.zeros(grid, dtype=complex)
+                box[index] = 1j * g[:, d] * components
+                square += np.fft.ifftn(box).real ** 2
+            safe = np.where(positive, n, 1.0)
+            weizsaecker += np.where(positive, square / (8 * safe), 0.0)
+            uniform += factor * np.where(positive, safe, 0.0) ** (5 / 3)
+        chi = (total_tau - weizsaecker + 5e-6) / np.where(positive, uniform, 1.0)
+        return self.__field(np.where(positive, 1.0 / (1.0 + chi**2), 0.0), "")
+
     def electrostatic_potential(self) -> VolumetricField:
         """The electrostatic potential energy of an electron in the
         self-consistent field: the Hartree potential of the valence electrons

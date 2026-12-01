@@ -49,7 +49,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels", "hold_steps",
+    "kernels", "hold_steps", "kinetic",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -576,6 +576,7 @@ class DFT(Calculator):
         self.__state = None
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
+        self.__kinetic = False  # the kinetic energy density of the next computation
         self.cutoff = 0.0
         self.elements = None
         self.last: dict[str, Any] = {}
@@ -899,6 +900,8 @@ class DFT(Calculator):
                     f"between the atoms is {gap * BOHR:.2f} Å, less than {_LEAST_VACUUM} Å"
                 )
             options["dipole"] = (self.dipole_correction, start, width)
+        if self.__kinetic:  # for the electronic structure
+            options["kinetic"] = True
         if self.constrain_moments:
             if moments is None:
                 raise InvalidParameter(
@@ -1088,6 +1091,7 @@ class DFT(Calculator):
             "pseudos": pseudos,
             "moments": moments,
             "density": r["density"],
+            "kinetic_density": r.get("kinetic_density"),
             "becsum": r.get("becsum")
             if any(pp.paw is not None for pp in pseudos)
             else None,
@@ -1316,11 +1320,11 @@ class DFT(Calculator):
             )
         if self.hubbard:
             raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")
-        if self.functional == "r2scan":
-            raise InvalidParameter(
-                "the bands at a fixed density are not yet for r2scan"
-            )
-        self.compute(system)
+        self.__kinetic = True
+        try:
+            self.compute(system)
+        finally:
+            self.__kinetic = False
         return dict(self.__fixed)
 
     def _bands(
@@ -1397,6 +1401,7 @@ class DFT(Calculator):
                 functional=self.functional, magmoms=ground["moments"], stress=False,
                 symmetry=False, gamma=False, start_density=ground["density"],
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
+                start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                 first_held=count, state=state, dipole=ground["dipole"],
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:

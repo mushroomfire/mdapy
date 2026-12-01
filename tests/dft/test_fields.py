@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The fields of the electronic structure on the grid: the density, the
-magnetization and the electrostatic potential against pp.x 7.6 run live after
-pw.x on the same input (plot_num 0, 6 and 11), point by point on the same
+magnetization, the electrostatic potential, the kinetic energy density and
+the electron localization function against pp.x 7.6 run live after pw.x on
+the same input (plot_num 0, 6, 11, 22 and 8), point by point on the same
 grid, silicon and iron with spin; the density integrates to the valence
 electrons and the magnetization to that of the field. Without a GPU, a
 VolumetricField of a Gaussian: its integral and the surface where it crosses
@@ -71,7 +72,7 @@ def silicon():
     structure = electronic_structure(system, dft)
     kpoints, weights = _dft.monkhorst_pack([2, 2, 2], [0.0, 0.0, 0.0], True)
     qe = espresso.run(cell / BOHR, fractions, ["Si", "Si"], {"Si": file}, 12.0, kpoints,
-                      weights, conv_thr=1e-14, plots=(0, 11))  # fmt: skip
+                      weights, conv_thr=1e-14, plots=(0, 11, 8, 22))  # fmt: skip
     assert dft.last["grid"] == qe["grid"]
     return structure, qe
 
@@ -98,6 +99,20 @@ def test_silicon_against_pp(silicon):
         structure.magnetization()
 
 
+def test_silicon_kinetic_density_and_elf_against_pp(silicon):
+    structure, qe = silicon
+    tau = structure.kinetic_energy_density()
+    # pp.x's sum of f |grad psi|^2 in Ry per bohr^3, twice ours in hartree
+    reference = qe["plots"][22] / 2 * HARTREE / BOHR**3
+    worst = np.abs(tau.values - reference).max()
+    print(f"\nSi tau: max |t - t_QE| = {worst:.1e} eV/Å^3 of {reference.max():.2f}")
+    assert worst < 1e-6 * reference.max() and tau.unit == "eV/Å^3"
+    elf = structure.elf()
+    worst = np.abs(elf.values - qe["plots"][8]).max()
+    print(f"Si ELF: max |ELF - ELF_QE| = {worst:.1e}")
+    assert worst < 1e-6 and 0.0 <= elf.values.min() and elf.values.max() <= 1.0
+
+
 def test_iron_magnetization_against_pp():
     _dft = gpu.device()
     from mdapy.calculators import DFT
@@ -113,7 +128,7 @@ def test_iron_magnetization_against_pp():
     kpoints, weights = _dft.monkhorst_pack([3, 3, 3], [0.0, 0.0, 0.0], True)
     qe = espresso.run(cell / BOHR, [[0.0, 0.0, 0.0]], ["Fe"], {"Fe": file}, 25.0, kpoints,
                       weights, "gaussian", 0.01, conv_thr=1e-14, magmoms=[2.5], beta=0.3,
-                      maxstep=300, plots=(6,))  # fmt: skip
+                      maxstep=300, plots=(6, 8, 22))  # fmt: skip
     assert dft.last["grid"] == qe["grid"]
     m = structure.magnetization()
     worst = np.abs(m.values * BOHR**3 - qe["plots"][6]).max()
@@ -121,3 +136,13 @@ def test_iron_magnetization_against_pp():
     # QE's spin-polarized PBE takes a rounded constant (test_spin.py)
     assert worst < 1e-7 and m.unit == "muB/Å^3"
     assert m.integral() == pytest.approx(dft.last["magnetization"], abs=1e-8)
+    # both spins: the kinetic energy density and the ELF of the two
+    tau = structure.kinetic_energy_density().values
+    reference = qe["plots"][22] / 2 * HARTREE / BOHR**3
+    print(
+        f"Fe tau: max |t - t_QE| = {np.abs(tau - reference).max():.1e} eV/Å^3 of {reference.max():.0f}"
+    )
+    assert np.abs(tau - reference).max() < 1e-6 * reference.max()
+    elf = structure.elf().values
+    print(f"Fe ELF: max |ELF - ELF_QE| = {np.abs(elf - qe['plots'][8]).max():.1e}")
+    assert np.abs(elf - qe["plots"][8]).max() < 1e-6

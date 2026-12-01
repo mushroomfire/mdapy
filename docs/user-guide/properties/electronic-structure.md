@@ -111,6 +111,8 @@ occupied level.
 | `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
 | `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
+| `kinetic_energy_density()` | `VolumetricField` | the kinetic energy density of the bands, ½ Σ f \|∇ψ\|², eV/Å³ |
+| `elf()` | `VolumetricField` | the electron localization function, from 0 to 1 |
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms |
 | `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell |
@@ -243,6 +245,26 @@ the potential the eigenvalues and `fermi` are measured in, with the zero of the
 self-consistent field, where the Hartree potential averages to zero over the cell. With
 the calculator's [dipole correction](../potentials/dft.md#slabs-and-the-dipole-correction)
 it holds its sawtooth too.
+
+`kinetic_energy_density` is ½ Σ f |∇ψ|² of the bands of the field, both spins; it
+integrates to their kinetic energy. `elf` is the electron localization function of
+[Becke and Edgecombe (1990)](../../reference/references.md#becke1990) in the form of
+[Savin et al. (1992)](../../reference/references.md#savin1992), near 1 where electrons pair,
+in bonds, lone pairs and shells, ½ where they are as free as in a uniform gas, and small
+between shells and in metals' interstices ([below](#definition)). Both are of the
+pseudo-wavefunctions of the valence, as VASP's and Quantum ESPRESSO's are:
+
+<!-- skip-test -->
+```python
+elf = structure.elf()  # the silicon above
+render(silicon, "images/electronic-elf.png", radius=0.45, mesh=elf.isosurface(0.85))
+```
+
+![Electron localization function of silicon](images/electronic-elf.png){ width="49%" }
+
+*Where the electron localization function of silicon is 0.85: a pair of electrons at the
+middle of each bond, and a shell around each atom, where the pseudo-wavefunctions,
+without the core electrons, are smooth.*
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -544,6 +566,22 @@ $$
 the integrals by trapezoids a hundredth of $kT$ apart, at most 1 meV, within 20 $kT$
 of $E_F$ and $\mu$, of the density of states between its points 2 meV apart.
 
+The electron localization function of a density $n = \sum_s n_s$ and the kinetic
+energy density of its bands $\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2$ is
+
+$$
+\mathrm{ELF} = \frac{1}{1 + \chi^2}, \qquad
+\chi = \frac{\tau - \sum_s |\nabla n_s|^2/(8 n_s) + 5\times10^{-6}}
+{\frac{3}{10}(6\pi^2)^{2/3}\sum_s n_s^{5/3}},
+$$
+
+in hartree atomic units: $|\nabla n_s|^2/(8 n_s)$ is the kinetic energy density of a
+single orbital of each spin (von Weizsäcker's) and the denominator that of the uniform
+gas (Thomas and Fermi's), $\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}$ without spin. The small
+constant is Quantum ESPRESSO's, which keeps the function near zero where the density
+vanishes; it is zero where a density is not positive. The gradients come from the
+Fourier components of the density on its sphere.
+
 ## How the results compare with Quantum ESPRESSO
 
 Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
@@ -579,7 +617,10 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   functions, are reached as the square of the spacing of the grid.
 - **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
   the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
-  1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³.
+  1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³;
+  the kinetic energy density (`plot_num = 22`) to 1e-7 of its largest value and the
+  electron localization function (`plot_num = 8`) to 3e-7 for silicon and 1e-7 for iron
+  with spin.
 - **Work functions.** A water molecule in a box with the dipole correction, against `pw.x`
   with `tefield` and `dipfield` and `pp.x` after it: the potential with its sawtooth point
   by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of

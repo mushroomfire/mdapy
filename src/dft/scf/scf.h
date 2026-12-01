@@ -118,6 +118,10 @@ struct ScfInput {
     // stress of ultrasoft species is not computed yet)
     std::vector<SpeciesAugmentation> augmentation;
     std::vector<double> density;  // the first rho_in(r) on the grid, up then down with spin
+    // of a meta-GGA, the first kinetic energy density of each spin on the grid,
+    // tau_s = (1/2) sum_b f_b |grad psi_b|^2 (as kinetic_density); empty for
+    // Thomas and Fermi's of the first density
+    std::vector<double> start_tau;
     double ewald = 0.0;
     // PAW: the one-center terms of the atoms, from the occupations becsum of
     // each spin (the pairs a <= b of the projector functions of each atom, as
@@ -195,6 +199,9 @@ struct ScfOptions {
     int hold_steps = 0;
     // the free energy of the output of each step as well (ScfStep::output_energy)
     bool output_energies = false;
+    // the kinetic energy density of the last bands, ScfResult::kinetic_density
+    // (always with a meta-GGA)
+    bool kinetic = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -249,6 +256,9 @@ struct ScfResult {
     std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)
     std::vector<double> density;                   // the last rho_out(r), (spins, points)
+    // with ScfOptions::kinetic or a meta-GGA, tau_s = (1/2) sum_b f_b |grad
+    // psi_b|^2 of the last bands, (spins, points), made symmetric as the density
+    std::vector<double> kinetic_density;
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

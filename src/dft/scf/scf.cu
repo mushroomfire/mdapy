@@ -768,7 +768,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "DFT+U and no adaptive damping yet");
     DeviceArray<double> tau_in(meta ? spins * points : 0), tau_out(meta ? spins * points : 0),
         vtau(meta ? spins * points : 0);
-    if (meta) {
+    if (meta && !input.start_tau.empty()) {
+        if (input.start_tau.size() != spins * points)
+            throw std::invalid_argument("the first kinetic energy density of each spin on the grid");
+        tau_in.upload(input.start_tau.data(), input.start_tau.size());
+    } else if (meta) {
         thomas_fermi_kernel<<<blocks(points), kThreads>>>(points, static_cast<int>(spins), rho_in.data(),
                                                           tau_in.data());
         check_cuda(cudaGetLastError(), "the first kinetic energy density");
@@ -1854,6 +1858,41 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (mixes_occupations) result.becsum = becsum;
     result.density.resize(parts * points);
     rho_out.download(result.density.data(), result.density.size());
+    if (meta || options.kinetic) {
+        // tau of the last bands: that of the last step with a meta-GGA, made
+        // now otherwise, a share of the bands on each process of a group
+        if (!meta) {
+            if (nc) throw std::invalid_argument("the kinetic energy density of spinors is not yet");
+            tau_out.resize(spins * points);
+            tau_out.zero();
+            for (std::size_t k = 0; k < nk; ++k) {
+                if (!any_mine(k)) continue;
+                h.set_k(input.kpoints[k]);
+                for (std::size_t s = 0; s < spins; ++s) {
+                    if (!mine(s, k)) continue;
+                    const std::size_t row = (s * nk + k) * bands;
+                    for (std::size_t b = 0; b < bands; ++b)
+                        w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
+                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_out.data() + s * points);
+                }
+            }
+            if (group.shared()) group.sum(tau_out.data(), spins * points);
+            if (input.ranks > 1) {
+                std::vector<double> kinetic(spins * points);
+                tau_out.download(kinetic.data(), kinetic.size());
+                sum(kinetic.data(), kinetic.size());
+                tau_out.upload(kinetic.data(), kinetic.size());
+            }
+            if (symmetrizer.active()) {
+                DeviceArray<Complex> tau_g(spins * ng);
+                pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
+                symmetrizer.density(tau_g.data(), static_cast<int>(spins));
+                pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
+            }
+        }
+        result.kinetic_density.resize(spins * points);
+        tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());
+    }
     if (nc) {
         const double dv = input.lattice.volume / static_cast<double>(points);
         for (std::size_t i = 0; i < points; ++i) {

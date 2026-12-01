@@ -900,8 +900,13 @@ NB_MODULE(_dft, m) {
            double conditioning, bool output_energies, bool adaptive_damping, int first_held, bool ldos, bool mixed_precision,
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
-           nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group) {
+           nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
+           bool kinetic) {
             mdapy::dft::ScfInput in;
+            if (!start_tau.is_none()) {  // of a meta-GGA, (spins, n1, n2, n3) or (n1, n2, n3)
+                const auto tau = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(start_tau);
+                in.start_tau.assign(tau.data(), tau.data() + tau.size());
+            }
             if (!spin_axis.is_none()) {
                 // noncollinear: the axis of the sign of |m| in GGA
                 in.spin_axis = nb::cast<std::array<double, 3>>(spin_axis);
@@ -1137,6 +1142,7 @@ NB_MODULE(_dft, m) {
             opt.mixing.metric_weight = metric_weight;
             opt.mixing.conditioning = conditioning;
             opt.output_energies = output_energies;
+            opt.kinetic = kinetic;
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;
             if (hold < 0.0 || hold_steps < 0) throw std::invalid_argument("hold and hold_steps must be 0 or more");
@@ -1230,6 +1236,12 @@ NB_MODULE(_dft, m) {
                 out["moment"] = array_of(std::vector<double>(r.moment.begin(), r.moment.end()), {3});
             out["density"] = array_of(r.density, {ns_, static_cast<std::size_t>(grid[0]),
                                                   static_cast<std::size_t>(grid[1]), static_cast<std::size_t>(grid[2])});
+            if (!r.kinetic_density.empty())
+                out["kinetic_density"] = array_of(r.kinetic_density,
+                                                  {r.kinetic_density.size() / (static_cast<std::size_t>(grid[0]) *
+                                                                               grid[1] * grid[2]),
+                                                   static_cast<std::size_t>(grid[0]), static_cast<std::size_t>(grid[1]),
+                                                   static_cast<std::size_t>(grid[2])});
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});
@@ -1292,7 +1304,8 @@ NB_MODULE(_dft, m) {
         nb::arg("dipole_start") = 0.0, nb::arg("dipole_width") = 0.0, nb::arg("dipole_ions") = 0.0,
         nb::arg("constraint").none() = nb::none(), nb::arg("spin_axis").none() = nb::none(),
         nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none(),
-        nb::arg("group").none() = nb::none());
+        nb::arg("group").none() = nb::none(), nb::arg("start_tau").none() = nb::none(),
+        nb::arg("kinetic") = false);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

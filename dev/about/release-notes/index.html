@@ -11954,6 +11954,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(functional="r2scan")</code>: the meta-GGA r2SCAN, on the kinetic energy density of the
+  bands, which is mixed with the density; libxc's functional to 1e-11 at any point, and
+  against <code>pw.x</code> built with libxc, silicon and iron with spin in sheared cells, the energy
+  to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress to 0.002 kbar and the
+  magnetization to 1e-9 Bohr magneton; with band groups too. Norm-conserving
+  pseudopotentials, collinear spins and double precision for now.</li>
 <li><code>DFT(comm=...)</code> with more processes than pairs of spin and k-point: the processes of each
   pool form a band group that shares the plane waves of its bands, each holding its part
   of every band and of the projectors, so that a large cell at Γ runs on several GPUs and

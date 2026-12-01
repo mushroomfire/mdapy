@@ -6109,6 +6109,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-r2scan-meta-gga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The r2SCAN meta-GGA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#noncollinear-magnetism" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11381,6 +11392,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-r2scan-meta-gga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The r2SCAN meta-GGA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#noncollinear-magnetism" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11557,7 +11579,7 @@ an error that says what to install.</p>
 <td>str</td>
 <td>that of the pseudopotentials, as Quantum ESPRESSO takes it</td>
 <td></td>
-<td><code>"pbe"</code>, <code>"pbe_pw"</code>, <code>"pbesol"</code>, <code>"pbesol_pw"</code>, <code>"lda_pw"</code> or <code>"lda_pw_mod"</code></td>
+<td><code>"pbe"</code>, <code>"pbe_pw"</code>, <code>"pbesol"</code>, <code>"pbesol_pw"</code>, <code>"lda_pw"</code>, <code>"lda_pw_mod"</code> or <code>"r2scan"</code> (<a href="#the-r2scan-meta-gga">below</a>)</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
@@ -12303,7 +12325,7 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   the correlation energy, 0.01 to 0.25 meV per atom. <code>"pbesol_pw"</code> and <code>"pbesol"</code>
   are PBEsol likewise; a PBEsol run may take PBE
   pseudopotentials, as Quantum ESPRESSO's <code>input_dft</code> does, but PBEsol ones
-  are better.</li>
+  are better. <code>"r2scan"</code> is the meta-GGA r2SCAN (<a href="#the-r2scan-meta-gga">below</a>).</li>
 <li><strong>DFT+U</strong> of <a href="../../../reference/references/#dudarev1998">Dudarev et al. (1998)</a>:
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in <code>hubbard</code> on Quantum ESPRESSO's
@@ -12500,24 +12522,51 @@ the forces are on the atoms. The forces and the virial hold the terms of the sph
 they move with the atoms and strain with the cell. Along a relaxation or molecular
 dynamics give <code>moment_radius</code>: the default radius follows the shortest distance, and
 the forces do not count its change.</p>
+<h2 id="the-r2scan-meta-gga">The r2SCAN meta-GGA<a class="headerlink" href="#the-r2scan-meta-gga" title="Permanent link">&para;</a></h2>
+<p><code>functional="r2scan"</code> takes the meta-GGA r2SCAN of
+<a href="../../../reference/references/#furness2020">Furness et al. (2020)</a>, which besides the
+density and its gradient depends on the kinetic energy density of the bands,
+τ = ½ Σ f |∇ψ|² of each spin. It describes the bonds of solids, their lattices and
+energies of formation, and magnets better than PBE, at a few times its cost:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+</code></pre></div>
+<p>The functional is libxc's <code>MGGA_X_R2SCAN</code> and <code>MGGA_C_R2SCAN</code>, written again for the GPU:
+the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
+from the bands at each step and is mixed with the density, as Quantum ESPRESSO mixes it;
+the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
+τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
+the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
+taken, as Quantum ESPRESSO and VASP commonly take them.</p>
+<p>A meta-GGA feels the grid more than a GGA: moving all the atoms together changes its
+energy a little, and the forces then sum to a small net force, which is taken out as for
+any functional (<code>last["net_force"]</code>; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
+700 eV). A larger <code>ecutrho</code> makes the grid finer.</p>
+<p>For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
+precision (<code>precision</code> is then double), and none of DFT+U or adaptive damping; the
+<a href="../../properties/electronic-structure/">electronic structure</a> at a fixed density takes the
+other functionals.</p>
 <h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
 <p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
 and a spin-down part and holds one electron, and the magnetization is a vector field
 that turns from point to point, as in the spirals, the triangular and the canted orders of
 frustrated magnets:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># three atoms of a triangular lattice, their moments at 120 degrees in the plane</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="p">)</span>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># three atoms of a triangular lattice, their moments at 120 degrees in the plane</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="p">)</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
 </code></pre></div>
 <p>A number among vectors in a mapping by element stands along z. Without spin-orbit coupling
 the energy does not depend on the direction of the magnetization as a whole, only on the
@@ -12655,12 +12704,18 @@ stall above tight tolerances, in <code>pw.x</code> as in MDAPY (the same triangl
 <p>The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane
 waves keep their Miller indices, to 5e-8 hartree.</p>
+<p>With r2SCAN, <code>pw.x</code> 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
+cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
+to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
+magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
+forces with them before their mean is taken out to 1e-9 hartree/bohr.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p>The pseudopotentials (<a href="../../../reference/references/#vansetten2018">van Setten et al. 2018</a>
 for PseudoDojo) and the functional (<a href="../../../reference/references/#perdew1992">Perdew and Wang 1992</a>,
-<a href="../../../reference/references/#perdew1996">Perdew et al. 1996</a>, and for PBEsol
-<a href="../../../reference/references/#perdew2008">Perdew et al. 2008</a>); the methods:
+<a href="../../../reference/references/#perdew1996">Perdew et al. 1996</a>, for PBEsol
+<a href="../../../reference/references/#perdew2008">Perdew et al. 2008</a>, and for r2SCAN
+<a href="../../../reference/references/#furness2020">Furness et al. 2020</a>); the methods:
 <a href="../../../reference/references/#davidson1975">Davidson (1975)</a>,
 <a href="../../../reference/references/#kresse1996">Kresse and Furthmüller (1996)</a>,
 <a href="../../../reference/references/#kerker1981">Kerker (1981)</a>,

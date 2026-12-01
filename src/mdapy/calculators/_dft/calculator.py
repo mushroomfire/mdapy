@@ -1424,9 +1424,12 @@ class DFT(Calculator):
         *,
         memory: float = 1.0e9,
         on_pass: Any = None,
+        shared: tuple[np.ndarray, ...] = (),
     ) -> np.ndarray:
         """The eigenvalues at any k-points in the potential of a
         self-consistent density, every band converged, in double precision.
+        With a communicator of several processes each solves a block of the
+        k-points, in order, and every process gets them all.
 
         Parameters
         ----------
@@ -1444,7 +1447,12 @@ class DFT(Calculator):
         on_pass : callable, optional
             Called after each pass with the index of its first k-point and
             the state that keeps its bands (``State.bands(spin, k)``, k
-            counted from that first one). Default none.
+            counted from that first one), on the passes of this process.
+            Default none.
+        shared : tuple of numpy.ndarray, optional
+            Arrays that ``on_pass`` fills at the k-points of this process and
+            leaves zero at the others: with several processes, summed over
+            them at the end. Default none.
 
         Returns
         -------
@@ -1455,17 +1463,12 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For k-points that are not (K, 3) or bands that are not positive,
-            or with a communicator of several processes.
+            For k-points that are not (K, 3) or bands that are not positive.
         CalculationFailed
-            If a band does not converge.
+            If a band does not converge, on every process.
         """
         from mdapy.calculators._dft import scf
 
-        if self.comm is not None and self.comm.Get_size() > 1:
-            raise InvalidParameter(
-                "the bands at other k-points run in one process, not yet with comm"
-            )
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")
@@ -1480,15 +1483,19 @@ class DFT(Calculator):
         waves = volume * (2 * cutoff) ** 1.5 / (6 * math.pi**2)
         each = 16.0 * waves * solved * ground["spins"]
         step = max(1, int(memory // each))
+        size, rank = (1, 0) if self.comm is None else (self.comm.Get_size(), self.comm.Get_rank())  # fmt: skip
+        # the block of k-points of this process
+        lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
         self.__select_device()
-        parts = []
-        for first in range(0, len(kpoints), step):
+        parts, failure = [np.zeros((ground["spins"], 0, count))], None
+        for first in range(lo, hi, step):
+            last = min(first + step, hi)
             state = loader.module().State() if on_pass is not None else None
             r = scf.run(
                 ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
                 cutoff,
                 density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
-                kpoints=kpoints[first : first + step],
+                kpoints=kpoints[first:last],
                 smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
                 grid=ground["grid"], smooth_grid=ground["smooth_grid"],
                 max_iterations=1, davidson_iterations=300, seed=self.seed,
@@ -1499,12 +1506,22 @@ class DFT(Calculator):
                 first_held=count, state=state, dipole=ground["dipole"],
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
-                raise CalculationFailed(
+                failure = (
                     f"{int(r['unconverged'][0])} bands did not converge at the k-points "
-                    f"{first} to {min(first + step, len(kpoints)) - 1}"
+                    f"{first} to {last - 1}"
                 )
+                break
             if on_pass is not None:
                 on_pass(first, state)
             e = np.asarray(r["eigenvalues"]) * HARTREE
             parts.append(e.reshape(ground["spins"], -1, solved)[:, :, :count])
-        return np.concatenate(parts, axis=1)
+        if size > 1:  # the failure of any process fails them all
+            failure = next((f for f in self.comm.allgather(failure) if f), None)
+        if failure is not None:
+            raise CalculationFailed(failure)
+        e = np.concatenate(parts, axis=1)
+        if size > 1:
+            e = np.concatenate(self.comm.allgather(e), axis=1)
+            for array in shared:
+                array[...] = self.comm.allreduce(array)
+        return e

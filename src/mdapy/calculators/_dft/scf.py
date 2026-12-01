@@ -433,7 +433,7 @@ def run(
                    "hubbard": hubbard is not None, "constraint": constraint is not None,
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
-                   "spin_orbit": spin_orbit, "several processes": comm is not None and comm.Get_size() > 1}  # fmt: skip
+                   "spin_orbit": spin_orbit}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -857,8 +857,6 @@ def _hybrid(arguments: dict) -> dict:
     made again at every step from its bands; should it not converge, PBE again
     and fields of the exact exchange of the bands before, each kept fixed, as
     Quantum ESPRESSO's outer loop."""
-    if arguments["state"] is None:
-        arguments["state"] = loader.module().State()
     tolerance = arguments["energy_tolerance"]
     if (
         arguments["kpoints"] is None
@@ -873,6 +871,17 @@ def _hybrid(arguments: dict) -> dict:
         arguments["kpoints"] = np.asarray(full, dtype=float)
         arguments["weights"] = np.asarray(weights, dtype=float)
         arguments["symmetry"] = False
+    comm = arguments["comm"]
+    pairs = (1 if arguments["kpoints"] is None else len(arguments["kpoints"])) * (
+        1 if arguments["magmoms"] is None else 2
+    )
+    if comm is not None and comm.Get_size() > pairs:
+        raise ValueError(
+            f"hse takes at most one process for each pair of spin and k-point ({pairs}), "
+            "no band groups, for now"
+        )
+    if arguments["state"] is None:
+        arguments["state"] = loader.module().State()
 
     def finish(r, step):  # the energy of the last bands with their own exact exchange
         change = r["exchange_energy"] - r["exchange_ace"]

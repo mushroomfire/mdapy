@@ -5,9 +5,9 @@
 
 """Pools of processes over the pairs of spin and k-point, run by mpirun with
 mpi4py (all on one GPU here), against one process: silicon without spin,
-iron of PAW with spin and the dielectric response of silicon carbide, two and
-three pools, the three of them holding
-different numbers of pairs. Band groups, where the processes are more than
+iron of PAW with spin, the dielectric response of silicon carbide, HSE06 of
+silicon on four k-points and of oxygen with spin on two, two and three
+pools, the three of them holding different numbers of pairs. Band groups, where the processes are more than
 the pairs: the processes of a pool share the plane waves of its bands, with
 the real bands of Gamma (silicon), complex ones (silicon at another
 k-point, aluminium of PAW with the preconditioner of the local density of
@@ -39,6 +39,7 @@ def cases():
     si = read_upf(espresso.pseudo("Si_std.upf"))
     c = read_upf(espresso.pseudo("C_std.upf"))
     fe = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+    o = read_upf(espresso.pseudo("O_std.upf"))
     h, b, s = 5.431 / 2 / BOHR, 2.87 / 2 / BOHR, 4.36 / 2 / BOHR
     return {
         "the dielectric response of silicon carbide": dict(
@@ -49,6 +50,15 @@ def cases():
         "silicon": dict(
             cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]], kinds=[0, 0],
             pseudos=[si], cutoff=10.0, kgrid=(2, 2, 2), functional="pbe_pw",
+        ),
+        "silicon of HSE06": dict(
+            cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]], kinds=[0, 0],
+            pseudos=[si], cutoff=8.0, kgrid=(2, 2, 1), functional="hse",
+        ),
+        "oxygen of HSE06 with spin": dict(
+            cell=np.diag([6.5, 7.0, 7.5]), positions=[[0.2, 0.5, 0.5], [0.2 + 2.28 / 6.5, 0.52, 0.49]], kinds=[0, 0],
+            pseudos=[o], cutoff=25.0, kgrid=(2, 1, 1), functional="hse", smearing="gaussian", sigma=0.005,
+            magmoms=[1.0, 1.0], stress=False,
         ),
         "iron": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
@@ -139,11 +149,11 @@ def run(case, comm=None):
 
 
 def electronic(comm=None):
-    """ElectronicStructure.dielectric of silicon carbide through the
-    calculator, and what the bands at other k-points say with comm."""
+    """The electronic structure of silicon carbide through the calculator:
+    the dielectric response, energies, a band structure, densities of states
+    with and without projections, the populations and unfolded bands."""
     import mdapy
     from mdapy.calculators import DFT
-    from mdapy.errors import InvalidParameter
     from mdapy.properties.electronic import electronic_structure
 
     cell = 0.5 * 4.36 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
@@ -154,14 +164,22 @@ def electronic(comm=None):
               pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
     structure = electronic_structure(system, dft)
     response = structure.dielectric(2)
-    out = {"dielectric": response.epsilon.tolist(),
-           "born_charges": response.born_charges.tolist(),
-           "density": float(np.abs(structure.density().values).sum())}  # fmt: skip
-    try:
-        structure.energies([0.0, 0.0, 0.0])
-    except InvalidParameter as error:
-        out["refused"] = str(error)
-    return out
+    k = [[0, 0, 0], [0.5, 0, 0], [0.5, 0.5, 0], [0.1, 0.2, 0.3], [0.25, 0, 0.5]]
+    path = [[("G", [0, 0, 0]), ("X", [0.5, 0, 0.5])]]
+    dos = structure.dos(3, sigma=0.2)
+    projected = structure.projected_dos(2, sigma=0.2)
+    unfolded = structure.unfold(system, path, points=5)
+    return {
+        "dielectric": response.epsilon.tolist(),
+        "born_charges": response.born_charges.tolist(),
+        "density": float(np.abs(structure.density().values).sum()),
+        "energies": structure.energies(k).tolist(),
+        "bands": structure.band_structure(path, points=7).energies.tolist(),
+        "dos": dos.dos.tolist(),
+        "projected": projected.projected.tolist(),
+        "populations": structure.populations().populations.tolist(),
+        "unfolded": unfolded.weights.tolist(),
+    }
 
 
 if __name__ == "__main__":  # under mpirun: the results of rank 0
@@ -235,10 +253,12 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         )
 
 
-def test_the_dielectric_response_of_the_electronic_structure(tmp_path):
-    """ElectronicStructure.dielectric with a DFT of three processes, three
-    pools of the eight wave vectors of its mesh, against one process; the
-    bands at other k-points refused."""
+def test_the_electronic_structure(tmp_path):
+    """ElectronicStructure with a DFT of three processes against one: the
+    dielectric response over three pools of the eight wave vectors of its
+    mesh; the bands at other wave vectors, energies, a band structure,
+    densities of states, projections, populations and unfolding, each
+    process a block of them (of five wave vectors, 1, 2 and 2)."""
     mpirun = shutil.which("mpirun")
     if mpirun is None:
         pytest.skip("no mpirun")
@@ -250,8 +270,72 @@ def test_the_dielectric_response_of_the_electronic_structure(tmp_path):
     subprocess.run([mpirun, "-np", "3", "--oversubscribe", sys.executable, __file__, str(out), "electronic"],
                    env=env, check=True, timeout=1800)  # fmt: skip
     many, one = json.loads(out.read_text()), electronic()
-    for key in ("dielectric", "born_charges"):
-        np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-9, err_msg=key)
-    assert many["density"] == pytest.approx(one["density"], rel=1e-10)
-    assert "refused" not in one
-    assert "run in one process, not yet with comm" in many["refused"]
+    assert many.keys() == one.keys()
+    for key in one:
+        # the states themselves, solved in other passes from other starts, to
+        # the tolerance of the bands: their projections to 1e-7
+        loose = key in ("projected", "populations", "unfolded")
+        np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
+
+
+class Partner:
+    """Process 0 of two, the other answering as this one does: what this one
+    gathers twice over, what it sums twice, and the failure it is given."""
+
+    def __init__(self, failure=None):
+        self.failure = failure
+
+    def Get_size(self):  # noqa: N802
+        return 2
+
+    def Get_rank(self):  # noqa: N802
+        return 0
+
+    def Allreduce(self, *args):  # noqa: N802
+        raise AssertionError("not called by the bands")
+
+    def allgather(self, x):
+        return [x, self.failure] if x is None or isinstance(x, str) else [x, x]
+
+    def allreduce(self, x):
+        return 2 * x
+
+
+def test_the_blocks_of_two_processes():
+    """The bands at other k-points of process 0 of two: the first half of
+    the k-points its block, the eigenvalues of the processes in their order,
+    what its passes fill summed over them, and the failure of the other
+    failing it too."""
+    import mdapy
+    from mdapy.calculators import DFT
+    from mdapy.errors import CalculationFailed
+
+    cell = 0.5 * 4.36 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+    system = mdapy.System(np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]) @ cell,
+                          mdapy.Box(cell), elements=["Si", "C"])  # fmt: skip
+    options = dict(kpoints=(2, 2, 2), smearing="fixed", gpu=0,
+                   pseudopotentials={"Si": espresso.pseudo("Si_std.upf"), "C": espresso.pseudo("C_std.upf")})  # fmt: skip
+    alone = DFT(12 * 27.211386245988, **options)
+    ground = alone._fixed_density(system)
+    k = np.array([[0, 0, 0], [0.5, 0, 0], [0.5, 0.5, 0], [0.1, 0.2, 0.3]])
+    whole = alone._bands(ground, k)
+    firsts, filled = [], np.zeros(len(k))
+
+    def on_pass(first, state):
+        firsts.append(first)
+        filled[first] = 1.0
+
+    half = DFT(12 * 27.211386245988, comm=Partner(), **options)
+    e = half._bands(ground, k, on_pass=on_pass, shared=(filled,))
+    assert firsts == [0] and filled.tolist() == [2.0, 0.0, 0.0, 0.0]
+    np.testing.assert_allclose(e[:, :2], whole[:, :2], atol=1e-8)
+    np.testing.assert_array_equal(
+        e[:, 2:], e[:, :2]
+    )  # the other's block, as this one's
+    failing = DFT(
+        12 * 27.211386245988,
+        comm=Partner("4 bands did not converge at the k-points 2 to 3"),
+        **options,
+    )
+    with pytest.raises(CalculationFailed, match="k-points 2 to 3"):
+        failing._bands(ground, k)

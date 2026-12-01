@@ -35,31 +35,39 @@ def complex_from_real(ell: int) -> np.ndarray:
     return u
 
 
-def spin_angle(ell: int, j: float) -> np.ndarray:
-    """F^{l j} (2 (2l+1), 2 (2l+1)): the projector on the states of l and
-    total angular momentum j, rows and columns (spin, m) with the spin, up
-    then down, the slowest and m of the real harmonics from -l to l."""
+def spin_angle_states(ell: int, j: float) -> np.ndarray:
+    """(2 (2l+1), 2j + 1): the states |l j m_j> of l and total angular
+    momentum j, columns from m_j = -j to j, on the rows (spin, m) with the
+    spin, up then down, the slowest and m of the real harmonics from -l to
+    l; orthonormal."""
     if ell < 0 or abs(abs(j - ell) - 0.5) > 1e-9 or j < 0:
         raise ValueError(f"j = {j} is not l +- 1/2 of l = {ell}")
     width = 2 * ell + 1
     u = complex_from_real(ell)
-    out = np.zeros((2 * width, 2 * width), dtype=complex)
+    count = int(round(2 * j)) + 1
+    out = np.zeros((2 * width, count), dtype=complex)
     plus = j > ell
-    for k in range(int(round(2 * j)) + 1):
+    for k in range(count):
         mj = -j + k
         # the coefficients of |l, m_j - 1/2> up and |l, m_j + 1/2> down
         up = math.sqrt(max(ell + mj + 0.5, 0.0) / width)
         down = math.sqrt(max(ell - mj + 0.5, 0.0) / width)
         if not plus:
             up, down = -down, up
-        state = np.zeros(2 * width, dtype=complex)
         for s, c, m in ((0, up, mj - 0.5), (1, down, mj + 0.5)):
             m = int(round(m))
             if abs(m) <= ell and c != 0.0:
-                state[s * width : (s + 1) * width] += c * u[ell + m]
-        # |state><state| on the real columns, V = sum_ij |col_i> F_ij <col_j|
-        out += np.outer(state, state.conj())
+                out[s * width : (s + 1) * width, k] += c * u[ell + m]
     return out
+
+
+def spin_angle(ell: int, j: float) -> np.ndarray:
+    """F^{l j} (2 (2l+1), 2 (2l+1)): the projector on the states of l and
+    total angular momentum j, rows and columns (spin, m) with the spin, up
+    then down, the slowest and m of the real harmonics from -l to l."""
+    states = spin_angle_states(ell, j)
+    # sum of |state><state| on the real columns, V = sum_ij |col_i> F_ij <col_j|
+    return states @ states.conj().T
 
 
 def strengths(pseudo) -> np.ndarray:

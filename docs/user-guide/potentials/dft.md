@@ -857,8 +857,9 @@ the moments over. A state the field reaches only by turning moments, as two mome
 at an angle that is not a stationary one, converges slowly: the angle relaxes over the steps.
 
 For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
-precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`; the
-[electronic structure](../properties/electronic-structure.md) takes collinear spins.
+precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`. The
+[electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
+coupling, as it takes collinear spins.
 
 ## Spin-orbit coupling
 

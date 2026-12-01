@@ -140,7 +140,8 @@ public:
     // H then holds -1/2 div(V_tau grad psi); null for none. Not of spinors.
     void set_tau_potential(const double* vtau);
     bool meta() const noexcept { return meta_; }
-    // tau += sum_b w_b / 2 |grad psi_b|^2 of count whole bands on the grid
+    // tau += sum_b w_b / 2 |grad psi_b|^2 of count whole bands on the grid;
+    // of spinors that of the charge, both components
     void add_tau(const Complex* psi, int count, const double* weights, double* tau);
     // the part of V_tau of dE/d epsilon (xx yy zz yz xz xy), -sum_b w_b int
     // V_tau Re(conj(d_a psi_b) d_b psi_b), of count whole bands, added to out

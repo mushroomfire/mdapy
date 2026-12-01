@@ -136,21 +136,24 @@ def irreducible(
     return np.asarray(kpoints, dtype=float)[first], weights / weights.sum()
 
 
-def stars(kpoints: np.ndarray, rotations: np.ndarray) -> np.ndarray:
+def stars(
+    kpoints: np.ndarray, rotations: np.ndarray, reversal: bool = True
+) -> np.ndarray:
     """Of each k-point of a full mesh kpoints (K, 3), fractions of the
     reciprocal vectors, the index of the first of its star under R^T and -1
-    met in the mesh, (K,) int64."""
-    return star_operations(kpoints, rotations)[0]
+    (R^T alone without reversal) met in the mesh, (K,) int64."""
+    return star_operations(kpoints, rotations, reversal)[0]
 
 
 def star_operations(
-    kpoints: np.ndarray, rotations: np.ndarray
+    kpoints: np.ndarray, rotations: np.ndarray, reversal: bool = True
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Of each k-point of a full mesh kpoints (K, 3), fractions of the
     reciprocal vectors, the first of its star met in the mesh, the operation
     (an index into rotations, the first identity for the first of the star
     itself) and the sign s with k = s R^T k_first modulo the reciprocal
-    lattice: three (K,) arrays, int64, int64 and float64."""
+    lattice: three (K,) arrays, int64, int64 and float64. Without reversal
+    (time reversal, which magnetized spinors break) s is always 1."""
     kpoints = np.asarray(kpoints, dtype=float)
     rotations = np.asarray(rotations)
 
@@ -174,7 +177,7 @@ def star_operations(
             continue
         owner[i] = i
         for index, r in enumerate(rotations):
-            for sign in (1.0, -1.0):
+            for sign in (1.0, -1.0) if reversal else (1.0,):
                 j = where.get(key(sign * (r.T @ k)))
                 if j is not None and owner[j] < 0:
                     owner[j], operation[j], signs[j] = i, index, sign

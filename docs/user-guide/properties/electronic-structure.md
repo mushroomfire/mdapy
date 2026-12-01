@@ -77,6 +77,29 @@ states, which rises as the square root of the energy from the bottom of the band
 down in dashed lines, the d bands of the two spins split by 2 to 3 eV at Γ, and the
 density of states of the two spins, up to the right and down to the left.*
 
+Spin-orbit coupling and noncollinear moments take the same calls. Their bands are
+spinors, one set of them, each holding one electron: `energies` has S = 1 and twice
+the bands of a field without spin.
+
+<!-- skip-test -->
+```python
+tungsten = primitive_cell(build_crystal("bcc", 3.17, elements="W"))
+options = dict(kspacing=0.3, smearing="marzari-vanderbilt", sigma=0.1)
+plain = electronic_structure(tungsten, DFT(1000.0, **options))
+dft = DFT(1000.0, spin_orbit=True, pseudopotentials="pd-fr", **options)
+coupled = electronic_structure(tungsten, dft)  # coupled.spinors is True
+
+with plot.style():
+    fig, ax = plot.figure("single")
+    plot.electronic_bands(plain.band_structure("bcc", bands=10), ax=ax, color="0.65")
+    plot.electronic_bands(coupled.band_structure("bcc", bands=20), ax=ax)  # (1, P, 20)
+    plot.save(fig, "images/electronic-tungsten", formats=("png",))
+```
+
+![Bands of tungsten with spin-orbit coupling](images/electronic-tungsten.png)
+
+*The bands of bcc tungsten without spin-orbit coupling, gray, and with it, blue. The threefold d level at Γ, 1.4 eV below the Fermi level, parts into four states at −1.57 eV and two at −1.06 eV; that at P, at −3.1 eV, into four and two 0.6 eV apart; crossings along the lines open into gaps.*
+
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the crystal, periodic along a, b and c, with an `element` column; best its [primitive cell](phonons.md) |
@@ -102,14 +125,15 @@ occupied level.
 |---|---|---|
 | `system` | `System` | the crystal |
 | `fermi` | float64 | the Fermi level of the self-consistent field in eV |
-| `spins` | int32 | 2 with spin, else 1 |
+| `spins` | int32 | 2 with collinear spin, else 1 |
+| `spinors` | bool | whether the bands are spinors, of spin-orbit coupling or noncollinear `magmoms`, each holding one electron |
 | `bands` | int32 | the number of bands of the self-consistent field |
-| `energies(k, *, bands=None)` | (S, K, B) or (S, B) float64 | the energies at K wave vectors or one, ascending; S = 2 with spin, up then down |
+| `energies(k, *, bands=None)` | (S, K, B) or (S, B) float64 | the energies at K wave vectors or one, ascending; S = 2 with collinear spin, up then down |
 | `band_structure(path, *, points=51, bands=None)` | `ElectronicBandStructure` | the energies along a path |
 | `dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ElectronicDOS` | the density of states |
 | `thermal(temperatures, *, mesh=None)` | `ElectronicThermalProperties` | the free energy, entropy and heat capacity of the electrons excited across the Fermi level, per atom |
 | `density()` | `VolumetricField` | the density of the valence electrons on the grid, e/Å³ |
-| `magnetization()` | `VolumetricField` | with spin, the magnetization density, spin up less spin down, μB/Å³ |
+| `magnetization(direction=None)` | `VolumetricField` | with spin, the magnetization density, spin up less spin down; of noncollinear spins its component along `direction`; μB/Å³ |
 | `electrostatic_potential()` | `VolumetricField` | the electrostatic potential energy of an electron, eV |
 | `kinetic_energy_density()` | `VolumetricField` | the kinetic energy density of the bands, ½ Σ f \|∇ψ\|², eV/Å³ |
 | `elf()` | `VolumetricField` | the electron localization function, from 0 to 1 |
@@ -150,14 +174,15 @@ vectors make 90° and 120°. A mesh that the symmetry maps onto itself, as the f
 needs the fewest wave vectors solved. Only one wave vector of each
 set that the symmetry operations of the self-consistent field relate is solved,
 and of k and −k one, which have the same energies; without the symmetry, k and −k
-alone. `energies` are where the density is given, by default 1001 from 0.5 eV
+alone. Magnetized spinors break time reversal, and then k and −k are both solved.
+`energies` are where the density is given, by default 1001 from 0.5 eV
 (and 3 `sigma`) below the lowest band to the lowest energy of the highest band:
 above that, states of higher bands are missing.
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `energies` | (F,) float64 | energies in eV relative to `fermi` |
-| `dos` | (S, F) float64 | states per eV of the cell; with spin, up then down, else both spins together |
+| `dos` | (S, F) float64 | states per eV of the cell; with collinear spin, up then down, else both spins together |
 | `fermi` | float64 | the Fermi level of the self-consistent field in eV |
 | `mesh` | (3,) int32 | the number of wave vectors along each reciprocal lattice vector |
 
@@ -364,13 +389,19 @@ with plot.style():
 its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
 up states filled, its down states half empty, the 2.4 μB of the 3d.*
 
+Spinors project on each pseudo-orbital with spin up and with spin down, and on the
+states $|l\,j\,m_j\rangle$ of the orbitals of fully relativistic pseudopotentials, as
+`projwfc.x` does: their channels carry j in the label, `(0, "5D5/2", 2)` and
+`(0, "5D3/2", 2)` of gold. The moments of magnetized spinors on scalar-relativistic
+pseudo-orbitals are vectors, (C, 3); with fully relativistic ones there are none.
+
 | Attribute | Type | Meaning |
 |---|---|---|
-| `channels` | tuple of (int32, str, int32) | the atom, the label of its pseudo-orbital and its l of each channel |
+| `channels` | tuple of (int32, str, int32) | the atom, the label of its pseudo-orbital (of a fully relativistic one with its j, `"5D5/2"`) and its l of each channel |
 | `projected` | (S, C, F) float64 | of `ProjectedDOS`: the density of each channel, per eV |
 | `dos`, `energies`, `fermi`, `mesh` | | of `ProjectedDOS`: as `ElectronicDOS` |
 | `populations` | (C,) float64 | of `OrbitalPopulations`: the electrons of each channel, both spins |
-| `moments` | (C,) float64 or `None` | of `OrbitalPopulations`: with spin the electrons up less down of each channel, μB |
+| `moments` | (C,) or (C, 3) float64 or `None` | of `OrbitalPopulations`: with collinear spin the electrons up less down of each channel; of magnetized spinors on scalar-relativistic pseudo-orbitals the vector of each; μB |
 | `of_atoms()` | (N,) float64 | of `OrbitalPopulations`: the electrons of each atom |
 | `spilling` | float64 | the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in `ProjectedDOS`, of the occupied states in `OrbitalPopulations` |
 
@@ -571,7 +602,9 @@ it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
 converge, on every process of a communicator. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
 `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
-reach 20 kT above the chemical potential after six tries. `magnetization` raises `InvalidParameter` for a field without spin;
+reach 20 kT above the chemical potential after six tries. `magnetization` raises
+`InvalidParameter` for a field without magnetization, a `direction` of collinear spins
+and a `direction` of zero length; `elf` for magnetized spinors, for now;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
 when a band does not converge. `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
@@ -579,7 +612,7 @@ a supercell of the primitive cell and what `band_structure` raises; `spectral` r
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; `planar_average` for an axis that is not one
 of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
-the response does not take yet (noncollinear spins, ultrasoft or PAW pseudopotentials,
+the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge.
 
@@ -593,7 +626,8 @@ $$
 
 where $\varepsilon_{ns}(\mathbf k)$ is the energy of band $n$ of spin $s$ at the wave
 vector $\mathbf k$ of a mesh of $K$, $S$ the number of spins (each state holds two
-electrons without spin), and $\delta$ the Dirac delta function. The linear
+electrons without spin; of spinors one, $2/S$ then 1), and $\delta$ the Dirac delta
+function. The linear
 tetrahedron method divides each cell of the mesh into six tetrahedra around its
 shortest main diagonal and spreads each delta function over the tetrahedra between
 the energies at their corners, interpolated linearly inside
@@ -710,6 +744,16 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   [DFT](../potentials/dft.md#how-the-results-compare-with-quantum-espresso)).
   Through `electronic_structure`, with the grids the calculator chooses, silicon
   agrees to 3e-7 eV and PAW iron to 1e-6 eV.
+- **Spinors.** Gold with spin-orbit coupling (PseudoDojo FR) in a sheared cell, against
+  `pw.x` with `lspinorb` and `calculation = "bands"`: through `electronic_structure` the
+  eigenvalues agree to 1.3e-6 eV; k and −k have the same levels, and the levels come in
+  pairs at every wave vector, the two atoms of one element having an inversion. Iron
+  tilted 40 degrees from z without spin-orbit coupling is the collinear field turned: its
+  bands are those of both spins to 2e-5 eV, and its density of states, populations,
+  magnetization, Bader moments and kinetic energy density are the collinear ones turned
+  onto its axis. Silicon with spin-orbit coupling of a scalar-relativistic
+  pseudopotential gives each band of the field without spin twice, its fields and its
+  unfolded bands.
 - **Densities of states.** `dos.x` of Quantum ESPRESSO with
   `bz_sum = "tetrahedra_lin"` and with `bz_sum = "smearing"`, on the energies of
   its own `calculation = "nscf"` on a mesh through Γ, every wave vector without
@@ -718,7 +762,9 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   and iron with spin (5 × 5 × 5).
 - **Projections.** `projwfc.x` after `pw.x` on the same k-points: the Löwdin charges
   of each atom by l and the spilling of silicon, and of PAW iron with spin its charges
-  and polarizations by l, to the four digits it prints; the density of states of a
+  and polarizations by l, to the four digits it prints, and likewise of spinors: the
+  charges by l of gold with spin-orbit coupling, on its states of l and j, and the
+  charges and polarization along z of the tilted iron; the density of states of a
   p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
   of the field changes the projected densities of wurtzite SiC, whose operations move
   its atoms, by less than 2e-5 against every k-point of the mesh solved.

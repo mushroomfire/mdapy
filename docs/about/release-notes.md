@@ -2,6 +2,9 @@
 
 ## 2.3.0 (not released)
 
+- `DFT` takes norm-conserving and ultrasoft or PAW pseudopotentials together in one cell,
+  in any order of the atoms: silicon of PseudoDojo with carbon of pslibrary agrees with
+  `pw.x` in the energy, the forces and the stress either way.
 - `DFT` with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
   of the projectors in four sets (the charge and the three components of the
   magnetization), each augmented, the strengths of each spinor block from V and **B** over

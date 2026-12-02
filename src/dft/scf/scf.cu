@@ -428,7 +428,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the bare D for each atom
     std::vector<SpeciesAugmentation> augmented = input.augmentation;
     augmented.resize(input.species.size());
-    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels);
+    // becsum holds the pairs of every atom, those of norm-conserving ones too:
+    // where those of each atom start
+    std::vector<std::size_t> atom_starts;
+    std::size_t becsum_size = 0;
+    for (const Atom& atom : input.atoms) {
+        const int w = width_of(input.species[static_cast<std::size_t>(atom.species)]);
+        atom_starts.push_back(becsum_size);
+        becsum_size += static_cast<std::size_t>(w) * (w + 1) / 2;
+    }
+    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels, atom_starts, becsum_size);
     const bool ultrasoft = aug.any();
     // DFT+U: the block of the pseudo-orbital of each Hubbard atom, where it
     // starts among the projector functions of the atom, its l and U

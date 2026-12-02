@@ -253,3 +253,42 @@ def test_the_free_energy_of_an_insulator():
     values = np.array([[-1.0, -0.5, 0.4], [-0.9, -0.4, 0.5]])
     f = kref.free_energy(values, np.array([1.0, 3.0]), 4.0, "gaussian", 1e-3)
     assert f == pytest.approx(2 * (0.25 * (-1.5) + 0.75 * (-1.3)), abs=1e-12)
+
+
+@pytest.mark.parametrize("n", [1, 2, 5, 37, 200])
+def test_the_lowest_eigenvalues_on_the_gpu(n):
+    """Householder's tridiagonal form and bisection give numpy's eigenvalues:
+    random Hermitian, real symmetric, diagonal (no reflection) and degenerate
+    matrices."""
+    rng = np.random.default_rng(n)
+    x = rng.normal(size=(4, n, n)) + 1j * rng.normal(size=(4, n, n))
+    matrices = [x[0] + x[0].conj().T, (x[1] + x[1].conj().T).real.astype(complex),
+                np.diag(rng.normal(size=n)).astype(complex)]  # fmt: skip
+    q, _ = np.linalg.qr(x[2])  # three values, each repeated
+    matrices.append(q @ np.diag(np.repeat([-1.0, 0.5, 2.0], n)[:n]) @ q.conj().T)
+    a = np.ascontiguousarray(np.array(matrices))
+    lowest = max(1, n // 2)
+    values = _dft.Reduced.lowest(a, lowest)
+    expected = np.linalg.eigvalsh(a)[:, :lowest]
+    np.testing.assert_allclose(
+        values, expected, atol=1e-11 * np.abs(expected).max() + 1e-14
+    )
+    np.testing.assert_allclose(
+        _dft.Reduced.lowest(a, n),
+        np.linalg.eigvalsh(a),
+        atol=1e-11 * np.abs(expected).max() + 1e-12,
+    )
+
+
+def test_the_eigenvalues_of_the_model_on_the_gpu():
+    h, _ = fixed()
+    reduced = _dft.Reduced(h, orthonormal(len(h.miller), 30))
+    matrices, _ = reduced.matrices(KPOINTS, rank=20)
+    values = reduced.eigenvalues(KPOINTS, 8, rank=20)
+    np.testing.assert_allclose(values, np.linalg.eigvalsh(matrices)[:, :8], atol=1e-11)
+    with pytest.raises(ValueError, match="from 1 to rank"):
+        reduced.eigenvalues(KPOINTS, 21, rank=20)
+    with pytest.raises(ValueError, match="1 to 1024"):
+        _dft.Reduced.lowest(np.zeros((1, 1025, 1025), dtype=complex), 1)
+    with pytest.raises(ValueError, match="from 1 to n"):
+        _dft.Reduced.lowest(np.zeros((1, 3, 3), dtype=complex), 4)

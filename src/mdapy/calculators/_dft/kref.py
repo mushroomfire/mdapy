@@ -163,21 +163,12 @@ def basis(vectors, rank: int) -> tuple[np.ndarray, np.ndarray]:
     return np.ascontiguousarray(u[:, :rank].T), s
 
 
-def eigenvalues(
-    reduced, kpoints: np.ndarray, bands: int, rank: int = 0, chunk: int = 256
-) -> np.ndarray:
+def eigenvalues(reduced, kpoints: np.ndarray, bands: int, rank: int = 0) -> np.ndarray:
     """The lowest bands (K, bands) of the reduced Hamiltonian at each k-point,
-    in chunks of k-points (threads of Python over the small problems were
-    slower than LAPACK's own on the stack)."""
-    out = np.empty((len(kpoints), bands))
-    for first in range(0, len(kpoints), chunk):
-        matrices, overlaps = reduced.matrices(
-            np.ascontiguousarray(kpoints[first : first + chunk]), rank
-        )
-        if overlaps is not None:
-            raise ValueError("an overlap: a generalized problem, not yet")
-        out[first : first + len(matrices)] = np.linalg.eigvalsh(matrices)[:, :bands]
-    return out
+    solved on the GPU."""
+    return np.asarray(
+        reduced.eigenvalues(np.ascontiguousarray(kpoints, dtype=float), bands, rank)
+    )
 
 
 def free_energy(

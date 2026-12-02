@@ -32,6 +32,7 @@
 #include "dft/core/device.h"
 #include "dft/fft/fft.h"
 #include "dft/hamiltonian/hamiltonian.h"
+#include "dft/reduced/lowest.h"
 #include "dft/reduced/reduced.h"
 #include "dft/lapack/lapack.h"
 #include "dft/lattice/lattice.h"
@@ -729,7 +730,35 @@ NB_MODULE(_dft, m) {
                 r.matrices(ks, hp, sp, kept);
                 return nb::make_tuple(h, s);
             },
-            nb::arg("kpoints"), nb::arg("rank") = 0);
+            nb::arg("kpoints"), nb::arg("rank") = 0)
+        .def(
+            "eigenvalues",
+            [](mdapy::dft::Reduced& r, nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu> k,
+               int bands, int rank) {
+                if (k.shape(1) != 3) throw std::invalid_argument("kpoints is (count, 3)");
+                std::vector<Vec3> ks(k.shape(0));
+                for (std::size_t i = 0; i < ks.size(); ++i) ks[i] = Vec3{k(i, 0), k(i, 1), k(i, 2)};
+                double* out = nullptr;
+                auto values = new_array<double>({ks.size(), static_cast<std::size_t>(bands)}, out);
+                r.eigenvalues(ks, bands, out, rank);
+                return values;
+            },
+            nb::arg("kpoints"), nb::arg("bands"), nb::arg("rank") = 0)
+        .def_static(
+            "lowest",
+            [](nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> a, int lowest) {
+                const std::size_t count = a.shape(0), n = a.shape(1);
+                if (a.shape(2) != n) throw std::invalid_argument("matrices are (count, n, n)");
+                DeviceArray<Complex> d;
+                d.upload(as_device(a.data()), a.size());
+                DeviceArray<double> v(count * static_cast<std::size_t>(lowest));
+                mdapy::dft::lowest_eigenvalues(count, static_cast<int>(n), d.data(), lowest, v.data());
+                double* out = nullptr;
+                auto values = new_array<double>({count, static_cast<std::size_t>(lowest)}, out);
+                v.download(out, v.size());
+                return values;
+            },
+            nb::arg("matrices"), nb::arg("lowest"));
 
     nb::class_<mdapy::dft::Hamiltonian>(m, "Hamiltonian")
         .def("__init__",

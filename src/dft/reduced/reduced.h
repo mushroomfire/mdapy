@@ -41,13 +41,22 @@ public:
     // may be null); the matrices of the first `rank` functions alone when
     // rank (<= r) is given, (count, rank, rank).
     void matrices(const std::vector<Vec3>& kpoints, std::complex<double>* h, std::complex<double>* s, int rank = 0);
+    // The lowest `bands` eigenvalues of H_B(k) at each k into values (count,
+    // bands) on the host, solved on the GPU (dft/reduced/lowest.h); of the
+    // first `rank` functions when given. Not with an overlap yet.
+    void eigenvalues(const std::vector<Vec3>& kpoints, int bands, double* values, int rank = 0);
 
 private:
+    // the matrices of batches of the k-points: downloaded into h (and s), or
+    // their lowest eigenvalues into values
+    void run(const std::vector<Vec3>& kpoints, int rank, std::complex<double>* h, std::complex<double>* s, int bands,
+             double* values);
     Hamiltonian& h_;
     int r_;
     std::size_t n_;
     Blas blas_;
     DeviceArray<Complex> basis_, a0_, a1_, work_, beta_, p_, dp_, m_, out_;
+    DeviceArray<double> values_;
     std::array<std::array<double, 3>, 3> b_{};  // the reciprocal vectors (rows), 1/bohr
 };
 

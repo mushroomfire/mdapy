@@ -22,6 +22,7 @@
 #include <stdexcept>
 
 #include "dft/core/device.h"
+#include "dft/core/profile.h"
 #include "dft/response/dielectric.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
@@ -117,6 +118,31 @@ struct Clock {
         return seconds;
     }
 };
+
+// splitmix64: a counter to 64 random bits
+__device__ unsigned long long mix64(unsigned long long z) {
+    z += 0x9e3779b97f4a7c15ULL;
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+}
+
+// random bands decaying as 1 / (1 + |k+G|^2 / 2), real at Gamma (Im c_0 =
+// 0), on the device: of each band its rows [first, first + rows) of the n
+// plane waves, each value a function of the seed, the band and the plane
+// wave alone, so that every process of a band group draws its own rows of
+// the same bands; psi (rows, bands)
+__global__ void random_bands_kernel(std::size_t rows, std::size_t n, std::size_t first, int bands,
+                                    unsigned long long seed, bool gamma, const double* kinetic, Complex* psi) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(bands)) return;
+    const std::size_t b = i / rows, g = first + i % rows;
+    const unsigned long long key = mix64(seed ^ mix64(b * n + g));
+    const double scale = 1.0 / (1.0 + kinetic[g]), to = 2.0 / 9007199254740992.0;  // 53 bits to [-1, 1)
+    const double re = static_cast<double>(mix64(2 * key) >> 11) * to - 1.0;
+    const double im = static_cast<double>(mix64(2 * key + 1) >> 11) * to - 1.0;
+    psi[i] = make_cuDoubleComplex(scale * re, gamma && g == 0 ? 0.0 : scale * im);
+}
 
 // random bands decaying as 1 / (1 + |k+G|^2 / 2); real at Gamma, Im c_0 = 0
 std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands, unsigned long long seed,
@@ -663,12 +689,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             continue;
         }
+        if (!nc) {
+            // drawn on the device, the rows of this process alone
+            MDAPY_SPAN("random_bands");
+            const std::size_t n = h.plane_waves(), first = group.shared() ? group.first(n) : 0,
+                              rows = group.shared() ? group.rows(n) : n;
+            for (std::size_t s = 0; s < spins; ++s) {
+                if (!mine(s, k)) continue;
+                psi[s * nk + k].resize(rows * bands);
+                random_bands_kernel<<<blocks(rows * bands), kThreads>>>(rows, n, first, nb, options.seed * 1000003ULL + k,
+                                                                        input.gamma, h.kinetic().data(),
+                                                                        psi[s * nk + k].data());
+                check_cuda(cudaGetLastError(), "the first random bands");
+            }
+            continue;
+        }
         // of spinors, random functions each up and down along the axis of
         // the first moments: no magnetization across it to begin with
-        const auto start =
-            nc ? spinors(random_bands(h.sphere().kinetic, (nb + 1) / 2, options.seed * 1000003ULL + k, false),
-                         h.plane_waves(), (nb + 1) / 2, nb, input.band_axis)
-               : random_bands(h.sphere().kinetic, nb, options.seed * 1000003ULL + k, input.gamma);
+        const auto start = spinors(random_bands(h.sphere().kinetic, (nb + 1) / 2, options.seed * 1000003ULL + k, false),
+                                   h.plane_waves(), (nb + 1) / 2, nb, input.band_axis);
         for (std::size_t s = 0; s < spins; ++s) {
             if (!mine(s, k)) continue;
             if (group.shared()) {

@@ -103,7 +103,7 @@ with plot.style():
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the crystal, periodic along a, b and c, with an `element` column; best its [primitive cell](phonons.md) |
-| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, they share the wave vectors ([below](#results)) |
+| `calculator` | `DFT` | | the [DFT](../potentials/dft.md) whose self-consistent field gives the density; with a communicator of several processes, they share the wave vectors ([below](#results)) |
 
 The self-consistent field runs on the mesh of k-points of the calculator, with its
 smearing, symmetry and every other setting, as `DFT.compute` runs it. Its density
@@ -639,7 +639,7 @@ bands = structure.band_structure("auto")  # the same on every process
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` for a calculator that is not
-`DFT`, a `DFT` with DFT+U, and what
+`DFT`, and what
 `DFT.compute` raises for the system; `CalculationFailed` when the self-consistent
 field does not converge. `energies`, `band_structure` and `dos` raise
 `InvalidParameter` for `bands` that is not positive, `energies` for wave vectors
@@ -662,7 +662,7 @@ the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge. `mesh_error` raises `InvalidParameter` for a
 `fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
-PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.
+PAW datasets of some species only, r2SCAN, HSE06, DFT+U and the dipole correction.
 
 ## Definition
 

@@ -536,8 +536,11 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   filled first, and are mixed with the density; the forces and the stress
   include them. U belongs to its projectors: values fitted with those of
   other codes, such as the spheres of VASP's PAW or the orthogonalized
-  orbitals of Quantum ESPRESSO's linear response, do not carry over.
-  Norm-conserving pseudopotentials only, for now.
+  orbitals of Quantum ESPRESSO's linear response, do not carry over. With
+  ultrasoft and PAW pseudopotentials the projectors are S φ, the
+  pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
+  stress then include the change of S φ with the projectors of the atoms
+  around.
 - **The self-consistent field:** the bands by block Davidson, from the
   pseudo-orbitals of the free atoms at the start, the density mixed
   by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
@@ -577,7 +580,7 @@ mesh that is not positive, an unknown smearing, or a folder that does not
 exist. `compute` raises `InvalidParameter` for a box that is not periodic
 along a, b and c, an element without a pseudopotential, or a moment for each
 atom of the wrong number; `ValueError` for a Hubbard orbital that is not in
-the file or a Hubbard element with an ultrasoft or PAW pseudopotential; `MissingProperty` without an `element` column;
+the file; `MissingProperty` without an `element` column;
 and [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
 when the self-consistent field does not converge, with its last energies.
 
@@ -1026,7 +1029,14 @@ per atom (NiO once the rounded constant is allowed for), in the Hubbard energy
 to the 8 digits Quantum ESPRESSO prints, in the traces of the occupations to
 1e-5, in the forces to 1e-6 hartree/bohr, in the stress to 0.003 kbar, in the
 occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
-Bohr magneton.
+Bohr magneton. With ultrasoft and PAW pseudopotentials, two displaced atoms of copper
+(PAW of pslibrary, U = 4 eV) and nickel with spin (the semicore ultrasoft dataset of
+pslibrary) agree with `pw.x` in the forces to 4e-7 hartree/bohr, in the stress to 1e-7
+hartree/bohr³ and in the occupied eigenvalues to 2e-6 hartree, and the change of the
+forces and of the stress that U makes agrees with differences of the energy to 3e-6; the
+Hubbard energy differs by 1e-5 hartree (1.5e-5 for nickel) and the traces of the
+occupations by 1e-4, where the same fields without U agree to 1e-8, a difference of the
+projectors S φ not yet found.
 
 With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
 of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule

@@ -267,6 +267,12 @@ public:
     void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
+    // DFT+U with an overlap: the projector columns (of every atom, in order)
+    // that hold Hubbard orbitals phi. Each k-point then holds S phi there, as
+    // Quantum ESPRESSO's atomic projectors, so that H, S and the occupations
+    // take them as they are, and the forces and the strain derivative add the
+    // change of S phi through the projectors of the other atoms.
+    void set_hubbard_columns(const std::vector<int>& columns, const std::vector<int>& atoms);
     // becsum (packed pairs a <= b of each atom, on the host) += sum_n w_n
     // Re conj(<beta_a|psi_n>) <beta_b|psi_n>, twice off the diagonal
     void add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum);
@@ -376,6 +382,21 @@ private:
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma
     bool has_overlap_ = false;
+    // DFT+U with an overlap: the columns of the Hubbard orbitals, the atom of
+    // each; at the k-point, the orbitals phi themselves (rows held, columns)
+    // and q <beta|phi> (projectors, columns), real at Gamma
+    std::vector<int> hubbard_columns_, hubbard_atoms_;
+    DeviceArray<int> hubbard_columns_device_;
+    DeviceArray<Complex> hubbard_phi_, hubbard_qc_;
+    DeviceArray<double> hubbard_qc_real_;
+    bool hubbard_overlap() const noexcept { return has_overlap_ && !hubbard_columns_.empty(); }
+    // phi of the k-point into hubbard_phi_ and S phi into its columns of beta_
+    void make_hubbard_overlap();
+    // the terms of the forces (atoms, 3) that the change of S phi adds, of the
+    // projections p and D p of the bands (real at Gamma); those of the strain
+    // derivative are in strain_derivative
+    void hubbard_forces(const Complex* psi, int count, const double* weights, const void* p, const void* dp,
+                        std::vector<double>& forces);
     bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes

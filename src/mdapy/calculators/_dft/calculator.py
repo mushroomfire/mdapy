@@ -177,8 +177,8 @@ class DFT(Calculator):
         Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, neither
         orthogonalized nor normalized). U belongs to its projectors: values
         fitted with those of other codes, such as the spheres of VASP's PAW,
-        do not carry over. Norm-conserving pseudopotentials only. Default
-        none.
+        do not carry over. With ultrasoft and PAW pseudopotentials the
+        projectors are S phi, as Quantum ESPRESSO's. Default none.
     spin_orbit : bool, optional
         Spin-orbit coupling: the bands are spinors and the projectors of the
         fully relativistic pseudopotentials act through the states of total
@@ -1174,9 +1174,12 @@ class DFT(Calculator):
             "spin_orbit": self.spin_orbit,
             "density": r["density"],
             "kinetic_density": r.get("kinetic_density"),
+            # the occupations of the projectors of PAW and DFT+U, whose
+            # strengths a pass at this density takes from them
             "becsum": r.get("becsum")
-            if any(pp.paw is not None for pp in pseudos)
+            if any(pp.paw is not None for pp in pseudos) or options.get("hubbard")
             else None,
+            "hubbard": options.get("hubbard"),
             "grid": tuple(r["grid"]),
             "smooth_grid": tuple(r["smooth_grid"]),
             "density_cutoff": ecutrho / HARTREE,
@@ -1403,14 +1406,7 @@ class DFT(Calculator):
             and ``occupations`` of the field, and ``symmetric`` (bool),
             whether the field used operations of the crystal besides the
             identity.
-
-        Raises
-        ------
-        InvalidParameter
-            With DFT+U.
         """
-        if self.hubbard:
-            raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")
         self.__kinetic = True
         try:
             self.compute(system)
@@ -1529,7 +1525,7 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For spinors, ultrasoft pseudopotentials or PAW datasets of some
-            species only, r2SCAN, HSE06, the dipole correction or a fold below
+            species only, r2SCAN, HSE06, DFT+U, the dipole correction or a fold below
             2.
         """
         from mdapy.calculators._dft import kref, scf
@@ -1546,6 +1542,8 @@ class DFT(Calculator):
             raise InvalidParameter(f"the error of the mesh takes no {functional} yet")
         if ground["dipole"] is not None:
             raise InvalidParameter("the error of the mesh takes no dipole correction")
+        if ground.get("hubbard"):
+            raise InvalidParameter("the error of the mesh takes no DFT+U yet")
         if isinstance(fold, bool) or not isinstance(fold, int | np.integer) or fold < 2:
             raise InvalidParameter(
                 f"fold must be an integer of 2 or more, not {fold!r}"
@@ -1786,6 +1784,7 @@ class DFT(Calculator):
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
                 start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                 first_held=count, state=state, dipole=ground["dipole"],
+                hubbard=ground.get("hubbard"),
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 failure = (

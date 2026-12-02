@@ -178,6 +178,25 @@ def _hubbard_start(kinds, angular, hubbard_of, electrons, spins, magmoms):
     return becsum
 
 
+def _with_projector_pairs(full, pairs, kinds, angular, hubbard_of):
+    """full (spins, pairs of every function) with the pairs (spins, pairs of
+    the projectors alone) of each atom after the rows of its Hubbard orbital,
+    which comes first."""
+    out = np.array(full, dtype=float)
+    rows, _ = _hubbard_blocks(kinds, angular, hubbard_of)
+    at = 0
+    for s, (start, width, first, ell) in zip(kinds, rows):
+        m = 2 * ell + 1 if first == 0 else 0
+        k = width - m
+        count = k * (k + 1) // 2
+        tail = start + m * width - m * (m - 1) // 2
+        out[:, tail : tail + count] = pairs[:, at : at + count]
+        at += count
+    if at != pairs.shape[1]:
+        raise ValueError("the occupations of the projectors of each atom")
+    return out
+
+
 def _hubbard_occupations(becsum, kinds, angular, hubbard_of, spins):
     """n (spins, 2l + 1, 2l + 1) of each Hubbard atom, a spin channel each."""
     rows, _ = _hubbard_blocks(kinds, angular, hubbard_of)
@@ -612,15 +631,12 @@ def run(
     hubbard_of = hubbard_electrons = None
     if hubbard:
         # the pseudo-orbital of each Hubbard species as one more projector
-        # function of D = 0, whose strengths the field fills with v = U (1/2 - n)
+        # function of D = 0, the first, whose strengths the field fills with
+        # v = U (1/2 - n); with an overlap the GPU holds S phi in its place
         hubbard_of = [(-1, 0.0)] * len(pseudos)
         hubbard_electrons = [0.0] * len(pseudos)
         for s, (label, u) in hubbard.items():
             pp = pseudos[s]
-            if pp.ultrasoft:
-                raise ValueError(
-                    "DFT+U takes norm-conserving pseudopotentials only, for now"
-                )
             found = [
                 i
                 for i, o in enumerate(pp.orbitals)
@@ -630,12 +646,12 @@ def run(
                 labels = [o.label for o in pp.orbitals]
                 raise ValueError(f"no single pseudo-orbital {label} among {labels}")
             table = radial.orbital_table(pp, qmax, volume)[found[0]]
-            tables[s] = np.ascontiguousarray(np.vstack([tables[s], table]))
-            angular[s] = angular[s] + [pp.orbitals[found[0]].angular]
+            tables[s] = np.ascontiguousarray(np.vstack([table, tables[s]]))
+            angular[s] = [pp.orbitals[found[0]].angular] + angular[s]
             grown = np.zeros((len(angular[s]), len(angular[s])))
-            grown[:-1, :-1] = dij[s]
+            grown[1:, 1:] = dij[s]
             dij[s] = grown
-            hubbard_of[s] = (len(angular[s]) - 1, float(u))
+            hubbard_of[s] = (0, float(u))
             hubbard_electrons[s] = float(pp.orbitals[found[0]].occupation)
     charges = np.array([pseudos[s].valence for s in kinds])
     dipole_arguments = {}
@@ -732,13 +748,14 @@ def run(
             pseudos, kinds, paw_atoms, spins, magmoms, name, onecenter
         )
     if hubbard_of is not None:
-        if paw_atoms:
-            raise ValueError(
-                "DFT+U takes norm-conserving pseudopotentials only, for now"
-            )
-        becsum = _hubbard_start(
+        first_occupations = _hubbard_start(
             kinds, angular, hubbard_of, hubbard_electrons, spins, magmoms
         )
+        if becsum is not None:  # those of PAW after the rows of each orbital
+            first_occupations = _with_projector_pairs(
+                first_occupations, becsum, kinds, angular, hubbard_of
+            )
+        becsum = first_occupations
     if start_becsum is not None:
         start_becsum = np.asarray(start_becsum, dtype=float)
         if becsum is None or start_becsum.shape != becsum.shape:

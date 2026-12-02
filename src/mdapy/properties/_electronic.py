@@ -1083,7 +1083,7 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
-            datasets of some species only, r2SCAN, HSE06 or the dipole
+            datasets of some species only, r2SCAN, HSE06, DFT+U or the dipole
             correction.
         """
         r = self.__calculator._mesh_error(self.__fixed, fold)
@@ -1714,7 +1714,7 @@ def electronic_structure(system: System, calculator: Calculator) -> ElectronicSt
     Raises
     ------
     InvalidParameter
-        For another calculator, a ``DFT`` with DFT+U or with a communicator
+        For another calculator, a ``DFT`` with a communicator
         of several processes, or a system it does not take.
     CalculationFailed
         If the self-consistent field does not converge.

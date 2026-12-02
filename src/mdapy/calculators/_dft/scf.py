@@ -271,6 +271,7 @@ def run(
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
+    exchange_mesh=None,
     first_held: int = 0,
     preconditioner: str = "kerker",
     kpoints=None,
@@ -422,8 +423,10 @@ def run(
     noncollinear spins the targets, multipliers, moments and fields are
     vectors (N, 3), the fields added to the magnetic potential B. With
     functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
-    whole mesh of kgrid and offset without symmetry (the exchange of each
-    k-point with every other at k - k' + G), with spin or without: a field of
+    mesh of kgrid and offset, the exchange of each k-point with every other of
+    the whole mesh at k - k' + G (with symmetry on the irreducible k-points,
+    the bands of the others their images, exchange_mesh, _exchange_mesh), with
+    spin or without: a field of
     PBE first, then a field from its
     bands (exchange_occupations, their occupations, and a state) whose exact
     exchange is made again from the bands of each step (exchange_each_step;
@@ -787,6 +790,7 @@ def run(
         if exchange_occupations is None
         else np.ascontiguousarray(exchange_occupations, dtype=float),
         exchange_each_step=bool(exchange_each_step),
+        exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
         spin_orbit=[spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
@@ -882,6 +886,48 @@ def run(
 _HYBRID_STEPS = 100
 
 
+def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
+    """Of a hybrid on the mesh full (K, 3) with the symmetry of the crystal:
+    of each wave vector q the irreducible k-point k it is made from (owner,
+    its index among them), the operation x -> R x + t and the sign s with q =
+    s R^T k + G0 (rotation (K, 9), translation (K, 3), sign (K,), shift G0
+    (K, 3)), and owner_index, the index in full of the first of its star;
+    None without symmetry."""
+    wanted = (
+        symmetries.available()
+        if arguments["symmetry"] is None
+        else bool(arguments["symmetry"])
+    )
+    if not wanted or arguments["basis_cell"] is not None:
+        return None
+    magmoms = arguments["magmoms"]
+    ops = symmetries.operations(
+        np.asarray(arguments["cell"], dtype=float),
+        np.asarray(arguments["positions"], dtype=float),
+        np.asarray(arguments["kinds"]),
+        None if magmoms is None else np.asarray(magmoms, dtype=float),
+    )
+    if len(ops) == 1:
+        return None
+    owner, operation, signs = symmetries.star_operations(full, ops.rotations, True)
+    first = np.unique(owner)
+    k = full[owner]
+    rotations = ops.rotations[operation]
+    image = signs[:, None] * np.einsum("qji,qj->qi", rotations, k)  # s R^T k
+    shift = np.round(full - image).astype(np.int32)
+    if np.abs(full - image - shift).max() > 1e-8:
+        raise ValueError("a wave vector of the mesh is not the image of its first")
+    return {
+        "kpoints": np.ascontiguousarray(full),
+        "owner": np.searchsorted(first, owner).astype(np.int32),
+        "sign": signs.astype(np.int32),
+        "rotation": np.ascontiguousarray(rotations.reshape(-1, 9), dtype=np.int32),
+        "translation": np.ascontiguousarray(ops.translations[operation]),
+        "shift": np.ascontiguousarray(shift),
+        "owner_index": owner,
+    }
+
+
 def _hybrid(arguments: dict) -> dict:
     """The loop of HSE06 (see run): PBE, then a field of the exact exchange
     made again at every step from its bands; should it not converge, PBE again
@@ -894,13 +940,25 @@ def _hybrid(arguments: dict) -> dict:
         and tuple(arguments["kgrid"]) != (1, 1, 1)
     ):
         # the exchange sums over every k' of the zone: the whole mesh, for
-        # the field of PBE as for that of HSE06, its bands the start of the other
+        # the field of PBE as for that of HSE06, its bands the start of the
+        # other; with symmetry the irreducible k-points and the images of
+        # their bands at the others
         full, weights = loader.module().monkhorst_pack(
             list(arguments["kgrid"]), list(arguments["offset"]), False
         )
-        arguments["kpoints"] = np.asarray(full, dtype=float)
-        arguments["weights"] = np.asarray(weights, dtype=float)
-        arguments["symmetry"] = False
+        full = np.asarray(full, dtype=float)
+        mesh = _exchange_mesh(arguments, full)
+        if mesh is None:
+            arguments["kpoints"] = full
+            arguments["weights"] = np.asarray(weights, dtype=float)
+            arguments["symmetry"] = False
+        else:
+            first = np.unique(mesh["owner_index"])
+            arguments["kpoints"] = np.ascontiguousarray(full[first])
+            arguments["weights"] = np.bincount(mesh["owner"]) / len(full)
+            arguments["exchange_mesh"] = {
+                k: v for k, v in mesh.items() if k != "owner_index"
+            }
     if arguments["state"] is None:
         arguments["state"] = loader.module().State()
 

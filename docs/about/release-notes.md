@@ -25,6 +25,12 @@
   and its forces to 6e-9 hartree/bohr, its moments held at 120° where the field without
   symmetry stops 5e-5° off; the densities of states and populations of the electronic
   structure to 4e-8.
+- `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
+  self-consistent field from its mesh of wave vectors, the band free energy at its
+  potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of
+  the bands of a coarse mesh on one set of plane waves, solved on the GPU; with the
+  uncertainty of the model. Norm-conserving, ultrasoft and PAW pseudopotentials, with or
+  without collinear spin, for now.
 - `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
   the energies, band structures, densities of states, electrons at a temperature,
   projections, populations, unfolded bands, density, `magnetization(direction)` (of

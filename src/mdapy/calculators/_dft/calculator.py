@@ -1137,6 +1137,8 @@ class DFT(Calculator):
             # their bands (spins, k-points, bands), for the populations
             "kpoints": np.asarray(r["kpoints"], dtype=float),
             "weights": np.asarray(r["weights"], dtype=float),
+            # the mesh of the field (counts along the reciprocal vectors)
+            "mesh": np.asarray(mesh, dtype=np.int32),
             "occupations": np.asarray(r["occupations"], dtype=float).reshape(
                 2 if int(r["spins"]) == 2 else 1, len(r["kpoints"]), -1
             ),
@@ -1366,6 +1368,127 @@ class DFT(Calculator):
         finally:
             self.__kinetic = False
         return dict(self.__fixed)
+
+    def _mesh_error(self, ground: dict[str, Any], fold: int) -> dict[str, Any]:
+        """The error of the band free energy of the field from its mesh of
+        k-points, by the reduced Hamiltonian of a fixed set of plane waves
+        (``kref``).
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        fold : int32
+            How much denser along each reciprocal vector the mesh compared is.
+
+        Returns
+        -------
+        dict
+            ``corrections`` (2,) float64 eV per atom, F(fold D) - F(D) of the
+            model at ``ranks`` (2,) int32, and the ``mesh`` and the ``denser``
+            one (3,) int32.
+
+        Raises
+        ------
+        InvalidParameter
+            For spinors, ultrasoft pseudopotentials or PAW datasets of some
+            species only, r2SCAN, HSE06, the dipole correction or a fold below
+            2.
+        """
+        from mdapy.calculators._dft import kref, scf
+
+        if ground["spins"] == 4:
+            raise InvalidParameter("the error of the mesh takes no spinors yet")
+        ultrasoft = [pp.ultrasoft for pp in ground["pseudos"]]
+        if any(ultrasoft) and not all(ultrasoft):
+            raise InvalidParameter(
+                "the error of the mesh takes ultrasoft or PAW pseudopotentials for every species or none"
+            )
+        functional = self.functional or scf.functional_of(ground["pseudos"])
+        if functional in ("r2scan", "hse"):
+            raise InvalidParameter(f"the error of the mesh takes no {functional} yet")
+        if ground["dipole"] is not None:
+            raise InvalidParameter("the error of the mesh takes no dipole correction")
+        if isinstance(fold, bool) or not isinstance(fold, int | np.integer) or fold < 2:
+            raise InvalidParameter(
+                f"fold must be an integer of 2 or more, not {fold!r}"
+            )
+        _dft = loader.module()
+        self.__select_device()
+        cell = np.asarray(ground["cell"], dtype=float)
+        reciprocal = 2 * math.pi * np.linalg.inv(cell).T
+        mesh = np.asarray(ground["mesh"], dtype=int)
+        denser = mesh * fold
+        k_d, w_d = (
+            np.asarray(x)
+            for x in _dft.monkhorst_pack(mesh.tolist(), [0.0, 0.0, 0.0], True)
+        )
+        k_m, w_m = (
+            np.asarray(x)
+            for x in _dft.monkhorst_pack(denser.tolist(), [0.0, 0.0, 0.0], True)
+        )
+        # the basis: the bands of a closed mesh of about 0.3 1/Å, both images of
+        # the faces of the zone
+        lengths = np.linalg.norm(reciprocal, axis=1) / BOHR
+        counts = [max(2, 2 * math.ceil(x / 0.6)) for x in lengths]
+        coarse = (
+            np.array(list(np.ndindex(*(c + 1 for c in counts))), dtype=float) / counts
+            - 0.5
+        )
+        everything = np.vstack([coarse, k_d, k_m])
+        k_max = float(np.linalg.norm(everything @ reciprocal, axis=1).max()) + 1e-9
+        spins = 2 if ground["spins"] == 2 else 1
+        cutoff = self.encut / HARTREE
+        bands = int(ground["bands"])
+        hamiltonians = [
+            kref.hamiltonian(cell, ground["positions"], ground["kinds"], ground["pseudos"], ground["density"],
+                             tuple(ground["grid"]), cutoff, ground["density_cutoff"], functional, k_max,
+                             kernels=self.kernels, spin=s, smooth_grid=tuple(ground["smooth_grid"]),
+                             becsum=ground["becsum"])
+            for s in range(spins)
+        ]  # fmt: skip
+        vectors = []
+        for h in hamiltonians:
+            _, v = kref.snapshots(
+                h, coarse, bands, tolerance=_BAND_TOLERANCE, seed=self.seed
+            )
+            vectors += list(v)
+        count = sum(len(v) for v in vectors)
+        largest = min(1024, count, len(hamiltonians[0].miller))
+        basis, singular = kref.basis(vectors, largest)
+        # the larger rank where the singular values fall below 3e-4 of the
+        # first (aluminium: 1e-3 left 0.04 meV/atom of a correction of 10, 3e-4
+        # 0.01)
+        below = np.nonzero(singular < 3e-4 * singular[0])[0]
+        high = int(below[0]) if len(below) else largest
+        # and twenty functions a band at least (iron of four bands of d at 4 x 4 x 4:
+        # 147 functions left a change of 18 % between the ranks)
+        high = min(largest, max(high, 20 * bands))
+        low = max(bands, int(round(0.75 * high)))
+        reduced = [_dft.Reduced(h, basis) for h in hamiltonians]
+        electrons = float(sum(ground["pseudos"][k].valence for k in ground["kinds"]))
+        sigma = self.sigma / HARTREE if self.smearing != "fixed" else 0.0
+        corrections = []
+        for rank in (low, high):
+            free = []
+            for k, w in ((k_d, w_d), (k_m, w_m)):
+                values = np.array(
+                    [kref.eigenvalues(r, k, bands, rank=rank) for r in reduced]
+                )
+                free.append(
+                    kref.free_energy(
+                        values if spins == 2 else values[0],
+                        w,
+                        electrons,
+                        self.smearing,
+                        sigma,
+                    )
+                )
+            corrections.append((free[1] - free[0]) * HARTREE / len(ground["kinds"]))
+        return {
+            "corrections": np.array(corrections), "ranks": np.array([low, high], dtype=np.int32),
+            "mesh": mesh.astype(np.int32), "denser": denser.astype(np.int32),
+        }  # fmt: skip
 
     def _dielectric(
         self, ground: dict[str, Any], counts: np.ndarray

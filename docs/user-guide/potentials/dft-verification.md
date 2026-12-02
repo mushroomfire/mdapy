@@ -42,6 +42,52 @@ k-points and FFT grids, for norm-conserving, ultrasoft and PAW pseudopotentials,
 and without spin, with and without symmetry. The tests run `pw.x` each time; the
 numbers are on the page of the [DFT](dft.md#how-the-results-compare-with-quantum-espresso).
 
+### The response to a field and HSE06
+
+`benchmarks/dft_features.py` runs the newer parts of the DFT and Quantum ESPRESSO 7.6 on
+the same input: PseudoDojo 0.4 PBE standard at the cutoffs of its normal hints, every
+k-point of each mesh given to both codes, without symmetry.
+
+The high-frequency dielectric tensor and the Born effective charges, against `ph.x`
+(`epsil`) on a 6 × 6 × 6 mesh shifted off Γ (at k + G = 0 `ph.x` takes the radial
+derivative of each projector as zero; see the
+[electronic structure](../properties/electronic-structure.md#how-the-results-compare-with-quantum-espresso)):
+
+| Crystal | ε∞ (average of the diagonal) | largest difference of ε∞ | Z* of the first atom | largest difference of Z* |
+|---|---:|---:|---:|---:|
+| Si | 12.994316 | 4.6e-06 | −0.0061 | 7.5e-06 |
+| C | 5.762395 | 1.3e-07 | +0.0003 | 2.2e-07 |
+| SiC | 6.926476 | 1.6e-06 | +2.699091 | 1.3e-06 |
+| BN | 4.543149 | 5.4e-07 | +1.906811 | 5.9e-07 |
+| AlAs | 9.275208 | 8.0e-06 | +2.112282 | 1.8e-05 |
+| MgO | 3.191764 | 2.2e-07 | +1.988627 | 9.8e-06 |
+| LiF | 2.050827 | 3.8e-07 | +1.052388 | 6.3e-06 |
+| NaCl | 2.510214 | 3.3e-06 | +1.099944 | 3.5e-06 |
+
+The charges of silicon and carbon, not zero, are those of the mesh and the cutoff, the
+same in both codes.
+
+HSE06 on a 3 × 3 × 3 mesh through Γ, the wave vectors of the exchange on the same mesh,
+without the extrapolation or the treatment of the divergence at q + G = 0 (`pw.x`'s
+`exxdiv_treatment = 'none'`, `x_gamma_extrapolation = .false.`), against `pw.x`: the gap
+between the highest occupied and the lowest empty band over the mesh, and the energy.
+
+| Crystal | gap (eV) | difference of the gap (meV) | difference of the energy (meV/atom) |
+|---|---:|---:|---:|
+| Si | 1.43935 | +0.002 | +0.0003 |
+| C | 5.72018 | +0.012 | +0.0001 |
+| SiC | 3.65248 | +0.004 | +0.0000 |
+| MgO | 6.64482 | +0.002 | +0.0002 |
+| LiF | 11.53845 | +0.004 | +0.0001 |
+
+```bash
+python benchmarks/dft_features.py prepare features   # pseudopotentials, cases, inputs of QE
+python benchmarks/dft_features.py mdapy features      # MDAPY on the GPU
+# pw.x (and ph.x after it) in a folder of its own for each input of features/qe
+python benchmarks/dft_features.py qe features eps-Si  # each case, reading its outputs
+python benchmarks/dft_features.py report features
+```
+
 ## All-electron equations of state
 
 Bosoni et al. computed the equations of state of every element from hydrogen to curium

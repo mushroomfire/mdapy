@@ -70,6 +70,12 @@ _LEAST_VACUUM = 5.0
 # error of an eigenvalue is its square over the gap to the bands not solved
 _BAND_TOLERANCE = 1e-6
 
+# of the response to displacements: the residual norm (hartree) of the bands
+# it starts from, whose errors enter the dynamical matrix to first order, and
+# the root mean square of the change of its potential (hartree)
+_PHONON_BANDS = 1e-8
+_PHONON_TOLERANCE = 1e-9
+
 _SMEARINGS = (
     "fixed",
     "gaussian",
@@ -1551,6 +1557,123 @@ class DFT(Calculator):
                 f"(residual {r['dielectric_residual']:.3g} hartree)"
             )
         return np.asarray(r["dielectric"]), np.asarray(r["born_charges"])
+
+    def _dynamical(
+        self,
+        ground: dict[str, Any],
+        counts: np.ndarray,
+        q: np.ndarray,
+        *,
+        memory: float = 2.0e9,
+    ) -> np.ndarray:
+        """The dynamical matrix at a wave vector by density-functional
+        perturbation theory: the response of the bands of a mesh through Γ,
+        in the potential of a self-consistent density, to the displacements
+        of the atoms.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        counts : numpy.ndarray
+            (3,) int32 wave vectors of the electrons along each reciprocal
+            lattice vector.
+        q : numpy.ndarray
+            (3,) float64 the wave vector of the displacements in units of the
+            reciprocal lattice vectors of the cell.
+        memory : float64, optional
+            Bytes that the changes of the bands of the perturbations solved
+            together may take on the GPU; more perturbations go one batch
+            after another. Default 2e9.
+
+        Returns
+        -------
+        numpy.ndarray
+            (3 N, 3 N) complex128 the second derivatives of the energy of a
+            cell by conj(u_Ia) and u_Jb in eV/Å², rows and columns 3 I + a,
+            atom J of the cell at the lattice vector R moving by u_Jb
+            exp(iq·R); made Hermitian.
+
+        Raises
+        ------
+        InvalidParameter
+            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
+            dipole correction or several processes.
+        CalculationFailed
+            If a band or the response does not converge.
+        """
+        from mdapy.calculators._dft import scf
+
+        if ground["spins"] != 1:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+            )
+        _dft = loader.module()
+        q = np.asarray(q, dtype=float).reshape(3)
+        mesh, weights = _dft.monkhorst_pack(
+            [int(c) for c in counts], [0.0, 0.0, 0.0], False
+        )
+        mesh, weights = np.asarray(mesh, dtype=float), np.asarray(weights, dtype=float)
+        if q.any():  # the bands of each k + q after those of the mesh
+            mesh = np.concatenate([mesh, mesh + q])
+            weights = np.concatenate([weights, np.zeros(len(weights))])
+        atoms = len(ground["kinds"])
+        occupied = math.ceil(
+            sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
+        )
+        # the bands that may hold electrons, converged, and a few above them
+        # solved loosely, which converge last
+        needed = max(ground["bands"], occupied + 4)
+        # the perturbations solved together: their bare terms and the changes
+        # of the bands, at every k-point
+        volume = abs(np.linalg.det(ground["cell"]))
+        waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
+        each = 32.0 * waves * needed * len(weights)
+        batch = max(1, min(3 * atoms, int(memory // each)))
+        if batch >= 3:
+            batch -= batch % 3
+        self.__select_device()
+        for _ in range(4):
+            try:
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"],
+                    ground["pseudos"], self.encut / HARTREE,
+                    density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                    kpoints=mesh, weights=weights, smearing=self.smearing,
+                    sigma=self.sigma / HARTREE, bands=needed + max(4, math.ceil(0.1 * needed)),
+                    grid=ground["grid"],
+                    smooth_grid=ground["smooth_grid"], max_iterations=1,
+                    davidson_iterations=300, seed=self.seed, functional=self.functional,
+                    stress=False, symmetry=False, gamma=False,
+                    start_density=ground["density"], first_tolerance=_PHONON_BANDS,
+                    first_held=needed, dipole=ground["dipole"], magmoms=ground["moments"],
+                    spin_orbit=ground["spin_orbit"], comm=self.comm,
+                    phonon={"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch},
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
+            except RuntimeError as error:
+                if "more bands" not in str(error):
+                    raise
+                # the highest band holds electrons at some k + q
+                needed += max(4, needed // 5)
+                continue
+            break
+        else:
+            raise CalculationFailed(
+                f"{needed} bands still leave electrons in the highest one"
+            )
+        if int(r["unconverged"][0]) > 0:
+            raise CalculationFailed(
+                f"{int(r['unconverged'][0])} bands did not converge"
+            )
+        if not r["phonon_converged"]:
+            raise CalculationFailed(
+                "the response to the displacements did not converge "
+                f"(residual {r['phonon_residual']:.3g} hartree)"
+            )
+        matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
+        return 0.5 * (matrix + matrix.conj().T)
 
     def _bands(
         self,

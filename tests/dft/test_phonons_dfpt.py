@@ -328,15 +328,17 @@ def tight(monkeypatch):
 
 
 # Of each crystal the wave vectors and how far the two may part, in
-# hartree/bohr². Inside the zone they are the same calculation, 1e-11 to
-# 1e-12 apart. On the zone boundary an operation takes q to q + G: the
-# changes of the density and of the potentials are kept on the sphere of G,
-# as Quantum ESPRESSO keeps them, which q + G and its image fill
-# differently, so that the matrix of the whole mesh is not symmetric before
-# it is made so, and the two symmetric ones part by a share of that, which
-# falls as the cutoff rises (measured: silicon 4e-9 to 4e-8, aluminium 5e-8
-# to 2e-7, SiC with carbon at 12 hartree 5e-7 at L and 6e-6 at X, where the
-# whole mesh is 7e-5 from symmetric). The last wave vector of strained
+# hartree/bohr², and whether the operations take atoms to one another. Inside
+# the zone they are the same calculation, 1e-11 to 1e-12 apart. On the zone
+# boundary an operation takes q to q + G: the changes of the density and of
+# the potentials are kept on the sphere of G, as Quantum ESPRESSO keeps
+# them, which q + G and its image fill differently, so that at a cutoff
+# below what an element needs the matrix of the whole mesh is not symmetric
+# before it is made so, and the two symmetric ones part by a share of what
+# it lacks: at X, silicon 4e-8 at 8 hartree and 1e-11 at 16, aluminium 1e-8
+# at 8 and 4e-10 at 16, SiC 6e-6 at 12 (the whole mesh 7e-5 from symmetric),
+# 8e-9 at 20 and 6e-10 at 30. The crystals "on the boundary" have the cutoff
+# at which the two agree there too. The last wave vector of strained
 # wurtzite is the worst case: one operation is left, which takes each atom to
 # the other of its kind, so that one atom of each kind is displaced on the
 # whole mesh and the rows of the other follow by the operation, where the
@@ -346,38 +348,59 @@ SYMMETRIC = {
         lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
         lambda: calculator(["Si"], 8.0, (4, 4, 4), smearing="fixed"),
         [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9),
-         ((0.25, 0.5, -0.125), 1e-9), ((0.5, 0.0, 0.0), 3e-8), ((0.5, 0.5, 0.0), 2e-7),
-         ((0.5, 0.25, 0.75), 2e-7)],
+         ((0.25, 0.5, -0.125), 1e-9), ((0.5, 0.0, 0.0), 3e-8), ((0.5, 0.5, 0.0), 2e-7)],
+        True,
+    ),
+    "silicon on the boundary": (
+        lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
+        lambda: calculator(["Si"], 16.0, (4, 4, 4), smearing="fixed"),
+        [((0.5, 0.0, 0.0), 2e-9), ((0.5, 0.5, 0.0), 2e-9), ((0.5, 0.25, 0.75), 2e-9)],
+        True,
     ),
     "aluminium": (
         lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
         lambda: calculator(["Al"], 8.0, (6, 6, 6), smearing="marzari-vanderbilt", sigma=0.5),
-        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((0.5, 0.0, 0.0), 3e-7),
-         ((0.5, 0.5, 0.0), 6e-7)],
+        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 6e-7)],
+        False,
+    ),
+    "aluminium on the boundary": (
+        lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
+        lambda: calculator(["Al"], 16.0, (4, 4, 4), smearing="marzari-vanderbilt", sigma=0.5),
+        [((0.5, 0.0, 0.0), 3e-9), ((0.5, 0.5, 0.0), 3e-9), ((0.5, 0.25, 0.75), 3e-9)],
+        False,
     ),
     "silicon carbide": (
         lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
         lambda: calculator(["Si", "C"], 12.0, (4, 4, 4), smearing="fixed"),
         [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9), ((0.25, 0.5, -0.125), 1e-9),
-         ((0.5, 0.0, 0.0), 3e-6), ((0.5, 0.5, 0.0), 3e-5)],
+         ((0.5, 0.5, 0.0), 3e-5)],
+        False,
+    ),
+    "silicon carbide on the boundary": (
+        lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
+        lambda: calculator(["Si", "C"], 30.0, (4, 4, 4), smearing="fixed"),
+        [((0.5, 0.0, 0.0), 5e-9), ((0.5, 0.5, 0.0), 5e-9)],
+        False,
     ),
     "layers of aluminium": (
         layers,
         lambda: calculator(["Al"], 8.0, (3, 3, 3), smearing="gaussian", sigma=0.5),
         [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 1 / 3), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9)],
+        True,  # by the inversion between the two atoms
     ),
     "strained wurtzite": (
         lambda: wurtzite(0.04),
         lambda: calculator(["Si", "C"], 12.0, (3, 3, 2), smearing="fixed"),
         [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 0.25), 1e-9), ((1 / 3, 0.0, 0.25), 1e-9),
          ((0.0, 0.0, 0.5), 5e-6), ((1 / 3, 0.0, 0.5), 1e-3)],
+        True,
     ),
 }  # fmt: skip
 
 
 @pytest.mark.parametrize("name", list(SYMMETRIC))
 def test_operations_against_the_whole_mesh(name, tight):
-    make, dft, wave_vectors = SYMMETRIC[name]
+    make, dft, wave_vectors, related = SYMMETRIC[name]
     system, dft = make(), dft()
     fixed = dft._fixed_density(system)
     counts = np.asarray(fixed["mesh"])
@@ -387,7 +410,7 @@ def test_operations_against_the_whole_mesh(name, tight):
         q = np.array(q)
         found, runs = with_operations(dft, fixed, system, counts, q)
         expected, broken = whole_mesh(dft, fixed, system, counts, q)
-        assert np.abs(expected).max() > 0.02 or name == "aluminium"
+        assert np.abs(expected).max() > 0.02 or not q.any()
         np.testing.assert_allclose(found, expected, atol=apart, err_msg=f"{name} {q}")
         if apart < 1e-8:  # the whole mesh was symmetric already
             assert broken < 1e-9
@@ -400,8 +423,7 @@ def test_operations_against_the_whole_mesh(name, tight):
             assert np.abs(sums).max() < 5e-3
             assert np.abs(found.imag).max() < 1e-12
     # the atoms of a kind that an operation takes to one another: one displaced
-    # (the two atoms of the layers by the inversion between them)
-    assert fewer == (name in ("silicon", "strained wurtzite", "layers of aluminium"))
+    assert fewer == related
 
 
 def test_operations_in_batches_and_together(tight, monkeypatch):
@@ -463,7 +485,7 @@ def test_operations_in_batches_and_together(tight, monkeypatch):
 def test_against_ph_with_symmetry(name, q, apart, tight):
     """ph.x with the symmetry of the crystal: its irreducible wave vectors of
     the electrons and its irreducible representations, on the same mesh."""
-    make, dft, _ = SYMMETRIC[name]
+    make, dft, _, _ = SYMMETRIC[name]
     system, dft = make(), dft()
     fixed = dft._fixed_density(system)
     counts = np.asarray(fixed["mesh"])

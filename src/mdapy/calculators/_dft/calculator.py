@@ -891,7 +891,9 @@ class DFT(Calculator):
         MissingProperty
             If the system lacks the element column.
         CalculationFailed
-            If the self-consistent field does not converge.
+            If the self-consistent field does not converge, or converges with
+            spin to an absolute magnetization above its electrons, where its
+            steps ran away.
         """
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import dipole as dipoles
@@ -1086,6 +1088,22 @@ class DFT(Calculator):
             raise CalculationFailed(
                 f"the self-consistent field did not converge in {steps} steps; the last "
                 f"energies (and the Hartree energies of the change of the density): {tail}"
+            )
+        # a field that ran away and settled where no density can be: more
+        # magnetization in absolute value than there are electrons
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        if (
+            moments is not None
+            and float(r.get("absolute_magnetization", 0.0)) > electrons
+        ):
+            writer.end(
+                f"unphysical: absolute magnetization above {electrons:g} electrons"
+            )
+            raise CalculationFailed(
+                "the self-consistent field converged to a state no density can have: an "
+                f"absolute magnetization of {float(r['absolute_magnetization']):.1f} Bohr "
+                f"magnetons for {electrons:g} electrons, where the steps ran away; a "
+                "smaller mixing and magnetic_mixing (such as 0.2 and 0.3) keep them"
             )
         energy = float(r["energy"]) * HARTREE
         forces = r["forces"] * HARTREE / BOHR

@@ -225,6 +225,25 @@ def test_the_mixing_with_and_without_spin(folder, monkeypatch):
         calculator(folder, mixing=1.5)
 
 
+def test_a_field_that_ran_away(folder, monkeypatch):
+    """A field converged with spin to more absolute magnetization than
+    electrons fails, rather than giving that state."""
+    real = scf.run
+
+    def runaway(*args, **options):
+        r = real(*args, **options)
+        return {**r, "absolute_magnetization": 9.0}  # silicon: 8 electrons
+
+    monkeypatch.setattr(scf, "run", runaway)
+    dft = calculator(folder, magmoms={"Si": 1.0}, smearing="gaussian")
+    with pytest.raises(
+        CalculationFailed, match="absolute magnetization of 9.0 Bohr magnetons for 8"
+    ):
+        dft.compute(silicon())
+    # without spin the same number means nothing
+    calculator(folder).compute(silicon())
+
+
 def test_errors(folder, tmp_path):
     with pytest.raises(InvalidParameter, match="encut must be positive"):
         DFT(0.0, pseudopotentials=folder)

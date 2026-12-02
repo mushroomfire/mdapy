@@ -16,8 +16,8 @@ processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
 (silicon at Gamma and at a k-point, oxygen with spin at Gamma), spinors
 (triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
 coupling), and a
-second run of silicon from the bands of a first, kept in a state; their data passing device to device, and
-through the host. The energy, the eigenvalues, the forces, the stress and the
+second run of silicon from the bands of a first, kept in a state; their data passing device to device (by
+MDAPY's mailboxes, and by NCCL where there are as many GPUs as processes), and through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
 
 import json
@@ -244,6 +244,12 @@ if __name__ == "__main__":  # under mpirun: the results of rank 0
         sys.exit(0)
     if sys.argv[2] == "groups-host":
         scf._GROUP_TRANSPORT = "host"
+    elif sys.argv[2] == "groups-nccl":  # a GPU for each process
+        scf._GROUP_TRANSPORT = "nccl"
+        _gpu = gpu.module()
+        _gpu.set_device(MPI.COMM_WORLD.Get_rank() % _gpu.device_count())
+    elif sys.argv[2] == "groups":
+        scf._GROUP_TRANSPORT = "device"
     every = groups() if sys.argv[2].startswith("groups") else cases()
     out = {name: run(case, MPI.COMM_WORLD) for name, case in every.items()}
     if MPI.COMM_WORLD.Get_rank() == 0:
@@ -265,6 +271,8 @@ if _dft.device_count() == 0:
         (3, "groups"),
         (4, "groups"),
         (3, "groups-host"),
+        (2, "groups-nccl"),
+        (4, "groups-nccl"),
     ],
 )
 def test_pools_agree_with_one_process(tmp_path, ranks, which):
@@ -272,6 +280,12 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
     if mpirun is None:
         pytest.skip("no mpirun")
     pytest.importorskip("mpi4py")
+    if which == "groups-nccl" and (
+        _dft.device_count() < ranks or not _dft.nccl_available()
+    ):
+        pytest.skip(
+            f"NCCL takes {ranks} GPUs and the library (pip install nvidia-nccl-cu12)"
+        )
     # skips without the pseudopotentials
     every = groups() if which.startswith("groups") else cases()
     out = tmp_path / "pools.json"

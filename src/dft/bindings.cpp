@@ -30,6 +30,7 @@
 #include "dft/blas/blas.h"
 #include "dft/core/check.h"
 #include "dft/core/device.h"
+#include "dft/core/nccl.h"
 #include "dft/fft/fft.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/reduced/lowest.h"
@@ -389,6 +390,22 @@ NB_MODULE(_dft, m) {
     // (RuntimeError saying what to install if they cannot be): the files of
     // all of them, and of those they need that were loaded the same way
     m.def("vendor_libraries", [] { return mdapy::dft::vendor::load_all(); });
+    // NCCL (RCCL with HIP), loaded here if it was not: whether it could be,
+    // and a new identifier of a communicator for the processes of a band group
+    m.def("nccl_available", &mdapy::dft::nccl::available);
+    // the PCI bus of the current device, which tells GPUs apart across
+    // processes whatever devices each sees
+    m.def("device_bus_id", [] {
+        int device = 0;
+        mdapy::dft::check_cuda(cudaGetDevice(&device), "cudaGetDevice");
+        char id[64] = {};
+        mdapy::dft::check_cuda(cudaDeviceGetPCIBusId(id, sizeof id, device), "cudaDeviceGetPCIBusId");
+        return std::string(id);
+    });
+    m.def("nccl_unique_id", [] {
+        const auto id = mdapy::dft::nccl::unique_id();
+        return nb::bytes(id.internal, sizeof id.internal);
+    });
     bind_blas<double, double>(m);
     bind_blas<float, float>(m);
     bind_blas<std::complex<double>, Complex>(m);
@@ -1108,12 +1125,17 @@ NB_MODULE(_dft, m) {
                 // recvs) an all-to-all of the counts sends to each rank and recvs
                 // from each into recv; gather(send, recv, counts) every rank's
                 // send in rank order into recv; barrier() returns once every
-                // rank has called it; device whether the processes share a node
+                // rank has called it; device whether the processes share a node;
+                // nccl the identifier of an NCCL communicator (bytes) or None
                 auto g = nb::cast<nb::tuple>(group);
-                if (g.size() != 7) throw std::invalid_argument("the band group is seven things");
+                if (g.size() != 8) throw std::invalid_argument("the band group is eight things");
                 in.group_rank = nb::cast<int>(g[0]);
                 in.group_size = nb::cast<int>(g[1]);
                 in.group_device = nb::cast<bool>(g[6]);
+                if (!g[7].is_none()) {
+                    const auto id = nb::cast<nb::bytes>(g[7]);
+                    in.group_nccl.assign(id.c_str(), id.c_str() + id.size());
+                }
                 nb::object sum = g[2], exchange = g[3], gather = g[4], barrier = g[5];
                 in.group_barrier = [barrier]() {
                     nb::gil_scoped_acquire gil;

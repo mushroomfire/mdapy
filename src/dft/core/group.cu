@@ -5,12 +5,14 @@
 
 #include "dft/core/group.h"
 
+#include "dft/core/nccl.h"
 #include "dft/core/profile.h"
 
 #include <algorithm>
 #include <cstring>
 #include <exception>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace mdapy::dft {
@@ -55,6 +57,15 @@ __global__ void add_slots_kernel(std::size_t count, std::size_t per, std::size_t
     }
 }
 
+nccl::Communicator communicator(void* comm) { return static_cast<nccl::Communicator>(comm); }
+
+const nccl::Table& library() {
+    std::string why;
+    const nccl::Table* t = nccl::table(&why);
+    if (t == nullptr) throw std::runtime_error("NCCL could not be loaded: " + why);
+    return *t;
+}
+
 }  // namespace
 
 BandGroup::Pinned::~Pinned() {
@@ -74,16 +85,31 @@ double* BandGroup::Pinned::reserve(std::size_t count) {
     return data_;
 }
 
-BandGroup::BandGroup(int rank, int size, Sum sum, Exchange exchange, Gather gather, Barrier barrier, bool device)
+BandGroup::BandGroup(int rank, int size, Sum sum, Exchange exchange, Gather gather, Barrier barrier, bool device,
+                     const std::vector<char>& nccl)
     : rank_(rank), size_(size), sum_(std::move(sum)), exchange_(std::move(exchange)), gather_(std::move(gather)),
       barrier_(std::move(barrier)), device_(device && size > 1) {
     if (size_ < 1 || rank_ < 0 || rank_ >= size_) throw std::invalid_argument("a rank of the band group");
     if (size_ > 1 && (!sum_ || !exchange_ || !gather_))
         throw std::invalid_argument("a band group of several processes needs its sum, exchange and gather");
+    if (!nccl.empty() && size_ > 1) {
+        if (nccl.size() != sizeof(nccl::UniqueId)) throw std::invalid_argument("the identifier of an NCCL communicator");
+        nccl::UniqueId id{};
+        std::memcpy(id.internal, nccl.data(), sizeof id.internal);
+        nccl::Communicator comm = nullptr;
+        nccl::check(library().comm_init_rank(&comm, size_, id, rank_), "ncclCommInitRank");
+        comm_ = comm;
+        device_ = false;
+    }
     if (device_ && !barrier_) throw std::invalid_argument("a band group of one node needs its barrier");
 }
 
 BandGroup::~BandGroup() {
+    if (comm_ != nullptr) {
+        static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
+        static_cast<void>(library().comm_destroy(communicator(comm_)));
+        comm_ = nullptr;
+    }
     if (own_ == nullptr) return;
     // done with the mailboxes of the others; this one is freed once they are
     // done with it, unless the run fails here alone, when waiting for them
@@ -171,6 +197,11 @@ bool BandGroup::reserve(std::size_t bytes) const {
     return true;
 }
 
+double* BandGroup::scratch(std::size_t doubles) const {
+    scratch_.reserve(std::max<std::size_t>(doubles, 1));
+    return scratch_.data();
+}
+
 void BandGroup::post() const {
     check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
     barrier_();
@@ -190,6 +221,11 @@ void BandGroup::share(void* device, std::size_t bytes) const {
     if (size_ == 1 || bytes == 0) return;
     MDAPY_SPAN("group_share");
     if (bytes % sizeof(double) != 0) throw std::invalid_argument("a share of doubles");
+    if (comm_ != nullptr) {
+        nccl::check(library().broadcast(device, device, bytes, nccl::kUint8, 0, communicator(comm_), cudaStreamPerThread),
+                    "ncclBroadcast");
+        return;
+    }
     if (reserve(bytes)) {
         if (rank_ == 0)
             for (int q = 1; q < size_; ++q) send(box(q), device, bytes);
@@ -217,6 +253,16 @@ void BandGroup::sum(void* device, std::size_t rows, std::size_t columns, std::si
     MDAPY_SPAN("group_sum");
     if (bytes % sizeof(double) != 0) throw std::invalid_argument("a sum of doubles");
     const std::size_t width = rows * bytes, block = width * columns, count = block / sizeof(double);
+    if (comm_ != nullptr) {
+        // in place where the block is whole, else packed
+        const bool whole = ld == rows;
+        double* x = whole ? static_cast<double*>(device) : scratch(count);
+        if (!whole) send_2d(x, width, device, ld * bytes, width, columns);
+        nccl::check(library().all_reduce(x, x, count, nccl::kFloat64, nccl::kSum, communicator(comm_), cudaStreamPerThread),
+                    "ncclAllReduce");
+        if (!whole) send_2d(device, ld * bytes, x, width, width, columns);
+        return;
+    }
     if (reserve(block * static_cast<std::size_t>(size_))) {
         for (int q = 0; q < size_; ++q)
             send_2d(box(q) + block * static_cast<std::size_t>(rank_), width, device, ld * bytes, width, columns);
@@ -246,6 +292,34 @@ void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* w
         return;
     }
     const std::size_t own = rows(columns, rank_);
+    if (comm_ != nullptr) {
+        // to rank q the rows of this rank of its columns, which follow each
+        // other; from each rank r the block (its rows, own), then into place
+        const nccl::Table& t = library();
+        double* in = scratch(c * n * own * kParts);
+        nccl::check(t.group_start(), "ncclGroupStart");
+        std::size_t offset = 0;
+        for (int q = 0; q < size_; ++q) {
+            const std::size_t out = c * mine * rows(columns, q) * kParts, back = c * rows(n, q) * own * kParts;
+            if (out > 0)
+                nccl::check(t.send(part + c * mine * first(columns, q), out, nccl::kFloat64, q, communicator(comm_),
+                                   cudaStreamPerThread), "ncclSend");
+            if (back > 0)
+                nccl::check(t.recv(in + offset, back, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread),
+                            "ncclRecv");
+            offset += back;
+        }
+        nccl::check(t.group_end(), "ncclGroupEnd");
+        offset = 0;
+        for (int r = 0; r < size_; ++r) {
+            const std::size_t height = rows(n, r);
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(whole + j * n + first(n, r), c * n * kComplex, in + offset + j * height * kParts,
+                        c * height * kComplex, height * kComplex, own);
+            offset += c * height * own * kParts;
+        }
+        return;
+    }
     std::size_t widest = 0;
     for (int q = 0; q < size_; ++q) widest = std::max(widest, rows(columns, q));
     if (reserve(c * n * widest * kComplex)) {
@@ -292,6 +366,34 @@ void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* par
         return;
     }
     const std::size_t own = rows(columns, rank_);
+    if (comm_ != nullptr) {
+        // to rank r its rows of the own columns, packed; from each rank q
+        // the own rows of its columns, straight into place
+        const nccl::Table& t = library();
+        double* out = scratch(c * n * own * kParts);
+        std::size_t offset = 0;
+        for (int r = 0; r < size_; ++r) {
+            const std::size_t height = rows(n, r);
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(out + offset + j * height * kParts, c * height * kComplex, whole + j * n + first(n, r),
+                        c * n * kComplex, height * kComplex, own);
+            offset += c * height * own * kParts;
+        }
+        nccl::check(t.group_start(), "ncclGroupStart");
+        offset = 0;
+        for (int q = 0; q < size_; ++q) {
+            const std::size_t there = c * rows(n, q) * own * kParts, back = c * mine * rows(columns, q) * kParts;
+            if (there > 0)
+                nccl::check(t.send(out + offset, there, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread),
+                            "ncclSend");
+            if (back > 0)
+                nccl::check(t.recv(part + c * mine * first(columns, q), back, nccl::kFloat64, q, communicator(comm_),
+                                   cudaStreamPerThread), "ncclRecv");
+            offset += there;
+        }
+        nccl::check(t.group_end(), "ncclGroupEnd");
+        return;
+    }
     std::size_t tallest = 0;
     for (int q = 0; q < size_; ++q) tallest = std::max(tallest, rows(n, q));
     if (reserve(c * tallest * columns * kComplex)) {
@@ -334,6 +436,33 @@ void BandGroup::gather(const Complex* part, std::size_t n, int count, Complex* w
     if (size_ == 1) {
         if (n * columns > 0)
             check_cuda(cudaMemcpy(whole, part, c * n * columns * kComplex, cudaMemcpyDeviceToDevice), "cudaMemcpy");
+        return;
+    }
+    if (comm_ != nullptr) {
+        // the own rows to every rank; from each rank r its rows, then into place
+        const nccl::Table& t = library();
+        double* in = scratch(c * n * columns * kParts);
+        const std::size_t out = c * mine * columns * kParts;
+        nccl::check(t.group_start(), "ncclGroupStart");
+        std::size_t offset = 0;
+        for (int q = 0; q < size_; ++q) {
+            const std::size_t back = c * rows(n, q) * columns * kParts;
+            if (out > 0)
+                nccl::check(t.send(part, out, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread), "ncclSend");
+            if (back > 0)
+                nccl::check(t.recv(in + offset, back, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread),
+                            "ncclRecv");
+            offset += back;
+        }
+        nccl::check(t.group_end(), "ncclGroupEnd");
+        offset = 0;
+        for (int r = 0; r < size_; ++r) {
+            const std::size_t height = rows(n, r);
+            for (std::size_t j = 0; j < c; ++j)
+                send_2d(whole + j * n + first(n, r), c * n * kComplex, in + offset + j * height * kParts,
+                        c * height * kComplex, height * kComplex, columns);
+            offset += c * height * columns * kParts;
+        }
         return;
     }
     if (reserve(c * n * columns * kComplex)) {

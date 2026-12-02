@@ -106,6 +106,9 @@ struct ScfInput {
     BandGroup::Gather group_gather;
     BandGroup::Barrier group_barrier;
     bool group_device = false;
+    // the identifier of an NCCL communicator of the group (nccl.h), empty
+    // for none: the data passes by NCCL
+    std::vector<char> group_nccl;
     // the form factors of each species on the sphere of the density, (species,
     // n): of V_loc, and of rho_core or empty without core charges
     std::vector<double> local_factors, core_factors;

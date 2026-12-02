@@ -609,7 +609,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     };
     Davidson davidson(input.kernels);
     const BandGroup group(input.group_rank, input.group_size, input.group_sum, input.group_exchange,
-                          input.group_gather, input.group_barrier, input.group_device);
+                          input.group_gather, input.group_barrier, input.group_device, input.group_nccl);
     davidson.set_group(&group);
     h.set_group(&group);
     // of a band group, the bands whose density (and local density of states)

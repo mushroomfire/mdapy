@@ -12157,6 +12157,14 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>the response of the electrons of an insulator to a homogeneous electric field by density-functional perturbation theory: ε∞ with the ions held fixed, and the force on each atom per unit of the field, in e (<code>DielectricResponse</code>, from <code>ElectronicStructure.dielectric</code>). See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
 </tr>
 <tr>
+<td>dynamical matrix</td>
+<td>the second derivatives of the energy of a cell by the displacements of two of its atoms that turn from cell to cell with a wave vector <strong>q</strong>, the Fourier sum of the force constants; divided by the masses, its eigenvalues are the squares of the frequencies of the phonons at <strong>q</strong></td>
+</tr>
+<tr>
+<td>phonons by perturbation theory, DFPT</td>
+<td>the dynamical matrices of a crystal from the response of the electrons to displacements of the atoms of each wave vector, by density-functional perturbation theory, in the cell itself: <code>ElectronicStructure.phonons(supercell)</code> finds them at the wave vectors of a supercell and gives the <code>Phonons</code> of its force constants (experimental). See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
+</tr>
+<tr>
 <td>ELF</td>
 <td>the electron localization function of Becke and Edgecombe, from the kinetic energy density of the bands, near 1 where electrons pair, ½ in the uniform gas: <code>ElectronicStructure.elf()</code>. See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
 </tr>

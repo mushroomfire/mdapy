@@ -11388,6 +11388,11 @@ occupied level.</p>
 <td>of an insulator, the high-frequency dielectric tensor and the Born effective charges</td>
 </tr>
 <tr>
+<td><code>phonons(supercell, *, mesh=None, symmetry=None)</code></td>
+<td><a href="../phonons/#results"><code>Phonons</code></a></td>
+<td>harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (experimental)</td>
+</tr>
+<tr>
 <td><code>mesh_error(fold=2)</code></td>
 <td><code>MeshError</code></td>
 <td>the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental)</td>
@@ -12007,6 +12012,87 @@ vector. The charges of the atoms add up to zero only as the mesh and the cutoff 
 and a small smearing finds the moment. For now the response takes norm-conserving
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
 correction.</p>
+<p><strong>Phonons by perturbation theory.</strong></p>
+<div class="admonition warning">
+<p class="admonition-title">Experimental</p>
+<p><code>phonons</code> is new. Its dynamical matrices are compared with those of Quantum
+ESPRESSO's <code>ph.x</code> on the same input and with MDAPY's own forces
+<a href="#how-the-results-compare-with-quantum-espresso">below</a>, for norm-conserving
+pseudopotentials without spin; it uses the symmetry of the crystal
+between the wave vectors of the phonons only, not yet among the wave vectors of the
+electrons or the displacements, so that for a small cell of high symmetry, such as
+silicon, displaced atoms in the supercell are still many times faster.</p>
+</div>
+<p><code>phonons</code> gives the harmonic <a href="../phonons/">phonons</a> of the crystal without a supercell:
+the response of the bands of the self-consistent field to a displacement of the atoms
+that turns from cell to cell with a wave vector <strong>q</strong>, which the cell itself holds
+whatever <strong>q</strong> is. The second derivatives of the energy by such displacements, the
+dynamical matrix at <strong>q</strong>, are found at every wave vector that a supercell repeats,
+and their Fourier sum is the force constants of that supercell, the same that
+<a href="../phonons/"><code>phonons</code></a> finds by displacing atoms in it:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">450.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># the wave vectors of 4 × 4 × 4 cells</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">vibrations</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># THz</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>        <span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">width_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    <span class="p">)</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">phonon_dos</span><span class="p">(</span><span class="n">dos</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electronic-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Phonons of silicon by perturbation theory" src="../images/electronic-phonons.png" /></p>
+<p><em>The phonons of silicon with PBE from the dynamical matrices at the 8 wave vectors of
+4 × 4 × 4 cells that its symmetry does not relate, and their density of states.</em></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>supercell</code></td>
+<td>—</td>
+<td>repeats of the cell along its vectors, one count or three: the dynamical matrices are found at the wave vectors (i/n₁, j/n₂, k/n₃), and the force constants are those of this supercell</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>that of the self-consistent field</td>
+<td>wave vectors of the electrons along each reciprocal lattice vector, one count or three, on a mesh through Γ</td>
+</tr>
+<tr>
+<td><code>symmetry</code></td>
+<td>whenever spglib is installed</td>
+<td>find the dynamical matrices only at the wave vectors that the symmetry of the crystal and time reversal do not relate to others</td>
+</tr>
+</tbody>
+</table>
+<p>The result is a <a href="../phonons/#results"><code>Phonons</code></a>, as displaced atoms give it: its force
+constants are made symmetric in the two atoms and sum to zero over the atoms, so that
+a translation of the crystal costs nothing. A metal takes its smearing: the occupations
+of its bands respond too, and at Γ the Fermi level with them. A polar crystal takes
+the non-analytic correction from its dielectric response, both from the same bands:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">polar</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>
+</code></pre></div>
+<p>The density of the self-consistent field stays fixed, so converge it well (<code>tolerance</code>
+of the calculator): what it lacks enters the frequencies directly. The wave vectors of
+the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>, every one
+of them solved; the perturbations of all the atoms are solved together where the memory
+of the GPU holds them, 3 N of them for N atoms at each wave vector, which sets the
+cost. For now the response takes norm-conserving pseudopotentials and LDA or GGA
+functionals without spin, a box periodic in every direction and one process.</p>
 <p><strong>The error of the mesh.</strong> The energy of a self-consistent field depends on its mesh of
 wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> estimates how much
 it changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
@@ -12020,12 +12106,12 @@ norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
 collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.</p>
 </div>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">544.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># the mesh of 16 × 16 × 16 against that of 8</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009535 eV/atom</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">error</span><span class="o">.</span><span class="n">uncertainty</span>  <span class="c1"># 0.000024 eV/atom</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">544.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># the mesh of 16 × 16 × 16 against that of 8</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009535 eV/atom</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">error</span><span class="o">.</span><span class="n">uncertainty</span>  <span class="c1"># 0.000024 eV/atom</span>
 </code></pre></div>
 <table>
 <thead>
@@ -12088,13 +12174,13 @@ the pools of the field do; every process gets the whole result. The fields of th
 (<code>density</code>, <code>magnetization</code>, <code>kinetic_energy_density</code>, <code>elf</code>, <code>electrostatic_potential</code>,
 <code>bader</code>, <code>work_function</code>) are computed on every process.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
@@ -12119,7 +12205,13 @@ another than that of the dipole correction; <code>planar_average</code> for an a
 of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does and with what
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge. <code>mesh_error</code> raises <code>InvalidParameter</code> for a
+empty, and when a band or the response does not converge. <code>phonons</code> raises <code>InvalidParameter</code> for a
+supercell or a mesh that is not one or three positive integers, a box that is not
+periodic in every direction, an atom without a mass, <code>symmetry=True</code> without spglib and
+with what the response does not take yet (spin, spinors, ultrasoft or PAW
+pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and for a
+metal with <code>smearing="fixed"</code>, and <code>CalculationFailed</code> when a band or the response
+does not converge. <code>mesh_error</code> raises <code>InvalidParameter</code> for a
 <code>fold</code> that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
 PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
@@ -12215,6 +12307,59 @@ Z^*_{I,ab} = Z_I\, \delta_{ab} - \int \Delta n^a \frac{\partial V_\mathrm{loc}}{
 \]</div>
 <p><span class="arithmatex">\(Z_I\)</span> the charge of the ion of atom <span class="arithmatex">\(I\)</span> and <span class="arithmatex">\(u_{Ib}\)</span> its displacement: the derivative of
 the force on it by the field.</p>
+<p>The phonons by perturbation theory follow
+<a href="../../../reference/references/#baroni2001">Baroni et al. (2001)</a> and, for metals,
+<a href="../../../reference/references/#degironcoli1995">de Gironcoli (1995)</a>, as Quantum
+ESPRESSO's <code>ph.x</code> does. Atom <span class="arithmatex">\(J\)</span> of the cell at the lattice vector <span class="arithmatex">\(\mathbf R\)</span> moves by
+<span class="arithmatex">\(u_{Jb}\, e^{i\mathbf q\cdot\mathbf R}\)</span>; the dynamical matrix is the second derivative of
+the energy of a cell,</p>
+<div class="arithmatex">\[
+D_{Ia,Jb}(\mathbf q) = \frac{\partial^2 E}{\partial u^*_{Ia}\, \partial u_{Jb}}
+= \sum_{\mathbf R} C_{Ia,Jb}(\mathbf R)\, e^{i\mathbf q\cdot\mathbf R},
+\]</div>
+<p>the Fourier sum of the force constants <span class="arithmatex">\(C\)</span>. A displacement changes the local potential of
+its atom, its projectors and its core charge, perturbations <span class="arithmatex">\(\Delta V^p_\mathrm{bare}\)</span>
+and <span class="arithmatex">\(\Delta n^p_c\)</span> of wave vector <span class="arithmatex">\(\mathbf q\)</span> for each atom and direction <span class="arithmatex">\(p = (J, b)\)</span>,
+which take a band <span class="arithmatex">\(\psi_{\mathbf k v}\)</span> to the wave vector <span class="arithmatex">\(\mathbf k + \mathbf q\)</span>:</p>
+<div class="arithmatex">\[
+(H_{\mathbf k+\mathbf q} - \varepsilon_{\mathbf k v} + \alpha P_{\mathbf k+\mathbf q})\,
+\Delta\psi^p_{\mathbf k v} = -\left(\tilde\theta_{\mathbf k v} - P_{\mathbf k v}\right)
+\left(\Delta V^p_\mathrm{bare} + \Delta V^p_\mathrm{Hxc}\right) \psi_{\mathbf k v},
+\qquad
+\Delta n^p = \frac{4}{\Omega} \sum_{\mathbf k} w_{\mathbf k} \sum_v
+u^*_{\mathbf k v}\, \Delta u^p_{\mathbf k v},
+\]</div>
+<p><span class="arithmatex">\(u\)</span> the periodic parts. Of an insulator <span class="arithmatex">\(\tilde\theta = 1\)</span> and <span class="arithmatex">\(P_{\mathbf k v}\)</span> is the
+projector on the occupied bands of <span class="arithmatex">\(\mathbf k + \mathbf q\)</span>. With a smearing
+<span class="arithmatex">\(\tilde\theta_{\mathbf k v}\)</span> is the occupation of the band and
+<span class="arithmatex">\(P_{\mathbf k v} = \sum_m \beta_{vm} |\psi_{\mathbf k+\mathbf q, m}\rangle\langle\psi_{\mathbf k+\mathbf q, m}|\)</span>
+with de Gironcoli's weights <span class="arithmatex">\(\beta\)</span> between each pair of bands, so that the bands near the
+Fermi level change their occupations instead of dividing by the small differences of their
+energies; at <span class="arithmatex">\(\mathbf q = 0\)</span> the Fermi level shifts by <span class="arithmatex">\(-\int\Delta n^p / N(\varepsilon_F)\)</span>,
+which adds the local density of states at the Fermi level times that shift to
+<span class="arithmatex">\(\Delta n^p\)</span> and keeps the number of electrons. <span class="arithmatex">\(\Delta V^p_\mathrm{Hxc}\)</span> is the Hartree
+potential of <span class="arithmatex">\(\Delta n^p\)</span>, <span class="arithmatex">\(4\pi\Delta n^p(\mathbf q+\mathbf G)/|\mathbf q+\mathbf G|^2\)</span>,
+and the change of the exchange-correlation potential by <span class="arithmatex">\(\Delta n^p + \Delta n^p_c\)</span>, by
+the same differences as for the field above, its gradients those of a function of wave
+vector <span class="arithmatex">\(\mathbf q\)</span>; the two are solved and mixed as for the field. Then</p>
+<div class="arithmatex">\[
+D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v
+\langle \Delta\psi^p_{\mathbf k v} | \Delta V^{p'}_\mathrm{bare} | \psi_{\mathbf k v} \rangle
++ \int \left(\Delta V^p_\mathrm{xc}\right)^* \Delta n^{p'}_c
++ \delta_{IJ} \left[ \int n\, \frac{\partial^2 V_\mathrm{loc}}{\partial u_{Ia} \partial u_{Ib}}
++ 2 \sum_{\mathbf k} w_{\mathbf k} \sum_v f_{\mathbf k v}
+\langle \psi_{\mathbf k v} | \frac{\partial^2 V_\mathrm{nl}}{\partial u_{Ia} \partial u_{Ib}} | \psi_{\mathbf k v} \rangle
++ \int V_\mathrm{xc} \frac{\partial^2 n_c}{\partial u_{Ia} \partial u_{Ib}} \right]
++ D^\mathrm{ions}_{p p'}(\mathbf q),
+\]</div>
+<p>the last term the second derivative of the Ewald energy of the ions. The matrices of the
+wave vectors of the supercell that an operation of the crystal or time reversal relates
+follow from one of them, <span class="arithmatex">\(D(S\mathbf q)\)</span> from <span class="arithmatex">\(D(\mathbf q)\)</span> with the atoms and the
+directions turned by <span class="arithmatex">\(S\)</span> and <span class="arithmatex">\(D(-\mathbf q) = D(\mathbf q)^*\)</span>; the images that meet at a
+wave vector are averaged. The force constants of the supercell of <span class="arithmatex">\(N_q\)</span> cells are</p>
+<div class="arithmatex">\[
+C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
+\]</div>
 <p>The correction of <code>mesh_error</code> is <span class="arithmatex">\(F(m D) - F(D)\)</span>, the difference of the band free energy</p>
 <div class="arithmatex">\[
 F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,
@@ -12313,6 +12458,36 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
   the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
   density there is negative, and the charge of oxygen parts by 3e-4.</li>
+<li><strong>Phonons by perturbation theory.</strong> <code>ph.x</code> after <code>pw.x</code> without symmetry, both
+  converged far (<code>tr2_ph = 1e-17</code>), on the same wave vectors of the electrons through Γ.
+  The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the
+  core charge of PseudoDojo) at Γ and at wave vectors on the mesh and off it, to 2e-7 of
+  0.15 with LDA and to 8e-7 with PBE (1.4e-6 at one wave vector), the PBE ones parting
+  on the blocks of each atom with itself, alike at every wave vector; two atoms of
+  aluminium off their sites with each smearing (Gaussian, Methfessel-Paxton,
+  Marzari-Vanderbilt, Fermi-Dirac), at Γ with the shift of the Fermi level and off it,
+  to 3e-7 of 0.05; 3C-SiC off its sites at a general wave vector to 7e-7 of 0.32.
+  Against MDAPY's own forces, which are those of <code>pw.x</code> to 4e-9 hartree/bohr: at Γ the
+  matrix of SiC is their derivative by central differences to 4e-7, the error of the
+  differences; a wave of half a reciprocal lattice vector frozen in a supercell of
+  silicon gives a column of the matrix there, and MDAPY's agrees with it to 5e-8 of
+  0.14 with PBE, that of <code>ph.x</code> to 1.3e-6, on the block of the atom with itself (2e-7
+  and 4e-7 with LDA): the PBE difference between the programs is on the side of <code>ph.x</code>.
+  At half a reciprocal lattice vector <strong>q</strong> and −<strong>q</strong> are one wave vector and the matrix
+  is real. Both programs keep the changes of the density and of the potentials on the
+  plane waves <strong>G</strong> of the density, which <strong>q</strong> + <strong>G</strong> and −<strong>q</strong> + <strong>G</strong> do not fill
+  alike, so that at a cutoff below what an element needs MDAPY's matrix keeps an
+  imaginary part there: 2e-9 for silicon at 12 hartree, 1.5e-5 for SiC at 14 hartree with PBE
+  (6e-6 at 15, 2e-6 at 35; 3e-7 with LDA). <code>ph.x</code> takes it away by time reversal, as
+  <code>phonons</code> does when it completes the mesh, and the real parts agree to 9e-7. For the
+  same reason a frozen wave, whose supercell keeps the plane waves <strong>q</strong> + <strong>G</strong>, parts
+  from both programs where the cutoff lacks: for SiC at 15 hartree, far below what its
+  carbon needs, by 2e-5 of 0.09 on the block of carbon with itself and by 7e-8
+  elsewhere. Through <code>phonons</code>: the force constants of 2 × 2 × 2 cells of silicon are
+  those of atoms displaced in that supercell, with the same wave vectors of the
+  electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
+  frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
+  1e-4 THz.</li>
 <li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

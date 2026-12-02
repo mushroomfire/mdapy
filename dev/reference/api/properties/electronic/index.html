@@ -10159,6 +10159,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        phonons
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.mesh_error" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11489,6 +11500,17 @@
     <span class="md-ellipsis">
       
         dielectric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        phonons
       
     </span>
   </a>
@@ -12983,6 +13005,164 @@ spinors, r2SCAN, HSE06, the dipole correction).</p>
             <td>
               <div class="doc-md-description">
                 <p>For a metal, or if a band or the response does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.phonons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">phonons</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">phonons</span><span class="p">(</span><span class="n">supercell</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Harmonic phonons by density-functional perturbation theory: the
+response of the bands of the self-consistent field to displacements
+of the atoms at each wave vector that a supercell repeats, without
+building the supercell.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Repeats of the cell along its vectors, one count or (3,) int32:
+the dynamical matrices are found at the wave vectors (i / n1,
+j / n2, k / n3), and their Fourier sum gives the force constants
+of this supercell, as displaced atoms in it would.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Wave vectors of the electrons along each reciprocal lattice
+vector, one count or (3,) int32, on a mesh through Γ. Default the
+mesh of the self-consistent field.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symmetry</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Find the dynamical matrices only at the wave vectors that the
+symmetry of the crystal, found by spglib, and time reversal do not
+relate to others: True, False, or by default whenever spglib is
+installed.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="../phonons/#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The force constants, made symmetric and summing to zero over the
+atoms, which give frequencies, band structures, densities of
+states and thermal properties. For a polar crystal add the
+non-analytic correction with <code>with_dielectric</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a supercell or mesh that is not positive integers, a box
+that is not periodic in every direction, an atom without a mass,
+symmetry True without spglib, or with the settings the response
+does not take yet (spin, spinors, ultrasoft or PAW
+pseudopotentials, r2SCAN, HSE06, the dipole correction, several
+processes).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band or the response does not converge.</p>
               </div>
             </td>
           </tr>

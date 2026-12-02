@@ -172,6 +172,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     const Vec3 q = in.lattice.cartesian(in.q, Int3{0, 0, 0});
     Blas blas(h.kernels());
     PhononResult result;
+    MDAPY_SPANS(stages);
+    MDAPY_SPAN_NEXT(stages, "phonon_setup");
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
 
     // the potential of the bands, and the state of the kernel of exchange and
@@ -435,6 +437,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         const std::size_t count = std::min(batch, solved - first), field = count * points;
         const int periods = static_cast<int>(count);
         const std::size_t* list = wanted.data() + first;
+        MDAPY_SPAN_NEXT(stages, "phonon_first");
         // the bare changes of V_loc and of the core charge of this batch
         dv_batch.reserve(field);
         if (has_core) dcore_batch.reserve(field);
@@ -505,6 +508,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         std::vector<Complex> shifts_fermi(count, zero);
         dv.zero();
         std::vector<Anderson> mixers(count, Anderson(options.mixing, options.history));
+        MDAPY_SPAN_NEXT(stages, "phonon_steps");
         double threshold = 1e-2, residual = 0.0;
         bool converged = false;
         int iteration = 1;
@@ -648,6 +652,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
         result.residual = std::max(result.residual, residual);
         result.converged = result.converged && converged;
+        MDAPY_SPAN_NEXT(stages, "phonon_rows");
         // the core charge: int conj(K_xc[dn^p + dn_c^p]) dn_c^p'
         if (has_core) {
             for (std::size_t p = 0; p < count; ++p)
@@ -706,6 +711,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     }
     dvbare.clear();
     dpsi.clear();
+    MDAPY_SPAN_NEXT(stages, "phonon_second");
 
     // the second derivatives of V_loc and of the core charge at the density
     // and at V_xc, of each atom: -Omega sum_G G_a G_b Re[f_s(G) exp(-i G.tau)

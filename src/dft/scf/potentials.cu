@@ -306,6 +306,46 @@ __global__ void shift_inputs(std::size_t points, const double* rho, const double
     for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + sign * t * dsigma[3 * i + c];
 }
 
+// Without spin, the inputs moved for the derivatives of v and vs by the
+// density (direction 0: each spin density by sign h, h = 1e-5 of it) or by
+// sigma (direction 1: each of its three by h = 1e-5 of sigma and of n^(8/3),
+// its scale where the gradient vanishes; downwards as far as sigma lets it);
+// steps is half the distance between the two sides
+__global__ void move_inputs(std::size_t points, int direction, double sign, const double* rho, const double* sigma,
+                            double* steps, double* rho_out, double* sigma_out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double least = ::fmin(::fabs(rho[2 * i]), ::fabs(rho[2 * i + 1]));
+    double up = 0.0, down = 0.0;  // of the densities, or of sigma
+    if (direction == 0) {
+        up = down = 1e-5 * least;
+    } else {
+        const double lowest = ::fmin(sigma[3 * i], ::fmin(sigma[3 * i + 1], sigma[3 * i + 2]));
+        up = 1e-5 * (::sqrt(::fabs(sigma[3 * i]) * ::fabs(sigma[3 * i + 2])) + ::pow(least, 8.0 / 3.0));
+        down = ::fmin(up, ::fmax(lowest, 0.0));
+    }
+    steps[i] = 0.5 * (up + down);
+    const double moved = sign > 0.0 ? up : -down;
+    for (int s = 0; s < 2; ++s) rho_out[2 * i + s] = rho[2 * i + s] + (direction == 0 ? moved : 0.0);
+    for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + (direction == 1 ? moved : 0.0);
+}
+
+// Without spin: dv (2 a point) and dvs (3) of the change drho of each spin
+// density and dsigma of each sigma, by the derivatives by_rho and by_sigma
+// (each v then vs: 2 points values, then 3 points; by_sigma null without
+// gradients)
+__global__ void linear_change(std::size_t points, const double* by_rho, const double* by_sigma, const double* drho,
+                              const double* dsigma, double* dv, double* dvs) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double a = drho[2 * i], b = by_sigma != nullptr ? dsigma[3 * i] : 0.0;
+    for (int s = 0; s < 2; ++s)
+        dv[2 * i + s] = by_rho[2 * i + s] * a + (by_sigma != nullptr ? by_sigma[2 * i + s] * b : 0.0);
+    for (int c = 0; c < 3; ++c)
+        dvs[3 * i + c] = by_rho[2 * points + 3 * i + c] * a +
+                         (by_sigma != nullptr ? by_sigma[2 * points + 3 * i + c] * b : 0.0);
+}
+
 // out = (plus - minus) / 2 t of width values a point
 __global__ void central_change(std::size_t points, int width, const double* plus, const double* minus,
                                const double* steps, double* out) {
@@ -652,6 +692,7 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc, const doub
     from_sphere(vh.data(), hartree, 1);
     // the spin densities with the core, their gradients and sigma
     rho_.resize(2 * points);
+    kernel_ready_ = false;  // the derivatives of respond_q are those of another density
     spin_densities<<<blocks(points), kThreads>>>(points, spins_, rho, core_.size() ? core_.data() : nullptr,
                                                  rho_.data());
     launched("the spin densities");
@@ -922,15 +963,43 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
         q_flux_.reserve(3 * points);
     }
     drho_.resize(2 * points);
-    steps_.resize(points);
-    shifted_.resize(2 * points);
-    shifted_sigma_.resize(3 * points);
-    plus_v_.resize(2 * points);
-    plus_vs_.resize(3 * points);
-    minus_v_.resize(2 * points);
-    minus_vs_.resize(3 * points);
     q_v_.reserve(points);
-    DeviceArray<double> energy(points), dv(2 * points), dvs(3 * points);
+    if (!kernel_ready_) {
+        // the derivatives of v and vs by the density and by sigma at rho,
+        // central differences along each alone: the change of the potential
+        // is then linear in that of the density, whatever its phase
+        steps_.resize(points);
+        shifted_.resize(2 * points);
+        shifted_sigma_.resize(3 * points);
+        plus_v_.resize(2 * points);
+        plus_vs_.resize(3 * points);
+        minus_v_.resize(2 * points);
+        minus_vs_.resize(3 * points);
+        DeviceArray<double> energy(points);
+        for (int direction = 0; direction < (gga ? 2 : 1); ++direction) {
+            DeviceArray<double>& out = direction == 0 ? by_rho_ : by_sigma_;
+            out.resize(5 * points);
+            for (int side = 0; side < 2; ++side) {
+                move_inputs<<<blocks(points), kThreads>>>(points, direction, side == 0 ? 1.0 : -1.0, rho_.data(),
+                                                          sigma_.data(), steps_.data(), shifted_.data(),
+                                                          shifted_sigma_.data());
+                launched("the inputs moved");
+                evaluate_xc(functional_, points, shifted_.data(), shifted_sigma_.data(), threshold_, energy.data(),
+                            side == 0 ? plus_v_.data() : minus_v_.data(),
+                            side == 0 ? plus_vs_.data() : minus_vs_.data(), false);
+            }
+            central_change<<<blocks(2 * points), kThreads>>>(points, 2, plus_v_.data(), minus_v_.data(),
+                                                             steps_.data(), out.data());
+            central_change<<<blocks(3 * points), kThreads>>>(points, 3, plus_vs_.data(), minus_vs_.data(),
+                                                             steps_.data(), out.data() + 2 * points);
+            launched("the derivatives of v and vs");
+        }
+        kernel_ready_ = true;
+    }
+    DeviceArray<double>& dv = q_dv_;
+    DeviceArray<double>& dvs = q_dvs_;
+    dv.resize(2 * points);
+    dvs.resize(3 * points);
     for (int part = 0; part < 2; ++part) {
         part_changes<<<blocks(points), kThreads>>>(points, part, q_total_.data(), gga ? q_grads_.data() : nullptr,
                                                    drho_.data(), gga ? dgrads_.data() : nullptr);
@@ -939,20 +1008,8 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
             sigma_change<<<blocks(points), kThreads>>>(points, grads_.data(), dgrads_.data(), dsigma_.data());
             launched("the change of sigma");
         }
-        for (int side = 0; side < 2; ++side) {
-            const double sign = side == 0 ? 1.0 : -1.0;
-            shift_inputs<<<blocks(points), kThreads>>>(points, rho_.data(), sigma_.data(), drho_.data(),
-                                                       dsigma_.data(), sign, steps_.data(), shifted_.data(),
-                                                       shifted_sigma_.data());
-            launched("the inputs moved");
-            evaluate_xc(functional_, points, shifted_.data(), shifted_sigma_.data(), threshold_, energy.data(),
-                        side == 0 ? plus_v_.data() : minus_v_.data(), side == 0 ? plus_vs_.data() : minus_vs_.data(),
-                        false);
-        }
-        central_change<<<blocks(2 * points), kThreads>>>(points, 2, plus_v_.data(), minus_v_.data(), steps_.data(),
-                                                         dv.data());
-        central_change<<<blocks(3 * points), kThreads>>>(points, 3, plus_vs_.data(), minus_vs_.data(),
-                                                         steps_.data(), dvs.data());
+        linear_change<<<blocks(points), kThreads>>>(points, by_rho_.data(), gga ? by_sigma_.data() : nullptr,
+                                                    drho_.data(), dsigma_.data(), dv.data(), dvs.data());
         set_part<<<blocks(points), kThreads>>>(points, part, 2, 0, dv.data(), q_v_.data());
         launched("the changes of v and vs");
         if (gga) {

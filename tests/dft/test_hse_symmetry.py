@@ -68,7 +68,9 @@ def test_silicon():
           f"E {a['energy'] - b['energy']:.1e} Ha, exchange {a['exchange_energy'] - b['exchange_energy']:.1e}, "
           f"strain derivative {np.abs(a['strain_derivative'] - b['strain_derivative']).max():.1e}")  # fmt: skip
     assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
-    assert a["exchange_energy"] == pytest.approx(b["exchange_energy"], abs=1e-10)
+    # the exact exchange is not stationary in the bands: first order in their
+    # convergence, 1e-10 apart on one GPU, 2e-10 on another
+    assert a["exchange_energy"] == pytest.approx(b["exchange_energy"], abs=1e-9)
     np.testing.assert_allclose(
         a["strain_derivative"], b["strain_derivative"], atol=1e-8
     )

@@ -47,8 +47,13 @@ struct SpeciesAugmentation {
 
 class Augmentation {
 public:
+    // starts (atoms) where the pairs of each atom start in becsum, of total
+    // entries: those of the self-consistent field, whose atoms without
+    // augmentation hold pairs too; without them the pairs of the atoms with
+    // augmentation one after another
     Augmentation(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>& atoms,
-                 std::vector<SpeciesAugmentation> species, Kernels kernels = Kernels::Mdapy);
+                 std::vector<SpeciesAugmentation> species, Kernels kernels = Kernels::Mdapy,
+                 const std::vector<std::size_t>& starts = {}, std::size_t total = 0);
     ~Augmentation();
     Augmentation(const Augmentation&) = delete;
     Augmentation& operator=(const Augmentation&) = delete;
@@ -84,6 +89,7 @@ private:
     std::vector<SpeciesAugmentation> species_;
     std::vector<std::vector<int>> members_;  // the atoms of each species
     std::vector<std::vector<std::size_t>> offsets_;  // where the pairs of each atom start in becsum
+    std::size_t total_ = 0;                          // the entries of becsum
     bool any_ = false;
     Blas blas_;
     DeviceArray<double> g_;  // (n, 3) Cartesian G

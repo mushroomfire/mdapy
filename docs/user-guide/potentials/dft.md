@@ -882,8 +882,9 @@ of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the gr
 field would reach only by breaking it stays out of reach, as with collinear spins;
 `symmetry=False` lets the moments turn freely.
 
-For now, noncollinear spins take norm-conserving pseudopotentials only, double precision, and
-none of DFT+U, `hirshfeld`, `bader` or `start`. The
+For now, noncollinear spins take norm-conserving pseudopotentials only, and none of DFT+U,
+`hirshfeld`, `bader` or `start`; `precision="mixed"` solves their first steps in single
+precision as it does collinear bands. The
 [electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
 coupling, as it takes collinear spins.
 

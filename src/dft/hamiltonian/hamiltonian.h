@@ -114,8 +114,8 @@ public:
     // memory holds as 2 m columns of n, up and down in turn; the potential of
     // set_potential then has the four functions V, Bx, By, Bz on the grid, H =
     // T + V + B . sigma + V_nl, the projectors act on each component alone,
-    // and add_density gives n, mx, my and mz. Not with Gamma, nor in single
-    // precision.
+    // and add_density gives n, mx, my and mz. Not with Gamma; in single
+    // precision too.
     void set_spinor(bool on);
     bool spinor() const noexcept { return spinor_; }
     // Spinors with spin-orbit: some species gave SpeciesProjectors::spin_orbit,
@@ -416,6 +416,7 @@ private:
     DeviceArray<float> kinetic_f_, potential_f_;
     DeviceArray<float> dreal_f_, qreal_f_, values_f_;  // of Gamma, as dreal_, qreal_ and values_
     DeviceArray<cuComplex> beta_f_, dmatrix_f_, qmatrix_f_, boxes_f_, projections_f_, scaled_f_;
+    DeviceArray<cuComplex> spin_orbit_f_;  // spin_orbit_ in single precision
 };
 
 }  // namespace mdapy::dft

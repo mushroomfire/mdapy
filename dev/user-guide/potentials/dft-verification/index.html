@@ -6001,6 +6001,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Quantum ESPRESSO on the same input">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-response-to-a-field-and-hse06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The response to a field and HSE06
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11162,6 +11179,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Quantum ESPRESSO on the same input">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-response-to-a-field-and-hse06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The response to a field and HSE06
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -11325,6 +11359,137 @@ the magnetization agree with <code>pw.x</code> 7.6 on the same cells, pseudopote
 k-points and FFT grids, for norm-conserving, ultrasoft and PAW pseudopotentials, with
 and without spin, with and without symmetry. The tests run <code>pw.x</code> each time; the
 numbers are on the page of the <a href="../dft/#how-the-results-compare-with-quantum-espresso">DFT</a>.</p>
+<h3 id="the-response-to-a-field-and-hse06">The response to a field and HSE06<a class="headerlink" href="#the-response-to-a-field-and-hse06" title="Permanent link">&para;</a></h3>
+<p><code>benchmarks/dft_features.py</code> runs the newer parts of the DFT and Quantum ESPRESSO 7.6 on
+the same input: PseudoDojo 0.4 PBE standard at the cutoffs of its normal hints, every
+k-point of each mesh given to both codes, without symmetry.</p>
+<p>The high-frequency dielectric tensor and the Born effective charges, against <code>ph.x</code>
+(<code>epsil</code>) on a 6 × 6 × 6 mesh shifted off Γ (at k + G = 0 <code>ph.x</code> takes the radial
+derivative of each projector as zero; see the
+<a href="../../properties/electronic-structure/#how-the-results-compare-with-quantum-espresso">electronic structure</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Crystal</th>
+<th style="text-align: right;">ε∞ (average of the diagonal)</th>
+<th style="text-align: right;">largest difference of ε∞</th>
+<th style="text-align: right;">Z* of the first atom</th>
+<th style="text-align: right;">largest difference of Z*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Si</td>
+<td style="text-align: right;">12.994316</td>
+<td style="text-align: right;">4.6e-06</td>
+<td style="text-align: right;">−0.0061</td>
+<td style="text-align: right;">7.5e-06</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">5.762395</td>
+<td style="text-align: right;">1.3e-07</td>
+<td style="text-align: right;">+0.0003</td>
+<td style="text-align: right;">2.2e-07</td>
+</tr>
+<tr>
+<td>SiC</td>
+<td style="text-align: right;">6.926476</td>
+<td style="text-align: right;">1.6e-06</td>
+<td style="text-align: right;">+2.699091</td>
+<td style="text-align: right;">1.3e-06</td>
+</tr>
+<tr>
+<td>BN</td>
+<td style="text-align: right;">4.543149</td>
+<td style="text-align: right;">5.4e-07</td>
+<td style="text-align: right;">+1.906811</td>
+<td style="text-align: right;">5.9e-07</td>
+</tr>
+<tr>
+<td>AlAs</td>
+<td style="text-align: right;">9.275208</td>
+<td style="text-align: right;">8.0e-06</td>
+<td style="text-align: right;">+2.112282</td>
+<td style="text-align: right;">1.8e-05</td>
+</tr>
+<tr>
+<td>MgO</td>
+<td style="text-align: right;">3.191764</td>
+<td style="text-align: right;">2.2e-07</td>
+<td style="text-align: right;">+1.988627</td>
+<td style="text-align: right;">9.8e-06</td>
+</tr>
+<tr>
+<td>LiF</td>
+<td style="text-align: right;">2.050827</td>
+<td style="text-align: right;">3.8e-07</td>
+<td style="text-align: right;">+1.052388</td>
+<td style="text-align: right;">6.3e-06</td>
+</tr>
+<tr>
+<td>NaCl</td>
+<td style="text-align: right;">2.510214</td>
+<td style="text-align: right;">3.3e-06</td>
+<td style="text-align: right;">+1.099944</td>
+<td style="text-align: right;">3.5e-06</td>
+</tr>
+</tbody>
+</table>
+<p>The charges of silicon and carbon, not zero, are those of the mesh and the cutoff, the
+same in both codes.</p>
+<p>HSE06 on a 3 × 3 × 3 mesh through Γ, the wave vectors of the exchange on the same mesh,
+without the extrapolation or the treatment of the divergence at q + G = 0 (<code>pw.x</code>'s
+<code>exxdiv_treatment = 'none'</code>, <code>x_gamma_extrapolation = .false.</code>), against <code>pw.x</code>: the gap
+between the highest occupied and the lowest empty band over the mesh, and the energy.</p>
+<table>
+<thead>
+<tr>
+<th>Crystal</th>
+<th style="text-align: right;">gap (eV)</th>
+<th style="text-align: right;">difference of the gap (meV)</th>
+<th style="text-align: right;">difference of the energy (meV/atom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Si</td>
+<td style="text-align: right;">1.43935</td>
+<td style="text-align: right;">+0.002</td>
+<td style="text-align: right;">+0.0003</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">5.72018</td>
+<td style="text-align: right;">+0.012</td>
+<td style="text-align: right;">+0.0001</td>
+</tr>
+<tr>
+<td>SiC</td>
+<td style="text-align: right;">3.65248</td>
+<td style="text-align: right;">+0.004</td>
+<td style="text-align: right;">+0.0000</td>
+</tr>
+<tr>
+<td>MgO</td>
+<td style="text-align: right;">6.64482</td>
+<td style="text-align: right;">+0.002</td>
+<td style="text-align: right;">+0.0002</td>
+</tr>
+<tr>
+<td>LiF</td>
+<td style="text-align: right;">11.53845</td>
+<td style="text-align: right;">+0.004</td>
+<td style="text-align: right;">+0.0001</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>prepare<span class="w"> </span>features<span class="w">   </span><span class="c1"># pseudopotentials, cases, inputs of QE</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>mdapy<span class="w"> </span>features<span class="w">      </span><span class="c1"># MDAPY on the GPU</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># pw.x (and ph.x after it) in a folder of its own for each input of features/qe</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>qe<span class="w"> </span>features<span class="w"> </span>eps-Si<span class="w">  </span><span class="c1"># each case, reading its outputs</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>report<span class="w"> </span>features
+</code></pre></div>
 <h2 id="all-electron-equations-of-state">All-electron equations of state<a class="headerlink" href="#all-electron-equations-of-state" title="Permanent link">&para;</a></h2>
 <p>Bosoni et al. computed the equations of state of every element from hydrogen to curium
 in four cubic structures, FCC, BCC, SC and diamond, and of six oxides of each, with two
@@ -11498,13 +11663,13 @@ about 1e-4 of itself.</p>
 <p>The script <code>benchmarks/dft_verification.py</code> downloads the structures and the
 reference data of the paper and the pseudopotentials of PseudoDojo with their hints,
 runs the volumes of each structure and compares them:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>spglib<span class="w">  </span><span class="c1"># the symmetry of the crystals</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>prepare<span class="w"> </span>verification
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>BCC<span class="w"> </span>Fe<span class="w"> </span>FCC<span class="w"> </span>Fe<span class="w"> </span>SC<span class="w"> </span>Fe<span class="w"> </span>Diamond<span class="w"> </span>--hint<span class="w"> </span>normal
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>XO<span class="w"> </span>Fe<span class="w"> </span>X2O3<span class="w"> </span>--hint<span class="w"> </span>normal<span class="w">  </span><span class="c1"># oxides</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>table.md<span class="w"> </span>--hint<span class="w"> </span>normal
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>figure<span class="w"> </span>verification<span class="w"> </span>verification.png<span class="w"> </span>unaries<span class="w"> </span>--hint<span class="w"> </span>normal
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>figure<span class="w"> </span>verification<span class="w"> </span>oxides.png<span class="w"> </span>oxides<span class="w"> </span>--hint<span class="w"> </span>normal
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>spglib<span class="w">  </span><span class="c1"># the symmetry of the crystals</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>prepare<span class="w"> </span>verification
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>BCC<span class="w"> </span>Fe<span class="w"> </span>FCC<span class="w"> </span>Fe<span class="w"> </span>SC<span class="w"> </span>Fe<span class="w"> </span>Diamond<span class="w"> </span>--hint<span class="w"> </span>normal
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>XO<span class="w"> </span>Fe<span class="w"> </span>X2O3<span class="w"> </span>--hint<span class="w"> </span>normal<span class="w">  </span><span class="c1"># oxides</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>table.md<span class="w"> </span>--hint<span class="w"> </span>normal
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>figure<span class="w"> </span>verification<span class="w"> </span>verification.png<span class="w"> </span>unaries<span class="w"> </span>--hint<span class="w"> </span>normal
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>figure<span class="w"> </span>verification<span class="w"> </span>oxides.png<span class="w"> </span>oxides<span class="w"> </span>--hint<span class="w"> </span>normal
 </code></pre></div>
 <p>The 288 structures of the elements took 36 GPU-hours, mostly on V100 GPUs, 1 to 22
 minutes each; the 294 oxides 73 GPU-hours.</p>
@@ -11630,12 +11795,12 @@ MDAPY's input decides here too: its equations of state lie within ν 0.0015 of M
 in all 56 (0.0001 in the median), its energies within 0.0006 meV per atom at every
 volume, and as far from the paper's as MDAPY's. The paper's runs of the lanthanides
 differ in a setting not identified here, and they are left out of the table above.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>BCC<span class="w"> </span>--library<span class="w"> </span>sssp
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>table.md<span class="w"> </span>--library<span class="w"> </span>sssp
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># the second check: pw.x on MDAPY's input, verification/pwx/Ir-BCC/v0.in to v6.in</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>benchmarks/dft_verification_pwx.py<span class="w"> </span>inputs<span class="w"> </span>verification<span class="w"> </span>Ir-BCC
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>pw.x<span class="w"> </span>-nk<span class="w"> </span><span class="m">8</span><span class="w"> </span>-in<span class="w"> </span>v0.in<span class="w"> </span>&gt;<span class="w"> </span>v0.out<span class="w">  </span><span class="c1"># in verification/pwx/Ir-BCC, for each of the seven</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>python<span class="w"> </span>benchmarks/dft_verification_pwx.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>Ir-BCC
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Fe<span class="w"> </span>BCC<span class="w"> </span>--library<span class="w"> </span>sssp
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>benchmarks/dft_verification.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>table.md<span class="w"> </span>--library<span class="w"> </span>sssp
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># the second check: pw.x on MDAPY's input, verification/pwx/Ir-BCC/v0.in to v6.in</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>python<span class="w"> </span>benchmarks/dft_verification_pwx.py<span class="w"> </span>inputs<span class="w"> </span>verification<span class="w"> </span>Ir-BCC
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>pw.x<span class="w"> </span>-nk<span class="w"> </span><span class="m">8</span><span class="w"> </span>-in<span class="w"> </span>v0.in<span class="w"> </span>&gt;<span class="w"> </span>v0.out<span class="w">  </span><span class="c1"># in verification/pwx/Ir-BCC, for each of the seven</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>python<span class="w"> </span>benchmarks/dft_verification_pwx.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>Ir-BCC
 </code></pre></div>
 <h2 id="magnetic-elements">Magnetic elements<a class="headerlink" href="#magnetic-elements" title="Permanent link">&para;</a></h2>
 <p>The protocol above is without spin. The Delta project
@@ -11726,11 +11891,11 @@ WIEN2k, with PseudoDojo at its "normal" hints and with SSSP 1.3 precision
 </ul>
 <p><code>benchmarks/dft_magnetic.py</code> takes the structures and WIEN2k's equations of state from
 the archive of the Delta project:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>prepare<span class="w"> </span>verification
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>O<span class="w"> </span>Cr<span class="w"> </span>Mn<span class="w"> </span>Fe<span class="w"> </span>Co<span class="w"> </span>Ni<span class="w"> </span>--hint<span class="w"> </span>normal
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>O<span class="w"> </span>Cr<span class="w"> </span>Mn<span class="w"> </span>Fe<span class="w"> </span>Co<span class="w"> </span>--library<span class="w"> </span>sssp
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Ni<span class="w"> </span>--library<span class="w"> </span>sssp<span class="w"> </span>--preconditioner<span class="w"> </span>ldos
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>--library<span class="w"> </span>sssp
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>prepare<span class="w"> </span>verification
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>O<span class="w"> </span>Cr<span class="w"> </span>Mn<span class="w"> </span>Fe<span class="w"> </span>Co<span class="w"> </span>Ni<span class="w"> </span>--hint<span class="w"> </span>normal
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>O<span class="w"> </span>Cr<span class="w"> </span>Mn<span class="w"> </span>Fe<span class="w"> </span>Co<span class="w"> </span>--library<span class="w"> </span>sssp
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>run<span class="w"> </span>verification<span class="w"> </span>Ni<span class="w"> </span>--library<span class="w"> </span>sssp<span class="w"> </span>--preconditioner<span class="w"> </span>ldos
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>python<span class="w"> </span>benchmarks/dft_magnetic.py<span class="w"> </span>report<span class="w"> </span>verification<span class="w"> </span>--library<span class="w"> </span>sssp
 </code></pre></div>
 <details class="note">
 <summary>Every structure of the elements</summary>

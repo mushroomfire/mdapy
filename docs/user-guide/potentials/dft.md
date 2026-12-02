@@ -95,6 +95,7 @@ an error that says what to install.
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
 | `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"` ([below](#moments-held-by-a-constraint)) |
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
+| `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge (experimental, [below](#relaxing-the-moments-of-a-field-that-does-not-converge)) |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
 | `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | Whose kernels run on the GPU. `"mdapy"`: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. `"vendor"`: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `dft`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; `last["provenance"]` keeps which one ran |
@@ -106,7 +107,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin; noncollinear, `magnetization` a (3,) float64 vector), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin; noncollinear, `magnetization` a (3,) float64 vector), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `relax_moments` and a relaxation `moment_relaxation` (a dict of the largest field of each held field, eV per Bohr magneton, their steps and those of the free field), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -745,6 +746,36 @@ the forces are on the atoms. The forces and the virial hold the terms of the sph
 they move with the atoms and strain with the cell. Along a relaxation or molecular
 dynamics give `moment_radius`: the default radius follows the shortest distance, and
 the forces do not count its change.
+
+## Relaxing the moments of a field that does not converge
+
+!!! warning "Experimental"
+    `relax_moments` is new: its rules and results may change.
+
+In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
+energy hardly changes as the moments of some atoms turn or shrink, and the
+self-consistent field can wander among such arrangements without converging. With
+`relax_moments=True` a field of collinear spin that does not converge in `max_iterations`
+relaxes its moments instead of failing:
+
+1. the moment of each atom in its sphere, from the last density, becomes its target;
+2. a field with each moment held near its target by a penalty of 1 eV per Bohr magneton²
+   converges readily, the soft arrangements held; its field μ<sub>I</sub> is minus the
+   derivative of the energy by the moment;
+3. the targets move along the fields (the moments plus 1 μB²/eV times μ, the steps mixed by
+   Anderson's method over the last six), and the held field runs again from its density,
+   until the largest field is below 0.002 eV per Bohr magneton, at most 30 times;
+4. the free field runs from that density.
+
+<!-- skip-test -->
+```python
+dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, relax_moments=True)
+energy = dft.compute(alloy).energy
+dft.last["moment_relaxation"]  # the fields of the held fields, their steps, the free field's
+```
+
+The state reached is a minimum of the energy near the moments where the field wandered,
+not necessarily the lowest: several first moments find the others.
 
 ## The r2SCAN meta-GGA
 

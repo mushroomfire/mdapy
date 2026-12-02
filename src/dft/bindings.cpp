@@ -1135,6 +1135,16 @@ NB_MODULE(_dft, m) {
                     in.symmetry.atoms.emplace_back(at.data() + k * at.shape(1), at.data() + (k + 1) * at.shape(1));
                     in.symmetry.harmonics.emplace_back(hm.data() + k * hm.shape(1), hm.data() + (k + 1) * hm.shape(1));
                 }
+                if (d.contains("axial")) {  // tau det(C) C^T (K, 9), of the magnetization
+                    auto ax = nb::cast<Rows>(d["axial"]);
+                    if (ax.shape(0) != ops || ax.shape(1) != 9) throw std::invalid_argument("the magnetization of each operation");
+                    for (std::size_t k = 0; k < ops; ++k) {
+                        std::array<double, 9> inverse{};
+                        for (int j = 0; j < 9; ++j)
+                            inverse[static_cast<std::size_t>(j)] = ax.data()[9 * k + static_cast<std::size_t>(j)];
+                        in.symmetry.axial.push_back(inverse);
+                    }
+                }
             }
             if (!hubbard.is_none()) {
                 // DFT+U: (function, U in hartree) of each species, -1 for none

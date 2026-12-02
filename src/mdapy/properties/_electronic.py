@@ -644,6 +644,19 @@ class ElectronicStructure:
             None if vectors is None else _degenerate_mean(e, vectors),
         )
 
+    def __operations(self):
+        """The operations of the field: of spinors those of the magnetic group
+        of the moments as vectors, numbers along z."""
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        fixed = self.__fixed
+        moments = fixed["moments"]
+        if self.spinors and moments is not None and np.ndim(moments) == 1:
+            moments = np.outer(np.asarray(moments, dtype=float), [0.0, 0.0, 1.0])
+        return symmetries.operations(
+            fixed["cell"], fixed["positions"], fixed["kinds"], moments
+        )
+
     def __permutations(self, channels) -> tuple[np.ndarray, np.ndarray]:
         """The rotations of the field's operations (the identity alone
         without them) and, for each, the channel of each channel's atom
@@ -651,12 +664,12 @@ class ElectronicStructure:
         from mdapy.calculators._dft import symmetry as symmetries
 
         fixed = self.__fixed
-        if not fixed["symmetric"]:
+        # the channels of spinors (spin along z, or j) mix under the spin
+        # rotations of the magnetic group: their k-points are all solved
+        if not fixed["symmetric"] or self.spinors:
             ops = symmetries.identity(len(fixed["kinds"]))
         else:
-            ops = symmetries.operations(
-                fixed["cell"], fixed["positions"], fixed["kinds"], fixed["moments"]
-            )
+            ops = self.__operations()
         index = {(a, label): i for i, (a, label, _) in enumerate(channels)}
         moved = np.array([
             [index[int(atoms[a]), label] for a, label, _ in channels] for atoms in ops.atoms
@@ -1301,10 +1314,8 @@ class ElectronicStructure:
         # the wave vectors that the operations of the field, or -1, relate
         # have the same energies: those of one of each star are solved
         rotations = np.eye(3, dtype=np.int32)[None]
-        if fixed["symmetric"]:
-            rotations = symmetries.operations(
-                fixed["cell"], fixed["positions"], fixed["kinds"], fixed["moments"]
-            ).rotations
+        if fixed["symmetric"]:  # of magnetized spinors tau R
+            rotations = self.__operations().k_rotations()
         first, where = np.unique(
             symmetries.stars(k, rotations, self.__reversal), return_inverse=True
         )

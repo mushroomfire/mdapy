@@ -56,6 +56,35 @@ __global__ void symmetrize_kernel(std::size_t n, int channels, int ops, const in
     }
 }
 
+// out[a n + g'] = 1/N sum_ops sum_b A_ab in[b n + index(R^-T m')] exp(2 pi i (R^-T m') . t)
+__global__ void axial_kernel(std::size_t n, int ops, const int* miller, const int* matrices, const double* shifts,
+                             const double* axial, const int* table, Box box, const Complex* in, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n) return;
+    const int* mp = miller + 3 * i;
+    double re[3] = {0.0, 0.0, 0.0}, im[3] = {0.0, 0.0, 0.0};
+    for (int k = 0; k < ops; ++k) {
+        const int* w = matrices + 9 * k;
+        int m[3];
+        for (int d = 0; d < 3; ++d) m[d] = w[3 * d] * mp[0] + w[3 * d + 1] * mp[1] + w[3 * d + 2] * mp[2];
+        const int j = lookup(table, box, m);
+        if (j < 0) continue;
+        const double phase = kTwoPi * (m[0] * shifts[3 * k] + m[1] * shifts[3 * k + 1] + m[2] * shifts[3 * k + 2]);
+        const double cs = cos(phase), sn = sin(phase);
+        const double* a = axial + 9 * k;
+        for (int b = 0; b < 3; ++b) {
+            const Complex v = in[static_cast<std::size_t>(b) * n + static_cast<std::size_t>(j)];
+            const double vr = v.x * cs - v.y * sn, vi = v.x * sn + v.y * cs;
+            for (int c = 0; c < 3; ++c) {
+                re[c] += a[3 * c + b] * vr;
+                im[c] += a[3 * c + b] * vi;
+            }
+        }
+    }
+    for (int c = 0; c < 3; ++c)
+        out[static_cast<std::size_t>(c) * n + i] = make_cuDoubleComplex(re[c] / ops, im[c] / ops);
+}
+
 }  // namespace
 
 Symmetrizer::Symmetrizer(const SymmetryInput& input, const std::vector<Int3>& miller)
@@ -95,10 +124,13 @@ Symmetrizer::Symmetrizer(const SymmetryInput& input, const std::vector<Int3>& mi
     }
     // the sphere holds the image of every Miller index under every operation
     std::vector<int> matrices;
-    std::vector<double> shifts;
+    std::vector<double> shifts, axial;
+    if (!input.axial.empty() && input.axial.size() != ops)
+        throw std::invalid_argument("the matrices of the magnetization of each operation");
     for (std::size_t k = 0; k < ops; ++k) {
         const auto& w = input.inverse_transposes[k];
         matrices.insert(matrices.end(), w.begin(), w.end());
+        if (!input.axial.empty()) axial.insert(axial.end(), input.axial[k].begin(), input.axial[k].end());
         for (int d = 0; d < 3; ++d) shifts.push_back(input.translations[k][static_cast<std::size_t>(d)]);
         for (std::size_t g = 0; g < n_; ++g) {
             int m[3];
@@ -115,6 +147,7 @@ Symmetrizer::Symmetrizer(const SymmetryInput& input, const std::vector<Int3>& mi
     miller_.upload(flat.data(), flat.size());
     matrices_.upload(matrices.data(), matrices.size());
     shifts_.upload(shifts.data(), shifts.size());
+    if (!axial.empty()) axial_.upload(axial.data(), axial.size());
 }
 
 void Symmetrizer::density(Complex* components, int channels) {
@@ -126,6 +159,18 @@ void Symmetrizer::density(Complex* components, int channels) {
     symmetrize_kernel<<<blocks(n_), kThreads>>>(n_, channels, operations_, miller_.data(), matrices_.data(),
                                                shifts_.data(), table_.data(), box, work_.data(), components);
     check_cuda(cudaGetLastError(), "the symmetric density");
+}
+
+void Symmetrizer::magnetization(Complex* components) {
+    if (!active() || n_ == 0) return;
+    if (input_.axial.empty()) throw std::invalid_argument("the symmetry has no matrices of the magnetization");
+    const std::size_t total = 3 * n_;
+    work_.reserve(total);
+    check_cuda(cudaMemcpy(work_.data(), components, total * sizeof(Complex), cudaMemcpyDeviceToDevice), "cudaMemcpy");
+    const Box box{{low_[0], low_[1], low_[2]}, {size_[0], size_[1], size_[2]}};
+    axial_kernel<<<blocks(n_), kThreads>>>(n_, operations_, miller_.data(), matrices_.data(), shifts_.data(),
+                                           axial_.data(), table_.data(), box, work_.data(), components);
+    check_cuda(cudaGetLastError(), "the symmetric magnetization");
 }
 
 void Symmetrizer::occupations(std::vector<double>& becsum, const std::vector<std::size_t>& offsets,

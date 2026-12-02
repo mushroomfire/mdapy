@@ -8,7 +8,10 @@
 // under the operations x -> R x + t of the crystal (fractional coordinates).
 // On the sphere of the density,
 //   rho(m') = 1/N sum_ops rho(R^-T m') exp(2 pi i (R^-T m') . t),
-// and for the occupations B_J (w, w) of atom J
+// the magnetization of noncollinear spin, an axial vector,
+//   m(m') = 1/N sum_ops A m(R^-T m') exp(2 pi i (R^-T m') . t),
+// A = tau det(C) C^T of the Cartesian C of the operation, tau -1 for one joined
+// with time reversal, and for the occupations B_J (w, w) of atom J
 //   B_J = 1/N sum_ops M B_I M^T,  I the atom the operation takes to J,
 // M block diagonal, the rotations of the real harmonics of each projector.
 
@@ -29,6 +32,8 @@ struct SymmetryInput {
     // the rotations M of the real harmonics of l = 0 ... lmax of each
     // operation, (2l+1, 2l+1) row by row one l after the other
     std::vector<std::vector<double>> harmonics;
+    // tau det(C) C^T of each operation, row by row, for the magnetization
+    std::vector<std::array<double, 9>> axial;
     int lmax = 3;
     bool any() const noexcept { return inverse_transposes.size() > 1; }
 };
@@ -40,6 +45,8 @@ public:
     bool active() const noexcept { return operations_ > 1; }
     // components (channels, n) of the sphere on the device, in place
     void density(Complex* components, int channels);
+    // the magnetization (3, n) on the device, mx, my, mz, in place
+    void magnetization(Complex* components);
     // becsum of one spin, the packed pairs of each atom from offsets[i] to
     // offsets[i + 1], the angular momenta of the projectors of each atom;
     // doubled when the pairs off the diagonal hold twice their element, as
@@ -55,6 +62,7 @@ private:
     DeviceArray<int> miller_;      // (n, 3)
     DeviceArray<int> matrices_;    // (ops, 9) R^-T
     DeviceArray<double> shifts_;   // (ops, 3) t
+    DeviceArray<double> axial_;    // (ops, 9) tau det(C) C^T
     DeviceArray<Complex> work_;
     std::array<int, 3> low_{}, size_{};
 };

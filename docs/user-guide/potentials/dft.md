@@ -85,7 +85,7 @@ an error that says what to install.
 | `kerker` | float64 | 1.5 | 1/Å | the wave vector of Kerker's preconditioner of the mixing, 0 for none |
 | `preconditioner` | str | `"kerker"` | `"kerker"`, `"ldos"` | of the mixing of the total density: `"ldos"` from the local density of states at the Fermi level of each step ([Herbst and Levitt 2021](../../reference/references.md#herbst2021)), which screens the metal and not the vacuum or the insulator of a cell: slabs, surfaces, and magnetic alloys whose moments Kerker's lets wander or fall |
 | `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons |
-| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; by default when spglib is installed |
+| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; by default when spglib is installed |
 | `seed` | int32 | 0 | | seed of the random first bands |
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
@@ -852,12 +852,23 @@ local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does; with PBE, |**m*
 sign of **m** along the first moments when they all start parallel (Quantum ESPRESSO's
 `lsign`), so that a magnetization that changes sign keeps the collinear energy. The first
 bands start up and down along that direction (along z otherwise), the first moments are held
-as for collinear spins, and the k-points are those of the whole mesh: time reversal turns
-the moments over. A state the field reaches only by turning moments, as two moments started
-at an angle that is not a stationary one, converges slowly: the angle relaxes over the steps.
+as for collinear spins. A state the field reaches only by turning moments, as two moments
+started at an angle that is not a stationary one, converges slowly: the angle relaxes over
+the steps.
 
-For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
-precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`. The
+The symmetry is that of the magnetic group, as in Quantum ESPRESSO: the operations of the
+crystal that take the moment of each atom, an axial vector, to that of the atom it moves to,
+and those that reverse it, joined with time reversal. The k-points are the irreducible ones
+of those operations, without time reversal by itself, which turns the moments over; the
+magnetization is made symmetric as an axial vector. Iron in its cubic cell of two atoms,
+magnetized along z, keeps 16 of the 48 rotations of the crystal and 16 more joined with time
+reversal, each with and without the translation to the body centre: 75 of the 512 k-points
+of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the group: a state the
+field would reach only by breaking it stays out of reach, as with collinear spins;
+`symmetry=False` lets the moments turn freely.
+
+For now, noncollinear spins take norm-conserving pseudopotentials only, double precision, and
+none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`. The
 [electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
 coupling, as it takes collinear spins.
 
@@ -885,7 +896,8 @@ The projectors of l and j act through the states of total angular momentum j, as
 Quantum ESPRESSO ([Theurich and Hill 2001](../../reference/references.md#theurich2001)):
 D_ij of the file times the projector on those states, on both spins at once. Without
 `magmoms` the magnetization is held at zero, the charge density alone, as Quantum ESPRESSO's
-`domag = .false.`: a nonmagnetic crystal, its levels in Kramers pairs. With them, numbers
+`domag = .false.`: a nonmagnetic crystal, its levels in Kramers pairs, whose k-points
+reduce by every operation of the crystal and by time reversal. With them, numbers
 along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
 direction now changes the energy: the difference between two directions is the energy of
 magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.

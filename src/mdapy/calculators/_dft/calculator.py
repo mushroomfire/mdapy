@@ -177,7 +177,7 @@ class DFT(Calculator):
         direction then matters. Norm-conserving pseudopotentials, fully
         relativistic for the heavy elements (scalar-relativistic ones act
         alike on both spins); fully relativistic ones need it. Not with
-        symmetry, DFT+U or the constraint of the moments. Default False.
+        DFT+U or the constraint of the moments. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -236,7 +236,9 @@ class DFT(Calculator):
     symmetry : bool, optional
         Use the symmetry of the crystal, found by spglib, to keep the
         irreducible k-points alone and make the density, the forces and the
-        stress symmetric. Default None: when spglib is installed.
+        stress symmetric; with vectors of the moments or spin-orbit coupling,
+        that of the magnetic group, whose operations keep each moment or
+        reverse it together with time. Default None: when spglib is installed.
     moment_radius : float64, optional
         With spin, the radius in Å of the spheres within which the magnetic
         moment of each atom is integrated. Default none: half the shortest
@@ -1136,6 +1138,16 @@ class DFT(Calculator):
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
         }
+        if "mesh" in r:
+            # symmetric spinors: the whole mesh, each k-point with the
+            # occupations of its irreducible one, as the populations of
+            # spinors take no symmetry
+            mesh = r["mesh"]
+            self.__fixed["kpoints"] = mesh["kpoints"]
+            self.__fixed["weights"] = np.full(
+                len(mesh["kpoints"]), 1.0 / len(mesh["kpoints"])
+            )
+            self.__fixed["occupations"] = self.__fixed["occupations"][:, mesh["star"]]
         if basis is not None:
             self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "dipole" in options:

@@ -93,7 +93,7 @@ an error that says what to install.
 | `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom, as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
-| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"` ([below](#moments-held-by-a-constraint)) |
+| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([below](#moments-held-by-a-constraint)) |
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
@@ -746,6 +746,21 @@ they move with the atoms and strain with the cell. Along a relaxation or molecul
 dynamics give `moment_radius`: the default radius follows the shortest distance, and
 the forces do not count its change.
 
+Of [noncollinear spins](#noncollinear-magnetism) and
+[spin-orbit coupling](#spin-orbit-coupling) the moments are vectors, each held at its
+vector in `magmoms` (a number stands along z): **M**<sub>I</sub> the sphere's integral of
+the magnetization **m**, the field **μ**<sub>I</sub> a vector added to the magnetic
+potential **B**, and `last["magnetic_moments"]` and `last["constraint_fields"]` (N, 3).
+A moment held in size and direction gives the energy of a canted or tilted state, or with
+spin-orbit coupling that of a moment turned away from the easy axis:
+
+<!-- skip-test -->
+```python
+dft = DFT(800.0, kpoints=(12, 12, 12), spin_orbit=True, pseudopotentials="pd-fr",
+          magmoms={"Fe": (2.2, 0.0, 0.0)}, constrain_moments=True)  # fmt: skip
+dft.compute(iron)  # its moment held along x
+```
+
 ## The r2SCAN meta-GGA
 
 `functional="r2scan"` takes the meta-GGA r2SCAN of
@@ -868,7 +883,7 @@ field would reach only by breaking it stays out of reach, as with collinear spin
 `symmetry=False` lets the moments turn freely.
 
 For now, noncollinear spins take norm-conserving pseudopotentials only, double precision, and
-none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`. The
+none of DFT+U, `hirshfeld`, `bader` or `start`. The
 [electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
 coupling, as it takes collinear spins.
 
@@ -971,7 +986,12 @@ the spheres out of the forces. In two atoms of bcc iron held at 1.3 and 3.1 Bohr
 where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the derivative
 by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
 1e-7 hartree. With `"exact"`, the derivative of the energy by the value of a moment agrees
-with −μ to 2e-5 eV per Bohr magneton.
+with −μ to 2e-5 eV per Bohr magneton. Of noncollinear spins, against `pw.x` with `noncolin`
+and the same constraint: bcc iron held at 1.5 Bohr magnetons along a direction of no
+symmetry agrees in the energy of the constraint to 1e-8 hartree, in the energy without it
+to 2e-8 hartree and in the magnetization of the cell to 1e-6 Bohr magneton; two atoms of
+iron off their sites held at moments in two directions have forces and a derivative by the
+strain that agree with differences of the energy to 2e-7 hartree/bohr and 2e-7 hartree.
 
 With noncollinear spin, against `pw.x` with `noncolin`: iron tilted 40 degrees from z
 agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr

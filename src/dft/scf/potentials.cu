@@ -280,6 +280,22 @@ __global__ void sphere_moments(const std::int64_t* offsets, const std::int64_t* 
 }
 
 // v[p] += sign mu_a w at the points p of the spheres
+// out[a] = sum of w f over the points of the sphere of atom a
+__global__ void sphere_sums(const std::int64_t* offsets, const std::int64_t* points, const double* weights,
+                            const double* f, double* out) {
+    const int a = static_cast<int>(blockIdx.x);
+    double value = 0.0;
+    for (std::int64_t e = offsets[a] + threadIdx.x; e < offsets[a + 1]; e += blockDim.x) value += weights[e] * f[points[e]];
+    __shared__ double partial[kThreads];
+    partial[threadIdx.x] = value;
+    __syncthreads();
+    for (int s = kThreads / 2; s > 0; s >>= 1) {
+        if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[a] = partial[0];
+}
+
 __global__ void sphere_fields(std::size_t count, const std::int64_t* points, const int* atoms,
                               const double* weights, const double* fields, double sign, double* v) {
     const std::size_t e = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -396,13 +412,16 @@ void Potentials::set_dipole(int axis, double start, double width, double ions) {
 void Potentials::set_constraint(const std::vector<std::int64_t>& offsets, const std::vector<std::int64_t>& points,
                                 const std::vector<double>& weights, const std::vector<double>& targets,
                                 const std::vector<double>& multipliers, double strength) {
-    const std::size_t atoms = targets.size();
-    if (atoms == 0) {
+    if (targets.empty()) {
         targets_.clear();
         return;
     }
     if (spins_ != 2) throw std::invalid_argument("the constraint of the moments needs spin");
-    if (offsets.size() != atoms + 1 || multipliers.size() != atoms || offsets.front() != 0 ||
+    // one target an atom (collinear) or three (the vectors of noncollinear spin)
+    const std::size_t atoms = offsets.size() > 1 ? offsets.size() - 1 : 0;
+    const std::size_t components = atoms > 0 ? targets.size() / atoms : 0;
+    if (atoms == 0 || (components != 1 && components != 3) || targets.size() != components * atoms ||
+        multipliers.size() != targets.size() || offsets.front() != 0 ||
         static_cast<std::size_t>(offsets.back()) != points.size() || weights.size() != points.size())
         throw std::invalid_argument("the spheres of the constraint: offsets, points, weights, targets");
     if (!(strength >= 0.0)) throw std::invalid_argument("the strength of the constraint is not negative");
@@ -415,8 +434,9 @@ void Potentials::set_constraint(const std::vector<std::int64_t>& offsets, const 
     sphere_points_.upload(points.data(), points.size());
     sphere_atoms_.upload(owner.data(), owner.size());
     sphere_weights_.upload(weights.data(), weights.size());
-    moments_.resize(atoms);
-    fields_.resize(atoms);
+    moments_.resize(targets.size());
+    fields_.resize(targets.size());
+    constraint_components_ = static_cast<int>(components);
     targets_ = targets;
     multipliers_ = multipliers;
     strength_ = strength;
@@ -501,6 +521,35 @@ PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hx
     PotentialEnergies out = compute(along_.data(), along_hxc_.data());
     from_along_kernel<<<blocks(points), kThreads>>>(points, rho, signs_.data(), along_hxc_.data(), hxc);
     launched("the noncollinear potentials");
+    if (!targets_.empty() && constraint_components_ == 3) {
+        // the vector moments of the spheres, their fields added to B
+        const std::size_t atoms = targets_.size() / 3, entries = sphere_points_.size();
+        const double dv = lattice_.volume / static_cast<double>(points);
+        for (std::size_t c = 0; c < 3; ++c)
+            sphere_sums<<<static_cast<unsigned>(atoms), kThreads>>>(sphere_offsets_.data(), sphere_points_.data(),
+                                                                    sphere_weights_.data(), rho + (c + 1) * points,
+                                                                    moments_.data() + c * atoms);
+        launched("the vector moments of the spheres");
+        out.moments.resize(3 * atoms);
+        moments_.download(out.moments.data(), 3 * atoms);
+        out.fields.resize(3 * atoms);
+        double density = 0.0;
+        for (std::size_t i = 0; i < 3 * atoms; ++i) {
+            out.moments[i] *= dv;
+            const double off = out.moments[i] - targets_[i];
+            out.fields[i] = multipliers_[i] + 2.0 * strength_ * off;
+            out.constraint_energy += multipliers_[i] * off + strength_ * off * off;
+            density += out.fields[i] * out.moments[i];
+        }
+        out.constraint_density += density;
+        out.hxc_density += density;  // int B . m of the fields added
+        fields_.upload(out.fields.data(), 3 * atoms);
+        for (std::size_t c = 0; c < 3; ++c)
+            sphere_fields<<<blocks(entries), kThreads>>>(entries, sphere_points_.data(), sphere_atoms_.data(),
+                                                         sphere_weights_.data(), fields_.data() + c * atoms, 1.0,
+                                                         hxc + (c + 1) * points);
+        launched("the vector fields of the constraint");
+    }
     return out;
 }
 
@@ -604,7 +653,8 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc, const doub
     }
     // the constraint of the moments: those of the spheres, their fields and
     // energy
-    const std::size_t constrained = targets_.size();
+    // of collinear spins; the vectors of noncollinear ones in compute_noncollinear
+    const std::size_t constrained = constraint_components_ == 1 ? targets_.size() : 0;
     if (constrained > 0) {
         sphere_moments<<<static_cast<unsigned>(constrained), kThreads>>>(
             sphere_offsets_.data(), sphere_points_.data(), sphere_weights_.data(), rho, rho + points, moments_.data());

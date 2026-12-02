@@ -939,7 +939,13 @@ of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the gr
 field would reach only by breaking it stays out of reach, as with collinear spins;
 `symmetry=False` lets the moments turn freely.
 
-For now, noncollinear spins take norm-conserving pseudopotentials only, and not DFT+U;
+Noncollinear spins take norm-conserving, ultrasoft and PAW pseudopotentials, as Quantum
+ESPRESSO does: the occupations of the projectors come in four parts, of the charge and of
+the three components of the magnetization, each with its augmentation charges, and the
+strengths of the projectors on each spinor block hold the integrals of V and of **B** over
+those charges. The one-center terms of PAW take LDA of (n ± |**m**|)/2 on the directions
+of the quadrature and, with PBE, the gradient correction of the spin densities expanded
+again in harmonics, as Quantum ESPRESSO's. Not DFT+U, for now;
 `precision="mixed"` solves their first steps in single precision as it does collinear
 bands. `hirshfeld` and `bader` give magnetized spinors vector moments, (N, 3), and `start`
 takes their density of four functions. The
@@ -976,8 +982,8 @@ along z or vectors, the magnetization follows the moments as for noncollinear sp
 direction now changes the energy: the difference between two directions is the energy of
 magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
 Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
-on both spins; fully relativistic ones need `spin_orbit=True`. Spin-orbit takes what
-noncollinear spins take, for now.
+on both spins; fully relativistic ones need `spin_orbit=True`. Spin-orbit takes
+norm-conserving pseudopotentials only, for now, and otherwise what noncollinear spins take.
 
 ## How the results compare with Quantum ESPRESSO
 
@@ -1060,11 +1066,29 @@ chromium on a triangular lattice with their moments at 120 degrees, breathing so
 forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
 hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
 2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
-cells to 2e-6 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
+cells to 2e-7 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
 and its gradient a kink where the magnetization vanishes between the atoms: the field
 converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
 stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
 `pw.x` stalls at 5e-8 Ry after 67 steps).
+
+Noncollinear spins with ultrasoft and PAW pseudopotentials, against `pw.x` with `noncolin`
+at 15 hartree on 2 × 2 × 1 k-points, with LDA: the breathing triangle of chromium (GBRV's
+ultrasoft file) agrees in the energy to 1e-8 hartree, in the stress to 3e-8 hartree/bohr³
+and in the absolute magnetization to 3e-8 Bohr magneton; PAW iron of pslibrary in the same
+triangle, moments of 3.1 Bohr magnetons, in the energy to 7e-9 hartree, in the forces to
+2e-7 hartree/bohr, in the stress to 6e-9 hartree/bohr³, in the one-center energy to 6e-8
+hartree and in the occupied levels to 7e-7 hartree (`pw.x` lets the angles drift, its net
+magnetization 6e-4 to 2e-3 Bohr magneton; MDAPY keeps them). Iron tilted 40 degrees from z,
+ultrasoft and PAW, gives the collinear energy to 3e-13 hartree, the forces to 2e-9
+hartree/bohr and the strain derivative to 4e-7 hartree, with PBE; the one-center terms of
+a magnetization along one axis are the collinear ones to 1e-14, and those of a
+magnetization that turns their strengths agree with differences of the energy. The strain
+derivative of the ultrasoft triangle agrees with differences of strained cells to 2e-7
+hartree, the symmetry of the magnetic group (6 of 18 k-points) gives the whole mesh's
+energy to 2e-13 hartree and forces to 4e-9 hartree/bohr. With PBE and moments that do not
+start parallel, iron in the same triangle converges neither in `pw.x` nor in MDAPY, with
+PAW or ultrasoft files, as the kinks of |**m**| above.
 
 With spin-orbit, against `pw.x` with `lspinorb` and PseudoDojo's FR pseudopotentials: two
 atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to

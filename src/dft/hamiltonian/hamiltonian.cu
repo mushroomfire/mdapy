@@ -406,6 +406,32 @@ __global__ void becsum_kernel(int atoms, const int* blocks, const std::size_t* o
     }
 }
 
+// the occupations of the projectors of spinors from c (2 P, 2 P), c^{ss'}_ab =
+// sum_n w_n P^s_an conj(P^s'_bn), into out (n, x, y, z), each the pairs of
+// every atom as becsum_kernel: n = Re(c^uu + c^dd), z = Re(c^uu - c^dd), x =
+// Re(c^ud + c^du), y = Im(c^du) - Im(c^ud), of psi^+ (1, sigma) psi
+__global__ void becsum_spinor_kernel(int atoms, const int* blocks, const std::size_t* offsets, int projectors,
+                                     std::size_t pairs, const Complex* c, double* out) {
+    const int a = static_cast<int>(blockIdx.x);
+    if (a >= atoms) return;
+    const int first = blocks[2 * a], width = blocks[2 * a + 1];
+    const std::size_t base = offsets[a], np = static_cast<std::size_t>(projectors), two = 2 * np;
+    for (int k = static_cast<int>(threadIdx.x); k < width * width; k += static_cast<int>(blockDim.x)) {
+        const int i = k / width, j = k % width;
+        if (j < i) continue;
+        const int packed = i * width - i * (i - 1) / 2 + (j - i);
+        const std::size_t r = static_cast<std::size_t>(first + i), col = static_cast<std::size_t>(first + j);
+        const Complex uu = c[col * two + r], dd = c[(np + col) * two + np + r];
+        const Complex ud = c[(np + col) * two + r], du = c[col * two + np + r];
+        const double factor = i == j ? 1.0 : 2.0;
+        const std::size_t at = base + static_cast<std::size_t>(packed);
+        out[at] += factor * (uu.x + dd.x);
+        out[pairs + at] += factor * (ud.x + du.x);
+        out[2 * pairs + at] += factor * (du.y - ud.y);
+        out[3 * pairs + at] += factor * (uu.x - dd.x);
+    }
+}
+
 // dp[:, b] -= e_b qp[:, b]
 __global__ void shift_kernel(int projectors, int count, const double* e, const Complex* qp, Complex* dp) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -881,12 +907,13 @@ Hamiltonian::Hamiltonian(const Lattice& lattice, const Int3& grid, double cutoff
                         }
         }
         spin_orbit_.upload(so.data(), so.size());
+        spin_blocks_ = true;
     }
 }
 
 void Hamiltonian::strengths_times(const Complex* p, int count, Complex* dp) {
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
-    if (component_columns_ && has_spin_orbit_) {  // each band's pair of columns, up then down, as one of 2 P
+    if (component_columns_ && spin_blocks_) {  // each band's pair of columns, up then down, as one of 2 P
         if (count % 2 != 0) throw std::logic_error("the columns of spinors come in pairs");
         blas_.gemm(Op::N, Op::N, 2 * projectors_, count / 2, 2 * projectors_, one, spin_orbit_.data(),
                    2 * projectors_, p, 2 * projectors_, zero, dp, 2 * projectors_);
@@ -1202,8 +1229,7 @@ struct AsColumns {
 
 void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* weights, std::vector<double>& forces,
                                   const double* eigenvalues) {
-    if (spinor_) {  // without spin-orbit, each component as a band
-        if (has_overlap_) throw std::logic_error("spinors with overlaps are not yet");
+    if (spinor_) {  // each component as a band, D on spinors on pairs; S alike on both
         const AsColumns columns(spinor_, component_columns_, count, weights, eigenvalues);
         nonlocal_forces(psi, 2 * count, columns.weights.data(), forces, columns.e());
         return;
@@ -1291,8 +1317,7 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
 
 void Hamiltonian::strain_derivative(const Complex* psi, int count, const double* weights,
                                     std::array<double, 6>& out, const double* eigenvalues) {
-    if (spinor_) {  // without spin-orbit, each component as a band
-        if (has_overlap_) throw std::logic_error("spinors with overlaps are not yet");
+    if (spinor_) {  // each component as a band, D on spinors on pairs; S alike on both
         const AsColumns columns(spinor_, component_columns_, count, weights, eigenvalues);
         strain_derivative(psi, 2 * count, columns.weights.data(), out, columns.e());
         return;
@@ -1492,6 +1517,34 @@ void Hamiltonian::set_strengths(const std::vector<double>& blocks) {
     dreal_.assign(r.data(), r.size());
 }
 
+void Hamiltonian::set_spinor_strengths(const std::vector<std::vector<double>>& blocks) {
+    MDAPY_SPAN("set_spinor_strengths");
+    if (!spinor_) throw std::logic_error("the strengths of spinors on bands of one component");
+    if (has_spin_orbit_) throw std::logic_error("ultrasoft spinors with spin-orbit are not yet");
+    if (blocks.size() != 4) throw std::invalid_argument("the strengths of n, x, y and z");
+    single_stale_ = true;
+    std::vector<std::vector<Complex>> d;
+    for (const auto& b : blocks) d.push_back(dense_of(blocks_, projectors_, b));
+    // D_n alone for the diagonal of H and the bands of one component
+    dmatrix_.assign(d[0].data(), d[0].size());
+    const auto r = real_parts(d[0]);
+    dreal_.assign(r.data(), r.size());
+    // (spin, column) at spin * projectors + column: [[n + z, x - i y], [x + i y, n - z]]
+    const std::size_t np = static_cast<std::size_t>(projectors_), two = 2 * np;
+    std::vector<Complex> so(two * two, make_cuDoubleComplex(0.0, 0.0));
+    for (std::size_t c = 0; c < np; ++c)
+        for (std::size_t row = 0; row < np; ++row) {
+            const std::size_t at = c * np + row;
+            const double n = d[0][at].x, x = d[1][at].x, y = d[2][at].x, z = d[3][at].x;
+            so[c * two + row] = make_cuDoubleComplex(n + z, 0.0);
+            so[(np + c) * two + np + row] = make_cuDoubleComplex(n - z, 0.0);
+            so[(np + c) * two + row] = make_cuDoubleComplex(x, -y);
+            so[c * two + np + row] = make_cuDoubleComplex(x, y);
+        }
+    spin_orbit_.assign(so.data(), so.size());
+    spin_blocks_ = true;
+}
+
 void Hamiltonian::set_overlaps(const std::vector<double>& blocks) {
     single_stale_ = true;
     const auto q = dense_of(blocks_, projectors_, blocks);
@@ -1511,8 +1564,8 @@ std::size_t Hamiltonian::becsum_size() const {
 }
 
 void Hamiltonian::add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum) {
-    if (spinor_) throw std::logic_error("the occupations of the projectors of spinors are not yet");
-    if (becsum.size() != becsum_size()) throw std::invalid_argument("becsum holds the pairs of each atom");
+    if (becsum.size() != (spinor_ ? 4 : 1) * becsum_size())
+        throw std::invalid_argument("becsum holds the pairs of each atom (of n, x, y, z for spinors)");
     DeviceArray<double> out;
     out.upload(becsum.data(), becsum.size());
     add_becsum_device(psi, count, weights, out.data());
@@ -1520,8 +1573,8 @@ void Hamiltonian::add_becsum(const Complex* psi, int count, const double* weight
 }
 
 void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum) {
-    if (spinor_) throw std::logic_error("the occupations of the projectors of spinors are not yet");
     MDAPY_SPAN("add_becsum");
+    if (spinor_ && split()) throw std::logic_error("the occupations of spinors on one process");
     // of a band group, the rows of this process of every band
     const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
     if (n == 0 || count == 0 || projectors_ == 0) return;
@@ -1552,6 +1605,22 @@ void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double*
     }
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(n);
+    if (spinor_) {
+        // the projections of each component, (P, 2m) as (2 P, m): a band's
+        // up then down; c = P W P^H (2 P, 2 P)
+        const std::size_t two = 2 * np;
+        DeviceArray<Complex> pc(two * m), pw(two * m), c(two * two);
+        blas_.gemm(Op::C, Op::N, projectors_, 2 * count, nn, one, beta_.data(), nn, psi, nn, zero, pc.data(),
+                   projectors_);
+        weigh_columns<<<blocks(two * m), kThreads>>>(two, count, weights_.data(), pc.data(), pw.data());
+        check_cuda(cudaGetLastError(), "the weighted projections");
+        blas_.gemm(Op::N, Op::C, 2 * projectors_, 2 * projectors_, count, one, pw.data(), 2 * projectors_, pc.data(),
+                   2 * projectors_, zero, c.data(), 2 * projectors_);
+        becsum_spinor_kernel<<<atoms, kThreads>>>(static_cast<int>(atoms), blocks_device_.data(),
+                                                  becsum_offsets_.data(), projectors_, becsum_size(), c.data(), becsum);
+        check_cuda(cudaGetLastError(), "becsum of spinors");
+        return;
+    }
     DeviceArray<Complex> pc(np * m), pw(np * m), c(np * np);
     blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, psi, nn, zero, pc.data(), projectors_);
     sum_parts(pc.data(), np * m * sizeof(Complex));
@@ -2195,7 +2264,7 @@ void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
     if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     MDAPY_SPAN("add_nonlocal");
     if (projectors_ == 0 || count == 0) return;
-    if (spinor_ && has_spin_orbit_) {
+    if (spinor_ && spin_blocks_) {
         // D on spinors on each band's projections up and down, (2 P, count),
         // then beta on the 2 count columns of components
         const std::size_t np = static_cast<std::size_t>(projectors_);
@@ -2293,7 +2362,7 @@ void Hamiltonian::project_part(const Complex* psi, int count, Complex* p) {
 void Hamiltonian::add_nonlocal_part(const Complex* p, int count, Complex* hpsi) {
     MDAPY_SPAN("add_nonlocal");
     if (projectors_ == 0 || count == 0) return;
-    if (spinor_ && has_spin_orbit_) {  // as add_nonlocal, on the rows
+    if (spinor_ && spin_blocks_) {  // as add_nonlocal, on the rows
         scaled_.reserve(2 * static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count));
         const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
         const int r = static_cast<int>(part_rows());
@@ -2378,7 +2447,7 @@ void Hamiltonian::single() {
     potential_f_.resize(functions);
     if (potential_.size() == functions)
         round_real_kernel<<<blocks(functions), kThreads>>>(functions, potential_.data(), potential_f_.data());
-    if (spinor_ && has_spin_orbit_ && spin_orbit_.size() == 4 * np * np) {
+    if (spinor_ && spin_blocks_ && spin_orbit_.size() == 4 * np * np) {
         spin_orbit_f_.resize(4 * np * np);
         round_complex_kernel<<<blocks(4 * np * np), kThreads>>>(4 * np * np, spin_orbit_.data(), spin_orbit_f_.data());
     }
@@ -2509,7 +2578,7 @@ void Hamiltonian::add_nonlocal(const cuComplex* p, int count, cuComplex* hpsi) {
     MDAPY_SPAN("add_nonlocal");
     if (projectors_ == 0 || count == 0) return;
     single();
-    if (spinor_ && has_spin_orbit_) {  // as in double precision
+    if (spinor_ && spin_blocks_) {  // as in double precision
         const std::size_t np = static_cast<std::size_t>(projectors_);
         scaled_f_.reserve(2 * np * static_cast<std::size_t>(count));
         const cuComplex one = make_cuComplex(1.0f, 0.0f), zero = make_cuComplex(0.0f, 0.0f);

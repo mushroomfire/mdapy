@@ -162,7 +162,9 @@ def _hubbard_start(kinds, angular, hubbard_of, electrons, spins, magmoms):
         if first < 0:
             continue
         total, d = electrons[s], 2 * ell + 1
-        moment = 0.0 if magmoms is None else float(magmoms[i])
+        moment = (
+            0.0 if magmoms is None else magmoms[i] if spins == 4 else float(magmoms[i])
+        )
         for m in range(first, first + d):
             k = start + _pair(width, m, m)
             if spins == 1:
@@ -307,7 +309,8 @@ def run(
     bands of spinors, each of one electron (twice as many by default), the
     k-points without time reversal (with symmetry, spin-orbit coupling
     without magnetization keeps it), the symmetry that of the magnetic group,
-    norm-conserving pseudopotentials only for now; the eigenvalues and
+    norm-conserving, ultrasoft or PAW pseudopotentials (not ultrasoft or
+    PAW with spin-orbit, for now); the eigenvalues and
     occupations (K, bands), the density (4, n1, n2, n3), n then the
     magnetization mx, my, mz, and magnetization the vector of the cell; with
     symmetry, mesh holds the whole mesh (kpoints) and the index of the
@@ -514,7 +517,8 @@ def run(
             )
     if spins == 4:
         refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos), "gamma": bool(gamma)}  # fmt: skip
+                   "gamma": bool(gamma),
+                   "ultrasoft or PAW pseudopotentials with spin_orbit": bool(spin_orbit) and any(pp.ultrasoft for pp in pseudos)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "noncollinear spin takes none of "
@@ -1107,7 +1111,9 @@ def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):
     data = [paw.onecenter(pp, gga) if pp.paw is not None else None for pp in pseudos]
     becsum = np.zeros((spins, offsets[-1]))
     for i in paw_atoms:
-        moment = 0.0 if magmoms is None else float(magmoms[i])
+        moment = (
+            0.0 if magmoms is None else magmoms[i] if spins == 4 else float(magmoms[i])
+        )
         becsum[:, offsets[i] : offsets[i + 1]] = paw.initial_becsum(
             pseudos[kinds[i]], spins, moment
         )

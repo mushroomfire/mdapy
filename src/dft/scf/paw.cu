@@ -65,13 +65,13 @@ __global__ void density_kernel(std::size_t total, int mesh, int l2, int radial, 
     rho[i] = x;
 }
 
-// the Hartree potential of each (atom, LM) of the densities summed over the
-// spins, by Numerov's method in x = ln r on y = sqrt(r) V,
+// the Hartree potential of each (atom, LM) of the first summed of the spins
+// sets of each atom (all spins, or n alone of noncollinear ones), by Numerov's method in x = ln r on y = sqrt(r) V,
 //   y'' - (l + 1/2)^2 y = -(2l + 1) f sqrt(r),  f = 4 pi n_LM / (2l + 1),
 // y ~ r^(l + 1/2) at the first point (with the series c2 r^2 + c3 r^3 for l <
 // 2) and ~ r^-(l + 1/2) at the last; the tridiagonal system by elimination.
 // eh[i] = 1/2 int V n_LM dr over the mesh.
-__global__ void hartree_kernel(int count, int spins, int l2, int mesh, const int* ell, const double* rho,
+__global__ void hartree_kernel(int count, int spins, int summed, int l2, int mesh, const int* ell, const double* rho,
                                const double* r, const double* sqr, const double* whole, double dx, double* vh,
                                double* scratch, double* eh) {
     const int i = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
@@ -80,7 +80,7 @@ __global__ void hartree_kernel(int count, int spins, int l2, int mesh, const int
     const std::size_t m = static_cast<std::size_t>(mesh);
     auto total = [&](int k) {
         double x = 0.0;
-        for (int s = 0; s < spins; ++s) x += rho[((static_cast<std::size_t>(a) * spins + s) * l2 + lm) * m + k];
+        for (int s = 0; s < summed; ++s) x += rho[((static_cast<std::size_t>(a) * spins + s) * l2 + lm) * m + k];
         return x;
     };
     const double pref = kFourPi / (2 * L + 1);
@@ -270,10 +270,11 @@ __global__ void divergence_kernel(std::size_t total, int mesh, int l2, int lh, c
     v_lm[i] -= div_lm[i] / (rk * rk * rk) + radial_slope(hr, r, k, mesh) / (rk * rk);
 }
 
-// I[(as, LM, q)] = sum_r inner (v_LM + v_H,LM) F[q, L(LM), r]
+// I[(as, LM, q)] = sum_r inner (v_LM + v_H,LM) F[q, L(LM), r], v_H on the
+// first set alone with charge_only (n of noncollinear spins)
 __global__ void integral_kernel(std::size_t total, int mesh, int spins, int l2, int radial, int lcount,
                                 const int* ell, const double* v_lm, const double* vh, const double* f,
-                                const double* inner, double* out) {
+                                const double* inner, bool charge_only, double* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= total) return;
     const std::size_t m = static_cast<std::size_t>(mesh);
@@ -283,8 +284,9 @@ __global__ void integral_kernel(std::size_t total, int mesh, int spins, int l2, 
     const double* v = v_lm + aslm * m;
     const double* w = vh + (a * l2 + lm) * m;
     const double* fq = f + (static_cast<std::size_t>(q) * lcount + L) * m;
+    const double h = charge_only && as % spins != 0 ? 0.0 : 1.0;
     double x = 0.0;
-    for (std::size_t k = 0; k < m; ++k) x += inner[k] * (v[k] + w[k]) * fq[k];
+    for (std::size_t k = 0; k < m; ++k) x += inner[k] * (v[k] + h * w[k]) * fq[k];
     out[i] = x;
 }
 
@@ -302,6 +304,99 @@ __global__ void strengths_kernel(std::size_t total, int pairs, int l2, int radia
     d[i] += sign * x;
 }
 
+// Of noncollinear spins, at each point (a, x, r): from n4[(a, c, x, r)] (r^2
+// times n, mx, my, mz) the LDA densities (n + core +- |m|) / 2, sigma zero;
+// the sign s of m along the axis as QE's compute_rho_spin_lm takes it (the
+// sign of a zero dot product too), 1 where |m| < 1e-12; with ud, r^2 (n +-
+// s |m|) / 2 of the valence, (a, 2, x, r), for the gradient correction
+__global__ void noncollinear_points_kernel(std::size_t total, int mesh, int nx, const double* r, const double* core,
+                                           const double* n4, double u0, double u1, double u2, double* rho,
+                                           double* sigma, double* sign, double* ud) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    const double r2 = r[k] * r[k];
+    double c[4];
+    for (int j = 0; j < 4; ++j) c[j] = n4[((a * 4 + j) * nx + x) * m + k] / r2;
+    const double mag = ::sqrt(c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+    rho[2 * p] = 0.5 * (c[0] + core[k] + mag);
+    rho[2 * p + 1] = 0.5 * (c[0] + core[k] - mag);
+    sigma[3 * p] = sigma[3 * p + 1] = sigma[3 * p + 2] = 0.0;
+    double s = 1.0;
+    if (mag >= 1e-12) {
+        const double dot = __dadd_rn(__dadd_rn(__dmul_rn(c[1] / mag, u0), __dmul_rn(c[2] / mag, u1)),
+                                     __dmul_rn(c[3] / mag, u2));
+        s = ::copysign(1.0, dot);
+    }
+    sign[p] = s;
+    if (ud != nullptr) {
+        ud[((a * 2) * nx + x) * m + k] = 0.5 * (c[0] + s * mag) * r2;
+        ud[((a * 2 + 1) * nx + x) * m + k] = 0.5 * (c[0] - s * mag) * r2;
+    }
+}
+
+// the LDA potentials of up and down at the points to V and B along m,
+// v4[(a, c, x, r)]; where |m| <= 1e-12 no B and no energy, as QE
+__global__ void noncollinear_lda_kernel(std::size_t total, int mesh, int nx, const double* r, const double* n4,
+                                        const double* v, double* f, double* v4) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    const double r2 = r[k] * r[k];
+    double c[4];
+    for (int j = 1; j < 4; ++j) c[j] = n4[((a * 4 + j) * nx + x) * m + k] / r2;
+    const double mag = ::sqrt(c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+    v4[((a * 4) * nx + x) * m + k] = 0.5 * (v[2 * p] + v[2 * p + 1]);
+    const double b = mag > 1e-12 ? 0.5 * (v[2 * p] - v[2 * p + 1]) / mag : 0.0;
+    for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = b * c[j];
+    if (!(mag > 1e-12)) f[p] = 0.0;
+}
+
+// the gradient correction alone: the functional less its LDA part
+__global__ void correction_kernel(std::size_t total, const double* f_lda, const double* v_lda, double* f,
+                                  double* v) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    f[p] -= f_lda[p];
+    v[2 * p] -= v_lda[2 * p];
+    v[2 * p + 1] -= v_lda[2 * p + 1];
+}
+
+// the potentials of up and down of the gradient correction on the
+// directions, vout[(a, 2, x, r)], to V and s (v_up - v_down) / 2 along m,
+// v4[(a, c, x, r)], as QE's compute_pot_nonc
+__global__ void noncollinear_correction_kernel(std::size_t total, int mesh, int nx, const double* r,
+                                               const double* n4, const double* sign, const double* vout,
+                                               double* v4) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    const double r2 = r[k] * r[k];
+    double c[4];
+    for (int j = 1; j < 4; ++j) c[j] = n4[((a * 4 + j) * nx + x) * m + k] / r2;
+    const double mag = ::sqrt(c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+    const double up = vout[((a * 2) * nx + x) * m + k], down = vout[((a * 2 + 1) * nx + x) * m + k];
+    v4[((a * 4) * nx + x) * m + k] = 0.5 * (up + down);
+    const double b = mag > 1e-12 ? 0.5 * (up - down) * sign[p] / mag : 0.0;
+    for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = b * c[j];
+}
+
+// the LDA part of a functional, of the same correlation
+Functional local_part(Functional f) {
+    switch (f) {
+        case Functional::Pbe:
+        case Functional::PbeSol:
+        case Functional::LdaPwMod:
+            return Functional::LdaPwMod;
+        case Functional::PbePw:
+        case Functional::PbeSolPw:
+        case Functional::LdaPw:
+            return Functional::LdaPw;
+        default:
+            throw std::invalid_argument("noncollinear PAW takes LDA and PBE functionals");
+    }
+}
+
 }  // namespace
 
 OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> atom_species, std::vector<int> widths,
@@ -313,7 +408,8 @@ OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> ato
       threshold_(threshold),
       gga_(xc::gradient(functional)),
       blas_(kernels) {
-    if (spins_ != 1 && spins_ != 2) throw std::invalid_argument("one or two spins");
+    if (spins_ != 1 && spins_ != 2 && spins_ != 4) throw std::invalid_argument("one, two or four sets of spin");
+    if (spins_ == 4) local_part(functional_);  // refuses the others
     if (xc::meta(functional)) throw std::invalid_argument("PAW takes no meta-GGA yet");
     if (widths.size() != atom_species_.size()) throw std::invalid_argument("the width of each atom");
     offsets_.push_back(0);
@@ -369,6 +465,10 @@ OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> ato
 
 OneCenter::~OneCenter() = default;
 
+void OneCenter::set_axis(const double* axis) {
+    for (int c = 0; c < 3; ++c) axis_[c] = axis == nullptr ? 0.0 : axis[c];
+}
+
 void OneCenter::gemm(bool trans_b, int m, int n, int k, const double* a, int lda, long long stride_a,
                      const double* b, int ldb, double beta, double* c, int ldc, long long stride_c, int batch) {
     blas_.gemm_batched(trans_b ? Op::T : Op::N, m, n, k, a, lda, stride_a, b, ldb, beta, c, ldc, stride_c, batch);
@@ -395,7 +495,10 @@ double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::v
         for (std::size_t first = 0; first < atoms.size(); first += size) {
             const std::vector<int> part(atoms.begin() + static_cast<std::ptrdiff_t>(first),
                                         atoms.begin() + static_cast<std::ptrdiff_t>(std::min(atoms.size(), first + size)));
-            chunk(static_cast<int>(t), part, becsum, d, energies);
+            if (spins_ == 4)
+                noncollinear_chunk(static_cast<int>(t), part, becsum, d, energies);
+            else
+                chunk(static_cast<int>(t), part, becsum, d, energies);
         }
     }
     if (parts != nullptr) *parts = energies;
@@ -462,7 +565,7 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
         // Hartree
         const int count = static_cast<int>(C) * l2;
         hartree_kernel<<<blocks(static_cast<std::size_t>(count)), kThreads>>>(
-            count, S, l2, M, dev.ell.data(), rho_lm_.data(), dev.r.data(), dev.sqr.data(), dev.whole.data(), sp.dx,
+            count, S, S, l2, M, dev.ell.data(), rho_lm_.data(), dev.r.data(), dev.sqr.data(), dev.whole.data(), sp.dx,
             vh_.data(), scratch_.data(), eh_.data());
         launched("the one-center Hartree potential");
         // the densities on the directions, with the core
@@ -517,7 +620,7 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
         // D of this kind
         work = cs * static_cast<std::size_t>(l2 * Q);
         integral_kernel<<<blocks(work), kThreads>>>(work, M, S, l2, Q, lcount, dev.ell.data(), v_lm_.data(),
-                                                   vh_.data(), f, dev.inner.data(), integral_.data());
+                                                   vh_.data(), f, dev.inner.data(), false, integral_.data());
         launched("the one-center integrals");
         work = cs * static_cast<std::size_t>(P);
         strengths_kernel<<<blocks(work), kThreads>>>(work, P, l2, Q, ae ? 1.0 : -1.0, dev.coef.data(),
@@ -536,6 +639,186 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
     for (std::size_t a = 0; a < C; ++a)
         for (std::size_t j = 0; j < s; ++j)
             std::copy_n(out.begin() + static_cast<std::ptrdiff_t>((a * s + j) * static_cast<std::size_t>(P)), P,
+                        d[j].begin() + static_cast<std::ptrdiff_t>(offsets_[static_cast<std::size_t>(atoms[a])]));
+}
+
+void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
+                                   const std::vector<std::vector<double>>& becsum,
+                                   std::vector<std::vector<double>>& d, OneCenterEnergies& energies) {
+    const auto& sp = species_[static_cast<std::size_t>(species)];
+    const auto& dev = device_[static_cast<std::size_t>(species)];
+    const int P = sp.pairs(), Q = sp.radial, l2 = sp.l2, lh = sp.lh, nx = sp.nx, M = sp.mesh;
+    const std::size_t C = atoms.size(), m = static_cast<std::size_t>(M), c4 = 4 * C, c2 = 2 * C;
+    const std::size_t p_ = static_cast<std::size_t>(P);
+    // the occupations of the chunk, (a, c, p) of n, mx, my, mz
+    std::vector<double> bec(c4 * p_);
+    for (std::size_t a = 0; a < C; ++a)
+        for (std::size_t j = 0; j < 4; ++j)
+            std::copy_n(becsum[j].begin() + static_cast<std::ptrdiff_t>(offsets_[static_cast<std::size_t>(atoms[a])]), P,
+                        bec.begin() + static_cast<std::ptrdiff_t>((a * 4 + j) * p_));
+    bec_.assign(bec.data(), bec.size());
+    const std::size_t lm4 = c4 * static_cast<std::size_t>(l2) * m, rad4 = c4 * static_cast<std::size_t>(nx) * m;
+    const std::size_t lm2 = c2 * static_cast<std::size_t>(l2) * m, rad2 = c2 * static_cast<std::size_t>(nx) * m;
+    const std::size_t points = C * static_cast<std::size_t>(nx) * m;
+    cq_.reserve(c4 * static_cast<std::size_t>(l2 * Q));
+    rho_lm_.reserve(lm4);
+    vh_.reserve(C * static_cast<std::size_t>(l2) * m);
+    scratch_.reserve(C * static_cast<std::size_t>(l2) * m);
+    eh_.reserve(C * static_cast<std::size_t>(l2));
+    n4_.reserve(rad4);
+    rho_xc_.reserve(2 * points);
+    sigma_.reserve(3 * points);
+    sign_.reserve(points);
+    f_.reserve(points);
+    v_.reserve(2 * points);
+    vs_.reserve(3 * points);
+    exc_.reserve(C * static_cast<std::size_t>(nx));
+    v4_rad_.reserve(rad4);
+    v_lm_.reserve(lm4);
+    integral_.reserve(c4 * static_cast<std::size_t>(l2 * Q));
+    d_.reserve(c4 * p_);
+    if (gga_) {
+        ud_.reserve(rad2);
+        ud_lm_.reserve(lm2);
+        n_rad_.reserve(rad2);
+        gr_.reserve(rad2);
+        gp_.reserve(rad2);
+        gt_.reserve(rad2);
+        f_lda_.reserve(points);
+        v_lda_.reserve(2 * points);
+        vs_lda_.reserve(3 * points);
+        v_rad_.reserve(rad2);
+        vout_lm_.reserve(lm2);
+        vout_rad_.reserve(rad2);
+        h_.reserve(3 * rad2);
+        hlm_.reserve(3 * c2 * static_cast<std::size_t>(lh) * m);
+        div_.reserve(rad2);
+        div_lm_.reserve(lm2);
+    }
+    check_cuda(cudaMemset(d_.data(), 0, c4 * p_ * sizeof(double)), "cudaMemset");
+    std::vector<double> eh(C * static_cast<std::size_t>(l2)), exc(C * static_cast<std::size_t>(nx));
+    const long long lm_stride = static_cast<long long>(l2) * M, rad_stride = static_cast<long long>(nx) * M,
+                    hl_stride = static_cast<long long>(lh) * M;
+    const int b4 = static_cast<int>(c4), b2 = static_cast<int>(c2);
+    const Functional local = local_part(functional_);
+    auto add_exc = [&](double& to) {
+        const int rows = static_cast<int>(C) * nx;
+        energy_kernel<<<blocks(static_cast<std::size_t>(rows)), kThreads>>>(rows, M, nx, dev.ww.data(),
+                                                                           dev.whole.data(), dev.r.data(), f_.data(),
+                                                                           exc_.data());
+        launched("the one-center XC energy");
+        exc_.download(exc.data(), exc.size());
+        for (const double x : exc) to += x;
+    };
+    for (int kind = 0; kind < 2; ++kind) {
+        const bool ae = kind == 0;
+        const double* f = ae ? dev.ae.data() : dev.ps.data();
+        const double* core = ae ? dev.ae_core.data() : dev.ps_core.data();
+        const int lcount = ae ? 1 : sp.lmax_rho + 1;
+        std::size_t work = c4 * static_cast<std::size_t>(l2 * Q);
+        coef_kernel<<<blocks(work), kThreads>>>(work, P, l2, Q, bec_.data(), dev.coef.data(), dev.pair.data(),
+                                                cq_.data());
+        launched("the coefficients of the one-center densities");
+        density_kernel<<<blocks(lm4), kThreads>>>(lm4, M, l2, Q, lcount, dev.ell.data(), cq_.data(), f,
+                                                 rho_lm_.data());
+        launched("the one-center densities");
+        // Hartree of n alone
+        const int count = static_cast<int>(C) * l2;
+        hartree_kernel<<<blocks(static_cast<std::size_t>(count)), kThreads>>>(
+            count, 4, 1, l2, M, dev.ell.data(), rho_lm_.data(), dev.r.data(), dev.sqr.data(), dev.whole.data(), sp.dx,
+            vh_.data(), scratch_.data(), eh_.data());
+        launched("the one-center Hartree potential");
+        // LDA on the directions
+        gemm(false, M, nx, l2, rho_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, n4_.data(), M, rad_stride, b4);
+        noncollinear_points_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), core, n4_.data(),
+                                                                axis_[0], axis_[1], axis_[2], rho_xc_.data(),
+                                                                sigma_.data(), sign_.data(),
+                                                                gga_ ? ud_.data() : nullptr);
+        launched("the one-center points of noncollinear XC");
+        evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(), true,
+                    true);
+        noncollinear_lda_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), n4_.data(), v_.data(),
+                                                             f_.data(), v4_rad_.data());
+        launched("the one-center noncollinear LDA potential");
+        double e_xc = 0.0;
+        add_exc(e_xc);
+        gemm(true, M, l2, nx, v4_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, v_lm_.data(), M, lm_stride,
+             b4);
+        if (gga_) {
+            // up and down again in harmonics, their gradients
+            gemm(true, M, l2, nx, ud_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, ud_lm_.data(), M, lm_stride,
+                 b2);
+            gemm(false, M, nx, l2, ud_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, n_rad_.data(), M, rad_stride,
+                 b2);
+            finish_density_kernel<<<blocks(rad2), kThreads>>>(rad2, M, 2, dev.r.data(), core, n_rad_.data());
+            launched("the one-center up and down densities");
+            radial_kernel<<<blocks(rad2), kThreads>>>(rad2, M, dev.r.data(), n_rad_.data(), gr_.data());
+            launched("the radial gradients");
+            gemm(false, M, nx, l2, ud_lm_.data(), M, lm_stride, dev.dylmp.data(), lh, 0.0, gp_.data(), M, rad_stride,
+                 b2);
+            gemm(false, M, nx, l2, ud_lm_.data(), M, lm_stride, dev.dylmt.data(), lh, 0.0, gt_.data(), M, rad_stride,
+                 b2);
+            Gradient g{gr_.data(), gp_.data(), gt_.data()};
+            assemble_kernel<<<blocks(points), kThreads>>>(points, M, nx, 2, true, dev.r.data(), n_rad_.data(), g,
+                                                         rho_xc_.data(), sigma_.data());
+            launched("the one-center points of the gradient correction");
+            evaluate_xc(functional_, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(),
+                        vs_.data(), true, true);
+            evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_lda_.data(), v_lda_.data(),
+                        vs_lda_.data(), true, true);
+            correction_kernel<<<blocks(points), kThreads>>>(points, f_lda_.data(), v_lda_.data(), f_.data(),
+                                                           v_.data());
+            launched("the one-center gradient correction");
+            add_exc(e_xc);
+            // its potentials of up and down in harmonics, less the divergence
+            scatter_kernel<<<blocks(rad2), kThreads>>>(rad2, M, nx, 2, v_.data(), v_rad_.data());
+            launched("the one-center potential of the gradient correction");
+            gemm(true, M, l2, nx, v_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, vout_lm_.data(), M,
+                 lm_stride, b2);
+            flux_kernel<<<blocks(rad2), kThreads>>>(rad2, M, nx, 2, dev.r.data(), dev.sin_theta.data(), vs_.data(), g,
+                                                   h_.data());
+            launched("the one-center flux of GGA");
+            gemm(true, M, lh, nx, h_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, hlm_.data(), M, hl_stride,
+                 3 * b2);
+            gemm(false, M, nx, lh, hlm_.data() + hl_stride, M, 3 * hl_stride, dev.dylmp.data(), lh, 0.0, div_.data(),
+                 M, rad_stride, b2);
+            gemm(false, M, nx, lh, hlm_.data() + 2 * hl_stride, M, 3 * hl_stride, dev.angular.data(), lh, 1.0,
+                 div_.data(), M, rad_stride, b2);
+            gemm(true, M, l2, nx, div_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, div_lm_.data(), M, lm_stride,
+                 b2);
+            divergence_kernel<<<blocks(lm2), kThreads>>>(lm2, M, l2, lh, dev.r.data(), hlm_.data(), div_lm_.data(),
+                                                        vout_lm_.data());
+            launched("the one-center divergence of GGA");
+            // on the directions again, to V and B, added
+            gemm(false, M, nx, l2, vout_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, vout_rad_.data(), M,
+                 rad_stride, b2);
+            noncollinear_correction_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), n4_.data(),
+                                                                        sign_.data(), vout_rad_.data(),
+                                                                        v4_rad_.data());
+            launched("the one-center noncollinear gradient correction");
+            gemm(true, M, l2, nx, v4_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 1.0, v_lm_.data(), M,
+                 lm_stride, b4);
+        }
+        // D of this kind, v_H on n alone
+        work = c4 * static_cast<std::size_t>(l2 * Q);
+        integral_kernel<<<blocks(work), kThreads>>>(work, M, 4, l2, Q, lcount, dev.ell.data(), v_lm_.data(),
+                                                   vh_.data(), f, dev.inner.data(), true, integral_.data());
+        launched("the one-center integrals");
+        work = c4 * p_;
+        strengths_kernel<<<blocks(work), kThreads>>>(work, P, l2, Q, ae ? 1.0 : -1.0, dev.coef.data(),
+                                                    dev.pair.data(), integral_.data(), d_.data());
+        launched("the one-center strengths");
+        eh_.download(eh.data(), eh.size());
+        double e_h = 0.0;
+        for (const double x : eh) e_h += x;
+        (ae ? energies.hartree_ae : energies.hartree_ps) += e_h;
+        (ae ? energies.xc_ae : energies.xc_ps) += e_xc;
+    }
+    std::vector<double> out(c4 * p_);
+    d_.download(out.data(), out.size());
+    for (std::size_t a = 0; a < C; ++a)
+        for (std::size_t j = 0; j < 4; ++j)
+            std::copy_n(out.begin() + static_cast<std::ptrdiff_t>((a * 4 + j) * p_), P,
                         d[j].begin() + static_cast<std::ptrdiff_t>(offsets_[static_cast<std::size_t>(atoms[a])]));
 }
 

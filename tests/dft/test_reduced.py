@@ -64,8 +64,9 @@ def test_the_overlap_is_the_galerkin_image():
     rng = np.random.default_rng(2)
     widths = sum(2 * ell + 1 for ell in (0, 1, 1, 2, 3))
     q = rng.normal(size=(2, widths, widths))
+    # positive semidefinite, so that S = 1 + P^H q P is positive definite
     h.set_overlaps(
-        np.ascontiguousarray((0.05 * (q + q.transpose(0, 2, 1))).reshape(-1))
+        np.ascontiguousarray((0.05 * q @ q.transpose(0, 2, 1) / widths).reshape(-1))
     )
     n = len(h.miller)
     basis = orthonormal(n, 9, seed=3)
@@ -77,6 +78,39 @@ def test_the_overlap_is_the_galerkin_image():
         )
         np.testing.assert_allclose(
             s, basis.conj() @ h.apply_overlap(basis).T, atol=1e-13
+        )
+    # the generalized problem on the GPU
+    values = _dft.Reduced(h, basis).eigenvalues(KPOINTS, 5)
+    np.testing.assert_allclose(
+        values, generalized(matrices, overlaps)[:, :5], atol=1e-10
+    )
+
+
+def generalized(a, b):
+    """The eigenvalues of a x = e b x by numpy, through the Cholesky factor."""
+    out = []
+    for x, y in zip(a, b):
+        inverse = np.linalg.inv(np.linalg.cholesky(y))
+        out.append(np.linalg.eigvalsh(inverse @ x @ inverse.conj().T))
+    return np.array(out)
+
+
+@pytest.mark.parametrize("n", [1, 3, 40, 150])
+def test_the_lowest_of_generalized_problems_on_the_gpu(n):
+    rng = np.random.default_rng(n + 100)
+    x = rng.normal(size=(3, n, n)) + 1j * rng.normal(size=(3, n, n))
+    a = x + x.conj().transpose(0, 2, 1)
+    y = rng.normal(size=(3, n, n)) + 1j * rng.normal(size=(3, n, n))
+    b = y @ y.conj().transpose(0, 2, 1) / n + np.eye(n)  # positive definite
+    lowest = max(1, n // 3)
+    values = _dft.Reduced.lowest_generalized(
+        np.ascontiguousarray(a), np.ascontiguousarray(b), lowest
+    )
+    expected = generalized(a, b)[:, :lowest]
+    np.testing.assert_allclose(values, expected, atol=1e-10 * np.abs(expected).max())
+    with pytest.raises(ValueError, match="not positive definite"):
+        _dft.Reduced.lowest_generalized(
+            np.ascontiguousarray(a), np.ascontiguousarray(-b), lowest
         )
 
 

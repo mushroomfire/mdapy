@@ -7,6 +7,7 @@
 
 #include <cfloat>
 #include <stdexcept>
+#include <vector>
 
 #include "dft/core/check.h"
 
@@ -158,7 +159,106 @@ __global__ void bisection_kernel(int n, const double* d, const double* e, int lo
     }
 }
 
+// L L^H = b of the matrix of this block (row by row, the lower triangle
+// replaced by L); failed[block] = 1 where b is not positive definite
+__global__ void cholesky_kernel(int n, Complex* matrices, int* failed) {
+    __shared__ double sums[kTridiagonalThreads];
+    __shared__ double pivot;
+    const int t = threadIdx.x, threads = blockDim.x;
+    Complex* a = matrices + static_cast<std::size_t>(blockIdx.x) * n * n;
+    for (int j = 0; j < n; ++j) {
+        double s = 0.0;
+        for (int k = t; k < j; k += threads) {
+            const Complex x = a[static_cast<std::size_t>(j) * n + k];
+            s += x.x * x.x + x.y * x.y;
+        }
+        sums[t] = s;
+        __syncthreads();
+        for (int w = threads / 2; w > 0; w >>= 1) {
+            if (t < w) sums[t] += sums[t + w];
+            __syncthreads();
+        }
+        if (t == 0) {
+            const double d = a[static_cast<std::size_t>(j) * n + j].x - sums[0];
+            if (!(d > 0.0)) failed[blockIdx.x] = 1;
+            pivot = sqrt(fmax(d, DBL_MIN));
+            a[static_cast<std::size_t>(j) * n + j] = make_cuDoubleComplex(pivot, 0.0);
+        }
+        __syncthreads();
+        for (int i = j + 1 + t; i < n; i += threads) {  // L_ij = (b_ij - sum_k L_ik conj(L_jk)) / L_jj
+            Complex v = a[static_cast<std::size_t>(i) * n + j];
+            for (int k = 0; k < j; ++k) {
+                const Complex x = a[static_cast<std::size_t>(i) * n + k], y = a[static_cast<std::size_t>(j) * n + k];
+                v.x -= x.x * y.x + x.y * y.y;
+                v.y -= x.y * y.x - x.x * y.y;
+            }
+            a[static_cast<std::size_t>(i) * n + j] = make_cuDoubleComplex(v.x / pivot, v.y / pivot);
+        }
+        __syncthreads();
+    }
+}
+
+// a <- L^-1 a L^-H of the pair of this block, L the lower triangle of l: x =
+// L^-1 a by columns into a, then y = L^-1 x^H by columns into work, and a =
+// y^H
+__global__ void reduce_kernel(int n, Complex* matrices, const Complex* factors, Complex* work) {
+    const int t = threadIdx.x, threads = blockDim.x;
+    Complex* a = matrices + static_cast<std::size_t>(blockIdx.x) * n * n;
+    const Complex* l = factors + static_cast<std::size_t>(blockIdx.x) * n * n;
+    Complex* y = work + static_cast<std::size_t>(blockIdx.x) * n * n;
+    for (int c = t; c < n; c += threads) {  // L x = a, column c
+        for (int i = 0; i < n; ++i) {
+            Complex v = a[static_cast<std::size_t>(i) * n + c];
+            for (int k = 0; k < i; ++k) {
+                const Complex x = l[static_cast<std::size_t>(i) * n + k], z = a[static_cast<std::size_t>(k) * n + c];
+                v.x -= x.x * z.x - x.y * z.y;
+                v.y -= x.x * z.y + x.y * z.x;
+            }
+            const double d = l[static_cast<std::size_t>(i) * n + i].x;
+            a[static_cast<std::size_t>(i) * n + c] = make_cuDoubleComplex(v.x / d, v.y / d);
+        }
+    }
+    __syncthreads();
+    for (int c = t; c < n; c += threads) {  // L y = x^H, column c of x^H the conjugate of row c of x
+        for (int i = 0; i < n; ++i) {
+            const Complex xr = a[static_cast<std::size_t>(c) * n + i];
+            Complex v = make_cuDoubleComplex(xr.x, -xr.y);
+            for (int k = 0; k < i; ++k) {
+                const Complex x = l[static_cast<std::size_t>(i) * n + k], z = y[static_cast<std::size_t>(k) * n + c];
+                v.x -= x.x * z.x - x.y * z.y;
+                v.y -= x.x * z.y + x.y * z.x;
+            }
+            const double d = l[static_cast<std::size_t>(i) * n + i].x;
+            y[static_cast<std::size_t>(i) * n + c] = make_cuDoubleComplex(v.x / d, v.y / d);
+        }
+    }
+    __syncthreads();
+    for (std::size_t e = t; e < static_cast<std::size_t>(n) * n; e += threads) {  // a = y^H
+        const std::size_t i = e / n, j = e % n;
+        const Complex v = y[j * n + i];
+        a[e] = make_cuDoubleComplex(v.x, -v.y);
+    }
+}
+
 }  // namespace
+
+void lowest_generalized(std::size_t count, int n, Complex* a, Complex* b, int lowest, double* values) {
+    if (n < 1 || n > kLargest) throw std::invalid_argument("matrices of 1 to 1024 rows");
+    if (lowest < 1 || lowest > n) throw std::invalid_argument("from 1 to n of the lowest eigenvalues");
+    if (count == 0) return;
+    DeviceArray<int> failed(count);
+    failed.zero();
+    cholesky_kernel<<<static_cast<unsigned>(count), kTridiagonalThreads>>>(n, b, failed.data());
+    check_cuda(cudaGetLastError(), "the Cholesky factors");
+    std::vector<int> host(count);
+    failed.download(host.data(), count);
+    for (int f : host)
+        if (f != 0) throw std::invalid_argument("a matrix of the overlap is not positive definite");
+    DeviceArray<Complex> work(count * static_cast<std::size_t>(n) * n);
+    reduce_kernel<<<static_cast<unsigned>(count), kTridiagonalThreads>>>(n, a, b, work.data());
+    check_cuda(cudaGetLastError(), "the reduction to a standard problem");
+    lowest_eigenvalues(count, n, a, lowest, values);
+}
 
 void lowest_eigenvalues(std::size_t count, int n, Complex* a, int lowest, double* values) {
     if (n < 1 || n > kLargest) throw std::invalid_argument("matrices of 1 to 1024 rows");

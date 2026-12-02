@@ -770,7 +770,25 @@ NB_MODULE(_dft, m) {
                 v.download(out, v.size());
                 return values;
             },
-            nb::arg("matrices"), nb::arg("lowest"));
+            nb::arg("matrices"), nb::arg("lowest"))
+        .def_static(
+            "lowest_generalized",
+            [](nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> a,
+               nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> b, int lowest) {
+                const std::size_t count = a.shape(0), n = a.shape(1);
+                if (a.shape(2) != n || b.shape(0) != count || b.shape(1) != n || b.shape(2) != n)
+                    throw std::invalid_argument("matrices are two of (count, n, n)");
+                DeviceArray<Complex> da, db;
+                da.upload(as_device(a.data()), a.size());
+                db.upload(as_device(b.data()), b.size());
+                DeviceArray<double> v(count * static_cast<std::size_t>(lowest));
+                mdapy::dft::lowest_generalized(count, static_cast<int>(n), da.data(), db.data(), lowest, v.data());
+                double* out = nullptr;
+                auto values = new_array<double>({count, static_cast<std::size_t>(lowest)}, out);
+                v.download(out, v.size());
+                return values;
+            },
+            nb::arg("a"), nb::arg("b"), nb::arg("lowest"));
 
     nb::class_<mdapy::dft::Hamiltonian>(m, "Hamiltonian")
         .def("__init__",

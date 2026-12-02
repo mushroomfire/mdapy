@@ -120,7 +120,6 @@ void Reduced::matrices(const std::vector<Vec3>& kpoints, std::complex<double>* h
 }
 
 void Reduced::eigenvalues(const std::vector<Vec3>& kpoints, int bands, double* values, int rank) {
-    if (h_.has_overlap()) throw std::invalid_argument("the eigenvalues of a generalized problem are not yet");
     run(kpoints, rank, nullptr, nullptr, bands, values);
 }
 
@@ -148,7 +147,7 @@ void Reduced::run(const std::vector<Vec3>& kpoints, int rank, std::complex<doubl
     if (kpoints.empty()) return;
     const std::size_t rr = static_cast<std::size_t>(r_) * r_, kept = static_cast<std::size_t>(rank) * rank;
     const int np = h_.projections();
-    const bool overlap = h_.has_overlap() && s != nullptr;
+    const bool overlap = h_.has_overlap() && (s != nullptr || values != nullptr);
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const std::size_t pr = static_cast<std::size_t>(np) * r_;
     // k-points a batch: their projectors, projections and matrices within ~512 MiB
@@ -191,24 +190,28 @@ void Reduced::run(const std::vector<Vec3>& kpoints, int rank, std::complex<doubl
         assemble_batched_kernel<<<blocks(count * kept), kThreads>>>(r_, rank, static_cast<int>(count), a0_.data(),
                                                                      a1_.data(), kd.data(), m_.data(), out_.data());
         check_cuda(cudaGetLastError(), "the reduced Hamiltonian");
-        if (values != nullptr) {
-            if (bands < 1 || bands > rank) throw std::invalid_argument("from 1 to rank bands");
-            values_.resize(batch * static_cast<std::size_t>(bands));
-            lowest_eigenvalues(count, rank, out_.data(), bands, values_.data());
-            values_.download(values + first * static_cast<std::size_t>(bands), count * static_cast<std::size_t>(bands));
-            continue;
-        }
-        out_.download(reinterpret_cast<Complex*>(h) + first * kept, count * kept);
         if (overlap) {  // 1 + P^H q P
             h_.overlap_projections(p_.data(), static_cast<int>(count) * r_, dp_.data());
             for (std::size_t q = 0; q < count; ++q)
                 blas_.gemm(Op::C, Op::N, r_, r_, np, one, p_.data() + q * pr, np, dp_.data() + q * pr, np, zero,
                            m_.data() + q * rr, r_);
+            sout_.resize(batch * kept);
             overlap_batched_kernel<<<blocks(count * kept), kThreads>>>(r_, rank, static_cast<int>(count), m_.data(),
-                                                                        out_.data());
+                                                                        sout_.data());
             check_cuda(cudaGetLastError(), "the reduced overlap");
-            out_.download(reinterpret_cast<Complex*>(s) + first * kept, count * kept);
         }
+        if (values != nullptr) {
+            if (bands < 1 || bands > rank) throw std::invalid_argument("from 1 to rank bands");
+            values_.resize(batch * static_cast<std::size_t>(bands));
+            if (overlap)
+                lowest_generalized(count, rank, out_.data(), sout_.data(), bands, values_.data());
+            else
+                lowest_eigenvalues(count, rank, out_.data(), bands, values_.data());
+            values_.download(values + first * static_cast<std::size_t>(bands), count * static_cast<std::size_t>(bands));
+            continue;
+        }
+        out_.download(reinterpret_cast<Complex*>(h) + first * kept, count * kept);
+        if (overlap) sout_.download(reinterpret_cast<Complex*>(s) + first * kept, count * kept);
     }
 }
 

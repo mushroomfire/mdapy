@@ -43,7 +43,7 @@ public:
     void matrices(const std::vector<Vec3>& kpoints, std::complex<double>* h, std::complex<double>* s, int rank = 0);
     // The lowest `bands` eigenvalues of H_B(k) at each k into values (count,
     // bands) on the host, solved on the GPU (dft/reduced/lowest.h); of the
-    // first `rank` functions when given. Not with an overlap yet.
+    // first `rank` functions when given; with an overlap, of H_B x = e S_B x.
     void eigenvalues(const std::vector<Vec3>& kpoints, int bands, double* values, int rank = 0);
     // The first rank left singular vectors of count vectors of n plane waves
     // (count, n) by rows on the host, into basis (rank, n) by rows, and their
@@ -61,7 +61,7 @@ private:
     int r_;
     std::size_t n_;
     Blas blas_;
-    DeviceArray<Complex> basis_, a0_, a1_, work_, beta_, p_, dp_, m_, out_;
+    DeviceArray<Complex> basis_, a0_, a1_, work_, beta_, p_, dp_, m_, out_, sout_;
     DeviceArray<double> values_;
     std::array<std::array<double, 3>, 3> b_{};  // the reciprocal vectors (rows), 1/bohr
 };

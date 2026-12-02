@@ -19,7 +19,12 @@ namespace mdapy::dft {
 
 // a: count Hermitian matrices (count, n, n) row by row on the device, both
 // triangles, overwritten; values (count, lowest) on the device, ascending.
-// n at most 2048, lowest at most n.
+// n at most 1024, lowest at most n.
 void lowest_eigenvalues(std::size_t count, int n, Complex* a, int lowest, double* values);
+
+// The same of generalized problems a x = e b x, b positive definite (count,
+// n, n), both overwritten: b by its Cholesky factor, a by L^-1 a L^-H.
+// Throws when a b is not positive definite.
+void lowest_generalized(std::size_t count, int n, Complex* a, Complex* b, int lowest, double* values);
 
 }  // namespace mdapy::dft

@@ -2,6 +2,14 @@
 
 ## 2.3.0 (not released)
 
+- Band groups of `DFT` pass their data through NVIDIA's NCCL where it is installed
+  (`pip install nvidia-nccl-cu12`, found at run time, each process on a GPU of its own),
+  the transposes of the bands overlapping their Fourier transforms; the first random
+  bands are drawn on the GPU, each process its own rows; the projectors' strengths are
+  applied by blocks of each atom instead of one dense product; and the first step of the
+  self-consistent field from free atoms leaves the highest twentieth of the empty bands
+  open. Silicon of 512 atoms at Γ on four V100 joined through the processors: 109.6 s on
+  one GPU, 38.2 s on four (2.3 times one GPU before), the same energy to the last digit.
 - `DFT` with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
   of the projectors in four sets (the charge and the three components of the
   magnetization), each augmented, the strengths of each spinor block from V and **B** over

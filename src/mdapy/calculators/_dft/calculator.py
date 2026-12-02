@@ -177,7 +177,7 @@ class DFT(Calculator):
         direction then matters. Norm-conserving pseudopotentials, fully
         relativistic for the heavy elements (scalar-relativistic ones act
         alike on both spins); fully relativistic ones need it. Not with
-        DFT+U or the constraint of the moments. Default False.
+        DFT+U. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -276,7 +276,9 @@ class DFT(Calculator):
         which leaves M short of m, as Quantum ESPRESSO's
         ``constrained_magnetization = "atomic"``. The energy, the forces and
         the virial are those of the constrained state, the energy of the
-        constraint included. Default False.
+        constraint included. Of noncollinear spins and spin-orbit coupling
+        the moments are vectors, each held at its vector in ``magmoms``
+        (numbers along z), the field on it a vector too. Default False.
     constraint_strength : float64, optional
         The strength of the constraint in eV per Bohr magneton squared.
         Default 1.
@@ -349,7 +351,7 @@ class DFT(Calculator):
         their outer radii), ``constraint_energy`` (eV), ``constraint_fields``
         ((N,) float64 eV per Bohr magneton, the field on the moment of each
         atom, minus the derivative of the energy by its value in
-        ``magmoms``) and ``constraint_steps`` (the runs of the
+        ``magmoms``; of spinors both (N, 3) vectors) and ``constraint_steps`` (the runs of the
         self-consistent field), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
         Bohr magnetons), with ``bader`` ``bader_charges`` ((N,) float64
@@ -873,7 +875,6 @@ class DFT(Calculator):
         moments = self.__moments(elements)
         if self.spin_orbit or (moments is not None and moments.ndim == 2):
             refused = [name for name, on in (("hirshfeld", self.hirshfeld), ("bader", self.bader),
-                                              ("constrain_moments", self.constrain_moments),
                                               ("hubbard", bool(self.hubbard)), ("start", self.start is not None))
                        if on]  # fmt: skip
             if refused:
@@ -938,7 +939,13 @@ class DFT(Calculator):
                 inner = np.full(
                     len(elements), self.moment_radius / constraints.OUTER / BOHR
                 )
-            options["constraint"] = {"targets": moments, "radii": inner,
+            # of spinors the vectors, numbers along z
+            targets = moments
+            if self.spin_orbit or moments.ndim == 2:
+                targets = (
+                    moments if moments.ndim == 2 else np.outer(moments, [0.0, 0.0, 1.0])
+                )
+            options["constraint"] = {"targets": targets, "radii": inner,
                                      "strength": self.constraint_strength / HARTREE}  # fmt: skip
         started = self.__start
         if started is not None:
@@ -987,10 +994,11 @@ class DFT(Calculator):
             constraint_steps = 1
             if "constraint" in options and self.constrain_moments != "penalty":
                 # the multipliers, step by step, until the moments are the targets
-                multipliers = np.zeros(len(elements))
+                targets = options["constraint"]["targets"]
+                multipliers = np.zeros_like(targets)
                 strength = options["constraint"]["strength"]
                 while r["converged"]:
-                    off = r["constraint_moments"] - moments
+                    off = r["constraint_moments"] - targets
                     if np.abs(off).max() < _CONSTRAINT_TOLERANCE:
                         break
                     if constraint_steps == _CONSTRAINT_STEPS:
@@ -1190,19 +1198,19 @@ class DFT(Calculator):
                 m, cell, fractional @ cell, radius
             )
             self.last["moment_radius"] = float(radius)
-            if "constraint_moments" in r:
-                # the moments of the spheres of the constraint
-                self.last["magnetic_moments"] = np.asarray(
-                    r["constraint_moments"], dtype=float
-                )
-                self.last["constraint_radii"] = (
-                    r["constraint_radii"] * constraints.OUTER * BOHR
-                )
-                self.last["constraint_energy"] = float(r["constraint_energy"]) * HARTREE
-                self.last["constraint_fields"] = (
-                    np.asarray(r["constraint_fields"]) * HARTREE
-                )
-                self.last["constraint_steps"] = constraint_steps
+        if "constraint_moments" in r:
+            # the moments of the spheres of the constraint, of spinors vectors
+            self.last["magnetic_moments"] = np.asarray(
+                r["constraint_moments"], dtype=float
+            )
+            self.last["constraint_radii"] = (
+                r["constraint_radii"] * constraints.OUTER * BOHR
+            )
+            self.last["constraint_energy"] = float(r["constraint_energy"]) * HARTREE
+            self.last["constraint_fields"] = (
+                np.asarray(r["constraint_fields"]) * HARTREE
+            )
+            self.last["constraint_steps"] = constraint_steps
         spin_axis = (lambda a: a) if r["spins"] == 2 else (lambda a: a[None])
         # noncollinear: one set of bands, the density (n, mx, my, mz)
         density_axis = (lambda a: a) if r["spins"] != 1 else (lambda a: a[None])

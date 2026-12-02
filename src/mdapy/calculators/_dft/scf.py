@@ -418,7 +418,9 @@ def run(
     holds that of the constraint, the forces and the stress its terms as the
     spheres move with the atoms; the result then holds constraint_energy
     (hartree, of the last input density), constraint_moments and
-    constraint_fields (of the output density) and constraint_radii. With
+    constraint_fields (of the output density) and constraint_radii. Of
+    noncollinear spins the targets, multipliers, moments and fields are
+    vectors (N, 3), the fields added to the magnetic potential B. With
     functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
     whole mesh of kgrid and offset without symmetry (the exchange of each
     k-point with every other at k - k' + G), with spin or without: a field of
@@ -508,8 +510,7 @@ def run(
                 + " yet"
             )
     if spins == 4:
-        refused = {"hubbard": hubbard is not None,
-                   "constraint": constraint is not None, "adaptive_damping": adaptive_damping,
+        refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
                    "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "single precision": precision == "mixed", "gamma": bool(gamma)}  # fmt: skip
         if any(refused.values()):
@@ -640,30 +641,37 @@ def run(
         )  # fmt: skip
     spheres = constraint_arguments = None
     if constraint is not None:
-        if spins != 2:
+        if spins == 1:
             raise ValueError("the constraint of the moments needs spin: give magmoms")
         targets = np.asarray(constraint["targets"], dtype=float)
+        # of noncollinear spins the vectors (N, 3)
+        each = (len(kinds), 3) if spins == 4 else (len(kinds),)
         radii = constraint.get("radii")
         if radii is None:
             radii = constraints.inner_radii(cell, positions, kinds)
         radii = np.asarray(radii, dtype=float)
         multipliers = constraint.get("multipliers")
         multipliers = (
-            np.zeros(len(kinds))
+            np.zeros(each)
             if multipliers is None
             else np.asarray(multipliers, dtype=float)
         )
         if (
-            targets.shape != (len(kinds),)
-            or multipliers.shape != (len(kinds),)
+            targets.shape != each
+            or multipliers.shape != each
             or radii.shape != (len(kinds),)
         ):
-            raise ValueError("a target, a multiplier and a radius for each atom")
+            raise ValueError(
+                "a target, a multiplier and a radius for each atom"
+                + (" (vectors of noncollinear spin)" if spins == 4 else "")
+            )
         spheres = constraints.spheres(
             cell, grid, positions, radii, constraint.get("shape", "smooth")
         )
+        # the GPU takes the vectors component after component, (3, N)
         constraint_arguments = (
-            spheres["offsets"], spheres["points"], spheres["weights"], targets, multipliers,
+            spheres["offsets"], spheres["points"], spheres["weights"],
+            np.ascontiguousarray(targets.T).reshape(-1), np.ascontiguousarray(multipliers.T).reshape(-1),
             float(constraint["strength"]),
         )  # fmt: skip
     e_ewald, f_ewald, s_ewald = _dft.ewald(
@@ -820,14 +828,30 @@ def run(
         result["strain_derivative"] = result["strain_derivative"] + s_ewald
     forces = result["forces"] + f_ewald
     if spheres is not None:
-        # the energy of the constraint as the spheres move with the atoms
-        m = result["density"][0] - result["density"][1]
-        fields = result["constraint_fields"]
-        forces = forces + constraints.forces(spheres, m, volume, fields)
-        if stress:
-            result["strain_derivative"] = result[
-                "strain_derivative"
-            ] + constraints.strain_derivative(spheres, m, volume, fields)
+        # the energy of the constraint as the spheres move with the atoms; of
+        # noncollinear spins that of each component of the vectors
+        if spins == 4:
+            for key in ("constraint_moments", "constraint_fields"):
+                result[key] = (
+                    np.asarray(result[key], dtype=float).reshape(3, -1).T.copy()
+                )
+            parts = [
+                (result["density"][1 + c], result["constraint_fields"][:, c])
+                for c in range(3)
+            ]
+        else:
+            parts = [
+                (
+                    result["density"][0] - result["density"][1],
+                    result["constraint_fields"],
+                )
+            ]
+        for m, fields in parts:
+            forces = forces + constraints.forces(spheres, m, volume, fields)
+            if stress:
+                result["strain_derivative"] = result[
+                    "strain_derivative"
+                ] + constraints.strain_derivative(spheres, m, volume, fields)
         result["constraint_radii"] = radii
     if dipole is not None:
         # the field of the dipole on the ions, and its energy as the strain

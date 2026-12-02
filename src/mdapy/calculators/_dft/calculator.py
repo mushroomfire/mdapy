@@ -874,9 +874,7 @@ class DFT(Calculator):
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
         if self.spin_orbit or (moments is not None and moments.ndim == 2):
-            refused = [name for name, on in (("hirshfeld", self.hirshfeld), ("bader", self.bader),
-                                              ("hubbard", bool(self.hubbard)), ("start", self.start is not None))
-                       if on]  # fmt: skip
+            refused = ["hubbard"] if self.hubbard else []
             if refused:
                 raise InvalidParameter(
                     (
@@ -952,7 +950,7 @@ class DFT(Calculator):
             ground.check(started, self.start, elements, cell, system["positions"],
                          {e: pp.digest for e, pp in zip(species, pseudos)})  # fmt: skip
             options["start_density"] = started["density"] * BOHR**3
-            if moments is None:
+            if moments is None and not self.spin_orbit:  # spinors keep (n, m)
                 options["start_density"] = options["start_density"][0]
             if "becsum" in started:
                 options["start_becsum"] = started["becsum"]

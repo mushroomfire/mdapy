@@ -56,7 +56,8 @@ def partition(
     ----------
     density : numpy.ndarray
         (n1, n2, n3) float64 valence density on the grid in electrons per
-        bohr^3, or (2, n1, n2, n3) of spin up and down.
+        bohr^3, (2, n1, n2, n3) of spin up and down, or (4, n1, n2, n3) of
+        spinors, the density then mx, my, mz.
     miller : numpy.ndarray
         (n, 3) int32 Miller indices of the G of the sphere of the density.
     atom_f : numpy.ndarray
@@ -76,11 +77,18 @@ def partition(
     tuple of numpy.ndarray
         (N,) float64 charges in elementary charges, the valence less the
         electrons of each atom's share, and with spin (N,) float64 moments in
-        Bohr magnetons, its share of the magnetization (None without spin).
+        Bohr magnetons, its share of the magnetization, of magnetized spinors
+        (N, 3) float64 vectors (None without spin or magnetization).
     """
     density = np.asarray(density, dtype=float)
-    spin = density.ndim == 4
-    total = density.sum(axis=0) if spin else density
+    # of spinors (n, mx, my, mz), magnetized when m is not zero
+    spinors = density.ndim == 4 and len(density) == 4
+    spin = density.ndim == 4 and (not spinors or bool(np.any(density[1:])))
+    total = (
+        density[0]
+        if spinors
+        else (density.sum(axis=0) if density.ndim == 4 else density)
+    )
     grid = total.shape
     miller = np.asarray(miller)
     index = tuple(np.mod(miller, grid).T)
@@ -103,5 +111,11 @@ def partition(
         return out
 
     charges = np.asarray(valence, dtype=float)[kinds] - shares(total)
-    moments = shares(density[0] - density[1]) if spin else None
+    moments = None
+    if spin:
+        moments = (
+            np.stack([shares(density[c]) for c in (1, 2, 3)], axis=1)
+            if spinors
+            else shares(density[0] - density[1])
+        )
     return charges, moments

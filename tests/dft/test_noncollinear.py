@@ -174,9 +174,11 @@ def test_the_calculator_with_vectors():
     # a number among vectors is along z; one vector per atom
     DFT(600.0, **options, magmoms=[moment]).compute(iron)
     with pytest.raises(
-        InvalidParameter, match="noncollinear magmoms take none of hirshfeld"
+        InvalidParameter, match="noncollinear magmoms take none of hubbard"
     ):
-        DFT(600.0, **options, magmoms={"Fe": moment}, hirshfeld=True).compute(iron)
+        DFT(
+            600.0, **options, magmoms={"Fe": moment}, hubbard={"Fe": ("3D", 2.0)}
+        ).compute(iron)
     with pytest.raises(InvalidParameter, match="a number or a 3-vector"):
         DFT(600.0, **options, magmoms={"Fe": (1.0, 2.0)}).compute(iron)
 

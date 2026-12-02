@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
+  spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
+  as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of
+  their density, also of spin-orbit coupling without magnetization. Iron with moments
+  tilted together has the charges of the collinear field to 1e-6 and its moments along the
+  direction to 1e-5; noncollinear iron and gold with spin-orbit coupling started from
+  their ground states reach their energies to 1e-10 eV in a third of the steps.
 - `DFT(precision="mixed")` of noncollinear spins and spin-orbit coupling: their first
   steps in single precision too, the local potential of V and **B** on both components and
   the spin-orbit blocks of the projectors rounded as for collinear bands. The solver of

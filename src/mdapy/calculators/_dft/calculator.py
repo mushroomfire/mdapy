@@ -64,10 +64,14 @@ _CONSTRAINT_STEPS = 50
 # the relaxation of the moments: its largest field at the end (eV per Bohr
 # magneton), its steps, its step along the fields (Bohr magnetons squared per
 # eV) and its penalty (eV per Bohr magneton squared)
+# the relaxation of the moments: the largest field at its end (eV per Bohr
+# magneton), the held fields at most, the first strength of the hold and its
+# bounds (eV per Bohr magneton squared); the held fields' tolerances a hundred
+# times tighter once the largest field is below _RELAX_TIGHT
 _RELAX_TOLERANCE = 2e-3
-_RELAX_STEPS = 30
-_RELAX_ETA = 1.0
-_RELAX_STRENGTH = 1.0
+_RELAX_STEPS = 40
+_RELAX_STRENGTH = (1.0, 0.01, 8.0)
+_RELAX_TIGHT = 0.05
 
 # Å, the least vacuum of the dipole correction: the density of a surface
 # reaches a few Å into it, and the jump of the sawtooth must find none
@@ -288,13 +292,16 @@ class DFT(Calculator):
     relax_moments : bool, optional
         With ``magmoms`` of collinear spin, relax the moments of a field that
         does not converge in ``max_iterations`` (experimental): fields with
-        the moment of each atom held near a target by a penalty of 1 eV per
-        Bohr magneton squared, whose field is minus the derivative of the
-        energy by the moment, the targets moved along the fields (Anderson's
-        mixing of the steps) until the largest is below 0.002 eV per Bohr
-        magneton, in at most 30 fields each of ``max_iterations`` steps; then
-        the free field from that density. ``last["moment_relaxation"]`` holds
-        its fields and its steps. Default False.
+        the moment of each atom held near that of the field before by a
+        penalty, whose field is minus the derivative of the energy by the
+        moment, each a proximal step downhill; the penalty, first 1 eV per
+        Bohr magneton squared, halves after a held field that converges in
+        half of ``max_iterations`` and doubles after one that does not, which
+        is made again, between 0.01 and 8; until the largest field is below
+        0.002 eV per Bohr magneton (the held fields' tolerances a hundred
+        times tighter below 0.05), in at most 40 held fields; then the free
+        field from that density. ``last["moment_relaxation"]`` holds their
+        fields, strengths and steps. Default False.
     dipole_correction : int32 or str, optional
         For a slab, or a molecule, separated from its periodic images by
         vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
@@ -1387,8 +1394,9 @@ class DFT(Calculator):
         return dict(self.__fixed)
 
     def __relax_moments(self, r, options, cell, fractional, kinds, pseudos, on_step):
-        """The relaxation of the moments of a field r that did not converge:
-        the free field after it and the record of its fields."""
+        """The relaxation of the moments of a field r that did not converge,
+        by proximal steps (relaxation.py): the free field after it and the
+        record of its held fields."""
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import relaxation, scf
 
@@ -1401,14 +1409,20 @@ class DFT(Calculator):
         targets = constraints.moments(
             found, density[0] - density[1], abs(np.linalg.det(lattice))
         )
-        stepper = relaxation.Targets(eta=_RELAX_ETA * HARTREE, history=6)
-        fields_ev, steps, last = [], [], r
+        first, lowest, highest = (x / HARTREE for x in _RELAX_STRENGTH)
+        strengths = relaxation.Strengths(
+            first, lowest, highest, quick=max(1, options["max_iterations"] // 2)
+        )
+        fields_ev, steps, used, start, tight = [], [], [], r, False
         for _ in range(_RELAX_STEPS):
             held = dict(
-                options, start_density=last["density"], start_becsum=last.get("becsum"),
+                options, start_density=start["density"], start_becsum=start.get("becsum"),
                 first_tolerance=_STARTED_TOLERANCE,
-                constraint=dict(targets=targets, strength=_RELAX_STRENGTH / HARTREE, radii=radii),
+                constraint=dict(targets=targets, strength=strengths.strength, radii=radii),
             )  # fmt: skip
+            if tight:
+                held["energy_tolerance"] = options["energy_tolerance"] / 100
+                held["density_tolerance"] = options["density_tolerance"] / 100
             last = scf.run(
                 lattice,
                 fractional,
@@ -1419,12 +1433,17 @@ class DFT(Calculator):
                 on_step=on_step,
             )
             fields = np.asarray(last["constraint_fields"], dtype=float)
+            used.append(strengths.strength * HARTREE)
             fields_ev.append(float(np.abs(fields).max()) * HARTREE)
             steps.append(len(last["energies"]))
-            if last["converged"] and fields_ev[-1] < _RELAX_TOLERANCE:
-                break
-            targets = stepper.next(targets, last["constraint_moments"], fields)
-        free = dict(options, start_density=last["density"], start_becsum=last.get("becsum"),
+            if last["converged"]:
+                # the next targets the moments of this one, from its density
+                start, targets = last, np.asarray(last["constraint_moments"])
+                tight = tight or fields_ev[-1] < _RELAX_TIGHT
+                if tight and fields_ev[-1] < _RELAX_TOLERANCE:
+                    break
+            strengths.after(bool(last["converged"]), steps[-1])
+        free = dict(options, start_density=start["density"], start_becsum=start.get("becsum"),
                     first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
         r = scf.run(
             lattice,
@@ -1437,6 +1456,7 @@ class DFT(Calculator):
         )
         record = {
             "fields": np.array(fields_ev),
+            "strengths": np.array(used),
             "steps": np.array(steps, dtype=np.int32),
             "free_steps": len(r["energies"]),
         }

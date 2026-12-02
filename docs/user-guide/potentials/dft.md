@@ -107,7 +107,7 @@ an error that says what to install.
 |---|---|
 | `cutoff` | 0: the calculator needs no neighbor list |
 | `compute(system, properties, *, neighbors=None)` | the free energy in eV, the forces in eV/Å and, when asked, the virial in eV; `neighbors` is not used |
-| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin; noncollinear, `magnetization` a (3,) float64 vector), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `relax_moments` and a relaxation `moment_relaxation` (a dict of the largest field of each held field, eV per Bohr magneton, their steps and those of the free field), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
+| `last` | of the last computation: `iterations`, `restarted`, `fermi` (eV), `magnetization` and `absolute_magnetization` (Bohr magnetons, with spin; noncollinear, `magnetization` a (3,) float64 vector), `magnetic_moments` ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of `moment_radius` around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and `moment_radius` (Å, the radius used), `held_steps` (with spin, the first steps whose magnetization stayed that of `magmoms`) and `moments_lost` (with spin, whether the moments it started with are gone, [below](#the-first-moments-and-the-magnetic-state)), with `constrain_moments` `magnetic_moments` those of the spheres of the constraint, `constraint_radii` ((N,) float64 Å, their outer radii), `constraint_energy` (eV), `constraint_fields` ((N,) float64 eV per Bohr magneton) and `constraint_steps` ([below](#moments-held-by-a-constraint)), with `relax_moments` and a relaxation `moment_relaxation` (a dict of the largest field of each held field, eV per Bohr magneton, their strengths, eV per Bohr magneton², their steps and those of the free field), with `hirshfeld` `hirshfeld_charges` ((N,) float64 elementary charges) and with spin `hirshfeld_moments` ((N,) float64 Bohr magnetons), with `bader` `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, with `dipole_correction` `dipole` (e·Å, the dipole of the cell across the vacuum, the ions positive), `net_force` (eV/Å), `kpoints`, `grid`, `gpu_memory` (the [memory of the GPU](#memory-of-the-gpu) in MiB), `provenance`, `calculation` (its number among the computations of the calculator) and `parameters` (every parameter it took, [below](#the-log-and-the-parameters-of-each-computation)) |
 | `log`, `start` | the log and the ground state given |
 | `save(path)` | writes the ground state of the last computation ([below](#the-ground-state-in-a-file)) |
 
@@ -759,19 +759,24 @@ self-consistent field can wander among such arrangements without converging. Wit
 relaxes its moments instead of failing:
 
 1. the moment of each atom in its sphere, from the last density, becomes its target;
-2. a field with each moment held near its target by a penalty of 1 eV per Bohr magneton²
-   converges readily, the soft arrangements held; its field μ<sub>I</sub> is minus the
+2. a field with each moment held near its target by a penalty λ (M − t)², first
+   λ = 1 eV per Bohr magneton², converges readily, the soft arrangements held. It
+   minimizes the energy plus the penalty: a step downhill of length 1/(2λ), stable however
+   long, and its field μ<sub>I</sub> = 2λ (M<sub>I</sub> − t<sub>I</sub>) is minus the
    derivative of the energy by the moment;
-3. the targets move along the fields (the moments plus 1 μB²/eV times μ, the steps mixed by
-   Anderson's method over the last six), and the held field runs again from its density,
-   until the largest field is below 0.002 eV per Bohr magneton, at most 30 times;
+3. its moments become the next targets and the held field runs again from its density.
+   λ halves after a held field that converges in half of `max_iterations`, so that the
+   steps along the soft arrangements grow, and doubles after one that does not, which runs
+   again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
+   hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
+   most 40 held fields;
 4. the free field runs from that density.
 
 <!-- skip-test -->
 ```python
 dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, relax_moments=True)
 energy = dft.compute(alloy).energy
-# the fields of the held fields, their steps and those of the free field
+# the largest field, strength and steps of each held field, the steps of the free one
 relaxed = dft.last["moment_relaxation"]
 ```
 

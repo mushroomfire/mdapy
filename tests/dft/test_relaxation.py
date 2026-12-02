@@ -3,15 +3,15 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The targets of the relaxation of the moments (_dft/relaxation.py) on a
-model whose held fields are exact: E(M) = 1/2 (M - M*)^T K (M - M*), the field
-held at t the minimum of E + lambda |M - t|^2, its fields mu = 2 lambda (M - t)
-= -dE/dM. No GPU."""
+"""The proximal relaxation of the moments (_dft/relaxation.py) on a model
+whose held fields are exact: E(M) = 1/2 (M - M*)^T K (M - M*), the field held
+at t the minimum of E + lambda |M - t|^2, its fields mu = 2 lambda (M - t) =
+-dE/dM; a held field weaker than K's softest curvature over ten does not
+converge, as a free field that wanders. No GPU."""
 
 import numpy as np
-import pytest
 
-from mdapy.calculators._dft.relaxation import Targets
+from mdapy.calculators._dft.relaxation import Strengths
 
 
 def model(seed=0, n=12):
@@ -24,38 +24,47 @@ def model(seed=0, n=12):
 
 
 def held(k, best, targets, strength):
-    """The moments and fields of the field held at the targets."""
+    """The moments and fields of the field held at the targets, whether it
+    converges (not below a strength of 5e-4) and its steps (more the weaker
+    the hold)."""
     m = np.linalg.solve(
         k + 2 * strength * np.eye(len(best)), k @ best + 2 * strength * targets
     )
-    return m, 2 * strength * (m - targets)
+    steps = int(10 + 0.05 / strength)
+    return m, 2 * strength * (m - targets), strength >= 5e-4, steps
 
 
-def relax(targets_of, k, best, strength=0.05, tolerance=1e-8, steps=500):
+def relax(strengths, k, best, tolerance=1e-8, fields=500):
     t = best + np.random.default_rng(1).normal(scale=1.5, size=len(best))
-    for step in range(steps):
-        m, mu = held(k, best, t, strength)
-        if np.abs(mu).max() < tolerance:
-            return m, step
-        t = targets_of.next(t, m, mu)
-    return m, steps
+    for count in range(fields):
+        m, mu, converged, steps = held(k, best, t, strengths.strength)
+        if converged and np.abs(mu).max() < tolerance:
+            return m, count
+        if converged:
+            t = m
+        strengths.after(converged, steps)
+    return m, fields
 
 
 def test_the_moments_relax_to_the_minimum():
     k, best = model()
-    plain, plain_steps = relax(Targets(eta=1.0, history=0, largest=10.0), k, best)
-    mixed, mixed_steps = relax(Targets(eta=1.0, history=6, largest=10.0), k, best)
-    np.testing.assert_allclose(mixed, best, atol=1e-6)
-    # Anderson's mixing over the soft directions: far fewer steps than the plain one
-    assert mixed_steps < 60 and mixed_steps < plain_steps / 3
+    fixed, fixed_count = relax(Strengths(0.5, 0.5, 0.5), k, best)
+    adaptive, count = relax(Strengths(0.5, 1e-4, 8.0), k, best)
+    # the fields below 1e-8 along curvatures down to 0.005: within 2e-6
+    np.testing.assert_allclose(adaptive, best, atol=1e-5)
+    # longer steps along the soft directions: far fewer held fields
+    assert count < 60 and count < fixed_count / 5
+    print(f"\nheld fields: {count} adaptive, {fixed_count} at a fixed strength")
 
 
-def test_the_largest_step():
-    k, best = model(2)
-    targets = Targets(eta=100.0, history=0, largest=0.5)
-    t = np.zeros(len(best))
-    m, mu = held(k, best, t, 0.05)
-    nxt = targets.next(t, m, mu)
-    assert np.abs(nxt - m).max() == pytest.approx(0.5)
-    mixed, steps = relax(Targets(eta=1.0, history=6, largest=0.5), k, best)
-    np.testing.assert_allclose(mixed, best, atol=1e-6)
+def test_the_strengths():
+    s = Strengths(1.0, 0.1, 4.0, quick=40)
+    assert s.after(True, 30) == 0.5
+    assert s.after(True, 41) == 0.5
+    assert s.after(False, 100) == 1.0
+    for _ in range(10):
+        s.after(True, 10)
+    assert s.strength == 0.1
+    for _ in range(10):
+        s.after(False, 100)
+    assert s.strength == 4.0

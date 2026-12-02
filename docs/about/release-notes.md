@@ -3,8 +3,9 @@
 ## 2.3.0 (not released)
 
 - `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
-  converge relaxes its moments by fields that hold each atom's moment near a target moved
-  along minus the derivative of the energy, then runs free from there
+  converge relaxes its moments by proximal steps, fields that hold each atom's moment near
+  that of the field before by a penalty whose strength adapts, until minus the derivative
+  of the energy by the moments vanishes, then runs free from there
   (`last["moment_relaxation"]`).
 - `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
   the energies, band structures, densities of states, electrons at a temperature,

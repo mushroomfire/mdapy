@@ -11387,6 +11387,11 @@ occupied level.</p>
 <td><code>DielectricResponse</code></td>
 <td>of an insulator, the high-frequency dielectric tensor and the Born effective charges</td>
 </tr>
+<tr>
+<td><code>mesh_error(fold=2)</code></td>
+<td><code>MeshError</code></td>
+<td>the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental)</td>
+</tr>
 </tbody>
 </table>
 <p><code>bands</code> is the number of bands from the lowest, by default that of the
@@ -11999,6 +12004,77 @@ vector. The charges of the atoms add up to zero only as the mesh and the cutoff 
 and a small smearing finds the moment. For now the response takes norm-conserving
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
 correction.</p>
+<p><strong>The error of the mesh.</strong> The energy of a self-consistent field depends on its mesh of
+wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> estimates how much
+it changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
+potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
+gives the bands at any wave vector at a small part of their cost, and its band free energy
+on the two meshes differs as the energy does.</p>
+<div class="admonition warning">
+<p class="admonition-title">Experimental</p>
+<p><code>mesh_error</code> is new: its results and its parameters may change. It takes
+norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
+collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.</p>
+</div>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">544.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># the mesh of 16 × 16 × 16 against that of 8</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009535 eV/atom</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">error</span><span class="o">.</span><span class="n">uncertainty</span>  <span class="c1"># 0.000024 eV/atom</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>correction</code></td>
+<td>float64</td>
+<td>the energy in eV per atom to add to that of the field for the mesh <code>denser</code></td>
+</tr>
+<tr>
+<td><code>uncertainty</code></td>
+<td>float64</td>
+<td>the change of the correction between the two ranks, eV per atom</td>
+</tr>
+<tr>
+<td><code>corrections</code></td>
+<td>(2,) float64</td>
+<td>the correction at each of <code>ranks</code>, eV per atom</td>
+</tr>
+<tr>
+<td><code>ranks</code></td>
+<td>(2,) int32</td>
+<td>the functions of the reduced Hamiltonian</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>(3,) int32</td>
+<td>the wave vectors of the mesh of the field along each reciprocal lattice vector</td>
+</tr>
+<tr>
+<td><code>denser</code></td>
+<td>(3,) int32</td>
+<td>those of the denser mesh</td>
+</tr>
+</tbody>
+</table>
+<p>The reduced Hamiltonian takes the bands of a closed mesh of about 0.3 1/Å between
+neighbours, both faces of the zone included, on one set of plane waves for every wave
+vector (those within the sphere of the cutoff of every wave vector of the meshes), and their
+leading singular vectors as its functions: up to the rank where the singular values fall
+below 3 × 10⁻⁴ of the first, twenty a band at least and 1024 at most, and three quarters of
+it. The uncertainty is the change of the
+correction between the two; it does not hold the part of the error of the cutoff that the
+larger set of plane waves adds, which is a fraction of a percent of it: keep the cutoff
+near its converged value (at 300 eV, below the cutoff of its pseudopotential, aluminium's
+correction above moves by 0.5 meV/atom). The model runs on the GPU of the calculator.</p>
 <p><strong>Several GPUs.</strong> With a <code>DFT</code> of a communicator of several processes, started by
 <code>mpirun</code>, the self-consistent field runs on all of them as the
 <a href="../../potentials/dft/#many-gpus">DFT</a> does, and so does what follows: the bands at other
@@ -12009,13 +12085,13 @@ the pools of the field do; every process gets the whole result. The fields of th
 (<code>density</code>, <code>magnetization</code>, <code>kinetic_energy_density</code>, <code>elf</code>, <code>electrostatic_potential</code>,
 <code>bader</code>, <code>work_function</code>) are computed on every process.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
@@ -12040,7 +12116,9 @@ another than that of the dipole correction; <code>planar_average</code> for an a
 of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does and with what
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge.</p>
+empty, and when a band or the response does not converge. <code>mesh_error</code> raises <code>InvalidParameter</code> for a
+<code>fold</code> that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
+PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
 <div class="arithmatex">\[
@@ -12134,6 +12212,21 @@ Z^*_{I,ab} = Z_I\, \delta_{ab} - \int \Delta n^a \frac{\partial V_\mathrm{loc}}{
 \]</div>
 <p><span class="arithmatex">\(Z_I\)</span> the charge of the ion of atom <span class="arithmatex">\(I\)</span> and <span class="arithmatex">\(u_{Ib}\)</span> its displacement: the derivative of
 the force on it by the field.</p>
+<p>The correction of <code>mesh_error</code> is <span class="arithmatex">\(F(m D) - F(D)\)</span>, the difference of the band free energy</p>
+<div class="arithmatex">\[
+F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,
+\varepsilon_{n s}(\mathbf k) - TS
+\]</div>
+<p>of one Fermi level on the denser mesh <span class="arithmatex">\(mD\)</span> and on the mesh <span class="arithmatex">\(D\)</span> of the field, per atom, of the
+energies of the reduced Hamiltonian <span class="arithmatex">\(H_B(\mathbf k) = B^\dagger H(\mathbf k) B\)</span>
+(<a href="../../../reference/references/#shirley1996">Shirley (1996)</a>,
+<a href="../../../reference/references/#prendergast2009">Prendergast and Louie (2009)</a>): on one set
+of plane waves for every wave vector its matrices are
+<span class="arithmatex">\(A_0 + \mathbf k \cdot \mathbf A_1 + \tfrac12 |\mathbf k|^2 + P(\mathbf k)^\dagger D\,
+P(\mathbf k)\)</span>, with <span class="arithmatex">\(A_0 = B^\dagger(\tfrac12|\mathbf G|^2 + V)B\)</span>,
+<span class="arithmatex">\(\mathbf A_1 = B^\dagger \mathbf G B\)</span> and <span class="arithmatex">\(P(\mathbf k)\)</span> the projections of the functions
+<span class="arithmatex">\(B\)</span> on the projectors at <span class="arithmatex">\(\mathbf k\)</span>. The error of the model largely cancels in the
+difference.</p>
 <h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
 <p>Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
 pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
@@ -12224,6 +12317,12 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.</li>
 </ul>
+<p><strong>The error of the mesh</strong> (experimental) is compared instead with the exact band free
+energies of the same potential, every band of both meshes solved: aluminium of one atom at
+544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
+−9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,
+displaced and strained, on 14 × 14 × 14 against 28 × 28 × 28, within 0.008 to 0.010
+meV/atom of corrections of 0.31 to 0.77 at a rank of 200.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p>The DFT as on <a href="../../potentials/dft/">its page</a>; the paths
@@ -12233,9 +12332,10 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
 (<a href="../../../reference/references/#lehmann1972">Lehmann and Taut (1972)</a>,
 <a href="../../../reference/references/#blochl1994">Blöchl et al. (1994)</a>), for
 unfolded bands <a href="../../../reference/references/#popescu2012">Popescu and Zunger (2012)</a>,
-and for the dielectric response
+for the dielectric response
 <a href="../../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
-<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>.</p>
+<a href="../../../reference/references/#gonze1997">Gonze and Lee (1997)</a>, and for the error
+of the mesh <a href="../../../reference/references/#shirley1996">Shirley (1996)</a>.</p>
 </div>
 
 

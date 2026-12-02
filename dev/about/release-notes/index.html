@@ -11954,6 +11954,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.mesh_error(fold=2)</code> (experimental): the error of the energy of a
+  self-consistent field from its mesh of wave vectors, the band free energy at its
+  potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of
+  the bands of a coarse mesh on one set of plane waves, solved on the GPU; with the
+  uncertainty of the model. Norm-conserving, ultrasoft and PAW pseudopotentials, with or
+  without collinear spin, for now.</li>
 <li><code>ElectronicStructure</code> of spinors, of <code>DFT(spin_orbit=True)</code> or noncollinear <code>magmoms</code>:
   the energies, band structures, densities of states, electrons at a temperature,
   projections, populations, unfolded bands, density, <code>magnetization(direction)</code> (of

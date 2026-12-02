@@ -10159,6 +10159,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.mesh_error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mesh_error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11478,6 +11489,17 @@
     <span class="md-ellipsis">
       
         dielectric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.mesh_error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mesh_error
       
     </span>
   </a>
@@ -12961,6 +12983,111 @@ spinors, r2SCAN, HSE06, the dipole correction).</p>
             <td>
               <div class="doc-md-description">
                 <p>For a metal, or if a band or the response does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.mesh_error" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">mesh_error</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.mesh_error" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">mesh_error</span><span class="p">(</span><span class="n">fold</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The error of the energy of the self-consistent field from its mesh
+of wave vectors: the band free energy at its potential on a mesh fold
+times denser less that on its own, by a reduced Hamiltonian of the
+bands of a coarse mesh on one set of plane waves for every wave
+vector, at two numbers of its functions.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>fold</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How much denser along each reciprocal lattice vector the mesh
+compared is. Default 2.</p>
+              </div>
+            </td>
+            <td>
+                  <code>2</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="mdapy.properties._electronic.MeshError">MeshError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The correction of the energy per atom, its uncertainty, the
+corrections at the two ranks, the ranks and the two meshes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
+datasets of some species only, r2SCAN, HSE06 or the dipole
+correction.</p>
               </div>
             </td>
           </tr>

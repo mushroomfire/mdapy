@@ -85,3 +85,84 @@ def ewald(cell: np.ndarray, positions: np.ndarray, charges: np.ndarray, forces=F
     derivative += background * np.eye(3)
     out = (total,) + ((force,) if forces else ()) + ((derivative,) if strain else ())
     return out if len(out) > 1 else total
+
+
+def dynamical(
+    cell: np.ndarray, positions: np.ndarray, charges: np.ndarray, q: np.ndarray
+) -> np.ndarray:
+    """The dynamical matrix of the Ewald energy at the wave vector q (fractions
+    of the reciprocal vectors), (3 N, 3 N) complex in hartree / bohr^2, rows
+    and columns 3 I + a: the second derivative of the energy per cell by
+    conj(u_Ia) and u_Jb, atom J of the cell at R moving by u_Jb exp(iq.R); the
+    charges at the positions (bohr) in the cell of rows (bohr). At q = 0
+    without the term of G = 0, the field of the uniform displacement of the
+    charges, which the electrons cancel."""
+    cell = np.asarray(cell, dtype=float)
+    x = np.asarray(positions, dtype=float)
+    z = np.asarray(charges, dtype=float)
+    n = len(z)
+    volume = abs(np.linalg.det(cell))
+    recip = 2 * math.pi * np.linalg.inv(cell).T
+    wave = np.asarray(q, dtype=float) @ recip
+    eta = (math.sqrt(math.pi) / volume ** (1 / 3)) ** 2
+    rmax = 8.5 / math.sqrt(eta)
+    gmax = 2 * math.sqrt(eta) * 6.1 + float(np.linalg.norm(wave))
+    # reciprocal space: (4 pi / Omega) z_I z_J sum_G K(q+G) exp(i (q+G).(x_I -
+    # x_J)), K_ab(k) = k_a k_b exp(-k^2 / 4 eta) / k^2, less on each atom the
+    # same at q = 0 summed over the others
+    span = [
+        int(math.ceil(gmax * np.linalg.norm(cell[i]) / (2 * math.pi))) + 1
+        for i in range(3)
+    ]
+    m = np.array(list(itertools.product(*(range(-s, s + 1) for s in span))))
+
+    def kernel(k):
+        k2 = (k * k).sum(axis=1)
+        keep = (k2 > 1e-12) & (k2 <= gmax * gmax)
+        k, k2 = k[keep], k2[keep]
+        return k, np.exp(-k2 / (4 * eta)) / k2
+
+    out = np.zeros((n, 3, n, 3), dtype=complex)
+    k, w = kernel(m @ recip + wave)
+    phase = np.exp(1j * (x @ k.T))  # (atoms, G)
+    out += (
+        4 * math.pi / volume
+        * np.einsum("i,j,g,ig,jg,ga,gb->iajb", z, z, w, phase, phase.conj(), k, k)
+    )  # fmt: skip
+    k, w = kernel(m @ recip)
+    phase = np.exp(1j * (x @ k.T))
+    total = (z[:, None] * phase).sum(axis=0)
+    site = (
+        4 * math.pi / volume
+        * np.einsum("i,g,ig,g,ga,gb->iab", z, w, phase, total.conj(), k, k).real
+    )  # fmt: skip
+    # real space: the second derivatives H of erfc(sqrt(eta) r) / r between
+    # the atoms, -z_I z_J sum_R H(x_I - x_J - R) exp(iq.R), and on each atom
+    # their sum over the others
+    span = [
+        int(math.ceil(rmax * np.linalg.norm(recip[i]) / (2 * math.pi))) + 1
+        for i in range(3)
+    ]
+    shifts = np.array(list(itertools.product(*(range(-s, s + 1) for s in span))))
+    images = shifts @ cell
+    turns = np.exp(1j * (images @ wave))
+    root = math.sqrt(eta)
+    for i in range(n):
+        for j in range(n):
+            d = x[i] - x[j] - images
+            r = np.linalg.norm(d, axis=1)
+            keep = (r > 1e-10) & (r < rmax)
+            dk, rk = d[keep], r[keep]
+            erfc = np.vectorize(math.erfc)(root * rk)
+            gauss = 2 * root / math.sqrt(math.pi) * np.exp(-eta * rk * rk)
+            along = 3 * erfc / rk**3 + gauss * (3 / rk**2 + 2 * eta)
+            same = erfc / rk**3 + gauss / rk**2
+            h = (
+                np.einsum("r,ra,rb->rab", along / rk**2, dk, dk)
+                - same[:, None, None] * np.eye(3)
+            )  # fmt: skip
+            out[i, :, j, :] -= z[i] * z[j] * np.einsum("r,rab->ab", turns[keep], h)
+            site[i] -= z[i] * z[j] * h.sum(axis=0)
+    for i in range(n):
+        out[i, :, i, :] -= site[i]
+    return out.reshape(3 * n, 3 * n)

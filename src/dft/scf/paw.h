@@ -21,6 +21,15 @@
 // E^1 = E_H + E_xc of AE less PS, and D^1 - D~^1 likewise. Integrals by
 // Simpson's rule of the weights given. The atoms of a species go in chunks
 // that keep the work arrays near half a gigabyte.
+//
+// Of noncollinear spins (four sets: n and the magnetization mx, my, mz, as
+// Quantum ESPRESSO's nspin_mag = 4), the Hartree term of n alone, the core
+// with n; LDA of (n +- |m|) / 2 on the directions, its potential V and
+// B = (v_up - v_down) / 2 along m (none, nor energy, where |m| <= 1e-12);
+// the gradient correction of GGA, as QE's PAW_gcxc_potential, of the up and
+// down densities (n +- s |m|) / 2 expanded again in the harmonics of the
+// density, s the sign of m along the axis (set_axis; 1 without), its
+// potentials of up and down taken to V and s (v_up - v_down) / 2 along m.
 
 #pragma once
 
@@ -72,6 +81,10 @@ public:
     // those without PAW) of the occupations becsum (each spin, likewise)
     double compute(const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,
                    OneCenterEnergies* parts = nullptr);
+    // of noncollinear spins, the axis of the sign of |m| in the gradient
+    // correction (QE's ux of GGA, the first moment of the atoms, parallel to
+    // the others or not), null or zero for none
+    void set_axis(const double* axis);
 
 private:
     struct Device {
@@ -81,13 +94,17 @@ private:
     };
     void chunk(int species, const std::vector<int>& atoms, const std::vector<std::vector<double>>& becsum,
                std::vector<std::vector<double>>& d, OneCenterEnergies& energies);
+    void noncollinear_chunk(int species, const std::vector<int>& atoms,
+                            const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,
+                            OneCenterEnergies& energies);
     void gemm(bool trans_b, int m, int n, int k, const double* a, int lda, long long stride_a, const double* b,
               int ldb, double beta, double* c, int ldc, long long stride_c, int batch);
 
     std::vector<SpeciesOneCenter> species_;
     std::vector<int> atom_species_;
     std::vector<std::size_t> offsets_;  // where the pairs of each atom start
-    int spins_;
+    int spins_;  // 1, 2 or 4 (noncollinear)
+    double axis_[3] = {0.0, 0.0, 0.0};
     Functional functional_;
     double threshold_;
     bool gga_;
@@ -95,6 +112,10 @@ private:
     std::vector<Device> device_;
     DeviceArray<double> bec_, cq_, rho_lm_, vh_, scratch_, eh_, n_rad_, gr_, gp_, gt_, rho_xc_, sigma_, f_, v_,
         vs_, exc_, v_rad_, v_lm_, h_, hlm_, div_, div_lm_, integral_, d_;
+    // of noncollinear spins: the four densities on the directions, the sign
+    // of |m| of each point, up and down on the directions and in harmonics,
+    // the LDA part of the gradient correction, the potentials of up and down
+    DeviceArray<double> n4_, sign_, ud_, ud_lm_, f_lda_, v_lda_, vs_lda_, vout_lm_, vout_rad_, v4_rad_;
 };
 
 }  // namespace mdapy::dft

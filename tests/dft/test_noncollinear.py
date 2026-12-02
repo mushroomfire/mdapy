@@ -265,8 +265,15 @@ def test_stress_against_differences():
     k, w = kmesh(2)
     options = dict(kinds=[0, 0, 0], pseudos=[pp], cutoff=25.0, kpoints=k, weights=w, smearing="gaussian",
                    sigma=0.02, magmoms=m, functional="lda_pw", beta=0.3, max_iterations=200, **TIGHT)  # fmt: skip
-    r = scf.run(cell, x, **options)
-    assert r["converged"]
+    # the strain derivative is of first order in the residual of the field:
+    # converged tighter, and with the symmetry that holds the moments at 120
+    # degrees (a density tolerance of 1e-12 left it 2e-6 off)
+    r = scf.run(
+        cell,
+        x,
+        **dict(options, energy_tolerance=1e-14, density_tolerance=1e-16, symmetry=True),
+    )
+    assert r["converged"] and r["operations"] > 1
     for e in (np.diag([1.0, 1.0, 0.0]), np.diag([0.0, 0.0, 1.0])):
         energies = []
         for s in (1, -1):
@@ -277,4 +284,4 @@ def test_stress_against_differences():
         fd = (energies[0] - energies[1]) / 1e-4
         exact = float(np.sum(r["strain_derivative"] * e))
         print(f"dE/de {np.diag(e)}: {exact:.8f}, differences {fd:.8f}")
-        assert exact == pytest.approx(fd, abs=3e-6)
+        assert exact == pytest.approx(fd, abs=5e-7)

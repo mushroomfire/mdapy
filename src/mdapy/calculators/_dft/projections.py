@@ -118,13 +118,17 @@ def amplitudes(
     Raises
     ------
     ValueError
-        For spinors with ultrasoft or PAW pseudopotentials.
+        For spinors with fully relativistic ultrasoft or PAW
+        pseudopotentials.
     """
     psi = np.asarray(psi)
     spinors = psi.ndim == 3
-    if spinors and any(pseudos[s].q is not None for s in set(kinds)):
+    if spinors and any(
+        pseudos[s].q is not None and pseudos[s].spin_orbit for s in set(kinds)
+    ):
         raise ValueError(
-            "the projections of spinors take norm-conserving pseudopotentials"
+            "the projections of spinors take scalar-relativistic ultrasoft and "
+            "PAW pseudopotentials"
         )
     cell = np.asarray(cell, dtype=float)
     volume = abs(np.linalg.det(cell))
@@ -163,10 +167,13 @@ def amplitudes(
     else:
         overlap = np.conj(phi) @ phi.T
         product = np.conj(phi) @ psi.T
+    # S on each component of spinors alike
+    parts = [(phi[:, c], psi[:, c]) for c in range(2)] if spinors else [(phi, psi)]
     for b, block in zip(beta, blocks):
-        left = np.conj(phi) @ b.T
-        overlap += left @ block @ (np.conj(b) @ phi.T)
-        product += left @ block @ (np.conj(b) @ psi.T)
+        for f, x in parts:
+            left = np.conj(f) @ b.T
+            overlap += left @ block @ (np.conj(b) @ f.T)
+            product += left @ block @ (np.conj(b) @ x.T)
     values, vectors = np.linalg.eigh(overlap)
     inverse_root = (vectors / np.sqrt(values)) @ np.conj(vectors).T
     return (inverse_root @ product).T

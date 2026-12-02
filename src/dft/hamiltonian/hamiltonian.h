@@ -279,12 +279,18 @@ public:
     // order of the atoms a block (width, width) row by row, width its
     // projector functions; they replace those of the species.
     void set_strengths(const std::vector<double>& blocks);
+    // Of ultrasoft spinors without spin-orbit, the strengths of the four
+    // functions n, x, y, z (each blocks as set_strengths): D0 + int V Q and
+    // int B_a Q, the nonlocal part of H on spinors then D^{ss'} = D_n +
+    // sigma . (D_x, D_y, D_z).
+    void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
     // becsum (packed pairs a <= b of each atom, on the host) += sum_n w_n
     // Re conj(<beta_a|psi_n>) <beta_b|psi_n>, twice off the diagonal
     void add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum);
-    // the same into becsum on the device; becsum_size() pairs
+    // the same into becsum on the device; becsum_size() pairs, of spinors
+    // four times as many: the pairs of n, then of x, y and z
     void add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum);
     std::size_t becsum_size() const;
     // The diagonal of S on the device, 1 without an overlap.
@@ -376,6 +382,9 @@ private:
     std::size_t part_first_ = 0, part_rows_ = 0;  // of a group, the rows of this process
     DeviceArray<Complex> dmatrix_;  // (projectors, projectors), block diagonal
     bool has_spin_orbit_ = false;
+    // D on spinors in spin_orbit_: of spin-orbit (fixed) or of ultrasoft
+    // spinors (set_spinor_strengths, each step)
+    bool spin_blocks_ = false;
     DeviceArray<Complex> spin_orbit_;  // (2 projectors, 2 projectors): D on spinors
     // the columns of the collinear code are the components of spinors, up and
     // down of each band in turn (AsColumns): D takes their pairs

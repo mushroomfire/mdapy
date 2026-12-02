@@ -11714,14 +11714,14 @@ an error that says what to install.</p>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also Hirshfeld's charge of each atom, and with spin its moment, as the columns <code>hirshfeld_charge</code> and <code>hirshfeld_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
+<td>also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns <code>hirshfeld_charge</code> and <code>hirshfeld_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
 </tr>
 <tr>
 <td><code>bader</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also Bader's charge, volume and with spin moment of each atom, as the columns <code>bader_charge</code> and <code>bader_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
+<td>also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns <code>bader_charge</code> and <code>bader_moment</code> of a result (<a href="#charges-and-moments-of-the-atoms">below</a>)</td>
 </tr>
 <tr>
 <td><code>dipole_correction</code></td>
@@ -12693,9 +12693,10 @@ reversal, each with and without the translation to the body centre: 75 of the 51
 of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the group: a state the
 field would reach only by breaking it stays out of reach, as with collinear spins;
 <code>symmetry=False</code> lets the moments turn freely.</p>
-<p>For now, noncollinear spins take norm-conserving pseudopotentials only, and none of DFT+U,
-<code>hirshfeld</code>, <code>bader</code> or <code>start</code>; <code>precision="mixed"</code> solves their first steps in single
-precision as it does collinear bands. The
+<p>For now, noncollinear spins take norm-conserving pseudopotentials only, and not DFT+U;
+<code>precision="mixed"</code> solves their first steps in single precision as it does collinear
+bands. <code>hirshfeld</code> and <code>bader</code> give magnetized spinors vector moments, (N, 3), and <code>start</code>
+takes their density of four functions. The
 <a href="../../properties/electronic-structure/">electronic structure</a> takes them, and spin-orbit
 coupling, as it takes collinear spins.</p>
 <h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>

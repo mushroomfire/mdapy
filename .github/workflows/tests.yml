@@ -289,6 +289,7 @@ jobs:
           # and the rule leaves them out here.
           gpu = {
               "src/mdapy/calculators/_dft/calculator.py",
+              "src/mdapy/calculators/_dft/kref.py",
               "src/mdapy/calculators/_dft/scf.py",
               "src/mdapy/properties/_electronic.py",
           }

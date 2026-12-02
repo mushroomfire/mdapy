@@ -7,7 +7,8 @@
 a classical potential in a supercell as their source: the Fourier sum and its
 inverse; the matrices of the whole mesh from those of its irreducible wave
 vectors by the operations of the crystal (fcc, hcp with its screw axis, a
-crystal without symmetry); the phonons of the force constants made of them."""
+crystal without symmetry, a mesh that the operations do not keep); the phonons
+of the force constants made of them."""
 
 import numpy as np
 import pytest
@@ -85,6 +86,28 @@ def test_the_mesh_from_its_irreducible_wave_vectors(potential, kind, counts, sta
     )  # fmt: skip
     q = np.random.default_rng(0).random((6, 3))
     np.testing.assert_allclose(again.frequencies(q), known.frequencies(q), atol=1e-7)
+
+
+def test_a_mesh_the_operations_do_not_keep(potential):
+    """Two cells along one vector of fcc: most operations of the crystal take
+    (1/2, 0, 0) off the mesh, and those images are passed over; the others
+    leave each matrix as it is."""
+    cell = crystal("fcc")
+    counts = np.array([2, 1, 1])
+    known = phonons(cell, potential, supercell=counts, displacement=1e-3, symmetry=True)
+    points = _dynamical.mesh_points(counts)
+    matrices = np.array(
+        [_dynamical.from_force_constants(counts, known.force_constants, q) for q in points]
+    )  # fmt: skip
+    operations = _symmetry(cell, True)
+    first = _dynamical.irreducible(counts, operations.rotations)
+    np.testing.assert_array_equal(first, [0, 1])
+    fractions = cell["positions"] @ np.linalg.inv(cell.box.matrix)
+    whole = _dynamical.complete(
+        counts, fractions, operations.rotations, operations.cartesian, operations.atoms,
+        {0: matrices[0], 1: matrices[1]},
+    )  # fmt: skip
+    np.testing.assert_allclose(whole, matrices, atol=1e-8 * np.abs(matrices).max())
 
 
 def test_without_symmetry(potential):

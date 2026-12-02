@@ -6005,10 +6005,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-response-to-a-field-and-hse06" class="md-nav__link">
+  <a href="#the-response-to-a-field-hse06-and-spin-orbit-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The response to a field and HSE06
+        The response to a field, HSE06 and spin-orbit coupling
       
     </span>
   </a>
@@ -11183,10 +11183,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-response-to-a-field-and-hse06" class="md-nav__link">
+  <a href="#the-response-to-a-field-hse06-and-spin-orbit-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The response to a field and HSE06
+        The response to a field, HSE06 and spin-orbit coupling
       
     </span>
   </a>
@@ -11359,7 +11359,7 @@ the magnetization agree with <code>pw.x</code> 7.6 on the same cells, pseudopote
 k-points and FFT grids, for norm-conserving, ultrasoft and PAW pseudopotentials, with
 and without spin, with and without symmetry. The tests run <code>pw.x</code> each time; the
 numbers are on the page of the <a href="../dft/#how-the-results-compare-with-quantum-espresso">DFT</a>.</p>
-<h3 id="the-response-to-a-field-and-hse06">The response to a field and HSE06<a class="headerlink" href="#the-response-to-a-field-and-hse06" title="Permanent link">&para;</a></h3>
+<h3 id="the-response-to-a-field-hse06-and-spin-orbit-coupling">The response to a field, HSE06 and spin-orbit coupling<a class="headerlink" href="#the-response-to-a-field-hse06-and-spin-orbit-coupling" title="Permanent link">&para;</a></h3>
 <p><code>benchmarks/dft_features.py</code> runs the newer parts of the DFT and Quantum ESPRESSO 7.6 on
 the same input: PseudoDojo 0.4 PBE standard at the cutoffs of its normal hints, every
 k-point of each mesh given to both codes, without symmetry.</p>
@@ -11484,6 +11484,46 @@ between the highest occupied and the lowest empty band over the mesh, and the en
 </tr>
 </tbody>
 </table>
+<p>Spin-orbit coupling with the fully relativistic PseudoDojo files: the magnetic anisotropy
+energy, the energy with the magnetization along one direction less that along another,
+of bcc iron and fcc nickel on a 12 × 12 × 12 mesh and hcp cobalt on 12 × 12 × 8,
+Marzari-Vanderbilt smearing of 0.1 eV, against <code>pw.x</code> with <code>lspinorb</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Crystal</th>
+<th>directions</th>
+<th style="text-align: right;">MDAPY (μeV/atom)</th>
+<th style="text-align: right;"><code>pw.x</code> (μeV/atom)</th>
+<th style="text-align: right;">difference (μeV/atom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fe</td>
+<td>[111] − [001]</td>
+<td style="text-align: right;">+1.55</td>
+<td style="text-align: right;">+1.50</td>
+<td style="text-align: right;">+0.06</td>
+</tr>
+<tr>
+<td>Co</td>
+<td>[100] − [001]</td>
+<td style="text-align: right;">+50.81</td>
+<td style="text-align: right;">+50.82</td>
+<td style="text-align: right;">−0.01</td>
+</tr>
+<tr>
+<td>Ni</td>
+<td>[111] − [001]</td>
+<td style="text-align: right;">−0.79</td>
+<td style="text-align: right;">−0.82</td>
+<td style="text-align: right;">+0.03</td>
+</tr>
+</tbody>
+</table>
+<p>The few μeV of iron and nickel are far from converged in the mesh at 12 × 12 × 12; the
+comparison is of the two codes on the same input.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>prepare<span class="w"> </span>features<span class="w">   </span><span class="c1"># pseudopotentials, cases, inputs of QE</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/dft_features.py<span class="w"> </span>mdapy<span class="w"> </span>features<span class="w">      </span><span class="c1"># MDAPY on the GPU</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># pw.x (and ph.x after it) in a folder of its own for each input of features/qe</span>

@@ -16636,7 +16636,7 @@ with them, numbers along z or vectors, it follows the moments, whose
 direction then matters. Norm-conserving pseudopotentials, fully
 relativistic for the heavy elements (scalar-relativistic ones act
 alike on both spins); fully relativistic ones need it. Not with
-DFT+U or the constraint of the moments. Default False.</p>
+DFT+U. Default False.</p>
               </div>
             </td>
             <td>
@@ -16973,7 +16973,9 @@ again with the multiplier of each atom until the moments are reached;
 which leaves M short of m, as Quantum ESPRESSO's
 <code>constrained_magnetization = "atomic"</code>. The energy, the forces and
 the virial are those of the constrained state, the energy of the
-constraint included. Default False.</p>
+constraint included. Of noncollinear spins and spin-orbit coupling
+the moments are vectors, each held at its vector in <code>magmoms</code>
+(numbers along z), the field on it a vector too. Default False.</p>
               </div>
             </td>
             <td>
@@ -17176,7 +17178,7 @@ the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å,
 their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code>
 ((N,) float64 eV per Bohr magneton, the field on the moment of each
 atom, minus the derivative of the energy by its value in
-<code>magmoms</code>) and <code>constraint_steps</code> (the runs of the
+<code>magmoms</code>; of spinors both (N, 3) vectors) and <code>constraint_steps</code> (the runs of the
 self-consistent field), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64
 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64
 Bohr magnetons), with <code>bader</code> <code>bader_charges</code> ((N,) float64

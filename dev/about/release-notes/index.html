@@ -11954,6 +11954,15 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(constrain_moments=...)</code> of noncollinear spins and spin-orbit coupling: the moments
+  are vectors, each held at its vector in <code>magmoms</code> (numbers along z), the field on it a
+  vector added to the magnetic potential; <code>last["magnetic_moments"]</code> and
+  <code>last["constraint_fields"]</code> then (N, 3). Against <code>pw.x</code> with <code>noncolin</code> and
+  <code>constrained_magnetization = "atomic"</code>: iron held at 1.5 Bohr magnetons along a tilted
+  direction, the energy of the constraint to 1e-8 hartree, the energy without it to 2e-8
+  and the magnetization to 1e-6; the forces and the strain derivative of two atoms held in
+  two directions against differences of the energy to 2e-7; <code>"exact"</code> reaches vector
+  targets, also of spin-orbit coupling, to 1e-4 Bohr magneton.</li>
 <li>Noncollinear spin and spin-orbit coupling with symmetry: the operations of the magnetic
   group, those of the crystal that take the moment of each atom, an axial vector, to that
   of the atom it moves to, or reverse it together with time, as Quantum ESPRESSO keeps

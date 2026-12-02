@@ -61,6 +61,17 @@ _LOST_MOMENT = 0.05
 # the steps of their multipliers, at most this many
 _CONSTRAINT_TOLERANCE = 1e-4
 _CONSTRAINT_STEPS = 50
+# the relaxation of the moments: its largest field at the end (eV per Bohr
+# magneton), its steps, its step along the fields (Bohr magnetons squared per
+# eV) and its penalty (eV per Bohr magneton squared)
+# the relaxation of the moments: the largest field at its end (eV per Bohr
+# magneton), the held fields at most, the first strength of the hold and its
+# bounds (eV per Bohr magneton squared); the held fields' tolerances a hundred
+# times tighter once the largest field is below _RELAX_TIGHT
+_RELAX_TOLERANCE = 2e-3
+_RELAX_STEPS = 40
+_RELAX_STRENGTH = (1.0, 0.01, 8.0)
+_RELAX_TIGHT = 0.05
 
 # Å, the least vacuum of the dipole correction: the density of a surface
 # reaches a few Å into it, and the jump of the sawtooth must find none
@@ -184,7 +195,8 @@ class DFT(Calculator):
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
         norm-conserving pseudopotentials of another functional, collinear
         spins and double precision) or ``"hse"`` (the hybrid HSE06, at Γ or
-        on the whole mesh of k-points). Default that of the pseudopotentials as
+        on a mesh of k-points, the irreducible ones with symmetry). Default
+        that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
     tolerance : float64, optional
@@ -282,6 +294,23 @@ class DFT(Calculator):
     constraint_strength : float64, optional
         The strength of the constraint in eV per Bohr magneton squared.
         Default 1.
+    relax_moments : bool, optional
+        With ``magmoms`` of collinear spin, relax the moments of a field that
+        does not converge in ``max_iterations`` (experimental): fields with
+        the moment of each atom held near that of the field before by a
+        penalty, whose field is minus the derivative of the energy by the
+        moment, each a proximal step downhill; the penalty, first 1 eV per
+        Bohr magneton squared, halves after a held field that converges in
+        half of ``max_iterations`` and doubles after one that does not, which
+        is made again, between 0.01 and 8; until the largest field is below
+        0.002 eV per Bohr magneton (the held fields' tolerances a hundred
+        times tighter below 0.05), in at most 40 held fields; then the free
+        field from that density. Should it not converge where the held
+        fields reached 0.002, the last held field is the result, its energy
+        less that of the constraint, with a warning.
+        ``last["moment_relaxation"]`` holds their fields, strengths and
+        steps, those of the free field and which was returned (``"free"``
+        or ``"held"``). Default False.
     dipole_correction : int32 or str, optional
         For a slab, or a molecule, separated from its periodic images by
         vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
@@ -433,6 +462,7 @@ class DFT(Calculator):
         bader: bool = False,
         basis_correction: bool | float = False,
         constrain_moments: bool | str = False,
+        relax_moments: bool = False,
         constraint_strength: float = 1.0,
         dipole_correction: int | str | None = None,
         precision: str = "double",
@@ -533,6 +563,11 @@ class DFT(Calculator):
                 f"constrain_moments must be False, True, 'exact' or 'penalty', not {constrain_moments!r}"
             )
         self.constrain_moments = constrain_moments
+        if not isinstance(relax_moments, bool):
+            raise InvalidParameter(
+                f"relax_moments must be True or False, not {relax_moments!r}"
+            )
+        self.relax_moments = relax_moments
         if not constraint_strength > 0:
             raise InvalidParameter("constraint_strength must be positive")
         self.constraint_strength = float(constraint_strength)
@@ -717,6 +752,7 @@ class DFT(Calculator):
             "basis_correction": self.basis_correction,
             "dipole_correction": self.dipole_correction,
             "constrain_moments": self.constrain_moments,
+            "relax_moments": self.relax_moments,
             "constraint_strength": self.constraint_strength,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
@@ -1016,6 +1052,19 @@ class DFT(Calculator):
                         on_step=on_step if writer.on else None,
                     )  # fmt: skip
                     constraint_steps += 1
+            relaxed = None
+            if (
+                not r["converged"]
+                and self.relax_moments
+                and "constraint" not in options
+                and moments is not None
+                and np.ndim(moments) == 1
+                and np.any(np.asarray(moments) != 0)
+            ):
+                r, relaxed = self.__relax_moments(
+                    r, options, cell, fractional, kinds, pseudos,
+                    on_step if writer.on else None,
+                )  # fmt: skip
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise
@@ -1189,6 +1238,8 @@ class DFT(Calculator):
             self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
             self.last["held_steps"] = int(np.sum(r["held"]))
             self.last["moments_lost"] = bool(lost)
+            if relaxed is not None:
+                self.last["moment_relaxation"] = relaxed
             # the density is (up, down) in electrons per bohr^3 on the grid of
             # the atoms' cell; the grid sums to r["magnetization"]
             m = (r["density"][0] - r["density"][1]) / BOHR**3
@@ -1366,6 +1417,94 @@ class DFT(Calculator):
         finally:
             self.__kinetic = False
         return dict(self.__fixed)
+
+    def __relax_moments(self, r, options, cell, fractional, kinds, pseudos, on_step):
+        """The relaxation of the moments of a field r that did not converge,
+        by proximal steps (relaxation.py): the free field after it and the
+        record of its held fields."""
+        from mdapy.calculators._dft import constraint as constraints
+        from mdapy.calculators._dft import relaxation, scf
+
+        lattice = cell / BOHR
+        radii = constraints.inner_radii(lattice, fractional, kinds)
+        found = constraints.spheres(
+            lattice, tuple(r["grid"]), fractional, radii, "smooth"
+        )
+        density = np.asarray(r["density"])
+        targets = constraints.moments(
+            found, density[0] - density[1], abs(np.linalg.det(lattice))
+        )
+        first, lowest, highest = (x / HARTREE for x in _RELAX_STRENGTH)
+        strengths = relaxation.Strengths(
+            first, lowest, highest, quick=max(1, options["max_iterations"] // 2)
+        )
+        fields_ev, steps, used, start, tight, reached = [], [], [], r, False, False
+        for _ in range(_RELAX_STEPS):
+            held = dict(
+                options, start_density=start["density"], start_becsum=start.get("becsum"),
+                first_tolerance=_STARTED_TOLERANCE,
+                constraint=dict(targets=targets, strength=strengths.strength, radii=radii),
+            )  # fmt: skip
+            if tight:
+                held["energy_tolerance"] = options["energy_tolerance"] / 100
+                held["density_tolerance"] = options["density_tolerance"] / 100
+            last = scf.run(
+                lattice,
+                fractional,
+                kinds,
+                pseudos,
+                self.encut / HARTREE,
+                **held,
+                on_step=on_step,
+            )
+            fields = np.asarray(last["constraint_fields"], dtype=float)
+            used.append(strengths.strength * HARTREE)
+            fields_ev.append(float(np.abs(fields).max()) * HARTREE)
+            steps.append(len(last["energies"]))
+            if last["converged"]:
+                # the next targets the moments of this one, from its density
+                start, targets = last, np.asarray(last["constraint_moments"])
+                tight = tight or fields_ev[-1] < _RELAX_TIGHT
+                if tight and fields_ev[-1] < _RELAX_TOLERANCE:
+                    reached = True
+                    break
+            strengths.after(bool(last["converged"]), steps[-1])
+        free = dict(options, start_density=start["density"], start_becsum=start.get("becsum"),
+                    first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
+        r = scf.run(
+            lattice,
+            fractional,
+            kinds,
+            pseudos,
+            self.encut / HARTREE,
+            **free,
+            on_step=on_step,
+        )
+        record = {
+            "fields": np.array(fields_ev),
+            "strengths": np.array(used),
+            "steps": np.array(steps, dtype=np.int32),
+            "free_steps": len(r["energies"]),
+            "returned": "free",
+        }
+        if not r["converged"] and reached:
+            # the free field wanders where the held one stands still: the held
+            # field, whose fields vanish, is a solution of the free equations;
+            # its energy less that of the constraint, its forces and stress
+            # within terms of the size of the fields
+            held = {k: v for k, v in start.items() if not k.startswith("constraint_")}
+            held["energy"] = float(start["energy"]) - float(start["constraint_energy"])
+            held["converged"] = True
+            record["returned"] = "held"
+            warnings.warn(
+                f"the free field after the relaxation of the moments did not converge in "
+                f"{len(r['energies'])} steps; the result is the last held field, whose largest "
+                f"field is {fields_ev[-1]:.1e} eV per Bohr magneton, its energy less that of "
+                "the constraint (last['moment_relaxation']['returned'] is 'held')",
+                stacklevel=3,
+            )
+            r = held
+        return r, record
 
     def _mesh_error(self, ground: dict[str, Any], fold: int) -> dict[str, Any]:
         """The error of the band free energy of the field from its mesh of

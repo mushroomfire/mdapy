@@ -740,6 +740,71 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         group.gather(psi[pair].data(), h.rows(), nb, gathered.data());
         return gathered.data();
     };
+    // of a hybrid on irreducible k-points: the bands u_k(x) on the grid of the
+    // bands of the entries [first, end) of a set, of k-point k, made those of
+    // each other wave vector q of the whole mesh it stands for, u_q(x) =
+    // exp(-2 pi i G0 . x) u_k(R x + t), conjugated by time reversal
+    const auto& mesh = input.exchange_mesh;
+    if (mesh.any() && (input.gamma || nc))
+        throw std::invalid_argument("the whole mesh of the exchange is of collinear bands on k-points");
+    auto add_images = [&](ExchangeBands& set, std::size_t first, std::size_t k) {
+        const std::size_t end = set.weights.size(), points = set.points;
+        const int n[3] = {smooth[0], smooth[1], smooth[2]};
+        std::vector<std::size_t> from(points);
+        std::vector<Complex> phase(points), image(points);
+        for (std::size_t q = 0; q < mesh.kpoints.size(); ++q) {
+            if (static_cast<std::size_t>(mesh.owner[q]) != k) continue;
+            const auto& r = mesh.rotation[q];
+            const Vec3& t = mesh.translation[q];
+            const Int3& g0 = mesh.shift[q];
+            const bool same = r == std::array<int, 9>{1, 0, 0, 0, 1, 0, 0, 0, 1} && mesh.sign[q] == 1 &&
+                              g0 == Int3{0, 0, 0} && t[0] == 0.0 && t[1] == 0.0 && t[2] == 0.0;
+            if (same) continue;  // the irreducible k-point itself
+            // the point R x + t of each point x of the grid, and the phase there
+            for (int i = 0; i < n[0]; ++i)
+                for (int j = 0; j < n[1]; ++j)
+                    for (int l = 0; l < n[2]; ++l) {
+                        const double x[3] = {static_cast<double>(i) / n[0], static_cast<double>(j) / n[1],
+                                             static_cast<double>(l) / n[2]};
+                        long long at[3];
+                        for (int d = 0; d < 3; ++d) {
+                            const double y = (r[static_cast<std::size_t>(3 * d)] * x[0] +
+                                              r[static_cast<std::size_t>(3 * d + 1)] * x[1] +
+                                              r[static_cast<std::size_t>(3 * d + 2)] * x[2] + t[static_cast<std::size_t>(d)]) *
+                                             n[d];
+                            const double whole = std::round(y);
+                            if (std::abs(y - whole) > 1e-6)
+                                throw std::invalid_argument("an operation of the symmetry off the grid of the bands");
+                            at[d] = ((static_cast<long long>(whole) % n[d]) + n[d]) % n[d];
+                        }
+                        const std::size_t here = (static_cast<std::size_t>(i) * static_cast<std::size_t>(n[1]) +
+                                                  static_cast<std::size_t>(j)) * static_cast<std::size_t>(n[2]) +
+                                                 static_cast<std::size_t>(l);
+                        from[here] = (static_cast<std::size_t>(at[0]) * static_cast<std::size_t>(n[1]) +
+                                      static_cast<std::size_t>(at[1])) * static_cast<std::size_t>(n[2]) +
+                                     static_cast<std::size_t>(at[2]);
+                        const double angle =
+                            -6.28318530717958647692528676655900577 * (g0[0] * x[0] + g0[1] * x[1] + g0[2] * x[2]);
+                        phase[here] = make_cuDoubleComplex(std::cos(angle), std::sin(angle));
+                    }
+            Vec3 qc{};
+            for (int d = 0; d < 3; ++d)
+                for (int j = 0; j < 3; ++j)
+                    qc[static_cast<std::size_t>(d)] += mesh.kpoints[q][static_cast<std::size_t>(j)] *
+                                                       input.lattice.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+            for (std::size_t e = first; e < end; ++e) {
+                const Complex* u = set.host.data() + e * points;
+                for (std::size_t p = 0; p < points; ++p) {
+                    Complex v = u[from[p]];
+                    if (mesh.sign[q] < 0) v.y = -v.y;
+                    image[p] = make_cuDoubleComplex(phase[p].x * v.x - phase[p].y * v.y, phase[p].x * v.y + phase[p].y * v.x);
+                }
+                set.host.insert(set.host.end(), image.begin(), image.end());
+                set.kpoints.push_back(qc);
+                set.weights.push_back(set.weights[e]);
+            }
+        }
+    };
     auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain) {
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
@@ -753,17 +818,22 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             ExchangeBands set;
             std::vector<double> held(bands);
             DeviceArray<Complex> none;  // the bands of another pool, zero here
+            // of the irreducible k-points, each band of the whole mesh one
+            // share of it, the images of each made from its bands
+            const double share = mesh.any() ? 1.0 / static_cast<double>(mesh.kpoints.size()) : 0.0;
             for (std::size_t k = 0; k < nk; ++k) {
                 h.set_k(input.kpoints[k]);
                 for (std::size_t b = 0; b < bands; ++b)
-                    held[b] = input.weights[k] * occupations[(s * nk + k) * bands + b];
+                    held[b] = (mesh.any() ? share : input.weights[k]) * occupations[(s * nk + k) * bands + b];
                 const Complex* of_k = mine(s, k) ? whole_bands(s * nk + k) : nullptr;
                 if (!mine(s, k)) {
                     none.resize(h.plane_waves() * bands);
                     none.zero();
                     of_k = none.data();
                 }
+                const std::size_t before = set.weights.size();
                 h.add_exchange_bands(of_k, nb, held.data(), set);
+                if (mesh.any()) add_images(set, before, k);
             }
             sum(reinterpret_cast<double*>(set.host.data()), 2 * set.host.size());
             set.finish();

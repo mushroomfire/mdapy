@@ -195,7 +195,8 @@ class DFT(Calculator):
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
         norm-conserving pseudopotentials of another functional, collinear
         spins and double precision) or ``"hse"`` (the hybrid HSE06, at Γ or
-        on the whole mesh of k-points). Default that of the pseudopotentials as
+        on a mesh of k-points, the irreducible ones with symmetry). Default
+        that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
     tolerance : float64, optional

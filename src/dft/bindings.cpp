@@ -1057,8 +1057,35 @@ NB_MODULE(_dft, m) {
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
-           double dielectric_tolerance, nb::object spin_orbit, bool magnetization) {
+           double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh) {
             mdapy::dft::ScfInput in;
+            if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
+                nb::dict d = nb::cast<nb::dict>(exchange_mesh);
+                auto q = nb::cast<Rows>(d["kpoints"]);
+                auto owner = nb::cast<nb::ndarray<const int, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(d["owner"]);
+                auto sign = nb::cast<nb::ndarray<const int, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(d["sign"]);
+                auto rotation = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["rotation"]);
+                auto translation = nb::cast<Rows>(d["translation"]);
+                auto shift = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(d["shift"]);
+                const std::size_t count = q.shape(0);
+                if (q.shape(1) != 3 || owner.shape(0) != count || sign.shape(0) != count || rotation.shape(0) != count ||
+                    rotation.shape(1) != 9 || translation.shape(0) != count || translation.shape(1) != 3 ||
+                    shift.shape(0) != count || shift.shape(1) != 3)
+                    throw std::invalid_argument("the whole mesh of the exchange: kpoints, owner, sign, rotation, "
+                                                "translation and shift of each wave vector");
+                auto& whole = in.exchange_mesh;
+                for (std::size_t i = 0; i < count; ++i) {
+                    whole.kpoints.push_back(Vec3{q.data()[3 * i], q.data()[3 * i + 1], q.data()[3 * i + 2]});
+                    whole.owner.push_back(owner.data()[i]);
+                    whole.sign.push_back(sign.data()[i]);
+                    std::array<int, 9> r{};
+                    for (std::size_t j = 0; j < 9; ++j) r[j] = rotation.data()[9 * i + j];
+                    whole.rotation.push_back(r);
+                    whole.translation.push_back(
+                        Vec3{translation.data()[3 * i], translation.data()[3 * i + 1], translation.data()[3 * i + 2]});
+                    whole.shift.push_back(Int3{shift.data()[3 * i], shift.data()[3 * i + 1], shift.data()[3 * i + 2]});
+                }
+            }
             if (!exchange_occupations.is_none()) {  // of a hybrid, (sets, k-points, bands)
                 const auto f = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(exchange_occupations);
                 in.exchange_occupations.assign(f.data(), f.data() + f.size());
@@ -1493,7 +1520,7 @@ NB_MODULE(_dft, m) {
         nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
         nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
-        nb::arg("magnetization") = true);
+        nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

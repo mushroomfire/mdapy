@@ -197,6 +197,21 @@ def test_the_charges_of_a_field_with_cores():
     np.testing.assert_allclose(found["moments"], expected["sums"][:, 1], atol=1e-9)
     np.testing.assert_allclose(found["volumes"], expected["volumes"], atol=1e-9)
     assert found["vacuum_electrons"] == pytest.approx(expected["vacuum"][0])
+    # spinors (n, mx, my, mz), the magnetization along an axis: the same
+    # charges, the moments along it; without magnetization none
+    axis = np.array([0.6, 0.0, 0.8])
+    turned = np.array([up + down, *(a * (up - down) for a in axis)])
+    spinors = bader.analyze(turned, cell, fractions, [0, 1], valence, miller, core_f)
+    np.testing.assert_allclose(spinors["charges"], found["charges"], atol=1e-12)
+    np.testing.assert_allclose(
+        spinors["moments"], found["moments"][:, None] * axis, atol=1e-12
+    )
+    turned[1:] = 0.0
+    unmagnetized = bader.analyze(
+        turned, cell, fractions, [0, 1], valence, miller, core_f
+    )
+    assert unmagnetized["moments"] is None
+    np.testing.assert_allclose(unmagnetized["charges"], found["charges"], atol=1e-12)
     # without spin and without cores
     plain = bader.analyze(up + down, cell, fractions, [0, 1], valence)
     assert plain["moments"] is None

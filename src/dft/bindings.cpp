@@ -1565,22 +1565,31 @@ NB_MODULE(_dft, m) {
         })
         // The bands of a spin and k-point that the last run kept, copied to the
         // processor: the Miller indices of their plane waves (n, 3) and their
-        // coefficients (bands, n), complex bands only.
+        // coefficients (bands, n), of spinors (bands, 2, n), up then down (one
+        // set, spin 0), complex bands only.
         .def(
             "bands",
             [](const mdapy::dft::ScfState& s, int spin, std::size_t k) {
-                if (spin < 0 || spin >= s.spins || k >= s.kpoints.size())
+                const bool spinors = s.spins == 4;
+                if (spin < 0 || spin >= (spinors ? 1 : s.spins) || k >= s.kpoints.size())
                     throw std::invalid_argument("no bands of this spin and k-point");
                 if (s.gamma) throw std::invalid_argument("the real bands of Gamma are not given");
                 const auto& psi = s.psi[static_cast<std::size_t>(spin) * s.kpoints.size() + k];
                 const auto& miller = s.millers[k];
-                const std::size_t n = miller.size(), nb = static_cast<std::size_t>(s.bands);
-                if (psi.size() != n * nb) throw std::invalid_argument("the bands of this k-point are another pool's");
+                const std::size_t n = miller.size(), nb = static_cast<std::size_t>(s.bands),
+                                  parts = spinors ? 2 : 1;
+                if (psi.size() != parts * n * nb)
+                    throw std::invalid_argument("the bands of this k-point are another pool's");
                 int* rows = nullptr;
                 auto indices = new_array<int>({n, 3}, rows);
                 for (std::size_t g = 0; g < n; ++g)
                     for (std::size_t d = 0; d < 3; ++d) rows[3 * g + d] = miller[g][d];
                 std::complex<double>* c = nullptr;
+                if (spinors) {
+                    auto coefficients = new_array<std::complex<double>>({nb, parts, n}, c);
+                    psi.download(reinterpret_cast<Complex*>(c), psi.size());
+                    return nb::make_tuple(indices, coefficients);
+                }
                 auto coefficients = new_array<std::complex<double>>({nb, n}, c);
                 psi.download(reinterpret_cast<Complex*>(c), psi.size());
                 return nb::make_tuple(indices, coefficients);

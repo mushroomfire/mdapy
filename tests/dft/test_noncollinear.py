@@ -138,7 +138,6 @@ def test_the_calculator_with_vectors():
     from mdapy import Box, System
     from mdapy.calculators import DFT
     from mdapy.errors import InvalidParameter
-    from mdapy.properties.electronic import electronic_structure
 
     iron = System(np.zeros((1, 3)), Box(np.array([[-1.415, 1.415, 1.415], [1.415, -1.415, 1.415],
                                                   [1.415, 1.415, -1.415]])), elements=["Fe"])  # fmt: skip
@@ -178,8 +177,6 @@ def test_the_calculator_with_vectors():
         InvalidParameter, match="noncollinear magmoms take none of hirshfeld"
     ):
         DFT(600.0, **options, magmoms={"Fe": moment}, hirshfeld=True).compute(iron)
-    with pytest.raises(InvalidParameter, match="not yet noncollinear"):
-        electronic_structure(iron, dft)
     with pytest.raises(InvalidParameter, match="a number or a 3-vector"):
         DFT(600.0, **options, magmoms={"Fe": (1.0, 2.0)}).compute(iron)
 

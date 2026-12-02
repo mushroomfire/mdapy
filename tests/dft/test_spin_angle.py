@@ -70,6 +70,15 @@ def test_the_projectors_of_j(ell):
         np.testing.assert_allclose(plus + minus, identity, atol=1e-12)
         np.testing.assert_allclose(plus @ minus, 0.0, atol=1e-12)
     np.testing.assert_allclose(plus @ plus, plus, atol=1e-12)
+    # the states |l j m_j>: orthonormal, J_z = L_z + S_z of each m_j
+    states = spin_orbit.spin_angle_states(ell, ell + 0.5)
+    np.testing.assert_allclose(
+        states.conj().T @ states, np.eye(2 * ell + 2), atol=1e-12
+    )
+    jz = np.kron(np.eye(2), lz) + np.kron(PAULI[2] / 2, np.eye(width))
+    np.testing.assert_allclose(
+        jz @ states, states * np.arange(-ell - 0.5, ell + 1), atol=1e-8
+    )
 
 
 def test_what_j_is_refused():

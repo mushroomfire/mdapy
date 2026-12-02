@@ -1114,6 +1114,7 @@ class DFT(Calculator):
             "kinds": kinds,
             "pseudos": pseudos,
             "moments": moments,
+            "spin_orbit": self.spin_orbit,
             "density": r["density"],
             "kinetic_density": r.get("kinetic_density"),
             "becsum": r.get("becsum")
@@ -1324,7 +1325,8 @@ class DFT(Calculator):
         -------
         dict
             What ``_bands`` takes: the density and the cell it belongs to,
-            with ``fermi`` (float64, eV), ``spins`` and ``bands`` (int32),
+            with ``fermi`` (float64, eV), ``spins`` (int32, 4 of spinors) and
+            ``bands`` (int32),
             ``reciprocal``, the (3, 3) float64 reciprocal lattice vectors in
             1/Å, ``density_cutoff`` (hartree), the ``kpoints``, ``weights``
             and ``occupations`` of the field, and ``symmetric`` (bool),
@@ -1336,13 +1338,6 @@ class DFT(Calculator):
         InvalidParameter
             With DFT+U.
         """
-        if (
-            self.magmoms is not None
-            and self.__moments(system.table["element"].cast(str).to_list()).ndim == 2
-        ):
-            raise InvalidParameter(
-                "the bands at a fixed density take collinear spins, not yet noncollinear magmoms"
-            )
         if self.hubbard:
             raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")
         self.__kinetic = True
@@ -1397,7 +1392,7 @@ class DFT(Calculator):
                 seed=self.seed, functional=self.functional, stress=False, symmetry=False,
                 gamma=False, start_density=ground["density"], first_tolerance=_BAND_TOLERANCE,
                 first_held=solved, dipole=ground["dipole"], magmoms=ground["moments"],
-                dielectric=True, comm=self.comm,
+                spin_orbit=ground["spin_orbit"], dielectric=True, comm=self.comm,
             )  # fmt: skip
         except ValueError as error:
             if "insulator" in str(error):
@@ -1458,7 +1453,7 @@ class DFT(Calculator):
         -------
         numpy.ndarray
             (S, K, B) float64 eigenvalues in eV, ascending at each k-point,
-            S = 2 (up, down) with spin, else 1.
+            S = 2 (up, down) with collinear spin, else 1 (of spinors too).
 
         Raises
         ------
@@ -1476,18 +1471,24 @@ class DFT(Calculator):
         if count < 1:
             raise InvalidParameter(f"bands must be at least 1, not {bands!r}")
         cutoff = self.encut / HARTREE
-        # bands above those asked for, which converge last, are solved loosely
-        # and dropped
-        solved = count + max(4, math.ceil(0.1 * count))
+        # bands above those asked for, and above those that hold the electrons
+        # (one each of spinors, else two) for the occupations of the step,
+        # converge last: solved loosely and dropped
+        electrons = sum(ground["pseudos"][k].valence for k in ground["kinds"])
+        least = math.ceil(electrons / (1 if ground["spins"] == 4 else 2) - 1e-9)
+        base = max(count, least)
+        solved = base + max(4, math.ceil(0.1 * base))
         volume = abs(np.linalg.det(ground["cell"]))
         waves = volume * (2 * cutoff) ** 1.5 / (6 * math.pi**2)
-        each = 16.0 * waves * solved * ground["spins"]
+        # the sets of bands, and the components of each band
+        sets = 2 if ground["spins"] == 2 else 1
+        each = 16.0 * waves * solved * (1 if ground["spins"] == 1 else 2)
         step = max(1, int(memory // each))
         size, rank = (1, 0) if self.comm is None else (self.comm.Get_size(), self.comm.Get_rank())  # fmt: skip
         # the block of k-points of this process
         lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
         self.__select_device()
-        parts, failure = [np.zeros((ground["spins"], 0, count))], None
+        parts, failure = [np.zeros((sets, 0, count))], None
         for first in range(lo, hi, step):
             last = min(first + step, hi)
             state = loader.module().State() if on_pass is not None else None
@@ -1499,7 +1500,8 @@ class DFT(Calculator):
                 smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
                 grid=ground["grid"], smooth_grid=ground["smooth_grid"],
                 max_iterations=1, davidson_iterations=300, seed=self.seed,
-                functional=self.functional, magmoms=ground["moments"], stress=False,
+                functional=self.functional, magmoms=ground["moments"],
+                spin_orbit=ground["spin_orbit"], stress=False,
                 symmetry=False, gamma=False, start_density=ground["density"],
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
                 start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
@@ -1514,7 +1516,7 @@ class DFT(Calculator):
             if on_pass is not None:
                 on_pass(first, state)
             e = np.asarray(r["eigenvalues"]) * HARTREE
-            parts.append(e.reshape(ground["spins"], -1, solved)[:, :, :count])
+            parts.append(e.reshape(sets, -1, solved)[:, :, :count])
         if size > 1:  # the failure of any process fails them all
             failure = next((f for f in self.comm.allgather(failure) if f), None)
         if failure is not None:

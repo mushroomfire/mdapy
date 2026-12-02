@@ -351,7 +351,8 @@ def run(
     taken) and dampings (the factor on each step of the mixing); not with
     DFT+U. With kinetic (and always with r2scan) the result holds
     kinetic_density, tau_s = (1/2) sum_b f_b |grad psi_b|^2 of the last bands
-    on the grid, shaped as the density (hartree / bohr^3); start_tau, the first
+    on the grid, shaped as the density (hartree / bohr^3), of spinors that of
+    the charge (n1, n2, n3); start_tau, the first
     of r2scan, shaped likewise (Thomas and Fermi's of the first density by
     default). With dielectric, the response of the last bands of an
     insulator to a homogeneous electric field by density-functional
@@ -796,8 +797,9 @@ def run(
     elif (
         spins == 4
     ):  # one set of bands; the density (n, mx, my, mz); the moment a vector
-        for key in ("eigenvalues", "occupations"):
-            result[key] = result[key][0]
+        for key in ("eigenvalues", "occupations", "kinetic_density"):
+            if key in result:
+                result[key] = result[key][0]
         result["magnetization"] = result.pop("moment")
     # the forces with those of the ions, less their mean: the net force of a
     # periodic cell is zero but for the grid

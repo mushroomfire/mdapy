@@ -2,6 +2,22 @@
 
 ## 2.3.0 (not released)
 
+- `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
+  the energies, band structures, densities of states, electrons at a temperature,
+  projections, populations, unfolded bands, density, `magnetization(direction)` (of
+  noncollinear spins its component along a direction), kinetic energy density, electron
+  localization function (without magnetization), electrostatic potential, Bader's basins
+  and work functions; `spinors` tells them apart, one set of bands, each holding one
+  electron. Spinors project on each pseudo-orbital with spin up and with spin down, and on
+  the states of l and j of fully relativistic pseudopotentials (channels such as
+  `"5D5/2"`), as `projwfc.x` does; the populations and Bader's basins of magnetized
+  spinors have vector moments. Magnetized spinors break time reversal: their densities of
+  states solve k and −k both. Against `pw.x` with `lspinorb` and `projwfc.x`: gold in a
+  sheared cell, its bands to 1.3e-6 eV and its Löwdin charges and spilling to the four
+  digits `projwfc.x` prints; iron tilted from z, its charges and polarization likewise and
+  its electronic structure that of the collinear field turned. The bands at a fixed
+  density now solve at least as many bands as hold the electrons, also when fewer are
+  asked for, which failed before.
 - Band groups of HSE06 and of spinors: the processes of a band group share the exact
   exchange, each building that of its part of the bands from the occupied bands gathered
   whole, and the bands of noncollinear spins and spin-orbit coupling form band groups as

@@ -2023,7 +2023,11 @@ void Hamiltonian::add_tau(const Complex* psi, int count, const double* weights, 
     MDAPY_SPAN("add_tau");
     const std::size_t n = sphere_.size();
     if (n == 0 || count == 0) return;
-    if (spinor_) throw std::logic_error("the kinetic energy density of spinors is not yet");
+    if (spinor_) {  // of the charge: each component as a band of the spinor's weight
+        const AsColumns columns(spinor_, component_columns_, count, weights, nullptr);
+        add_tau(psi, 2 * count, columns.weights.data(), tau);
+        return;
+    }
     // tau = sum_b w_b / 2 sum_d |F^-1[i q_d psi_b]|^2 / Omega, the density of
     // the components of the gradient with half the weights
     const int step = std::min(batch(), count);

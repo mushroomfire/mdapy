@@ -335,10 +335,11 @@ def tight(monkeypatch):
 # them, which q + G and its image fill differently, so that at a cutoff
 # below what an element needs the matrix of the whole mesh is not symmetric
 # before it is made so, and the two symmetric ones part by a share of what
-# it lacks: at X, silicon 4e-8 at 8 hartree and 1e-11 at 16, aluminium 1e-8
-# at 8 and 4e-10 at 16, SiC 6e-6 at 12 (the whole mesh 7e-5 from symmetric),
-# 8e-9 at 20 and 6e-10 at 30. The crystals "on the boundary" have the cutoff
-# at which the two agree there too. The last wave vector of strained
+# it lacks: at X, silicon 4e-8 at 8 hartree and 2e-11 at 16, aluminium 1e-8
+# at 8, 4e-10 at 16 and 6e-11 at 24 (at W 3e-9 and 1e-10), SiC 6e-6 at 12
+# (the whole mesh 7e-5 from symmetric), 8e-9 at 20 and 6e-10 at 30. The
+# crystals "on the boundary" have the cutoff at which the two agree there
+# too, to 1e-9. The last wave vector of strained
 # wurtzite is the worst case: one operation is left, which takes each atom to
 # the other of its kind, so that one atom of each kind is displaced on the
 # whole mesh and the rows of the other follow by the operation, where the
@@ -354,7 +355,7 @@ SYMMETRIC = {
     "silicon on the boundary": (
         lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
         lambda: calculator(["Si"], 16.0, (4, 4, 4), smearing="fixed"),
-        [((0.5, 0.0, 0.0), 2e-9), ((0.5, 0.5, 0.0), 2e-9), ((0.5, 0.25, 0.75), 2e-9)],
+        [((0.5, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 1e-9), ((0.5, 0.25, 0.75), 1e-9)],
         True,
     ),
     "aluminium": (
@@ -365,8 +366,8 @@ SYMMETRIC = {
     ),
     "aluminium on the boundary": (
         lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
-        lambda: calculator(["Al"], 16.0, (4, 4, 4), smearing="marzari-vanderbilt", sigma=0.5),
-        [((0.5, 0.0, 0.0), 3e-9), ((0.5, 0.5, 0.0), 3e-9), ((0.5, 0.25, 0.75), 3e-9)],
+        lambda: calculator(["Al"], 24.0, (4, 4, 4), smearing="marzari-vanderbilt", sigma=0.5),
+        [((0.5, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 1e-9), ((0.5, 0.25, 0.75), 1e-9)],
         False,
     ),
     "silicon carbide": (
@@ -379,7 +380,7 @@ SYMMETRIC = {
     "silicon carbide on the boundary": (
         lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
         lambda: calculator(["Si", "C"], 30.0, (4, 4, 4), smearing="fixed"),
-        [((0.5, 0.0, 0.0), 5e-9), ((0.5, 0.5, 0.0), 5e-9)],
+        [((0.5, 0.0, 0.0), 2e-9), ((0.5, 0.5, 0.0), 2e-9)],
         False,
     ),
     "layers of aluminium": (

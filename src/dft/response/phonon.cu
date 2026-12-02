@@ -22,8 +22,11 @@ constexpr int kThreads = 256;
 constexpr double kPi = 3.14159265358979323846264338327950288;
 // plane waves times columns times projectors and bands of a k-point below
 // which its equations do not fill the GPU, and several k-points are solved
-// in one launch
-constexpr std::size_t kSmallProblem = 20000000;
+// in one launch: measured on an RTX A2000, a wave vector of silicon (4e4) in
+// 0.37 s for 0.57 s and of 3C-SiC (2e5) in 0.57 s for 0.76 s, of wurtzite
+// silicon (1.3e6) in 1.6 s for 1.4 s and of wurtzite SiC (3e6) in 2.2 s for
+// 1.7 s, where the matrix products of one k-point are the faster
+constexpr std::size_t kSmallProblem = 500000;
 
 unsigned blocks(std::size_t work) { return static_cast<unsigned>((work + kThreads - 1) / kThreads); }
 

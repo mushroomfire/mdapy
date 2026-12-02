@@ -1399,9 +1399,10 @@ NB_MODULE(_dft, m) {
                 // the box (n,) int64, their Miller indices (n, 3) int32, the
                 // maps (operations, n) int64, the turns (operations, 13), the
                 // sources (operations, atoms) int32 and the phases
-                // (operations, 2 atoms)
+                // (operations, 2 atoms); last the k-points solved in one
+                // launch (PhononOptions::together)
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 10) throw std::invalid_argument("phonon takes ten values");
+                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1416,6 +1417,7 @@ NB_MODULE(_dft, m) {
                 opt.phonon_mixing = nb::cast<double>(given[6]);
                 opt.phonon_history = nb::cast<int>(given[7]);
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
+                opt.phonon_together = nb::cast<int>(given[10]);
                 if (!given[9].is_none()) {
                     using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
                     using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;

@@ -75,6 +75,10 @@ struct PhononOptions {
     // hundredth it still stalls at some wave vectors (34 steps where a
     // thousandth takes 22), and the conjugate gradients saved cost as much
     double solver = 0.001;
+    // the k-points whose equations are solved in one launch: -1 for as many
+    // as fit when the columns of one do not fill the GPU and else one, 0 or
+    // 1 for one, more for that many at most
+    int together = -1;
 };
 
 struct PhononResult {
@@ -85,7 +89,9 @@ struct PhononResult {
     int iterations = 0;         // of the slowest batch
     double residual = 0.0;      // the largest last root mean square of dV_out - dV_in
     std::vector<double> residuals;  // of each step of the first batch
-    int solver_iterations = 0;  // of conjugate gradients, all
+    // of conjugate gradients: of each launch the steps of its slowest column,
+    // times its k-points
+    int solver_iterations = 0;
     bool converged = false;
 };
 

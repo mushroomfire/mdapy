@@ -78,6 +78,100 @@ __global__ void combine_kernel(std::size_t n, const Complex* a, double s, const 
     x[i] = make_cuDoubleComplex(a[i].x + s * b[i].x, a[i].y + s * b[i].y);
 }
 
+// columns of from values into columns of to values: the first of each, zeros after them
+__global__ void resize_columns(std::size_t from, std::size_t to, int count, const Complex* in, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= to * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % to, j = i / to;
+    out[i] = g < from ? in[j * from + g] : make_cuDoubleComplex(0.0, 0.0);
+}
+
+// Of columns of several k-points, owner the k-point of each: out = (T + shift) y
+__global__ void multi_kinetic(std::size_t rows, int count, const int* owner, const double* kinetic,
+                              const double* shift, const Complex* y, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % rows, j = i / rows;
+    const double t = kinetic[static_cast<std::size_t>(owner[j]) * rows + g] + shift[j];
+    out[i] = make_cuDoubleComplex(t * y[i].x, t * y[i].y);
+}
+
+// the columns into their boxes, each by the places of its k-point
+__global__ void multi_scatter(std::size_t rows, int count, const int* owner, const std::int64_t* box,
+                              const Complex* y, Complex* boxes, std::size_t points) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % rows, j = i / rows;
+    const std::int64_t at = box[static_cast<std::size_t>(owner[j]) * rows + g];
+    if (at >= 0) boxes[j * points + static_cast<std::size_t>(at)] = y[i];
+}
+
+// out += scale times the boxes at the places of the columns
+__global__ void multi_gather_add(std::size_t rows, int count, const int* owner, const std::int64_t* box,
+                                 const Complex* boxes, std::size_t points, double scale, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % rows, j = i / rows;
+    const std::int64_t at = box[static_cast<std::size_t>(owner[j]) * rows + g];
+    if (at < 0) return;
+    const Complex v = boxes[j * points + static_cast<std::size_t>(at)];
+    out[i] = make_cuDoubleComplex(out[i].x + scale * v.x, out[i].y + scale * v.y);
+}
+
+// out[m + width j] = sum_g conj(basis[(owner_j width + m) rows + g]) y[j rows + g]:
+// a block for each m and column j, the sums of the threads added in their order
+__global__ void multi_dots(std::size_t rows, int width, const int* owner, const Complex* basis, const Complex* y,
+                           Complex* out) {
+    const std::size_t j = blockIdx.x / static_cast<unsigned>(width), m = blockIdx.x % static_cast<unsigned>(width);
+    const Complex* a = basis + (static_cast<std::size_t>(owner[j]) * static_cast<std::size_t>(width) + m) * rows;
+    const Complex* b = y + j * rows;
+    double re = 0.0, im = 0.0;
+    for (std::size_t g = threadIdx.x; g < rows; g += blockDim.x) {
+        re += a[g].x * b[g].x + a[g].y * b[g].y;
+        im += a[g].x * b[g].y - a[g].y * b[g].x;
+    }
+    __shared__ double parts_re[kThreads], parts_im[kThreads];
+    parts_re[threadIdx.x] = re;
+    parts_im[threadIdx.x] = im;
+    __syncthreads();
+    for (int k = kThreads / 2; k > 0; k >>= 1) {
+        if (static_cast<int>(threadIdx.x) < k) {
+            parts_re[threadIdx.x] += parts_re[threadIdx.x + k];
+            parts_im[threadIdx.x] += parts_im[threadIdx.x + k];
+        }
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[blockIdx.x] = make_cuDoubleComplex(parts_re[0], parts_im[0]);
+}
+
+// out[j rows + g] += scale sum_m basis[(owner_j width + m) rows + g] c[m + width j]
+__global__ void multi_add(std::size_t rows, int count, int width, const int* owner, const Complex* basis,
+                          const Complex* c, double scale, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % rows, j = i / rows;
+    const Complex* a = basis + static_cast<std::size_t>(owner[j]) * static_cast<std::size_t>(width) * rows + g;
+    const Complex* x = c + j * static_cast<std::size_t>(width);
+    double re = 0.0, im = 0.0;
+    for (int m = 0; m < width; ++m) {
+        const Complex v = a[static_cast<std::size_t>(m) * rows];
+        re += v.x * x[m].x - v.y * x[m].y;
+        im += v.x * x[m].y + v.y * x[m].x;
+    }
+    out[i] = make_cuDoubleComplex(out[i].x + scale * re, out[i].y + scale * im);
+}
+
+// z = r / max(1, T_G / e_j), T that of the k-point of the column
+__global__ void multi_precondition(std::size_t rows, int count, const int* owner, const double* kinetic,
+                                   const double* e, const Complex* r, Complex* z) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(count)) return;
+    const std::size_t g = i % rows, j = i / rows;
+    const double x = kinetic[static_cast<std::size_t>(owner[j]) * rows + g] / e[j];
+    const double f = x > 1.0 ? 1.0 / x : 1.0;
+    z[i] = make_cuDoubleComplex(f * r[i].x, f * r[i].y);
+}
+
 void dots(std::size_t n, int count, const double* w, const Complex* a, const Complex* b, DeviceArray<double>& work,
           std::vector<double>& out) {
     work.reserve(static_cast<std::size_t>(count));
@@ -114,6 +208,172 @@ void column_dots(std::size_t n, int count, const Complex* a, const Complex* b, s
 void kinetic_energies(Hamiltonian& h, const Complex* psi, int count, std::vector<double>& out) {
     DeviceArray<double> work;
     dots(h.plane_waves(), count, h.kinetic().data(), psi, psi, work, out);
+}
+
+void pad_columns(const Complex* in, std::size_t n, int count, Complex* out, std::size_t rows) {
+    if (count == 0 || rows == 0) return;
+    resize_columns<<<blocks(rows * static_cast<std::size_t>(count)), kThreads>>>(n, rows, count, in, out);
+    check_cuda(cudaGetLastError(), "columns padded");
+}
+
+void unpad_columns(const Complex* in, std::size_t rows, int count, Complex* out, std::size_t n) {
+    if (count == 0 || n == 0) return;
+    resize_columns<<<blocks(n * static_cast<std::size_t>(count)), kThreads>>>(rows, n, count, in, out);
+    check_cuda(cudaGetLastError(), "columns unpadded");
+}
+
+SternheimerBatch::SternheimerBatch(Hamiltonian& h, std::size_t rows, int kpoints, int most)
+    : h_(h), rows_(rows), kpoints_(kpoints), most_(most) {
+    if (h.spinor() || h.gamma() || h.has_overlap() || h.meta() || h.hybrid() || h.split())
+        throw std::invalid_argument("the equations of several k-points take whole complex bands of one component, "
+                                    "norm-conserving");
+    const std::size_t nk = static_cast<std::size_t>(kpoints), np = static_cast<std::size_t>(h.projectors());
+    kinetic_.resize(nk * rows);
+    kinetic_.zero();
+    const std::vector<std::int64_t> none(nk * rows, -1);
+    box_.upload(none.data(), none.size());
+    beta_.resize(std::max<std::size_t>(nk * np * rows, 1));
+    psi_.resize(std::max<std::size_t>(nk * static_cast<std::size_t>(most) * rows, 1));
+    psi_.zero();
+}
+
+void SternheimerBatch::add(const Complex* psi, int occupied, const std::vector<double>& shifts,
+                           const std::vector<double>& scales) {
+    const std::size_t n = h_.plane_waves(), k = static_cast<std::size_t>(added_);
+    if (added_ >= kpoints_ || n > rows_ || occupied > most_ || shifts.size() != scales.size())
+        throw std::invalid_argument("a k-point of the equations of several: its plane waves, bands and columns");
+    check_cuda(cudaMemcpy(kinetic_.data() + k * rows_, h_.kinetic().data(), n * sizeof(double),
+                          cudaMemcpyDeviceToDevice),
+               "cudaMemcpy");
+    check_cuda(cudaMemcpy(box_.data() + k * rows_, h_.box().data(), n * sizeof(std::int64_t),
+                          cudaMemcpyDeviceToDevice),
+               "cudaMemcpy");
+    const int np = h_.projectors();
+    pad_columns(h_.beta().data(), n, np, beta_.data() + k * static_cast<std::size_t>(np) * rows_, rows_);
+    pad_columns(psi, n, occupied, psi_.data() + k * static_cast<std::size_t>(most_) * rows_, rows_);
+    shifts_.insert(shifts_.end(), shifts.begin(), shifts.end());
+    scales_.insert(scales_.end(), scales.begin(), scales.end());
+    owner_.insert(owner_.end(), shifts.size(), added_);
+    ++added_;
+}
+
+void SternheimerBatch::apply(const Complex* y, Complex* out, double alpha) {
+    const int count = columns(), np = h_.projectors();
+    const std::size_t columns_all = static_cast<std::size_t>(count), size = rows_ * columns_all;
+    const std::size_t points = h_.fft().points();
+    multi_kinetic<<<blocks(size), kThreads>>>(rows_, count, owner_d_.data(), kinetic_.data(), shifts_d_.data(), y, out);
+    check_cuda(cudaGetLastError(), "the shifted kinetic energy");
+    // the potential on the grid, in batches of columns: boxes of at most 256 MB
+    const std::size_t step =
+        std::max<std::size_t>(1, std::min(columns_all, (std::size_t{256} << 20) / (points * sizeof(Complex))));
+    boxes_.reserve(points * step);
+    for (std::size_t first = 0; first < columns_all; first += step) {
+        const int m = static_cast<int>(std::min(step, columns_all - first));
+        check_cuda(cudaMemset(boxes_.data(), 0, points * static_cast<std::size_t>(m) * sizeof(Complex)), "cudaMemset");
+        multi_scatter<<<blocks(rows_ * static_cast<std::size_t>(m)), kThreads>>>(
+            rows_, m, owner_d_.data() + first, box_.data(), y + first * rows_, boxes_.data(), points);
+        check_cuda(cudaGetLastError(), "the columns in their boxes");
+        h_.fft().to_real(boxes_.data(), m);
+        h_.fft().to_reciprocal(boxes_.data(), m, -1, h_.potential().data());
+        multi_gather_add<<<blocks(rows_ * static_cast<std::size_t>(m)), kThreads>>>(
+            rows_, m, owner_d_.data() + first, box_.data(), boxes_.data(), points, 1.0 / static_cast<double>(points),
+            out + first * rows_);
+        check_cuda(cudaGetLastError(), "the potential on the columns");
+    }
+    if (np > 0) {
+        projections_.reserve(static_cast<std::size_t>(np) * columns_all);
+        scaled_.reserve(static_cast<std::size_t>(np) * columns_all);
+        multi_dots<<<static_cast<unsigned>(np) * static_cast<unsigned>(count), kThreads>>>(
+            rows_, np, owner_d_.data(), beta_.data(), y, projections_.data());
+        check_cuda(cudaGetLastError(), "the projections of the columns");
+        h_.apply_strengths(projections_.data(), count, scaled_.data());
+        multi_add<<<blocks(size), kThreads>>>(rows_, count, np, owner_d_.data(), beta_.data(), scaled_.data(), 1.0, out);
+        check_cuda(cudaGetLastError(), "the projectors on the columns");
+    }
+    if (most_ > 0) {
+        overlaps_.reserve(static_cast<std::size_t>(most_) * columns_all);
+        multi_dots<<<static_cast<unsigned>(most_) * static_cast<unsigned>(count), kThreads>>>(
+            rows_, most_, owner_d_.data(), psi_.data(), y, overlaps_.data());
+        multi_add<<<blocks(size), kThreads>>>(rows_, count, most_, owner_d_.data(), psi_.data(), overlaps_.data(),
+                                              alpha, out);
+        check_cuda(cudaGetLastError(), "the occupied bands on the columns");
+    }
+}
+
+SternheimerStats SternheimerBatch::solve(const Complex* b, Complex* x, double alpha, double tolerance,
+                                         int max_iterations) {
+    SternheimerStats stats;
+    const int count = columns();
+    const std::size_t columns_all = static_cast<std::size_t>(count), size = rows_ * columns_all;
+    if (count == 0 || rows_ == 0) return stats;
+    if (added_ != kpoints_) throw std::logic_error("every k-point of the equations of several is added first");
+    if (owner_d_.size() != columns_all) {
+        owner_d_.upload(owner_.data(), columns_all);
+        shifts_d_.upload(shifts_.data(), columns_all);
+        scales_d_.upload(scales_.data(), columns_all);
+    }
+    r_.reserve(size);
+    z_.reserve(size);
+    p_.reserve(size);
+    ap_.reserve(size);
+    const unsigned few = static_cast<unsigned>((count + kThreads - 1) / kThreads);
+    auto sums = [&](const Complex* u, const Complex* v, double* out) {
+        column_dot_kernel<<<static_cast<unsigned>(count), kThreads>>>(rows_, nullptr, u, v, out);
+        check_cuda(cudaGetLastError(), "the column dots");
+    };
+    auto precondition = [&]() {
+        multi_precondition<<<blocks(size), kThreads>>>(rows_, count, owner_d_.data(), kinetic_.data(),
+                                                       scales_d_.data(), r_.data(), z_.data());
+        check_cuda(cudaGetLastError(), "the preconditioner");
+    };
+    DeviceArray<double> rz(columns_all), rz_next(columns_all), pap(columns_all), norms_d(columns_all),
+        coefficients(columns_all);
+    DeviceArray<int> active_d(columns_all);
+    std::vector<double> norms(columns_all);
+    std::vector<int> active(columns_all, 1);
+    apply(x, ap_.data(), alpha);
+    combine(size, b, -1.0, ap_.data(), r_.data());
+    sums(r_.data(), r_.data(), norms_d.data());
+    precondition();
+    sums(r_.data(), z_.data(), rz.data());
+    check_cuda(cudaMemcpy(p_.data(), z_.data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice), "the first step");
+    auto update_active = [&]() {
+        norms_d.download(norms.data(), norms.size());
+        bool any = false, changed = false;
+        for (std::size_t j = 0; j < norms.size(); ++j) {
+            if (active[j] && std::sqrt(norms[j]) < tolerance) {
+                active[j] = 0;
+                changed = true;
+            }
+            any = any || active[j];
+        }
+        if (changed) active_d.upload(active.data(), active.size());
+        return any;
+    };
+    active_d.upload(active.data(), active.size());
+    bool any = update_active();
+    int iteration = 0;
+    while (any && iteration < max_iterations) {
+        ++iteration;
+        apply(p_.data(), ap_.data(), alpha);
+        sums(p_.data(), ap_.data(), pap.data());
+        ratio_kernel<<<few, kThreads>>>(count, rz.data(), pap.data(), active_d.data(), 1.0, coefficients.data());
+        axpy_columns<<<blocks(size), kThreads>>>(rows_, count, coefficients.data(), p_.data(), x);
+        ratio_kernel<<<few, kThreads>>>(count, rz.data(), pap.data(), active_d.data(), -1.0, coefficients.data());
+        axpy_columns<<<blocks(size), kThreads>>>(rows_, count, coefficients.data(), ap_.data(), r_.data());
+        check_cuda(cudaGetLastError(), "a step of conjugate gradients");
+        sums(r_.data(), r_.data(), norms_d.data());
+        any = update_active();
+        precondition();
+        sums(r_.data(), z_.data(), rz_next.data());
+        ratio_kernel<<<few, kThreads>>>(count, rz_next.data(), rz.data(), active_d.data(), 1.0, coefficients.data());
+        xpby_columns<<<blocks(size), kThreads>>>(rows_, count, coefficients.data(), z_.data(), p_.data());
+        check_cuda(cudaGetLastError(), "the next direction");
+        std::swap(rz, rz_next);
+    }
+    stats.iterations = iteration;
+    for (double v : norms) stats.residual = std::max(stats.residual, std::sqrt(v));
+    return stats;
 }
 
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,

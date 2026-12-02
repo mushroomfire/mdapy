@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 
 namespace mdapy::dft {
@@ -19,6 +20,10 @@ namespace {
 
 constexpr int kThreads = 256;
 constexpr double kPi = 3.14159265358979323846264338327950288;
+// plane waves times columns times projectors and bands of a k-point below
+// which its equations do not fill the GPU, and several k-points are solved
+// in one launch
+constexpr std::size_t kSmallProblem = 20000000;
 
 unsigned blocks(std::size_t work) { return static_cast<unsigned>((work + kThreads - 1) / kThreads); }
 
@@ -415,9 +420,20 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
 
     // the kinetic energies of the bands of k, for the preconditioner
     std::vector<std::vector<double>> kinetic(nk);
+    // and the plane waves of each k + q, the most of them and the most bands
+    // of a k + q that hold electrons
+    std::vector<std::size_t> waves(nk);
+    std::size_t most_waves = 0, heaviest = 0;
+    int most_held = 0;
     for (std::size_t k = 0; k < nk; ++k) {
         hk.set_k(in.kpoints[k]);
         kinetic_energies(hk, (*in.psi)[k].data(), held[k], kinetic[k]);
+        h.set_k(in.kpoints[partner(k)]);
+        waves[k] = h.plane_waves();
+        most_waves = std::max(most_waves, waves[k]);
+        most_held = std::max(most_held, held[partner(k)]);
+        heaviest = std::max(heaviest, waves[k] * static_cast<std::size_t>(held[k]) *
+                                          static_cast<std::size_t>(h.projectors() + held[partner(k)]));
     }
 
     std::vector<Complex> matrix(modes * modes, zero);  // D(p, p')
@@ -508,12 +524,71 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         std::vector<Complex> shifts_fermi(count, zero);
         dv.zero();
         std::vector<Anderson> mixers(count, Anderson(options.mixing, options.history));
+        // The k-points whose equations are solved in one launch: by default
+        // when the columns of the heaviest k-point (plane waves, columns,
+        // projectors and bands) do not fill the GPU, as many k-points as 256
+        // MB of the vectors of the conjugate gradients hold
+        struct Together {
+            std::size_t first = 0, last = 0;  // its k-points
+            std::unique_ptr<SternheimerBatch> solver;
+            DeviceArray<Complex> b, x;
+            std::vector<std::size_t> offsets;  // the first column of each
+        };
+        std::vector<Together> groups;
+        const bool grouped =
+            nk > 1 && (options.together > 1 || (options.together < 0 && heaviest * count <= kSmallProblem));
+        if (grouped) {
+            const std::size_t room = std::max<std::size_t>(1, (std::size_t{256} << 20) / (96 * most_waves));
+            for (std::size_t k = 0; k < nk;) {
+                Together group;
+                group.first = k;
+                std::size_t columns = 0;
+                while (k < nk && (k == group.first ||
+                                  (columns + count * static_cast<std::size_t>(held[k]) <= room &&
+                                   (options.together < 2 || k - group.first < static_cast<std::size_t>(options.together))))) {
+                    group.offsets.push_back(columns);
+                    columns += count * static_cast<std::size_t>(held[k]);
+                    ++k;
+                }
+                group.last = k;
+                group.solver = std::make_unique<SternheimerBatch>(h, most_waves, static_cast<int>(k - group.first),
+                                                                   most_held);
+                for (std::size_t i = group.first; i < group.last; ++i) {
+                    h.set_k(in.kpoints[partner(i)]);
+                    const std::size_t v = static_cast<std::size_t>(held[i]);
+                    shifts.resize(count * v);
+                    scales.resize(count * v);
+                    for (std::size_t j = 0; j < count * v; ++j) {
+                        shifts[j] = -in.eigenvalues[i * bands + j % v];
+                        scales[j] = 1.35 * kinetic[i][j % v];
+                    }
+                    group.solver->add((*in.psi)[partner(i)].data(), held[partner(i)], shifts, scales);
+                }
+                group.b.resize(most_waves * columns);
+                group.x.resize(most_waves * columns);
+                group.x.zero();
+                groups.push_back(std::move(group));
+            }
+        }
+        std::vector<std::size_t> group_of(nk, 0);
+        for (std::size_t g = 0; g < groups.size(); ++g)
+            for (std::size_t k = groups[g].first; k < groups[g].last; ++k) group_of[k] = g;
         MDAPY_SPAN_NEXT(stages, "phonon_steps");
         double threshold = 1e-2, residual = 0.0;
         bool converged = false;
         int iteration = 1;
         for (; iteration <= options.max_iterations; ++iteration) {
             dn.zero();
+            // one k-point after the other (phase 0); or the right sides of
+            // all (1), their equations together, and their densities (2)
+            for (int phase = grouped ? 1 : 0; phase <= (grouped ? 2 : 0); ++phase) {
+            if (phase == 2) {
+                MDAPY_SPAN("phonon_solve");
+                for (Together& group : groups) {
+                    const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
+                    result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+                }
+            }
             for (std::size_t k = 0; k < nk; ++k) {
                 MDAPY_SPANS(parts);
                 MDAPY_SPAN_NEXT(parts, "phonon_set_k");
@@ -526,6 +601,9 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                 const Complex* psi = (*in.psi)[k].data();
                 const Complex* psi_q = (*in.psi)[kq].data();
                 const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
+                Together* group = grouped ? &groups[group_of[k]] : nullptr;
+                const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
+                if (phase != 2) {
                 // (dV^p + dV_Hxc^p) psi
                 MDAPY_SPAN_NEXT(parts, "phonon_rhs");
                 rhs.reserve(size);
@@ -565,19 +643,28 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                     project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
                     blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
                 }
-                MDAPY_SPAN_NEXT(parts, "phonon_solve");
-                shifts.resize(columns);
-                scales.resize(columns);
-                for (std::size_t j = 0; j < columns; ++j) {
-                    shifts[j] = -in.eigenvalues[k * bands + j % v];
-                    scales[j] = 1.35 * kinetic[k][j % v];
                 }
-                const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(), dpsi[k].data(),
-                                                     cols, alpha, threshold, 2000);
-                result.solver_iterations += stats.iterations;
+                if (phase == 0) {
+                    MDAPY_SPAN_NEXT(parts, "phonon_solve");
+                    shifts.resize(columns);
+                    scales.resize(columns);
+                    for (std::size_t j = 0; j < columns; ++j) {
+                        shifts[j] = -in.eigenvalues[k * bands + j % v];
+                        scales[j] = 1.35 * kinetic[k][j % v];
+                    }
+                    const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
+                                                         dpsi[k].data(), cols, alpha, threshold, 2000);
+                    result.solver_iterations += stats.iterations;
+                } else if (phase == 1) {
+                    pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
+                    continue;
+                } else {
+                    unpad_columns(group->x.data() + place, most_waves, cols, dpsi[k].data(), nq);
+                }
                 MDAPY_SPAN_NEXT(parts, "phonon_density");
                 wv.assign(v, 4.0 * in.weights[k]);
                 h.add_transition_densities(hk, psi, dpsi[k].data(), nv, periods, wv.data(), dn.data());
+            }
             }
             if (ops > 0) symmetrize(dn.data(), count);
             if (shift) {  // the shift of the Fermi level that keeps the electrons

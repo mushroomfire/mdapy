@@ -2269,6 +2269,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         settings.solver = options.phonon_solver;
         settings.mixing = options.phonon_mixing;
         settings.history = options.phonon_history;
+        settings.together = options.phonon_together;
         const PhononResult r = phonon(response, settings);
         result.dynamical = r.dynamical;
         result.phonon_iterations = r.iterations;

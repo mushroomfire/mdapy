@@ -452,7 +452,9 @@ def run(
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
     the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
-    of Anderson's mixing of the potential of each perturbation), atoms (those
+    of Anderson's mixing of the potential of each perturbation), together
+    (the k-points whose equations are solved in one launch: by default as
+    many as fit when those of one do not fill the GPU, 1 for one), atoms (those
     displaced, all by default: the rows of the others are zero) and
     operations (rotations (S, 3, 3) and translations (S, 3) of operations x
     -> R x + t on the fractional coordinates, and reversals (S,) bool: a
@@ -904,6 +906,7 @@ def run(
                 lambda k: _dft.sphere(chooser, [float(x) for x in k], density_cutoff, grid),
                 positions, kinds, wave, *phonon["operations"], cell,
             ),
+            int(phonon.get("together", -1)),
         )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:

@@ -256,6 +256,7 @@ struct ScfOptions {
     double phonon_solver = 0.001;  // PhononOptions::solver
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
     int phonon_history = 8;
+    int phonon_together = -1;  // PhononOptions::together
     // of noncollinear spinors: false holds the magnetization at zero (the
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism

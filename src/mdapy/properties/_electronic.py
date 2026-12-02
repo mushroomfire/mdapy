@@ -1069,9 +1069,9 @@ class ElectronicStructure:
         Raises
         ------
         InvalidParameter
-            For a fold below 2, spinors, ultrasoft or PAW pseudopotentials,
-            r2SCAN, HSE06, the dipole correction or a density cutoff above
-            four times the cutoff.
+            For a fold below 2, spinors, PAW datasets, ultrasoft
+            pseudopotentials of some species only, r2SCAN, HSE06 or the dipole
+            correction.
         """
         r = self.__calculator._mesh_error(self.__fixed, fold)
         corrections = np.asarray(r["corrections"], dtype=float)

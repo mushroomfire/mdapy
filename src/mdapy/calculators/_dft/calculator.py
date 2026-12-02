@@ -1371,27 +1371,26 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
-            dipole correction, a density cutoff above four times the cutoff
-            or a fold below 2.
+            For spinors, PAW datasets, ultrasoft pseudopotentials of some
+            species only, r2SCAN, HSE06, the dipole correction or a fold below
+            2.
         """
         from mdapy.calculators._dft import kref, scf
 
         if ground["spins"] == 4:
             raise InvalidParameter("the error of the mesh takes no spinors yet")
-        if any(pp.ultrasoft for pp in ground["pseudos"]):
+        if any(pp.paw is not None for pp in ground["pseudos"]):
+            raise InvalidParameter("the error of the mesh takes no PAW datasets yet")
+        ultrasoft = [pp.ultrasoft for pp in ground["pseudos"]]
+        if any(ultrasoft) and not all(ultrasoft):
             raise InvalidParameter(
-                "the error of the mesh takes norm-conserving pseudopotentials for now"
+                "the error of the mesh takes ultrasoft pseudopotentials for every species or none"
             )
         functional = self.functional or scf.functional_of(ground["pseudos"])
         if functional in ("r2scan", "hse"):
             raise InvalidParameter(f"the error of the mesh takes no {functional} yet")
         if ground["dipole"] is not None:
             raise InvalidParameter("the error of the mesh takes no dipole correction")
-        if tuple(ground["grid"]) != tuple(ground["smooth_grid"]):
-            raise InvalidParameter(
-                "the error of the mesh takes the density cutoff of four times the cutoff"
-            )
         if isinstance(fold, bool) or not isinstance(fold, int | np.integer) or fold < 2:
             raise InvalidParameter(
                 f"fold must be an integer of 2 or more, not {fold!r}"
@@ -1426,7 +1425,7 @@ class DFT(Calculator):
         hamiltonians = [
             kref.hamiltonian(cell, ground["positions"], ground["kinds"], ground["pseudos"], ground["density"],
                              tuple(ground["grid"]), cutoff, ground["density_cutoff"], functional, k_max,
-                             kernels=self.kernels, spin=s)
+                             kernels=self.kernels, spin=s, smooth_grid=tuple(ground["smooth_grid"]))
             for s in range(spins)
         ]  # fmt: skip
         vectors = []
@@ -1443,7 +1442,9 @@ class DFT(Calculator):
         # 0.01)
         below = np.nonzero(singular < 3e-4 * singular[0])[0]
         high = int(below[0]) if len(below) else largest
-        high = max(min(high, largest), min(largest, 2 * bands))
+        # and twenty functions a band at least (iron of four bands of d at 4 x 4 x 4:
+        # 147 functions left a change of 18 % between the ranks)
+        high = min(largest, max(high, 20 * bands))
         low = max(bands, int(round(0.75 * high)))
         reduced = [_dft.Reduced(h, basis) for h in hamiltonians]
         electrons = float(sum(ground["pseudos"][k].valence for k in ground["kinds"]))

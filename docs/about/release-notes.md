@@ -6,8 +6,8 @@
   self-consistent field from its mesh of wave vectors, the band free energy at its
   potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of
   the bands of a coarse mesh on one set of plane waves, solved on the GPU; with the
-  uncertainty of the model. Norm-conserving pseudopotentials, with or without collinear
-  spin, for now.
+  uncertainty of the model. Norm-conserving or ultrasoft pseudopotentials, with or without
+  collinear spin, for now.
 - `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
   the energies, band structures, densities of states, electrons at a temperature,
   projections, populations, unfolded bands, density, `magnetization(direction)` (of

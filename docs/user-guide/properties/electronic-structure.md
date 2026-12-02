@@ -579,8 +579,8 @@ on the two meshes differs as the energy does.
 
 !!! warning "Experimental"
     `mesh_error` is new: its results and its parameters may change. It takes
-    norm-conserving pseudopotentials with or without collinear spin, not yet spinors,
-    ultrasoft or PAW pseudopotentials, r2SCAN, HSE06 or the dipole correction.
+    norm-conserving or ultrasoft pseudopotentials with or without collinear spin, not yet
+    spinors, PAW datasets, r2SCAN, HSE06 or the dipole correction.
 
 <!-- skip-test -->
 ```python
@@ -605,7 +605,8 @@ The reduced Hamiltonian takes the bands of a closed mesh of about 0.3 1/Å betwe
 neighbours, both faces of the zone included, on one set of plane waves for every wave
 vector (those within the sphere of the cutoff of every wave vector of the meshes), and their
 leading singular vectors as its functions: up to the rank where the singular values fall
-below 3 × 10⁻⁴ of the first, and three quarters of it. The uncertainty is the change of the
+below 3 × 10⁻⁴ of the first, twenty a band at least and 1024 at most, and three quarters of
+it. The uncertainty is the change of the
 correction between the two; it does not hold the part of the error of the cutoff that the
 larger set of plane waves adds, which is a fraction of a percent of it: keep the cutoff
 near its converged value (at 300 eV, below the cutoff of its pseudopotential, aluminium's
@@ -657,8 +658,8 @@ of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and wi
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge. `mesh_error` raises `InvalidParameter` for a
-`fold` that is not an integer of 2 or more, for spinors, ultrasoft or PAW pseudopotentials,
-r2SCAN, HSE06, the dipole correction and a density cutoff above four times the cutoff.
+`fold` that is not an integer of 2 or more, for spinors, PAW datasets, ultrasoft
+pseudopotentials of some species only, r2SCAN, HSE06 and the dipole correction.
 
 ## Definition
 

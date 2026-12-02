@@ -55,15 +55,20 @@ def hamiltonian(
     k_max,
     kernels="mdapy",
     spin=0,
+    smooth_grid=None,
 ):
     """The Hamiltonian of a fixed sphere of radius sqrt(2 cutoff) + k_max in the
-    potential V_loc + V_H + V_xc of a density on the grid of the bands, at
+    potential V_loc + V_H + V_xc of a density on the grid of the density, at
     Gamma: without spin (n1, n2, n3), or with collinear spins (2, n1, n2, n3),
-    the potential of spin (0 up, 1 down)."""
-    if any(pp.ultrasoft for pp in pseudos):
-        raise ValueError(
-            "the reduced Hamiltonian takes norm-conserving pseudopotentials for now"
-        )
+    the potential of spin (0 up, 1 down). The bands on smooth_grid (the grid
+    by default), the potential on its sphere of 4 cutoff. With ultrasoft
+    pseudopotentials (every species), the strengths D + int V Q_ab of each
+    atom and the overlaps q."""
+    if any(pp.paw is not None for pp in pseudos):
+        raise ValueError("the reduced Hamiltonian takes no PAW datasets yet")
+    ultrasoft = [pp.ultrasoft for pp in pseudos]
+    if any(ultrasoft) and not all(ultrasoft):
+        raise ValueError("ultrasoft pseudopotentials for every species or for none")
     density = np.asarray(density, dtype=float)
     if density.shape == tuple(grid):
         density = density[None]
@@ -105,6 +110,17 @@ def hamiltonian(
     hxc, _ = _dft.potentials(
         cell, density_cutoff, functional, np.ascontiguousarray(density), core
     )
+    v = local + hxc[spin]
+    smooth = tuple(grid) if smooth_grid is None else tuple(smooth_grid)
+    on_bands = v
+    if smooth != tuple(
+        grid
+    ):  # the potential on the sphere of 4 cutoff of the grid of the bands
+        near = np.asarray(
+            _dft.sphere(cell, [0.0, 0.0, 0.0], 4.0 * cutoff, list(smooth))[0]
+        )
+        components = np.fft.fftn(v)[tuple(np.mod(near, grid).T)] / v.size
+        on_bands = scf.on_grid(components, near, smooth)
     # the projectors at |k + G| up to the sphere's radius plus k_max
     qmax = math.sqrt(2.0 * cutoff) + 2.0 * k_max + 0.5
     tables = [
@@ -114,7 +130,7 @@ def hamiltonian(
     dij = [np.ascontiguousarray(pp.dij, dtype=float) for pp in pseudos]
     h = _dft.Hamiltonian(
         cell,
-        list(grid),
+        list(smooth),
         cutoff,
         tables,
         angular,
@@ -124,10 +140,61 @@ def hamiltonian(
         kinds,
         kernels=kernels,
     )
-    h.set_potential(np.ascontiguousarray(local + hxc[spin]))
+    h.set_potential(np.ascontiguousarray(np.real(on_bands)))
+    if all(ultrasoft):
+        _ultrasoft(h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kernels)
     h.set_fixed_sphere(k_max)
     h.set_k([0.0, 0.0, 0.0])
     return h
+
+
+def _ultrasoft(h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kernels):
+    """The strengths D_ab = D0_ab + int V Q_ab of each atom (projector functions
+    of one l and m take the ionic D0 of their projectors) and the overlaps q_ab
+    of its species, as blocks of the atoms into the Hamiltonian."""
+    from . import augmentation
+
+    _dft = loader.module()
+    volume = abs(np.linalg.det(cell))
+    data = [
+        augmentation.terms(pp, math.sqrt(2.0 * density_cutoff) + 1.0, volume)
+        for pp in pseudos
+    ]
+    aug = _dft.Augmentation(
+        cell, density_cutoff, list(grid), positions, kinds, data, kernels
+    )
+    miller = np.asarray(
+        _dft.sphere(cell, [0.0, 0.0, 0.0], density_cutoff, list(grid))[0]
+    )
+    components = np.fft.fftn(v)[tuple(np.mod(miller, grid).T)] / v.size
+    integrals = np.asarray(
+        aug.strengths(np.ascontiguousarray(components, dtype=complex))
+    )
+    strengths, overlaps, offset = [], [], 0
+    for kind in kinds:
+        pp = pseudos[kind]
+        functions = augmentation.functions(pp)
+        pairs = augmentation.pairs(pp)
+        width = len(functions)
+        d = np.zeros((width, width))
+        for a, (pa, la, ma) in enumerate(functions):
+            for b, (pb, lb, mb) in enumerate(functions):
+                if (la, ma) == (lb, mb):
+                    d[a, b] = pp.dij[pa, pb]
+        q = np.zeros((width, width))
+        for (a, b), value, overlap in zip(
+            pairs, integrals[offset : offset + len(pairs)], aug.overlaps(kind)
+        ):
+            d[a, b] += value
+            q[a, b] = overlap
+            if a != b:
+                d[b, a] += value
+                q[b, a] = overlap
+        offset += len(pairs)
+        strengths.append(d.ravel())
+        overlaps.append(q.ravel())
+    h.set_strengths(np.ascontiguousarray(np.concatenate(strengths)))
+    h.set_overlaps(np.ascontiguousarray(np.concatenate(overlaps)))
 
 
 def snapshots(

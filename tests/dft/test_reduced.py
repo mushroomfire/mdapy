@@ -449,3 +449,77 @@ def test_what_the_error_of_the_mesh_refuses():
     for fold in (1, 2.0, True):
         with pytest.raises(InvalidParameter, match="fold must be"):
             structure.mesh_error(fold)
+    silicon = System(np.array([[0.0, 0.0, 0.0], [1.36, 1.36, 1.36]]),
+                     Box(0.5 * 5.431 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])), elements=["Si", "Si"])  # fmt: skip
+    paw = DFT(300.0, kpoints=(2, 2, 2), smearing="fixed",
+              pseudopotentials={"Si": espresso.pseudo("pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF")})  # fmt: skip
+    with pytest.raises(InvalidParameter, match="no PAW"):
+        electronic_structure(silicon, paw).mesh_error()
+
+
+def test_the_error_of_the_mesh_of_ultrasoft_iron():
+    """With ultrasoft pseudopotentials and spin the corrections of the two ranks
+    agree within their spread and the denser mesh is twice the field's."""
+    from mdapy import Box, System
+    from mdapy.calculators import DFT
+    from mdapy.properties.electronic import electronic_structure
+
+    from dft import espresso
+
+    h = 2.83 / 2
+    iron = System(
+        np.zeros((1, 3)),
+        Box(np.array([[-h, h, h], [h, -h, h], [h, h, -h]])),
+        elements=["Fe"],
+    )
+    dft = DFT(544.0, kpoints=(4, 4, 4), smearing="gaussian", sigma=0.2, magmoms={"Fe": 2.5},
+              pseudopotentials={"Fe": espresso.pseudo("pslibrary/Fe.pbe-spn-rrkjus_psl.1.0.0.UPF")})  # fmt: skip
+    error = electronic_structure(iron, dft).mesh_error()
+    assert list(error.denser) == [8, 8, 8]
+    assert (
+        np.all(np.isfinite(error.corrections))
+        and error.uncertainty < 0.05 * abs(error.correction) + 1e-4
+    )
+
+
+def test_the_potential_and_strengths_of_ultrasoft_iron():
+    """kref's Hamiltonian of ultrasoft iron (D + int V Q of each atom, the
+    overlaps, the bands on the smooth grid) gives the bands of each spin of
+    the field; the model of its bands solves the generalized problem."""
+    from mdapy.calculators._dft import kref, scf
+    from mdapy.calculators._dft.upf import read_upf
+
+    from dft import espresso
+
+    h = 2.83 / 2 / BOHR
+    cell = np.array([[-h, h, h], [h, -h, h], [h, h, -h]])
+    pp = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-rrkjus_psl.1.0.0.UPF"))
+    r = scf.run(cell, [[0.0, 0.0, 0.0]], [0], [pp], 20.0, kgrid=(3, 3, 3), smearing="gaussian", sigma=0.02,
+                magmoms=[2.5], energy_tolerance=1e-12, density_tolerance=1e-14, symmetry=False)  # fmt: skip
+    assert r["converged"] and tuple(r["grid"]) != tuple(r["smooth_grid"])
+    kpoints = np.asarray(r["kpoints"])[:3]
+    for spin in (0, 1):
+        ham = kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"], tuple(r["grid"]), 20.0, 160.0,
+                               scf.functional_of([pp]), 0.5, spin=spin, smooth_grid=tuple(r["smooth_grid"]))  # fmt: skip
+        ham.set_fixed_sphere(0.0)
+        own, _ = kref.snapshots(ham, kpoints, 10, tolerance=1e-10)
+        occupied = np.asarray(r["occupations"])[spin, :3, :10] > 1e-8
+        np.testing.assert_allclose(
+            own[occupied],
+            np.asarray(r["eigenvalues"])[spin, :3, :10][occupied],
+            atol=1e-8,
+        )
+    # the model on the fixed sphere: at full rank the bands of its own k-points
+    coarse = np.array(list(np.ndindex(3, 3, 3)), dtype=float) / 2 - 0.5
+    k_max = (
+        np.linalg.norm(coarse @ (2 * np.pi * np.linalg.inv(cell).T), axis=1).max()
+        + 1e-9
+    )
+    ham = kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"], tuple(r["grid"]), 20.0, 160.0,
+                           scf.functional_of([pp]), k_max, spin=0, smooth_grid=tuple(r["smooth_grid"]))  # fmt: skip
+    values, vectors = kref.snapshots(ham, coarse, 10, tolerance=1e-10)
+    total = sum(len(v) for v in vectors)
+    basis, _ = kref.basis(vectors, min(total, len(ham.miller)))
+    # the basis is orthonormal in the plain metric: S_B = 1 + P^H q P
+    model = kref.eigenvalues(_dft.Reduced(ham, basis), coarse, 8)
+    np.testing.assert_allclose(model, values[:, :8], atol=1e-7)

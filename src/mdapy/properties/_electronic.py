@@ -1140,7 +1140,26 @@ class ElectronicStructure:
         known = {}
         for index in _dynamical.irreducible(repeats, rotations):
             q = points[index] - np.rint(points[index])
-            known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+            if operations is None:
+                known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+                continue
+            # the operations that keep q: the displacements of the atoms they
+            # do not relate, on the wave vectors of the electrons they do not
+            group, reversals = _dynamical.small_group(q, counts, rotations)
+            known[int(index)] = [
+                (
+                    self.__calculator._dynamical(
+                        fixed, counts, q, atoms=moved,
+                        operations=(
+                            rotations[group[keeping]],
+                            operations.translations[group[keeping]],
+                            reversals[keeping],
+                        ),
+                    ),
+                    moved,
+                )
+                for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
+            ]  # fmt: skip
         matrices = _dynamical.complete(
             repeats, fractions, rotations, cartesian, atoms, known
         )

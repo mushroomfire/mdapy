@@ -88,6 +88,81 @@ def form_factors(cell, pseudos, miller, slopes=False):
     return local, core, atom, local_slope, core_slope
 
 
+def phonon_operations(
+    sphere, positions, kinds, q, rotations, translations, reversals, cell
+):
+    """What the response to displacements of wave vector q (fractions of the
+    reciprocal vectors) takes of operations x -> R x + t of the crystal that
+    keep q, or take it to -q and are joined with time reversal (reversals
+    true), each to within a reciprocal lattice vector, PhononSymmetry of
+    dft/response/phonon.h. sphere(q) gives the Miller indices, something
+    else, and the places in the box of the grid of the components with |q +
+    G| in the cutoff of the density; positions (N, 3) are fractions of the rows of cell. Six
+    arrays: the places (n,) of the components kept (those alone at their
+    place in the box), their Miller indices (n, 3), of each operation the
+    place (n,) of the component each takes its value from (-1 outside the
+    kept ones), its 13 numbers (the rotation on Cartesian vectors, t, the
+    reversal), the atom (N,) it takes to each atom, and exp(iq.L) as (re, im)
+    of each atom, L the cells its source moves by."""
+    q = np.asarray(q, dtype=float)
+    rotations = np.asarray(rotations)
+    indices, _, places, _ = sphere(q)
+    indices, places = np.asarray(indices, dtype=np.int64), np.asarray(places)
+    # the components that share their place in the box with no other
+    _, first, counts = np.unique(places, return_index=True, return_counts=True)
+    alone = np.sort(first[counts == 1])
+    indices, places = indices[alone], places[alone]
+    low = indices.min(axis=0)
+    span = indices.max(axis=0) - low + 1
+    table = np.full(tuple(span), -1, dtype=np.int64)
+    table[tuple((indices - low).T)] = places
+    positions = np.asarray(positions, dtype=float)
+    kinds = np.asarray(kinds)
+    lattice = np.asarray(cell, dtype=float).T  # vectors as columns
+    inverse = np.linalg.inv(lattice)
+    n = len(positions)
+    maps, turns, sources, phases = [], [], [], []
+    for r, t, back in zip(rotations, np.asarray(translations, dtype=float), reversals):
+        sign = -1.0 if back else 1.0
+        # R q = sign q + G0 in Cartesian vectors: the fractions turn by R^-T
+        whole = np.linalg.solve(r.T.astype(float), q) - sign * q
+        g0 = np.rint(whole).astype(np.int64)
+        if np.abs(whole - g0).max() > 1e-6:
+            raise ValueError("an operation of phonon does not keep its wave vector")
+        # the Miller indices R^T (m - G0), or -R^T (m + G0) with time reversal
+        source = (indices - g0) @ r if not back else -((indices + g0) @ r)
+        at = source - low
+        inside = ((at >= 0) & (at < span)).all(axis=1)
+        found = np.full(len(indices), -1, dtype=np.int64)
+        found[inside] = table[tuple(at[inside].T)]
+        maps.append(found)
+        cartesian = lattice @ r @ inverse
+        turns.append(np.concatenate([cartesian.ravel(), t, [1.0 if back else 0.0]]))
+        images = positions @ r.T + t
+        apart = images[:, None, :] - positions[None, :, :]
+        off = np.linalg.norm((apart - np.round(apart)) @ lattice.T, axis=2)
+        off[kinds[:, None] != kinds[None, :]] = np.inf
+        to = np.argmin(off, axis=1)
+        if len(set(to.tolist())) != n or not (off[np.arange(n), to] < 1e-3).all():
+            raise ValueError("an operation of phonon takes an atom to none")
+        moved = np.round(apart[np.arange(n), to])
+        turn = np.exp(2j * math.pi * (moved @ q))
+        back_to = np.empty(n, dtype=np.int32)
+        back_to[to] = np.arange(n, dtype=np.int32)
+        phase = np.empty(n, dtype=complex)
+        phase[to] = turn
+        sources.append(back_to)
+        phases.append(np.stack([phase.real, phase.imag], axis=1).ravel())
+    return (
+        np.ascontiguousarray(places, dtype=np.int64),
+        np.ascontiguousarray(indices, dtype=np.int32),
+        np.ascontiguousarray(maps, dtype=np.int64),
+        np.ascontiguousarray(turns, dtype=float),
+        np.ascontiguousarray(sources, dtype=np.int32),
+        np.ascontiguousarray(phases, dtype=float),
+    )
+
+
 def first_density(atom_f, positions, kinds, pseudos, miller, magmoms=None):
     """rho_atom(G) and the magnetization of the atoms (None without magmoms) on
     the sphere of the density, from the form factors of the free atoms (species,
@@ -377,7 +452,16 @@ def run(
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
     the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
-    of Anderson's mixing of the potential of each perturbation), the response of the last bands to the
+    of Anderson's mixing of the potential of each perturbation), atoms (those
+    displaced, all by default: the rows of the others are zero) and
+    operations (rotations (S, 3, 3) and translations (S, 3) of operations x
+    -> R x + t on the fractional coordinates, and reversals (S,) bool: a
+    group that takes q to itself, or with a true reversal to -q, joined then
+    with time reversal, and the atoms displaced together to one another;
+    kpoints are then the irreducible ones of the mesh under it, k and R^-T k
+    (-R^-T k with reversal) one, with the weights of their stars, and the
+    rows of dynamical are the sums over them alone, to be carried through
+    the operations and averaged), the response of the last bands to the
     displacements of the atoms with that wave vector (dft/response/phonon.h),
     of an insulator or with a smearing: kpoints are then those of a mesh
     and, unless q is zero, after them each k + q with the weight zero; the
@@ -815,6 +899,11 @@ def run(
             float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
             float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
             int(phonon.get("history", 8)),
+            [int(a) for a in phonon.get("atoms", ())],
+            None if phonon.get("operations") is None else phonon_operations(
+                lambda k: _dft.sphere(chooser, [float(x) for x in k], density_cutoff, grid),
+                positions, kinds, wave, *phonon["operations"], cell,
+            ),
         )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:

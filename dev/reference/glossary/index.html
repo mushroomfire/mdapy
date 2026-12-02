@@ -12177,6 +12177,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>a band of noncollinear spins or of spin-orbit coupling, of a spin-up and a spin-down part, holding one electron; <code>ElectronicStructure.spinors</code>. See <a href="../../user-guide/properties/electronic-structure/">Electronic structure</a></td>
 </tr>
 <tr>
+<td>magnetic group</td>
+<td>of the DFT with noncollinear spin or spin-orbit coupling: the operations of the crystal that take the moment of each atom, an axial vector, to that of the atom it moves to, and those that reverse it joined with time reversal; <code>DFT(symmetry=True)</code> reduces the k-points by them and makes the magnetization symmetric as an axial vector. See <a href="../../user-guide/potentials/dft/#noncollinear-magnetism">Noncollinear magnetism</a></td>
+</tr>
+<tr>
 <td>absolute magnetization</td>
 <td>of the DFT with spin: the integral of the absolute value of the magnetization density over the cell, in Bohr magnetons, which also counts moments that cancel in <code>magnetization</code>; <code>DFT.last["absolute_magnetization"]</code>, the column <code>absolute</code> of the log. Below 0.05 for each atom started with a moment, the moments are lost: <code>DFT.last["moments_lost"]</code></td>
 </tr>

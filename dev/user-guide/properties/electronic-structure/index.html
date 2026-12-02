@@ -11450,7 +11450,9 @@ vectors make 90° and 120°. A mesh that the symmetry maps onto itself, as the f
 needs the fewest wave vectors solved. Only one wave vector of each
 set that the symmetry operations of the self-consistent field relate is solved,
 and of k and −k one, which have the same energies; without the symmetry, k and −k
-alone. Magnetized spinors break time reversal, and then k and −k are both solved.
+alone. Magnetized spinors break time reversal: their sets are those of the magnetic
+group, k related to R^T k by an operation and to −R^T k by one joined with time
+reversal, and without the symmetry k and −k are both solved.
 <code>energies</code> are where the density is given, by default 1001 from 0.5 eV
 (and 3 <code>sigma</code>) below the lowest band to the lowest energy of the highest band:
 above that, states of higher bands are missing.</p>
@@ -11781,7 +11783,8 @@ the whole density less the spilling. The density of each channel with the tetrah
 method weighs each tetrahedron by the mean of the weights at its corners; the states of
 a degenerate set share their projections equally, which the eigensolver would split at
 random. With the symmetry of the field, one wave vector of each star is solved and the
-operations carry its projections to the atoms they move.</p>
+operations carry its projections to the atoms they move; the projections of spinors, whose
+spin turns with the operations, are solved at every wave vector.</p>
 <p><strong>Unfolded bands.</strong> The bands of a supercell, of an alloy or a crystal with a defect,
 fold into its small Brillouin zone. <code>unfold</code> carries them back onto a path through the
 zone of the primitive cell: at each wave vector of that path every state of the

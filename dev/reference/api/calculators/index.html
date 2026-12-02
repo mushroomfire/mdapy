@@ -16636,7 +16636,7 @@ with them, numbers along z or vectors, it follows the moments, whose
 direction then matters. Norm-conserving pseudopotentials, fully
 relativistic for the heavy elements (scalar-relativistic ones act
 alike on both spins); fully relativistic ones need it. Not with
-symmetry, DFT+U or the constraint of the moments. Default False.</p>
+DFT+U or the constraint of the moments. Default False.</p>
               </div>
             </td>
             <td>
@@ -16863,7 +16863,9 @@ cold, as the labels of a training set should.</p>
               <div class="doc-md-description">
                 <p>Use the symmetry of the crystal, found by spglib, to keep the
 irreducible k-points alone and make the density, the forces and the
-stress symmetric. Default None: when spglib is installed.</p>
+stress symmetric; with vectors of the moments or spin-orbit coupling,
+that of the magnetic group, whose operations keep each moment or
+reverse it together with time. Default None: when spglib is installed.</p>
               </div>
             </td>
             <td>

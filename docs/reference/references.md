@@ -703,6 +703,12 @@ N. Marzari, Precision and efficiency in solid-state pseudopotential calculations
 [doi:10.1038/s41524-018-0127-2](https://doi.org/10.1038/s41524-018-0127-2)
 { #prandini2018 }
 
+**Prendergast and Louie (2009).** D. Prendergast and S. G. Louie, Bloch-state-based
+interpolation: an efficient generalization of the Shirley approach to interpolating
+electronic structure, *Phys. Rev. B* **80**, 235126 (2009).
+[doi:10.1103/PhysRevB.80.235126](https://doi.org/10.1103/PhysRevB.80.235126)
+{ #prendergast2009 }
+
 **Pyykkö and Atsumi (2009).** P. Pyykkö and M. Atsumi, Molecular single-bond
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
@@ -767,6 +773,11 @@ estimation of elastic constants by molecular dynamics simulation under constant
 stress, *Phys. Rev. B* **69**, 134103 (2004).
 [doi:10.1103/PhysRevB.69.134103](https://doi.org/10.1103/PhysRevB.69.134103)
 { #shinoda2004 }
+
+**Shirley (1996).** E. L. Shirley, Optimal basis sets for detailed Brillouin-zone
+integrations, *Phys. Rev. B* **54**, 16464 (1996).
+[doi:10.1103/PhysRevB.54.16464](https://doi.org/10.1103/PhysRevB.54.16464)
+{ #shirley1996 }
 
 **Smidstrup et al. (2014).** S. Smidstrup, A. Pedersen, K. Stokbro and H.
 Jónsson, Improved initial guess for minimum energy path calculations, *J. Chem.

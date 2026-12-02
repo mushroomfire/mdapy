@@ -71,6 +71,9 @@ public:
     bool direct() const noexcept { return device_ || comm_ != nullptr; }
     // whether it passes by NCCL
     bool nccl() const noexcept { return comm_ != nullptr; }
+    // room for the transposes of NCCL of up to doubles on this thread's
+    // stream, before another stream takes them
+    void prepare(std::size_t doubles) const { scratch(doubles); }
 
     // the first of the rows (or columns) of rank r of n
     std::size_t first(std::size_t n, int r) const noexcept {
@@ -98,9 +101,12 @@ public:
     // components c, the spinors (2), a column of the rows of a rank is c
     // blocks of its rows of each component, (c rows(n), m), and a whole
     // column c blocks of n, (c n, columns of this rank).
-    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components = 1) const;
+    // By NCCL on stream (the others wait on this thread's stream first).
+    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components = 1,
+                    cudaStream_t stream = cudaStreamPerThread) const;
     // and back: the rows of this rank of the whole columns of every rank
-    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components = 1) const;
+    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components = 1,
+                 cudaStream_t stream = cudaStreamPerThread) const;
     // (c n, count) whole on every rank from the rows of each, part (c
     // rows(n), count) on the device
     void gather(const Complex* part, std::size_t n, int count, Complex* whole, int components = 1) const;

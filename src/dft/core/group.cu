@@ -31,12 +31,12 @@ void copy_2d(void* to, std::size_t to_pitch, const void* from, std::size_t from_
     check_cuda(cudaMemcpy2D(to, to_pitch, from, from_pitch, width, height, kind), "cudaMemcpy2D");
 }
 
-// device to device, also into the mailbox of another process, on the stream
-// of this thread
+// device to device, also into the mailbox of another process, on a stream
+// (that of this thread by default)
 void send_2d(void* to, std::size_t to_pitch, const void* from, std::size_t from_pitch, std::size_t width,
-             std::size_t height) {
+             std::size_t height, cudaStream_t stream = cudaStreamPerThread) {
     if (width == 0 || height == 0) return;
-    check_cuda(cudaMemcpy2DAsync(to, to_pitch, from, from_pitch, width, height, cudaMemcpyDefault, cudaStreamPerThread),
+    check_cuda(cudaMemcpy2DAsync(to, to_pitch, from, from_pitch, width, height, cudaMemcpyDefault, stream),
                "cudaMemcpy2DAsync");
 }
 
@@ -283,7 +283,8 @@ void BandGroup::sum(void* device, std::size_t rows, std::size_t columns, std::si
 // Of components c (2, the spinors), a column of the rows of a rank is c
 // blocks of its rows of each component, and a whole column c blocks of n:
 // each component moves as the rows of one.
-void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components) const {
+void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components,
+                           cudaStream_t stream) const {
     MDAPY_SPAN("to_columns");
     const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n), c = static_cast<std::size_t>(components);
     if (size_ == 1) {
@@ -303,9 +304,9 @@ void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* w
             const std::size_t out = c * mine * rows(columns, q) * kParts, back = c * rows(n, q) * own * kParts;
             if (out > 0)
                 nccl::check(t.send(part + c * mine * first(columns, q), out, nccl::kFloat64, q, communicator(comm_),
-                                   cudaStreamPerThread), "ncclSend");
+                                   stream), "ncclSend");
             if (back > 0)
-                nccl::check(t.recv(in + offset, back, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread),
+                nccl::check(t.recv(in + offset, back, nccl::kFloat64, q, communicator(comm_), stream),
                             "ncclRecv");
             offset += back;
         }
@@ -315,7 +316,7 @@ void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* w
             const std::size_t height = rows(n, r);
             for (std::size_t j = 0; j < c; ++j)
                 send_2d(whole + j * n + first(n, r), c * n * kComplex, in + offset + j * height * kParts,
-                        c * height * kComplex, height * kComplex, own);
+                        c * height * kComplex, height * kComplex, own, stream);
             offset += c * height * own * kParts;
         }
         return;
@@ -357,7 +358,8 @@ void BandGroup::to_columns(const Complex* part, std::size_t n, int m, Complex* w
     }
 }
 
-void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components) const {
+void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components,
+                        cudaStream_t stream) const {
     MDAPY_SPAN("to_rows");
     const std::size_t columns = static_cast<std::size_t>(m), mine = rows(n), c = static_cast<std::size_t>(components);
     if (size_ == 1) {
@@ -376,7 +378,7 @@ void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* par
             const std::size_t height = rows(n, r);
             for (std::size_t j = 0; j < c; ++j)
                 send_2d(out + offset + j * height * kParts, c * height * kComplex, whole + j * n + first(n, r),
-                        c * n * kComplex, height * kComplex, own);
+                        c * n * kComplex, height * kComplex, own, stream);
             offset += c * height * own * kParts;
         }
         nccl::check(t.group_start(), "ncclGroupStart");
@@ -384,11 +386,11 @@ void BandGroup::to_rows(const Complex* whole, std::size_t n, int m, Complex* par
         for (int q = 0; q < size_; ++q) {
             const std::size_t there = c * rows(n, q) * own * kParts, back = c * mine * rows(columns, q) * kParts;
             if (there > 0)
-                nccl::check(t.send(out + offset, there, nccl::kFloat64, q, communicator(comm_), cudaStreamPerThread),
+                nccl::check(t.send(out + offset, there, nccl::kFloat64, q, communicator(comm_), stream),
                             "ncclSend");
             if (back > 0)
                 nccl::check(t.recv(part + c * mine * first(columns, q), back, nccl::kFloat64, q, communicator(comm_),
-                                   cudaStreamPerThread), "ncclRecv");
+                                   stream), "ncclRecv");
             offset += there;
         }
         nccl::check(t.group_end(), "ncclGroupEnd");

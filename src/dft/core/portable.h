@@ -36,6 +36,15 @@
 #define cudaErrorInsufficientDriver hipErrorInsufficientDriver
 #define cudaStreamPerThread (static_cast<hipStream_t>(nullptr))
 #define cudaStream_t hipStream_t
+#define cudaStreamCreateWithFlags hipStreamCreateWithFlags
+#define cudaStreamNonBlocking hipStreamNonBlocking
+#define cudaStreamDestroy hipStreamDestroy
+#define cudaStreamWaitEvent hipStreamWaitEvent
+#define cudaEvent_t hipEvent_t
+#define cudaEventCreateWithFlags hipEventCreateWithFlags
+#define cudaEventDisableTiming hipEventDisableTiming
+#define cudaEventRecord hipEventRecord
+#define cudaEventDestroy hipEventDestroy
 #define cudaMallocAsync hipMallocAsync
 // freed in destructors, where nothing can be done about an error
 #define cudaFreeAsync(pointer, stream) static_cast<void>(hipFreeAsync((pointer), (stream)))

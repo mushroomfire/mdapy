@@ -974,7 +974,7 @@ NB_MODULE(_dft, m) {
         nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10);
 
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
-    // psi (bands, plane waves): eigenvalues, eigenvectors (bands, plane waves),
+    // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
     // by the solver of single precision
     m.def(
@@ -983,7 +983,7 @@ NB_MODULE(_dft, m) {
            int max_iterations, int largest_basis, bool single) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
-            if (n != h.plane_waves()) throw std::invalid_argument("psi is (bands, plane waves)");
+            if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a;
             a.upload(as_device(psi.data()), psi.size());
             std::vector<double> e;

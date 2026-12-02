@@ -104,7 +104,7 @@ def test_iterations_run_out():
 def test_errors():
     h, *rest = setup(K)
     n = len(reference(h, *rest, K)[1])
-    with pytest.raises(ValueError, match="plane waves"):
+    with pytest.raises(ValueError, match="rows"):
         _dft.davidson(h, guess(4, n + 1))
     same = guess(1, n)
     with pytest.raises(ValueError, match="linearly dependent"):

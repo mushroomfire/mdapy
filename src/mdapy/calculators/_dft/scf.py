@@ -377,8 +377,8 @@ def run(
     first_tolerance (and start_becsum with PAW), the bands at those k-points
     in the potential of that density. The result holds unconverged, the bands that Davidson left
     above their tolerance at each step, summed over the k-points. precision
-    "mixed": the first steps in single precision (complex bands, and the
-    real ones of gamma), then double precision to the end; the result holds single (1 for
+    "mixed": the first steps in single precision (complex bands, spinors
+    too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double
     precision (mixed_precision). kernels "mdapy": the kernels of MDAPY where
     it has its own (the FFTs, the dense linear algebra, the eigensolver and
@@ -511,8 +511,7 @@ def run(
             )
     if spins == 4:
         refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "single precision": precision == "mixed", "gamma": bool(gamma)}  # fmt: skip
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos), "gamma": bool(gamma)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "noncollinear spin takes none of "
@@ -740,7 +739,7 @@ def run(
                 "start_becsum takes the occupations (spins, pairs) of PAW or DFT+U"
             )
         becsum = start_becsum
-    mixed = mixed_precision(precision) if spins != 4 else False  # spinors in double
+    mixed = mixed_precision(precision)
     if hold < 0 or hold_steps < 0:
         raise ValueError("hold and hold_steps must be 0 or more")
     holding = (

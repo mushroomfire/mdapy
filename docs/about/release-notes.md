@@ -2,6 +2,13 @@
 
 ## 2.3.0 (not released)
 
+- `DFT(precision="mixed")` of noncollinear spins and spin-orbit coupling: their first
+  steps in single precision too, the local potential of V and **B** on both components and
+  the spin-orbit blocks of the projectors rounded as for collinear bands. The solver of
+  single precision on spinors, with spin-orbit coupling and without, finds the eigenvalues
+  of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
+  iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
+  hartree/bohr and the strain derivative to 6e-7.
 - `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
   are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
   vector added to the magnetic potential; `last["magnetic_moments"]` and

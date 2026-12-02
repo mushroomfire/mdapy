@@ -44,5 +44,7 @@ Occupation occupy(const std::vector<double>& eigenvalues, const std::vector<doub
 // f(u) and e(u) of a smearing
 double smeared_occupation(Smearing smearing, double u);
 double smeared_entropy(Smearing smearing, double u);
+// delta(u) = -df/du of a smearing, 0 of fixed occupations
+double smeared_delta(Smearing smearing, double u);
 
 }  // namespace mdapy::dft

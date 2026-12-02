@@ -29,14 +29,14 @@ def cell():
     return np.diag([8.0, 9.0, 10.0]) + rng.uniform(-1.0, 1.0, (3, 3))
 
 
-def waves(grid, seed, amplitude, modes=8):
-    """A sum of a few cosines of low Fourier components, well inside the
-    sphere, of mean zero."""
+def waves(grid, seed, amplitude, modes=8, reach=2):
+    """A sum of a few cosines of low Fourier components, Miller indices up
+    to reach, well inside the sphere, of mean zero."""
     rng = np.random.default_rng(seed)
     j = np.stack(np.meshgrid(*(np.arange(n) / n for n in grid), indexing="ij"), axis=-1)
     values = np.zeros(tuple(grid))
     for _ in range(modes):
-        m = rng.integers(-2, 3, 3)
+        m = rng.integers(-reach, reach + 1, 3)
         if not m.any():
             m[0] = 1
         values += (
@@ -155,3 +155,91 @@ def test_the_response_of_the_potential(functional, spins, with_core):
     )
     other = _dft.potential_response(a, CUTOFF, functional, rho, second, core)
     assert (first * other).sum() == pytest.approx((second * change).sum(), rel=1e-8)
+
+
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe"])
+@pytest.mark.parametrize("with_core", [False, True])
+def test_the_response_at_a_wave_vector(functional, with_core):
+    """Potentials::respond_q, the change of V_H + V_xc by exp(iq.r) times a
+    periodic complex change: at q = 0 that of respond on its real and on its
+    imaginary part; at half a reciprocal vector the real change it is in the
+    cell doubled, by respond there; its kernel Hermitian, int conj(dn1) K
+    dn2 = conj(int conj(dn2) K dn1); the part of exchange and correlation of
+    the change with the core's. The densities and their changes are waves
+    of the first Miller indices, weak: the divergence of the flux of GGA
+    keeps the components G of the sphere, as Quantum ESPRESSO's, where the
+    doubled cell keeps those of q + G, and the two part by the components
+    of the flux at the edge of the sphere, here products of three waves."""
+    a = cell()
+    grid = _dft.fft_grid(a, CUTOFF)
+
+    def low(seed, amplitude):
+        return waves(grid, seed, amplitude, modes=6, reach=1)
+
+    rho = 0.05 * (1.0 + low(1, 0.03))
+    core = 0.02 * (1.0 + low(9, 0.03)) if with_core else None
+    first = low(30, 0.05 * rho.mean()) + 1j * low(31, 0.05 * rho.mean())
+    second = low(40, 0.05 * rho.mean()) + 1j * low(41, 0.05 * rho.mean())
+    moved = None
+    if with_core:
+        moved = low(50, 0.01 * rho.mean()) + 1j * low(51, 0.01 * rho.mean())
+    zero = [0.0, 0.0, 0.0]
+    change, _ = _dft.potential_response_q(a, CUTOFF, functional, rho, zero, first, core)
+    for part, values in ((change.real, first.real), (change.imag, first.imag)):
+        expected = _dft.potential_response(
+            a, CUTOFF, functional, rho[None], np.ascontiguousarray(values)[None], core
+        )[0]
+        np.testing.assert_allclose(part, expected, atol=1e-9 * np.abs(expected).max())
+    # q = b1 / 2: periodic in the cell doubled along the first vector
+    q = [0.5, 0.0, 0.0]
+    change, xc = _dft.potential_response_q(
+        a, CUTOFF, functional, rho, q, first, core, moved
+    )
+    doubled = a * np.array([[2.0], [1.0], [1.0]])
+    big = (2 * grid[0], grid[1], grid[2])
+    turn = np.exp(1j * np.pi * np.arange(big[0]) / grid[0])[:, None, None]
+
+    def twice(values):
+        return np.concatenate([values, values])
+
+    real = (turn * twice(first)).real
+    if (
+        with_core
+    ):  # the change of the core as one of the density, without its Hartree term
+        real_core = (turn * twice(moved)).real
+        both = _dft.potential_response(
+            doubled, CUTOFF, functional, twice(rho)[None],
+            np.ascontiguousarray(real + real_core)[None], twice(core),
+        )[0]  # fmt: skip
+        miller, c = sphere_part(real_core, doubled, big, CUTOFF)
+        g2 = ((miller @ (2 * math.pi * np.linalg.inv(doubled).T)) ** 2).sum(axis=1)
+        _, _, box, _ = _dft.sphere(doubled, [0, 0, 0], CUTOFF, big)
+        full = np.zeros(np.prod(big), dtype=complex)
+        full[box] = np.where(
+            g2 > 1e-12, 4 * math.pi * c / np.where(g2 > 1e-12, g2, 1.0), 0.0
+        )
+        expected = both - np.fft.ifftn(full.reshape(big)).real * np.prod(big)
+    else:
+        expected = _dft.potential_response(
+            doubled, CUTOFF, functional, twice(rho)[None],
+            np.ascontiguousarray(real)[None], None,
+        )[0]  # fmt: skip
+    np.testing.assert_allclose(
+        (turn * twice(change)).real, expected, atol=5e-7 * np.abs(expected).max()
+    )
+    # the kernel is Hermitian; with the change of the core, that of exchange
+    # and correlation alone on the changes with theirs
+    q = [0.3, -0.2, 0.45]
+    one, xc_one = _dft.potential_response_q(
+        a, CUTOFF, functional, rho, q, first, core, moved
+    )
+    two, xc_two = _dft.potential_response_q(
+        a, CUTOFF, functional, rho, q, second, core, moved
+    )
+    if with_core:
+        left = np.vdot(first + moved, xc_two)
+        right = np.vdot(second + moved, xc_one)
+    else:
+        left, right = np.vdot(first, two), np.vdot(second, one)
+    assert left == pytest.approx(np.conj(right), rel=1e-8)
+    assert abs(left.imag) > 1e-3 * abs(left)

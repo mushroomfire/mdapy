@@ -148,10 +148,15 @@ def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
 
 
 @functools.lru_cache(maxsize=None)
-def _ph_run(text: str, threads: int, settings: str) -> tuple:
-    """pw.x of an input, then ph.x at Gamma with the settings of its namelist
+def _ph_run(
+    text: str, threads: int, settings: str, q: tuple = (0.0, 0.0, 0.0)
+) -> tuple:
+    """pw.x of an input, then ph.x at the wave vector q (Cartesian, in units
+    of 2 pi / alat; Gamma by default) with the settings of its namelist
     besides prefix, outdir and fildyn: the output and XML of pw.x, the output
-    of ph.x and the text of its tensors.xml."""
+    of ph.x, the text of its tensors.xml (empty without the response to a
+    field) and that of its file of the dynamical matrix (empty without
+    phonons)."""
     exe, post = shutil.which("pw.x"), shutil.which("ph.x")
     if exe is None or post is None:
         pytest.skip("no pw.x or ph.x")
@@ -165,12 +170,34 @@ def _ph_run(text: str, threads: int, settings: str) -> tuple:
         xml = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
         Path(work, "ph.in").write_text(
             f"phonons\n&inputph\n  prefix = 'pwscf', outdir = './tmp', fildyn = 'dyn', {settings}\n/\n"
-            "0.0 0.0 0.0\n"
+            + " ".join(f"{x:.15f}" for x in q)
+            + "\n"
         )
         response = subprocess.run([post, "-in", "ph.in"], cwd=work, capture_output=True,
                                   text=True, env=env, check=True, timeout=3600).stdout  # fmt: skip
-        tensors = Path(work, "tmp", "_ph0", "pwscf.phsave", "tensors.xml").read_text()
-        return out, xml, response, tensors
+        found = Path(work, "tmp", "_ph0", "pwscf.phsave", "tensors.xml")
+        tensors = found.read_text() if found.is_file() else ""
+        matrix = Path(work, "dyn").read_text() if Path(work, "dyn").is_file() else ""
+        return out, xml, response, tensors, matrix
+
+
+def dynamical(text: str, atoms: int) -> np.ndarray:
+    """The first dynamical matrix of ph.x's file fildyn, in Cartesian axes:
+    (3 atoms, 3 atoms) complex, rows and columns 3 I + a, the second
+    derivatives of the energy in hartree / bohr^2 (not divided by the
+    masses), before the acoustic sum rule."""
+    lines = text.split("Dynamical  Matrix in cartesian axes")[1].splitlines()
+    out = np.zeros((atoms, 3, atoms, 3), dtype=complex)
+    at = 0
+    for _ in range(atoms * atoms):
+        while len(lines[at].split()) != 2:
+            at += 1
+        i, j = (int(x) - 1 for x in lines[at].split())
+        for a in range(3):
+            v = [float(x) for x in lines[at + 1 + a].split()]
+            out[i, a, j, :] = np.array(v[0::2]) + 1j * np.array(v[1::2])
+        at += 4
+    return RY * out.reshape(3 * atoms, 3 * atoms)
 
 
 def tensors(text: str, atoms: int) -> dict:
@@ -228,7 +255,7 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
         dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False,
-        phonon=None):  # fmt: skip
+        phonon=None, phonon_q=None):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -258,7 +285,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     control adds settings to the namelist &control, extra to &system; libxc
     runs the pw.x of MDAPY_PW_LIBXC (a functional of libxc in extra). With
     phonon, the settings of ph.x's namelist run after the first at Gamma: its
-    tensors (``tensors``) as dielectric and born, and its output as ph."""
+    tensors (``tensors``) as dielectric and born, and its output as ph; with
+    phonon_q, a wave vector in fractions of the reciprocal vectors, ph.x runs
+    there, and its dynamical matrix (``dynamical``) is dynamical."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -338,14 +367,17 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
                 lines.append(f"U {label}-{orbital.lower()} {u / EV:.12f}")
     text = "\n".join(lines) + "\n"
     if phonon is not None:
-        out, xml, response, found = _ph_run(text, threads, phonon)
+        wave = (0.0, 0.0, 0.0)
+        if phonon_q is not None:
+            wave = tuple(float(x) for x in np.asarray(phonon_q, dtype=float) @ b * alat)
+        out, xml, response, found, matrix = _ph_run(text, threads, phonon, wave)
         result = parse(out, xml, len(cart))
-        got = tensors(found, len(symbols))
-        result["dielectric"], result["born"], result["ph"] = (
-            got["epsilon"],
-            got["born"],
-            response,
-        )
+        result["ph"] = response
+        if found:
+            got = tensors(found, len(symbols))
+            result["dielectric"], result["born"] = got["epsilon"], got["born"]
+        if matrix:
+            result["dynamical"] = dynamical(matrix, len(symbols))
         return result
     if projwfc is not None:
         out, xml, projected, files = _projwfc_run(text, threads, projwfc)

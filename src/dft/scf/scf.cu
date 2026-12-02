@@ -23,6 +23,7 @@
 
 #include "dft/core/device.h"
 #include "dft/response/dielectric.h"
+#include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
 #include "dft/scf/potentials.h"
@@ -571,6 +572,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
+    if (options.phonon &&
+        (ns != 1 || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
+         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
+        throw std::invalid_argument("the response to displacements takes norm-conserving pseudopotentials without "
+                                    "spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of Gamma, a "
+                                    "band group, pools, symmetry or the dipole correction, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -2087,6 +2094,51 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.dielectric_iterations = r.iterations;
         result.dielectric_residual = r.residual;
         result.dielectric_converged = r.converged;
+    }
+    if (options.phonon) {
+        DeviceArray<double> rho_last(points);  // the density of the potential of the last bands
+        pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        const bool at_gamma = options.phonon_q[0] == 0.0 && options.phonon_q[1] == 0.0 && options.phonon_q[2] == 0.0;
+        std::unique_ptr<Hamiltonian> hk;
+        if (!at_gamma)
+            hk = std::make_unique<Hamiltonian>(input.lattice, smooth, input.cutoff, input.species, input.atoms, basis,
+                                               input.kernels);
+        PhononInput response;
+        response.h = &h;
+        response.hk = at_gamma ? &h : hk.get();
+        response.pot = &pot;
+        response.lattice = input.lattice;
+        response.atoms = input.atoms;
+        response.q = options.phonon_q;
+        response.psi = &psi;
+        response.kpoints = input.kpoints;
+        response.weights = input.weights;
+        response.eigenvalues = eigenvalues;
+        response.bands = static_cast<int>(bands);
+        response.tight = options.first_held;
+        response.smearing = options.smearing;
+        response.sigma = options.sigma;
+        response.fermi = result.fermi;
+        response.occupations = result.occupations;
+        response.density = rho_last.data();
+        response.local = local.data();
+        response.local_factors = input.local_factors;
+        response.core_factors = input.core_factors;
+        response.local_q = options.phonon_local;
+        response.core_q = options.phonon_core;
+        PhononOptions settings;
+        settings.tolerance = options.phonon_tolerance;
+        settings.batch = options.phonon_batch;
+        settings.solver = options.phonon_solver;
+        settings.mixing = options.phonon_mixing;
+        settings.history = options.phonon_history;
+        const PhononResult r = phonon(response, settings);
+        result.dynamical = r.dynamical;
+        result.phonon_iterations = r.iterations;
+        result.phonon_solver_iterations = r.solver_iterations;
+        result.phonon_residual = r.residual;
+        result.phonon_residuals = r.residuals;
+        result.phonon_converged = r.converged;
     }
     if (nc) {
         const double dv = input.lattice.volume / static_cast<double>(points);

@@ -39,11 +39,25 @@ def test_the_smeared_step(name):
     assert e[0] == pytest.approx(0, abs=1e-12) and e[-1] == pytest.approx(0, abs=1e-12)
 
 
+@pytest.mark.parametrize("name", SMEARINGS)
+def test_the_smeared_delta(name):
+    """delta(u) = -df/du, the density of states the smearing gives a level."""
+    f, _ = table(name)
+    delta = np.array([_dft.smeared_delta(name, u) for u in U])
+    np.testing.assert_allclose(delta, -np.gradient(f, U), atol=2e-6)
+    assert _dft.smeared_delta(name, 60.0) == pytest.approx(0.0, abs=1e-12)
+    assert _dft.smeared_delta("fixed", 0.3) == 0.0
+
+
 def test_closed_forms():
     u = 0.37
     assert _dft.smeared("gaussian", u)[0] == pytest.approx(0.5 * math.erfc(u))
     assert _dft.smeared("fermi-dirac", u)[0] == pytest.approx(1 / (1 + math.exp(u)))
     assert _dft.smeared("gaussian", 0.0)[1] == pytest.approx(-0.5 / math.sqrt(math.pi))
+    assert _dft.smeared_delta("gaussian", u) == pytest.approx(
+        math.exp(-u * u) / math.sqrt(math.pi)
+    )
+    assert _dft.smeared_delta("fermi-dirac", 0.0) == pytest.approx(0.25)
     assert _dft.smeared("fermi-dirac", 0.0)[1] == pytest.approx(-math.log(2))
     assert _dft.smeared("fermi-dirac", 800.0) == (0.0, 0.0)
     assert _dft.smeared("fermi-dirac", -800.0) == (1.0, 0.0)

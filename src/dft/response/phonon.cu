@@ -436,6 +436,19 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                           static_cast<std::size_t>(h.projectors() + held[partner(k)]));
     }
 
+    // The Hartree potential of an error of the bands grows as 4 pi / |q + G|^2:
+    // the share of the residual the bands are solved to falls with the
+    // square of the shortest q + G (bohr^-1; of the shortest G at q = 0, whose
+    // own component has no Hartree potential), or the mixing, which takes
+    // the potential of a step as exact, wanders at short wave vectors
+    double shortest = 1e300;
+    for (std::size_t i = 0; i < ng; ++i) {
+        const Vec3 g = in.lattice.cartesian(in.q, sphere.miller[i]);
+        const double g2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+        if (g2 > 1e-12) shortest = std::min(shortest, g2);
+    }
+    const double share = options.solver * std::min(1.0, shortest);
+
     std::vector<Complex> matrix(modes * modes, zero);  // D(p, p')
     const std::size_t batch =
         options.batch > 0 ? std::min<std::size_t>(static_cast<std::size_t>(options.batch), solved) : solved;
@@ -582,89 +595,89 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             // one k-point after the other (phase 0); or the right sides of
             // all (1), their equations together, and their densities (2)
             for (int phase = grouped ? 1 : 0; phase <= (grouped ? 2 : 0); ++phase) {
-            if (phase == 2) {
-                MDAPY_SPAN("phonon_solve");
-                for (Together& group : groups) {
-                    const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
-                    result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+                if (phase == 2) {
+                    MDAPY_SPAN("phonon_solve");
+                    for (Together& group : groups) {
+                        const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
+                        result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+                    }
                 }
-            }
-            for (std::size_t k = 0; k < nk; ++k) {
-                MDAPY_SPANS(parts);
-                MDAPY_SPAN_NEXT(parts, "phonon_set_k");
-                const std::size_t kq = partner(k);
-                hk.set_k(in.kpoints[k]);
-                h.set_k(in.kpoints[kq]);
-                const int nv = held[k], nvq = held[kq];
-                const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv), columns = count * v,
-                                  size = nq * columns;
-                const Complex* psi = (*in.psi)[k].data();
-                const Complex* psi_q = (*in.psi)[kq].data();
-                const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
-                Together* group = grouped ? &groups[group_of[k]] : nullptr;
-                const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
-                if (phase != 2) {
-                // (dV^p + dV_Hxc^p) psi
-                MDAPY_SPAN_NEXT(parts, "phonon_rhs");
-                rhs.reserve(size);
-                check_cuda(cudaMemcpy(rhs.data(), dvbare[k].data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice),
-                           "cudaMemcpy");
-                if (iteration > 1) h.add_potentials_from(hk, psi, nv, dv.data(), periods, rhs.data());
-                if (smeared) {
-                    // -(f_v - sum_m b_vm |psi_m><psi_m|) of every converged band m of k + q
-                    const int nb = tight;
-                    const std::size_t most = static_cast<std::size_t>(nb);
-                    overlaps.reserve(most * columns);
-                    blas.gemm(Op::C, Op::N, nb, cols, nn, one, psi_q, nn, rhs.data(), nn, zero, overlaps.data(), nb);
-                    host.resize(most * columns);
-                    overlaps.download(host.data(), host.size());
-                    factors.resize(columns);
-                    for (std::size_t b = 0; b < v; ++b) {
-                        const double e = in.eigenvalues[k * bands + b], f = occupation(k, b), d0 = delta(k, b);
-                        for (std::size_t m = 0; m < most; ++m) {
-                            const double em = in.eigenvalues[kq * bands + m], fm = occupation(kq, m), de = em - e;
-                            const double theta = 0.5 * std::erfc(-de / in.sigma);
-                            double w = f * (1.0 - theta) + fm * theta;
-                            if (static_cast<int>(m) < nvq)
-                                w += std::abs(de) > 1e-5 ? alpha * theta * (fm - f) / de : -alpha * theta * d0;
-                            for (std::size_t p = 0; p < count; ++p) {
-                                Complex& x = host[(p * v + b) * most + m];
-                                x = make_cuDoubleComplex(w * x.x, w * x.y);
+                for (std::size_t k = 0; k < nk; ++k) {
+                    MDAPY_SPANS(parts);
+                    MDAPY_SPAN_NEXT(parts, "phonon_set_k");
+                    const std::size_t kq = partner(k);
+                    hk.set_k(in.kpoints[k]);
+                    h.set_k(in.kpoints[kq]);
+                    const int nv = held[k], nvq = held[kq];
+                    const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv), columns = count * v,
+                                      size = nq * columns;
+                    const Complex* psi = (*in.psi)[k].data();
+                    const Complex* psi_q = (*in.psi)[kq].data();
+                    const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
+                    Together* group = grouped ? &groups[group_of[k]] : nullptr;
+                    const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
+                    if (phase != 2) {
+                        // (dV^p + dV_Hxc^p) psi
+                        MDAPY_SPAN_NEXT(parts, "phonon_rhs");
+                        rhs.reserve(size);
+                        check_cuda(cudaMemcpy(rhs.data(), dvbare[k].data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                                   "cudaMemcpy");
+                        if (iteration > 1) h.add_potentials_from(hk, psi, nv, dv.data(), periods, rhs.data());
+                        if (smeared) {
+                            // -(f_v - sum_m b_vm |psi_m><psi_m|) of every converged band m of k + q
+                            const int nb = tight;
+                            const std::size_t most = static_cast<std::size_t>(nb);
+                            overlaps.reserve(most * columns);
+                            blas.gemm(Op::C, Op::N, nb, cols, nn, one, psi_q, nn, rhs.data(), nn, zero, overlaps.data(), nb);
+                            host.resize(most * columns);
+                            overlaps.download(host.data(), host.size());
+                            factors.resize(columns);
+                            for (std::size_t b = 0; b < v; ++b) {
+                                const double e = in.eigenvalues[k * bands + b], f = occupation(k, b), d0 = delta(k, b);
+                                for (std::size_t m = 0; m < most; ++m) {
+                                    const double em = in.eigenvalues[kq * bands + m], fm = occupation(kq, m), de = em - e;
+                                    const double theta = 0.5 * std::erfc(-de / in.sigma);
+                                    double w = f * (1.0 - theta) + fm * theta;
+                                    if (static_cast<int>(m) < nvq)
+                                        w += std::abs(de) > 1e-5 ? alpha * theta * (fm - f) / de : -alpha * theta * d0;
+                                    for (std::size_t p = 0; p < count; ++p) {
+                                        Complex& x = host[(p * v + b) * most + m];
+                                        x = make_cuDoubleComplex(w * x.x, w * x.y);
+                                    }
+                                }
+                                for (std::size_t p = 0; p < count; ++p) factors[p * v + b] = -f;
                             }
+                            overlaps.assign(host.data(), host.size());
+                            factors_d.assign(factors.data(), factors.size());
+                            scale_columns<<<blocks(size), kThreads>>>(nq, cols, factors_d.data(), rhs.data());
+                            launched("the occupations of the perturbed bands");
+                            blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
+                        } else {
+                            project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
+                            blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
                         }
-                        for (std::size_t p = 0; p < count; ++p) factors[p * v + b] = -f;
                     }
-                    overlaps.assign(host.data(), host.size());
-                    factors_d.assign(factors.data(), factors.size());
-                    scale_columns<<<blocks(size), kThreads>>>(nq, cols, factors_d.data(), rhs.data());
-                    launched("the occupations of the perturbed bands");
-                    blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
-                } else {
-                    project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
-                    blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
-                }
-                }
-                if (phase == 0) {
-                    MDAPY_SPAN_NEXT(parts, "phonon_solve");
-                    shifts.resize(columns);
-                    scales.resize(columns);
-                    for (std::size_t j = 0; j < columns; ++j) {
-                        shifts[j] = -in.eigenvalues[k * bands + j % v];
-                        scales[j] = 1.35 * kinetic[k][j % v];
+                    if (phase == 0) {
+                        MDAPY_SPAN_NEXT(parts, "phonon_solve");
+                        shifts.resize(columns);
+                        scales.resize(columns);
+                        for (std::size_t j = 0; j < columns; ++j) {
+                            shifts[j] = -in.eigenvalues[k * bands + j % v];
+                            scales[j] = 1.35 * kinetic[k][j % v];
+                        }
+                        const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
+                                                             dpsi[k].data(), cols, alpha, threshold, 2000);
+                        result.solver_iterations += stats.iterations;
+                    } else if (phase == 1) {
+                        pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
+                        continue;
+                    } else {
+                        unpad_columns(group->x.data() + place, most_waves, cols, dpsi[k].data(), nq);
                     }
-                    const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
-                                                         dpsi[k].data(), cols, alpha, threshold, 2000);
-                    result.solver_iterations += stats.iterations;
-                } else if (phase == 1) {
-                    pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
-                    continue;
-                } else {
-                    unpad_columns(group->x.data() + place, most_waves, cols, dpsi[k].data(), nq);
+                    MDAPY_SPAN_NEXT(parts, "phonon_density");
+                    wv.assign(v, 4.0 * in.weights[k]);
+                    h.add_transition_densities(hk, psi, dpsi[k].data(), nv, periods, wv.data(), dn.data());
                 }
-                MDAPY_SPAN_NEXT(parts, "phonon_density");
-                wv.assign(v, 4.0 * in.weights[k]);
-                h.add_transition_densities(hk, psi, dpsi[k].data(), nv, periods, wv.data(), dn.data());
-            }
             }
             if (ops > 0) symmetrize(dn.data(), count);
             if (shift) {  // the shift of the Fermi level that keeps the electrons
@@ -734,7 +747,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             }
             // the bands to a share of the residual of the potential: an error
             // of that norm in them changes the potential by about as much
-            threshold = std::max(std::min(1e-2, options.solver * residual), 1e-13);
+            threshold = std::max(std::min(1e-2, share * residual), 1e-13);
         }
         result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
         result.residual = std::max(result.residual, residual);

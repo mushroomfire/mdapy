@@ -9,7 +9,16 @@ displaced in that supercell with the same calculator and the same wave
 vectors of the electrons, of silicon and of aluminium; with and without the
 symmetry of the crystal; the splitting of the longitudinal mode of SiC with
 its dielectric response; the wave vectors it asks for, and how the failures
-of the run reach the caller."""
+of the run reach the caller.
+
+The dynamical matrix of one wave vector with the operations that keep it
+(the irreducible wave vectors of the electrons, the atoms the operations do
+not relate) against that of the whole mesh with every atom displaced, made
+symmetric afterwards: of silicon, of aluminium with a smearing, of SiC, of a
+metal whose Fermi level moves and of strained wurtzite SiC, two atoms a kind
+with a glide plane, at Gamma, on lines and planes of symmetry, at general
+wave vectors and on the zone boundary; and against Quantum ESPRESSO's ph.x
+7.6 with its symmetry on."""
 
 import math
 import warnings
@@ -19,9 +28,12 @@ import pytest
 
 import mdapy
 from mdapy import units
+from mdapy.analysis._symmetry import _symmetry
 from mdapy.calculators import DFT
+from mdapy.calculators._dft import calculator as settings
 from mdapy.calculators._dft import scf
 from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.properties import _dynamical
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import Phonons, phonons
 
@@ -32,6 +44,9 @@ if _dft.device_count() == 0:
     pytest.skip("no GPU", allow_module_level=True)
 
 HARTREE = 27.211386245988
+BOHR = 0.529177210903
+# eV/Å² in hartree/bohr²
+ATOMIC = HARTREE / BOHR**2
 FCC = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
 # the wave vectors of the supercell of two cells a side
 COMMENSURATE = np.array([[0, 0, 0], [0.5, 0, 0], [0.5, 0.5, 0], [0.5, 0.5, 0.5]])
@@ -231,3 +246,231 @@ def test_perturbations_in_batches(silicon, monkeypatch):
         little = dft._dynamical(fixed, np.array([4, 4, 4]), q, memory=1.0)
     assert [b[0] for b in batches] == [1, 1] and batches[1][1] > batches[0][1]
     np.testing.assert_allclose(little, whole, atol=1e-6 * np.abs(whole).max())
+
+
+def wurtzite(strain=0.0):
+    """SiC in the wurtzite structure, two atoms a kind; stretched along its
+    first vector, four operations are left, two of them with half a cell
+    along c."""
+    a, c, u = 3.08, 5.05, 0.375
+    cell = np.array([[a, 0.0, 0.0], [-a / 2, a * math.sqrt(3) / 2, 0.0], [0.0, 0.0, c]])
+    cell = cell @ np.diag([1.0 + strain, 1.0, 1.0])
+    fractions = np.array(
+        [[1 / 3, 2 / 3, 0.0], [2 / 3, 1 / 3, 0.5], [1 / 3, 2 / 3, u], [2 / 3, 1 / 3, 0.5 + u]]
+    )  # fmt: skip
+    return mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Si", "Si", "C", "C"])  # fmt: skip
+
+
+def layers():
+    """Two atoms of aluminium in a tetragonal cell, the second off the middle
+    along c: the fourfold axis and its mirrors stay, and a displacement
+    along c moves the Fermi level."""
+    cell = 4.05 * np.array([[0.5, 0.5, 0.0], [-0.5, 0.5, 0.0], [0.0, 0.0, 1.0]])
+    fractions = np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.45]])
+    return mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Al", "Al"])
+
+
+def at_wave_vector(q, fractions, operations, parts):
+    """The dynamical matrix at q from parts (matrix, atoms whose rows are
+    known): each carried by the operations that keep q, with time reversal,
+    and the images averaged; made Hermitian."""
+    n = len(fractions)
+    out = np.zeros((3 * n, 3 * n), dtype=complex)
+    met = np.zeros(3 * n)
+    for matrix, rows in parts:
+        for image, there, found in _dynamical._carried(
+            q, matrix, rows, fractions, operations.rotations, operations.cartesian, operations.atoms
+        ):  # fmt: skip
+            apart = image - q
+            if np.abs(apart - np.rint(apart)).max() < 1e-6:
+                out[there] += found[there]
+                met[there] += 1
+    assert met.all()
+    out /= met[:, None]
+    return 0.5 * (out + out.conj().T)
+
+
+def with_operations(dft, fixed, system, counts, q, **arguments):
+    """The dynamical matrix at q (hartree/bohr²) found with the operations
+    that keep q, the atoms displaced in each run and its operations."""
+    operations = _symmetry(system, True)
+    group, reversals = _dynamical.small_group(q, counts, operations.rotations)
+    parts, runs = [], []
+    for moved, keeping in _dynamical.unrelated_atoms(operations.atoms[group]):
+        chosen = (
+            operations.rotations[group[keeping]],
+            operations.translations[group[keeping]],
+            reversals[keeping],
+        )
+        parts.append(
+            (dft._dynamical(fixed, counts, q, atoms=moved, operations=chosen, **arguments), moved)
+        )  # fmt: skip
+        runs.append((moved.tolist(), len(keeping)))
+    fractions = np.asarray(fixed["positions"], dtype=float)
+    return at_wave_vector(q, fractions, operations, parts) / ATOMIC, runs
+
+
+def whole_mesh(dft, fixed, system, counts, q):
+    """The same from every wave vector of the mesh and every atom, made
+    symmetric afterwards, and how far it was from symmetric."""
+    raw = dft._dynamical(fixed, counts, q)
+    fractions = np.asarray(fixed["positions"], dtype=float)
+    everyone = [(raw, np.arange(len(fractions)))]
+    found = at_wave_vector(q, fractions, _symmetry(system, True), everyone)
+    return found / ATOMIC, np.abs(raw - found).max() / ATOMIC
+
+
+@pytest.fixture
+def tight(monkeypatch):
+    """The bands and the response far below the differences looked for."""
+    monkeypatch.setattr(settings, "_PHONON_BANDS", 1e-10)
+    monkeypatch.setattr(settings, "_PHONON_TOLERANCE", 1e-11)
+
+
+# Of each crystal the wave vectors and how far the two may part, in
+# hartree/bohr². Inside the zone they are the same calculation, 1e-11 to
+# 1e-12 apart. On the zone boundary an operation takes q to q + G: the
+# changes of the density and of the potentials are kept on the sphere of G,
+# as Quantum ESPRESSO keeps them, which q + G and its image fill
+# differently, so that the matrix of the whole mesh is not symmetric before
+# it is made so, and the two symmetric ones part by a share of that, which
+# falls as the cutoff rises (measured: silicon 4e-9 to 4e-8, aluminium 5e-8
+# to 2e-7, SiC with carbon at 12 hartree 5e-7 at L and 6e-6 at X, where the
+# whole mesh is 7e-5 from symmetric).
+SYMMETRIC = {
+    "silicon": (
+        lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
+        lambda: calculator(["Si"], 8.0, (4, 4, 4), smearing="fixed"),
+        [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9),
+         ((0.25, 0.5, -0.125), 1e-9), ((0.5, 0.0, 0.0), 3e-8), ((0.5, 0.5, 0.0), 2e-7),
+         ((0.5, 0.25, 0.75), 2e-7)],
+    ),
+    "aluminium": (
+        lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
+        lambda: calculator(["Al"], 8.0, (6, 6, 6), smearing="marzari-vanderbilt", sigma=0.5),
+        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((0.5, 0.0, 0.0), 3e-7),
+         ((0.5, 0.5, 0.0), 6e-7)],
+    ),
+    "silicon carbide": (
+        lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
+        lambda: calculator(["Si", "C"], 12.0, (4, 4, 4), smearing="fixed"),
+        [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9), ((0.25, 0.5, -0.125), 1e-9),
+         ((0.5, 0.0, 0.0), 3e-6), ((0.5, 0.5, 0.0), 3e-5)],
+    ),
+    "layers of aluminium": (
+        layers,
+        lambda: calculator(["Al"], 8.0, (3, 3, 3), smearing="gaussian", sigma=0.5),
+        [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 1 / 3), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9)],
+    ),
+    "strained wurtzite": (
+        lambda: wurtzite(0.04),
+        lambda: calculator(["Si", "C"], 12.0, (3, 3, 2), smearing="fixed"),
+        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9), ((1 / 3, 0.0, 0.25), 1e-9),
+         ((0.0, 0.0, 0.5), 1e-4)],
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", list(SYMMETRIC))
+def test_operations_against_the_whole_mesh(name, tight):
+    make, dft, wave_vectors = SYMMETRIC[name]
+    system, dft = make(), dft()
+    fixed = dft._fixed_density(system)
+    counts = np.asarray(fixed["mesh"])
+    atoms = len(system)
+    fewer = False
+    for q, apart in wave_vectors:
+        q = np.array(q)
+        found, runs = with_operations(dft, fixed, system, counts, q)
+        expected, broken = whole_mesh(dft, fixed, system, counts, q)
+        assert np.abs(expected).max() > 0.02 or name == "aluminium"
+        np.testing.assert_allclose(found, expected, atol=apart, err_msg=f"{name} {q}")
+        if apart < 1e-8:  # the whole mesh was symmetric already
+            assert broken < 1e-9
+        fewer = fewer or sum(len(moved) for moved, _ in runs) < atoms
+        if not q.any():
+            # a translation costs nothing but what the grid leaves
+            sums = found.reshape(atoms, 3, atoms, 3).sum(axis=2)
+            assert np.abs(sums).max() < 5e-3
+            assert np.abs(found.imag).max() < 1e-12
+    # the atoms of a kind that an operation takes to one another: one displaced
+    assert fewer == (name in ("silicon", "strained wurtzite"))
+
+
+def test_operations_in_batches_and_together(tight, monkeypatch):
+    """With little memory the atoms go one after the other; the equations of
+    the wave vectors of the electrons one at a time or several in one
+    launch; and what the response refuses of its operations."""
+    system = wurtzite()
+    dft = calculator(["Si", "C"], 10.0, (3, 3, 2), smearing="fixed")
+    fixed = dft._fixed_density(system)
+    counts = np.asarray(fixed["mesh"])
+    q = np.array([0.0, 0.0, 0.25])
+    found, runs = with_operations(dft, fixed, system, counts, q)
+    # the screw axis takes each atom to the other of its kind: one of each
+    # displaced, both kept by the same six operations, in one run
+    assert runs == [([0, 2], 6)]
+    seen, run = [], scf.run
+
+    def recorded(*args, **kwargs):
+        kwargs["phonon"].update(together)
+        seen.append(kwargs["phonon"]["batch"])
+        return run(*args, **kwargs)
+
+    for together in ({"together": 1}, {"together": 2}):
+        with monkeypatch.context() as m:
+            m.setattr(scf, "run", recorded)
+            again, _ = with_operations(dft, fixed, system, counts, q, memory=1.0)
+        np.testing.assert_allclose(again, found, atol=1e-9)
+    assert seen == [3, 3]
+    operations = _symmetry(system, True)
+    group, reversals = _dynamical.small_group(np.zeros(3), counts, operations.rotations)
+    chosen = (operations.rotations[group], operations.translations[group], reversals)
+    # at Gamma the screw axis takes each atom to the other of its kind: one
+    # atom alone is not kept, nor are two perturbations of the three of an atom
+    with pytest.raises(InvalidParameter, match="to one another"):
+        dft._dynamical(
+            fixed, counts, np.zeros(3), atoms=np.array([0]), operations=chosen
+        )
+    with monkeypatch.context() as m:
+        m.setattr(scf, "run", lambda *a, **k: run(*a, **{**k, "phonon": {**k["phonon"], "batch": 2}}))  # fmt: skip
+        with pytest.raises(InvalidParameter, match="whole atoms"):
+            dft._dynamical(fixed, counts, np.zeros(3), operations=chosen)
+    # an operation that does not keep the wave vector, one that takes an
+    # atom to none, and atoms out of order
+    with pytest.raises(InvalidParameter, match="does not keep its wave vector"):
+        dft._dynamical(fixed, counts, np.array([0.0, 0.0, 0.25]), operations=chosen)
+    moved = (chosen[0], chosen[1] + 0.1, chosen[2])
+    with pytest.raises(InvalidParameter, match="takes an atom to none"):
+        dft._dynamical(fixed, counts, np.zeros(3), operations=moved)
+    with pytest.raises(InvalidParameter, match="rising order"):
+        dft._dynamical(fixed, counts, np.zeros(3), atoms=np.array([1, 0]))
+
+
+@pytest.mark.parametrize(
+    "name, q, apart",
+    [("silicon", (0.0, 0.0, 0.0), 2e-6), ("silicon", (0.5, 0.0, 0.0), 2e-6),
+     ("silicon", (0.25, 0.25, 0.0), 2e-6), ("aluminium", (0.5, 0.5, 0.0), 2e-6),
+     ("silicon carbide", (0.25, 0.25, 0.0), 2e-6)],
+)  # fmt: skip
+def test_against_ph_with_symmetry(name, q, apart, tight):
+    """ph.x with the symmetry of the crystal: its irreducible wave vectors of
+    the electrons and its irreducible representations, on the same mesh."""
+    make, dft, _ = SYMMETRIC[name]
+    system, dft = make(), dft()
+    fixed = dft._fixed_density(system)
+    counts = np.asarray(fixed["mesh"])
+    found, _ = with_operations(dft, fixed, system, counts, np.array(q))
+    symbols = [str(e) for e in system["element"]]
+    k = np.indices(tuple(counts)).reshape(3, -1).T / counts
+    metal = name == "aluminium"
+    qe = espresso.run(
+        cell=np.asarray(fixed["cell"]), positions=np.asarray(fixed["positions"]), symbols=symbols,
+        files={e: espresso.pseudo(f"{e}_std.upf") for e in set(symbols)},
+        cutoff=dft.encut / HARTREE, kpoints=k, weights=np.full(len(k), 1.0 / len(k)),
+        smearing=dft.smearing, sigma=dft.sigma / HARTREE if metal else 0.0,
+        conv_thr=1e-14, threads=8, symmetric=True,
+        phonon="tr2_ph = 1e-17", phonon_q=q,
+    )  # fmt: skip
+    assert "No symmetry" not in qe["ph"]
+    np.testing.assert_allclose(found, qe["dynamical"], atol=apart)

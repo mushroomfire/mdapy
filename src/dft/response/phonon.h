@@ -69,11 +69,15 @@ struct PhononOptions {
     // the operations take to one another
     int batch = 0;
     // the bands of each step to this share of the last residual of the
-    // potential (the norm of their residual, hartree), 1e-2 at most. The
+    // potential (the norm of their residual, hartree), 1e-2 at most, times
+    // the square of the shortest q + G in bohr^-1 where that is below 1. The
     // mixing takes the changes of the bands as exact: solved to a tenth of the
     // residual it wanders for polar SiC and for silicon (100 steps), to a
     // hundredth it still stalls at some wave vectors (34 steps where a
-    // thousandth takes 22), and the conjugate gradients saved cost as much
+    // thousandth takes 22), and the conjugate gradients saved cost as much.
+    // The Hartree potential of their error grows as 4 pi / |q + G|^2: at q =
+    // (0, 0, 1/2) of wurtzite SiC, 0.33 bohr^-1, a thousandth takes 54 to 74
+    // steps with plateaus of the length of the history and a ten-thousandth 20
     double solver = 0.001;
     // the k-points whose equations are solved in one launch: -1 for as many
     // as fit when the columns of one do not fill the GPU and else one, 0 or

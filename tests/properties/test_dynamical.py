@@ -8,7 +8,9 @@ a classical potential in a supercell as their source: the Fourier sum and its
 inverse; the matrices of the whole mesh from those of its irreducible wave
 vectors by the operations of the crystal (fcc, hcp with its screw axis, a
 crystal without symmetry, a mesh that the operations do not keep); the phonons
-of the force constants made of them."""
+of the force constants made of them; the operations that keep a wave vector,
+the atoms they do not relate, and the matrices from the rows of those atoms
+alone."""
 
 import numpy as np
 import pytest
@@ -133,3 +135,98 @@ def test_without_symmetry(potential):
             counts, fractions, identity, np.eye(3)[None], np.arange(2)[None],
             {0: matrices[0]},
         )  # fmt: skip
+
+
+def test_the_operations_that_keep_a_wave_vector():
+    cell = crystal("fcc")
+    rotations = _symmetry(cell, True).rotations
+    mesh = np.array([4, 4, 4])
+    # Gamma: every operation, and every one again with time reversal
+    group, reversals = _dynamical.small_group(np.zeros(3), mesh, rotations)
+    assert len(group) == 96 and reversals.sum() == 48
+    # L, X and W (in 2 pi / a) are their own opposites to within a reciprocal
+    # lattice vector
+    for q, order in [((0.5, 0.5, 0.5), 12), ((1.0, 0.0, 0.0), 16), ((1.0, 0.5, 0.0), 8)]:  # fmt: skip
+        fraction = cell.box.matrix @ np.array(q) / 3.3
+        group, reversals = _dynamical.small_group(fraction, mesh, rotations)
+        assert len(group) == 2 * order and reversals.sum() == order
+    # inside the zone: the operations of the line, and as many that turn it over
+    inside = cell.box.matrix @ np.array([0.25, 0.25, 0.25]) / 3.3
+    group, reversals = _dynamical.small_group(inside, mesh, rotations)
+    assert len(group) == 12 and reversals.sum() == 6
+    # a group: the product of two is one of them, with the reversals of both
+    found = {(rotations[k].tobytes(), bool(r)) for k, r in zip(group, reversals)}
+    for a, ra in zip(group, reversals):
+        for b, rb in zip(group, reversals):
+            assert ((rotations[a] @ rotations[b]).tobytes(), bool(ra ^ rb)) in found
+    # each takes q to itself, or to its opposite
+    for k, back in zip(group, reversals):
+        image = np.linalg.solve(rotations[k].T.astype(float), inside)
+        apart = image - (-inside if back else inside)
+        np.testing.assert_allclose(apart, np.rint(apart), atol=1e-12)
+    # a general wave vector: the identity, and inversion with time reversal
+    group, reversals = _dynamical.small_group(np.array([0.1, 0.27, -0.4]), mesh, rotations)  # fmt: skip
+    assert len(group) == 2 and reversals.tolist() == [False, True]
+    # a mesh that few operations keep
+    group, _ = _dynamical.small_group(np.zeros(3), np.array([4, 2, 3]), rotations)
+    assert 0 < len(group) < 96
+    turn = np.linalg.inv(rotations[group].transpose(0, 2, 1).astype(float))
+    steps = turn * np.array([4, 2, 3])[:, None] / np.array([4, 2, 3])[None, :]
+    np.testing.assert_allclose(steps, np.rint(steps), atol=1e-12)
+
+
+def test_the_atoms_the_operations_do_not_relate():
+    # hcp: the screw axis takes one atom to the other; the mirrors keep both
+    atoms = _symmetry(crystal("hcp"), True).atoms
+    (found, keeping), = _dynamical.unrelated_atoms(atoms)  # fmt: skip
+    assert found.tolist() == [0] and len(keeping) == 12
+    assert (atoms[keeping][:, 0] == 0).all()
+    (found, keeping), = _dynamical.unrelated_atoms(atoms, together=True)  # fmt: skip
+    assert found.tolist() == [0, 1] and len(keeping) == 24
+    # atoms that no operation relates, kept by different ones
+    images = np.array([[0, 1, 2, 3], [0, 1, 3, 2], [1, 0, 2, 3], [1, 0, 3, 2]])
+    sets = _dynamical.unrelated_atoms(images)
+    assert [(a.tolist(), k.tolist()) for a, k in sets] == [([0], [0, 1]), ([2], [0, 2])]
+    # and those kept by the same operations together
+    sets = _dynamical.unrelated_atoms(images[:2])
+    assert [(a.tolist(), k.tolist()) for a, k in sets] == [([0, 1], [0, 1]), ([2], [0])]
+
+
+@pytest.mark.parametrize("kind, counts", [("fcc", (2, 2, 2)), ("hcp", (3, 3, 2))])
+def test_the_mesh_from_the_rows_of_unrelated_atoms(potential, kind, counts):
+    """The matrices of the irreducible wave vectors known only in the rows
+    of the atoms that the operations of each wave vector do not relate."""
+    cell = crystal(kind)
+    counts = np.array(counts)
+    known = phonons(cell, potential, supercell=counts, displacement=1e-3, symmetry=True)
+    points = _dynamical.mesh_points(counts)
+    matrices = np.array(
+        [_dynamical.from_force_constants(counts, known.force_constants, q) for q in points]
+    )  # fmt: skip
+    operations = _symmetry(cell, True)
+    fractions = cell["positions"] @ np.linalg.inv(cell.box.matrix)
+    n = len(fractions)
+    parts, fewer = {}, False
+    for index in _dynamical.irreducible(counts, operations.rotations):
+        group, _ = _dynamical.small_group(points[index], counts, operations.rotations)
+        parts[int(index)] = []
+        for found, _ in _dynamical.unrelated_atoms(operations.atoms[group]):
+            rows = np.zeros_like(matrices[index])
+            mine = (3 * found[:, None] + np.arange(3)).ravel()
+            rows[mine] = matrices[index][mine]
+            parts[int(index)].append((rows, found))
+            fewer = fewer or len(found) < n
+    assert fewer == (kind == "hcp")
+    whole = _dynamical.complete(
+        counts, fractions, operations.rotations, operations.cartesian, operations.atoms, parts
+    )  # fmt: skip
+    np.testing.assert_allclose(whole, matrices, atol=1e-8 * np.abs(matrices).max())
+    if (
+        kind == "hcp"
+    ):  # the rows of one atom carried by the operations that keep it alone
+        keeping = (operations.atoms == np.arange(n)).all(axis=1)
+        with pytest.raises(ValueError, match="do not reach"):
+            _dynamical.complete(
+                counts, fractions, operations.rotations[keeping], operations.cartesian[keeping],
+                operations.atoms[keeping], parts,
+            )  # fmt: skip

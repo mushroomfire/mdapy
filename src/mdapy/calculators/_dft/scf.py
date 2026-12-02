@@ -89,15 +89,16 @@ def form_factors(cell, pseudos, miller, slopes=False):
 
 
 def phonon_operations(
-    sphere, positions, kinds, q, rotations, translations, reversals, cell
+    cutoff, grid, positions, kinds, q, rotations, translations, reversals, cell
 ):
     """What the response to displacements of wave vector q (fractions of the
     reciprocal vectors) takes of operations x -> R x + t of the crystal that
     keep q, or take it to -q and are joined with time reversal (reversals
     true), each to within a reciprocal lattice vector, PhononSymmetry of
-    dft/response/phonon.h. sphere(q) gives the Miller indices, something
-    else, and the places in the box of the grid of the components with |q +
-    G| in the cutoff of the density; positions (N, 3) are fractions of the rows of cell. Six
+    dft/response/phonon.h. The components kept are those with |q + G|^2 / 2
+    within cutoff (hartree), which the products of the bands of k and of k +
+    q fill, where the box of the grid holds them; positions (N, 3) are
+    fractions of the rows of cell. Six
     arrays: the places (n,) of the components kept (those alone at their
     place in the box), their Miller indices (n, 3), of each operation the
     place (n,) of the component each takes its value from (-1 outside the
@@ -106,8 +107,19 @@ def phonon_operations(
     of each atom, L the cells its source moves by."""
     q = np.asarray(q, dtype=float)
     rotations = np.asarray(rotations)
-    indices, _, places, _ = sphere(q)
-    indices, places = np.asarray(indices, dtype=np.int64), np.asarray(places)
+    grid = np.asarray(grid, dtype=np.int64)
+    reciprocal = 2 * math.pi * np.linalg.inv(np.asarray(cell, dtype=float)).T
+    # every Miller index within the largest wave vector of each direction;
+    # a shell at the cutoff itself is whole
+    reach = math.sqrt(2.0 * cutoff) * np.linalg.norm(np.asarray(cell), axis=1)
+    most = np.floor(reach / (2 * math.pi) + np.abs(q)).astype(np.int64) + 1
+    indices = np.stack(
+        np.meshgrid(*(np.arange(-m, m + 1) for m in most), indexing="ij"), axis=-1
+    ).reshape(-1, 3)
+    norms = np.linalg.norm((indices + q) @ reciprocal, axis=1)
+    indices = indices[0.5 * norms**2 <= cutoff * (1.0 + 1e-10)]
+    wrapped = np.mod(indices, grid)
+    places = (wrapped[:, 0] * grid[1] + wrapped[:, 1]) * grid[2] + wrapped[:, 2]
     # the components that share their place in the box with no other
     _, first, counts = np.unique(places, return_index=True, return_counts=True)
     alone = np.sort(first[counts == 1])
@@ -903,8 +915,8 @@ def run(
             int(phonon.get("history", 8)),
             [int(a) for a in phonon.get("atoms", ())],
             None if phonon.get("operations") is None else phonon_operations(
-                lambda k: _dft.sphere(chooser, [float(x) for x in k], density_cutoff, grid),
-                positions, kinds, wave, *phonon["operations"], cell,
+                max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
+                *phonon["operations"], cell,
             ),
             int(phonon.get("together", -1)),
         )  # fmt: skip

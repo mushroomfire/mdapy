@@ -6109,6 +6109,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relaxing the moments of a field that does not converge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-r2scan-meta-gga" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11414,6 +11425,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relaxing the moments of a field that does not converge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-r2scan-meta-gga" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11752,6 +11774,13 @@ an error that says what to install.</p>
 <td>λ, the strength of the constraint</td>
 </tr>
 <tr>
+<td><code>relax_moments</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>with <code>magmoms</code> of collinear spin, relax the moments of a field that does not converge (experimental, <a href="#relaxing-the-moments-of-a-field-that-does-not-converge">below</a>)</td>
+</tr>
+<tr>
 <td><code>basis_correction</code></td>
 <td>bool or float64</td>
 <td><code>False</code></td>
@@ -11813,7 +11842,7 @@ an error that says what to install.</p>
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin; noncollinear, <code>magnetization</code> a (3,) float64 vector), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>constrain_moments</code> <code>magnetic_moments</code> those of the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å, their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code> ((N,) float64 eV per Bohr magneton) and <code>constraint_steps</code> (<a href="#moments-held-by-a-constraint">below</a>), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
+<td>of the last computation: <code>iterations</code>, <code>restarted</code>, <code>fermi</code> (eV), <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with spin; noncollinear, <code>magnetization</code> a (3,) float64 vector), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin: the magnetization density, spin up minus spin down, integrated within a sphere of <code>moment_radius</code> around each atom, in the order of the atoms; noncollinear, (N, 3) float64 vectors) and <code>moment_radius</code> (Å, the radius used), <code>held_steps</code> (with spin, the first steps whose magnetization stayed that of <code>magmoms</code>) and <code>moments_lost</code> (with spin, whether the moments it started with are gone, <a href="#the-first-moments-and-the-magnetic-state">below</a>), with <code>constrain_moments</code> <code>magnetic_moments</code> those of the spheres of the constraint, <code>constraint_radii</code> ((N,) float64 Å, their outer radii), <code>constraint_energy</code> (eV), <code>constraint_fields</code> ((N,) float64 eV per Bohr magneton) and <code>constraint_steps</code> (<a href="#moments-held-by-a-constraint">below</a>), with <code>relax_moments</code> and a relaxation <code>moment_relaxation</code> (a dict of the largest field of each held field, eV per Bohr magneton, their strengths, eV per Bohr magneton², their steps and those of the free field), with <code>hirshfeld</code> <code>hirshfeld_charges</code> ((N,) float64 elementary charges) and with spin <code>hirshfeld_moments</code> ((N,) float64 Bohr magnetons), with <code>bader</code> <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, with <code>dipole_correction</code> <code>dipole</code> (e·Å, the dipole of the cell across the vacuum, the ions positive), <code>net_force</code> (eV/Å), <code>kpoints</code>, <code>grid</code>, <code>gpu_memory</code> (the <a href="#memory-of-the-gpu">memory of the GPU</a> in MiB), <code>provenance</code>, <code>calculation</code> (its number among the computations of the calculator) and <code>parameters</code> (every parameter it took, <a href="#the-log-and-the-parameters-of-each-computation">below</a>)</td>
 </tr>
 <tr>
 <td><code>log</code>, <code>start</code></td>
@@ -12590,6 +12619,54 @@ spin-orbit coupling that of a moment turned away from the easy axis:</p>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="p">(</span><span class="mf">2.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># its moment held along x</span>
 </code></pre></div>
+<h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Experimental</p>
+<p><code>relax_moments</code> is new: its rules and results may change.</p>
+</div>
+<p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
+energy hardly changes as the moments of some atoms turn or shrink, and the
+self-consistent field can wander among such arrangements without converging. With
+<code>relax_moments=True</code> a field of collinear spin that does not converge in <code>max_iterations</code>
+relaxes its moments instead of failing:</p>
+<ol>
+<li>the moment of each atom in its sphere, from the last density, becomes its target;</li>
+<li>a field with each moment held near its target by a penalty λ (M − t)², first
+   λ = 1 eV per Bohr magneton², converges readily, the soft arrangements held. It
+   minimizes the energy plus the penalty: a step downhill of length 1/(2λ), stable however
+   long, and its field μ<sub>I</sub> = 2λ (M<sub>I</sub> − t<sub>I</sub>) is minus the
+   derivative of the energy by the moment;</li>
+<li>its moments become the next targets and the held field runs again from its density.
+   λ halves after a held field that converges in half of <code>max_iterations</code>, so that the
+   steps along the soft arrangements grow, and doubles after one that does not, which runs
+   again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
+   hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
+   most 40 held fields;</li>
+<li>the free field runs from that density. Should it not converge although the held fields
+   reached 0.002 eV per Bohr magneton, the last held field is the result, with a warning: its
+   fields vanishing, it is a solution of the free equations, its energy that less the energy
+   of the constraint, its moments off the free ones by the field over the stiffness of each
+   (some 1e-3 Bohr magneton) and its energy by the square of that.</li>
+</ol>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
+</code></pre></div>
+<p>The state reached is a minimum of the energy near the moments where the field wandered,
+not necessarily the lowest: several first moments find the others.</p>
+<p>How it does: equiatomic CrCoNi of 27 atoms with the ultrasoft files of SSSP, expanded by 8
+and 12 %, where neither the defaults nor Quantum ESPRESSO (with its local-TF mixing too)
+converge. At 8 % from a ferrimagnetic start 12 held fields bring the largest field from 0.43
+to 0.0014 eV per Bohr magneton and the free field converges in 19 steps, at the energy of the
+last held field less its constraint to 1e-6 eV/atom; at 12 % the free field converges in 5
+steps. At 8 % from a ferromagnetic start the held fields reach 0.0013 eV per Bohr magneton
+but the free field still wanders within 7e-6 eV/atom of that state; the held field is then
+the result. Where both converge, at 8 % from the ferrimagnetic start, the held field less its
+constraint and the free field agree to 1e-6 eV/atom. Among cells of Cr, Co and Ni made by <code>generate_structures</code>,
+7 of the 8 cells whose field converged neither with the defaults nor with
+<code>preconditioner="ldos"</code> converge with it, after 6 to 16 held fields.</p>
 <h2 id="the-r2scan-meta-gga">The r2SCAN meta-GGA<a class="headerlink" href="#the-r2scan-meta-gga" title="Permanent link">&para;</a></h2>
 <p><code>functional="r2scan"</code> takes the meta-GGA r2SCAN of
 <a href="../../../reference/references/#furness2020">Furness et al. (2020)</a>, which besides the
@@ -12597,10 +12674,10 @@ density and its gradient depends on the kinetic energy density of the bands,
 τ = ½ Σ f |∇ψ|² of each spin. It describes the bonds of solids, their lattices and
 energies of formation, and magnets better than PBE, at a few times its cost:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 </code></pre></div>
 <p>The functional is libxc's <code>MGGA_X_R2SCAN</code> and <code>MGGA_C_R2SCAN</code>, written again for the GPU:
 the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
@@ -12625,13 +12702,13 @@ erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come mu
 experiment than those of PBE. It takes Γ alone, real bands, or a mesh of k-points, with
 spin or without:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># a large cell, at Γ</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># the whole mesh, 64 k-points</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># a large cell, at Γ</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># the whole mesh, 64 k-points</span>
 </code></pre></div>
 <p>The exact exchange of the occupied bands is built from the products of every pair of
 them on the grid of the density, compressed as
@@ -12662,18 +12739,18 @@ and a spin-down part and holds one electron, and the magnetization is a vector f
 that turns from point to point, as in the spirals, the triangular and the canted orders of
 frustrated magnets:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># three atoms of a triangular lattice, their moments at 120 degrees in the plane</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="p">)</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="c1"># three atoms of a triangular lattice, their moments at 120 degrees in the plane</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="p">)</span>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
 </code></pre></div>
 <p>A number among vectors in a mapping by element stands along z. Without spin-orbit coupling
 the energy does not depend on the direction of the magnetization as a whole, only on the
@@ -12710,14 +12787,14 @@ of gold and tungsten, and ties the direction of a magnetization to the crystal. 
 spinors, as for noncollinear spins, and the pseudopotentials are fully relativistic: each
 projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo's FR sets.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># no magnetization</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># magnetized along z; along x gives another energy</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># no magnetization</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># magnetized along z; along x gives another energy</span>
 </code></pre></div>
 <p>The projectors of l and j act through the states of total angular momentum j, as in
 Quantum ESPRESSO (<a href="../../../reference/references/#theurich2001">Theurich and Hill 2001</a>):

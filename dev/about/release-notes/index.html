@@ -11954,6 +11954,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(relax_moments=True)</code> (experimental): a field of collinear spin that does not
+  converge relaxes its moments by proximal steps, fields that hold each atom's moment near
+  that of the field before by a penalty whose strength adapts, until minus the derivative
+  of the energy by the moments vanishes, then runs free from there; should the free field
+  wander where the held fields reached 0.002 eV per Bohr magneton, the last held field is
+  the result, with a warning (<code>last["moment_relaxation"]</code>).</li>
 <li>HSE06 with symmetry: the fields of PBE and HSE06 on the irreducible k-points, the
   exact exchange summing over the whole mesh with the bands of each other wave vector the
   images of those of its irreducible one (rotated and moved by the fractional translation

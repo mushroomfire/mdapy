@@ -12169,6 +12169,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>the meta-GGA of Furness et al. (2020), <code>DFT(functional="r2scan")</code>: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f |∇ψ|² of each spin. See <a href="../../user-guide/potentials/dft/#the-r2scan-meta-gga">The r2SCAN meta-GGA</a></td>
 </tr>
 <tr>
+<td>relaxation of the moments</td>
+<td>of the DFT with spin, <code>relax_moments</code>: proximal steps, fields that hold each moment near that of the field before by a penalty whose strength adapts, until minus the derivative of the energy by the moments vanishes, for fields that wander among magnetic arrangements of nearly one energy. See <a href="../../user-guide/potentials/dft/">DFT</a></td>
+</tr>
+<tr>
 <td>reduced Hamiltonian</td>
 <td>the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; <code>ElectronicStructure.mesh_error</code> takes it. See <a href="../../user-guide/properties/electronic-structure/">Electronic structure</a></td>
 </tr>

@@ -771,7 +771,8 @@ relaxes its moments instead of failing:
 ```python
 dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, relax_moments=True)
 energy = dft.compute(alloy).energy
-dft.last["moment_relaxation"]  # the fields of the held fields, their steps, the free field's
+# the fields of the held fields, their steps and those of the free field
+relaxed = dft.last["moment_relaxation"]
 ```
 
 The state reached is a minimum of the energy near the moments where the field wandered,

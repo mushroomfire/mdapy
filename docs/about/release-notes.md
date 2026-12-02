@@ -5,8 +5,9 @@
 - `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
   converge relaxes its moments by proximal steps, fields that hold each atom's moment near
   that of the field before by a penalty whose strength adapts, until minus the derivative
-  of the energy by the moments vanishes, then runs free from there
-  (`last["moment_relaxation"]`).
+  of the energy by the moments vanishes, then runs free from there; should the free field
+  wander where the held fields reached 0.002 eV per Bohr magneton, the last held field is
+  the result, with a warning (`last["moment_relaxation"]`).
 - `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
   self-consistent field from its mesh of wave vectors, the band free energy at its
   potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of

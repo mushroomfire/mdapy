@@ -300,8 +300,12 @@ class DFT(Calculator):
         is made again, between 0.01 and 8; until the largest field is below
         0.002 eV per Bohr magneton (the held fields' tolerances a hundred
         times tighter below 0.05), in at most 40 held fields; then the free
-        field from that density. ``last["moment_relaxation"]`` holds their
-        fields, strengths and steps. Default False.
+        field from that density. Should it not converge where the held
+        fields reached 0.002, the last held field is the result, its energy
+        less that of the constraint, with a warning.
+        ``last["moment_relaxation"]`` holds their fields, strengths and
+        steps, those of the free field and which was returned (``"free"``
+        or ``"held"``). Default False.
     dipole_correction : int32 or str, optional
         For a slab, or a molecule, separated from its periodic images by
         vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
@@ -1415,7 +1419,7 @@ class DFT(Calculator):
         strengths = relaxation.Strengths(
             first, lowest, highest, quick=max(1, options["max_iterations"] // 2)
         )
-        fields_ev, steps, used, start, tight = [], [], [], r, False
+        fields_ev, steps, used, start, tight, reached = [], [], [], r, False, False
         for _ in range(_RELAX_STEPS):
             held = dict(
                 options, start_density=start["density"], start_becsum=start.get("becsum"),
@@ -1443,6 +1447,7 @@ class DFT(Calculator):
                 start, targets = last, np.asarray(last["constraint_moments"])
                 tight = tight or fields_ev[-1] < _RELAX_TIGHT
                 if tight and fields_ev[-1] < _RELAX_TOLERANCE:
+                    reached = True
                     break
             strengths.after(bool(last["converged"]), steps[-1])
         free = dict(options, start_density=start["density"], start_becsum=start.get("becsum"),
@@ -1461,7 +1466,25 @@ class DFT(Calculator):
             "strengths": np.array(used),
             "steps": np.array(steps, dtype=np.int32),
             "free_steps": len(r["energies"]),
+            "returned": "free",
         }
+        if not r["converged"] and reached:
+            # the free field wanders where the held one stands still: the held
+            # field, whose fields vanish, is a solution of the free equations;
+            # its energy less that of the constraint, its forces and stress
+            # within terms of the size of the fields
+            held = {k: v for k, v in start.items() if not k.startswith("constraint_")}
+            held["energy"] = float(start["energy"]) - float(start["constraint_energy"])
+            held["converged"] = True
+            record["returned"] = "held"
+            warnings.warn(
+                f"the free field after the relaxation of the moments did not converge in "
+                f"{len(r['energies'])} steps; the result is the last held field, whose largest "
+                f"field is {fields_ev[-1]:.1e} eV per Bohr magneton, its energy less that of "
+                "the constraint (last['moment_relaxation']['returned'] is 'held')",
+                stacklevel=3,
+            )
+            r = held
         return r, record
 
     def _mesh_error(self, ground: dict[str, Any], fold: int) -> dict[str, Any]:

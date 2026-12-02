@@ -770,7 +770,11 @@ relaxes its moments instead of failing:
    again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
    hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
    most 40 held fields;
-4. the free field runs from that density.
+4. the free field runs from that density. Should it not converge although the held fields
+   reached 0.002 eV per Bohr magneton, the last held field is the result, with a warning: its
+   fields vanishing, it is a solution of the free equations, its energy that less the energy
+   of the constraint, its moments off the free ones by the field over the stiffness of each
+   (some 1e-3 Bohr magneton) and its energy by the square of that.
 
 <!-- skip-test -->
 ```python
@@ -789,10 +793,11 @@ converge. At 8 % from a ferrimagnetic start 12 held fields bring the largest fie
 to 0.0014 eV per Bohr magneton and the free field converges in 19 steps, at the energy of the
 last held field less its constraint to 1e-6 eV/atom; at 12 % the free field converges in 5
 steps. At 8 % from a ferromagnetic start the held fields reach 0.0013 eV per Bohr magneton
-but the free field still wanders within 7e-6 eV/atom of that state, and the computation
-raises `CalculationFailed`. Among cells of Cr, Co and Ni made by `generate_structures`,
-several whose field converged neither with the defaults nor with `preconditioner="ldos"`
-converge with it, after 6 to 16 held fields.
+but the free field still wanders within 7e-6 eV/atom of that state; the held field is then
+the result. Where both converge, at 8 % from the ferrimagnetic start, the held field less its
+constraint and the free field agree to 1e-6 eV/atom. Among cells of Cr, Co and Ni made by `generate_structures`,
+7 of the 8 cells whose field converged neither with the defaults nor with
+`preconditioner="ldos"` converge with it, after 6 to 16 held fields.
 
 ## The r2SCAN meta-GGA
 

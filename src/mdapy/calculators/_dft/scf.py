@@ -304,11 +304,14 @@ def run(
     eigenvalues and occupations are then (2, K, bands) and the density (2, n1,
     n2, n3), up and down. With magmoms (N, 3), vectors, they are noncollinear:
     bands of spinors, each of one electron (twice as many by default), the
-    k-points without time reversal, no symmetry, norm-conserving
-    pseudopotentials only for now; the eigenvalues and occupations (K, bands),
-    the density (4, n1, n2, n3), n then the magnetization mx, my, mz, and
-    magnetization the vector of the cell. With PAW datasets, onecenter(data, becsum) gives E^1
-    and D (spins, pairs) of an atom of paw.onecenter data from its
+    k-points without time reversal (with symmetry, spin-orbit coupling
+    without magnetization keeps it), the symmetry that of the magnetic group,
+    norm-conserving pseudopotentials only for now; the eigenvalues and
+    occupations (K, bands), the density (4, n1, n2, n3), n then the
+    magnetization mx, my, mz, and magnetization the vector of the cell; with
+    symmetry, mesh holds the whole mesh (kpoints) and the index of the
+    irreducible k-point of each (star). With PAW datasets, onecenter(data,
+    becsum) gives E^1 and D (spins, pairs) of an atom of paw.onecenter data from its
     occupations; the result then holds onecenter (E^1) and becsum, the
     occupations of all atoms (spins, pairs). With atomic_start the first
     bands are those of the pseudo-orbitals of the free atoms in the first
@@ -374,8 +377,8 @@ def run(
     first_tolerance (and start_becsum with PAW), the bands at those k-points
     in the potential of that density. The result holds unconverged, the bands that Davidson left
     above their tolerance at each step, summed over the k-points. precision
-    "mixed": the first steps in single precision (complex bands, and the
-    real ones of gamma), then double precision to the end; the result holds single (1 for
+    "mixed": the first steps in single precision (complex bands, spinors
+    too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double
     precision (mixed_precision). kernels "mdapy": the kernels of MDAPY where
     it has its own (the FFTs, the dense linear algebra, the eigensolver and
@@ -415,7 +418,9 @@ def run(
     holds that of the constraint, the forces and the stress its terms as the
     spheres move with the atoms; the result then holds constraint_energy
     (hartree, of the last input density), constraint_moments and
-    constraint_fields (of the output density) and constraint_radii. With
+    constraint_fields (of the output density) and constraint_radii. Of
+    noncollinear spins the targets, multipliers, moments and fields are
+    vectors (N, 3), the fields added to the magnetic potential B. With
     functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
     whole mesh of kgrid and offset without symmetry (the exchange of each
     k-point with every other at k - k' + G), with spin or without: a field of
@@ -505,10 +510,8 @@ def run(
                 + " yet"
             )
     if spins == 4:
-        refused = {"symmetry": bool(symmetry), "hubbard": hubbard is not None,
-                   "constraint": constraint is not None, "adaptive_damping": adaptive_damping,
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "single precision": precision == "mixed", "gamma": bool(gamma)}  # fmt: skip
+        refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos), "gamma": bool(gamma)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "noncollinear spin takes none of "
@@ -535,7 +538,8 @@ def run(
         symmetry, gamma = False, False
     ops = None
     wanted = symmetries.available() if symmetry is None else bool(symmetry)
-    if wanted and basis_cell is None and spins != 4:
+    if wanted and basis_cell is None:
+        # of noncollinear moments the magnetic group
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
@@ -636,30 +640,37 @@ def run(
         )  # fmt: skip
     spheres = constraint_arguments = None
     if constraint is not None:
-        if spins != 2:
+        if spins == 1:
             raise ValueError("the constraint of the moments needs spin: give magmoms")
         targets = np.asarray(constraint["targets"], dtype=float)
+        # of noncollinear spins the vectors (N, 3)
+        each = (len(kinds), 3) if spins == 4 else (len(kinds),)
         radii = constraint.get("radii")
         if radii is None:
             radii = constraints.inner_radii(cell, positions, kinds)
         radii = np.asarray(radii, dtype=float)
         multipliers = constraint.get("multipliers")
         multipliers = (
-            np.zeros(len(kinds))
+            np.zeros(each)
             if multipliers is None
             else np.asarray(multipliers, dtype=float)
         )
         if (
-            targets.shape != (len(kinds),)
-            or multipliers.shape != (len(kinds),)
+            targets.shape != each
+            or multipliers.shape != each
             or radii.shape != (len(kinds),)
         ):
-            raise ValueError("a target, a multiplier and a radius for each atom")
+            raise ValueError(
+                "a target, a multiplier and a radius for each atom"
+                + (" (vectors of noncollinear spin)" if spins == 4 else "")
+            )
         spheres = constraints.spheres(
             cell, grid, positions, radii, constraint.get("shape", "smooth")
         )
+        # the GPU takes the vectors component after component, (3, N)
         constraint_arguments = (
-            spheres["offsets"], spheres["points"], spheres["weights"], targets, multipliers,
+            spheres["offsets"], spheres["points"], spheres["weights"],
+            np.ascontiguousarray(targets.T).reshape(-1), np.ascontiguousarray(multipliers.T).reshape(-1),
             float(constraint["strength"]),
         )  # fmt: skip
     e_ewald, f_ewald, s_ewald = _dft.ewald(
@@ -667,6 +678,7 @@ def run(
         np.ascontiguousarray(positions @ cell),
         np.ascontiguousarray(charges, dtype=float),
     )
+    mesh = None
     if kpoints is not None:
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
@@ -683,8 +695,14 @@ def run(
         kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
-        kpoints, weights = symmetries.irreducible(full, ops.rotations)
+        # magnetized spinors: k as tau R^T k, without time reversal
+        reversal = spins != 4 or not magnetized
+        kpoints, weights = symmetries.irreducible(full, ops.k_rotations(), reversal)
         kpoints, weights = np.ascontiguousarray(kpoints), np.ascontiguousarray(weights)
+        if spins == 4:  # the whole mesh, for what needs the bands of each k-point
+            owner = symmetries.stars(full, ops.k_rotations(), reversal)
+            mesh = {"kpoints": np.asarray(full, dtype=float),
+                    "star": np.searchsorted(np.unique(owner), owner)}  # fmt: skip
     at_gamma = len(kpoints) == 1 and not np.any(kpoints[0])
     if gamma is None:
         gamma = at_gamma and spins != 4
@@ -721,7 +739,7 @@ def run(
                 "start_becsum takes the occupations (spins, pairs) of PAW or DFT+U"
             )
         becsum = start_becsum
-    mixed = mixed_precision(precision) if spins != 4 else False  # spinors in double
+    mixed = mixed_precision(precision)
     if hold < 0 or hold_steps < 0:
         raise ValueError("hold and hold_steps must be 0 or more")
     holding = (
@@ -801,20 +819,38 @@ def run(
             if key in result:
                 result[key] = result[key][0]
         result["magnetization"] = result.pop("moment")
+        if mesh is not None:
+            result["mesh"] = mesh
     # the forces with those of the ions, less their mean: the net force of a
     # periodic cell is zero but for the grid
     if stress:
         result["strain_derivative"] = result["strain_derivative"] + s_ewald
     forces = result["forces"] + f_ewald
     if spheres is not None:
-        # the energy of the constraint as the spheres move with the atoms
-        m = result["density"][0] - result["density"][1]
-        fields = result["constraint_fields"]
-        forces = forces + constraints.forces(spheres, m, volume, fields)
-        if stress:
-            result["strain_derivative"] = result[
-                "strain_derivative"
-            ] + constraints.strain_derivative(spheres, m, volume, fields)
+        # the energy of the constraint as the spheres move with the atoms; of
+        # noncollinear spins that of each component of the vectors
+        if spins == 4:
+            for key in ("constraint_moments", "constraint_fields"):
+                result[key] = (
+                    np.asarray(result[key], dtype=float).reshape(3, -1).T.copy()
+                )
+            parts = [
+                (result["density"][1 + c], result["constraint_fields"][:, c])
+                for c in range(3)
+            ]
+        else:
+            parts = [
+                (
+                    result["density"][0] - result["density"][1],
+                    result["constraint_fields"],
+                )
+            ]
+        for m, fields in parts:
+            forces = forces + constraints.forces(spheres, m, volume, fields)
+            if stress:
+                result["strain_derivative"] = result[
+                    "strain_derivative"
+                ] + constraints.strain_derivative(spheres, m, volume, fields)
         result["constraint_radii"] = radii
     if dipole is not None:
         # the field of the dipole on the ions, and its energy as the strain

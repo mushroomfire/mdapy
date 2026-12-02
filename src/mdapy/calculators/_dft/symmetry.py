@@ -5,12 +5,17 @@
 
 """The symmetry of a crystal for the plane-wave DFT. An operation takes the
 fractional coordinates x to R x + t (R integer, rows of the cell as its
-vectors); it takes atom I to atom J of the same kind (and first moment). By
-them:
-  - the k-points of a mesh reduce to the irreducible ones, k equivalent to R^T
-    k and to -k, each weighted by the points it stands for;
+vectors); it takes atom I to atom J of the same kind (and first moment). With
+vectors of the moments (noncollinear spin) the operations are those of the
+magnetic group: C on Cartesian vectors takes the moment of I, an axial
+vector, to that of J, det(C) C m_I = tau m_J, tau -1 for an operation joined
+with time reversal. By them:
+  - the k-points of a mesh reduce to the irreducible ones, k equivalent to
+    tau R^T k (and to -k with time reversal), each weighted by the points it
+    stands for;
   - the density is the average of rho(R x + t), on the sphere rho(m') =
-    1/N sum rho(R^-T m') exp(2 pi i (R^-T m') . t);
+    1/N sum rho(R^-T m') exp(2 pi i (R^-T m') . t), the magnetization of
+    noncollinear spin the average of tau det(C) C^T m(R x + t);
   - the occupations of the projectors of atom J are the average of M B_I M^T,
     M the rotation of the real harmonics, Y(C^-1 v) = M^T Y(v) with C the
     operation on Cartesian vectors;
@@ -38,15 +43,36 @@ class Symmetry:
         (K, 3, 3) float64 C on Cartesian vectors.
     atoms : numpy.ndarray
         (K, N) int32 the atom J that each operation takes atom I to.
+    reversals : numpy.ndarray
+        (K,) float64 tau, -1 for an operation joined with time reversal (of
+        the magnetic group of noncollinear moments), else 1.
     """
 
     rotations: np.ndarray
     translations: np.ndarray
     cartesian: np.ndarray
     atoms: np.ndarray
+    reversals: np.ndarray | None = None
+
+    def __post_init__(self):
+        if self.reversals is None:
+            object.__setattr__(self, "reversals", np.ones(len(self.rotations)))
 
     def __len__(self) -> int:
         return len(self.rotations)
+
+    def k_rotations(self) -> np.ndarray:
+        """(K, 3, 3) int32 tau R, whose transposes take a k-point to one of
+        the same energies."""
+        return (self.rotations * self.reversals[:, None, None]).astype(np.int32)
+
+    def axial(self) -> np.ndarray:
+        """(K, 3, 3) float64 tau det(C) C^T, the inverse of the operation on
+        an axial vector such as the magnetization."""
+        det = np.linalg.det(self.cartesian)
+        return (self.reversals * np.sign(det))[:, None, None] * np.transpose(
+            self.cartesian, (0, 2, 1)
+        )
 
 
 def available() -> bool:
@@ -79,12 +105,17 @@ def operations(
 ) -> Symmetry:
     """The operations of a cell of rows cell (bohr) with atoms of kinds at
     fractions, those of first moments magmoms keeping them; tolerance in bohr,
-    as spglib's symprec."""
+    as spglib's symprec. Moments (N, 3), Cartesian vectors, give the magnetic
+    group: the operations of the crystal that take each moment to that of its
+    image, or to its opposite joined with time reversal."""
     import spglib
 
     cell = np.asarray(cell, dtype=float)
     fractions = np.asarray(fractions, dtype=float)
     labels = np.asarray(kinds, dtype=np.int64)
+    vectors = None
+    if magmoms is not None and np.ndim(magmoms) == 2:
+        vectors, magmoms = np.asarray(magmoms, dtype=float), None
     if magmoms is not None:
         pairs = [(int(k), round(float(m), 8)) for k, m in zip(labels, magmoms)]
         index = {p: i for i, p in enumerate(dict.fromkeys(pairs))}
@@ -113,7 +144,29 @@ def operations(
             raise ValueError("an operation of spglib takes an atom to none")
         if not (labels[atoms[k]] == labels).all():
             raise ValueError("an operation of spglib takes an atom to another kind")
-    return Symmetry(rotations, translations, cartesian, atoms)
+    if vectors is None:
+        return Symmetry(rotations, translations, cartesian, atoms)
+    return _magnetic(Symmetry(rotations, translations, cartesian, atoms), vectors)
+
+
+def _magnetic(crystal: Symmetry, vectors: np.ndarray) -> Symmetry:
+    """The operations of crystal that keep the moments vectors (N, 3), axial:
+    det(C) C m_I = tau m_J for every atom I and its image J, tau 1, else -1
+    with time reversal; the others dropped."""
+    scale = max(1.0, float(np.abs(vectors).max()))
+    keep, reversals = [], []
+    for k, (c, atoms) in enumerate(zip(crystal.cartesian, crystal.atoms)):
+        image = np.sign(np.linalg.det(c)) * vectors @ c.T
+        for tau in (1.0, -1.0):
+            if np.abs(image - tau * vectors[atoms]).max() < 1e-6 * scale:
+                keep.append(k)
+                reversals.append(tau)
+                break
+    keep = np.asarray(keep, dtype=np.int64)
+    return Symmetry(
+        crystal.rotations[keep], crystal.translations[keep],
+        crystal.cartesian[keep], crystal.atoms[keep], np.asarray(reversals),
+    )  # fmt: skip
 
 
 def identity(atoms: int) -> Symmetry:
@@ -125,12 +178,13 @@ def identity(atoms: int) -> Symmetry:
 
 
 def irreducible(
-    kpoints: np.ndarray, rotations: np.ndarray
+    kpoints: np.ndarray, rotations: np.ndarray, reversal: bool = True
 ) -> tuple[np.ndarray, np.ndarray]:
     """The irreducible k-points (fractions of the reciprocal vectors) of a
     full mesh kpoints (K, 3), each the first of its star under R^T and -1
-    met in the mesh, and their weights adding up to one."""
-    owner = stars(kpoints, rotations)
+    (R^T alone without reversal) met in the mesh, and their weights adding
+    up to one."""
+    owner = stars(kpoints, rotations, reversal)
     first = np.unique(owner)
     weights = np.array([(owner == i).sum() for i in first], dtype=float)
     return np.asarray(kpoints, dtype=float)[first], weights / weights.sum()
@@ -220,8 +274,9 @@ def tensor(symmetry: Symmetry, s: np.ndarray) -> np.ndarray:
 
 def payload(symmetry: Symmetry, lmax: int = 3) -> dict:
     """The operations for the GPU: rotations (K, 9) and their inverse
-    transposes R^-T (K, 9) as integers, translations (K, 3), atoms (K, N)
-    and the matrices of the harmonics (K, l, (2l+1)^2) flat."""
+    transposes R^-T (K, 9) as integers, translations (K, 3), atoms (K, N),
+    the matrices of the harmonics (K, l, (2l+1)^2) flat and those of the
+    magnetization, tau det(C) C^T (K, 9)."""
     inverse_t = np.array(
         [np.round(np.linalg.inv(r).T).astype(np.int32) for r in symmetry.rotations]
     )
@@ -233,5 +288,6 @@ def payload(symmetry: Symmetry, lmax: int = 3) -> dict:
         "translations": np.ascontiguousarray(symmetry.translations),
         "atoms": np.ascontiguousarray(symmetry.atoms),
         "harmonics": np.ascontiguousarray(flat),
+        "axial": np.ascontiguousarray(symmetry.axial().reshape(-1, 9)),
         "lmax": lmax,
     }

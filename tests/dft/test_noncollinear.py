@@ -174,9 +174,11 @@ def test_the_calculator_with_vectors():
     # a number among vectors is along z; one vector per atom
     DFT(600.0, **options, magmoms=[moment]).compute(iron)
     with pytest.raises(
-        InvalidParameter, match="noncollinear magmoms take none of hirshfeld"
+        InvalidParameter, match="noncollinear magmoms take none of hubbard"
     ):
-        DFT(600.0, **options, magmoms={"Fe": moment}, hirshfeld=True).compute(iron)
+        DFT(
+            600.0, **options, magmoms={"Fe": moment}, hubbard={"Fe": ("3D", 2.0)}
+        ).compute(iron)
     with pytest.raises(InvalidParameter, match="a number or a 3-vector"):
         DFT(600.0, **options, magmoms={"Fe": (1.0, 2.0)}).compute(iron)
 
@@ -184,9 +186,11 @@ def test_the_calculator_with_vectors():
 def test_what_noncollinear_spin_refuses():
     pp = read_upf(espresso.pseudo("Fe_std.upf"))
     cell, x = iron_pair()
-    with pytest.raises(ValueError, match="noncollinear spin takes none of symmetry"):
+    with pytest.raises(
+        ValueError, match="noncollinear spin takes none of adaptive_damping"
+    ):
         scf.run(cell, x, [0, 0], [pp], 15.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02,
-                magmoms=[[0.0, 0.0, 2.0], [0.0, 2.0, 0.0]], symmetry=True)  # fmt: skip
+                magmoms=[[0.0, 0.0, 2.0], [0.0, 2.0, 0.0]], adaptive_damping=True)  # fmt: skip
     # no axis of the sign of |m| without moments
     assert scf._parallel_axis(4, np.zeros((2, 3))) is None
 

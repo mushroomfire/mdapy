@@ -258,6 +258,88 @@ def test_the_payload_of_the_gpu():
     assert all(a.flags.c_contiguous for a in data.values() if isinstance(a, np.ndarray))
 
 
+def hcp(a, c):
+    return (
+        np.array([[a, 0, 0], [-a / 2, a * np.sqrt(3) / 2, 0], [0, 0, c]], dtype=float)
+        / BOHR
+    )
+
+
+MAGNETIC = {
+    "bcc Fe along z": (2.83 / BOHR * np.eye(3), [[0, 0, 0], [0.5, 0.5, 0.5]], [[0, 0, 2.2]] * 2),
+    "bcc Fe along xy": (2.83 / BOHR * np.eye(3), [[0, 0, 0], [0.5, 0.5, 0.5]], [[1.5, 1.5, 0]] * 2),
+    "bcc Fe along xyz": (2.83 / BOHR * np.eye(3), [[0, 0, 0], [0.5, 0.5, 0.5]], [[1.2, 1.2, 1.2]] * 2),
+    "bcc Fe tilted": (2.83 / BOHR * np.eye(3), [[0, 0, 0], [0.5, 0.5, 0.5]], [[0.6, 1.2, 1.8]] * 2),
+    "bcc Fe antiferromagnetic": (2.83 / BOHR * np.eye(3), [[0, 0, 0], [0.5, 0.5, 0.5]],
+                                 [[0, 0, 2.2], [0, 0, -2.2]]),
+    "hcp Co along z": (hcp(2.5, 4.05), [[1 / 3, 2 / 3, 0.25], [2 / 3, 1 / 3, 0.75]], [[0, 0, 1.6]] * 2),
+    "hcp Co along x": (hcp(2.5, 4.05), [[1 / 3, 2 / 3, 0.25], [2 / 3, 1 / 3, 0.75]], [[1.6, 0, 0]] * 2),
+    "fcc 3Q": (3.52 / BOHR * np.eye(3), [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]],
+               [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]]),
+}  # fmt: skip
+
+
+def as_set(rotations, translations, reversals):
+    return {
+        (tuple(np.asarray(r).ravel()), tuple(np.round(np.asarray(t) % 1.0, 6) % 1.0), int(tau))
+        for r, t, tau in zip(rotations, translations, reversals)
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("name", list(MAGNETIC))
+def test_magnetic_operations_against_spglib(name):
+    """Moments as vectors: the operations of the crystal that keep them, some
+    joined with time reversal, are spglib's magnetic group."""
+    cell, positions, moments = MAGNETIC[name]
+    kinds = [0] * len(positions)
+    moments = np.asarray(moments, dtype=float)
+    ops = symmetry.operations(cell, positions, kinds, moments)
+    found = spglib.get_magnetic_symmetry(
+        (cell, positions, kinds, moments), symprec=1e-5
+    )
+    reversals = np.where(found["time_reversals"], -1.0, 1.0)
+    assert as_set(ops.rotations, ops.translations, ops.reversals) == as_set(
+        found["rotations"], found["translations"], reversals
+    )
+    # each takes the moment of an atom to that of its image, reversed with time
+    for c, atoms, tau in zip(ops.cartesian, ops.atoms, ops.reversals):
+        image = np.sign(np.linalg.det(c)) * moments @ c.T
+        np.testing.assert_allclose(image, tau * moments[atoms], atol=1e-10)
+    # the matrices of the magnetization invert the operation on axial vectors
+    for a, c, tau in zip(ops.axial(), ops.cartesian, ops.reversals):
+        np.testing.assert_allclose(
+            a @ (tau * np.linalg.det(c) * c), np.eye(3), atol=1e-12
+        )
+    payload = symmetry.payload(ops)
+    np.testing.assert_array_equal(payload["axial"], ops.axial().reshape(-1, 9))
+
+
+def test_magnetic_kpoints():
+    """Iron magnetized along z: k equivalent to tau R^T k alone, no time
+    reversal; without moments every operation and -k; the identity alone
+    keeps tau 1."""
+    cell, positions, moments = MAGNETIC["bcc Fe along z"]
+    ops = symmetry.operations(cell, positions, [0, 0], np.asarray(moments, dtype=float))
+    assert len(ops) == 32 and (ops.reversals < 0).sum() == 16
+    np.testing.assert_array_equal(
+        ops.k_rotations(), ops.rotations * ops.reversals[:, None, None]
+    )
+    mesh = np.stack(np.meshgrid(*[np.arange(8) / 8] * 3, indexing="ij"), -1).reshape(
+        -1, 3
+    )
+    k, w = symmetry.irreducible(mesh, ops.k_rotations(), reversal=False)
+    plain, _ = symmetry.irreducible(
+        mesh, symmetry.operations(cell, positions, [0, 0]).rotations
+    )
+    assert len(k) == 75 and len(plain) == 35 and w.sum() == pytest.approx(1.0)
+    # the stars: a k-point and every tau R^T k have the same first
+    owner = symmetry.stars(mesh, ops.k_rotations(), reversal=False)
+    np.testing.assert_array_equal(np.unique(owner), np.sort(np.unique(owner)))
+    zero = symmetry.operations(cell, positions, [0, 0], np.zeros((2, 3)))
+    assert len(zero) == 96 and (zero.reversals == 1).all()
+    np.testing.assert_array_equal(symmetry.identity(2).reversals, [1.0])
+
+
 def ultrasoft_or_nc(name):
     return (
         dataset(name.split()[0])

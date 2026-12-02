@@ -974,7 +974,7 @@ NB_MODULE(_dft, m) {
         nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10);
 
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
-    // psi (bands, plane waves): eigenvalues, eigenvectors (bands, plane waves),
+    // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
     // by the solver of single precision
     m.def(
@@ -983,7 +983,7 @@ NB_MODULE(_dft, m) {
            int max_iterations, int largest_basis, bool single) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
-            if (n != h.plane_waves()) throw std::invalid_argument("psi is (bands, plane waves)");
+            if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a;
             a.upload(as_device(psi.data()), psi.size());
             std::vector<double> e;
@@ -1231,6 +1231,16 @@ NB_MODULE(_dft, m) {
                     in.symmetry.translations.push_back(Vec3{t.data()[3 * k], t.data()[3 * k + 1], t.data()[3 * k + 2]});
                     in.symmetry.atoms.emplace_back(at.data() + k * at.shape(1), at.data() + (k + 1) * at.shape(1));
                     in.symmetry.harmonics.emplace_back(hm.data() + k * hm.shape(1), hm.data() + (k + 1) * hm.shape(1));
+                }
+                if (d.contains("axial")) {  // tau det(C) C^T (K, 9), of the magnetization
+                    auto ax = nb::cast<Rows>(d["axial"]);
+                    if (ax.shape(0) != ops || ax.shape(1) != 9) throw std::invalid_argument("the magnetization of each operation");
+                    for (std::size_t k = 0; k < ops; ++k) {
+                        std::array<double, 9> inverse{};
+                        for (int j = 0; j < 9; ++j)
+                            inverse[static_cast<std::size_t>(j)] = ax.data()[9 * k + static_cast<std::size_t>(j)];
+                        in.symmetry.axial.push_back(inverse);
+                    }
                 }
             }
             if (!hubbard.is_none()) {

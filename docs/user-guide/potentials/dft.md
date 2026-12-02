@@ -85,15 +85,15 @@ an error that says what to install.
 | `kerker` | float64 | 1.5 | 1/Å | the wave vector of Kerker's preconditioner of the mixing, 0 for none |
 | `preconditioner` | str | `"kerker"` | `"kerker"`, `"ldos"` | of the mixing of the total density: `"ldos"` from the local density of states at the Fermi level of each step ([Herbst and Levitt 2021](../../reference/references.md#herbst2021)), which screens the metal and not the vacuum or the insulator of a cell: slabs, surfaces, and magnetic alloys whose moments Kerker's lets wander or fall |
 | `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons |
-| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; by default when spglib is installed |
+| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; by default when spglib is installed |
 | `seed` | int32 | 0 | | seed of the random first bands |
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
-| `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment, as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
-| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom, as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
-| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"` ([below](#moments-held-by-a-constraint)) |
+| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([below](#moments-held-by-a-constraint)) |
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge (experimental, [below](#relaxing-the-moments-of-a-field-that-does-not-converge)) |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([below](#the-pulay-stress)) |
@@ -747,6 +747,21 @@ they move with the atoms and strain with the cell. Along a relaxation or molecul
 dynamics give `moment_radius`: the default radius follows the shortest distance, and
 the forces do not count its change.
 
+Of [noncollinear spins](#noncollinear-magnetism) and
+[spin-orbit coupling](#spin-orbit-coupling) the moments are vectors, each held at its
+vector in `magmoms` (a number stands along z): **M**<sub>I</sub> the sphere's integral of
+the magnetization **m**, the field **μ**<sub>I</sub> a vector added to the magnetic
+potential **B**, and `last["magnetic_moments"]` and `last["constraint_fields"]` (N, 3).
+A moment held in size and direction gives the energy of a canted or tilted state, or with
+spin-orbit coupling that of a moment turned away from the easy axis:
+
+<!-- skip-test -->
+```python
+dft = DFT(800.0, kpoints=(12, 12, 12), spin_orbit=True, pseudopotentials="pd-fr",
+          magmoms={"Fe": (2.2, 0.0, 0.0)}, constrain_moments=True)  # fmt: skip
+dft.compute(iron)  # its moment held along x
+```
+
 ## Relaxing the moments of a field that does not converge
 
 !!! warning "Experimental"
@@ -905,12 +920,25 @@ local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does; with PBE, |**m*
 sign of **m** along the first moments when they all start parallel (Quantum ESPRESSO's
 `lsign`), so that a magnetization that changes sign keeps the collinear energy. The first
 bands start up and down along that direction (along z otherwise), the first moments are held
-as for collinear spins, and the k-points are those of the whole mesh: time reversal turns
-the moments over. A state the field reaches only by turning moments, as two moments started
-at an angle that is not a stationary one, converges slowly: the angle relaxes over the steps.
+as for collinear spins. A state the field reaches only by turning moments, as two moments
+started at an angle that is not a stationary one, converges slowly: the angle relaxes over
+the steps.
 
-For now, noncollinear spins take norm-conserving pseudopotentials only, no symmetry, double
-precision, and none of DFT+U, `constrain_moments`, `hirshfeld`, `bader` or `start`. The
+The symmetry is that of the magnetic group, as in Quantum ESPRESSO: the operations of the
+crystal that take the moment of each atom, an axial vector, to that of the atom it moves to,
+and those that reverse it, joined with time reversal. The k-points are the irreducible ones
+of those operations, without time reversal by itself, which turns the moments over; the
+magnetization is made symmetric as an axial vector. Iron in its cubic cell of two atoms,
+magnetized along z, keeps 16 of the 48 rotations of the crystal and 16 more joined with time
+reversal, each with and without the translation to the body centre: 75 of the 512 k-points
+of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the group: a state the
+field would reach only by breaking it stays out of reach, as with collinear spins;
+`symmetry=False` lets the moments turn freely.
+
+For now, noncollinear spins take norm-conserving pseudopotentials only, and not DFT+U;
+`precision="mixed"` solves their first steps in single precision as it does collinear
+bands. `hirshfeld` and `bader` give magnetized spinors vector moments, (N, 3), and `start`
+takes their density of four functions. The
 [electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
 coupling, as it takes collinear spins.
 
@@ -938,7 +966,8 @@ The projectors of l and j act through the states of total angular momentum j, as
 Quantum ESPRESSO ([Theurich and Hill 2001](../../reference/references.md#theurich2001)):
 D_ij of the file times the projector on those states, on both spins at once. Without
 `magmoms` the magnetization is held at zero, the charge density alone, as Quantum ESPRESSO's
-`domag = .false.`: a nonmagnetic crystal, its levels in Kramers pairs. With them, numbers
+`domag = .false.`: a nonmagnetic crystal, its levels in Kramers pairs, whose k-points
+reduce by every operation of the crystal and by time reversal. With them, numbers
 along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
 direction now changes the energy: the difference between two directions is the energy of
 magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
@@ -1012,7 +1041,12 @@ the spheres out of the forces. In two atoms of bcc iron held at 1.3 and 3.1 Bohr
 where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the derivative
 by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
 1e-7 hartree. With `"exact"`, the derivative of the energy by the value of a moment agrees
-with −μ to 2e-5 eV per Bohr magneton.
+with −μ to 2e-5 eV per Bohr magneton. Of noncollinear spins, against `pw.x` with `noncolin`
+and the same constraint: bcc iron held at 1.5 Bohr magnetons along a direction of no
+symmetry agrees in the energy of the constraint to 1e-8 hartree, in the energy without it
+to 2e-8 hartree and in the magnetization of the cell to 1e-6 Bohr magneton; two atoms of
+iron off their sites held at moments in two directions have forces and a derivative by the
+strain that agree with differences of the energy to 2e-7 hartree/bohr and 2e-7 hartree.
 
 With noncollinear spin, against `pw.x` with `noncolin`: iron tilted 40 degrees from z
 agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr

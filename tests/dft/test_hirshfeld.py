@@ -108,6 +108,36 @@ def test_the_sums_are_the_integrals_on_the_grid():
     assert charges[0] < 0 < charges[1]
 
 
+def test_the_vector_moments_of_spinors():
+    """Of the density of spinors (n, mx, my, mz) the charges of n and a
+    vector moment of each atom, each component its share as a collinear
+    magnetization; none of spinors without magnetization."""
+    miller = sphere()
+    atom_f = form_factors(miller)
+    atoms = atom_grids(miller, atom_f, FRACTIONS)
+    pro = sum(atoms)
+    volume = abs(np.linalg.det(CELL))
+    n = pro + 0.3 * atoms[0] - 0.2 * atoms[1]
+    m = [0.4 * atoms[0] - 0.1 * atoms[2], 0.2 * atoms[1], -0.3 * atoms[2] + 0.05 * pro]
+    charges, moments = hirshfeld.partition(
+        np.stack([n, *m]), miller, atom_f, FRACTIONS, KINDS, VALENCE, volume
+    )
+    assert moments.shape == (3, 3)
+    inside = pro > hirshfeld.FLOOR
+    for c in range(3):
+        brute = [volume * np.mean(np.where(inside, a * m[c] / np.where(inside, pro, 1), 0)) for a in atoms]  # fmt: skip
+        np.testing.assert_allclose(moments[:, c], brute, rtol=0, atol=1e-10)
+    scalar, _ = hirshfeld.partition(
+        n, miller, atom_f, FRACTIONS, KINDS, VALENCE, volume
+    )
+    np.testing.assert_allclose(charges, scalar, rtol=0, atol=1e-12)
+    zero = np.stack([n, 0 * n, 0 * n, 0 * n])
+    _, none = hirshfeld.partition(
+        zero, miller, atom_f, FRACTIONS, KINDS, VALENCE, volume
+    )
+    assert none is None
+
+
 def test_moving_and_renumbering_change_nothing():
     miller = sphere()
     atom_f = form_factors(miller)

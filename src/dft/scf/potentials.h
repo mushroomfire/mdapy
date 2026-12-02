@@ -76,7 +76,10 @@ public:
     // adds +-mu_I w to the potentials of spin up and down, mu_I = multipliers_I
     // + 2 strength (M_I - targets_I), and the energy sum_I multipliers_I (M_I -
     // targets_I) + strength (M_I - targets_I)^2. With spin only; no atoms for
-    // none (the default).
+    // none (the default). Three targets and multipliers an atom, component
+    // after component ((3, N)), constrain the vector moments of noncollinear
+    // spin in compute_noncollinear, M_I of mx, my and mz, the fields mu_I
+    // added to B; the moments and fields of PotentialEnergies then (3, N).
     void set_constraint(const std::vector<std::int64_t>& offsets, const std::vector<std::int64_t>& points,
                         const std::vector<double>& weights, const std::vector<double>& targets,
                         const std::vector<double>& multipliers, double strength);
@@ -170,6 +173,7 @@ private:
     DeviceArray<double> sphere_weights_, moments_, fields_;
     std::vector<double> targets_, multipliers_;
     double strength_ = 0.0;
+    int constraint_components_ = 1;  // 3: the vectors of noncollinear spin
 };
 
 }  // namespace mdapy::dft

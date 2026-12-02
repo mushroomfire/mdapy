@@ -8,6 +8,43 @@
   of the energy by the moments vanishes, then runs free from there; should the free field
   wander where the held fields reached 0.002 eV per Bohr magneton, the last held field is
   the result, with a warning (`last["moment_relaxation"]`).
+- `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
+  spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
+  as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of
+  their density, also of spin-orbit coupling without magnetization. Iron with moments
+  tilted together has the charges of the collinear field to 1e-6 and its moments along the
+  direction to 1e-5; noncollinear iron and gold with spin-orbit coupling started from
+  their ground states reach their energies to 1e-10 eV in a third of the steps.
+- `DFT(precision="mixed")` of noncollinear spins and spin-orbit coupling: their first
+  steps in single precision too, the local potential of V and **B** on both components and
+  the spin-orbit blocks of the projectors rounded as for collinear bands. The solver of
+  single precision on spinors, with spin-orbit coupling and without, finds the eigenvalues
+  of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
+  iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
+  hartree/bohr and the strain derivative to 6e-7.
+- `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
+  are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
+  vector added to the magnetic potential; `last["magnetic_moments"]` and
+  `last["constraint_fields"]` then (N, 3). Against `pw.x` with `noncolin` and
+  `constrained_magnetization = "atomic"`: iron held at 1.5 Bohr magnetons along a tilted
+  direction, the energy of the constraint to 1e-8 hartree, the energy without it to 2e-8
+  and the magnetization to 1e-6; the forces and the strain derivative of two atoms held in
+  two directions against differences of the energy to 2e-7; `"exact"` reaches vector
+  targets, also of spin-orbit coupling, to 1e-4 Bohr magneton.
+- Noncollinear spin and spin-orbit coupling with symmetry: the operations of the magnetic
+  group, those of the crystal that take the moment of each atom, an axial vector, to that
+  of the atom it moves to, or reverse it together with time, as Quantum ESPRESSO keeps
+  them. The k-points reduce to the irreducible ones of those operations (and of time
+  reversal for spin-orbit coupling without magnetization) and the magnetization is made
+  symmetric as an axial vector; `symmetry` is on by default for them as for collinear
+  spins. The operations are those of spglib's magnetic group (iron, cobalt, an
+  antiferromagnet and a 3Q state). Against the whole mesh without symmetry: tetragonal
+  iron with spin-orbit coupling magnetized along z, x and [110] (13 and 18 of 64
+  k-points) and gold (8 of 64) to 1e-13 hartree in the energy, the magnetization and the
+  strain derivative; a breathing triangle of chromium at 120° (6 of 18) to 2e-13 hartree
+  and its forces to 6e-9 hartree/bohr, its moments held at 120° where the field without
+  symmetry stops 5e-5° off; the densities of states and populations of the electronic
+  structure to 4e-8.
 - `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
   self-consistent field from its mesh of wave vectors, the band free energy at its
   potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of

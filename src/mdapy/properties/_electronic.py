@@ -1144,9 +1144,12 @@ class ElectronicStructure:
             if operations is None:
                 known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
                 continue
-            # the operations that keep q: the displacements of the atoms they
-            # do not relate, on the wave vectors of the electrons they do not
-            group, reversals = _dynamical.small_group(q, counts, rotations)
+            # the operations that keep q, and the grid of the density: the
+            # displacements of the atoms they do not relate, on the wave
+            # vectors of the electrons they do not
+            group, reversals = _dynamical.small_group(
+                q, counts, rotations, operations.translations, fixed["grid"]
+            )
             known[int(index)] = [
                 (
                     self.__calculator._dynamical(

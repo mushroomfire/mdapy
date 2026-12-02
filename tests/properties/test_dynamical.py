@@ -167,6 +167,18 @@ def test_the_operations_that_keep_a_wave_vector():
     # a general wave vector: the identity, and inversion with time reversal
     group, reversals = _dynamical.small_group(np.array([0.1, 0.27, -0.4]), mesh, rotations)  # fmt: skip
     assert len(group) == 2 and reversals.tolist() == [False, True]
+    # a grid of the density that all keep, and one that few do
+    translations = _symmetry(cell, True).translations
+    group, _ = _dynamical.small_group(np.zeros(3), mesh, rotations, translations, (20, 20, 20))  # fmt: skip
+    assert len(group) == 96
+    group, _ = _dynamical.small_group(np.zeros(3), mesh, rotations, translations, (20, 24, 30))  # fmt: skip
+    assert 0 < len(group) < 96
+    # diamond: half its operations move the crystal by a quarter of each vector
+    diamond = _symmetry(
+        primitive_cell(build_crystal("diamond", 3.6, elements="Cu")), True
+    )
+    assert len(_dynamical.small_group(np.zeros(3), mesh, diamond.rotations, diamond.translations, (20, 20, 20))[0]) == 96  # fmt: skip
+    assert len(_dynamical.small_group(np.zeros(3), mesh, diamond.rotations, diamond.translations, (18, 18, 18))[0]) == 48  # fmt: skip
     # a mesh that few operations keep
     group, _ = _dynamical.small_group(np.zeros(3), np.array([4, 2, 3]), rotations)
     assert 0 < len(group) < 96

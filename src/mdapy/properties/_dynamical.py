@@ -91,7 +91,11 @@ def irreducible(counts: np.ndarray, rotations: np.ndarray) -> np.ndarray:
 
 
 def small_group(
-    q: np.ndarray, mesh: np.ndarray, rotations: np.ndarray
+    q: np.ndarray,
+    mesh: np.ndarray,
+    rotations: np.ndarray,
+    translations: np.ndarray | None = None,
+    grid: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The operations of a crystal that keep a wave vector and a mesh: those
     that take the wave vector to itself, and those that take it to its
@@ -106,8 +110,14 @@ def small_group(
         (3,) int64 wave vectors of a mesh through Γ along each reciprocal
         lattice vector, which the operations must take to itself.
     rotations : numpy.ndarray
-        (K, 3, 3) int32 the rotations of the operations on fractional
-        coordinates, a group.
+        (K, 3, 3) int32 the rotations R of the operations x -> R x + t on
+        fractional coordinates, a group.
+    translations : numpy.ndarray, optional
+        (K, 3) float64 their translations t, with ``grid``.
+    grid : numpy.ndarray, optional
+        (3,) int64 the points of a grid along each vector of the cell, which
+        the operations must take to itself too, as those of a density on it
+        do. Default none.
 
     Returns
     -------
@@ -125,6 +135,14 @@ def small_group(
         steps = turn * mesh[:, None] / mesh[None, :]
         if np.abs(steps - np.rint(steps)).max() > 1e-8:
             continue
+        if grid is not None:
+            points = np.asarray(grid, dtype=float)
+            moved = np.concatenate([
+                (r * points[:, None] / points[None, :]).ravel(),
+                np.asarray(translations, dtype=float)[k] * points,
+            ])  # fmt: skip
+            if np.abs(moved - np.rint(moved)).max() > 1e-6:
+                continue
         image = turn @ q
         for sign in (1.0, -1.0):
             apart = image - sign * q

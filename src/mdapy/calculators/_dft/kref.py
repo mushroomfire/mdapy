@@ -54,17 +54,25 @@ def hamiltonian(
     functional,
     k_max,
     kernels="mdapy",
+    spin=0,
 ):
     """The Hamiltonian of a fixed sphere of radius sqrt(2 cutoff) + k_max in the
-    potential V_loc + V_H + V_xc of a density without spin (n1, n2, n3) on the
-    grid of the bands, at Gamma."""
+    potential V_loc + V_H + V_xc of a density on the grid of the bands, at
+    Gamma: without spin (n1, n2, n3), or with collinear spins (2, n1, n2, n3),
+    the potential of spin (0 up, 1 down)."""
     if any(pp.ultrasoft for pp in pseudos):
         raise ValueError(
             "the reduced Hamiltonian takes norm-conserving pseudopotentials for now"
         )
     density = np.asarray(density, dtype=float)
-    if density.shape != tuple(grid):
-        raise ValueError("a density without spin on the grid of the bands")
+    if density.shape == tuple(grid):
+        density = density[None]
+    if density.shape[1:] != tuple(grid) or len(density) not in (1, 2):
+        raise ValueError(
+            "a density (n1, n2, n3) or (2, n1, n2, n3) on the grid of the bands"
+        )
+    if spin not in (0, 1) or spin >= len(density):
+        raise ValueError("spin is 0, or 1 of two")
     _dft = loader.module()
     cell = np.ascontiguousarray(cell, dtype=float)
     positions = np.ascontiguousarray(positions, dtype=float)
@@ -95,7 +103,7 @@ def hamiltonian(
             )
         )
     hxc, _ = _dft.potentials(
-        cell, density_cutoff, functional, np.ascontiguousarray(density[None]), core
+        cell, density_cutoff, functional, np.ascontiguousarray(density), core
     )
     # the projectors at |k + G| up to the sphere's radius plus k_max
     qmax = math.sqrt(2.0 * cutoff) + 2.0 * k_max + 0.5
@@ -116,7 +124,7 @@ def hamiltonian(
         kinds,
         kernels=kernels,
     )
-    h.set_potential(np.ascontiguousarray(local + hxc[0]))
+    h.set_potential(np.ascontiguousarray(local + hxc[spin]))
     h.set_fixed_sphere(k_max)
     h.set_k([0.0, 0.0, 0.0])
     return h
@@ -178,12 +186,23 @@ def free_energy(
     smearing: str,
     sigma: float,
 ) -> float:
-    """The band free energy 2 sum_k w_k sum_b f_kb e_kb - TS of one Fermi level,
-    without spin (two electrons a band)."""
+    """The band free energy f_max sum w_k f_kb e_kb - TS of one Fermi level:
+    values (K, bands) without spin (two electrons a band), or (2, K, bands)
+    of both spins (one each), weights (K,) of the k-points."""
     _dft = loader.module()
+    values = np.asarray(values, dtype=float)
     w = np.asarray(weights, dtype=float)
-    f, _, entropy, _ = _dft.occupy(np.ascontiguousarray(values), np.ascontiguousarray(w / w.sum()), electrons, 2.0,
-                                   smearing, sigma)  # fmt: skip
-    return float(
-        2.0 * np.sum((w / w.sum())[:, None] * np.asarray(f) * values) + entropy
+    w = w / w.sum()
+    spins = 2 if values.ndim == 3 else 1
+    rows = values.reshape(-1, values.shape[-1])
+    wk = np.tile(w, spins)
+    f_max = 2.0 / spins
+    f, _, entropy, _ = _dft.occupy(
+        np.ascontiguousarray(rows),
+        np.ascontiguousarray(wk),
+        electrons,
+        f_max,
+        smearing,
+        sigma,
     )
+    return float(f_max * np.sum(wk[:, None] * np.asarray(f) * rows) + entropy)

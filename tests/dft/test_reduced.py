@@ -292,3 +292,38 @@ def test_the_eigenvalues_of_the_model_on_the_gpu():
         _dft.Reduced.lowest(np.zeros((1, 1025, 1025), dtype=complex), 1)
     with pytest.raises(ValueError, match="from 1 to n"):
         _dft.Reduced.lowest(np.zeros((1, 3, 3), dtype=complex), 4)
+
+
+def test_the_potentials_of_collinear_spins():
+    """kref's Hamiltonian of each spin gives the bands of that spin of a field
+    of iron with spin; the free energy of both spins has one Fermi level."""
+    from mdapy.calculators._dft import kref, scf
+    from mdapy.calculators._dft.upf import read_upf
+
+    from dft import espresso
+
+    h = 2.83 / 2 / BOHR
+    cell = np.array([[-h, h, h], [h, -h, h], [h, h, -h]])
+    pp = read_upf(espresso.pseudo("Fe_std.upf"))
+    r = scf.run(cell, [[0.0, 0.0, 0.0]], [0], [pp], 25.0, kgrid=(3, 3, 3), smearing="gaussian", sigma=0.02,
+                magmoms=[2.5], energy_tolerance=1e-12, density_tolerance=1e-14, symmetry=False)  # fmt: skip
+    assert r["converged"] and r["magnetization"] > 1.0
+    kpoints = np.asarray(r["kpoints"])[:4]
+    for spin in (0, 1):
+        ham = kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"], tuple(r["grid"]), 25.0, 100.0,
+                               scf.functional_of([pp]), 0.5, spin=spin)  # fmt: skip
+        ham.set_fixed_sphere(0.0)
+        own, _ = kref.snapshots(ham, kpoints, 8, tolerance=1e-10)
+        occupied = np.asarray(r["occupations"])[spin, :4, :8] > 1e-8
+        np.testing.assert_allclose(
+            own[occupied],
+            np.asarray(r["eigenvalues"])[spin, :4, :8][occupied],
+            atol=1e-8,
+        )
+    with pytest.raises(ValueError, match="spin is 0"):
+        kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"][0], tuple(r["grid"]), 25.0, 100.0,
+                         scf.functional_of([pp]), 0.5, spin=1)  # fmt: skip
+    values = np.array([[[-1.0, 0.5]], [[-0.8, 0.6]]])  # one k-point, up then down
+    assert kref.free_energy(values, np.ones(1), 2.0, "gaussian", 1e-4) == pytest.approx(
+        -1.8, abs=1e-10
+    )

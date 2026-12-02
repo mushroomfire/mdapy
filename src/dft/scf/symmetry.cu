@@ -251,4 +251,99 @@ void Symmetrizer::occupations(std::vector<double>& becsum, const std::vector<std
     }
 }
 
+void Symmetrizer::magnetic_occupations(std::vector<std::vector<double>>& becsum,
+                                       const std::vector<std::size_t>& offsets,
+                                       const std::vector<std::vector<int>>& angular, bool doubled) const {
+    if (!active()) return;
+    const double half = doubled ? 0.5 : 1.0;
+    if (becsum.size() != 4) throw std::invalid_argument("the occupations of spinors: n, x, y, z");
+    if (input_.axial.empty()) throw std::invalid_argument("the symmetry has no matrices of the magnetization");
+    const std::size_t atoms = angular.size();
+    if (offsets.size() != atoms + 1) throw std::invalid_argument("the occupations of each atom");
+    for (std::size_t c = 1; c < 4; ++c)
+        if (becsum[c].size() != offsets.back()) throw std::invalid_argument("the pairs of an atom");
+    std::vector<int> width(atoms, 0);
+    for (std::size_t a = 0; a < atoms; ++a)
+        for (const int l : angular[a]) width[a] += 2 * l + 1;
+    // the full matrices of x, y, z of each atom, off the diagonal half of becsum (doubled)
+    std::vector<std::vector<std::vector<double>>> full(3, std::vector<std::vector<double>>(atoms));
+    for (std::size_t c = 0; c < 3; ++c)
+        for (std::size_t a = 0; a < atoms; ++a) {
+            const int w = width[a];
+            if (offsets[a + 1] - offsets[a] != static_cast<std::size_t>(w) * (w + 1) / 2)
+                throw std::invalid_argument("the pairs of an atom");
+            full[c][a].assign(static_cast<std::size_t>(w) * w, 0.0);
+            std::size_t k = offsets[a];
+            for (int i = 0; i < w; ++i)
+                for (int j = i; j < w; ++j, ++k) {
+                    const double x = i == j ? becsum[c + 1][k] : half * becsum[c + 1][k];
+                    full[c][a][static_cast<std::size_t>(i) * w + j] = x;
+                    full[c][a][static_cast<std::size_t>(j) * w + i] = x;
+                }
+        }
+    std::vector<std::size_t> start(static_cast<std::size_t>(input_.lmax) + 2, 0);
+    for (int l = 0; l <= input_.lmax; ++l)
+        start[static_cast<std::size_t>(l) + 1] = start[static_cast<std::size_t>(l)] +
+                                                 static_cast<std::size_t>((2 * l + 1) * (2 * l + 1));
+    std::vector<std::vector<std::vector<double>>> sum(3, std::vector<std::vector<double>>(atoms));
+    for (std::size_t c = 0; c < 3; ++c)
+        for (std::size_t a = 0; a < atoms; ++a) sum[c][a].assign(full[c][a].size(), 0.0);
+    std::vector<double> m, t, rotated;
+    for (std::size_t k = 0; k < static_cast<std::size_t>(operations_); ++k) {
+        const auto& h = input_.harmonics[k];
+        const auto& inverse = input_.axial[k];  // A^-1 = A^T, row by row
+        for (std::size_t i = 0; i < atoms; ++i) {
+            const std::size_t j = static_cast<std::size_t>(input_.atoms[k][i]);
+            const int w = width[i];
+            if (width[j] != w) throw std::invalid_argument("an operation takes an atom to one of another kind");
+            m.assign(static_cast<std::size_t>(w) * w, 0.0);
+            int first = 0;
+            for (const int l : angular[i]) {
+                if (l > input_.lmax) throw std::invalid_argument("projectors above the l of the symmetry");
+                const int d = 2 * l + 1;
+                const double* block = h.data() + start[static_cast<std::size_t>(l)];
+                for (int p = 0; p < d; ++p)
+                    for (int q = 0; q < d; ++q)
+                        m[static_cast<std::size_t>(first + p) * w + (first + q)] = block[p * d + q];
+                first += d;
+            }
+            for (std::size_t b = 0; b < 3; ++b) {
+                // M B_I^b M^T
+                t.assign(static_cast<std::size_t>(w) * w, 0.0);
+                rotated.assign(static_cast<std::size_t>(w) * w, 0.0);
+                for (int p = 0; p < w; ++p)
+                    for (int q = 0; q < w; ++q) {
+                        double x = 0.0;
+                        for (int r = 0; r < w; ++r)
+                            x += m[static_cast<std::size_t>(p) * w + r] * full[b][i][static_cast<std::size_t>(r) * w + q];
+                        t[static_cast<std::size_t>(p) * w + q] = x;
+                    }
+                for (int p = 0; p < w; ++p)
+                    for (int q = 0; q < w; ++q) {
+                        double x = 0.0;
+                        for (int r = 0; r < w; ++r)
+                            x += t[static_cast<std::size_t>(p) * w + r] * m[static_cast<std::size_t>(q) * w + r];
+                        rotated[static_cast<std::size_t>(p) * w + q] = x;
+                    }
+                // into each component a of atom J by A_ab = (A^-1)_ba
+                for (std::size_t a = 0; a < 3; ++a) {
+                    const double factor = inverse[3 * b + a];
+                    if (factor == 0.0) continue;
+                    for (std::size_t e = 0; e < rotated.size(); ++e) sum[a][j][e] += factor * rotated[e];
+                }
+            }
+        }
+    }
+    for (std::size_t c = 0; c < 3; ++c)
+        for (std::size_t a = 0; a < atoms; ++a) {
+            const int w = width[a];
+            std::size_t k = offsets[a];
+            for (int i = 0; i < w; ++i)
+                for (int j = i; j < w; ++j, ++k) {
+                    const double x = sum[c][a][static_cast<std::size_t>(i) * w + j] / operations_;
+                    becsum[c + 1][k] = i == j ? x : x / half;
+                }
+        }
+}
+
 }  // namespace mdapy::dft

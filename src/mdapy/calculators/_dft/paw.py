@@ -136,10 +136,11 @@ def onecenter(pp, gga: bool) -> dict:
     return out
 
 
-def initial_becsum(pp, spins: int, moment: float = 0.0) -> np.ndarray:
+def initial_becsum(pp, spins: int, moment=0.0) -> np.ndarray:
     """(spins, P) the occupations of the free atom as QE's PAW_atomic_becsum:
     oc / (2l + 1) on the diagonal, shared between the spins by moment (in Bohr
-    magnetons) over the valence."""
+    magnetons) over the valence; of noncollinear spins (spins 4, moment a
+    3-vector), n and the magnetization, moment over the valence times n."""
     occ = []
     for p, beta in enumerate(pp.projectors):
         occ += [pp.paw.occupations[p] / (2 * beta.angular + 1)] * (2 * beta.angular + 1)
@@ -151,5 +152,8 @@ def initial_becsum(pp, spins: int, moment: float = 0.0) -> np.ndarray:
         k += n - a
     if spins == 1:
         return diagonal[None, :]
+    if spins == 4:
+        share = np.asarray(moment, dtype=float) / pp.valence
+        return np.stack([diagonal] + [s * diagonal for s in share])
     share = moment / pp.valence
     return np.stack([0.5 * (1 + share) * diagonal, 0.5 * (1 - share) * diagonal])

@@ -1556,7 +1556,8 @@ NB_MODULE(_dft, m) {
             std::vector<double> flat;
             for (const auto& v : d) flat.insert(flat.end(), v.begin(), v.end());
             return nb::make_tuple(energies, array_of(flat, {d.size(), d.empty() ? 0 : d[0].size()}));
-        });
+        })
+        .def("set_axis", [](mdapy::dft::OneCenter& x, std::array<double, 3> axis) { x.set_axis(axis.data()); });
 
     // the augmentation charges of ultrasoft species on the sphere of the
     // density, for the tests: the cell, the cutoff and grid of the density, the

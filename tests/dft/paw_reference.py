@@ -229,3 +229,36 @@ def rounded_gamma(data: dict, becsum: np.ndarray) -> float:
         values[keep] = gamma_difference(n[keep], m[keep], grad2[keep])
         total += sign * float((weights * values).sum())
     return total
+
+
+def rounded_gamma_spinors(data: dict, becsum: np.ndarray, axis) -> float:
+    """rounded_gamma of the occupations of spinors (4, P), n and m: the
+    gradient correction of QE's noncollinear PAW takes the spin densities
+    (n +- s |m|) / 2 expanded again in the harmonics, s the sign of m along
+    axis (its ux, the first moment), whose difference is the m of zeta."""
+    from dft.espresso import gamma_difference
+
+    r, l2 = data["r"], data["l2"]
+    y = data["ylm"][:, :l2]
+    weighted = data["ww"][:, None] * y  # (x, l2): the projection on the harmonics
+    total = 0.0
+    for kind, sign in (("ae", 1.0), ("ps", -1.0)):
+        rho_lm = densities(data, becsum, kind)  # (4, l2, M), times r^2
+        core = data["ae_core"] if kind == "ae" else data["ps_core"]
+        points = np.einsum("xl,slr->sxr", y, rho_lm)  # times r^2
+        size = np.linalg.norm(points[1:], axis=0)
+        along = np.einsum("c,cxr->xr", np.asarray(axis, dtype=float), points[1:])
+        s = np.where(size / r**2 < 1e-12, 1.0, np.copysign(1.0, along))
+        m_lm = np.einsum("xl,xr->lr", weighted, s * size)
+        n = y @ rho_lm[0] / r**2 + core
+        m = y @ m_lm / r**2
+        gr = radial_gradient(n, r)
+        gp = data["dylmp"][:, :l2] @ rho_lm[0] / r**3
+        gt = data["dylmt"][:, :l2] @ rho_lm[0] / r**3
+        grad2 = gr * gr + gp * gp + gt * gt
+        keep = (n > 1e-6) & (grad2 > 1e-12)
+        weights = data["ww"][:, None] * data["whole"][None, :] * r**2
+        values = np.zeros(n.shape)
+        values[keep] = gamma_difference(n[keep], m[keep], grad2[keep])
+        total += sign * float((weights * values).sum())
+    return total

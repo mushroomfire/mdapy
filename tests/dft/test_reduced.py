@@ -327,3 +327,27 @@ def test_the_potentials_of_collinear_spins():
     assert kref.free_energy(values, np.ones(1), 2.0, "gaussian", 1e-4) == pytest.approx(
         -1.8, abs=1e-10
     )
+
+
+def test_the_basis_on_the_gpu():
+    """The leading left singular vectors of the gram matrix on the GPU span
+    numpy's and have its singular values."""
+    rng = np.random.default_rng(7)
+    n, count, rank = 300, 120, 40
+    # singular values falling over six decades
+    u, _ = np.linalg.qr(rng.normal(size=(n, count)) + 1j * rng.normal(size=(n, count)))
+    w, _ = np.linalg.qr(
+        rng.normal(size=(count, count)) + 1j * rng.normal(size=(count, count))
+    )
+    s = np.logspace(0, -6, count)
+    vectors = np.ascontiguousarray(((u * s) @ w.conj().T).T)  # (count, n)
+    basis, singular = _dft.Reduced.basis(vectors, rank)
+    np.testing.assert_allclose(singular, s[:rank], rtol=1e-9)
+    np.testing.assert_allclose(basis.conj() @ basis.T, np.eye(rank), atol=1e-12)
+    # the same subspace: the projectors agree
+    exact = u[:, :rank]
+    np.testing.assert_allclose(
+        basis.T @ basis.conj(), exact @ exact.conj().T, atol=1e-8
+    )
+    with pytest.raises(ValueError, match="rank exceeds"):
+        _dft.Reduced.basis(vectors, count + 1)

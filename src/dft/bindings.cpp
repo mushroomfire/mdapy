@@ -745,6 +745,18 @@ NB_MODULE(_dft, m) {
             },
             nb::arg("kpoints"), nb::arg("bands"), nb::arg("rank") = 0)
         .def_static(
+            "basis",
+            [](Coefficients vectors, int rank, const std::string& kernels) {
+                const std::size_t count = vectors.shape(0), n = vectors.shape(1);
+                std::complex<double>* out = nullptr;
+                auto basis = new_array<std::complex<double>>({static_cast<std::size_t>(rank > 0 ? rank : 0), n}, out);
+                double* sv = nullptr;
+                auto singular = new_array<double>({static_cast<std::size_t>(rank > 0 ? rank : 0)}, sv);
+                mdapy::dft::Reduced::basis(vectors.data(), count, n, rank, mdapy::dft::kernels_of(kernels), out, sv);
+                return nb::make_tuple(basis, singular);
+            },
+            nb::arg("vectors"), nb::arg("rank"), nb::arg("kernels") = "mdapy")
+        .def_static(
             "lowest",
             [](nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> a, int lowest) {
                 const std::size_t count = a.shape(0), n = a.shape(1);

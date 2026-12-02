@@ -6,9 +6,11 @@
 #include "dft/reduced/reduced.h"
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 #include "dft/core/check.h"
+#include "dft/lapack/lapack.h"
 #include "dft/reduced/lowest.h"
 
 namespace mdapy::dft {
@@ -120,6 +122,23 @@ void Reduced::matrices(const std::vector<Vec3>& kpoints, std::complex<double>* h
 void Reduced::eigenvalues(const std::vector<Vec3>& kpoints, int bands, double* values, int rank) {
     if (h_.has_overlap()) throw std::invalid_argument("the eigenvalues of a generalized problem are not yet");
     run(kpoints, rank, nullptr, nullptr, bands, values);
+}
+
+void Reduced::basis(const std::complex<double>* vectors, std::size_t count, std::size_t n, int rank, Kernels kernels,
+                    std::complex<double>* basis, double* singular) {
+    if (rank < 1 || static_cast<std::size_t>(rank) > std::min(count, n))
+        throw std::invalid_argument("the rank exceeds the vectors or their plane waves");
+    DeviceArray<Complex> u, g(n * n);
+    u.upload(reinterpret_cast<const Complex*>(vectors), count * n);  // U (n, count), a vector a column
+    Blas blas(kernels);
+    const int nn = static_cast<int>(n), cc = static_cast<int>(count);
+    blas.gemm(Op::N, Op::C, nn, nn, cc, make_cuDoubleComplex(-1.0, 0.0), u.data(), nn, u.data(), nn,
+              make_cuDoubleComplex(0.0, 0.0), g.data(), nn);  // -U U^H
+    Lapack lapack(kernels);
+    std::vector<double> values;
+    lapack.eigh(g.data(), nn, values, rank);
+    for (int i = 0; i < rank; ++i) singular[i] = std::sqrt(std::max(-values[static_cast<std::size_t>(i)], 0.0));
+    g.download(reinterpret_cast<Complex*>(basis), static_cast<std::size_t>(rank) * n);
 }
 
 void Reduced::run(const std::vector<Vec3>& kpoints, int rank, std::complex<double>* h, std::complex<double>* s,

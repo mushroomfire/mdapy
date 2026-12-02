@@ -158,8 +158,8 @@ def snapshots(
 
 def basis(vectors, rank: int) -> tuple[np.ndarray, np.ndarray]:
     """The first rank left singular vectors of the bands of a fixed sphere,
-    (count, n) or a list of such, as rows (rank, n), and all the singular
-    values."""
+    (count, n) or a list of such, as rows (rank, n), and their singular
+    values, descending, on the GPU."""
     vectors = (
         np.concatenate(list(vectors))
         if not isinstance(vectors, np.ndarray)
@@ -167,8 +167,10 @@ def basis(vectors, rank: int) -> tuple[np.ndarray, np.ndarray]:
     )
     if rank > min(vectors.shape):
         raise ValueError("the rank exceeds the bands or the plane waves of the basis")
-    u, s, _ = np.linalg.svd(vectors.T, full_matrices=False)
-    return np.ascontiguousarray(u[:, :rank].T), s
+    b, s = loader.module().Reduced.basis(
+        np.ascontiguousarray(vectors, dtype=complex), rank
+    )
+    return np.asarray(b), np.asarray(s)
 
 
 def eigenvalues(reduced, kpoints: np.ndarray, bands: int, rank: int = 0) -> np.ndarray:

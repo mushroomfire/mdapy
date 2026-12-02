@@ -45,6 +45,12 @@ public:
     // bands) on the host, solved on the GPU (dft/reduced/lowest.h); of the
     // first `rank` functions when given. Not with an overlap yet.
     void eigenvalues(const std::vector<Vec3>& kpoints, int bands, double* values, int rank = 0);
+    // The first rank left singular vectors of count vectors of n plane waves
+    // (count, n) by rows on the host, into basis (rank, n) by rows, and their
+    // singular values (rank), descending: the eigenvectors of the largest
+    // eigenvalues of U U^H on the GPU (dft/lapack).
+    static void basis(const std::complex<double>* vectors, std::size_t count, std::size_t n, int rank,
+                      Kernels kernels, std::complex<double>* basis, double* singular);
 
 private:
     // the matrices of batches of the k-points: downloaded into h (and s), or

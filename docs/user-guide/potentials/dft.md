@@ -783,6 +783,17 @@ relaxed = dft.last["moment_relaxation"]
 The state reached is a minimum of the energy near the moments where the field wandered,
 not necessarily the lowest: several first moments find the others.
 
+How it does: equiatomic CrCoNi of 27 atoms with the ultrasoft files of SSSP, expanded by 8
+and 12 %, where neither the defaults nor Quantum ESPRESSO (with its local-TF mixing too)
+converge. At 8 % from a ferrimagnetic start 12 held fields bring the largest field from 0.43
+to 0.0014 eV per Bohr magneton and the free field converges in 19 steps, at the energy of the
+last held field less its constraint to 1e-6 eV/atom; at 12 % the free field converges in 5
+steps. At 8 % from a ferromagnetic start the held fields reach 0.0013 eV per Bohr magneton
+but the free field still wanders within 7e-6 eV/atom of that state, and the computation
+raises `CalculationFailed`. Among cells of Cr, Co and Ni made by `generate_structures`,
+several whose field converged neither with the defaults nor with `preconditioner="ldos"`
+converge with it, after 6 to 16 held fields.
+
 ## The r2SCAN meta-GGA
 
 `functional="r2scan"` takes the meta-GGA r2SCAN of

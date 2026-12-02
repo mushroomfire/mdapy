@@ -51,10 +51,12 @@ struct PhononOptions {
     int history = 8;      // of Anderson's mixing
     int batch = 0;        // perturbations solved together; 0 for all
     // the bands of each step to this share of the last residual of the
-    // potential (the norm of their residual, hartree), 1e-2 at most: a tenth
-    // of it leaves the mixing of polar SiC and of silicon wandering, a
-    // hundredth costs the same time
-    double solver = 0.01;
+    // potential (the norm of their residual, hartree), 1e-2 at most. The
+    // mixing takes the changes of the bands as exact: solved to a tenth of the
+    // residual it wanders for polar SiC and for silicon (100 steps), to a
+    // hundredth it still stalls at some wave vectors (34 steps where a
+    // thousandth takes 22), and the conjugate gradients saved cost as much
+    double solver = 0.001;
 };
 
 struct PhononResult {

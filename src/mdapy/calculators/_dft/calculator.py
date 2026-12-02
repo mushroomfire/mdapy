@@ -72,9 +72,10 @@ _BAND_TOLERANCE = 1e-6
 
 # of the response to displacements: the residual norm (hartree) of the bands
 # it starts from, whose errors enter the dynamical matrix to first order, and
-# the root mean square of the change of its potential (hartree)
+# the root mean square of the change of its potential (hartree), which
+# leaves 2e-8 hartree/bohr^2 in the matrix
 _PHONON_BANDS = 1e-8
-_PHONON_TOLERANCE = 1e-9
+_PHONON_TOLERANCE = 1e-8
 
 _SMEARINGS = (
     "fixed",

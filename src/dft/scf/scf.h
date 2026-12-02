@@ -233,7 +233,7 @@ struct ScfOptions {
     std::vector<double> phonon_local, phonon_core;
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
-    double phonon_solver = 0.01;  // PhononOptions::solver
+    double phonon_solver = 0.001;  // PhononOptions::solver
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
     int phonon_history = 8;
     // of noncollinear spinors: false holds the magnetization at zero (the

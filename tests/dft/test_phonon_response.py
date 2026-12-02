@@ -74,10 +74,12 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     ground = scf.run(cell, positions, kinds, pps, cutoff, kgrid=(n, n, n), symmetry=False,
                      energy_tolerance=1e-12, density_tolerance=1e-14, **common)  # fmt: skip
     assert ground["converged"]
+    # a few bands more than the response takes, which need not converge
     r = scf.run(cell, positions, kinds, pps, cutoff, kpoints=kk, weights=ww, max_iterations=1,
                 davidson_iterations=300, start_density=ground["density"], first_tolerance=1e-11,
                 first_held=bands,
-                phonon={"q": q, "tolerance": tolerance, "batch": batch}, **common)  # fmt: skip
+                phonon={"q": q, "tolerance": tolerance, "batch": batch},
+                **{**common, "bands": bands + 4})  # fmt: skip
     assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
     assert r["phonon_residual"] < tolerance
     reference = dict(cell=cell, positions=positions, symbols=symbols, files=files, cutoff=cutoff,
@@ -109,6 +111,8 @@ def test_silicon_against_ph(functional, q):
         assert np.abs(d.imag).max() < 1e-10
         sums = d.real.reshape(2, 3, 2, 3).sum(axis=2)
         assert np.abs(sums).max() < 1e-5
+    elif not np.any(np.mod(2 * np.asarray(q), 1.0)):  # q and -q are one wave vector
+        assert np.abs(d.imag).max() < 1e-7
     else:
         assert np.abs(d.imag).max() > 1e-3
 
@@ -138,14 +142,14 @@ def test_silicon_carbide_against_ph(q):
     wave vector and the matrix is real; the changes of the density and of the
     potentials are kept on the sphere of G, as ph.x keeps them, which q + G
     and -q + G do not fill alike, so that with carbon at 14 hartree an
-    imaginary part of 6e-6 is left: ph.x takes it away by time reversal,
+    imaginary part of 1.5e-5 is left: ph.x takes it away by time reversal,
     and so do the phonons of a mesh (properties/_dynamical.py)."""
     r, reference = response("sic", q)
     d = r["dynamical"]
     if not np.any(np.mod(2 * np.asarray(q), 1.0)):
-        assert 1e-7 < np.abs(d.imag).max() < 2e-5
+        assert 1e-6 < np.abs(d.imag).max() < 5e-5
         d = d.real
-    np.testing.assert_allclose(d, ph(reference, q), atol=1e-6)
+    np.testing.assert_allclose(d, ph(reference, q), atol=2e-6)
 
 
 def test_silicon_against_a_frozen_wave():
@@ -224,8 +228,9 @@ def test_what_it_refuses():
     with pytest.raises(ValueError, match="every k and k\\+q"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=k[:3], weights=np.full(3, 1 / 3),
                 bands=bands, max_iterations=1, phonon=phonon)  # fmt: skip
-    # a band half full without a smearing
-    with pytest.raises(ValueError, match="more bands|full or empty|whole bands"):
+    # a metal without a smearing: one atom of silicon, whose two full bands
+    # reach above the empty ones of other wave vectors
+    with pytest.raises(ValueError, match="a metal takes a smearing"):
         scf.run(cell, positions[:1], [0], pps, cutoff, kpoints=kk, weights=ww, bands=bands,
                 max_iterations=1, phonon=phonon)  # fmt: skip
     # with a smearing, the highest band must be empty

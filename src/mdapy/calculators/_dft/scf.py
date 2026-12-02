@@ -372,7 +372,7 @@ def run(
     dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
-    the potential its bands are solved to, 0.01), mixing (0.7) and history (8,
+    the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
     of Anderson's mixing of the potential of each perturbation), the response of the last bands to the
     displacements of the atoms with that wave vector (dft/response/phonon.h),
     of an insulator or with a smearing: kpoints are then those of a mesh
@@ -806,7 +806,7 @@ def run(
             [float(x) for x in wave], np.ascontiguousarray(local_q),
             None if core_q is None else np.ascontiguousarray(core_q),
             float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
-            float(phonon.get("solver", 0.01)), float(phonon.get("mixing", 0.7)),
+            float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
             int(phonon.get("history", 8)),
         )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))

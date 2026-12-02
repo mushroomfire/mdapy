@@ -144,6 +144,14 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             held[k] = full;
             high = std::max(high, in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)]);
         }
+        // the equations of the bands of k at k + q need the empty bands there
+        // above the full ones of k
+        if (static_cast<std::size_t>(full) < bands)
+            for (std::size_t k = 0; k < nk; ++k)
+                if (in.eigenvalues[partner(k) * bands + static_cast<std::size_t>(full)] <=
+                    in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)])
+                    throw std::invalid_argument("fixed occupations need the empty bands of k + q above the full "
+                                                "bands of k: a metal takes a smearing");
     }
     auto occupation = [&](std::size_t k, std::size_t b) {
         if (!smeared) return static_cast<int>(b) < held[k] ? 1.0 : 0.0;

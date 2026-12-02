@@ -187,6 +187,10 @@ def test_the_occupations_of_pslibrary():
     two = paw.initial_becsum(pp, 2, 2.5)
     assert two.sum() == pytest.approx(pp.valence, rel=1e-14)
     assert (two[0] - two[1]).sum() == pytest.approx(2.5, rel=1e-13)
+    # of spinors, n and the magnetization along the moment
+    four = paw.initial_becsum(pp, 4, [0.0, 1.5, 2.0])
+    np.testing.assert_allclose(four[0], two[0] + two[1], rtol=1e-14)
+    np.testing.assert_allclose(four[1:].sum(axis=1), [0.0, 1.5, 2.0], rtol=1e-13)
 
 
 def trapezoid_from_zero(f, s):
@@ -280,3 +284,72 @@ def test_gpu_against_reference(element, spins, name):
         )
     for k, value in expected.items():
         assert energies[k] == pytest.approx(value, rel=1e-11, abs=1e-11)
+
+
+TILT = np.array([np.sin(0.7) * np.cos(0.5), np.sin(0.7) * np.sin(0.5), np.cos(0.7)])
+
+
+@pytest.mark.parametrize("name", ["lda_pw", "pbe_pw"])
+def test_spinors_along_an_axis_are_collinear(name):
+    """The occupations of up and down as n and a magnetization along a tilted
+    axis: the energy of the collinear terms, the strengths of n their mean and
+    those of m along the axis half their difference."""
+    _dft = gpu.device()
+    pp = dataset("Fe")
+    data = paw.onecenter(pp, name.startswith("pbe"))
+    width = data["functions"]
+    rng = np.random.default_rng(5)
+    two = paw.initial_becsum(pp, 2, 3.0)
+    two = two + 0.02 * rng.normal(size=two.shape)
+    four = np.concatenate([[two[0] + two[1]], np.outer(TILT, two[0] - two[1])])
+    collinear = _dft.OneCenter([data], [0], [width], 2, name)
+    e2, d2 = collinear.compute(np.ascontiguousarray(two))
+    spinors = _dft.OneCenter([data], [0], [width], 4, name)
+    spinors.set_axis(TILT)
+    e4, d4 = spinors.compute(np.ascontiguousarray(four))
+    print(f"\n{name}: E {e4['total'] - e2['total']:.1e} of {e2['total']:.3f}, "
+          f"D {np.abs(d4[0] - 0.5 * (d2[0] + d2[1])).max():.1e} and "
+          f"{np.abs(d4[1:] - np.outer(TILT, 0.5 * (d2[0] - d2[1]))).max():.1e} of {np.abs(d2).max():.1e}")  # fmt: skip
+    for k in ("hartree_ae", "xc_ae", "hartree_ps", "xc_ps", "total"):
+        assert e4[k] == pytest.approx(e2[k], rel=1e-12, abs=1e-12), k
+    scale = np.abs(d2).max()
+    np.testing.assert_allclose(d4[0], 0.5 * (d2[0] + d2[1]), rtol=0, atol=1e-12 * scale)
+    np.testing.assert_allclose(
+        d4[1:], np.outer(TILT, 0.5 * (d2[0] - d2[1])), rtol=0, atol=1e-12 * scale
+    )
+
+
+@pytest.mark.parametrize("name", ["lda_pw", "pbe_pw"])
+def test_spinor_strengths_against_differences(name):
+    """A magnetization that turns over the sphere of the atom: the strengths
+    of n, mx, my and mz the derivatives of the energy, the up and down of the
+    gradient correction expanded again in the harmonics as Quantum ESPRESSO
+    does."""
+    _dft = gpu.device()
+    pp = dataset("Fe")
+    data = paw.onecenter(pp, name.startswith("pbe"))
+    width = data["functions"]
+    rng = np.random.default_rng(7)
+    n = paw.initial_becsum(pp, 1)[0]
+    n = n + 0.02 * rng.normal(size=n.shape)
+    four = np.stack(
+        [n] + [0.12 * c * n + 0.03 * rng.normal(size=n.shape) for c in TILT]
+    )
+    spinors = _dft.OneCenter([data], [0], [width], 4, name)
+    spinors.set_axis(TILT)
+    _, d = spinors.compute(np.ascontiguousarray(four))
+    h = 1e-5
+    worst = 0.0
+    for p in rng.choice(four.shape[1], 6, replace=False):
+        for c in range(4):
+            up, down = four.copy(), four.copy()
+            up[c, p] += h
+            down[c, p] -= h
+            fd = (spinors.compute(np.ascontiguousarray(up))[0]["total"]
+                  - spinors.compute(np.ascontiguousarray(down))[0]["total"]) / (2 * h)  # fmt: skip
+            worst = max(worst, abs(d[c, p] - fd) / np.abs(d).max())
+            # as test_strengths_against_differences: QE's radial derivatives
+            # and divergence are not the adjoints of each other
+            tolerance = (1e-4 if name.startswith("pbe") else 5e-6) * np.abs(d).max()
+            assert d[c, p] == pytest.approx(fd, abs=tolerance), (c, p)
+    print(f"\n{name}: D against differences {worst:.1e} of the largest")

@@ -479,8 +479,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         pair_offsets.push_back(offset);
         if (ultrasoft) h.set_overlaps(overlaps);
     }
-    // the strengths of each spin: D0 + Omega sum_G conj(V_s(G)) Q(G) of a potential
-    std::vector<std::vector<double>> strengths(spins);
+    // the strengths of each spin: D0 + Omega sum_G conj(V_s(G)) Q(G) of a potential;
+    // of spinors those of n, x, y, z: D0 + int V Q and int B_a Q
+    const std::size_t sets = nc ? 4 : spins;
+    std::vector<std::vector<double>> strengths(sets);
     DeviceArray<Complex> veff_g(ng);
     DeviceArray<double> veff_r(ultrasoft ? points : 0);
     auto potential_of = [&](std::size_t s, const DeviceArray<double>& v) {
@@ -488,15 +490,26 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         check_cuda(cudaGetLastError(), "the effective potential");
         pot.to_sphere(veff_r.data(), veff_g.data(), 1);
     };
+    // of spinors the function c of v on the sphere: V with the local part, or B_c
+    auto spinor_potential_of = [&](std::size_t c, const DeviceArray<double>& v) {
+        if (c == 0) {
+            potential_of(0, v);
+            return;
+        }
+        pot.to_sphere(v.data() + c * points, veff_g.data(), 1);
+    };
     auto update_strengths = [&](const DeviceArray<double>& v) {
         if (!ultrasoft) {
             if (hubbard) std::fill(strengths.begin(), strengths.end(), bare);
             return;
         }
-        for (std::size_t s = 0; s < spins; ++s) {
-            potential_of(s, v);
+        for (std::size_t s = 0; s < sets; ++s) {
+            if (nc)
+                spinor_potential_of(s, v);
+            else
+                potential_of(s, v);
             const auto packed = aug.strengths(veff_g.data());
-            strengths[s] = bare;
+            strengths[s] = nc && s > 0 ? std::vector<double>(bare.size(), 0.0) : bare;
             std::size_t at = 0;
             for (std::size_t i = 0; i < input.atoms.size(); ++i) {
                 const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
@@ -507,8 +520,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
     };
-    std::vector<std::vector<double>> becsum(spins);
-    std::vector<DeviceArray<double>> becsum_d(spins);  // the same on the device, during the density
+    // the strengths of the bands of spin s into a Hamiltonian; of spinors all four
+    auto set_strengths_of = [&](Hamiltonian& hh, std::size_t s) {
+        if (nc)
+            hh.set_spinor_strengths(strengths);
+        else
+            hh.set_strengths(strengths[s]);
+    };
+    std::vector<std::vector<double>> becsum(sets);
+    // the same on the device, during the density: of spinors the four in one
+    std::vector<DeviceArray<double>> becsum_d(spins);
     // DFT+U from occupations (spins, pairs) as becsum holds them, n of a spin
     // channel their half with one channel: E_U = sum (U/2) Tr[n (1 - n)]; with
     // add, v = U (1/2 - n) into the strengths of each spin; vn = sum Tr[v n]
@@ -588,16 +609,27 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         data.resize(input.species.size());
         centers = std::make_unique<OneCenter>(std::move(data), kinds, widths, ns, options.functional,
                                               options.xc_threshold, input.kernels);
+        if (nc && xc::gradient(options.functional)) {
+            // QE's ux of PAW (compute_ux): the first moment of the atoms,
+            // whether the others are parallel to it or not
+            for (const auto& m : input.atom_axes)
+                if (m[0] * m[0] + m[1] * m[1] + m[2] * m[2] > 1e-12) {
+                    centers->set_axis(m.data());
+                    break;
+                }
+        }
         one = [&centers](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
             return centers->compute(b, d);
         };
     }
     const bool paw = static_cast<bool>(one);
     if (paw && !ultrasoft) throw std::invalid_argument("PAW without augmentation");
-    std::vector<std::vector<double>> becsum_in, onecenter(spins);
+    // of each set: the spins, or n, mx, my, mz of noncollinear ones
+    std::vector<std::vector<double>> becsum_in, onecenter(sets);
     double e1 = 0.0;
     auto add_onecenter = [&](const std::vector<std::vector<double>>& d) {
-        for (std::size_t s = 0; s < spins; ++s) {
+        if (d.size() != sets) throw std::invalid_argument("the one-center strengths of each set");
+        for (std::size_t s = 0; s < sets; ++s) {
             if (d[s].size() != pair_offsets.back()) throw std::invalid_argument("the one-center strengths of each spin");
             std::size_t at = 0;
             for (std::size_t i = 0; i < input.atoms.size(); ++i) {
@@ -605,6 +637,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 add_packed(d[s].data() + pair_offsets[i], w, strengths[s].data() + at);
                 at += static_cast<std::size_t>(w) * w;
             }
+        }
+    };
+    // the one-center strengths made symmetric, those of the magnetization of
+    // spinors as an axial vector
+    auto symmetric_strengths = [&](std::vector<std::vector<double>>& d) {
+        if (nc) {
+            symmetrizer.occupations(d[0], pair_offsets, atom_angular, false);
+            symmetrizer.magnetic_occupations(d, pair_offsets, atom_angular, false);
+        } else {
+            for (std::size_t s = 0; s < spins; ++s) symmetrizer.occupations(d[s], pair_offsets, atom_angular, false);
         }
     };
     Davidson davidson(input.kernels);
@@ -857,8 +899,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         check_cuda(cudaGetLastError(), "the first kinetic energy density");
     }
     if (mixes_occupations) {
-        becsum_in = restart && state->becsum.size() == spins ? state->becsum : input.becsum;
-        if (becsum_in.size() != spins) throw std::invalid_argument("the first occupations of each spin");
+        becsum_in = restart && state->becsum.size() == sets ? state->becsum : input.becsum;
+        if (becsum_in.size() != sets) throw std::invalid_argument("the first occupations of each spin");
         for (const auto& b : becsum_in)
             if (b.size() != pair_offsets.back()) throw std::invalid_argument("the first occupations of each atom");
     }
@@ -1047,11 +1089,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             e1 = one(becsum_in, onecenter);
             // the one-center strengths made symmetric too, as QE does: its
             // quadrature of directions is not
-            for (std::size_t s = 0; s < spins; ++s)
-                symmetrizer.occupations(onecenter[s], pair_offsets, atom_angular, false);
+            symmetric_strengths(onecenter);
             add_onecenter(onecenter);
             paw_energy = e1;
-            for (std::size_t s = 0; s < spins; ++s)
+            for (std::size_t s = 0; s < sets; ++s)
                 for (std::size_t i = 0; i < becsum_in[s].size(); ++i) paw_energy -= onecenter[s][i] * becsum_in[s][i];
         }
         if (hubbard) result.hubbard = hubbard_of(becsum_in, true, &hubbard_vn);
@@ -1079,7 +1120,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 wk.h.set_k(input.kpoints[k]);
                 wk.h.set_potential(veff_spin[s].data());
                 if (meta) wk.h.set_tau_potential(vtau.data() + s * points);
-                if (ultrasoft || hubbard) wk.h.set_strengths(strengths[s]);
+                if (ultrasoft || hubbard) set_strengths_of(wk.h, s);
                 const double loose = std::max(tolerance, 1e-2);
                 for (std::size_t b = 0; b < bands; ++b) {
                     const double f = held.empty() ? (first_held > 0 && b >= first_held ? 0.0 : 1.0)
@@ -1144,7 +1185,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 set_potential(veff);
                 if (meta) h.set_tau_potential(vtau.data() + s * points);
                 if (hybrid) h.use_exchange(exchange_slot(s, k));
-                if (ultrasoft || hubbard) h.set_strengths(strengths[s]);
+                if (ultrasoft || hubbard) set_strengths_of(h, s);
                 const double loose = std::max(tolerance, 1e-2);
                 for (std::size_t b = 0; b < bands; ++b) {
                     const double f = held.empty() ? (first_held > 0 && b >= first_held ? 0.0 : 1.0)
@@ -1210,11 +1251,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         rho_out.zero();
         if (two_grids) rho_s.zero();
         if (meta) tau_out.zero();
-        if (ultrasoft || hubbard)
-            for (std::size_t s = 0; s < spins; ++s) {
-                becsum[s].assign(pair_offsets.back(), 0.0);
-                becsum_d[s].resize(pair_offsets.back());
-            }
+        if (ultrasoft || hubbard) {
+            for (auto& b : becsum) b.assign(pair_offsets.back(), 0.0);
+            for (auto& b : becsum_d) b.resize((nc ? 4 : 1) * pair_offsets.back());
+        }
         double band = 0.0, ace = 0.0;  // of a hybrid, sum f <psi|V_x|psi> / f_max of the operator of the run
         if (ultrasoft || hubbard)  // the occupations of the projectors gathered on the device
             for (auto& b : becsum_d) b.zero();
@@ -1294,8 +1334,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             group.sum(two_grids ? rho_s.data() : rho_out.data(), parts * (two_grids ? points_s : points));
             if (meta) group.sum(tau_out.data(), spins * points);
         }
-        if (ultrasoft || hubbard)
+        if ((ultrasoft || hubbard) && nc) {  // n, x, y, z of spinors in one
+            std::vector<double> all(4 * pair_offsets.back());
+            becsum_d[0].download(all.data(), all.size());
+            for (std::size_t c = 0; c < 4; ++c)
+                std::copy(all.begin() + static_cast<std::ptrdiff_t>(c * pair_offsets.back()),
+                          all.begin() + static_cast<std::ptrdiff_t>((c + 1) * pair_offsets.back()), becsum[c].begin());
+        } else if (ultrasoft || hubbard) {
             for (std::size_t s = 0; s < spins; ++s) becsum_d[s].download(becsum[s].data(), becsum[s].size());
+        }
         if (input.ranks > 1) {  // the densities and occupations of every pool
             sum(&band, 1);
             if (hybrid) sum(&ace, 1);
@@ -1357,11 +1404,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         } else {
             pot.to_sphere(rho_out.data(), components.data(), ns);
         }
-        if (ultrasoft)  // the occupations made symmetric, the augmentation of each spin
+        if (ultrasoft && nc) {  // n as a scalar, (x, y, z) as an axial vector, each augmented
+            symmetrizer.occupations(becsum[0], pair_offsets, atom_angular);
+            symmetrizer.magnetic_occupations(becsum, pair_offsets, atom_angular);
+            for (std::size_t c = 0; c < 4; ++c) aug.add_density(becsum[c], components.data() + c * ng);
+        } else if (ultrasoft) {  // the occupations made symmetric, the augmentation of each spin
             for (std::size_t s = 0; s < spins; ++s) {
                 symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
                 aug.add_density(becsum[s], components.data() + s * ng);
             }
+        }
         if (nc) {  // the charge as a scalar, the magnetization as an axial vector
             symmetrizer.density(components.data(), 1);
             symmetrizer.magnetization(components.data() + ng);
@@ -1403,9 +1455,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                      meta ? vtau_output.data() : nullptr);
                 double paw_o = 0.0;
                 if (paw) {
-                    std::vector<std::vector<double>> strengths_o(spins);
+                    std::vector<std::vector<double>> strengths_o(sets);
                     paw_o = one(becsum, strengths_o);
-                    for (std::size_t s = 0; s < spins; ++s)
+                    for (std::size_t s = 0; s < sets; ++s)
                         for (std::size_t i = 0; i < becsum[s].size(); ++i) paw_o -= onecenter[s][i] * becsum[s][i];
                 }
                 step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(parts)) +
@@ -1652,9 +1704,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // magnetization) along
         if (mixes_occupations) {
             const std::size_t n = pair_offsets.back();
-            std::vector<double> x(spins * n), x_out(spins * n);
+            std::vector<double> x(sets * n), x_out(sets * n);
             for (std::size_t i = 0; i < n; ++i) {
-                if (ns == 2) {
+                if (nc) {  // n and the magnetization as they are
+                    for (std::size_t c = 0; c < 4; ++c) {
+                        x[c * n + i] = becsum_in[c][i];
+                        x_out[c * n + i] = holding && c > 0 ? x[c * n + i] : becsum[c][i];
+                    }
+                } else if (ns == 2) {
                     x[i] = becsum_in[0][i] + becsum_in[1][i];
                     x[n + i] = becsum_in[0][i] - becsum_in[1][i];
                     x_out[i] = becsum[0][i] + becsum[1][i];
@@ -1666,7 +1723,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             mixer.mix(in_d.data(), out_d.data(), in_d.data(), &x, &x_out);
             for (std::size_t i = 0; i < n; ++i) {
-                if (ns == 2) {
+                if (nc) {
+                    for (std::size_t c = 0; c < 4; ++c) becsum_in[c][i] = x[c * n + i];
+                } else if (ns == 2) {
                     becsum_in[0][i] = 0.5 * (x[i] + x[n + i]);
                     becsum_in[1][i] = 0.5 * (x[i] - x[n + i]);
                 } else {
@@ -1756,9 +1815,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         vxc_g.upload(v.data(), ng);
         result.forces = ions.forces(rho_g.data(), vxc_g.data());
-        if (ultrasoft)  // the augmentation in the potential of the bands, V of rho_in
-            for (std::size_t s = 0; s < spins; ++s) {
-                potential_of(s, hxc);
+        if (ultrasoft)  // the augmentation in the potential of the bands, V of rho_in (and B of spinors)
+            for (std::size_t s = 0; s < sets; ++s) {
+                if (nc)
+                    spinor_potential_of(s, hxc);
+                else
+                    potential_of(s, hxc);
                 const auto f = aug.forces(veff_g.data(), becsum[s]);
                 for (std::size_t i = 0; i < f.size(); ++i) result.forces[i] += f[i];
             }
@@ -1770,7 +1832,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (!mine(s, k)) continue;
                 const std::size_t row = (s * nk + k) * bands;
                 for (std::size_t b = 0; b < bands; ++b) w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                if (ultrasoft || hubbard) h.set_strengths(strengths[s]);
+                if (ultrasoft || hubbard) set_strengths_of(h, s);
                 // of a band group, whole on each process from the rows of every band
                 h.nonlocal_forces(psi[s * nk + k].data(), nb, w.data(), nonlocal, eigenvalues.data() + row);
             }
@@ -1904,14 +1966,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
             if (paw) {
                 // the one-center strengths of the output occupations
-                std::vector<std::vector<double>> d(spins);
+                std::vector<std::vector<double>> d(sets);
                 one(becsum, d);
-                for (std::size_t s = 0; s < spins; ++s) symmetrizer.occupations(d[s], pair_offsets, atom_angular, false);
+                symmetric_strengths(d);
                 add_onecenter(d);
             }
             if (ultrasoft)
-                for (std::size_t s = 0; s < spins; ++s) {
-                    potential_of(s, hxc_out);
+                for (std::size_t s = 0; s < sets; ++s) {
+                    if (nc)
+                        spinor_potential_of(s, hxc_out);
+                    else
+                        potential_of(s, hxc_out);
                     const auto a = aug.strain(veff_g.data(), becsum[s]);
                     for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += a[static_cast<std::size_t>(d)];
                 }
@@ -1925,7 +1990,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (!mine(s, k)) continue;
                 const std::size_t row = (s * nk + k) * bands;
                 for (std::size_t b = 0; b < bands; ++b) w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                if (ultrasoft || hubbard) h.set_strengths(strengths[s]);
+                if (ultrasoft || hubbard) set_strengths_of(h, s);
                 // of a band group, whole on each process from the rows of every band
                 h.strain_derivative(psi[s * nk + k].data(), nb, w.data(), of_bands, eigenvalues.data() + row);
             }

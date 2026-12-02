@@ -2,6 +2,21 @@
 
 ## 2.3.0 (not released)
 
+- `DFT` with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
+  of the projectors in four sets (the charge and the three components of the
+  magnetization), each augmented, the strengths of each spinor block from V and **B** over
+  the augmentation charges, and the one-center terms of PAW of n and **m** as Quantum
+  ESPRESSO's (LDA of (n ± |**m**|)/2, the gradient correction of the spin densities
+  expanded again in harmonics); the projections of the electronic structure take them too.
+  Iron tilted 40° from z gives the collinear energy to 3e-13 hartree, forces to 2e-9
+  hartree/bohr and strain derivative to 4e-7 hartree, ultrasoft and PAW, with PBE; the
+  one-center terms of a magnetization along one axis are the collinear ones to 1e-14, and
+  their strengths the derivatives of the energy. Against `pw.x` with `noncolin`, three
+  atoms at 120° on a triangular lattice, breathing, with LDA: ultrasoft chromium to 1e-8
+  hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
+  2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
+  spin-orbit coupling.
+
 - `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
   spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
   as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of

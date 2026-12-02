@@ -53,6 +53,12 @@ public:
     // becsum does and the strengths D do not
     void occupations(std::vector<double>& becsum, const std::vector<std::size_t>& offsets,
                      const std::vector<std::vector<int>>& angular, bool doubled = true) const;
+    // of spinors the occupations (n, x, y, z), each as becsum: (x, y, z) made
+    // symmetric as an axial vector, B_J^a = 1/N sum_ops A_ab M B_I^b M^T with
+    // A = tau det(C) C; n is left to occupations. doubled as there: false for
+    // strengths packed alike
+    void magnetic_occupations(std::vector<std::vector<double>>& becsum, const std::vector<std::size_t>& offsets,
+                              const std::vector<std::vector<int>>& angular, bool doubled = true) const;
 
 private:
     int operations_ = 1;

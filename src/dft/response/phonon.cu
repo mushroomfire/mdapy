@@ -531,8 +531,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             dpsi[k].resize(size);
             dpsi[k].zero();
         }
-        // the potential of each perturbation, mixed on its own: they are
-        // independent linear problems
+        // the potential of each perturbation, mixed with those of its set
         std::vector<std::vector<double>> v_in(count, std::vector<double>(2 * points, 0.0));
         std::vector<std::vector<double>> v_out(count, std::vector<double>(2 * points));
         std::vector<double> joined_in, joined_out;
@@ -559,9 +558,9 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                 Together group;
                 group.first = k;
                 std::size_t columns = 0;
-                while (k < nk && (k == group.first ||
-                                  (columns + count * static_cast<std::size_t>(held[k]) <= room &&
-                                   (options.together < 2 || k - group.first < static_cast<std::size_t>(options.together))))) {
+                const std::size_t limit = options.together > 1 ? static_cast<std::size_t>(options.together) : nk;
+                while (k < nk && (k == group.first || (k - group.first < limit &&
+                                                       columns + count * static_cast<std::size_t>(held[k]) <= room))) {
                     group.offsets.push_back(columns);
                     columns += count * static_cast<std::size_t>(held[k]);
                     ++k;

@@ -78,13 +78,6 @@ def _run(
                 ).stdout  # fmt: skip
 
             second = again(bands)
-            if "S matrix not positive definite" in second:
-                # the Davidson of pw.x 7.6 loses the overlap of the semicore
-                # states of PAW iron now and then, with threads: cg instead
-                second = again(
-                    bands.replace("diago_full_acc = .true.,",
-                                  "diago_full_acc = .true., diagonalization = 'cg',")
-                )  # fmt: skip
             if "JOB DONE" not in second or "not converged" in second:
                 raise RuntimeError("the bands of pw.x:\n" + second[-3000:])
             found = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
@@ -378,9 +371,10 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     if band_kpoints is None:
         out, xml = _run(text, folder, threads, libxc=libxc)
         return parse(out, xml, len(cart))
-    # each k-point once: of two equal ones in a row pw.x 7.6 gave PAW iron a
-    # level at one that it has not at the other (H of bcc, -1.918 Ha between
-    # the 3s and the 3p levels)
+    # each k-point once, and the bands by cg: the Davidson of pw.x 7.6 gives
+    # PAW iron now and then a level at H of bcc that is not there, between the
+    # 3s and the 3p levels (-1.918, -1.895, -1.427 Ha in different runs), at
+    # times with "S matrix not positive definite", at times without a word
     single, where = np.unique(
         np.round(np.asarray(band_kpoints, dtype=float), 12), axis=0, return_inverse=True
     )
@@ -390,7 +384,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         line.replace('calculation = "scf"', 'calculation = "bands"')
         .replace("tprnfor = .true., tstress = .true.", "")
         .replace("ibrav = 0,", f"ibrav = 0, nbnd = {int(band_count)},")
-        .replace("conv_thr =", "diago_full_acc = .true., conv_thr =")
+        .replace(
+            "conv_thr =", "diago_full_acc = .true., diagonalization = 'cg', conv_thr ="
+        )
         for line in lines[:first]
     ]
     second += ["K_POINTS tpiba", str(len(path))]

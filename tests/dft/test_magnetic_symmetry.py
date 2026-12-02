@@ -141,6 +141,8 @@ TILTED = 2.5 * np.array(
     "case",
     [
         ("spin-orbit along x", "pd-fr/Fe-sp_r.upf", True, (2.5, 0.0, 0.0)),
+        # a number with spin-orbit coupling stands along z
+        ("spin-orbit along z as a number", "pd-fr/Fe-sp_r.upf", True, 2.5),
         ("noncollinear tilted", "Fe_std.upf", False, tuple(TILTED)),
     ],
     ids=lambda c: c[0],

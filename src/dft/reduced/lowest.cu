@@ -72,15 +72,22 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
         if (tau.x == 0.0 && tau.y == 0.0) continue;
         for (int r = t; r < m; r += threads) v[r] = r == 0 ? make_cuDoubleComplex(1.0, 0.0) : cmul(v[r], scale);
         __syncthreads();
-        for (int r = t; r < m; r += threads) {  // p = tau A v on the trailing block
-            const Complex* row = a + static_cast<std::size_t>(i + 1 + r) * n + (i + 1);
-            double sx = 0.0, sy = 0.0;
-            for (int c = 0; c < m; ++c) {
-                const Complex x = row[c], y = v[c];
-                sx += x.x * y.x - x.y * y.y;
-                sy += x.x * y.y + x.y * y.x;
+        {  // p = tau A v on the trailing block: a warp a row, its lanes along the row
+            const int lane = t & 31, warp = t >> 5, warps = threads >> 5;
+            for (int r = warp; r < m; r += warps) {
+                const Complex* row = a + static_cast<std::size_t>(i + 1 + r) * n + (i + 1);
+                double sx = 0.0, sy = 0.0;
+                for (int c = lane; c < m; c += 32) {
+                    const Complex x = row[c], y = v[c];
+                    sx += x.x * y.x - x.y * y.y;
+                    sy += x.x * y.y + x.y * y.x;
+                }
+                for (int offset = 16; offset > 0; offset >>= 1) {
+                    sx += __shfl_down_sync(0xffffffffu, sx, offset);
+                    sy += __shfl_down_sync(0xffffffffu, sy, offset);
+                }
+                if (lane == 0) p[r] = cmul(tau, make_cuDoubleComplex(sx, sy));
             }
-            p[r] = cmul(tau, make_cuDoubleComplex(sx, sy));
         }
         __syncthreads();
         double sx = 0.0, sy = 0.0;  // p^H v

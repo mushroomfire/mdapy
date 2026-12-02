@@ -89,8 +89,8 @@ an error that says what to install.
 | `seed` | int32 | 0 | | seed of the random first bands |
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `restart` | bool or str | `False` | `True`, `"atomic"`, `"second_order"` | start each computation from the bands and the density of the last, as the steps of a relaxation or of molecular dynamics may; `"second_order"` extrapolates the density from the last three computations ([Arias et al. 1992](../../reference/references.md#arias1992)), fewer iterations along molecular dynamics; labels of a training set should start cold |
-| `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment, as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
-| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom, as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
+| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge` and `bader_moment` of a result ([below](#charges-and-moments-of-the-atoms)) |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([below](#slabs-and-the-dipole-correction)) |
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
 | `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([below](#moments-held-by-a-constraint)) |
@@ -882,9 +882,10 @@ of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the gr
 field would reach only by breaking it stays out of reach, as with collinear spins;
 `symmetry=False` lets the moments turn freely.
 
-For now, noncollinear spins take norm-conserving pseudopotentials only, and none of DFT+U,
-`hirshfeld`, `bader` or `start`; `precision="mixed"` solves their first steps in single
-precision as it does collinear bands. The
+For now, noncollinear spins take norm-conserving pseudopotentials only, and not DFT+U;
+`precision="mixed"` solves their first steps in single precision as it does collinear
+bands. `hirshfeld` and `bader` give magnetized spinors vector moments, (N, 3), and `start`
+takes their density of four functions. The
 [electronic structure](../properties/electronic-structure.md) takes them, and spin-orbit
 coupling, as it takes collinear spins.
 

@@ -1055,6 +1055,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // bands there would give an output density worse than the input
     double tolerance = options.first_tolerance > 0.0 ? options.first_tolerance : (restart ? 1e-4 : 1e-2);
     double previous = std::numeric_limits<double>::infinity();
+    // steps that run away: the least residual since the moments were freed,
+    // and the times the mixing was damped after a residual a thousand times
+    // above it (prototype, MDAPY_DFT_DAMP_RUNAWAY)
+    double least = std::numeric_limits<double>::infinity();
+    int damped = 0;
+    const bool damp_runaway = std::getenv("MDAPY_DFT_DAMP_RUNAWAY") != nullptr;
     // the single-precision phase, of complex bands and of the real ones of
     // Gamma alike; the residual norms of its bands bounded below by twice
     // the rounding of single precision on the largest |H_GG| (the cutoff),
@@ -1661,6 +1667,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
         result.steps.back().held = holding;
+        if (damp_runaway && !holding && !adaptive && !single_phase) {
+            if (accuracy < least) {
+                least = accuracy;
+            } else if (accuracy > 1e3 * least && damped < 4) {
+                // the history and half the share of the residuals
+                mixer.reset();
+                mixer.set_scale(0.5 * mixer.scale());
+                ++damped;
+                least = accuracy;
+            }
+        }
         if (input.on_step) input.on_step(result.steps.back(), iteration);
         if (single_phase) {
             // no end in single precision: the next steps in double once its

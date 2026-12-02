@@ -2,6 +2,15 @@
 
 ## 2.3.0 (not released)
 
+- HSE06 with symmetry: the fields of PBE and HSE06 on the irreducible k-points, the
+  exact exchange summing over the whole mesh with the bands of each other wave vector the
+  images of those of its irreducible one (rotated and moved by the fractional translation
+  of the operation on the grid, conjugated by time reversal). Against the whole mesh:
+  silicon in the diamond structure on 3 × 3 × 3 (4 of 27 k-points) to 1e-13 hartree in the
+  energy, 7e-11 in the exact exchange and 9e-10 in the strain derivative, its levels at
+  every k-point to 1e-8; silicon with an atom moved along [111] (6 of 27), the forces to
+  2e-10 hartree/bohr; triplet O2 (2 of 3), the energy to 2e-10 and the magnetization to
+  1e-14.
 - `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
   spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
   as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of

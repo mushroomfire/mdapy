@@ -127,6 +127,20 @@ struct ScfInput {
     // the state restarts from: the exact exchange of those bands, compressed,
     // stays fixed through the run
     std::vector<double> exchange_occupations;
+    // of a hybrid on the irreducible k-points of the symmetry: the whole mesh
+    // whose bands the exchange sums over, each wave vector q (fractions of the
+    // reciprocal vectors) of the irreducible one k it is made from, q = s R^T
+    // k + G0 by the operation x -> R x + t (R row by row, t fractions of the
+    // cell), its bands u_q(x) = exp(-2 pi i G0 . x) u_k(R x + t), conjugated
+    // for s = -1 (time reversal); empty for none (every k-point its own)
+    struct ExchangeMesh {
+        std::vector<Vec3> kpoints;
+        std::vector<int> owner, sign;
+        std::vector<std::array<int, 9>> rotation;
+        std::vector<Vec3> translation;
+        std::vector<Int3> shift;
+        bool any() const noexcept { return !kpoints.empty(); }
+    } exchange_mesh;
     double ewald = 0.0;
     // PAW: the one-center terms of the atoms, from the occupations becsum of
     // each spin (the pairs a <= b of the projector functions of each atom, as

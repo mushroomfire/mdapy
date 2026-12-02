@@ -826,9 +826,13 @@ fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last
 with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
 and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
 the occupied bands of every k' of the mesh, through the screened interaction at
-k − k' + **G** (the q of Quantum ESPRESSO the same mesh): the mesh is the whole one, without
-the symmetry of the crystal or time reversal, for the first field of PBE as for HSE06,
-whose cost grows as the square of its k-points. There are no ultrasoft or PAW
+k − k' + **G** (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of
+its k-points. With the symmetry of the crystal the fields of PBE and HSE06 solve the
+irreducible k-points alone, and the exchange takes the bands of each other k' of the mesh
+as the images of those of its irreducible one: rotated and moved on the grid by the
+operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3 solves 4 of
+the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
+with `symmetry=False`, every k-point of the mesh is solved. There are no ultrasoft or PAW
 pseudopotentials, noncollinear spins or spin-orbit coupling yet. With `comm` the pairs of
 spin and k-point are shared among pools as for PBE ([below](#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

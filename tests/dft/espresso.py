@@ -374,7 +374,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     # each k-point once, and the bands by cg: the Davidson of pw.x 7.6 gives
     # PAW iron now and then a level at H of bcc that is not there, between the
     # 3s and the 3p levels (-1.918, -1.895, -1.427 Ha in different runs), at
-    # times with "S matrix not positive definite", at times without a word
+    # times with "S matrix not positive definite", at times without a word;
+    # cg in up to 400 iterations, as its 20 leave some of PAW silicon open
     single, where = np.unique(
         np.round(np.asarray(band_kpoints, dtype=float), 12), axis=0, return_inverse=True
     )
@@ -385,7 +386,8 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         .replace("tprnfor = .true., tstress = .true.", "")
         .replace("ibrav = 0,", f"ibrav = 0, nbnd = {int(band_count)},")
         .replace(
-            "conv_thr =", "diago_full_acc = .true., diagonalization = 'cg', conv_thr ="
+            "conv_thr =",
+            "diago_full_acc = .true., diagonalization = 'cg', diago_cg_maxiter = 400, conv_thr =",
         )
         for line in lines[:first]
     ]
@@ -410,7 +412,10 @@ def _mesh_run(
         line.replace('calculation = "scf"', 'calculation = "nscf"')
         .replace("tprnfor = .true., tstress = .true.", "")
         .replace("ibrav = 0,", f"ibrav = 0, nbnd = {int(count)},")
-        .replace("conv_thr =", "diago_full_acc = .true., conv_thr =")
+        .replace(
+            "conv_thr =",
+            "diago_full_acc = .true., diagonalization = 'cg', diago_cg_maxiter = 400, conv_thr =",
+        )
         for line in lines[:first]
     ]
     second += ["K_POINTS automatic", " ".join(str(int(n)) for n in mesh) + " 0 0 0"]

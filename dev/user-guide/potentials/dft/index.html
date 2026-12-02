@@ -12693,8 +12693,9 @@ reversal, each with and without the translation to the body centre: 75 of the 51
 of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the group: a state the
 field would reach only by breaking it stays out of reach, as with collinear spins;
 <code>symmetry=False</code> lets the moments turn freely.</p>
-<p>For now, noncollinear spins take norm-conserving pseudopotentials only, double precision, and
-none of DFT+U, <code>hirshfeld</code>, <code>bader</code> or <code>start</code>. The
+<p>For now, noncollinear spins take norm-conserving pseudopotentials only, and none of DFT+U,
+<code>hirshfeld</code>, <code>bader</code> or <code>start</code>; <code>precision="mixed"</code> solves their first steps in single
+precision as it does collinear bands. The
 <a href="../../properties/electronic-structure/">electronic structure</a> takes them, and spin-orbit
 coupling, as it takes collinear spins.</p>
 <h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>

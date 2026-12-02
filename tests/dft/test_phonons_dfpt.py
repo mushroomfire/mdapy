@@ -263,8 +263,8 @@ def wurtzite(strain=0.0):
 
 def layers():
     """Two atoms of aluminium in a tetragonal cell, the second off the middle
-    along c: the fourfold axis and its mirrors stay, and a displacement
-    along c moves the Fermi level."""
+    along c: the fourfold axis, its mirrors and the inversion between the
+    two atoms stay, and a displacement along c moves the Fermi level."""
     cell = 4.05 * np.array([[0.5, 0.5, 0.0], [-0.5, 0.5, 0.0], [0.0, 0.0, 1.0]])
     fractions = np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.45]])
     return mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Al", "Al"])
@@ -336,7 +336,11 @@ def tight(monkeypatch):
 # it is made so, and the two symmetric ones part by a share of that, which
 # falls as the cutoff rises (measured: silicon 4e-9 to 4e-8, aluminium 5e-8
 # to 2e-7, SiC with carbon at 12 hartree 5e-7 at L and 6e-6 at X, where the
-# whole mesh is 7e-5 from symmetric).
+# whole mesh is 7e-5 from symmetric). The last wave vector of strained
+# wurtzite is the worst case: one operation is left, which takes each atom to
+# the other of its kind, so that one atom of each kind is displaced on the
+# whole mesh and the rows of the other follow by the operation, where the
+# whole mesh averages both: half of what it lacks of symmetry, 3e-4 of 0.26.
 SYMMETRIC = {
     "silicon": (
         lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
@@ -365,8 +369,8 @@ SYMMETRIC = {
     "strained wurtzite": (
         lambda: wurtzite(0.04),
         lambda: calculator(["Si", "C"], 12.0, (3, 3, 2), smearing="fixed"),
-        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9), ((1 / 3, 0.0, 0.25), 1e-9),
-         ((0.0, 0.0, 0.5), 1e-4)],
+        [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 0.25), 1e-9), ((1 / 3, 0.0, 0.25), 1e-9),
+         ((0.0, 0.0, 0.5), 5e-6), ((1 / 3, 0.0, 0.5), 1e-3)],
     ),
 }  # fmt: skip
 
@@ -387,6 +391,8 @@ def test_operations_against_the_whole_mesh(name, tight):
         np.testing.assert_allclose(found, expected, atol=apart, err_msg=f"{name} {q}")
         if apart < 1e-8:  # the whole mesh was symmetric already
             assert broken < 1e-9
+        elif name == "strained wurtzite":
+            assert np.abs(found - expected).max() < broken
         fewer = fewer or sum(len(moved) for moved, _ in runs) < atoms
         if not q.any():
             # a translation costs nothing but what the grid leaves
@@ -394,7 +400,8 @@ def test_operations_against_the_whole_mesh(name, tight):
             assert np.abs(sums).max() < 5e-3
             assert np.abs(found.imag).max() < 1e-12
     # the atoms of a kind that an operation takes to one another: one displaced
-    assert fewer == (name in ("silicon", "strained wurtzite"))
+    # (the two atoms of the layers by the inversion between them)
+    assert fewer == (name in ("silicon", "strained wurtzite", "layers of aluminium"))
 
 
 def test_operations_in_batches_and_together(tight, monkeypatch):

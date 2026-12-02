@@ -1787,8 +1787,11 @@ class DFT(Calculator):
             sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
         )
         # the bands that may hold electrons, converged, and a few above them
-        # solved loosely, which converge last
-        needed = max(ground["bands"], occupied + 4)
+        # solved loosely, which converge last; of an insulator the full bands
+        # alone: the response takes no empty one
+        needed = (
+            occupied if self.smearing == "fixed" else max(ground["bands"], occupied + 4)
+        )
         # the perturbations solved together: their bare terms and the changes
         # of the bands, at every k-point
         volume = abs(np.linalg.det(ground["cell"]))

@@ -1088,10 +1088,11 @@ class ElectronicStructure:
             vector, one count or (3,) int32, on a mesh through Γ. Default the
             mesh of the self-consistent field.
         symmetry : bool, optional
-            Find the dynamical matrices only at the wave vectors that the
-            symmetry of the crystal, found by spglib, and time reversal do not
-            relate to others: True, False, or by default whenever spglib is
-            installed.
+            Use the symmetry of the crystal, found by spglib, and time
+            reversal: the dynamical matrices only at the wave vectors they do
+            not relate to others, each from the wave vectors of the electrons
+            and the atoms that the operations keeping it do not relate. True,
+            False, or by default whenever spglib is installed.
 
         Returns
         -------

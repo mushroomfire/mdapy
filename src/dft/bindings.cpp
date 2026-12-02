@@ -32,6 +32,8 @@
 #include "dft/core/device.h"
 #include "dft/fft/fft.h"
 #include "dft/hamiltonian/hamiltonian.h"
+#include "dft/reduced/lowest.h"
+#include "dft/reduced/reduced.h"
 #include "dft/lapack/lapack.h"
 #include "dft/lattice/lattice.h"
 #include "dft/scf/augmentation.h"
@@ -694,6 +696,100 @@ NB_MODULE(_dft, m) {
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their
     // fractional positions (N, 3) and species (N,)
+    // The reduced Hamiltonian of a Hamiltonian in fixed-sphere mode and a basis
+    // (rank, plane waves) on its plane waves at Gamma (dft/reduced/reduced.h);
+    // matrices(kpoints (K, 3) fractions, rank=0) gives H_B (K, rank, rank) and
+    // S_B with an overlap, else None.
+    nb::class_<mdapy::dft::Reduced>(m, "Reduced")
+        .def("__init__",
+             [](mdapy::dft::Reduced* self, mdapy::dft::Hamiltonian& h, Coefficients basis) {
+                 new (self) mdapy::dft::Reduced(h, basis.data(), static_cast<int>(basis.shape(0)), basis.shape(1));
+             },
+             nb::arg("hamiltonian"), nb::arg("basis"), nb::keep_alive<1, 2>())
+        .def_prop_ro("rank", &mdapy::dft::Reduced::rank)
+        .def_prop_ro("plane_waves", &mdapy::dft::Reduced::plane_waves)
+        .def(
+            "matrices",
+            [](mdapy::dft::Reduced& r, nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu> k,
+               int rank) {
+                if (k.shape(1) != 3) throw std::invalid_argument("kpoints is (count, 3)");
+                const int kept = rank > 0 ? rank : r.rank();
+                std::vector<Vec3> ks(k.shape(0));
+                for (std::size_t i = 0; i < ks.size(); ++i) ks[i] = Vec3{k(i, 0), k(i, 1), k(i, 2)};
+                const std::size_t count = ks.size();
+                std::complex<double>* hp = nullptr;
+                auto h = new_array<std::complex<double>>({count, static_cast<std::size_t>(kept),
+                                                          static_cast<std::size_t>(kept)}, hp);
+                if (!r.overlap()) {
+                    r.matrices(ks, hp, nullptr, kept);
+                    return nb::make_tuple(h, nb::none());
+                }
+                std::complex<double>* sp = nullptr;
+                auto s = new_array<std::complex<double>>({count, static_cast<std::size_t>(kept),
+                                                          static_cast<std::size_t>(kept)}, sp);
+                r.matrices(ks, hp, sp, kept);
+                return nb::make_tuple(h, s);
+            },
+            nb::arg("kpoints"), nb::arg("rank") = 0)
+        .def(
+            "eigenvalues",
+            [](mdapy::dft::Reduced& r, nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu> k,
+               int bands, int rank) {
+                if (k.shape(1) != 3) throw std::invalid_argument("kpoints is (count, 3)");
+                std::vector<Vec3> ks(k.shape(0));
+                for (std::size_t i = 0; i < ks.size(); ++i) ks[i] = Vec3{k(i, 0), k(i, 1), k(i, 2)};
+                double* out = nullptr;
+                auto values = new_array<double>({ks.size(), static_cast<std::size_t>(bands)}, out);
+                r.eigenvalues(ks, bands, out, rank);
+                return values;
+            },
+            nb::arg("kpoints"), nb::arg("bands"), nb::arg("rank") = 0)
+        .def_static(
+            "basis",
+            [](Coefficients vectors, int rank, const std::string& kernels) {
+                const std::size_t count = vectors.shape(0), n = vectors.shape(1);
+                std::complex<double>* out = nullptr;
+                auto basis = new_array<std::complex<double>>({static_cast<std::size_t>(rank > 0 ? rank : 0), n}, out);
+                double* sv = nullptr;
+                auto singular = new_array<double>({static_cast<std::size_t>(rank > 0 ? rank : 0)}, sv);
+                mdapy::dft::Reduced::basis(vectors.data(), count, n, rank, mdapy::dft::kernels_of(kernels), out, sv);
+                return nb::make_tuple(basis, singular);
+            },
+            nb::arg("vectors"), nb::arg("rank"), nb::arg("kernels") = "mdapy")
+        .def_static(
+            "lowest",
+            [](nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> a, int lowest) {
+                const std::size_t count = a.shape(0), n = a.shape(1);
+                if (a.shape(2) != n) throw std::invalid_argument("matrices are (count, n, n)");
+                DeviceArray<Complex> d;
+                d.upload(as_device(a.data()), a.size());
+                DeviceArray<double> v(count * static_cast<std::size_t>(lowest));
+                mdapy::dft::lowest_eigenvalues(count, static_cast<int>(n), d.data(), lowest, v.data());
+                double* out = nullptr;
+                auto values = new_array<double>({count, static_cast<std::size_t>(lowest)}, out);
+                v.download(out, v.size());
+                return values;
+            },
+            nb::arg("matrices"), nb::arg("lowest"))
+        .def_static(
+            "lowest_generalized",
+            [](nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> a,
+               nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> b, int lowest) {
+                const std::size_t count = a.shape(0), n = a.shape(1);
+                if (a.shape(2) != n || b.shape(0) != count || b.shape(1) != n || b.shape(2) != n)
+                    throw std::invalid_argument("matrices are two of (count, n, n)");
+                DeviceArray<Complex> da, db;
+                da.upload(as_device(a.data()), a.size());
+                db.upload(as_device(b.data()), b.size());
+                DeviceArray<double> v(count * static_cast<std::size_t>(lowest));
+                mdapy::dft::lowest_generalized(count, static_cast<int>(n), da.data(), db.data(), lowest, v.data());
+                double* out = nullptr;
+                auto values = new_array<double>({count, static_cast<std::size_t>(lowest)}, out);
+                v.download(out, v.size());
+                return values;
+            },
+            nb::arg("a"), nb::arg("b"), nb::arg("lowest"));
+
     nb::class_<mdapy::dft::Hamiltonian>(m, "Hamiltonian")
         .def("__init__",
              [](mdapy::dft::Hamiltonian* self, Matrix a, std::array<int, 3> grid, double cutoff,
@@ -741,6 +837,7 @@ NB_MODULE(_dft, m) {
         .def("set_k", [](mdapy::dft::Hamiltonian& h, std::array<double, 3> k) {
             h.set_k(Vec3{k[0], k[1], k[2]});
         })
+        .def("set_fixed_sphere", &mdapy::dft::Hamiltonian::set_fixed_sphere, nb::arg("k_max"))
         .def("set_potential", [](mdapy::dft::Hamiltonian& h, Grid3 v) {
             DeviceArray<double> d;
             d.upload(v.data(), v.size());

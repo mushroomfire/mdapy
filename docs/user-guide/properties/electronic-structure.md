@@ -143,6 +143,7 @@ occupied level.
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV |
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges |
+| `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental) |
 
 `bands` is the number of bands from the lowest, by default that of the
 self-consistent field, which holds a few empty ones above the occupied: ask for
@@ -569,6 +570,48 @@ and a small smearing finds the moment. For now the response takes norm-conservin
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
 correction.
 
+**The error of the mesh.** The energy of a self-consistent field depends on its mesh of
+wave vectors, in a metal by the band free energy above all. `mesh_error` estimates how much
+it changes on a mesh `fold` times denser along each reciprocal lattice vector, at the
+potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
+gives the bands at any wave vector at a small part of their cost, and its band free energy
+on the two meshes differs as the energy does.
+
+!!! warning "Experimental"
+    `mesh_error` is new: its results and its parameters may change. It takes
+    norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
+    collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.
+
+<!-- skip-test -->
+```python
+aluminium = primitive_cell(build_crystal("fcc", 4.05, elements="Al"))
+dft = DFT(544.0, kpoints=(8, 8, 8), smearing="gaussian", sigma=0.2)
+structure = electronic_structure(aluminium, dft)
+error = structure.mesh_error()  # the mesh of 16 × 16 × 16 against that of 8
+error.correction  # -0.009535 eV/atom
+error.uncertainty  # 0.000024 eV/atom
+```
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `correction` | float64 | the energy in eV per atom to add to that of the field for the mesh `denser` |
+| `uncertainty` | float64 | the change of the correction between the two ranks, eV per atom |
+| `corrections` | (2,) float64 | the correction at each of `ranks`, eV per atom |
+| `ranks` | (2,) int32 | the functions of the reduced Hamiltonian |
+| `mesh` | (3,) int32 | the wave vectors of the mesh of the field along each reciprocal lattice vector |
+| `denser` | (3,) int32 | those of the denser mesh |
+
+The reduced Hamiltonian takes the bands of a closed mesh of about 0.3 1/Å between
+neighbours, both faces of the zone included, on one set of plane waves for every wave
+vector (those within the sphere of the cutoff of every wave vector of the meshes), and their
+leading singular vectors as its functions: up to the rank where the singular values fall
+below 3 × 10⁻⁴ of the first, twenty a band at least and 1024 at most, and three quarters of
+it. The uncertainty is the change of the
+correction between the two; it does not hold the part of the error of the cutoff that the
+larger set of plane waves adds, which is a fraction of a percent of it: keep the cutoff
+near its converged value (at 300 eV, below the cutoff of its pseudopotential, aluminium's
+correction above moves by 0.5 meV/atom). The model runs on the GPU of the calculator.
+
 **Several GPUs.** With a `DFT` of a communicator of several processes, started by
 `mpirun`, the self-consistent field runs on all of them as the
 [DFT](../potentials/dft.md#many-gpus) does, and so does what follows: the bands at other
@@ -614,7 +657,9 @@ another than that of the dipole correction; `planar_average` for an axis that is
 of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge.
+empty, and when a band or the response does not converge. `mesh_error` raises `InvalidParameter` for a
+`fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
+PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.
 
 ## Definition
 
@@ -729,6 +774,24 @@ $$
 $Z_I$ the charge of the ion of atom $I$ and $u_{Ib}$ its displacement: the derivative of
 the force on it by the field.
 
+The correction of `mesh_error` is $F(m D) - F(D)$, the difference of the band free energy
+
+$$
+F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,
+\varepsilon_{n s}(\mathbf k) - TS
+$$
+
+of one Fermi level on the denser mesh $mD$ and on the mesh $D$ of the field, per atom, of the
+energies of the reduced Hamiltonian $H_B(\mathbf k) = B^\dagger H(\mathbf k) B$
+([Shirley (1996)](../../reference/references.md#shirley1996),
+[Prendergast and Louie (2009)](../../reference/references.md#prendergast2009)): on one set
+of plane waves for every wave vector its matrices are
+$A_0 + \mathbf k \cdot \mathbf A_1 + \tfrac12 |\mathbf k|^2 + P(\mathbf k)^\dagger D\,
+P(\mathbf k)$, with $A_0 = B^\dagger(\tfrac12|\mathbf G|^2 + V)B$,
+$\mathbf A_1 = B^\dagger \mathbf G B$ and $P(\mathbf k)$ the projections of the functions
+$B$ on the projectors at $\mathbf k$. The error of the model largely cancels in the
+difference.
+
 ## How the results compare with Quantum ESPRESSO
 
 Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
@@ -820,6 +883,13 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.
 
+**The error of the mesh** (experimental) is compared instead with the exact band free
+energies of the same potential, every band of both meshes solved: aluminium of one atom at
+544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
+−9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,
+displaced and strained, on 14 × 14 × 14 against 28 × 28 × 28, within 0.008 to 0.010
+meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
+
 !!! quote "Please cite"
     The DFT as on [its page](../potentials/dft.md); the paths
     ([Setyawan and Curtarolo (2010)](../../reference/references.md#setyawan2010),
@@ -828,6 +898,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
     ([Lehmann and Taut (1972)](../../reference/references.md#lehmann1972),
     [Blöchl et al. (1994)](../../reference/references.md#blochl1994)), for
     unfolded bands [Popescu and Zunger (2012)](../../reference/references.md#popescu2012),
-    and for the dielectric response
+    for the dielectric response
     [Baroni et al. (2001)](../../reference/references.md#baroni2001) and
-    [Gonze and Lee (1997)](../../reference/references.md#gonze1997).
+    [Gonze and Lee (1997)](../../reference/references.md#gonze1997), and for the error
+    of the mesh [Shirley (1996)](../../reference/references.md#shirley1996).

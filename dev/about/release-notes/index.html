@@ -11954,6 +11954,20 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="230-not-released">2.3.0 (not released)<a class="headerlink" href="#230-not-released" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT</code> with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
+  of the projectors in four sets (the charge and the three components of the
+  magnetization), each augmented, the strengths of each spinor block from V and <strong>B</strong> over
+  the augmentation charges, and the one-center terms of PAW of n and <strong>m</strong> as Quantum
+  ESPRESSO's (LDA of (n ± |<strong>m</strong>|)/2, the gradient correction of the spin densities
+  expanded again in harmonics); the projections of the electronic structure take them too.
+  Iron tilted 40° from z gives the collinear energy to 3e-13 hartree, forces to 2e-9
+  hartree/bohr and strain derivative to 4e-7 hartree, ultrasoft and PAW, with PBE; the
+  one-center terms of a magnetization along one axis are the collinear ones to 1e-14, and
+  their strengths the derivatives of the energy. Against <code>pw.x</code> with <code>noncolin</code>, three
+  atoms at 120° on a triangular lattice, breathing, with LDA: ultrasoft chromium to 1e-8
+  hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
+  2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
+  spin-orbit coupling.</li>
 <li><code>DFT(relax_moments=True)</code> (experimental): a field of collinear spin that does not
   converge relaxes its moments by proximal steps, fields that hold each atom's moment near
   that of the field before by a penalty whose strength adapts, until minus the derivative

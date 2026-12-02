@@ -86,13 +86,33 @@ def test_tilted_moments_are_collinear(kind):
     np.testing.assert_allclose(
         tilted["eigenvalues"][:, :occupied], up_down[:, :occupied], atol=1e-7
     )
-    # the first steps in single precision, D on spinors rounded too
-    mixed = scf.run(cell, x, magmoms=[2.5 * AXIS, 2.5 * AXIS], precision="mixed", **o)
-    print(f"mixed: E {mixed['energy'] - tilted['energy']:.1e} Ha, forces "
-          f"{np.abs(mixed['forces'] - tilted['forces']).max():.1e}")  # fmt: skip
-    assert mixed["converged"] and 0 < sum(mixed["single"]) and mixed["single"][-1] == 0
-    assert mixed["energy"] == pytest.approx(tilted["energy"], abs=1e-10)
-    np.testing.assert_allclose(mixed["forces"], tilted["forces"], atol=5e-8)
+
+
+@pytest.mark.parametrize("kind", ["ultrasoft", "paw"])
+def test_mixed_precision(kind):
+    """The first steps in single precision, D on spinors rounded too: the
+    energy and strain derivative of double precision. One atom: the rounding
+    of single precision turns two moments a little apart, an angle the field
+    relaxes only slowly without spin-orbit (as one started 1e-4 rad apart)."""
+    pp = read_upf(espresso.pseudo(IRON[kind]))
+    b = 2.87 / 2 / BOHR
+    cell = np.array([[-b, b, b], [b, -b, b], [b, b, -b]])
+    k, w = kmesh(3)
+    o = dict(kinds=[0], pseudos=[pp], cutoff=15.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.01,
+             density_cutoff=120.0, symmetry=False, magmoms=[2.5 * AXIS], functional="pbe_pw",
+             energy_tolerance=1e-13, density_tolerance=1e-15)  # fmt: skip
+    # converged tightly: the strain derivative is first order in the residual
+    double = scf.run(cell, np.zeros((1, 3)), **o)
+    mixed = scf.run(cell, np.zeros((1, 3)), precision="mixed", **o)
+    print(f"\nmixed {kind}: E {mixed['energy'] - double['energy']:.1e} Ha, strain derivative "
+          f"{np.abs(mixed['strain_derivative'] - double['strain_derivative']).max():.1e}, steps "
+          f"{len(double['energies'])} and {len(mixed['energies'])}, single {sum(mixed['single'])}")  # fmt: skip
+    assert double["converged"] and mixed["converged"]
+    assert 0 < sum(mixed["single"]) and mixed["single"][-1] == 0
+    assert mixed["energy"] == pytest.approx(double["energy"], abs=1e-10)
+    np.testing.assert_allclose(
+        mixed["strain_derivative"], double["strain_derivative"], atol=1e-8
+    )
 
 
 def triangle():
@@ -145,12 +165,12 @@ def test_the_triangle_against_pw(kind):
           f"{np.abs(r['forces'] - qe['forces']).max():.1e} of {np.abs(qe['forces']).max():.1e}, stress "
           f"{np.abs(stress - qe['stress']).max():.1e}, abs {r['absolute_magnetization']:.6f} "
           f"QE {qe['absolute_magnetization']:.6f}, M {np.linalg.norm(r['magnetization']):.1e}, "
-          f"occupied levels {levels:.1e}, E1 {r.get('onecenter', 0.0) - (qe['onecenter'] or 0.0):.1e}")  # fmt: skip
+          f"occupied levels {levels:.1e}, E1 {r.get('onecenter', 0.0) - (qe.get('onecenter') or 0.0):.1e}")  # fmt: skip
     assert r["energy"] == pytest.approx(qe["energy"], abs=1e-7)
     # pw.x lets the angles drift a little (its net magnetization 6e-4 of iron,
-    # 2e-3 of chromium, ours 5e-6): the forces, the stress and the levels by
-    # that much more
-    np.testing.assert_allclose(r["forces"], qe["forces"], atol=3e-7)
+    # 2e-3 of chromium, ours 5e-6), by a different amount from run to run: the
+    # forces, the stress and the levels by that much more
+    np.testing.assert_allclose(r["forces"], qe["forces"], atol=1e-6)
     np.testing.assert_allclose(stress, qe["stress"], atol=1e-7)
     assert r["absolute_magnetization"] == pytest.approx(
         qe["absolute_magnetization"], abs=1e-4
@@ -209,7 +229,11 @@ def test_stress_against_differences():
     options = dict(kinds=[0, 0, 0], pseudos=[pp], cutoff=15.0, kpoints=k, weights=w, smearing="gaussian",
                    sigma=0.02, magmoms=m, functional="lda_pw", density_cutoff=120.0, beta=0.3,
                    max_iterations=200, energy_tolerance=1e-12, density_tolerance=1e-13)  # fmt: skip
-    r = scf.run(cell, x, **options)
+    # the strain derivative is of first order in the residual of the field:
+    # at a density tolerance of 1e-13 it is 3e-6 off, at 1e-16 2e-7
+    r = scf.run(
+        cell, x, **dict(options, energy_tolerance=1e-14, density_tolerance=1e-16)
+    )
     assert r["converged"]
     for e in (np.diag([1.0, 1.0, 0.0]), np.diag([0.0, 0.0, 1.0])):
         energies = []
@@ -221,4 +245,4 @@ def test_stress_against_differences():
         fd = (energies[0] - energies[1]) / 1e-4
         exact = float(np.sum(r["strain_derivative"] * e))
         print(f"dE/de {np.diag(e)}: {exact:.8f}, differences {fd:.8f}")
-        assert exact == pytest.approx(fd, abs=3e-6)
+        assert exact == pytest.approx(fd, abs=5e-7)

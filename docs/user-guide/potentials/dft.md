@@ -1009,7 +1009,7 @@ chromium on a triangular lattice with their moments at 120 degrees, breathing so
 forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
 hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
 2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
-cells to 2e-6 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
+cells to 2e-7 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
 and its gradient a kink where the magnetization vanishes between the atoms: the field
 converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
 stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
@@ -1026,7 +1026,12 @@ magnetization 6e-4 to 2e-3 Bohr magneton; MDAPY keeps them). Iron tilted 40 degr
 ultrasoft and PAW, gives the collinear energy to 3e-13 hartree, the forces to 2e-9
 hartree/bohr and the strain derivative to 4e-7 hartree, with PBE; the one-center terms of
 a magnetization along one axis are the collinear ones to 1e-14, and those of a
-magnetization that turns their strengths agree with differences of the energy.
+magnetization that turns their strengths agree with differences of the energy. The strain
+derivative of the ultrasoft triangle agrees with differences of strained cells to 2e-7
+hartree, the symmetry of the magnetic group (6 of 18 k-points) gives the whole mesh's
+energy to 2e-13 hartree and forces to 4e-9 hartree/bohr. With PBE and moments that do not
+start parallel, iron in the same triangle converges neither in `pw.x` nor in MDAPY, with
+PAW or ultrasoft files, as the kinks of |**m**| above.
 
 With spin-orbit, against `pw.x` with `lspinorb` and PseudoDojo's FR pseudopotentials: two
 atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to

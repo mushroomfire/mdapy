@@ -358,7 +358,8 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
 }
 
 DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
-                               const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
+                               const std::vector<double>& tolerances, int max_iterations, int largest_basis,
+                               int buffer) {
     MDAPY_SPAN("davidson");
     // of a band group, the rows of this process, of each component of a
     // spinor (whose column holds the rows of the first, then of the second)
@@ -371,6 +372,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
     if (max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
+    if (buffer < 0 || (buffer > 0 && buffer >= count)) throw std::invalid_argument("a buffer below the bands");
     // one Rayleigh-Ritz needs no room to grow
     const int most = static_cast<int>(
         std::min<std::size_t>(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), total));
@@ -569,6 +571,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         result.converged = 0;
         result.residual = 0.0;
         for (int b = 0; b < count; ++b) {
+            if (b >= count - buffer) {  // free to stay open
+                ++result.converged;
+                continue;
+            }
             result.residual = std::max(result.residual, std::sqrt(residuals[static_cast<std::size_t>(b)]));
             if (converged(b)) ++result.converged;
         }
@@ -576,6 +582,8 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         eigenvalues.assign(lambda.begin(), lambda.begin() + count);
         return result;
     };
+    // whether the bands left open are all of the buffer (open ascending)
+    auto buffered = [&](const std::vector<int>& left) { return buffer > 0 && left.front() >= count - buffer; };
     for (int iteration = 1;; ++iteration) {
         result.iterations = iteration;
         // Rayleigh-Ritz: the count lowest eigenpairs of basis^H H basis (of the
@@ -613,7 +621,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                 }
             }
             open = still;
-            full = open.empty();
+            full = open.empty() || buffered(open);
         }
         if (full) {
             // every band, before a restart or the end
@@ -627,7 +635,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                     column.push_back(b);
                 }
             }
-            if (open.empty() || iteration >= max_iterations) return finish(true);
+            if (open.empty() || buffered(open) || iteration >= max_iterations) return finish(true);
             if (nbase == most) {
                 // restart from the Ritz vectors, where H is diagonal
                 copy(basis_.data(), x, n * bands);

@@ -993,11 +993,12 @@ NB_MODULE(_dft, m) {
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
     // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
-    // by the solver of single precision
+    // by the solver of single precision; buffer, the highest bands it may
+    // leave open (Davidson::solve)
     m.def(
         "davidson",
         [](mdapy::dft::Hamiltonian& h, Coefficients psi, double tolerance, int tight, double loose_tolerance,
-           int max_iterations, int largest_basis, bool single) {
+           int max_iterations, int largest_basis, bool single, int buffer) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
             if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
@@ -1012,6 +1013,12 @@ NB_MODULE(_dft, m) {
                     tolerances[static_cast<std::size_t>(b)] = b < tight || tight < 0 ? tolerance : loose_tolerance;
                 mdapy::dft::DavidsonSingle solver(h.kernels());
                 r = solver.solve(h, a.data(), count, e, tolerances, max_iterations, basis);
+            } else if (buffer > 0) {
+                std::vector<double> tolerances(static_cast<std::size_t>(std::max(count, 0)));
+                for (int b = 0; b < count; ++b)
+                    tolerances[static_cast<std::size_t>(b)] = b < tight || tight < 0 ? tolerance : loose_tolerance;
+                mdapy::dft::Davidson solver(h.kernels());
+                r = solver.solve(h, a.data(), count, e, tolerances, max_iterations, basis, buffer);
             } else {
                 mdapy::dft::Davidson solver(h.kernels());
                 r = solver.solve(h, a.data(), count, e, tolerance, tight < 0 ? count : tight, loose_tolerance,
@@ -1027,7 +1034,7 @@ NB_MODULE(_dft, m) {
         },
         nb::arg("h"), nb::arg("psi"), nb::arg("tolerance") = 1e-8, nb::arg("tight") = -1,
         nb::arg("loose_tolerance") = 1e-4, nb::arg("max_iterations") = 100, nb::arg("largest_basis") = 0,
-        nb::arg("single") = false);
+        nb::arg("single") = false, nb::arg("buffer") = 0);
 
     // the occupations of eigenvalues (k-points, bands): f, the Fermi level,
     // -TS and the lowest empty level

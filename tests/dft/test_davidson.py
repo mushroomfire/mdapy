@@ -92,6 +92,25 @@ def test_buffer_bands_stop_early():
     np.testing.assert_allclose(e[12:], exact[12:16], atol=1e-2)
 
 
+def test_bands_of_the_buffer_left_open():
+    """The highest bands of the buffer may stay open once the others have
+    converged: those below to the tolerance, the buffer counted converged, in no
+    more iterations than without it."""
+    h, *rest = setup(K, **REALISTIC)
+    _, matrix = reference(h, *rest, K)
+    exact = np.linalg.eigvalsh(matrix)
+    whole = _dft.davidson(h, guess(40, len(matrix)), tolerance=1e-9, largest_basis=60)
+    e, psi, iterations, converged, residual = _dft.davidson(
+        h, guess(40, len(matrix)), tolerance=1e-9, largest_basis=60, buffer=4
+    )
+    assert converged == 40 and residual < 1e-9 and iterations <= whole[2]
+    np.testing.assert_allclose(e[:36], exact[:36], atol=1e-12)
+    below = np.linalg.norm(psi[:36] @ matrix.T - e[:36, None] * psi[:36], axis=1)
+    np.testing.assert_array_less(below, 1e-9)
+    with pytest.raises(ValueError, match="a buffer below the bands"):
+        _dft.davidson(h, guess(4, len(matrix)), buffer=4)
+
+
 def test_iterations_run_out():
     h, *rest = setup(K, **REALISTIC)
     n = len(reference(h, *rest, K)[1])

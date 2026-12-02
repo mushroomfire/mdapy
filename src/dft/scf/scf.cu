@@ -1065,6 +1065,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
+    // the highest bands that the solver may leave open, at most a twentieth
+    // of them, in the first step of a cold start alone (before any
+    // occupations): those above the electrons and four more, whose slow
+    // convergence at the top of the window took most of that step; later
+    // steps take every band to its tolerance, so that the eigenvalues of the
+    // field are those of converged bands
+    auto buffer_of = [&](bool cold) -> int {
+        const int most = nb / 20;
+        if (!cold || !held.empty() || most < 1) return 0;
+        const int occupied = static_cast<int>(std::ceil(options.electrons / f_max - 1e-9));
+        const int above = first_held > 0 ? nb - static_cast<int>(first_held) : nb - occupied - 4;
+        return std::max(0, std::min(most, above));
+    };
     // the pairs (s, k) of this pool, and the host threads that take them side
     // by side: small cells of many k-points, whose bands alone leave the GPU
     // idle; each thread its own Hamiltonian, solver, density and occupations
@@ -1228,7 +1241,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                          .solve(wk.h, psi[row].data(), nb, wk.values, wk.limits,
                                                      options.davidson_iterations, options.davidson_basis * nb)
                                    : wk.davidson.solve(wk.h, psi[row].data(), nb, wk.values, wk.limits,
-                                                       options.davidson_iterations, options.davidson_basis * nb);
+                                                       options.davidson_iterations, options.davidson_basis * nb,
+                                                       buffer_of(iteration == 1 && !restart));
                 wk.iterations += r.iterations;
                 wk.unconverged += nb - r.converged;
                 std::copy(wk.values.begin(), wk.values.end(),
@@ -1268,7 +1282,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                          .solve(h, psi[s * nk + k].data(), nb, values, limits,
                                                          options.davidson_iterations, options.davidson_basis * nb)
                                    : davidson.solve(h, psi[s * nk + k].data(), nb, values, limits,
-                                                    options.davidson_iterations, options.davidson_basis * nb);
+                                                    options.davidson_iterations, options.davidson_basis * nb,
+                                                    buffer_of(iteration == 1 && !restart));
                 step.davidson += r.iterations;
                 step.unconverged += nb - r.converged;
                 std::copy(values.begin(), values.end(),

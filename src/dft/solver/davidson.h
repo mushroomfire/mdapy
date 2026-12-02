@@ -70,9 +70,13 @@ public:
     DavidsonResult solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                          double tolerance, int tight, double loose_tolerance, int max_iterations,
                          int largest_basis);
-    // the same with a tolerance for each band
+    // the same with a tolerance for each band; the highest buffer bands may be
+    // left open when every other has converged (the empty bands at the top of
+    // the window of an SCF, which converge the slowest and change nothing, as
+    // ABINIT's nbdbuf), and count as converged
     DavidsonResult solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
-                         const std::vector<double>& tolerances, int max_iterations, int largest_basis);
+                         const std::vector<double>& tolerances, int max_iterations, int largest_basis,
+                         int buffer = 0);
 
 private:
     // makes the m columns of w orthonormal to the n columns of v and among

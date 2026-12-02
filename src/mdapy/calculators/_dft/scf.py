@@ -304,11 +304,14 @@ def run(
     eigenvalues and occupations are then (2, K, bands) and the density (2, n1,
     n2, n3), up and down. With magmoms (N, 3), vectors, they are noncollinear:
     bands of spinors, each of one electron (twice as many by default), the
-    k-points without time reversal, no symmetry, norm-conserving
-    pseudopotentials only for now; the eigenvalues and occupations (K, bands),
-    the density (4, n1, n2, n3), n then the magnetization mx, my, mz, and
-    magnetization the vector of the cell. With PAW datasets, onecenter(data, becsum) gives E^1
-    and D (spins, pairs) of an atom of paw.onecenter data from its
+    k-points without time reversal (with symmetry, spin-orbit coupling
+    without magnetization keeps it), the symmetry that of the magnetic group,
+    norm-conserving pseudopotentials only for now; the eigenvalues and
+    occupations (K, bands), the density (4, n1, n2, n3), n then the
+    magnetization mx, my, mz, and magnetization the vector of the cell; with
+    symmetry, mesh holds the whole mesh (kpoints) and the index of the
+    irreducible k-point of each (star). With PAW datasets, onecenter(data,
+    becsum) gives E^1 and D (spins, pairs) of an atom of paw.onecenter data from its
     occupations; the result then holds onecenter (E^1) and becsum, the
     occupations of all atoms (spins, pairs). With atomic_start the first
     bands are those of the pseudo-orbitals of the free atoms in the first
@@ -505,7 +508,7 @@ def run(
                 + " yet"
             )
     if spins == 4:
-        refused = {"symmetry": bool(symmetry), "hubbard": hubbard is not None,
+        refused = {"hubbard": hubbard is not None,
                    "constraint": constraint is not None, "adaptive_damping": adaptive_damping,
                    "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "single precision": precision == "mixed", "gamma": bool(gamma)}  # fmt: skip
@@ -535,7 +538,8 @@ def run(
         symmetry, gamma = False, False
     ops = None
     wanted = symmetries.available() if symmetry is None else bool(symmetry)
-    if wanted and basis_cell is None and spins != 4:
+    if wanted and basis_cell is None:
+        # of noncollinear moments the magnetic group
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
@@ -667,6 +671,7 @@ def run(
         np.ascontiguousarray(positions @ cell),
         np.ascontiguousarray(charges, dtype=float),
     )
+    mesh = None
     if kpoints is not None:
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
@@ -683,8 +688,14 @@ def run(
         kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
-        kpoints, weights = symmetries.irreducible(full, ops.rotations)
+        # magnetized spinors: k as tau R^T k, without time reversal
+        reversal = spins != 4 or not magnetized
+        kpoints, weights = symmetries.irreducible(full, ops.k_rotations(), reversal)
         kpoints, weights = np.ascontiguousarray(kpoints), np.ascontiguousarray(weights)
+        if spins == 4:  # the whole mesh, for what needs the bands of each k-point
+            owner = symmetries.stars(full, ops.k_rotations(), reversal)
+            mesh = {"kpoints": np.asarray(full, dtype=float),
+                    "star": np.searchsorted(np.unique(owner), owner)}  # fmt: skip
     at_gamma = len(kpoints) == 1 and not np.any(kpoints[0])
     if gamma is None:
         gamma = at_gamma and spins != 4
@@ -801,6 +812,8 @@ def run(
             if key in result:
                 result[key] = result[key][0]
         result["magnetization"] = result.pop("moment")
+        if mesh is not None:
+            result["mesh"] = mesh
     # the forces with those of the ions, less their mean: the net force of a
     # periodic cell is zero but for the grid
     if stress:

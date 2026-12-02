@@ -1362,7 +1362,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
                 aug.add_density(becsum[s], components.data() + s * ng);
             }
-        symmetrizer.density(components.data(), ns);
+        if (nc) {  // the charge as a scalar, the magnetization as an axial vector
+            symmetrizer.density(components.data(), 1);
+            symmetrizer.magnetization(components.data() + ng);
+        } else {
+            symmetrizer.density(components.data(), ns);
+        }
         if (ultrasoft || two_grids || symmetrizer.active()) pot.from_sphere(components.data(), rho_out.data(), ns);
         if (meta && symmetrizer.active()) {  // tau of the k-points of the wedge made symmetric as the density
             DeviceArray<Complex> tau_g(spins * ng);

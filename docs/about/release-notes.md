@@ -2,6 +2,20 @@
 
 ## 2.3.0 (not released)
 
+- Noncollinear spin and spin-orbit coupling with symmetry: the operations of the magnetic
+  group, those of the crystal that take the moment of each atom, an axial vector, to that
+  of the atom it moves to, or reverse it together with time, as Quantum ESPRESSO keeps
+  them. The k-points reduce to the irreducible ones of those operations (and of time
+  reversal for spin-orbit coupling without magnetization) and the magnetization is made
+  symmetric as an axial vector; `symmetry` is on by default for them as for collinear
+  spins. The operations are those of spglib's magnetic group (iron, cobalt, an
+  antiferromagnet and a 3Q state). Against the whole mesh without symmetry: tetragonal
+  iron with spin-orbit coupling magnetized along z, x and [110] (13 and 18 of 64
+  k-points) and gold (8 of 64) to 1e-13 hartree in the energy, the magnetization and the
+  strain derivative; a breathing triangle of chromium at 120° (6 of 18) to 2e-13 hartree
+  and its forces to 6e-9 hartree/bohr, its moments held at 120° where the field without
+  symmetry stops 5e-5° off; the densities of states and populations of the electronic
+  structure to 4e-8.
 - `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
   self-consistent field from its mesh of wave vectors, the band free energy at its
   potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of

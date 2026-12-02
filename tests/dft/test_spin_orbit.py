@@ -179,9 +179,11 @@ def test_what_spin_orbit_refuses():
             smearing="gaussian",
             sigma=0.01,
         )
-    with pytest.raises(ValueError, match="noncollinear spin takes none of symmetry"):
+    with pytest.raises(
+        ValueError, match="noncollinear spin takes none of adaptive_damping"
+    ):
         scf.run(cell, positions, [0, 0], [pp], 12.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.01,
-                spin_orbit=True, symmetry=True)  # fmt: skip
+                spin_orbit=True, adaptive_damping=True)  # fmt: skip
 
 
 def test_the_calculator():

@@ -1072,6 +1072,11 @@ class DFT(Calculator):
                     r, options, cell, fractional, kinds, pseudos,
                     on_step if writer.on else None,
                 )  # fmt: skip
+        except MemoryError as error:
+            writer.end(f"stopped: {type(error).__name__}: {error}")
+            raise MemoryError(
+                self.__out_of_memory(cell, mesh, kinds, pseudos, moments)
+            ) from error
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise
@@ -1389,6 +1394,29 @@ class DFT(Calculator):
             self.last["hirshfeld_moments"] = moments
             columns["hirshfeld_moment"] = moments
         return columns
+
+    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments) -> str:
+        """What the bands of a configuration take on the GPU, for the message
+        of a run that ran out of its memory."""
+        volume = abs(np.linalg.det(cell)) / BOHR**3
+        waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        bands = self.bands or max(
+            math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
+        )
+        spinors = np.ndim(moments) == 2 or self.spin_orbit
+        spins = 1 if moments is None or spinors else 2
+        columns = 2 * bands if spinors else bands
+        points = int(np.prod(mesh))
+        gib = points * spins * columns * waves * 16 / 2**30
+        return (
+            "the GPU ran out of memory: it holds the bands of every k-point and spin, "
+            f"here up to {points} k-points x {spins} spins x {columns} bands of about "
+            f"{waves:.0f} plane waves, {gib:.1f} GiB at most (time reversal and the "
+            "symmetry of the crystal take fewer k-points), besides the projectors and "
+            "the eigensolver; a larger kspacing, a lower encut, or several GPUs sharing "
+            "the k-points (comm) bring it down"
+        )
 
     def _fixed_density(self, system: System) -> dict[str, Any]:
         """The self-consistent state of a system, for the bands at its

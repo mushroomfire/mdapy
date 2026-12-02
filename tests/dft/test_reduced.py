@@ -351,3 +351,67 @@ def test_the_basis_on_the_gpu():
     )
     with pytest.raises(ValueError, match="rank exceeds"):
         _dft.Reduced.basis(vectors, count + 1)
+
+
+def test_the_error_of_the_mesh_of_aluminium():
+    """ElectronicStructure.mesh_error against the exact band free energies of
+    the field's potential on its mesh and on the one twice as dense."""
+    import math
+
+    from mdapy import Box, System
+    from mdapy.calculators import DFT
+    from mdapy.calculators._dft import kref
+    from mdapy.properties.electronic import electronic_structure
+
+    from dft import espresso
+
+    a = 4.05
+    cell = 0.5 * a * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
+    aluminium = System(np.zeros((1, 3)), Box(cell), elements=["Al"])
+    # near the converged cutoff: at a low one the fixed set of plane waves
+    # shifts the model by a part of the error of the cutoff (0.5 meV/atom at 300 eV)
+    dft = DFT(544.0, kpoints=(6, 6, 6), smearing="gaussian", sigma=0.2, tolerance=1e-9,
+              pseudopotentials={"Al": espresso.pseudo("Al_std.upf")})  # fmt: skip
+    structure = electronic_structure(aluminium, dft)
+    error = structure.mesh_error()
+    assert list(error.mesh) == [6, 6, 6] and list(error.denser) == [12, 12, 12]
+    assert error.ranks[0] < error.ranks[1] and error.uncertainty >= 0
+    assert not error.corrections.flags.writeable
+    # the exact band free energies at the same potential, every band converged
+    _dft = gpu.module()
+    sums = []
+    for n in (6, 12):
+        k, w = (
+            np.asarray(x) for x in _dft.monkhorst_pack([n, n, n], [0.0, 0.0, 0.0], True)
+        )
+        e = (
+            structure.energies(k, bands=structure.bands)[0] + structure.fermi
+        )  # eV, no spin
+        sums.append(
+            kref.free_energy(
+                e / 27.211386245988, w, 3.0, "gaussian", 0.2 / 27.211386245988
+            )
+        )
+    exact = (sums[1] - sums[0]) * 27.211386245988
+    assert abs(exact) > 1e-3  # the mesh of 6 is far from converged
+    assert error.correction == pytest.approx(
+        exact, abs=max(3 * error.uncertainty, 2e-3 * math.fabs(exact)) + 1e-4
+    )
+
+
+def test_what_the_error_of_the_mesh_refuses():
+    from mdapy import Box, System
+    from mdapy.calculators import DFT
+    from mdapy.errors import InvalidParameter
+    from mdapy.properties.electronic import electronic_structure
+
+    from dft import espresso
+
+    cell = 0.5 * 4.05 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
+    aluminium = System(np.zeros((1, 3)), Box(cell), elements=["Al"])
+    dft = DFT(300.0, kpoints=(3, 3, 3), smearing="gaussian", sigma=0.2,
+              pseudopotentials={"Al": espresso.pseudo("Al_std.upf")})  # fmt: skip
+    structure = electronic_structure(aluminium, dft)
+    for fold in (1, 2.0, True):
+        with pytest.raises(InvalidParameter, match="fold must be"):
+            structure.mesh_error(fold)

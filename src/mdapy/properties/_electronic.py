@@ -291,6 +291,41 @@ class DielectricResponse(Result):
 
 
 @dataclass(frozen=True)
+class MeshError(Result):
+    """The error of the energy of a self-consistent field from its mesh of
+    wave vectors, modelled by a reduced Hamiltonian.
+
+    Attributes
+    ----------
+    correction : float64
+        The energy in eV per atom to add to that of the field for the mesh
+        ``denser``: the band free energy of the model on it less that on the
+        mesh of the field, at the larger of ``ranks``.
+    uncertainty : float64
+        The change of the correction between the two ranks, eV per atom.
+    corrections : numpy.ndarray
+        (2,) float64 the correction at each of ``ranks``, eV per atom.
+    ranks : numpy.ndarray
+        (2,) int32 the functions of the reduced Hamiltonian.
+    mesh : numpy.ndarray
+        (3,) int32 wave vectors of the mesh of the field along each
+        reciprocal lattice vector.
+    denser : numpy.ndarray
+        (3,) int32 those of the denser mesh.
+    """
+
+    correction: float
+    uncertainty: float
+    corrections: np.ndarray
+    ranks: np.ndarray
+    mesh: np.ndarray
+    denser: np.ndarray
+
+    def __post_init__(self):
+        _read_only(self.corrections, self.ranks, self.mesh, self.denser)
+
+
+@dataclass(frozen=True)
 class OrbitalPopulations(Result):
     """The electrons of the pseudo-orbitals of the atoms in the
     self-consistent field, as Löwdin counted them.
@@ -1010,6 +1045,43 @@ class ElectronicStructure:
         epsilon, born = self.__calculator._dielectric(fixed, counts)
         return DielectricResponse(
             epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
+        )
+
+    def mesh_error(self, fold: int = 2) -> MeshError:
+        """The error of the energy of the self-consistent field from its mesh
+        of wave vectors: the band free energy at its potential on a mesh fold
+        times denser less that on its own, by a reduced Hamiltonian of the
+        bands of a coarse mesh on one set of plane waves for every wave
+        vector, at two numbers of its functions.
+
+        Parameters
+        ----------
+        fold : int32, optional
+            How much denser along each reciprocal lattice vector the mesh
+            compared is. Default 2.
+
+        Returns
+        -------
+        MeshError
+            The correction of the energy per atom, its uncertainty, the
+            corrections at the two ranks, the ranks and the two meshes.
+
+        Raises
+        ------
+        InvalidParameter
+            For a fold below 2, spinors, ultrasoft or PAW pseudopotentials,
+            r2SCAN, HSE06, the dipole correction or a density cutoff above
+            four times the cutoff.
+        """
+        r = self.__calculator._mesh_error(self.__fixed, fold)
+        corrections = np.asarray(r["corrections"], dtype=float)
+        return MeshError(
+            correction=float(corrections[1]),
+            uncertainty=float(abs(corrections[1] - corrections[0])),
+            corrections=corrections,
+            ranks=np.asarray(r["ranks"], dtype=np.int32),
+            mesh=np.asarray(r["mesh"], dtype=np.int32),
+            denser=np.asarray(r["denser"], dtype=np.int32),
         )
 
     def kinetic_energy_density(self) -> VolumetricField:

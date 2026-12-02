@@ -5,7 +5,8 @@
 
 """The electronic structure from the DFT calculator: the bands along a path
 through the Brillouin zone, the density of states, and the densities and
-potentials on the grid, and the response to an electric field.
+potentials on the grid, the response to an electric field, and the error of
+the energy from the mesh of wave vectors.
 
 >>> from mdapy.properties.electronic import electronic_structure
 """
@@ -17,6 +18,7 @@ from mdapy.properties._electronic import (
     ElectronicDOS,
     ElectronicStructure,
     ElectronicThermalProperties,
+    MeshError,
     OrbitalPopulations,
     ProjectedDOS,
     UnfoldedBandStructure,
@@ -31,6 +33,7 @@ __all__ = [
     "ElectronicDOS",
     "ElectronicStructure",
     "ElectronicThermalProperties",
+    "MeshError",
     "OrbitalPopulations",
     "ProjectedDOS",
     "UnfoldedBandStructure",

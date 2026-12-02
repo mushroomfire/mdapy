@@ -1371,7 +1371,7 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For spinors, PAW datasets, ultrasoft pseudopotentials of some
+            For spinors, ultrasoft pseudopotentials or PAW datasets of some
             species only, r2SCAN, HSE06, the dipole correction or a fold below
             2.
         """
@@ -1379,12 +1379,10 @@ class DFT(Calculator):
 
         if ground["spins"] == 4:
             raise InvalidParameter("the error of the mesh takes no spinors yet")
-        if any(pp.paw is not None for pp in ground["pseudos"]):
-            raise InvalidParameter("the error of the mesh takes no PAW datasets yet")
         ultrasoft = [pp.ultrasoft for pp in ground["pseudos"]]
         if any(ultrasoft) and not all(ultrasoft):
             raise InvalidParameter(
-                "the error of the mesh takes ultrasoft pseudopotentials for every species or none"
+                "the error of the mesh takes ultrasoft or PAW pseudopotentials for every species or none"
             )
         functional = self.functional or scf.functional_of(ground["pseudos"])
         if functional in ("r2scan", "hse"):
@@ -1425,7 +1423,8 @@ class DFT(Calculator):
         hamiltonians = [
             kref.hamiltonian(cell, ground["positions"], ground["kinds"], ground["pseudos"], ground["density"],
                              tuple(ground["grid"]), cutoff, ground["density_cutoff"], functional, k_max,
-                             kernels=self.kernels, spin=s, smooth_grid=tuple(ground["smooth_grid"]))
+                             kernels=self.kernels, spin=s, smooth_grid=tuple(ground["smooth_grid"]),
+                             becsum=ground["becsum"])
             for s in range(spins)
         ]  # fmt: skip
         vectors = []

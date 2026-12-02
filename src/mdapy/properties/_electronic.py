@@ -1069,8 +1069,8 @@ class ElectronicStructure:
         Raises
         ------
         InvalidParameter
-            For a fold below 2, spinors, PAW datasets, ultrasoft
-            pseudopotentials of some species only, r2SCAN, HSE06 or the dipole
+            For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
+            datasets of some species only, r2SCAN, HSE06 or the dipole
             correction.
         """
         r = self.__calculator._mesh_error(self.__fixed, fold)

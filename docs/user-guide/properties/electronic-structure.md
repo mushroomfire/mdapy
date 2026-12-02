@@ -579,8 +579,8 @@ on the two meshes differs as the energy does.
 
 !!! warning "Experimental"
     `mesh_error` is new: its results and its parameters may change. It takes
-    norm-conserving or ultrasoft pseudopotentials with or without collinear spin, not yet
-    spinors, PAW datasets, r2SCAN, HSE06 or the dipole correction.
+    norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
+    collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.
 
 <!-- skip-test -->
 ```python
@@ -658,8 +658,8 @@ of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and wi
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge. `mesh_error` raises `InvalidParameter` for a
-`fold` that is not an integer of 2 or more, for spinors, PAW datasets, ultrasoft
-pseudopotentials of some species only, r2SCAN, HSE06 and the dipole correction.
+`fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
+PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.
 
 ## Definition
 

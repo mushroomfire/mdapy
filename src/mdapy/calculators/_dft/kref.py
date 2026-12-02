@@ -56,16 +56,19 @@ def hamiltonian(
     kernels="mdapy",
     spin=0,
     smooth_grid=None,
+    becsum=None,
 ):
     """The Hamiltonian of a fixed sphere of radius sqrt(2 cutoff) + k_max in the
     potential V_loc + V_H + V_xc of a density on the grid of the density, at
     Gamma: without spin (n1, n2, n3), or with collinear spins (2, n1, n2, n3),
     the potential of spin (0 up, 1 down). The bands on smooth_grid (the grid
     by default), the potential on its sphere of 4 cutoff. With ultrasoft
-    pseudopotentials (every species), the strengths D + int V Q_ab of each
-    atom and the overlaps q."""
-    if any(pp.paw is not None for pp in pseudos):
-        raise ValueError("the reduced Hamiltonian takes no PAW datasets yet")
+    pseudopotentials or PAW datasets (every species), the strengths D + int V
+    Q_ab of each atom and the overlaps q; of PAW datasets plus the one-center
+    D^1 - D~^1 of becsum (spins, pairs), the occupations of the field."""
+    paw_atoms = any(pp.paw is not None for pp in pseudos)
+    if paw_atoms and becsum is None:
+        raise ValueError("PAW datasets take the occupations becsum of the field")
     ultrasoft = [pp.ultrasoft for pp in pseudos]
     if any(ultrasoft) and not all(ultrasoft):
         raise ValueError("ultrasoft pseudopotentials for every species or for none")
@@ -142,16 +145,52 @@ def hamiltonian(
     )
     h.set_potential(np.ascontiguousarray(np.real(on_bands)))
     if all(ultrasoft):
-        _ultrasoft(h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kernels)
+        onecenter = None
+        if paw_atoms:
+            onecenter = _onecenter(
+                pseudos, kinds, becsum, len(density), functional, kernels
+            )[spin]
+        _ultrasoft(
+            h,
+            cell,
+            positions,
+            kinds,
+            pseudos,
+            density_cutoff,
+            grid,
+            v,
+            kernels,
+            onecenter,
+        )
     h.set_fixed_sphere(k_max)
     h.set_k([0.0, 0.0, 0.0])
     return h
 
 
-def _ultrasoft(h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kernels):
+def _onecenter(pseudos, kinds, becsum, spins, functional, kernels):
+    """The one-center strengths D^1 - D~^1 (spins, pairs) of PAW atoms from
+    their occupations becsum (spins, pairs)."""
+    from . import augmentation, paw
+
+    _dft = loader.module()
+    gga = functional.startswith("pbe")
+    data = [paw.onecenter(pp, gga) for pp in pseudos]
+    widths = [len(augmentation.functions(pseudos[k])) for k in kinds]
+    becsum = np.ascontiguousarray(np.asarray(becsum, dtype=float).reshape(spins, -1))
+    one = _dft.OneCenter(
+        data, [int(k) for k in kinds], widths, spins, functional, kernels=kernels
+    )
+    _, d = one.compute(becsum)
+    return np.asarray(d)
+
+
+def _ultrasoft(
+    h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kernels, onecenter=None
+):
     """The strengths D_ab = D0_ab + int V Q_ab of each atom (projector functions
-    of one l and m take the ionic D0 of their projectors) and the overlaps q_ab
-    of its species, as blocks of the atoms into the Hamiltonian."""
+    of one l and m take the ionic D0 of their projectors), plus the one-center
+    terms (pairs) of PAW, and the overlaps q_ab of its species, as blocks of
+    the atoms into the Hamiltonian."""
     from . import augmentation
 
     _dft = loader.module()
@@ -182,9 +221,10 @@ def _ultrasoft(h, cell, positions, kinds, pseudos, density_cutoff, grid, v, kern
                 if (la, ma) == (lb, mb):
                     d[a, b] = pp.dij[pa, pb]
         q = np.zeros((width, width))
-        for (a, b), value, overlap in zip(
-            pairs, integrals[offset : offset + len(pairs)], aug.overlaps(kind)
-        ):
+        values = integrals[offset : offset + len(pairs)]
+        if onecenter is not None:
+            values = values + onecenter[offset : offset + len(pairs)]
+        for (a, b), value, overlap in zip(pairs, values, aug.overlaps(kind)):
             d[a, b] += value
             q[a, b] = overlap
             if a != b:

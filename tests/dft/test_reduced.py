@@ -449,12 +449,6 @@ def test_what_the_error_of_the_mesh_refuses():
     for fold in (1, 2.0, True):
         with pytest.raises(InvalidParameter, match="fold must be"):
             structure.mesh_error(fold)
-    silicon = System(np.array([[0.0, 0.0, 0.0], [1.36, 1.36, 1.36]]),
-                     Box(0.5 * 5.431 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])), elements=["Si", "Si"])  # fmt: skip
-    paw = DFT(300.0, kpoints=(2, 2, 2), smearing="fixed",
-              pseudopotentials={"Si": espresso.pseudo("pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF")})  # fmt: skip
-    with pytest.raises(InvalidParameter, match="no PAW"):
-        electronic_structure(silicon, paw).mesh_error()
 
 
 def test_the_error_of_the_mesh_of_ultrasoft_iron():
@@ -523,3 +517,35 @@ def test_the_potential_and_strengths_of_ultrasoft_iron():
     # the basis is orthonormal in the plain metric: S_B = 1 + P^H q P
     model = kref.eigenvalues(_dft.Reduced(ham, basis), coarse, 8)
     np.testing.assert_allclose(model, values[:, :8], atol=1e-7)
+
+
+def test_the_strengths_of_paw_iron():
+    """kref's Hamiltonian of PAW iron (D + int V Q + D^1 - D~^1 of the
+    occupations of the field) gives the bands of each spin of the field."""
+    from mdapy.calculators._dft import kref, scf
+    from mdapy.calculators._dft.upf import read_upf
+
+    from dft import espresso
+
+    h = 2.83 / 2 / BOHR
+    cell = np.array([[-h, h, h], [h, -h, h], [h, h, -h]])
+    pp = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+    r = scf.run(cell, [[0.0, 0.0, 0.0]], [0], [pp], 20.0, kgrid=(3, 3, 3), smearing="gaussian", sigma=0.02,
+                magmoms=[2.5], energy_tolerance=1e-12, density_tolerance=1e-14, symmetry=False)  # fmt: skip
+    assert r["converged"]
+    kpoints = np.asarray(r["kpoints"])[:3]
+    for spin in (0, 1):
+        ham = kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"], tuple(r["grid"]), 20.0, 160.0,
+                               scf.functional_of([pp]), 0.5, spin=spin, smooth_grid=tuple(r["smooth_grid"]),
+                               becsum=r["becsum"])  # fmt: skip
+        ham.set_fixed_sphere(0.0)
+        own, _ = kref.snapshots(ham, kpoints, 10, tolerance=1e-10)
+        occupied = np.asarray(r["occupations"])[spin, :3, :10] > 1e-8
+        np.testing.assert_allclose(
+            own[occupied],
+            np.asarray(r["eigenvalues"])[spin, :3, :10][occupied],
+            atol=1e-8,
+        )
+    with pytest.raises(ValueError, match="take the occupations becsum"):
+        kref.hamiltonian(cell, [[0.0, 0.0, 0.0]], [0], [pp], r["density"], tuple(r["grid"]), 20.0, 160.0,
+                         scf.functional_of([pp]), 0.5, smooth_grid=tuple(r["smooth_grid"]))  # fmt: skip

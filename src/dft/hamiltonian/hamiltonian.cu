@@ -368,6 +368,35 @@ __global__ void density_kernel(std::size_t points, int count, const Complex* box
     rho[r] += sum * inverse_volume;
 }
 
+// out_pb = V_p in_b of periods potentials V on the grid, complex, and count
+// boxes: periods count boxes, those of a potential together
+__global__ void multiply_complex_kernel(std::size_t points, int count, int periods, const Complex* potentials,
+                                        const Complex* in, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    const std::size_t each = points * static_cast<std::size_t>(count);
+    if (i >= each * static_cast<std::size_t>(periods)) return;
+    const std::size_t rest = i % each;
+    const Complex v = potentials[(i / each) * points + rest % points], x = in[rest];
+    out[i] = make_cuDoubleComplex(v.x * x.x - v.y * x.y, v.x * x.y + v.y * x.x);
+}
+
+// dn_p += sum_b w_b conj(a_b) c_pb / Omega of count boxes a and periods count
+// boxes c, those of a period together
+__global__ void transition_kernel(std::size_t points, int count, int periods, const Complex* a, const Complex* c,
+                                  const double* w, double inverse_volume, Complex* dn) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points * static_cast<std::size_t>(periods)) return;
+    const std::size_t r = i % points, first = (i / points) * static_cast<std::size_t>(count);
+    double re = 0.0, im = 0.0;
+    for (int b = 0; b < count; ++b) {
+        const Complex x = a[static_cast<std::size_t>(b) * points + r],
+                      y = c[(first + static_cast<std::size_t>(b)) * points + r];
+        re += w[b] * (x.x * y.x + x.y * y.y);
+        im += w[b] * (x.x * y.y - x.y * y.x);
+    }
+    dn[i] = make_cuDoubleComplex(dn[i].x + re * inverse_volume, dn[i].y + im * inverse_volume);
+}
+
 // out = q_d * psi, q (n, 3) the Cartesian k+G
 __global__ void times_q_kernel(std::size_t n, int count, int d, const double* q, const Complex* psi, Complex* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -2385,6 +2414,92 @@ void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, in
                projectors_);
     add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out);
     add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out);
+}
+
+void Hamiltonian::times_wave_vector(const Complex* psi, Complex* out, int count, int d) {
+    if (split() || gamma_ || spinor_) throw std::logic_error("whole complex bands of one component");
+    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
+    const std::size_t n = sphere_.size();
+    if (n == 0 || count == 0) return;
+    times_q_kernel<<<blocks(n * static_cast<std::size_t>(count)), kThreads>>>(n, count, d, q_.data(), psi, out);
+    check_cuda(cudaGetLastError(), "the wave vectors of the bands");
+}
+
+namespace {
+void whole_complex(const Hamiltonian& a, const Hamiltonian& b) {
+    if (a.split() || b.split() || a.gamma() || b.gamma() || a.spinor() || b.spinor())
+        throw std::logic_error("a perturbation on whole complex bands of one component");
+}
+}  // namespace
+
+void Hamiltonian::add_potentials_from(Hamiltonian& from, const Complex* psi, int count, const Complex* potentials,
+                                      int periods, Complex* out) {
+    whole_complex(*this, from);
+    if (from.grid_ != grid_) throw std::invalid_argument("the bands of k and of k+q on the same grid");
+    MDAPY_SPAN("add_potentials_from");
+    const std::size_t n = sphere_.size(), m = from.sphere_.size(), points = fft_.points();
+    if (n == 0 || m == 0 || count == 0 || periods == 0) return;
+    // the bands in batches, and with each as many potentials as the boxes hold
+    const int step = std::min(batch(), count), many = std::max(1, std::min(batch() / step, periods));
+    boxes_.reserve(points * static_cast<std::size_t>(step) * static_cast<std::size_t>(many));
+    held_.reserve(points * static_cast<std::size_t>(step));
+    const int window_k = fft_.window_of(from.window_), window_q = fft_.window_of(window_);
+    for (int first = 0; first < count; first += step) {
+        const int c = std::min(step, count - first);
+        scatter_window(psi + m * static_cast<std::size_t>(first), m, from.box_.data(), nullptr, c, held_.data(),
+                       fft_.grid(), window_k);
+        fft_.to_real(held_.data(), c, window_k);
+        for (int p = 0; p < periods; p += many) {
+            const int some = std::min(many, periods - p);
+            multiply_complex_kernel<<<blocks(points * static_cast<std::size_t>(c) * static_cast<std::size_t>(some)),
+                                      kThreads>>>(points, c, some, potentials + static_cast<std::size_t>(p) * points,
+                                                  held_.data(), boxes_.data());
+            check_cuda(cudaGetLastError(), "the potential of a perturbation");
+            fft_.to_reciprocal(boxes_.data(), c * some, window_q);
+            if (c == count) {  // the columns of these potentials follow one another
+                gather_add(boxes_.data(), points, box_.data(), n, c * some, 1.0 / static_cast<double>(points),
+                           out + n * static_cast<std::size_t>(p) * static_cast<std::size_t>(count));
+                continue;
+            }
+            for (int j = 0; j < some; ++j)
+                gather_add(boxes_.data() + points * static_cast<std::size_t>(j) * static_cast<std::size_t>(c), points,
+                           box_.data(), n, c, 1.0 / static_cast<double>(points),
+                           out + n * (static_cast<std::size_t>(p + j) * static_cast<std::size_t>(count) +
+                                      static_cast<std::size_t>(first)));
+        }
+    }
+}
+
+void Hamiltonian::add_transition_densities(Hamiltonian& from, const Complex* psi, const Complex* dpsi, int count,
+                                           int periods, const double* weights, Complex* dn) {
+    whole_complex(*this, from);
+    if (from.grid_ != grid_) throw std::invalid_argument("the bands of k and of k+q on the same grid");
+    MDAPY_SPAN("add_transition_densities");
+    const std::size_t n = sphere_.size(), m = from.sphere_.size(), points = fft_.points();
+    if (n == 0 || m == 0 || count == 0 || periods == 0) return;
+    const int step = std::min(batch(), count), many = std::max(1, std::min(batch() / step, periods));
+    boxes_.reserve(points * static_cast<std::size_t>(step) * static_cast<std::size_t>(many));
+    held_.reserve(points * static_cast<std::size_t>(step));
+    weights_.assign(weights, static_cast<std::size_t>(count));
+    const int window_k = fft_.window_of(from.window_), window_q = fft_.window_of(window_);
+    for (int first = 0; first < count; first += step) {
+        const int c = std::min(step, count - first);
+        scatter_window(psi + m * static_cast<std::size_t>(first), m, from.box_.data(), nullptr, c, held_.data(),
+                       fft_.grid(), window_k);
+        fft_.to_real(held_.data(), c, window_k);
+        for (int p = 0, some = 0; p < periods; p += some) {
+            // of every band in one batch, the columns of these periods follow one another
+            some = c == count ? std::min(many, periods - p) : 1;
+            scatter_window(dpsi + n * (static_cast<std::size_t>(p) * static_cast<std::size_t>(count) +
+                                       static_cast<std::size_t>(first)),
+                           n, box_.data(), nullptr, c * some, boxes_.data(), fft_.grid(), window_q);
+            fft_.to_real(boxes_.data(), c * some, window_q);
+            transition_kernel<<<blocks(points * static_cast<std::size_t>(some)), kThreads>>>(
+                points, c, some, held_.data(), boxes_.data(), weights_.data() + first, 1.0 / lattice_.volume,
+                dn + static_cast<std::size_t>(p) * points);
+            check_cuda(cudaGetLastError(), "the change of the density");
+        }
+    }
 }
 
 void Hamiltonian::add_potential(const Complex* psi, Complex* out, int count, const double* potential) {

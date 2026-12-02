@@ -74,6 +74,11 @@ half across it; the default supercell takes in the interactions within the
 cutoff, while many-body interactions such as EAM reach twice as far, so a
 larger supercell may change the frequencies a little.
 
+With the calculator [`DFT`](../potentials/dft.md) the same force constants come without
+a supercell, from the response of the electrons to displacements of each wave vector
+that the supercell repeats:
+[`ElectronicStructure.phonons`](electronic-structure.md#results) (experimental).
+
 `primitive_cell(system, *, tolerance=1e-4)` gives the smallest cell of a
 crystal: the atoms of one primitive cell, in a box of short lattice vectors
 of the crystal with the same origin. Atoms are alike when they have the

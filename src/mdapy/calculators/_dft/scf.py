@@ -15,6 +15,7 @@ import numpy as np
 from . import augmentation, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
+from . import ewald as ewalds
 from . import symmetry as symmetries
 from .spin_orbit import strengths as spin_orbit_strengths
 
@@ -269,6 +270,7 @@ def run(
     kinetic: bool = False,
     dielectric: bool = False,
     dielectric_tolerance: float = 1e-10,
+    phonon=None,
     spin_orbit: bool = False,
     start_tau=None,
     exchange_occupations=None,
@@ -370,7 +372,20 @@ def run(
     of the change of the potential of the field, below dielectric_tolerance)
     and dielectric_converged; without or with collinear spins, not with
     noncollinear spin, symmetry, the real bands of Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
-    second grid, the dipole correction, band groups or pools. preconditioner, of the residual of the total density: "kerker"
+    second grid, the dipole correction, band groups or pools. With phonon, a
+    dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
+    optionally tolerance (hartree, 1e-10), batch (the perturbations solved
+    together, all by default), solver (the share of the last residual of
+    the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
+    of Anderson's mixing of the potential of each perturbation), the response of the last bands to the
+    displacements of the atoms with that wave vector (dft/response/phonon.h),
+    of an insulator or with a smearing: kpoints are then those of a mesh
+    and, unless q is zero, after them each k + q with the weight zero; the
+    result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
+    du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
+    (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
+    phonon_iterations, phonon_residual and phonon_converged; without spin
+    and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -539,6 +554,18 @@ def run(
         if any(refused.values()):
             raise ValueError(
                 "dielectric takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        symmetry, gamma = False, False
+    if phonon is not None:  # the response to displacements, of the whole mesh
+        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
+                   "dipole": dipole is not None, "comm": comm is not None}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "phonon takes none of "
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
@@ -764,6 +791,31 @@ def run(
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
+    phonon_arguments = None
+    if phonon is not None:
+        # the form factors at |q + G| on the sphere of the density
+        wave = np.asarray(phonon["q"], dtype=float).reshape(3)
+        norms = np.linalg.norm(
+            (miller + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
+        )
+        local_q = np.array(
+            [radial.local_potential(pp, norms, volume) for pp in pseudos]
+        )
+        core_q = None
+        if core_f is not None:
+            core_q = np.array([
+                np.zeros(len(norms))
+                if pp.core is None
+                else radial.radial_density(pp.core, pp, norms, volume, True)
+                for pp in pseudos
+            ])  # fmt: skip
+        phonon_arguments = (
+            [float(x) for x in wave], np.ascontiguousarray(local_q),
+            None if core_q is None else np.ascontiguousarray(core_q),
+            float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
+            float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
+            int(phonon.get("history", 8)),
+        )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:
         result = _dft.scf(
@@ -799,6 +851,7 @@ def run(
         dielectric_tolerance=float(dielectric_tolerance),
         spin_orbit=[spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
         magnetization=magnetized,
+        phonon=phonon_arguments,
         )  # fmt: skip
     finally:
         for c in split:
@@ -816,6 +869,14 @@ def run(
         result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
             :, None, None
         ] * np.eye(3)
+    if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
+        electrons_part = np.asarray(result.pop("dynamical"))
+        result["dynamical_electrons"] = (
+            electrons_part[..., 0] + 1j * electrons_part[..., 1]
+        )
+        result["dynamical"] = result["dynamical_electrons"] + ewalds.dynamical(
+            cell, positions @ cell, charges, phonon_arguments[0]
+        )
     if spins == 1:
         for key in ("eigenvalues", "occupations", "density", "kinetic_density"):
             if key in result:

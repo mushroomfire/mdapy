@@ -143,6 +143,7 @@ occupied level.
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV |
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges |
+| `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (experimental) |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental) |
 
 `bands` is the number of bands from the lowest, by default that of the
@@ -573,6 +574,76 @@ and a small smearing finds the moment. For now the response takes norm-conservin
 pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
 correction.
 
+**Phonons by perturbation theory.**
+
+!!! warning "Experimental"
+    `phonons` is new. Its dynamical matrices are compared with those of Quantum
+    ESPRESSO's `ph.x` on the same input and with MDAPY's own forces
+    [below](#how-the-results-compare-with-quantum-espresso), for norm-conserving
+    pseudopotentials without spin; it uses the symmetry of the crystal
+    between the wave vectors of the phonons only, not yet among the wave vectors of the
+    electrons or the displacements, so that for a small cell of high symmetry, such as
+    silicon, displaced atoms in the supercell are still many times faster.
+
+`phonons` gives the harmonic [phonons](phonons.md) of the crystal without a supercell:
+the response of the bands of the self-consistent field to a displacement of the atoms
+that turns from cell to cell with a wave vector **q**, which the cell itself holds
+whatever **q** is. The second derivatives of the energy by such displacements, the
+dynamical matrix at **q**, are found at every wave vector that a supercell repeats,
+and their Fourier sum is the force constants of that supercell, the same that
+[`phonons`](phonons.md) finds by displacing atoms in it:
+
+<!-- skip-test -->
+```python
+silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
+dft = DFT(450.0, kpoints=(6, 6, 6), smearing="fixed", tolerance=1e-9)
+structure = electronic_structure(silicon, dft)
+vibrations = structure.phonons(4)  # the wave vectors of 4 × 4 × 4 cells
+vibrations.frequencies([0.0, 0.0, 0.0])  # THz
+bands = vibrations.band_structure("fcc")
+dos = vibrations.dos(20)
+
+with plot.style():
+    fig, (left, right) = plot.figure(
+        "single", ncols=2, sharey=True, width_ratios=[3, 1]
+    )
+    plot.band_structure(bands, ax=left)
+    plot.phonon_dos(dos, ax=right)
+    plot.save(fig, "images/electronic-phonons", formats=("png",))
+```
+
+![Phonons of silicon by perturbation theory](images/electronic-phonons.png)
+
+*The phonons of silicon with PBE from the dynamical matrices at the 8 wave vectors of
+4 × 4 × 4 cells that its symmetry does not relate, and their density of states.*
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `supercell` | — | repeats of the cell along its vectors, one count or three: the dynamical matrices are found at the wave vectors (i/n₁, j/n₂, k/n₃), and the force constants are those of this supercell |
+| `mesh` | that of the self-consistent field | wave vectors of the electrons along each reciprocal lattice vector, one count or three, on a mesh through Γ |
+| `symmetry` | whenever spglib is installed | find the dynamical matrices only at the wave vectors that the symmetry of the crystal and time reversal do not relate to others |
+
+The result is a [`Phonons`](phonons.md#results), as displaced atoms give it: its force
+constants are made symmetric in the two atoms and sum to zero over the atoms, so that
+a translation of the crystal costs nothing. A metal takes its smearing: the occupations
+of its bands respond too, and at Γ the Fermi level with them. A polar crystal takes
+the non-analytic correction from its dielectric response, both from the same bands:
+
+<!-- skip-test -->
+```python
+structure = electronic_structure(silicon_carbide, dft)
+response = structure.dielectric(10)
+polar = structure.phonons(4).with_dielectric(response.epsilon, response.born_charges)
+```
+
+The density of the self-consistent field stays fixed, so converge it well (`tolerance`
+of the calculator): what it lacks enters the frequencies directly. The wave vectors of
+the electrons are those of `mesh` and, for each **q**, those moved by **q**, every one
+of them solved; the perturbations of all the atoms are solved together where the memory
+of the GPU holds them, 3 N of them for N atoms at each wave vector, which sets the
+cost. For now the response takes norm-conserving pseudopotentials and LDA or GGA
+functionals without spin, a box periodic in every direction and one process.
+
 **The error of the mesh.** The energy of a self-consistent field depends on its mesh of
 wave vectors, in a metal by the band free energy above all. `mesh_error` estimates how much
 it changes on a mesh `fold` times denser along each reciprocal lattice vector, at the
@@ -660,7 +731,13 @@ another than that of the dipole correction; `planar_average` for an axis that is
 of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge. `mesh_error` raises `InvalidParameter` for a
+empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
+supercell or a mesh that is not one or three positive integers, a box that is not
+periodic in every direction, an atom without a mass, `symmetry=True` without spglib and
+with what the response does not take yet (spin, spinors, ultrasoft or PAW
+pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and for a
+metal with `smearing="fixed"`, and `CalculationFailed` when a band or the response
+does not converge. `mesh_error` raises `InvalidParameter` for a
 `fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
 PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.
 
@@ -777,6 +854,67 @@ $$
 $Z_I$ the charge of the ion of atom $I$ and $u_{Ib}$ its displacement: the derivative of
 the force on it by the field.
 
+The phonons by perturbation theory follow
+[Baroni et al. (2001)](../../reference/references.md#baroni2001) and, for metals,
+[de Gironcoli (1995)](../../reference/references.md#degironcoli1995), as Quantum
+ESPRESSO's `ph.x` does. Atom $J$ of the cell at the lattice vector $\mathbf R$ moves by
+$u_{Jb}\, e^{i\mathbf q\cdot\mathbf R}$; the dynamical matrix is the second derivative of
+the energy of a cell,
+
+$$
+D_{Ia,Jb}(\mathbf q) = \frac{\partial^2 E}{\partial u^*_{Ia}\, \partial u_{Jb}}
+= \sum_{\mathbf R} C_{Ia,Jb}(\mathbf R)\, e^{i\mathbf q\cdot\mathbf R},
+$$
+
+the Fourier sum of the force constants $C$. A displacement changes the local potential of
+its atom, its projectors and its core charge, perturbations $\Delta V^p_\mathrm{bare}$
+and $\Delta n^p_c$ of wave vector $\mathbf q$ for each atom and direction $p = (J, b)$,
+which take a band $\psi_{\mathbf k v}$ to the wave vector $\mathbf k + \mathbf q$:
+
+$$
+(H_{\mathbf k+\mathbf q} - \varepsilon_{\mathbf k v} + \alpha P_{\mathbf k+\mathbf q})\,
+\Delta\psi^p_{\mathbf k v} = -\left(\tilde\theta_{\mathbf k v} - P_{\mathbf k v}\right)
+\left(\Delta V^p_\mathrm{bare} + \Delta V^p_\mathrm{Hxc}\right) \psi_{\mathbf k v},
+\qquad
+\Delta n^p = \frac{4}{\Omega} \sum_{\mathbf k} w_{\mathbf k} \sum_v
+u^*_{\mathbf k v}\, \Delta u^p_{\mathbf k v},
+$$
+
+$u$ the periodic parts. Of an insulator $\tilde\theta = 1$ and $P_{\mathbf k v}$ is the
+projector on the occupied bands of $\mathbf k + \mathbf q$. With a smearing
+$\tilde\theta_{\mathbf k v}$ is the occupation of the band and
+$P_{\mathbf k v} = \sum_m \beta_{vm} |\psi_{\mathbf k+\mathbf q, m}\rangle\langle\psi_{\mathbf k+\mathbf q, m}|$
+with de Gironcoli's weights $\beta$ between each pair of bands, so that the bands near the
+Fermi level change their occupations instead of dividing by the small differences of their
+energies; at $\mathbf q = 0$ the Fermi level shifts by $-\int\Delta n^p / N(\varepsilon_F)$,
+which adds the local density of states at the Fermi level times that shift to
+$\Delta n^p$ and keeps the number of electrons. $\Delta V^p_\mathrm{Hxc}$ is the Hartree
+potential of $\Delta n^p$, $4\pi\Delta n^p(\mathbf q+\mathbf G)/|\mathbf q+\mathbf G|^2$,
+and the change of the exchange-correlation potential by $\Delta n^p + \Delta n^p_c$, by
+the same differences as for the field above, its gradients those of a function of wave
+vector $\mathbf q$; the two are solved and mixed as for the field. Then
+
+$$
+D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v
+\langle \Delta\psi^p_{\mathbf k v} | \Delta V^{p'}_\mathrm{bare} | \psi_{\mathbf k v} \rangle
++ \int \left(\Delta V^p_\mathrm{xc}\right)^* \Delta n^{p'}_c
++ \delta_{IJ} \left[ \int n\, \frac{\partial^2 V_\mathrm{loc}}{\partial u_{Ia} \partial u_{Ib}}
++ 2 \sum_{\mathbf k} w_{\mathbf k} \sum_v f_{\mathbf k v}
+\langle \psi_{\mathbf k v} | \frac{\partial^2 V_\mathrm{nl}}{\partial u_{Ia} \partial u_{Ib}} | \psi_{\mathbf k v} \rangle
++ \int V_\mathrm{xc} \frac{\partial^2 n_c}{\partial u_{Ia} \partial u_{Ib}} \right]
++ D^\mathrm{ions}_{p p'}(\mathbf q),
+$$
+
+the last term the second derivative of the Ewald energy of the ions. The matrices of the
+wave vectors of the supercell that an operation of the crystal or time reversal relates
+follow from one of them, $D(S\mathbf q)$ from $D(\mathbf q)$ with the atoms and the
+directions turned by $S$ and $D(-\mathbf q) = D(\mathbf q)^*$; the images that meet at a
+wave vector are averaged. The force constants of the supercell of $N_q$ cells are
+
+$$
+C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
+$$
+
 The correction of `mesh_error` is $F(m D) - F(D)$, the difference of the band free energy
 
 $$
@@ -879,6 +1017,36 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
   the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
   density there is negative, and the charge of oxygen parts by 3e-4.
+- **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
+  converged far (`tr2_ph = 1e-17`), on the same wave vectors of the electrons through Γ.
+  The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the
+  core charge of PseudoDojo) at Γ and at wave vectors on the mesh and off it, to 2e-7 of
+  0.15 with LDA and to 8e-7 with PBE (1.4e-6 at one wave vector), the PBE ones parting
+  on the blocks of each atom with itself, alike at every wave vector; two atoms of
+  aluminium off their sites with each smearing (Gaussian, Methfessel-Paxton,
+  Marzari-Vanderbilt, Fermi-Dirac), at Γ with the shift of the Fermi level and off it,
+  to 3e-7 of 0.05; 3C-SiC off its sites at a general wave vector to 7e-7 of 0.32.
+  Against MDAPY's own forces, which are those of `pw.x` to 4e-9 hartree/bohr: at Γ the
+  matrix of SiC is their derivative by central differences to 4e-7, the error of the
+  differences; a wave of half a reciprocal lattice vector frozen in a supercell of
+  silicon gives a column of the matrix there, and MDAPY's agrees with it to 5e-8 of
+  0.14 with PBE, that of `ph.x` to 1.3e-6, on the block of the atom with itself (2e-7
+  and 4e-7 with LDA): the PBE difference between the programs is on the side of `ph.x`.
+  At half a reciprocal lattice vector **q** and −**q** are one wave vector and the matrix
+  is real. Both programs keep the changes of the density and of the potentials on the
+  plane waves **G** of the density, which **q** + **G** and −**q** + **G** do not fill
+  alike, so that at a cutoff below what an element needs MDAPY's matrix keeps an
+  imaginary part there: 2e-9 for silicon at 12 hartree, 1.5e-5 for SiC at 14 hartree with PBE
+  (6e-6 at 15, 2e-6 at 35; 3e-7 with LDA). `ph.x` takes it away by time reversal, as
+  `phonons` does when it completes the mesh, and the real parts agree to 9e-7. For the
+  same reason a frozen wave, whose supercell keeps the plane waves **q** + **G**, parts
+  from both programs where the cutoff lacks: for SiC at 15 hartree, far below what its
+  carbon needs, by 2e-5 of 0.09 on the block of carbon with itself and by 7e-8
+  elsewhere. Through `phonons`: the force constants of 2 × 2 × 2 cells of silicon are
+  those of atoms displaced in that supercell, with the same wave vectors of the
+  electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
+  frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
+  1e-4 THz.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

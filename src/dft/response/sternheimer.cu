@@ -111,18 +111,21 @@ void column_dots(std::size_t n, int count, const Complex* a, const Complex* b, s
     dots(n, count, nullptr, a, b, work, out);
 }
 
+void kinetic_energies(Hamiltonian& h, const Complex* psi, int count, std::vector<double>& out) {
+    DeviceArray<double> work;
+    dots(h.plane_waves(), count, h.kinetic().data(), psi, psi, work, out);
+}
+
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& eigenvalues, const std::vector<int>& band_of,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,
                                    int max_iterations) {
-    SternheimerStats stats;
-    const std::size_t n = h.plane_waves(), size = n * static_cast<std::size_t>(count);
-    if (count == 0 || n == 0) return stats;
+    const std::size_t n = h.plane_waves();
+    if (count == 0 || n == 0) return SternheimerStats();
     if (band_of.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a band for every column");
-    DeviceArray<double> work;
     // the preconditioner: 1.35 times the kinetic energy of each occupied band
     std::vector<double> kinetic;
-    dots(n, occupied, h.kinetic().data(), psi, psi, work, kinetic);
+    kinetic_energies(h, psi, occupied, kinetic);
     std::vector<double> scale(static_cast<std::size_t>(count)), shift(static_cast<std::size_t>(count));
     for (int j = 0; j < count; ++j) {
         const int v = band_of[static_cast<std::size_t>(j)];
@@ -130,6 +133,18 @@ SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* ps
         scale[static_cast<std::size_t>(j)] = 1.35 * kinetic[static_cast<std::size_t>(v)];
         shift[static_cast<std::size_t>(j)] = -eigenvalues[static_cast<std::size_t>(v)];
     }
+    return solve_sternheimer(h, blas, psi, occupied, shift, scale, b, x, count, alpha, tolerance, max_iterations);
+}
+
+SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
+                                   const std::vector<double>& shift, const std::vector<double>& scale,
+                                   const Complex* b, Complex* x, int count, double alpha, double tolerance,
+                                   int max_iterations) {
+    SternheimerStats stats;
+    const std::size_t n = h.plane_waves(), size = n * static_cast<std::size_t>(count);
+    if (count == 0 || n == 0) return stats;
+    if (shift.size() != static_cast<std::size_t>(count) || scale.size() != shift.size())
+        throw std::invalid_argument("a shift and a scale for every column");
     DeviceArray<double> scale_d, coefficients(static_cast<std::size_t>(count)), shift_d;
     scale_d.assign(scale.data(), scale.size());
     shift_d.assign(shift.data(), shift.size());

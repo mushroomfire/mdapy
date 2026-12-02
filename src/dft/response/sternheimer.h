@@ -37,6 +37,18 @@ void combine(std::size_t n, const Complex* a, double s, const Complex* b, Comple
 // out_j = Re sum_G conj(a_jG) b_jG of count columns of n, into out on the host
 void column_dots(std::size_t n, int count, const Complex* a, const Complex* b, std::vector<double>& out);
 
+// out_j = sum_G T_G |psi_jG|^2 of count bands at the k-point of h, on the host
+void kinetic_energies(Hamiltonian& h, const Complex* psi, int count, std::vector<double>& out);
+
+// The same equations with the shift -e_j and the scale of the preconditioner
+// (1.35 times a kinetic energy) of each column given: of a perturbation of
+// wave vector q, psi the bands of k+q that P_v projects on and e_j the
+// eigenvalues of the bands of k.
+SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
+                                   const std::vector<double>& shifts, const std::vector<double>& scales,
+                                   const Complex* b, Complex* x, int count, double alpha, double tolerance,
+                                   int max_iterations);
+
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& eigenvalues, const std::vector<int>& band_of,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,

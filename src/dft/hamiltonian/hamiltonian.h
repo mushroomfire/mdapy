@@ -217,6 +217,25 @@ public:
     // out += V psi of a potential V on the grid (n1 n2 n3 values on the
     // device), of count whole complex bands of one component
     void add_potential(const Complex* psi, Complex* out, int count, const double* potential);
+    // out = (k+G)_d psi of count whole complex bands of one component, d a
+    // Cartesian direction (1/bohr)
+    void times_wave_vector(const Complex* psi, Complex* out, int count, int d);
+    // Of a perturbation of wave vector q, this Hamiltonian at k+q and from
+    // at k on the same grid (from may be this one, q = 0), whole complex
+    // bands of one component: of each of the potentials V_p (periods, the
+    // grid) of the periodic parts of the perturbations, complex, on the
+    // device, out (plane waves of k+q, periods count), period after period,
+    // += F[V_p F^-1[psi]] of the count bands psi of k.
+    void add_potentials_from(Hamiltonian& from, const Complex* psi, int count, const Complex* potentials, int periods,
+                             Complex* out);
+    // dn_p (periods, the grid) += sum_b w_b conj(psi_b(r)) dpsi_pb(r) / Omega,
+    // psi the count bands of k (from) and dpsi (plane waves of k+q, periods
+    // count) their changes: the periodic part of the change of the density
+    // of each perturbation.
+    void add_transition_densities(Hamiltonian& from, const Complex* psi, const Complex* dpsi, int count, int periods,
+                                  const double* weights, Complex* dn);
+    // the block of projector columns of each atom, (first, width) in turn
+    const std::vector<int>& atom_blocks() const noexcept { return blocks_; }
     // S = 1 + sum |beta_a> q_ab <beta_b| on count bands; psi itself without
     // an overlap.
     void apply_overlap(const Complex* psi, Complex* spsi, int count);
@@ -406,6 +425,7 @@ private:
     DeviceArray<Complex> gradients_;
     DeviceArray<Complex> boxes_, projections_, scaled_;
     DeviceArray<Complex> dbeta_, dprojections_;  // of apply_velocity
+    DeviceArray<Complex> held_;  // the bands of k on the grid, of the perturbations of wave vector q
     // the tables of every species on the device, and where each starts
     DeviceArray<double> tables_, orbital_tables_;
     int atomic_ = 0;

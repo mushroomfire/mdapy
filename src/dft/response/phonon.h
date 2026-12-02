@@ -1,0 +1,103 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// The response of the bands to the displacements of the atoms with a wave
+// vector q, and the part of the electrons in the dynamical matrix at q, by
+// density-functional perturbation theory (Baroni, de Gironcoli, Dal Corso and
+// Giannozzi, Rev. Mod. Phys. 73, 515 (2001); with a smearing, de Gironcoli,
+// Phys. Rev. B 51, 6773 (1995)), as Quantum ESPRESSO's ph.x: without spin,
+// norm-conserving pseudopotentials, the complex bands of every k-point of a
+// mesh and of every k+q on one process, in hartree atomic units.
+// The atom I of the cell at R moves by u_Ia exp(iq.R) along a. Of each of
+// these 3 N perturbations p = (I, a), with periodic parts on the grid:
+//   dV_loc^p(G) = -i (q+G)_a V_s(|q+G|) exp(-i (q+G).tau_I), the core charge
+//     dn_c^p likewise, and of the projectors
+//   dV_nl^p psi_k = sum_jl of I [d beta_j(k+q) D_jl <beta_l|psi_k>
+//     + beta_j(k+q) D_jl <d beta_l|psi_k>], d beta(k+G) = -i (k+G)_a beta(k+G);
+//   (H_k+q - e_kv + alpha P^k+q) dpsi_kv = -(f_kv - P_kv) (dV^p + dV_Hxc^p) psi_kv,
+//     P_kv = sum_m b_vm |psi_k+q,m><psi_k+q,m|: of an insulator f = 1 and b = 1
+//     on its full bands; with a smearing f the occupation and b that of de
+//     Gironcoli, as Quantum ESPRESSO's orthogonalize;
+//   dn^p = (4 / Omega) sum_k w_k sum_v conj(psi_kv) dpsi_kv, with a smearing
+//     at q = 0 the shift of the Fermi level dE_F = -int dn^p / N(E_F) times
+//     the local density of states at E_F more;
+//   dV_Hxc^p = V_H[dn^p] + K_xc[dn^p + dn_c^p] (Potentials::respond_q), until
+//     it is the same in and out (Anderson's mixing).
+// The dynamical matrix of the electrons, D(p, p') = d2E / du_p^* du_p' per cell:
+//   4 sum_k w_k sum_v <dpsi^p_kv|(dV_loc^p' + dV_nl^p') psi_kv>
+//   + int conj(K_xc[dn^p + dn_c^p]) dn_c^p'
+//   + delta_II' [int n d2V_loc/du_a du_b + sum_kv w f <psi|d2V_nl/du_a du_b|psi>
+//                + int V_xc d2n_c/du_a du_b],
+// the last line the same at every q. The ions (Ewald) add theirs.
+#pragma once
+
+#include <array>
+#include <vector>
+
+#include "dft/core/device.h"
+#include "dft/hamiltonian/hamiltonian.h"
+#include "dft/lattice/lattice.h"
+#include "dft/scf/occupations.h"
+#include "dft/scf/potentials.h"
+
+namespace mdapy::dft {
+
+struct PhononOptions {
+    double tolerance = 1e-10;  // of the root mean square of dV_out - dV_in on the grid, hartree
+    int max_iterations = 100;
+    double mixing = 0.7;  // the share of the residual
+    int history = 8;      // of Anderson's mixing
+    int batch = 0;        // perturbations solved together; 0 for all
+    // the bands of each step to this share of the last residual of the
+    // potential (the norm of their residual, hartree), 1e-2 at most. The
+    // mixing takes the changes of the bands as exact: solved to a tenth of the
+    // residual it wanders for polar SiC and for silicon (100 steps), to a
+    // hundredth it still stalls at some wave vectors (34 steps where a
+    // thousandth takes 22), and the conjugate gradients saved cost as much
+    double solver = 0.001;
+};
+
+struct PhononResult {
+    // (3 N, 3 N) complex row by row as pairs (re, im), the rows and columns 3 I
+    // + a, hartree / bohr^2: the part of the electrons
+    std::vector<double> dynamical;
+    int iterations = 0;         // of the slowest batch
+    double residual = 0.0;      // the largest last root mean square of dV_out - dV_in
+    std::vector<double> residuals;  // of each step of the first batch
+    int solver_iterations = 0;  // of conjugate gradients, all
+    bool converged = false;
+};
+
+struct PhononInput {
+    Hamiltonian* h = nullptr;   // of the bands of k+q; its potential is set here
+    Hamiltonian* hk = nullptr;  // of the bands of k: another one of the same grid, or h itself at q = 0
+    Potentials* pot = nullptr;
+    Lattice lattice;
+    std::vector<Atom> atoms;
+    Vec3 q{};  // fractions of the reciprocal vectors
+    // the bands of each k-point, (plane waves, bands): the K k-points of the
+    // mesh and, unless q is zero, after them each k + q
+    std::vector<DeviceArray<Complex>>* psi = nullptr;
+    std::vector<Vec3> kpoints;        // K, or 2 K with the k + q
+    std::vector<double> weights;      // of the K k-points, summing to 1
+    std::vector<double> eigenvalues;  // (k-points, bands)
+    int bands = 0;
+    // the lowest bands converged as far as the response needs them: those that
+    // hold electrons must be among them; 0 for all
+    int tight = 0;
+    Smearing smearing = Smearing::Fixed;
+    double sigma = 0.0, fermi = 0.0;
+    std::vector<double> occupations;  // (k-points, bands), of fixed occupations
+    const double* density = nullptr;  // that of H on the grid, on the device
+    const double* local = nullptr;    // V_loc on the grid, on the device
+    // the form factors of each species on the sphere of the density,
+    // (species, n): of V_loc and of the core charge (empty without) at |G|,
+    // and the same at |q + G|
+    std::vector<double> local_factors, core_factors, local_q, core_q;
+};
+
+PhononResult phonon(const PhononInput& input, const PhononOptions& options);
+
+}  // namespace mdapy::dft

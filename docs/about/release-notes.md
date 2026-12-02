@@ -16,6 +16,25 @@
   hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
   2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
   spin-orbit coupling.
+- `ElectronicStructure.phonons(supercell)` (experimental): harmonic phonons by
+  density-functional perturbation theory, without a supercell. The response of the bands
+  to displacements of the atoms with each wave vector that the supercell repeats gives
+  the dynamical matrices there (the bare perturbation of the local potential, the
+  projectors and the core charge, the bands at k + q, the Hartree and
+  exchange-correlation response, mixed to self-consistency for all 3 N perturbations
+  together; with a smearing the occupations respond, and at Γ the Fermi level); the wave
+  vectors that the symmetry of the crystal and time reversal relate are solved once, and
+  the Fourier sum of the matrices is the force constants of a `Phonons`, with band
+  structures, densities of states and thermal properties as from displaced atoms, and
+  `with_dielectric` for polar crystals. Against `ph.x` of Quantum ESPRESSO 7.6 on the
+  same input, in hartree/bohr²: silicon off its sites to 2e-7 with LDA and 8e-7 with PBE
+  at Γ and off the mesh, aluminium with each smearing to 3e-7, 3C-SiC to 7e-7; against a
+  wave frozen in a supercell of silicon to 5e-8, where `ph.x` is at 1.3e-6; against
+  atoms displaced by 0.005 Å in 2 × 2 × 2 cells of silicon the frequencies to 7e-4 THz.
+  It does not yet use the symmetry among the wave vectors of the electrons, so that for
+  small cells of high symmetry displaced atoms are faster. Norm-conserving
+  pseudopotentials, LDA and GGA, without spin, on one GPU, for now. See
+  [Electronic structure](../user-guide/properties/electronic-structure.md#results).
 - `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
   converge relaxes its moments by proximal steps, fields that hold each atom's moment near
   that of the field before by a penalty whose strength adapts, until minus the derivative

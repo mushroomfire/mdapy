@@ -15,18 +15,22 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
+from mdapy.analysis._symmetry import _symmetry
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.properties import _paths
+from mdapy.properties import _dynamical, _paths
 from mdapy.properties._phonons import (
+    Phonons,
     _kinds,
+    _masses,
     _mesh,
     _read_only,
     _repeat,
+    _symmetrized,
     _tetrahedra,
     _tetrahedron_density,
     primitive_cell,
@@ -1059,6 +1063,90 @@ class ElectronicStructure:
         return DielectricResponse(
             epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
         )
+
+    def phonons(
+        self,
+        supercell: int | ArrayLike,
+        *,
+        mesh: int | ArrayLike | None = None,
+        symmetry: bool | None = None,
+    ) -> Phonons:
+        """Harmonic phonons by density-functional perturbation theory: the
+        response of the bands of the self-consistent field to displacements
+        of the atoms at each wave vector that a supercell repeats, without
+        building the supercell.
+
+        Parameters
+        ----------
+        supercell : int32 or array_like
+            Repeats of the cell along its vectors, one count or (3,) int32:
+            the dynamical matrices are found at the wave vectors (i / n1,
+            j / n2, k / n3), and their Fourier sum gives the force constants
+            of this supercell, as displaced atoms in it would.
+        mesh : int32 or array_like, optional
+            Wave vectors of the electrons along each reciprocal lattice
+            vector, one count or (3,) int32, on a mesh through Γ. Default the
+            mesh of the self-consistent field.
+        symmetry : bool, optional
+            Find the dynamical matrices only at the wave vectors that the
+            symmetry of the crystal, found by spglib, and time reversal do not
+            relate to others: True, False, or by default whenever spglib is
+            installed.
+
+        Returns
+        -------
+        Phonons
+            The force constants, made symmetric and summing to zero over the
+            atoms, which give frequencies, band structures, densities of
+            states and thermal properties. For a polar crystal add the
+            non-analytic correction with ``with_dielectric``.
+
+        Raises
+        ------
+        InvalidParameter
+            For a supercell or mesh that is not positive integers, a box
+            that is not periodic in every direction, an atom without a mass,
+            symmetry True without spglib, or with the settings the response
+            does not take yet (spin, spinors, ultrasoft or PAW
+            pseudopotentials, r2SCAN, HSE06, the dipole correction, several
+            processes).
+        CalculationFailed
+            If a band or the response does not converge.
+        """
+        fixed = self.__fixed
+        if self.spinors or self.spins != 1:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+            )
+        if not self.system.box.pbc.all():
+            raise InvalidParameter(
+                "phonons by perturbation theory need a box periodic in every direction"
+            )
+        repeats = _repeat(supercell, "supercell")
+        counts = (
+            np.asarray(fixed["mesh"], dtype=int)
+            if mesh is None
+            else _repeat(mesh, "mesh")
+        )
+        masses = _masses(self.system)
+        fractions = np.asarray(fixed["positions"], dtype=float)
+        operations = _symmetry(self.system, symmetry)
+        rotations, cartesian, atoms = (
+            (np.eye(3, dtype=int)[None], np.eye(3)[None], np.arange(len(fractions))[None])
+            if operations is None
+            else (operations.rotations, operations.cartesian, operations.atoms)
+        )  # fmt: skip
+        points = _dynamical.mesh_points(repeats)
+        known = {}
+        for index in _dynamical.irreducible(repeats, rotations):
+            q = points[index] - np.rint(points[index])
+            known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+        matrices = _dynamical.complete(
+            repeats, fractions, rotations, cartesian, atoms, known
+        )
+        matrix = np.diag(repeats)
+        constants = _dynamical.force_constants(repeats, matrices)
+        return Phonons(self.system, matrix, _symmetrized(constants, matrix), masses)
 
     def mesh_error(self, fold: int = 2) -> MeshError:
         """The error of the energy of the self-consistent field from its mesh

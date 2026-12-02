@@ -202,6 +202,11 @@ metals, *Phys. Rev. B* **29**, 6443 (1984).
 [doi:10.1103/PhysRevB.29.6443](https://doi.org/10.1103/PhysRevB.29.6443)
 { #daw1984 }
 
+**de Gironcoli (1995).** S. de Gironcoli, Lattice dynamics of metals from
+density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
+[doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
+{ #degironcoli1995 }
+
 **Deringer and Csányi (2017).** V. L. Deringer and G. Csányi, Machine learning
 based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 (2017).

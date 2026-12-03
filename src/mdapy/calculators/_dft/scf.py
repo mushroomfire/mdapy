@@ -15,6 +15,7 @@ import numpy as np
 from . import augmentation, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
+from . import ewald as ewalds
 from . import symmetry as symmetries
 from .spin_orbit import strengths as spin_orbit_strengths
 
@@ -85,6 +86,93 @@ def form_factors(cell, pseudos, miller, slopes=False):
             lambda pp: radial.radial_density_slope(pp.core, pp, q, volume, True), True
         )
     return local, core, atom, local_slope, core_slope
+
+
+def phonon_operations(
+    cutoff, grid, positions, kinds, q, rotations, translations, reversals, cell
+):
+    """What the response to displacements of wave vector q (fractions of the
+    reciprocal vectors) takes of operations x -> R x + t of the crystal that
+    keep q, or take it to -q and are joined with time reversal (reversals
+    true), each to within a reciprocal lattice vector, PhononSymmetry of
+    dft/response/phonon.h. The components kept are those with |q + G|^2 / 2
+    within cutoff (hartree), which the products of the bands of k and of k +
+    q fill, where the box of the grid holds them; positions (N, 3) are
+    fractions of the rows of cell. Six
+    arrays: the places (n,) of the components kept (those alone at their
+    place in the box), their Miller indices (n, 3), of each operation the
+    place (n,) of the component each takes its value from (-1 outside the
+    kept ones), its 13 numbers (the rotation on Cartesian vectors, t, the
+    reversal), the atom (N,) it takes to each atom, and exp(iq.L) as (re, im)
+    of each atom, L the cells its source moves by."""
+    q = np.asarray(q, dtype=float)
+    rotations = np.asarray(rotations)
+    grid = np.asarray(grid, dtype=np.int64)
+    reciprocal = 2 * math.pi * np.linalg.inv(np.asarray(cell, dtype=float)).T
+    # every Miller index within the largest wave vector of each direction;
+    # a shell at the cutoff itself is whole
+    reach = math.sqrt(2.0 * cutoff) * np.linalg.norm(np.asarray(cell), axis=1)
+    most = np.floor(reach / (2 * math.pi) + np.abs(q)).astype(np.int64) + 1
+    indices = np.stack(
+        np.meshgrid(*(np.arange(-m, m + 1) for m in most), indexing="ij"), axis=-1
+    ).reshape(-1, 3)
+    norms = np.linalg.norm((indices + q) @ reciprocal, axis=1)
+    indices = indices[0.5 * norms**2 <= cutoff * (1.0 + 1e-10)]
+    wrapped = np.mod(indices, grid)
+    places = (wrapped[:, 0] * grid[1] + wrapped[:, 1]) * grid[2] + wrapped[:, 2]
+    # the components that share their place in the box with no other
+    _, first, counts = np.unique(places, return_index=True, return_counts=True)
+    alone = np.sort(first[counts == 1])
+    indices, places = indices[alone], places[alone]
+    low = indices.min(axis=0)
+    span = indices.max(axis=0) - low + 1
+    table = np.full(tuple(span), -1, dtype=np.int64)
+    table[tuple((indices - low).T)] = places
+    positions = np.asarray(positions, dtype=float)
+    kinds = np.asarray(kinds)
+    lattice = np.asarray(cell, dtype=float).T  # vectors as columns
+    inverse = np.linalg.inv(lattice)
+    n = len(positions)
+    maps, turns, sources, phases = [], [], [], []
+    for r, t, back in zip(rotations, np.asarray(translations, dtype=float), reversals):
+        sign = -1.0 if back else 1.0
+        # R q = sign q + G0 in Cartesian vectors: the fractions turn by R^-T
+        whole = np.linalg.solve(r.T.astype(float), q) - sign * q
+        g0 = np.rint(whole).astype(np.int64)
+        if np.abs(whole - g0).max() > 1e-6:
+            raise ValueError("an operation of phonon does not keep its wave vector")
+        # the Miller indices R^T (m - G0), or -R^T (m + G0) with time reversal
+        source = (indices - g0) @ r if not back else -((indices + g0) @ r)
+        at = source - low
+        inside = ((at >= 0) & (at < span)).all(axis=1)
+        found = np.full(len(indices), -1, dtype=np.int64)
+        found[inside] = table[tuple(at[inside].T)]
+        maps.append(found)
+        cartesian = lattice @ r @ inverse
+        turns.append(np.concatenate([cartesian.ravel(), t, [1.0 if back else 0.0]]))
+        images = positions @ r.T + t
+        apart = images[:, None, :] - positions[None, :, :]
+        off = np.linalg.norm((apart - np.round(apart)) @ lattice.T, axis=2)
+        off[kinds[:, None] != kinds[None, :]] = np.inf
+        to = np.argmin(off, axis=1)
+        if len(set(to.tolist())) != n or not (off[np.arange(n), to] < 1e-3).all():
+            raise ValueError("an operation of phonon takes an atom to none")
+        moved = np.round(apart[np.arange(n), to])
+        turn = np.exp(2j * math.pi * (moved @ q))
+        back_to = np.empty(n, dtype=np.int32)
+        back_to[to] = np.arange(n, dtype=np.int32)
+        phase = np.empty(n, dtype=complex)
+        phase[to] = turn
+        sources.append(back_to)
+        phases.append(np.stack([phase.real, phase.imag], axis=1).ravel())
+    return (
+        np.ascontiguousarray(places, dtype=np.int64),
+        np.ascontiguousarray(indices, dtype=np.int32),
+        np.ascontiguousarray(maps, dtype=np.int64),
+        np.ascontiguousarray(turns, dtype=float),
+        np.ascontiguousarray(sources, dtype=np.int32),
+        np.ascontiguousarray(phases, dtype=float),
+    )
 
 
 def first_density(atom_f, positions, kinds, pseudos, miller, magmoms=None):
@@ -288,6 +376,7 @@ def run(
     kinetic: bool = False,
     dielectric: bool = False,
     dielectric_tolerance: float = 1e-10,
+    phonon=None,
     spin_orbit: bool = False,
     start_tau=None,
     exchange_occupations=None,
@@ -389,7 +478,31 @@ def run(
     of the change of the potential of the field, below dielectric_tolerance)
     and dielectric_converged; without or with collinear spins, not with
     noncollinear spin, symmetry, the real bands of Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
-    second grid, the dipole correction, band groups or pools. preconditioner, of the residual of the total density: "kerker"
+    second grid, the dipole correction, band groups or pools. With phonon, a
+    dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
+    optionally tolerance (hartree, 1e-10), batch (the perturbations solved
+    together, all by default), solver (the share of the last residual of
+    the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
+    of Anderson's mixing of the potential of each perturbation), together
+    (the k-points whose equations are solved in one launch: by default as
+    many as fit when those of one do not fill the GPU, 1 for one), atoms (those
+    displaced, all by default: the rows of the others are zero) and
+    operations (rotations (S, 3, 3) and translations (S, 3) of operations x
+    -> R x + t on the fractional coordinates, and reversals (S,) bool: a
+    group that takes q to itself, or with a true reversal to -q, joined then
+    with time reversal, and the atoms displaced together to one another;
+    kpoints are then the irreducible ones of the mesh under it, k and R^-T k
+    (-R^-T k with reversal) one, with the weights of their stars, and the
+    rows of dynamical are the sums over them alone, to be carried through
+    the operations and averaged), the response of the last bands to the
+    displacements of the atoms with that wave vector (dft/response/phonon.h),
+    of an insulator or with a smearing: kpoints are then those of a mesh
+    and, unless q is zero, after them each k + q with the weight zero; the
+    result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
+    du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
+    (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
+    phonon_iterations, phonon_residual and phonon_converged; without spin
+    and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -558,6 +671,18 @@ def run(
         if any(refused.values()):
             raise ValueError(
                 "dielectric takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        symmetry, gamma = False, False
+    if phonon is not None:  # the response to displacements, of the whole mesh
+        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
+                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
+                   "dipole": dipole is not None, "comm": comm is not None}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "phonon takes none of "
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
@@ -781,6 +906,37 @@ def run(
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
+    phonon_arguments = None
+    if phonon is not None:
+        # the form factors at |q + G| on the sphere of the density
+        wave = np.asarray(phonon["q"], dtype=float).reshape(3)
+        norms = np.linalg.norm(
+            (miller + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
+        )
+        local_q = np.array(
+            [radial.local_potential(pp, norms, volume) for pp in pseudos]
+        )
+        core_q = None
+        if core_f is not None:
+            core_q = np.array([
+                np.zeros(len(norms))
+                if pp.core is None
+                else radial.radial_density(pp.core, pp, norms, volume, True)
+                for pp in pseudos
+            ])  # fmt: skip
+        phonon_arguments = (
+            [float(x) for x in wave], np.ascontiguousarray(local_q),
+            None if core_q is None else np.ascontiguousarray(core_q),
+            float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
+            float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
+            int(phonon.get("history", 8)),
+            [int(a) for a in phonon.get("atoms", ())],
+            None if phonon.get("operations") is None else phonon_operations(
+                max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
+                *phonon["operations"], cell,
+            ),
+            int(phonon.get("together", -1)),
+        )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:
         result = _dft.scf(
@@ -816,6 +972,7 @@ def run(
         dielectric_tolerance=float(dielectric_tolerance),
         spin_orbit=[spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
         magnetization=magnetized,
+        phonon=phonon_arguments,
         )  # fmt: skip
     finally:
         for c in split:
@@ -833,6 +990,14 @@ def run(
         result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
             :, None, None
         ] * np.eye(3)
+    if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
+        electrons_part = np.asarray(result.pop("dynamical"))
+        result["dynamical_electrons"] = (
+            electrons_part[..., 0] + 1j * electrons_part[..., 1]
+        )
+        result["dynamical"] = result["dynamical_electrons"] + ewalds.dynamical(
+            cell, positions @ cell, charges, phonon_arguments[0]
+        )
     if spins == 1:
         for key in ("eigenvalues", "occupations", "density", "kinetic_density"):
             if key in result:

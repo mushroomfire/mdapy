@@ -48,6 +48,7 @@
 #include "dft/core/group.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
+#include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/mixer.h"
 #include "dft/scf/occupations.h"
@@ -232,6 +233,30 @@ struct ScfOptions {
     // process, without symmetry
     bool dielectric = false;
     double dielectric_tolerance = 1e-10;
+    // the response of the last bands to the displacements of the atoms with
+    // the wave vector phonon_q (fractions of the reciprocal vectors), and the
+    // part of the electrons in the dynamical matrix there
+    // (dft/response/phonon.h): ScfResult::dynamical. The k-points are those
+    // of a mesh and, unless phonon_q is zero, after them each k + q with the
+    // weight zero; phonon_local and phonon_core are the form factors (species,
+    // n) of V_loc and of the core charge (empty without) at |q + G| on the
+    // sphere of the density; phonon_batch perturbations are solved together
+    // (0 for all). With phonon_symmetry, operations that keep phonon_q: the
+    // k-points are then the irreducible ones of the mesh under them with the
+    // weights of their stars, and phonon_atoms the atoms displaced (all when
+    // empty), whose rows of the matrix come out. Without spin,
+    // norm-conserving, on one process, the bands themselves without symmetry
+    bool phonon = false;
+    Vec3 phonon_q{};
+    std::vector<double> phonon_local, phonon_core;
+    std::vector<int> phonon_atoms;
+    PhononSymmetry phonon_symmetry;
+    double phonon_tolerance = 1e-10;
+    int phonon_batch = 0;
+    double phonon_solver = 0.001;  // PhononOptions::solver
+    double phonon_mixing = 0.7;  // PhononOptions::mixing and history
+    int phonon_history = 8;
+    int phonon_together = -1;  // PhononOptions::together
     // of noncollinear spinors: false holds the magnetization at zero (the
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism
@@ -304,6 +329,15 @@ struct ScfResult {
     int dielectric_iterations = 0;
     double dielectric_residual = 0.0;
     bool dielectric_converged = false;
+    // with ScfOptions::phonon: the part of the electrons in the dynamical
+    // matrix, (3 N, 3 N) complex row by row as pairs (re, im), hartree /
+    // bohr^2, the steps of the response and its last residual (hartree)
+    std::vector<double> dynamical;
+    int phonon_iterations = 0;
+    int phonon_solver_iterations = 0;  // of conjugate gradients, the slowest column of each solve
+    double phonon_residual = 0.0;
+    std::vector<double> phonon_residuals;  // of each step of the first batch
+    bool phonon_converged = false;
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

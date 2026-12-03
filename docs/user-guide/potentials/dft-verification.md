@@ -42,7 +42,7 @@ k-points and FFT grids, for norm-conserving, ultrasoft and PAW pseudopotentials,
 and without spin, with and without symmetry. The tests run `pw.x` each time; the
 numbers are on the page of the [DFT](dft.md#how-the-results-compare-with-quantum-espresso).
 
-### The response to a field and HSE06
+### The response to a field, HSE06 and spin-orbit coupling
 
 `benchmarks/dft_features.py` runs the newer parts of the DFT and Quantum ESPRESSO 7.6 on
 the same input: PseudoDojo 0.4 PBE standard at the cutoffs of its normal hints, every
@@ -79,6 +79,20 @@ between the highest occupied and the lowest empty band over the mesh, and the en
 | SiC | 3.65248 | +0.004 | +0.0000 |
 | MgO | 6.64482 | +0.002 | +0.0002 |
 | LiF | 11.53845 | +0.004 | +0.0001 |
+
+Spin-orbit coupling with the fully relativistic PseudoDojo files: the magnetic anisotropy
+energy, the energy with the magnetization along one direction less that along another,
+of bcc iron and fcc nickel on a 12 × 12 × 12 mesh and hcp cobalt on 12 × 12 × 8,
+Marzari-Vanderbilt smearing of 0.1 eV, against `pw.x` with `lspinorb`:
+
+| Crystal | directions | MDAPY (μeV/atom) | `pw.x` (μeV/atom) | difference (μeV/atom) |
+|---|---|---:|---:|---:|
+| Fe | [111] − [001] | +1.55 | +1.50 | +0.06 |
+| Co | [100] − [001] | +50.81 | +50.82 | −0.01 |
+| Ni | [111] − [001] | −0.79 | −0.82 | +0.03 |
+
+The few μeV of iron and nickel are far from converged in the mesh at 12 × 12 × 12; the
+comparison is of the two codes on the same input.
 
 ```bash
 python benchmarks/dft_features.py prepare features   # pseudopotentials, cases, inputs of QE

@@ -25,6 +25,36 @@
   hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
   2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
   spin-orbit coupling.
+- `ElectronicStructure.phonons(supercell)` (experimental): harmonic phonons by
+  density-functional perturbation theory, without a supercell. The response of the bands
+  to displacements of the atoms with each wave vector that the supercell repeats gives
+  the dynamical matrices there (the bare perturbation of the local potential, the
+  projectors and the core charge, the bands at k + q, the Hartree and
+  exchange-correlation response, mixed to self-consistency for all 3 N perturbations
+  together; with a smearing the occupations respond, and at Γ the Fermi level); the wave
+  vectors that the symmetry of the crystal and time reversal relate are solved once, and
+  the Fourier sum of the matrices is the force constants of a `Phonons`, with band
+  structures, densities of states and thermal properties as from displaced atoms, and
+  `with_dielectric` for polar crystals. Against `ph.x` of Quantum ESPRESSO 7.6 on the
+  same input, in hartree/bohr²: silicon off its sites to 2e-7 with LDA and 8e-7 with PBE
+  at Γ and off the mesh, aluminium with each smearing to 3e-7, 3C-SiC to 7e-7; against a
+  wave frozen in a supercell of silicon to 5e-8, where `ph.x` is at 1.3e-6; against
+  atoms displaced by 0.005 Å in 2 × 2 × 2 cells of silicon the frequencies to 7e-4 THz.
+  Within each wave vector the operations that keep it, and those that time reversal
+  brings back, leave the wave vectors of the electrons and the atoms they do not relate
+  (at Γ of silicon 8 wave vectors of 64 and one atom of two); the change of the density
+  is made symmetric at every step, and the equations of several wave vectors of the
+  electrons are solved in one launch where one does not fill the GPU. With and without
+  these operations the dynamical matrices are the same inside the Brillouin zone, 2e-12
+  to 2e-11 hartree/bohr²; on the zone boundary they part by what the plane waves kept
+  leave of symmetry, 4e-8 for silicon and 2e-7 for aluminium, 6e-6 for SiC at 12
+  hartree, and by 1e-9 once the cutoff is that of the element. On one Tesla V100 the
+  phonons of 2 × 2 × 2 cells take 0.7 s for silicon, 1.0 s for aluminium and 0.9 s for
+  SiC, where atoms displaced in the supercell take 0.6 s, 0.3 s and 1.2 s; those of
+  silicon at 450 eV 3 s, 9 s, 19 s and 57 s for 2, 3, 4 and 6 cells a side, displaced
+  atoms 1.2 s and 8.5 s for 2 and 3. Norm-conserving
+  pseudopotentials, LDA and GGA, without spin, on one GPU, for now. See
+  [Electronic structure](../user-guide/properties/electronic-structure.md#results).
 - `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
   converge relaxes its moments by proximal steps, fields that hold each atom's moment near
   that of the field before by a penalty whose strength adapts, until minus the derivative

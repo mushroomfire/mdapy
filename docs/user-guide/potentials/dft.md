@@ -586,7 +586,10 @@ along a, b and c, an element without a pseudopotential, or a moment for each
 atom of the wrong number; `ValueError` for a Hubbard orbital that is not in
 the file; `MissingProperty` without an `element` column;
 and [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
-when the self-consistent field does not converge, with its last energies.
+when the self-consistent field does not converge, with its last energies, or when with
+spin it converges to more absolute magnetization than there are electrons: a state no
+density can have, where its steps ran away (seen with the semicore datasets of nickel of
+pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them).
 
 ### The Pulay stress
 

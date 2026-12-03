@@ -107,6 +107,19 @@ public:
     // nor of noncollinear spins; the state of compute is that of rho after it.
     void respond(const double* rho, const double* drho, double* dhxc);
 
+    // The same of a change of wave vector q (Cartesian, 1/bohr), exp(iq.r)
+    // times the periodic complex function drho on the grid (points values on
+    // the device), without spin: V_H of 4 pi drho(G) / |q+G|^2 on the sphere,
+    // and the derivative of v and of the flux of GGA along drho + dcore, the
+    // change of the core charge (null for none), with the gradients (grad +
+    // iq) of the periodic parts: linear in the change, by the derivatives of
+    // v and of dE/d sigma by the density and by sigma at rho, central
+    // differences along each alone, found once for a density and kept; into
+    // dhxc, and the part of exchange and correlation alone into dxc when
+    // given. With prepared, the state of compute is already that of rho.
+    void respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
+                   Complex* dxc = nullptr, bool prepared = false);
+
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
     // into hxc (V, Bx, By, Bz): as Quantum ESPRESSO with nspin = 4, the
     // densities of spin up and down along m, (n +- s) / 2 with s = sign |m|,
@@ -161,6 +174,11 @@ private:
     DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
         drho_;  // of respond
     DeviceArray<Complex> vh_, flux_g_, div_;
+    DeviceArray<Complex> q_total_, q_grads_, q_flux_, q_v_, q_g_;  // of respond_q
+    // of respond_q, at the density of the last compute: the derivatives of v
+    // (2 a point) and vs (3 a point after them) by the density and by sigma
+    DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
+    bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)
     DeviceArray<double> saw_;

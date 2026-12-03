@@ -13,12 +13,12 @@ forces and the strain derivative against differences of the energy, which hold
 the change of S phi through the projectors of the other atoms; the real bands
 at Gamma, the symmetry of the crystal and U = 0.
 
-Open: with an overlap the Hubbard energy differs from pw.x's by about 1e-5
-hartree (copper 1e-5, nickel 1.5e-5), the traces of the occupations by about
-1e-4, where norm-conserving pseudopotentials agree to 1e-7 and the same fields
-without U to 1e-8 (4e-11 for nickel); the forces, the stress and the levels
-agree as without U. The tolerances below hold the difference until it is
-found."""
+The pseudo-orbital is normalized as pw.x does on reading the file (<chi|S|chi>
+= 1 where the file's is off by more than 1e-6: the 3d of this nickel by
+1.3e-5, of this copper by 3e-6); with the file's the occupations differed by
+2.6e-5 of their value and the Hubbard energy by 1e-5 hartree. With it the
+Hubbard energy agrees to 1e-8 hartree, the traces to the five decimals pw.x
+prints, the energy as without U (copper 1e-8, nickel 2e-11)."""
 
 import numpy as np
 import pytest
@@ -88,17 +88,17 @@ def test_paw_against_qe(tmp_path):
     )  # fmt: skip
     r = copper(grid=qe["grid"], smooth_grid=qe["smooth_grid"], symmetry=False)
     assert r["converged"]
-    assert r["energy"] == pytest.approx(qe["energy"], abs=2e-5)
-    assert r["hubbard_energy"] == pytest.approx(qe["hubbard_energy"], abs=2e-5)
+    assert r["energy"] == pytest.approx(qe["energy"], abs=1e-7)
+    assert r["hubbard_energy"] == pytest.approx(qe["hubbard_energy"], abs=5e-8)
     traces = np.array([[np.trace(x) for x in m] for m in r["hubbard_occupations"]])
-    np.testing.assert_allclose(traces, qe["hubbard_traces"][:, :1] / 2, atol=3e-4)
+    np.testing.assert_allclose(traces, qe["hubbard_traces"][:, :1] / 2, atol=1e-5)
     np.testing.assert_allclose(r["forces"], qe["forces"], atol=1e-6)
     stress = -r["strain_derivative"] / abs(np.linalg.det(cell))
     np.testing.assert_allclose(stress, qe["stress"], atol=3e-7)
     width = qe["eigenvalues"].shape[-1]
     held = r["occupations"][..., :width] > 1e-6
     np.testing.assert_allclose(
-        r["eigenvalues"][..., :width][held], qe["eigenvalues"][held], atol=5e-6
+        r["eigenvalues"][..., :width][held], qe["eigenvalues"][held], atol=2e-7
     )
 
 
@@ -118,11 +118,11 @@ def test_ultrasoft_with_spin_against_qe(tmp_path):
                symmetry=False)  # fmt: skip
     assert r["converged"]
     gamma = espresso.rounded_gamma(r, cell, positions, [0], [pp], 200.0)
-    assert r["energy"] + gamma == pytest.approx(qe["energy"], abs=3e-5)
-    assert r["hubbard_energy"] == pytest.approx(qe["hubbard_energy"], abs=3e-5)
+    assert r["energy"] + gamma == pytest.approx(qe["energy"], abs=1e-8)
+    assert r["hubbard_energy"] == pytest.approx(qe["hubbard_energy"], abs=5e-8)
     traces = np.array([[np.trace(x) for x in m] for m in r["hubbard_occupations"]])
-    np.testing.assert_allclose(traces, qe["hubbard_traces"][:, :2], atol=3e-4)
-    assert r["magnetization"] == pytest.approx(qe["magnetization"], abs=3e-5)
+    np.testing.assert_allclose(traces, qe["hubbard_traces"][:, :2], atol=1e-5)
+    assert r["magnetization"] == pytest.approx(qe["magnetization"], abs=1e-6)
     stress = -r["strain_derivative"] / abs(np.linalg.det(cell))
     np.testing.assert_allclose(stress, qe["stress"], atol=3e-7)
 

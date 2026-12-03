@@ -530,8 +530,12 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
 - **DFT+U** of [Dudarev et al. (1998)](../../reference/references.md#dudarev1998):
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in `hubbard` on Quantum ESPRESSO's
-  atomic projectors, the pseudo-orbitals as they are, neither orthogonalized
-  nor normalized ([Cococcioni and de Gironcoli 2005](../../reference/references.md#cococcioni2005)).
+  atomic projectors, the pseudo-orbitals as they are, not orthogonalized
+  ([Cococcioni and de Gironcoli 2005](../../reference/references.md#cococcioni2005)).
+  As Quantum ESPRESSO on reading a pseudopotential, a pseudo-orbital whose norm in the
+  file (with the overlap of an ultrasoft or PAW one) is off one by more than 1e-6 is
+  divided by it: the 3d of the semicore ultrasoft nickel of pslibrary by 1 + 1.3e-5,
+  which the occupations take twice.
   The occupations start as Quantum ESPRESSO starts them, the majority spin
   filled first, and are mixed with the density; the forces and the stress
   include them. U belongs to its projectors: values fitted with those of
@@ -1032,11 +1036,10 @@ occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
 Bohr magneton. With ultrasoft and PAW pseudopotentials, two displaced atoms of copper
 (PAW of pslibrary, U = 4 eV) and nickel with spin (the semicore ultrasoft dataset of
 pslibrary) agree with `pw.x` in the forces to 4e-7 hartree/bohr, in the stress to 1e-7
-hartree/bohr³ and in the occupied eigenvalues to 2e-6 hartree, and the change of the
+hartree/bohr³ and in the occupied eigenvalues to 1e-7 hartree, and the change of the
 forces and of the stress that U makes agrees with differences of the energy to 3e-6; the
-Hubbard energy differs by 1e-5 hartree (1.5e-5 for nickel) and the traces of the
-occupations by 1e-4, where the same fields without U agree to 1e-8, a difference of the
-projectors S φ not yet found.
+energy agrees to 1e-8 hartree (nickel 2e-11), as without U, the Hubbard energy to 1e-8
+hartree and the traces of the occupations to the five decimals `pw.x` prints.
 
 With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
 of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule

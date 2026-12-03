@@ -1088,10 +1088,11 @@ class ElectronicStructure:
             vector, one count or (3,) int32, on a mesh through Γ. Default the
             mesh of the self-consistent field.
         symmetry : bool, optional
-            Find the dynamical matrices only at the wave vectors that the
-            symmetry of the crystal, found by spglib, and time reversal do not
-            relate to others: True, False, or by default whenever spglib is
-            installed.
+            Use the symmetry of the crystal, found by spglib, and time
+            reversal: the dynamical matrices only at the wave vectors they do
+            not relate to others, each from the wave vectors of the electrons
+            and the atoms that the operations keeping it do not relate. True,
+            False, or by default whenever spglib is installed.
 
         Returns
         -------
@@ -1140,7 +1141,29 @@ class ElectronicStructure:
         known = {}
         for index in _dynamical.irreducible(repeats, rotations):
             q = points[index] - np.rint(points[index])
-            known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+            if operations is None:
+                known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+                continue
+            # the operations that keep q, and the grid of the density: the
+            # displacements of the atoms they do not relate, on the wave
+            # vectors of the electrons they do not
+            group, reversals = _dynamical.small_group(
+                q, counts, rotations, operations.translations, fixed["grid"]
+            )
+            known[int(index)] = [
+                (
+                    self.__calculator._dynamical(
+                        fixed, counts, q, atoms=moved,
+                        operations=(
+                            rotations[group[keeping]],
+                            operations.translations[group[keeping]],
+                            reversals[keeping],
+                        ),
+                    ),
+                    moved,
+                )
+                for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
+            ]  # fmt: skip
         matrices = _dynamical.complete(
             repeats, fractions, rotations, cartesian, atoms, known
         )

@@ -48,6 +48,7 @@
 #include "dft/core/group.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
+#include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/mixer.h"
 #include "dft/scf/occupations.h"
@@ -240,16 +241,22 @@ struct ScfOptions {
     // weight zero; phonon_local and phonon_core are the form factors (species,
     // n) of V_loc and of the core charge (empty without) at |q + G| on the
     // sphere of the density; phonon_batch perturbations are solved together
-    // (0 for all). Without spin, norm-conserving, on one process, without
-    // symmetry
+    // (0 for all). With phonon_symmetry, operations that keep phonon_q: the
+    // k-points are then the irreducible ones of the mesh under them with the
+    // weights of their stars, and phonon_atoms the atoms displaced (all when
+    // empty), whose rows of the matrix come out. Without spin,
+    // norm-conserving, on one process, the bands themselves without symmetry
     bool phonon = false;
     Vec3 phonon_q{};
     std::vector<double> phonon_local, phonon_core;
+    std::vector<int> phonon_atoms;
+    PhononSymmetry phonon_symmetry;
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
     int phonon_history = 8;
+    int phonon_together = -1;  // PhononOptions::together
     // of noncollinear spinors: false holds the magnetization at zero (the
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism

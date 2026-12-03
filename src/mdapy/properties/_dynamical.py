@@ -5,7 +5,9 @@
 
 """Dynamical matrices on a mesh of wave vectors: those of the whole mesh from
 the ones of its irreducible wave vectors by the operations of the crystal, and
-their Fourier sum, the force constants of the supercell the mesh belongs to.
+their Fourier sum, the force constants of the supercell the mesh belongs to;
+the operations that keep one wave vector, and the atoms whose displacements
+they do not relate.
 
 A dynamical matrix here is D(Ia, Jb; q), (3 N, 3 N) complex with rows and
 columns 3 I + a: the second derivative of the energy of a cell by conj(u_Ia)
@@ -88,6 +90,129 @@ def irreducible(counts: np.ndarray, rotations: np.ndarray) -> np.ndarray:
     return np.array(first, dtype=np.int64)
 
 
+def small_group(
+    q: np.ndarray,
+    mesh: np.ndarray,
+    rotations: np.ndarray,
+    translations: np.ndarray | None = None,
+    grid: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The operations of a crystal that keep a wave vector and a mesh: those
+    that take the wave vector to itself, and those that take it to its
+    opposite, which time reversal brings back, each to within a reciprocal
+    lattice vector. An operation that does both is there twice.
+
+    Parameters
+    ----------
+    q : numpy.ndarray
+        (3,) float64 the wave vector.
+    mesh : numpy.ndarray
+        (3,) int64 wave vectors of a mesh through Γ along each reciprocal
+        lattice vector, which the operations must take to itself.
+    rotations : numpy.ndarray
+        (K, 3, 3) int32 the rotations R of the operations x -> R x + t on
+        fractional coordinates, a group.
+    translations : numpy.ndarray, optional
+        (K, 3) float64 their translations t, with ``grid``.
+    grid : numpy.ndarray, optional
+        (3,) int64 the points of a grid along each vector of the cell, which
+        the operations must take to itself too, as those of a density on it
+        do. Default none.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        (S,) int64 the indices of the operations, and (S,) bool whether each
+        takes the wave vector to its opposite and is joined with time
+        reversal: a group.
+    """
+    q = np.asarray(q, dtype=float)
+    mesh = np.asarray(mesh, dtype=float)
+    index, reversals = [], []
+    for k, r in enumerate(np.asarray(rotations)):
+        # the wave vectors turn with the inverse transpose of R
+        turn = np.linalg.inv(r.T.astype(float))
+        steps = turn * mesh[:, None] / mesh[None, :]
+        if np.abs(steps - np.rint(steps)).max() > 1e-8:
+            continue
+        if grid is not None:
+            points = np.asarray(grid, dtype=float)
+            moved = np.concatenate([
+                (r * points[:, None] / points[None, :]).ravel(),
+                np.asarray(translations, dtype=float)[k] * points,
+            ])  # fmt: skip
+            if np.abs(moved - np.rint(moved)).max() > 1e-6:
+                continue
+        image = turn @ q
+        for sign in (1.0, -1.0):
+            apart = image - sign * q
+            if np.abs(apart - np.rint(apart)).max() < 1e-6:
+                index.append(k)
+                reversals.append(sign < 0)
+    return np.array(index, dtype=np.int64), np.array(reversals, dtype=bool)
+
+
+def unrelated_atoms(
+    atoms: np.ndarray, together: bool = False
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The atoms that a group of operations does not relate, each with the
+    operations that keep it: the displacements of these atoms, each found
+    with its own operations, give those of every atom.
+
+    Parameters
+    ----------
+    atoms : numpy.ndarray
+        (S, N) int32 the atom each operation of the group takes atom I to.
+    together : bool, optional
+        Every atom with the whole group instead. Default False.
+
+    Returns
+    -------
+    list of tuple
+        (A,) int64 atoms in rising order with the (H,) int64 operations that
+        keep each of them, the atoms kept by the same operations together.
+    """
+    atoms = np.asarray(atoms)
+    count, n = atoms.shape
+    if together:
+        return [(np.arange(n), np.arange(count))]
+    reached = np.zeros(n, dtype=bool)
+    kept: dict[tuple, list[int]] = {}
+    for i in range(n):
+        if reached[i]:
+            continue
+        reached[atoms[:, i]] = True
+        kept.setdefault(tuple(np.flatnonzero(atoms[:, i] == i)), []).append(i)
+    return [
+        (np.array(found, dtype=np.int64), np.array(group, dtype=np.int64))
+        for group, found in kept.items()
+    ]
+
+
+def _carried(q, matrix, rows, fractions, rotations, cartesian, atoms):
+    """The rows ``rows`` (atoms) of a dynamical matrix at q carried by each
+    operation, and by each with time reversal: the wave vector they land on,
+    the rows (3 A,) of the matrix they are there, and that matrix."""
+    n = len(fractions)
+    smooth = (matrix * _smooth(fractions, q)).reshape(n, 3, n, 3)
+    for r, c, to in zip(rotations, cartesian, atoms):
+        # the wave vector turns with the inverse transpose of R
+        image = np.linalg.solve(r.T.astype(float), q)
+        turned = np.zeros_like(smooth)
+        turned[np.ix_(to, range(3), to, range(3))] = np.einsum(
+            "ax,ixjy,by->iajb", c, smooth, c
+        )
+        turned = turned.reshape(3 * n, 3 * n)
+        there = np.repeat(to[rows], 3) * 3 + np.tile(np.arange(3), len(rows))
+        for sign in (1.0, -1.0):
+            found = turned if sign > 0 else turned.conj()
+            yield (
+                sign * image,
+                there,
+                found * _smooth(fractions, sign * image).conj(),
+            )
+
+
 def complete(
     counts: np.ndarray,
     fractions: np.ndarray,
@@ -118,7 +243,11 @@ def complete(
         (K, N) int32 the atom each operation takes atom I to.
     known : dict
         The (3 N, 3 N) complex dynamical matrix of each index of
-        ``mesh_points`` it holds.
+        ``mesh_points`` it holds; or a list of pairs of such a matrix and
+        the (A,) int64 atoms whose rows of it are known, each pair with rows
+        the operations and time reversal alone relate to those of others,
+        such as their sums over the irreducible wave vectors of a mesh of
+        the electrons under the operations that keep these atoms.
 
     Returns
     -------
@@ -128,35 +257,32 @@ def complete(
     Raises
     ------
     ValueError
-        If no known wave vector reaches some wave vector of the mesh.
+        If no known row reaches some row of a wave vector of the mesh.
     """
     counts = np.asarray(counts, dtype=int)
     fractions = np.asarray(fractions, dtype=float)
     points = mesh_points(counts)
     n = len(fractions)
     out = np.zeros((len(points), 3 * n, 3 * n), dtype=complex)
-    met = np.zeros(len(points), dtype=int)
-    for index, matrix in known.items():
-        q = points[index]
-        smooth = (np.asarray(matrix) * _smooth(fractions, q)).reshape(n, 3, n, 3)
-        for r, c, to in zip(rotations, cartesian, atoms):
-            # the wave vector turns with the inverse transpose of R
-            image = np.linalg.solve(r.T.astype(float), q)
-            turned = np.zeros_like(smooth)
-            turned[np.ix_(to, range(3), to, range(3))] = np.einsum(
-                "ax,ixjy,by->iajb", c, smooth, c
-            )
-            turned = turned.reshape(3 * n, 3 * n)
-            for sign in (1.0, -1.0):
-                at = _place(sign * image, counts)
-                if at is None:
-                    continue
-                there = turned if sign > 0 else turned.conj()
-                out[at] += there * _smooth(fractions, sign * image).conj()
-                met[at] += 1
+    met = np.zeros((len(points), n), dtype=int)
+    parts = [
+        (index, np.asarray(matrix), np.asarray(rows, dtype=int))
+        for index, given in known.items()
+        for matrix, rows in (
+            given if isinstance(given, list) else [(given, np.arange(n))]
+        )
+    ]
+    for index, matrix, rows in parts:
+        for image, there, found in _carried(
+            points[index], matrix, rows, fractions, rotations, cartesian, atoms
+        ):
+            at = _place(image, counts)
+            if at is not None:
+                out[at, there] += found[there]
+                met[at, there[::3] // 3] += 1
     if not met.all():
-        raise ValueError("the known wave vectors do not reach the whole mesh")
-    out /= met[:, None, None]
+        raise ValueError("the known rows do not reach the whole mesh")
+    out /= np.repeat(met, 3, axis=1)[:, :, None]
     return 0.5 * (out + out.conj().transpose(0, 2, 1))
 
 

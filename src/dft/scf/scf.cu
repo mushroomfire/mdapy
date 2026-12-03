@@ -2270,12 +2270,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_factors = input.core_factors;
         response.local_q = options.phonon_local;
         response.core_q = options.phonon_core;
+        response.solve = options.phonon_atoms;
+        response.symmetry = options.phonon_symmetry;
         PhononOptions settings;
         settings.tolerance = options.phonon_tolerance;
         settings.batch = options.phonon_batch;
         settings.solver = options.phonon_solver;
         settings.mixing = options.phonon_mixing;
         settings.history = options.phonon_history;
+        settings.together = options.phonon_together;
         const PhononResult r = phonon(response, settings);
         result.dynamical = r.dynamical;
         result.phonon_iterations = r.iterations;

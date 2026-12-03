@@ -1394,8 +1394,15 @@ NB_MODULE(_dft, m) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
                 // of the core charge or None, the tolerance, the batch, the share
                 // of the residual the bands are solved to, the mixing and its history)
+                // then the atoms displaced (all when empty) and None or the
+                // operations (PhononSymmetry): where the kept components are in
+                // the box (n,) int64, their Miller indices (n, 3) int32, the
+                // maps (operations, n) int64, the turns (operations, 13), the
+                // sources (operations, atoms) int32 and the phases
+                // (operations, 2 atoms); last the k-points solved in one
+                // launch (PhononOptions::together)
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 8) throw std::invalid_argument("phonon takes eight values");
+                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1409,6 +1416,28 @@ NB_MODULE(_dft, m) {
                 opt.phonon_solver = nb::cast<double>(given[5]);
                 opt.phonon_mixing = nb::cast<double>(given[6]);
                 opt.phonon_history = nb::cast<int>(given[7]);
+                opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
+                opt.phonon_together = nb::cast<int>(given[10]);
+                if (!given[9].is_none()) {
+                    using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+                    using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
+                    const nb::tuple parts = nb::cast<nb::tuple>(given[9]);
+                    if (parts.size() != 6) throw std::invalid_argument("the operations of phonon take six arrays");
+                    const auto targets = nb::cast<Long>(parts[0]);
+                    const auto indices = nb::cast<Ints>(parts[1]);
+                    const auto maps = nb::cast<Long>(parts[2]);
+                    const auto turns = nb::cast<Rows>(parts[3]);
+                    const auto sources = nb::cast<Ints>(parts[4]);
+                    const auto phases = nb::cast<Rows>(parts[5]);
+                    mdapy::dft::PhononSymmetry& sym = opt.phonon_symmetry;
+                    sym.operations = static_cast<int>(turns.shape(0));
+                    sym.targets.assign(targets.data(), targets.data() + targets.size());
+                    sym.miller.assign(indices.data(), indices.data() + indices.size());
+                    sym.maps.assign(maps.data(), maps.data() + maps.size());
+                    sym.turns.assign(turns.data(), turns.data() + turns.size());
+                    sym.sources.assign(sources.data(), sources.data() + sources.size());
+                    sym.phases.assign(phases.data(), phases.data() + phases.size());
+                }
             }
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;

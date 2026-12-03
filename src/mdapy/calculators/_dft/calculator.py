@@ -1750,6 +1750,8 @@ class DFT(Calculator):
         counts: np.ndarray,
         q: np.ndarray,
         *,
+        atoms: np.ndarray | None = None,
+        operations: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
         memory: float = 2.0e9,
     ) -> np.ndarray:
         """The dynamical matrix at a wave vector by density-functional
@@ -1767,10 +1769,21 @@ class DFT(Calculator):
         q : numpy.ndarray
             (3,) float64 the wave vector of the displacements in units of the
             reciprocal lattice vectors of the cell.
+        atoms : numpy.ndarray, optional
+            (A,) int64 the atoms displaced, in rising order. Default all.
+        operations : tuple, optional
+            A group of operations x → R x + t of the crystal that take ``q``
+            to itself or to its opposite, each to within a reciprocal lattice
+            vector, the mesh to itself, and each atom displaced to itself:
+            the rotations (S, 3, 3) int64 and translations (S, 3) float64 on
+            fractional coordinates, and (S,) bool whether each takes ``q`` to
+            its opposite and is joined with time reversal. The bands are
+            then those of the irreducible wave vectors of the mesh under
+            them. Default none.
         memory : float64, optional
             Bytes that the changes of the bands of the perturbations solved
             together may take on the GPU; more perturbations go one batch
-            after another. Default 2e9.
+            after another, with operations whole atoms. Default 2e9.
 
         Returns
         -------
@@ -1778,7 +1791,11 @@ class DFT(Calculator):
             (3 N, 3 N) complex128 the second derivatives of the energy of a
             cell by conj(u_Ia) and u_Jb in eV/Å², rows and columns 3 I + a,
             atom J of the cell at the lattice vector R moving by u_Jb
-            exp(iq·R); made Hermitian.
+            exp(iq·R). Without ``atoms`` and ``operations`` made Hermitian;
+            else the rows of the atoms displaced, zero elsewhere, with
+            operations their sums over the irreducible wave vectors, which
+            the operations carried through them and averaged make whole
+            (``mdapy.properties._dynamical.complete``).
 
         Raises
         ------
@@ -1789,6 +1806,7 @@ class DFT(Calculator):
             If a band or the response does not converge.
         """
         from mdapy.calculators._dft import scf
+        from mdapy.calculators._dft import symmetry as symmetries
 
         if ground["spins"] != 1:
             raise InvalidParameter(
@@ -1800,24 +1818,39 @@ class DFT(Calculator):
             [int(c) for c in counts], [0.0, 0.0, 0.0], False
         )
         mesh, weights = np.asarray(mesh, dtype=float), np.asarray(weights, dtype=float)
+        if operations is not None:
+            # the irreducible wave vectors: k and R^-T k one, -R^-T k with time reversal
+            turns = np.asarray(operations[0], dtype=np.int64)
+            signs = np.where(np.asarray(operations[2], dtype=bool), -1, 1)
+            mesh, weights = symmetries.irreducible(
+                mesh, turns * signs[:, None, None], reversal=False
+            )
         if q.any():  # the bands of each k + q after those of the mesh
             mesh = np.concatenate([mesh, mesh + q])
             weights = np.concatenate([weights, np.zeros(len(weights))])
-        atoms = len(ground["kinds"])
+        moved = len(ground["kinds"]) if atoms is None else len(atoms)
         occupied = math.ceil(
             sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
         )
         # the bands that may hold electrons, converged, and a few above them
-        # solved loosely, which converge last
-        needed = max(ground["bands"], occupied + 4)
+        # solved loosely, which converge last; of an insulator the full bands
+        # alone: the response takes no empty one
+        needed = (
+            occupied if self.smearing == "fixed" else max(ground["bands"], occupied + 4)
+        )
         # the perturbations solved together: their bare terms and the changes
         # of the bands, at every k-point
         volume = abs(np.linalg.det(ground["cell"]))
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         each = 32.0 * waves * needed * len(weights)
-        batch = max(1, min(3 * atoms, int(memory // each)))
-        if batch >= 3:
-            batch -= batch % 3
+        batch = max(1, min(3 * moved, int(memory // each)))
+        if batch >= 3 or operations is not None:
+            batch = max(3, batch - batch % 3)
+        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch}
+        if atoms is not None:
+            phonon["atoms"] = [int(a) for a in atoms]
+        if operations is not None:
+            phonon["operations"] = operations
         self.__select_device()
         for _ in range(4):
             try:
@@ -1834,7 +1867,7 @@ class DFT(Calculator):
                     start_density=ground["density"], first_tolerance=_PHONON_BANDS,
                     first_held=needed, dipole=ground["dipole"], magmoms=ground["moments"],
                     spin_orbit=ground["spin_orbit"], comm=self.comm,
-                    phonon={"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch},
+                    phonon=phonon,
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None
@@ -1859,6 +1892,8 @@ class DFT(Calculator):
                 f"(residual {r['phonon_residual']:.3g} hartree)"
             )
         matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
+        if atoms is not None or operations is not None:
+            return matrix
         return 0.5 * (matrix + matrix.conj().T)
 
     def _bands(

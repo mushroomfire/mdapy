@@ -321,6 +321,11 @@ public:
     int projectors() const noexcept { return projectors_; }
     const DeviceArray<Complex>& beta() const noexcept { return beta_; }
     const DeviceArray<double>& kinetic() const noexcept { return kinetic_; }
+    // of the k-point, where each plane wave is in the box of the grid; the
+    // potential set; and the transforms of the grid
+    const DeviceArray<std::int64_t>& box() const noexcept { return box_; }
+    const DeviceArray<double>& potential() const noexcept { return potential_; }
+    Fft& fft() noexcept { return fft_; }
     // The pseudo-orbitals of every atom at the k-point, (plane waves,
     // atomic_functions()) on the device, as the projectors are built; of a
     // band group, the rows of this process, (part_rows(), atomic_functions()).

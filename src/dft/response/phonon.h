@@ -31,6 +31,22 @@
 //   + delta_II' [int n d2V_loc/du_a du_b + sum_kv w f <psi|d2V_nl/du_a du_b|psi>
 //                + int V_xc d2n_c/du_a du_b],
 // the last line the same at every q. The ions (Ewald) add theirs.
+//
+// With symmetry (PhononSymmetry): a group of operations x -> W x + w of the
+// crystal that take q to itself, or to -q and are then joined with time
+// reversal, each to within a reciprocal lattice vector. The k-points given
+// are the irreducible ones of the mesh under it, k and (-)W^-T k one, with
+// the weights of their stars; only the atoms of PhononInput::solve are
+// displaced, a set that the group keeps, and their rows of D come out, the
+// sums over the irreducible k-points alone: the caller carries them through
+// the operations and averages. Here the group makes the change of the
+// density whole at each step: with C the operation on Cartesian vectors, I
+// the image of atom J in the cell moved by L, and G0 = (-)W^-T q - q,
+//   dn^(I a)(G) = 1/N sum_S exp(iq.L) exp(-i (G + q).w) sum_b C_ab
+//                 dn^(J b)(W^T (G - G0)),
+// with time reversal the conjugate of dn^(J b)(-W^T (G + G0)), on the G
+// with |q + G| within the cutoff of the density, which the products of the
+// bands of k and of k + q fill and the group keeps.
 #pragma once
 
 #include <array>
@@ -49,25 +65,57 @@ struct PhononOptions {
     int max_iterations = 100;
     double mixing = 0.7;  // the share of the residual
     int history = 8;      // of Anderson's mixing
-    int batch = 0;        // perturbations solved together; 0 for all
+    // perturbations solved together, 0 for all; with symmetry whole atoms that
+    // the operations take to one another
+    int batch = 0;
     // the bands of each step to this share of the last residual of the
-    // potential (the norm of their residual, hartree), 1e-2 at most. The
+    // potential (the norm of their residual, hartree), 1e-2 at most, times
+    // the square of the shortest q + G in bohr^-1 where that is below 1. The
     // mixing takes the changes of the bands as exact: solved to a tenth of the
     // residual it wanders for polar SiC and for silicon (100 steps), to a
     // hundredth it still stalls at some wave vectors (34 steps where a
-    // thousandth takes 22), and the conjugate gradients saved cost as much
+    // thousandth takes 22), and the conjugate gradients saved cost as much.
+    // The Hartree potential of their error grows as 4 pi / |q + G|^2: at q =
+    // (0, 0, 1/2) of wurtzite SiC, 0.33 bohr^-1, a thousandth takes 54 to 74
+    // steps with plateaus of the length of the history and a ten-thousandth 20
     double solver = 0.001;
+    // the k-points whose equations are solved in one launch: -1 for as many
+    // as fit when the columns of one do not fill the GPU and else one, 0 or
+    // 1 for one, more for that many at most
+    int together = -1;
 };
 
 struct PhononResult {
     // (3 N, 3 N) complex row by row as pairs (re, im), the rows and columns 3 I
-    // + a, hartree / bohr^2: the part of the electrons
+    // + a, hartree / bohr^2: the part of the electrons, the rows of the atoms
+    // displaced; with symmetry, their sums over the k-points given
     std::vector<double> dynamical;
     int iterations = 0;         // of the slowest batch
     double residual = 0.0;      // the largest last root mean square of dV_out - dV_in
     std::vector<double> residuals;  // of each step of the first batch
-    int solver_iterations = 0;  // of conjugate gradients, all
+    // of conjugate gradients: of each launch the steps of its slowest column,
+    // times its k-points
+    int solver_iterations = 0;
     bool converged = false;
+};
+
+// The operations of PhononInput::symmetry on the changes of the density.
+struct PhononSymmetry {
+    int operations = 0;  // none without symmetry
+    // the components kept, those of |q + G| within the cutoff of the density:
+    // where each is in the box of the grid, and its Miller indices (n, 3)
+    std::vector<std::int64_t> targets;
+    std::vector<int> miller;
+    // (operations, n) where the component each takes its value from is in
+    // the box, -1 outside the kept ones
+    std::vector<std::int64_t> maps;
+    // of each operation 13 values: C on Cartesian vectors row by row, w in
+    // fractions of the cell vectors, and 1 with time reversal, else 0
+    std::vector<double> turns;
+    // (operations, atoms) the atom each takes to atom I, and exp(iq.L) of
+    // it as (re, im)
+    std::vector<int> sources;
+    std::vector<double> phases;
 };
 
 struct PhononInput {
@@ -96,6 +144,10 @@ struct PhononInput {
     // (species, n): of V_loc and of the core charge (empty without) at |G|,
     // and the same at |q + G|
     std::vector<double> local_factors, core_factors, local_q, core_q;
+    // the atoms displaced, in rising order; all when empty. The rows of the
+    // others in PhononResult::dynamical are zero
+    std::vector<int> solve;
+    PhononSymmetry symmetry;
 };
 
 PhononResult phonon(const PhononInput& input, const PhononOptions& options);

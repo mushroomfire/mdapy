@@ -112,10 +112,11 @@ public:
     // the device), without spin: V_H of 4 pi drho(G) / |q+G|^2 on the sphere,
     // and the derivative of v and of the flux of GGA along drho + dcore, the
     // change of the core charge (null for none), with the gradients (grad +
-    // iq) of the periodic parts, the real and the imaginary part each by the
-    // central differences of respond; into dhxc, and the part of exchange
-    // and correlation alone into dxc when given. With prepared, the state
-    // of compute is already that of rho.
+    // iq) of the periodic parts: linear in the change, by the derivatives of
+    // v and of dE/d sigma by the density and by sigma at rho, central
+    // differences along each alone, found once for a density and kept; into
+    // dhxc, and the part of exchange and correlation alone into dxc when
+    // given. With prepared, the state of compute is already that of rho.
     void respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
                    Complex* dxc = nullptr, bool prepared = false);
 
@@ -174,6 +175,10 @@ private:
         drho_;  // of respond
     DeviceArray<Complex> vh_, flux_g_, div_;
     DeviceArray<Complex> q_total_, q_grads_, q_flux_, q_v_, q_g_;  // of respond_q
+    // of respond_q, at the density of the last compute: the derivatives of v
+    // (2 a point) and vs (3 a point after them) by the density and by sigma
+    DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
+    bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)
     DeviceArray<double> saw_;

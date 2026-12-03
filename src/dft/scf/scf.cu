@@ -428,25 +428,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the bare D for each atom
     std::vector<SpeciesAugmentation> augmented = input.augmentation;
     augmented.resize(input.species.size());
-    // becsum holds the pairs of every atom, those of norm-conserving ones too:
-    // where those of each atom start
-    std::vector<std::size_t> atom_starts;
-    std::size_t becsum_size = 0;
-    for (const Atom& atom : input.atoms) {
-        const int w = width_of(input.species[static_cast<std::size_t>(atom.species)]);
-        atom_starts.push_back(becsum_size);
-        becsum_size += static_cast<std::size_t>(w) * (w + 1) / 2;
-    }
-    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels, atom_starts, becsum_size);
-    const bool ultrasoft = aug.any();
     // DFT+U: the block of the pseudo-orbital of each Hubbard atom, where it
-    // starts among the projector functions of the atom, its l and U
+    // starts among the projector functions of the atom, its l and U; of an
+    // ultrasoft or PAW species its first function, so that the pairs of the
+    // projectors follow those of the orbital in becsum
     struct HubbardBlock {
         std::size_t atom;
         int first, l;
         double u;
     };
     std::vector<HubbardBlock> hubbard_blocks;
+    std::vector<int> hubbard_width(input.atoms.size(), 0);  // of each atom, the functions of its orbital first
     if (!input.hubbard_function.empty()) {
         if (input.hubbard_function.size() != input.species.size() || input.hubbard_u.size() != input.species.size())
             throw std::invalid_argument("a Hubbard function and U of every species");
@@ -456,20 +448,36 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (f < 0) continue;
             const auto& s = input.species[sp];
             if (f >= static_cast<int>(s.angular.size())) throw std::invalid_argument("the Hubbard function of a species");
-            if (augmented[sp].pairs() > 0)
-                throw std::invalid_argument("DFT+U takes norm-conserving pseudopotentials only, for now");
+            if (augmented[sp].pairs() > 0 && f != 0)
+                throw std::invalid_argument("the Hubbard orbital of an ultrasoft or PAW species is its first function");
             int first = 0;
             for (int q = 0; q < f; ++q) first += 2 * s.angular[static_cast<std::size_t>(q)] + 1;
-            hubbard_blocks.push_back({i, first, s.angular[static_cast<std::size_t>(f)], input.hubbard_u[sp]});
+            const int l = s.angular[static_cast<std::size_t>(f)];
+            hubbard_blocks.push_back({i, first, l, input.hubbard_u[sp]});
+            if (f == 0) hubbard_width[i] = 2 * l + 1;
         }
     }
+    // becsum holds the pairs of every atom, those of norm-conserving ones too,
+    // of an atom whose orbital comes first those of its projectors after the
+    // rows of the orbital: where those of the projectors of each atom start
+    std::vector<std::size_t> atom_starts;
+    std::size_t becsum_size = 0;
+    for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+        const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+        const int mh = hubbard_width[i];
+        atom_starts.push_back(becsum_size + static_cast<std::size_t>(mh * w - mh * (mh - 1) / 2));
+        becsum_size += static_cast<std::size_t>(w) * (w + 1) / 2;
+    }
+    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels, atom_starts, becsum_size);
+    const bool ultrasoft = aug.any();
     const bool hubbard = !hubbard_blocks.empty();
     std::vector<double> bare;  // the blocks of D0 of the atoms
     std::vector<std::size_t> pair_offsets, block_offsets;  // of the packed pairs and of the blocks of each atom
     std::vector<double> overlaps;                          // the blocks of q of the atoms, ultrasoft
     if (ultrasoft || hubbard) {
         std::size_t offset = 0;
-        for (const Atom& atom : input.atoms) {
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            const Atom& atom = input.atoms[i];
             const auto& sp = input.species[static_cast<std::size_t>(atom.species)];
             const int w = width_of(sp);
             const auto block = species_block(sp);
@@ -477,9 +485,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             std::vector<double> q(static_cast<std::size_t>(w) * w, 0.0);
             const auto& sa = augmented[static_cast<std::size_t>(atom.species)];
             if (sa.pairs() > 0) {
-                if (sa.functions != w) throw std::invalid_argument("the augmentation and the projectors of a species disagree");
+                // the projectors after the orbital of DFT+U, which q leaves out
+                const int mh = hubbard_width[i], k = w - mh;
+                if (sa.functions != k) throw std::invalid_argument("the augmentation and the projectors of a species disagree");
                 const auto packed = aug.overlaps(atom.species);
-                add_packed(packed.data(), w, q.data());
+                std::vector<double> qk(static_cast<std::size_t>(k) * k, 0.0);
+                add_packed(packed.data(), k, qk.data());
+                for (int a = 0; a < k; ++a)
+                    for (int b = 0; b < k; ++b)
+                        q[static_cast<std::size_t>(mh + a) * w + static_cast<std::size_t>(mh + b)] =
+                            qk[static_cast<std::size_t>(a) * k + static_cast<std::size_t>(b)];
             }
             overlaps.insert(overlaps.end(), q.begin(), q.end());
             block_offsets.push_back(bare.size() - block.size());
@@ -488,6 +503,23 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         pair_offsets.push_back(offset);
         if (ultrasoft) h.set_overlaps(overlaps);
+    }
+    // DFT+U with an overlap: the projector columns of the Hubbard orbitals,
+    // which then hold S phi
+    std::vector<int> hubbard_columns, hubbard_column_atoms;
+    if (ultrasoft && !hubbard_blocks.empty()) {
+        std::vector<int> first_column(input.atoms.size(), 0);
+        int column = 0;
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            first_column[i] = column;
+            column += width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+        }
+        for (const auto& b : hubbard_blocks)
+            for (int x = 0; x < 2 * b.l + 1; ++x) {
+                hubbard_columns.push_back(first_column[b.atom] + b.first + x);
+                hubbard_column_atoms.push_back(static_cast<int>(b.atom));
+            }
+        h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
     }
     // the strengths of each spin: D0 + Omega sum_G conj(V_s(G)) Q(G) of a potential;
     // of spinors those of n, x, y, z: D0 + int V Q and int B_a Q
@@ -617,9 +649,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         input.onecenter;
     if (!one && std::any_of(input.paw.begin(), input.paw.end(), [](const SpeciesOneCenter& x) { return x.mesh > 0; })) {
         std::vector<int> kinds, widths;
-        for (const Atom& atom : input.atoms) {
-            kinds.push_back(atom.species);
-            widths.push_back(width_of(input.species[static_cast<std::size_t>(atom.species)]));
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {  // the projectors after the orbital of DFT+U
+            kinds.push_back(input.atoms[i].species);
+            widths.push_back(width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]) -
+                             hubbard_width[i]);
         }
         std::vector<SpeciesOneCenter> data = input.paw;
         data.resize(input.species.size());
@@ -636,6 +669,40 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         one = [&centers](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
             return centers->compute(b, d);
+        };
+    }
+    if (one && std::any_of(hubbard_width.begin(), hubbard_width.end(), [](int x) { return x > 0; })) {
+        // DFT+U: the one-center terms of the projectors alone, of the pairs
+        // after the rows of the orbital of each atom, zero on those rows
+        std::vector<std::size_t> from, into, count;
+        std::size_t full = 0, compact = 0;
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+            const int mh = hubbard_width[i], k = w - mh;
+            from.push_back(full + static_cast<std::size_t>(mh * w - mh * (mh - 1) / 2));
+            into.push_back(compact);
+            count.push_back(static_cast<std::size_t>(k) * (k + 1) / 2);
+            full += static_cast<std::size_t>(w) * (w + 1) / 2;
+            compact += count.back();
+        }
+        one = [inner = one, from, into, count, full, compact](const std::vector<std::vector<double>>& b,
+                                                              std::vector<std::vector<double>>& d) {
+            std::vector<std::vector<double>> bb(b.size(), std::vector<double>(compact, 0.0)), dd;
+            for (std::size_t s = 0; s < b.size(); ++s) {
+                if (b[s].size() != full) throw std::invalid_argument("the occupations of the projectors of each atom");
+                for (std::size_t i = 0; i < from.size(); ++i)
+                    std::copy_n(b[s].begin() + static_cast<std::ptrdiff_t>(from[i]), count[i],
+                                bb[s].begin() + static_cast<std::ptrdiff_t>(into[i]));
+            }
+            const double e = inner(bb, dd);
+            d.assign(dd.size(), std::vector<double>(full, 0.0));
+            for (std::size_t s = 0; s < dd.size(); ++s) {
+                if (dd[s].size() != compact) throw std::invalid_argument("the one-center strengths of each spin");
+                for (std::size_t i = 0; i < from.size(); ++i)
+                    std::copy_n(dd[s].begin() + static_cast<std::ptrdiff_t>(into[i]), count[i],
+                                d[s].begin() + static_cast<std::ptrdiff_t>(from[i]));
+            }
+            return e;
         };
     }
     const bool paw = static_cast<bool>(one);
@@ -1118,6 +1185,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             workers.push_back(std::make_unique<Worker>(input.lattice, smooth, input.cutoff, input.species,
                                                        input.atoms, basis, input.kernels));
             if (ultrasoft) workers.back()->h.set_overlaps(overlaps);
+            if (!hubbard_columns.empty()) workers.back()->h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
             workers.back()->becsum.resize(spins);
             workers.back()->limits.resize(bands);
             workers.back()->w.resize(bands);

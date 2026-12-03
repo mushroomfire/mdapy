@@ -153,7 +153,7 @@ def test_the_triangle_against_pw(kind):
     r = scf.run(cell, x, [0, 0, 0], [pp], cutoff, kpoints=k, weights=w, smearing="gaussian", sigma=0.02,
                 magmoms=m, functional="lda_pw", grid=qe["grid"], smooth_grid=qe["smooth_grid"],
                 density_cutoff=dual * cutoff, beta=0.3, max_iterations=200, symmetry=False,
-                energy_tolerance=1e-11, density_tolerance=1e-12)  # fmt: skip
+                energy_tolerance=1e-13, density_tolerance=1e-14)  # fmt: skip
     assert r["converged"]
     stress = -r["strain_derivative"] / abs(np.linalg.det(cell))
     width = qe["eigenvalues"].shape[-1]
@@ -168,8 +168,10 @@ def test_the_triangle_against_pw(kind):
           f"occupied levels {levels:.1e}, E1 {r.get('onecenter', 0.0) - (qe.get('onecenter') or 0.0):.1e}")  # fmt: skip
     assert r["energy"] == pytest.approx(qe["energy"], abs=1e-7)
     # pw.x lets the angles drift a little (its net magnetization 6e-4 of iron,
-    # 2e-3 of chromium, ours 5e-6), by a different amount from run to run: the
-    # forces, the stress and the levels by that much more
+    # 2e-3 of chromium), by a different amount from run to run: the forces, the
+    # stress and the levels by that much more. The net magnetization is a soft
+    # mode the steps relax last, so ours is held to tighter tolerances (iron
+    # 1.3e-4 at a density tolerance of 1e-12, 1.4e-5 at 1e-14)
     np.testing.assert_allclose(r["forces"], qe["forces"], atol=1e-6)
     np.testing.assert_allclose(stress, qe["stress"], atol=1e-7)
     assert r["absolute_magnetization"] == pytest.approx(

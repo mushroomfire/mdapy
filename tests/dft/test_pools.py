@@ -76,6 +76,7 @@ def groups():
     fe = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
     o = read_upf(espresso.pseudo("O_std.upf"))
     au = read_upf(espresso.pseudo("pd-fr/Au-sp_r.upf"))
+    cu = read_upf(espresso.pseudo("sssp/Cu.paw.z_11.ld1.psl.v1.0.0-low.upf"))
     c, hydrogen = (
         read_upf(espresso.pseudo("C_std.upf")),
         read_upf(espresso.pseudo("H_std.upf")),
@@ -97,6 +98,11 @@ def groups():
         @ shear
     )
     gold = np.vstack([fcc[0], fcc[1], 2 * fcc[2]])
+    # copper: the fcc cell doubled along its first vector, its atoms displaced
+    pair = 3.61 / 2 / 0.529177210903 * np.array([[0, 2, 2], [1, 0, 1], [1, 1, 0]])
+    pair_sites = np.array([[0, 0, 0], [0.5, 0, 0]]) + np.random.default_rng(4).uniform(
+        -0.01, 0.01, (2, 3)
+    )
     cubic = (
         np.array(
             [
@@ -156,6 +162,16 @@ def groups():
         "gold with spin-orbit coupling at one k-point": dict(
             cell=gold, positions=[[0.0, 0.0, 0.0], [0.01, -0.02, 0.51]], kinds=[0, 0], pseudos=[au], cutoff=15.0,
             kpoints=[[0.25, 0.25, 0.25]], weights=[1.0], smearing="gaussian", sigma=0.01, spin_orbit=True,
+        ),
+        # DFT+U with an overlap: the projectors S phi of the rows of each process
+        "copper of PAW with U at one k-point": dict(
+            cell=pair, positions=pair_sites, kinds=[0, 0], pseudos=[cu], cutoff=15.0, density_cutoff=90.0,
+            kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian", sigma=0.01,
+            hubbard={0: ("3D", 4.0 / 27.211386245988)},
+        ),
+        "copper of PAW with U at Gamma": dict(
+            cell=pair, positions=pair_sites, kinds=[0, 0], pseudos=[cu], cutoff=15.0, density_cutoff=90.0,
+            gamma=True, smearing="gaussian", sigma=0.01, hubbard={0: ("3D", 4.0 / 27.211386245988)},
         ),
         "iron at one k-point": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],

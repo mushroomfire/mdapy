@@ -5,6 +5,12 @@
 - `DFT` takes norm-conserving and ultrasoft or PAW pseudopotentials together in one cell,
   in any order of the atoms: silicon of PseudoDojo with carbon of pslibrary agrees with
   `pw.x` in the energy, the forces and the stress either way.
+- DFT+U takes ultrasoft and PAW pseudopotentials, on the projectors S φ of Quantum
+  ESPRESSO's atomic ones, the forces and the stress with the change of S φ through the
+  projectors of the atoms around; the electronic structure of a field with U (bands,
+  densities of states) takes the potential of U from its occupations. The pseudo-orbitals
+  of a pseudopotential are normalized as `pw.x` does on reading it, where their norm in
+  the file is off one by more than 1e-6 (for DFT+U, the projections and the first bands).
 - `DFT` with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
   of the projectors in four sets (the charge and the three components of the
   magnetization), each augmented, the strengths of each spinor block from V and **B** over

@@ -16,6 +16,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
 namespace mdapy::dft {
 
@@ -549,6 +550,58 @@ __global__ void times_iq_kernel(std::size_t n, int count, int d, const double* q
     out[i] = make_cuDoubleComplex(-x * psi[i].y, x * psi[i].x);
 }
 
+// out (n, m) = the columns cols of a (n, .)
+__global__ void gather_columns_kernel(std::size_t n, int m, const int* cols, const Complex* a, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * static_cast<std::size_t>(m)) return;
+    out[i] = a[static_cast<std::size_t>(cols[i / n]) * n + i % n];
+}
+
+// the columns cols of a (n, .) = in (n, m)
+__global__ void scatter_columns_kernel(std::size_t n, int m, const int* cols, const Complex* in, Complex* a) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * static_cast<std::size_t>(m)) return;
+    a[static_cast<std::size_t>(cols[i / n]) * n + i % n] = in[i];
+}
+
+// out (m, count) = w_b a_(cols[c], b) of a (projectors, count)
+template <typename T>
+__global__ void weighted_rows_kernel(int projectors, int count, int m, const int* cols, const double* w,
+                                     const T* a, T* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= static_cast<std::size_t>(m) * count) return;
+    const std::size_t c = i % static_cast<std::size_t>(m), b = i / static_cast<std::size_t>(m);
+    const T x = a[b * static_cast<std::size_t>(projectors) + static_cast<std::size_t>(cols[c])];
+    if constexpr (std::is_same_v<T, double>)
+        out[i] = w[b] * x;
+    else
+        out[i] = make_cuDoubleComplex(w[b] * x.x, w[b] * x.y);
+}
+
+// h (projectors, m) = part(x_jc y_cj + s u_jc v_cj) of x, u (projectors, m) and
+// y, v (m, projectors): the imaginary part with imaginary, else the real one
+__global__ void hubbard_terms_kernel(int projectors, int m, const Complex* x, const Complex* y, const Complex* u,
+                                     const Complex* v, double s, bool imaginary, double* h) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    const std::size_t np = static_cast<std::size_t>(projectors);
+    if (i >= np * static_cast<std::size_t>(m)) return;
+    const std::size_t j = i % np, c = i / np, t = c + j * static_cast<std::size_t>(m);
+    const Complex a = x[i], b = y[t], c2 = u[i], d = v[t];
+    const double xr = a.x * b.x - a.y * b.y, xi = a.x * b.y + a.y * b.x;
+    const double ur = c2.x * d.x - c2.y * d.y, ui = c2.x * d.y + c2.y * d.x;
+    h[i] = imaginary ? xi + s * ui : xr + s * ur;
+}
+
+// the same of real matrices: h = x_jc y_cj + u_jc v_cj
+__global__ void hubbard_real_terms_kernel(int projectors, int m, const double* x, const double* y, const double* u,
+                                          const double* v, double* h) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    const std::size_t np = static_cast<std::size_t>(projectors);
+    if (i >= np * static_cast<std::size_t>(m)) return;
+    const std::size_t j = i % np, c = i / np, t = c + j * static_cast<std::size_t>(m);
+    h[i] = x[i] * y[t] + u[i] * v[t];
+}
+
 // of exact exchange: out_j = a_j b / volume of count real boxes a and one b
 __global__ void pair_kernel(std::size_t points, int count, const double* a, const double* b, double scale,
                             double* out) {
@@ -1076,6 +1129,7 @@ void Hamiltonian::set_k(const Vec3& k) {
                                                                   m.data() + 3 * part_first(), rc, cols.data(),
                                                                   tables_.data(), beta_.data());
     check_cuda(cudaGetLastError(), "the projectors");
+    if (hubbard_overlap()) make_hubbard_overlap();
     reciprocal_ = rc;
     k_ = k;
     k_set_ = true;
@@ -1264,6 +1318,7 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
                 forces[3 * a + static_cast<std::size_t>(d)] -= 2.0 * total;
             }
         }
+        if (hubbard_overlap()) hubbard_forces(psi, count, weights, p.data(), dp.data(), forces);
         return;
     }
     DeviceArray<Complex> p(np * m), dp(np * m), qpsi(n * m), qp(np * m);
@@ -1301,6 +1356,7 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
             forces[3 * a + static_cast<std::size_t>(d)] += 2.0 * total;
         }
     }
+    if (hubbard_overlap()) hubbard_forces(psi, count, weights, p.data(), dp.data(), forces);
 }
 
 void Hamiltonian::strain_derivative(const Complex* psi, int count, const double* weights,
@@ -1350,6 +1406,23 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         }
         const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
         std::vector<double> values(np);
+        // DFT+U with an overlap: the change of S phi, q <beta|phi>, through
+        // that of the projectors and of phi
+        const bool hub = hubbard_overlap();
+        const int mh = static_cast<int>(hubbard_columns_.size());
+        const std::size_t h = static_cast<std::size_t>(mh);
+        DeviceArray<double> wr(hub ? h * m : 0), z2(hub ? h * np : 0), y1(hub ? h * np : 0), e(hub ? np * h : 0),
+            qe(hub ? np * h : 0), terms(hub ? np * h : 0);
+        DeviceArray<Complex> dphi(hub ? n * h : 0);
+        std::vector<double> hub_host(hub ? np * h : 0);
+        if (hub) {
+            weighted_rows_kernel<double><<<blocks(h * m), kThreads>>>(projectors_, count, mh,
+                                                                     hubbard_columns_device_.data(), w.data(),
+                                                                     dp.data(), wr.data());
+            check_cuda(cudaGetLastError(), "the Hubbard rows");
+            dgemm(blas_, Op::N, Op::T, mh, projectors_, count, 1.0, wr.data(), mh, p.data(), projectors_, 0.0,
+                  z2.data(), mh);
+        }
         for (int d = 0; d < 6; ++d) {
             projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller, reciprocal_,
                                                                   columns_.data(), tables_.data(), pairs[d][0],
@@ -1362,6 +1435,25 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
             s.download(values.data(), np);
             double total = 0.0;
             for (const double x : values) total += x;
+            if (hub) {
+                gather_columns_kernel<<<blocks(n * h), kThreads>>>(n, mh, hubbard_columns_device_.data(),
+                                                                   dbeta.data(), dphi.data());
+                check_cuda(cudaGetLastError(), "the strain of the Hubbard orbitals");
+                gamma_inner(blas_, n, dbeta.data(), projectors_, hubbard_phi_.data(), mh, e.data(), projectors_, 0.0,
+                            zero);
+                gamma_inner(blas_, n, beta_.data(), projectors_, dphi.data(), mh, e.data(), projectors_, 1.0, zero);
+                sum_parts(e.data(), np * h * sizeof(double));
+                dgemm(blas_, Op::N, Op::N, projectors_, mh, projectors_, 1.0, qreal_.data(), projectors_, e.data(),
+                      projectors_, 0.0, qe.data(), projectors_);
+                dgemm(blas_, Op::N, Op::T, mh, projectors_, count, 1.0, wr.data(), mh, dpsi.data(), projectors_, 0.0,
+                      y1.data(), mh);
+                hubbard_real_terms_kernel<<<blocks(np * h), kThreads>>>(projectors_, mh, hubbard_qc_real_.data(),
+                                                                        y1.data(), qe.data(), z2.data(),
+                                                                        terms.data());
+                check_cuda(cudaGetLastError(), "the Hubbard terms of the strain");
+                terms.download(hub_host.data(), hub_host.size());
+                for (const double x : hub_host) total += x;
+            }
             out[static_cast<std::size_t>(d)] += 2.0 * total;
         }
         return;
@@ -1387,6 +1479,24 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
     const Reciprocal rc = reciprocal_;
     const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
     std::vector<double> values(np);
+    // DFT+U with an overlap: the change of S phi, q <beta|phi>, through that
+    // of the projectors and of phi: 2 Re sum (q c)_jc (W dP^H)_cj + (q e)_jc
+    // (W P^H)_cj, W = w_b (D P) of the Hubbard rows, e = <dbeta|phi> +
+    // <beta|dphi>
+    const bool hub = hubbard_overlap();
+    const int mh = static_cast<int>(hubbard_columns_.size());
+    const std::size_t h = static_cast<std::size_t>(mh);
+    DeviceArray<Complex> wr(hub ? h * m : 0), z2(hub ? h * np : 0), y1(hub ? h * np : 0), e(hub ? np * h : 0),
+        qe(hub ? np * h : 0), dphi(hub ? n * h : 0);
+    DeviceArray<double> terms(hub ? np * h : 0);
+    std::vector<double> hub_host(hub ? np * h : 0);
+    if (hub) {
+        weighted_rows_kernel<Complex><<<blocks(h * m), kThreads>>>(projectors_, count, mh,
+                                                                  hubbard_columns_device_.data(), w.data(), dp.data(),
+                                                                  wr.data());
+        check_cuda(cudaGetLastError(), "the Hubbard rows");
+        blas_.gemm(Op::N, Op::C, mh, projectors_, count, one, wr.data(), mh, p.data(), projectors_, none, z2.data(), mh);
+    }
     for (int d = 0; d < 6; ++d) {
         projector_strain_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller, rc, columns_.data(),
                                                               tables_.data(), pairs[d][0], pairs[d][1], dbeta.data());
@@ -1398,7 +1508,172 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         s.download(values.data(), np);
         double total = 0.0;
         for (const double x : values) total += x;
+        if (hub) {
+            gather_columns_kernel<<<blocks(n * h), kThreads>>>(n, mh, hubbard_columns_device_.data(), dbeta.data(),
+                                                               dphi.data());
+            check_cuda(cudaGetLastError(), "the strain of the Hubbard orbitals");
+            blas_.gemm(Op::C, Op::N, projectors_, mh, nn, one, dbeta.data(), nn, hubbard_phi_.data(), nn, none,
+                       e.data(), projectors_);
+            blas_.gemm(Op::C, Op::N, projectors_, mh, nn, one, beta_.data(), nn, dphi.data(), nn, one, e.data(),
+                       projectors_);
+            sum_parts(e.data(), np * h * sizeof(Complex));
+            blas_.gemm(Op::N, Op::N, projectors_, mh, projectors_, one, qmatrix_.data(), projectors_, e.data(),
+                       projectors_, none, qe.data(), projectors_);
+            blas_.gemm(Op::N, Op::C, mh, projectors_, count, one, wr.data(), mh, dpsi.data(), projectors_, none,
+                       y1.data(), mh);
+            hubbard_terms_kernel<<<blocks(np * h), kThreads>>>(projectors_, mh, hubbard_qc_.data(), y1.data(),
+                                                               qe.data(), z2.data(), 1.0, false, terms.data());
+            check_cuda(cudaGetLastError(), "the Hubbard terms of the strain");
+            terms.download(hub_host.data(), hub_host.size());
+            for (const double x : hub_host) total += x;
+        }
         out[static_cast<std::size_t>(d)] += 2.0 * total;
+    }
+}
+
+void Hamiltonian::set_hubbard_columns(const std::vector<int>& columns, const std::vector<int>& atoms) {
+    if (columns.size() != atoms.size()) throw std::invalid_argument("the atom of each Hubbard column");
+    for (std::size_t c = 0; c < columns.size(); ++c)
+        if (columns[c] < 0 || columns[c] >= projectors_ || atoms[c] < 0 ||
+            atoms[c] >= static_cast<int>(atoms_.size()))
+            throw std::invalid_argument("a Hubbard column beyond the projectors or the atoms");
+    hubbard_columns_ = columns;
+    hubbard_atoms_ = atoms;
+    hubbard_columns_device_.assign(columns.data(), columns.size());
+    k_set_ = false;  // the projectors of the k-point made again
+    single_stale_ = true;
+}
+
+void Hamiltonian::make_hubbard_overlap() {
+    // S phi = phi + beta q <beta|phi>, q zero on the Hubbard columns
+    const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_);
+    const int mh = static_cast<int>(hubbard_columns_.size());
+    const std::size_t h = static_cast<std::size_t>(mh);
+    const bool zero = part_first() == 0;
+    hubbard_phi_.reserve(n * h);
+    gather_columns_kernel<<<blocks(n * h), kThreads>>>(n, mh, hubbard_columns_device_.data(), beta_.data(),
+                                                       hubbard_phi_.data());
+    check_cuda(cudaGetLastError(), "the Hubbard orbitals");
+    DeviceArray<Complex> sphi(n * h);
+    check_cuda(cudaMemcpy(sphi.data(), hubbard_phi_.data(), n * h * sizeof(Complex), cudaMemcpyDeviceToDevice),
+               "cudaMemcpy");
+    if (gamma_) {
+        DeviceArray<double> c(np * h);
+        gamma_inner(blas_, n, beta_.data(), projectors_, hubbard_phi_.data(), mh, c.data(), projectors_, 0.0, zero);
+        sum_parts(c.data(), np * h * sizeof(double));
+        hubbard_qc_real_.reserve(np * h);
+        dgemm(blas_, Op::N, Op::N, projectors_, mh, projectors_, 1.0, qreal_.data(), projectors_, c.data(),
+              projectors_, 0.0, hubbard_qc_real_.data(), projectors_);
+        gamma_combine(blas_, n, beta_.data(), projectors_, hubbard_qc_real_.data(), projectors_, mh, 1.0, 1.0,
+                      sphi.data());
+    } else {
+        const Complex one = make_cuDoubleComplex(1.0, 0.0), none = make_cuDoubleComplex(0.0, 0.0);
+        const int nn = static_cast<int>(n);
+        DeviceArray<Complex> c(np * h);
+        blas_.gemm(Op::C, Op::N, projectors_, mh, nn, one, beta_.data(), nn, hubbard_phi_.data(), nn, none, c.data(),
+                   projectors_);
+        sum_parts(c.data(), np * h * sizeof(Complex));
+        hubbard_qc_.reserve(np * h);
+        blas_.gemm(Op::N, Op::N, projectors_, mh, projectors_, one, qmatrix_.data(), projectors_, c.data(),
+                   projectors_, none, hubbard_qc_.data(), projectors_);
+        blas_.gemm(Op::N, Op::N, nn, mh, projectors_, one, beta_.data(), nn, hubbard_qc_.data(), projectors_, one,
+                   sphi.data(), nn);
+    }
+    scatter_columns_kernel<<<blocks(n * h), kThreads>>>(n, mh, hubbard_columns_device_.data(), sphi.data(),
+                                                        beta_.data());
+    check_cuda(cudaGetLastError(), "S times the Hubbard orbitals");
+}
+
+void Hamiltonian::hubbard_forces(const Complex* psi, int count, const double* weights, const void* pv,
+                                 const void* dpv, std::vector<double>& forces) {
+    // the derivative of <S phi_c|psi> by tau_a beyond that of phi_c moving
+    // with its atom I: T^a_I - delta_aI sum_J T^J_I, T^a_I = sum_(j of a)
+    // conj((q c)_jc) <d beta_j|psi> - conj((q d)_jc) <beta_j|psi>, d = <beta|d
+    // phi>; g^a_I = 2 Re sum conj(T) W of W = w_b (D P) of the Hubbard rows,
+    // dE/dtau_a = sum_I g^a_I - sum_J g^J_a
+    const std::size_t n = part_rows(), np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
+    const int mh = static_cast<int>(hubbard_columns_.size());
+    const std::size_t h = static_cast<std::size_t>(mh), atoms = atoms_.size();
+    const bool zero = part_first() == 0;
+    const double* q = q_.data() + 3 * part_first();
+    DeviceArray<double> w, terms(np * h);
+    w.upload(weights, m);
+    std::vector<double> host(np * h);
+    std::vector<std::size_t> owner(np, 0);  // the atom of each projector column
+    for (std::size_t a = 0; a < atoms; ++a)
+        for (int j = blocks_[2 * a]; j < blocks_[2 * a] + blocks_[2 * a + 1]; ++j)
+            owner[static_cast<std::size_t>(j)] = a;
+    auto add = [&](int d) {
+        terms.download(host.data(), host.size());
+        std::vector<double> g(atoms * atoms, 0.0);  // g[a atoms + I]
+        for (std::size_t c = 0; c < h; ++c) {
+            const auto atom = static_cast<std::size_t>(hubbard_atoms_[c]);
+            for (std::size_t j = 0; j < np; ++j) g[owner[j] * atoms + atom] += 2.0 * host[c * np + j];
+        }
+        for (std::size_t a = 0; a < atoms; ++a) {
+            double de = 0.0;
+            for (std::size_t b = 0; b < atoms; ++b) de += g[a * atoms + b] - g[b * atoms + a];
+            forces[3 * a + static_cast<std::size_t>(d)] -= de;
+        }
+    };
+    if (gamma_) {
+        // real: T = sum_j (q c)_jc <beta_j|i q psi> + (q k)_jc <beta_j|psi>, k = <beta|i q phi>
+        const auto* p = static_cast<const double*>(pv);
+        const auto* dp = static_cast<const double*>(dpv);
+        DeviceArray<double> wr(h * m), z1(h * np), z2(h * np), qp(np * m), k(np * h), qk(np * h);
+        DeviceArray<Complex> qpsi(n * m), qphi(n * h);
+        weighted_rows_kernel<double><<<blocks(h * m), kThreads>>>(projectors_, count, mh,
+                                                                 hubbard_columns_device_.data(), w.data(), dp,
+                                                                 wr.data());
+        check_cuda(cudaGetLastError(), "the Hubbard rows");
+        dgemm(blas_, Op::N, Op::T, mh, projectors_, count, 1.0, wr.data(), mh, p, projectors_, 0.0, z2.data(), mh);
+        for (int d = 0; d < 3; ++d) {
+            times_iq_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q, psi, qpsi.data());
+            times_iq_kernel<<<blocks(n * h), kThreads>>>(n, mh, d, q, hubbard_phi_.data(), qphi.data());
+            check_cuda(cudaGetLastError(), "i G times the bands and the orbitals");
+            gamma_inner(blas_, n, beta_.data(), projectors_, qpsi.data(), count, qp.data(), projectors_, 0.0, zero);
+            sum_parts(qp.data(), np * m * sizeof(double));
+            gamma_inner(blas_, n, beta_.data(), projectors_, qphi.data(), mh, k.data(), projectors_, 0.0, zero);
+            sum_parts(k.data(), np * h * sizeof(double));
+            dgemm(blas_, Op::N, Op::T, mh, projectors_, count, 1.0, wr.data(), mh, qp.data(), projectors_, 0.0,
+                  z1.data(), mh);
+            dgemm(blas_, Op::N, Op::N, projectors_, mh, projectors_, 1.0, qreal_.data(), projectors_, k.data(),
+                  projectors_, 0.0, qk.data(), projectors_);
+            hubbard_real_terms_kernel<<<blocks(np * h), kThreads>>>(projectors_, mh, hubbard_qc_real_.data(),
+                                                                    z1.data(), qk.data(), z2.data(), terms.data());
+            check_cuda(cudaGetLastError(), "the Hubbard terms of the forces");
+            add(d);
+        }
+        return;
+    }
+    const auto* p = static_cast<const Complex*>(pv);
+    const auto* dp = static_cast<const Complex*>(dpv);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), none = make_cuDoubleComplex(0.0, 0.0);
+    const int nn = static_cast<int>(n);
+    DeviceArray<Complex> wr(h * m), z1(h * np), z2(h * np), qp(np * m), k(np * h), qk(np * h), qpsi(n * m),
+        qphi(n * h);
+    weighted_rows_kernel<Complex><<<blocks(h * m), kThreads>>>(projectors_, count, mh, hubbard_columns_device_.data(),
+                                                              w.data(), dp, wr.data());
+    check_cuda(cudaGetLastError(), "the Hubbard rows");
+    blas_.gemm(Op::N, Op::C, mh, projectors_, count, one, wr.data(), mh, p, projectors_, none, z2.data(), mh);
+    for (int d = 0; d < 3; ++d) {
+        times_q_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q, psi, qpsi.data());
+        times_q_kernel<<<blocks(n * h), kThreads>>>(n, mh, d, q, hubbard_phi_.data(), qphi.data());
+        check_cuda(cudaGetLastError(), "k+G times the bands and the orbitals");
+        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, qpsi.data(), nn, none, qp.data(),
+                   projectors_);
+        sum_parts(qp.data(), np * m * sizeof(Complex));
+        blas_.gemm(Op::C, Op::N, projectors_, mh, nn, one, beta_.data(), nn, qphi.data(), nn, none, k.data(),
+                   projectors_);
+        sum_parts(k.data(), np * h * sizeof(Complex));
+        blas_.gemm(Op::N, Op::C, mh, projectors_, count, one, wr.data(), mh, qp.data(), projectors_, none, z1.data(), mh);
+        blas_.gemm(Op::N, Op::N, projectors_, mh, projectors_, one, qmatrix_.data(), projectors_, k.data(),
+                   projectors_, none, qk.data(), projectors_);
+        // Im((q c)_jc z1_cj - (q k)_jc z2_cj)
+        hubbard_terms_kernel<<<blocks(np * h), kThreads>>>(projectors_, mh, hubbard_qc_.data(), z1.data(), qk.data(),
+                                                           z2.data(), -1.0, true, terms.data());
+        check_cuda(cudaGetLastError(), "the Hubbard terms of the forces");
+        add(d);
     }
 }
 

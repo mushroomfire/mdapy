@@ -149,6 +149,13 @@
   1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
   to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
   `Au-sp_r.upf`.
+- The first bands of spinors with spin-orbit coupling from the pseudo-orbitals of the
+  atoms take a random part in each coefficient, 1 + 0.05 r e^(ia), as Quantum ESPRESSO's
+  `'atomic+random'`: the orbitals up and down along the moments kept a symmetry of space
+  and spin that the coupling conserves on an axis of the crystal, and a band of another
+  kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
+  at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
+  now equal those from random functions to 1e-8 hartree.
 - `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
   crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
   frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is

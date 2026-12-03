@@ -135,6 +135,18 @@ std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands,
     return psi;
 }
 
+// each coefficient of c times 1 + 0.05 r e^{i a}, r and a / 2 pi uniform in
+// [0, 1), as Quantum ESPRESSO's 'atomic+random' starts its bands
+void randomize(std::vector<Complex>& c, unsigned long long seed) {
+    std::mt19937_64 engine(seed);
+    std::uniform_real_distribution<double> uniform(0.0, 1.0);
+    for (auto& x : c) {
+        const double r = 0.05 * uniform(engine), a = 6.28318530717958647692 * uniform(engine);
+        const double re = 1.0 + r * std::cos(a), im = r * std::sin(a);
+        x = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
+    }
+}
+
 // (up, down) components on the sphere to (total, magnetization) and back
 void to_total(std::vector<Complex>& c, std::size_t n) {
     for (std::size_t g = 0; g < n; ++g) {
@@ -1065,7 +1077,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (std::size_t s = 0; s < spins; ++s)
         std::copy(input.weights.begin(), input.weights.end(), weights.begin() + static_cast<std::ptrdiff_t>(s * nk));
     // the first bands of a cold start: the lowest Ritz vectors of the
-    // pseudo-orbitals of the free atoms in the first potential, with random
+    // pseudo-orbitals of the free atoms in the first potential (of spinors
+    // with spin-orbit coupling with a random part, as Quantum ESPRESSO's
+    // 'atomic+random'), with random
     // bands after them when they are fewer than the bands; the random bands as
     // they are when the orbitals are more than twice the bands (memory) or
     // linearly dependent
@@ -1094,7 +1108,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (std::size_t i = 0; i < input.atoms.size(); ++i)
                     for (const int l : input.species[static_cast<std::size_t>(input.atoms[i].species)].orbital_angular)
                         for (int q = 0; q < 2 * l + 1; ++q) axes.push_back(input.atom_axes[i]);
-            const auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            // with spin-orbit coupling, the orbitals up and down along the axis
+            // of the moments keep the symmetry of space and spin that the
+            // coupling conserves where the axis is one of the crystal's (Gamma
+            // and Z of iron along [001]): a band of another kind, which none of
+            // them holds, the solver never finds (iron along [001] lost one
+            // below the Fermi level at Z); a random part in each breaks it.
+            // Without the coupling the bands are up and down along the
+            // magnetization, as the orbitals start, and a random part would
+            // only turn the magnetization, which nothing holds
+            if (h.spin_orbit()) randomize(both, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
             if (group.shared()) {  // the rows of this process of each component
                 DeviceArray<Complex> whole, rows;
                 whole.upload(both.data(), both.size());

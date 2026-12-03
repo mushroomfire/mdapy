@@ -329,7 +329,9 @@ nav:
               - At finite temperature: user-guide/properties/thermal-elastic.md
               - From molecular dynamics: user-guide/properties/md-elastic.md
               - Sheets: user-guide/properties/sheets.md
-          - Electronic structure: user-guide/properties/electronic-structure.md
+          - Electronic structure:
+              - Electronic structure: user-guide/properties/electronic-structure.md
+              - Magnetic anisotropy: user-guide/properties/magnetic-anisotropy.md
           - Phonons:
               - Phonons: user-guide/properties/phonons.md
               - Force constants: user-guide/properties/force-constants.md

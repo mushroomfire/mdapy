@@ -194,8 +194,9 @@ class DFT(Calculator):
         with them, numbers along z or vectors, it follows the moments, whose
         direction then matters. Norm-conserving pseudopotentials, fully
         relativistic for the heavy elements (scalar-relativistic ones act
-        alike on both spins); fully relativistic ones need it. Not with
-        DFT+U. Default False.
+        alike on both spins). Without it fully relativistic ones act through
+        their scalar-relativistic average, as Quantum ESPRESSO's average_pp
+        takes them. Not with DFT+U. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -897,7 +898,7 @@ class DFT(Calculator):
         """
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import dipole as dipoles
-        from mdapy.calculators._dft import ground, scf
+        from mdapy.calculators._dft import ground, scf, upf
         from mdapy.calculators._dft import moments as moments_of
 
         properties = tuple(properties)
@@ -912,7 +913,12 @@ class DFT(Calculator):
             raise InvalidParameter("DFT needs a box periodic along a, b and c")
         elements = system.table["element"].cast(str).to_list()
         species = list(dict.fromkeys(elements))
-        pseudos = [self.__pseudopotential(e) for e in species]
+        files = [self.__pseudopotential(e) for e in species]
+        # without spin-orbit coupling, fully relativistic files through their
+        # scalar-relativistic average, as Quantum ESPRESSO's average_pp
+        pseudos = (
+            files if self.spin_orbit else [upf.scalar_relativistic(pp) for pp in files]
+        )
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0
@@ -1200,6 +1206,8 @@ class DFT(Calculator):
             "positions": fractional,
             "kinds": kinds,
             "pseudos": pseudos,
+            # the files as read, fully relativistic ones with their j
+            "files": files,
             "moments": moments,
             "spin_orbit": self.spin_orbit,
             "density": r["density"],
@@ -2011,3 +2019,98 @@ class DFT(Calculator):
             for array in shared:
                 array[...] = self.comm.allreduce(array)
         return e
+
+    def _force_theorem(
+        self, ground: dict[str, Any], directions: np.ndarray, counts: np.ndarray
+    ) -> list[dict[str, Any]]:
+        """The band energies of spinors with spin-orbit coupling in the
+        potential of a collinear self-consistent density, its magnetization
+        turned along each direction, as Quantum ESPRESSO's lforcet: the
+        charge n = up + down and the magnetization (up - down) u at every
+        point, one pass at that density.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, of a field of collinear spins.
+        directions : numpy.ndarray
+            (D, 3) float64 unit vectors, Cartesian.
+        counts : numpy.ndarray
+            (3,) int32 wave vectors along each reciprocal lattice vector, on a
+            mesh through Γ.
+
+        Returns
+        -------
+        list of dict
+            Of each direction ``band``, the sum of the occupations times the
+            eigenvalues, ``entropy``, the term of the smearing (-TS of
+            Fermi-Dirac), and ``fermi``, in eV, and ``kpoints`` (int32), those
+            the magnetic group left.
+
+        Raises
+        ------
+        InvalidParameter
+            For a field without collinear spin, without fully relativistic
+            pseudopotentials, with ultrasoft or PAW ones, DFT+U or HSE06, or
+            with settings spinors do not take.
+        CalculationFailed
+            If a band does not converge.
+        """
+        from mdapy.calculators._dft import scf
+
+        if ground["spins"] != 2:
+            raise InvalidParameter(
+                "the force theorem turns the magnetization of collinear spins: compute the field "
+                "with magmoms of numbers and without spin_orbit"
+            )
+        files = ground["files"]
+        if not any(pp.spin_orbit for pp in files):
+            raise InvalidParameter(
+                "the force theorem adds spin-orbit coupling, which needs fully relativistic "
+                "pseudopotentials"
+            )
+        if any(pp.ultrasoft for pp in files):
+            raise InvalidParameter(
+                "spin-orbit coupling takes norm-conserving pseudopotentials only, for now"
+            )
+        if ground.get("hubbard"):
+            raise InvalidParameter("spin-orbit coupling takes no DFT+U yet")
+        if (self.functional or scf.functional_of(ground["pseudos"])) == "hse":
+            raise InvalidParameter("the force theorem takes no HSE06 yet")
+        density = np.asarray(ground["density"], dtype=float)
+        charge, magnetization = density[0] + density[1], density[0] - density[1]
+        moments = np.asarray(ground["moments"], dtype=float)
+        self.__select_device()
+        out = []
+        for u in directions:
+            start = np.stack(
+                [
+                    charge,
+                    magnetization * u[0],
+                    magnetization * u[1],
+                    magnetization * u[2],
+                ]
+            )
+            try:
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"], files, self.encut / HARTREE,
+                    density_cutoff=ground["density_cutoff"], kgrid=tuple(int(c) for c in counts),
+                    smearing=self.smearing, sigma=self.sigma / HARTREE,
+                    bands=None if self.bands is None else 2 * self.bands,
+                    grid=ground["grid"], smooth_grid=ground["smooth_grid"], max_iterations=1,
+                    davidson_iterations=300, seed=self.seed, functional=self.functional,
+                    magmoms=np.outer(moments, u), spin_orbit=True, stress=False,
+                    symmetry=self.symmetry, start_density=start, first_tolerance=_BAND_TOLERANCE,
+                    dipole=ground["dipole"], comm=self.comm, precision="double", kernels=self.kernels,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
+            if int(r["unconverged"][0]) > 0:
+                raise CalculationFailed(
+                    f"{int(r['unconverged'][0])} bands did not converge along {u.tolist()}"
+                )
+            out.append({
+                "band": float(r["band"]) * HARTREE, "entropy": float(r["entropy"]) * HARTREE,
+                "fermi": float(r["fermi"]) * HARTREE, "kpoints": len(r["kpoints"]),
+            })  # fmt: skip
+        return out

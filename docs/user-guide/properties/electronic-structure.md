@@ -145,6 +145,7 @@ occupied level.
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (experimental) |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental) |
+| `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | of collinear spins, the energy of magnetic anisotropy by the force theorem |
 
 `bands` is the number of bands from the lowest, by default that of the
 self-consistent field, which holds a few empty ones above the occupied: ask for

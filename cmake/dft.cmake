@@ -107,8 +107,11 @@ if(MDAPY_DFT_API STREQUAL "HIP")
   target_include_directories(mdapy_dft SYSTEM PUBLIC
     "${MDAPY_hipblas_INCLUDE}" "${MDAPY_hipfft_INCLUDE}" "${MDAPY_hipsolver_INCLUDE}")
   target_link_libraries(mdapy_dft PUBLIC hip::host ${CMAKE_DL_LIBS})
-  # hipBLAS with the complex numbers of HIP, those of hipFFT and hipSOLVER
-  target_compile_definitions(mdapy_dft PUBLIC HIPBLAS_V2)
+  # hipBLAS with the complex numbers of HIP, those of hipFFT and hipSOLVER; the
+  # default stream of each host thread, as with CUDA below: the calls of the
+  # runtime by the host compiler and the launches by the clang of ROCm
+  target_compile_definitions(mdapy_dft PUBLIC HIPBLAS_V2 HIP_API_PER_THREAD_DEFAULT_STREAM=1)
+  target_compile_options(mdapy_dft PRIVATE $<$<COMPILE_LANGUAGE:HIP>:-fgpu-default-stream=per-thread>)
 else()
   set_target_properties(mdapy_dft PROPERTIES CUDA_VISIBILITY_PRESET hidden)
   target_link_libraries(mdapy_dft PUBLIC CUDA::cudart_static ${CMAKE_DL_LIBS})

@@ -12161,6 +12161,10 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>the second derivatives of the energy of a cell by the displacements of two of its atoms that turn from cell to cell with a wave vector <strong>q</strong>, the Fourier sum of the force constants; divided by the masses, its eigenvalues are the squares of the frequencies of the phonons at <strong>q</strong></td>
 </tr>
 <tr>
+<td>small group of a wave vector</td>
+<td>the operations of a crystal that take a wave vector <strong>q</strong> to itself to within a reciprocal lattice vector; with those that take it to −<strong>q</strong>, which time reversal brings back, they relate the wave vectors of the electrons and the displaced atoms of the response at <strong>q</strong>, so that <code>ElectronicStructure.phonons</code> solves only those they do not relate. See <a href="../../user-guide/properties/electronic-structure/#results">Electronic structure</a>.</td>
+</tr>
+<tr>
 <td>phonons by perturbation theory, DFPT</td>
 <td>the dynamical matrices of a crystal from the response of the electrons to displacements of the atoms of each wave vector, by density-functional perturbation theory, in the cell itself: <code>ElectronicStructure.phonons(supercell)</code> finds them at the wave vectors of a supercell and gives the <code>Phonons</code> of its force constants (experimental). See <a href="../../user-guide/properties/electronic-structure/#definition">Electronic structure</a></td>
 </tr>

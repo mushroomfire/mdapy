@@ -12018,10 +12018,8 @@ correction.</p>
 <p><code>phonons</code> is new. Its dynamical matrices are compared with those of Quantum
 ESPRESSO's <code>ph.x</code> on the same input and with MDAPY's own forces
 <a href="#how-the-results-compare-with-quantum-espresso">below</a>, for norm-conserving
-pseudopotentials without spin; it uses the symmetry of the crystal
-between the wave vectors of the phonons only, not yet among the wave vectors of the
-electrons or the displacements, so that for a small cell of high symmetry, such as
-silicon, displaced atoms in the supercell are still many times faster.</p>
+pseudopotentials without spin. For a small cell and a small supercell, displaced
+atoms are as fast or faster (<a href="#phonon-times">times</a> below).</p>
 </div>
 <p><code>phonons</code> gives the harmonic <a href="../phonons/">phonons</a> of the crystal without a supercell:
 the response of the bands of the self-consistent field to a displacement of the atoms
@@ -12072,7 +12070,7 @@ and their Fourier sum is the force constants of that supercell, the same that
 <tr>
 <td><code>symmetry</code></td>
 <td>whenever spglib is installed</td>
-<td>find the dynamical matrices only at the wave vectors that the symmetry of the crystal and time reversal do not relate to others</td>
+<td>use the symmetry of the crystal and time reversal: the dynamical matrices only at the wave vectors they do not relate to others, and each of them from the wave vectors of the electrons and the atoms that the operations keeping it do not relate</td>
 </tr>
 </tbody>
 </table>
@@ -12088,11 +12086,88 @@ the non-analytic correction from its dielectric response, both from the same ban
 </code></pre></div>
 <p>The density of the self-consistent field stays fixed, so converge it well (<code>tolerance</code>
 of the calculator): what it lacks enters the frequencies directly. The wave vectors of
-the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>, every one
-of them solved; the perturbations of all the atoms are solved together where the memory
-of the GPU holds them, 3 N of them for N atoms at each wave vector, which sets the
-cost. For now the response takes norm-conserving pseudopotentials and LDA or GGA
+the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>. With
+<code>symmetry</code> the operations of the crystal that keep <strong>q</strong>, its
+<a href="../../../reference/glossary/">small group</a>, and those that take it to −<strong>q</strong>, which
+time reversal brings back, leave only the wave vectors of the electrons that they do not
+relate, and only the atoms that they do not relate are displaced, each in its three
+directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
+atom instead of two. The perturbations are solved together where the memory of the GPU
+holds them. For now the response takes norm-conserving pseudopotentials and LDA or GGA
 functionals without spin, a box periodic in every direction and one process.</p>
+<p><a id="phonon-times"></a>
+The cost grows with the number of wave vectors of the phonons that the symmetry does
+not relate, 3 for 2 × 2 × 2 cells of an fcc crystal, 8 for 4 × 4 × 4 and 16 for
+6 × 6 × 6, where displaced atoms need a supercell of 8, 64 and 216 cells. Seconds on
+one Tesla V100, after the self-consistent field, the displaced atoms with the wave
+vectors of the electrons that the supercell folds onto the same mesh:</p>
+<table>
+<thead>
+<tr>
+<th>Crystal</th>
+<th>Cells</th>
+<th>Wave vectors</th>
+<th>Perturbation theory</th>
+<th>Displaced atoms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>silicon, 450 eV, electrons on 6 × 6 × 6</td>
+<td>2 × 2 × 2</td>
+<td>3</td>
+<td>3.2</td>
+<td>1.2 (3 × 3 × 3)</td>
+</tr>
+<tr>
+<td></td>
+<td>3 × 3 × 3</td>
+<td>4</td>
+<td>8.9</td>
+<td>8.5 (2 × 2 × 2)</td>
+</tr>
+<tr>
+<td></td>
+<td>4 × 4 × 4</td>
+<td>8</td>
+<td>19</td>
+<td>—</td>
+</tr>
+<tr>
+<td></td>
+<td>6 × 6 × 6</td>
+<td>16</td>
+<td>57</td>
+<td>—</td>
+</tr>
+<tr>
+<td>silicon, 218 eV, 4 × 4 × 4</td>
+<td>2 × 2 × 2</td>
+<td>3</td>
+<td>0.7</td>
+<td>0.6 (2 × 2 × 2)</td>
+</tr>
+<tr>
+<td>aluminium, 218 eV, 6 × 6 × 6, smearing</td>
+<td>2 × 2 × 2</td>
+<td>3</td>
+<td>1.0</td>
+<td>0.3 (3 × 3 × 3)</td>
+</tr>
+<tr>
+<td>3C-SiC, 327 eV, 4 × 4 × 4</td>
+<td>2 × 2 × 2</td>
+<td>3</td>
+<td>0.9</td>
+<td>1.2 (2 × 2 × 2)</td>
+</tr>
+</tbody>
+</table>
+<p>The silicon at 450 eV is the example above (<code>tolerance=1e-9</code>); the frequencies of the
+two ways part by 1e-3 THz there, the anharmonic part of displacements of 0.01 Å. No
+mesh of 4 × 4 × 4 cells folds onto 6 × 6 × 6, and the 432 atoms of 6 × 6 × 6 cells did
+not fit the memory of the node. A small supercell of a small cell is faster displaced;
+perturbation theory gains as the supercell grows.</p>
 <p><strong>The error of the mesh.</strong> The energy of a self-consistent field depends on its mesh of
 wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> estimates how much
 it changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
@@ -12339,9 +12414,11 @@ energies; at <span class="arithmatex">\(\mathbf q = 0\)</span> the Fermi level s
 which adds the local density of states at the Fermi level times that shift to
 <span class="arithmatex">\(\Delta n^p\)</span> and keeps the number of electrons. <span class="arithmatex">\(\Delta V^p_\mathrm{Hxc}\)</span> is the Hartree
 potential of <span class="arithmatex">\(\Delta n^p\)</span>, <span class="arithmatex">\(4\pi\Delta n^p(\mathbf q+\mathbf G)/|\mathbf q+\mathbf G|^2\)</span>,
-and the change of the exchange-correlation potential by <span class="arithmatex">\(\Delta n^p + \Delta n^p_c\)</span>, by
-the same differences as for the field above, its gradients those of a function of wave
-vector <span class="arithmatex">\(\mathbf q\)</span>; the two are solved and mixed as for the field. Then</p>
+and the change of the exchange-correlation potential by <span class="arithmatex">\(\Delta n^p + \Delta n^p_c\)</span>,
+linear in it: the derivatives of the potential and of <span class="arithmatex">\(\partial E_\mathrm{xc}/\partial\sigma\)</span>
+by the density and by <span class="arithmatex">\(\sigma = |\nabla n|^2\)</span>, central differences along each alone at
+every point of the grid, with the gradients of a function of wave vector <span class="arithmatex">\(\mathbf q\)</span>;
+the two are solved and mixed as for the field. Then</p>
 <div class="arithmatex">\[
 D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v
 \langle \Delta\psi^p_{\mathbf k v} | \Delta V^{p'}_\mathrm{bare} | \psi_{\mathbf k v} \rangle
@@ -12356,7 +12433,26 @@ D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v
 wave vectors of the supercell that an operation of the crystal or time reversal relates
 follow from one of them, <span class="arithmatex">\(D(S\mathbf q)\)</span> from <span class="arithmatex">\(D(\mathbf q)\)</span> with the atoms and the
 directions turned by <span class="arithmatex">\(S\)</span> and <span class="arithmatex">\(D(-\mathbf q) = D(\mathbf q)^*\)</span>; the images that meet at a
-wave vector are averaged. The force constants of the supercell of <span class="arithmatex">\(N_q\)</span> cells are</p>
+wave vector are averaged.</p>
+<p>Within one wave vector the operations <span class="arithmatex">\(S\)</span> with <span class="arithmatex">\(S\mathbf q = \mathbf q + \mathbf G_0\)</span>,
+and those with <span class="arithmatex">\(S\mathbf q = -\mathbf q + \mathbf G_0\)</span> joined with time reversal,
+form a group. The sums over <span class="arithmatex">\(\mathbf k\)</span> run over the wave vectors of the mesh that it
+does not relate, <span class="arithmatex">\(\mathbf k\)</span> and <span class="arithmatex">\(\pm S\mathbf k\)</span> being one, each with the weight of
+its star, and the change of the density is made whole at every step: with <span class="arithmatex">\(C\)</span> the
+rotation of <span class="arithmatex">\(S\)</span> on Cartesian vectors, <span class="arithmatex">\(\mathbf t\)</span> its translation, and atom <span class="arithmatex">\(J\)</span> taken
+to atom <span class="arithmatex">\(I\)</span> of the cell moved by <span class="arithmatex">\(\mathbf L\)</span>,</p>
+<div class="arithmatex">\[
+\Delta n^{Ia}(\mathbf G) = \frac{1}{N_S} \sum_S e^{i\mathbf q\cdot\mathbf L}\,
+e^{-i(\mathbf q+\mathbf G)\cdot\mathbf t} \sum_b C_{ab}\,
+\Delta n^{Jb}\!\left(C^{-1}(\mathbf G - \mathbf G_0)\right),
+\]</div>
+<p>and with time reversal the conjugate of
+<span class="arithmatex">\(\Delta n^{Jb}(-C^{-1}(\mathbf G + \mathbf G_0))\)</span>, as Quantum ESPRESSO makes it
+symmetric. Instead of its irreducible representations, the atoms that the group does
+not relate are displaced, each with the operations that keep it, so that the three
+displacements of an atom go into one another; the rows of <span class="arithmatex">\(D\)</span> of these atoms are then
+carried to those of the others like the matrices between wave vectors. The potentials
+of the displacements that the operations mix are mixed as one vector. The force constants of the supercell of <span class="arithmatex">\(N_q\)</span> cells are</p>
 <div class="arithmatex">\[
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
 \]</div>
@@ -12488,6 +12584,33 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
   frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
   1e-4 THz.</li>
+<li><strong>Phonons by perturbation theory with symmetry.</strong> The dynamical matrix of a wave
+  vector from the wave vectors of the electrons and the atoms that its operations do
+  not relate, against that of the whole mesh with every atom displaced, made symmetric
+  afterwards, both converged to 1e-11 hartree in the potential, in hartree/bohr². Inside
+  the Brillouin zone they are the same calculation: 2e-12 to 2e-11 at Γ, on lines of
+  symmetry and at general wave vectors of silicon, of aluminium with a smearing, of
+  3C-SiC, of two layers of aluminium whose Fermi level moves with a displacement, and
+  of wurtzite SiC stretched until four operations are left, two of them with half a
+  cell along c. On the zone boundary an operation takes <strong>q</strong> to <strong>q</strong> + <strong>G</strong>, and the
+  plane waves <strong>G</strong> of the density, on which both programs keep the changes of the
+  density and of the potentials, are not those of its image: the matrix of the whole
+  mesh is itself not symmetric before it is made so, and the two symmetric matrices
+  part by a share of what it lacks. For silicon at 8 hartree 4e-9 at L and 4e-8 at X;
+  for aluminium 5e-8 and 2e-7; for SiC at 12 hartree, far below what its carbon needs,
+  5e-7 at L and 6e-6 at X, where the whole mesh is 1.5e-5 and 7e-5 from symmetric
+  (at X 8e-9 at 20 hartree, 6e-10 at 30 and 4e-11 at 40; for silicon 2e-11 at 16; for
+  aluminium 4e-10 at 16 and 6e-11 at 24). The largest is half of what the whole mesh lacks: at (1/3, 0, 1/2) of the
+  stretched wurtzite one operation is left, which takes each atom to the other of its
+  kind, so that one atom of each kind is displaced and the rows of the other follow by
+  that operation, where the whole mesh averages the two: 3e-4 of 0.26 at 12 hartree.
+  Through <code>phonons</code>, the force constants of 2 × 2 × 2 cells with and without the
+  operations inside each wave vector part by 1e-6 eV/Å² of 14 for silicon, 5e-6 of 5.4
+  for aluminium and 2e-4 of 26 for SiC at 12 hartree. Against <code>ph.x</code> with its symmetry
+  on, which solves its irreducible representations on its irreducible wave vectors
+  (<code>tr2_ph = 1e-17</code>), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
+  1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ to 1e-6 of 0.37, the differences of
+  the crystals off their sites above.</li>
 <li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

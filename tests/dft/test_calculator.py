@@ -244,6 +244,30 @@ def test_a_field_that_ran_away(folder, monkeypatch):
     calculator(folder).compute(silicon())
 
 
+def test_out_of_the_memory_of_the_gpu(folder, monkeypatch):
+    """A run whose bands do not fit the GPU says what they take and what
+    brings it down."""
+
+    def full(*args, **options):
+        raise MemoryError("std::bad_alloc")
+
+    monkeypatch.setattr(scf, "run", full)
+    for options, counts in (
+        ({}, "8 k-points x 1 spins x 8 bands"),
+        (
+            {"magmoms": {"Si": 1.0}, "bands": 10, "smearing": "gaussian"},
+            "8 k-points x 2 spins x 10 bands",
+        ),
+        (
+            {"magmoms": [[0.0, 0.0, 1.0]] * 2, "smearing": "gaussian"},
+            "8 k-points x 1 spins x 16 bands",
+        ),
+    ):
+        with pytest.raises(MemoryError, match="the GPU ran out of memory") as caught:
+            calculator(folder, **options).compute(silicon())
+        assert counts in str(caught.value) and "(comm)" in str(caught.value)
+
+
 def test_errors(folder, tmp_path):
     with pytest.raises(InvalidParameter, match="encut must be positive"):
         DFT(0.0, pseudopotentials=folder)

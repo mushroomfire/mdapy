@@ -154,18 +154,28 @@ __global__ void force_weight_kernel(std::size_t first, std::size_t count, int pa
 }  // namespace
 
 Augmentation::Augmentation(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>& atoms,
-                           std::vector<SpeciesAugmentation> species, Kernels kernels)
+                           std::vector<SpeciesAugmentation> species, Kernels kernels,
+                           const std::vector<std::size_t>& starts, std::size_t total)
     : lattice_(lattice), n_(sphere.size()), atoms_(atoms), species_(std::move(species)), blas_(kernels) {
     members_.resize(species_.size());
     offsets_.resize(species_.size());
+    if (!starts.empty() && starts.size() != atoms_.size())
+        throw std::invalid_argument("where the pairs of each atom start in becsum");
     std::size_t offset = 0;
     for (std::size_t i = 0; i < atoms_.size(); ++i) {
         const auto s = static_cast<std::size_t>(atoms_[i].species);
         if (s >= species_.size()) throw std::invalid_argument("an atom of a species not given");
         members_[s].push_back(static_cast<int>(i));
-        offsets_[s].push_back(offset);
-        offset += static_cast<std::size_t>(std::max(species_[s].pairs(), 0));
+        const auto pairs = static_cast<std::size_t>(std::max(species_[s].pairs(), 0));
+        if (starts.empty()) {
+            offsets_[s].push_back(offset);
+            offset += pairs;
+        } else {
+            if (starts[i] + pairs > total) throw std::invalid_argument("the pairs of an atom beyond becsum");
+            offsets_[s].push_back(starts[i]);
+        }
     }
+    total_ = starts.empty() ? offset : total;
     std::vector<int> miller(3 * n_);
     std::vector<double> g(3 * n_);
     for (std::size_t i = 0; i < n_; ++i)
@@ -245,6 +255,7 @@ std::vector<Complex> Augmentation::components(int species) {
 }
 
 void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho) {
+    if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
         const int pairs = species_[s].pairs();
@@ -274,10 +285,7 @@ void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho) 
 }
 
 std::vector<double> Augmentation::strengths(const Complex* v) {
-    std::size_t total = 0;
-    for (std::size_t i = 0; i < atoms_.size(); ++i)
-        total += static_cast<std::size_t>(std::max(species_[static_cast<std::size_t>(atoms_[i].species)].pairs(), 0));
-    std::vector<double> out(total, 0.0);
+    std::vector<double> out(total_, 0.0);
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
         const int pairs = species_[s].pairs();
@@ -309,6 +317,7 @@ std::vector<double> Augmentation::strengths(const Complex* v) {
 }
 
 std::vector<double> Augmentation::forces(const Complex* v, const std::vector<double>& becsum) {
+    if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
     std::vector<double> out(3 * atoms_.size(), 0.0);
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
@@ -347,6 +356,7 @@ std::vector<double> Augmentation::forces(const Complex* v, const std::vector<dou
 }
 
 std::array<double, 6> Augmentation::strain(const Complex* v, const std::vector<double>& becsum) {
+    if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
     std::array<double, 6> out{};
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     const int pairs6[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};

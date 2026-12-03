@@ -199,3 +199,36 @@ def test_stress(case):
                    smooth_grid=qe["smooth_grid"], **options, symmetry=False)  # fmt: skip
     stress = -ours["strain_derivative"] / abs(np.linalg.det(cell))
     np.testing.assert_allclose(stress, qe["stress"], atol=3e-8)
+
+
+@pytest.mark.parametrize("order", [("Si", "C"), ("C", "Si")])
+def test_norm_conserving_and_paw_atoms_together(order, tmp_path):
+    # silicon of PseudoDojo (norm-conserving) with carbon of pslibrary (PAW):
+    # the occupations of the projectors hold the pairs of every atom, those of
+    # silicon too, and the augmentation of carbon reads its own wherever the
+    # atoms stand; against Quantum ESPRESSO in either order
+    names = {"Si": "Si_std.upf", "C": "sssp/C.pbe-n-kjpaw_psl.1.0.0.UPF"}
+    files = {}
+    for el, name in names.items():
+        files[el] = tmp_path / espresso.pseudo(name).name
+        files[el].symlink_to(espresso.pseudo(name))
+    pps = {el: read_upf(f) for el, f in files.items()}
+    cell = fcc(4.36)
+    where = {"Si": [0.0, 0.0, 0.0], "C": [0.26, 0.24, 0.25]}
+    positions = [where[el] for el in order]
+    cutoff = 20.0
+    kpoints, weights = _dft.monkhorst_pack([3, 3, 3], [0.0, 0.0, 0.0], True)
+    qe = espresso.run(
+        cell, positions, list(order), files, cutoff, kpoints, weights, conv_thr=1e-13,
+        extra=f", ecutrho = {16 * cutoff:.10f}",
+    )  # fmt: skip
+    r = scf.run(
+        cell, positions, [0, 1], [pps[el] for el in order], cutoff, kgrid=(3, 3, 3),
+        grid=qe["grid"], smooth_grid=qe["smooth_grid"], density_cutoff=8 * cutoff,
+        symmetry=False, **TIGHT,
+    )  # fmt: skip
+    assert r["converged"]
+    assert r["energy"] == pytest.approx(qe["energy"], abs=2e-7)
+    np.testing.assert_allclose(r["forces"], qe["forces"], atol=2e-7)
+    stress = -r["strain_derivative"] / abs(np.linalg.det(cell))
+    np.testing.assert_allclose(stress, qe["stress"], atol=1e-7)

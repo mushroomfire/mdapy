@@ -62,6 +62,8 @@
 #define cudaIpcMemLazyEnablePeerAccess hipIpcMemLazyEnablePeerAccess
 #define cudaMemset2D hipMemset2D
 #define cudaDeviceGetAttribute hipDeviceGetAttribute
+#define cudaMemcpyKind hipMemcpyKind
+#define cudaMemsetAsync hipMemsetAsync
 #define cudaDevAttrComputeCapabilityMajor hipDeviceAttributeComputeCapabilityMajor
 #define cudaDevAttrComputeCapabilityMinor hipDeviceAttributeComputeCapabilityMinor
 

@@ -12414,14 +12414,21 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
 <li><strong>DFT+U</strong> of <a href="../../../reference/references/#dudarev1998">Dudarev et al. (1998)</a>:
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in <code>hubbard</code> on Quantum ESPRESSO's
-  atomic projectors, the pseudo-orbitals as they are, neither orthogonalized
-  nor normalized (<a href="../../../reference/references/#cococcioni2005">Cococcioni and de Gironcoli 2005</a>).
+  atomic projectors, the pseudo-orbitals as they are, not orthogonalized
+  (<a href="../../../reference/references/#cococcioni2005">Cococcioni and de Gironcoli 2005</a>).
+  As Quantum ESPRESSO on reading a pseudopotential, a pseudo-orbital whose norm in the
+  file (with the overlap of an ultrasoft or PAW one) is off one by more than 1e-6 is
+  divided by it: the 3d of the semicore ultrasoft nickel of pslibrary by 1 + 1.3e-5,
+  which the occupations take twice.
   The occupations start as Quantum ESPRESSO starts them, the majority spin
   filled first, and are mixed with the density; the forces and the stress
   include them. U belongs to its projectors: values fitted with those of
   other codes, such as the spheres of VASP's PAW or the orthogonalized
-  orbitals of Quantum ESPRESSO's linear response, do not carry over.
-  Norm-conserving pseudopotentials only, for now.</li>
+  orbitals of Quantum ESPRESSO's linear response, do not carry over. With
+  ultrasoft and PAW pseudopotentials the projectors are S φ, the
+  pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
+  stress then include the change of S φ with the projectors of the atoms
+  around.</li>
 <li><strong>The self-consistent field:</strong> the bands by block Davidson, from the
   pseudo-orbitals of the free atoms at the start, the density mixed
   by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
@@ -12461,7 +12468,7 @@ mesh that is not positive, an unknown smearing, or a folder that does not
 exist. <code>compute</code> raises <code>InvalidParameter</code> for a box that is not periodic
 along a, b and c, an element without a pseudopotential, or a moment for each
 atom of the wrong number; <code>ValueError</code> for a Hubbard orbital that is not in
-the file or a Hubbard element with an ultrasoft or PAW pseudopotential; <code>MissingProperty</code> without an <code>element</code> column;
+the file; <code>MissingProperty</code> without an <code>element</code> column;
 and <a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
 when the self-consistent field does not converge, with its last energies, or when with
 spin it converges to more absolute magnetization than there are electrons: a state no
@@ -12881,7 +12888,13 @@ per atom (NiO once the rounded constant is allowed for), in the Hubbard energy
 to the 8 digits Quantum ESPRESSO prints, in the traces of the occupations to
 1e-5, in the forces to 1e-6 hartree/bohr, in the stress to 0.003 kbar, in the
 occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
-Bohr magneton.</p>
+Bohr magneton. With ultrasoft and PAW pseudopotentials, two displaced atoms of copper
+(PAW of pslibrary, U = 4 eV) and nickel with spin (the semicore ultrasoft dataset of
+pslibrary) agree with <code>pw.x</code> in the forces to 4e-7 hartree/bohr, in the stress to 1e-7
+hartree/bohr³ and in the occupied eigenvalues to 1e-7 hartree, and the change of the
+forces and of the stress that U makes agrees with differences of the energy to 3e-6; the
+energy agrees to 1e-8 hartree (nickel 2e-11), as without U, the Hubbard energy to 1e-8
+hartree and the traces of the occupations to the five decimals <code>pw.x</code> prints.</p>
 <p>With the dipole correction, against <code>pw.x</code> with <code>tefield</code> and <code>dipfield</code> on the same jump
 of the sawtooth (<code>edir</code>, <code>emaxpos</code> and <code>eopreg</code>), and <code>pp.x</code> after it: a water molecule
 upright in a box (norm-conserving) agrees in the energy to 3e-9 hartree, in the forces to

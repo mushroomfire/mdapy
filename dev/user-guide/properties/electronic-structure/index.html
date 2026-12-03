@@ -11261,7 +11261,7 @@ the bands of a field without spin.</p>
 <td><code>calculator</code></td>
 <td><code>DFT</code></td>
 <td></td>
-<td>the <a href="../../potentials/dft/">DFT</a> whose self-consistent field gives the density; not with DFT+U, for now; with a communicator of several processes, they share the wave vectors (<a href="#results">below</a>)</td>
+<td>the <a href="../../potentials/dft/">DFT</a> whose self-consistent field gives the density; with a communicator of several processes, they share the wave vectors (<a href="#results">below</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -12259,7 +12259,7 @@ the pools of the field do; every process gets the whole result. The fields of th
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>electronic_structure</code> raises <code>InvalidParameter</code> for a calculator that is not
-<code>DFT</code>, a <code>DFT</code> with DFT+U, and what
+<code>DFT</code>, and what
 <code>DFT.compute</code> raises for the system; <code>CalculationFailed</code> when the self-consistent
 field does not converge. <code>energies</code>, <code>band_structure</code> and <code>dos</code> raise
 <code>InvalidParameter</code> for <code>bands</code> that is not positive, <code>energies</code> for wave vectors
@@ -12288,7 +12288,7 @@ pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and f
 metal with <code>smearing="fixed"</code>, and <code>CalculationFailed</code> when a band or the response
 does not converge. <code>mesh_error</code> raises <code>InvalidParameter</code> for a
 <code>fold</code> that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
-PAW datasets of some species only, r2SCAN, HSE06 and the dipole correction.</p>
+PAW datasets of some species only, r2SCAN, HSE06, DFT+U and the dipole correction.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The density of states of a cell is</p>
 <div class="arithmatex">\[

@@ -14,8 +14,10 @@
 #include <limits>
 #include <memory>
 #include <atomic>
+#include <condition_variable>
 #include <exception>
 #include <cstdlib>
+#include <mutex>
 #include <random>
 #include <thread>
 #include <unordered_map>
@@ -129,6 +131,63 @@ double uniform(std::mt19937_64& engine) {
     const double u = static_cast<double>(engine()) * 0x1p-64;
     return u < 1.0 ? u : std::nextafter(1.0, 0.0);
 }
+
+// Threads started once for a run, each running job(i) with its index i at
+// every call of run, which returns when all are done; job must not throw.
+// A thread keeps its default stream for the whole run: the runtime makes that
+// stream at the first use in a thread and destroys it when the thread ends,
+// and with HIP threads started anew at each step, twice a step, made and
+// destroyed streams side by side with the plans of rocFFT, which then crashed
+// now and then on LUMI.
+class Crew {
+public:
+    explicit Crew(std::size_t size) {
+        for (std::size_t i = 0; i < size; ++i) threads_.emplace_back([this, i] { serve(i); });
+    }
+    Crew(const Crew&) = delete;
+    Crew& operator=(const Crew&) = delete;
+    ~Crew() {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            stop_ = true;
+        }
+        wake_.notify_all();
+        for (auto& t : threads_) t.join();
+    }
+    void run(const std::function<void(std::size_t)>& job) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        job_ = &job;
+        busy_ = threads_.size();
+        ++round_;
+        wake_.notify_all();
+        done_.wait(lock, [this] { return busy_ == 0; });
+        job_ = nullptr;
+    }
+
+private:
+    void serve(std::size_t i) {
+        std::size_t seen = 0;
+        for (;;) {
+            const std::function<void(std::size_t)>* job = nullptr;
+            {
+                std::unique_lock<std::mutex> lock(mutex_);
+                wake_.wait(lock, [&] { return stop_ || round_ != seen; });
+                if (stop_) return;
+                seen = round_;
+                job = job_;
+            }
+            (*job)(i);
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (--busy_ == 0) done_.notify_one();
+        }
+    }
+    std::vector<std::thread> threads_;
+    std::mutex mutex_;
+    std::condition_variable wake_, done_;
+    const std::function<void(std::size_t)>* job_ = nullptr;
+    std::size_t busy_ = 0, round_ = 0;
+    bool stop_ = false;
+};
 
 // random bands decaying as 1 / (1 + |k+G|^2 / 2); real at Gamma, Im c_0 = 0
 std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands, unsigned long long seed,
@@ -1228,6 +1287,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (auto& v : veff_spin) v.resize(two_grids ? points_s : points);
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
     }
+    // the threads of the workers, for the whole run (ended before the workers)
+    std::unique_ptr<Crew> crew;
+    if (threads > 1) crew = std::make_unique<Crew>(workers.size());
     // each task of tasks by one of the workers, f(worker, s, k); the work of
     // this thread done first, the errors of the workers raised here. The
     // tasks go to the worker that is free (the bands, of which the k-points
@@ -1237,29 +1299,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     auto side_by_side = [&](const std::function<void(Worker&, std::size_t, std::size_t)>& f, bool fixed) {
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
         std::atomic<std::size_t> next{0};
-        std::vector<std::thread> pool;
         const std::size_t count = workers.size();
-        for (std::size_t w = 0; w < count; ++w) {
-            Worker* wk = workers[w].get();
-            wk->error = nullptr;
-            pool.emplace_back([&, wk, w] {
-                try {
-                    if (fixed)
-                        for (std::size_t i = w; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
-                    else
-                        for (std::size_t i = next++; i < tasks.size(); i = next++) f(*wk, tasks[i].first, tasks[i].second);
-                    check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
-                } catch (...) {
-                    wk->error = std::current_exception();
-                    // the work of its stream done before the thread and its
-                    // stream end, as without an error: a worker that failed
-                    // with work left on its stream (the first bands of the
-                    // atoms) left the run waiting for ever instead of raising
-                    static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
-                }
-            });
-        }
-        for (auto& t : pool) t.join();
+        for (auto& worker : workers) worker->error = nullptr;
+        crew->run([&](std::size_t index) {
+            Worker* wk = workers[index].get();
+            try {
+                if (fixed)
+                    for (std::size_t i = index; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
+                else
+                    for (std::size_t i = next++; i < tasks.size(); i = next++) f(*wk, tasks[i].first, tasks[i].second);
+                check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+            } catch (...) {
+                wk->error = std::current_exception();
+                // the work of its stream done before the run goes on, as
+                // without an error: a worker that failed with work left on
+                // its stream (the first bands of the atoms) left the run
+                // waiting for ever instead of raising
+                static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
+            }
+        });
         for (auto& worker : workers)
             if (worker->error) std::rethrow_exception(worker->error);
     };

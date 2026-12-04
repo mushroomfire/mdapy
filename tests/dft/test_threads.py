@@ -9,7 +9,8 @@ ultrasoft aluminium, PAW iron with spin) give the energy, the forces, the
 stress and the eigenvalues of one thread; two runs of other cells on two
 Python threads at once give those of the same runs one after the other. With
 MDAPY's kernels the sums go in an order that is always the same, on one host
-thread or on several: two runs give the same numbers to the last bit."""
+thread or on several: two runs give the same numbers to the last bit. On the
+second GPU of a node the threads give the numbers of the first."""
 
 import threading
 
@@ -85,6 +86,22 @@ def test_the_same_numbers_at_each_run(case, threads):
     for key in ("forces", "strain_derivative", "eigenvalues", "becsum"):
         if key in first:
             np.testing.assert_array_equal(second[key], first[key])
+
+
+def test_kpoints_on_threads_of_another_gpu():
+    """The host threads of the k-points work on the GPU of the thread that
+    runs them, not the first: a process on the second GPU of its node."""
+    if _dft.device_count() < 2:
+        pytest.skip("two GPUs")
+    first = run("silicon", kpoint_threads=4)
+    _dft.set_device(1)
+    try:
+        second = run("silicon", kpoint_threads=4)
+    finally:
+        _dft.set_device(0)
+    assert second["converged"]
+    assert second["energy"] == pytest.approx(first["energy"], abs=1e-10)
+    np.testing.assert_allclose(second["forces"], first["forces"], atol=1e-9)
 
 
 def test_runs_on_threads():

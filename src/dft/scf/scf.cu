@@ -1389,12 +1389,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the same sums in the same order at each run)
     auto side_by_side = [&](const std::function<void(Worker&, std::size_t, std::size_t)>& f, bool fixed) {
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+        // the GPU of this thread for the workers: a thread starts on the
+        // first GPU, and a process on another GPU of its node had its workers
+        // run there on the memory of its own (processes of a node sharing its
+        // GPUs: the bands of ElectronicStructure hung)
+        int device = 0;
+        check_cuda(cudaGetDevice(&device), "cudaGetDevice");
         std::atomic<std::size_t> next{0};
         const std::size_t count = workers.size();
         for (auto& worker : workers) worker->error = nullptr;
         crew->run([&](std::size_t index) {
             Worker* wk = workers[index].get();
             try {
+                check_cuda(cudaSetDevice(device), "cudaSetDevice");
                 if (fixed)
                     for (std::size_t i = index; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
                 else

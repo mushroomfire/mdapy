@@ -127,6 +127,35 @@ def test_restarts_and_an_orthonormal_guess():
     )
 
 
+def test_single_precision_with_an_indefinite_overlap():
+    """The solver of single precision with q of negative eigenvalues (S of
+    smallest eigenvalue 0.5), 24 bands, a basis that restarts and iterations
+    on to the rounding of single precision: its bands stay orthonormal in S,
+    none of zero norm, and its eigenvalues those of the matrices (before the
+    projections were made again after each step against the basis, a
+    direction of zero norm entered it at the 11th iteration, of eigenvalue 0
+    below the lowest)."""
+    h, *rest = setup(K, cutoff=10.0, potential=1.0, nonlocal_=1e-3)
+    beta, matrix = reference(h, *rest, K)
+    rng = np.random.default_rng(5)
+    q = [b - 0.028 * np.eye(WIDTH) for b in blocks(rng, 0.02, positive=True)]
+    h.set_overlaps(np.concatenate([b.ravel() for b in q]))
+    s = np.eye(len(matrix)) + beta.T @ dense(q) @ beta.conj()
+    assert 0.4 < np.linalg.eigvalsh(s).min() < 0.6
+    inverse = np.linalg.inv(np.linalg.cholesky(s))
+    exact = np.linalg.eigvalsh(inverse @ matrix @ inverse.conj().T)[:24]
+    n = len(matrix)
+    psi = rng.normal(size=(24, n)) + 1j * rng.normal(size=(24, n))
+    for iterations in (11, 40):
+        e, bands, done, _, _ = _dft.davidson(
+            h, psi, tolerance=1e-5, max_iterations=iterations, single=True
+        )
+        assert done >= 11  # past three restarts of the basis of 96
+        gram = bands.conj() @ s @ bands.T
+        np.testing.assert_allclose(gram, np.eye(24), atol=1e-4)
+        np.testing.assert_allclose(e, exact, atol=1e-4)
+
+
 def test_becsum():
     h, beta, *_ = matrices()
     rng = np.random.default_rng(9)

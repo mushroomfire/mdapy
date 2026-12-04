@@ -215,18 +215,31 @@ int DavidsonSingle::orthonormalize(Hamiltonian* h, const cuComplex* v, const cuC
     else if (general)
         scale_columns<<<blocks(p * m), kThreads>>>(p, m, scale_.data(), pw);
     check_cuda(cudaGetLastError(), "the unit columns");
-    bool fresh = false;
-    for (int pass = 0; pass < 2; ++pass) {
+    // The projections pw are those of w only as far as single precision
+    // carries them through the steps: the step against v cancels as far as w
+    // lies in the span of v (as the preconditioned residuals of bands near
+    // convergence do), and an ill-conditioned step scales up what is left,
+    // their rounding with it, unlike that of w. With an indefinite q, a w
+    // that has cancelled to its rounding then still had a norm by its
+    // projections: a direction of zero norm in the basis, of zero eigenvalue
+    // (24 bands of the tests: below the lowest, from the 11th iteration on).
+    // So the projections are made again from w after each step against v and
+    // after an ill-conditioned step; and the passes go on, at most four, until
+    // a pass after the first finds the diagonal of R within a factor of two,
+    // as two passes of Cholesky QR in single precision may leave w far from
+    // orthonormal
+    bool fresh = false, settled = false;
+    for (int pass = 0; !settled && pass < 4; ++pass) {
         if (n > 0 && gamma_) {  // w -= v (v^T S w), real
             gram(h, v, pv, n, w, pw, m, rows, overlap_.data());
-            const float* o = real(overlap_.data());
-            gamma_combine(blas_, r, v, n, o, n, m, -1.0f, 1.0f, w);
-            if (general)
-                sgemm(blas_, Op::N, Op::N, np, m, n, -1.0f, real(pv), np, o, n, 1.0f, real(pw), np);
-        } else if (n > 0) {  // w -= v (v^H S w), pw likewise
+            gamma_combine(blas_, r, v, n, real(overlap_.data()), n, m, -1.0f, 1.0f, w);
+        } else if (n > 0) {  // w -= v (v^H S w)
             gram(h, v, pv, n, w, pw, m, rows, overlap_.data());
             gemm(blas_, Op::N, Op::N, rows, m, n, kMinus, v, rows, overlap_.data(), n, kOne, w, rows);
-            if (general) gemm(blas_, Op::N, Op::N, np, m, n, kMinus, pv, np, overlap_.data(), n, kOne, pw, np);
+        }
+        if (general && (n > 0 || fresh)) {
+            h->project(w, m, pw);
+            fresh = false;
         }
         gram(h, w, pw, m, w, pw, m, rows, overlap_.data());
         // Cholesky QR while R is well conditioned
@@ -255,6 +268,7 @@ int DavidsonSingle::orthonormalize(Hamiltonian* h, const cuComplex* v, const cuC
             // single precision: a factor of condition below 1e2 only
             if (low > 1e-2f * high) {
                 if (low < 1e-1f * high) fresh = true;
+                settled = pass > 0 && low > 0.5f * high;
                 if (gamma_) {
                     gamma_solve(blas_, r, m, real(chol_.data()), w);
                     if (general) {

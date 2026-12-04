@@ -16,7 +16,7 @@ import pytest
 from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import espresso, gpu
+from dft import espresso, gpu, public
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -202,6 +202,22 @@ def test_a_pass_on_the_bands_held():
     assert passes[1]["davidson"][0] < passes[0]["davidson"][0]
     with pytest.raises(ValueError, match="first_held"):
         scf.run(*args, kgrid=(2, 2, 2), first_held=-1, **common)
+
+
+def test_first_bands_of_every_kind():
+    """Nickel in the diamond structure at L with GBRV's ultrasoft file, 13
+    orbitals an atom for 22 bands: the bands from the orbitals of the atoms,
+    each with a random part, are those from random functions (the orbitals
+    alone lacked a kind of band, which the solver never found)."""
+    pp = read_upf(public.path("ni_pbe_v1.4.uspp.F.UPF"))
+    bands = {}
+    for atomic in (True, False):
+        r = scf.run(fcc(5.09), [[0, 0, 0], [0.25, 0.25, 0.25]], [0, 0], [pp], 20.0, density_cutoff=160.0,
+                    kpoints=[[0.5, 0.5, 0.5]], weights=[1.0], smearing="fermi-dirac", sigma=0.00225, bands=22,
+                    max_iterations=1, first_tolerance=1e-6, davidson_iterations=300, stress=False,
+                    atomic_start=atomic)  # fmt: skip
+        bands[atomic] = np.asarray(r["eigenvalues"])[0]
+    np.testing.assert_allclose(bands[True], bands[False], atol=1e-8)
 
 
 def test_the_ldos_preconditioner_on_a_slab():

@@ -198,18 +198,21 @@ def both(cell, positions, kinds, pseudos, cutoff, **options):
     return runs
 
 
-def agree(complex_, real, atoms, forces=1e-8):
+def agree(complex_, real, atoms, forces=1e-8, strain=1e-8):
     assert real["energy"] == pytest.approx(complex_["energy"], abs=1e-10 * atoms)
+    # the bands of the two runs start from different random parts: the levels,
+    # forces and stress agree to the convergence of the field, which they
+    # follow to first order
     held = complex_["occupations"] > 1e-8
     np.testing.assert_allclose(
-        real["eigenvalues"][held], complex_["eigenvalues"][held], rtol=0, atol=1e-9
+        real["eigenvalues"][held], complex_["eigenvalues"][held], rtol=0, atol=1e-8
     )
     np.testing.assert_allclose(real["forces"], complex_["forces"], rtol=0, atol=forces)
     np.testing.assert_allclose(
         real["strain_derivative"],
         complex_["strain_derivative"],
         rtol=0,
-        atol=1e-8 * atoms,
+        atol=strain * atoms,
     )
     assert real["magnetization"] == pytest.approx(complex_["magnetization"], abs=1e-8)
 
@@ -237,8 +240,9 @@ def test_paw_iron_with_spin():
     pp = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
     c, r = both(np.eye(3) * h, positions, [0, 0], [pp], 15.0, density_cutoff=120.0, smearing="gaussian",
                 sigma=0.02, magmoms=[2.5, 2.5])  # fmt: skip
-    agree(c, r, 2)
-    np.testing.assert_allclose(r["becsum"], c["becsum"], rtol=0, atol=1e-9)
+    agree(c, r, 2, strain=1e-7)
+    # as the forces, to the convergence of the field
+    np.testing.assert_allclose(r["becsum"], c["becsum"], rtol=0, atol=1e-7)
     assert r["onecenter"] == pytest.approx(c["onecenter"], abs=1e-9)
 
 

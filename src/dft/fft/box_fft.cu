@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "cuda/portable.cuh"
+#include "dft/core/device.h"
 
 namespace mdapy::dft {
 
@@ -793,19 +794,16 @@ void allow([[maybe_unused]] Kernel kernel, [[maybe_unused]] std::size_t most) {
 #endif
 }
 
-template <class T>
-T* uploaded(const std::vector<T>& host) {
-    void* memory = nullptr;
-    check(cudaMalloc(&memory, host.size() * sizeof(T)), "cudaMalloc");
-    check(cudaMemcpy(memory, host.data(), host.size() * sizeof(T), cudaMemcpyHostToDevice), "cudaMemcpy");
-    return static_cast<T*>(memory);
-}
-
 }  // namespace
 
 struct BoxFft::Tables {
     int n = 0;
     std::vector<Pass> passes;
+    // of the stream-ordered pool, as every array of the DFT: with HIP, cudaFree
+    // (hipFree) would give the memory the pool keeps back to the device
+    DeviceArray<Cx<double>> roots_memory;
+    DeviceArray<Cx<float>> roots_single_memory;
+    DeviceArray<int> source_memory;
     Cx<double>* roots = nullptr;
     Cx<float>* roots_single = nullptr;
     int* source = nullptr;
@@ -844,14 +842,12 @@ struct BoxFft::Tables {
             }
             src[f] = p;
         }
-        roots = uploaded(w);
-        roots_single = uploaded(ws);
-        source = uploaded(src);
-    }
-    ~Tables() {
-        cudaFree(roots);
-        cudaFree(roots_single);
-        cudaFree(source);
+        roots_memory.upload(w.data(), w.size());
+        roots_single_memory.upload(ws.data(), ws.size());
+        source_memory.upload(src.data(), src.size());
+        roots = roots_memory.data();
+        roots_single = roots_single_memory.data();
+        source = source_memory.data();
     }
     Tables(const Tables&) = delete;
     Tables& operator=(const Tables&) = delete;

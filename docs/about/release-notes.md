@@ -84,6 +84,13 @@
   of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
   iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
   hartree/bohr and the strain derivative to 6e-7.
+- Fix: `DFT(precision="mixed")` with ultrasoft and PAW pseudopotentials. The solver of
+  single precision makes the projections of new directions again after their step against
+  its basis, which cancels as far as they lie in it, and orthonormalizes them in more
+  passes where two leave them far from orthonormal. Before, with many bands a direction
+  of zero norm could enter the basis, its eigenvalue far below the bands (-22 hartree in
+  the first step of noncollinear iron), and the steps in double precision that followed
+  took longer: 31 instead of 20 for noncollinear iron on an RTX A2000, 139 on an MI250X.
 - `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
   are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
   vector added to the magnetic potential; `last["magnetic_moments"]` and
@@ -341,6 +348,11 @@
   needs; the extra `dft`, about 2.3 GB of NVIDIA's libraries, only serves
   `kernels="vendor"`, which raises `InvalidParameter` naming it when they are missing.
   With ROCm the DFT needs only the HIP runtime.
+- The DFT built with HIP makes the first bands of its k-points as fast as with CUDA: the
+  random numbers of their start took two logarithms each in the C++ library of the host,
+  which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
+  of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
+  351 s to 301 s. The numbers are the same, bit for bit.
 - `DFT(log=...)`: every step of the self-consistent field of each computation, its free
   energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line

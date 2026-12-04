@@ -47,13 +47,22 @@ def silicon_run(**options):
 
 
 def hold_and_free(megabytes):
-    """Arrays of the pool of about that many MiB, taken and freed: the pool
-    keeps them reserved."""
+    """Arrays of the pool of about that many MiB, taken and freed. The pool of
+    CUDA keeps them reserved. That of HIP gives freed memory back to the device
+    once it holds more of it than is in use, whatever its threshold of release
+    (MemoryPool::FreeMemory of ROCm's runtime), so there only the peaks show
+    them."""
     grid = (64, 64, 64)
     count = megabytes * MIB // (16 * 64**3)
     c = np.zeros((count, 1), dtype=np.complex128)
     values = _dft.to_real_space(c, np.zeros(1, dtype=np.int64), grid)
     assert values.shape == (count, *grid)
+
+
+def held(megabytes):
+    """Whether the pool holds, or (with HIP) held, that many MiB."""
+    key = "reserved" if _dft.api == "CUDA" else "reserved_peak"
+    return _dft.memory()[key] >= megabytes * MIB
 
 
 def test_the_counters():
@@ -63,8 +72,7 @@ def test_the_counters():
     assert m["in_use"] <= m["reserved"] and 0 < m["free"] <= m["total"]
     assert m["in_use"] <= m["in_use_peak"] and m["reserved"] <= m["reserved_peak"]
     hold_and_free(256)
-    held = _dft.memory()
-    assert held["reserved"] >= 256 * MIB and held["in_use_peak"] >= 256 * MIB
+    assert held(256) and _dft.memory()["in_use_peak"] >= 256 * MIB
     _dft.reset_memory_peaks()
     reset = _dft.memory()
     assert reset["in_use_peak"] < 256 * MIB
@@ -91,8 +99,9 @@ def test_the_steps():
 
 
 def test_a_run_gives_back_what_it_does_not_use():
+    _dft.reset_memory_peaks()
     hold_and_free(512)
-    assert _dft.memory()["reserved"] >= 512 * MIB
+    assert held(512)
     r = silicon_run()
     # what the steps used, and the granule of the pool at most besides
     used = int(r["memory"]["in_use"][-1])

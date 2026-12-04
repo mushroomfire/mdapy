@@ -42,6 +42,11 @@ FILES = {
         _GBRV,
         "0fdd0d7cf85ffb2b872041de4a9626c1f70646c4b81181b7dba92beb61f5811d",
     ),
+    # ultrasoft, UPF 1: GBRV 1.4, 3s 3p 3d 4s 4p orbitals (that of SSSP 1.3)
+    "ni_pbe_v1.4.uspp.F.UPF": (
+        _GBRV,
+        "f76b86ce60cde3d83dfcc8df79ba05478db573d158289f1b226919442d977d25",
+    ),
 }
 
 

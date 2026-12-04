@@ -216,6 +216,34 @@ void randomize(std::vector<Complex>& c, unsigned long long seed) {
     }
 }
 
+// splitmix64's finalizer: a well mixed 64-bit number of x
+std::uint64_t mix(std::uint64_t x) {
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31);
+}
+
+// columns bands of the rows [first, first + rows) of the plane waves on the
+// device, (rows, columns): each coefficient times 1 + 0.05 r e^{i a} as
+// randomize, r and a / 2 pi of a hash of the seed, the column and the plane
+// wave, the same whatever rows a process of a band group holds; with the real
+// bands of Gamma the factor of the plane wave G = 0 real
+void jitter(Complex* bands, std::size_t rows, std::size_t first, int columns, unsigned long long seed, bool gamma) {
+    if (rows == 0 || columns <= 0) return;
+    std::vector<Complex> c(rows * static_cast<std::size_t>(columns));
+    check_cuda(cudaMemcpy(c.data(), bands, c.size() * sizeof(Complex), cudaMemcpyDeviceToHost), "cudaMemcpy");
+    for (int j = 0; j < columns; ++j)
+        for (std::size_t g = 0; g < rows; ++g) {
+            const std::uint64_t a = mix(seed ^ mix((static_cast<std::uint64_t>(j) << 40) + first + g));
+            const double r = 0.05 * static_cast<double>(a >> 11) * 0x1p-53;
+            const double angle = 6.28318530717958647692 * static_cast<double>(mix(a) >> 11) * 0x1p-53;
+            const double re = 1.0 + r * std::cos(angle), im = gamma && first + g == 0 ? 0.0 : r * std::sin(angle);
+            Complex& x = c[static_cast<std::size_t>(j) * rows + g];
+            x = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
+        }
+    check_cuda(cudaMemcpy(bands, c.data(), c.size() * sizeof(Complex), cudaMemcpyHostToDevice), "cudaMemcpy");
+}
+
 // (up, down) components on the sphere to (total, magnetization) and back
 void to_total(std::vector<Complex>& c, std::size_t n) {
     for (std::size_t g = 0; g < n; ++g) {
@@ -1146,9 +1174,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (std::size_t s = 0; s < spins; ++s)
         std::copy(input.weights.begin(), input.weights.end(), weights.begin() + static_cast<std::ptrdiff_t>(s * nk));
     // the first bands of a cold start: the lowest Ritz vectors of the
-    // pseudo-orbitals of the free atoms in the first potential (of spinors
-    // with spin-orbit coupling with a random part, as Quantum ESPRESSO's
-    // 'atomic+random'), with random
+    // pseudo-orbitals of the free atoms in the first potential, each with a
+    // random part as Quantum ESPRESSO's 'atomic+random' (not of spinors
+    // without spin-orbit coupling), with random
     // bands after them when they are fewer than the bands; the random bands as
     // they are when the orbitals are more than twice the bands (memory) or
     // linearly dependent
@@ -1201,6 +1229,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         } else {
             h.atomic(start.data());  // of a band group, the rows of this process
+            // a random part in each orbital, as Quantum ESPRESSO's
+            // 'atomic+random': the orbitals alone keep the symmetry of the
+            // crystal, the residuals that grow the basis keep the kind of
+            // their band, and a kind none of the lowest orbitals holds the
+            // solver never finds (nickel in the diamond structure, GBRV's 13
+            // orbitals per atom for 22 bands, lost a band at L and states
+            // below the Fermi level in the field)
+            jitter(start.data(), held_rows, group.first(h.plane_waves()), m,
+                   (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL, input.gamma);
         }
         Complex* work = start.data();
         if (m < nb)
@@ -1382,6 +1419,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     if (m <= 2 * nb && static_cast<std::size_t>(total) <= n) {
                         DeviceArray<Complex> start(n * static_cast<std::size_t>(total));
                         wk.h.atomic(start.data());
+                        // with a random part, as start_atomic
+                        jitter(start.data(), n, 0, m, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL,
+                               input.gamma);
                         if (m < nb)
                             check_cuda(cudaMemcpy(start.data() + n * static_cast<std::size_t>(m),
                                                   psi[row].data() + n * static_cast<std::size_t>(m),

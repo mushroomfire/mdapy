@@ -163,6 +163,12 @@
   kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
   at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
   now equal those from random functions to 1e-8 hartree.
+- The first collinear bands from the pseudo-orbitals of the atoms take the same random
+  part: the orbitals alone kept the symmetry of the crystal, and where there were as many
+  of them as bands, a kind of band they lacked was never found. Nickel in the diamond
+  structure with GBRV's ultrasoft file, 13 orbitals an atom for 22 bands, lost a band at
+  L, (1/2, 1/2, 1/2), up to 0.1 meV an atom on the equation of state of the verification
+  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree.
 - `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
   magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
   magnetization of a collinear field turned along each direction at every point,

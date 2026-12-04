@@ -327,10 +327,12 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         # at a density tolerance of 1e-17)
         group = which.startswith("groups")
         loose = 1000.0 if group and "HSE06" in name else 1.0
-        # the bands that hold electrons and the forces and the stress, of
-        # first order in the field: those of a band group, whose sums run in
-        # another order, to 1e-8 (copper of PAW with U on three: eigenvalues
-        # 4.3e-9 and forces 4.2e-9 apart, 3.4e-10 and 3.1e-10 at a density
+        # the bands that hold electrons, the forces and the stress, of first
+        # order in the field: those of a band group, whose sums run in
+        # another order, the levels and the forces to 1e-8, the strain
+        # derivative, of the energy of the whole cell, to 1e-6 (copper of PAW
+        # with U on three: levels 4.3e-9, forces 4.2e-9 of 8.1e-3, strain
+        # derivative 2.7e-7 of 0.43; 3.4e-10, 3.1e-10 and 3.1e-8 at a density
         # tolerance of 1e-17); empty bands the solver takes to a residual of
         # 1e-2 alone, their eigenvalues to some 1e-4
         first = 1e-8 if group else 1e-9
@@ -340,19 +342,15 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
                                    atol=loose * first, err_msg=f"{name} eigenvalues")  # fmt: skip
         np.testing.assert_allclose(mine[~held], theirs[~held], rtol=0, atol=1e-3, err_msg=f"{name} empty bands")  # fmt: skip
         for key, tolerance in [
-            ("forces", first),
-            ("strain_derivative", first),
-            ("dielectric", 1e-9),
-            ("born_charges", 1e-9),
+            ("forces", loose * first),
+            ("strain_derivative", 1e-6 if group else 1e-9),
+            ("dielectric", loose * 1e-9),
+            ("born_charges", loose * 1e-9),
         ]:
             if key not in one:
                 continue
             np.testing.assert_allclose(
-                many[key],
-                one[key],
-                rtol=0,
-                atol=loose * tolerance,
-                err_msg=f"{name} {key}",
+                many[key], one[key], rtol=0, atol=tolerance, err_msg=f"{name} {key}"
             )
         assert many["magnetization"] == pytest.approx(
             one["magnetization"], abs=loose * 1e-9

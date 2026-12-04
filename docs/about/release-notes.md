@@ -341,6 +341,11 @@
   needs; the extra `dft`, about 2.3 GB of NVIDIA's libraries, only serves
   `kernels="vendor"`, which raises `InvalidParameter` naming it when they are missing.
   With ROCm the DFT needs only the HIP runtime.
+- The DFT built with HIP makes the first bands of its k-points as fast as with CUDA: the
+  random numbers of their start took two logarithms each in the C++ library of the host,
+  which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
+  of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
+  351 s to 301 s. The numbers are the same, bit for bit.
 - `DFT(log=...)`: every step of the self-consistent field of each computation, its free
   energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line

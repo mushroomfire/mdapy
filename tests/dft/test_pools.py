@@ -322,24 +322,26 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         # the field of HSE06 of a band group, its exchange made again every
         # step from bands whose sums run in another order, stops within its
         # tolerance some steps from where one process stops: the energy,
-        # variational, as close, what is first order in the bands to 1e-6
+        # variational, as close, what is first order in the bands to 1e-5
         # (silicon at Gamma on four GPUs by NCCL: forces 1.6e-7 apart, 2.3e-9
         # at a density tolerance of 1e-17)
         group = which.startswith("groups")
         loose = 1000.0 if group and "HSE06" in name else 1.0
-        # the bands that hold electrons, of first order in the field: those
-        # of a band group, whose sums run in another order, to 1e-8 (copper
-        # of PAW with U on three: 4.3e-9, 3.4e-10 at a density tolerance of
-        # 1e-17); empty bands the solver takes to a residual of 1e-2 alone,
-        # their eigenvalues to some 1e-4
+        # the bands that hold electrons and the forces and the stress, of
+        # first order in the field: those of a band group, whose sums run in
+        # another order, to 1e-8 (copper of PAW with U on three: eigenvalues
+        # 4.3e-9 and forces 4.2e-9 apart, 3.4e-10 and 3.1e-10 at a density
+        # tolerance of 1e-17); empty bands the solver takes to a residual of
+        # 1e-2 alone, their eigenvalues to some 1e-4
+        first = 1e-8 if group else 1e-9
         held = np.asarray(one["occupations"]) > 1e-3
         mine, theirs = np.asarray(many["eigenvalues"]), np.asarray(one["eigenvalues"])
         np.testing.assert_allclose(mine[held], theirs[held], rtol=0,
-                                   atol=loose * (1e-8 if group else 1e-9), err_msg=f"{name} eigenvalues")  # fmt: skip
+                                   atol=loose * first, err_msg=f"{name} eigenvalues")  # fmt: skip
         np.testing.assert_allclose(mine[~held], theirs[~held], rtol=0, atol=1e-3, err_msg=f"{name} empty bands")  # fmt: skip
         for key, tolerance in [
-            ("forces", 1e-9),
-            ("strain_derivative", 1e-9),
+            ("forces", first),
+            ("strain_derivative", first),
             ("dielectric", 1e-9),
             ("born_charges", 1e-9),
         ]:

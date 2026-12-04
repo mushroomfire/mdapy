@@ -7492,6 +7492,64 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5_3" id="__nav_5_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Electronic structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../../../user-guide/properties/electronic-structure/" class="md-nav__link">
         
@@ -7509,6 +7567,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../user-guide/properties/magnetic-anisotropy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetic anisotropy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -10181,6 +10275,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.magnetic_anisotropy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnetic_anisotropy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11522,6 +11627,17 @@
     <span class="md-ellipsis">
       
         mesh_error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.magnetic_anisotropy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        magnetic_anisotropy
       
     </span>
   </a>
@@ -13269,6 +13385,144 @@ corrections at the two ranks, the ranks and the two meshes.</p>
                 <p>For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
 datasets of some species only, r2SCAN, HSE06, DFT+U or the dipole
 correction.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.magnetic_anisotropy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">magnetic_anisotropy</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.magnetic_anisotropy" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">magnetic_anisotropy</span><span class="p">(</span><span class="n">directions</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The energy of magnetic anisotropy by the force theorem, as Quantum
+ESPRESSO's lforcet: the magnetization of the collinear self-consistent
+field turned along each direction at every point, spin-orbit coupling
+added through the fully relativistic pseudopotentials, and the band
+free energy of the spinors of one pass at that density. Their
+differences are those of the total energy to first order in the
+change of the density.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>directions</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(D, 3) float64 Cartesian directions of the magnetization, of any
+length but zero, or (3,) one.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Wave vectors along each reciprocal lattice vector, one count or
+(3,) int32, on a mesh through Γ. Default that of the
+self-consistent field; anisotropies of micro- to millielectronvolts
+need dense ones.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="mdapy.properties._electronic.MagneticAnisotropy">MagneticAnisotropy</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The band free energy along each direction less that along the
+first, the band energies, the Fermi levels, the wave vectors
+solved and the mesh.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For directions that are not (D, 3) or (3,), or of zero length, a
+mesh that is not positive, a field without collinear spin, without
+fully relativistic pseudopotentials, or with ultrasoft or PAW
+ones, DFT+U or HSE06.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge.</p>
               </div>
             </td>
           </tr>

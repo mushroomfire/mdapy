@@ -7492,6 +7492,64 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5_3" id="__nav_5_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Electronic structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../user-guide/properties/electronic-structure/" class="md-nav__link">
         
@@ -7509,6 +7567,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/magnetic-anisotropy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetic anisotropy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -12195,6 +12289,14 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <tr>
 <td>magnetic group</td>
 <td>of the DFT with noncollinear spin or spin-orbit coupling: the operations of the crystal that take the moment of each atom, an axial vector, to that of the atom it moves to, and those that reverse it joined with time reversal; <code>DFT(symmetry=True)</code> reduces the k-points by them and makes the magnetization symmetric as an axial vector. See <a href="../../user-guide/potentials/dft/#noncollinear-magnetism">Noncollinear magnetism</a></td>
+</tr>
+<tr>
+<td>magnetic anisotropy, force theorem</td>
+<td>the energy of a magnet with its magnetization along one direction less that along another, by spin-orbit coupling; by the force theorem, <code>ElectronicStructure.magnetic_anisotropy</code>, the difference of the band free energies of spinors with spin-orbit coupling in the potential of one collinear field, its magnetization turned along each direction. See <a href="../../user-guide/properties/magnetic-anisotropy/">Magnetic anisotropy</a></td>
+</tr>
+<tr>
+<td>scalar-relativistic average</td>
+<td>of a fully relativistic pseudopotential, the projectors of j = l + 1/2 and l − 1/2 of each l made one, weighted by 2j + 1, as Quantum ESPRESSO's <code>average_pp</code>: what <code>DFT</code> takes of such files without <code>spin_orbit</code></td>
 </tr>
 <tr>
 <td>absolute magnetization</td>

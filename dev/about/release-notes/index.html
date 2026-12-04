@@ -7490,6 +7490,64 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5_3" id="__nav_5_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Electronic structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../user-guide/properties/electronic-structure/" class="md-nav__link">
         
@@ -7507,6 +7565,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/properties/magnetic-anisotropy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetic anisotropy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -12115,6 +12209,15 @@
   kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
   at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
   now equal those from random functions to 1e-8 hartree.</li>
+<li><code>ElectronicStructure.magnetic_anisotropy(directions)</code> (experimental): the energy of
+  magnetic anisotropy by the force theorem, as Quantum ESPRESSO's <code>lforcet</code>: the
+  magnetization of a collinear field turned along each direction at every point,
+  spin-orbit coupling added, and the band free energy of one pass of spinors at that
+  density, on the wave vectors that the magnetic group of each direction leaves. Without
+  <code>spin_orbit</code>, <code>DFT</code> takes fully relativistic pseudopotentials through their
+  scalar-relativistic average, as Quantum ESPRESSO does, where it refused them before.
+  Against <code>pw.x</code> on tetragonal iron with LDA: the energy of the collinear field to 2e-8
+  hartree and the differences of the band energies of four directions to 2e-11 hartree.</li>
 <li><code>Phonons.with_dielectric(epsilon, born_charges)</code>: the non-analytic correction of polar
   crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
   frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is

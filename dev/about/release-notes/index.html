@@ -12036,6 +12036,13 @@
   of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
   iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
   hartree/bohr and the strain derivative to 6e-7.</li>
+<li>Fix: <code>DFT(precision="mixed")</code> with ultrasoft and PAW pseudopotentials. The solver of
+  single precision makes the projections of new directions again after their step against
+  its basis, which cancels as far as they lie in it, and orthonormalizes them in more
+  passes where two leave them far from orthonormal. Before, with many bands a direction
+  of zero norm could enter the basis, its eigenvalue far below the bands (-22 hartree in
+  the first step of noncollinear iron), and the steps in double precision that followed
+  took longer: 31 instead of 20 for noncollinear iron on an RTX A2000, 139 on an MI250X.</li>
 <li><code>DFT(constrain_moments=...)</code> of noncollinear spins and spin-orbit coupling: the moments
   are vectors, each held at its vector in <code>magmoms</code> (numbers along z), the field on it a
   vector added to the magnetic potential; <code>last["magnetic_moments"]</code> and

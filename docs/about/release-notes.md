@@ -365,9 +365,9 @@
 - With HIP each host thread of the DFT runs on a default stream of its own, as with CUDA,
   so that the k-points of a cell solved side by side, and the calculations of several
   threads, run at once on the GPU instead of taking turns. On an MI250X, at the central
-  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 55 s, Ac XO
-  (1140) 58 s instead of 184 s, Ar X2O (455) 30 s instead of 58 s, with the same
-  energies.
+  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 57 s, Ac XO
+  (1140) 59 s instead of 186 s, Ar X2O (455) 30 s instead of 58 s, with the same
+  energies. The threads of the k-points are started once for a run.
 - `DFT(log=...)`: every step of the self-consistent field of each computation, its free
   energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line

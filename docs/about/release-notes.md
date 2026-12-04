@@ -353,6 +353,12 @@
   which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
   of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
   351 s to 301 s. The numbers are the same, bit for bit.
+- With HIP each host thread of the DFT runs on a default stream of its own, as with CUDA,
+  so that the k-points of a cell solved side by side, and the calculations of several
+  threads, run at once on the GPU instead of taking turns. On an MI250X, at the central
+  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 55 s, Ac XO
+  (1140) 58 s instead of 184 s, Ar X2O (455) 30 s instead of 58 s, with the same
+  energies.
 - `DFT(log=...)`: every step of the self-consistent field of each computation, its free
   energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line

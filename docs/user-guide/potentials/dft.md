@@ -990,9 +990,12 @@ D_ij of the file times the projector on those states, on both spins at once. Wit
 reduce by every operation of the crystal and by time reversal. With them, numbers
 along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
 direction now changes the energy: the difference between two directions is the energy of
-magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
+magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points;
+the [force theorem](../properties/magnetic-anisotropy.md) gives it from one collinear field.
 Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
-on both spins; fully relativistic ones need `spin_orbit=True`. Spin-orbit takes
+on both spins. Without `spin_orbit`, fully relativistic ones act through their
+scalar-relativistic average, the projectors of j = l ± 1/2 of each l weighted by 2j + 1,
+as Quantum ESPRESSO averages them. Spin-orbit takes
 norm-conserving pseudopotentials only, for now, and otherwise what noncollinear spins take.
 
 ## How the results compare with Quantum ESPRESSO

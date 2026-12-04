@@ -10,6 +10,7 @@ free atom and its pseudo-orbitals; the augmentation charges of the ultrasoft
 and PAW ones; the partial waves and core charges of PAW. UPF keeps energies in
 rydberg; they are halved here."""
 
+import dataclasses
 import hashlib
 import re
 from dataclasses import dataclass
@@ -377,6 +378,103 @@ def read_upf(path: str | Path) -> Pseudopotential:
         q=q,
         augmentation=augmentation,
         paw=paw,
+    )
+
+
+def _pairs(items, name: str, what: str) -> list[tuple[int, int | None]]:
+    """The functions of a fully relativistic file in order, those of l > 0 in
+    pairs of j = l - 1/2 and l + 1/2 one after the other, as Quantum
+    ESPRESSO's average_pp reads them: (index of l + 1/2, index of l - 1/2) of
+    each pair, (index, None) of l = 0."""
+    out, i = [], 0
+    while i < len(items):
+        ell, j = items[i].angular, items[i].total_angular
+        if ell == 0:
+            out.append((i, None))
+            i += 1
+            continue
+        if i + 1 >= len(items) or items[i + 1].angular != ell:
+            raise InvalidParameter(
+                f"{name}: the {what} of l = {ell} are not in pairs of j"
+            )
+        other = items[i + 1].total_angular
+        if abs(j - other) != 1.0 or abs(min(j, other) - (ell - 0.5)) > 1e-7:
+            raise InvalidParameter(
+                f"{name}: the {what} of l = {ell} are not in pairs of j"
+            )
+        out.append((i, i + 1) if j > other else (i + 1, i))
+        i += 2
+    return out
+
+
+def scalar_relativistic(pseudo: Pseudopotential) -> Pseudopotential:
+    """The scalar-relativistic average of a fully relativistic norm-conserving
+    pseudopotential, as Quantum ESPRESSO's average_pp gives it without
+    spin-orbit coupling: of each pair of projectors of j = l + 1/2 and
+    l - 1/2, one of strength D = ((l + 1) D+ + l D-) / (2l + 1) and function
+    ((l + 1) sqrt(D+ / D) beta+ + l sqrt(D- / D) beta-) / (2l + 1); of each
+    pair of pseudo-orbitals, ((l + 1) chi+ + l chi-) / (2l + 1) holding the
+    electrons of both. Any other pseudopotential as it is.
+
+    Parameters
+    ----------
+    pseudo : Pseudopotential
+        As ``read_upf`` gives it.
+
+    Returns
+    -------
+    Pseudopotential
+        Without total angular momenta, the rest of the file unchanged.
+
+    Raises
+    ------
+    InvalidParameter
+        If the projectors or orbitals of l > 0 are not in pairs of j one after
+        the other, the strengths are not diagonal, or those of a pair differ
+        in sign.
+    """
+    if not pseudo.spin_orbit:
+        return pseudo
+    name = pseudo.element
+    dij = np.asarray(pseudo.dij, dtype=float)
+    if np.abs(dij - np.diag(np.diag(dij))).max() > 0.0:
+        raise InvalidParameter(
+            f"{name}: the strengths of the projectors are not diagonal"
+        )
+    projectors, strengths = [], []
+    for plus, minus in _pairs(pseudo.projectors, name, "projectors"):
+        p = pseudo.projectors[plus]
+        if minus is None:
+            projectors.append(Projector(p.angular, p.r_beta, p.cutoff_index))
+            strengths.append(dij[plus, plus])
+            continue
+        ell, q = p.angular, pseudo.projectors[minus]
+        d_plus, d_minus = dij[plus, plus], dij[minus, minus]
+        d = ((ell + 1) * d_plus + ell * d_minus) / (2 * ell + 1)
+        if d_plus * d < 0 or d_minus * d < 0:
+            raise InvalidParameter(
+                f"{name}: the strengths of j = l +- 1/2 of l = {ell} differ in sign"
+            )
+        weight = (lambda x: np.sqrt(x / d)) if d != 0.0 else (lambda x: 0.0)
+        r_beta = (
+            (ell + 1) * weight(d_plus) * p.r_beta + ell * weight(d_minus) * q.r_beta
+        ) / (2 * ell + 1)
+        projectors.append(Projector(ell, r_beta, max(p.cutoff_index, q.cutoff_index)))
+        strengths.append(d)
+    orbitals = []
+    for plus, minus in _pairs(pseudo.orbitals, name, "pseudo-orbitals"):
+        o = pseudo.orbitals[plus]
+        if minus is None:
+            orbitals.append(Orbital(o.label, o.angular, o.occupation, o.r_chi))
+            continue
+        ell, other = o.angular, pseudo.orbitals[minus]
+        r_chi = ((ell + 1) * o.r_chi + ell * other.r_chi) / (2 * ell + 1)
+        orbitals.append(Orbital(o.label, ell, o.occupation + other.occupation, r_chi))
+    return dataclasses.replace(
+        pseudo,
+        projectors=tuple(projectors),
+        dij=np.diag(strengths),
+        orbitals=tuple(orbitals),
     )
 
 

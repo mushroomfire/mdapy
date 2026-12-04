@@ -97,6 +97,98 @@ def _run(
 
 
 @functools.lru_cache(maxsize=None)
+def _forcet_run(first: str, passes: tuple[str, ...], threads: int) -> tuple:
+    """pw.x of the input first, then of each of passes from its own copy of
+    the save folder of the first (outdir ./tmp1, ./tmp2, ...): lforcet writes
+    the turned density back into the folder, which the next direction would
+    turn again. Their outputs and the XML data file of the first."""
+    exe = shutil.which("pw.x")
+    if exe is None:
+        pytest.skip("no pw.x")
+    env = {**os.environ, "OMP_NUM_THREADS": str(threads)}
+    outs = []
+    with tempfile.TemporaryDirectory() as work:
+        for i, text in enumerate((first, *passes)):
+            if i:
+                shutil.copytree(Path(work, "tmp"), Path(work, f"tmp{i}"))
+                text = text.replace("outdir = './tmp'", f"outdir = './tmp{i}'")
+            Path(work, f"pw{i}.in").write_text(text)
+            outs.append(subprocess.run(
+                [exe, "-in", f"pw{i}.in"], cwd=work, capture_output=True, text=True, env=env,
+                check=True, timeout=1800,
+            ).stdout)  # fmt: skip
+            if not i:
+                xml = Path(work, "tmp", "x.save", "data-file-schema.xml").read_text()
+    if "convergence has been achieved" not in outs[0]:
+        raise RuntimeError("pw.x did not converge:\n" + outs[0][-3000:])
+    return tuple(outs), xml
+
+
+def force_theorem(cell, positions, symbol, file, cutoff, mesh, sigma, moment, directions,
+                  bands, grid, extra="", threads=8):  # fmt: skip
+    """pw.x's force theorem (lforcet) on atoms of one element: the collinear
+    field of a cell (rows, bohr) and fractional positions, the UPF file
+    (fully relativistic ones averaged by pw.x), a cutoff in hartree, a mesh
+    through Γ with QE's symmetry, Gaussian smearing of sigma (hartree), the
+    first moment of each atom (Bohr magnetons) and the FFT grid; then for each
+    direction (Cartesian) the magnetization of the field turned along it and
+    one pass of bands (spinors with spin-orbit coupling, every band
+    converged). The energy and Fermi level of the field, and of the
+    directions their band energies (QE's eband), Fermi levels, hartree, and
+    k-points. extra adds settings to the namelist &system."""
+    from mdapy.calculators._dft.upf import read_upf
+
+    head = [
+        "&control",
+        f"  prefix = 'x', outdir = './tmp', pseudo_dir = '{Path(file).parent}',",
+        "  calculation = 'scf'",
+        "/",
+        "&system",
+        f"  ibrav = 0, nat = {len(positions)}, ntyp = 1, ecutwfc = {cutoff / RY:.10f},",
+        f"  nr1 = {grid[0]}, nr2 = {grid[1]}, nr3 = {grid[2]},",
+        f"  occupations = 'smearing', smearing = 'gaussian', degauss = {sigma / RY:.12f},",
+        *([f"  {extra},"] if extra else []),
+    ]
+    tail = [
+        "ATOMIC_SPECIES",
+        f"  {symbol} 1.0 {Path(file).name}",
+        "CELL_PARAMETERS bohr",
+        *[" ".join(f"{x:.15f}" for x in row) for row in cell],
+        "ATOMIC_POSITIONS crystal",
+        *[f"  {symbol} " + " ".join(f"{x:.15f}" for x in p) for p in positions],
+        "K_POINTS automatic",
+        " ".join(str(int(n)) for n in mesh) + " 0 0 0",
+        "",
+    ]
+    start = moment / read_upf(file).valence
+    first = "\n".join([*head, f"  nspin = 2, starting_magnetization(1) = {start:.12f}", "/",
+                       "&electrons", "  conv_thr = 1e-13", "/", *tail])  # fmt: skip
+    passes = []
+    for u in np.asarray(directions, dtype=float):
+        u = u / np.linalg.norm(u)
+        theta, phi = np.degrees(np.arccos(u[2])), np.degrees(np.arctan2(u[1], u[0]))
+        passes.append("\n".join([
+            *head, "  noncolin = .true., lspinorb = .true., lforcet = .true.,",
+            f"  angle1(1) = {theta:.12f}, angle2(1) = {phi:.12f}, starting_magnetization(1) = {start:.12f},",
+            f"  nbnd = {int(bands)}", "/", "&electrons", "  conv_thr = 1e-13, diago_full_acc = .true.", "/", *tail,
+        ]).replace("calculation = 'scf'", "calculation = 'nscf'"))  # fmt: skip
+    outs, xml = _forcet_run(first, tuple(passes), threads)
+    found = [re.findall(r"eband, Ef \(eV\) =\s+(\S+)\s+(\S+)", out) for out in outs[1:]]
+    if not all(found):
+        raise RuntimeError(
+            "pw.x's force theorem:\n" + outs[1 + found.index([])][-3000:]
+        )
+    return {
+        "energy": float(re.findall(r"^!\s+total energy\s+=\s+(-?\d+\.\d+) Ry", outs[0], re.M)[-1]) * RY,
+        # of the XML: the output rounds it to 1e-4 eV
+        "fermi": float(re.search(r"<fermi_energy>\s*(\S+)\s*</fermi_energy>", xml)[1]),
+        "band": np.array([float(f[-1][0]) for f in found]) * EV,
+        "fermis": np.array([float(f[-1][1]) for f in found]) * EV,
+        "kpoints": [int(re.findall(r"number of k points=\s+(\d+)", out)[0]) for out in outs[1:]],
+    }  # fmt: skip
+
+
+@functools.lru_cache(maxsize=None)
 def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
     """pw.x of an input, then pp.x with each of inputs, which writes plot0,
     plot1, ... (filplot, ten digits): the output, the XML data file and the

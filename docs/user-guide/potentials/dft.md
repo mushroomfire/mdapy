@@ -481,7 +481,8 @@ context and the libraries. Mixed precision holds 5 to 10 % more. Configurations 
 side hold the sum of theirs: eight Al32 at once hold 19.2 GiB and fit a V100 of 32 GB,
 sixteen do not. A run keeps what it uses in a memory pool and gives back to the device,
 at its end, what the pool holds beyond the use of its steps: a process holds the memory
-of its last runs, not the most it ever took. `last["gpu_memory"]` holds the largest at
+of its last runs, not the most it ever took. The pool of HIP gives freed memory back
+sooner, as soon as it holds more of it than is in use. `last["gpu_memory"]` holds the largest at
 the end of the steps, in MiB: `in_use` by the arrays of the DFT and `reserved` by its
 pool, of the whole process, the configurations of its threads together, and `device`
 in use on the GPU, by the CUDA context, the libraries and other processes too. See

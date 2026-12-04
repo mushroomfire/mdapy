@@ -232,11 +232,6 @@ def test_iron_with_spin_and_paw(folder):
 def test_errors(dft, structure, folder, monkeypatch):
     with pytest.raises(InvalidParameter, match="needs the calculator DFT"):
         electronic_structure(silicon(), LennardJones({"Si": (0.4, 2.3)}, 5.0))
-    plus_u = DFT(
-        encut=12 * HARTREE, pseudopotentials=folder, hubbard={"Si": ("3P", 1.0)}
-    )
-    with pytest.raises(InvalidParameter, match="not yet for DFT\\+U"):
-        electronic_structure(silicon(), plus_u)
     with pytest.raises(InvalidParameter, match="must be one of"):
         structure.band_structure("diamond")
     with pytest.raises(InvalidParameter, match="points must be at least 2"):

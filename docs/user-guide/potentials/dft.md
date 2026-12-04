@@ -60,8 +60,7 @@ pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 `gfx90a` names the MI200 series. The build needs HIP, hipBLAS, hipFFT and hipSOLVER of
 ROCm, the run the HIP runtime, as `module load rocm` gives it on a cluster, and
 `kernels="vendor"` the libraries of ROCm too, which it loads from the folders of
-`LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`. There the calculations of several
-threads take turns on the GPU instead of running at once.
+`LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`.
 Without the GPU part, or the libraries of the vendor for `kernels="vendor"`, `DFT` raises
 an error that says what to install.
 
@@ -494,7 +493,8 @@ context and the libraries. Mixed precision holds 5 to 10 % more. Configurations 
 side hold the sum of theirs: eight Al32 at once hold 19.2 GiB and fit a V100 of 32 GB,
 sixteen do not. A run keeps what it uses in a memory pool and gives back to the device,
 at its end, what the pool holds beyond the use of its steps: a process holds the memory
-of its last runs, not the most it ever took. `last["gpu_memory"]` holds the largest at
+of its last runs, not the most it ever took. The pool of HIP gives freed memory back
+sooner, as soon as it holds more of it than is in use. `last["gpu_memory"]` holds the largest at
 the end of the steps, in MiB: `in_use` by the arrays of the DFT and `reserved` by its
 pool, of the whole process, the configurations of its threads together, and `device`
 in use on the GPU, by the CUDA context, the libraries and other processes too. See
@@ -543,14 +543,21 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
 - **DFT+U** of [Dudarev et al. (1998)](../../reference/references.md#dudarev1998):
   E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
   occupations of the pseudo-orbital named in `hubbard` on Quantum ESPRESSO's
-  atomic projectors, the pseudo-orbitals as they are, neither orthogonalized
-  nor normalized ([Cococcioni and de Gironcoli 2005](../../reference/references.md#cococcioni2005)).
+  atomic projectors, the pseudo-orbitals as they are, not orthogonalized
+  ([Cococcioni and de Gironcoli 2005](../../reference/references.md#cococcioni2005)).
+  As Quantum ESPRESSO on reading a pseudopotential, a pseudo-orbital whose norm in the
+  file (with the overlap of an ultrasoft or PAW one) is off one by more than 1e-6 is
+  divided by it: the 3d of the semicore ultrasoft nickel of pslibrary by 1 + 1.3e-5,
+  which the occupations take twice.
   The occupations start as Quantum ESPRESSO starts them, the majority spin
   filled first, and are mixed with the density; the forces and the stress
   include them. U belongs to its projectors: values fitted with those of
   other codes, such as the spheres of VASP's PAW or the orthogonalized
-  orbitals of Quantum ESPRESSO's linear response, do not carry over.
-  Norm-conserving pseudopotentials only, for now.
+  orbitals of Quantum ESPRESSO's linear response, do not carry over. With
+  ultrasoft and PAW pseudopotentials the projectors are S φ, the
+  pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
+  stress then include the change of S φ with the projectors of the atoms
+  around.
 - **The self-consistent field:** the bands by block Davidson, from the
   pseudo-orbitals of the free atoms at the start, the density mixed
   by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
@@ -590,9 +597,12 @@ mesh that is not positive, an unknown smearing, or a folder that does not
 exist. `compute` raises `InvalidParameter` for a box that is not periodic
 along a, b and c, an element without a pseudopotential, or a moment for each
 atom of the wrong number; `ValueError` for a Hubbard orbital that is not in
-the file or a Hubbard element with an ultrasoft or PAW pseudopotential; `MissingProperty` without an `element` column;
+the file; `MissingProperty` without an `element` column;
 and [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
-when the self-consistent field does not converge, with its last energies.
+when the self-consistent field does not converge, with its last energies, or when with
+spin it converges to more absolute magnetization than there are electrons: a state no
+density can have, where its steps ran away (seen with the semicore datasets of nickel of
+pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them).
 
 ### The Pulay stress
 
@@ -993,9 +1003,12 @@ D_ij of the file times the projector on those states, on both spins at once. Wit
 reduce by every operation of the crystal and by time reversal. With them, numbers
 along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
 direction now changes the energy: the difference between two directions is the energy of
-magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points.
+magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points;
+the [force theorem](../properties/magnetic-anisotropy.md) gives it from one collinear field.
 Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
-on both spins; fully relativistic ones need `spin_orbit=True`. Spin-orbit takes
+on both spins. Without `spin_orbit`, fully relativistic ones act through their
+scalar-relativistic average, the projectors of j = l ± 1/2 of each l weighted by 2j + 1,
+as Quantum ESPRESSO averages them. Spin-orbit takes
 norm-conserving pseudopotentials only, for now, and otherwise what noncollinear spins take.
 
 ## How the results compare with Quantum ESPRESSO
@@ -1039,7 +1052,13 @@ per atom (NiO once the rounded constant is allowed for), in the Hubbard energy
 to the 8 digits Quantum ESPRESSO prints, in the traces of the occupations to
 1e-5, in the forces to 1e-6 hartree/bohr, in the stress to 0.003 kbar, in the
 occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
-Bohr magneton.
+Bohr magneton. With ultrasoft and PAW pseudopotentials, two displaced atoms of copper
+(PAW of pslibrary, U = 4 eV) and nickel with spin (the semicore ultrasoft dataset of
+pslibrary) agree with `pw.x` in the forces to 4e-7 hartree/bohr, in the stress to 1e-7
+hartree/bohr³ and in the occupied eigenvalues to 1e-7 hartree, and the change of the
+forces and of the stress that U makes agrees with differences of the energy to 3e-6; the
+energy agrees to 1e-8 hartree (nickel 2e-11), as without U, the Hubbard energy to 1e-8
+hartree and the traces of the occupations to the five decimals `pw.x` prints.
 
 With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
 of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule

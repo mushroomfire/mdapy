@@ -83,8 +83,8 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
                     sy += x.x * y.y + x.y * y.x;
                 }
                 for (int offset = 16; offset > 0; offset >>= 1) {
-                    sx += __shfl_down_sync(0xffffffffu, sx, offset);
-                    sy += __shfl_down_sync(0xffffffffu, sy, offset);
+                    sx += MDAPY_SHUFFLE_DOWN(sx, offset);
+                    sy += MDAPY_SHUFFLE_DOWN(sy, offset);
                 }
                 if (lane == 0) p[r] = cmul(tau, make_cuDoubleComplex(sx, sy));
             }

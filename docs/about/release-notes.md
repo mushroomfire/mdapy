@@ -2,6 +2,15 @@
 
 ## 2.3.0 (not released)
 
+- `DFT` takes norm-conserving and ultrasoft or PAW pseudopotentials together in one cell,
+  in any order of the atoms: silicon of PseudoDojo with carbon of pslibrary agrees with
+  `pw.x` in the energy, the forces and the stress either way.
+- DFT+U takes ultrasoft and PAW pseudopotentials, on the projectors S φ of Quantum
+  ESPRESSO's atomic ones, the forces and the stress with the change of S φ through the
+  projectors of the atoms around; the electronic structure of a field with U (bands,
+  densities of states) takes the potential of U from its occupations. The pseudo-orbitals
+  of a pseudopotential are normalized as `pw.x` does on reading it, where their norm in
+  the file is off one by more than 1e-6 (for DFT+U, the projections and the first bands).
 - Band groups of `DFT` pass their data through NVIDIA's NCCL where it is installed
   (`pip install nvidia-nccl-cu12`, found at run time, each process on a GPU of its own),
   the transposes of the bands overlapping their Fourier transforms; the first random
@@ -24,6 +33,36 @@
   hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
   2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
   spin-orbit coupling.
+- `ElectronicStructure.phonons(supercell)` (experimental): harmonic phonons by
+  density-functional perturbation theory, without a supercell. The response of the bands
+  to displacements of the atoms with each wave vector that the supercell repeats gives
+  the dynamical matrices there (the bare perturbation of the local potential, the
+  projectors and the core charge, the bands at k + q, the Hartree and
+  exchange-correlation response, mixed to self-consistency for all 3 N perturbations
+  together; with a smearing the occupations respond, and at Γ the Fermi level); the wave
+  vectors that the symmetry of the crystal and time reversal relate are solved once, and
+  the Fourier sum of the matrices is the force constants of a `Phonons`, with band
+  structures, densities of states and thermal properties as from displaced atoms, and
+  `with_dielectric` for polar crystals. Against `ph.x` of Quantum ESPRESSO 7.6 on the
+  same input, in hartree/bohr²: silicon off its sites to 2e-7 with LDA and 8e-7 with PBE
+  at Γ and off the mesh, aluminium with each smearing to 3e-7, 3C-SiC to 7e-7; against a
+  wave frozen in a supercell of silicon to 5e-8, where `ph.x` is at 1.3e-6; against
+  atoms displaced by 0.005 Å in 2 × 2 × 2 cells of silicon the frequencies to 7e-4 THz.
+  Within each wave vector the operations that keep it, and those that time reversal
+  brings back, leave the wave vectors of the electrons and the atoms they do not relate
+  (at Γ of silicon 8 wave vectors of 64 and one atom of two); the change of the density
+  is made symmetric at every step, and the equations of several wave vectors of the
+  electrons are solved in one launch where one does not fill the GPU. With and without
+  these operations the dynamical matrices are the same inside the Brillouin zone, 2e-12
+  to 2e-11 hartree/bohr²; on the zone boundary they part by what the plane waves kept
+  leave of symmetry, 4e-8 for silicon and 2e-7 for aluminium, 6e-6 for SiC at 12
+  hartree, and by 1e-9 once the cutoff is that of the element. On one Tesla V100 the
+  phonons of 2 × 2 × 2 cells take 0.7 s for silicon, 1.0 s for aluminium and 0.9 s for
+  SiC, where atoms displaced in the supercell take 0.6 s, 0.3 s and 1.2 s; those of
+  silicon at 450 eV 3 s, 9 s, 19 s and 57 s for 2, 3, 4 and 6 cells a side, displaced
+  atoms 1.2 s and 8.5 s for 2 and 3. Norm-conserving
+  pseudopotentials, LDA and GGA, without spin, on one GPU, for now. See
+  [Electronic structure](../user-guide/properties/electronic-structure.md#results).
 - `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
   converge relaxes its moments by proximal steps, fields that hold each atom's moment near
   that of the field before by a penalty whose strength adapts, until minus the derivative
@@ -53,6 +92,13 @@
   of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
   iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
   hartree/bohr and the strain derivative to 6e-7.
+- Fix: `DFT(precision="mixed")` with ultrasoft and PAW pseudopotentials. The solver of
+  single precision makes the projections of new directions again after their step against
+  its basis, which cancels as far as they lie in it, and orthonormalizes them in more
+  passes where two leave them far from orthonormal. Before, with many bands a direction
+  of zero norm could enter the basis, its eigenvalue far below the bands (-22 hartree in
+  the first step of noncollinear iron), and the steps in double precision that followed
+  took longer: 31 instead of 20 for noncollinear iron on an RTX A2000, 139 on an MI250X.
 - `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
   are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
   vector added to the magnetic potential; `last["magnetic_moments"]` and
@@ -118,6 +164,32 @@
   1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
   to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
   `Au-sp_r.upf`.
+- The first bands of spinors with spin-orbit coupling from the pseudo-orbitals of the
+  atoms take a random part in each coefficient, 1 + 0.05 r e^(ia), as Quantum ESPRESSO's
+  `'atomic+random'`: the orbitals up and down along the moments kept a symmetry of space
+  and spin that the coupling conserves on an axis of the crystal, and a band of another
+  kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
+  at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
+  now equal those from random functions to 1e-8 hartree.
+- The first collinear bands from the pseudo-orbitals of the atoms take the same random
+  part: the orbitals alone kept the symmetry of the crystal, and where there were as many
+  of them as bands, a kind of band they lacked was never found. Nickel in the diamond
+  structure with GBRV's ultrasoft file, 13 orbitals an atom for 22 bands, lost a band at
+  L, (1/2, 1/2, 1/2), up to 0.1 meV an atom on the equation of state of the verification
+  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree. Both
+  spins take the same random part. In a symmetric cell run without symmetry the first
+  density loses the symmetry too, and the field may regain it slowly: a pair of iron atoms
+  with ultrasoft pseudopotentials, one off its site, takes 127 steps instead of 30 (21
+  with symmetry, as before).
+- `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
+  magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
+  magnetization of a collinear field turned along each direction at every point,
+  spin-orbit coupling added, and the band free energy of one pass of spinors at that
+  density, on the wave vectors that the magnetic group of each direction leaves. Without
+  `spin_orbit`, `DFT` takes fully relativistic pseudopotentials through their
+  scalar-relativistic average, as Quantum ESPRESSO does, where it refused them before.
+  Against `pw.x` on tetragonal iron with LDA: the energy of the collinear field to 2e-8
+  hartree and the differences of the band energies of four directions to 2e-11 hartree.
 - `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
   crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
   frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is
@@ -303,6 +375,17 @@
   needs; the extra `dft`, about 2.3 GB of NVIDIA's libraries, only serves
   `kernels="vendor"`, which raises `InvalidParameter` naming it when they are missing.
   With ROCm the DFT needs only the HIP runtime.
+- The DFT built with HIP makes the first bands of its k-points as fast as with CUDA: the
+  random numbers of their start took two logarithms each in the C++ library of the host,
+  which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
+  of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
+  351 s to 301 s. The numbers are the same, bit for bit.
+- With HIP each host thread of the DFT runs on a default stream of its own, as with CUDA,
+  so that the k-points of a cell solved side by side, and the calculations of several
+  threads, run at once on the GPU instead of taking turns. On an MI250X, at the central
+  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 57 s, Ac XO
+  (1140) 59 s instead of 186 s, Ar X2O (455) 30 s instead of 58 s, with the same
+  energies. The threads of the k-points are started once for a run.
 - `DFT(log=...)`: every step of the self-consistent field of each computation, its free
   energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line

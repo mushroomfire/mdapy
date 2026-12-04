@@ -44,6 +44,23 @@ double smeared_occupation(Smearing smearing, double u) {
     return u < 0.0 ? 1.0 : 0.0;
 }
 
+double smeared_delta(Smearing smearing, double u) {
+    switch (smearing) {
+        case Smearing::Gaussian: return std::exp(-u * u) / kSqrtPi;
+        case Smearing::FermiDirac: {
+            const double c = std::cosh(0.5 * u);
+            return 0.25 / (c * c);
+        }
+        case Smearing::MethfesselPaxton: return std::exp(-u * u) * (1.5 - u * u) / kSqrtPi;
+        case Smearing::MarzariVanderbilt: {
+            const double s = u + 1.0 / kSqrt2;
+            return std::exp(-s * s) * (1.0 + kSqrt2 * s) / kSqrtPi;
+        }
+        case Smearing::Fixed: break;
+    }
+    return 0.0;
+}
+
 double smeared_entropy(Smearing smearing, double u) {
     switch (smearing) {
         case Smearing::Gaussian: return -std::exp(-u * u) / (2.0 * kSqrtPi);

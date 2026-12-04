@@ -13,6 +13,9 @@ to a microhartree:
   - the local potential with the long-range -Z/r taken out by -Z erf(r)/r and
     added back in reciprocal space, and its G = 0 limit of the potential plus
     Z/r;
+  - the pseudo-orbitals of the free atom normalized as QE does on reading
+    the file, <chi|S|chi> = 1 where the file's are off by more than 1e-6
+    (upf_check_atwfc_norm), which the occupations of DFT+U feel;
   - the local potential without its long range, the densities and the
     projectors tabulated every 0.01 / bohr and interpolated by Lagrange
     polynomials of four points, as QE 7.6; their slopes in q are those of the
@@ -310,10 +313,36 @@ def projector_table(pp, qmax: float, volume: float) -> np.ndarray:
     return 4 * math.pi / math.sqrt(volume) * _kept(pp, "projectors", nq, make)
 
 
+def orbital_scales(pp) -> np.ndarray:
+    """(orbitals,) the factor that Quantum ESPRESSO gives each pseudo-orbital
+    when it reads the file: 1 / sqrt(<chi|S|chi>) where that norm is off one
+    by more than 1e-6, else 1. The norm is the integral of chi^2 over the
+    whole mesh, with an overlap plus q_ij <beta_i|chi> <beta_j|chi> of the
+    projectors of its l up to kkbeta, q that of the file; orbitals of negative
+    occupation or without norm keep theirs."""
+    scales = np.ones(len(pp.orbitals))
+    for i, o in enumerate(pp.orbitals):
+        norm = simpson(o.r_chi**2, pp.rab)
+        if norm < 1e-8 or o.occupation < 0.0:
+            continue
+        if pp.ultrasoft:
+            n = pp.kkbeta
+            w = np.array([
+                simpson(p.r_beta * o.r_chi, pp.rab, n) if p.angular == o.angular else 0.0
+                for p in pp.projectors
+            ])  # fmt: skip
+            norm += float(w @ pp.q @ w)
+        norm = math.sqrt(norm)
+        if abs(norm - 1.0) > 1e-6:
+            scales[i] = 1.0 / norm
+    return scales
+
+
 def orbital_table(pp, qmax: float, volume: float) -> np.ndarray:
     """(orbitals, nq) the transforms of the pseudo-orbitals of the free atom,
     (4 pi / sqrt(Omega)) int r^2 chi(r) j_l(qr) dr up to the reach of the local
-    parts, on the steps of projector_table; for the first bands."""
+    parts, on the steps of projector_table, each orbital times its
+    orbital_scales; for the first bands, the projections and DFT+U."""
     nq = int(qmax / DQ) + 4
 
     def make():
@@ -321,7 +350,8 @@ def orbital_table(pp, qmax: float, volume: float) -> np.ndarray:
         r, rab = pp.r[:n], pp.rab[:n]
         if not pp.orbitals:
             return np.empty((0, nq))
-        rows = np.array([o.r_chi[:n] * r for o in pp.orbitals])
+        scales = orbital_scales(pp)
+        rows = np.array([s * o.r_chi[:n] * r for s, o in zip(scales, pp.orbitals)])
         ells = [o.angular for o in pp.orbitals]
         return transforms(rows, ells, r, simpson_weights(rab), DQ * np.arange(nq))
 

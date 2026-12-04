@@ -8,10 +8,10 @@ PseudoDojo (FR 0.4) on spinors: against Quantum ESPRESSO's pw.x 7.6
 (lspinorb) run live on the same cells, gold without magnetism (its bands in
 Kramers pairs) and tetragonal iron magnetized along z and along x, the
 energy, forces, stress, levels, magnetization and the energy of magnetic
-anisotropy; the forces and the strain derivative
-against central differences of the energy; scalar-relativistic
-pseudopotentials with spin-orbit equal to the field without spin; what it
-refuses."""
+anisotropy; the first bands from atomic orbitals, of every kind; the forces
+and the strain derivative against central differences of the energy;
+scalar-relativistic pseudopotentials with spin-orbit equal to the field
+without spin; what it refuses."""
 
 import numpy as np
 import pytest
@@ -109,6 +109,24 @@ def test_iron_magnetized_along_z_and_x_against_pw():
     mine = energies["x"][0] - energies["z"][0]
     assert abs(mine) > 1e-6  # the direction matters
     assert mine == pytest.approx(energies["x"][1] - energies["z"][1], abs=2e-9)
+
+
+def test_first_bands_of_every_kind():
+    """Tetragonal iron magnetized along z at Z, (0, 0, 1/2), where the
+    coupling of spin and orbit keeps a symmetry of space and spin: the bands
+    from the orbitals of the atom, up and down along z, are those from random
+    functions (the orbitals alone lacked a kind of band, which the solver
+    never found)."""
+    pp = read_upf(espresso.pseudo("pd-fr/Fe-sp_r.upf"))
+    cell = np.diag([2.83, 2.83, 3.113]) / BOHR
+    bands = {}
+    for atomic in (True, False):
+        r = scf.run(cell, np.zeros((1, 3)), [0], [pp], 20.0, magmoms=[[0.0, 0.0, 2.5]], spin_orbit=True,
+                    kpoints=[[0.0, 0.0, 0.5]], weights=[1.0], smearing="gaussian", sigma=0.01, bands=24,
+                    max_iterations=1, first_tolerance=1e-6, davidson_iterations=300, stress=False,
+                    atomic_start=atomic)  # fmt: skip
+        bands[atomic] = np.asarray(r["eigenvalues"])[0]
+    np.testing.assert_allclose(bands[True], bands[False], atol=1e-8)
 
 
 def test_forces_and_stress_against_differences():

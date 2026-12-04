@@ -81,6 +81,13 @@ _LEAST_VACUUM = 5.0
 # error of an eigenvalue is its square over the gap to the bands not solved
 _BAND_TOLERANCE = 1e-6
 
+# of the response to displacements: the residual norm (hartree) of the bands
+# it starts from, whose errors enter the dynamical matrix to first order, and
+# the root mean square of the change of its potential (hartree), which
+# leaves 2e-8 hartree/bohr^2 in the matrix
+_PHONON_BANDS = 1e-8
+_PHONON_TOLERANCE = 1e-8
+
 _SMEARINGS = (
     "fixed",
     "gaussian",
@@ -177,8 +184,8 @@ class DFT(Calculator):
         Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, neither
         orthogonalized nor normalized). U belongs to its projectors: values
         fitted with those of other codes, such as the spheres of VASP's PAW,
-        do not carry over. Norm-conserving pseudopotentials only. Default
-        none.
+        do not carry over. With ultrasoft and PAW pseudopotentials the
+        projectors are S phi, as Quantum ESPRESSO's. Default none.
     spin_orbit : bool, optional
         Spin-orbit coupling: the bands are spinors and the projectors of the
         fully relativistic pseudopotentials act through the states of total
@@ -187,8 +194,9 @@ class DFT(Calculator):
         with them, numbers along z or vectors, it follows the moments, whose
         direction then matters. Norm-conserving pseudopotentials, fully
         relativistic for the heavy elements (scalar-relativistic ones act
-        alike on both spins); fully relativistic ones need it. Not with
-        DFT+U. Default False.
+        alike on both spins). Without it fully relativistic ones act through
+        their scalar-relativistic average, as Quantum ESPRESSO's average_pp
+        takes them. Not with DFT+U. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -884,11 +892,13 @@ class DFT(Calculator):
         MissingProperty
             If the system lacks the element column.
         CalculationFailed
-            If the self-consistent field does not converge.
+            If the self-consistent field does not converge, or converges with
+            spin to an absolute magnetization above its electrons, where its
+            steps ran away.
         """
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import dipole as dipoles
-        from mdapy.calculators._dft import ground, scf
+        from mdapy.calculators._dft import ground, scf, upf
         from mdapy.calculators._dft import moments as moments_of
 
         properties = tuple(properties)
@@ -903,7 +913,12 @@ class DFT(Calculator):
             raise InvalidParameter("DFT needs a box periodic along a, b and c")
         elements = system.table["element"].cast(str).to_list()
         species = list(dict.fromkeys(elements))
-        pseudos = [self.__pseudopotential(e) for e in species]
+        files = [self.__pseudopotential(e) for e in species]
+        # without spin-orbit coupling, fully relativistic files through their
+        # scalar-relativistic average, as Quantum ESPRESSO's average_pp
+        pseudos = (
+            files if self.spin_orbit else [upf.scalar_relativistic(pp) for pp in files]
+        )
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0
@@ -1065,6 +1080,11 @@ class DFT(Calculator):
                     r, options, cell, fractional, kinds, pseudos,
                     on_step if writer.on else None,
                 )  # fmt: skip
+        except MemoryError as error:
+            writer.end(f"stopped: {type(error).__name__}: {error}")
+            raise MemoryError(
+                self.__out_of_memory(cell, mesh, kinds, pseudos, moments)
+            ) from error
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise
@@ -1079,6 +1099,22 @@ class DFT(Calculator):
             raise CalculationFailed(
                 f"the self-consistent field did not converge in {steps} steps; the last "
                 f"energies (and the Hartree energies of the change of the density): {tail}"
+            )
+        # a field that ran away and settled where no density can be: more
+        # magnetization in absolute value than there are electrons
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        if (
+            moments is not None
+            and float(r.get("absolute_magnetization", 0.0)) > electrons
+        ):
+            writer.end(
+                f"unphysical: absolute magnetization above {electrons:g} electrons"
+            )
+            raise CalculationFailed(
+                "the self-consistent field converged to a state no density can have: an "
+                f"absolute magnetization of {float(r['absolute_magnetization']):.1f} Bohr "
+                f"magnetons for {electrons:g} electrons, where the steps ran away; a "
+                "smaller mixing and magnetic_mixing (such as 0.2 and 0.3) keep them"
             )
         energy = float(r["energy"]) * HARTREE
         forces = r["forces"] * HARTREE / BOHR
@@ -1170,13 +1206,18 @@ class DFT(Calculator):
             "positions": fractional,
             "kinds": kinds,
             "pseudos": pseudos,
+            # the files as read, fully relativistic ones with their j
+            "files": files,
             "moments": moments,
             "spin_orbit": self.spin_orbit,
             "density": r["density"],
             "kinetic_density": r.get("kinetic_density"),
+            # the occupations of the projectors of PAW and DFT+U, whose
+            # strengths a pass at this density takes from them
             "becsum": r.get("becsum")
-            if any(pp.paw is not None for pp in pseudos)
+            if any(pp.paw is not None for pp in pseudos) or options.get("hubbard")
             else None,
+            "hubbard": options.get("hubbard"),
             "grid": tuple(r["grid"]),
             "smooth_grid": tuple(r["smooth_grid"]),
             "density_cutoff": ecutrho / HARTREE,
@@ -1383,6 +1424,29 @@ class DFT(Calculator):
             columns["hirshfeld_moment"] = moments
         return columns
 
+    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments) -> str:
+        """What the bands of a configuration take on the GPU, for the message
+        of a run that ran out of its memory."""
+        volume = abs(np.linalg.det(cell)) / BOHR**3
+        waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        bands = self.bands or max(
+            math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
+        )
+        spinors = np.ndim(moments) == 2 or self.spin_orbit
+        spins = 1 if moments is None or spinors else 2
+        columns = 2 * bands if spinors else bands
+        points = int(np.prod(mesh))
+        gib = points * spins * columns * waves * 16 / 2**30
+        return (
+            "the GPU ran out of memory: it holds the bands of every k-point and spin, "
+            f"here up to {points} k-points x {spins} spins x {columns} bands of about "
+            f"{waves:.0f} plane waves, {gib:.1f} GiB at most (time reversal and the "
+            "symmetry of the crystal take fewer k-points), besides the projectors and "
+            "the eigensolver; a larger kspacing, a lower encut, or several GPUs sharing "
+            "the k-points (comm) bring it down"
+        )
+
     def _fixed_density(self, system: System) -> dict[str, Any]:
         """The self-consistent state of a system, for the bands at its
         density.
@@ -1403,14 +1467,7 @@ class DFT(Calculator):
             and ``occupations`` of the field, and ``symmetric`` (bool),
             whether the field used operations of the crystal besides the
             identity.
-
-        Raises
-        ------
-        InvalidParameter
-            With DFT+U.
         """
-        if self.hubbard:
-            raise InvalidParameter("the bands at a fixed density are not yet for DFT+U")
         self.__kinetic = True
         try:
             self.compute(system)
@@ -1529,7 +1586,7 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For spinors, ultrasoft pseudopotentials or PAW datasets of some
-            species only, r2SCAN, HSE06, the dipole correction or a fold below
+            species only, r2SCAN, HSE06, DFT+U, the dipole correction or a fold below
             2.
         """
         from mdapy.calculators._dft import kref, scf
@@ -1546,6 +1603,8 @@ class DFT(Calculator):
             raise InvalidParameter(f"the error of the mesh takes no {functional} yet")
         if ground["dipole"] is not None:
             raise InvalidParameter("the error of the mesh takes no dipole correction")
+        if ground.get("hubbard"):
+            raise InvalidParameter("the error of the mesh takes no DFT+U yet")
         if isinstance(fold, bool) or not isinstance(fold, int | np.integer) or fold < 2:
             raise InvalidParameter(
                 f"fold must be an integer of 2 or more, not {fold!r}"
@@ -1691,6 +1750,158 @@ class DFT(Calculator):
             )
         return np.asarray(r["dielectric"]), np.asarray(r["born_charges"])
 
+    def _dynamical(
+        self,
+        ground: dict[str, Any],
+        counts: np.ndarray,
+        q: np.ndarray,
+        *,
+        atoms: np.ndarray | None = None,
+        operations: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+        memory: float = 2.0e9,
+    ) -> np.ndarray:
+        """The dynamical matrix at a wave vector by density-functional
+        perturbation theory: the response of the bands of a mesh through Γ,
+        in the potential of a self-consistent density, to the displacements
+        of the atoms.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        counts : numpy.ndarray
+            (3,) int32 wave vectors of the electrons along each reciprocal
+            lattice vector.
+        q : numpy.ndarray
+            (3,) float64 the wave vector of the displacements in units of the
+            reciprocal lattice vectors of the cell.
+        atoms : numpy.ndarray, optional
+            (A,) int64 the atoms displaced, in rising order. Default all.
+        operations : tuple, optional
+            A group of operations x → R x + t of the crystal that take ``q``
+            to itself or to its opposite, each to within a reciprocal lattice
+            vector, the mesh to itself, and each atom displaced to itself:
+            the rotations (S, 3, 3) int64 and translations (S, 3) float64 on
+            fractional coordinates, and (S,) bool whether each takes ``q`` to
+            its opposite and is joined with time reversal. The bands are
+            then those of the irreducible wave vectors of the mesh under
+            them. Default none.
+        memory : float64, optional
+            Bytes that the changes of the bands of the perturbations solved
+            together may take on the GPU; more perturbations go one batch
+            after another, with operations whole atoms. Default 2e9.
+
+        Returns
+        -------
+        numpy.ndarray
+            (3 N, 3 N) complex128 the second derivatives of the energy of a
+            cell by conj(u_Ia) and u_Jb in eV/Å², rows and columns 3 I + a,
+            atom J of the cell at the lattice vector R moving by u_Jb
+            exp(iq·R). Without ``atoms`` and ``operations`` made Hermitian;
+            else the rows of the atoms displaced, zero elsewhere, with
+            operations their sums over the irreducible wave vectors, which
+            the operations carried through them and averaged make whole
+            (``mdapy.properties._dynamical.complete``).
+
+        Raises
+        ------
+        InvalidParameter
+            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
+            dipole correction or several processes.
+        CalculationFailed
+            If a band or the response does not converge.
+        """
+        from mdapy.calculators._dft import scf
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        if ground["spins"] != 1:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+            )
+        _dft = loader.module()
+        q = np.asarray(q, dtype=float).reshape(3)
+        mesh, weights = _dft.monkhorst_pack(
+            [int(c) for c in counts], [0.0, 0.0, 0.0], False
+        )
+        mesh, weights = np.asarray(mesh, dtype=float), np.asarray(weights, dtype=float)
+        if operations is not None:
+            # the irreducible wave vectors: k and R^-T k one, -R^-T k with time reversal
+            turns = np.asarray(operations[0], dtype=np.int64)
+            signs = np.where(np.asarray(operations[2], dtype=bool), -1, 1)
+            mesh, weights = symmetries.irreducible(
+                mesh, turns * signs[:, None, None], reversal=False
+            )
+        if q.any():  # the bands of each k + q after those of the mesh
+            mesh = np.concatenate([mesh, mesh + q])
+            weights = np.concatenate([weights, np.zeros(len(weights))])
+        moved = len(ground["kinds"]) if atoms is None else len(atoms)
+        occupied = math.ceil(
+            sum(ground["pseudos"][k].valence for k in ground["kinds"]) / 2
+        )
+        # the bands that may hold electrons, converged, and a few above them
+        # solved loosely, which converge last; of an insulator the full bands
+        # alone: the response takes no empty one
+        needed = (
+            occupied if self.smearing == "fixed" else max(ground["bands"], occupied + 4)
+        )
+        # the perturbations solved together: their bare terms and the changes
+        # of the bands, at every k-point
+        volume = abs(np.linalg.det(ground["cell"]))
+        waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
+        each = 32.0 * waves * needed * len(weights)
+        batch = max(1, min(3 * moved, int(memory // each)))
+        if batch >= 3 or operations is not None:
+            batch = max(3, batch - batch % 3)
+        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch}
+        if atoms is not None:
+            phonon["atoms"] = [int(a) for a in atoms]
+        if operations is not None:
+            phonon["operations"] = operations
+        self.__select_device()
+        for _ in range(4):
+            try:
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"],
+                    ground["pseudos"], self.encut / HARTREE,
+                    density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                    kpoints=mesh, weights=weights, smearing=self.smearing,
+                    sigma=self.sigma / HARTREE, bands=needed + max(4, math.ceil(0.1 * needed)),
+                    grid=ground["grid"],
+                    smooth_grid=ground["smooth_grid"], max_iterations=1,
+                    davidson_iterations=300, seed=self.seed, functional=self.functional,
+                    stress=False, symmetry=False, gamma=False,
+                    start_density=ground["density"], first_tolerance=_PHONON_BANDS,
+                    first_held=needed, dipole=ground["dipole"], magmoms=ground["moments"],
+                    spin_orbit=ground["spin_orbit"], comm=self.comm,
+                    phonon=phonon,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
+            except RuntimeError as error:
+                if "more bands" not in str(error):
+                    raise
+                # the highest band holds electrons at some k + q
+                needed += max(4, needed // 5)
+                continue
+            break
+        else:
+            raise CalculationFailed(
+                f"{needed} bands still leave electrons in the highest one"
+            )
+        if int(r["unconverged"][0]) > 0:
+            raise CalculationFailed(
+                f"{int(r['unconverged'][0])} bands did not converge"
+            )
+        if not r["phonon_converged"]:
+            raise CalculationFailed(
+                "the response to the displacements did not converge "
+                f"(residual {r['phonon_residual']:.3g} hartree)"
+            )
+        matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
+        if atoms is not None or operations is not None:
+            return matrix
+        return 0.5 * (matrix + matrix.conj().T)
+
     def _bands(
         self,
         ground: dict[str, Any],
@@ -1786,6 +1997,7 @@ class DFT(Calculator):
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
                 start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                 first_held=count, state=state, dipole=ground["dipole"],
+                hubbard=ground.get("hubbard"),
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 failure = (
@@ -1807,3 +2019,98 @@ class DFT(Calculator):
             for array in shared:
                 array[...] = self.comm.allreduce(array)
         return e
+
+    def _force_theorem(
+        self, ground: dict[str, Any], directions: np.ndarray, counts: np.ndarray
+    ) -> list[dict[str, Any]]:
+        """The band energies of spinors with spin-orbit coupling in the
+        potential of a collinear self-consistent density, its magnetization
+        turned along each direction, as Quantum ESPRESSO's lforcet: the
+        charge n = up + down and the magnetization (up - down) u at every
+        point, one pass at that density.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, of a field of collinear spins.
+        directions : numpy.ndarray
+            (D, 3) float64 unit vectors, Cartesian.
+        counts : numpy.ndarray
+            (3,) int32 wave vectors along each reciprocal lattice vector, on a
+            mesh through Γ.
+
+        Returns
+        -------
+        list of dict
+            Of each direction ``band``, the sum of the occupations times the
+            eigenvalues, ``entropy``, the term of the smearing (-TS of
+            Fermi-Dirac), and ``fermi``, in eV, and ``kpoints`` (int32), those
+            the magnetic group left.
+
+        Raises
+        ------
+        InvalidParameter
+            For a field without collinear spin, without fully relativistic
+            pseudopotentials, with ultrasoft or PAW ones, DFT+U or HSE06, or
+            with settings spinors do not take.
+        CalculationFailed
+            If a band does not converge.
+        """
+        from mdapy.calculators._dft import scf
+
+        if ground["spins"] != 2:
+            raise InvalidParameter(
+                "the force theorem turns the magnetization of collinear spins: compute the field "
+                "with magmoms of numbers and without spin_orbit"
+            )
+        files = ground["files"]
+        if not any(pp.spin_orbit for pp in files):
+            raise InvalidParameter(
+                "the force theorem adds spin-orbit coupling, which needs fully relativistic "
+                "pseudopotentials"
+            )
+        if any(pp.ultrasoft for pp in files):
+            raise InvalidParameter(
+                "spin-orbit coupling takes norm-conserving pseudopotentials only, for now"
+            )
+        if ground.get("hubbard"):
+            raise InvalidParameter("spin-orbit coupling takes no DFT+U yet")
+        if (self.functional or scf.functional_of(ground["pseudos"])) == "hse":
+            raise InvalidParameter("the force theorem takes no HSE06 yet")
+        density = np.asarray(ground["density"], dtype=float)
+        charge, magnetization = density[0] + density[1], density[0] - density[1]
+        moments = np.asarray(ground["moments"], dtype=float)
+        self.__select_device()
+        out = []
+        for u in directions:
+            start = np.stack(
+                [
+                    charge,
+                    magnetization * u[0],
+                    magnetization * u[1],
+                    magnetization * u[2],
+                ]
+            )
+            try:
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"], files, self.encut / HARTREE,
+                    density_cutoff=ground["density_cutoff"], kgrid=tuple(int(c) for c in counts),
+                    smearing=self.smearing, sigma=self.sigma / HARTREE,
+                    bands=None if self.bands is None else 2 * self.bands,
+                    grid=ground["grid"], smooth_grid=ground["smooth_grid"], max_iterations=1,
+                    davidson_iterations=300, seed=self.seed, functional=self.functional,
+                    magmoms=np.outer(moments, u), spin_orbit=True, stress=False,
+                    symmetry=self.symmetry, start_density=start, first_tolerance=_BAND_TOLERANCE,
+                    dipole=ground["dipole"], comm=self.comm, precision="double", kernels=self.kernels,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
+            if int(r["unconverged"][0]) > 0:
+                raise CalculationFailed(
+                    f"{int(r['unconverged'][0])} bands did not converge along {u.tolist()}"
+                )
+            out.append({
+                "band": float(r["band"]) * HARTREE, "entropy": float(r["entropy"]) * HARTREE,
+                "fermi": float(r["fermi"]) * HARTREE, "kpoints": len(r["kpoints"]),
+            })  # fmt: skip
+        return out

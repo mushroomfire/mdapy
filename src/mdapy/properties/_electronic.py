@@ -15,18 +15,22 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
+from mdapy.analysis._symmetry import _symmetry
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.properties import _paths
+from mdapy.properties import _dynamical, _paths
 from mdapy.properties._phonons import (
+    Phonons,
     _kinds,
+    _masses,
     _mesh,
     _read_only,
     _repeat,
+    _symmetrized,
     _tetrahedra,
     _tetrahedron_density,
     primitive_cell,
@@ -323,6 +327,44 @@ class MeshError(Result):
 
     def __post_init__(self):
         _read_only(self.corrections, self.ranks, self.mesh, self.denser)
+
+
+@dataclass(frozen=True)
+class MagneticAnisotropy(Result):
+    """The energy of magnetic anisotropy by the force theorem: the band free
+    energy of spinors with spin-orbit coupling in the potential of a
+    collinear self-consistent field, its magnetization turned along each
+    direction.
+
+    Attributes
+    ----------
+    directions : numpy.ndarray
+        (D, 3) float64 unit vectors of the magnetization, Cartesian.
+    energies : numpy.ndarray
+        (D,) float64 the band free energy along each direction less that
+        along the first, eV per cell.
+    band_energies : numpy.ndarray
+        (D,) float64 the sum of the occupations times the eigenvalues along
+        each direction, eV per cell (Quantum ESPRESSO's eband).
+    fermi : numpy.ndarray
+        (D,) float64 the Fermi level along each direction in eV.
+    kpoints : numpy.ndarray
+        (D,) int32 the wave vectors solved along each direction, those of the
+        mesh that its magnetic group does not relate.
+    mesh : numpy.ndarray
+        (3,) int32 wave vectors along each reciprocal lattice vector.
+    """
+
+    directions: np.ndarray
+    energies: np.ndarray
+    band_energies: np.ndarray
+    fermi: np.ndarray
+    kpoints: np.ndarray
+    mesh: np.ndarray
+
+    def __post_init__(self):
+        _read_only(self.directions, self.energies, self.band_energies, self.fermi,
+                   self.kpoints, self.mesh)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -1060,6 +1102,113 @@ class ElectronicStructure:
             epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
         )
 
+    def phonons(
+        self,
+        supercell: int | ArrayLike,
+        *,
+        mesh: int | ArrayLike | None = None,
+        symmetry: bool | None = None,
+    ) -> Phonons:
+        """Harmonic phonons by density-functional perturbation theory: the
+        response of the bands of the self-consistent field to displacements
+        of the atoms at each wave vector that a supercell repeats, without
+        building the supercell.
+
+        Parameters
+        ----------
+        supercell : int32 or array_like
+            Repeats of the cell along its vectors, one count or (3,) int32:
+            the dynamical matrices are found at the wave vectors (i / n1,
+            j / n2, k / n3), and their Fourier sum gives the force constants
+            of this supercell, as displaced atoms in it would.
+        mesh : int32 or array_like, optional
+            Wave vectors of the electrons along each reciprocal lattice
+            vector, one count or (3,) int32, on a mesh through Γ. Default the
+            mesh of the self-consistent field.
+        symmetry : bool, optional
+            Use the symmetry of the crystal, found by spglib, and time
+            reversal: the dynamical matrices only at the wave vectors they do
+            not relate to others, each from the wave vectors of the electrons
+            and the atoms that the operations keeping it do not relate. True,
+            False, or by default whenever spglib is installed.
+
+        Returns
+        -------
+        Phonons
+            The force constants, made symmetric and summing to zero over the
+            atoms, which give frequencies, band structures, densities of
+            states and thermal properties. For a polar crystal add the
+            non-analytic correction with ``with_dielectric``.
+
+        Raises
+        ------
+        InvalidParameter
+            For a supercell or mesh that is not positive integers, a box
+            that is not periodic in every direction, an atom without a mass,
+            symmetry True without spglib, or with the settings the response
+            does not take yet (spin, spinors, ultrasoft or PAW
+            pseudopotentials, r2SCAN, HSE06, the dipole correction, several
+            processes).
+        CalculationFailed
+            If a band or the response does not converge.
+        """
+        fixed = self.__fixed
+        if self.spinors or self.spins != 1:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+            )
+        if not self.system.box.pbc.all():
+            raise InvalidParameter(
+                "phonons by perturbation theory need a box periodic in every direction"
+            )
+        repeats = _repeat(supercell, "supercell")
+        counts = (
+            np.asarray(fixed["mesh"], dtype=int)
+            if mesh is None
+            else _repeat(mesh, "mesh")
+        )
+        masses = _masses(self.system)
+        fractions = np.asarray(fixed["positions"], dtype=float)
+        operations = _symmetry(self.system, symmetry)
+        rotations, cartesian, atoms = (
+            (np.eye(3, dtype=int)[None], np.eye(3)[None], np.arange(len(fractions))[None])
+            if operations is None
+            else (operations.rotations, operations.cartesian, operations.atoms)
+        )  # fmt: skip
+        points = _dynamical.mesh_points(repeats)
+        known = {}
+        for index in _dynamical.irreducible(repeats, rotations):
+            q = points[index] - np.rint(points[index])
+            if operations is None:
+                known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+                continue
+            # the operations that keep q, and the grid of the density: the
+            # displacements of the atoms they do not relate, on the wave
+            # vectors of the electrons they do not
+            group, reversals = _dynamical.small_group(
+                q, counts, rotations, operations.translations, fixed["grid"]
+            )
+            known[int(index)] = [
+                (
+                    self.__calculator._dynamical(
+                        fixed, counts, q, atoms=moved,
+                        operations=(
+                            rotations[group[keeping]],
+                            operations.translations[group[keeping]],
+                            reversals[keeping],
+                        ),
+                    ),
+                    moved,
+                )
+                for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
+            ]  # fmt: skip
+        matrices = _dynamical.complete(
+            repeats, fractions, rotations, cartesian, atoms, known
+        )
+        matrix = np.diag(repeats)
+        constants = _dynamical.force_constants(repeats, matrices)
+        return Phonons(self.system, matrix, _symmetrized(constants, matrix), masses)
+
     def mesh_error(self, fold: int = 2) -> MeshError:
         """The error of the energy of the self-consistent field from its mesh
         of wave vectors: the band free energy at its potential on a mesh fold
@@ -1083,7 +1232,7 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
-            datasets of some species only, r2SCAN, HSE06 or the dipole
+            datasets of some species only, r2SCAN, HSE06, DFT+U or the dipole
             correction.
         """
         r = self.__calculator._mesh_error(self.__fixed, fold)
@@ -1095,6 +1244,70 @@ class ElectronicStructure:
             ranks=np.asarray(r["ranks"], dtype=np.int32),
             mesh=np.asarray(r["mesh"], dtype=np.int32),
             denser=np.asarray(r["denser"], dtype=np.int32),
+        )
+
+    def magnetic_anisotropy(
+        self, directions: ArrayLike, *, mesh: int | ArrayLike | None = None
+    ) -> MagneticAnisotropy:
+        """The energy of magnetic anisotropy by the force theorem, as Quantum
+        ESPRESSO's lforcet: the magnetization of the collinear self-consistent
+        field turned along each direction at every point, spin-orbit coupling
+        added through the fully relativistic pseudopotentials, and the band
+        free energy of the spinors of one pass at that density. Their
+        differences are those of the total energy to first order in the
+        change of the density.
+
+        Parameters
+        ----------
+        directions : array_like
+            (D, 3) float64 Cartesian directions of the magnetization, of any
+            length but zero, or (3,) one.
+        mesh : int32 or array_like, optional
+            Wave vectors along each reciprocal lattice vector, one count or
+            (3,) int32, on a mesh through Γ. Default that of the
+            self-consistent field; anisotropies of micro- to millielectronvolts
+            need dense ones.
+
+        Returns
+        -------
+        MagneticAnisotropy
+            The band free energy along each direction less that along the
+            first, the band energies, the Fermi levels, the wave vectors
+            solved and the mesh.
+
+        Raises
+        ------
+        InvalidParameter
+            For directions that are not (D, 3) or (3,), or of zero length, a
+            mesh that is not positive, a field without collinear spin, without
+            fully relativistic pseudopotentials, or with ultrasoft or PAW
+            ones, DFT+U or HSE06.
+        CalculationFailed
+            If a band does not converge.
+        """
+        axes = np.asarray(directions, dtype=float)
+        if axes.shape == (3,):
+            axes = axes[None]
+        if axes.ndim != 2 or axes.shape[1] != 3 or len(axes) == 0:
+            raise InvalidParameter("directions must be (D, 3) or (3,)")
+        lengths = np.linalg.norm(axes, axis=1)
+        if not (lengths > 0).all() or not np.isfinite(lengths).all():
+            raise InvalidParameter("every direction must be finite and not zero")
+        axes = axes / lengths[:, None]
+        counts = (
+            np.asarray(self.__fixed["mesh"], dtype=int)
+            if mesh is None
+            else _repeat(mesh, "mesh")
+        )
+        rows = self.__calculator._force_theorem(self.__fixed, axes, counts)
+        free = np.array([r["band"] + r["entropy"] for r in rows])
+        return MagneticAnisotropy(
+            directions=axes,
+            energies=free - free[0],
+            band_energies=np.array([r["band"] for r in rows]),
+            fermi=np.array([r["fermi"] for r in rows]),
+            kpoints=np.array([r["kpoints"] for r in rows], dtype=np.int32),
+            mesh=np.asarray(counts, dtype=np.int32),
         )
 
     def kinetic_energy_density(self) -> VolumetricField:
@@ -1714,7 +1927,7 @@ def electronic_structure(system: System, calculator: Calculator) -> ElectronicSt
     Raises
     ------
     InvalidParameter
-        For another calculator, a ``DFT`` with DFT+U or with a communicator
+        For another calculator, a ``DFT`` with a communicator
         of several processes, or a system it does not take.
     CalculationFailed
         If the self-consistent field does not converge.

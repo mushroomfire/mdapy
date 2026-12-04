@@ -13,6 +13,7 @@ of PseudoDojo are read from MDAPY_PSEUDO_DIR when it is set (test_upf.py reads
 public ones of each kind)."""
 
 import gc
+import itertools
 import math
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import numpy as np
 import pytest
 
 from mdapy.calculators._dft import radial
+from mdapy.calculators._dft.ewald import dynamical as ewald_dynamical
 from mdapy.calculators._dft.ewald import ewald
 from mdapy.calculators._dft.upf import read_upf
 from mdapy.errors import InvalidParameter
@@ -228,11 +230,12 @@ def gaussian_tables(ell):
     r^(l+1) exp(-r^2 / 2) and the augmentation charge r^2 Q^L(r) = r^(L+2)
     exp(-r^2) of a pair of projectors of l and L - l."""
     r = 0.01 * np.arange(1601)
-    orbital = type(
-        "O", (), {"angular": ell, "r_chi": r ** (ell + 1) * np.exp(-r * r / 2)}
-    )
+    orbital = type("O", (), {
+        "angular": ell, "occupation": 1.0, "r_chi": r ** (ell + 1) * np.exp(-r * r / 2),
+    })  # fmt: skip
     return type("P", (), {
         "r": r, "rab": np.full(1601, 0.01), "kkbeta": 1601, "orbitals": (orbital,),
+        "ultrasoft": False,
         "augmentation": {(0, 1, ell): r ** (ell + 2) * np.exp(-r * r),
                          (0, 0, 0): r**2 * np.exp(-r * r)},
     })  # fmt: skip
@@ -240,7 +243,8 @@ def gaussian_tables(ell):
 
 @pytest.mark.parametrize("ell", [0, 1, 2, 3, 4])
 def test_the_tables_of_orbitals_and_augmentation_charges(ell):
-    """(4 pi / sqrt(Omega)) sqrt(pi / 2) q^l exp(-q^2 / 2) of the orbital, and
+    """(4 pi / sqrt(Omega)) sqrt(pi / 2) q^l exp(-q^2 / 2) of the orbital over
+    the root of its norm Gamma(l + 3/2) / 2, and
     (4 pi / Omega) int r^(L+2) exp(-r^2) j_L(qr) dr = (4 pi / Omega) sqrt(pi)
     q^L exp(-q^2 / 4) / 2^(L+2) of the charge, every DQ to qmax and three
     steps more."""
@@ -250,6 +254,7 @@ def test_the_tables_of_orbitals_and_augmentation_charges(ell):
     q = radial.DQ * np.arange(orbitals.shape[1])
     assert orbitals.shape == (1, int(5.0 / radial.DQ) + 4)
     factor = 4 * math.pi / math.sqrt(volume) * math.sqrt(math.pi / 2)
+    factor /= math.sqrt(math.gamma(ell + 1.5) / 2)
     np.testing.assert_allclose(orbitals[0], factor * q**ell * np.exp(-q * q / 2), rtol=0, atol=1e-8)  # fmt: skip
     keys, tables = radial.augmentation_tables(pp, 5.0, volume)
     assert keys == sorted(pp.augmentation) and tables.shape == (2, orbitals.shape[1])
@@ -257,6 +262,51 @@ def test_the_tables_of_orbitals_and_augmentation_charges(ell):
         big = key[2]
         exact = 4 * math.pi / volume * math.sqrt(math.pi) * q**big * np.exp(-q * q / 4) / 2 ** (big + 2)  # fmt: skip
         np.testing.assert_allclose(table, exact, rtol=0, atol=1e-9)
+
+
+def test_the_norms_of_the_orbitals_as_quantum_espresso():
+    """The orbitals are divided by the root of <chi|S|chi> (the integral of
+    chi^2 over the whole mesh, with an overlap plus q_ij <beta_i|chi>
+    <beta_j|chi> of the projectors of its l up to kkbeta) where it is off one
+    by more than 1e-6, as pw.x on reading the file; within it, of a negative
+    occupation or without norm they stay, and the table carries the factor."""
+    r = 0.01 * np.arange(1601)
+    rab = np.full(1601, 0.01)
+
+    def orbital(ell, scale, occupation=1.0):
+        chi = r ** (ell + 1) * np.exp(-r * r / 2) / math.sqrt(math.gamma(ell + 1.5) / 2)
+        return type("O", (), {"angular": ell, "occupation": occupation, "r_chi": scale * chi})  # fmt: skip
+
+    def beta(ell):
+        b = r ** (ell + 1) * np.exp(-r * r)
+        b[801:] = 0.0
+        return type("B", (), {"angular": ell, "r_beta": b})
+
+    orbitals = (orbital(0, 1.0), orbital(1, 1.0 + 5e-7), orbital(2, 1.0 + 2e-6),
+                orbital(2, 0.8), orbital(1, 0.8, -1.0), orbital(0, 0.0))  # fmt: skip
+    plain = type(
+        "P", (), {"r": r, "rab": rab, "orbitals": orbitals, "ultrasoft": False}
+    )
+    np.testing.assert_allclose(
+        radial.orbital_scales(plain), [1, 1, 1 / (1 + 2e-6), 1.25, 1, 1], rtol=1e-9
+    )
+    # with an overlap: the projectors of l = 2 alone enter the norm of a d
+    q = np.array([[0.3, 0.1, 0.0], [0.1, -0.2, 0.0], [0.0, 0.0, 5.0]])
+    augmented = type("P", (), {
+        "r": r, "rab": rab, "orbitals": (orbital(2, 0.8),), "ultrasoft": True, "kkbeta": 801,
+        "projectors": (beta(2), beta(2), beta(1)), "q": q,
+    })  # fmt: skip
+    chi = orbitals[3].r_chi
+    w = radial.simpson(augmented.projectors[0].r_beta * chi, rab, 801)
+    norm = 0.64 + (0.3 + 2 * 0.1 - 0.2) * w * w
+    assert abs(math.sqrt(norm) - 1) > 1e-3 and abs(norm - 0.64) > 1e-3
+    np.testing.assert_allclose(radial.orbital_scales(augmented), [1 / math.sqrt(norm)], rtol=1e-9)  # fmt: skip
+    table = radial.orbital_table(augmented, 3.0, 200.0)
+    augmented.q = np.zeros((3, 3))
+    radial._forget(id(augmented))
+    np.testing.assert_allclose(
+        radial.orbital_table(augmented, 3.0, 200.0) * 0.8 / math.sqrt(norm), table, rtol=1e-12, atol=1e-15
+    )  # fmt: skip
 
 
 def test_the_transforms_of_densities():
@@ -521,4 +571,51 @@ def test_first_density_on_the_gpu(tmp_path):
     np.testing.assert_allclose(gpu_atom, atom, rtol=0, atol=1e-12 * np.abs(atom).max())
     np.testing.assert_allclose(
         gpu_moment, moment, rtol=0, atol=1e-12 * np.abs(atom).max()
+    )
+
+
+def test_ewald_dynamical_matrices():
+    """The dynamical matrices of the Ewald energy at the wave vectors of a
+    supercell: the Fourier sums of the force constants there, differences of
+    the forces on its atoms displaced one by one; Hermitian, that of -q the
+    conjugate, and at Gamma a translation costs nothing."""
+    cell = np.array([[5.0, 0.3, 0.1], [0.2, 5.5, -0.3], [0.4, 0.1, 6.0]])
+    fractions = np.array([[0.0, 0.0, 0.0], [0.3, 0.4, 0.55], [0.7, 0.2, 0.1]])
+    charges = np.array([4.0, 6.0, 1.0])
+    repeats = (2, 1, 2)
+    cells = np.array(list(itertools.product(*(range(r) for r in repeats))))
+    big = cell * np.array(repeats)[:, None]
+    positions = ((fractions[None] + cells[:, None, :]) @ cell).reshape(-1, 3)
+    every = np.tile(charges, len(cells))
+    n, h = len(charges), 1e-4
+    constants = np.zeros((n, 3, len(cells), n, 3))
+    for r in range(len(cells)):
+        for j in range(n):
+            for b in range(3):
+                sides = []
+                for sign in (1, -1):
+                    moved = positions.copy()
+                    moved[r * n + j, b] += sign * h
+                    sides.append(ewald(big, moved, every, forces=True)[1])
+                constants[:, :, r, j, b] = -((sides[0] - sides[1]) / (2 * h))[:n]
+    for q in itertools.product(*(np.arange(r) / r for r in repeats)):
+        q = np.array(q)
+        expected = np.einsum(
+            "iarjb,r->iajb", constants, np.exp(2j * np.pi * (cells @ q))
+        ).reshape(3 * n, 3 * n)
+        d = ewald_dynamical(cell, fractions @ cell, charges, q)
+        np.testing.assert_allclose(d, expected, atol=2e-8)
+        np.testing.assert_allclose(d, d.conj().T, atol=1e-12)
+        np.testing.assert_allclose(
+            ewald_dynamical(cell, fractions @ cell, charges, -q), d.conj(), atol=1e-12
+        )
+    at_gamma = ewald_dynamical(cell, fractions @ cell, charges, np.zeros(3))
+    sums = at_gamma.reshape(n, 3, n, 3).sum(axis=2)
+    np.testing.assert_allclose(sums, 0.0, atol=1e-10)
+    # a wave vector off any small supercell, against one a reciprocal vector away
+    q = np.array([0.31, -0.17, 0.43])
+    np.testing.assert_allclose(
+        ewald_dynamical(cell, fractions @ cell, charges, q + [1, 0, -2]),
+        ewald_dynamical(cell, fractions @ cell, charges, q),
+        atol=1e-10,
     )

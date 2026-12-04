@@ -166,8 +166,10 @@ def test_equivalent_k_points():
     pp = read_upf(espresso.pseudo(name))
     arguments = (cell, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], [0, 0], [pp], cutoff)
     settings = dict(smearing="fixed", functional="pbe_pw", symmetry=False)
+    # the density made symmetric, so that the field is the same at the
+    # equivalent k-points beyond the convergence of its run
     r = scf.run(*arguments, kgrid=(2, 2, 2), density_tolerance=1e-13,
-                energy_tolerance=1e-11, **settings)  # fmt: skip
+                energy_tolerance=1e-11, **{**settings, "symmetry": True})  # fmt: skip
     settings.update(grid=r["grid"])
     k = np.array([0.13, 0.27, -0.41])
     # time reversal; a reciprocal lattice vector; the threefold axis [111],

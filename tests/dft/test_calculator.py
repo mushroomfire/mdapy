@@ -225,6 +225,49 @@ def test_the_mixing_with_and_without_spin(folder, monkeypatch):
         calculator(folder, mixing=1.5)
 
 
+def test_a_field_that_ran_away(folder, monkeypatch):
+    """A field converged with spin to more absolute magnetization than
+    electrons fails, rather than giving that state."""
+    real = scf.run
+
+    def runaway(*args, **options):
+        r = real(*args, **options)
+        return {**r, "absolute_magnetization": 9.0}  # silicon: 8 electrons
+
+    monkeypatch.setattr(scf, "run", runaway)
+    dft = calculator(folder, magmoms={"Si": 1.0}, smearing="gaussian")
+    with pytest.raises(
+        CalculationFailed, match="absolute magnetization of 9.0 Bohr magnetons for 8"
+    ):
+        dft.compute(silicon())
+    # without spin the same number means nothing
+    calculator(folder).compute(silicon())
+
+
+def test_out_of_the_memory_of_the_gpu(folder, monkeypatch):
+    """A run whose bands do not fit the GPU says what they take and what
+    brings it down."""
+
+    def full(*args, **options):
+        raise MemoryError("std::bad_alloc")
+
+    monkeypatch.setattr(scf, "run", full)
+    for options, counts in (
+        ({}, "8 k-points x 1 spins x 8 bands"),
+        (
+            {"magmoms": {"Si": 1.0}, "bands": 10, "smearing": "gaussian"},
+            "8 k-points x 2 spins x 10 bands",
+        ),
+        (
+            {"magmoms": [[0.0, 0.0, 1.0]] * 2, "smearing": "gaussian"},
+            "8 k-points x 1 spins x 16 bands",
+        ),
+    ):
+        with pytest.raises(MemoryError, match="the GPU ran out of memory") as caught:
+            calculator(folder, **options).compute(silicon())
+        assert counts in str(caught.value) and "(comm)" in str(caught.value)
+
+
 def test_errors(folder, tmp_path):
     with pytest.raises(InvalidParameter, match="encut must be positive"):
         DFT(0.0, pseudopotentials=folder)

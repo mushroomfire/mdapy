@@ -217,6 +217,25 @@ public:
     // out += V psi of a potential V on the grid (n1 n2 n3 values on the
     // device), of count whole complex bands of one component
     void add_potential(const Complex* psi, Complex* out, int count, const double* potential);
+    // out = (k+G)_d psi of count whole complex bands of one component, d a
+    // Cartesian direction (1/bohr)
+    void times_wave_vector(const Complex* psi, Complex* out, int count, int d);
+    // Of a perturbation of wave vector q, this Hamiltonian at k+q and from
+    // at k on the same grid (from may be this one, q = 0), whole complex
+    // bands of one component: of each of the potentials V_p (periods, the
+    // grid) of the periodic parts of the perturbations, complex, on the
+    // device, out (plane waves of k+q, periods count), period after period,
+    // += F[V_p F^-1[psi]] of the count bands psi of k.
+    void add_potentials_from(Hamiltonian& from, const Complex* psi, int count, const Complex* potentials, int periods,
+                             Complex* out);
+    // dn_p (periods, the grid) += sum_b w_b conj(psi_b(r)) dpsi_pb(r) / Omega,
+    // psi the count bands of k (from) and dpsi (plane waves of k+q, periods
+    // count) their changes: the periodic part of the change of the density
+    // of each perturbation.
+    void add_transition_densities(Hamiltonian& from, const Complex* psi, const Complex* dpsi, int count, int periods,
+                                  const double* weights, Complex* dn);
+    // the block of projector columns of each atom, (first, width) in turn
+    const std::vector<int>& atom_blocks() const noexcept { return blocks_; }
     // S = 1 + sum |beta_a> q_ab <beta_b| on count bands; psi itself without
     // an overlap.
     void apply_overlap(const Complex* psi, Complex* spsi, int count);
@@ -267,6 +286,12 @@ public:
     void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
+    // DFT+U with an overlap: the projector columns (of every atom, in order)
+    // that hold Hubbard orbitals phi. Each k-point then holds S phi there, as
+    // Quantum ESPRESSO's atomic projectors, so that H, S and the occupations
+    // take them as they are, and the forces and the strain derivative add the
+    // change of S phi through the projectors of the other atoms.
+    void set_hubbard_columns(const std::vector<int>& columns, const std::vector<int>& atoms);
     // becsum (packed pairs a <= b of each atom, on the host) += sum_n w_n
     // Re conj(<beta_a|psi_n>) <beta_b|psi_n>, twice off the diagonal
     void add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum);
@@ -302,6 +327,11 @@ public:
     int projectors() const noexcept { return projectors_; }
     const DeviceArray<Complex>& beta() const noexcept { return beta_; }
     const DeviceArray<double>& kinetic() const noexcept { return kinetic_; }
+    // of the k-point, where each plane wave is in the box of the grid; the
+    // potential set; and the transforms of the grid
+    const DeviceArray<std::int64_t>& box() const noexcept { return box_; }
+    const DeviceArray<double>& potential() const noexcept { return potential_; }
+    Fft& fft() noexcept { return fft_; }
     // The pseudo-orbitals of every atom at the k-point, (plane waves,
     // atomic_functions()) on the device, as the projectors are built; of a
     // band group, the rows of this process, (part_rows(), atomic_functions()).
@@ -376,6 +406,21 @@ private:
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma
     bool has_overlap_ = false;
+    // DFT+U with an overlap: the columns of the Hubbard orbitals, the atom of
+    // each; at the k-point, the orbitals phi themselves (rows held, columns)
+    // and q <beta|phi> (projectors, columns), real at Gamma
+    std::vector<int> hubbard_columns_, hubbard_atoms_;
+    DeviceArray<int> hubbard_columns_device_;
+    DeviceArray<Complex> hubbard_phi_, hubbard_qc_;
+    DeviceArray<double> hubbard_qc_real_;
+    bool hubbard_overlap() const noexcept { return has_overlap_ && !hubbard_columns_.empty(); }
+    // phi of the k-point into hubbard_phi_ and S phi into its columns of beta_
+    void make_hubbard_overlap();
+    // the terms of the forces (atoms, 3) that the change of S phi adds, of the
+    // projections p and D p of the bands (real at Gamma); those of the strain
+    // derivative are in strain_derivative
+    void hubbard_forces(const Complex* psi, int count, const double* weights, const void* p, const void* dp,
+                        std::vector<double>& forces);
     bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes
@@ -406,6 +451,7 @@ private:
     DeviceArray<Complex> gradients_;
     DeviceArray<Complex> boxes_, projections_, scaled_;
     DeviceArray<Complex> dbeta_, dprojections_;  // of apply_velocity
+    DeviceArray<Complex> held_;  // the bands of k on the grid, of the perturbations of wave vector q
     // the tables of every species on the device, and where each starts
     DeviceArray<double> tables_, orbital_tables_;
     int atomic_ = 0;

@@ -115,7 +115,11 @@ def test_the_cubic_cell_of_silicon_unfolds_onto_its_primitive_cell():
                                       [("C", four[2]), ("D", four[3])]], points=2, bands=20)  # fmt: skip
     np.testing.assert_allclose(at.k, four)
     np.testing.assert_allclose(at.energies[0], at.energies[0][[0, 0, 0, 0]], atol=1e-6)
-    np.testing.assert_allclose(at.weights[0].sum(axis=0), 1.0, atol=1e-6)
+    # but the last degenerate set, which the 20 bands may cut: the bands of
+    # each wave vector span another part of it
+    e = at.energies[0, 0]
+    last = np.flatnonzero(np.concatenate([[True], np.diff(e) > 1e-5]))[-1]
+    np.testing.assert_allclose(at.weights[0].sum(axis=0)[:last], 1.0, atol=1e-6)
     # errors
     with pytest.raises(InvalidParameter, match="not a supercell"):
         supercell.unfold(build_crystal("diamond", 5.0, elements="Si"), "fcc")

@@ -1,0 +1,918 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "dft/core/check.h"
+#include "dft/core/profile.h"
+#include "dft/response/anderson.h"
+#include "dft/response/phonon.h"
+#include "dft/response/sternheimer.h"
+
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <stdexcept>
+
+namespace mdapy::dft {
+
+namespace {
+
+constexpr int kThreads = 256;
+constexpr double kPi = 3.14159265358979323846264338327950288;
+// plane waves times columns times projectors and bands of a k-point below
+// which its equations do not fill the GPU, and several k-points are solved
+// in one launch: measured on an RTX A2000, a wave vector of silicon (4e4) in
+// 0.37 s for 0.57 s and of 3C-SiC (2e5) in 0.57 s for 0.76 s, of wurtzite
+// silicon (1.3e6) in 1.6 s for 1.4 s and of wurtzite SiC (3e6) in 2.2 s for
+// 1.7 s, where the matrix products of one k-point are the faster
+constexpr std::size_t kSmallProblem = 500000;
+
+unsigned blocks(std::size_t work) { return static_cast<unsigned>((work + kThreads - 1) / kThreads); }
+
+__global__ void add_real_kernel(std::size_t n, const double* a, const double* b, double* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i < n) out[i] = a[i] + b[i];
+}
+
+// what the kernel of a displacement takes of the cell, the wave vector and
+// the atom
+struct Displaced {
+    double b[9];    // the reciprocal vectors, rows
+    double q[3];    // fractions of them
+    double tau[3];  // fractions of the cell vectors
+};
+
+// out(G) = -i (q+G)_d f(G) exp(-i (q+G).tau) on the sphere of Miller indices
+__global__ void displacement_kernel(std::size_t n, const int* miller, Displaced c, int d, const double* factors,
+                                    Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n) return;
+    double x = 0.0, phase = 0.0;
+    for (int j = 0; j < 3; ++j) {
+        const double m = c.q[j] + miller[3 * i + j];
+        x += m * c.b[3 * j + d];
+        phase += m * c.tau[j];
+    }
+    phase *= -2.0 * kPi;
+    const double f = x * factors[i];
+    // -i f (cos + i sin) = f sin - i f cos
+    out[i] = make_cuDoubleComplex(f * ::sin(phase), -f * ::cos(phase));
+}
+
+// y += s x
+__global__ void axpy_complex(std::size_t n, Complex s, const Complex* x, Complex* y) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n) return;
+    y[i] = make_cuDoubleComplex(y[i].x + s.x * x[i].x - s.y * x[i].y, y[i].y + s.x * x[i].y + s.y * x[i].x);
+}
+
+// x_j = c_j x_j of count columns of n
+__global__ void scale_columns(std::size_t n, int count, const double* c, Complex* x) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * static_cast<std::size_t>(count)) return;
+    const double s = c[i / n];
+    x[i] = make_cuDoubleComplex(s * x[i].x, s * x[i].y);
+}
+
+// what the kernel of the operations takes of the wave vector
+struct Wave {
+    double q[3];  // fractions of the reciprocal vectors
+};
+
+// The changes of the density of the displacements of some atoms made whole
+// by the operations (PhononSymmetry), on the components kept: in and out are
+// (fields, points) spectra in the boxes of the grid, three fields an atom
+// (components 3), or one function that the operations keep (components 1,
+// one atom). Of the kept component g and the atom t,
+//   out^(t a)(g) = scale sum_S phase_S,t exp(-2 pi i (m_g + q).w_S) sum_b
+//                  C_S,ab in^(s b)(maps_S(g)), s = sources(S, t),
+// conjugated with time reversal; turns holds C (9), w (3) and the reversal.
+__global__ void symmetrize_kernel(std::size_t n, int atoms, int operations, int components, std::size_t points,
+                                  const std::int64_t* targets, const int* miller, const std::int64_t* maps,
+                                  const double* turns, const int* sources, const double* phases, Wave wave,
+                                  double scale, const Complex* in, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * static_cast<std::size_t>(atoms)) return;
+    const std::size_t g = i % n, t = i / n;
+    double re[3] = {0.0, 0.0, 0.0}, im[3] = {0.0, 0.0, 0.0};
+    for (int s = 0; s < operations; ++s) {
+        const std::int64_t from = maps[static_cast<std::size_t>(s) * n + g];
+        if (from < 0) continue;
+        const double* turn = turns + 13 * s;
+        double angle = 0.0;
+        for (int j = 0; j < 3; ++j) angle += (miller[3 * g + j] + wave.q[j]) * turn[9 + j];
+        angle *= -2.0 * kPi;
+        double pr = ::cos(angle), pi = ::sin(angle);
+        std::size_t source = 0;
+        if (components == 3) {
+            const std::size_t at = (static_cast<std::size_t>(s) * atoms + t);
+            source = static_cast<std::size_t>(sources[at]);
+            const double ar = phases[2 * at], ai = phases[2 * at + 1];
+            const double xr = pr * ar - pi * ai, xi = pr * ai + pi * ar;
+            pr = xr;
+            pi = xi;
+        }
+        const double sign = turn[12] != 0.0 ? -1.0 : 1.0;
+        double fr[3], fi[3];
+        for (int b = 0; b < components; ++b) {
+            const Complex f = in[(components * source + b) * points + static_cast<std::size_t>(from)];
+            fr[b] = f.x;
+            fi[b] = sign * f.y;
+        }
+        for (int a = 0; a < components; ++a) {
+            double vr = fr[a], vi = fi[a];
+            if (components == 3) {
+                vr = turn[3 * a] * fr[0] + turn[3 * a + 1] * fr[1] + turn[3 * a + 2] * fr[2];
+                vi = turn[3 * a] * fi[0] + turn[3 * a + 1] * fi[1] + turn[3 * a + 2] * fi[2];
+            }
+            re[a] += pr * vr - pi * vi;
+            im[a] += pr * vi + pi * vr;
+        }
+    }
+    for (int a = 0; a < components; ++a)
+        out[(components * t + a) * points + static_cast<std::size_t>(targets[g])] =
+            make_cuDoubleComplex(scale * re[a], scale * im[a]);
+}
+
+void launched(const char* what) { check_cuda(cudaGetLastError(), what); }
+
+}  // namespace
+
+PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
+    if (!in.h || !in.hk || !in.pot || !in.psi) throw std::invalid_argument("the response to displacements needs its parts");
+    Hamiltonian& h = *in.h;
+    Potentials& pot = *in.pot;
+    if (pot.spins() != 1) throw std::invalid_argument("the response to displacements is without spin, for now");
+    const bool at_gamma = in.q[0] == 0.0 && in.q[1] == 0.0 && in.q[2] == 0.0;
+    Hamiltonian& hk = at_gamma ? h : *in.hk;
+    if (!at_gamma && in.hk == in.h) throw std::invalid_argument("a second Hamiltonian for the bands of k");
+    const std::size_t points = pot.points(), ng = pot.sphere().size(), atoms = in.atoms.size(), modes = 3 * atoms;
+    const std::size_t all = in.kpoints.size(), nk = at_gamma ? all : all / 2;
+    const std::size_t bands = static_cast<std::size_t>(in.bands);
+    // the perturbations solved: the displacements of the atoms asked for
+    std::vector<std::size_t> wanted;
+    if (in.solve.empty())
+        for (std::size_t p = 0; p < modes; ++p) wanted.push_back(p);
+    for (std::size_t i = 0; i < in.solve.size(); ++i) {
+        const int a = in.solve[i];
+        if (a < 0 || static_cast<std::size_t>(a) >= atoms || (i > 0 && a <= in.solve[i - 1]))
+            throw std::invalid_argument("the atoms displaced are atoms of the cell in rising order");
+        for (std::size_t d = 0; d < 3; ++d) wanted.push_back(3 * static_cast<std::size_t>(a) + d);
+    }
+    const std::size_t solved = wanted.size();
+    const PhononSymmetry& sym = in.symmetry;
+    const std::size_t ops = static_cast<std::size_t>(std::max(sym.operations, 0)), kept = sym.targets.size();
+    if (ops > 0 && (sym.miller.size() != 3 * kept || sym.maps.size() != ops * kept || sym.turns.size() != 13 * ops ||
+                    sym.sources.size() != ops * atoms || sym.phases.size() != 2 * ops * atoms))
+        throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
+    const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
+    if (nk == 0 || (!at_gamma && all != 2 * nk) || in.weights.size() < nk || in.psi->size() != all ||
+        in.eigenvalues.size() != all * bands)
+        throw std::invalid_argument("the bands and eigenvalues of every k and k+q, and the weights of the k");
+    const std::size_t species = in.local_factors.size() / std::max<std::size_t>(ng, 1);
+    const bool has_core = !in.core_factors.empty();
+    if (in.local_factors.size() != species * ng || in.local_q.size() != species * ng ||
+        (has_core && (in.core_factors.size() != species * ng || in.core_q.size() != species * ng)))
+        throw std::invalid_argument("the form factors of each species at |G| and at |q+G|");
+    auto partner = [&](std::size_t k) { return at_gamma ? k : nk + k; };
+    const double volume = pot.volume();
+    const Vec3 q = in.lattice.cartesian(in.q, Int3{0, 0, 0});
+    Blas blas(h.kernels());
+    PhononResult result;
+    MDAPY_SPANS(stages);
+    MDAPY_SPAN_NEXT(stages, "phonon_setup");
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+
+    // the potential of the bands, and the state of the kernel of exchange and
+    // correlation at the density
+    DeviceArray<double> hxc(points), veff(points);
+    pot.compute(in.density, hxc.data());
+    add_real_kernel<<<blocks(points), kThreads>>>(points, in.local, hxc.data(), veff.data());
+    launched("the effective potential");
+    h.set_potential(veff.data());
+
+    // the bands that hold electrons at each k-point, their occupations f and
+    // the smeared delta at the Fermi level over sigma
+    const bool smeared = in.smearing != Smearing::Fixed && in.sigma > 0.0;
+    std::vector<int> held(all, 0);
+    double low = in.eigenvalues[0], high = low;
+    for (double e : in.eigenvalues) low = std::min(low, e);
+    if (smeared) {
+        // as Quantum ESPRESSO's setup_nbnd_occ: the bands below the level
+        // where the smeared occupation falls under 7e-5
+        const double small = 6.9626525973374e-5;
+        double reach = std::sqrt(-std::log(std::sqrt(kPi) * small));
+        if (in.smearing == Smearing::FermiDirac) {
+            const double fac = 1.0 / std::sqrt(small);
+            reach = 2.0 * std::log(0.5 * (fac + std::sqrt(fac * fac - 4.0)));
+        }
+        high = in.fermi + reach * in.sigma;
+        for (std::size_t k = 0; k < all; ++k) {
+            for (std::size_t b = 0; b < bands; ++b)
+                if (in.eigenvalues[k * bands + b] < high) held[k] = static_cast<int>(b) + 1;
+            if (held[k] == in.bands || held[k] > tight)
+                throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
+        }
+    } else {
+        if (in.occupations.size() != all * bands) throw std::invalid_argument("the occupations of every k-point");
+        int full = 0;
+        for (std::size_t b = 0; b < bands; ++b)
+            if (in.occupations[b] > 0.5) ++full;
+        if (full == 0) throw std::invalid_argument("the response to displacements needs full bands");
+        if (full > tight) throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
+        for (std::size_t k = 0; k < all; ++k) {
+            // the weights of the k + q are zero: their occupations those of the bands in order
+            for (std::size_t b = 0; b < bands && k < nk; ++b)
+                if (std::abs(in.occupations[k * bands + b] - (static_cast<int>(b) < full ? 1.0 : 0.0)) > 1e-8)
+                    throw std::invalid_argument(
+                        "fixed occupations with every band full or empty at every k-point, or a smearing");
+            held[k] = full;
+            high = std::max(high, in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)]);
+        }
+        // the equations of the bands of k at k + q need the empty bands there
+        // above the full ones of k
+        if (static_cast<std::size_t>(full) < bands)
+            for (std::size_t k = 0; k < nk; ++k)
+                if (in.eigenvalues[partner(k) * bands + static_cast<std::size_t>(full)] <=
+                    in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)])
+                    throw std::invalid_argument("fixed occupations need the empty bands of k + q above the full "
+                                                "bands of k: a metal takes a smearing");
+    }
+    auto occupation = [&](std::size_t k, std::size_t b) {
+        if (!smeared) return static_cast<int>(b) < held[k] ? 1.0 : 0.0;
+        return smeared_occupation(in.smearing, (in.eigenvalues[k * bands + b] - in.fermi) / in.sigma);
+    };
+    auto delta = [&](std::size_t k, std::size_t b) {
+        if (!smeared) return 0.0;
+        return smeared_delta(in.smearing, (in.eigenvalues[k * bands + b] - in.fermi) / in.sigma) / in.sigma;
+    };
+    // alpha above the width of the bands that hold electrons, as Quantum ESPRESSO's alpha_pv
+    const double alpha = std::max(smeared ? high - low : 2.0 * (high - low), 0.005);
+
+    // the perturbations of V_loc and of the core charge on the grid, the
+    // periodic parts
+    const Sphere& sphere = pot.sphere();
+    DeviceArray<int> miller_d;
+    DeviceArray<std::int64_t> box_d;
+    {
+        std::vector<int> miller(3 * ng);
+        for (std::size_t g = 0; g < ng; ++g)
+            for (int j = 0; j < 3; ++j) miller[3 * g + static_cast<std::size_t>(j)] = sphere.miller[g][static_cast<std::size_t>(j)];
+        miller_d.upload(miller.data(), miller.size());
+        box_d.upload(sphere.box.data(), ng);
+    }
+    DeviceArray<Complex> sphere_work(ng), box_work(points);
+    auto displacements = [&](const std::vector<double>& factors, DeviceArray<Complex>& out) {
+        DeviceArray<double> factors_d;
+        factors_d.upload(factors.data(), factors.size());
+        out.resize(modes * points);
+        for (std::size_t i = 0; i < atoms; ++i) {
+            Displaced c{};
+            for (int a = 0; a < 3; ++a) {
+                for (int j = 0; j < 3; ++j) c.b[3 * a + j] = in.lattice.b[static_cast<std::size_t>(a)][static_cast<std::size_t>(j)];
+                c.q[a] = in.q[static_cast<std::size_t>(a)];
+                c.tau[a] = in.atoms[i].position[static_cast<std::size_t>(a)];
+            }
+            const double* f = factors_d.data() + static_cast<std::size_t>(in.atoms[i].species) * ng;
+            for (int d = 0; d < 3; ++d) {
+                displacement_kernel<<<blocks(ng), kThreads>>>(ng, miller_d.data(), c, d, f, sphere_work.data());
+                launched("the perturbation of a displacement");
+                Complex* to = out.data() + (3 * i + static_cast<std::size_t>(d)) * points;
+                scatter(sphere_work.data(), ng, box_d.data(), nullptr, 1, to, points);
+                pot.fft().to_real(to, 1);
+            }
+        }
+    };
+    DeviceArray<Complex> dvloc, dcore;
+    displacements(in.local_q, dvloc);
+    if (has_core) displacements(in.core_q, dcore);
+
+    // the operations on the changes of the density
+    DeviceArray<std::int64_t> targets_d, maps_d;
+    DeviceArray<int> kept_miller_d, sources_d;
+    DeviceArray<double> turns_d, phases_d;
+    DeviceArray<Complex> whole;
+    if (ops > 0) {
+        targets_d.upload(sym.targets.data(), kept);
+        maps_d.upload(sym.maps.data(), sym.maps.size());
+        kept_miller_d.upload(sym.miller.data(), sym.miller.size());
+        turns_d.upload(sym.turns.data(), sym.turns.size());
+    }
+    Wave wave{};
+    for (std::size_t j = 0; j < 3; ++j) wave.q[j] = in.q[j];
+    // fields (count, points) on the grid made whole in place: of count / 3
+    // atoms whose sources and phases are set, or one function (count 1)
+    auto symmetrize = [&](Complex* fields, std::size_t count) {
+        MDAPY_SPAN("phonon_symmetrize");
+        const int components = count == 1 ? 1 : 3;
+        const int held_atoms = static_cast<int>(count / static_cast<std::size_t>(components));
+        pot.fft().to_reciprocal(fields, static_cast<int>(count));
+        whole.reserve(count * points);
+        check_cuda(cudaMemset(whole.data(), 0, count * points * sizeof(Complex)), "cudaMemset");
+        symmetrize_kernel<<<blocks(kept * static_cast<std::size_t>(held_atoms)), kThreads>>>(
+            kept, held_atoms, static_cast<int>(ops), components, points, targets_d.data(), kept_miller_d.data(),
+            maps_d.data(), turns_d.data(), sources_d.data(), phases_d.data(), wave,
+            1.0 / (static_cast<double>(ops) * static_cast<double>(points)), fields, whole.data());
+        launched("the operations on the changes of the density");
+        check_cuda(cudaMemcpy(fields, whole.data(), count * points * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                   "cudaMemcpy");
+        pot.fft().to_real(fields, static_cast<int>(count));
+    };
+
+    // with a smearing at q = 0, the local density of states at the Fermi
+    // level and its integral, of both spins
+    const bool shift = smeared && at_gamma;
+    std::vector<double> ldos;
+    double dos = 0.0;
+    std::vector<double> wv;
+    if (shift) {
+        DeviceArray<double> ldos_d(points);
+        ldos_d.zero();
+        for (std::size_t k = 0; k < nk; ++k) {
+            h.set_k(in.kpoints[k]);
+            wv.assign(static_cast<std::size_t>(held[k]), 0.0);
+            for (std::size_t b = 0; b < wv.size(); ++b) {
+                wv[b] = 2.0 * in.weights[k] * delta(k, b);
+                dos += wv[b];
+            }
+            h.add_density((*in.psi)[k].data(), held[k], wv.data(), ldos_d.data());
+        }
+        ldos.resize(points);
+        ldos_d.download(ldos.data(), points);
+        if (ops > 0) {  // of the irreducible k-points: made whole
+            std::vector<Complex> field(points);
+            for (std::size_t i = 0; i < points; ++i) field[i] = make_cuDoubleComplex(ldos[i], 0.0);
+            DeviceArray<Complex> field_d;
+            field_d.upload(field.data(), points);
+            symmetrize(field_d.data(), 1);
+            field_d.download(field.data(), points);
+            for (std::size_t i = 0; i < points; ++i) ldos[i] = field[i].x;
+        }
+    }
+
+    // of the k-point set in hk and of k + q in h: out (plane waves of k+q,
+    // count held) = (dV_loc^p + dV_nl^p) psi of the count perturbations of
+    // list, whose changes of V_loc are potentials (count, points)
+    const int np = h.projectors();
+    DeviceArray<Complex> proj_d, scratch, shifted, masked_d;
+    std::vector<Complex> proj, masked;
+    std::vector<std::size_t> owners, slots;
+    auto bare = [&](std::size_t k, const std::size_t* list, std::size_t count, const Complex* potentials,
+                    Complex* out) {
+        MDAPY_SPAN("phonon_bare");
+        const int nv = held[k];
+        const std::size_t nq = h.plane_waves(), n = hk.plane_waves(), v = static_cast<std::size_t>(nv);
+        const Complex* psi = (*in.psi)[k].data();
+        check_cuda(cudaMemset(out, 0, nq * count * v * sizeof(Complex)), "cudaMemset");
+        h.add_potentials_from(hk, psi, nv, potentials, static_cast<int>(count), out);
+        if (np == 0) return;
+        // <beta|psi> and <beta|(k+G)_d psi> of the bands of k
+        const std::size_t rows = static_cast<std::size_t>(np), block = rows * v;
+        proj_d.reserve(4 * block);
+        scratch.reserve(std::max(n, nq) * v);
+        hk.project(psi, nv, proj_d.data());
+        for (int d = 0; d < 3; ++d) {
+            hk.times_wave_vector(psi, scratch.data(), nv, d);
+            hk.project(scratch.data(), nv, proj_d.data() + static_cast<std::size_t>(1 + d) * block);
+        }
+        proj.resize(4 * block);
+        proj_d.download(proj.data(), proj.size());
+        const std::vector<int>& of = h.atom_blocks();
+        // -i (k+q+G)_a beta D <beta|psi> of the projectors of each atom of the list
+        owners.clear();
+        slots.resize(count);
+        for (std::size_t p = 0; p < count; ++p) {
+            const std::size_t atom = list[p] / 3;
+            const auto found = std::find(owners.begin(), owners.end(), atom);
+            slots[p] = static_cast<std::size_t>(found - owners.begin());
+            if (found == owners.end()) owners.push_back(atom);
+        }
+        const std::size_t moved = owners.size();
+        masked.assign(rows * moved * v, zero);
+        for (std::size_t o = 0; o < moved; ++o) {
+            const std::size_t i = owners[o];
+            for (std::size_t b = 0; b < v; ++b)
+                for (int j = of[2 * i]; j < of[2 * i] + of[2 * i + 1]; ++j)
+                    masked[(o * v + b) * rows + static_cast<std::size_t>(j)] =
+                        proj[b * rows + static_cast<std::size_t>(j)];
+        }
+        masked_d.assign(masked.data(), masked.size());
+        shifted.reserve(nq * moved * v);
+        check_cuda(cudaMemset(shifted.data(), 0, nq * moved * v * sizeof(Complex)), "cudaMemset");
+        h.add_nonlocal(masked_d.data(), static_cast<int>(moved * v), shifted.data());
+        for (std::size_t p = 0; p < count; ++p) {
+            h.times_wave_vector(shifted.data() + slots[p] * v * nq, scratch.data(), nv, static_cast<int>(list[p] % 3));
+            axpy_complex<<<blocks(nq * v), kThreads>>>(nq * v, make_cuDoubleComplex(0.0, -1.0), scratch.data(),
+                                                       out + p * v * nq);
+            launched("the derivative of the projectors");
+        }
+        // beta D <d beta|psi>, <d beta|psi> = i <beta|(k+G)_a psi>
+        masked.assign(rows * count * v, zero);
+        for (std::size_t p = 0; p < count; ++p) {
+            const std::size_t i = list[p] / 3, a = list[p] % 3;
+            for (std::size_t b = 0; b < v; ++b)
+                for (int j = of[2 * i]; j < of[2 * i] + of[2 * i + 1]; ++j) {
+                    const Complex x = proj[(1 + a) * block + b * rows + static_cast<std::size_t>(j)];
+                    masked[(p * v + b) * rows + static_cast<std::size_t>(j)] = make_cuDoubleComplex(-x.y, x.x);
+                }
+        }
+        masked_d.assign(masked.data(), masked.size());
+        h.add_nonlocal(masked_d.data(), static_cast<int>(count * v), out);
+    };
+
+    // the kinetic energies of the bands of k, for the preconditioner
+    std::vector<std::vector<double>> kinetic(nk);
+    // and the plane waves of each k + q, the most of them and the most bands
+    // of a k + q that hold electrons
+    std::vector<std::size_t> waves(nk);
+    std::size_t most_waves = 0, heaviest = 0;
+    int most_held = 0;
+    for (std::size_t k = 0; k < nk; ++k) {
+        hk.set_k(in.kpoints[k]);
+        kinetic_energies(hk, (*in.psi)[k].data(), held[k], kinetic[k]);
+        h.set_k(in.kpoints[partner(k)]);
+        waves[k] = h.plane_waves();
+        most_waves = std::max(most_waves, waves[k]);
+        most_held = std::max(most_held, held[partner(k)]);
+        heaviest = std::max(heaviest, waves[k] * static_cast<std::size_t>(held[k]) *
+                                          static_cast<std::size_t>(h.projectors() + held[partner(k)]));
+    }
+
+    // The Hartree potential of an error of the bands grows as 4 pi / |q + G|^2:
+    // the share of the residual the bands are solved to falls with the
+    // square of the shortest q + G (bohr^-1; of the shortest G at q = 0, whose
+    // own component has no Hartree potential), or the mixing, which takes
+    // the potential of a step as exact, wanders at short wave vectors
+    double shortest = 1e300;
+    for (std::size_t i = 0; i < ng; ++i) {
+        const Vec3 g = in.lattice.cartesian(in.q, sphere.miller[i]);
+        const double g2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+        if (g2 > 1e-12) shortest = std::min(shortest, g2);
+    }
+    const double share = options.solver * std::min(1.0, shortest);
+
+    std::vector<Complex> matrix(modes * modes, zero);  // D(p, p')
+    const std::size_t batch =
+        options.batch > 0 ? std::min<std::size_t>(static_cast<std::size_t>(options.batch), solved) : solved;
+    if (ops > 0 && batch % 3 != 0) throw std::invalid_argument("with operations, whole atoms are solved together");
+    std::vector<std::size_t> every(modes);
+    for (std::size_t p = 0; p < modes; ++p) every[p] = p;
+    DeviceArray<Complex> dv_batch, dcore_batch;
+    std::vector<DeviceArray<Complex>> dvbare(nk), dpsi(nk);
+    DeviceArray<Complex> rhs, overlaps, product;
+    DeviceArray<double> factors_d;
+    std::vector<Complex> host;
+    std::vector<double> shifts, scales, factors;
+    result.converged = true;
+    for (std::size_t first = 0; first < solved; first += batch) {
+        const std::size_t count = std::min(batch, solved - first), field = count * points;
+        const int periods = static_cast<int>(count);
+        const std::size_t* list = wanted.data() + first;
+        MDAPY_SPAN_NEXT(stages, "phonon_first");
+        // the bare changes of V_loc and of the core charge of this batch
+        dv_batch.reserve(field);
+        if (has_core) dcore_batch.reserve(field);
+        for (std::size_t p = 0; p < count; ++p) {
+            check_cuda(cudaMemcpy(dv_batch.data() + p * points, dvloc.data() + list[p] * points,
+                                  points * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy");
+            if (has_core)
+                check_cuda(cudaMemcpy(dcore_batch.data() + p * points, dcore.data() + list[p] * points,
+                                      points * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy");
+        }
+        // the perturbations whose potentials are mixed as one vector: each
+        // alone, they are independent linear problems; with operations those
+        // of the atoms they take to one another, which the operations mix at
+        // every step, so that coefficients of their own would part them
+        std::vector<std::size_t> set_of(count);
+        for (std::size_t p = 0; p < count; ++p) set_of[p] = p;
+        if (ops > 0) {  // the atoms of the batch that each operation takes to each
+            const std::size_t together = count / 3;
+            std::vector<int> sources(ops * together);
+            std::vector<double> phases(2 * ops * together);
+            for (std::size_t s = 0; s < ops; ++s)
+                for (std::size_t t = 0; t < together; ++t) {
+                    const std::size_t atom = list[3 * t] / 3;
+                    const int from = sym.sources[s * atoms + atom];
+                    std::size_t at = together;
+                    for (std::size_t u = 0; u < together; ++u)
+                        if (static_cast<int>(list[3 * u] / 3) == from) at = u;
+                    if (at == together)
+                        throw std::invalid_argument("the operations take the atoms solved together to one another");
+                    sources[s * together + t] = static_cast<int>(at);
+                    phases[2 * (s * together + t)] = sym.phases[2 * (s * atoms + atom)];
+                    phases[2 * (s * together + t) + 1] = sym.phases[2 * (s * atoms + atom) + 1];
+                }
+            // the sets of atoms: the lowest atom each is taken to, until none changes
+            std::vector<std::size_t> lowest(together);
+            for (std::size_t t = 0; t < together; ++t) lowest[t] = t;
+            for (bool changed = true; changed;) {
+                changed = false;
+                for (std::size_t s = 0; s < ops; ++s)
+                    for (std::size_t t = 0; t < together; ++t) {
+                        const std::size_t u = static_cast<std::size_t>(sources[s * together + t]);
+                        const std::size_t least = std::min(lowest[t], lowest[u]);
+                        changed = changed || lowest[t] != least || lowest[u] != least;
+                        lowest[t] = lowest[u] = least;
+                    }
+            }
+            for (std::size_t p = 0; p < count; ++p) set_of[p] = 3 * lowest[p / 3];
+            sources_d.assign(sources.data(), sources.size());
+            phases_d.assign(phases.data(), phases.size());
+        }
+        for (std::size_t k = 0; k < nk; ++k) {
+            hk.set_k(in.kpoints[k]);
+            h.set_k(in.kpoints[partner(k)]);
+            const std::size_t size = h.plane_waves() * count * static_cast<std::size_t>(held[k]);
+            dvbare[k].resize(size);
+            bare(k, list, count, dv_batch.data(), dvbare[k].data());
+            dpsi[k].resize(size);
+            dpsi[k].zero();
+        }
+        // the potential of each perturbation, mixed with those of its set
+        std::vector<std::vector<double>> v_in(count, std::vector<double>(2 * points, 0.0));
+        std::vector<std::vector<double>> v_out(count, std::vector<double>(2 * points));
+        std::vector<double> joined_in, joined_out;
+        DeviceArray<Complex> dv(field), dn(field), dv_out(field);
+        std::vector<Complex> shifts_fermi(count, zero);
+        dv.zero();
+        std::vector<Anderson> mixers(count, Anderson(options.mixing, options.history));
+        // The k-points whose equations are solved in one launch: by default
+        // when the columns of the heaviest k-point (plane waves, columns,
+        // projectors and bands) do not fill the GPU, as many k-points as 256
+        // MB of the vectors of the conjugate gradients hold
+        struct Together {
+            std::size_t first = 0, last = 0;  // its k-points
+            std::unique_ptr<SternheimerBatch> solver;
+            DeviceArray<Complex> b, x;
+            std::vector<std::size_t> offsets;  // the first column of each
+        };
+        std::vector<Together> groups;
+        const bool grouped =
+            nk > 1 && (options.together > 1 || (options.together < 0 && heaviest * count <= kSmallProblem));
+        if (grouped) {
+            const std::size_t room = std::max<std::size_t>(1, (std::size_t{256} << 20) / (96 * most_waves));
+            for (std::size_t k = 0; k < nk;) {
+                Together group;
+                group.first = k;
+                std::size_t columns = 0;
+                const std::size_t limit = options.together > 1 ? static_cast<std::size_t>(options.together) : nk;
+                while (k < nk && (k == group.first || (k - group.first < limit &&
+                                                       columns + count * static_cast<std::size_t>(held[k]) <= room))) {
+                    group.offsets.push_back(columns);
+                    columns += count * static_cast<std::size_t>(held[k]);
+                    ++k;
+                }
+                group.last = k;
+                group.solver = std::make_unique<SternheimerBatch>(h, most_waves, static_cast<int>(k - group.first),
+                                                                   most_held);
+                for (std::size_t i = group.first; i < group.last; ++i) {
+                    h.set_k(in.kpoints[partner(i)]);
+                    const std::size_t v = static_cast<std::size_t>(held[i]);
+                    shifts.resize(count * v);
+                    scales.resize(count * v);
+                    for (std::size_t j = 0; j < count * v; ++j) {
+                        shifts[j] = -in.eigenvalues[i * bands + j % v];
+                        scales[j] = 1.35 * kinetic[i][j % v];
+                    }
+                    group.solver->add((*in.psi)[partner(i)].data(), held[partner(i)], shifts, scales);
+                }
+                group.b.resize(most_waves * columns);
+                group.x.resize(most_waves * columns);
+                group.x.zero();
+                groups.push_back(std::move(group));
+            }
+        }
+        std::vector<std::size_t> group_of(nk, 0);
+        for (std::size_t g = 0; g < groups.size(); ++g)
+            for (std::size_t k = groups[g].first; k < groups[g].last; ++k) group_of[k] = g;
+        MDAPY_SPAN_NEXT(stages, "phonon_steps");
+        double threshold = 1e-2, residual = 0.0;
+        bool converged = false;
+        int iteration = 1;
+        for (; iteration <= options.max_iterations; ++iteration) {
+            dn.zero();
+            // one k-point after the other (phase 0); or the right sides of
+            // all (1), their equations together, and their densities (2)
+            for (int phase = grouped ? 1 : 0; phase <= (grouped ? 2 : 0); ++phase) {
+                if (phase == 2) {
+                    MDAPY_SPAN("phonon_solve");
+                    for (Together& group : groups) {
+                        const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
+                        result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+                    }
+                }
+                for (std::size_t k = 0; k < nk; ++k) {
+                    MDAPY_SPANS(parts);
+                    MDAPY_SPAN_NEXT(parts, "phonon_set_k");
+                    const std::size_t kq = partner(k);
+                    hk.set_k(in.kpoints[k]);
+                    h.set_k(in.kpoints[kq]);
+                    const int nv = held[k], nvq = held[kq];
+                    const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv), columns = count * v,
+                                      size = nq * columns;
+                    const Complex* psi = (*in.psi)[k].data();
+                    const Complex* psi_q = (*in.psi)[kq].data();
+                    const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
+                    Together* group = grouped ? &groups[group_of[k]] : nullptr;
+                    const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
+                    if (phase != 2) {
+                        // (dV^p + dV_Hxc^p) psi
+                        MDAPY_SPAN_NEXT(parts, "phonon_rhs");
+                        rhs.reserve(size);
+                        check_cuda(cudaMemcpy(rhs.data(), dvbare[k].data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                                   "cudaMemcpy");
+                        if (iteration > 1) h.add_potentials_from(hk, psi, nv, dv.data(), periods, rhs.data());
+                        if (smeared) {
+                            // -(f_v - sum_m b_vm |psi_m><psi_m|) of every converged band m of k + q
+                            const int nb = tight;
+                            const std::size_t most = static_cast<std::size_t>(nb);
+                            overlaps.reserve(most * columns);
+                            blas.gemm(Op::C, Op::N, nb, cols, nn, one, psi_q, nn, rhs.data(), nn, zero, overlaps.data(), nb);
+                            host.resize(most * columns);
+                            overlaps.download(host.data(), host.size());
+                            factors.resize(columns);
+                            for (std::size_t b = 0; b < v; ++b) {
+                                const double e = in.eigenvalues[k * bands + b], f = occupation(k, b), d0 = delta(k, b);
+                                for (std::size_t m = 0; m < most; ++m) {
+                                    const double em = in.eigenvalues[kq * bands + m], fm = occupation(kq, m), de = em - e;
+                                    const double theta = 0.5 * std::erfc(-de / in.sigma);
+                                    double w = f * (1.0 - theta) + fm * theta;
+                                    if (static_cast<int>(m) < nvq)
+                                        w += std::abs(de) > 1e-5 ? alpha * theta * (fm - f) / de : -alpha * theta * d0;
+                                    for (std::size_t p = 0; p < count; ++p) {
+                                        Complex& x = host[(p * v + b) * most + m];
+                                        x = make_cuDoubleComplex(w * x.x, w * x.y);
+                                    }
+                                }
+                                for (std::size_t p = 0; p < count; ++p) factors[p * v + b] = -f;
+                            }
+                            overlaps.assign(host.data(), host.size());
+                            factors_d.assign(factors.data(), factors.size());
+                            scale_columns<<<blocks(size), kThreads>>>(nq, cols, factors_d.data(), rhs.data());
+                            launched("the occupations of the perturbed bands");
+                            blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
+                        } else {
+                            project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
+                            blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
+                        }
+                    }
+                    if (phase == 0) {
+                        MDAPY_SPAN_NEXT(parts, "phonon_solve");
+                        shifts.resize(columns);
+                        scales.resize(columns);
+                        for (std::size_t j = 0; j < columns; ++j) {
+                            shifts[j] = -in.eigenvalues[k * bands + j % v];
+                            scales[j] = 1.35 * kinetic[k][j % v];
+                        }
+                        const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
+                                                             dpsi[k].data(), cols, alpha, threshold, 2000);
+                        result.solver_iterations += stats.iterations;
+                    } else if (phase == 1) {
+                        pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
+                        continue;
+                    } else {
+                        unpad_columns(group->x.data() + place, most_waves, cols, dpsi[k].data(), nq);
+                    }
+                    MDAPY_SPAN_NEXT(parts, "phonon_density");
+                    wv.assign(v, 4.0 * in.weights[k]);
+                    h.add_transition_densities(hk, psi, dpsi[k].data(), nv, periods, wv.data(), dn.data());
+                }
+            }
+            if (ops > 0) symmetrize(dn.data(), count);
+            if (shift) {  // the shift of the Fermi level that keeps the electrons
+                host.resize(field);
+                dn.download(host.data(), field);
+                for (std::size_t p = 0; p < count; ++p) {
+                    Complex mean = zero;
+                    for (std::size_t i = 0; i < points; ++i) {
+                        mean.x += host[p * points + i].x;
+                        mean.y += host[p * points + i].y;
+                    }
+                    const double scale = std::abs(dos) > 1e-18 ? -volume / (static_cast<double>(points) * dos) : 0.0;
+                    const Complex s = make_cuDoubleComplex(scale * mean.x, scale * mean.y);
+                    shifts_fermi[p] = s;
+                    for (std::size_t i = 0; i < points; ++i) {
+                        host[p * points + i].x += s.x * ldos[i];
+                        host[p * points + i].y += s.y * ldos[i];
+                    }
+                }
+                dn.upload(host.data(), field);
+            }
+            {
+                MDAPY_SPAN("phonon_respond");
+                for (std::size_t p = 0; p < count; ++p)
+                    pot.respond_q(in.density, q, dn.data() + p * points,
+                                  has_core ? dcore_batch.data() + p * points : nullptr, dv_out.data() + p * points,
+                                  nullptr, true);
+            }
+            MDAPY_SPAN("phonon_mix");
+            // the largest residual of a perturbation, the root mean square
+            // of the change of its potential on the grid
+            residual = 0.0;
+            for (std::size_t p = 0; p < count; ++p) {
+                check_cuda(cudaMemcpy(v_out[p].data(), dv_out.data() + p * points, points * sizeof(Complex),
+                                      cudaMemcpyDeviceToHost),
+                           "cudaMemcpy from the GPU");
+                double squares = 0.0;
+                for (std::size_t i = 0; i < v_out[p].size(); ++i)
+                    squares += (v_out[p][i] - v_in[p][i]) * (v_out[p][i] - v_in[p][i]);
+                residual = std::max(residual, std::sqrt(squares / static_cast<double>(points)));
+            }
+            for (std::size_t first_of = 0; first_of < count; ++first_of) {
+                if (set_of[first_of] != first_of) continue;
+                joined_in.clear();
+                joined_out.clear();
+                for (std::size_t p = first_of; p < count; ++p)
+                    if (set_of[p] == first_of) {
+                        joined_in.insert(joined_in.end(), v_in[p].begin(), v_in[p].end());
+                        joined_out.insert(joined_out.end(), v_out[p].begin(), v_out[p].end());
+                    }
+                const std::vector<double> next = mixers[first_of].next(joined_in, joined_out);
+                std::size_t at = 0;
+                for (std::size_t p = first_of; p < count; ++p)
+                    if (set_of[p] == first_of) {
+                        std::copy(next.begin() + static_cast<std::ptrdiff_t>(at),
+                                  next.begin() + static_cast<std::ptrdiff_t>(at + 2 * points), v_in[p].begin());
+                        at += 2 * points;
+                        check_cuda(cudaMemcpy(dv.data() + p * points, v_in[p].data(), points * sizeof(Complex),
+                                              cudaMemcpyHostToDevice),
+                                   "cudaMemcpy to the GPU");
+                    }
+            }
+            if (first == 0) result.residuals.push_back(residual);
+            if (residual < options.tolerance) {
+                converged = true;
+                break;
+            }
+            // the bands to a share of the residual of the potential: an error
+            // of that norm in them changes the potential by about as much
+            threshold = std::max(std::min(1e-2, share * residual), 1e-13);
+        }
+        result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
+        result.residual = std::max(result.residual, residual);
+        result.converged = result.converged && converged;
+        MDAPY_SPAN_NEXT(stages, "phonon_rows");
+        // the core charge: int conj(K_xc[dn^p + dn_c^p]) dn_c^p'
+        if (has_core) {
+            for (std::size_t p = 0; p < count; ++p)
+                pot.respond_q(in.density, q, dn.data() + p * points, dcore_batch.data() + p * points,
+                              dv_out.data() + p * points, dv.data() + p * points, true);
+            product.reserve(count * modes);
+            blas.gemm(Op::C, Op::N, periods, static_cast<int>(modes), static_cast<int>(points), one, dv.data(),
+                      static_cast<int>(points), dcore.data(), static_cast<int>(points), zero, product.data(), periods);
+            host.resize(count * modes);
+            product.download(host.data(), host.size());
+            const double dvol = volume / static_cast<double>(points);
+            for (std::size_t p = 0; p < count; ++p)
+                for (std::size_t c = 0; c < modes; ++c) {
+                    matrix[list[p] * modes + c].x += dvol * host[c * count + p].x;
+                    matrix[list[p] * modes + c].y += dvol * host[c * count + p].y;
+                }
+        }
+        // the changes of the bands with the bare perturbations of every p'
+        for (std::size_t k = 0; k < nk; ++k) {
+            hk.set_k(in.kpoints[k]);
+            h.set_k(in.kpoints[partner(k)]);
+            const int nv = held[k];
+            const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv);
+            if (shift)  // the bands follow the Fermi level
+                for (std::size_t p = 0; p < count; ++p)
+                    for (std::size_t b = 0; b < v; ++b) {
+                        const double half = 0.5 * delta(k, b);
+                        axpy_complex<<<blocks(nq), kThreads>>>(
+                            nq, make_cuDoubleComplex(half * shifts_fermi[p].x, half * shifts_fermi[p].y),
+                            (*in.psi)[k].data() + b * nq, dpsi[k].data() + (p * v + b) * nq);
+                        launched("the shift of the Fermi level");
+                    }
+            rhs.reserve(nq * batch * v);
+            for (std::size_t other = 0; other < modes; other += batch) {
+                const std::size_t width = std::min(batch, modes - other);
+                bare(k, every.data() + other, width, dvloc.data() + other * points, rhs.data());
+                product.reserve(count * v * width * v);
+                blas.gemm(Op::C, Op::N, static_cast<int>(count * v), static_cast<int>(width * v), static_cast<int>(nq),
+                          one, dpsi[k].data(), static_cast<int>(nq), rhs.data(), static_cast<int>(nq), zero,
+                          product.data(), static_cast<int>(count * v));
+                host.resize(count * v * width * v);
+                product.download(host.data(), host.size());
+                for (std::size_t p = 0; p < count; ++p)
+                    for (std::size_t c = 0; c < width; ++c) {
+                        Complex sum = zero;
+                        for (std::size_t b = 0; b < v; ++b) {
+                            const Complex x = host[(c * v + b) * count * v + p * v + b];
+                            sum.x += x.x;
+                            sum.y += x.y;
+                        }
+                        matrix[list[p] * modes + other + c].x += 4.0 * in.weights[k] * sum.x;
+                        matrix[list[p] * modes + other + c].y += 4.0 * in.weights[k] * sum.y;
+                    }
+            }
+        }
+    }
+    dvbare.clear();
+    dpsi.clear();
+    MDAPY_SPAN_NEXT(stages, "phonon_second");
+
+    // the second derivatives of V_loc and of the core charge at the density
+    // and at V_xc, of each atom: -Omega sum_G G_a G_b Re[f_s(G) exp(-i G.tau)
+    // conj(x(G))]
+    {
+        DeviceArray<Complex> rho_g(ng), hxc_g(ng);
+        pot.to_sphere(in.density, rho_g.data(), 1);
+        pot.to_sphere(hxc.data(), hxc_g.data(), 1);
+        std::vector<Complex> rho(ng), vxc(ng);
+        rho_g.download(rho.data(), ng);
+        hxc_g.download(vxc.data(), ng);
+        std::vector<Vec3> g(ng);
+        for (std::size_t i = 0; i < ng; ++i) {
+            g[i] = in.lattice.cartesian(Vec3{0.0, 0.0, 0.0}, sphere.miller[i]);
+            const double g2 = g[i][0] * g[i][0] + g[i][1] * g[i][1] + g[i][2] * g[i][2];
+            if (g2 > 1e-12) {  // V_xc = V_Hxc - V_H
+                vxc[i].x -= 4.0 * kPi / g2 * rho[i].x;
+                vxc[i].y -= 4.0 * kPi / g2 * rho[i].y;
+            }
+        }
+        for (std::size_t a = 0; a < atoms; ++a) {
+            const std::size_t s = static_cast<std::size_t>(in.atoms[a].species);
+            double second[9] = {};
+            for (std::size_t i = 0; i < ng; ++i) {
+                double phase = 0.0;
+                for (std::size_t j = 0; j < 3; ++j) phase += sphere.miller[i][j] * in.atoms[a].position[j];
+                phase *= -2.0 * kPi;
+                const double c = std::cos(phase), sn = std::sin(phase);
+                // Re[exp(i phase) conj(x)] = cos Re x + sin Im x
+                double t = in.local_factors[s * ng + i] * (c * rho[i].x + sn * rho[i].y);
+                if (has_core) t += in.core_factors[s * ng + i] * (c * vxc[i].x + sn * vxc[i].y);
+                for (std::size_t x = 0; x < 3; ++x)
+                    for (std::size_t y = 0; y < 3; ++y) second[3 * x + y] -= volume * g[i][x] * g[i][y] * t;
+            }
+            for (std::size_t x = 0; x < 3; ++x)
+                for (std::size_t y = 0; y < 3; ++y) matrix[(3 * a + x) * modes + 3 * a + y].x += second[3 * x + y];
+        }
+    }
+    // the second derivatives of the projectors: of each atom, sum_k w_k 2 sum_v
+    // f_v 2 Re sum_jl D_jl [conj(<beta_j|K_a psi>) <beta_l|K_b psi> -
+    // conj(<beta_j|K_a K_b psi>) <beta_l|psi>], K = k + G
+    if (np > 0) {
+        const std::vector<int>& of = h.atom_blocks();
+        const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
+        const std::size_t rows = static_cast<std::size_t>(np);
+        DeviceArray<Complex> twice;
+        std::vector<Complex> dp;
+        for (std::size_t k = 0; k < nk; ++k) {
+            hk.set_k(in.kpoints[k]);
+            const int nv = held[k];
+            const std::size_t n = hk.plane_waves(), v = static_cast<std::size_t>(nv), block = rows * v;
+            const Complex* psi = (*in.psi)[k].data();
+            // <beta|psi>, <beta|K_d psi>, <beta|K_a K_b psi>, then D <beta|psi>, D <beta|K_d psi>
+            proj_d.reserve(14 * block);
+            scratch.reserve(n * v);
+            twice.reserve(n * v);
+            hk.project(psi, nv, proj_d.data());
+            for (int d = 0; d < 3; ++d) {
+                hk.times_wave_vector(psi, scratch.data(), nv, d);
+                hk.project(scratch.data(), nv, proj_d.data() + static_cast<std::size_t>(1 + d) * block);
+            }
+            for (int c = 0; c < 6; ++c) {
+                hk.times_wave_vector(psi, scratch.data(), nv, pairs[c][0]);
+                hk.times_wave_vector(scratch.data(), twice.data(), nv, pairs[c][1]);
+                hk.project(twice.data(), nv, proj_d.data() + static_cast<std::size_t>(4 + c) * block);
+            }
+            hk.apply_strengths(proj_d.data(), 4 * nv, proj_d.data() + 10 * block);
+            proj.resize(14 * block);
+            proj_d.download(proj.data(), proj.size());
+            const Complex* p0 = proj.data();
+            const Complex* d0 = proj.data() + 10 * block;
+            for (std::size_t a = 0; a < atoms; ++a)
+                for (int c = 0; c < 6; ++c) {
+                    const std::size_t x = static_cast<std::size_t>(pairs[c][0]), y = static_cast<std::size_t>(pairs[c][1]);
+                    double sum = 0.0;
+                    for (std::size_t b = 0; b < v; ++b) {
+                        const double w = 2.0 * in.weights[k] * occupation(k, b);
+                        for (int j = of[2 * a]; j < of[2 * a] + of[2 * a + 1]; ++j) {
+                            const std::size_t e = b * rows + static_cast<std::size_t>(j);
+                            const Complex px = p0[(1 + x) * block + e], dy = d0[(1 + y) * block + e],
+                                          pxy = p0[static_cast<std::size_t>(4 + c) * block + e], d = d0[e];
+                            sum += w * 2.0 * ((px.x * dy.x + px.y * dy.y) - (pxy.x * d.x + pxy.y * d.y));
+                        }
+                    }
+                    matrix[(3 * a + x) * modes + 3 * a + y].x += sum;
+                    if (x != y) matrix[(3 * a + y) * modes + 3 * a + x].x += sum;
+                }
+        }
+    }
+    // the rows of the atoms displaced
+    std::vector<char> rows_solved(modes, 0);
+    for (std::size_t p : wanted) rows_solved[p] = 1;
+    result.dynamical.assign(2 * modes * modes, 0.0);
+    for (std::size_t i = 0; i < modes * modes; ++i) {
+        if (!rows_solved[i / modes]) continue;
+        result.dynamical[2 * i] = matrix[i].x;
+        result.dynamical[2 * i + 1] = matrix[i].y;
+    }
+    return result;
+}
+
+}  // namespace mdapy::dft

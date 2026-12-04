@@ -97,6 +97,98 @@ def _run(
 
 
 @functools.lru_cache(maxsize=None)
+def _forcet_run(first: str, passes: tuple[str, ...], threads: int) -> tuple:
+    """pw.x of the input first, then of each of passes from its own copy of
+    the save folder of the first (outdir ./tmp1, ./tmp2, ...): lforcet writes
+    the turned density back into the folder, which the next direction would
+    turn again. Their outputs and the XML data file of the first."""
+    exe = shutil.which("pw.x")
+    if exe is None:
+        pytest.skip("no pw.x")
+    env = {**os.environ, "OMP_NUM_THREADS": str(threads)}
+    outs = []
+    with tempfile.TemporaryDirectory() as work:
+        for i, text in enumerate((first, *passes)):
+            if i:
+                shutil.copytree(Path(work, "tmp"), Path(work, f"tmp{i}"))
+                text = text.replace("outdir = './tmp'", f"outdir = './tmp{i}'")
+            Path(work, f"pw{i}.in").write_text(text)
+            outs.append(subprocess.run(
+                [exe, "-in", f"pw{i}.in"], cwd=work, capture_output=True, text=True, env=env,
+                check=True, timeout=1800,
+            ).stdout)  # fmt: skip
+            if not i:
+                xml = Path(work, "tmp", "x.save", "data-file-schema.xml").read_text()
+    if "convergence has been achieved" not in outs[0]:
+        raise RuntimeError("pw.x did not converge:\n" + outs[0][-3000:])
+    return tuple(outs), xml
+
+
+def force_theorem(cell, positions, symbol, file, cutoff, mesh, sigma, moment, directions,
+                  bands, grid, extra="", threads=8):  # fmt: skip
+    """pw.x's force theorem (lforcet) on atoms of one element: the collinear
+    field of a cell (rows, bohr) and fractional positions, the UPF file
+    (fully relativistic ones averaged by pw.x), a cutoff in hartree, a mesh
+    through Γ with QE's symmetry, Gaussian smearing of sigma (hartree), the
+    first moment of each atom (Bohr magnetons) and the FFT grid; then for each
+    direction (Cartesian) the magnetization of the field turned along it and
+    one pass of bands (spinors with spin-orbit coupling, every band
+    converged). The energy and Fermi level of the field, and of the
+    directions their band energies (QE's eband), Fermi levels, hartree, and
+    k-points. extra adds settings to the namelist &system."""
+    from mdapy.calculators._dft.upf import read_upf
+
+    head = [
+        "&control",
+        f"  prefix = 'x', outdir = './tmp', pseudo_dir = '{Path(file).parent}',",
+        "  calculation = 'scf'",
+        "/",
+        "&system",
+        f"  ibrav = 0, nat = {len(positions)}, ntyp = 1, ecutwfc = {cutoff / RY:.10f},",
+        f"  nr1 = {grid[0]}, nr2 = {grid[1]}, nr3 = {grid[2]},",
+        f"  occupations = 'smearing', smearing = 'gaussian', degauss = {sigma / RY:.12f},",
+        *([f"  {extra},"] if extra else []),
+    ]
+    tail = [
+        "ATOMIC_SPECIES",
+        f"  {symbol} 1.0 {Path(file).name}",
+        "CELL_PARAMETERS bohr",
+        *[" ".join(f"{x:.15f}" for x in row) for row in cell],
+        "ATOMIC_POSITIONS crystal",
+        *[f"  {symbol} " + " ".join(f"{x:.15f}" for x in p) for p in positions],
+        "K_POINTS automatic",
+        " ".join(str(int(n)) for n in mesh) + " 0 0 0",
+        "",
+    ]
+    start = moment / read_upf(file).valence
+    first = "\n".join([*head, f"  nspin = 2, starting_magnetization(1) = {start:.12f}", "/",
+                       "&electrons", "  conv_thr = 1e-13", "/", *tail])  # fmt: skip
+    passes = []
+    for u in np.asarray(directions, dtype=float):
+        u = u / np.linalg.norm(u)
+        theta, phi = np.degrees(np.arccos(u[2])), np.degrees(np.arctan2(u[1], u[0]))
+        passes.append("\n".join([
+            *head, "  noncolin = .true., lspinorb = .true., lforcet = .true.,",
+            f"  angle1(1) = {theta:.12f}, angle2(1) = {phi:.12f}, starting_magnetization(1) = {start:.12f},",
+            f"  nbnd = {int(bands)}", "/", "&electrons", "  conv_thr = 1e-13, diago_full_acc = .true.", "/", *tail,
+        ]).replace("calculation = 'scf'", "calculation = 'nscf'"))  # fmt: skip
+    outs, xml = _forcet_run(first, tuple(passes), threads)
+    found = [re.findall(r"eband, Ef \(eV\) =\s+(\S+)\s+(\S+)", out) for out in outs[1:]]
+    if not all(found):
+        raise RuntimeError(
+            "pw.x's force theorem:\n" + outs[1 + found.index([])][-3000:]
+        )
+    return {
+        "energy": float(re.findall(r"^!\s+total energy\s+=\s+(-?\d+\.\d+) Ry", outs[0], re.M)[-1]) * RY,
+        # of the XML: the output rounds it to 1e-4 eV
+        "fermi": float(re.search(r"<fermi_energy>\s*(\S+)\s*</fermi_energy>", xml)[1]),
+        "band": np.array([float(f[-1][0]) for f in found]) * EV,
+        "fermis": np.array([float(f[-1][1]) for f in found]) * EV,
+        "kpoints": [int(re.findall(r"number of k points=\s+(\d+)", out)[0]) for out in outs[1:]],
+    }  # fmt: skip
+
+
+@functools.lru_cache(maxsize=None)
 def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
     """pw.x of an input, then pp.x with each of inputs, which writes plot0,
     plot1, ... (filplot, ten digits): the output, the XML data file and the
@@ -148,10 +240,15 @@ def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
 
 
 @functools.lru_cache(maxsize=None)
-def _ph_run(text: str, threads: int, settings: str) -> tuple:
-    """pw.x of an input, then ph.x at Gamma with the settings of its namelist
+def _ph_run(
+    text: str, threads: int, settings: str, q: tuple = (0.0, 0.0, 0.0)
+) -> tuple:
+    """pw.x of an input, then ph.x at the wave vector q (Cartesian, in units
+    of 2 pi / alat; Gamma by default) with the settings of its namelist
     besides prefix, outdir and fildyn: the output and XML of pw.x, the output
-    of ph.x and the text of its tensors.xml."""
+    of ph.x, the text of its tensors.xml (empty without the response to a
+    field) and that of its file of the dynamical matrix (empty without
+    phonons)."""
     exe, post = shutil.which("pw.x"), shutil.which("ph.x")
     if exe is None or post is None:
         pytest.skip("no pw.x or ph.x")
@@ -165,12 +262,34 @@ def _ph_run(text: str, threads: int, settings: str) -> tuple:
         xml = Path(work, "tmp", "pwscf.save", "data-file-schema.xml").read_text()
         Path(work, "ph.in").write_text(
             f"phonons\n&inputph\n  prefix = 'pwscf', outdir = './tmp', fildyn = 'dyn', {settings}\n/\n"
-            "0.0 0.0 0.0\n"
+            + " ".join(f"{x:.15f}" for x in q)
+            + "\n"
         )
         response = subprocess.run([post, "-in", "ph.in"], cwd=work, capture_output=True,
                                   text=True, env=env, check=True, timeout=3600).stdout  # fmt: skip
-        tensors = Path(work, "tmp", "_ph0", "pwscf.phsave", "tensors.xml").read_text()
-        return out, xml, response, tensors
+        found = Path(work, "tmp", "_ph0", "pwscf.phsave", "tensors.xml")
+        tensors = found.read_text() if found.is_file() else ""
+        matrix = Path(work, "dyn").read_text() if Path(work, "dyn").is_file() else ""
+        return out, xml, response, tensors, matrix
+
+
+def dynamical(text: str, atoms: int) -> np.ndarray:
+    """The first dynamical matrix of ph.x's file fildyn, in Cartesian axes:
+    (3 atoms, 3 atoms) complex, rows and columns 3 I + a, the second
+    derivatives of the energy in hartree / bohr^2 (not divided by the
+    masses), before the acoustic sum rule."""
+    lines = text.split("Dynamical  Matrix in cartesian axes")[1].splitlines()
+    out = np.zeros((atoms, 3, atoms, 3), dtype=complex)
+    at = 0
+    for _ in range(atoms * atoms):
+        while len(lines[at].split()) != 2:
+            at += 1
+        i, j = (int(x) - 1 for x in lines[at].split())
+        for a in range(3):
+            v = [float(x) for x in lines[at + 1 + a].split()]
+            out[i, a, j, :] = np.array(v[0::2]) + 1j * np.array(v[1::2])
+        at += 4
+    return RY * out.reshape(3 * atoms, 3 * atoms)
 
 
 def tensors(text: str, atoms: int) -> dict:
@@ -228,7 +347,7 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
         dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False,
-        phonon=None):  # fmt: skip
+        phonon=None, phonon_q=None):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -258,7 +377,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     control adds settings to the namelist &control, extra to &system; libxc
     runs the pw.x of MDAPY_PW_LIBXC (a functional of libxc in extra). With
     phonon, the settings of ph.x's namelist run after the first at Gamma: its
-    tensors (``tensors``) as dielectric and born, and its output as ph."""
+    tensors (``tensors``) as dielectric and born, and its output as ph; with
+    phonon_q, a wave vector in fractions of the reciprocal vectors, ph.x runs
+    there, and its dynamical matrix (``dynamical``) is dynamical."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -338,14 +459,17 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
                 lines.append(f"U {label}-{orbital.lower()} {u / EV:.12f}")
     text = "\n".join(lines) + "\n"
     if phonon is not None:
-        out, xml, response, found = _ph_run(text, threads, phonon)
+        wave = (0.0, 0.0, 0.0)
+        if phonon_q is not None:
+            wave = tuple(float(x) for x in np.asarray(phonon_q, dtype=float) @ b * alat)
+        out, xml, response, found, matrix = _ph_run(text, threads, phonon, wave)
         result = parse(out, xml, len(cart))
-        got = tensors(found, len(symbols))
-        result["dielectric"], result["born"], result["ph"] = (
-            got["epsilon"],
-            got["born"],
-            response,
-        )
+        result["ph"] = response
+        if found:
+            got = tensors(found, len(symbols))
+            result["dielectric"], result["born"] = got["epsilon"], got["born"]
+        if matrix:
+            result["dynamical"] = dynamical(matrix, len(symbols))
         return result
     if projwfc is not None:
         out, xml, projected, files = _projwfc_run(text, threads, projwfc)

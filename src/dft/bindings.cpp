@@ -990,6 +990,48 @@ NB_MODULE(_dft, m) {
         nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("drho"),
         nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10);
 
+    // the change of V_H + V_xc by a change of wave vector q (fractions of the
+    // reciprocal vectors), exp(iq.r) times the periodic drho (n1, n2, n3)
+    // complex, of the density rho (n1, n2, n3) without spin, with the change
+    // dcore of the core charge or None: the whole change and that of exchange
+    // and correlation alone, Potentials::respond_q
+    m.def(
+        "potential_response_q",
+        [](Matrix a, double cutoff, const std::string& name, Grid3 rho, std::array<double, 3> q,
+           nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu> drho, nb::object core,
+           nb::object dcore, double threshold) {
+            const Int3 g{static_cast<int>(rho.shape(0)), static_cast<int>(rho.shape(1)),
+                         static_cast<int>(rho.shape(2))};
+            if (drho.size() != rho.size()) throw std::invalid_argument("drho is shaped as rho");
+            const mdapy::dft::Lattice lattice = lattice_of(a);
+            mdapy::dft::Potentials pot(lattice, g, cutoff, functional_of(name), 1, threshold, nullptr,
+                                       mdapy::dft::Kernels::Mdapy);
+            if (!core.is_none()) pot.set_core(nb::cast<Grid3>(core).data());
+            DeviceArray<double> r;
+            DeviceArray<Complex> d, c, out(rho.size()), xc(rho.size());
+            r.upload(rho.data(), rho.size());
+            d.upload(as_device(drho.data()), drho.size());
+            if (!dcore.is_none()) {
+                const auto given =
+                    nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu>>(dcore);
+                if (given.size() != rho.size()) throw std::invalid_argument("dcore is shaped as rho");
+                c.upload(as_device(given.data()), given.size());
+            }
+            pot.respond_q(r.data(), lattice.cartesian(q, Int3{0, 0, 0}), d.data(), dcore.is_none() ? nullptr : c.data(),
+                          out.data(), xc.data());
+            const std::initializer_list<std::size_t> dims = {static_cast<std::size_t>(g[0]),
+                                                             static_cast<std::size_t>(g[1]),
+                                                             static_cast<std::size_t>(g[2])};
+            std::complex<double>* host = nullptr;
+            auto whole = new_array<std::complex<double>>(dims, host);
+            out.download(reinterpret_cast<Complex*>(host), out.size());
+            auto part = new_array<std::complex<double>>(dims, host);
+            xc.download(reinterpret_cast<Complex*>(host), xc.size());
+            return nb::make_tuple(whole, part);
+        },
+        nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("q"), nb::arg("drho"),
+        nb::arg("core") = nb::none(), nb::arg("dcore") = nb::none(), nb::arg("threshold") = 1e-10);
+
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
     // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
@@ -1052,6 +1094,9 @@ NB_MODULE(_dft, m) {
         },
         nb::arg("eigenvalues"), nb::arg("weights"), nb::arg("electrons"), nb::arg("f_max") = 2.0,
         nb::arg("smearing") = "gaussian", nb::arg("sigma") = 0.0);
+    m.def("smeared_delta", [](const std::string& smearing, double u) {
+        return mdapy::dft::smeared_delta(mdapy::dft::smearing_of(smearing), u);
+    });
     m.def("smeared", [](const std::string& smearing, double u) {
         const auto s = mdapy::dft::smearing_of(smearing);
         return nb::make_tuple(mdapy::dft::smeared_occupation(s, u), mdapy::dft::smeared_entropy(s, u));
@@ -1081,7 +1126,8 @@ NB_MODULE(_dft, m) {
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
-           double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh) {
+           double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
+           nb::object phonon) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1373,6 +1419,55 @@ NB_MODULE(_dft, m) {
             opt.dielectric = dielectric;
             opt.magnetization = magnetization;
             opt.dielectric_tolerance = dielectric_tolerance;
+            if (!phonon.is_none()) {
+                // (q (3,), the form factors of V_loc at |q+G| (species, n), those
+                // of the core charge or None, the tolerance, the batch, the share
+                // of the residual the bands are solved to, the mixing and its history)
+                // then the atoms displaced (all when empty) and None or the
+                // operations (PhononSymmetry): where the kept components are in
+                // the box (n,) int64, their Miller indices (n, 3) int32, the
+                // maps (operations, n) int64, the turns (operations, 13), the
+                // sources (operations, atoms) int32 and the phases
+                // (operations, 2 atoms); last the k-points solved in one
+                // launch (PhononOptions::together)
+                const nb::tuple given = nb::cast<nb::tuple>(phonon);
+                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
+                opt.phonon = true;
+                opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
+                const auto local_q = nb::cast<Rows>(given[1]);
+                opt.phonon_local.assign(local_q.data(), local_q.data() + local_q.size());
+                if (!given[2].is_none()) {
+                    const auto core_q = nb::cast<Rows>(given[2]);
+                    opt.phonon_core.assign(core_q.data(), core_q.data() + core_q.size());
+                }
+                opt.phonon_tolerance = nb::cast<double>(given[3]);
+                opt.phonon_batch = nb::cast<int>(given[4]);
+                opt.phonon_solver = nb::cast<double>(given[5]);
+                opt.phonon_mixing = nb::cast<double>(given[6]);
+                opt.phonon_history = nb::cast<int>(given[7]);
+                opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
+                opt.phonon_together = nb::cast<int>(given[10]);
+                if (!given[9].is_none()) {
+                    using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+                    using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
+                    const nb::tuple parts = nb::cast<nb::tuple>(given[9]);
+                    if (parts.size() != 6) throw std::invalid_argument("the operations of phonon take six arrays");
+                    const auto targets = nb::cast<Long>(parts[0]);
+                    const auto indices = nb::cast<Ints>(parts[1]);
+                    const auto maps = nb::cast<Long>(parts[2]);
+                    const auto turns = nb::cast<Rows>(parts[3]);
+                    const auto sources = nb::cast<Ints>(parts[4]);
+                    const auto phases = nb::cast<Rows>(parts[5]);
+                    mdapy::dft::PhononSymmetry& sym = opt.phonon_symmetry;
+                    sym.operations = static_cast<int>(turns.shape(0));
+                    sym.targets.assign(targets.data(), targets.data() + targets.size());
+                    sym.miller.assign(indices.data(), indices.data() + indices.size());
+                    sym.maps.assign(maps.data(), maps.data() + maps.size());
+                    sym.turns.assign(turns.data(), turns.data() + turns.size());
+                    sym.sources.assign(sources.data(), sources.data() + sources.size());
+                    sym.phases.assign(phases.data(), phases.data() + phases.size());
+                }
+            }
             opt.adaptive_damping = adaptive_damping;
             opt.first_held = first_held;
             if (hold < 0.0 || hold_steps < 0) throw std::invalid_argument("hold and hold_steps must be 0 or more");
@@ -1483,6 +1578,15 @@ NB_MODULE(_dft, m) {
                 out["dielectric_residual"] = r.dielectric_residual;
                 out["dielectric_converged"] = r.dielectric_converged;
             }
+            if (!r.dynamical.empty()) {  // (3 N, 3 N, 2): the real and the imaginary parts
+                const std::size_t modes = 3 * in.atoms.size();
+                out["dynamical"] = array_of(r.dynamical, {modes, modes, std::size_t{2}});
+                out["phonon_iterations"] = r.phonon_iterations;
+                out["phonon_solver_iterations"] = r.phonon_solver_iterations;
+                out["phonon_residual"] = r.phonon_residual;
+                out["phonon_residuals"] = array_of(r.phonon_residuals, {r.phonon_residuals.size()});
+                out["phonon_converged"] = r.phonon_converged;
+            }
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});
@@ -1549,7 +1653,8 @@ NB_MODULE(_dft, m) {
         nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
         nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
-        nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none());
+        nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
+        nb::arg("phonon").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

@@ -190,6 +190,12 @@ revisited, *Dalton Trans.*, 2832 (2008).
 [doi:10.1103/PhysRev.77.669](https://doi.org/10.1103/PhysRev.77.669)
 { #cowley1950 }
 
+**Daalderop et al. (1990).** G. H. O. Daalderop, P. J. Kelly and M. F. H.
+Schuurmans, First-principles calculation of the magnetocrystalline anisotropy
+energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
+[doi:10.1103/PhysRevB.41.11919](https://doi.org/10.1103/PhysRevB.41.11919)
+{ #daalderop1990 }
+
 **Davidson (1975).** E. R. Davidson, The iterative calculation of a few of the
 lowest eigenvalues and corresponding eigenvectors of large real-symmetric
 matrices, *J. Comput. Phys.* **17**, 87 (1975).
@@ -201,6 +207,11 @@ derivation and application to impurities, surfaces, and other defects in
 metals, *Phys. Rev. B* **29**, 6443 (1984).
 [doi:10.1103/PhysRevB.29.6443](https://doi.org/10.1103/PhysRevB.29.6443)
 { #daw1984 }
+
+**de Gironcoli (1995).** S. de Gironcoli, Lattice dynamics of metals from
+density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
+[doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
+{ #degironcoli1995 }
 
 **Deringer and Csányi (2017).** V. L. Deringer and G. Csányi, Machine learning
 based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
@@ -963,6 +974,12 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 **Wallace (1972).** D. C. Wallace, *Thermodynamics of Crystals* (Wiley,
 New York, 1972).
 { #wallace1972 }
+
+**Weinert et al. (1985).** M. Weinert, R. E. Watson and J. W. Davenport,
+Total-energy differences and eigenvalue sums, *Phys. Rev. B* **32**, 2115
+(1985).
+[doi:10.1103/PhysRevB.32.2115](https://doi.org/10.1103/PhysRevB.32.2115)
+{ #weinert1985 }
 
 **White and Bird (1994).** J. A. White and D. M. Bird, Implementation of
 gradient-corrected exchange-correlation potentials in Car-Parrinello

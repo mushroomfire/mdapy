@@ -14,8 +14,10 @@
 #include <limits>
 #include <memory>
 #include <atomic>
+#include <condition_variable>
 #include <exception>
 #include <cstdlib>
+#include <mutex>
 #include <random>
 #include <thread>
 #include <unordered_map>
@@ -24,6 +26,7 @@
 #include "dft/core/device.h"
 #include "dft/core/profile.h"
 #include "dft/response/dielectric.h"
+#include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
 #include "dft/scf/potentials.h"
@@ -144,20 +147,127 @@ __global__ void random_bands_kernel(std::size_t rows, std::size_t n, std::size_t
     psi[i] = make_cuDoubleComplex(scale * re, gamma && g == 0 ? 0.0 : scale * im);
 }
 
+// A number uniform in [0, 1) from one draw of the engine: the value of
+// std::uniform_real_distribution<double>(0, 1) of libstdc++, bit for bit,
+// without the logarithms of long double that its generate_canonical takes at
+// each call where the compiler does not fold them. The clang of ROCm does not:
+// 80 to 100 ns a number instead of 4 on LUMI, 45 s of host time, the GPU idle,
+// for the first bands of Cr2O3 (10 atoms, 455 k-points) of the ACWF set.
+double uniform(std::mt19937_64& engine) {
+    const double u = static_cast<double>(engine()) * 0x1p-64;
+    return u < 1.0 ? u : std::nextafter(1.0, 0.0);
+}
+
+// Threads started once for a run, each running job(i) with its index i at
+// every call of run, which returns when all are done; job must not throw.
+// A thread keeps its default stream for the whole run: the runtime makes that
+// stream at the first use in a thread and destroys it when the thread ends,
+// and with HIP threads started anew at each step, twice a step, made and
+// destroyed streams side by side with the plans of rocFFT, which then crashed
+// now and then on LUMI.
+class Crew {
+public:
+    explicit Crew(std::size_t size) {
+        for (std::size_t i = 0; i < size; ++i) threads_.emplace_back([this, i] { serve(i); });
+    }
+    Crew(const Crew&) = delete;
+    Crew& operator=(const Crew&) = delete;
+    ~Crew() {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            stop_ = true;
+        }
+        wake_.notify_all();
+        for (auto& t : threads_) t.join();
+    }
+    void run(const std::function<void(std::size_t)>& job) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        job_ = &job;
+        busy_ = threads_.size();
+        ++round_;
+        wake_.notify_all();
+        done_.wait(lock, [this] { return busy_ == 0; });
+        job_ = nullptr;
+    }
+
+private:
+    void serve(std::size_t i) {
+        std::size_t seen = 0;
+        for (;;) {
+            const std::function<void(std::size_t)>* job = nullptr;
+            {
+                std::unique_lock<std::mutex> lock(mutex_);
+                wake_.wait(lock, [&] { return stop_ || round_ != seen; });
+                if (stop_) return;
+                seen = round_;
+                job = job_;
+            }
+            (*job)(i);
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (--busy_ == 0) done_.notify_one();
+        }
+    }
+    std::vector<std::thread> threads_;
+    std::mutex mutex_;
+    std::condition_variable wake_, done_;
+    const std::function<void(std::size_t)>* job_ = nullptr;
+    std::size_t busy_ = 0, round_ = 0;
+    bool stop_ = false;
+};
+
 // random bands decaying as 1 / (1 + |k+G|^2 / 2); real at Gamma, Im c_0 = 0
 std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands, unsigned long long seed,
                                   bool gamma) {
     std::mt19937_64 engine(seed);
-    std::uniform_real_distribution<double> uniform(-1.0, 1.0);
     std::vector<Complex> psi(kinetic.size() * static_cast<std::size_t>(bands));
     for (int b = 0; b < bands; ++b)
         for (std::size_t g = 0; g < kinetic.size(); ++g) {
             const double scale = 1.0 / (1.0 + kinetic[g]);
-            const double re = uniform(engine), im = uniform(engine);
+            // in [-1, 1), as uniform_real_distribution<double>(-1, 1)
+            const double re = uniform(engine) * 2.0 - 1.0, im = uniform(engine) * 2.0 - 1.0;
             psi[static_cast<std::size_t>(b) * kinetic.size() + g] =
                 make_cuDoubleComplex(scale * re, gamma && g == 0 ? 0.0 : scale * im);
         }
     return psi;
+}
+
+// each coefficient of c times 1 + 0.05 r e^{i a}, r and a / 2 pi uniform in
+// [0, 1), as Quantum ESPRESSO's 'atomic+random' starts its bands
+void randomize(std::vector<Complex>& c, unsigned long long seed) {
+    std::mt19937_64 engine(seed);
+    for (auto& x : c) {
+        const double r = 0.05 * uniform(engine), a = 6.28318530717958647692 * uniform(engine);
+        const double re = 1.0 + r * std::cos(a), im = r * std::sin(a);
+        x = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
+    }
+}
+
+// splitmix64's finalizer: a well mixed 64-bit number of x
+std::uint64_t mix(std::uint64_t x) {
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31);
+}
+
+// columns bands of the rows [first, first + rows) of the plane waves on the
+// device, (rows, columns): each coefficient times 1 + 0.05 r e^{i a} as
+// randomize, r and a / 2 pi of a hash of the seed, the column and the plane
+// wave, the same whatever rows a process of a band group holds; with the real
+// bands of Gamma the factor of the plane wave G = 0 real
+void jitter(Complex* bands, std::size_t rows, std::size_t first, int columns, unsigned long long seed, bool gamma) {
+    if (rows == 0 || columns <= 0) return;
+    std::vector<Complex> c(rows * static_cast<std::size_t>(columns));
+    check_cuda(cudaMemcpy(c.data(), bands, c.size() * sizeof(Complex), cudaMemcpyDeviceToHost), "cudaMemcpy");
+    for (int j = 0; j < columns; ++j)
+        for (std::size_t g = 0; g < rows; ++g) {
+            const std::uint64_t a = mix(seed ^ mix((static_cast<std::uint64_t>(j) << 40) + first + g));
+            const double r = 0.05 * static_cast<double>(a >> 11) * 0x1p-53;
+            const double angle = 6.28318530717958647692 * static_cast<double>(mix(a) >> 11) * 0x1p-53;
+            const double re = 1.0 + r * std::cos(angle), im = gamma && first + g == 0 ? 0.0 : r * std::sin(angle);
+            Complex& x = c[static_cast<std::size_t>(j) * rows + g];
+            x = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
+        }
+    check_cuda(cudaMemcpy(bands, c.data(), c.size() * sizeof(Complex), cudaMemcpyHostToDevice), "cudaMemcpy");
 }
 
 // (up, down) components on the sphere to (total, magnetization) and back
@@ -453,16 +563,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the bare D for each atom
     std::vector<SpeciesAugmentation> augmented = input.augmentation;
     augmented.resize(input.species.size());
-    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels);
-    const bool ultrasoft = aug.any();
     // DFT+U: the block of the pseudo-orbital of each Hubbard atom, where it
-    // starts among the projector functions of the atom, its l and U
+    // starts among the projector functions of the atom, its l and U; of an
+    // ultrasoft or PAW species its first function, so that the pairs of the
+    // projectors follow those of the orbital in becsum
     struct HubbardBlock {
         std::size_t atom;
         int first, l;
         double u;
     };
     std::vector<HubbardBlock> hubbard_blocks;
+    std::vector<int> hubbard_width(input.atoms.size(), 0);  // of each atom, the functions of its orbital first
     if (!input.hubbard_function.empty()) {
         if (input.hubbard_function.size() != input.species.size() || input.hubbard_u.size() != input.species.size())
             throw std::invalid_argument("a Hubbard function and U of every species");
@@ -472,20 +583,36 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (f < 0) continue;
             const auto& s = input.species[sp];
             if (f >= static_cast<int>(s.angular.size())) throw std::invalid_argument("the Hubbard function of a species");
-            if (augmented[sp].pairs() > 0)
-                throw std::invalid_argument("DFT+U takes norm-conserving pseudopotentials only, for now");
+            if (augmented[sp].pairs() > 0 && f != 0)
+                throw std::invalid_argument("the Hubbard orbital of an ultrasoft or PAW species is its first function");
             int first = 0;
             for (int q = 0; q < f; ++q) first += 2 * s.angular[static_cast<std::size_t>(q)] + 1;
-            hubbard_blocks.push_back({i, first, s.angular[static_cast<std::size_t>(f)], input.hubbard_u[sp]});
+            const int l = s.angular[static_cast<std::size_t>(f)];
+            hubbard_blocks.push_back({i, first, l, input.hubbard_u[sp]});
+            if (f == 0) hubbard_width[i] = 2 * l + 1;
         }
     }
+    // becsum holds the pairs of every atom, those of norm-conserving ones too,
+    // of an atom whose orbital comes first those of its projectors after the
+    // rows of the orbital: where those of the projectors of each atom start
+    std::vector<std::size_t> atom_starts;
+    std::size_t becsum_size = 0;
+    for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+        const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+        const int mh = hubbard_width[i];
+        atom_starts.push_back(becsum_size + static_cast<std::size_t>(mh * w - mh * (mh - 1) / 2));
+        becsum_size += static_cast<std::size_t>(w) * (w + 1) / 2;
+    }
+    Augmentation aug(input.lattice, pot.sphere(), input.atoms, augmented, input.kernels, atom_starts, becsum_size);
+    const bool ultrasoft = aug.any();
     const bool hubbard = !hubbard_blocks.empty();
     std::vector<double> bare;  // the blocks of D0 of the atoms
     std::vector<std::size_t> pair_offsets, block_offsets;  // of the packed pairs and of the blocks of each atom
     std::vector<double> overlaps;                          // the blocks of q of the atoms, ultrasoft
     if (ultrasoft || hubbard) {
         std::size_t offset = 0;
-        for (const Atom& atom : input.atoms) {
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            const Atom& atom = input.atoms[i];
             const auto& sp = input.species[static_cast<std::size_t>(atom.species)];
             const int w = width_of(sp);
             const auto block = species_block(sp);
@@ -493,9 +620,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             std::vector<double> q(static_cast<std::size_t>(w) * w, 0.0);
             const auto& sa = augmented[static_cast<std::size_t>(atom.species)];
             if (sa.pairs() > 0) {
-                if (sa.functions != w) throw std::invalid_argument("the augmentation and the projectors of a species disagree");
+                // the projectors after the orbital of DFT+U, which q leaves out
+                const int mh = hubbard_width[i], k = w - mh;
+                if (sa.functions != k) throw std::invalid_argument("the augmentation and the projectors of a species disagree");
                 const auto packed = aug.overlaps(atom.species);
-                add_packed(packed.data(), w, q.data());
+                std::vector<double> qk(static_cast<std::size_t>(k) * k, 0.0);
+                add_packed(packed.data(), k, qk.data());
+                for (int a = 0; a < k; ++a)
+                    for (int b = 0; b < k; ++b)
+                        q[static_cast<std::size_t>(mh + a) * w + static_cast<std::size_t>(mh + b)] =
+                            qk[static_cast<std::size_t>(a) * k + static_cast<std::size_t>(b)];
             }
             overlaps.insert(overlaps.end(), q.begin(), q.end());
             block_offsets.push_back(bare.size() - block.size());
@@ -504,6 +638,23 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         pair_offsets.push_back(offset);
         if (ultrasoft) h.set_overlaps(overlaps);
+    }
+    // DFT+U with an overlap: the projector columns of the Hubbard orbitals,
+    // which then hold S phi
+    std::vector<int> hubbard_columns, hubbard_column_atoms;
+    if (ultrasoft && !hubbard_blocks.empty()) {
+        std::vector<int> first_column(input.atoms.size(), 0);
+        int column = 0;
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            first_column[i] = column;
+            column += width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+        }
+        for (const auto& b : hubbard_blocks)
+            for (int x = 0; x < 2 * b.l + 1; ++x) {
+                hubbard_columns.push_back(first_column[b.atom] + b.first + x);
+                hubbard_column_atoms.push_back(static_cast<int>(b.atom));
+            }
+        h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
     }
     // the strengths of each spin: D0 + Omega sum_G conj(V_s(G)) Q(G) of a potential;
     // of spinors those of n, x, y, z: D0 + int V Q and int B_a Q
@@ -618,6 +769,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
+    if (options.phonon &&
+        (ns != 1 || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
+         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
+        throw std::invalid_argument("the response to displacements takes norm-conserving pseudopotentials without "
+                                    "spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of Gamma, a "
+                                    "band group, pools, symmetry or the dipole correction, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -627,9 +784,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         input.onecenter;
     if (!one && std::any_of(input.paw.begin(), input.paw.end(), [](const SpeciesOneCenter& x) { return x.mesh > 0; })) {
         std::vector<int> kinds, widths;
-        for (const Atom& atom : input.atoms) {
-            kinds.push_back(atom.species);
-            widths.push_back(width_of(input.species[static_cast<std::size_t>(atom.species)]));
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {  // the projectors after the orbital of DFT+U
+            kinds.push_back(input.atoms[i].species);
+            widths.push_back(width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]) -
+                             hubbard_width[i]);
         }
         std::vector<SpeciesOneCenter> data = input.paw;
         data.resize(input.species.size());
@@ -646,6 +804,40 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         one = [&centers](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
             return centers->compute(b, d);
+        };
+    }
+    if (one && std::any_of(hubbard_width.begin(), hubbard_width.end(), [](int x) { return x > 0; })) {
+        // DFT+U: the one-center terms of the projectors alone, of the pairs
+        // after the rows of the orbital of each atom, zero on those rows
+        std::vector<std::size_t> from, into, count;
+        std::size_t full = 0, compact = 0;
+        for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+            const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
+            const int mh = hubbard_width[i], k = w - mh;
+            from.push_back(full + static_cast<std::size_t>(mh * w - mh * (mh - 1) / 2));
+            into.push_back(compact);
+            count.push_back(static_cast<std::size_t>(k) * (k + 1) / 2);
+            full += static_cast<std::size_t>(w) * (w + 1) / 2;
+            compact += count.back();
+        }
+        one = [inner = one, from, into, count, full, compact](const std::vector<std::vector<double>>& b,
+                                                              std::vector<std::vector<double>>& d) {
+            std::vector<std::vector<double>> bb(b.size(), std::vector<double>(compact, 0.0)), dd;
+            for (std::size_t s = 0; s < b.size(); ++s) {
+                if (b[s].size() != full) throw std::invalid_argument("the occupations of the projectors of each atom");
+                for (std::size_t i = 0; i < from.size(); ++i)
+                    std::copy_n(b[s].begin() + static_cast<std::ptrdiff_t>(from[i]), count[i],
+                                bb[s].begin() + static_cast<std::ptrdiff_t>(into[i]));
+            }
+            const double e = inner(bb, dd);
+            d.assign(dd.size(), std::vector<double>(full, 0.0));
+            for (std::size_t s = 0; s < dd.size(); ++s) {
+                if (dd[s].size() != compact) throw std::invalid_argument("the one-center strengths of each spin");
+                for (std::size_t i = 0; i < from.size(); ++i)
+                    std::copy_n(dd[s].begin() + static_cast<std::ptrdiff_t>(into[i]), count[i],
+                                d[s].begin() + static_cast<std::ptrdiff_t>(from[i]));
+            }
+            return e;
         };
     }
     const bool paw = static_cast<bool>(one);
@@ -1021,7 +1213,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (std::size_t s = 0; s < spins; ++s)
         std::copy(input.weights.begin(), input.weights.end(), weights.begin() + static_cast<std::ptrdiff_t>(s * nk));
     // the first bands of a cold start: the lowest Ritz vectors of the
-    // pseudo-orbitals of the free atoms in the first potential, with random
+    // pseudo-orbitals of the free atoms in the first potential, each with a
+    // random part as Quantum ESPRESSO's 'atomic+random' (not of spinors
+    // without spin-orbit coupling), with random
     // bands after them when they are fewer than the bands; the random bands as
     // they are when the orbitals are more than twice the bands (memory) or
     // linearly dependent
@@ -1050,7 +1244,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (std::size_t i = 0; i < input.atoms.size(); ++i)
                     for (const int l : input.species[static_cast<std::size_t>(input.atoms[i].species)].orbital_angular)
                         for (int q = 0; q < 2 * l + 1; ++q) axes.push_back(input.atom_axes[i]);
-            const auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            // with spin-orbit coupling, the orbitals up and down along the axis
+            // of the moments keep the symmetry of space and spin that the
+            // coupling conserves where the axis is one of the crystal's (Gamma
+            // and Z of iron along [001]): a band of another kind, which none of
+            // them holds, the solver never finds (iron along [001] lost one
+            // below the Fermi level at Z); a random part in each breaks it.
+            // Without the coupling the bands are up and down along the
+            // magnetization, as the orbitals start, and a random part would
+            // only turn the magnetization, which nothing holds
+            if (h.spin_orbit()) randomize(both, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
             if (group.shared()) {  // the rows of this process of each component
                 DeviceArray<Complex> whole, rows;
                 whole.upload(both.data(), both.size());
@@ -1064,6 +1268,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         } else {
             h.atomic(start.data());  // of a band group, the rows of this process
+            // a random part in each orbital, as Quantum ESPRESSO's
+            // 'atomic+random': the orbitals alone keep the symmetry of the
+            // crystal, the residuals that grow the basis keep the kind of
+            // their band, and a kind none of the lowest orbitals holds the
+            // solver never finds (nickel in the diamond structure, GBRV's 13
+            // orbitals per atom for 22 bands, lost a band at L and states
+            // below the Fermi level in the field); of the k-point alone, as
+            // the random bands, so that both spins start alike and a field
+            // without moments stays without them
+            jitter(start.data(), held_rows, group.first(h.plane_waves()), m,
+                   (options.seed * 1000003ULL + row % nk) ^ 0x9E3779B97F4A7C15ULL, input.gamma);
         }
         Complex* work = start.data();
         if (m < nb)
@@ -1154,6 +1369,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             workers.push_back(std::make_unique<Worker>(input.lattice, smooth, input.cutoff, input.species,
                                                        input.atoms, basis, input.kernels));
             if (ultrasoft) workers.back()->h.set_overlaps(overlaps);
+            if (!hubbard_columns.empty()) workers.back()->h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
             workers.back()->becsum.resize(spins);
             workers.back()->limits.resize(bands);
             workers.back()->w.resize(bands);
@@ -1162,6 +1378,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (auto& v : veff_spin) v.resize(two_grids ? points_s : points);
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
     }
+    // the threads of the workers, for the whole run (ended before the workers)
+    std::unique_ptr<Crew> crew;
+    if (threads > 1) crew = std::make_unique<Crew>(workers.size());
     // each task of tasks by one of the workers, f(worker, s, k); the work of
     // this thread done first, the errors of the workers raised here. The
     // tasks go to the worker that is free (the bands, of which the k-points
@@ -1171,29 +1390,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     auto side_by_side = [&](const std::function<void(Worker&, std::size_t, std::size_t)>& f, bool fixed) {
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
         std::atomic<std::size_t> next{0};
-        std::vector<std::thread> pool;
         const std::size_t count = workers.size();
-        for (std::size_t w = 0; w < count; ++w) {
-            Worker* wk = workers[w].get();
-            wk->error = nullptr;
-            pool.emplace_back([&, wk, w] {
-                try {
-                    if (fixed)
-                        for (std::size_t i = w; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
-                    else
-                        for (std::size_t i = next++; i < tasks.size(); i = next++) f(*wk, tasks[i].first, tasks[i].second);
-                    check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
-                } catch (...) {
-                    wk->error = std::current_exception();
-                    // the work of its stream done before the thread and its
-                    // stream end, as without an error: a worker that failed
-                    // with work left on its stream (the first bands of the
-                    // atoms) left the run waiting for ever instead of raising
-                    static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
-                }
-            });
-        }
-        for (auto& t : pool) t.join();
+        for (auto& worker : workers) worker->error = nullptr;
+        crew->run([&](std::size_t index) {
+            Worker* wk = workers[index].get();
+            try {
+                if (fixed)
+                    for (std::size_t i = index; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
+                else
+                    for (std::size_t i = next++; i < tasks.size(); i = next++) f(*wk, tasks[i].first, tasks[i].second);
+                check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+            } catch (...) {
+                wk->error = std::current_exception();
+                // the work of its stream done before the run goes on, as
+                // without an error: a worker that failed with work left on
+                // its stream (the first bands of the atoms) left the run
+                // waiting for ever instead of raising
+                static_cast<void>(cudaStreamSynchronize(cudaStreamPerThread));
+            }
+        });
         for (auto& worker : workers)
             if (worker->error) std::rethrow_exception(worker->error);
     };
@@ -1258,6 +1473,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     if (m <= 2 * nb && static_cast<std::size_t>(total) <= n) {
                         DeviceArray<Complex> start(n * static_cast<std::size_t>(total));
                         wk.h.atomic(start.data());
+                        // with a random part of the k-point, as start_atomic
+                        jitter(start.data(), n, 0, m, (options.seed * 1000003ULL + k) ^ 0x9E3779B97F4A7C15ULL,
+                               input.gamma);
                         if (m < nb)
                             check_cuda(cudaMemcpy(start.data() + n * static_cast<std::size_t>(m),
                                                   psi[row].data() + n * static_cast<std::size_t>(m),
@@ -2276,6 +2494,54 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.dielectric_iterations = r.iterations;
         result.dielectric_residual = r.residual;
         result.dielectric_converged = r.converged;
+    }
+    if (options.phonon) {
+        DeviceArray<double> rho_last(points);  // the density of the potential of the last bands
+        pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        const bool at_gamma = options.phonon_q[0] == 0.0 && options.phonon_q[1] == 0.0 && options.phonon_q[2] == 0.0;
+        std::unique_ptr<Hamiltonian> hk;
+        if (!at_gamma)
+            hk = std::make_unique<Hamiltonian>(input.lattice, smooth, input.cutoff, input.species, input.atoms, basis,
+                                               input.kernels);
+        PhononInput response;
+        response.h = &h;
+        response.hk = at_gamma ? &h : hk.get();
+        response.pot = &pot;
+        response.lattice = input.lattice;
+        response.atoms = input.atoms;
+        response.q = options.phonon_q;
+        response.psi = &psi;
+        response.kpoints = input.kpoints;
+        response.weights = input.weights;
+        response.eigenvalues = eigenvalues;
+        response.bands = static_cast<int>(bands);
+        response.tight = options.first_held;
+        response.smearing = options.smearing;
+        response.sigma = options.sigma;
+        response.fermi = result.fermi;
+        response.occupations = result.occupations;
+        response.density = rho_last.data();
+        response.local = local.data();
+        response.local_factors = input.local_factors;
+        response.core_factors = input.core_factors;
+        response.local_q = options.phonon_local;
+        response.core_q = options.phonon_core;
+        response.solve = options.phonon_atoms;
+        response.symmetry = options.phonon_symmetry;
+        PhononOptions settings;
+        settings.tolerance = options.phonon_tolerance;
+        settings.batch = options.phonon_batch;
+        settings.solver = options.phonon_solver;
+        settings.mixing = options.phonon_mixing;
+        settings.history = options.phonon_history;
+        settings.together = options.phonon_together;
+        const PhononResult r = phonon(response, settings);
+        result.dynamical = r.dynamical;
+        result.phonon_iterations = r.iterations;
+        result.phonon_solver_iterations = r.solver_iterations;
+        result.phonon_residual = r.residual;
+        result.phonon_residuals = r.residuals;
+        result.phonon_converged = r.converged;
     }
     if (nc) {
         const double dv = input.lattice.volume / static_cast<double>(points);

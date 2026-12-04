@@ -173,11 +173,6 @@ def test_errors():
     _, pps = pseudos()
     with pytest.raises(ValueError, match="no single pseudo-orbital 4F"):
         scf.run(CELL, SITES, KINDS, pps, 10.0, hubbard={0: ("4F", U)})
-    ultrasoft = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-rrkjus_psl.1.0.0.UPF"))
-    with pytest.raises(ValueError, match="norm-conserving pseudopotentials only"):
-        scf.run(
-            np.eye(3) * 5.4, [[0, 0, 0]], [0], [ultrasoft], 10.0, hubbard={0: ("3D", U)}
-        )
 
 
 def test_the_calculator():
@@ -203,3 +198,29 @@ def test_the_calculator():
     for wrong in ({"Ni": "3d"}, {"Ni": ("3d", -1.0)}, {"Ni": (3, 6.0)}):
         with pytest.raises(InvalidParameter, match="hubbard maps an element"):
             DFT(300.0, pseudopotentials=folder, hubbard=wrong)
+
+
+def test_bands_at_the_density_hold_the_potential_of_u():
+    """The electronic structure of a DFT with U: its bands at Gamma, a k-point
+    of the mesh of the field, are those of the field, the potential of DFT+U
+    taken from its occupations."""
+    from mdapy.properties.electronic import electronic_structure
+
+    pseudos()
+    folder = os.environ["MDAPY_PSEUDO_DIR"]
+    nio = mdapy.System(SITES @ CELL * BOHR, mdapy.Box(CELL * BOHR), elements=SYMBOLS)
+    dft = DFT(CUTOFF / EV, pseudopotentials=folder, kpoints=(2, 2, 2), sigma=0.005 / EV,
+              magmoms=MOMENTS, hubbard={"Ni": ("3d", 6.0)}, functional="pbe_pw",
+              tolerance=1e-9, symmetry=False)  # fmt: skip
+    structure = electronic_structure(nio, dft)
+    at_gamma = structure.energies([0.0, 0.0, 0.0]) + structure.fermi
+    reference = ours(SITES, symmetry=False)
+    k = int(np.flatnonzero(np.all(np.abs(reference["kpoints"]) < 1e-12, axis=1))[0])
+    held = reference["occupations"][:, k] > 1e-6
+    count = int(held.sum(axis=1).min())
+    np.testing.assert_allclose(
+        at_gamma[:, :count], reference["eigenvalues"][:, k, :count] / EV, atol=1e-4
+    )
+    # the reduced Hamiltonian of the error of the mesh has no potential of U yet
+    with pytest.raises(InvalidParameter, match="no DFT\\+U yet"):
+        structure.mesh_error()

@@ -330,6 +330,44 @@ class MeshError(Result):
 
 
 @dataclass(frozen=True)
+class MagneticAnisotropy(Result):
+    """The energy of magnetic anisotropy by the force theorem: the band free
+    energy of spinors with spin-orbit coupling in the potential of a
+    collinear self-consistent field, its magnetization turned along each
+    direction.
+
+    Attributes
+    ----------
+    directions : numpy.ndarray
+        (D, 3) float64 unit vectors of the magnetization, Cartesian.
+    energies : numpy.ndarray
+        (D,) float64 the band free energy along each direction less that
+        along the first, eV per cell.
+    band_energies : numpy.ndarray
+        (D,) float64 the sum of the occupations times the eigenvalues along
+        each direction, eV per cell (Quantum ESPRESSO's eband).
+    fermi : numpy.ndarray
+        (D,) float64 the Fermi level along each direction in eV.
+    kpoints : numpy.ndarray
+        (D,) int32 the wave vectors solved along each direction, those of the
+        mesh that its magnetic group does not relate.
+    mesh : numpy.ndarray
+        (3,) int32 wave vectors along each reciprocal lattice vector.
+    """
+
+    directions: np.ndarray
+    energies: np.ndarray
+    band_energies: np.ndarray
+    fermi: np.ndarray
+    kpoints: np.ndarray
+    mesh: np.ndarray
+
+    def __post_init__(self):
+        _read_only(self.directions, self.energies, self.band_energies, self.fermi,
+                   self.kpoints, self.mesh)  # fmt: skip
+
+
+@dataclass(frozen=True)
 class OrbitalPopulations(Result):
     """The electrons of the pseudo-orbitals of the atoms in the
     self-consistent field, as Löwdin counted them.
@@ -1206,6 +1244,70 @@ class ElectronicStructure:
             ranks=np.asarray(r["ranks"], dtype=np.int32),
             mesh=np.asarray(r["mesh"], dtype=np.int32),
             denser=np.asarray(r["denser"], dtype=np.int32),
+        )
+
+    def magnetic_anisotropy(
+        self, directions: ArrayLike, *, mesh: int | ArrayLike | None = None
+    ) -> MagneticAnisotropy:
+        """The energy of magnetic anisotropy by the force theorem, as Quantum
+        ESPRESSO's lforcet: the magnetization of the collinear self-consistent
+        field turned along each direction at every point, spin-orbit coupling
+        added through the fully relativistic pseudopotentials, and the band
+        free energy of the spinors of one pass at that density. Their
+        differences are those of the total energy to first order in the
+        change of the density.
+
+        Parameters
+        ----------
+        directions : array_like
+            (D, 3) float64 Cartesian directions of the magnetization, of any
+            length but zero, or (3,) one.
+        mesh : int32 or array_like, optional
+            Wave vectors along each reciprocal lattice vector, one count or
+            (3,) int32, on a mesh through Γ. Default that of the
+            self-consistent field; anisotropies of micro- to millielectronvolts
+            need dense ones.
+
+        Returns
+        -------
+        MagneticAnisotropy
+            The band free energy along each direction less that along the
+            first, the band energies, the Fermi levels, the wave vectors
+            solved and the mesh.
+
+        Raises
+        ------
+        InvalidParameter
+            For directions that are not (D, 3) or (3,), or of zero length, a
+            mesh that is not positive, a field without collinear spin, without
+            fully relativistic pseudopotentials, or with ultrasoft or PAW
+            ones, DFT+U or HSE06.
+        CalculationFailed
+            If a band does not converge.
+        """
+        axes = np.asarray(directions, dtype=float)
+        if axes.shape == (3,):
+            axes = axes[None]
+        if axes.ndim != 2 or axes.shape[1] != 3 or len(axes) == 0:
+            raise InvalidParameter("directions must be (D, 3) or (3,)")
+        lengths = np.linalg.norm(axes, axis=1)
+        if not (lengths > 0).all() or not np.isfinite(lengths).all():
+            raise InvalidParameter("every direction must be finite and not zero")
+        axes = axes / lengths[:, None]
+        counts = (
+            np.asarray(self.__fixed["mesh"], dtype=int)
+            if mesh is None
+            else _repeat(mesh, "mesh")
+        )
+        rows = self.__calculator._force_theorem(self.__fixed, axes, counts)
+        free = np.array([r["band"] + r["entropy"] for r in rows])
+        return MagneticAnisotropy(
+            directions=axes,
+            energies=free - free[0],
+            band_energies=np.array([r["band"] for r in rows]),
+            fermi=np.array([r["fermi"] for r in rows]),
+            kpoints=np.array([r["kpoints"] for r in rows], dtype=np.int32),
+            mesh=np.asarray(counts, dtype=np.int32),
         )
 
     def kinetic_energy_density(self) -> VolumetricField:

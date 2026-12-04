@@ -163,6 +163,15 @@
   kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
   at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
   now equal those from random functions to 1e-8 hartree.
+- `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
+  magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
+  magnetization of a collinear field turned along each direction at every point,
+  spin-orbit coupling added, and the band free energy of one pass of spinors at that
+  density, on the wave vectors that the magnetic group of each direction leaves. Without
+  `spin_orbit`, `DFT` takes fully relativistic pseudopotentials through their
+  scalar-relativistic average, as Quantum ESPRESSO does, where it refused them before.
+  Against `pw.x` on tetragonal iron with LDA: the energy of the collinear field to 2e-8
+  hartree and the differences of the band energies of four directions to 2e-11 hartree.
 - `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
   crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
   frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is

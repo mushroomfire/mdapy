@@ -7,8 +7,11 @@
 takes come back as written, in hartree, and each part that is missing or short
 is refused; public files of Quantum ESPRESSO's library and of GBRV against an
 XML parse of their own numbers and against their sum rules, the norms of the
-orbitals, the charge of the free atom, q_ij and the multipoles of PAW."""
+orbitals, the charge of the free atom, q_ij and the multipoles of PAW; the
+scalar-relativistic average of fully relativistic files (Quantum ESPRESSO's
+average_pp) and what it refuses."""
 
+import dataclasses
 import hashlib
 import math
 import re
@@ -18,7 +21,7 @@ import numpy as np
 import pytest
 
 from mdapy.calculators._dft import radial
-from mdapy.calculators._dft.upf import read_upf
+from mdapy.calculators._dft.upf import Orbital, Projector, read_upf, scalar_relativistic
 from mdapy.errors import InvalidParameter
 
 from dft import public, upf_files
@@ -78,6 +81,81 @@ def test_spin_orbit(tmp_path):
         o.angular + 0.5 for o in pp.orbitals
     ]
     np.testing.assert_array_equal(pp.dij, plain.dij)
+
+
+def paired(tmp_path, strengths=(0.5, 1.2, 0.8, -0.3, -0.6)):
+    """The file written here made one of a fully relativistic file's
+    projectors in pairs of j: l = 0 (j = 1/2), l = 1 as j = 3/2 then 1/2, l = 2
+    as j = 3/2 then 5/2, of strengths (hartree); its orbitals l = 0, and l = 1
+    as j = 1/2 then 3/2."""
+    plain = read_upf(upf_files.write(tmp_path / "X.upf", "NC"))
+    beta = [p.r_beta for p in plain.projectors]
+    projectors = (
+        Projector(0, beta[0], CUT, 0.5),
+        Projector(1, beta[2], CUT, 1.5),
+        Projector(1, 0.7 * beta[2] + 0.1 * beta[1], CUT - 10, 0.5),
+        Projector(2, beta[3], CUT - 20, 1.5),
+        Projector(2, 1.3 * beta[3], CUT, 2.5),
+    )
+    chi = [o.r_chi for o in plain.orbitals]
+    orbitals = (
+        Orbital("3S", 0, 2.0, chi[0], 0.5),
+        Orbital("3P", 1, 1.0, chi[1], 0.5),
+        Orbital("3P", 1, 3.0, 0.9 * chi[1], 1.5),
+    )
+    return dataclasses.replace(
+        plain, projectors=projectors, dij=np.diag(strengths), orbitals=orbitals
+    )
+
+
+def test_scalar_relativistic(tmp_path):
+    """The average of Quantum ESPRESSO's average_pp: of each pair of j
+    strength ((l + 1) D+ + l D-) / (2l + 1) and function ((l + 1) sqrt(D+/D)
+    beta+ + l sqrt(D-/D) beta-) / (2l + 1), either order of the pair; the
+    orbitals averaged alike holding the electrons of both."""
+    fr = paired(tmp_path)
+    assert fr.spin_orbit
+    sr = scalar_relativistic(fr)
+    assert not sr.spin_orbit and sr.digest == fr.digest
+    assert [p.angular for p in sr.projectors] == [0, 1, 2]
+    assert [p.cutoff_index for p in sr.projectors] == [CUT, CUT, CUT]
+    b = [p.r_beta for p in fr.projectors]
+    p1, d1 = (2 * 1.2 + 0.8) / 3, (3 * -0.6 + 2 * -0.3) / 5
+    np.testing.assert_allclose(np.diag(sr.dij), [0.5, p1, d1], rtol=1e-15)
+    assert np.count_nonzero(sr.dij - np.diag(np.diag(sr.dij))) == 0
+    np.testing.assert_array_equal(sr.projectors[0].r_beta, b[0])
+    plus = (2 * np.sqrt(1.2 / p1) * b[1] + np.sqrt(0.8 / p1) * b[2]) / 3
+    np.testing.assert_allclose(sr.projectors[1].r_beta, plus, rtol=1e-14)
+    plus = (3 * np.sqrt(-0.6 / d1) * b[4] + 2 * np.sqrt(-0.3 / d1) * b[3]) / 5
+    np.testing.assert_allclose(sr.projectors[2].r_beta, plus, rtol=1e-14)
+    assert [(o.angular, o.occupation) for o in sr.orbitals] == [(0, 2.0), (1, 4.0)]
+    chi = [o.r_chi for o in fr.orbitals]
+    np.testing.assert_allclose(sr.orbitals[1].r_chi, (2 * chi[2] + chi[1]) / 3)
+    # a pair of zero strength adds nothing
+    zero = scalar_relativistic(paired(tmp_path, (0.5, 0.0, 0.0, -0.3, -0.6)))
+    assert zero.dij[1, 1] == 0.0 and not zero.projectors[1].r_beta.any()
+    # a scalar-relativistic file as it is
+    plain = read_upf(upf_files.write(tmp_path / "Y.upf", "NC"))
+    assert scalar_relativistic(plain) is plain
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        (lambda p: dataclasses.replace(p, dij=p.dij + 0.01), "not diagonal"),
+        (lambda p: dataclasses.replace(p, dij=np.diag([0.5, 1.2, -0.8, -0.3, -0.6])), "differ in sign"),
+        (lambda p: dataclasses.replace(p, projectors=p.projectors[:2]), "projectors of l = 1 are not in pairs"),
+        (lambda p: dataclasses.replace(p, projectors=p.projectors[:2] + p.projectors[3:]),
+         "projectors of l = 1 are not in pairs"),
+        (lambda p: dataclasses.replace(p, projectors=p.projectors[:3] + (dataclasses.replace(p.projectors[3], total_angular=2.5),
+                                                                         p.projectors[4])),
+         "projectors of l = 2 are not in pairs"),
+        (lambda p: dataclasses.replace(p, orbitals=p.orbitals[:2]), "pseudo-orbitals of l = 1 are not in pairs"),
+    ],
+)  # fmt: skip
+def test_what_scalar_relativistic_refuses(tmp_path, change, message):
+    with pytest.raises(InvalidParameter, match=message):
+        scalar_relativistic(change(paired(tmp_path)))
 
 
 def test_ultrasoft(tmp_path):

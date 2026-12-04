@@ -55,8 +55,11 @@ def test_tilted_moments_are_collinear(kind):
     pp = read_upf(espresso.pseudo(IRON[kind]))
     cell, x = iron_pair()
     k, w = kmesh(3)
+    # without symmetry, as the tilted moments break it; the random part of the
+    # first collinear bands breaks the symmetry of the first density, which
+    # this cell then loses slowly (about 120 steps instead of 30)
     o = dict(kinds=[0, 0], pseudos=[pp], cutoff=15.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.01,
-             density_cutoff=120.0, symmetry=False, **TIGHT)  # fmt: skip
+             density_cutoff=120.0, symmetry=False, max_iterations=250, **TIGHT)  # fmt: skip
     col = scf.run(cell, x, magmoms=[2.5, 2.5], **o)
     tilted = scf.run(cell, x, magmoms=[2.5 * AXIS, 2.5 * AXIS], **o)
     assert col["converged"] and tilted["converged"]

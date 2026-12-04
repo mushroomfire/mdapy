@@ -168,7 +168,11 @@
   of them as bands, a kind of band they lacked was never found. Nickel in the diamond
   structure with GBRV's ultrasoft file, 13 orbitals an atom for 22 bands, lost a band at
   L, (1/2, 1/2, 1/2), up to 0.1 meV an atom on the equation of state of the verification
-  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree.
+  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree. Both
+  spins take the same random part. In a symmetric cell run without symmetry the first
+  density loses the symmetry too, and the field may regain it slowly: a pair of iron atoms
+  with ultrasoft pseudopotentials, one off its site, takes 127 steps instead of 30 (21
+  with symmetry, as before).
 - `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
   magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
   magnetization of a collinear field turned along each direction at every point,

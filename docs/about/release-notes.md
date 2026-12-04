@@ -1,24 +1,257 @@
 # Release notes
 
-## 2.3.0 (not released)
+## 2.3.0a1
 
+The first preview of MDAPY 2.3: its own plane-wave density functional theory on
+NVIDIA and AMD GPUs, `mdapy.calculators.DFT`, with norm-conserving, ultrasoft and PAW
+pseudopotentials, LDA, PBE, PBEsol, r2SCAN and HSE06, DFT+U, collinear and noncollinear
+spin with spin-orbit coupling and constrained moments, the electronic structure of a field
+(bands, densities of states, charges, dielectric response, phonons, magnetic anisotropy),
+and its k-points and bands shared by several GPUs; molecular dynamics on many processes
+with MPI, path integrals of quantum nuclei and restart files; electronic stopping, ZBL,
+DFT-D3 and `Overlay` for radiation damage and dispersion; total scattering and powder
+diffraction; and the rates, elastic dipoles and activation volumes of defects. Nothing of
+2.2 is taken away. One result changes: runs of Langevin dynamics and baths with a seed
+draw other numbers than in 2.2. As a preview, details may still change before 2.3.0.
+
+### Density functional theory
+
+- `mdapy.calculators.DFT(encut)`: MDAPY's own plane-wave density functional theory on an
+  NVIDIA GPU, in the GPU part `mdapy-cuda12`, or on an AMD GPU in `mdapy-rocm6`, built from
+  source with HIP of ROCm 6. It gives energies, forces and virials
+  of periodic cells with norm-conserving, ultrasoft and PAW pseudopotentials (UPF 2, and UPF
+  1 such as GBRV's: every file of SSSP 1.3), LDA, PBE and PBEsol,
+  collinear spin and smearings, DFT+U of Dudarev on norm-conserving
+  pseudopotentials (`hubbard`), the symmetry of crystals (by spglib), real bands at
+  Gamma, the k-points and spins of one configuration shared by several GPUs
+  (`comm`), the k-points of a small cell solved side by side on one GPU and calculations
+  in several threads of one process at once, and mixed precision (`precision="mixed"`,
+  single precision in the first steps) for GPUs of little double precision, for
+  labelling training sets; the preconditioner of the local density of states
+  (`preconditioner="ldos"`) for slabs, surfaces and magnetic alloys. The FFT grids
+  are those of Quantum ESPRESSO (factors 2, 3 and 5, multiples of the denominators of
+  the fractional translations). The energies, forces,
+  stresses, eigenvalues and magnetizations agree with Quantum ESPRESSO run on the
+  same input; the functional of the pseudopotentials is taken as Quantum ESPRESSO takes
+  it. Under development.
+- The extra `dft`, `pip install "mdapy[cuda12,dft]"`: NVIDIA's cuBLAS, cuFFT and cuSOLVER
+  from NVIDIA's packages, which the DFT in `mdapy-cuda12` loads from where pip puts them;
+  the package holds none of them, and its potentials and molecular dynamics need none.
+  With ROCm the DFT of `mdapy-rocm6` takes the libraries of the machine.
+  `-Ccmake.define.MDAPY_DFT=OFF` builds either package without the DFT.
+- `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
+  field of a crystal by `DFT` once, then the energies of the electrons at any wave
+  vectors in its potential (`energies`), band structures along the paths of the phonons
+  (`band_structure`) and densities of states by the linear tetrahedron method or with
+  Gaussians (`dos`), relative to the Fermi level and with spin; `plot.electronic_bands`
+  and `plot.electronic_dos` draw them. The bands agree with those of Quantum ESPRESSO's
+  `calculation = "bands"`, the densities with its `dos.x`. See
+  [Electronic structure](../user-guide/properties/electronic-structure.md).
 - `DFT` takes norm-conserving and ultrasoft or PAW pseudopotentials together in one cell,
   in any order of the atoms: silicon of PseudoDojo with carbon of pslibrary agrees with
   `pw.x` in the energy, the forces and the stress either way.
+- `DFT` without spin: where the density is negative, as the tails of the partial core
+  charges leave it in a vacuum, the potential of the gradient corrections is the
+  derivative of their energy, which Quantum ESPRESSO's is not; the stress of a molecule
+  in a vacuum agrees with differences of the energy three times better (3e-6 hartree
+  for water in 2900 bohr³), the energies unchanged to 1e-9 hartree.
+- `DFT(dipole_correction=...)`: the dipole correction of a slab, or a molecule, along a cell
+  vector across its vacuum: a sawtooth potential cancels the field of the dipoles of
+  the periodic images, its jump in the middle of the vacuum, as Quantum ESPRESSO's
+  `dipfield`, with its energy, its forces on the ions and its stress (pw.x gives no stress
+  with it); `last["dipole"]`. `ElectronicStructure.work_function()`: the work functions
+  of the two surfaces of a slab, and `VolumetricField.planar_average()`: the profile
+  of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
+  and pp.x with `tefield` and `dipfield`. See
+  [slabs and the dipole correction](../user-guide/potentials/dft.md#slabs-and-the-dipole-correction).
+- `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
+  −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
+  energies at a fixed cutoff, as labels of several volumes are: estimated at each
+  computation from two more fields at lower cutoffs (`True`), or given in eV per atom
+  from an earlier `last["basis_derivative"]`. See
+  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
+- `DFT(restart="second_order")`: the density of each step of molecular dynamics is
+  extrapolated from the last three steps (Arias, Payne and Joannopoulos), not only
+  moved with the free atoms, which takes fewer iterations; `restart=True` is as before.
+- `DFT(log=...)`: every step of the self-consistent field of each computation, its free
+  energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
+  as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line
+  of JSON; nothing more is copied from the GPU, and nothing is reported without a log. A
+  run's log and that of its calculator cannot share a file. See
+  [the log](../user-guide/potentials/dft.md#the-log-and-the-parameters-of-each-computation).
+- `DFT.save(path)` and `DFT(start=path)`: the ground state of a computation in a file of
+  NumPy's `.npz`, its structure, energy, forces, density, occupations of PAW or DFT+U,
+  k-points and bands with the parameters of the computation, and a computation started
+  from its density, which checks that the structure, the pseudopotentials and the grid
+  are those of the file. See
+  [the ground state in a file](../user-guide/potentials/dft.md#the-ground-state-in-a-file).
+- `DFT.last["parameters"]`: every parameter a computation took, its defaults and
+  `"auto"` resolved, the pseudopotentials by SHA-256, and the settings of the
+  self-consistent field that `DFT` does not take; `DFT(**parameters["arguments"])` gives
+  the computation again. `CalculatorResult.info` holds it under `dft`, and `attach` adds
+  `info` to the frame's, so that each label keeps how it was computed.
+- The DFT gives back the memory of the GPU at the end of each run: its memory pool kept
+  what the arrays freed, for the next ones, until the process ended, so that a process
+  that once ran a large configuration, or many side by side, went on holding their
+  memory (105 GiB of a GH200 during an Al108 that needs 11.4 GiB, after sixteen Fe16 at
+  once). A run now keeps no more than its steps used. `DFT.last["gpu_memory"]` holds
+  the memory in use by the DFT, reserved by its pool and in use on the GPU, in MiB; see
+  [Memory of the GPU](../user-guide/potentials/dft.md#memory-of-the-gpu).
+- The DFT raises the error of a configuration whose bands fail on the host threads of
+  its k-points, as on one thread; after the first bands of the atoms it waited for ever.
 - DFT+U takes ultrasoft and PAW pseudopotentials, on the projectors S φ of Quantum
   ESPRESSO's atomic ones, the forces and the stress with the change of S φ through the
   projectors of the atoms around; the electronic structure of a field with U (bands,
   densities of states) takes the potential of U from its occupations. The pseudo-orbitals
   of a pseudopotential are normalized as `pw.x` does on reading it, where their norm in
   the file is off one by more than 1e-6 (for DFT+U, the projections and the first bands).
-- Band groups of `DFT` pass their data through NVIDIA's NCCL where it is installed
-  (`pip install nvidia-nccl-cu12`, found at run time, each process on a GPU of its own),
-  the transposes of the bands overlapping their Fourier transforms; the first random
-  bands are drawn on the GPU, each process its own rows; the projectors' strengths are
-  applied by blocks of each atom instead of one dense product; and the first step of the
-  self-consistent field from free atoms leaves the highest twentieth of the empty bands
-  open. Silicon of 512 atoms at Γ on four V100 joined through the processors: 109.6 s on
-  one GPU, 38.2 s on four (2.3 times one GPU before), the same energy to the last digit.
+- `DFT(functional="r2scan")`: the meta-GGA r2SCAN, on the kinetic energy density of the
+  bands, which is mixed with the density; libxc's functional to 1e-11 at any point, and
+  against `pw.x` built with libxc, silicon and iron with spin in sheared cells, the energy
+  to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress to 0.002 kbar and the
+  magnetization to 1e-9 Bohr magneton; with band groups too. Norm-conserving
+  pseudopotentials, collinear spins and double precision for now.
+- `DFT(functional="hse")`: the hybrid HSE06 at Γ, real bands, with spin or without: the
+  exact exchange of the bands screened as erfc(0.106 r)/r, compressed as Lin's and built
+  again at every step of the self-consistent field after one of PBE; the short-range PBE
+  exchange that of Quantum ESPRESSO's `pbexsr`. Against `pw.x` for silicon of eight
+  atoms, what HSE06 adds to the PBE energy to 1e-8 hartree, the levels to 1e-7 and the
+  forces to 1e-6 hartree/bohr; for triplet O2 with spin, the energy to 1e-9; the stress
+  against differences of the energy to 2e-7 hartree. On a mesh of k-points (the whole
+  mesh, each k with every k' at k − k' + G): silicon on 2 × 2 × 2 against `pw.x` with q the
+  same mesh, the energy to 1e-9, forces 5e-8, levels 5e-8; with spin, a crystal of triplet
+  O2 on 2 × 1 × 1 gives the cell twice as long at Γ to 4e-13. `pw.x` 7.6 halves the stress of
+  exact exchange and leaves the cap of the reduced gradient out of the short-range
+  potential; MDAPY's are the derivatives of the energy.
+- HSE06 with symmetry: the fields of PBE and HSE06 on the irreducible k-points, the
+  exact exchange summing over the whole mesh with the bands of each other wave vector the
+  images of those of its irreducible one (rotated and moved by the fractional translation
+  of the operation on the grid, conjugated by time reversal). Against the whole mesh:
+  silicon in the diamond structure on 3 × 3 × 3 (4 of 27 k-points) to 1e-13 hartree in the
+  energy, 7e-11 in the exact exchange and 9e-10 in the strain derivative, its levels at
+  every k-point to 1e-8; silicon with an atom moved along [111] (6 of 27), the forces to
+  2e-10 hartree/bohr; triplet O2 (2 of 3), the energy to 2e-10 and the magnetization to
+  1e-14.
+
+### DFT: spin, noncollinear magnetism and spin-orbit coupling
+
+- `DFT` with noncollinear spin: `magmoms` of vectors, (N, 3) or by element, make the bands
+  spinors of one electron each and the magnetization a vector field; exchange and
+  correlation along the local magnetization as Quantum ESPRESSO's (with PBE, |m| signed along
+  first moments that all start parallel); `last["magnetization"]` a vector and
+  `last["magnetic_moments"]` (N, 3). Moments tilted together give the collinear energy to
+  1e-13 hartree, forces and stress; against `pw.x` with `noncolin`, tilted iron and a
+  triangle of chromium at 120 degrees; forces and stress against differences of the energy.
+  Norm-conserving pseudopotentials only, without symmetry, for now.
+- `DFT` with `magmoms`: the magnetization stays that of the first moments for the first
+  steps of a computation from the free atoms, while the total density alone is mixed,
+  until the Hartree energy of its residual is below 0.27 eV per atom (12 steps at most;
+  `last["held_steps"]`, and the log marks them). The bands of the first steps do not
+  carry the moments they are given, and a magnetization mixed from them ended in states
+  of smaller moments or none, 50 to 320 meV per atom too high: six of seven small cells of
+  Co2CrNi, Ni3Fe and FeNi at most volumes, CrCoNi2, and nickel expanded by 4 to 6 %. Held,
+  all of them reach the lowest state, in as many steps as before where they did. A
+  computation whose moments are gone at
+  its end warns and sets `last["moments_lost"]`; the log has a column `absolute`, the
+  absolute magnetization of each step; with spin a result keeps `magnetization` and
+  `absolute_magnetization` in its `info`, with each label. See
+  [The first moments and the magnetic state](../user-guide/potentials/dft.md#the-first-moments-and-the-magnetic-state).
+- `DFT.last["magnetic_moments"]`: with spin, the magnetic moment of each atom in Bohr
+  magnetons, the magnetization density integrated within a sphere around it, of radius
+  `moment_radius` (by default half the shortest distance between two atoms, periodic
+  images included).
+- `DFT(constrain_moments=...)`: the moment of each atom held at its value in `magmoms`, in
+  spheres whose weights fall smoothly to their outer radius, Quantum ESPRESSO's rule for
+  the radii; `"exact"` (and `True`) to 1e-4 Bohr magneton by multipliers found run by run,
+  `"penalty"` by λ (M − m)² alone as `pw.x`'s `constrained_magnetization = "atomic"`, whose
+  moments, energy and magnetization it matches; the forces and the virial with the terms
+  of the moving spheres, which `pw.x` leaves out, agreeing with differences of the energy;
+  `last` holds the moments, the radii, the energy of the constraint and the field on each
+  moment, minus the derivative of the energy by its value.
+- `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
+  converge relaxes its moments by proximal steps, fields that hold each atom's moment near
+  that of the field before by a penalty whose strength adapts, until minus the derivative
+  of the energy by the moments vanishes, then runs free from there; should the free field
+  wander where the held fields reached 0.002 eV per Bohr magneton, the last held field is
+  the result, with a warning (`last["moment_relaxation"]`).
+- `DFT(spin_orbit=True)`: spin-orbit coupling on spinors with fully relativistic
+  norm-conserving pseudopotentials (PseudoDojo FR), without magnetism (the magnetization
+  held at zero, levels in Kramers pairs) or with moments, whose direction then changes the
+  energy. Against `pw.x` with `lspinorb`: gold off its sites in a sheared cell, the energy
+  to 2e-8 hartree, the forces to 3e-7 hartree/bohr, the stress to 1e-8 and the levels to
+  1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
+  to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
+  `Au-sp_r.upf`.
+- `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
+  the energies, band structures, densities of states, electrons at a temperature,
+  projections, populations, unfolded bands, density, `magnetization(direction)` (of
+  noncollinear spins its component along a direction), kinetic energy density, electron
+  localization function (without magnetization), electrostatic potential, Bader's basins
+  and work functions; `spinors` tells them apart, one set of bands, each holding one
+  electron. Spinors project on each pseudo-orbital with spin up and with spin down, and on
+  the states of l and j of fully relativistic pseudopotentials (channels such as
+  `"5D5/2"`), as `projwfc.x` does; the populations and Bader's basins of magnetized
+  spinors have vector moments. Magnetized spinors break time reversal: their densities of
+  states solve k and −k both. Against `pw.x` with `lspinorb` and `projwfc.x`: gold in a
+  sheared cell, its bands to 1.3e-6 eV and its Löwdin charges and spilling to the four
+  digits `projwfc.x` prints; iron tilted from z, its charges and polarization likewise and
+  its electronic structure that of the collinear field turned. The bands at a fixed
+  density now solve at least as many bands as hold the electrons, also when fewer are
+  asked for, which failed before.
+- The first bands of spinors with spin-orbit coupling from the pseudo-orbitals of the
+  atoms take a random part in each coefficient, 1 + 0.05 r e^(ia), as Quantum ESPRESSO's
+  `'atomic+random'`: the orbitals up and down along the moments kept a symmetry of space
+  and spin that the coupling conserves on an axis of the crystal, and a band of another
+  kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
+  at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
+  now equal those from random functions to 1e-8 hartree.
+- The first collinear bands from the pseudo-orbitals of the atoms take the same random
+  part: the orbitals alone kept the symmetry of the crystal, and where there were as many
+  of them as bands, a kind of band they lacked was never found. Nickel in the diamond
+  structure with GBRV's ultrasoft file, 13 orbitals an atom for 22 bands, lost a band at
+  L, (1/2, 1/2, 1/2), up to 0.1 meV an atom on the equation of state of the verification
+  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree. Both
+  spins take the same random part. In a symmetric cell run without symmetry the first
+  density loses the symmetry too, and the field may regain it slowly: a pair of iron atoms
+  with ultrasoft pseudopotentials, one off its site, takes 127 steps instead of 30 (21
+  with symmetry, as before).
+- `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
+  are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
+  vector added to the magnetic potential; `last["magnetic_moments"]` and
+  `last["constraint_fields"]` then (N, 3). Against `pw.x` with `noncolin` and
+  `constrained_magnetization = "atomic"`: iron held at 1.5 Bohr magnetons along a tilted
+  direction, the energy of the constraint to 1e-8 hartree, the energy without it to 2e-8
+  and the magnetization to 1e-6; the forces and the strain derivative of two atoms held in
+  two directions against differences of the energy to 2e-7; `"exact"` reaches vector
+  targets, also of spin-orbit coupling, to 1e-4 Bohr magneton.
+- Noncollinear spin and spin-orbit coupling with symmetry: the operations of the magnetic
+  group, those of the crystal that take the moment of each atom, an axial vector, to that
+  of the atom it moves to, or reverse it together with time, as Quantum ESPRESSO keeps
+  them. The k-points reduce to the irreducible ones of those operations (and of time
+  reversal for spin-orbit coupling without magnetization) and the magnetization is made
+  symmetric as an axial vector; `symmetry` is on by default for them as for collinear
+  spins. The operations are those of spglib's magnetic group (iron, cobalt, an
+  antiferromagnet and a 3Q state). Against the whole mesh without symmetry: tetragonal
+  iron with spin-orbit coupling magnetized along z, x and [110] (13 and 18 of 64
+  k-points) and gold (8 of 64) to 1e-13 hartree in the energy, the magnetization and the
+  strain derivative; a breathing triangle of chromium at 120° (6 of 18) to 2e-13 hartree
+  and its forces to 6e-9 hartree/bohr, its moments held at 120° where the field without
+  symmetry stops 5e-5° off; the densities of states and populations of the electronic
+  structure to 4e-8.
+- `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
+  spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
+  as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of
+  their density, also of spin-orbit coupling without magnetization. Iron with moments
+  tilted together has the charges of the collinear field to 1e-6 and its moments along the
+  direction to 1e-5; noncollinear iron and gold with spin-orbit coupling started from
+  their ground states reach their energies to 1e-10 eV in a third of the steps.
+- `DFT(precision="mixed")` of noncollinear spins and spin-orbit coupling: their first
+  steps in single precision too, the local potential of V and **B** on both components and
+  the spin-orbit blocks of the projectors rounded as for collinear bands. The solver of
+  single precision on spinors, with spin-orbit coupling and without, finds the eigenvalues
+  of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
+  iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
+  hartree/bohr and the strain derivative to 6e-7.
 - `DFT` with noncollinear spins takes ultrasoft and PAW pseudopotentials: the occupations
   of the projectors in four sets (the charge and the three components of the
   magnetization), each augmented, the strengths of each spinor block from V and **B** over
@@ -33,6 +266,79 @@
   hartree in the energy and 3e-8 hartree/bohr³ in the stress, PAW iron to 7e-9 hartree,
   2e-7 hartree/bohr in the forces and 6e-8 hartree in the one-center energy. Not yet with
   spin-orbit coupling.
+- `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
+  magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
+  magnetization of a collinear field turned along each direction at every point,
+  spin-orbit coupling added, and the band free energy of one pass of spinors at that
+  density, on the wave vectors that the magnetic group of each direction leaves. Without
+  `spin_orbit`, `DFT` takes fully relativistic pseudopotentials through their
+  scalar-relativistic average, as Quantum ESPRESSO does, where it refused them before.
+  Against `pw.x` on tetragonal iron with LDA: the energy of the collinear field to 2e-8
+  hartree and the differences of the band energies of four directions to 2e-11 hartree.
+
+### DFT: electronic structure and properties
+
+- `ElectronicStructure.density()`, `magnetization()` and `electrostatic_potential()`: the
+  fields of the self-consistent field on its grid as a `VolumetricField`, in e/Å³, μB/Å³
+  and eV, with its `integral()` and the `isosurface(level)` that `render` draws; equal to
+  those of Quantum ESPRESSO's `pp.x` point by point. See
+  [densities and potentials](../user-guide/properties/electronic-structure.md#results).
+- `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
+  each atom and pseudo-orbital, and the electrons and moments of each in the
+  self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
+  Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
+  the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
+  See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
+- `ElectronicStructure.bader()` and `DFT(bader=True)`: Bader's charge, volume and with
+  spin moment of each atom, as a `BaderResult`, by the weight method of Yu and Trinkle on
+  the grid of the density, any cell, the basins those of the valence density with the
+  partial core charges of the pseudopotentials; maxima away from the atoms listed; in
+  `last` and as the columns `bader_charge` and `bader_moment` of the labels. They equal
+  critic2's weight method on the same field to 5e-9 e. See
+  [Bader charges](../user-guide/properties/electronic-structure.md#results).
+- `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
+  density shared among the atoms in proportion to the densities of their free atoms; in
+  `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
+  and `hirshfeld_moment` of a result and of the frames it is attached to, so that labels
+  carry them for models of charges and moments. They add up to zero in a neutral cell and
+  to the magnetization. See
+  [charges and moments of the atoms](../user-guide/potentials/dft.md#charges-and-moments-of-the-atoms).
+- `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
+  or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
+  primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
+  with its `spectral` function; `plot.unfolded_bands` draws them. A perfect crystal
+  unfolds onto the bands of its primitive cell. See
+  [unfolded bands](../user-guide/properties/electronic-structure.md#results).
+- `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
+  of the bands and the electron localization function on the grid, as `VolumetricField`s;
+  against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and
+  3e-7 in the function, silicon and iron with spin. The bands at a fixed density of
+  r2SCAN take the kinetic energy density of the field.
+- `ElectronicStructure.thermal(temperatures)`: the free energy, energy, entropy and heat
+  capacity of the electrons excited across the Fermi level, per atom, with their chemical
+  potential, at the density of states of the self-consistent field by the linear
+  tetrahedron method on a mesh of 0.05 1/Å; and `quasi_harmonic(..., electrons=True)`
+  with `DFT`, which adds them at each volume (`electronic_free_energies`). Aluminium from
+  750 to 3000 K agrees with self-consistent fields of Fermi–Dirac occupations to 0.3 %.
+- `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
+  self-consistent field from its mesh of wave vectors, the band free energy at its
+  potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of
+  the bands of a coarse mesh on one set of plane waves, solved on the GPU; with the
+  uncertainty of the model. Norm-conserving, ultrasoft and PAW pseudopotentials, with or
+  without collinear spin, for now.
+- `ElectronicStructure.dielectric(mesh)`: the high-frequency dielectric tensor and the
+  Born effective charges of an insulator by density-functional perturbation theory, the
+  response of the bands to a homogeneous electric field on a mesh through Γ, as
+  `DielectricResponse`; against `ph.x` (`epsil`) on 3C-SiC off its sites to 1.3e-6, on a
+  mesh without Γ, where `ph.x` drops the slope of the projectors of l = 1 at k + G = 0;
+  with collinear spins, triplet CH2 to 5e-8 (LDA). Norm-conserving, for now.
+- `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
+  crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
+  frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is
+  not diagonal included; `frequencies(q, direction=...)` and band structures take the
+  direction at Γ. `ElectronicStructure.dielectric` takes the same count along the three
+  vectors by default (9 × 9 × 9 for silicon) and, with a `DFT` of several processes,
+  shares its wave vectors among them as pools.
 - `ElectronicStructure.phonons(supercell)` (experimental): harmonic phonons by
   density-functional perturbation theory, without a supercell. The response of the bands
   to displacements of the atoms with each wave vector that the supercell repeats gives
@@ -63,169 +369,9 @@
   atoms 1.2 s and 8.5 s for 2 and 3. Norm-conserving
   pseudopotentials, LDA and GGA, without spin, on one GPU, for now. See
   [Electronic structure](../user-guide/properties/electronic-structure.md#results).
-- `DFT(relax_moments=True)` (experimental): a field of collinear spin that does not
-  converge relaxes its moments by proximal steps, fields that hold each atom's moment near
-  that of the field before by a penalty whose strength adapts, until minus the derivative
-  of the energy by the moments vanishes, then runs free from there; should the free field
-  wander where the held fields reached 0.002 eV per Bohr magneton, the last held field is
-  the result, with a warning (`last["moment_relaxation"]`).
-- HSE06 with symmetry: the fields of PBE and HSE06 on the irreducible k-points, the
-  exact exchange summing over the whole mesh with the bands of each other wave vector the
-  images of those of its irreducible one (rotated and moved by the fractional translation
-  of the operation on the grid, conjugated by time reversal). Against the whole mesh:
-  silicon in the diamond structure on 3 × 3 × 3 (4 of 27 k-points) to 1e-13 hartree in the
-  energy, 7e-11 in the exact exchange and 9e-10 in the strain derivative, its levels at
-  every k-point to 1e-8; silicon with an atom moved along [111] (6 of 27), the forces to
-  2e-10 hartree/bohr; triplet O2 (2 of 3), the energy to 2e-10 and the magnetization to
-  1e-14.
-- `DFT(hirshfeld=True)`, `DFT(bader=True)` and `DFT(start=...)` of noncollinear spins and
-  spin-orbit coupling: the moments of magnetized spinors are vectors (N, 3), in `last` and
-  as the columns `hirshfeld_moment` and `bader_moment`; a start keeps the four functions of
-  their density, also of spin-orbit coupling without magnetization. Iron with moments
-  tilted together has the charges of the collinear field to 1e-6 and its moments along the
-  direction to 1e-5; noncollinear iron and gold with spin-orbit coupling started from
-  their ground states reach their energies to 1e-10 eV in a third of the steps.
-- `DFT(precision="mixed")` of noncollinear spins and spin-orbit coupling: their first
-  steps in single precision too, the local potential of V and **B** on both components and
-  the spin-orbit blocks of the projectors rounded as for collinear bands. The solver of
-  single precision on spinors, with spin-orbit coupling and without, finds the eigenvalues
-  of their matrix to 3e-7 hartree; gold and iron with spin-orbit coupling and noncollinear
-  iron reach the energy of double precision to 2e-13 hartree, the forces to 3e-8
-  hartree/bohr and the strain derivative to 6e-7.
-- Fix: `DFT(precision="mixed")` with ultrasoft and PAW pseudopotentials. The solver of
-  single precision makes the projections of new directions again after their step against
-  its basis, which cancels as far as they lie in it, and orthonormalizes them in more
-  passes where two leave them far from orthonormal. Before, with many bands a direction
-  of zero norm could enter the basis, its eigenvalue far below the bands (-22 hartree in
-  the first step of noncollinear iron), and the steps in double precision that followed
-  took longer: 31 instead of 20 for noncollinear iron on an RTX A2000, 139 on an MI250X.
-- `DFT(constrain_moments=...)` of noncollinear spins and spin-orbit coupling: the moments
-  are vectors, each held at its vector in `magmoms` (numbers along z), the field on it a
-  vector added to the magnetic potential; `last["magnetic_moments"]` and
-  `last["constraint_fields"]` then (N, 3). Against `pw.x` with `noncolin` and
-  `constrained_magnetization = "atomic"`: iron held at 1.5 Bohr magnetons along a tilted
-  direction, the energy of the constraint to 1e-8 hartree, the energy without it to 2e-8
-  and the magnetization to 1e-6; the forces and the strain derivative of two atoms held in
-  two directions against differences of the energy to 2e-7; `"exact"` reaches vector
-  targets, also of spin-orbit coupling, to 1e-4 Bohr magneton.
-- Noncollinear spin and spin-orbit coupling with symmetry: the operations of the magnetic
-  group, those of the crystal that take the moment of each atom, an axial vector, to that
-  of the atom it moves to, or reverse it together with time, as Quantum ESPRESSO keeps
-  them. The k-points reduce to the irreducible ones of those operations (and of time
-  reversal for spin-orbit coupling without magnetization) and the magnetization is made
-  symmetric as an axial vector; `symmetry` is on by default for them as for collinear
-  spins. The operations are those of spglib's magnetic group (iron, cobalt, an
-  antiferromagnet and a 3Q state). Against the whole mesh without symmetry: tetragonal
-  iron with spin-orbit coupling magnetized along z, x and [110] (13 and 18 of 64
-  k-points) and gold (8 of 64) to 1e-13 hartree in the energy, the magnetization and the
-  strain derivative; a breathing triangle of chromium at 120° (6 of 18) to 2e-13 hartree
-  and its forces to 6e-9 hartree/bohr, its moments held at 120° where the field without
-  symmetry stops 5e-5° off; the densities of states and populations of the electronic
-  structure to 4e-8.
-- `ElectronicStructure.mesh_error(fold=2)` (experimental): the error of the energy of a
-  self-consistent field from its mesh of wave vectors, the band free energy at its
-  potential on a mesh twice as dense less that on its own, by a reduced Hamiltonian of
-  the bands of a coarse mesh on one set of plane waves, solved on the GPU; with the
-  uncertainty of the model. Norm-conserving, ultrasoft and PAW pseudopotentials, with or
-  without collinear spin, for now.
-- `ElectronicStructure` of spinors, of `DFT(spin_orbit=True)` or noncollinear `magmoms`:
-  the energies, band structures, densities of states, electrons at a temperature,
-  projections, populations, unfolded bands, density, `magnetization(direction)` (of
-  noncollinear spins its component along a direction), kinetic energy density, electron
-  localization function (without magnetization), electrostatic potential, Bader's basins
-  and work functions; `spinors` tells them apart, one set of bands, each holding one
-  electron. Spinors project on each pseudo-orbital with spin up and with spin down, and on
-  the states of l and j of fully relativistic pseudopotentials (channels such as
-  `"5D5/2"`), as `projwfc.x` does; the populations and Bader's basins of magnetized
-  spinors have vector moments. Magnetized spinors break time reversal: their densities of
-  states solve k and −k both. Against `pw.x` with `lspinorb` and `projwfc.x`: gold in a
-  sheared cell, its bands to 1.3e-6 eV and its Löwdin charges and spilling to the four
-  digits `projwfc.x` prints; iron tilted from z, its charges and polarization likewise and
-  its electronic structure that of the collinear field turned. The bands at a fixed
-  density now solve at least as many bands as hold the electrons, also when fewer are
-  asked for, which failed before.
-- Band groups of HSE06 and of spinors: the processes of a band group share the exact
-  exchange, each building that of its part of the bands from the occupied bands gathered
-  whole, and the bands of noncollinear spins and spin-orbit coupling form band groups as
-  collinear bands do, each process holding its rows of both components. Groups of 2, 3
-  and 4 against one process: the energy to 1e-10 hartree (silicon of HSE06 at Γ and at a
-  k-point, oxygen of HSE06 with spin, gold with spin-orbit coupling, tilted triplet
-  CH2 of noncollinear spin).
-- DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
-  of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
-  with `comm` shares the wave vectors of its band structures, densities of states,
-  projections, unfolded bands and electrons at a temperature among the processes. Against
-  one process to 1e-9 (the projections to 1e-7, the tolerance of the bands).
-- `DFT(spin_orbit=True)`: spin-orbit coupling on spinors with fully relativistic
-  norm-conserving pseudopotentials (PseudoDojo FR), without magnetism (the magnetization
-  held at zero, levels in Kramers pairs) or with moments, whose direction then changes the
-  energy. Against `pw.x` with `lspinorb`: gold off its sites in a sheared cell, the energy
-  to 2e-8 hartree, the forces to 3e-7 hartree/bohr, the stress to 1e-8 and the levels to
-  1e-7; tetragonal iron magnetized along z and along x, the energy of magnetic anisotropy
-  to 3e-11 hartree. A folder of pseudopotentials also finds PseudoDojo's names,
-  `Au-sp_r.upf`.
-- The first bands of spinors with spin-orbit coupling from the pseudo-orbitals of the
-  atoms take a random part in each coefficient, 1 + 0.05 r e^(ia), as Quantum ESPRESSO's
-  `'atomic+random'`: the orbitals up and down along the moments kept a symmetry of space
-  and spin that the coupling conserves on an axis of the crystal, and a band of another
-  kind was never found. Tetragonal iron magnetized along z lost one below the Fermi level
-  at Z, (0, 0, 1/2), 3 meV of band energy in a field of a 6 × 6 × 6 mesh; its bands at Z
-  now equal those from random functions to 1e-8 hartree.
-- The first collinear bands from the pseudo-orbitals of the atoms take the same random
-  part: the orbitals alone kept the symmetry of the crystal, and where there were as many
-  of them as bands, a kind of band they lacked was never found. Nickel in the diamond
-  structure with GBRV's ultrasoft file, 13 orbitals an atom for 22 bands, lost a band at
-  L, (1/2, 1/2, 1/2), up to 0.1 meV an atom on the equation of state of the verification
-  of the ACWF; its bands at L now equal those from random functions to 1e-8 hartree. Both
-  spins take the same random part. In a symmetric cell run without symmetry the first
-  density loses the symmetry too, and the field may regain it slowly: a pair of iron atoms
-  with ultrasoft pseudopotentials, one off its site, takes 127 steps instead of 30 (21
-  with symmetry, as before).
-- `ElectronicStructure.magnetic_anisotropy(directions)` (experimental): the energy of
-  magnetic anisotropy by the force theorem, as Quantum ESPRESSO's `lforcet`: the
-  magnetization of a collinear field turned along each direction at every point,
-  spin-orbit coupling added, and the band free energy of one pass of spinors at that
-  density, on the wave vectors that the magnetic group of each direction leaves. Without
-  `spin_orbit`, `DFT` takes fully relativistic pseudopotentials through their
-  scalar-relativistic average, as Quantum ESPRESSO does, where it refused them before.
-  Against `pw.x` on tetragonal iron with LDA: the energy of the collinear field to 2e-8
-  hartree and the differences of the band energies of four directions to 2e-11 hartree.
-- `Phonons.with_dielectric(epsilon, born_charges)`: the non-analytic correction of polar
-  crystals, the LO-TO splitting near Γ, as phonopy's default (Gonze and Lee): the
-  frequencies agree with phonopy 4.8.6 to 1e-9, a triclinic cell and a supercell that is
-  not diagonal included; `frequencies(q, direction=...)` and band structures take the
-  direction at Γ. `ElectronicStructure.dielectric` takes the same count along the three
-  vectors by default (9 × 9 × 9 for silicon) and, with a `DFT` of several processes,
-  shares its wave vectors among them as pools.
-- `ElectronicStructure.dielectric(mesh)`: the high-frequency dielectric tensor and the
-  Born effective charges of an insulator by density-functional perturbation theory, the
-  response of the bands to a homogeneous electric field on a mesh through Γ, as
-  `DielectricResponse`; against `ph.x` (`epsil`) on 3C-SiC off its sites to 1.3e-6, on a
-  mesh without Γ, where `ph.x` drops the slope of the projectors of l = 1 at k + G = 0;
-  with collinear spins, triplet CH2 to 5e-8 (LDA). Norm-conserving, for now.
-- `DFT(functional="hse")`: the hybrid HSE06 at Γ, real bands, with spin or without: the
-  exact exchange of the bands screened as erfc(0.106 r)/r, compressed as Lin's and built
-  again at every step of the self-consistent field after one of PBE; the short-range PBE
-  exchange that of Quantum ESPRESSO's `pbexsr`. Against `pw.x` for silicon of eight
-  atoms, what HSE06 adds to the PBE energy to 1e-8 hartree, the levels to 1e-7 and the
-  forces to 1e-6 hartree/bohr; for triplet O2 with spin, the energy to 1e-9; the stress
-  against differences of the energy to 2e-7 hartree. On a mesh of k-points (the whole
-  mesh, each k with every k' at k − k' + G): silicon on 2 × 2 × 2 against `pw.x` with q the
-  same mesh, the energy to 1e-9, forces 5e-8, levels 5e-8; with spin, a crystal of triplet
-  O2 on 2 × 1 × 1 gives the cell twice as long at Γ to 4e-13. `pw.x` 7.6 halves the stress of
-  exact exchange and leaves the cap of the reduced gradient out of the short-range
-  potential; MDAPY's are the derivatives of the energy.
-- `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
-  of the bands and the electron localization function on the grid, as `VolumetricField`s;
-  against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and
-  3e-7 in the function, silicon and iron with spin. The bands at a fixed density of
-  r2SCAN take the kinetic energy density of the field.
-- `DFT(functional="r2scan")`: the meta-GGA r2SCAN, on the kinetic energy density of the
-  bands, which is mixed with the density; libxc's functional to 1e-11 at any point, and
-  against `pw.x` built with libxc, silicon and iron with spin in sheared cells, the energy
-  to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress to 0.002 kbar and the
-  magnetization to 1e-9 Bohr magneton; with band groups too. Norm-conserving
-  pseudopotentials, collinear spins and double precision for now.
+
+### DFT: several GPUs and speed
+
 - `DFT(comm=...)` with more processes than pairs of spin and k-point: the processes of each
   pool form a band group that shares the plane waves of its bands, each holding its part
   of every band and of the projectors, so that a large cell at Γ runs on several GPUs and
@@ -233,130 +379,26 @@
   each other directly; otherwise through the processors. Groups of 2, 3 and 4 give the
   energy, forces, stress and eigenvalues of one process to 1e-10 hartree, with PAW and
   with spin. See [Many GPUs](../user-guide/potentials/dft.md#many-gpus).
-- `DFT` with noncollinear spin: `magmoms` of vectors, (N, 3) or by element, make the bands
-  spinors of one electron each and the magnetization a vector field; exchange and
-  correlation along the local magnetization as Quantum ESPRESSO's (with PBE, |m| signed along
-  first moments that all start parallel); `last["magnetization"]` a vector and
-  `last["magnetic_moments"]` (N, 3). Moments tilted together give the collinear energy to
-  1e-13 hartree, forces and stress; against `pw.x` with `noncolin`, tilted iron and a
-  triangle of chromium at 120 degrees; forces and stress against differences of the energy.
-  Norm-conserving pseudopotentials only, without symmetry, for now.
-- `ElectronicStructure.thermal(temperatures)`: the free energy, energy, entropy and heat
-  capacity of the electrons excited across the Fermi level, per atom, with their chemical
-  potential, at the density of states of the self-consistent field by the linear
-  tetrahedron method on a mesh of 0.05 1/Å; and `quasi_harmonic(..., electrons=True)`
-  with `DFT`, which adds them at each volume (`electronic_free_energies`). Aluminium from
-  750 to 3000 K agrees with self-consistent fields of Fermi–Dirac occupations to 0.3 %.
-- `DFT(constrain_moments=...)`: the moment of each atom held at its value in `magmoms`, in
-  spheres whose weights fall smoothly to their outer radius, Quantum ESPRESSO's rule for
-  the radii; `"exact"` (and `True`) to 1e-4 Bohr magneton by multipliers found run by run,
-  `"penalty"` by λ (M − m)² alone as `pw.x`'s `constrained_magnetization = "atomic"`, whose
-  moments, energy and magnetization it matches; the forces and the virial with the terms
-  of the moving spheres, which `pw.x` leaves out, agreeing with differences of the energy;
-  `last` holds the moments, the radii, the energy of the constraint and the field on each
-  moment, minus the derivative of the energy by its value.
-- `DFT` without spin: where the density is negative, as the tails of the partial core
-  charges leave it in a vacuum, the potential of the gradient corrections is the
-  derivative of their energy, which Quantum ESPRESSO's is not; the stress of a molecule
-  in a vacuum agrees with differences of the energy three times better (3e-6 hartree
-  for water in 2900 bohr³), the energies unchanged to 1e-9 hartree.
-- `ElectronicStructure.bader()` and `DFT(bader=True)`: Bader's charge, volume and with
-  spin moment of each atom, as a `BaderResult`, by the weight method of Yu and Trinkle on
-  the grid of the density, any cell, the basins those of the valence density with the
-  partial core charges of the pseudopotentials; maxima away from the atoms listed; in
-  `last` and as the columns `bader_charge` and `bader_moment` of the labels. They equal
-  critic2's weight method on the same field to 5e-9 e. See
-  [Bader charges](../user-guide/properties/electronic-structure.md#results).
-- `DFT(dipole_correction=...)`: the dipole correction of a slab, or a molecule, along a cell
-  vector across its vacuum: a sawtooth potential cancels the field of the dipoles of
-  the periodic images, its jump in the middle of the vacuum, as Quantum ESPRESSO's
-  `dipfield`, with its energy, its forces on the ions and its stress (pw.x gives no stress
-  with it); `last["dipole"]`. `ElectronicStructure.work_function()`: the work functions
-  of the two surfaces of a slab, and `VolumetricField.planar_average()`: the profile
-  of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
-  and pp.x with `tefield` and `dipfield`. See
-  [slabs and the dipole correction](../user-guide/potentials/dft.md#slabs-and-the-dipole-correction).
-- `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)`: the rate of a
-  thermally activated event in harmonic transition state theory (Vineyard), from its
-  barrier and the normal modes of its initial state and its saddle point, such as those
-  of `neb`, as a `VineyardResult` with its `rate(temperature)`; with any calculator. The
-  modes of a perfect crystal are its phonons at the wave vectors its box holds. See
-  [rates of events](../user-guide/properties/transition-rates.md).
-- `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
-  or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
-  primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
-  with its `spectral` function; `plot.unfolded_bands` draws them. A perfect crystal
-  unfolds onto the bands of its primitive cell. See
-  [unfolded bands](../user-guide/properties/electronic-structure.md#results).
-- `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
-  each atom and pseudo-orbital, and the electrons and moments of each in the
-  self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
-  Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
-  the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
-  See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
-- `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
-  changes the barrier of a thermally activated event, from its initial state and its
-  saddle point, such as those of `neb`: the change of the elastic dipole and, with the
-  elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
-  jump of a vacancy in tungsten agrees with the barriers of bands found again in
-  strained boxes to 0.5 %. See
-  [activation volumes](../user-guide/properties/activation-volume.md).
-- `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
-  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
-  and with the elastic constants its relaxation volume tensor, as an
-  `ElasticDipoleResult`; with any calculator. A
-  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
-  stress around them to 0.6 % in 1024 sites. See
-  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
-- `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
-  −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
-  energies at a fixed cutoff, as labels of several volumes are: estimated at each
-  computation from two more fields at lower cutoffs (`True`), or given in eV per atom
-  from an earlier `last["basis_derivative"]`. See
-  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
-- `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
-  density shared among the atoms in proportion to the densities of their free atoms; in
-  `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
-  and `hirshfeld_moment` of a result and of the frames it is attached to, so that labels
-  carry them for models of charges and moments. They add up to zero in a neutral cell and
-  to the magnetization. See
-  [charges and moments of the atoms](../user-guide/potentials/dft.md#charges-and-moments-of-the-atoms).
-- `CalculatorResult.per_atom`: other values of each atom by column name, which become
-  columns as the forces do.
-- `ElectronicStructure.density()`, `magnetization()` and `electrostatic_potential()`: the
-  fields of the self-consistent field on its grid as a `VolumetricField`, in e/Å³, μB/Å³
-  and eV, with its `integral()` and the `isosurface(level)` that `render` draws; equal to
-  those of Quantum ESPRESSO's `pp.x` point by point. See
-  [densities and potentials](../user-guide/properties/electronic-structure.md#results).
-- `DFT` with `magmoms`: the magnetization stays that of the first moments for the first
-  steps of a computation from the free atoms, while the total density alone is mixed,
-  until the Hartree energy of its residual is below 0.27 eV per atom (12 steps at most;
-  `last["held_steps"]`, and the log marks them). The bands of the first steps do not
-  carry the moments they are given, and a magnetization mixed from them ended in states
-  of smaller moments or none, 50 to 320 meV per atom too high: six of seven small cells of
-  Co2CrNi, Ni3Fe and FeNi at most volumes, CrCoNi2, and nickel expanded by 4 to 6 %. Held,
-  all of them reach the lowest state, in as many steps as before where they did. A
-  computation whose moments are gone at
-  its end warns and sets `last["moments_lost"]`; the log has a column `absolute`, the
-  absolute magnetization of each step; with spin a result keeps `magnetization` and
-  `absolute_magnetization` in its `info`, with each label. See
-  [The first moments and the magnetic state](../user-guide/potentials/dft.md#the-first-moments-and-the-magnetic-state).
-- `StructureFactor(weight=...)`: each atom weighed by a column, a component or an
-  expression over the columns in the sums of the direct method; the magnetic moments of
-  the atoms give the magnetic structure factor, where a magnetic order scatters, such as
-  antiferromagnetic chromium at (100). See
-  [weighted by a property of the atoms](../user-guide/analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
-- `mdapy.properties.electronic.electronic_structure(system, dft)`: the self-consistent
-  field of a crystal by `DFT` once, then the energies of the electrons at any wave
-  vectors in its potential (`energies`), band structures along the paths of the phonons
-  (`band_structure`) and densities of states by the linear tetrahedron method or with
-  Gaussians (`dos`), relative to the Fermi level and with spin; `plot.electronic_bands`
-  and `plot.electronic_dos` draw them. The bands agree with those of Quantum ESPRESSO's
-  `calculation = "bands"`, the densities with its `dos.x`. See
-  [Electronic structure](../user-guide/properties/electronic-structure.md).
-- `pip install "mdapy[full]"` installs matplotlib, spglib and seekpath, the optional
-  packages MDAPY's own features use, so that every feature works; the extras `plot` and
-  `symmetry` still work.
+- DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
+  of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
+  with `comm` shares the wave vectors of its band structures, densities of states,
+  projections, unfolded bands and electrons at a temperature among the processes. Against
+  one process to 1e-9 (the projections to 1e-7, the tolerance of the bands).
+- Band groups of HSE06 and of spinors: the processes of a band group share the exact
+  exchange, each building that of its part of the bands from the occupied bands gathered
+  whole, and the bands of noncollinear spins and spin-orbit coupling form band groups as
+  collinear bands do, each process holding its rows of both components. Groups of 2, 3
+  and 4 against one process: the energy to 1e-10 hartree (silicon of HSE06 at Γ and at a
+  k-point, oxygen of HSE06 with spin, gold with spin-orbit coupling, tilted triplet
+  CH2 of noncollinear spin).
+- Band groups of `DFT` pass their data through NVIDIA's NCCL where it is installed
+  (`pip install nvidia-nccl-cu12`, found at run time, each process on a GPU of its own),
+  the transposes of the bands overlapping their Fourier transforms; the first random
+  bands are drawn on the GPU, each process its own rows; the projectors' strengths are
+  applied by blocks of each atom instead of one dense product; and the first step of the
+  self-consistent field from free atoms leaves the highest twentieth of the empty bands
+  open. Silicon of 512 atoms at Γ on four V100 joined through the processors: 109.6 s on
+  one GPU, 38.2 s on four (2.3 times one GPU before), the same energy to the last digit.
 - `DFT(kernels="mdapy")`: the fast Fourier transforms of the DFT are MDAPY's own kernels
   on the GPU, for the grids and the transforms the plane waves take, in place of those
   of cuFFT or hipFFT, and so are its dense linear algebra (the products of matrices and
@@ -375,43 +417,6 @@
   needs; the extra `dft`, about 2.3 GB of NVIDIA's libraries, only serves
   `kernels="vendor"`, which raises `InvalidParameter` naming it when they are missing.
   With ROCm the DFT needs only the HIP runtime.
-- The DFT built with HIP makes the first bands of its k-points as fast as with CUDA: the
-  random numbers of their start took two logarithms each in the C++ library of the host,
-  which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
-  of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
-  351 s to 301 s. The numbers are the same, bit for bit.
-- With HIP each host thread of the DFT runs on a default stream of its own, as with CUDA,
-  so that the k-points of a cell solved side by side, and the calculations of several
-  threads, run at once on the GPU instead of taking turns. On an MI250X, at the central
-  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 57 s, Ac XO
-  (1140) 59 s instead of 186 s, Ar X2O (455) 30 s instead of 58 s, with the same
-  energies. The threads of the k-points are started once for a run.
-- `DFT(log=...)`: every step of the self-consistent field of each computation, its free
-  energy, change, residual, magnetization, Fermi level and iterations of the eigensolver,
-  as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line
-  of JSON; nothing more is copied from the GPU, and nothing is reported without a log. A
-  run's log and that of its calculator cannot share a file. See
-  [the log](../user-guide/potentials/dft.md#the-log-and-the-parameters-of-each-computation).
-- `DFT.save(path)` and `DFT(start=path)`: the ground state of a computation in a file of
-  NumPy's `.npz`, its structure, energy, forces, density, occupations of PAW or DFT+U,
-  k-points and bands with the parameters of the computation, and a computation started
-  from its density, which checks that the structure, the pseudopotentials and the grid
-  are those of the file. See
-  [the ground state in a file](../user-guide/potentials/dft.md#the-ground-state-in-a-file).
-- `DFT.last["parameters"]`: every parameter a computation took, its defaults and
-  `"auto"` resolved, the pseudopotentials by SHA-256, and the settings of the
-  self-consistent field that `DFT` does not take; `DFT(**parameters["arguments"])` gives
-  the computation again. `CalculatorResult.info` holds it under `dft`, and `attach` adds
-  `info` to the frame's, so that each label keeps how it was computed.
-- The DFT gives back the memory of the GPU at the end of each run: its memory pool kept
-  what the arrays freed, for the next ones, until the process ended, so that a process
-  that once ran a large configuration, or many side by side, went on holding their
-  memory (105 GiB of a GH200 during an Al108 that needs 11.4 GiB, after sixteen Fe16 at
-  once). A run now keeps no more than its steps used. `DFT.last["gpu_memory"]` holds
-  the memory in use by the DFT, reserved by its pool and in use on the GPU, in MiB; see
-  [Memory of the GPU](../user-guide/potentials/dft.md#memory-of-the-gpu).
-- The DFT raises the error of a configuration whose bands fail on the host threads of
-  its k-points, as on one thread; after the first bands of the atoms it waited for ever.
 - `DFT(kernels="mdapy")` takes the FP64 tensor cores of the A100, H100, GH200 and B200 for
   its products of double precision, and copies their tiles whole on Hopper; on the GH200 its
   products of real numbers run as fast as cuBLAS's and those of complex numbers at about 0.9
@@ -426,6 +431,16 @@
   on the GH200). A self-consistent field with MDAPY's kernels takes 0.64 to 1.05 times the
   time of one with the vendor's on a GH200 and 0.71 to 1.21 on a V100, against 1.00 to 1.52
   and 0.82 to 1.38 before.
+- The eigensolver of MDAPY's kernels makes only the eigenvectors the Davidson solver takes,
+  multiplies each block of reflectors only into the rows it reaches, takes a column of a
+  panel in two launches and the update of a panel as one product, and on the GPUs of full
+  double precision runs every step of a small tridiagonalization in one cooperative launch:
+  on a GH200 it takes 0.78 to 0.92 times the time of cuSOLVER from 154 to 512 rows and 1.15
+  to 1.33 beyond, against 1.3 to 1.6 before. The real transforms of Gamma read and write
+  only the planes of the sphere too, the local potential of the complex bands is taken on
+  the way of the forward transform, and a k-point set again is not made again. With these,
+  the cases of the GH200 take 0.53 to 0.95 times the time of the vendor's: Al108 at Gamma
+  9 % less than before them, Fe16 with k-points 8 %.
 - With MDAPY's kernels the same DFT computation on the same GPU gives the same numbers to the
   last bit at each run: its sums over the blocks of a kernel go in their order, and the host
   threads of the k-points add up the density of the same k-points in the same order. Two
@@ -443,16 +458,6 @@
   solver takes the whole GPU: Fe72 and Si64 at Gamma run 12 % faster on a GH200, Fe16, Si64
   and Al32 with k-points 8 to 9 %. With MDAPY's kernels the cases of the GH200 take 0.51 to
   1.00 times the time of the vendor's.
-- The eigensolver of MDAPY's kernels makes only the eigenvectors the Davidson solver takes,
-  multiplies each block of reflectors only into the rows it reaches, takes a column of a
-  panel in two launches and the update of a panel as one product, and on the GPUs of full
-  double precision runs every step of a small tridiagonalization in one cooperative launch:
-  on a GH200 it takes 0.78 to 0.92 times the time of cuSOLVER from 154 to 512 rows and 1.15
-  to 1.33 beyond, against 1.3 to 1.6 before. The real transforms of Gamma read and write
-  only the planes of the sphere too, the local potential of the complex bands is taken on
-  the way of the forward transform, and a k-point set again is not made again. With these,
-  the cases of the GH200 take 0.53 to 0.95 times the time of the vendor's: Al108 at Gamma
-  9 % less than before them, Fe16 with k-points 8 %.
 - MDAPY's transforms skip the planes the sphere of the bands misses also where a plane of
   the box does not fit the shared memory of a block (the large grids of a V100, those
   beyond 227 kB on a GH200): the lines of the planes of the sphere go axis by axis. The
@@ -475,41 +480,27 @@
   thirteen columns 1.0 to 1.5 times, against 1.6 to 2.3. A self-consistent field with
   MDAPY's kernels takes 0.78 to 1.02 times the time of one with the vendor's, against 0.81
   to 1.04: Fe72 runs 6 % faster, Si64 with k-points 7 %, Fe16 and Al108 4 %, Al256 2 %.
-- `DFT.last["magnetic_moments"]`: with spin, the magnetic moment of each atom in Bohr
-  magnetons, the magnetization density integrated within a sphere around it, of radius
-  `moment_radius` (by default half the shortest distance between two atoms, periodic
-  images included).
-- `DFT(restart="second_order")`: the density of each step of molecular dynamics is
-  extrapolated from the last three steps (Arias, Payne and Joannopoulos), not only
-  moved with the free atoms, which takes fewer iterations; `restart=True` is as before.
-- The GPU part of MDAPY runs on AMD GPUs: the kernels of the potentials and of
-  molecular dynamics, written for CUDA, compile as they are with HIP of ROCm 6
-  (`-Ccmake.define.MDAPY_HIP=ON`, the module `mdapy._hip`), and `device="cuda"` uses
-  whichever GPU part is there. On the Instinct MI250X they give the results of the
-  processor as on NVIDIA GPUs. See [AMD GPUs](../user-guide/simulation/gpu.md#amd-gpus).
-- `mdapy.calculators.D3`, the dispersion correction DFT-D3 of Grimme et al., native on
-  the processor and the GPU: Becke–Johnson and zero damping, the parameters of twelve
-  functionals or numbers given, the three-body term, the elements H to Lr. Added to
-  another potential with `Overlay`, in single points and in molecular dynamics. Its
-  results are those of s-dftd3 1.7.0 to rounding with the same constants, and those of
-  LAMMPS's `pair_style dispersion/d3` to the rounding of its tables; on the GPU it finds
-  its pairs itself, for any box. See [DFT-D3 dispersion](../user-guide/potentials/d3.md).
-- The example [Radiation damage in tungsten and MoNbTaVW](../examples/radiation-cascade.md)
-  replaces the collision cascade in tungsten: with the machine-learned potential of Liu
-  et al. (2025), the threshold displacement energies of Mo, Nb, Ta, V and W and of each
-  element in the alloy over all directions, their Figures 3 and 4, and the Frenkel pairs
-  of cascades of 1 to 10 keV against the NRT and arc-dpa models; the four scripts that
-  ran them.
-- The example [Isotopes of lithium hydride](../examples/lih-isotopes.md): path integrals
-  of 40 beads give the lattice of ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at room temperature,
-  a = A μ^−1/2 + B with A = 0.0495 Å against 0.054 Å measured, where classical nuclei
-  give the same lattice for all five.
-- MDAPY's own dynamics on the processor, `minimize` and `neb` give MDAPY's potentials
-  their neighbor list with the skin as it is between two builds, instead of the pairs
-  within the cutoff at each step, and they pass over the pairs beyond their cutoffs: the
-  same runs to the last bit, 1.3 times as fast with EAM and 2.3 times with
-  Lennard-Jones on one thread. Other calculators get the pairs within their cutoff as
-  before.
+- Fix: `DFT(precision="mixed")` with ultrasoft and PAW pseudopotentials. The solver of
+  single precision makes the projections of new directions again after their step against
+  its basis, which cancels as far as they lie in it, and orthonormalizes them in more
+  passes where two leave them far from orthonormal. Before, with many bands a direction
+  of zero norm could enter the basis, its eigenvalue far below the bands (-22 hartree in
+  the first step of noncollinear iron), and the steps in double precision that followed
+  took longer: 31 instead of 20 for noncollinear iron on an RTX A2000, 139 on an MI250X.
+- The DFT built with HIP makes the first bands of its k-points as fast as with CUDA: the
+  random numbers of their start took two logarithms each in the C++ library of the host,
+  which the clang of ROCm does not fold, while the GPU stood idle. On an MI250X the start
+  of Cr2O3 of the ACWF set (455 k-points) went from 50 s to 3 s, and its whole run from
+  351 s to 301 s. The numbers are the same, bit for bit.
+- With HIP each host thread of the DFT runs on a default stream of its own, as with CUDA,
+  so that the k-points of a cell solved side by side, and the calculations of several
+  threads, run at once on the GPU instead of taking turns. On an MI250X, at the central
+  volume of structures of the ACWF set: Hf SC (1330 k-points) 19 s instead of 57 s, Ac XO
+  (1140) 59 s instead of 186 s, Ar X2O (455) 30 s instead of 58 s, with the same
+  energies. The threads of the k-points are started once for a run.
+
+### Molecular dynamics
+
 - MDAPY's own dynamics runs on many processes with MPI: started by `mpirun` or `srun`,
   the processes cut the box into bricks, each owning the atoms in its brick and keeping
   copies of those within the reach of the potential, and the run is that of one
@@ -551,21 +542,6 @@
   and Tersoff compute each term once there, as LAMMPS's `newton on`, and the pairs a
   process computes once are found in one search. See [Molecular dynamics on many
   processes](../performance/mpi.md).
-- A restart of molecular dynamics on the GPU keeps the boxes each atom crossed, its
-  `image`, which the run after a restart counted again from zero.
-- `ElectronicStopping`, a control of molecular dynamics: the friction of the electrons
-  on the atoms faster than an energy, from a table of the stopping power of each
-  element, for cascades of radiation damage, the energy the electrons took recorded
-  as `electronic_loss`; as LAMMPS's `fix electron/stopping`, the same runs step by
-  step, on the processor, on many processes, on the GPU and in LAMMPS. See
-  [Electronic stopping](../user-guide/simulation/electronic-stopping.md).
-- `ZBL`, the screened nuclear repulsion of Ziegler, Biersack and Littmark switched off
-  between two distances, as LAMMPS's `pair_style zbl`, on the processor and the GPU.
-  See [Pair potentials](../user-guide/potentials/pair-potentials.md#the-zbl-repulsion).
-- `Overlay`, calculators added together, as LAMMPS's `pair_style hybrid/overlay`: a
-  ZBL on an EAM for the close collisions of a cascade, the same as LAMMPS atom by atom
-  and in a cascade with electronic stopping step by step; on the processor, on many
-  processes, split as its calculators, and on the GPU. See [Overlaid potentials](../user-guide/potentials/overlay.md).
 - Path-integral molecular dynamics of quantum nuclei: `MolecularDynamics(..., beads=P)`,
   each atom a ring polymer of P beads, sampled by BAOAB in the normal modes with the
   PILE_L thermostat, or run without it as ring-polymer molecular dynamics, or as
@@ -579,6 +555,32 @@
   pressure, as LAMMPS's `barostat BZP`: neon at 20 K and zero pressure takes the volume
   of LAMMPS, 5763 ± 7 against 5759 ± 7 Å³, and heavy atoms that of the classical
   crystal. See [Path integrals](../user-guide/simulation/pimd.md).
+- Restart files of molecular dynamics: `run(..., restart="md.restart",
+  restart_every=1000)` and `iterate` write the state of the dynamics every so many
+  steps and at the end of a run, replacing the last once the new one is whole;
+  `MolecularDynamics.load(path, potential)` reads it, `resume()` finishes the run it
+  stopped in, as if it had not stopped, to the rounding of the forces, and `save(path)`
+  writes one between runs. On the processor and the GPU, in every ensemble and with
+  every control. See [Restart files](../user-guide/simulation/restart.md).
+- A restart of molecular dynamics on the GPU keeps the boxes each atom crossed, its
+  `image`, which the run after a restart counted again from zero.
+- The noise of Langevin dynamics and baths is drawn by a counter-based generator,
+  Philox4x64-10, from the seed, the index of each atom and the step, the same on the
+  processor and the GPU, whatever order the GPU keeps its atoms in: a run of a seed
+  on the GPU in double precision is that on the processor. Runs of the same seed draw
+  other numbers than in 2.2.
+- `ElectronicStopping`, a control of molecular dynamics: the friction of the electrons
+  on the atoms faster than an energy, from a table of the stopping power of each
+  element, for cascades of radiation damage, the energy the electrons took recorded
+  as `electronic_loss`; as LAMMPS's `fix electron/stopping`, the same runs step by
+  step, on the processor, on many processes, on the GPU and in LAMMPS. See
+  [Electronic stopping](../user-guide/simulation/electronic-stopping.md).
+- MDAPY's own dynamics on the processor, `minimize` and `neb` give MDAPY's potentials
+  their neighbor list with the skin as it is between two builds, instead of the pairs
+  within the cutoff at each step, and they pass over the pairs beyond their cutoffs: the
+  same runs to the last bit, 1.3 times as fast with EAM and 2.3 times with
+  Lennard-Jones on one thread. Other calculators get the pairs within their cutoff as
+  before.
 - The dynamics on the processor computes the virial only at the steps that need the
   pressure, and the kernels of EAM, ADP and the pair potentials leave it out then;
   EAM's densities skip their derivatives and pairs that cross no boundary their
@@ -587,18 +589,51 @@
   Tersoff, Stillinger-Weber, NEP and MEAM find the reverse of each pair once for a
   neighbor list, not at each call: Stillinger-Weber 1.6 times as fast, Tersoff 1.2
   times.
-- Restart files of molecular dynamics: `run(..., restart="md.restart",
-  restart_every=1000)` and `iterate` write the state of the dynamics every so many
-  steps and at the end of a run, replacing the last once the new one is whole;
-  `MolecularDynamics.load(path, potential)` reads it, `resume()` finishes the run it
-  stopped in, as if it had not stopped, to the rounding of the forces, and `save(path)`
-  writes one between runs. On the processor and the GPU, in every ensemble and with
-  every control. See [Restart files](../user-guide/simulation/restart.md).
-- The noise of Langevin dynamics and baths is drawn by a counter-based generator,
-  Philox4x64-10, from the seed, the index of each atom and the step, the same on the
-  processor and the GPU, whatever order the GPU keeps its atoms in: a run of a seed
-  on the GPU in double precision is that on the processor. Runs of the same seed draw
-  other numbers than in 2.2.
+
+### Potentials and calculators
+
+- `mdapy.calculators.D3`, the dispersion correction DFT-D3 of Grimme et al., native on
+  the processor and the GPU: Becke–Johnson and zero damping, the parameters of twelve
+  functionals or numbers given, the three-body term, the elements H to Lr. Added to
+  another potential with `Overlay`, in single points and in molecular dynamics. Its
+  results are those of s-dftd3 1.7.0 to rounding with the same constants, and those of
+  LAMMPS's `pair_style dispersion/d3` to the rounding of its tables; on the GPU it finds
+  its pairs itself, for any box. See [DFT-D3 dispersion](../user-guide/potentials/d3.md).
+- `ZBL`, the screened nuclear repulsion of Ziegler, Biersack and Littmark switched off
+  between two distances, as LAMMPS's `pair_style zbl`, on the processor and the GPU.
+  See [Pair potentials](../user-guide/potentials/pair-potentials.md#the-zbl-repulsion).
+- `Overlay`, calculators added together, as LAMMPS's `pair_style hybrid/overlay`: a
+  ZBL on an EAM for the close collisions of a cascade, the same as LAMMPS atom by atom
+  and in a cascade with electronic stopping step by step; on the processor, on many
+  processes, split as its calculators, and on the GPU. See [Overlaid potentials](../user-guide/potentials/overlay.md).
+- `CalculatorResult.per_atom`: other values of each atom by column name, which become
+  columns as the forces do.
+
+### Properties
+
+- `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)`: the rate of a
+  thermally activated event in harmonic transition state theory (Vineyard), from its
+  barrier and the normal modes of its initial state and its saddle point, such as those
+  of `neb`, as a `VineyardResult` with its `rate(temperature)`; with any calculator. The
+  modes of a perfect crystal are its phonons at the wave vectors its box holds. See
+  [rates of events](../user-guide/properties/transition-rates.md).
+- `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
+  changes the barrier of a thermally activated event, from its initial state and its
+  saddle point, such as those of `neb`: the change of the elastic dipole and, with the
+  elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
+  jump of a vacancy in tungsten agrees with the barriers of bands found again in
+  strained boxes to 0.5 %. See
+  [activation volumes](../user-guide/properties/activation-volume.md).
+- `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
+  dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
+  and with the elastic constants its relaxation volume tensor, as an
+  `ElasticDipoleResult`; with any calculator. A
+  vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
+  stress around them to 0.6 % in 1024 sites. See
+  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
+
+### Analysis
+
 - `mdapy.analysis.TotalScattering(radiation, q_max)`: the total structure factor S(q)
   and F(q) and the reduced pair distribution function G(r) as X-rays or neutrons see
   them, each pair of elements weighted by the form factors or the scattering lengths;
@@ -614,29 +649,35 @@
   of Waasmaier and Kirfel (1995), and `neutron_scattering_lengths(elements,
   mass_numbers)`, the coherent scattering lengths of the elements and their isotopes of
   Rauch and Waschkowski (2003).
-- `mdapy.calculators.DFT(encut)`: MDAPY's own plane-wave density functional theory on an
-  NVIDIA GPU, in the GPU part `mdapy-cuda12`, or on an AMD GPU in `mdapy-rocm6`, built from
-  source with HIP of ROCm 6. It gives energies, forces and virials
-  of periodic cells with norm-conserving, ultrasoft and PAW pseudopotentials (UPF 2, and UPF
-  1 such as GBRV's: every file of SSSP 1.3), LDA, PBE and PBEsol,
-  collinear spin and smearings, DFT+U of Dudarev on norm-conserving
-  pseudopotentials (`hubbard`), the symmetry of crystals (by spglib), real bands at
-  Gamma, the k-points and spins of one configuration shared by several GPUs
-  (`comm`), the k-points of a small cell solved side by side on one GPU and calculations
-  in several threads of one process at once, and mixed precision (`precision="mixed"`,
-  single precision in the first steps) for GPUs of little double precision, for
-  labelling training sets; the preconditioner of the local density of states
-  (`preconditioner="ldos"`) for slabs, surfaces and magnetic alloys. The FFT grids
-  are those of Quantum ESPRESSO (factors 2, 3 and 5, multiples of the denominators of
-  the fractional translations). The energies, forces,
-  stresses, eigenvalues and magnetizations agree with Quantum ESPRESSO run on the
-  same input; the functional of the pseudopotentials is taken as Quantum ESPRESSO takes
-  it. Under development.
-- The extra `dft`, `pip install "mdapy[cuda12,dft]"`: NVIDIA's cuBLAS, cuFFT and cuSOLVER
-  from NVIDIA's packages, which the DFT in `mdapy-cuda12` loads from where pip puts them;
-  the package holds none of them, and its potentials and molecular dynamics need none.
-  With ROCm the DFT of `mdapy-rocm6` takes the libraries of the machine.
-  `-Ccmake.define.MDAPY_DFT=OFF` builds either package without the DFT.
+- `StructureFactor(weight=...)`: each atom weighed by a column, a component or an
+  expression over the columns in the sums of the direct method; the magnetic moments of
+  the atoms give the magnetic structure factor, where a magnetic order scatters, such as
+  antiferromagnetic chromium at (100). See
+  [weighted by a property of the atoms](../user-guide/analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
+
+### Installation and GPUs
+
+- The GPU part of MDAPY runs on AMD GPUs: the kernels of the potentials and of
+  molecular dynamics, written for CUDA, compile as they are with HIP of ROCm 6
+  (`-Ccmake.define.MDAPY_HIP=ON`, the module `mdapy._hip`), and `device="cuda"` uses
+  whichever GPU part is there. On the Instinct MI250X they give the results of the
+  processor as on NVIDIA GPUs. See [AMD GPUs](../user-guide/simulation/gpu.md#amd-gpus).
+- `pip install "mdapy[full]"` installs matplotlib, spglib and seekpath, the optional
+  packages MDAPY's own features use, so that every feature works; the extras `plot` and
+  `symmetry` still work.
+
+### Examples
+
+- The example [Radiation damage in tungsten and MoNbTaVW](../examples/radiation-cascade.md)
+  replaces the collision cascade in tungsten: with the machine-learned potential of Liu
+  et al. (2025), the threshold displacement energies of Mo, Nb, Ta, V and W and of each
+  element in the alloy over all directions, their Figures 3 and 4, and the Frenkel pairs
+  of cascades of 1 to 10 keV against the NRT and arc-dpa models; the four scripts that
+  ran them.
+- The example [Isotopes of lithium hydride](../examples/lih-isotopes.md): path integrals
+  of 40 beads give the lattice of ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at room temperature,
+  a = A μ^−1/2 + B with A = 0.0495 Å against 0.054 Å measured, where classical nuclei
+  give the same lattice for all five.
 - The example [A potential from MDAPY's DFT](../examples/dft-potential.md): generated cells
   of aluminium labelled by MDAPY's DFT, a NEP model trained on them, and its equation of
   state, vacancy, surface and phonons against the DFT's; the elastic constants of

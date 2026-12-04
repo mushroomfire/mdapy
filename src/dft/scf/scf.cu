@@ -119,16 +119,27 @@ struct Clock {
     }
 };
 
+// A number uniform in [0, 1) from one draw of the engine: the value of
+// std::uniform_real_distribution<double>(0, 1) of libstdc++, bit for bit,
+// without the logarithms of long double that its generate_canonical takes at
+// each call where the compiler does not fold them. The clang of ROCm does not:
+// 80 to 100 ns a number instead of 4 on LUMI, 45 s of host time, the GPU idle,
+// for the first bands of Cr2O3 (10 atoms, 455 k-points) of the ACWF set.
+double uniform(std::mt19937_64& engine) {
+    const double u = static_cast<double>(engine()) * 0x1p-64;
+    return u < 1.0 ? u : std::nextafter(1.0, 0.0);
+}
+
 // random bands decaying as 1 / (1 + |k+G|^2 / 2); real at Gamma, Im c_0 = 0
 std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands, unsigned long long seed,
                                   bool gamma) {
     std::mt19937_64 engine(seed);
-    std::uniform_real_distribution<double> uniform(-1.0, 1.0);
     std::vector<Complex> psi(kinetic.size() * static_cast<std::size_t>(bands));
     for (int b = 0; b < bands; ++b)
         for (std::size_t g = 0; g < kinetic.size(); ++g) {
             const double scale = 1.0 / (1.0 + kinetic[g]);
-            const double re = uniform(engine), im = uniform(engine);
+            // in [-1, 1), as uniform_real_distribution<double>(-1, 1)
+            const double re = uniform(engine) * 2.0 - 1.0, im = uniform(engine) * 2.0 - 1.0;
             psi[static_cast<std::size_t>(b) * kinetic.size() + g] =
                 make_cuDoubleComplex(scale * re, gamma && g == 0 ? 0.0 : scale * im);
         }
@@ -139,7 +150,6 @@ std::vector<Complex> random_bands(const std::vector<double>& kinetic, int bands,
 // [0, 1), as Quantum ESPRESSO's 'atomic+random' starts its bands
 void randomize(std::vector<Complex>& c, unsigned long long seed) {
     std::mt19937_64 engine(seed);
-    std::uniform_real_distribution<double> uniform(0.0, 1.0);
     for (auto& x : c) {
         const double r = 0.05 * uniform(engine), a = 6.28318530717958647692 * uniform(engine);
         const double re = 1.0 + r * std::cos(a), im = r * std::sin(a);

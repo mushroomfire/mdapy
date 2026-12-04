@@ -11656,8 +11656,7 @@ of MDAPY, the package <code>mdapy-cuda12</code> for GPUs from the V100 on, on MD
 <p><code>gfx90a</code> names the MI200 series. The build needs HIP, hipBLAS, hipFFT and hipSOLVER of
 ROCm, the run the HIP runtime, as <code>module load rocm</code> gives it on a cluster, and
 <code>kernels="vendor"</code> the libraries of ROCm too, which it loads from the folders of
-<code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>. There the calculations of several
-threads take turns on the GPU instead of running at once.
+<code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>.
 Without the GPU part, or the libraries of the vendor for <code>kernels="vendor"</code>, <code>DFT</code> raises
 an error that says what to install.</p>
 <table>

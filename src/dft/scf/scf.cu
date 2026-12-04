@@ -1235,9 +1235,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // their band, and a kind none of the lowest orbitals holds the
             // solver never finds (nickel in the diamond structure, GBRV's 13
             // orbitals per atom for 22 bands, lost a band at L and states
-            // below the Fermi level in the field)
+            // below the Fermi level in the field); of the k-point alone, as
+            // the random bands, so that both spins start alike and a field
+            // without moments stays without them
             jitter(start.data(), held_rows, group.first(h.plane_waves()), m,
-                   (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL, input.gamma);
+                   (options.seed * 1000003ULL + row % nk) ^ 0x9E3779B97F4A7C15ULL, input.gamma);
         }
         Complex* work = start.data();
         if (m < nb)
@@ -1419,8 +1421,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     if (m <= 2 * nb && static_cast<std::size_t>(total) <= n) {
                         DeviceArray<Complex> start(n * static_cast<std::size_t>(total));
                         wk.h.atomic(start.data());
-                        // with a random part, as start_atomic
-                        jitter(start.data(), n, 0, m, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL,
+                        // with a random part of the k-point, as start_atomic
+                        jitter(start.data(), n, 0, m, (options.seed * 1000003ULL + k) ^ 0x9E3779B97F4A7C15ULL,
                                input.gamma);
                         if (m < nb)
                             check_cuda(cudaMemcpy(start.data() + n * static_cast<std::size_t>(m),

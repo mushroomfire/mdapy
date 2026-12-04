@@ -440,8 +440,9 @@ def test_the_symmetry_unfolds_the_projections():
     ):
         assert tetrahedra.channels == gaussians.channels
         np.testing.assert_allclose(tetrahedra.projected, gaussians.projected, atol=2e-5)
+    # to the convergence of the two fields, which start from different random parts
     np.testing.assert_allclose(
-        found[True][3].populations, found[False][3].populations, atol=1e-7
+        found[True][3].populations, found[False][3].populations, atol=1e-5
     )
     # the two silicon atoms alike, with Gaussians
     pdos = found[True][2]

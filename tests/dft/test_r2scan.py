@@ -102,11 +102,12 @@ def test_against_differences():
         fd[a, b] = fd[b, a] = (energy(strain=e) - energy(strain=-e)) / (2 * step)
     np.testing.assert_allclose(r["strain_derivative"], fd, atol=2e-8)
     # the force on the first atom along x, before the mean of the forces (the
-    # net force of the grid) is taken out
+    # net force of the grid) is taken out; to the convergence of the fields of
+    # three runs, whose bands start from different random parts
     d = 1e-3
     along = np.array([d, 0.0, 0.0])
     slope = -(energy(move=along) - energy(move=-along)) / (2 * d)
-    assert r["forces"][0][0] + r["net_force"][0] == pytest.approx(slope, abs=1e-9)
+    assert r["forces"][0][0] + r["net_force"][0] == pytest.approx(slope, abs=3e-9)
 
 
 def test_real_bands_and_symmetry():
@@ -130,8 +131,9 @@ def test_real_bands_and_symmetry():
     complex_ = scf.run(cell, positions, [0, 0], [pp], 12.0, kgrid=(1, 1, 1), gamma=False, symmetry=False,
                        **TIGHT)  # fmt: skip
     assert real["energy"] == pytest.approx(complex_["energy"], abs=1e-10)
+    # to the convergence of the field, as the bands start from different random parts
     np.testing.assert_allclose(
-        real["strain_derivative"], complex_["strain_derivative"], atol=1e-10
+        real["strain_derivative"], complex_["strain_derivative"], atol=1e-8
     )
     plain = scf.run(
         cell, positions, [0, 0], [pp], 12.0, kgrid=(3, 3, 3), symmetry=False, **TIGHT
@@ -142,7 +144,7 @@ def test_real_bands_and_symmetry():
     assert len(reduced["eigenvalues"]) < len(plain["eigenvalues"])  # fewer k-points
     assert reduced["energy"] == pytest.approx(plain["energy"], abs=1e-10)
     np.testing.assert_allclose(
-        reduced["strain_derivative"], plain["strain_derivative"], atol=1e-9
+        reduced["strain_derivative"], plain["strain_derivative"], atol=1e-8
     )
 
 

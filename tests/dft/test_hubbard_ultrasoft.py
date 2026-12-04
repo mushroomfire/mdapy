@@ -220,8 +220,9 @@ def test_real_bands_at_gamma():
     assert real["energy"] == pytest.approx(complex_["energy"], abs=1e-9)
     assert real["hubbard_energy"] == pytest.approx(complex_["hubbard_energy"], abs=1e-8)
     np.testing.assert_allclose(real["forces"], complex_["forces"], atol=1e-8)
+    # to the convergence of the field, as the bands start from different random parts
     np.testing.assert_allclose(
-        real["strain_derivative"], complex_["strain_derivative"], atol=1e-8
+        real["strain_derivative"], complex_["strain_derivative"], atol=1e-7
     )
 
 

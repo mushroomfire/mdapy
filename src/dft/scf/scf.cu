@@ -24,6 +24,7 @@
 #include <stdexcept>
 
 #include "dft/core/device.h"
+#include "dft/core/profile.h"
 #include "dft/response/dielectric.h"
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
@@ -120,6 +121,31 @@ struct Clock {
         return seconds;
     }
 };
+
+// splitmix64: a counter to 64 random bits
+__device__ unsigned long long mix64(unsigned long long z) {
+    z += 0x9e3779b97f4a7c15ULL;
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+}
+
+// random bands decaying as 1 / (1 + |k+G|^2 / 2), real at Gamma (Im c_0 =
+// 0), on the device: of each band its rows [first, first + rows) of the n
+// plane waves, each value a function of the seed, the band and the plane
+// wave alone, so that every process of a band group draws its own rows of
+// the same bands; psi (rows, bands)
+__global__ void random_bands_kernel(std::size_t rows, std::size_t n, std::size_t first, int bands,
+                                    unsigned long long seed, bool gamma, const double* kinetic, Complex* psi) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(bands)) return;
+    const std::size_t b = i / rows, g = first + i % rows;
+    const unsigned long long key = mix64(seed ^ mix64(b * n + g));
+    const double scale = 1.0 / (1.0 + kinetic[g]), to = 2.0 / 9007199254740992.0;  // 53 bits to [-1, 1)
+    const double re = static_cast<double>(mix64(2 * key) >> 11) * to - 1.0;
+    const double im = static_cast<double>(mix64(2 * key + 1) >> 11) * to - 1.0;
+    psi[i] = make_cuDoubleComplex(scale * re, gamma && g == 0 ? 0.0 : scale * im);
+}
 
 // A number uniform in [0, 1) from one draw of the engine: the value of
 // std::uniform_real_distribution<double>(0, 1) of libstdc++, bit for bit,
@@ -843,7 +869,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     };
     Davidson davidson(input.kernels);
     const BandGroup group(input.group_rank, input.group_size, input.group_sum, input.group_exchange,
-                          input.group_gather, input.group_barrier, input.group_device);
+                          input.group_gather, input.group_barrier, input.group_device, input.group_nccl);
     davidson.set_group(&group);
     h.set_group(&group);
     // of a band group, the bands whose density (and local density of states)
@@ -897,12 +923,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             continue;
         }
+        if (!nc) {
+            // drawn on the device, the rows of this process alone
+            MDAPY_SPAN("random_bands");
+            const std::size_t n = h.plane_waves(), first = group.shared() ? group.first(n) : 0,
+                              rows = group.shared() ? group.rows(n) : n;
+            for (std::size_t s = 0; s < spins; ++s) {
+                if (!mine(s, k)) continue;
+                psi[s * nk + k].resize(rows * bands);
+                random_bands_kernel<<<blocks(rows * bands), kThreads>>>(rows, n, first, nb, options.seed * 1000003ULL + k,
+                                                                        input.gamma, h.kinetic().data(),
+                                                                        psi[s * nk + k].data());
+                check_cuda(cudaGetLastError(), "the first random bands");
+            }
+            continue;
+        }
         // of spinors, random functions each up and down along the axis of
         // the first moments: no magnetization across it to begin with
-        const auto start =
-            nc ? spinors(random_bands(h.sphere().kinetic, (nb + 1) / 2, options.seed * 1000003ULL + k, false),
-                         h.plane_waves(), (nb + 1) / 2, nb, input.band_axis)
-               : random_bands(h.sphere().kinetic, nb, options.seed * 1000003ULL + k, input.gamma);
+        const auto start = spinors(random_bands(h.sphere().kinetic, (nb + 1) / 2, options.seed * 1000003ULL + k, false),
+                                   h.plane_waves(), (nb + 1) / 2, nb, input.band_axis);
         for (std::size_t s = 0; s < spins; ++s) {
             if (!mine(s, k)) continue;
             if (group.shared()) {
@@ -1283,6 +1322,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
+    // the highest bands that the solver may leave open, at most a twentieth
+    // of them, in the first step of a cold start alone (before any
+    // occupations): those above the electrons and four more, whose slow
+    // convergence at the top of the window took most of that step; later
+    // steps take every band to its tolerance, so that the eigenvalues of the
+    // field are those of converged bands
+    auto buffer_of = [&](bool cold) -> int {
+        const int most = nb / 20;
+        if (!cold || !held.empty() || most < 1) return 0;
+        const int occupied = static_cast<int>(std::ceil(options.electrons / f_max - 1e-9));
+        const int above = first_held > 0 ? nb - static_cast<int>(first_held) : nb - occupied - 4;
+        return std::max(0, std::min(most, above));
+    };
     // the pairs (s, k) of this pool, and the host threads that take them side
     // by side: small cells of many k-points, whose bands alone leave the GPU
     // idle; each thread its own Hamiltonian, solver, density and occupations
@@ -1337,12 +1389,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the same sums in the same order at each run)
     auto side_by_side = [&](const std::function<void(Worker&, std::size_t, std::size_t)>& f, bool fixed) {
         check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize");
+        // the GPU of this thread for the workers: a thread starts on the
+        // first GPU, and a process on another GPU of its node had its workers
+        // run there on the memory of its own (processes of a node sharing its
+        // GPUs: the bands of ElectronicStructure hung)
+        int device = 0;
+        check_cuda(cudaGetDevice(&device), "cudaGetDevice");
         std::atomic<std::size_t> next{0};
         const std::size_t count = workers.size();
         for (auto& worker : workers) worker->error = nullptr;
         crew->run([&](std::size_t index) {
             Worker* wk = workers[index].get();
             try {
+                check_cuda(cudaSetDevice(device), "cudaSetDevice");
                 if (fixed)
                     for (std::size_t i = index; i < tasks.size(); i += count) f(*wk, tasks[i].first, tasks[i].second);
                 else
@@ -1448,7 +1507,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                          .solve(wk.h, psi[row].data(), nb, wk.values, wk.limits,
                                                      options.davidson_iterations, options.davidson_basis * nb)
                                    : wk.davidson.solve(wk.h, psi[row].data(), nb, wk.values, wk.limits,
-                                                       options.davidson_iterations, options.davidson_basis * nb);
+                                                       options.davidson_iterations, options.davidson_basis * nb,
+                                                       buffer_of(iteration == 1 && !restart));
                 wk.iterations += r.iterations;
                 wk.unconverged += nb - r.converged;
                 std::copy(wk.values.begin(), wk.values.end(),
@@ -1488,7 +1548,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                          .solve(h, psi[s * nk + k].data(), nb, values, limits,
                                                          options.davidson_iterations, options.davidson_basis * nb)
                                    : davidson.solve(h, psi[s * nk + k].data(), nb, values, limits,
-                                                    options.davidson_iterations, options.davidson_basis * nb);
+                                                    options.davidson_iterations, options.davidson_basis * nb,
+                                                    buffer_of(iteration == 1 && !restart));
                 step.davidson += r.iterations;
                 step.unconverged += nb - r.converged;
                 std::copy(values.begin(), values.end(),

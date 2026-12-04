@@ -11,8 +11,11 @@
 // become the whole columns [first(m, r), first(m, r + 1)) of rank r, and
 // back.
 //
-// What passes between the processes goes one of two ways. Between processes
-// of one node, device to device: each holds a mailbox on its GPU, which the
+// What passes between the processes goes one of three ways. By NCCL, when
+// the run gives the identifier of a communicator (nccl.h): its collectives
+// and its sends and receives on the stream of this thread, the GPUs passing
+// the data between them as NCCL finds best (NVLink, PCIe, the network), with
+// no wait on the host. Between processes of one node, device to device: each holds a mailbox on its GPU, which the
 // others open by CUDA's handles for other processes (IPC), and each sends by
 // copying straight into the mailboxes of the others, then waits for its
 // copies and for the others (a barrier) before it reads its own. The mailbox
@@ -53,8 +56,10 @@ public:
     // device: the processes share a node, so that their GPUs pass the data
     // between them directly (needs barrier); through the host otherwise, and
     // when a GPU cannot open the mailbox of another
+    // nccl: the identifier of an NCCL communicator (128 bytes, the same on
+    // every rank), empty for none
     BandGroup(int rank, int size, Sum sum, Exchange exchange, Gather gather, Barrier barrier = {},
-              bool device = false);
+              bool device = false, const std::vector<char>& nccl = {});
     ~BandGroup();
     BandGroup(const BandGroup&) = delete;
     BandGroup& operator=(const BandGroup&) = delete;
@@ -62,8 +67,13 @@ public:
     int rank() const noexcept { return rank_; }
     int size() const noexcept { return size_; }
     bool shared() const noexcept { return size_ > 1; }
-    // whether the data passes device to device
-    bool direct() const noexcept { return device_; }
+    // whether the data passes device to device (by NCCL or the mailboxes)
+    bool direct() const noexcept { return device_ || comm_ != nullptr; }
+    // whether it passes by NCCL
+    bool nccl() const noexcept { return comm_ != nullptr; }
+    // room for the transposes of NCCL of up to doubles on this thread's
+    // stream, before another stream takes them
+    void prepare(std::size_t doubles) const { scratch(doubles); }
 
     // the first of the rows (or columns) of rank r of n
     std::size_t first(std::size_t n, int r) const noexcept {
@@ -91,9 +101,12 @@ public:
     // components c, the spinors (2), a column of the rows of a rank is c
     // blocks of its rows of each component, (c rows(n), m), and a whole
     // column c blocks of n, (c n, columns of this rank).
-    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components = 1) const;
+    // By NCCL on stream (the others wait on this thread's stream first).
+    void to_columns(const Complex* part, std::size_t n, int m, Complex* whole, int components = 1,
+                    cudaStream_t stream = cudaStreamPerThread) const;
     // and back: the rows of this rank of the whole columns of every rank
-    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components = 1) const;
+    void to_rows(const Complex* whole, std::size_t n, int m, Complex* part, int components = 1,
+                 cudaStream_t stream = cudaStreamPerThread) const;
     // (c n, count) whole on every rank from the rows of each, part (c
     // rows(n), count) on the device
     void gather(const Complex* part, std::size_t n, int count, Complex* whole, int components = 1) const;
@@ -127,7 +140,12 @@ private:
     void post() const;
     void next() const noexcept { phase_ ^= 1; }
 
+    // by NCCL: the scratch on the device of the blocks in and out
+    double* scratch(std::size_t doubles) const;
+
     int rank_ = 0, size_ = 1;
+    void* comm_ = nullptr;  // ncclComm_t
+    mutable DeviceArray<double> scratch_;
     Sum sum_;
     Exchange exchange_;
     Gather gather_;

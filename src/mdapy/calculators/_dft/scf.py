@@ -1202,9 +1202,11 @@ def _spin_axis(spins, magmoms, functional):
     return _parallel_axis(spins, magmoms)
 
 
-# how the processes of a band group on one node pass their data: "device"
-# (their GPUs directly) or "host"; the tests run both
-_GROUP_TRANSPORT = "device"
+# how the processes of a band group on one node pass their data: "nccl"
+# (NCCL, when it can be loaded), "device" (their GPUs directly, by MDAPY's
+# mailboxes) or "host"; "auto" takes NCCL if it loads, else "device"; the
+# tests run each
+_GROUP_TRANSPORT = "auto"
 
 
 def _split(comm, pairs):
@@ -1213,8 +1215,8 @@ def _split(comm, pairs):
     than the pairs of spin and k-point, the processes taken rank by rank, and
     the processes of each pool a band group that shares the plane waves of its
     bands. (rank, ranks, allreduce) of the pools, the sum over them of an array
-    of each pool, and (rank, size, sum, exchange, gather, barrier, device) of
-    the group (see the module _dft), None for one; and the communicators made,
+    of each pool, and (rank, size, sum, exchange, gather, barrier, device,
+    nccl) of the group (see the module _dft), None for one; and the communicators made,
     to free after the run."""
     if comm is None or comm.Get_size() == 1:
         return None, None, []
@@ -1255,13 +1257,27 @@ def _split(comm, pairs):
     def gather(send, recv, counts):
         within.Allgatherv(send, [recv, list(counts)])
 
-    # device to device when the group shares a node
+    # device to device when the group shares a node: by NCCL, or the mailboxes
     node = within.Split_type(MPI.COMM_TYPE_SHARED)
-    device = _GROUP_TRANSPORT == "device" and node.Get_size() == members
+    shared = node.Get_size() == members
     node.Free()
+    nccl = None
+    if _GROUP_TRANSPORT in ("nccl", "auto"):
+        # NCCL takes one GPU for each process
+        _dft = loader.module()
+        gpus = within.allgather((MPI.Get_processor_name(), _dft.device_bus_id()))
+        loads = within.allreduce(int(_dft.nccl_available()), op=MPI.MIN) == 1
+        if loads and len(set(gpus)) == members:
+            nccl = within.bcast(_dft.nccl_unique_id() if member == 0 else None, root=0)
+        elif _GROUP_TRANSPORT == "nccl":
+            raise RuntimeError(
+                "a band group by NCCL takes one GPU for each process and NCCL "
+                "(pip install nvidia-nccl-cu12)"
+            )
+    device = nccl is None and _GROUP_TRANSPORT != "host" and shared
     return (
         pool_tuple,
-        (member, members, total, exchange, gather, within.Barrier, device),
+        (member, members, total, exchange, gather, within.Barrier, device, nccl),
         split,
     )
 

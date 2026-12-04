@@ -70,9 +70,13 @@ public:
     DavidsonResult solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
                          double tolerance, int tight, double loose_tolerance, int max_iterations,
                          int largest_basis);
-    // the same with a tolerance for each band
+    // the same with a tolerance for each band; the highest buffer bands may be
+    // left open when every other has converged (the empty bands at the top of
+    // the window of an SCF, which converge the slowest and change nothing, as
+    // ABINIT's nbdbuf), and count as converged
     DavidsonResult solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
-                         const std::vector<double>& tolerances, int max_iterations, int largest_basis);
+                         const std::vector<double>& tolerances, int max_iterations, int largest_basis,
+                         int buffer = 0);
 
 private:
     // makes the m columns of w orthonormal to the n columns of v and among
@@ -108,6 +112,14 @@ private:
     bool shared_ = false, zero_ = true;
     std::size_t first_row_ = 0;
     DeviceArray<Complex> whole_, hwhole_, pscratch_;  // whole columns; projections of H w
+    // of a band group by NCCL: the second half of the whole columns of two
+    // blocks in turn, the stream of the transposes and the events between it
+    // and this thread's (made at their first use)
+    DeviceArray<Complex> whole2_, hwhole2_;
+    cudaStream_t transposes_ = nullptr;
+    cudaEvent_t start_ = nullptr, in_[2] = {}, local_[2] = {}, back_[2] = {};
+    void pipelined_local(Hamiltonian& h, const Complex* w, Complex* hw, std::size_t n, std::size_t plane,
+                         std::size_t total, std::size_t components, std::size_t columns);
 
     Blas blas_;
     Lapack lapack_;

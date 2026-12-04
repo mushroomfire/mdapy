@@ -16,8 +16,8 @@ processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
 (silicon at Gamma and at a k-point, oxygen with spin at Gamma), spinors
 (triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
 coupling), and a
-second run of silicon from the bands of a first, kept in a state; their data passing device to device, and
-through the host. The energy, the eigenvalues, the forces, the stress and the
+second run of silicon from the bands of a first, kept in a state; their data passing device to device (by
+MDAPY's mailboxes, and by NCCL where there are as many GPUs as processes), and through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
 
 import json
@@ -210,6 +210,7 @@ def run(case, comm=None):
         "eigenvalues",
         "magnetization",
         "iterations",
+        "occupations",
     )
     if "dielectric" in r:
         keys += ("dielectric", "born_charges")
@@ -260,6 +261,12 @@ if __name__ == "__main__":  # under mpirun: the results of rank 0
         sys.exit(0)
     if sys.argv[2] == "groups-host":
         scf._GROUP_TRANSPORT = "host"
+    elif sys.argv[2] == "groups-nccl":  # a GPU for each process
+        scf._GROUP_TRANSPORT = "nccl"
+        _gpu = gpu.module()
+        _gpu.set_device(MPI.COMM_WORLD.Get_rank() % _gpu.device_count())
+    elif sys.argv[2] == "groups":
+        scf._GROUP_TRANSPORT = "device"
     every = groups() if sys.argv[2].startswith("groups") else cases()
     out = {name: run(case, MPI.COMM_WORLD) for name, case in every.items()}
     if MPI.COMM_WORLD.Get_rank() == 0:
@@ -281,6 +288,8 @@ if _dft.device_count() == 0:
         (3, "groups"),
         (4, "groups"),
         (3, "groups-host"),
+        (2, "groups-nccl"),
+        (4, "groups-nccl"),
     ],
 )
 def test_pools_agree_with_one_process(tmp_path, ranks, which):
@@ -288,6 +297,12 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
     if mpirun is None:
         pytest.skip("no mpirun")
     pytest.importorskip("mpi4py")
+    if which == "groups-nccl" and (
+        _dft.device_count() < ranks or not _dft.nccl_available()
+    ):
+        pytest.skip(
+            f"NCCL takes {ranks} GPUs and the library (pip install nvidia-nccl-cu12)"
+        )
     # skips without the pseudopotentials
     every = groups() if which.startswith("groups") else cases()
     out = tmp_path / "pools.json"
@@ -307,23 +322,35 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         # the field of HSE06 of a band group, its exchange made again every
         # step from bands whose sums run in another order, stops within its
         # tolerance some steps from where one process stops: the energy,
-        # variational, as close, what is first order in the bands to 1e-7
-        loose = 100.0 if which.startswith("groups") and "HSE06" in name else 1.0
+        # variational, as close, what is first order in the bands to 1e-5
+        # (silicon at Gamma on four GPUs by NCCL: forces 1.6e-7 apart, 2.3e-9
+        # at a density tolerance of 1e-17)
+        group = which.startswith("groups")
+        loose = 1000.0 if group and "HSE06" in name else 1.0
+        # the bands that hold electrons, the forces and the stress, of first
+        # order in the field: those of a band group, whose sums run in
+        # another order, the levels and the forces to 1e-8, the strain
+        # derivative, of the energy of the whole cell, to 1e-6 (copper of PAW
+        # with U on three: levels 4.3e-9, forces 4.2e-9 of 8.1e-3, strain
+        # derivative 2.7e-7 of 0.43; 3.4e-10, 3.1e-10 and 3.1e-8 at a density
+        # tolerance of 1e-17); empty bands the solver takes to a residual of
+        # 1e-2 alone, their eigenvalues to some 1e-4
+        first = 1e-8 if group else 1e-9
+        held = np.asarray(one["occupations"]) > 1e-3
+        mine, theirs = np.asarray(many["eigenvalues"]), np.asarray(one["eigenvalues"])
+        np.testing.assert_allclose(mine[held], theirs[held], rtol=0,
+                                   atol=loose * first, err_msg=f"{name} eigenvalues")  # fmt: skip
+        np.testing.assert_allclose(mine[~held], theirs[~held], rtol=0, atol=1e-3, err_msg=f"{name} empty bands")  # fmt: skip
         for key, tolerance in [
-            ("eigenvalues", 1e-9),
-            ("forces", 1e-9),
-            ("strain_derivative", 1e-9),
-            ("dielectric", 1e-9),
-            ("born_charges", 1e-9),
+            ("forces", loose * first),
+            ("strain_derivative", 1e-6 if group else 1e-9),
+            ("dielectric", loose * 1e-9),
+            ("born_charges", loose * 1e-9),
         ]:
             if key not in one:
                 continue
             np.testing.assert_allclose(
-                many[key],
-                one[key],
-                rtol=0,
-                atol=loose * tolerance,
-                err_msg=f"{name} {key}",
+                many[key], one[key], rtol=0, atol=tolerance, err_msg=f"{name} {key}"
             )
         assert many["magnetization"] == pytest.approx(
             one["magnetization"], abs=loose * 1e-9

@@ -144,7 +144,73 @@ __global__ void gather_real_columns(std::size_t rows, int count, const int* inde
 
 Davidson::Davidson(Kernels kernels) : blas_(kernels), lapack_(kernels) {}
 
-Davidson::~Davidson() = default;
+Davidson::~Davidson() {
+    if (transposes_ == nullptr) return;
+    static_cast<void>(cudaStreamSynchronize(transposes_));
+    for (cudaEvent_t* e : {&start_, &in_[0], &in_[1], &local_[0], &local_[1], &back_[0], &back_[1]})
+        if (*e != nullptr) static_cast<void>(cudaEventDestroy(*e));
+    static_cast<void>(cudaStreamDestroy(transposes_));
+}
+
+// The local potential on whole columns of a band group by NCCL, its
+// transposes on a stream of their own: the columns in blocks of a quarter,
+// two at a time in whole_ and whole2_, so that the transposes of one block go
+// while the FFTs of the other do; this thread's stream waits for the last at
+// the end. Every call of NCCL of the solve is on one stream at a time (the
+// transposes' here, the thread's elsewhere), as NCCL takes a communicator.
+void Davidson::pipelined_local(Hamiltonian& h, const Complex* w, Complex* hw, std::size_t n, std::size_t plane,
+                               std::size_t total, std::size_t components, std::size_t columns) {
+    if (transposes_ == nullptr) {
+        check_cuda(cudaStreamCreateWithFlags(&transposes_, cudaStreamNonBlocking), "cudaStreamCreateWithFlags");
+        for (cudaEvent_t* e : {&start_, &in_[0], &in_[1], &local_[0], &local_[1], &back_[0], &back_[1]})
+            check_cuda(cudaEventCreateWithFlags(e, cudaEventDisableTiming), "cudaEventCreateWithFlags");
+    }
+    const std::size_t size = static_cast<std::size_t>(group_->size());
+    // blocks of a quarter of the columns, as many of each process, whose two
+    // whole columns take at most 256 MiB
+    const std::size_t memory = std::max<std::size_t>(size, ((std::size_t{128} << 20) / (total * sizeof(Complex))) * size);
+    const std::size_t quarter = ((columns + 3) / 4 + size - 1) / size * size;
+    const std::size_t block = std::max(size, std::min(memory, quarter));
+    const std::size_t count = (columns + block - 1) / block, widest = group_->rows(std::min(block, columns));
+    whole_.reserve(std::max<std::size_t>(total * widest, 1));
+    hwhole_.reserve(std::max<std::size_t>(total * widest, 1));
+    whole2_.reserve(std::max<std::size_t>(total * widest, 1));
+    hwhole2_.reserve(std::max<std::size_t>(total * widest, 1));
+    group_->prepare(total * widest * 2);
+    Complex* whole[2] = {whole_.data(), whole2_.data()};
+    Complex* hwhole[2] = {hwhole_.data(), hwhole2_.data()};
+    check_cuda(cudaEventRecord(start_, cudaStreamPerThread), "cudaEventRecord");
+    check_cuda(cudaStreamWaitEvent(transposes_, start_, 0), "cudaStreamWaitEvent");
+    auto first = [&](std::size_t b) { return b * block; };
+    auto these = [&](std::size_t b) { return std::min(block, columns - first(b)); };
+    auto in = [&](std::size_t b) {  // block b to whole columns, once the FFTs of b - 2 are done with them
+        const std::size_t slot = b % 2;
+        if (b >= 2) check_cuda(cudaStreamWaitEvent(transposes_, local_[slot], 0), "cudaStreamWaitEvent");
+        group_->to_columns(w + n * first(b), plane, static_cast<int>(these(b)), whole[slot],
+                           static_cast<int>(components), transposes_);
+        check_cuda(cudaEventRecord(in_[slot], transposes_), "cudaEventRecord");
+    };
+    auto out = [&](std::size_t b) {  // and back, once its FFTs are done
+        const std::size_t slot = b % 2;
+        check_cuda(cudaStreamWaitEvent(transposes_, local_[slot], 0), "cudaStreamWaitEvent");
+        group_->to_rows(hwhole[slot], plane, static_cast<int>(these(b)), hw + n * first(b),
+                        static_cast<int>(components), transposes_);
+        check_cuda(cudaEventRecord(back_[slot], transposes_), "cudaEventRecord");
+    };
+    in(0);
+    for (std::size_t b = 0; b < count; ++b) {
+        const std::size_t slot = b % 2;
+        if (b + 1 < count) in(b + 1);
+        check_cuda(cudaStreamWaitEvent(cudaStreamPerThread, in_[slot], 0), "cudaStreamWaitEvent");
+        if (b >= 2) check_cuda(cudaStreamWaitEvent(cudaStreamPerThread, back_[slot], 0), "cudaStreamWaitEvent");
+        h.apply_local(whole[slot], hwhole[slot], static_cast<int>(group_->rows(these(b))));
+        check_cuda(cudaEventRecord(local_[slot], cudaStreamPerThread), "cudaEventRecord");
+        out(b);
+    }
+    // every transpose done before this thread's stream goes on
+    for (std::size_t slot = 0; slot < std::min<std::size_t>(count, 2); ++slot)
+        check_cuda(cudaStreamWaitEvent(cudaStreamPerThread, back_[slot], 0), "cudaStreamWaitEvent");
+}
 
 void Davidson::eigh(Complex* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }
 
@@ -358,7 +424,8 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
 }
 
 DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vector<double>& eigenvalues,
-                               const std::vector<double>& tolerances, int max_iterations, int largest_basis) {
+                               const std::vector<double>& tolerances, int max_iterations, int largest_basis,
+                               int buffer) {
     MDAPY_SPAN("davidson");
     // of a band group, the rows of this process, of each component of a
     // spinor (whose column holds the rows of the first, then of the second)
@@ -371,6 +438,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         throw std::invalid_argument("from one band to as many as the plane waves");
     if (tolerances.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a tolerance for each band");
     if (max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
+    if (buffer < 0 || (buffer > 0 && buffer >= count)) throw std::invalid_argument("a buffer below the bands");
     // one Rayleigh-Ritz needs no room to grow
     const int most = static_cast<int>(
         std::min<std::size_t>(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), total));
@@ -405,6 +473,22 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         MDAPY_SPAN("apply");
         Complex* w = basis_.data() + n * static_cast<std::size_t>(first);
         Complex* hw = hbasis_.data() + n * static_cast<std::size_t>(first);
+        if (shared_ && group_->nccl()) {
+            // the projections of the rows first, while the first block is on
+            // its way; their sum once the transposes are done
+            const std::size_t columns = static_cast<std::size_t>(m);
+            Complex* pw = projection(pb, static_cast<std::size_t>(first));
+            if (!general) {
+                pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projections()) * columns, 1));
+                pw = pscratch_.data();
+                h.project_part(w, m, pw);
+            }
+            pipelined_local(h, w, hw, n, plane, total, components, columns);
+            if (!general)
+                sum(pw, static_cast<std::size_t>(h.projections()), columns, static_cast<std::size_t>(h.projections()));
+            h.add_nonlocal_part(pw, m, hw);
+            return;
+        }
         if (shared_) {
             // the local potential on whole columns, a share of the m on each
             // process, in blocks whose whole columns on each take 256 MiB at
@@ -569,6 +653,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         result.converged = 0;
         result.residual = 0.0;
         for (int b = 0; b < count; ++b) {
+            if (b >= count - buffer) {  // free to stay open
+                ++result.converged;
+                continue;
+            }
             result.residual = std::max(result.residual, std::sqrt(residuals[static_cast<std::size_t>(b)]));
             if (converged(b)) ++result.converged;
         }
@@ -576,6 +664,8 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         eigenvalues.assign(lambda.begin(), lambda.begin() + count);
         return result;
     };
+    // whether the bands left open are all of the buffer (open ascending)
+    auto buffered = [&](const std::vector<int>& left) { return buffer > 0 && left.front() >= count - buffer; };
     for (int iteration = 1;; ++iteration) {
         result.iterations = iteration;
         // Rayleigh-Ritz: the count lowest eigenpairs of basis^H H basis (of the
@@ -613,7 +703,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                 }
             }
             open = still;
-            full = open.empty();
+            full = open.empty() || buffered(open);
         }
         if (full) {
             // every band, before a restart or the end
@@ -627,7 +717,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                     column.push_back(b);
                 }
             }
-            if (open.empty() || iteration >= max_iterations) return finish(true);
+            if (open.empty() || buffered(open) || iteration >= max_iterations) return finish(true);
             if (nbase == most) {
                 // restart from the Ritz vectors, where H is diagonal
                 copy(basis_.data(), x, n * bands);

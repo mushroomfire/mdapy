@@ -458,6 +458,7 @@ private:
     // the block of D of each atom, (first, width)
     std::vector<int> blocks_;
     DeviceArray<int> blocks_device_;
+    DeviceArray<int> row_first_, row_width_;  // of each row of D and q, the block of its atom
     double mean_potential_ = 0.0;
     DeviceArray<double> weights_, total_;
     // of the k-point, for the stress of the projectors: the Miller indices, the

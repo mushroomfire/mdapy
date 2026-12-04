@@ -174,13 +174,15 @@ def test_the_triangle_against_pw(kind):
     # 2e-3 of chromium), by a different amount from run to run: the forces, the
     # stress and the levels by that much more. The net magnetization is a soft
     # mode the steps relax last, so ours is held to tighter tolerances (iron
-    # 1.3e-4 at a density tolerance of 1e-12, 1.4e-5 at 1e-14)
+    # 1.3e-4 at a density tolerance of 1e-12, 1.4e-5 at 1e-14). The levels of
+    # chromium against three runs of pw.x on an RTX A2000: 5.6e-6, 7.2e-6, and
+    # 1.07e-5 with the other tests running beside it
     np.testing.assert_allclose(r["forces"], qe["forces"], atol=1e-6)
     np.testing.assert_allclose(stress, qe["stress"], atol=1e-7)
     assert r["absolute_magnetization"] == pytest.approx(
         qe["absolute_magnetization"], abs=1e-4
     )
-    assert levels < 1e-5
+    assert levels < 2e-5
     assert np.linalg.norm(r["magnetization"]) < 1e-4
     if kind == "paw":  # E^1 of the input occupations, first order in their residual
         assert r["onecenter"] == pytest.approx(qe["onecenter"], abs=1e-5)

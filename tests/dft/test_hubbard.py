@@ -64,10 +64,11 @@ def ours(positions, grid=None, magmoms=MOMENTS, u=U, kgrid=2, **options):
 
 def copper(u=4.0 * EV, kgrid=2, **options):
     pp = read_upf(espresso.pseudo("Cu_std.upf"))
+    options = dict(dict(density_tolerance=1e-13, energy_tolerance=1e-11), **options)
     return scf.run(
         COPPER, COPPER_SITES, [0, 0], [pp], CUTOFF, kgrid=(kgrid,) * 3, smearing="gaussian",
-        sigma=0.005, functional="pbe_pw", density_tolerance=1e-13, energy_tolerance=1e-11,
-        max_iterations=200, hubbard=None if u is None else {0: ("3D", u)}, **options,
+        sigma=0.005, functional="pbe_pw", max_iterations=200,
+        hubbard=None if u is None else {0: ("3D", u)}, **options,
     )  # fmt: skip
 
 
@@ -155,7 +156,11 @@ def test_symmetry_changes_nothing():
 
 
 def test_real_bands_at_gamma():
-    real, complex_ = (copper(kgrid=1, gamma=g, symmetry=False) for g in (True, False))
+    # converged tightly: the forces are of first order in the residual, which
+    # at a density tolerance of 1e-13 leaves the two runs 3e-9 to 1.2e-8 apart
+    # by the order of their sums alone (1e-16: 2e-9)
+    real, complex_ = (copper(kgrid=1, gamma=g, symmetry=False, density_tolerance=1e-16,
+                             energy_tolerance=1e-14) for g in (True, False))  # fmt: skip
     assert real["gamma"] and not complex_["gamma"]
     assert real["energy"] == pytest.approx(complex_["energy"], abs=1e-9)
     np.testing.assert_allclose(real["forces"], complex_["forces"], atol=1e-8)

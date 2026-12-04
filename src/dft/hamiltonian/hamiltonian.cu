@@ -749,6 +749,39 @@ __global__ void exchange_strain_q_kernel(std::size_t points, int count, KernelFr
         for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
 }
 
+__device__ inline double block_madd(double acc, double a, double b) { return acc + a * b; }
+__device__ inline float block_madd(float acc, float a, float b) { return acc + a * b; }
+__device__ inline Complex block_madd(Complex acc, Complex a, Complex b) {
+    return make_cuDoubleComplex(acc.x + (a.x * b.x - a.y * b.y), acc.y + (a.x * b.y + a.y * b.x));
+}
+__device__ inline cuComplex block_madd(cuComplex acc, cuComplex a, cuComplex b) {
+    return make_cuComplex(acc.x + (a.x * b.x - a.y * b.y), acc.y + (a.x * b.y + a.y * b.x));
+}
+
+// out = m p of m (projectors, projectors) block diagonal by atoms, as D and q
+// are: the row r of the block (first[r], width[r]) of its atom, its sum over
+// that block alone; p and out (projectors, count)
+template <class T>
+__global__ void block_times_kernel(int projectors, int count, const int* first, const int* width, const T* m,
+                                   const T* p, T* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    const std::size_t np = static_cast<std::size_t>(projectors);
+    if (i >= np * static_cast<std::size_t>(count)) return;
+    const std::size_t r = i % np, c = i / np;
+    const int f = first[r], w = width[r];
+    T acc{};
+    for (int j = f; j < f + w; ++j) acc = block_madd(acc, m[static_cast<std::size_t>(j) * np + r], p[c * np + j]);
+    out[i] = acc;
+}
+
+template <class T>
+void block_times(int projectors, int count, const int* first, const int* width, const T* m, const T* p, T* out) {
+    const std::size_t total = static_cast<std::size_t>(projectors) * static_cast<std::size_t>(count);
+    if (total == 0) return;
+    block_times_kernel<<<blocks(total), kThreads>>>(projectors, count, first, width, m, p, out);
+    check_cuda(cudaGetLastError(), "a block diagonal matrix on the projections");
+}
+
 __device__ inline double real_product(const Complex& a, const Complex& b) { return a.x * b.x + a.y * b.y; }
 __device__ inline double real_product(double a, double b) { return a * b; }
 
@@ -918,6 +951,16 @@ Hamiltonian::Hamiltonian(const Lattice& lattice, const Int3& grid, double cutoff
     const auto dr = real_parts(d);
     dreal_.upload(dr.data(), dr.size());
     blocks_device_.upload(blocks_.data(), blocks_.size());
+    {  // of each row of D and q, the block of its atom
+        std::vector<int> first(static_cast<std::size_t>(projectors_)), width(first.size());
+        for (std::size_t a = 0; 2 * a < blocks_.size(); ++a)
+            for (int j = blocks_[2 * a]; j < blocks_[2 * a] + blocks_[2 * a + 1]; ++j) {
+                first[static_cast<std::size_t>(j)] = blocks_[2 * a];
+                width[static_cast<std::size_t>(j)] = blocks_[2 * a + 1];
+            }
+        row_first_.upload(first.data(), first.size());
+        row_width_.upload(width.data(), width.size());
+    }
     for (const auto& s : species_) has_spin_orbit_ = has_spin_orbit_ || !s.spin_orbit.empty();
     if (has_spin_orbit_) {
         // D on spinors: of each atom the block of its species, (spin, column)
@@ -958,8 +1001,7 @@ void Hamiltonian::strengths_times(const Complex* p, int count, Complex* dp) {
                    2 * projectors_, p, 2 * projectors_, zero, dp, 2 * projectors_);
         return;
     }
-    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, dmatrix_.data(), projectors_, p, projectors_, zero,
-               dp, projectors_);
+    block_times(projectors_, count, row_first_.data(), row_width_.data(), dmatrix_.data(), p, dp);
 }
 
 Hamiltonian::~Hamiltonian() = default;
@@ -1290,8 +1332,7 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
         w.upload(weights, m);
         gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_, 0.0, zero);
         sum_parts(p.data(), np * m * sizeof(double));
-        dgemm(blas_, Op::N, Op::N, projectors_, count, projectors_, 1.0, dreal_.data(), projectors_,
-              p.data(), projectors_, 0.0, dp.data(), projectors_);
+        block_times(projectors_, count, row_first_.data(), row_width_.data(), dreal_.data(), p.data(), dp.data());
         if (has_overlap_) {
             if (eigenvalues == nullptr)
                 throw std::invalid_argument("the forces of ultrasoft bands need their eigenvalues");
@@ -1392,8 +1433,7 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         w.upload(weights, m);
         gamma_inner(blas_, n, beta_.data(), projectors_, psi, count, p.data(), projectors_, 0.0, zero);
         sum_parts(p.data(), np * m * sizeof(double));
-        dgemm(blas_, Op::N, Op::N, projectors_, count, projectors_, 1.0, dreal_.data(), projectors_,
-              p.data(), projectors_, 0.0, dp.data(), projectors_);
+        block_times(projectors_, count, row_first_.data(), row_width_.data(), dreal_.data(), p.data(), dp.data());
         if (has_overlap_) {
             if (eigenvalues == nullptr)
                 throw std::invalid_argument("the stress of ultrasoft bands needs their eigenvalues");
@@ -2502,22 +2542,24 @@ void Hamiltonian::project(const Complex* psi, int count, Complex* p) {
 }
 
 namespace {
-// out += beta (m p), m (projectors, projectors) on the device
+// out += beta (m p), m (projectors, projectors) on the device, block diagonal
+// by the atoms of first and width
 void add_projected(Blas& blas, const Complex* beta, int n, int projectors, const Complex* m,
-                   const Complex* p, int count, DeviceArray<Complex>& scaled, Complex* out) {
+                   const Complex* p, int count, DeviceArray<Complex>& scaled, Complex* out, const int* first,
+                   const int* width) {
     scaled.reserve(static_cast<std::size_t>(projectors) * static_cast<std::size_t>(count));
-    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
-    blas.gemm(Op::N, Op::N, projectors, count, projectors, one, m, projectors, p, projectors, zero, scaled.data(), projectors);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    block_times(projectors, count, first, width, m, p, scaled.data());
     blas.gemm(Op::N, Op::N, n, count, projectors, one, beta, n, scaled.data(), projectors, one, out, n);
 }
 
 // the same of real m and p at Gamma
 void add_projected_real(Blas& blas, const Complex* beta, std::size_t n, int projectors, const double* m,
-                        const double* p, int count, DeviceArray<Complex>& scaled, Complex* out) {
+                        const double* p, int count, DeviceArray<Complex>& scaled, Complex* out, const int* first,
+                        const int* width) {
     scaled.reserve(static_cast<std::size_t>(projectors) * static_cast<std::size_t>(count));
     double* s = real(scaled.data());
-    dgemm(blas, Op::N, Op::N, projectors, count, projectors, 1.0, m, projectors, p, projectors, 0.0, s,
-          projectors);
+    block_times(projectors, count, first, width, m, p, s);
     gamma_combine(blas, n, beta, projectors, s, projectors, count, 1.0, 1.0, out);
 }
 }  // namespace
@@ -2542,11 +2584,11 @@ void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
     if (spinor_) count *= 2;  // D alike on both components
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), sphere_.size(), projectors_, dreal_.data(), real(p), count, scaled_,
-                           hpsi);
+                           hpsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_.data(), static_cast<int>(sphere_.size()), projectors_, dmatrix_.data(), p, count,
-                  scaled_, hpsi);
+                  scaled_, hpsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
@@ -2556,11 +2598,11 @@ void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
     if (!has_overlap_ || projectors_ == 0 || count == 0) return;
     if (gamma_) {
         add_projected_real(blas_, beta_.data(), sphere_.size(), projectors_, qreal_.data(), real(p), count, scaled_,
-                           spsi);
+                           spsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_.data(), static_cast<int>(sphere_.size()), projectors_, qmatrix_.data(), p, count,
-                  scaled_, spsi);
+                  scaled_, spsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::overlap_projections(const Complex* p, int count, Complex* out) {
@@ -2636,11 +2678,11 @@ void Hamiltonian::add_nonlocal_part(const Complex* p, int count, Complex* hpsi) 
     }
     if (spinor_) count *= 2;  // D alike on both components
     if (gamma_) {
-        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, dreal_.data(), real(p), count, scaled_, hpsi);
+        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, dreal_.data(), real(p), count, scaled_, hpsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_.data(), static_cast<int>(part_rows()), projectors_, dmatrix_.data(), p, count, scaled_,
-                  hpsi);
+                  hpsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::add_overlap_part(const Complex* p, int count, Complex* spsi) {
@@ -2648,11 +2690,11 @@ void Hamiltonian::add_overlap_part(const Complex* p, int count, Complex* spsi) {
     if (spinor_) count *= 2;
     if (!has_overlap_ || projectors_ == 0 || count == 0) return;
     if (gamma_) {
-        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, qreal_.data(), real(p), count, scaled_, spsi);
+        add_projected_real(blas_, beta_.data(), part_rows(), projectors_, qreal_.data(), real(p), count, scaled_, spsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_.data(), static_cast<int>(part_rows()), projectors_, qmatrix_.data(), p, count, scaled_,
-                  spsi);
+                  spsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
@@ -2687,8 +2729,8 @@ void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, in
                projectors_);
     blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta_.data(), nn, psi, nn, zero, dprojections_.data(),
                projectors_);
-    add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out);
-    add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out);
+    add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out, row_first_.data(), row_width_.data());
+    add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::times_wave_vector(const Complex* psi, Complex* out, int count, int d) {
@@ -2903,20 +2945,21 @@ void Hamiltonian::project(const cuComplex* psi, int count, cuComplex* p) {
 namespace {
 // out += beta (m p) in single precision
 void add_projected(Blas& blas, const cuComplex* beta, int n, int projectors, const cuComplex* m,
-                   const cuComplex* p, int count, DeviceArray<cuComplex>& scaled, cuComplex* out) {
+                   const cuComplex* p, int count, DeviceArray<cuComplex>& scaled, cuComplex* out, const int* first,
+                   const int* width) {
     scaled.reserve(static_cast<std::size_t>(projectors) * static_cast<std::size_t>(count));
-    const cuComplex one = make_cuComplex(1.0f, 0.0f), zero = make_cuComplex(0.0f, 0.0f);
-    blas.gemm(Op::N, Op::N, projectors, count, projectors, one, m, projectors, p, projectors, zero, scaled.data(), projectors);
+    const cuComplex one = make_cuComplex(1.0f, 0.0f);
+    block_times(projectors, count, first, width, m, p, scaled.data());
     blas.gemm(Op::N, Op::N, n, count, projectors, one, beta, n, scaled.data(), projectors, one, out, n);
 }
 
 // the same of real m and p at Gamma
 void add_projected_real(Blas& blas, const cuComplex* beta, std::size_t n, int projectors, const float* m,
-                        const float* p, int count, DeviceArray<cuComplex>& scaled, cuComplex* out) {
+                        const float* p, int count, DeviceArray<cuComplex>& scaled, cuComplex* out, const int* first,
+                        const int* width) {
     scaled.reserve(static_cast<std::size_t>(projectors) * static_cast<std::size_t>(count));
     float* s = real(scaled.data());
-    sgemm(blas, Op::N, Op::N, projectors, count, projectors, 1.0f, m, projectors, p, projectors, 0.0f, s,
-          projectors);
+    block_times(projectors, count, first, width, m, p, s);
     gamma_combine(blas, n, beta, projectors, s, projectors, count, 1.0f, 1.0f, out);
 }
 }  // namespace
@@ -2939,11 +2982,11 @@ void Hamiltonian::add_nonlocal(const cuComplex* p, int count, cuComplex* hpsi) {
     if (spinor_) count *= 2;  // D alike on both components
     if (gamma_) {
         add_projected_real(blas_, beta_f_.data(), sphere_.size(), projectors_, dreal_f_.data(), real(p), count,
-                           scaled_f_, hpsi);
+                           scaled_f_, hpsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_f_.data(), static_cast<int>(sphere_.size()), projectors_, dmatrix_f_.data(), p, count,
-                  scaled_f_, hpsi);
+                  scaled_f_, hpsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::add_overlap(const cuComplex* p, int count, cuComplex* spsi) {
@@ -2953,11 +2996,11 @@ void Hamiltonian::add_overlap(const cuComplex* p, int count, cuComplex* spsi) {
     single();
     if (gamma_) {
         add_projected_real(blas_, beta_f_.data(), sphere_.size(), projectors_, qreal_f_.data(), real(p), count,
-                           scaled_f_, spsi);
+                           scaled_f_, spsi, row_first_.data(), row_width_.data());
         return;
     }
     add_projected(blas_, beta_f_.data(), static_cast<int>(sphere_.size()), projectors_, qmatrix_f_.data(), p, count,
-                  scaled_f_, spsi);
+                  scaled_f_, spsi, row_first_.data(), row_width_.data());
 }
 
 void Hamiltonian::overlap_projections(const cuComplex* p, int count, cuComplex* out) {

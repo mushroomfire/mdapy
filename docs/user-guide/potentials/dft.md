@@ -452,6 +452,19 @@ dft = DFT(300.0, kpoints=(1, 1, 1), comm=MPI.COMM_WORLD)
 result = dft.compute(si, ("energy", "forces"))
 ```
 
+With NVIDIA's collective library NCCL installed, a package of its own as mpi4py is,
+
+```bash
+pip install nvidia-nccl-cu12
+```
+
+the GPUs of a band group pass their data through it, and the transposes of the bands
+around their Fourier transforms overlap with the transforms. It is found when the group
+forms; without it, or where processes of a group share a GPU, MDAPY passes the data
+itself, with the same results. Silicon of 512 atoms at Γ on four V100 joined through
+the processors takes 109.6 s on one GPU, 43.8 s on four without NCCL and 38.2 s with it
+(2.9 times one GPU).
+
 ## Memory of the GPU
 
 A configuration holds on the GPU the bands of each of its k-points and spins, n plane

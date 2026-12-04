@@ -12,12 +12,10 @@
 // The three libraries are not linked, with CUDA or HIP: their functions are
 // those of the tables of src/dft/core/vendor.h, loaded at their first call.
 //
-// Streams: with CUDA the kernels, the copies and the libraries of a host
-// thread run on its own default stream (the build makes cudaStreamPerThread
-// the stream of what names none), so that runs on several threads overlap.
-// HIP has no such default: what names no stream runs on the one default
-// stream of the device, so with HIP cudaStreamPerThread is that stream, and
-// the runs of several threads take turns on the device, in order.
+// Streams: the kernels, the copies and the libraries of a host thread run on
+// its own default stream, so that runs on several threads overlap: the build
+// makes cudaStreamPerThread (hipStreamPerThread with HIP) the stream of what
+// names none.
 
 #pragma once
 
@@ -34,7 +32,7 @@
 #define cudaErrorMemoryAllocation hipErrorOutOfMemory
 #define cudaErrorNoDevice hipErrorNoDevice
 #define cudaErrorInsufficientDriver hipErrorInsufficientDriver
-#define cudaStreamPerThread (static_cast<hipStream_t>(nullptr))
+#define cudaStreamPerThread hipStreamPerThread
 #define cudaMallocAsync hipMallocAsync
 // freed in destructors, where nothing can be done about an error
 #define cudaFreeAsync(pointer, stream) static_cast<void>(hipFreeAsync((pointer), (stream)))

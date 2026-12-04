@@ -276,11 +276,16 @@ def report(
 ) -> None:
     acwf = folder / "acwf"
 
-    def data(family: str, code: str) -> dict:
+    def data(family: str, code: str, field: str = "BM_fit_data") -> dict:
         path = acwf / f"results-{family}-verification-PBE-v1-{code}.json"
-        return json.loads(path.read_text())["BM_fit_data"] if path.exists() else {}
+        return json.loads(path.read_text()).get(field, {}) if path.exists() else {}
 
     references = {f: data(f, "AE-average") for f in FAMILIES}
+    # The reference cells of a few structures are smaller than the files
+    # (O-XO has 1 atom, O-X2O5 7): V0 is compared for the reference's cell.
+    reference_atoms = {
+        f: data(f, "AE-average", "num_atoms_in_sim_cell") for f in FAMILIES
+    }
     espressos = {f: data(f, CODES[library]) for f in FAMILIES}
     rows, summary = [], []
     results, name = _outputs(library, hint)
@@ -295,6 +300,7 @@ def report(
         )
         reference, espresso = references[family], espressos[family]
         v0, _, b0, b1 = fit(r["volumes"], r["free_energies_ev"])
+        v0 *= reference_atoms[family].get(key, r["atoms"]) / r["atoms"]
         ours = (v0, b0, b1)
         ae = reference[key]
         ae = (ae["min_volume"], ae["bulk_modulus_ev_ang3"], ae["bulk_deriv"])

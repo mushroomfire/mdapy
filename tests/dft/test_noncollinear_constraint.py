@@ -130,7 +130,10 @@ def test_forces_and_virial_against_differences():
         e[b, a] += 0.5e-4
         fd = (energy(fractions, e) - energy(fractions, -e)) / 2e-4
         print(f"dE/de {a}{b}: {r['strain_derivative'][a, b]:.8f}, differences {fd:.8f}")
-        assert r["strain_derivative"][a, b] == pytest.approx(fd, abs=2e-7)
+        # dE/de 00 of 11.4 hartree: the differences 11.41872520 on a V100, an
+        # A100 and an H100, the derivative 11.41872533 to 11.41872545 with
+        # the start of the field (other tests run before it in the process)
+        assert r["strain_derivative"][a, b] == pytest.approx(fd, abs=5e-7)
 
 
 @pytest.mark.parametrize(

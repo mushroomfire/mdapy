@@ -2,14 +2,15 @@
 
 ## 2.3.0a2
 
-The second preview of MDAPY 2.3, a fix of the speed of 2.3.0a1; its results do not
-change.
+The second preview of MDAPY 2.3, a fix of the speed of 2.3.0a1; its results agree with
+those of 2.3.0a1 within the tolerances of the self-consistent field.
 
 - DFT: the random part of the first bands from the pseudo-orbitals of the atoms is taken
   on the GPU. 2.3.0a1 copied the bands to the host for it, the GPU idle: 1.7 s of the
   first step of 64 silicon atoms with k-points on an H100, its bands 6.2 s instead of
-  3.5 s; now 3.8 s. The random numbers are the same, and so are the steps and the
-  energies.
+  3.5 s; now 3.8 s. The random numbers are those of 2.3.0a1 but for their rounding: on
+  an H100 the steps and energies are the same; on a GH200 a pair of iron atoms takes
+  138 steps instead of 133, its strain derivative within 2e-6 of 9.5 hartree.
 
 ## 2.3.0a1
 

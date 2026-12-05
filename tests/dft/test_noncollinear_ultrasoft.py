@@ -76,8 +76,13 @@ def test_tilted_moments_are_collinear(kind):
         col["absolute_magnetization"], abs=1e-5
     )
     np.testing.assert_allclose(tilted["forces"], col["forces"], atol=5e-7)
+    # the strain derivative of 9.5 hartree to its convergence at these
+    # tolerances: on a GH200 the collinear field stops 3.8e-7 or 1.7e-6 from
+    # its value at a density tolerance of 1e-16 with the rounding of the
+    # random part of its first bands on the host or on the device, the
+    # tilted one 5.7e-7 from it; tilted against collinear 1.0e-6 and 2.3e-6
     np.testing.assert_allclose(
-        tilted["strain_derivative"], col["strain_derivative"], atol=5e-7
+        tilted["strain_derivative"], col["strain_derivative"], atol=5e-6
     )
     up_down = np.sort(
         np.concatenate([col["eigenvalues"][0], col["eigenvalues"][1]], axis=1), axis=1

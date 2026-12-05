@@ -1,8 +1,9 @@
 # Release notes
 
-## Unreleased
+## 2.3.0a2
 
-Fixes of 2.3.0a1:
+The second preview of MDAPY 2.3, a fix of the speed of 2.3.0a1; its results do not
+change.
 
 - DFT: the random part of the first bands from the pseudo-orbitals of the atoms is taken
   on the GPU. 2.3.0a1 copied the bands to the host for it, the GPU idle: 1.7 s of the

@@ -37,12 +37,12 @@ pymatgen = ["pymatgen-core>=2026.2.24"]
 # the GPU part, the package mdapy-cuda12 at the version of MDAPY (cuda12/); only
 # for Linux on x86-64 and ARM, elsewhere MDAPY is built with the CUDA toolkit
 cuda12 = [
-    "mdapy-cuda12==2.2.0; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
+    "mdapy-cuda12==2.3.0a1; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
 ]
 # the same for AMD GPUs, the package mdapy-rocm6 (rocm6/), which needs the
 # runtime of ROCm 6 on the machine
 rocm6 = [
-    "mdapy-rocm6==2.2.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "mdapy-rocm6==2.3.0a1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 # NVIDIA's cuBLAS, cuFFT and cuSOLVER (with cuSPARSE and nvJitLink) of CUDA 12,
 # for DFT(kernels="vendor") of mdapy-cuda12, which loads them where these

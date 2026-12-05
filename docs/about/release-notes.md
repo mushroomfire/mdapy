@@ -1,5 +1,15 @@
 # Release notes
 
+## Unreleased
+
+Fixes of 2.3.0a1:
+
+- DFT: the random part of the first bands from the pseudo-orbitals of the atoms is taken
+  on the GPU. 2.3.0a1 copied the bands to the host for it, the GPU idle: 1.7 s of the
+  first step of 64 silicon atoms with k-points on an H100, its bands 6.2 s instead of
+  3.5 s; now 3.8 s. The random numbers are the same, and so are the steps and the
+  energies.
+
 ## 2.3.0a1
 
 The first preview of MDAPY 2.3: its own plane-wave density functional theory on

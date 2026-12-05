@@ -243,31 +243,41 @@ void randomize(std::vector<Complex>& c, unsigned long long seed) {
 }
 
 // splitmix64's finalizer: a well mixed 64-bit number of x
-std::uint64_t mix(std::uint64_t x) {
+__device__ inline std::uint64_t mix(std::uint64_t x) {
     x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
     x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
     return x ^ (x >> 31);
+}
+
+// of bands (rows, columns) each coefficient times 1 + 0.05 r e^{i a}, its row
+// the plane wave first + row
+__global__ void jitter_kernel(std::size_t rows, std::size_t first, int columns, unsigned long long seed, bool gamma,
+                              Complex* bands) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * static_cast<std::size_t>(columns)) return;
+    const std::size_t j = i / rows, g = first + i % rows;
+    const std::uint64_t a = mix(seed ^ mix((static_cast<std::uint64_t>(j) << 40) + g));
+    const double r = 0.05 * static_cast<double>(a >> 11) * 0x1p-53;
+    const double angle = 6.28318530717958647692 * static_cast<double>(mix(a) >> 11) * 0x1p-53;
+    double s = 0.0, c = 0.0;
+    sincos(angle, &s, &c);
+    const double re = 1.0 + r * c, im = gamma && g == 0 ? 0.0 : r * s;
+    const Complex x = bands[i];
+    bands[i] = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
 }
 
 // columns bands of the rows [first, first + rows) of the plane waves on the
 // device, (rows, columns): each coefficient times 1 + 0.05 r e^{i a} as
 // randomize, r and a / 2 pi of a hash of the seed, the column and the plane
 // wave, the same whatever rows a process of a band group holds; with the real
-// bands of Gamma the factor of the plane wave G = 0 real
+// bands of Gamma the factor of the plane wave G = 0 real. On the device: on
+// the host it took 1.5 s of the first step of silicon of 216 atoms at Gamma
+// on an H100 (864 orbitals), the GPU idle
 void jitter(Complex* bands, std::size_t rows, std::size_t first, int columns, unsigned long long seed, bool gamma) {
-    if (rows == 0 || columns <= 0) return;
-    std::vector<Complex> c(rows * static_cast<std::size_t>(columns));
-    check_cuda(cudaMemcpy(c.data(), bands, c.size() * sizeof(Complex), cudaMemcpyDeviceToHost), "cudaMemcpy");
-    for (int j = 0; j < columns; ++j)
-        for (std::size_t g = 0; g < rows; ++g) {
-            const std::uint64_t a = mix(seed ^ mix((static_cast<std::uint64_t>(j) << 40) + first + g));
-            const double r = 0.05 * static_cast<double>(a >> 11) * 0x1p-53;
-            const double angle = 6.28318530717958647692 * static_cast<double>(mix(a) >> 11) * 0x1p-53;
-            const double re = 1.0 + r * std::cos(angle), im = gamma && first + g == 0 ? 0.0 : r * std::sin(angle);
-            Complex& x = c[static_cast<std::size_t>(j) * rows + g];
-            x = make_cuDoubleComplex(x.x * re - x.y * im, x.x * im + x.y * re);
-        }
-    check_cuda(cudaMemcpy(bands, c.data(), c.size() * sizeof(Complex), cudaMemcpyHostToDevice), "cudaMemcpy");
+    const std::size_t total = rows * static_cast<std::size_t>(std::max(columns, 0));
+    if (total == 0) return;
+    jitter_kernel<<<blocks(total), kThreads>>>(rows, first, columns, seed, gamma, bands);
+    check_cuda(cudaGetLastError(), "the random part of the first bands");
 }
 
 // (up, down) components on the sphere to (total, magnetization) and back

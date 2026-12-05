@@ -10956,10 +10956,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230a2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0a2
       
     </span>
   </a>
@@ -11695,10 +11695,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230a2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0a2
       
     </span>
   </a>
@@ -12300,14 +12300,16 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
-<p>Fixes of 2.3.0a1:</p>
+<h2 id="230a2">2.3.0a2<a class="headerlink" href="#230a2" title="Permanent link">&para;</a></h2>
+<p>The second preview of MDAPY 2.3, a fix of the speed of 2.3.0a1; its results agree with
+those of 2.3.0a1 within the tolerances of the self-consistent field.</p>
 <ul>
 <li>DFT: the random part of the first bands from the pseudo-orbitals of the atoms is taken
   on the GPU. 2.3.0a1 copied the bands to the host for it, the GPU idle: 1.7 s of the
   first step of 64 silicon atoms with k-points on an H100, its bands 6.2 s instead of
-  3.5 s; now 3.8 s. The random numbers are the same, and so are the steps and the
-  energies.</li>
+  3.5 s; now 3.8 s. The random numbers are those of 2.3.0a1 but for their rounding: on
+  an H100 the steps and energies are the same; on a GH200 a pair of iron atoms takes
+  138 steps instead of 133, its strain derivative within 2e-6 of 9.5 hartree.</li>
 </ul>
 <h2 id="230a1">2.3.0a1<a class="headerlink" href="#230a1" title="Permanent link">&para;</a></h2>
 <p>The first preview of MDAPY 2.3: its own plane-wave density functional theory on

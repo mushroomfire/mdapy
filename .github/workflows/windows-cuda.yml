@@ -1,0 +1,41 @@
+name: Windows CUDA wheels
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - ".github/workflows/windows-cuda.yml"
+      - ".github/workflows/publish.yml"
+      - "cuda12/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - "src/cuda/**"
+      - "src/dft/**"
+      - "src/cpp/**"
+
+jobs:
+  wheels:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d # v0.2.36
+        with:
+          cuda: '12.9.1'
+          method: network
+          sub-packages: '["nvcc", "cudart", "thrust", "visual_studio_integration", "cublas", "cublas_dev", "cufft", "cufft_dev", "cusolver", "cusolver_dev", "cusparse", "cusparse_dev", "nvjitlink"]'
+      - uses: pypa/cibuildwheel@v4.3
+        with:
+          package-dir: cuda12
+        env:
+          CIBW_BUILD: "cp311-win_amd64 cp312-win_amd64"
+          CIBW_ARCHS: AMD64
+          # A PR checks both Python ABIs on one architecture. Releases use
+          # the complete architecture list in cuda12/pyproject.toml.
+          CIBW_CONFIG_SETTINGS: ${{ github.event_name == 'pull_request' && 'cmake.define.CMAKE_CUDA_ARCHITECTURES=89-real' || '' }}
+          CIBW_TEST_REQUIRES: nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12
+          CIBW_TEST_COMMAND: python -I {package}/check_import.py nvidia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-cuda12-win_amd64
+          path: wheelhouse/*.whl
+          if-no-files-found: error

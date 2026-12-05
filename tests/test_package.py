@@ -7,6 +7,8 @@ import re
 import tomllib
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
 import mdapy
 
 
@@ -34,9 +36,19 @@ def test_the_gpu_part_is_of_the_version_of_mdapy():
     project = tomllib.loads((root / "pyproject.toml").read_text())
     (requirement,) = project["project"]["optional-dependencies"]["cuda12"]
     assert requirement.startswith(f"mdapy-cuda12=={mdapy.__version__};")
-    assert (
-        "(platform_machine == 'x86_64' or platform_machine == 'aarch64')" in requirement
-    )
+    extras = project["project"]["optional-dependencies"]
+    for platform, machine, cuda, rocm in (
+        ("win32", "AMD64", True, False),
+        ("win32", "ARM64", False, False),
+        ("linux", "x86_64", True, True),
+        ("linux", "aarch64", True, False),
+        ("darwin", "arm64", False, False),
+    ):
+        env = {"sys_platform": platform, "platform_machine": machine}
+        for name in ("cuda12", "dft", "rocm6"):
+            expected = rocm if name == "rocm6" else cuda
+            for spec in extras[name]:
+                assert Requirement(spec).marker.evaluate(env) == expected
     plugin = tomllib.loads((root / "cuda12" / "pyproject.toml").read_text())
     version = plugin["tool"]["scikit-build"]["metadata"]["version"]
     assert version["input"] == "../src/mdapy/__init__.py"

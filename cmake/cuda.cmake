@@ -29,7 +29,7 @@ target_link_libraries(mdapy_cuda_kernels PUBLIC CUDA::cudart_static Threads::Thr
 # the V100 (sm_70) is built for while CUDA 12 builds it, without its warning
 target_compile_options(mdapy_cuda_kernels PRIVATE
   $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr -Wno-deprecated-gpu-targets>
-  $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic -Wshadow -ffp-contract=off>)
+  "$<$<COMPILE_LANGUAGE:CXX>:${mdapy_gpu_warnings};${mdapy_gpu_fp}>")
 if(MDAPY_INDEX64)
   target_compile_definitions(mdapy_cuda_kernels PUBLIC MDAPY_INDEX64)
 endif()
@@ -40,8 +40,8 @@ endif()
 nanobind_add_module(_cuda STABLE_ABI NB_STATIC NB_SUPPRESS_WARNINGS NOMINSIZE
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/bindings.cpp")
 target_link_libraries(_cuda PRIVATE mdapy_cuda_kernels)
-target_compile_options(_cuda PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+target_compile_options(_cuda PRIVATE ${mdapy_gpu_warnings})
 if(MDAPY_WERROR)
-  target_compile_options(_cuda PRIVATE -Werror)
+  target_compile_options(_cuda PRIVATE ${mdapy_gpu_werror})
 endif()
 install(TARGETS _cuda LIBRARY DESTINATION ${MDAPY_CUDA_PACKAGE})

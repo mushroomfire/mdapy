@@ -29,6 +29,17 @@ find_package(Python 3.11 REQUIRED
 find_package(nanobind CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
+# Host compiler options for the CUDA and DFT targets.
+if(MSVC)
+  set(mdapy_gpu_warnings /W4)
+  set(mdapy_gpu_werror /WX)
+  set(mdapy_gpu_fp /fp:precise)
+else()
+  set(mdapy_gpu_warnings -Wall -Wextra -Wpedantic -Wshadow)
+  set(mdapy_gpu_werror -Werror)
+  set(mdapy_gpu_fp -ffp-contract=off)
+endif()
+
 # The package mdapy-cuda12 (cuda12/pyproject.toml): the GPU side alone, for the
 # wheels of MDAPY, which hold none, and with MDAPY_DFT the plane-wave DFT,
 # cmake/dft.cmake, in the same package.

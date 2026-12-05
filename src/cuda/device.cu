@@ -4,6 +4,7 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <cmath>
+#include <limits>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -108,7 +109,7 @@ struct Largest {
     __device__ double operator()(double a, double b) const {
         return (a > b || a != a) ? a : b;
     }
-    static constexpr double identity = -INFINITY;
+    static constexpr double identity = -std::numeric_limits<double>::infinity();
 };
 
 // The reduction of a block, in a fixed order.
@@ -191,7 +192,7 @@ void sum_columns(const double* data, int columns, std::int64_t n, std::int64_t p
 }
 
 double largest(const double* values, std::int64_t n) {
-    double out = -INFINITY;
+    double out = -std::numeric_limits<double>::infinity();
     reduce<Largest>(values, 1, n, n, &out);
     return out;
 }

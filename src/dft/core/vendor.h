@@ -32,8 +32,6 @@
 #include <cufft.h>
 #include <cusolverDn.h>
 #endif
-#include <dlfcn.h>
-#include <link.h>
 
 #include <cstdlib>
 #include <cstring>
@@ -120,18 +118,8 @@ struct Solver {
 
 namespace detail {
 
-// any address of the module, for the folder of its file
-inline const int anchor = 0;
-
-// The folder of the file of this module, from which NVIDIA's packages lie at
-// ../nvidia; empty if the loader does not tell.
-inline std::string folder() {
-    Dl_info info{};
-    if (dladdr(&anchor, &info) == 0 || info.dli_fname == nullptr) return {};
-    const std::string file(info.dli_fname);
-    const std::size_t slash = file.rfind('/');
-    return slash == std::string::npos ? std::string(".") : file.substr(0, slash);
-}
+std::string folder();
+void* symbol_address(void* handle, const char* name);
 
 // The files of the libraries loaded.
 struct Opened {
@@ -145,24 +133,7 @@ inline Opened& opened() {
 
 // A library by its soname from the folders where it lies, in their order (an
 // empty one: as the loader finds it), its file kept; why not in why.
-inline void* open(const char* soname, const std::vector<std::string>& folders, std::string& why) {
-    void* handle = nullptr;
-    for (const std::string& where : folders) {
-        const std::string file = where.empty() ? std::string(soname) : where + "/" + soname;
-        handle = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
-        if (handle != nullptr) break;
-        const char* error = dlerror();
-        if (where.empty() || why.empty()) why = error != nullptr ? error : soname;
-    }
-    if (handle == nullptr) return nullptr;
-    link_map* map = nullptr;
-    if (dlinfo(handle, RTLD_DI_LINKMAP, &map) == 0 && map != nullptr && map->l_name != nullptr) {
-        Opened& state = opened();
-        const std::lock_guard<std::mutex> lock(state.mutex);
-        state.files.emplace_back(map->l_name);
-    }
-    return handle;
-}
+void* open(const char* soname, const std::vector<std::string>& folders, std::string& why);
 
 // The folders where a library of the vendor lies, in the order they are tried.
 inline std::vector<std::string> folders_of([[maybe_unused]] const char* package) {
@@ -174,7 +145,13 @@ inline std::vector<std::string> folders_of([[maybe_unused]] const char* package)
     folders.emplace_back("/opt/rocm/lib");
 #else
     const std::string base = folder();
+#if defined(_WIN32)
+    if (!base.empty()) folders.emplace_back(base + "/../nvidia/" + package + "/bin");
+    if (const char* cuda = std::getenv("CUDA_PATH"); cuda && *cuda)
+        folders.emplace_back(std::string(cuda) + "/bin");
+#else
     if (!base.empty()) folders.emplace_back(base + "/../nvidia/" + package + "/lib");
+#endif
     folders.emplace_back();
 #endif
     if (MDAPY_VENDOR_FOLDER[0] != '\0') folders.emplace_back(MDAPY_VENDOR_FOLDER);
@@ -186,7 +163,7 @@ inline std::vector<std::string> folders_of([[maybe_unused]] const char* package)
 template <class F>
 void find(void* handle, const char* library, const char* name, F& to) {
     static_assert(sizeof(F) == sizeof(void*), "a function is a pointer");
-    void* symbol = dlsym(handle, name);
+    void* symbol = symbol_address(handle, name);
     if (symbol == nullptr) throw std::runtime_error(std::string(library) + " has no function " + name);
     std::memcpy(&to, &symbol, sizeof to);
 }

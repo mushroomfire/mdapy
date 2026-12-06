@@ -94,6 +94,9 @@ jobs:
           name: wheels-cuda12-${{ matrix.archs }}
           path: wheelhouse/*.whl
 
+  windows-cuda-wheels:
+    uses: ./.github/workflows/windows-cuda.yml
+
   sdist:
     runs-on: ubuntu-latest
     steps:
@@ -109,7 +112,7 @@ jobs:
           path: dist/*.tar.gz
 
   publish:
-    needs: [wheels, cuda-wheels, sdist]
+    needs: [wheels, cuda-wheels, windows-cuda-wheels, sdist]
     # Tag pushes always publish; manual runs only when publish=true.
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest

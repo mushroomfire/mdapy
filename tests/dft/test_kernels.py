@@ -485,7 +485,7 @@ def test_the_precision_by_the_gpu(monkeypatch, api, capability, full):
     assert scf.mixed_precision("mixed") and not scf.mixed_precision("double")
 
 
-def test_a_backend_unknown_is_refused():
+def test_a_backend_unknown_is_refused(tmp_path):
     cell = np.diag([9.0, 9.5, 10.0])
     _, box, _ = sphere_of(cell, 3.0, (20, 20, 20))
     with pytest.raises(ValueError, match="kernels"):
@@ -495,7 +495,7 @@ def test_a_backend_unknown_is_refused():
     with pytest.raises(ValueError, match="kernels"):
         scf.run(np.eye(3) * 8.0, np.zeros((1, 3)), [0], [None], 10.0, kernels="other")
     with pytest.raises(InvalidParameter, match="kernels"):
-        DFT(300.0, kernels="other")
+        DFT(300.0, pseudopotentials=tmp_path, kernels="other")
 
 
 def both(cell, positions, kinds, pseudos, cutoff, **options):

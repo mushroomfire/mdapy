@@ -72,7 +72,7 @@ def test_the_fit_of_a_line_and_of_images():
         _dft.extrapolation_coefficients(start, start, start, start[:3], CELL)
 
 
-def test_the_state_steps():
+def test_the_state_steps(tmp_path):
     state = _dft.State()
     assert state.steps == 1
     state.steps = 3
@@ -81,7 +81,7 @@ def test_the_state_steps():
     with pytest.raises(ValueError, match="steps must be 1 or 3"):
         state.steps = 2
     with pytest.raises(InvalidParameter, match="restart must be"):
-        DFT(12 * HARTREE, restart="third_order")
+        DFT(12 * HARTREE, pseudopotentials=tmp_path, restart="third_order")
 
 
 @pytest.fixture(scope="module")

@@ -8,8 +8,9 @@ occupations of the projectors in four sets (n and the three components of the
 magnetization), the strengths of each spinor block from the potential and the
 field over the augmentation charges, and with PAW the one-center terms of the
 four sets. Without spin-orbit, moments tilted together give the collinear
-energy, forces, stress, levels and magnetization (ultrasoft and PAW iron of
-pslibrary, two atoms, one moved, PBE). Against Quantum ESPRESSO run live with
+energy, forces, stress, levels and magnetization, from the collinear field
+turned onto their axis (ultrasoft and PAW iron of pslibrary, two atoms, one
+moved, PBE). Against Quantum ESPRESSO run live with
 noncolin: three atoms on a triangular lattice with moments at 120 degrees,
 breathing (forces), ultrasoft chromium of GBRV and PAW iron, with LDA. The
 symmetry of the magnetic group gives what the whole mesh gives; the strain
@@ -61,7 +62,24 @@ def test_tilted_moments_are_collinear(kind):
     o = dict(kinds=[0, 0], pseudos=[pp], cutoff=15.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.01,
              density_cutoff=120.0, symmetry=False, max_iterations=250, **TIGHT)  # fmt: skip
     col = scf.run(cell, x, magmoms=[2.5, 2.5], **o)
-    tilted = scf.run(cell, x, magmoms=[2.5 * AXIS, 2.5 * AXIS], **o)
+    # the tilted field from the collinear one turned onto the axis (n, m) and,
+    # with PAW, its occupations likewise: from the free atoms the tilted cell,
+    # which loses the symmetry of its first density as slowly, stays at a
+    # residual of some 1e-12 to 1e-11 for a hundred steps and more, about the
+    # density tolerance here (the starts of noncollinear fields from the free
+    # atoms are those against QE below)
+    up, down = col["density"]
+    start = dict(
+        start_density=np.concatenate(
+            [[up + down], (up - down)[None] * AXIS[:, None, None, None]]
+        )
+    )
+    if kind == "paw":
+        b_up, b_down = col["becsum"]
+        start["start_becsum"] = np.concatenate(
+            [[b_up + b_down], (b_up - b_down)[None] * AXIS[:, None]]
+        )
+    tilted = scf.run(cell, x, magmoms=[2.5 * AXIS, 2.5 * AXIS], **start, **o)
     assert col["converged"] and tilted["converged"]
     m = tilted["magnetization"]
     print(f"\nFe {kind}: E {tilted['energy'] - col['energy']:.1e} Ha, |M| {np.linalg.norm(m) - col['magnetization']:.1e}, "

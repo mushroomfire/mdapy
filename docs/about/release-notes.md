@@ -38,6 +38,14 @@
   of 1.5, and their single point takes 57.9 s instead of 61.3, to the same energy within
   2e-8 eV.
 
+- DFT on AMD GPUs: on the matrix cores of the MI210 and MI250X, the products of matrices
+  neither of which is transposed (the rotations of the bands) keep their chunks in one
+  buffer of shared memory instead of two, so that a compute unit holds two blocks at once.
+  On one GCD of an MI250X they take 0.77 to 0.97 of the time, and the bands of the single
+  points of 64 and 216 silicon atoms, 54 tungsten and 54 iron atoms 10.5, 11.1, 71.8 and
+  279 s instead of 10.7, 11.2, 73.1 and 287 s, to the same energies within 1e-10 eV. The
+  code for NVIDIA GPUs is unchanged.
+
 ## 2.3.0a3
 
 The third preview of MDAPY 2.3: a fix of the DFT where the highest band holds electrons,

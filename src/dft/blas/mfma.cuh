@@ -51,9 +51,9 @@ struct MfmaForm<Cx<double>> : MfmaTiles<64, 64, 8, 32, 16> {
 // lie (the rotations of the bands), in one buffer, half the memory and a
 // barrier more a chunk, so that a compute unit holds two blocks at once; of
 // the others in two, one summed while the next is kept, one block a compute
-// unit. On an MI250X the first take 0.75 to 0.96 of the time they take with
+// unit. On an MI250X the first take 0.77 to 0.97 of the time they take with
 // two buffers for the shapes of the DFT (complex 17640 x 154 of 154 terms
-// 0.85, real 31464 x 141 of 282 0.89), up to 1.04 for squares of 4000, and
+// 0.84, real 31464 x 141 of 282 0.89), up to 1.04 for squares of 4000, and
 // the others up to 1.1 with one (tests/cpp/dft_blas_check.sh HIP=1 bench).
 template <class S, bool TransA, bool TransB>
 struct MfmaPlan {

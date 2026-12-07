@@ -11366,13 +11366,13 @@ After it, double precision keeps the energy to 0.2 µeV per atom, and mixed prec
 lets it drift by less than 0.1 µeV per atom per ps.</em></p>
 <h2 id="installing-the-gpu-part">Installing the GPU part<a class="headerlink" href="#installing-the-gpu-part" title="Permanent link">&para;</a></h2>
 <p>The GPU part of MDAPY is a package of its own, <code>mdapy-cuda12</code>, built with CUDA 12 for
-Linux on x86-64 and on ARM (aarch64, as the GH200), which pip installs with MDAPY at its
+Windows on x86-64 and Linux on x86-64 and ARM (aarch64, as the GH200), which pip installs with MDAPY at its
 version:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
 </code></pre></div>
 <p>It runs on NVIDIA GPUs from the V100 on (compute capability 7.0: V100, T4, A100, the
-RTX 20, 30, 40 and 50 series, L40, H100, GH200, B200) with the driver of the GPU, 525
-or newer, whatever CUDA toolkit the machine has, if any: the CUDA runtime is linked
+RTX 20, 30, 40 and 50 series, L40, H100, GH200, B200) with an NVIDIA driver
+supporting CUDA 12, whatever CUDA toolkit the machine has, if any: the CUDA runtime is linked
 into it, and newer drivers run it too.
 The package also holds the <a href="../../potentials/dft/">plane-wave DFT</a>, which computes with
 MDAPY's own kernels. Only <code>DFT(kernels="vendor")</code> takes NVIDIA's cuBLAS, cuFFT and
@@ -11380,14 +11380,14 @@ cuSOLVER, which the extra <code>dft</code> installs from NVIDIA's packages,
 <code>pip install "mdapy[cuda12,dft]"</code> (see
 <a href="../../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA's libraries for the DFT</a>).
 <code>mdapy.show_versions()</code> names the GPU part and the GPU it found, in its row
-<code>GPU part</code>. Where there is no such package, on Windows or on the Jetson boards,
+<code>GPU part</code>. Where there is no such package, such as on Jetson boards,
 MDAPY is built from its source with the CUDA toolkit (tested with CUDA 12.6, 12.9
 and 13.5), which puts the GPU part in MDAPY itself, as the module <code>mdapy._cuda</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_CUDA<span class="o">=</span>ON
 </code></pre></div>
 <p>It is compiled for the GPU of the machine; <code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code>
 compiles it for others, such as those of a cluster. A GPU part built into MDAPY is
-used before an installed <code>mdapy-cuda12</code>. On Linux, <code>-Ccmake.define.MDAPY_DFT=ON</code> builds
+used before an installed <code>mdapy-cuda12</code>. <code>-Ccmake.define.MDAPY_DFT=ON</code> builds
 the DFT into MDAPY too, as <code>mdapy._dft</code>, with the headers of cuBLAS, cuFFT and cuSOLVER
 of the toolkit for the build; <code>kernels="vendor"</code> loads those of the extra <code>dft</code>, or of
 the system, at its first use.</p>

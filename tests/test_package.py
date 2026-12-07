@@ -37,6 +37,15 @@ def test_the_gpu_part_is_of_the_version_of_mdapy():
     (requirement,) = project["project"]["optional-dependencies"]["cuda12"]
     assert requirement.startswith(f"mdapy-cuda12=={mdapy.__version__};")
     extras = project["project"]["optional-dependencies"]
+    # cuda12-vendor: the GPU part with NVIDIA's libraries for DFT(kernels="vendor")
+    vendor = [Requirement(spec).name for spec in extras["cuda12-vendor"]]
+    assert extras["cuda12-vendor"][0] == requirement
+    assert vendor == [
+        "mdapy-cuda12",
+        "nvidia-cublas-cu12",
+        "nvidia-cufft-cu12",
+        "nvidia-cusolver-cu12",
+    ]
     for platform, machine, cuda, rocm in (
         ("win32", "AMD64", True, False),
         ("win32", "ARM64", False, False),
@@ -45,7 +54,7 @@ def test_the_gpu_part_is_of_the_version_of_mdapy():
         ("darwin", "arm64", False, False),
     ):
         env = {"sys_platform": platform, "platform_machine": machine}
-        for name in ("cuda12", "dft", "rocm6"):
+        for name in ("cuda12", "cuda12-vendor", "rocm6"):
             expected = rocm if name == "rocm6" else cuda
             for spec in extras[name]:
                 assert Requirement(spec).marker.evaluate(env) == expected

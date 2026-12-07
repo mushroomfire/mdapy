@@ -15,12 +15,12 @@ See [On the GPU](https://mushroomfire.github.io/mdapy/user-guide/simulation/gpu/
 
 The package also holds MDAPY's plane-wave DFT, which runs on MDAPY's own kernels.
 To compare it with NVIDIA's cuBLAS, cuFFT and cuSOLVER (`DFT(kernels="vendor")`), the
-extra `dft` installs them from NVIDIA's own packages on PyPI (`nvidia-cublas-cu12`,
+extra `cuda12-vendor` installs them with this package from NVIDIA's own packages on PyPI (`nvidia-cublas-cu12`,
 `nvidia-cufft-cu12`, `nvidia-cusolver-cu12`), which a build of PyTorch for CUDA 12
 already has:
 
 ```bash
-pip install "mdapy[cuda12,dft]"
+pip install "mdapy[cuda12-vendor]"
 ```
 
 See [Plane-wave DFT](https://mushroomfire.github.io/mdapy/user-guide/potentials/dft/).

@@ -31,7 +31,7 @@ try:
     files = _dft.vendor_libraries()
 except RuntimeError as error:
     assert expected == "any", error
-    assert 'pip install "mdapy[cuda12,dft]"' in str(error), error
+    assert 'pip install "mdapy[cuda12-vendor]"' in str(error), error
     print(f"the libraries of the vendor are missing: {error}")
 else:
     assert len(files) == 6, files

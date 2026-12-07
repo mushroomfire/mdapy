@@ -147,7 +147,9 @@ def test_the_libraries_of_the_vendor(monkeypatch):
     dft = types.ModuleType("mdapy_cuda12._dft")
     dft.vendor_libraries = lambda: ["/nvidia/cublas/lib/libcublas.so.12"]
     assert loader.vendor_libraries(dft) == ["/nvidia/cublas/lib/libcublas.so.12"]
-    missing = 'NVIDIA\'s cuBLAS, cuFFT and cuSOLVER ... pip install "mdapy[cuda12,dft]"'
+    missing = (
+        'NVIDIA\'s cuBLAS, cuFFT and cuSOLVER ... pip install "mdapy[cuda12-vendor]"'
+    )
 
     def refuse():
         raise RuntimeError(missing)

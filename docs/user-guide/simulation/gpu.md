@@ -81,8 +81,8 @@ supporting CUDA 12, whatever CUDA toolkit the machine has, if any: the CUDA runt
 into it, and newer drivers run it too.
 The package also holds the [plane-wave DFT](../potentials/dft.md), which computes with
 MDAPY's own kernels. Only `DFT(kernels="vendor")` takes NVIDIA's cuBLAS, cuFFT and
-cuSOLVER, which the extra `dft` installs from NVIDIA's packages,
-`pip install "mdapy[cuda12,dft]"` (see
+cuSOLVER, which the extra `cuda12-vendor` installs with the GPU part from NVIDIA's packages,
+`pip install "mdapy[cuda12-vendor]"` (see
 [NVIDIA's libraries for the DFT](../../getting-started/installation.md#nvidias-libraries-for-the-dft)).
 `mdapy.show_versions()` names the GPU part and the GPU it found, in its row
 `GPU part`. Where there is no such package, such as on Jetson boards,
@@ -97,8 +97,9 @@ It is compiled for the GPU of the machine; `-Ccmake.define.CMAKE_CUDA_ARCHITECTU
 compiles it for others, such as those of a cluster. A GPU part built into MDAPY is
 used before an installed `mdapy-cuda12`. `-Ccmake.define.MDAPY_DFT=ON` builds
 the DFT into MDAPY too, as `mdapy._dft`, with the headers of cuBLAS, cuFFT and cuSOLVER
-of the toolkit for the build; `kernels="vendor"` loads those of the extra `dft`, or of
-the system, at its first use.
+of the toolkit for the build; `kernels="vendor"` loads those of NVIDIA's packages,
+`pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`, or of the
+system, at its first use.
 
 ### AMD GPUs
 

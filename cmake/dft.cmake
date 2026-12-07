@@ -17,7 +17,7 @@
 # and loads where they are missing. They are found in the folders
 # nvidia/<library>/lib that NVIDIA's packages nvidia-cublas-cu12,
 # nvidia-cufft-cu12 and nvidia-cusolver-cu12 install beside the package (the
-# extra dft of MDAPY), else where the system has them. Their headers come from
+# extra cuda12-vendor of MDAPY), else where the system has them. Their headers come from
 # the toolkit, and their sonames from the files of the toolkit, as the build
 # finds them. The wheel holds none of them.
 #

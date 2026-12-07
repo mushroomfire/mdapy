@@ -7,7 +7,7 @@ depends on what it is used for, from the core alone to every feature on a GPU:
 |---|---|---|
 | Core | NumPy 2.3.1 or newer and polars 2, all that most of MDAPY needs | `pip install mdapy` |
 | Every feature | the core, with matplotlib, spglib and seekpath | `pip install "mdapy[full]"` |
-| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[full,cuda12]"`, `pip install "mdapy[full,cuda12,dft]"` |
+| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[full,cuda12]"`, `pip install "mdapy[full,cuda12-vendor]"` |
 | Exchange with other programs | ASE, OVITO, freud, pymatgen, LAMMPS, which their users have | as needed |
 | Special tools | FFmpeg for movies, mpi4py for several processes | as needed |
 | Building | a C++ compiler and CMake; the CUDA toolkit or ROCm for the GPU part | only when building from source |
@@ -90,14 +90,14 @@ The [plane-wave DFT](../user-guide/potentials/dft.md) in the GPU part, the packa
 `mdapy-cuda12`, computes with MDAPY's own kernels. With `DFT(kernels="vendor")` it takes
 NVIDIA's cuBLAS, cuFFT and cuSOLVER instead, libraries of CUDA 12 that the package does not
 hold, to compare the two, or for the FFT of a grid given whose sizes are not products of
-2, 3, 5 and 7. The extra `dft` installs them:
+2, 3, 5 and 7. The extra `cuda12-vendor` installs them with the GPU part:
 
 | Extra | Installs | For |
 |---|---|---|
-| `dft` | `nvidia-cublas-cu12`, `nvidia-cufft-cu12` and `nvidia-cusolver-cu12`, and the packages they depend on, as `nvidia-cusparse-cu12` and `nvidia-nvjitlink-cu12` of cuSOLVER | `DFT(kernels="vendor")` on an NVIDIA GPU, on Windows x86-64 and Linux x86-64 and ARM |
+| `cuda12-vendor` | `mdapy-cuda12`, as the extra `cuda12` does, with `nvidia-cublas-cu12`, `nvidia-cufft-cu12` and `nvidia-cusolver-cu12`, and the packages they depend on, as `nvidia-cusparse-cu12` and `nvidia-nvjitlink-cu12` of cuSOLVER | `DFT(kernels="vendor")` on an NVIDIA GPU, on Windows x86-64 and Linux x86-64 and ARM |
 
 ```bash
-pip install "mdapy[cuda12,dft]"
+pip install "mdapy[cuda12-vendor]"
 ```
 
 These are NVIDIA's own packages on PyPI, the libraries of CUDA as NVIDIA publishes

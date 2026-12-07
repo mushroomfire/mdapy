@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- The extra `dft` is now `cuda12-vendor`, and installs the GPU part `mdapy-cuda12` with
+  NVIDIA's cuBLAS, cuFFT and cuSOLVER: `pip install "mdapy[cuda12-vendor]"` for
+  `DFT(kernels="vendor")`, in place of `pip install "mdapy[cuda12,dft]"`.
+- `mdapy-cuda12` for Windows on x86-64, with the DFT: `pip install "mdapy[cuda12]"` on
+  Windows as on Linux, for NVIDIA GPUs from the V100 on.
+
 ## 2.3.0a2
 
 The second preview of MDAPY 2.3, a fix of the speed of 2.3.0a1; its results agree with

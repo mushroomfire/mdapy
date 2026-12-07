@@ -343,7 +343,7 @@ class DFT(Calculator):
         grid given whose sizes are not products of 2, 3, 5 and 7 still take.
         ``"vendor"``: the GPU libraries of the vendor throughout (cuFFT,
         cuBLAS and cuSOLVER on NVIDIA GPUs, which
-        ``pip install "mdapy[cuda12,dft]"`` installs; hipFFT, hipBLAS and
+        ``pip install "mdapy[cuda12-vendor]"`` installs; hipFFT, hipBLAS and
         hipSOLVER on AMD GPUs). The results agree to rounding. Default
         ``"mdapy"``.
     comm : mpi4py communicator, optional

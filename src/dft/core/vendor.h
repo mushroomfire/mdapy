@@ -7,7 +7,7 @@
 // (dlopen) at their first use: the module names none of them and loads
 // without them. With CUDA, NVIDIA's cuBLAS, cuFFT and cuSOLVER, each found in
 // the folder nvidia/<package>/lib that NVIDIA's package of it installs beside
-// the package of the module (the extra dft of MDAPY), else where the loader of
+// the package of the module (the extra cuda12-vendor of MDAPY), else where the loader of
 // the system finds it (LD_LIBRARY_PATH, the folders of the system), else in
 // the folder the build found it in; the libraries cuSOLVER needs, cuBLAS,
 // cuBLASLt, cuSPARSE and nvJitLink, are loaded before it the same way, as
@@ -177,7 +177,7 @@ inline std::string missing(const std::string& why) {
 #else
     return "NVIDIA's cuBLAS, cuFFT and cuSOLVER, which DFT(kernels=\"vendor\") takes (and the FFT of a grid "
            "whose sizes are not products of 2, 3, 5 and 7), could not be loaded (" +
-           why + "): pip install \"mdapy[cuda12,dft]\", or DFT(kernels=\"mdapy\")";
+           why + "): pip install \"mdapy[cuda12-vendor]\", or DFT(kernels=\"mdapy\")";
 #endif
 }
 

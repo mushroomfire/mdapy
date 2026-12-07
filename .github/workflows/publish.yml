@@ -53,7 +53,7 @@ jobs:
   # the DFT, which builds with the headers of cuBLAS, cuFFT and cuSOLVER (and
   # cuSPARSE and nvJitLink, which cuSOLVER needs). The wheel holds none of
   # these, and names none: _dft loads them at run time for kernels="vendor",
-  # from NVIDIA's packages, which the extra dft of MDAPY installs. The runners
+  # from NVIDIA's packages, which the extra cuda12-vendor of MDAPY installs. The runners
   # have no GPU: the test is that both modules load and refuse to run without
   # a device, and that _dft loads NVIDIA's packages. The GPU tests run on the built wheels on machines
   # with a GPU before the tag (a dispatch with publish=false builds them).

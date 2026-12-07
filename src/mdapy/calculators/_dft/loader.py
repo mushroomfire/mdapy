@@ -15,7 +15,7 @@ from mdapy.calculators import _gpu
 from mdapy.errors import InvalidParameter
 
 _NO_GPU_PART = (
-    "the DFT runs in the GPU part of MDAPY, which is not installed: on Linux "
+    "the DFT runs in the GPU part of MDAPY, which is not installed: on Windows x86-64 or Linux "
     'with an NVIDIA GPU, pip install "mdapy[cuda12]"; for an AMD GPU, build '
     "the package mdapy-rocm6 with ROCm, pip install ./rocm6 in a clone of MDAPY"
 )

@@ -188,12 +188,12 @@ __global__ void list(std::int64_t n, const double4a* x, const float4* xf, Device
                 for (int j = begin[cell + range * total]; j < end[cell + range * total]; ++j) {
                     if (j == i) continue;
                     int code = cell_code;
-                    bool near;
+                    bool within_reach;
                     if (Shifts) {
                         const float4 fj = xf[j];
                         const float r0 = fj.x - fi.x + image[0], r1 = fj.y - fi.y + image[1],
                                     r2 = fj.z - fi.z + image[2];
-                        near = r0 * r0 + r1 * r1 + r2 * r2 < reach2f;
+                        within_reach = r0 * r0 + r1 * r1 + r2 * r2 < reach2f;
                     } else {
                         const double4a xj = x[j];
                         double r[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
@@ -212,9 +212,9 @@ __global__ void list(std::int64_t n, const double4a* x, const float4* xf, Device
                                 code += shift * stride;
                             }
                         }
-                        near = r[0] * r[0] + r[1] * r[1] + r[2] * r[2] < reach2;
+                        within_reach = r[0] * r[0] + r[1] * r[1] + r[2] * r[2] < reach2;
                     }
-                    if (near) {
+                    if (within_reach) {
                         if (m < most) {
                             rows[i * most + m] = static_cast<std::int32_t>(
                                 static_cast<std::uint32_t>(j) | (static_cast<std::uint32_t>(code) << kIndexBits));

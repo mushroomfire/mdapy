@@ -54,9 +54,9 @@ def test_a_field_cut_short_relaxes_to_the_ground_state():
     assert "moment_relaxation" not in plain.last
 
 
-def test_what_relax_moments_takes():
+def test_what_relax_moments_takes(tmp_path):
     with pytest.raises(InvalidParameter, match="relax_moments must be True or False"):
-        DFT(680.0, relax_moments=1)
+        DFT(680.0, pseudopotentials=tmp_path, relax_moments=1)
 
 
 def test_the_held_field_when_the_free_one_wanders(monkeypatch):

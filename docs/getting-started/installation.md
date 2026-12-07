@@ -57,8 +57,8 @@ without a GPU, pictures are traced on the processor.
 ### Potentials, dynamics and DFT on an NVIDIA GPU
 
 [Potentials and molecular dynamics on the GPU](../user-guide/simulation/gpu.md)
-need the GPU part of MDAPY, the package `mdapy-cuda12` on Linux on x86-64 and ARM, for
-NVIDIA GPUs from the V100 on with a driver of version 525 or newer:
+need the GPU part of MDAPY, the package `mdapy-cuda12` on Windows x86-64 and Linux x86-64 and ARM, for
+NVIDIA GPUs from the V100 on with a driver supporting CUDA 12:
 
 ```bash
 pip install "mdapy[cuda12]"
@@ -94,7 +94,7 @@ hold, to compare the two, or for the FFT of a grid given whose sizes are not pro
 
 | Extra | Installs | For |
 |---|---|---|
-| `dft` | `nvidia-cublas-cu12`, `nvidia-cufft-cu12` and `nvidia-cusolver-cu12`, and the packages they depend on, as `nvidia-cusparse-cu12` and `nvidia-nvjitlink-cu12` of cuSOLVER | `DFT(kernels="vendor")` on an NVIDIA GPU, on Linux on x86-64 and ARM |
+| `dft` | `nvidia-cublas-cu12`, `nvidia-cufft-cu12` and `nvidia-cusolver-cu12`, and the packages they depend on, as `nvidia-cusparse-cu12` and `nvidia-nvjitlink-cu12` of cuSOLVER | `DFT(kernels="vendor")` on an NVIDIA GPU, on Windows x86-64 and Linux x86-64 and ARM |
 
 ```bash
 pip install "mdapy[cuda12,dft]"

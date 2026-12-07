@@ -25,6 +25,14 @@ from mdapy.calculators._dft import loader, scf
 from mdapy.calculators._dft.upf import read_upf
 
 def loaded():
+    if sys.platform == "win32":
+        import ctypes
+        from pathlib import Path
+        get_module = ctypes.windll.kernel32.GetModuleHandleW
+        get_module.argtypes = [ctypes.c_wchar_p]
+        get_module.restype = ctypes.c_void_p
+        return sorted(re.split(r"64_|_", Path(f).stem)[0] for f in sys.argv[2:]
+                      if get_module(Path(f).name))
     found = set()
     with open("/proc/self/maps") as maps:
         for line in maps:
@@ -49,8 +57,9 @@ def test_the_libraries_of_the_vendor_load_where_asked_for():
     # the child sees the modules the tests see: without the site of Python too
     # where they run without it (-S)
     flags = ["-S"] if sys.flags.no_site else []
+    dlls = dft.vendor_libraries() if sys.platform == "win32" else []
     out = subprocess.run(
-        [sys.executable, *flags, "-c", CHILD, str(espresso.pseudo("Al_std.upf"))],
+        [sys.executable, *flags, "-c", CHILD, str(espresso.pseudo("Al_std.upf")), *dlls],
         capture_output=True, text=True, timeout=600,
     )  # fmt: skip
     assert out.returncode == 0, out.stderr

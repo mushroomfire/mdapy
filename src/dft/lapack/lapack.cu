@@ -251,11 +251,12 @@ __global__ void mirror_kernel(int n, S* a) {
 
 constexpr int kStep = 128;    // threads of a block of the tridiagonalization
 constexpr int kFused = 1024;  // the largest matrix of which a step is one launch
-constexpr int kFusedBytes = 8192;  // and the most bytes of a column of it (512 complex numbers of double precision: a V100)
+[[maybe_unused]] constexpr int kFusedBytes = 8192;  // and the most bytes of a column of it (512 complex numbers of double precision: a V100)
 // the largest of complex double of which all steps are one launch (never with HIP)
 [[maybe_unused]] constexpr int kStepsComplex = 704;
 constexpr int kPanelsFrom = 1536;  // the smallest matrix reduced in panels in single precision on a GPU of little double precision
-constexpr int kFusedSingle = 256;  // the same in single precision on a GPU of little double precision
+[[maybe_unused]] constexpr int kFusedSingle = 256;  // the same in single precision on a GPU of little double precision
+[[maybe_unused]] constexpr int kFusedHip = 384;  // the largest matrix of which a step is one launch with HIP
 
 constexpr int kGroups = 16;   // of the threads of a block, for its sums
 constexpr int kEarly = 4;     // numbers of a column a thread asks for ahead
@@ -957,6 +958,37 @@ constexpr int kReflectors = 64;  // the most of a block of the back-transformati
 // The triangular factor t (count, count) of a block of reflectors,
 // 1 - v t v^H: t_ii = tau_i and t[:i, i] = -tau_i t[:i, :i] (v^H v)[:i, i],
 // from gram = v^H v. A row of t needs only itself: a thread to each.
+#if defined(MDAPY_GPU_HIP)
+// With HIP the rows in shared memory (count^2 numbers at the launch), the row
+// r at r + c count: an array of a thread indexed at run time goes to the
+// scratch memory of the AMD GPUs (0.5 ms a block of 64 real reflectors on an
+// MI250X). All threads take the same column i at a time and add over c from
+// 0, the zeros left of the diagonal too, which leave each sum as it was.
+template <class S>
+__global__ void block_factor_kernel(int count, const S* __restrict__ tau, const S* __restrict__ gram, S* __restrict__ t) {
+    using R = typename RealOf<S>::type;
+    extern __shared__ double shared[];
+    S* rows = reinterpret_cast<S*>(shared);
+    const int r = static_cast<int>(threadIdx.x);
+    if (r >= count) return;
+    const S zero = from_real(S{}, static_cast<R>(0));
+    for (int i = 0; i < r; ++i) {
+        rows[r + i * count] = zero;
+        t[r + i * count] = zero;
+    }
+    rows[r + r * count] = tau[r];
+    t[r + r * count] = tau[r];
+    for (int i = 1; i < count; ++i) {
+        S sum = zero;
+        for (int c = 0; c < i; ++c) sum = add(sum, mul(rows[r + c * count], gram[c + i * count]));
+        if (i > r) {
+            const S x = mul(sub(zero, tau[i]), sum);
+            rows[r + i * count] = x;
+            t[r + i * count] = x;
+        }
+    }
+}
+#else
 template <class S>
 __global__ void block_factor_kernel(int count, const S* __restrict__ tau, const S* __restrict__ gram, S* __restrict__ t) {
     using R = typename RealOf<S>::type;
@@ -973,6 +1005,7 @@ __global__ void block_factor_kernel(int count, const S* __restrict__ tau, const 
         t[r + i * count] = row[i];
     }
 }
+#endif
 
 constexpr int kBackThreads = 256;  // of a block of the back-transformation in one launch
 // the largest matrix whose back-transformation is one launch (measured on a
@@ -1830,9 +1863,15 @@ void Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted) {
         // one launch a step repeats its first part in every block: not where the
         // arithmetic of double precision is what the GPU lacks, and there in
         // single precision for the smaller matrices (measured on an RTX A2000)
+#if defined(MDAPY_GPU_HIP)
+        // with HIP from 385 rows in panels (on an MI250X real 1024 rows from
+        // 39 ms to 18.5, complex 512 from 13.4 to 10.7)
+        const int limit = fused_limit_ >= 0 ? std::min(fused_limit_, kFused) : kFusedHip;
+#else
         const int limit = fused_limit_ >= 0 ? std::min(fused_limit_, kFused)
                           : full_double() ? std::min(kFused, static_cast<int>(kFusedBytes / sizeof(S)))
                           : sizeof(R) == sizeof(float) ? kFusedSingle : 0;
+#endif
         const std::size_t sums = (kStep + kGroups) * sizeof(S);
         // all steps in one launch up to 704 complex numbers of double precision
         // and 1024 of the other types, on a GPU of full double precision that
@@ -1996,7 +2035,12 @@ void Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted) {
         const T* v = reflectors.data() + static_cast<std::size_t>(first) * n + first + 1;
         T* below = z.data() + first + 1;
         blas_.gemm(Op::C, Op::N, count, count, rows, one, v, n, v, n, zero, gram.data(), count);
+#if defined(MDAPY_GPU_HIP)
+        block_factor_kernel<S><<<1, kReflectors, static_cast<std::size_t>(count) * count * sizeof(S)>>>(
+            count, own(tau.data()) + first, own(gram.data()), own(small.data()));
+#else
         block_factor_kernel<S><<<1, kReflectors>>>(count, own(tau.data()) + first, own(gram.data()), own(small.data()));
+#endif
         launched("the factor of a block of reflectors");
         blas_.gemm(Op::C, Op::N, count, wanted, rows, one, v, n, below, n, zero, w.data(), count);
         blas_.gemm(Op::N, Op::N, count, wanted, count, one, small.data(), count, w.data(), count, zero, tw.data(), count);

@@ -172,6 +172,27 @@ def prepare(folder: Path) -> None:
     print(f"prepared {folder}")
 
 
+def gpu_name() -> str:
+    """The name of the first GPU, from nvidia-smi, or from rocm-smi on AMD GPUs."""
+    import subprocess
+
+    for command in (["nvidia-smi", "--query-gpu=name", "--format=csv,noheader", "-i", "0"],
+                    ["rocm-smi", "--showproductname"]):  # fmt: skip
+        try:
+            text = subprocess.run(command, capture_output=True, text=True).stdout
+        except FileNotFoundError:
+            continue
+        if command[0] == "nvidia-smi":
+            return text.strip()
+        series = [
+            line.split(":")[-1].strip()
+            for line in text.splitlines()
+            if "Card Series" in line
+        ]
+        return series[0] if series else "AMD GPU"
+    return "unknown GPU"
+
+
 def run_mdapy(folder: Path, name: str, label: str, mpi: bool = False) -> None:
     from mdapy.calculators._dft import scf
     from mdapy.calculators._dft.upf import read_upf
@@ -206,12 +227,7 @@ def run_mdapy(folder: Path, name: str, label: str, mpi: bool = False) -> None:
     seconds = time.perf_counter() - start
     if rank > 0:
         return
-    import subprocess
-
-    gpu = subprocess.run(
-        ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader", "-i", "0"],
-        capture_output=True, text=True,
-    ).stdout.strip()  # fmt: skip
+    gpu = gpu_name()
     out = {
         "case": name, "code": "MDAPY", "label": label, "hardware": gpu if size == 1 else f"{size} x {gpu}", "gpus": size,
         "seconds": seconds, "steps": int(r["iterations"]), "converged": bool(r["converged"]),

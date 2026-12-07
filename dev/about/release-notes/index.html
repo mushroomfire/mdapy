@@ -12354,6 +12354,12 @@
   164, 225 and 856 s, also less than with hipBLAS, hipFFT and hipSOLVER
   (<code>kernels="vendor"</code>: 27.4, 37.4 and 152 s for the first three), in the same steps to
   the same energies within 1e-8 eV. The code for NVIDIA GPUs is unchanged.</li>
+<li>The subspace eigensolver of the DFT on AMD GPUs: matrices from 385 rows are reduced in
+  panels, and the factor of a block of reflectors is kept in shared memory instead of the
+  scratch memory. On one GCD of an MI250X the eigenpairs of a real matrix of 1024 rows take
+  18.6 ms instead of 39.4, of a complex one of 2048 rows 110 ms instead of 132; 216
+  silicon atoms at Gamma in a band group of 8 GCDs take 4.09 s instead of 4.97. The code
+  for NVIDIA GPUs is unchanged.</li>
 <li>The page of the DFT names the <code>MemoryError</code> raised when the GPU runs out of memory.</li>
 </ul>
 <h2 id="230a3">2.3.0a3<a class="headerlink" href="#230a3" title="Permanent link">&para;</a></h2>

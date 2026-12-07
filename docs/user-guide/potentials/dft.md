@@ -598,7 +598,10 @@ mesh that is not positive, an unknown smearing, or a folder that does not
 exist. `compute` raises `InvalidParameter` for a box that is not periodic
 along a, b and c, an element without a pseudopotential, or a moment for each
 atom of the wrong number; `ValueError` for a Hubbard orbital that is not in
-the file; `MissingProperty` without an `element` column;
+the file; `MissingProperty` without an `element` column; `MemoryError` when
+the GPU runs out of memory, its message the memory the bands of every k-point
+and spin take at most and what brings it down (a larger `kspacing`, a lower
+`encut`, or several GPUs sharing the k-points through `comm`);
 and [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
 when the self-consistent field does not converge, with its last energies, or when with
 spin it converges to more absolute magnetization than there are electrons: a state no

@@ -81,7 +81,13 @@ struct ScfInput {
     // with p % ranks == rank are this one's; allreduce sums count doubles over
     // the pools in place (the densities, the occupations of the projectors,
     // the eigenvalues, the band energy, the forces and the stress of the
-    // bands, and whether each has converged). One pool without it.
+    // bands, and whether each has converged). Of ultrasoft and PAW species
+    // each pool also takes a part of the work that would otherwise be the
+    // same on every pool: of the augmentation, its strengths, forces and
+    // strain a part of the G of the density, of the one-center terms a part of
+    // the atoms, summed
+    // likewise (with augmentation the density then on the sphere). One pool
+    // without it.
     int rank = 0, ranks = 1;
     std::function<void(double*, std::size_t)> allreduce;
     // noncollinear: the axis of the sign of |m| in the gradients of GGA

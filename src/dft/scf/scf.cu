@@ -695,7 +695,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 spinor_potential_of(s, v);
             else
                 potential_of(s, v);
-            const auto packed = aug.strengths(veff_g.data());
+            auto packed = aug.strengths(veff_g.data(), input.rank, input.ranks);  // of pools a part of G each
+            sum(packed.data(), packed.size());
             strengths[s] = nc && s > 0 ? std::vector<double>(bare.size(), 0.0) : bare;
             std::size_t at = 0;
             for (std::size_t i = 0; i < input.atoms.size(); ++i) {
@@ -812,8 +813,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     break;
                 }
         }
-        one = [&centers](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
-            return centers->compute(b, d);
+        // of pools each takes a part of the atoms, the sums make the whole
+        one = [&centers, &sum, &input](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
+            double e = centers->compute(b, d, nullptr, input.rank, input.ranks);
+            for (auto& x : d) sum(x.data(), x.size());
+            sum(&e, 1);
+            return e;
         };
     }
     if (one && std::any_of(hubbard_width.begin(), hubbard_width.end(), [](int x) { return x > 0; })) {
@@ -1709,11 +1714,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.ranks > 1) {  // the densities and occupations of every pool
             sum(&band, 1);
             if (hybrid) sum(&ace, 1);
-            DeviceArray<double>& partial = two_grids ? rho_s : rho_out;
-            std::vector<double> host(parts * (two_grids ? points_s : points));
-            partial.download(host.data(), host.size());
-            sum(host.data(), host.size());
-            partial.upload(host.data(), host.size());
+            if (!ultrasoft) {  // with augmentation on the sphere, once each pool has added a part of it
+                DeviceArray<double>& partial = two_grids ? rho_s : rho_out;
+                std::vector<double> host(parts * (two_grids ? points_s : points));
+                partial.download(host.data(), host.size());
+                sum(host.data(), host.size());
+                partial.upload(host.data(), host.size());
+            }
             if (meta) {
                 std::vector<double> kinetic(spins * points);
                 tau_out.download(kinetic.data(), kinetic.size());
@@ -1767,15 +1774,24 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         } else {
             pot.to_sphere(rho_out.data(), components.data(), ns);
         }
+        // of pools, each the density of its bands and the augmentation of a
+        // part of the sphere, then their sum
+        const int rank = input.rank, ranks = input.ranks;
         if (ultrasoft && nc) {  // n as a scalar, (x, y, z) as an axial vector, each augmented
             symmetrizer.occupations(becsum[0], pair_offsets, atom_angular);
             symmetrizer.magnetic_occupations(becsum, pair_offsets, atom_angular);
-            for (std::size_t c = 0; c < 4; ++c) aug.add_density(becsum[c], components.data() + c * ng);
+            for (std::size_t c = 0; c < 4; ++c) aug.add_density(becsum[c], components.data() + c * ng, rank, ranks);
         } else if (ultrasoft) {  // the occupations made symmetric, the augmentation of each spin
             for (std::size_t s = 0; s < spins; ++s) {
                 symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
-                aug.add_density(becsum[s], components.data() + s * ng);
+                aug.add_density(becsum[s], components.data() + s * ng, rank, ranks);
             }
+        }
+        if (ultrasoft && ranks > 1) {
+            std::vector<Complex> host(parts * ng);
+            components.download(host.data(), host.size());
+            sum(reinterpret_cast<double*>(host.data()), 2 * host.size());
+            components.upload(host.data(), host.size());
         }
         if (nc) {  // the charge as a scalar, the magnetization as an axial vector
             symmetrizer.density(components.data(), 1);
@@ -2255,7 +2271,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     spinor_potential_of(s, hxc);
                 else
                     potential_of(s, hxc);
-                const auto f = aug.forces(veff_g.data(), becsum[s]);
+                auto f = aug.forces(veff_g.data(), becsum[s], input.rank, input.ranks);  // of pools a part of G each
+                sum(f.data(), f.size());
                 for (std::size_t i = 0; i < f.size(); ++i) result.forces[i] += f[i];
             }
         std::vector<double> nonlocal(result.forces.size(), 0.0);
@@ -2411,7 +2428,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                         spinor_potential_of(s, hxc_out);
                     else
                         potential_of(s, hxc_out);
-                    const auto a = aug.strain(veff_g.data(), becsum[s]);
+                    auto a = aug.strain(veff_g.data(), becsum[s], input.rank, input.ranks);
+                    sum(a.data(), a.size());
                     for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += a[static_cast<std::size_t>(d)];
                 }
         }

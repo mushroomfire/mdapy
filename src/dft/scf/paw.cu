@@ -475,8 +475,9 @@ void OneCenter::gemm(bool trans_b, int m, int n, int k, const double* a, int lda
 }
 
 double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,
-                          OneCenterEnergies* parts) {
+                          OneCenterEnergies* parts, int rank, int ranks) {
     if (becsum.size() != static_cast<std::size_t>(spins_)) throw std::invalid_argument("becsum of each spin");
+    if (ranks < 1 || rank < 0 || rank >= ranks) throw std::invalid_argument("a part of the atoms");
     for (const auto& b : becsum)
         if (b.size() != offsets_.back()) throw std::invalid_argument("becsum of the pairs of all atoms");
     d.assign(static_cast<std::size_t>(spins_), std::vector<double>(offsets_.back(), 0.0));
@@ -484,9 +485,13 @@ double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::v
     for (std::size_t t = 0; t < species_.size(); ++t) {
         const auto& sp = species_[t];
         if (sp.mesh == 0) continue;
-        std::vector<int> atoms;
+        std::vector<int> all;
         for (std::size_t a = 0; a < atom_species_.size(); ++a)
-            if (atom_species_[a] == static_cast<int>(t)) atoms.push_back(static_cast<int>(a));
+            if (atom_species_[a] == static_cast<int>(t)) all.push_back(static_cast<int>(a));
+        const auto part_of = [&](int r) {
+            return static_cast<std::ptrdiff_t>(all.size() * static_cast<std::size_t>(r) / static_cast<std::size_t>(ranks));
+        };
+        const std::vector<int> atoms(all.begin() + part_of(rank), all.begin() + part_of(rank + 1));
         const std::size_t m = static_cast<std::size_t>(sp.mesh), nx = static_cast<std::size_t>(sp.nx),
                           s = static_cast<std::size_t>(spins_);
         const std::size_t per_atom = m * (static_cast<std::size_t>(sp.l2) * (3 * s + 2) + nx * (8 * s + 11) +

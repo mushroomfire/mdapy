@@ -63,23 +63,29 @@ public:
     // q_ab = Omega Q_ab(G = 0) of a species, (pairs), on the host
     std::vector<double> overlaps(int species) const;
     // rho(G) on the sphere, on the device, += the augmentation of becsum, on
-    // the host: for each atom the pairs of its species, in the order of atoms
-    void add_density(const std::vector<double>& becsum, Complex* rho);
+    // the host: for each atom the pairs of its species, in the order of atoms.
+    // Of ranks processes that share the work, rank adds that of its part of
+    // the sphere alone, the G [n rank / ranks, n (rank + 1) / ranks).
+    void add_density(const std::vector<double>& becsum, Complex* rho, int rank = 0, int ranks = 1);
     // the strengths Omega sum_G Re[conj(V(G)) Q_ab(G) exp(-i G.tau)] of V(G)
-    // on the device, for each atom its pairs, on the host
-    std::vector<double> strengths(const Complex* v);
+    // on the device, for each atom its pairs, on the host; of rank of ranks
+    // the sum over its part of the sphere alone
+    std::vector<double> strengths(const Complex* v, int rank = 0, int ranks = 1);
     // the forces (atoms, 3) of the augmentation in a potential V(G) on the
     // device: sum_ab becsum_ab Omega Re sum_G conj(V(G)) i G Q_ab(G) exp(-i G.tau)
-    std::vector<double> forces(const Complex* v, const std::vector<double>& becsum);
+    std::vector<double> forces(const Complex* v, const std::vector<double>& becsum, int rank = 0, int ranks = 1);
     // sum_I sum_ab becsum_ab sum_G Re[conj(V(G)) Omega dQ_ab(G)/d epsilon
     // exp(-i G.tau)] (xx yy zz yz xz xy), at fixed Miller indices: the change of
-    // the augmentation in a strain, in the potential V(G) on the device
-    std::array<double, 6> strain(const Complex* v, const std::vector<double>& becsum);
+    // the augmentation in a strain, in the potential V(G) on the device. Both
+    // of rank of ranks over its part of the sphere alone, as strengths.
+    std::array<double, 6> strain(const Complex* v, const std::vector<double>& becsum, int rank = 0, int ranks = 1);
     // Q_ab(G) of one species at an atom at the origin, (pairs, n), on the host;
     // for the tests
     std::vector<Complex> components(int species);
 
 private:
+    // the first G of the part of rank of ranks
+    std::size_t share(int rank, int ranks) const;
     void block_q(int species, std::size_t first, std::size_t count, Complex* out);
     void block_phases(int species, std::size_t first, std::size_t count, Complex* out);
 

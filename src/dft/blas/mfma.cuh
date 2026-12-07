@@ -11,9 +11,11 @@
 //
 // A block holds BM x BN values of the result, its wavefronts of 64 lanes WM x
 // WN each as products of 16 x 16 of four terms (v_mfma_f64_16x16x4f64), from
-// BK terms of the sum at a time in shared memory, in two buffers: while a
+// BK terms of the sum at a time in shared memory, in two buffers (while a
 // chunk is summed from one, the next comes from memory into registers and
-// then into the other, one barrier a chunk. Each matrix is kept in shared
+// then into the other, one barrier a chunk) or in one (MfmaPlan, the chunk
+// summed, a barrier, then the next kept in its place, a barrier: two blocks a
+// compute unit, one waits on memory while the other sums). Each matrix is kept in shared
 // memory as it lies in memory, the index it is contiguous along first,
 // complex values as they are, its rows an odd number of values long so that
 // the lanes that read along the other index meet no conflicts of banks;
@@ -45,6 +47,22 @@ template <>
 struct MfmaForm<Cx<double>> : MfmaTiles<64, 64, 8, 32, 16> {
     static constexpr int parts = 2;
 };
+// How the chunks of a product wait in shared memory: of a and b both as they
+// lie (the rotations of the bands), in one buffer, half the memory and a
+// barrier more a chunk, so that a compute unit holds two blocks at once; of
+// the others in two, one summed while the next is kept, one block a compute
+// unit. On an MI250X the first take 0.75 to 0.96 of the time they take with
+// two buffers for the shapes of the DFT (complex 17640 x 154 of 154 terms
+// 0.85, real 31464 x 141 of 282 0.89), up to 1.04 for squares of 4000, and
+// the others up to 1.1 with one (tests/cpp/dft_blas_check.sh HIP=1 bench).
+template <class S, bool TransA, bool TransB>
+struct MfmaPlan {
+    static constexpr bool plain = !TransA && !TransB;
+    static constexpr int buffers = plain ? 1 : 2, blocks = plain ? 2 : 1;
+    // the wavefronts of each of the four SIMDs of a compute unit, for which
+    // the registers of a thread are bounded
+    static constexpr int waves = (MfmaForm<S>::threads / 64 * blocks + 3) / 4;
+};
 
 // the length of a row of a matrix in shared memory, in values of S: odd
 template <int Length>
@@ -68,16 +86,18 @@ __device__ __forceinline__ MfmaSum mfma(double a, double b, MfmaSum d) {
 
 // Unit: values of a copy from memory, two for real matrices whose columns all start on 16 bytes
 template <class S, bool TransA, bool TransB, int Unit>
-__global__ void __launch_bounds__(MfmaForm<S>::threads)
+__global__ void __launch_bounds__(MfmaForm<S>::threads, (MfmaPlan<S, TransA, TransB>::waves))
     mfma_kernel(const GemmArgs g, const S alpha, const S beta, const S* __restrict__ a, const S* __restrict__ b, S* c,
                 S* partial) {
     using F = MfmaForm<S>;
+    using Plan = MfmaPlan<S, TransA, TransB>;
     constexpr int kBM = F::bm, kBN = F::bn, kBK = F::bk, kParts = F::parts, kThreads = F::threads;
     constexpr int kWavesM = kBM / F::wm;
     constexpr int kAM = F::wm / 16, kAN = F::wn / 16;  // the products of a wavefront along each index
     constexpr int kPA = mfma_pitch<TransA ? kBK : kBM>(), kPB = mfma_pitch<TransB ? kBN : kBK>();
     constexpr int kSizeA = (TransA ? kBM : kBK) * kPA, kSizeB = (TransB ? kBK : kBN) * kPB;
-    __shared__ S as[2][kSizeA], bs[2][kSizeB];
+    constexpr unsigned kOther = Plan::buffers - 1;  // from a buffer to the next: 1, or 0 with one buffer
+    __shared__ S as[Plan::buffers][kSizeA], bs[Plan::buffers][kSizeB];
 
     const unsigned tid = threadIdx.x, lane = tid % 64, wave = tid / 64;
     const unsigned r16 = lane % 16, k4 = lane / 16;
@@ -224,12 +244,15 @@ __global__ void __launch_bounds__(MfmaForm<S>::threads)
     }
     __syncthreads();
     unsigned buffer = 0;
-    for (unsigned t0 = first; t0 < last; t0 += kBK, buffer ^= 1) {
+    for (unsigned t0 = first; t0 < last; t0 += kBK, buffer ^= kOther) {
         if (active) sums(buffer);
+        // with one buffer, the sums of every wavefront end before the next chunk takes their place
+        if constexpr (kOther == 0) __syncthreads();
         // the next chunk to the other buffer, which the sums before these read
+        // (with one buffer to this one)
         if (t0 + kBK < last) {
 #pragma unroll
-            for (int q = 0; q < kCopies; ++q) keep(q, buffer ^ 1, stage[q]);
+            for (int q = 0; q < kCopies; ++q) keep(q, buffer ^ kOther, stage[q]);
         }
         if (t0 + 2 * kBK < last) {
 #pragma unroll

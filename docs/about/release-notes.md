@@ -1,6 +1,10 @@
 # Release notes
 
-## Unreleased
+## 2.3.0a3
+
+The third preview of MDAPY 2.3: a fix of the DFT where the highest band holds electrons,
+the GPU part for Windows and a new name of the extra that installs NVIDIA's libraries.
+Results of runs whose highest band is empty do not change.
 
 - The extra `dft` is now `cuda12-vendor`, and installs the GPU part `mdapy-cuda12` with
   NVIDIA's cuBLAS, cuFFT and cuSOLVER: `pip install "mdapy[cuda12-vendor]"` for

@@ -101,6 +101,33 @@ def test_the_bands_by_default():
     r = scf.run(fcc(5.431), [[0, 0, 0], [0.25, 0.25, 0.25]], [0, 0], [pp], 8.0,
                 smearing="gaussian", sigma=0.01, density_tolerance=1e-8, symmetry=False)  # fmt: skip
     assert r["bands"] == 8
+    # the highest band empty: no second look at the window of bands
+    assert r["top_occupation"] < 1e-8 and r["window_repairs"] == 0
+
+
+def test_a_window_of_bands_cut_in_the_f_bands():
+    """EuO3 of the verification set of the ACWF (the cell at 104 % of its
+    volume) at its default 22 bands, 16 below the f bands and 6 of the 7 f
+    bands, whose highest holds electrons: from different random starts the
+    self-consistent field ends in the same state, where it once lost a
+    member of a degenerate f multiplet at some k-points, which the
+    residuals of the Davidson iteration cannot bring back, and ended
+    higher; the check of the window with more bands takes it up. SSSP 1.3's
+    Eu and O in the folder sssp of MDAPY_PSEUDO_DIR (with the O of the other
+    tests the f bands are not lost)."""
+    eu = read_upf(espresso.pseudo("sssp/Eu.paw.z_17.atompaw.wentzcovitch.v1.2.upf"))
+    o = read_upf(espresso.pseudo("sssp/O.pbe-n-kjpaw_psl.0.1.UPF"))
+    cell = 4.14255843149208 * 1.04 ** (1 / 3) / BOHR * np.eye(3)
+    fractions = [[0, 0, 0], [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]]
+    common = dict(kgrid=(4, 4, 4), smearing="fermi-dirac", sigma=0.00225, functional="pbe_pw",
+                  density_cutoff=80.0, energy_tolerance=4e-9, density_tolerance=1e-11,
+                  max_iterations=300, stress=False)  # fmt: skip
+    runs = [scf.run(cell, fractions, [0, 1, 1, 1], [eu, o], 20.0, seed=seed, **common)
+            for seed in (0, 1)]  # fmt: skip
+    assert all(r["converged"] and r["bands"] == 22 for r in runs)
+    assert runs[0]["top_occupation"] > 0.5
+    assert sum(r["window_repairs"] for r in runs) > 0
+    assert runs[0]["energy"] == pytest.approx(runs[1]["energy"], abs=1e-7)
 
 
 def test_the_conditioning_of_the_mixing():

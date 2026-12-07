@@ -374,6 +374,8 @@ class DFT(Calculator):
         symmetry used, 1 without), ``davidson`` (the
         iterations of the eigensolver over all steps, k-points and spins),
         ``restarted`` (from the one before), ``fermi`` (eV),
+        ``top_occupation`` (the largest occupation of the highest band, a
+        fraction of a full band: above about 1e-3 the bands are too few),
         ``magnetization`` and ``absolute_magnetization`` (Bohr magnetons, with
         spin), ``magnetic_moments`` ((N,) float64 Bohr magnetons, with spin:
         the magnetization density, spin up minus spin down of the density on
@@ -1171,6 +1173,7 @@ class DFT(Calculator):
             "restarted": bool(r["restarted"]),
             "operations": int(r["operations"]),
             "fermi": float(r["fermi"]) * HARTREE,
+            "top_occupation": float(r["top_occupation"]),
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
             "grid": tuple(r["grid"]),

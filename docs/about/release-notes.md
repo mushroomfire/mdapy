@@ -7,6 +7,15 @@
   `DFT(kernels="vendor")`, in place of `pip install "mdapy[cuda12,dft]"`.
 - `mdapy-cuda12` for Windows on x86-64, with the DFT: `pip install "mdapy[cuda12]"` on
   Windows as on Linux, for NVIDIA GPUs from the V100 on.
+- DFT: a self-consistent field that converges with electrons in its highest band solves its
+  last potential once more with more bands, and goes on where they lower the occupied
+  ones. With a window of bands that cuts a manifold of f states, the Davidson iteration
+  could lose a member of a degenerate multiplet at some k-points and end in a higher state
+  that depended on the random start: EuO3 and GdO3 of the verification set of the ACWF at
+  their default 22 bands ended up to 0.3 meV per atom above Quantum ESPRESSO's pw.x on the
+  same input; now in its state from every start. A run whose highest band is empty, as
+  with the default bands of most cells, is unchanged. `DFT.last["top_occupation"]` holds
+  the largest occupation of the highest band: above about 1e-3 the bands are too few.
 
 ## 2.3.0a2
 

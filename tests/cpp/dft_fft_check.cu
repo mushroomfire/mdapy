@@ -281,6 +281,61 @@ int check_precision(const std::vector<std::pair<std::array<int, 3>, int>>& shape
     return failed;
 }
 
+// The four transforms of a shape in double precision repeated from the same
+// input, each against cuFFT's: the largest error of any. A wait for the shared
+// memory before the barrier between the passes, which the clang of ROCm 6.3
+// left out, made some of them go wrong at random on the MI250X: the complex
+// inverse of two boxes of 160^3 about once in four, the planes of small real
+// boxes (MDAPY_SYNC_BLOCK in src/cuda/portable.cuh).
+double check_repeated(const std::array<int, 3>& g, int count, int repeats, unsigned seed) {
+    BoxFft fft(g);
+    const std::size_t points = fft.points(), half = fft.spectrum();
+    const std::size_t nc = 2 * points * count, nr = points * count, nh = 2 * half * count;
+    double most = 0.0;
+    {
+        const std::vector<double> input = noise<double>(nc, seed);
+        Device<double> a(nc);
+        const cufftHandle h = plan_of(g, CUFFT_Z2Z, count);
+        std::vector<double> reference[2];
+        for (int dir = 0; dir < 2; ++dir) {
+            a.put(input);
+            Types<double>::exec(h, a.p, dir == 0 ? CUFFT_FORWARD : CUFFT_INVERSE);
+            reference[dir] = a.get();
+        }
+        cufftDestroy(h);
+        for (int r = 0; r < repeats; ++r)
+            for (int dir = 0; dir < 2; ++dir) {
+                a.put(input);
+                if (dir == 0)
+                    fft.forward(a.p, count);
+                else
+                    fft.inverse(a.p, count);
+                most = std::max(most, error_of(a.get(), reference[dir], true));
+            }
+    }
+    {
+        const std::vector<double> input = noise<double>(nr, seed + 1);
+        Device<double> values(nr), spectrum(nh), back(nr);
+        const cufftHandle hf = plan_of(g, CUFFT_D2Z, count), hi = plan_of(g, CUFFT_Z2D, count);
+        values.put(input);
+        Types<double>::exec_forward(hf, values.p, spectrum.p);
+        const std::vector<double> forward = spectrum.get();
+        Types<double>::exec_inverse(hi, spectrum.p, back.p);  // the inverse of cuFFT overwrites its input
+        const std::vector<double> inverse = back.get();
+        cufftDestroy(hf);
+        cufftDestroy(hi);
+        for (int r = 0; r < repeats; ++r) {
+            values.put(input);
+            fft.forward(values.p, spectrum.p, count);
+            most = std::max(most, error_of(spectrum.get(), forward, true));
+            spectrum.put(forward);
+            fft.inverse(spectrum.p, back.p, count);
+            most = std::max(most, error_of(back.get(), inverse, false));
+        }
+    }
+    return most;
+}
+
 int check() {
     std::vector<std::pair<std::array<int, 3>, int>> shapes;
     // every size from 2 to 64 that is a product of 2, 3, 5, 7, along each axis in turn
@@ -313,6 +368,17 @@ int check() {
     std::printf("%zu shapes\n", shapes.size());
     int failed = check_precision<double>(shapes, 2e-14);
     failed += check_precision<float>(shapes, 1e-5);
+    // twenty times, each against cuFFT: complex boxes whose lines do not fit a
+    // block, real boxes whose planes do (an even and an odd third size)
+    Worst repeated;
+    unsigned seed = 501;
+    for (const auto& [g, count] : std::vector<std::pair<std::array<int, 3>, int>>{
+             {{160, 160, 160}, 2}, {{120, 160, 160}, 2}, {{64, 64, 64}, 2}, {{72, 72, 72}, 2}, {{45, 45, 45}, 2}})
+        repeated.take(check_repeated(g, count, 20, seed += 2), g, count);
+    const bool bad = !(repeated.error < 2e-14);
+    failed += bad;
+    std::printf("%-20s largest error %.3e  (%s)%s\n", "repeated (double)", repeated.error, repeated.where.c_str(),
+                bad ? "  FAILED" : "");
     std::printf(failed ? "FAILED: %d\n" : "all within the limits (2e-14 double, 1e-5 single)\n", failed);
     return failed ? 1 : 0;
 }

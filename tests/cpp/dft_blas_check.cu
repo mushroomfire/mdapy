@@ -33,6 +33,13 @@
 
 #include "dft/blas/blas.h"
 
+// the timers, which the DFT itself does not use (built with HIP by tests/cpp/dft_blas_check.sh HIP=1)
+#if defined(MDAPY_GPU_HIP)
+#define cudaEventCreate hipEventCreate
+#define cudaEventSynchronize hipEventSynchronize
+#define cudaEventElapsedTime hipEventElapsedTime
+#endif
+
 using mdapy::dft::Blas;
 using mdapy::dft::Complex;
 using mdapy::dft::Kernels;

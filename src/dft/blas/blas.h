@@ -15,15 +15,15 @@
 // 8 or 16 columns of op(a) and rows of op(b) at a time in shared memory. On
 // the NVIDIA GPUs of full double precision (compute capability 8.0, 9.0 and
 // 10.0) the products of double precision run on the tensor cores instead
-// (dmma.cuh): the same sums in another order; on the V100 (7.0), whose double
-// precision is half as fast as its single, they take blocks of 128 threads,
-// two or three to a multiprocessor, of which one sums while another waits. A
-// product whose result is small and
-// whose sum is long (the inner products of the bands: a few hundred squared
-// values, each a sum over 1e4 to 1e5 plane waves) is split along the sum: each
-// block sums a segment into a partial result, and a second kernel adds the
-// partial results in their order, so that the result does not depend on the
-// GPU or its load.
+// (dmma.cuh), and on the AMD GPUs of gfx90a (the MI210 and MI250X) on their
+// matrix cores (mfma.cuh): the same sums in another order; on the V100 (7.0),
+// whose double precision is half as fast as its single, they take blocks of
+// 128 threads, two or three to a multiprocessor, of which one sums while
+// another waits. A product whose result is small and whose sum is long (the
+// inner products of the bands: a few hundred squared values, each a sum over
+// 1e4 to 1e5 plane waves) is split along the sum: each block sums a segment
+// into a partial result, and a second kernel adds the partial results in their
+// order, so that the result does not depend on the GPU or its load.
 //
 // A Blas belongs to one host thread at a time and works on its default stream.
 
@@ -113,9 +113,9 @@ private:
     int most_segments_ = 0;
     int small_tiles_ = -1;
     int processors_ = 0;   // multiprocessors of the GPU; 0 before look()
-    // the products of double precision run on the tensor cores of this GPU, and
-    // their tiles are copied whole by one instruction (compute capability 9.0);
-    // never with HIP
+    // the products of double precision run on the tensor cores of this GPU
+    // (the matrix cores with HIP: mfma.cuh), and their tiles are copied whole
+    // by one instruction (compute capability 9.0; never with HIP)
     [[maybe_unused]] bool tensor_ = false;
     [[maybe_unused]] bool maps_ = false;
     // the products of double precision take the forms of two or three blocks a

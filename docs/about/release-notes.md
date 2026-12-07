@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- DFT on AMD GPUs: MDAPY's kernels tell the compiler of ROCm the threads of their blocks,
+  for which it otherwise kept registers as for 1024, so that the products of matrices
+  spilled to memory; and on the MI210 and MI250X (gfx90a) the products of double precision
+  run on the matrix cores. On one GCD of an MI250X the single points of 64 and 216 silicon
+  atoms, 54 tungsten and 54 iron atoms take 14.6, 16.6, 83.4 and 383 s instead of 29.7,
+  164, 225 and 856 s, also less than with hipBLAS, hipFFT and hipSOLVER
+  (`kernels="vendor"`: 27.4, 37.4 and 152 s for the first three), in the same steps to
+  the same energies within 1e-8 eV. The code for NVIDIA GPUs is unchanged.
+- The page of the DFT names the `MemoryError` raised when the GPU runs out of memory.
+
 ## 2.3.0a3
 
 The third preview of MDAPY 2.3: a fix of the DFT where the highest band holds electrons,

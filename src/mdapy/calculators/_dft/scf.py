@@ -512,7 +512,13 @@ def run(
     ones by default: with max_iterations 1, start_density and
     first_tolerance (and start_becsum with PAW), the bands at those k-points
     in the potential of that density. The result holds unconverged, the bands that Davidson left
-    above their tolerance at each step, summed over the k-points. precision
+    above their tolerance at each step, summed over the k-points, and
+    top_occupation, the largest occupation of the highest band at the last
+    step (a fraction of a full band): above about 1e-3 the bands are too few.
+    Converged with electrons in the highest band, the run solves more bands
+    once in its last potential and, where they lower the occupied ones, goes
+    on from them (not with band groups, spinors or hybrids); the result
+    holds window_repairs, the k-points so taken up, summed over the checks. precision
     "mixed": the first steps in single precision (complex bands, spinors
     too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double

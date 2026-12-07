@@ -1430,6 +1430,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (worker->error) std::rethrow_exception(worker->error);
     };
     double last_field = 0.0;  // of the dipole correction, of the last rho_in
+    // the checks of the window of bands once converged (check_window), each
+    // run at most so many times
+    constexpr int kWindowChecks = 8;
+    int window_checks = 0;
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         // the potential of rho_in
         if (iteration == 1) result.times.setup += clock.lap();
@@ -1961,6 +1965,77 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             double count = done ? 1.0 : 0.0;
             sum(&count, 1);
             done = count > input.ranks - 0.5;
+        }
+        // the largest occupation of the highest band, a fraction of a full band
+        double top = 0.0;
+        for (std::size_t row = 0; row < spins * nk; ++row)
+            top = std::max(top, std::abs(occ.f[row * bands + bands - 1]));
+        result.top_occupation = top;
+        // Converged, with electrons in the highest band, the window of bands is
+        // checked: its top cuts states at the Fermi level (the seven f states
+        // of a lanthanide oxide at the default count, of which 22 bands hold
+        // six), whose order changes from step to step, and a state that comes
+        // in from above, of a kind of the symmetry of its k-point that none of
+        // the bands has, never enters through their residuals once they are
+        // eigenvectors of a symmetric Hamiltonian (Eu-XO3 of the ACWF set lost
+        // one of the f states below the Fermi level at many k-points, 0.3
+        // meV/atom too high, and where it ended depended on the start). A
+        // pass with more bands in the potential of this step, the extra ones
+        // random, finds such a state; where it lowers the occupied bands, the
+        // run goes on from the lowest bands of the pass. Not of band groups,
+        // spinors or hybrids, which keep the window as it is.
+        if (done && top > 1e-8 && window_checks < kWindowChecks && !group.shared() && !nc && !hybrid) {
+            ++window_checks;
+            double repaired = 0.0;
+            const int extra = std::max(4, (nb + 9) / 10), wide_count = nb + extra;
+            std::vector<double> wide_values, wide_limits(static_cast<std::size_t>(wide_count));
+            for (std::size_t k = 0; k < nk; ++k) {
+                if (!any_mine(k)) continue;
+                h.set_k(input.kpoints[k]);
+                const std::size_t n = h.plane_waves();
+                if (static_cast<std::size_t>(wide_count) > n) continue;
+                for (std::size_t s = 0; s < spins; ++s) {
+                    if (!mine(s, k)) continue;
+                    const std::size_t row = s * nk + k;
+                    add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points, veff.data());
+                    check_cuda(cudaGetLastError(), "the effective potential");
+                    set_potential(veff);
+                    if (meta) h.set_tau_potential(vtau.data() + s * points);
+                    if (ultrasoft || hubbard) set_strengths_of(h, s);
+                    DeviceArray<Complex> wide(n * static_cast<std::size_t>(wide_count));
+                    check_cuda(cudaMemcpy(wide.data(), psi[row].data(), n * bands * sizeof(Complex),
+                                          cudaMemcpyDeviceToDevice),
+                               "cudaMemcpy");
+                    random_bands_kernel<<<blocks(n * static_cast<std::size_t>(extra)), kThreads>>>(
+                        n, n, 0, extra, (options.seed * 1000003ULL + row) ^ (0xD1B54A32D192ED03ULL + window_checks),
+                        input.gamma, h.kinetic().data(), wide.data() + n * bands);
+                    check_cuda(cudaGetLastError(), "the random bands of the check");
+                    // the bands to their tolerance of this step, the extra ones
+                    // as tightly, so that a state below the window is found
+                    for (int b = 0; b < wide_count; ++b) {
+                        const double f = b < nb ? std::abs(occ.f[row * bands + static_cast<std::size_t>(b)]) : 1.0;
+                        wide_limits[static_cast<std::size_t>(b)] =
+                            f > 1e-10 ? tolerance / std::sqrt(std::min(f, 1.0)) : std::max(tolerance, 1e-2);
+                    }
+                    davidson.solve(h, wide.data(), wide_count, wide_values, wide_limits, options.davidson_iterations,
+                                   options.davidson_basis * wide_count);
+                    // what the occupied bands of the pass lie below those of the step
+                    double drop = 0.0;
+                    for (std::size_t b = 0; b < bands; ++b)
+                        drop += std::abs(occ.f[row * bands + b]) * (eigenvalues[row * bands + b] - wide_values[b]);
+                    if (drop > 1e-7) {
+                        check_cuda(cudaMemcpy(psi[row].data(), wide.data(), n * bands * sizeof(Complex),
+                                              cudaMemcpyDeviceToDevice),
+                                   "cudaMemcpy");
+                        repaired += 1.0;
+                    }
+                }
+            }
+            if (input.ranks > 1) sum(&repaired, 1);
+            if (repaired > 0.5) {
+                result.window_repairs += static_cast<int>(std::lround(repaired));
+                done = false;
+            }
         }
         previous = energy;
         if (done) {

@@ -314,6 +314,11 @@ struct ScfResult {
     double energy = 0.0;  // the free energy F
     double band = 0.0, one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0, entropy = 0.0;
     double fermi = 0.0, lowest_empty = 0.0;
+    // the largest occupation of the highest band at the last step, a fraction
+    // of a full band; the passes with more bands that lowered the occupied
+    // ones of some k-points, summed over them (the check of the window)
+    double top_occupation = 0.0;
+    int window_repairs = 0;
     double magnetization = 0.0, absolute_magnetization = 0.0;  // int m and int |m|, Bohr magnetons
     std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)

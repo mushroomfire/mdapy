@@ -1534,6 +1534,8 @@ NB_MODULE(_dft, m) {
             times["stress"] = r.times.stress;
             out["timings"] = times;
             out["iterations"] = r.iterations;
+            out["top_occupation"] = r.top_occupation;
+            out["window_repairs"] = r.window_repairs;
             out["energy"] = r.energy;
             out["band"] = r.band;
             out["one_electron"] = r.one_electron;

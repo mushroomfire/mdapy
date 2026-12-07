@@ -767,7 +767,10 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     if constexpr (kTensorType) {
         tensor = tensor_;
 #if defined(MDAPY_GPU_HIP)
-        if (tensor) kTM = MfmaForm<S>::bm, kTN = MfmaForm<S>::bn, kDepth = MfmaForm<S>::bk, per = 1;
+        if (tensor) {
+            kTM = MfmaForm<S>::bm, kTN = MfmaForm<S>::bn, kDepth = MfmaForm<S>::bk;
+            per = ta == Op::N && tb == Op::N ? MfmaPlan<S, false, false>::blocks : MfmaPlan<S, true, false>::blocks;
+        }
 #else
         if (tensor) kTM = DmmaForm<S>::bm, kTN = DmmaForm<S>::bn, kDepth = DmmaForm<S>::bk, per = DmmaForm<S>::per;
 #endif

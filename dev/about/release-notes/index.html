@@ -12361,6 +12361,18 @@
   silicon atoms at Gamma in a band group of 8 GCDs take 4.09 s instead of 4.97. The code
   for NVIDIA GPUs is unchanged.</li>
 <li>The page of the DFT names the <code>MemoryError</code> raised when the GPU runs out of memory.</li>
+<li>The DFT keeps the strengths D and the overlaps q of the projectors as the block of each
+  atom alone instead of a dense matrix of all the projectors, multiplies them block by
+  block, and sums the occupations of the projectors atom by atom. 512 silicon atoms (9216
+  projectors) start 1.1 s sooner and hold 2 GB less on the GPU (twice that with ultrasoft
+  or PAW pseudopotentials); in a band group of 8 GCDs of an MI250X their single point takes
+  14.2 s instead of 15.6, to the same energy and forces.</li>
+<li>In a band group of more than two GPUs of one node, the sums of 1 MiB and more that pass
+  device to device go in two passes: each GPU adds its share of the elements and passes
+  that sum to the others, instead of every GPU adding everything; and what the first GPU
+  shares the others copy at once. In a band group of 8 GCDs of an MI250X the single points
+  of 512 and 216 silicon atoms take 12.45 and 3.48 s instead of 14.08 and 3.84, to the same
+  energies.</li>
 </ul>
 <h2 id="230a3">2.3.0a3<a class="headerlink" href="#230a3" title="Permanent link">&para;</a></h2>
 <p>The third preview of MDAPY 2.3: a fix of the DFT where the highest band holds electrons,

@@ -11647,7 +11647,8 @@ of MDAPY, the package <code>mdapy-cuda12</code> for GPUs from the V100 on, on MD
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
 </code></pre></div>
 <p>To compare them with NVIDIA's cuBLAS, cuFFT and cuSOLVER (<code>kernels="vendor"</code>), the extra
-<code>dft</code> installs those from NVIDIA's packages, <code>pip install "mdapy[cuda12,dft]"</code> (see
+<code>cuda12-vendor</code> installs those from NVIDIA's packages with the GPU part,
+<code>pip install "mdapy[cuda12-vendor]"</code> (see
 <a href="../../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA's libraries for the DFT</a>).</p>
 <p>For an AMD GPU the same sources are compiled with HIP of <a href="https://rocm.docs.amd.com">ROCm</a>
 6 into the package <code>mdapy-rocm6</code>, in a clone of MDAPY:</p>
@@ -11892,7 +11893,7 @@ an error that says what to install.</p>
 <td>str</td>
 <td><code>"mdapy"</code></td>
 <td><code>"mdapy"</code>, <code>"vendor"</code></td>
-<td>Whose kernels run on the GPU. <code>"mdapy"</code>: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. <code>"vendor"</code>: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra <code>dft</code>; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; <code>last["provenance"]</code> keeps which one ran</td>
+<td>Whose kernels run on the GPU. <code>"mdapy"</code>: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. <code>"vendor"</code>: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra <code>cuda12-vendor</code>; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; <code>last["provenance"]</code> keeps which one ran</td>
 </tr>
 <tr>
 <td><code>comm</code></td>

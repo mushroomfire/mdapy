@@ -11496,7 +11496,7 @@ depends on what it is used for, from the core alone to every feature on a GPU:</
 <tr>
 <td>On a GPU</td>
 <td>the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them</td>
-<td><code>pip install "mdapy[full,cuda12]"</code>, <code>pip install "mdapy[full,cuda12,dft]"</code></td>
+<td><code>pip install "mdapy[full,cuda12]"</code>, <code>pip install "mdapy[full,cuda12-vendor]"</code></td>
 </tr>
 <tr>
 <td>Exchange with other programs</td>
@@ -11586,7 +11586,7 @@ into MDAPY, so that running it needs only the driver of the GPU. See
 <code>mdapy-cuda12</code>, computes with MDAPY's own kernels. With <code>DFT(kernels="vendor")</code> it takes
 NVIDIA's cuBLAS, cuFFT and cuSOLVER instead, libraries of CUDA 12 that the package does not
 hold, to compare the two, or for the FFT of a grid given whose sizes are not products of
-2, 3, 5 and 7. The extra <code>dft</code> installs them:</p>
+2, 3, 5 and 7. The extra <code>cuda12-vendor</code> installs them with the GPU part:</p>
 <table>
 <thead>
 <tr>
@@ -11597,13 +11597,13 @@ hold, to compare the two, or for the FFT of a grid given whose sizes are not pro
 </thead>
 <tbody>
 <tr>
-<td><code>dft</code></td>
-<td><code>nvidia-cublas-cu12</code>, <code>nvidia-cufft-cu12</code> and <code>nvidia-cusolver-cu12</code>, and the packages they depend on, as <code>nvidia-cusparse-cu12</code> and <code>nvidia-nvjitlink-cu12</code> of cuSOLVER</td>
+<td><code>cuda12-vendor</code></td>
+<td><code>mdapy-cuda12</code>, as the extra <code>cuda12</code> does, with <code>nvidia-cublas-cu12</code>, <code>nvidia-cufft-cu12</code> and <code>nvidia-cusolver-cu12</code>, and the packages they depend on, as <code>nvidia-cusparse-cu12</code> and <code>nvidia-nvjitlink-cu12</code> of cuSOLVER</td>
 <td><code>DFT(kernels="vendor")</code> on an NVIDIA GPU, on Windows x86-64 and Linux x86-64 and ARM</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12,dft]"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
 <p>These are NVIDIA's own packages on PyPI, the libraries of CUDA as NVIDIA publishes
 them, which a build of PyTorch for CUDA 12 installs too: beside it the DFT needs nothing

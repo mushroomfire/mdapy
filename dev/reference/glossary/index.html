@@ -12232,7 +12232,7 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 </tr>
 <tr>
 <td>GPU part</td>
-<td>the compiled code of MDAPY for the GPU, the package <code>mdapy-cuda12</code> (NVIDIA) or <code>mdapy-rocm6</code> (AMD), or built into MDAPY: the module <code>_cuda</code> or <code>_hip</code> of the potentials and molecular dynamics, and <code>_dft</code> of the plane-wave DFT, which with CUDA needs NVIDIA's cuBLAS, cuFFT and cuSOLVER, the extra <code>dft</code></td>
+<td>the compiled code of MDAPY for the GPU, the package <code>mdapy-cuda12</code> (NVIDIA) or <code>mdapy-rocm6</code> (AMD), or built into MDAPY: the module <code>_cuda</code> or <code>_hip</code> of the potentials and molecular dynamics, and <code>_dft</code> of the plane-wave DFT, which with CUDA and <code>kernels="vendor"</code> loads NVIDIA's cuBLAS, cuFFT and cuSOLVER, of the extra <code>cuda12-vendor</code></td>
 </tr>
 <tr>
 <td>mixed precision</td>

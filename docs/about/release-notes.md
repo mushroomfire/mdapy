@@ -23,6 +23,12 @@
   projectors) start 1.1 s sooner and hold 2 GB less on the GPU (twice that with ultrasoft
   or PAW pseudopotentials); in a band group of 8 GCDs of an MI250X their single point takes
   14.2 s instead of 15.6, to the same energy and forces.
+- In a band group of more than two GPUs of one node, the sums of 1 MiB and more that pass
+  device to device go in two passes: each GPU adds its share of the elements and passes
+  that sum to the others, instead of every GPU adding everything; and what the first GPU
+  shares the others copy at once. In a band group of 8 GCDs of an MI250X the single points
+  of 512 and 216 silicon atoms take 12.45 and 3.48 s instead of 14.08 and 3.84, to the same
+  energies.
 
 ## 2.3.0a3
 

@@ -666,6 +666,18 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
     }
+    const BandGroup group(input.group_rank, input.group_size, input.group_sum, input.group_exchange,
+                          input.group_gather, input.group_barrier, input.group_device, input.group_nccl);
+    // what does not depend on the bands of a pool, the same on every process
+    // (the augmentation, its strengths, forces and strain, the one-center
+    // terms): process share_rank of share_ranks, this pool and its place in
+    // its band group, takes a part, and the sums over the pools and the group
+    // make the whole, each element non-zero on one process alone
+    const int share_rank = input.rank * group.size() + group.rank(), share_ranks = input.ranks * group.size();
+    auto share_sum = [&](double* x, std::size_t count) {
+        sum(x, count);
+        if (group.shared() && count > 0) group.sum_host(x, count);
+    };
     // the strengths of each spin: D0 + Omega sum_G conj(V_s(G)) Q(G) of a potential;
     // of spinors those of n, x, y, z: D0 + int V Q and int B_a Q
     const std::size_t sets = nc ? 4 : spins;
@@ -695,8 +707,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 spinor_potential_of(s, v);
             else
                 potential_of(s, v);
-            auto packed = aug.strengths(veff_g.data(), input.rank, input.ranks);  // of pools a part of G each
-            sum(packed.data(), packed.size());
+            auto packed = aug.strengths(veff_g.data(), share_rank, share_ranks);  // a part of G each
+            share_sum(packed.data(), packed.size());
             strengths[s] = nc && s > 0 ? std::vector<double>(bare.size(), 0.0) : bare;
             std::size_t at = 0;
             for (std::size_t i = 0; i < input.atoms.size(); ++i) {
@@ -813,11 +825,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     break;
                 }
         }
-        // of pools each takes a part of the atoms, the sums make the whole
-        one = [&centers, &sum, &input](const std::vector<std::vector<double>>& b, std::vector<std::vector<double>>& d) {
-            double e = centers->compute(b, d, nullptr, input.rank, input.ranks);
-            for (auto& x : d) sum(x.data(), x.size());
-            sum(&e, 1);
+        // each process a part of the atoms, the sums make the whole
+        one = [&centers, &share_sum, share_rank, share_ranks](const std::vector<std::vector<double>>& b,
+                                                              std::vector<std::vector<double>>& d) {
+            double e = centers->compute(b, d, nullptr, share_rank, share_ranks);
+            for (auto& x : d) share_sum(x.data(), x.size());
+            share_sum(&e, 1);
             return e;
         };
     }
@@ -883,8 +896,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
     };
     Davidson davidson(input.kernels);
-    const BandGroup group(input.group_rank, input.group_size, input.group_sum, input.group_exchange,
-                          input.group_gather, input.group_barrier, input.group_device, input.group_nccl);
     davidson.set_group(&group);
     h.set_group(&group);
     // of a band group, the bands whose density (and local density of states)
@@ -1699,7 +1710,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
         if (group.shared()) {  // the shares of the band group, every component (of spinors n and m)
-            group.sum(two_grids ? rho_s.data() : rho_out.data(), parts * (two_grids ? points_s : points));
+            if (!ultrasoft)  // with augmentation on the sphere, once each process has added a part of it
+                group.sum(two_grids ? rho_s.data() : rho_out.data(), parts * (two_grids ? points_s : points));
             if (meta) group.sum(tau_out.data(), spins * points);
         }
         if ((ultrasoft || hubbard) && nc) {  // n, x, y, z of spinors in one
@@ -1774,20 +1786,21 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         } else {
             pot.to_sphere(rho_out.data(), components.data(), ns);
         }
-        // of pools, each the density of its bands and the augmentation of a
-        // part of the sphere, then their sum
-        const int rank = input.rank, ranks = input.ranks;
+        // of pools and band groups, each process the density of its bands and
+        // the augmentation of a part of the sphere, then their sum
         if (ultrasoft && nc) {  // n as a scalar, (x, y, z) as an axial vector, each augmented
             symmetrizer.occupations(becsum[0], pair_offsets, atom_angular);
             symmetrizer.magnetic_occupations(becsum, pair_offsets, atom_angular);
-            for (std::size_t c = 0; c < 4; ++c) aug.add_density(becsum[c], components.data() + c * ng, rank, ranks);
+            for (std::size_t c = 0; c < 4; ++c)
+                aug.add_density(becsum[c], components.data() + c * ng, share_rank, share_ranks);
         } else if (ultrasoft) {  // the occupations made symmetric, the augmentation of each spin
             for (std::size_t s = 0; s < spins; ++s) {
                 symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
-                aug.add_density(becsum[s], components.data() + s * ng, rank, ranks);
+                aug.add_density(becsum[s], components.data() + s * ng, share_rank, share_ranks);
             }
         }
-        if (ultrasoft && ranks > 1) {
+        if (ultrasoft && group.shared()) group.sum(reinterpret_cast<double*>(components.data()), 2 * parts * ng);
+        if (ultrasoft && input.ranks > 1) {
             std::vector<Complex> host(parts * ng);
             components.download(host.data(), host.size());
             sum(reinterpret_cast<double*>(host.data()), 2 * host.size());
@@ -2271,8 +2284,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     spinor_potential_of(s, hxc);
                 else
                     potential_of(s, hxc);
-                auto f = aug.forces(veff_g.data(), becsum[s], input.rank, input.ranks);  // of pools a part of G each
-                sum(f.data(), f.size());
+                auto f = aug.forces(veff_g.data(), becsum[s], share_rank, share_ranks);  // a part of G each
+                share_sum(f.data(), f.size());
                 for (std::size_t i = 0; i < f.size(); ++i) result.forces[i] += f[i];
             }
         std::vector<double> nonlocal(result.forces.size(), 0.0);
@@ -2428,8 +2441,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                         spinor_potential_of(s, hxc_out);
                     else
                         potential_of(s, hxc_out);
-                    auto a = aug.strain(veff_g.data(), becsum[s], input.rank, input.ranks);
-                    sum(a.data(), a.size());
+                    auto a = aug.strain(veff_g.data(), becsum[s], share_rank, share_ranks);
+                    share_sum(a.data(), a.size());
                     for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += a[static_cast<std::size_t>(d)];
                 }
         }

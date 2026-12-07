@@ -21,7 +21,10 @@
 // copies and for the others (a barrier) before it reads its own. The mailbox
 // has two halves, used in turn, so that one barrier an exchange is enough: a
 // process writes into a half again only after a barrier the reader passed when
-// it had read it. Otherwise through the host, by the functions the run is
+// it had read it. A large sum of more than two ranks takes two: each rank
+// sends each other the share of the elements that it adds, then the sum of
+// its own share to all; what rank 0 shares the others copy out of its
+// mailbox, all at once. Otherwise through the host, by the functions the run is
 // given (mpi4py's), in pinned buffers that they write into in place. Either
 // way every rank gets the same bits, as the solvers of every rank then take
 // the same steps: a sum adds the parts in the order of the ranks on every
@@ -38,6 +41,11 @@
 #include "dft/core/device.h"
 
 namespace mdapy::dft {
+
+// The smallest block (bytes) that the mailboxes of more than two ranks sum in
+// two passes, each rank adding a share of the elements and passing it to the
+// others; negative for the default, 1 MiB. Of the process, for the tests.
+void set_group_scatter(long long bytes);
 
 class BandGroup {
 public:

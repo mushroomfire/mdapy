@@ -420,6 +420,9 @@ NB_MODULE(_dft, m) {
                                "cudaDeviceGetAttribute");
         return nb::make_tuple(major, minor);
     });
+    // the smallest block (bytes) that the mailboxes of a band group of more
+    // than two processes sum in two passes; negative for the default (tests)
+    m.def("set_group_scatter", [](long long bytes) { mdapy::dft::set_group_scatter(bytes); });
     m.def("set_device", [](int index) {
         if (index < 0 || index >= mdapy::dft::device_count())
             throw std::invalid_argument("no GPU " + std::to_string(index) + " of the " +

@@ -17,7 +17,8 @@ processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
 (triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
 coupling), and a
 second run of silicon from the bands of a first, kept in a state; their data passing device to device (by
-MDAPY's mailboxes, and by NCCL where there are as many GPUs as processes), and through the host. The energy, the eigenvalues, the forces, the stress and the
+MDAPY's mailboxes, also with every sum of three processes in two passes, and by NCCL where there are as many GPUs
+as processes), and through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
 
 import json
@@ -267,6 +268,9 @@ if __name__ == "__main__":  # under mpirun: the results of rank 0
         _gpu.set_device(MPI.COMM_WORLD.Get_rank() % _gpu.device_count())
     elif sys.argv[2] == "groups":
         scf._GROUP_TRANSPORT = "device"
+    elif sys.argv[2] == "groups-scatter":  # every sum in two passes
+        scf._GROUP_TRANSPORT = "device"
+        gpu.module().set_group_scatter(0)
     every = groups() if sys.argv[2].startswith("groups") else cases()
     out = {name: run(case, MPI.COMM_WORLD) for name, case in every.items()}
     if MPI.COMM_WORLD.Get_rank() == 0:
@@ -287,6 +291,7 @@ if _dft.device_count() == 0:
         (2, "groups"),
         (3, "groups"),
         (4, "groups"),
+        (3, "groups-scatter"),
         (3, "groups-host"),
         (2, "groups-nccl"),
         (4, "groups-nccl"),

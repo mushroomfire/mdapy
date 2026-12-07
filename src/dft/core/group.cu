@@ -46,16 +46,24 @@ void send(void* to, const void* from, std::size_t bytes) {
 }
 
 // out[(i / per) pitch + i % per] = the parts of every rank, slots of count
-// doubles one after the other in the mailbox, added in the order of the ranks
-__global__ void add_slots_kernel(std::size_t count, std::size_t per, std::size_t pitch, int slots, const double* box,
-                                 double* out) {
+// doubles every slot doubles in the mailbox, added in the order of the ranks
+__global__ void add_slots_kernel(std::size_t count, std::size_t per, std::size_t pitch, int slots, std::size_t slot,
+                                 const double* box, double* out) {
     const std::size_t stride = static_cast<std::size_t>(blockDim.x) * gridDim.x;
     for (std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x; i < count; i += stride) {
         double s = box[i];
-        for (int r = 1; r < slots; ++r) s += box[static_cast<std::size_t>(r) * count + i];
+        for (int r = 1; r < slots; ++r) s += box[static_cast<std::size_t>(r) * slot + i];
         out[(i / per) * pitch + i % per] = s;
     }
 }
+
+unsigned grid_of(std::size_t count) {
+    return static_cast<unsigned>(std::max<std::size_t>(1, std::min<std::size_t>((count + kThreads - 1) / kThreads, 4096)));
+}
+
+// the smallest block that the mailboxes sum in two passes, of more than two
+// ranks (set_group_scatter)
+std::size_t scatter_from = std::size_t{1} << 20;
 
 nccl::Communicator communicator(void* comm) { return static_cast<nccl::Communicator>(comm); }
 
@@ -67,6 +75,10 @@ const nccl::Table& library() {
 }
 
 }  // namespace
+
+void set_group_scatter(long long bytes) {
+    scatter_from = bytes < 0 ? std::size_t{1} << 20 : static_cast<std::size_t>(bytes);
+}
 
 BandGroup::Pinned::~Pinned() {
     if (data_ != nullptr) static_cast<void>(cudaFreeHost(data_));
@@ -227,10 +239,10 @@ void BandGroup::share(void* device, std::size_t bytes) const {
         return;
     }
     if (reserve(bytes)) {
-        if (rank_ == 0)
-            for (int q = 1; q < size_; ++q) send(box(q), device, bytes);
+        // into the mailbox of rank 0, from which every other copies it at once
+        if (rank_ == 0) send(box(0), device, bytes);
         post();
-        if (rank_ != 0) send(device, box(rank_), bytes);
+        if (rank_ != 0) send(device, box(0), bytes);
         next();
         return;
     }
@@ -263,13 +275,43 @@ void BandGroup::sum(void* device, std::size_t rows, std::size_t columns, std::si
         if (!whole) send_2d(device, ld * bytes, x, width, width, columns);
         return;
     }
-    if (reserve(block * static_cast<std::size_t>(size_))) {
+    const std::size_t ranks = static_cast<std::size_t>(size_);
+    // a large block in two passes: each rank adds its share of the elements of
+    // every rank, in the order of the ranks as below, and passes it to the
+    // others: 2 (size - 1) / size of the block out of each rank instead of
+    // size - 1 blocks, the same bits
+    const std::size_t span = (count + ranks - 1) / ranks;  // doubles of the largest share
+    if (size_ > 2 && block >= scatter_from && reserve((ranks * span + count) * sizeof(double))) {
+        const double* x = static_cast<const double*>(device);
+        if (ld != rows) {  // packed first
+            double* packed = scratch(count);
+            send_2d(packed, width, device, ld * bytes, width, columns);
+            x = packed;
+        }
+        for (int q = 0; q < size_; ++q)
+            send(box(q) + static_cast<std::size_t>(rank_) * span * sizeof(double), x + first(count, q),
+                 this->rows(count, q) * sizeof(double));
+        post();
+        auto* slots = reinterpret_cast<double*>(box(rank_));
+        double* whole = slots + ranks * span;  // the sums of every share, in place
+        const std::size_t own = first(count), mine = this->rows(count);
+        add_slots_kernel<<<grid_of(mine), kThreads>>>(mine, mine, mine, size_, span, slots, whole + own);
+        check_cuda(cudaGetLastError(), "the sum of the band group");
+        for (int q = 0; q < size_; ++q)
+            if (q != rank_)
+                send(reinterpret_cast<double*>(box(q)) + ranks * span + own, whole + own, mine * sizeof(double));
+        post();
+        send_2d(device, ld * bytes, whole, width, width, columns);
+        next();
+        return;
+    }
+    if (reserve(block * ranks)) {
         for (int q = 0; q < size_; ++q)
             send_2d(box(q) + block * static_cast<std::size_t>(rank_), width, device, ld * bytes, width, columns);
         post();
-        const unsigned grid = static_cast<unsigned>(std::min<std::size_t>((count + kThreads - 1) / kThreads, 4096));
-        add_slots_kernel<<<grid, kThreads>>>(count, width / sizeof(double), ld * bytes / sizeof(double), size_,
-                                             reinterpret_cast<const double*>(box(rank_)), static_cast<double*>(device));
+        add_slots_kernel<<<grid_of(count), kThreads>>>(count, width / sizeof(double), ld * bytes / sizeof(double),
+                                                       size_, count, reinterpret_cast<const double*>(box(rank_)),
+                                                       static_cast<double*>(device));
         check_cuda(cudaGetLastError(), "the sum of the band group");
         next();
         return;

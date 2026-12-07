@@ -37,7 +37,14 @@
   spend 2.0 s on the potentials instead of 6.3 and 0.7 s on the forces and stress instead
   of 1.5, and their single point takes 57.9 s instead of 61.3, to the same energy within
   2e-8 eV.
-
+- The same in band groups: with ultrasoft or PAW pseudopotentials, each process of a band
+  group now computes a part of the augmentation charges, of their strengths, forces and
+  strain and of the one-center terms, which every process of the group computed whole; the
+  density is summed over the group after its augmentation. 54 iron atoms of PAW at Gamma,
+  in two pools of band groups of two on 4 GCDs of an MI250X, spend 1.13 s on the potentials
+  instead of 1.99 and 2.09 s on the density instead of 2.41, and their single point takes
+  10.4 s instead of 11.7, to the same energy within 1e-9 eV; on 8 GCDs the potentials take
+  0.93 s instead of 2.0.
 - DFT on AMD GPUs: on the matrix cores of the MI210 and MI250X, the products of matrices
   neither of which is transposed (the rotations of the bands) keep their chunks in one
   buffer of shared memory instead of two, so that a compute unit holds two blocks at once.

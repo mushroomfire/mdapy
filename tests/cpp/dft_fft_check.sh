@@ -9,8 +9,9 @@ set -eu
 if [ -n "${HIP:-}" ]; then
     R=${R:-/opt/rocm}
     mkdir -p build/fft-hip
-    FLAGS=(-x hip -O3 -DNDEBUG -std=c++17 --offload-arch=${ARCH:-gfx90a} -Isrc -Itests/cpp -I$R/include -DHIPBLAS_V2
-           "-DMDAPY_VENDOR_FOLDER=\"$R/lib\"")
+    # the default stream of each thread, as the DFT is built: its arrays are allocated and freed on it
+    FLAGS=(-x hip -O3 -DNDEBUG -std=c++17 --offload-arch=${ARCH:-gfx90a} -fgpu-default-stream=per-thread -Isrc -Itests/cpp
+           -I$R/include -DHIPBLAS_V2 -DHIP_API_PER_THREAD_DEFAULT_STREAM=1 "-DMDAPY_VENDOR_FOLDER=\"$R/lib\"")
     for f in src/dft/fft/box_fft.cu src/dft/core/check.cpp src/dft/core/vendor.cpp tests/cpp/dft_fft_check.cu; do
         $R/llvm/bin/clang++ "${FLAGS[@]}" -c -o build/fft-hip/$(basename ${f%.*}).o $f
     done
@@ -25,7 +26,8 @@ mkdir -p build/fft
 for f in src/dft/fft/box_fft.cu src/dft/core/check.cpp src/dft/core/vendor.cpp tests/cpp/dft_fft_check.cu; do
     o=build/fft/$(basename ${f%.*}).o
     if [ ! -e $o ] || [ $f -nt $o ] || [ src/dft/fft/box_fft.h -nt $o ] || [ tests/cpp/dft_fft_shapes.inc -nt $o ]; then
-        nvcc -O3 -std=c++17 -arch=sm_${ARCH:-86} -Isrc -Itests/cpp "-DMDAPY_VENDOR_FOLDER=\"$E/lib\"" -c -o $o $f
+        nvcc -O3 -std=c++17 -arch=sm_${ARCH:-86} -Isrc -Itests/cpp --default-stream per-thread \
+            -DCUDA_API_PER_THREAD_DEFAULT_STREAM=1 "-DMDAPY_VENDOR_FOLDER=\"$E/lib\"" -c -o $o $f
     fi
 done
 nvcc -o build/fft/dft_fft_check build/fft/box_fft.o build/fft/check.o build/fft/vendor.o build/fft/dft_fft_check.o \

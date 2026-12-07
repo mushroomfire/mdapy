@@ -73,6 +73,14 @@ struct ReciprocalCell {
     double dq;
     int points;
 };
+// of each row of a block diagonal D or q on the device: the first row of the
+// block of its atom, its width, and where the block starts in the packed
+// blocks, each (width, width) by columns
+struct RowBlocks {
+    const int* first;
+    const int* width;
+    const std::size_t* offset;
+};
 }  // namespace detail
 
 // Of a hybrid on k-points: the held bands of the k-points, each u(r) on the
@@ -339,7 +347,7 @@ public:
     void atomic(Complex* out) const;
 
 private:
-    // kinetic + mean + sum_ij d_ij Re(b_i conj(b_j)) of each plane wave, kinetic optional
+    // kinetic + mean + sum_ij d_ij Re(b_i conj(b_j)) of each plane wave, kinetic optional, d packed
     void diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const;
     // the sizes of the spectra of the real boxes of the bands: n1, n2, n3 / 2 + 1
     Int3 spectrum_grid() const noexcept {
@@ -391,12 +399,19 @@ private:
     DeviceArray<Complex> beta_;     // (plane waves, projectors); of a group, (part_rows_, projectors)
     const BandGroup* group_ = nullptr;
     std::size_t part_first_ = 0, part_rows_ = 0;  // of a group, the rows of this process
-    DeviceArray<Complex> dmatrix_;  // (projectors, projectors), block diagonal
+    // D and q are block diagonal by atom: of each atom its block (width,
+    // width) alone, by columns, one after another (packed_ values), where the
+    // rows of row_offset_ say
+    std::size_t packed_ = 0;
+    DeviceArray<Complex> dmatrix_;  // D, packed
     bool has_spin_orbit_ = false;
     // D on spinors in spin_orbit_: of spin-orbit (fixed) or of ultrasoft
     // spinors (set_spinor_strengths, each step)
     bool spin_blocks_ = false;
-    DeviceArray<Complex> spin_orbit_;  // (2 projectors, 2 projectors): D on spinors
+    // D on spinors: of each atom a block (2 width, 2 width) by columns, its
+    // rows and columns (spin, projector of the atom) at spin width + projector,
+    // packed as D (4 packed_ values)
+    DeviceArray<Complex> spin_orbit_;
     // the columns of the collinear code are the components of spinors, up and
     // down of each band in turn (AsColumns): D takes their pairs
     bool component_columns_ = false;
@@ -458,7 +473,13 @@ private:
     // the block of D of each atom, (first, width)
     std::vector<int> blocks_;
     DeviceArray<int> blocks_device_;
-    DeviceArray<int> row_first_, row_width_;  // of each row of D and q, the block of its atom
+    // of each row of D and q, the block of its atom: its first row, width and
+    // where it starts in the packed blocks
+    DeviceArray<int> row_first_, row_width_;
+    DeviceArray<std::size_t> row_offset_;
+    detail::RowBlocks row_blocks() const noexcept {
+        return {row_first_.data(), row_width_.data(), row_offset_.data()};
+    }
     double mean_potential_ = 0.0;
     DeviceArray<double> weights_, total_;
     // of the k-point, for the stress of the projectors: the Miller indices, the

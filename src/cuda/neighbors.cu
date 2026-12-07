@@ -242,7 +242,7 @@ __global__ void columns(std::int64_t n, int most, int width, const std::int32_t*
         const int k = k0 + static_cast<int>(threadIdx.x);
         if (i < n && k < width) tile[r][threadIdx.x] = rows[i * most + k];
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int r = static_cast<int>(threadIdx.y); r < 32; r += static_cast<int>(blockDim.y)) {
         const int k = k0 + r;
         const std::int64_t i = i0 + static_cast<std::int64_t>(threadIdx.x);

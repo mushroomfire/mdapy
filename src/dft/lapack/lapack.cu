@@ -269,13 +269,13 @@ __device__ __forceinline__ S block_sum(S* partial, S value) {
     constexpr int kGroup = kStep / kGroups;
     const int t = static_cast<int>(threadIdx.x);
     partial[t] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (t < kGroups) {
         S sum = partial[t * kGroup];
         for (int i = 1; i < kGroup; ++i) sum = add(sum, partial[t * kGroup + i]);
         partial[kStep + t] = sum;
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     S total = partial[kStep];
     for (int i = 1; i < kGroups; ++i) total = add(total, partial[kStep + i]);
     return total;
@@ -301,7 +301,7 @@ __device__ __forceinline__ S lanes_block_sum(S* partial, S value) {
     constexpr int kGroupsOfLanes = kStep / ::mdapy::cuda::kLanes;
     value = lanes_sum(value);
     if (threadIdx.x % ::mdapy::cuda::kLanes == 0) partial[threadIdx.x / ::mdapy::cuda::kLanes] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     S total = partial[0];
     for (int g = 1; g < kGroupsOfLanes; ++g) total = add(total, partial[g]);
     return total;
@@ -357,7 +357,7 @@ __global__ void tridiagonal_kernel(int n, int k, int phase, S* a, S* reflectors,
             }
             const S half = mul(from_real(S{}, static_cast<R>(-0.5)), mul(factor, block_sum(partial, sum)));
             for (int i = k + t; i < n; i += kStep) w[i - k] = add(w[i - k], mul(half, before[i]));
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         R tail = static_cast<R>(0);
         for (int i = k + t, s = 0; i < n; i += kStep, ++s) {
@@ -382,14 +382,14 @@ __global__ void tridiagonal_kernel(int n, int k, int phase, S* a, S* reflectors,
             reflection = mul(sub(from_real(S{}, beta), alpha), from_real(S{}, static_cast<R>(1) / beta));
             scale = inverse(sub(alpha, from_real(S{}, beta)));
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int i = k + 1 + t; i < n; i += kStep)
             v[i - k - 1] = i == k + 1 ? from_real(S{}, static_cast<R>(1)) : mul(v[i - k - 1], scale);
         if (blockIdx.x == 0 && t == 0) {
             tau[k] = reflection;
             e[k] = beta;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (phase == 0) return;
         if (blockIdx.x == 0)
             for (int i = k + 1 + t; i < n; i += kStep) reflectors[i + static_cast<long long>(k) * n] = v[i - k - 1];
@@ -459,7 +459,7 @@ __global__ void tridiagonal_steps_kernel(int n, int first, int last, S* a, S* re
             }
             const S half = mul(from_real(S{}, static_cast<R>(-0.5)), mul(factor, lanes_block_sum(partial, sum)));
             for (int i = k + t; i < n; i += kStep) w[i - k] = add(w[i - k], mul(half, before[i]));
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         R tail = static_cast<R>(0);
         for (int i = k + t, s = 0; i < n; i += kStep, ++s) {
@@ -482,14 +482,14 @@ __global__ void tridiagonal_steps_kernel(int n, int first, int last, S* a, S* re
             reflection = mul(sub(from_real(S{}, beta), alpha), from_real(S{}, static_cast<R>(1) / beta));
             scale = inverse(sub(alpha, from_real(S{}, beta)));
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int i = k + 1 + t; i < n; i += kStep)
             v[i - k - 1] = i == k + 1 ? from_real(S{}, static_cast<R>(1)) : mul(v[i - k - 1], scale);
         if (lead && t == 0) {
             tau[k] = reflection;
             e[k] = beta;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (lead)
             for (int i = k + 1 + t; i < n; i += kStep) reflectors[i + static_cast<long long>(k) * n] = v[i - k - 1];
         S wj = from_real(S{}, static_cast<R>(0)), vj = wj;
@@ -519,7 +519,7 @@ __global__ void tridiagonal_steps_kernel(int n, int first, int last, S* a, S* re
                 __threadfence();  // what the blocks wrote before they arrived, seen from here on
             }
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
 }
 
@@ -556,7 +556,7 @@ __global__ void __launch_bounds__(kStep)
         const S* from = a + static_cast<long long>(j0 + m * stride) * n;
         for (int i = first + t; i < n; i += kStep) mine[static_cast<long long>(m) * n + i] = from[i];
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     const int j_last = j0 + (count - 1) * stride;
     for (int k = first; k < last && k < j_last; ++k) {
         const bool lead = (k - first) % stride == static_cast<int>(blockIdx.x);  // holds the column k + 1
@@ -579,7 +579,7 @@ __global__ void __launch_bounds__(kStep)
             }
             const S half = mul(from_real(S{}, static_cast<R>(-0.5)), mul(factor, lanes_block_sum(partial, sum)));
             for (int i = k + t; i < n; i += kStep) w[i - k] = add(w[i - k], mul(half, before[i]));
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         R tail = static_cast<R>(0);
         for (int i = k + t, s = 0; i < n; i += kStep, ++s) {
@@ -609,14 +609,14 @@ __global__ void __launch_bounds__(kStep)
             factors[2 * (m0 + t)] = cj(w[j - k]);
             factors[2 * (m0 + t) + 1] = cj(before[j]);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int i = k + 1 + t; i < n; i += kStep)
             v[i - k - 1] = i == k + 1 ? from_real(S{}, static_cast<R>(1)) : mul(v[i - k - 1], scale);
         if (lead && t == 0) {
             tau[k] = reflection;
             e[k] = beta;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (lead)
             for (int i = k + 1 + t; i < n; i += kStep) reflectors[i + static_cast<long long>(k) * n] = v[i - k - 1];
         S p[kHeldMost];
@@ -646,13 +646,13 @@ __global__ void __launch_bounds__(kStep)
             p[m] = lanes_sum(p[m]);
             if (lane == 0) group_sums[group * held + m] = p[m];
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (t >= m0 && t < count) {
             S sum = group_sums[t];
             for (int g = 1; g < kHeldGroups; ++g) sum = add(sum, group_sums[g * held + t]);
             p_out[j0 + t * stride] = sum;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (t == 0) {
             // done with the step; a block that goes on waits for the blocks of it
             __threadfence();
@@ -665,7 +665,7 @@ __global__ void __launch_bounds__(kStep)
                 __threadfence();  // what the blocks wrote before they arrived, seen from here on
             }
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
 }
 
@@ -747,13 +747,13 @@ template <class S>
 __device__ __forceinline__ S column_sum(S* partial, S value) {
     const int t = static_cast<int>(threadIdx.x);
     partial[t] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (t < kColumn / 16) {
         S sum = partial[t * 16];
         for (int i = 1; i < 16; ++i) sum = add(sum, partial[t * 16 + i]);
         partial[kColumn + t] = sum;
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     S total = partial[kColumn];
     for (int i = 1; i < kColumn / 16; ++i) total = add(total, partial[kColumn + i]);
     return total;
@@ -808,7 +808,7 @@ __global__ void panel_rows_kernel(int n, int j, int first, int finish, const S* 
             parts[t] = mul(cj(g[t]), h[t]);
             parts[kColumns + t] = add(mul(cj(vrow[t]), g[t]), mul(cj(wrow[t]), h[t]));
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (t == 0) {
             S cross = zero, p = zero;
             for (int c = 0; c < before; ++c) {
@@ -822,7 +822,7 @@ __global__ void panel_rows_kernel(int n, int j, int first, int finish, const S* 
             scalars[1] = add(cj(made), from_real(S{}, static_cast<R>(2) * shift));
             scalars[2] = made;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         alpha = scalars[0];
         both = scalars[1];
         at_j = scalars[2];
@@ -836,7 +836,7 @@ __global__ void panel_rows_kernel(int n, int j, int first, int finish, const S* 
         }
     part[0][t] = p;
     part[1][t] = x;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (lane == 0) {
         R square = static_cast<R>(0);
         if (r < n) {
@@ -859,7 +859,7 @@ __global__ void panel_rows_kernel(int n, int j, int first, int finish, const S* 
         }
         part[0][row] = from_real(S{}, square);
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (finish) return;
     // the squares of the rows: those of each 16, then these sums
     if (t < kRows / 16) {
@@ -867,7 +867,7 @@ __global__ void panel_rows_kernel(int n, int j, int first, int finish, const S* 
         for (int q = 1; q < 16; ++q) sum = add(sum, part[0][t * 16 + q]);
         part[1][t] = sum;
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (t == 0) {
         S sum = part[1][0];
         for (int q = 1; q < kRows / 16; ++q) sum = add(sum, part[1][q]);
@@ -1074,7 +1074,7 @@ __global__ void __launch_bounds__(kBackThreads)
         if (lane == 0)
 #pragma unroll
             for (int c = 0; c < kC; ++c) half[group][c] = d[c];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
 #pragma unroll
         for (int c = 0; c < kC; ++c) {
             S s = half[0][c];
@@ -1169,14 +1169,14 @@ __device__ __forceinline__ double secular_value(int i, int k, const double* __re
         }
     }
     for (int q = 0; q < 5; ++q) part[q][threadIdx.x] = sum[q];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (threadIdx.x == 0)
         for (int q = 0; q < 5; ++q) {
             double total = part[q][0];
             for (int x = 1; x < kSecular; ++x) total += part[q][x];
             part[5][q] = total;
         }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int q = 0; q < 5; ++q) sum[q] = part[5][q];
     psi = sum[0];
     dpsi = sum[1];
@@ -1204,13 +1204,13 @@ __global__ void secular_kernel(Level a, double* __restrict__ delta) {
         double norm = 0.0;
         for (int j = static_cast<int>(threadIdx.x); j < k; j += kSecular) norm += w[j] * w[j];
         part[0][threadIdx.x] = norm;
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (threadIdx.x == 0) {
             norm = part[0][0];
             for (int x = 1; x < kSecular; ++x) norm += part[0][x];
             part[5][0] = norm;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         gap = rho * part[5][0];
     } else {
         gap = d[i + 1] - d[i];
@@ -1296,7 +1296,7 @@ __global__ void fit_kernel(Level a, const double* __restrict__ delta, double* __
     for (int i = static_cast<int>(threadIdx.x); i < k; i += kSecular)
         if (i != j) product *= row[static_cast<long long>(i) * a.n] / (d[j] - d[i]);
     part[threadIdx.x] = product;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (threadIdx.x != 0) return;
     product = -row[static_cast<long long>(j) * a.n] / a.rho[p];
     for (int x = 0; x < kSecular; ++x) product *= part[x];
@@ -1321,13 +1321,13 @@ __global__ void vectors_kernel(Level a, double* __restrict__ delta, const double
         norm += x * x;
     }
     part[threadIdx.x] = norm;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     if (threadIdx.x == 0) {
         norm = part[0];
         for (int x = 1; x < kSecular; ++x) norm += part[x];
         part[kSecular] = 1.0 / sqrt(norm);
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     norm = part[kSecular];
     for (int j = static_cast<int>(threadIdx.x); j < k; j += kSecular) out[j] = static_cast<R>(column[j] * norm);
 }
@@ -1409,7 +1409,7 @@ __global__ void __launch_bounds__(kLeafRows)
         e[t] = t + 1 < rows ? e_in[offset + t] : 0.0;
         for (int j = 0; j < rows; ++j) z[t][j] = t == j ? 1.0 : 0.0;
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     const double eps = 2.220446049250313e-16;
     int l = 0, m = 0, iterations = 0;
     bool started = false;
@@ -1474,7 +1474,7 @@ __global__ void __launch_bounds__(kLeafRows)
             }
             range[2] = sweep ? 1 : 0;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         if (range[2] == 0) break;
         if (t < rows)
             for (int i = range[1] - 1; i >= range[0]; --i) {
@@ -1482,7 +1482,7 @@ __global__ void __launch_bounds__(kLeafRows)
                 z[t][i + 1] = ss[i] * zi + cs[i] * zj;
                 z[t][i] = cs[i] * zi - ss[i] * zj;
             }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (t < rows) {
         int rank = 0;
@@ -1553,7 +1553,7 @@ __global__ void __launch_bounds__(kFactorThreads) factor_block_kernel(int w, S* 
 #pragma unroll
         for (int s = 0; s < kFactorEach; ++s)
             if (ui[s] == k) row[uj[s]] = u[s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         // the same for every thread
         const R pivot = re(row[k]);
         if (!(pivot > static_cast<R>(0))) {

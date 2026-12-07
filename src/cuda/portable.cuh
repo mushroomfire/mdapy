@@ -51,9 +51,24 @@
 // half of the ballot of the wavefront that holds the group.
 #define MDAPY_BALLOT(predicate) \
     static_cast<unsigned>(__ballot(predicate) >> (threadIdx.x & 32u))
+// The barrier of the threads of a block, after which each sees what the others
+// wrote to shared memory before it. On the Instinct GPUs (gfx9) the wait for
+// the shared memory operations of each thread comes first, written out
+// (s_waitcnt lgkmcnt(0)): the clang of ROCm 6.3 left it out before the barrier
+// at the head of some loops for gfx90a, those of the passes of the FFT, so that
+// a wavefront could read a place before another had written it.
+#if defined(__GFX9__)
+#define MDAPY_SYNC_BLOCK()                  \
+    do {                                    \
+        __builtin_amdgcn_s_waitcnt(0xc07f); \
+        __syncthreads();                    \
+    } while (0)
+#else
+#define MDAPY_SYNC_BLOCK() __syncthreads()
+#endif
 // What the lanes of a group wrote to shared memory is there for the others:
 // HIP has no barrier of a wavefront, so that of the block.
-#define MDAPY_SYNC_LANES() __syncthreads()
+#define MDAPY_SYNC_LANES() MDAPY_SYNC_BLOCK()
 
 #else
 
@@ -64,6 +79,7 @@
 #define MDAPY_SHUFFLE_DOWN(value, offset) \
     __shfl_down_sync(0xffffffffu, (value), (offset), ::mdapy::cuda::kLanes)
 #define MDAPY_BALLOT(predicate) __ballot_sync(0xffffffffu, (predicate))
+#define MDAPY_SYNC_BLOCK() __syncthreads()
 #define MDAPY_SYNC_LANES() __syncwarp()
 
 #endif

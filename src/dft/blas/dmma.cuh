@@ -247,7 +247,7 @@ __global__ void __launch_bounds__(DmmaForm<S>::threads, DmmaForm<S>::per)
             for (int s = 0; s < kStages; ++s) bar_init(shared + s);
             bar_fence();
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         // the first thread copies for all: a warp outside the result has nothing to do
         if (!active) return;
     }
@@ -325,7 +325,7 @@ __global__ void __launch_bounds__(DmmaForm<S>::threads, DmmaForm<S>::per)
         } else {
             wait_async<kStages - 2>();
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         // the stage computed last is free: the next chunk into it
         const unsigned next = chunk + kStages - 1;
         if (next < chunks) load(next % kStages, first + next * kBK);

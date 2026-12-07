@@ -30,10 +30,10 @@ __global__ void column_dot_kernel(std::size_t n, const double* w, const Complex*
     }
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = sum;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) out[blockIdx.x] = partial[0];
 }
@@ -133,13 +133,13 @@ __global__ void multi_dots(std::size_t rows, int width, const int* owner, const 
     __shared__ double parts_re[kThreads], parts_im[kThreads];
     parts_re[threadIdx.x] = re;
     parts_im[threadIdx.x] = im;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) {
             parts_re[threadIdx.x] += parts_re[threadIdx.x + k];
             parts_im[threadIdx.x] += parts_im[threadIdx.x + k];
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) out[blockIdx.x] = make_cuDoubleComplex(parts_re[0], parts_im[0]);
 }

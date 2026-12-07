@@ -117,12 +117,12 @@ template <class Op>
 __device__ double block_reduce(double value, double* shared) {
     const Op op;
     shared[threadIdx.x] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int half = blockDim.x / 2; half > 0; half /= 2) {
         if (threadIdx.x < half) {
             shared[threadIdx.x] = op(shared[threadIdx.x], shared[threadIdx.x + half]);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     return shared[0];
 }

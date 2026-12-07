@@ -42,14 +42,14 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
     for (int i = 0; i + 1 < n; ++i) {
         const int m = n - i - 1;
         for (int r = t; r < m; r += threads) v[r] = a[static_cast<std::size_t>(i + 1 + r) * n + i];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         double s = 0.0;
         for (int r = 1 + t; r < m; r += threads) s += v[r].x * v[r].x + v[r].y * v[r].y;
         sum_x[t] = s;
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int w = threads / 2; w > 0; w >>= 1) {
             if (t < w) sum_x[t] += sum_x[t + w];
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         if (t == 0) {
             const double xnorm2 = sum_x[0], ar = v[0].x, ai = v[0].y;
@@ -67,11 +67,11 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
             dd[i] = a[static_cast<std::size_t>(i) * n + i].x;
             ee[i] = beta_s;
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         const Complex tau = tau_s, scale = scale_s;
         if (tau.x == 0.0 && tau.y == 0.0) continue;
         for (int r = t; r < m; r += threads) v[r] = r == 0 ? make_cuDoubleComplex(1.0, 0.0) : cmul(v[r], scale);
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         {  // p = tau A v on the trailing block: a warp a row, its lanes along the row
             const int lane = t & 31, warp = t >> 5, warps = threads >> 5;
             for (int r = warp; r < m; r += warps) {
@@ -89,7 +89,7 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
                 if (lane == 0) p[r] = cmul(tau, make_cuDoubleComplex(sx, sy));
             }
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         double sx = 0.0, sy = 0.0;  // p^H v
         for (int r = t; r < m; r += threads) {
             sx += p[r].x * v[r].x + p[r].y * v[r].y;
@@ -97,21 +97,21 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
         }
         sum_x[t] = sx;
         sum_y[t] = sy;
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int w = threads / 2; w > 0; w >>= 1) {
             if (t < w) {
                 sum_x[t] += sum_x[t + w];
                 sum_y[t] += sum_y[t + w];
             }
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         const Complex alpha = cmul(make_cuDoubleComplex(-0.5 * tau.x, -0.5 * tau.y), make_cuDoubleComplex(sum_x[0], sum_y[0]));
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int r = t; r < m; r += threads) {  // w = p + alpha v, into p
             const Complex av = cmul(alpha, v[r]);
             p[r] = make_cuDoubleComplex(p[r].x + av.x, p[r].y + av.y);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         const std::size_t mm = static_cast<std::size_t>(m) * m;
         for (std::size_t idx = t; idx < mm; idx += threads) {  // A -= v w^H + w v^H
             const int r = static_cast<int>(idx / m), c = static_cast<int>(idx % m);
@@ -120,7 +120,7 @@ __global__ void tridiagonal_kernel(int n, Complex* matrices, double* d, double* 
             x.x -= (vr.x * wc.x + vr.y * wc.y) + (wr.x * vc.x + wr.y * vc.y);
             x.y -= (vr.y * wc.x - vr.x * wc.y) + (wr.y * vc.x - wr.x * vc.y);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (t == 0) dd[n - 1] = a[static_cast<std::size_t>(n - 1) * n + (n - 1)].x;
 }
@@ -180,10 +180,10 @@ __global__ void cholesky_kernel(int n, Complex* matrices, int* failed) {
             s += x.x * x.x + x.y * x.y;
         }
         sums[t] = s;
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int w = threads / 2; w > 0; w >>= 1) {
             if (t < w) sums[t] += sums[t + w];
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         if (t == 0) {
             const double d = a[static_cast<std::size_t>(j) * n + j].x - sums[0];
@@ -191,7 +191,7 @@ __global__ void cholesky_kernel(int n, Complex* matrices, int* failed) {
             pivot = sqrt(fmax(d, DBL_MIN));
             a[static_cast<std::size_t>(j) * n + j] = make_cuDoubleComplex(pivot, 0.0);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         for (int i = j + 1 + t; i < n; i += threads) {  // L_ij = (b_ij - sum_k L_ik conj(L_jk)) / L_jj
             Complex v = a[static_cast<std::size_t>(i) * n + j];
             for (int k = 0; k < j; ++k) {
@@ -201,7 +201,7 @@ __global__ void cholesky_kernel(int n, Complex* matrices, int* failed) {
             }
             a[static_cast<std::size_t>(i) * n + j] = make_cuDoubleComplex(v.x / pivot, v.y / pivot);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
 }
 
@@ -225,7 +225,7 @@ __global__ void reduce_kernel(int n, Complex* matrices, const Complex* factors, 
             a[static_cast<std::size_t>(i) * n + c] = make_cuDoubleComplex(v.x / d, v.y / d);
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int c = t; c < n; c += threads) {  // L y = x^H, column c of x^H the conjugate of row c of x
         for (int i = 0; i < n; ++i) {
             const Complex xr = a[static_cast<std::size_t>(c) * n + i];
@@ -239,7 +239,7 @@ __global__ void reduce_kernel(int n, Complex* matrices, const Complex* factors, 
             y[static_cast<std::size_t>(i) * n + c] = make_cuDoubleComplex(v.x / d, v.y / d);
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (std::size_t e = t; e < static_cast<std::size_t>(n) * n; e += threads) {  // a = y^H
         const std::size_t i = e / n, j = e % n;
         const Complex v = y[j * n + i];

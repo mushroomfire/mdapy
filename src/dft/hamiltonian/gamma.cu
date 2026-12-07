@@ -31,10 +31,10 @@ __global__ void dots_kernel(std::size_t n, const Complex* a, const Complex* b, d
         s += a[base + g].x * b[base + g].x + a[base + g].y * b[base + g].y;
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) out[blockIdx.x] = 2.0 * partial[0] + (n > 0 && start == 1 ? a[base].x * b[base].x : 0.0);
 }
@@ -52,10 +52,10 @@ __global__ void dots_single_kernel(std::size_t n, const cuComplex* a, const cuCo
         s += static_cast<double>(a[base + g].x) * b[base + g].x + static_cast<double>(a[base + g].y) * b[base + g].y;
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         out[blockIdx.x] = 2.0 * partial[0] + (n > 0 ? static_cast<double>(a[base].x) * b[base].x : 0.0);

@@ -252,11 +252,11 @@ __global__ void kinetic_stress_kernel(std::size_t n, const double* q, const Comp
     }
     __shared__ double partial[6][kThreads];
     for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] = sum[d];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] += partial[d][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int d = 0; d < 6; ++d) out[6 * blockIdx.x + d] = partial[d][0];
@@ -506,10 +506,10 @@ __global__ void sum_kernel(std::size_t count, const double* x, double* total) {
          i += static_cast<std::size_t>(gridDim.x) * blockDim.x)
         s += x[i];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) total[blockIdx.x] = partial[0];
 }
@@ -662,11 +662,11 @@ __global__ void exchange_strain_kernel(std::size_t spectrum, int count, const Co
     }
     __shared__ double shared[6][kThreads];
     for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] = sum[p];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] += shared[p][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
@@ -767,11 +767,11 @@ __global__ void exchange_strain_q_kernel(std::size_t points, int count, KernelFr
     }
     __shared__ double shared[6][kThreads];
     for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] = sum[p];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] += shared[p][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
@@ -873,11 +873,11 @@ __global__ void meta_strain_kernel(std::size_t points, int count, const T* boxes
     }
     __shared__ double shared[6][kThreads];
     for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] = sum[p];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int p = 0; p < 6; ++p) shared[p][threadIdx.x] += shared[p][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];

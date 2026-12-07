@@ -292,7 +292,7 @@ __device__ __forceinline__ void run_passes(Cx<R>* shared, const Lines l, const P
                                            const Cx<R>* __restrict__ roots, unsigned valid,
                                            const int* __restrict__ place = nullptr) {
     for (int p = 0; p < passes; ++p) {
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
         const Pass ps = pass[p];
         switch (ps.radix) {
             case 2: run_pass<R, Sign, 2, PowerOfTwo>(shared, l, ps, roots, valid, place); break;
@@ -304,7 +304,7 @@ __device__ __forceinline__ void run_passes(Cx<R>* shared, const Lines l, const P
             default: run_pass<R, Sign, 9, PowerOfTwo>(shared, l, ps, roots, valid, place); break;
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
 }
 
 // The index among those of the boxes of the plane (planes of the window) or
@@ -382,7 +382,7 @@ __global__ void axis_kernel(const AxisArgs a, const Cx<R>* __restrict__ roots, c
         if (Mode == kContiguous && a.planes >= 0) {
             for (unsigned c = threadIdx.x; c < valid; c += blockDim.x)
                 bases[c] = window_line(first + c, a.n1, a.n2, a.planes) * n;
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
         if (Mode == kContiguous || Mode == kHalfForward) {
             const Cx<R>* from = reinterpret_cast<const Cx<R>*>(in) + first * n;
@@ -451,7 +451,7 @@ __global__ void axis_kernel(const AxisArgs a, const Cx<R>* __restrict__ roots, c
                 // the components k and n - k of a line, a pair to a thread, to
                 // the points of the complex transform; the imaginary parts of
                 // the components 0 and n count for nothing
-                __syncthreads();
+                MDAPY_SYNC_BLOCK();
                 const unsigned pairs = (n / 2 + 1) << a.log_c;
                 for (unsigned w = threadIdx.x; w < pairs; w += blockDim.x) {
                     const unsigned c = w & mask, k = w >> a.log_c, partner = n - k;

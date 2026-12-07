@@ -176,6 +176,16 @@
 
 #endif
 
+// The most threads of a block a kernel is launched with, for the compiler of
+// AMD: without, it takes 1024 and leaves a thread 128 registers (of 512 on an
+// MI250X), past which kernels spill to memory. Nothing for NVIDIA's compiler,
+// whose bounds are its own (dmma.cuh, gemm_fit_kernel).
+#if defined(MDAPY_GPU_HIP)
+#define MDAPY_BOUNDS(threads) __launch_bounds__(threads)
+#else
+#define MDAPY_BOUNDS(threads)
+#endif
+
 #include "dft/core/vendor.h"
 
 // cuBLAS, cuFFT and cuSOLVER (hipBLAS, hipFFT and hipSOLVER with HIP) through the

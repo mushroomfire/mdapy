@@ -456,8 +456,9 @@ __device__ __forceinline__ void gemm_block(const GemmArgs& g, const S alpha, con
 }
 
 template <class S, bool TransA, bool TransB, class F>
-__global__ void gemm_kernel(const GemmArgs g, const S alpha, const S beta, const S* __restrict__ a,
-                            const S* __restrict__ b, S* c, S* partial) {
+__global__ void MDAPY_BOUNDS(F::threads) gemm_kernel(const GemmArgs g, const S alpha, const S beta,
+                                                    const S* __restrict__ a, const S* __restrict__ b, S* c,
+                                                    S* partial) {
     gemm_block<S, TransA, TransB, F>(g, alpha, beta, a, b, c, partial);
 }
 
@@ -513,7 +514,8 @@ constexpr int kSolve = 32;  // columns solved at a time, a row to a thread in re
 // x <- x r^-1 of w <= kSolve columns of the rows of b, r (w, w) upper triangular:
 // x_j = (b_j - sum_(i < j) x_i r_ij) / r_jj
 template <class S>
-__global__ void solve_kernel(int rows, int w, const S* __restrict__ r, long long ldr, S* b, long long ldb) {
+__global__ void MDAPY_BOUNDS(kBlock) solve_kernel(int rows, int w, const S* __restrict__ r, long long ldr, S* b,
+                                                 long long ldb) {
     __shared__ S rs[kSolve * kSolve];
 #pragma unroll
     for (int q = 0; q < kSolve * kSolve / kBlock; ++q) {
@@ -680,6 +682,7 @@ void launch_gemm(const GemmArgs& g, dim3 grid, S alpha, S beta, const S* a, cons
 }
 
 #include "dft/blas/dmma.cuh"
+#include "dft/blas/mfma.cuh"
 
 }  // namespace
 
@@ -692,13 +695,21 @@ Blas::Blas(Kernels kernels) : kernels_(kernels) {}
 // MDAPY_DFT_DMMA=0 turns them off, for comparisons. The kernels that run may
 // be those of an older capability than the GPU's, which decide. The V100
 // (compute capability 7.0), whose double precision is half as fast as its
-// single, takes portable products of its own forms.
+// single, takes portable products of its own forms. With HIP the matrix cores
+// of double precision take them on gfx90a (MI210, MI250X), MDAPY_DFT_DMMA=0
+// as well; on others, the MI300 among them, the portable products.
 void Blas::look() {
     if (processors_ > 0) return;
     int device = 0;
     check_cuda(cudaGetDevice(&device), "cudaGetDevice");
 #if defined(MDAPY_GPU_HIP)
     check_cuda(hipDeviceGetAttribute(&processors_, hipDeviceAttributeMultiprocessorCount, device), "the multiprocessors");
+    // the matrix cores of double precision: gfx90a (MI210, MI250X)
+    hipDeviceProp_t properties{};
+    check_cuda(hipGetDeviceProperties(&properties, device), "the properties of the GPU");
+    const std::string arch = properties.gcnArchName;
+    const char* off = std::getenv("MDAPY_DFT_DMMA");
+    tensor_ = arch.rfind("gfx90a", 0) == 0 && !(off != nullptr && off[0] == '0');
 #else
     int major = 0, minor = 0, built = 0;
     check_cuda(cudaDeviceGetAttribute(&processors_, cudaDevAttrMultiProcessorCount, device), "the multiprocessors");
@@ -749,18 +760,18 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     g.stride_c = stride_c;
     look();
     int kTM = Tiles<S>::tm, kTN = Tiles<S>::tn, kDepth = Tiles<S>::depth;
-#if !defined(MDAPY_GPU_HIP)
     constexpr bool kTensorType = std::is_same_v<S, double> || std::is_same_v<S, Cx<double>>;
-#endif
     bool tensor = false;
     // the blocks a multiprocessor holds at once: one of 256 threads, more of 64 (0: not counted)
     int per = Tiles<S>::threads > 64 ? 1 : 0;
-#if !defined(MDAPY_GPU_HIP)
     if constexpr (kTensorType) {
         tensor = tensor_;
+#if defined(MDAPY_GPU_HIP)
+        if (tensor) kTM = MfmaForm<S>::bm, kTN = MfmaForm<S>::bn, kDepth = MfmaForm<S>::bk, per = 1;
+#else
         if (tensor) kTM = DmmaForm<S>::bm, kTN = DmmaForm<S>::bn, kDepth = DmmaForm<S>::bk, per = DmmaForm<S>::per;
-    }
 #endif
+    }
     // every column of both matrices starts on 16 bytes, as those of complex values do
     const auto even = [](const void* p, long long ld) {
         return reinterpret_cast<std::uintptr_t>(p) % 16 == 0 && ld % 2 == 0;
@@ -926,6 +937,21 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
                 else if constexpr (std::is_same_v<S, double>)
                     launch(std::integral_constant<int, kCopy8>{});
             }
+        }
+    }
+#else
+    if constexpr (kTensorType) {
+        if (tensor) {
+            // copies of two real values where every column starts on 16 bytes
+            const bool two = std::is_same_v<S, double> && wide;
+            if (trans_a && trans_b)
+                launch_mfma<S, true, true>(g, grid, alpha, beta, a, b, c, partial, two);
+            else if (trans_a)
+                launch_mfma<S, true, false>(g, grid, alpha, beta, a, b, c, partial, two);
+            else if (trans_b)
+                launch_mfma<S, false, true>(g, grid, alpha, beta, a, b, c, partial, two);
+            else
+                launch_mfma<S, false, false>(g, grid, alpha, beta, a, b, c, partial, two);
         }
     }
 #endif

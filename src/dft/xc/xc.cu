@@ -14,9 +14,11 @@ namespace mdapy::dft {
 
 namespace {
 
-__global__ void xc_kernel(Functional functional, std::size_t count, const double* rho,
-                          const double* sigma, double threshold, bool polarized, bool signed_gradient,
-                          double* f, double* v, double* vs) {
+constexpr unsigned kXcThreads = 128;  // of a block of the kernels below
+
+__global__ void MDAPY_BOUNDS(kXcThreads) xc_kernel(Functional functional, std::size_t count, const double* rho,
+                                                   const double* sigma, double threshold, bool polarized,
+                                                   bool signed_gradient, double* f, double* v, double* vs) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= count) return;
     const double up0 = rho[2 * i], down0 = rho[2 * i + 1];
@@ -107,8 +109,9 @@ __global__ void xc_kernel(Functional functional, std::size_t count, const double
     vs[3 * i + 2] = sdd;
 }
 
-__global__ void meta_kernel(std::size_t count, const double* rho, const double* sigma, const double* tau,
-                            bool polarized, double* f, double* v, double* vs, double* vt) {
+__global__ void MDAPY_BOUNDS(kXcThreads) meta_kernel(std::size_t count, const double* rho, const double* sigma,
+                                                     const double* tau, bool polarized, double* f, double* v,
+                                                     double* vs, double* vt) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= count) return;
     f[i] = 0.0;
@@ -158,7 +161,7 @@ void evaluate_meta(Functional functional, std::size_t count, const double* rho, 
                    double* f, double* v, double* vs, double* vt, bool polarized) {
     if (!xc::meta(functional)) throw std::invalid_argument("not a meta-GGA");
     if (count == 0) return;
-    const unsigned threads = 128;
+    const unsigned threads = kXcThreads;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);
     meta_kernel<<<blocks, threads>>>(count, rho, sigma, tau, polarized, f, v, vs, vt);
     check_cuda(cudaGetLastError(), "the meta-GGA kernel");
@@ -168,7 +171,7 @@ void evaluate_xc(Functional functional, std::size_t count, const double* rho, co
                  double threshold, double* f, double* v, double* vs, bool polarized, bool signed_gradient) {
     if (xc::meta(functional)) throw std::invalid_argument("a meta-GGA takes the kinetic energy density: evaluate_meta");
     if (count == 0) return;
-    const unsigned threads = 128;
+    const unsigned threads = kXcThreads;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);
     xc_kernel<<<blocks, threads>>>(functional, count, rho, sigma, threshold, polarized, signed_gradient, f, v,
                                    vs);

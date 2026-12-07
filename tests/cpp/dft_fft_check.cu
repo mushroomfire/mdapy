@@ -18,9 +18,46 @@
 // the strided axes.
 //
 // Errors are the largest |ours - cuFFT| over the largest |cuFFT| of a transform.
+//
+// With HIP (tests/cpp/dft_fft_check.sh HIP=1) against hipFFT, by the names of
+// cuFFT.
 
+#if defined(__HIP__) || defined(__HIPCC__)
+#include <hipfft/hipfft.h>
+
+#include "cuda/portable.cuh"
+#define cudaEvent_t hipEvent_t
+#define cudaEventCreate hipEventCreate
+#define cudaEventDestroy hipEventDestroy
+#define cudaEventRecord hipEventRecord
+#define cudaEventSynchronize hipEventSynchronize
+#define cudaEventElapsedTime hipEventElapsedTime
+#define cufftHandle hipfftHandle
+#define cufftResult hipfftResult
+#define cufftType hipfftType
+#define cufftComplex hipfftComplex
+#define cufftDoubleComplex hipfftDoubleComplex
+#define cufftPlanMany hipfftPlanMany
+#define cufftDestroy hipfftDestroy
+#define cufftExecZ2Z hipfftExecZ2Z
+#define cufftExecD2Z hipfftExecD2Z
+#define cufftExecZ2D hipfftExecZ2D
+#define cufftExecC2C hipfftExecC2C
+#define cufftExecR2C hipfftExecR2C
+#define cufftExecC2R hipfftExecC2R
+#define CUFFT_SUCCESS HIPFFT_SUCCESS
+#define CUFFT_FORWARD HIPFFT_FORWARD
+#define CUFFT_INVERSE HIPFFT_BACKWARD
+#define CUFFT_Z2Z HIPFFT_Z2Z
+#define CUFFT_D2Z HIPFFT_D2Z
+#define CUFFT_Z2D HIPFFT_Z2D
+#define CUFFT_C2C HIPFFT_C2C
+#define CUFFT_R2C HIPFFT_R2C
+#define CUFFT_C2R HIPFFT_C2R
+#else
 #include <cuda_runtime.h>
 #include <cufft.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -302,8 +339,8 @@ Time timed(int repeats, Reset reset, Run run) {
         ok(cudaEventElapsedTime(&t, start, stop), "elapsed");
         if (i >= 0) ms.push_back(t);
     }
-    cudaEventDestroy(start);
-    cudaEventDestroy(stop);
+    static_cast<void>(cudaEventDestroy(start));
+    static_cast<void>(cudaEventDestroy(stop));
     std::sort(ms.begin(), ms.end());
     return {ms.front(), ms[ms.size() / 2]};
 }
@@ -330,8 +367,8 @@ std::pair<Time, Time> timed_pair(int repeats, Reset reset, First first, Second s
             ok(cudaEventElapsedTime(&t, start, stop), "elapsed");
             if (i >= 0) ms[which].push_back(t);
         }
-    cudaEventDestroy(start);
-    cudaEventDestroy(stop);
+    static_cast<void>(cudaEventDestroy(start));
+    static_cast<void>(cudaEventDestroy(stop));
     for (auto& m : ms) std::sort(m.begin(), m.end());
     return {{ms[0].front(), ms[0][ms[0].size() / 2]}, {ms[1].front(), ms[1][ms[1].size() / 2]}};
 }

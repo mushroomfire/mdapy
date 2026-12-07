@@ -254,8 +254,14 @@ std::vector<Complex> Augmentation::components(int species) {
     return out;
 }
 
-void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho) {
+std::size_t Augmentation::share(int rank, int ranks) const {
+    if (ranks < 1 || rank < 0 || rank > ranks) throw std::invalid_argument("a part of the sphere");
+    return n_ * static_cast<std::size_t>(rank) / static_cast<std::size_t>(ranks);
+}
+
+void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho, int rank, int ranks) {
     if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
+    const std::size_t from = share(rank, ranks), to = share(rank + 1, ranks);
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
         const int pairs = species_[s].pairs();
@@ -270,8 +276,8 @@ void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho) 
         DeviceArray<Complex> bd;
         bd.upload(b.data(), b.size());
         const std::size_t step = std::max<std::size_t>(1, (std::size_t{256} << 20) / (48 * static_cast<std::size_t>(pairs + na)));
-        for (std::size_t first = 0; first < n_; first += step) {
-            const std::size_t count = std::min(step, n_ - first);
+        for (std::size_t first = from; first < to; first += step) {
+            const std::size_t count = std::min(step, to - first);
             q_.reserve(count * pairs);
             phases_.reserve(count * na);
             work_.reserve(count * pairs);
@@ -284,8 +290,9 @@ void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho) 
     }
 }
 
-std::vector<double> Augmentation::strengths(const Complex* v) {
+std::vector<double> Augmentation::strengths(const Complex* v, int rank, int ranks) {
     std::vector<double> out(total_, 0.0);
+    const std::size_t from = share(rank, ranks), to = share(rank + 1, ranks);
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
         const int pairs = species_[s].pairs();
@@ -294,8 +301,8 @@ std::vector<double> Augmentation::strengths(const Complex* v) {
         values_.reserve(static_cast<std::size_t>(pairs) * na);
         values_.zero();
         const std::size_t step = std::max<std::size_t>(1, (std::size_t{256} << 20) / (48 * static_cast<std::size_t>(pairs + na)));
-        for (std::size_t first = 0; first < n_; first += step) {
-            const std::size_t count = std::min(step, n_ - first);
+        for (std::size_t first = from; first < to; first += step) {
+            const std::size_t count = std::min(step, to - first);
             q_.reserve(count * pairs);
             phases_.reserve(count * na);
             work_.reserve(count * pairs);
@@ -316,8 +323,9 @@ std::vector<double> Augmentation::strengths(const Complex* v) {
     return out;
 }
 
-std::vector<double> Augmentation::forces(const Complex* v, const std::vector<double>& becsum) {
+std::vector<double> Augmentation::forces(const Complex* v, const std::vector<double>& becsum, int rank, int ranks) {
     if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
+    const std::size_t from = share(rank, ranks), to = share(rank + 1, ranks);
     std::vector<double> out(3 * atoms_.size(), 0.0);
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     for (std::size_t s = 0; s < species_.size(); ++s) {
@@ -325,38 +333,44 @@ std::vector<double> Augmentation::forces(const Complex* v, const std::vector<dou
         const int na = static_cast<int>(members_[s].size());
         if (pairs <= 0 || na == 0) continue;
         const std::size_t step = std::max<std::size_t>(1, (std::size_t{256} << 20) / (48 * static_cast<std::size_t>(pairs + na)));
-        for (int d = 0; d < 3; ++d) {
-            values_.reserve(static_cast<std::size_t>(pairs) * na);
-            values_.zero();
-            for (std::size_t first = 0; first < n_; first += step) {
-                const std::size_t count = std::min(step, n_ - first);
-                q_.reserve(count * pairs);
-                phases_.reserve(count * na);
-                work_.reserve(count * pairs);
-                block_q(static_cast<int>(s), first, count, q_.data());
-                block_phases(static_cast<int>(s), first, count, phases_.data());
+        // the values of the three directions, (3, atoms, pairs), from Q and the
+        // phases of each block of G once
+        const std::size_t block = static_cast<std::size_t>(pairs) * na;
+        values_.reserve(3 * block);
+        values_.zero();
+        for (std::size_t first = from; first < to; first += step) {
+            const std::size_t count = std::min(step, to - first);
+            q_.reserve(count * pairs);
+            phases_.reserve(count * na);
+            work_.reserve(count * pairs);
+            block_q(static_cast<int>(s), first, count, q_.data());
+            block_phases(static_cast<int>(s), first, count, phases_.data());
+            for (int d = 0; d < 3; ++d) {
                 force_weight_kernel<<<blocks(count * pairs), kThreads>>>(first, count, pairs, d, g_.data(), q_.data(),
                                                                        v, work_.data());
                 check_cuda(cudaGetLastError(), "the weights of the forces of the augmentation");
-                blas_.gemm(Op::N, Op::T, pairs, na, static_cast<int>(count), one, work_.data(), pairs, phases_.data(), na, one, values_.data(), pairs);
+                blas_.gemm(Op::N, Op::T, pairs, na, static_cast<int>(count), one, work_.data(), pairs, phases_.data(), na, one,
+                           values_.data() + static_cast<std::size_t>(d) * block, pairs);
             }
-            std::vector<Complex> host(static_cast<std::size_t>(pairs) * na);
-            values_.download(host.data(), host.size());
+        }
+        std::vector<Complex> host(3 * block);
+        values_.download(host.data(), host.size());
+        for (int d = 0; d < 3; ++d)
             for (int i = 0; i < na; ++i) {
                 double f = 0.0;
                 for (int p = 0; p < pairs; ++p)
                     f += becsum[offsets_[s][static_cast<std::size_t>(i)] + static_cast<std::size_t>(p)] *
-                         host[static_cast<std::size_t>(i) * pairs + p].x;
+                         host[static_cast<std::size_t>(d) * block + static_cast<std::size_t>(i) * pairs + p].x;
                 out[3 * static_cast<std::size_t>(members_[s][static_cast<std::size_t>(i)]) + static_cast<std::size_t>(d)] +=
                     lattice_.volume * f;
             }
-        }
     }
     return out;
 }
 
-std::array<double, 6> Augmentation::strain(const Complex* v, const std::vector<double>& becsum) {
+std::array<double, 6> Augmentation::strain(const Complex* v, const std::vector<double>& becsum, int rank, int ranks) {
     if (becsum.size() < total_) throw std::invalid_argument("becsum shorter than the pairs of the atoms");
+    const std::size_t from = share(rank, ranks), to = share(rank + 1, ranks);
     std::array<double, 6> out{};
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     const int pairs6[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
@@ -372,8 +386,8 @@ std::array<double, 6> Augmentation::strain(const Complex* v, const std::vector<d
         for (int k = 0; k < 6; ++k) {
             values_.reserve(static_cast<std::size_t>(pairs) * na);
             values_.zero();
-            for (std::size_t first = 0; first < n_; first += step) {
-                const std::size_t count = std::min(step, n_ - first);
+            for (std::size_t first = from; first < to; first += step) {
+                const std::size_t count = std::min(step, to - first);
                 phases_.reserve(count * na);
                 work_.reserve(count * pairs);
                 block_phases(static_cast<int>(s), first, count, phases_.data());

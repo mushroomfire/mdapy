@@ -29,6 +29,14 @@
   shares the others copy at once. In a band group of 8 GCDs of an MI250X the single points
   of 512 and 216 silicon atoms take 12.45 and 3.48 s instead of 14.08 and 3.84, to the same
   energies.
+- In pools of processes over the k-points, with ultrasoft or PAW pseudopotentials, each
+  pool now computes a part of the augmentation charges and of their strengths, forces and
+  strain (a part of the plane waves of the density) and of the one-center terms of PAW (a
+  part of the atoms), which every pool computed whole; the density is then summed over the
+  pools after its augmentation. In 8 pools on 8 GCDs of an MI250X, 54 iron atoms of PAW
+  spend 2.0 s on the potentials instead of 6.3 and 0.7 s on the forces and stress instead
+  of 1.5, and their single point takes 57.9 s instead of 61.3, to the same energy within
+  2e-8 eV.
 
 ## 2.3.0a3
 

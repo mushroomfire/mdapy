@@ -78,9 +78,12 @@ public:
     OneCenter& operator=(const OneCenter&) = delete;
 
     // E^1 of all atoms and D (each spin, the pairs of all atoms, zero for
-    // those without PAW) of the occupations becsum (each spin, likewise)
+    // those without PAW) of the occupations becsum (each spin, likewise). Of
+    // ranks processes that share the work, rank takes a part of the atoms of
+    // each species alone, the others zero in D: the sums over the processes
+    // make the whole.
     double compute(const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,
-                   OneCenterEnergies* parts = nullptr);
+                   OneCenterEnergies* parts = nullptr, int rank = 0, int ranks = 1);
     // of noncollinear spins, the axis of the sign of |m| in the gradient
     // correction (QE's ux of GGA, the first moment of the atoms, parallel to
     // the others or not), null or zero for none

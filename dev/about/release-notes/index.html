@@ -12368,6 +12368,15 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>DFT: in every step of the self-consistent field the Davidson solver may leave open the
+  highest empty bands, those above the last band that held electrons in the step before
+  and four more (a twentieth of the bands at most); before, only in the first step of a
+  cold start. With nothing above them in the basis, they converged slowly and took most
+  of the iterations of large metallic cells: of bcc tungsten of 250 atoms at Γ (2100
+  bands) the top 30 to 70 bands, 2.8 eV above the Fermi level, held 40 to 60 iterations of
+  some steps at 1 to 2.5 times their tolerance. On an A100 its 233 iterations are now 98,
+  and the steps take 216.5 s instead of 229.9 s (17 steps instead of 15). They hold no
+  electrons, and the ground state is that of fewer bands, every one converged.</li>
 <li>DFT: the Davidson solver gives the memory of its bases back to the GPU once the steps
   have converged, before the forces and the stress. Bcc tungsten of 250 atoms at Γ (2100
   bands), whose bases took 39 GB, ran out of the 80 GB of an A100 in the stress after

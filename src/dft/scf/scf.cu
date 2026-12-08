@@ -1530,6 +1530,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                             check_cuda(cudaMemcpy(psi[row].data(), start.data(), n * bands * sizeof(Complex),
                                                   cudaMemcpyDeviceToDevice),
                                        "cudaMemcpy");
+                        if (single_phase) wk.davidson.release();  // as after start_atomic
                     }
                 }
                 const auto r = single_phase
@@ -1571,7 +1572,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     limits[b] = f > 1e-10 ? std::min(loose, tolerance / std::sqrt(std::min(f, 1.0))) : loose;
                     if (single_phase) limits[b] = std::max(limits[b], single_floor);
                 }
-                if (iteration == 1 && !restart && h.atomic_functions() > 0) start_atomic(s * nk + k);
+                if (iteration == 1 && !restart && h.atomic_functions() > 0) {
+                    start_atomic(s * nk + k);
+                    // the double-precision solver of the start not kept beside
+                    // the single-precision one (250 tungsten atoms: 29 GB)
+                    if (single_phase) davidson.release();
+                }
                 const auto r = single_phase
                                    ? (single_solver ? *single_solver
                                                     : *(single_solver = std::make_unique<DavidsonSingle>(input.kernels)))
@@ -2243,6 +2249,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (std::getenv("MDAPY_DFT_KEEP_HISTORY") == nullptr) mixer.reset();
         }
     }
+    // the memory of the solvers back to the pool before the forces and the
+    // stress, which take arrays of the size of the bands and of the
+    // projectors (250 tungsten atoms at Gamma ran out of the 80 GB of an A100
+    // there, with 39 GB of bases of Davidson held)
+    davidson.release();
+    for (auto& worker : workers) {
+        worker->davidson.release();
+        worker->single.reset();
+    }
+    release_single();
     clock.lap();
     // the densities of the last step on the host: for the forces, the stress
     // and the state of the next run

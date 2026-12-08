@@ -47,6 +47,20 @@ struct Cx {
     R x, y;
 };
 
+// The kAhead complex values of a thread on their way from global memory, as
+// two arrays of reals: the clang of ROCm copies a Cx<double> by memcpy, and
+// an array of them stayed in scratch memory instead of registers, each load
+// waiting for the one before.
+template <class R>
+struct Ahead {
+    R x[kAhead], y[kAhead];
+    __device__ __forceinline__ void put(int i, const Cx<R>& v) {
+        x[i] = v.x;
+        y[i] = v.y;
+    }
+    __device__ __forceinline__ Cx<R> operator[](int i) const { return Cx<R>{x[i], y[i]}; }
+};
+
 struct Pass {
     int radix;       // r
     int m;           // L / r
@@ -387,16 +401,16 @@ __global__ void axis_kernel(const AxisArgs a, const Cx<R>* __restrict__ roots, c
         if (Mode == kContiguous || Mode == kHalfForward) {
             const Cx<R>* from = reinterpret_cast<const Cx<R>*>(in) + first * n;
             for (unsigned e0 = threadIdx.x; e0 < valid * n; e0 += kAhead * blockDim.x) {
-                Cx<R> value[kAhead];
+                Ahead<R> value;
 #pragma unroll
                 for (int i = 0; i < kAhead; ++i) {
                     const unsigned e = e0 + i * blockDim.x;
                     if (e < valid * n) {
                         if (Mode == kContiguous && a.planes >= 0) {
                             const unsigned c = __umulhi(e, a.inv_n);
-                            value[i] = reinterpret_cast<const Cx<R>*>(in)[bases[c] + (e - c * n)];
+                            value.put(i, reinterpret_cast<const Cx<R>*>(in)[bases[c] + (e - c * n)]);
                         } else {
-                            value[i] = from[e];
+                            value.put(i, from[e]);
                         }
                     }
                 }
@@ -431,11 +445,11 @@ __global__ void axis_kernel(const AxisArgs a, const Cx<R>* __restrict__ roots, c
             // the components n - f are the conjugates of the components f
             const Cx<R>* from = reinterpret_cast<const Cx<R>*>(in) + first * half;
             for (unsigned e0 = threadIdx.x; e0 < valid * half; e0 += kAhead * blockDim.x) {
-                Cx<R> value[kAhead];
+                Ahead<R> value;
 #pragma unroll
                 for (int i = 0; i < kAhead; ++i) {
                     const unsigned e = e0 + i * blockDim.x;
-                    if (e < valid * half) value[i] = from[e];
+                    if (e < valid * half) value.put(i, from[e]);
                 }
 #pragma unroll
                 for (int i = 0; i < kAhead; ++i) {
@@ -545,11 +559,11 @@ __global__ void plane_kernel(const PlaneArgs a, const Cx<R>* __restrict__ roots2
     }
     Cx<R>* plane = reinterpret_cast<Cx<R>*>(boxes) + index * points;
     for (unsigned e0 = threadIdx.x; e0 < points; e0 += kAhead * blockDim.x) {
-        Cx<R> value[kAhead];
+        Ahead<R> value;
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
             const unsigned e = e0 + i * blockDim.x;
-            if (e < points) value[i] = plane[e];
+            if (e < points) value.put(i, plane[e]);
         }
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
@@ -585,11 +599,11 @@ __global__ void real_plane_kernel(const PlaneArgs a, const Cx<R>* __restrict__ r
     const unsigned inv_width = Sign < 0 ? a.inv_n3 : a.inv_half;
     const Cx<R>* from = reinterpret_cast<const Cx<R>*>(in) + static_cast<long long>(blockIdx.x) * points;
     for (unsigned e0 = threadIdx.x; e0 < points; e0 += kAhead * blockDim.x) {
-        Cx<R> value[kAhead];
+        Ahead<R> value;
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
             const unsigned e = e0 + i * blockDim.x;
-            if (e < points) value[i] = from[e];
+            if (e < points) value.put(i, from[e]);
         }
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
@@ -695,11 +709,11 @@ __global__ void odd_plane_kernel(const PlaneArgs a, const Cx<R>* __restrict__ ro
     } else {
         const Cx<R>* from = reinterpret_cast<const Cx<R>*>(in) + static_cast<long long>(blockIdx.x) * (n2 * half);
         for (unsigned e0 = threadIdx.x; e0 < n2 * half; e0 += kAhead * blockDim.x) {
-            Cx<R> value[kAhead];
+            Ahead<R> value;
 #pragma unroll
             for (int i = 0; i < kAhead; ++i) {
                 const unsigned e = e0 + i * blockDim.x;
-                if (e < n2 * half) value[i] = from[e];
+                if (e < n2 * half) value.put(i, from[e]);
             }
 #pragma unroll
             for (int i = 0; i < kAhead; ++i) {

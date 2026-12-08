@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
+  thread loads ahead in registers. The compiler of ROCm copies a complex number of double
+  precision by a copy of memory, which it does not keep in registers, so that these values
+  stayed in scratch memory and each load waited for the one before. On one GCD of an
+  MI250X the complex transforms of 64³ to 160³ take 0.82 to 0.92 of the time they took
+  (of 100³ 0.90 of hipFFT's instead of 1.04), and those between reals and complex numbers
+  0.81 to 1.01. Single precision and the code for NVIDIA GPUs are unchanged;
+  `tests/cpp/hip_barriers.sh` also checks that no kernel of the transforms keeps values
+  in scratch memory.
+
 ## 2.3.0a4
 
 The fourth preview of MDAPY 2.3: a fix of the fast Fourier transforms of the DFT on AMD

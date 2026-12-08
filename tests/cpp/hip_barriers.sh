@@ -4,7 +4,8 @@
 # default) compiles them for each GPU of ARCHS (gfx90a and gfx942 by default,
 # those of mdapy-rocm6), waits first on every path to it for the shared memory
 # operations of its thread (MDAPY_SYNC_BLOCK in src/cuda/portable.cuh; the clang
-# of ROCm 6.3 left the wait out before some barriers at the head of loops):
+# of ROCm 6.3 left the wait out before some barriers at the head of loops), and
+# that the kernels of the fast Fourier transforms keep nothing in scratch memory:
 #   R=/opt/rocm-6.3.4 tests/cpp/hip_barriers.sh
 set -eu
 R=${R:-/opt/rocm}

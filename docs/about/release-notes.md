@@ -1,6 +1,11 @@
 # Release notes
 
-## Unreleased
+## 2.3.0a4
+
+The fourth preview of MDAPY 2.3: a fix of the fast Fourier transforms of the DFT on AMD
+GPUs, which went wrong at random, a faster DFT on AMD GPUs, and the work of augmentation
+and PAW shared by the processes of pools and band groups. Results on NVIDIA GPUs change
+only by rounding.
 
 - DFT on AMD GPUs: the fast Fourier transforms went wrong at random. Before the barrier at
   the head of the passes of some of their kernels the compiler of ROCm 6.3 left out the

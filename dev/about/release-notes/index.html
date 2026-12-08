@@ -12377,6 +12377,18 @@
   0.81 to 1.01. Single precision and the code for NVIDIA GPUs are unchanged;
   <code>tests/cpp/hip_barriers.sh</code> also checks that no kernel of the transforms keeps values
   in scratch memory.</li>
+<li>DFT: the first density is that of the free atoms made neutral. Some pseudopotentials
+  hold the density of an ion as their free atom (GBRV's ultrasoft Ni that of 3d8 4s0, 16
+  of its 18 electrons; Cr 13 of 14, Co 16 of 17), which scaled up to the valence, as
+  Quantum ESPRESSO starts, puts the missing electrons into the shells it holds. The first
+  Fermi level then lay 15 eV above the converged one and the next ones up to 100 eV
+  below, most of all in slabs, where the preconditioner of the local density of states
+  could diverge. The missing electrons now go into the most diffuse s pseudo-orbital of
+  the file. A Ni(111) slab of three layers with that preconditioner converges in 23 steps
+  instead of 39, the Hartree energy of its first change of the density 59 eV instead of
+  6.5 × 10³ eV; one of twelve atoms with spin in 20 instead of 29. Files whose free atom
+  holds its valence start as before; Hirshfeld's charges still share the density by the
+  free atoms of the files.</li>
 </ul>
 <h2 id="230a4">2.3.0a4<a class="headerlink" href="#230a4" title="Permanent link">&para;</a></h2>
 <p>The fourth preview of MDAPY 2.3: a fix of the fast Fourier transforms of the DFT on AMD

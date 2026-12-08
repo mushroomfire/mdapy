@@ -12534,7 +12534,9 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
   stress then include the change of S φ with the projectors of the atoms
   around.</li>
 <li><strong>The self-consistent field:</strong> the bands by block Davidson, from the
-  pseudo-orbitals of the free atoms at the start, the density mixed
+  pseudo-orbitals of the free atoms at the start, the density from the free atoms made
+  neutral (a file that holds the density of an ion, such as GBRV's Ni with 16 of its 18
+  electrons, gets the missing ones in its most diffuse s pseudo-orbital) and mixed
   by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
   preconditioner. A run that does not converge raises. With <code>restart</code>, a run
   starts from the bands of the last, plane wave by plane wave, and from its

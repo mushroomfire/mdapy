@@ -28,6 +28,7 @@
 #include "calculators/eam.h"
 #include "calculators/many_body.h"
 #include "calculators/meam.h"
+#include "calculators/mirap.h"
 #include "calculators/nep.h"
 #include "calculators/once.h"
 #include "calculators/pair.h"
@@ -1025,9 +1026,53 @@ nb::object nep_frames(const calculators::NepModel& model, Species species, frame
     return descriptors;
 }
 
+// Energies (n), forces (n x 3) and, with virial, the virials of the atoms
+// (n x 3 x 3, else None).
+nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
+                        Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
+                        Shifts shifts, bool virial, nb::handle progress, const CancelToken* cancel,
+                        const std::optional<Reverse>& reverse) {
+    check_input(model.types, species, positions, offsets, neighbors, shifts);
+    const auto n = static_cast<std::int64_t>(species.shape(0));
+    double *energies, *forces, *virials = nullptr;
+    const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
+    const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
+    const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
+    nb::object e = new_array(1, shape1, energies);
+    nb::object f = new_array(2, shape2, forces);
+    nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
+    const std::int64_t* given = reverse_of(reverse, neighbors);
+    run_released(
+        [&](const Control& control) {
+            calculators::compute_mirap(model, n, species.data(), positions.data(), matrix.data(),
+                                       offsets.data(), neighbors.data(), shifts.data(), energies,
+                                       forces, virials, control, given);
+        },
+        progress, cancel);
+    return nb::make_tuple(e, f, w);
+}
+
 }  // namespace
 
 void bind_calculators(nb::module_& m) {
+    nb::class_<calculators::MirapModel>(m, "MirapModel")
+        .def_ro("types", &calculators::MirapModel::types)
+        .def_ro("names", &calculators::MirapModel::names)
+        .def_ro("experts", &calculators::MirapModel::experts)
+        .def_prop_ro("messages",
+                     [](const calculators::MirapModel& model) {
+                         return static_cast<int>(model.messages.size());
+                     })
+        .def_prop_ro("cutoff", &calculators::MirapModel::cutoff);
+    m.def("read_mirap", &calculators::read_mirap, nb::arg("path"));
+    m.def("select_mirap_types", &calculators::select_mirap_types, nb::arg("model"),
+          nb::arg("keep"));
+    m.def("merge_mirap_experts", &calculators::merge_mirap_experts, nb::arg("model"),
+          nb::arg("amount"));
+    m.def("compute_mirap", &compute_mirap, nb::arg("model"), nb::arg("species"),
+          nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
+          nb::arg("shifts"), nb::arg("virial") = true, nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none());
     nb::class_<calculators::MeamPotential>(m, "MeamPotential")
         .def_ro("elements", &calculators::MeamPotential::elements)
         .def_ro("cutoff", &calculators::MeamPotential::cutoff);

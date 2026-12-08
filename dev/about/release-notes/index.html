@@ -12368,6 +12368,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
+  the first projection leaves each of them at least half its squared norm, as what is left
+  along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of
+  Cholesky QR that orthonormalize the new vectors among themselves stay. Of bcc tungsten of
+  250 atoms at Γ (2100 bands), the first projections left 0.40 to 0.89 of the squared norms
+  and the second found less than 5e-14 along the basis. On an A100 its self-consistent field
+  takes the same 11 steps to the same energy in 172.3 s instead of 179.6 s.</li>
 <li>DFT: in every step of the self-consistent field the Davidson solver may leave open the
   highest empty bands, those above the last band that held electrons in the step before
   and four more (a twentieth of the bands at most); before, only in the first step of a

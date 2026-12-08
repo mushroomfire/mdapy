@@ -51,10 +51,10 @@ __global__ void real_column_dots(std::size_t n, const double* a, const double* b
     for (std::size_t g = threadIdx.x; g < n; g += blockDim.x) s += x[g] * y[g];
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) dots[blockIdx.x] = partial[0];
 }
@@ -76,10 +76,10 @@ __global__ void column_dots(std::size_t n, const Complex* a, const Complex* b, d
     for (std::size_t g = threadIdx.x; g < n; g += blockDim.x) s += x[g].x * y[g].x + x[g].y * y[g].y;
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) dots[blockIdx.x] = partial[0];
 }
@@ -91,10 +91,10 @@ __global__ void column_norms(std::size_t n, const Complex* a, double* norms) {
     for (std::size_t g = threadIdx.x; g < n; g += blockDim.x) s += column[g].x * column[g].x + column[g].y * column[g].y;
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = s;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) norms[blockIdx.x] = partial[0];
 }

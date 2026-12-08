@@ -54,11 +54,11 @@ __global__ void force_kernel(std::size_t n, const int* miller, const double* g, 
     }
     __shared__ double partial[3][kThreads];
     for (int d = 0; d < 3; ++d) partial[d][threadIdx.x] = sum[d];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int d = 0; d < 3; ++d) partial[d][threadIdx.x] += partial[d][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int d = 0; d < 3; ++d) out[3 * a + d] = partial[d][0];

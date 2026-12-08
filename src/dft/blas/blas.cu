@@ -378,7 +378,7 @@ __device__ __forceinline__ void gemm_block(const GemmArgs& g, const S alpha, con
             for (int q = 0; q < kLoads; ++q) stage[q] = load(q, first + kDepth, inside && first + 2 * kDepth <= last);
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     // A block of the last rows of the result, with a form that trims: where
     // they are half the rows of its tile or fewer, or a quarter, every thread
     // holds as many of its own rows only (they alternate), and sums no others;
@@ -436,7 +436,7 @@ __device__ __forceinline__ void gemm_block(const GemmArgs& g, const S alpha, con
 #pragma unroll
             for (int q = 0; q < kLoads; ++q) stage[q] = load(q, t0 + 2 * kDepth, inside && t0 + 3 * kDepth <= last);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (!active) return;
 #pragma unroll
@@ -522,7 +522,7 @@ __global__ void MDAPY_BOUNDS(kBlock) solve_kernel(int rows, int w, const S* __re
         const unsigned e = threadIdx.x + q * kBlock, i = e % kSolve, j = e / kSolve;
         if (i <= j && j < static_cast<unsigned>(w)) rs[e] = r[i + j * ldr];
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     const long long row = blockIdx.x * static_cast<long long>(kBlock) + threadIdx.x;
     if (row >= rows) return;
     S x[kSolve];

@@ -75,10 +75,10 @@ __global__ void hartree_kernel(std::size_t n, const double* g, const Complex* rh
     // the sum of the block
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = e;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kThreads / 2; s > 0; s >>= 1) {
         if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) energy[blockIdx.x] = partial[0];
 }
@@ -161,10 +161,10 @@ __global__ void dot_kernel(std::size_t n, const double* a, const double* b, doub
     if (i < n) value = b == nullptr ? a[i] : a[i] * b[i];
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kThreads / 2; s > 0; s >>= 1) {
         if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) sum[blockIdx.x] = partial[0];
 }
@@ -382,10 +382,10 @@ __global__ void sphere_moments(const std::int64_t* offsets, const std::int64_t* 
     }
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kThreads / 2; s > 0; s >>= 1) {
         if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) out[a] = partial[0];
 }
@@ -399,10 +399,10 @@ __global__ void sphere_sums(const std::int64_t* offsets, const std::int64_t* poi
     for (std::int64_t e = offsets[a] + threadIdx.x; e < offsets[a + 1]; e += blockDim.x) value += weights[e] * f[points[e]];
     __shared__ double partial[kThreads];
     partial[threadIdx.x] = value;
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kThreads / 2; s > 0; s >>= 1) {
         if (static_cast<int>(threadIdx.x) < s) partial[threadIdx.x] += partial[threadIdx.x + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0) out[a] = partial[0];
 }
@@ -449,11 +449,11 @@ __global__ void gga_stress_kernel(std::size_t points, const double* grads, const
     }
     __shared__ double partial[6][kThreads];
     for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] = local[d];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int k = kThreads / 2; k > 0; k >>= 1) {
         if (static_cast<int>(threadIdx.x) < k)
             for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] += partial[d][threadIdx.x + k];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (threadIdx.x == 0)
         for (int d = 0; d < 6; ++d) sums[6 * blockIdx.x + d] = partial[d][0];

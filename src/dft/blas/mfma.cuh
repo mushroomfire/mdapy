@@ -242,12 +242,12 @@ __global__ void __launch_bounds__(MfmaForm<S>::threads, (MfmaPlan<S, TransA, Tra
             for (int q = 0; q < kCopies; ++q) stage[q] = fetch(q, first + kBK, inside && first + 2 * kBK <= last);
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     unsigned buffer = 0;
     for (unsigned t0 = first; t0 < last; t0 += kBK, buffer ^= kOther) {
         if (active) sums(buffer);
         // with one buffer, the sums of every wavefront end before the next chunk takes their place
-        if constexpr (kOther == 0) __syncthreads();
+        if constexpr (kOther == 0) MDAPY_SYNC_BLOCK();
         // the next chunk to the other buffer, which the sums before these read
         // (with one buffer to this one)
         if (t0 + kBK < last) {
@@ -258,7 +258,7 @@ __global__ void __launch_bounds__(MfmaForm<S>::threads, (MfmaPlan<S, TransA, Tra
 #pragma unroll
             for (int q = 0; q < kCopies; ++q) stage[q] = fetch(q, t0 + 2 * kBK, inside && t0 + 3 * kBK <= last);
         }
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (!active) return;
 

@@ -31,11 +31,11 @@ __global__ void ordered_sums_kernel(int count, const double* __restrict__ partia
     for (int b = t; b < count; b += kSumThreads)
         for (int d = 0; d < Width; ++d) local[d] += partial[static_cast<std::size_t>(b) * Width + d];
     for (int d = 0; d < Width; ++d) part[d][t] = local[d];
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kSumThreads / 2; s > 0; s >>= 1) {
         if (t < s)
             for (int d = 0; d < Width; ++d) part[d][t] += part[d][t + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
     if (t == 0)
         for (int d = 0; d < Width; ++d) out[d] = part[d][0];

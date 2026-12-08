@@ -82,10 +82,10 @@ struct Coefficients {
 // The sum of the values of the threads of a block into part[0], in an order
 // that is always the same.
 __device__ __forceinline__ void block_sum(double* part) {
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
     for (int s = kThreads / 2; s > 0; s >>= 1) {
         if (static_cast<int>(threadIdx.x) < s) part[threadIdx.x] += part[threadIdx.x + s];
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();
     }
 }
 
@@ -133,7 +133,7 @@ __global__ void dots_kernel(std::size_t size, Chunk a, int count, const cuDouble
             part[threadIdx.x] = sum[i];
             block_sum(part);
             if (threadIdx.x == 0) partial[static_cast<std::size_t>(i) * gridDim.x + blockIdx.x] = part[0];
-            __syncthreads();
+            MDAPY_SYNC_BLOCK();
         }
 }
 

@@ -184,7 +184,7 @@ __device__ inline void fill_steps(const Images<Real>& b, Real* table) {
             table[3 * code + c] = d0 * b.h[c] + d1 * b.h[3 + c] + d2 * b.h[6 + c];
         }
     }
-    __syncthreads();
+    MDAPY_SYNC_BLOCK();
 }
 
 // x_j - x_i of a pair from l_j - l_i.

@@ -326,6 +326,52 @@ def test_the_transforms_of_densities():
     np.testing.assert_allclose(radial.radial_density(charge, P, q, volume, False), exact, rtol=0, atol=1e-10)  # fmt: skip
 
 
+def test_the_free_atom_made_neutral():
+    """A file whose free atom is an ion, 7 of its 9 electrons in PP_RHOATOM:
+    the first density takes the 2 missing ones in the most diffuse s
+    pseudo-orbital, r chi^2 normalized, and its transform at q = 0 holds the
+    valence. A free atom that holds its valence, or a file without an s
+    orbital, stays as it is, the same array."""
+    from mdapy.calculators._dft.upf import Orbital
+
+    r = 0.01 * np.arange(1201)
+
+    def shell(ell, width):  # r chi, of unit norm
+        chi = r ** (ell + 1) * np.exp(-r * r / (2 * width**2))
+        return chi / math.sqrt(radial.simpson(chi * chi, P.rab))
+
+    class P:
+        rab = np.full(1201, 0.01)
+        valence = 9.0
+
+    P.r = r
+    compact, diffuse, p = shell(0, 0.6), shell(0, 2.0), shell(1, 0.8)
+    P.orbitals = (Orbital("3S", 0, 2.0, compact), Orbital("4S", 0, 0.0, diffuse),
+                  Orbital("3P", 1, 5.0, p))  # fmt: skip
+    P.atom = 2 * compact**2 + 5 * p**2
+    n = radial.reach(r)
+    assert radial.simpson(P.atom, P.rab, n) == pytest.approx(7.0, abs=1e-9)
+    neutral = radial.neutral_atom(P)
+    assert radial.neutral_atom(P) is neutral  # kept
+    assert radial.simpson(neutral, P.rab, n) == pytest.approx(9.0, abs=1e-9)
+    np.testing.assert_allclose(neutral - P.atom, 2 * diffuse**2 / radial.simpson(diffuse**2, P.rab, n), atol=1e-14)  # fmt: skip
+    volume = 300.0
+    q = np.array([0.0, 0.5])
+    first = radial.radial_density(neutral, P, q, volume, False)
+    assert first[0] == pytest.approx(9.0 / volume, rel=1e-9)
+    assert radial.radial_density(neutral, P, q, volume, False) is not first
+    assert any(k[1] == "density neutral False" for k in radial._TABLES if k[0] == id(P))
+
+    class Neutral(P):
+        atom = 2 * compact**2 + 2 * diffuse**2 + 5 * p**2
+
+    class WithoutS(P):
+        orbitals = (Orbital("3P", 1, 5.0, p),)
+
+    for other in (Neutral, WithoutS):
+        assert radial.neutral_atom(other) is other.atom
+
+
 def test_the_local_potential_of_a_bare_erf():
     """V(r) = -Z erf(r) / r: what is left in real space is nothing; V(q) =
     -(4 pi / Omega) Z exp(-q^2/4) / q^2, and at q = 0 pi Z / Omega."""

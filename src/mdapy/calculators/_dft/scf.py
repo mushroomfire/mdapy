@@ -54,12 +54,13 @@ def on_grid(components: np.ndarray, miller: np.ndarray, grid) -> np.ndarray:
     return np.fft.ifftn(box).real * box.size
 
 
-def form_factors(cell, pseudos, miller, slopes=False):
+def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
     """The form factors of each species on the sphere of the density, (species,
     n), per unit volume of the cell: of V_loc, of rho_core (None without core
     charges) and of the free atom, interpolated from their tables; with slopes
     also the derivatives by |G| of the first two at a fixed volume, for the
-    stress."""
+    stress. The free atom made neutral (radial.neutral_atom), or with neutral
+    False that of the file, PP_RHOATOM."""
     volume = abs(np.linalg.det(cell))
     q = np.linalg.norm(miller @ (2 * math.pi * np.linalg.inv(cell).T), axis=1)
 
@@ -71,7 +72,11 @@ def form_factors(cell, pseudos, miller, slopes=False):
 
     has_core = any(pp.core is not None for pp in pseudos)
     local = each(lambda pp: radial.local_potential(pp, q, volume))
-    atom = each(lambda pp: radial.radial_density(pp.atom, pp, q, volume, False))
+    atom = each(
+        lambda pp: radial.radial_density(
+            radial.neutral_atom(pp) if neutral else pp.atom, pp, q, volume, False
+        )
+    )
     core = None
     if has_core:
         core = each(

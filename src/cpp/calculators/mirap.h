@@ -24,6 +24,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "core/index.h"
@@ -160,15 +161,17 @@ struct MirapModel : MirapProgram {
 // file it cannot open) with the reason.
 MirapModel read_mirap(const std::string& path);
 
-// Keeps the elements keep (model indices, in their new order): the pair
-// tables, cutoffs and per-element parameters sliced, so that a model of many
-// elements runs as one of the few a system has.
-void select_mirap_types(MirapModel& model, const std::vector<int>& keep);
+// The model of the elements keep (model indices, in their new order): the
+// pair tables, cutoffs and per-element parameters sliced, so that a model of
+// many elements runs as one of the few a system has; its experts merged with
+// equal amounts.
+MirapModel select_mirap_types(const MirapModel& model, const std::vector<int>& keep);
 
-// Merges the expert layers of a model for the amounts of its elements (any
-// scale), alpha = softmax(silu(c e w1 + b1) w2 + b2), c the fractions; the
-// weights alpha (empty without experts).
-std::vector<double> merge_mirap_experts(MirapModel& model, const std::vector<double>& amount);
+// The model with its expert layers merged for the amounts of its elements
+// (any scale), alpha = softmax(silu(c e w1 + b1) w2 + b2), c the fractions,
+// and the weights alpha (empty without experts).
+std::pair<MirapModel, std::vector<double>> merge_mirap_experts(const MirapModel& model,
+                                                               const std::vector<double>& amount);
 
 // Energies (n), forces (n x 3), virials (n x 9, may be null) of n atoms of
 // species (model types) at positions (n x 3) in a box with lattice vectors as

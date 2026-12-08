@@ -12,6 +12,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "calculators/mirap.h"
@@ -500,6 +501,9 @@ void parse_message(Tokens& tokens, MirapMessage& message, int t, int types) {
     tokens.reals(message.inv_std, static_cast<std::size_t>(readout.dim));
 }
 
+// The expert layers merged for the amounts of the elements; the weights alpha.
+std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amount);
+
 }  // namespace
 
 double MirapModel::cutoff() const {
@@ -649,7 +653,7 @@ MirapModel read_mirap(const std::string& path) {
         tokens.reals(m.gate_w2, h * static_cast<std::size_t>(m.experts));
         tokens.reals(m.gate_b2, static_cast<std::size_t>(m.experts));
         // the experts' mean until a composition is given
-        merge_mirap_experts(m, std::vector<double>(static_cast<std::size_t>(t), 1.0));
+        merge_in_place(m, std::vector<double>(static_cast<std::size_t>(t), 1.0));
     }
     if (tokens.peek() == "zbl") {
         tokens.word();
@@ -668,7 +672,9 @@ MirapModel read_mirap(const std::string& path) {
     return m;
 }
 
-void select_mirap_types(MirapModel& m, const std::vector<int>& keep) {
+namespace {
+
+void select_in_place(MirapModel& m, const std::vector<int>& keep) {
     const int t = m.types;
     const auto n = keep.size();
     if (n == 0) {
@@ -746,11 +752,11 @@ void select_mirap_types(MirapModel& m, const std::vector<int>& keep) {
     m.names = names;
     m.types = static_cast<int>(n);
     if (m.experts) {
-        merge_mirap_experts(m, std::vector<double>(n, 1.0));
+        merge_in_place(m, std::vector<double>(n, 1.0));
     }
 }
 
-std::vector<double> merge_mirap_experts(MirapModel& m, const std::vector<double>& amount) {
+std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amount) {
     const int experts = m.experts;
     if (!experts) {
         return {};
@@ -821,6 +827,21 @@ std::vector<double> merge_mirap_experts(MirapModel& m, const std::vector<double>
         }
     }
     return alpha;
+}
+
+}  // namespace
+
+MirapModel select_mirap_types(const MirapModel& model, const std::vector<int>& keep) {
+    MirapModel m = model;
+    select_in_place(m, keep);
+    return m;
+}
+
+std::pair<MirapModel, std::vector<double>> merge_mirap_experts(const MirapModel& model,
+                                                               const std::vector<double>& amount) {
+    MirapModel m = model;
+    std::vector<double> alpha = merge_in_place(m, amount);
+    return {std::move(m), std::move(alpha)};
 }
 
 }  // namespace mdapy::calculators

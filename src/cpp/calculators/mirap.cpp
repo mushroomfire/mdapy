@@ -272,12 +272,13 @@ void features_backward(const MirapProgram& p, const double* z, const double* int
 // The work space of one thread.
 struct Work {
     std::vector<double> f, df, amp, damp, y, dy, a0, x, z, inter, out, zb, ib, xb, a0b, gb;
-    std::vector<double> act[kMirapMaxLayers], pre[kMirapMaxLayers], g, gin;
+    std::vector<double> act[kMirapMaxLayers], pre[kMirapMaxLayers], g, gin, hbar;
 
     explicit Work(const MirapModel& m) {
         int basis = m.basis, z_size = m.z_size, coupled = m.inter_size, angular = m.angular_size;
-        int dim = m.dim, w0 = m.widths[0], widest = m.widths[1];
+        int dim = m.dim, w0 = m.widths[0], widest = m.widths[1], features = 0;
         for (const MirapMessage& message : m.messages) {
+            features = std::max(features, message.features);
             basis = std::max(basis, message.basis);
             z_size = std::max(z_size, message.readout.z_size);
             coupled = std::max(coupled, message.readout.inter_size);
@@ -311,6 +312,7 @@ struct Work {
         gb.resize(static_cast<std::size_t>(m.types) * m.basis);
         g.resize(static_cast<std::size_t>(std::max(net, widest)));
         gin.resize(g.size());
+        hbar.resize(static_cast<std::size_t>(features));
     }
 };
 
@@ -343,11 +345,10 @@ public:
             shifts_ + 3 * p, matrix_, v);
         return std::sqrt(r2);
     }
-    int type_of(std::int64_t j) const { return species_[j]; }
 
     // The descriptor sums of atom i: [X (angular_size) | sum chi^2 radial |
     // angular | radial sums of each element (types basis)].
-    void local_sums(std::int64_t i, Work& w) const {
+    void local_sums(std::int64_t i, Work& w) {
         const MirapModel& m = m_;
         const int ti = species_[i], t = m.types, kr = m.basis, wa = m.widths[1];
         double* raw = &raw_[static_cast<std::size_t>(i) * local_raw_];
@@ -433,7 +434,7 @@ public:
     }
 
     // The scaled descriptor of atom i into the first dim columns of its input.
-    void local_forward(std::int64_t i, Work& w) const {
+    void local_forward(std::int64_t i, Work& w) {
         const MirapModel& m = m_;
         double s0, sa;
         local_sums(i, w);
@@ -606,9 +607,9 @@ public:
     }
 
     // Message layer k: the features h of atom j from its input.
-    void message_features(std::size_t k, std::int64_t j) const {
+    void message_features(std::size_t k, std::int64_t j) {
         const MirapMessage& s = m_.messages[k];
-        const Layer& layer = layers_[k];
+        Layer& layer = layers_[k];
         const int tj = species_[j], n1 = s.hidden > 0 ? s.hidden : s.features;
         const double* x = &input_[static_cast<std::size_t>(j) * m_.net_inputs];
         double* z1 = &layer.z1[static_cast<std::size_t>(j) * n1];
@@ -661,10 +662,10 @@ public:
 
     // Message layer k: the moments of atom i and their scaled readout into
     // its input.
-    void message_forward(std::size_t k, std::int64_t i, Work& w) const {
+    void message_forward(std::size_t k, std::int64_t i, Work& w) {
         const MirapMessage& s = m_.messages[k];
         const MirapProgram& p = s.readout;
-        const Layer& layer = layers_[k];
+        Layer& layer = layers_[k];
         const int ti = species_[i], w0 = p.widths[0];
         double* raw = &layer.raw[static_cast<std::size_t>(i) * (s.raw + 1)];
         std::fill(raw, raw + s.raw + 1, 0.0);
@@ -715,7 +716,7 @@ public:
     }
 
     // The fitting net of atom i: its energy, and dE / d input into input_bar.
-    double fit(std::int64_t i, Work& w) const {
+    double fit(std::int64_t i, Work& w) {
         const MirapModel& m = m_;
         const int ti = species_[i], inputs = m.net_inputs;
         const double* x = &input_[static_cast<std::size_t>(i) * inputs];
@@ -775,10 +776,10 @@ public:
     // Message layer k backwards, atom i: dE / d (raw moments, sum chi^2)
     // from dE / dm in its input_bar, and the derivatives of its pairs (the
     // features of the neighbors held) added to t.
-    void message_backward(std::size_t k, std::int64_t i, Work& w, double* t) const {
+    void message_backward(std::size_t k, std::int64_t i, Work& w, double* t) {
         const MirapMessage& s = m_.messages[k];
         const MirapProgram& p = s.readout;
-        const Layer& layer = layers_[k];
+        Layer& layer = layers_[k];
         const int ti = species_[i], w0 = p.widths[0];
         const double* raw = &layer.raw[static_cast<std::size_t>(i) * (s.raw + 1)];
         double* bar = &layer.bar[static_cast<std::size_t>(i) * (s.raw + 1)];
@@ -945,7 +946,7 @@ public:
 
 private:
     struct Layer {
-        mutable std::vector<double> z1, h, raw, bar;
+        std::vector<double> z1, h, raw, bar;
     };
 
     const MirapModel& m_;
@@ -956,7 +957,7 @@ private:
     const index_t* neighbors_;
     const std::int8_t* shifts_;
     int local_raw_ = 0;
-    mutable std::vector<double> raw_, input_, input_bar_;
+    std::vector<double> raw_, input_, input_bar_;
     std::vector<Layer> layers_;
 };
 
@@ -1054,10 +1055,9 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
         each([&](std::int64_t i, Work& w) { mirap.message_backward(k, i, w, t.data()); });
         const int features = model.messages[k].features;
         each([&](std::int64_t j, Work& w) {
-            std::vector<double> hbar(static_cast<std::size_t>(features));
             double* g = centroid ? &directions[static_cast<std::size_t>(j) * 3 * features] : nullptr;
-            mirap.message_feature_bar(k, j, w, hbar.data(), g);
-            mirap.feature_net_backward(k, j, hbar.data(), w, mirap.input_bar(j));
+            mirap.message_feature_bar(k, j, w, w.hbar.data(), g);
+            mirap.feature_net_backward(k, j, w.hbar.data(), w, mirap.input_bar(j));
         });
     }
     each([&](std::int64_t i, Work& w) { mirap.local_backward(i, mirap.input_bar(i), w, t.data()); });

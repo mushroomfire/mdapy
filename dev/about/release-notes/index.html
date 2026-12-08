@@ -10956,10 +10956,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230a4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0a4
       
     </span>
   </a>
@@ -11717,10 +11717,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230a4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0a4
       
     </span>
   </a>
@@ -12344,7 +12344,11 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="230a4">2.3.0a4<a class="headerlink" href="#230a4" title="Permanent link">&para;</a></h2>
+<p>The fourth preview of MDAPY 2.3: a fix of the fast Fourier transforms of the DFT on AMD
+GPUs, which went wrong at random, a faster DFT on AMD GPUs, and the work of augmentation
+and PAW shared by the processes of pools and band groups. Results on NVIDIA GPUs change
+only by rounding.</p>
 <ul>
 <li>DFT on AMD GPUs: the fast Fourier transforms went wrong at random. Before the barrier at
   the head of the passes of some of their kernels the compiler of ROCm 6.3 left out the

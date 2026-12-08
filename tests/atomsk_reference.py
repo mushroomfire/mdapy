@@ -6,6 +6,7 @@
 """atomsk as a reference: crystals made by atomsk --create. Test modules skip
 where atomsk is not installed."""
 
+import os
 import pathlib
 import shutil
 import subprocess
@@ -17,6 +18,11 @@ ATOMSK = shutil.which("atomsk")
 
 # the names of the structures in atomsk
 NAMES = {"l1_2": "L12"}
+
+# atomsk on one thread: with several, its search of an orthogonal cell
+# sometimes returns a cell two or four times too large when other processes
+# load the machine (as the workers of pytest-xdist do)
+ENVIRONMENT = {**os.environ, "OMP_NUM_THREADS": "1"}
 
 
 def atomsk_crystal(directory, structure, a, elements, *, c=None, orientation=None, repeat=(1, 1, 1)):  # fmt: skip
@@ -34,7 +40,12 @@ def atomsk_crystal(directory, structure, a, elements, *, c=None, orientation=Non
     path = here / "crystal.lmp"
     command += ["-duplicate", *map(str, repeat), path.name, "-v", "0"]
     done = subprocess.run(
-        command, cwd=here, capture_output=True, text=True, check=False
+        command,
+        cwd=here,
+        env=ENVIRONMENT,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if not path.exists():
         raise RuntimeError(f"atomsk failed: {' '.join(command)}\n{done.stdout}")
@@ -51,7 +62,12 @@ def atomsk_apply(directory, system, *options, files=None):
     mdapy.io.write(here / "in.lmp", system)
     command = [ATOMSK, "in.lmp", *map(str, options), "out.lmp", "-v", "0"]
     done = subprocess.run(
-        command, cwd=here, capture_output=True, text=True, check=False
+        command,
+        cwd=here,
+        env=ENVIRONMENT,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if not (here / "out.lmp").exists():
         raise RuntimeError(f"atomsk failed: {' '.join(command)}\n{done.stdout}")

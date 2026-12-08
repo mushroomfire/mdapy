@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- DFT on AMD GPUs: the fast Fourier transforms went wrong at random. Before the barrier at
+  the head of the passes of some of their kernels the compiler of ROCm 6.3 left out the
+  wait for the shared memory of each thread (gfx90a and gfx942), so that a wavefront could
+  read a place before another had written it. Every barrier of MDAPY's kernels now waits
+  first. On an MI250X the inverse transform of two boxes of 160³ went wrong about once in
+  four, and the processes of a band group then held different potentials: 128 iron atoms
+  of PAW at Gamma, in two pools of band groups of two on 4 GCDs, take 25 steps and 49.5 s
+  instead of 36 steps and 279 s in which the Davidson solver ran to its limit 7 times, and
+  two runs of two pools now take the same steps. The transforms of grids up to 75 points
+  went right in 50 repeats before as well. The code for NVIDIA GPUs is unchanged;
+  `tests/cpp/hip_barriers.sh` checks the compiled kernels.
 - DFT on AMD GPUs: MDAPY's kernels tell the compiler of ROCm the threads of their blocks,
   for which it otherwise kept registers as for 1024, so that the products of matrices
   spilled to memory; and on the MI210 and MI250X (gfx90a) the products of double precision

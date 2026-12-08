@@ -10956,6 +10956,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#230a4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11717,6 +11728,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#230a4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12344,6 +12366,18 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
+<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<ul>
+<li>DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
+  thread loads ahead in registers. The compiler of ROCm copies a complex number of double
+  precision by a copy of memory, which it does not keep in registers, so that these values
+  stayed in scratch memory and each load waited for the one before. On one GCD of an
+  MI250X the complex transforms of 64³ to 160³ take 0.82 to 0.92 of the time they took
+  (of 100³ 0.90 of hipFFT's instead of 1.04), and those between reals and complex numbers
+  0.81 to 1.01. Single precision and the code for NVIDIA GPUs are unchanged;
+  <code>tests/cpp/hip_barriers.sh</code> also checks that no kernel of the transforms keeps values
+  in scratch memory.</li>
+</ul>
 <h2 id="230a4">2.3.0a4<a class="headerlink" href="#230a4" title="Permanent link">&para;</a></h2>
 <p>The fourth preview of MDAPY 2.3: a fix of the fast Fourier transforms of the DFT on AMD
 GPUs, which went wrong at random, a faster DFT on AMD GPUs, and the work of augmentation

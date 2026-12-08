@@ -8,6 +8,29 @@
   sublattice and spin of each atom, and with a radius the local order of each atom and the
   antiphase domain it is in, in a `SublatticeOrderResult`; `mdapy.analysis.LATTICES` names
   the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../user-guide/analysis/sublattice-order.md).
+- DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
+  the first projection leaves each of them at least half its squared norm, as what is left
+  along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of
+  Cholesky QR that orthonormalize the new vectors among themselves stay. Of bcc tungsten of
+  250 atoms at Γ (2100 bands), the first projections left 0.40 to 0.89 of the squared norms
+  and the second found less than 5e-14 along the basis. On an A100 its self-consistent field
+  takes the same 11 steps to the same energy in 172.3 s instead of 179.6 s.
+- DFT: in every step of the self-consistent field the Davidson solver may leave open the
+  highest empty bands, those above the last band that held electrons in the step before
+  and four more (a twentieth of the bands at most); before, only in the first step of a
+  cold start. With nothing above them in the basis, they converged slowly and took most
+  of the iterations of large metallic cells: of bcc tungsten of 250 atoms at Γ (2100
+  bands) the top 30 to 70 bands, 2.8 eV above the Fermi level, held 40 to 60 iterations of
+  some steps at 1 to 2.5 times their tolerance. On an A100 its 233 iterations are now 98,
+  and the steps take 216.5 s instead of 229.9 s (17 steps instead of 15). They hold no
+  electrons, and the ground state is that of fewer bands, every one converged.
+- DFT: the Davidson solver gives the memory of its bases back to the GPU once the steps
+  have converged, before the forces and the stress. Bcc tungsten of 250 atoms at Γ (2100
+  bands), whose bases took 39 GB, ran out of the 80 GB of an A100 in the stress after
+  converging; the forces and the stress now take no more memory than the steps. With
+  precision "mixed" the solver in double precision, which makes the first bands from the
+  pseudo-orbitals, gives its memory back before the steps in single precision: the same
+  cell ran out of memory in its first step, as both solvers held their bases (29 GB more).
 - DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
   thread loads ahead in registers. The compiler of ROCm copies a complex number of double
   precision by a copy of memory, which it does not keep in registers, so that these values

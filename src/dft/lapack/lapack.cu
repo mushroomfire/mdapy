@@ -1803,6 +1803,13 @@ Lapack::~Lapack() {
     if (vendor_ != nullptr) cusolverDnDestroy(vendor_);
 }
 
+void Lapack::release() {
+    work_.resize(0);
+    values_.resize(0);
+    values_single_.resize(0);
+    blas_.release();
+}
+
 // made at its first use
 cusolverDnHandle_t Lapack::vendor() {
     if (vendor_ == nullptr) {

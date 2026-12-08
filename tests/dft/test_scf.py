@@ -106,6 +106,33 @@ def test_the_bands_by_default():
     assert r["top_occupation"] < 1e-8 and r["window_repairs"] == 0
 
 
+def test_the_highest_empty_bands_left_open():
+    """Of many bands, the solver may leave open at each step those above the
+    last band that held electrons in the step before and four more (a
+    twentieth of them at most: 5 of 100 bands of aluminium), whose slow
+    convergence at the top of the window took most of the iterations; they
+    hold no electrons, so that the ground state is that of fewer bands, every
+    one of them converged (19, none left open)."""
+    pp = read_upf(espresso.pseudo("Al_std.upf"))
+    iterations = {}
+    runs = [scf.run(fcc(4.05), [[0, 0, 0]], [0], [pp], 15.0, kgrid=(4, 4, 4), smearing="marzari-vanderbilt",
+                    sigma=0.01, bands=bands, density_tolerance=1e-12, energy_tolerance=1e-10, stress=False,
+                    on_step=lambda *a, b=bands: iterations.setdefault(b, []).append(a[6]))
+            for bands in (100, 19)]  # fmt: skip
+    many, few = runs
+    assert all(r["converged"] and r["top_occupation"] < 1e-8 for r in runs)
+    assert many["energy"] == pytest.approx(few["energy"], abs=1e-9)
+    assert many["fermi"] == pytest.approx(few["fermi"], abs=1e-8)
+    held = few["occupations"] > 1e-6
+    np.testing.assert_allclose(
+        many["eigenvalues"][:, :19][held], few["eigenvalues"][held], atol=1e-8
+    )
+    assert np.all(np.abs(many["occupations"][:, 19:]) < 1e-12)
+    # the second step, the first after occupations: 16 iterations over the
+    # k-points, 34 when every band was taken to its tolerance
+    assert iterations[100][1] < 25
+
+
 def test_a_window_of_bands_cut_in_the_f_bands():
     """EuO3 of the verification set of the ACWF (the cell at 104 % of its
     volume) at its default 22 bands, 16 below the f bands and 6 of the 7 f

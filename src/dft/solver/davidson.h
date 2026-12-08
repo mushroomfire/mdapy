@@ -61,6 +61,10 @@ public:
     // The band group of the solves from now on, or none; it must outlive them.
     void set_group(const BandGroup* group) noexcept { group_ = group; }
 
+    // Gives the memory of the work of the solves back to the pool (the bases
+    // of an SCF of 250 tungsten atoms hold 39 GB); a next solve takes it again.
+    void release();
+
     // The count lowest eigenpairs of h: psi (plane waves, count) on the
     // device, of a band group (rows of this process, count), the guess in,
     // the eigenvectors out; eigenvalues on the host.

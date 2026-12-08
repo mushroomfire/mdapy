@@ -1348,18 +1348,30 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
-    // the highest bands that the solver may leave open, at most a twentieth
-    // of them, in the first step of a cold start alone (before any
-    // occupations): those above the electrons and four more, whose slow
-    // convergence at the top of the window took most of that step; later
-    // steps take every band to its tolerance, so that the eigenvalues of the
-    // field are those of converged bands
-    auto buffer_of = [&](bool cold) -> int {
+    // the highest bands of the pair (s, k) of `row` that the solver may leave
+    // open, at most a twentieth of them, whose slow convergence at the top of
+    // the window, with nothing above them in the basis, took most of the
+    // iterations (W250 at Gamma: the top 30 to 70 of 2100 bands, 2.8 eV above
+    // the Fermi level, held 40 to 60 Rayleigh-Ritz of a step at 1 to 2.5
+    // times their tolerance): in the first step of a cold start (before any
+    // occupations) those above the electrons and four more; later those above
+    // the last band that held electrons in the step before and four more,
+    // whose eigenvalues lie above that of a converged band without electrons,
+    // so that they hold none either. Without a cold start and occupations,
+    // every band to its tolerance.
+    auto buffer_of = [&](bool cold, std::size_t row) -> int {
         const int most = nb / 20;
-        if (!cold || !held.empty() || most < 1) return 0;
-        const int occupied = static_cast<int>(std::ceil(options.electrons / f_max - 1e-9));
-        const int above = first_held > 0 ? nb - static_cast<int>(first_held) : nb - occupied - 4;
-        return std::max(0, std::min(most, above));
+        if (most < 1) return 0;
+        if (held.empty()) {
+            if (!cold) return 0;
+            const int occupied = static_cast<int>(std::ceil(options.electrons / f_max - 1e-9));
+            const int above = first_held > 0 ? nb - static_cast<int>(first_held) : nb - occupied - 4;
+            return std::max(0, std::min(most, above));
+        }
+        int last = -1;  // the last band with electrons
+        for (int b = nb - 1; b >= 0 && last < 0; --b)
+            if (std::abs(held[row * bands + static_cast<std::size_t>(b)]) > 1e-10) last = b;
+        return std::max(0, std::min(most, nb - last - 1 - 4));
     };
     // the pairs (s, k) of this pool, and the host threads that take them side
     // by side: small cells of many k-points, whose bands alone leave the GPU
@@ -1530,6 +1542,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                             check_cuda(cudaMemcpy(psi[row].data(), start.data(), n * bands * sizeof(Complex),
                                                   cudaMemcpyDeviceToDevice),
                                        "cudaMemcpy");
+                        if (single_phase) wk.davidson.release();  // as after start_atomic
                     }
                 }
                 const auto r = single_phase
@@ -1538,7 +1551,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                                      options.davidson_iterations, options.davidson_basis * nb)
                                    : wk.davidson.solve(wk.h, psi[row].data(), nb, wk.values, wk.limits,
                                                        options.davidson_iterations, options.davidson_basis * nb,
-                                                       buffer_of(iteration == 1 && !restart));
+                                                       buffer_of(iteration == 1 && !restart, row));
                 wk.iterations += r.iterations;
                 wk.unconverged += nb - r.converged;
                 std::copy(wk.values.begin(), wk.values.end(),
@@ -1571,7 +1584,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     limits[b] = f > 1e-10 ? std::min(loose, tolerance / std::sqrt(std::min(f, 1.0))) : loose;
                     if (single_phase) limits[b] = std::max(limits[b], single_floor);
                 }
-                if (iteration == 1 && !restart && h.atomic_functions() > 0) start_atomic(s * nk + k);
+                if (iteration == 1 && !restart && h.atomic_functions() > 0) {
+                    start_atomic(s * nk + k);
+                    // the double-precision solver of the start not kept beside
+                    // the single-precision one (250 tungsten atoms: 29 GB)
+                    if (single_phase) davidson.release();
+                }
                 const auto r = single_phase
                                    ? (single_solver ? *single_solver
                                                     : *(single_solver = std::make_unique<DavidsonSingle>(input.kernels)))
@@ -1579,7 +1597,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                                          options.davidson_iterations, options.davidson_basis * nb)
                                    : davidson.solve(h, psi[s * nk + k].data(), nb, values, limits,
                                                     options.davidson_iterations, options.davidson_basis * nb,
-                                                    buffer_of(iteration == 1 && !restart));
+                                                    buffer_of(iteration == 1 && !restart, s * nk + k));
                 step.davidson += r.iterations;
                 step.unconverged += nb - r.converged;
                 std::copy(values.begin(), values.end(),
@@ -2243,6 +2261,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (std::getenv("MDAPY_DFT_KEEP_HISTORY") == nullptr) mixer.reset();
         }
     }
+    // the memory of the solvers back to the pool before the forces and the
+    // stress, which take arrays of the size of the bands and of the
+    // projectors (250 tungsten atoms at Gamma ran out of the 80 GB of an A100
+    // there, with 39 GB of bases of Davidson held)
+    davidson.release();
+    for (auto& worker : workers) {
+        worker->davidson.release();
+        worker->single.reset();
+    }
+    release_single();
     clock.lap();
     // the densities of the last step on the host: for the forces, the stress
     // and the state of the next run

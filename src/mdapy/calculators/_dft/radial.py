@@ -236,8 +236,8 @@ def density_table(
     f: np.ndarray, pp, nq: int, volume: float, weight_r2: bool
 ) -> np.ndarray:
     """(nq,) int f(r) j0(qr) dr / Omega every DQ from 0, times r^2 4 pi when
-    weight_r2; kept for the densities of the pseudopotential, pp.atom and
-    pp.core."""
+    weight_r2; kept for the densities of the pseudopotential, pp.atom,
+    pp.core and neutral_atom(pp)."""
 
     def make():
         n = reach(pp.r)
@@ -247,8 +247,38 @@ def density_table(
 
     which = next((a for a in ("atom", "core") if getattr(pp, a, None) is f), None)
     if which is None:
+        with _LOCK:
+            if _TABLES.get((id(pp), "neutral atom", 0)) is f:
+                which = "neutral"
+    if which is None:
         return make() / volume
     return _kept(pp, f"density {which} {weight_r2}", nq, make) / volume
+
+
+def neutral_atom(pp) -> np.ndarray:
+    """(M,) float64 4 pi r^2 rho(r) of the free atom made neutral, the first
+    density of the self-consistent field. Some files hold the density of an
+    ion in PP_RHOATOM (GBRV's nickel that of 3d8 4s0, 16 of its 18
+    electrons): scaled up to the valence it puts the missing electrons into
+    the shells it holds, and starts a slab with an energy of the first change
+    of the density 10^4 eV and more. Here they go into the most diffuse s
+    pseudo-orbital, r chi(r)^2 normalized, as in the neutral atom. pp.atom
+    itself, the same array, when it holds the valence to 0.05 or more, or
+    the file has no s pseudo-orbital."""
+
+    def make():
+        n = reach(pp.r)
+        missing = pp.valence - simpson(pp.atom, pp.rab, n)
+        shells = [o.r_chi**2 for o in pp.orbitals if o.angular == 0]
+        if missing < 0.05 or not shells:
+            return np.empty(0)
+        chi2 = max(
+            shells, key=lambda c: simpson(pp.r * c, pp.rab, n) / simpson(c, pp.rab, n)
+        )
+        return pp.atom + missing * chi2 / simpson(chi2, pp.rab, n)
+
+    made = _kept(pp, "neutral atom", 0, make)
+    return pp.atom if made.size == 0 else made
 
 
 def radial_density(

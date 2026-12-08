@@ -1414,7 +1414,8 @@ class DFT(Calculator):
         miller, _, _, _ = loader.module().sphere(
             bohr_cell, [0.0, 0.0, 0.0], ecutrho / HARTREE, tuple(r["grid"])
         )
-        atom_f = scf.form_factors(bohr_cell, pseudos, miller)[2]
+        # the free atoms of the files, as the documentation says
+        atom_f = scf.form_factors(bohr_cell, pseudos, miller, neutral=False)[2]
         charges, moments = hirshfeld.partition(
             r["density"], miller, atom_f, fractional, kinds,
             np.array([pp.valence for pp in pseudos], dtype=float),

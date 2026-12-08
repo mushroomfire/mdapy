@@ -23,6 +23,7 @@ if _dft.device_count() == 0:
     pytest.skip("no GPU", allow_module_level=True)
 
 BOHR = 0.529177210903
+HARTREE = 27.211386245988  # eV
 
 
 def fcc(a):
@@ -301,6 +302,49 @@ def test_the_ldos_preconditioner_keeps_the_moment_of_nickel():
     assert r["converged"]
     assert r["magnetization"] == pytest.approx(0.6385, abs=2e-3)
     assert r["energy"] == pytest.approx(-171.24373783, abs=2e-7)
+
+
+def test_the_first_density_of_neutral_free_atoms():
+    """GBRV's ultrasoft nickel holds the density of the ion 3d8 4s0 in
+    PP_RHOATOM, 16 of its 18 electrons. A slab of three layers in 12 Å of
+    vacuum with the preconditioner of the local density of states starts from
+    the free atoms made neutral, the two missing electrons in 4s: the Hartree
+    energy of its first change of the density is a hundredth of that from the
+    file's free atoms scaled up to the valence (as Quantum ESPRESSO starts),
+    its Fermi level stays within a few eV of the converged one where theirs
+    falls 100 eV below it, and it reaches in 23 steps the state they reach in
+    39."""
+    pp = read_upf(espresso.pseudo("gbrv/ni_pbe_v1.4.uspp.F.UPF"))
+    a, d = 3.52 / math.sqrt(2) / BOHR, 3.52 / math.sqrt(3) / BOHR
+    c = 2 * d + 12.0 / BOHR
+    cell = np.array([[a, 0, 0], [a / 2, a * math.sqrt(3) / 2, 0], [0, 0, c]])
+    fractions = [[0, 0, 0], [1 / 3, 1 / 3, d / c], [2 / 3, 2 / 3, 2 * d / c]]
+    args = (cell, fractions, [0, 0, 0], [pp], 12.5)
+    common = dict(kgrid=(4, 4, 1), smearing="gaussian", sigma=0.005, functional="pbe_pw",
+                  density_cutoff=100.0, energy_tolerance=1e-9, density_tolerance=1e-11,
+                  stress=False, preconditioner="ldos")  # fmt: skip
+    steps = {}
+
+    def run(name, **options):
+        steps[name] = []
+        on_step = lambda *values: steps[name].append(values)  # noqa: E731
+        return scf.run(*args, on_step=on_step, **common, **options)
+
+    neutral = run("neutral", max_iterations=100)
+    assert neutral["converged"] and len(steps["neutral"]) < 30
+    # the state of the file's free atoms, -513.69605816 Ha in 39 steps
+    assert neutral["energy"] == pytest.approx(-513.69605816, abs=1e-8)
+    # the first eight steps from the file's free atoms scaled to the valence,
+    # on the grid of the run
+    grid = tuple(neutral["grid"])
+    miller = _dft.sphere(cell, [0.0, 0.0, 0.0], 100.0, grid)[0]
+    atom_f = scf.form_factors(cell, [pp], miller, neutral=False)[2]
+    start = scf.on_grid(scf.first_density(atom_f, fractions, [0, 0, 0], [pp], miller)[0], miller, grid)  # fmt: skip
+    start *= 54.0 / (start.mean() * abs(np.linalg.det(cell)))
+    run("ionic", start_density=start, max_iterations=8)
+    assert steps["neutral"][0][2] < 0.02 * steps["ionic"][0][2]
+    away = {k: max(abs(v[5] - neutral["fermi"]) for v in s) for k, s in steps.items()}
+    assert away["neutral"] < 6.0 / HARTREE and away["ionic"] > 50.0 / HARTREE
 
 
 @pytest.mark.parametrize("case", ["silicon", "aluminium-us", "iron-paw"])

@@ -31,6 +31,7 @@
 #include "analysis/distribution.h"
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
+#include "analysis/nufft.h"
 #include "analysis/quests.h"
 #include "analysis/scaled_basis.h"
 #include "analysis/steinhardt.h"
@@ -1485,6 +1486,79 @@ void trajectories() {
           "the Lindemann index starts at zero and grows");
 }
 
+// The spreading of the non-uniform transform: random points, some outside
+// the box, onto a grid of many slabs; the same grid for any thread count,
+// and without a shift, all its points add up to the strengths times the
+// sums of the kernel along each axis.
+void nonuniform_transform() {
+    const std::int64_t n = 3000;
+    const std::int64_t grid[3] = {64, 30, 20};
+    const std::int64_t none[3] = {0, 0, 0};
+    const std::int64_t shift[3] = {17, -3, 40};
+    const int width = 5;
+    const double beta = 2.30 * width;
+    std::mt19937_64 rng(5);
+    std::uniform_real_distribution<double> where(-1.0, 2.0);
+    std::normal_distribution<double> strength_of(0.0, 1.0);
+    std::vector<double> fractional(static_cast<std::size_t>(3 * n));
+    std::vector<double> strength(static_cast<std::size_t>(n));
+    for (auto& f : fractional) {
+        f = where(rng);
+    }
+    for (auto& c : strength) {
+        c = strength_of(rng);
+    }
+    const auto size = static_cast<std::size_t>(2 * grid[0] * grid[1] * grid[2]);
+    // the sums of the kernel of each point along each axis
+    double expected = 0.0;
+    for (std::int64_t j = 0; j < n; ++j) {
+        double product = strength[static_cast<std::size_t>(j)];
+        for (int e = 0; e < 3; ++e) {
+            double f = fractional[static_cast<std::size_t>(3 * j + e)];
+            f -= std::floor(f);
+            const double u = f * static_cast<double>(grid[e]);
+            const double first = std::ceil(u - 0.5 * width);
+            double total = 0.0;
+            for (int a = 0; a < width; ++a) {
+                const double z = (first + a - u) / (0.5 * width);
+                total += 1.0 - z * z > 0.0 ? std::exp(beta * (std::sqrt(1.0 - z * z) - 1.0)) : 0.0;
+            }
+            product *= total;
+        }
+        expected += product;
+    }
+    std::vector<double> first_plain, first_shifted;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        std::vector<double> plain(size), shifted(size);
+        mdapy::analysis::spread_es(fractional.data(), n, strength.data(), none, grid, width, beta,
+                                   plain.data());
+        mdapy::analysis::spread_es(fractional.data(), n, strength.data(), shift, grid, width, beta,
+                                   shifted.data());
+        if (threads == kThreads[0]) {
+            first_plain = plain;
+            first_shifted = shifted;
+        }
+        check(plain == first_plain && shifted == first_shifted,
+              "the spreading is the same for any thread count");
+    }
+    double real = 0.0, imaginary = 0.0;
+    for (std::size_t k = 0; k < size; k += 2) {
+        real += first_plain[k];
+        imaginary += first_plain[k + 1];
+    }
+    check(std::abs(real - expected) <= 1e-9 * std::abs(expected) && imaginary == 0.0,
+          "the spread grid adds up to the strengths times the sums of the kernel");
+    bool refused = false;
+    try {
+        mdapy::analysis::spread_es(fractional.data(), n, strength.data(), none, grid, 17, beta,
+                                   first_plain.data());
+    } catch (const mdapy::InvalidInput&) {
+        refused = true;
+    }
+    check(refused, "a kernel wider than 16 points is refused");
+}
+
 void pictures() {
     // random spheres, cylinders and see-through triangles, with every
     // effect of the renderer on
@@ -1774,6 +1848,7 @@ int main() {
     dislocations();
     calculators();
     trajectories();
+    nonuniform_transform();
     pictures();
     polycrystals();
     crystals();

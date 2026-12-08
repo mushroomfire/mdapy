@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `mdapy.analysis.DiffuseScattering(a, radiation=None)`: the intensity that a crystal
+  scatters in a cube of reciprocal space around a point, I(q) = |Σⱼ (wⱼ − ⟨w⟩)
+  exp(−iq·rⱼ)|² / N on the wave vectors of the periodic box, in reciprocal lattice units
+  of its cubic cells: the diffuse scattering of chemical short-range order, antiphase
+  domains and displacements, weighted by X-ray form factors, neutron scattering lengths
+  or weights given for the elements, with or without the mean weight and in Laue units
+  if asked, averaged over the 48 symmetries of the cube with `symmetrize="cubic"`. Atoms
+  on the grid of half cells are summed by a fast Fourier transform of that grid, exact;
+  others by a native non-uniform fast Fourier transform with the kernel of finufft,
+  within a tolerance and the same for any number of threads. Its
+  `DiffuseScatteringResult` has `at`, `section`, and `radial` and `directional`
+  profiles on shells around the center. 9.8 million atoms around H = (1 0 0) with cubic
+  symmetry take 1.4 s on their sites and 3.4 s displaced, on 10 threads.
 - DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
   thread loads ahead in registers. The compiler of ROCm copies a complex number of double
   precision by a copy of memory, which it does not keep in registers, so that these values

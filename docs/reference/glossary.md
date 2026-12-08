@@ -288,6 +288,9 @@ column of fixed-size arrays of length 3 and use the plural name.
 | form factor | how strongly an atom scatters X-rays at a wave number, about its number of electrons at q = 0 and falling with q; `xray_form_factors` |
 | scattering length | how strongly a nucleus scatters neutrons, in fm, the same at every q, different for each isotope and negative for some, as H and Ti; `neutron_scattering_lengths` |
 | total scattering | the structure factor S(q) and the pair distribution function G(r) that X-rays or neutrons measure, each pair of elements weighted by their form factors or scattering lengths; `TotalScattering` |
+| diffuse scattering | the intensity a crystal scatters between and around its Bragg peaks, from its chemical short-range order, antiphase domains and the displacements of its atoms, in a cube of reciprocal space; `DiffuseScattering` |
+| reciprocal lattice units | r.l.u., the coordinates (h, k, l) of a wave vector q = 2π (h/a, k/a, l/a) of a cubic crystal of lattice constant a; Bragg peaks of a bcc crystal at h + k + l even, its B2 superstructure peaks at h + k + l odd, as H = (1 0 0) |
+| Laue units | the diffuse intensity over the variance of the weights of the atoms, 1 on average for atoms of random kinds on the sites |
 | reduced pair distribution function | G(r) = 4πρr[g(r) − 1], the Fourier transform of q[S(q) − 1], as total scattering experiments report it |
 | powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; `PowderDiffraction` |
 | NEB | the nudged elastic band: images between two states, pulled down across the band by the forces of the potential and kept apart along it by springs, which relax to the minimum energy path; `neb` |

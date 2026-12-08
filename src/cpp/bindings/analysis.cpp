@@ -25,6 +25,7 @@
 #include "analysis/tessellation.h"
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
+#include "analysis/nufft.h"
 #include "analysis/phonon_scattering.h"
 #include "analysis/rings.h"
 #include "analysis/quests.h"
@@ -843,6 +844,35 @@ nb::tuple wave_densities(Positions3 positions, Matrix3 matrix, Types type, int t
                           nb::ndarray<nb::numpy, double>(kept_im->data(), 2, two, im_owner));
 }
 
+using Int3 = nb::ndarray<const std::int64_t, nb::shape<3>, nb::c_contig, nb::device::cpu>;
+
+// The grid of the spreading of a non-uniform Fourier transform, grid[0] x
+// grid[1] x grid[2] complex numbers as a last axis of two doubles.
+nb::object es_spread(Positions3 fractional, Values strength, Int3 shift, Int3 grid, int width,
+                     double beta, nb::handle progress, const CancelToken* cancel) {
+    const auto n = static_cast<std::int64_t>(fractional.shape(0));
+    if (strength.shape(0) != fractional.shape(0) || !(beta > 0.0)) {
+        throw std::invalid_argument("invalid arguments to the spreading");
+    }
+    const std::int64_t* g = grid.data();
+    if (g[0] < 1 || g[1] < 1 || g[2] < 1) {
+        throw std::invalid_argument("the grid must have points");
+    }
+    const auto size = static_cast<std::size_t>(g[0] * g[1] * g[2]);
+    auto* values = new double[2 * size];
+    nb::capsule owner(values, [](void* p) noexcept { delete[] static_cast<double*>(p); });
+    const std::size_t shape[4] = {static_cast<std::size_t>(g[0]), static_cast<std::size_t>(g[1]),
+                                  static_cast<std::size_t>(g[2]), 2};
+    nb::object result = nb::ndarray<nb::numpy, double>(values, 4, shape, owner).cast();
+    run_released(
+        [&](const Control& control) {
+            analysis::spread_es(fractional.data(), n, strength.data(), shift.data(), g, width,
+                                beta, values, control);
+        },
+        progress, cancel);
+    return result;
+}
+
 nb::tuple structure_factor(Positions3 positions, Matrix3 matrix, Types type, int types,
                            double q_max, int bins, std::int64_t block, std::optional<Values> weight,
                            nb::handle progress, const CancelToken* cancel) {
@@ -1216,6 +1246,9 @@ void bind_analysis(nb::module_& m) {
           nb::arg("cancel").none() = nullptr);
     m.def("wave_densities", &wave_densities, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("q_max"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
+    m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
+          nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
     m.def("structure_factor", &structure_factor, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("q_max"), nb::arg("bins"),

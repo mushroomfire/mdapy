@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- DFT: the Davidson solver gives the memory of its bases back to the GPU once the steps
+  have converged, before the forces and the stress. Bcc tungsten of 250 atoms at Γ (2100
+  bands), whose bases took 39 GB, ran out of the 80 GB of an A100 in the stress after
+  converging; the forces and the stress now take no more memory than the steps.
 - DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
   thread loads ahead in registers. The compiler of ROCm copies a complex number of double
   precision by a copy of memory, which it does not keep in registers, so that these values

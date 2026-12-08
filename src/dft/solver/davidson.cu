@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -210,6 +211,15 @@ void Davidson::pipelined_local(Hamiltonian& h, const Complex* w, Complex* hw, st
     // every transpose done before this thread's stream goes on
     for (std::size_t slot = 0; slot < std::min<std::size_t>(count, 2); ++slot)
         check_cuda(cudaStreamWaitEvent(cudaStreamPerThread, back_[slot], 0), "cudaStreamWaitEvent");
+}
+
+void Davidson::release() {
+    for (DeviceArray<Complex>* a : {&whole_, &hwhole_, &pscratch_, &whole2_, &hwhole2_, &basis_, &hbasis_, &subspace_,
+                                    &vectors_, &work_, &residual_, &overlap_, &hsub_, &chol_, &diagonal_r_, &pbasis_,
+                                    &pvectors_, &qp_, &picked_})
+        a->resize(0);
+    for (DeviceArray<double>* a : {&overlap_diagonal_, &sums_, &energies_, &scale_, &diagonal_}) a->resize(0);
+    index_.resize(0);
 }
 
 void Davidson::eigh(Complex* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }

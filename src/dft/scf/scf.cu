@@ -2243,6 +2243,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (std::getenv("MDAPY_DFT_KEEP_HISTORY") == nullptr) mixer.reset();
         }
     }
+    // the memory of the solvers back to the pool before the forces and the
+    // stress, which take arrays of the size of the bands and of the
+    // projectors (250 tungsten atoms at Gamma ran out of the 80 GB of an A100
+    // there, with 39 GB of bases of Davidson held)
+    davidson.release();
+    for (auto& worker : workers) {
+        worker->davidson.release();
+        worker->single.reset();
+    }
+    release_single();
     clock.lap();
     // the densities of the last step on the host: for the forces, the stress
     // and the state of the next run

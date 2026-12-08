@@ -113,6 +113,21 @@ def test_a_run_gives_back_what_it_does_not_use():
     assert _dft.memory()["reserved"] <= int(again["memory"]["in_use"][-1]) + 64 * MIB
 
 
+@pytest.mark.parametrize("kgrid", [(1, 1, 1), (2, 2, 2)])
+def test_the_forces_and_the_stress_fit_in_the_steps(kgrid):
+    # the solvers give their bases back after the steps (those of 250
+    # tungsten atoms at Gamma, 39 GB, ran an A100 of 80 GB out of memory in
+    # the stress), so that the forces and the stress, which take arrays of the
+    # size of the bands and of the projectors, take no more than the steps
+    # did: at Gamma, and at k-points on several host threads
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    _dft.reset_memory_peaks()
+    r = scf.run(silicon_cell() / BOHR, FRACTIONS, [0, 0], [pp], 12.0, kgrid=kgrid,
+                functional="pbe_pw", symmetry=False, stress=True)  # fmt: skip
+    assert r["converged"] and np.all(np.isfinite(r["strain_derivative"]))
+    assert _dft.memory()["in_use_peak"] <= int(r["memory"]["in_use_peak"].max())
+
+
 @pytest.mark.parametrize("threads", [1, 4])
 def test_a_failed_run_gives_back_all(threads):
     # its bands fail after the first bands of the atoms, on one host thread

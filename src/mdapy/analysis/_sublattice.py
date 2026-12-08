@@ -94,6 +94,15 @@ def _box_sum(values: np.ndarray, reach: int, axis: int) -> np.ndarray:
     return total[tuple(upper)] - total[tuple(lower)]
 
 
+def _number(x: object) -> bool:
+    """Whether x is a finite real number, not text or a bool."""
+    return (
+        isinstance(x, (int, float, np.integer, np.floating))
+        and not isinstance(x, bool)
+        and bool(np.isfinite(x))
+    )
+
+
 def _symbols(name: str, given: str | Sequence[str]) -> tuple[str, ...]:
     symbols = (given,) if isinstance(given, str) else tuple(given)
     for symbol in symbols:
@@ -153,8 +162,8 @@ class SublatticeOrder:
         both = set(self.plus) & set(self.minus)
         if both:
             raise InvalidParameter(f"{sorted(both)} in both plus and minus")
-        if not (isinstance(a, (int, float, np.number)) and a > 0):
-            raise InvalidParameter(f"a must be a positive number, not {a!r}")
+        if not (_number(a) and a > 0):
+            raise InvalidParameter(f"a must be a positive finite number, not {a!r}")
         if lattice not in LATTICES:
             raise InvalidParameter(
                 f"lattice must be one of {LATTICES}, not {lattice!r}"
@@ -163,11 +172,11 @@ class SublatticeOrder:
             origin = np.asarray(origin, dtype=np.float64)
             if origin.shape != (3,) or not np.isfinite(origin).all():
                 raise InvalidParameter("origin must be three finite numbers")
-        if radius is not None and not (
-            isinstance(radius, (int, float, np.number)) and radius > 0
-        ):
-            raise InvalidParameter(f"radius must be a positive number, not {radius!r}")
-        if not (isinstance(threshold, (int, float, np.number)) and 0 <= threshold < 1):
+        if radius is not None and not (_number(radius) and radius > 0):
+            raise InvalidParameter(
+                f"radius must be a positive finite number, not {radius!r}"
+            )
+        if not (_number(threshold) and 0 <= threshold < 1):
             raise InvalidParameter(
                 f"threshold must be at least 0 and below 1, not {threshold!r}"
             )

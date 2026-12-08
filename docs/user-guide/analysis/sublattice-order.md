@@ -146,7 +146,7 @@ product of the spins of two atoms r apart is the correlation of
 
 The constructor raises `InvalidParameter` for `plus` or `minus` without an
 element, with an unknown element or one in both, an `a` or a `radius` that
-is not positive, a lattice not in `LATTICES`, an origin that is not three
+is not a positive finite number, a lattice not in `LATTICES`, an origin that is not three
 finite numbers, and a threshold outside 0 to below 1. `compute` raises it
 for a system of no atoms or no atom of the plus or minus elements, a box
 that is not periodic along x, y and z, not along them, or shorter than half

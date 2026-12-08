@@ -64,6 +64,11 @@ from mdapy.analysis._species import ChemicalSpecies, SpeciesResult
 from mdapy.analysis._statistics import OPERATIONS, Histogram, HistogramResult, reduce
 from mdapy.analysis._steinhardt import SteinhardtParameters, SteinhardtResult
 from mdapy.analysis._strain import AtomicStrain, StrainResult
+from mdapy.analysis._sublattice import (
+    LATTICES,
+    SublatticeOrder,
+    SublatticeOrderResult,
+)
 from mdapy.analysis._surface_mesh import SurfaceMesh, SurfaceMeshResult, SurfaceRegions
 from mdapy.analysis._symmetry import SpaceGroup, SpaceGroupResult
 from mdapy.analysis._temperature import AtomicTemperature, TemperatureResult
@@ -78,6 +83,7 @@ from mdapy.core.mesh import TriangleMesh
 __all__ = [
     "TriangleMesh",
     "OPERATIONS",
+    "LATTICES",
     "REDUCTIONS",
     "AtomicDisplacement",
     "AtomicDisplacementResult",
@@ -131,6 +137,8 @@ __all__ = [
     "StrainResult",
     "StructureFactor",
     "StructureFactorResult",
+    "SublatticeOrder",
+    "SublatticeOrderResult",
     "TotalScattering",
     "TotalScatteringResult",
     "PowderDiffraction",

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `mdapy.analysis.SublatticeOrder(plus, minus, a)`: the long-range chemical order of a bcc
+  crystal on its two sublattices, the order of the B2 structure, from the site of each atom:
+  the order parameter, the excess of each element on the corners of the cubic cells, the
+  sublattice and spin of each atom, and with a radius the local order of each atom and the
+  antiphase domain it is in, in a `SublatticeOrderResult`; `mdapy.analysis.LATTICES` names
+  the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../user-guide/analysis/sublattice-order.md).
 - DFT on AMD GPUs: the fast Fourier transforms of double precision keep the values each
   thread loads ahead in registers. The compiler of ROCm copies a complex number of double
   precision by a copy of memory, which it does not keep in registers, so that these values

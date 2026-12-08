@@ -64,6 +64,12 @@
 
 ::: mdapy.analysis.WarrenCowleyResult
 
+## Sublattice order
+
+::: mdapy.analysis.SublatticeOrder
+
+::: mdapy.analysis.SublatticeOrderResult
+
 ## Voronoi analysis
 
 ::: mdapy.analysis.VoronoiAnalysis

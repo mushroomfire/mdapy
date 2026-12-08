@@ -73,6 +73,10 @@ public:
     void trsm(int m, int n, const double* r, int ldr, double* b, int ldb);
     void trsm(int m, int n, const float* r, int ldr, float* b, int ldb);
 
+    // Gives the memory of the partial results of split products back to the
+    // pool; the next split product takes it again.
+    void release();
+
     // y[i incy] = x[i incx], i < n.
     void copy(int n, const Complex* x, int incx, Complex* y, int incy);
     void copy(int n, const cuComplex* x, int incx, cuComplex* y, int incy);

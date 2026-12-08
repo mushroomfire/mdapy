@@ -1530,6 +1530,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                             check_cuda(cudaMemcpy(psi[row].data(), start.data(), n * bands * sizeof(Complex),
                                                   cudaMemcpyDeviceToDevice),
                                        "cudaMemcpy");
+                        if (single_phase) wk.davidson.release();  // as after start_atomic
                     }
                 }
                 const auto r = single_phase
@@ -1571,7 +1572,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     limits[b] = f > 1e-10 ? std::min(loose, tolerance / std::sqrt(std::min(f, 1.0))) : loose;
                     if (single_phase) limits[b] = std::max(limits[b], single_floor);
                 }
-                if (iteration == 1 && !restart && h.atomic_functions() > 0) start_atomic(s * nk + k);
+                if (iteration == 1 && !restart && h.atomic_functions() > 0) {
+                    start_atomic(s * nk + k);
+                    // the double-precision solver of the start not kept beside
+                    // the single-precision one (250 tungsten atoms: 29 GB)
+                    if (single_phase) davidson.release();
+                }
                 const auto r = single_phase
                                    ? (single_solver ? *single_solver
                                                     : *(single_solver = std::make_unique<DavidsonSingle>(input.kernels)))

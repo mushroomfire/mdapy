@@ -129,6 +129,31 @@ def test_the_forces_and_the_stress_fit_in_the_steps(kgrid):
 
 
 @pytest.mark.parametrize("threads", [1, 4])
+def test_the_steps_in_single_precision_hold_no_solver_in_double(threads):
+    # with precision "mixed" the first bands, of the pseudo-orbitals, come
+    # from the solver in double precision, whose bases are given back before
+    # the steps in single precision (those of 250 tungsten atoms, 29 GB beside
+    # the solver in single precision, ran an A100 of 80 GB out of memory in
+    # the first step): what the first step holds beyond its hold from random
+    # bands, the work arrays of the Hamiltonian in double precision, does not
+    # grow with the bands (with the bases it grew by 4.7 MiB of silicon from
+    # 64 to 128 bands on each host thread); on one host thread, and on
+    # several of the k-points
+    def beyond_random(bands):
+        runs = [
+            silicon_run(
+                bands=bands, precision="mixed", kpoint_threads=threads, atomic_start=a
+            )
+            for a in (True, False)
+        ]
+        assert all(r["single"][0] == 1 for r in runs)
+        atomic, random = (int(r["memory"]["in_use"][0]) for r in runs)
+        return atomic - random
+
+    assert beyond_random(128) - beyond_random(64) < threads * MIB // 4
+
+
+@pytest.mark.parametrize("threads", [1, 4])
 def test_a_failed_run_gives_back_all(threads):
     # its bands fail after the first bands of the atoms, on one host thread
     # or on several (which waited for ever before)

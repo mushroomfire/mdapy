@@ -220,6 +220,8 @@ void Davidson::release() {
         a->resize(0);
     for (DeviceArray<double>* a : {&overlap_diagonal_, &sums_, &energies_, &scale_, &diagonal_}) a->resize(0);
     index_.resize(0);
+    blas_.release();  // the partial results of split products, as large as the subspace or more
+    lapack_.release();
 }
 
 void Davidson::eigh(Complex* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }

@@ -70,6 +70,9 @@ public:
     int potrf(double* a, int n);
     int potrf(float* a, int n);
 
+    // Gives the memory of its work back to the pool, as Blas::release.
+    void release();
+
     // The largest matrix MDAPY's kernels take on the host. For measurements
     // and tests.
     int host_limit() const noexcept { return host_limit_; }

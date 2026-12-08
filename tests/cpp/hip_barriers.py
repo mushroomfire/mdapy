@@ -10,7 +10,10 @@ shared memory before another has written it. Called by hip_barriers.sh:
 
     python3 tests/cpp/hip_barriers.py file.s [...]
 
-Prints each such barrier and exits with 1 if there is one.
+Prints each such barrier and exits with 1 if there is one. Also each kernel
+of the fast Fourier transforms (files of src/dft/fft) that keeps values in
+scratch memory: the clang of ROCm copies a Cx<double> by memcpy, and an array
+of them stayed in scratch, each load of a thread waiting for the one before.
 """
 
 import re
@@ -101,8 +104,20 @@ def unguarded(body):
     return found
 
 
+def scratch(lines):
+    """(name, bytes) of the scratch memory of each kernel, from the metadata."""
+    name = None
+    for line in lines:
+        text = line.strip()
+        if text.startswith(".name:"):
+            name = text.split(":", 1)[1].strip()
+        elif text.startswith(".private_segment_fixed_size:") and name is not None:
+            yield name, int(text.split(":", 1)[1])
+            name = None
+
+
 def main(paths):
-    count = 0
+    count = spilled = 0
     for path in paths:
         with open(path) as f:
             lines = f.read().splitlines()
@@ -112,8 +127,14 @@ def main(paths):
             for label, (where, op) in unguarded(body):
                 count += 1
                 print(f"{path}: {name}: barrier in {label} after {op} in {where}")
+        if "dft_fft_" in path:
+            for name, size in scratch(lines):
+                if "mdapy" in name and size > 0:
+                    spilled += 1
+                    print(f"{path}: {name}: {size} bytes of scratch memory")
     print(f"{count} barriers of MDAPY without the wait in {len(paths)} files")
-    return 1 if count else 0
+    print(f"{spilled} kernels of the transforms with scratch memory")
+    return 1 if count or spilled else 0
 
 
 if __name__ == "__main__":

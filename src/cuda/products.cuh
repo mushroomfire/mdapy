@@ -3,13 +3,15 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// Products of matrices whose rows are the atoms, C = A B, A (rows, depth) and
-// B (depth, columns) row-major, in the precision Real: the layers of fitting
-// nets. Tiles of kProductRows rows by kProductColumns columns, kProductDepth
-// terms of the sums at a time in shared memory; each thread holds
-// kProductRows / 16 by kProductColumns / 16 sums of its tile, at a stride of
-// 16 rows and 16 columns, so that the threads of a group read neighboring
-// columns of B. Load maps each entry of A as it is read; Store(sum, i, c)
+// Products of matrices whose rows are the atoms, C = A B, in the precision
+// Real: the layers of fitting nets. A (rows, depth) is stored with the rows
+// fastest, entry (i, k) at k * rows + i, as the buffers of the atoms are; B
+// (depth, columns) row-major. Tiles of kProductRows rows by kProductColumns
+// columns, kProductDepth terms of the sums at a time in shared memory; each
+// thread holds kProductRows / 16 by kProductColumns / 16 sums of its tile, at
+// a stride of 16 rows and 16 columns, the threads of a group on neighboring
+// rows, so that their reads of A and their writes of C with the rows fastest
+// are contiguous. Load maps each entry of A as it is read; Store(sum, i, c)
 // writes the sum of row i, column c.
 
 #pragma once
@@ -28,10 +30,9 @@ __global__ void __launch_bounds__(kProductThreads)
     product_tiles(std::int64_t rows, int columns, int depth, const Real* a, const Real* b,
                   Load load, Store store) {
     constexpr int tm = kProductRows / 16, tn = kProductColumns / 16;
-    // (4 more: the writes of a group fall into distinct banks)
-    __shared__ Real as[kProductDepth][kProductRows + 4];
+    __shared__ Real as[kProductDepth][kProductRows];
     __shared__ Real bs[kProductDepth][kProductColumns];
-    const int tx = static_cast<int>(threadIdx.x % 16), ty = static_cast<int>(threadIdx.x / 16);
+    const int ty = static_cast<int>(threadIdx.x % 16), tx = static_cast<int>(threadIdx.x / 16);
     const std::int64_t row0 = static_cast<std::int64_t>(blockIdx.x) * kProductRows;
     const int column0 = static_cast<int>(blockIdx.y) * kProductColumns;
     Real sum[tm][tn];
@@ -43,9 +44,11 @@ __global__ void __launch_bounds__(kProductThreads)
     for (int k0 = 0; k0 < depth; k0 += kProductDepth) {
         for (int e = static_cast<int>(threadIdx.x); e < kProductRows * kProductDepth;
              e += kProductThreads) {
-            const int u = e / kProductDepth, k = e % kProductDepth;
+            const int u = e % kProductRows, k = e / kProductRows;
             const std::int64_t i = row0 + u;
-            as[k][u] = i < rows && k0 + k < depth ? load(a[i * depth + k0 + k]) : Real(0);
+            as[k][u] = i < rows && k0 + k < depth
+                           ? load(a[static_cast<std::int64_t>(k0 + k) * rows + i])
+                           : Real(0);
         }
         for (int e = static_cast<int>(threadIdx.x); e < kProductDepth * kProductColumns;
              e += kProductThreads) {

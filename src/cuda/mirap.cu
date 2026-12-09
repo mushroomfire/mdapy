@@ -4,20 +4,29 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // MIRAP on the device: the passes of calculators/mirap.cpp, in the precision
-// Real, the energies, forces and virials summed in double. The descriptors
-// and message layers are kernels of one thread per atom, each atom with its
-// buffers in rows of its own, laid out as on the processor; the fitting net
-// is a product over all atoms for each layer (cuda/products.cuh), its sums
-// (n, width) per layer. The derivatives of the energy by the vectors
-// of the pairs, 3 planes of (most, n) by the slots of the neighbor list, are
-// written by the atom of each slot alone, and each atom gathers its force and
-// virial from its slots and their reverses.
+// Real, the energies, forces and virials summed in double. The buffers of the
+// atoms are laid out with the atoms fastest, entry k of atom i at k * n + i,
+// so that the threads of neighboring atoms read and write neighboring places:
+//   pack: the pairs of each atom within the largest cutoff of their species,
+//     the angular ones first, their vectors the difference of the positions
+//     in double rounded to Real, and the place of each reverse pair;
+//   descriptor: each atom the sums of its local descriptor, held in registers
+//     (unrolled to bounds of the degree and of the radial functions);
+//   readout: each atom its features, the input of the fitting net, and back
+//     from dE / d input the derivatives of the energy by its sums;
+//   fitting net: a product over all atoms for each layer
+//     (cuda/products.cuh);
+//   forces: the derivatives of the energy by the vector of each pair, written
+//     by the atom of the pair alone, from which each atom gathers its force
+//     and virial from its pairs and their reverses.
+// The message layers run a thread per atom over the same pairs.
 
 #include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -38,6 +47,46 @@ using calculators::MirapProgram;
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kMaxHarmonics = (kMirapMaxL + 1) * (kMirapMaxL + 1);
+// The radial functions of the local descriptor on the device, at most.
+constexpr int kMaxBasis = 16;
+// The species of neighbors whose radial sums a pass of the descriptor holds.
+constexpr int kTypeBlock = 4;
+
+// sqrt((2 - delta_m0) (l - m)! / (l + m)!) of the harmonics, at l (l + 1) / 2
+// + m, l <= 6.
+__constant__ double kNormsDouble[28] = {
+    1.0, 1.0, 1.0, 1.0,
+    0.5773502691896257, 0.28867513459481287, 1.0, 0.408248290463863,
+    0.12909944487358055, 0.05270462766947299, 1.0, 0.31622776601683794,
+    0.07453559924999299, 0.019920476822239894, 0.0070429521227376385, 1.0,
+    0.2581988897471611, 0.048795003647426664, 0.009960238411119947, 0.002347650707579213,
+    0.0007423923386456233, 1.0, 0.21821789023599236, 0.03450327796711771,
+    0.005750546327852952, 0.00104990131391452, 0.00022383971222927231, 6.461695905544936e-05};
+__constant__ float kNormsSingle[28] = {
+    1.0f, 1.0f, 1.0f, 1.0f,
+    0.5773502588272095f, 0.28867512941360474f, 1.0f, 0.40824830532073975f,
+    0.12909944355487823f, 0.05270462855696678f, 1.0f, 0.3162277638912201f,
+    0.07453560084104538f, 0.019920477643609047f, 0.007042952347546816f, 1.0f,
+    0.25819888710975647f, 0.048795003443956375f, 0.009960238821804523f, 0.0023476507049053907f,
+    0.0007423923234455287f, 1.0f, 0.2182178944349289f, 0.0345032773911953f,
+    0.005750546231865883f, 0.001049901358783245f, 0.0002238397137261927f, 6.46169573883526e-05f};
+static_assert(kMirapMaxL <= 6, "the norms of the harmonics go to l = 6");
+
+template <class Real>
+__device__ inline Real harmonic_norm(int k) {
+    if constexpr (std::is_same_v<Real, float>) {
+        return kNormsSingle[k];
+    } else {
+        return kNormsDouble[k];
+    }
+}
+
+// (2m - 1)!!
+__host__ __device__ constexpr int double_factorial(int m) {
+    int f = 1;
+    for (int k = 1; k < 2 * m; k += 2) f *= k;
+    return f;
+}
 
 // A readout on the device, as MirapProgram.
 template <class Real>
@@ -71,38 +120,66 @@ struct Tables {
     int types, basis, net_inputs, layers;
     int neurons[kMirapMaxLayers];
     const Real *rc_radial, *rc_angular, *coef_radial, *coef_angular, *q_mean, *q_inv_std;
+    const Real* rc_pair;  // the largest cutoff of each pair, the message layers' with
     const Real* weights[kMirapMaxLayers];    // (inputs, width) of each layer
     const Real* weights_t[kMirapMaxLayers];  // (width, inputs)
     const Real* biases[kMirapMaxLayers];
     const Real *w_out, *e_ref, *linear, *zbl, *takeover;
 };
 
-// The places of the work space of a thread in its row.
+// The places of the work rows of an atom.
 struct Layout {
-    int f, df, amp, damp, y, dy, a0, a0b, x, xb, z, zb, inter, ib, out, gb, g, hbar;
+    int f, df, amp, damp, y, dy, a0, a0b, x, xb, z, zb, inter, ib, out, g, hbar;
     int stride;
 };
 
-// The atoms, their list and the buffers of a computation.
+// The row of an atom in a buffer of (rows, n), the atoms fastest: entry k at
+// k * n.
+template <class Real>
+struct Column {
+    Real* p;
+    std::int64_t n;
+    __device__ Real& operator[](int k) const { return p[k * n]; }
+    __device__ Column operator+(int k) const { return {p + k * n, n}; }
+};
+
+template <class Real>
+__device__ inline Column<Real> column(Real* base, std::int64_t n, std::int64_t i) {
+    return {base + i, n};
+}
+
+// The atoms, their pairs and the buffers of a computation.
 template <class Real>
 struct Run {
-    std::int64_t n, plane;
-    const Real4<Real>* x;     // the local positions; w: the species
-    const double4a* xd;       // the local positions in double
-    Images<double> images;    // the steps of the cells
-    const std::int32_t* indices;
-    const std::int32_t* counts;
-    Real* work;       // (n, layout.stride)
-    Real* raw;        // (n, local_raw): the sums of the local descriptor
-    int local_raw;
-    Real* input;      // (n, net_inputs): the input of the fitting net
-    Real* input_bar;  // (n, net_inputs): dE / d input
-    Real* t;          // 3 planes of (most, n): dE / d (vector of the pair)
+    std::int64_t n, plane;          // plane: (most, n), a plane of the pairs
+    const std::int32_t* species;    // of the atoms
+    Real4<Real>* pairs;   // (most, n): the vector to the neighbor; w: its species
+    std::int32_t* js;     // (most, n): the neighbor
+    std::int32_t* rev;    // (most, n): the place of the reverse pair among the neighbor's, or -1
+    std::int32_t* na;     // the angular pairs, the first of each atom's
+    std::int32_t* nr;     // all the pairs
+    Real* raw;            // (local_raw, n): the sums of the local descriptor
+    Real* abar;           // (local_raw, n): dE / d (sums)
+    Real* input;          // (net_inputs, n): the input of the fitting net
+    Real* input_bar;      // (net_inputs, n): dE / d input
+    Real* t;              // 3 planes: dE / d (vector of each pair)
+    Real* work;           // (layout.stride, n)
     Layout layout;
 };
 
-// The buffers of a message layer: (n, n1), (n, features), and the raw
-// moments with sum chi^2 and their derivatives, (n, raw + 1).
+// The neighbor list as the pairs are packed from it.
+struct Lists {
+    const double4a* x;      // the local positions in double; w: the species
+    Images<double> images;  // the steps of the cells
+    const std::int32_t* indices;
+    const std::int32_t* counts;
+    std::int32_t* where;    // (most, n): the place of each pair of the list among the packed, or -1
+};
+
+// The buffers of a message layer: (n1, n) and the raw moments with sum
+// chi^2, (raw + 1, n), the atoms fastest; the features h and dE / d (raw
+// moments, sum chi^2) by atom, (n, features) and (n, raw + 1), which the
+// neighbors read.
 template <class Real>
 struct Layer {
     Real *z1, *h, *raw, *bar;
@@ -134,8 +211,8 @@ __device__ inline void envelope(Real r, Real rc, Real& chi, Real& slope) {
     slope = -Real(0.5 * kPi) * sin(a) / rc;
 }
 
-template <class Real>
-__device__ inline void chebyshev(Real r, Real rc, int count, Real* f, Real* df) {
+template <class Real, class V>
+__device__ inline void chebyshev(Real r, Real rc, int count, V f, V df) {
     const Real t = r / rc - Real(1);
     const Real y = Real(2) * t * t - Real(1);
     const Real dy = Real(4) * t / rc;
@@ -158,6 +235,36 @@ __device__ inline void chebyshev(Real r, Real rc, int count, Real* f, Real* df) 
     }
 }
 
+// chebyshev() unrolled to K functions, those past the model's unused; the
+// slopes with D.
+template <int K, bool D, class Real>
+__device__ __forceinline__ void chebyshev_t(Real r, Real rc, Real* f, Real* df) {
+    static_assert(K >= 2, "two functions at least");
+    const Real t = r / rc - Real(1);
+    const Real y = Real(2) * t * t - Real(1);
+    const Real dy = Real(4) * t / rc;
+    Real previous = 1, current = y, d_previous = 0, d_current = 1;
+    f[0] = 1;
+    f[1] = Real(0.5) * (y + Real(1));
+    if constexpr (D) {
+        df[0] = 0;
+        df[1] = Real(0.5) * dy;
+    }
+#pragma unroll
+    for (int k = 2; k < K; ++k) {
+        const Real next = Real(2) * y * current - previous;
+        f[k] = Real(0.5) * (next + Real(1));
+        if constexpr (D) {
+            const Real d_next = Real(2) * current + Real(2) * y * d_current - d_previous;
+            df[k] = Real(0.5) * d_next * dy;
+            d_previous = d_current;
+            d_current = d_next;
+        }
+        previous = current;
+        current = next;
+    }
+}
+
 // The distance the radial functions of a pair see under the ZBL takeover.
 template <class Real>
 __device__ inline Real effective(const Real* takeover, int pair, Real r, Real& dq) {
@@ -176,9 +283,10 @@ __device__ inline Real effective(const Real* takeover, int pair, Real r, Real& d
 }
 
 // Schmidt-normalized real harmonics as calculators/mirap.cpp orders them;
-// dy may be null.
-template <class Real>
-__device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, Real* y, Real* dy) {
+// dy with derivatives.
+template <class Real, class V>
+__device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, V y, V dy,
+                                 bool derivatives) {
     Real cm[kMirapMaxL + 1], sm[kMirapMaxL + 1], cx[kMirapMaxL + 1], cy[kMirapMaxL + 1];
     Real sx[kMirapMaxL + 1], sy[kMirapMaxL + 1];
     cm[0] = 1;
@@ -192,9 +300,7 @@ __device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, Real* y, 
         sy[m + 1] = ux * sy[m] + cm[m] + uy * cy[m];
     }
     for (int m = 0; m <= l_max; ++m) {
-        double factorial = 1.0;
-        for (int k = 1; k < 2 * m; k += 2) factorial *= k;
-        Real q1 = static_cast<Real>(factorial), dq1 = 0, q2 = 0, dq2 = 0;
+        Real q1 = static_cast<Real>(double_factorial(m)), dq1 = 0, q2 = 0, dq2 = 0;
         for (int l = m; l <= l_max; ++l) {
             Real q, dq;
             if (l == m) {
@@ -213,12 +319,10 @@ __device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, Real* y, 
                 q1 = q;
                 dq1 = dq;
             }
-            double ratio = 1.0;
-            for (int k = l - m + 1; k <= l + m; ++k) ratio /= k;
-            const Real norm = static_cast<Real>(sqrt((m == 0 ? 1.0 : 2.0) * ratio));
+            const Real norm = harmonic_norm<Real>(l * (l + 1) / 2 + m);
             const int c = l * l + l + m;
             y[c] = norm * q * cm[m];
-            if (dy != nullptr) {
+            if (derivatives) {
                 dy[3 * c] = norm * q * cx[m];
                 dy[3 * c + 1] = norm * q * cy[m];
                 dy[3 * c + 2] = norm * dq * cm[m];
@@ -226,7 +330,7 @@ __device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, Real* y, 
             if (m > 0) {
                 const int s = l * l + l - m;
                 y[s] = norm * q * sm[m];
-                if (dy != nullptr) {
+                if (derivatives) {
                     dy[3 * s] = norm * q * sx[m];
                     dy[3 * s + 1] = norm * q * sy[m];
                     dy[3 * s + 2] = norm * dq * sm[m];
@@ -236,13 +340,77 @@ __device__ inline void harmonics(int l_max, Real ux, Real uy, Real uz, Real* y, 
     }
 }
 
-template <class Real>
-__device__ inline void mix_forward(const Program<Real>& p, const Real* x, Real* z, Real* inter) {
+// harmonics() unrolled to degree L, each harmonic passed to emit(index, y,
+// dy/dux, dy/duy, dy/duz), the index a constant (the derivatives with D).
+template <int L, bool D, class Real, class Emit>
+__device__ __forceinline__ void harmonics_t(Real ux, Real uy, Real uz, Emit&& emit) {
+    Real cm[L + 1], sm[L + 1];
+    [[maybe_unused]] Real cx[L + 1], cy[L + 1], sx[L + 1], sy[L + 1];
+    cm[0] = 1;
+    sm[0] = 0;
+    if constexpr (D) cx[0] = cy[0] = sx[0] = sy[0] = 0;
+#pragma unroll
+    for (int m = 0; m < L; ++m) {
+        cm[m + 1] = ux * cm[m] - uy * sm[m];
+        sm[m + 1] = ux * sm[m] + uy * cm[m];
+        if constexpr (D) {
+            cx[m + 1] = cm[m] + ux * cx[m] - uy * sx[m];
+            cy[m + 1] = ux * cy[m] - sm[m] - uy * sy[m];
+            sx[m + 1] = sm[m] + ux * sx[m] + uy * cx[m];
+            sy[m + 1] = ux * sy[m] + cm[m] + uy * cy[m];
+        }
+    }
+#pragma unroll
+    for (int m = 0; m <= L; ++m) {
+        Real q1 = static_cast<Real>(double_factorial(m)), q2 = 0;
+        [[maybe_unused]] Real dq1 = 0, dq2 = 0;
+#pragma unroll
+        for (int l = m; l <= L; ++l) {
+            Real q;
+            [[maybe_unused]] Real dq = 0;
+            if (l == m) {
+                q = q1;
+                if constexpr (D) dq = dq1;
+            } else if (l == m + 1) {
+                q = Real(2 * m + 1) * uz * q1;
+                if constexpr (D) dq = Real(2 * m + 1) * (q1 + uz * dq1);
+            } else {
+                q = (Real(2 * l - 1) * uz * q1 - Real(l + m - 1) * q2) / Real(l - m);
+                if constexpr (D) {
+                    dq = (Real(2 * l - 1) * (q1 + uz * dq1) - Real(l + m - 1) * dq2) / Real(l - m);
+                }
+            }
+            if (l > m) {
+                q2 = q1;
+                q1 = q;
+                if constexpr (D) {
+                    dq2 = dq1;
+                    dq1 = dq;
+                }
+            }
+            const Real norm = harmonic_norm<Real>(l * (l + 1) / 2 + m);
+            if constexpr (D) {
+                emit(l * l + l + m, norm * q * cm[m], norm * q * cx[m], norm * q * cy[m],
+                     norm * dq * cm[m]);
+                if (m > 0) {
+                    emit(l * l + l - m, norm * q * sm[m], norm * q * sx[m], norm * q * sy[m],
+                         norm * dq * sm[m]);
+                }
+            } else {
+                emit(l * l + l + m, norm * q * cm[m], Real(0), Real(0), Real(0));
+                if (m > 0) emit(l * l + l - m, norm * q * sm[m], Real(0), Real(0), Real(0));
+            }
+        }
+    }
+}
+
+template <class Real, class V>
+__device__ inline void mix_forward(const Program<Real>& p, V x, V z, V inter) {
     for (int l = 1; l <= p.l_max; ++l) {
         const int w = p.widths[l], xo = p.angular_offset[l], zo = p.mixed_offset[l];
         const Real* mix = p.mix + p.mix_start[l];
         for (int m = 0; m < 2 * l + 1; ++m) {
-            const Real* xm = x + xo + m * w;
+            const V xm = x + (xo + m * w);
             for (int c2 = 0; c2 < w; ++c2) {
                 Real s = xm[c2];
                 for (int c = 0; c < w; ++c) s += xm[c] * mix[c * w + c2];
@@ -267,9 +435,8 @@ __device__ inline void mix_forward(const Program<Real>& p, const Real* x, Real* 
     }
 }
 
-template <class Real>
-__device__ inline void features_forward(const Program<Real>& p, const Real* a0, const Real* z,
-                                        const Real* inter, Real* out) {
+template <class Real, class V>
+__device__ inline void features_forward(const Program<Real>& p, V a0, V z, V inter, V out) {
     for (int f = 0; f < p.dim; ++f) out[f] = 0;
     for (int f = 0; f < p.scalars; ++f) out[f] = a0[f];
     for (int t = 0; t < p.quads; ++t) {
@@ -284,9 +451,9 @@ __device__ inline void features_forward(const Program<Real>& p, const Real* a0, 
     }
 }
 
-template <class Real>
-__device__ inline void features_backward(const Program<Real>& p, const Real* z, const Real* inter,
-                                         const Real* ob, Real* zb, Real* ib, Real* xb) {
+template <class Real, class V>
+__device__ inline void features_backward(const Program<Real>& p, V z, V inter, V ob, V zb, V ib,
+                                         V xb) {
     for (int k = 0; k < p.z_size; ++k) zb[k] = 0;
     for (int k = 0; k < p.inter_size; ++k) ib[k] = 0;
     for (int t = 0; t < p.quads; ++t) {
@@ -332,7 +499,7 @@ __device__ inline void features_backward(const Program<Real>& p, const Real* z, 
             }
         }
         for (int m = 0; m < 2 * l + 1; ++m) {
-            const Real* zm = zb + zo + m * w;
+            const V zm = zb + (zo + m * w);
             for (int c = 0; c < w; ++c) {
                 Real s = zm[c];
                 for (int c2 = 0; c2 < w; ++c2) s += mix[c * w + c2] * zm[c2];
@@ -342,142 +509,276 @@ __device__ inline void features_backward(const Program<Real>& p, const Real* z, 
     }
 }
 
-// The vector from atom i to the neighbor of a slot, its length, the
-// neighbor's place and species.
+// A packed pair of atom i: the vector to its neighbor, its length, the
+// neighbor's place and species, and the place of the pair.
 template <class Real>
 struct Pair {
     Real v[3];
     Real r;
-    std::int64_t j;
+    std::int64_t j, at;
     int species;
 };
 
+template <class Real>
+__device__ inline Pair<Real> pair_at(const Run<Real>& r, std::int64_t i, int q) {
+    Pair<Real> p;
+    p.at = static_cast<std::int64_t>(q) * r.n + i;
+    const Real4<Real> e = r.pairs[p.at];
+    p.v[0] = e.x;
+    p.v[1] = e.y;
+    p.v[2] = e.z;
+    p.species = static_cast<int>(e.w);
+    p.j = r.js[p.at];
+    p.r = sqrt(p.v[0] * p.v[0] + p.v[1] * p.v[1] + p.v[2] * p.v[2]);
+    return p;
+}
+
+// The pairs of each atom within the largest cutoff of their species, the
+// angular ones first, each in the order of the list; their derivatives zero.
 // The vector is the difference of the positions in double, with the step of
 // the cells in double, then rounded to Real: a vector of float positions and
 // steps carries their rounding, about 1e-6 A at cells of 7 A, ten times that
 // of the vector itself.
 template <class Real>
-__device__ inline Pair<Real> pair_of(const Run<Real>& r, std::int64_t i, std::int32_t entry,
-                                     const double* steps) {
-    Pair<Real> p;
-    const auto packed = static_cast<std::uint32_t>(entry);
-    p.j = packed & kIndexMask;
-    const double4a xj = r.xd[p.j], xi = r.xd[i];
-    double v[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
-    add_step(steps, packed >> kIndexBits, v[0], v[1], v[2]);
-    for (int a = 0; a < 3; ++a) p.v[a] = static_cast<Real>(v[a]);
-    p.species = static_cast<int>(r.x[p.j].w);
-    p.r = sqrt(p.v[0] * p.v[0] + p.v[1] * p.v[1] + p.v[2] * p.v[2]);
-    return p;
+__global__ void mirap_pack(Run<Real> r, Tables<Real> m, Lists list) {
+    __shared__ double steps[81];
+    fill_steps(list.images, steps);
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
+    const double4a xi = list.x[i];
+    const int ti = static_cast<int>(xi.w), count = list.counts[i];
+    int packed = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        for (int k = 0; k < count; ++k) {
+            const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
+            const auto entry = static_cast<std::uint32_t>(list.indices[slot]);
+            const std::int32_t j = static_cast<std::int32_t>(entry & kIndexMask);
+            const double4a xj = list.x[j];
+            double v[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
+            add_step(steps, entry >> kIndexBits, v[0], v[1], v[2]);
+            Real4<Real> e;
+            e.x = static_cast<Real>(v[0]);
+            e.y = static_cast<Real>(v[1]);
+            e.z = static_cast<Real>(v[2]);
+            e.w = static_cast<Real>(xj.w);
+            const int pair = ti * m.types + static_cast<int>(xj.w);
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+            const bool angular = length < m.rc_angular[pair];
+            if (pass == 0) {
+                list.where[slot] = -1;
+                if (!angular) continue;
+            } else if (angular || !(length < m.rc_pair[pair])) {
+                continue;
+            }
+            const std::int64_t at = static_cast<std::int64_t>(packed) * n + i;
+            r.pairs[at] = e;
+            r.js[at] = j;
+            for (int a = 0; a < 3; ++a) r.t[a * r.plane + at] = 0;
+            list.where[slot] = packed++;
+        }
+        if (pass == 0) r.na[i] = packed;
+    }
+    r.nr[i] = packed;
 }
 
-// The normalized moments of atom i from its sums: a0, x, s0 and sa; z and
-// inter.
+// The place of the reverse of each packed pair among the neighbor's, -1 when
+// the neighbor holds not the pair.
 template <class Real>
-__device__ inline void local_state(const Run<Real>& r, const Tables<Real>& m, std::int64_t i,
-                                   Real* w, Real& s0, Real& sa) {
+__global__ void mirap_reverse(Run<Real> r, Lists list, const std::int32_t* reverse) {
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
+    for (int k = 0; k < list.counts[i]; ++k) {
+        const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
+        const std::int32_t q = list.where[slot];
+        if (q < 0) continue;
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        r.rev[at] = list.where[static_cast<std::int64_t>(reverse[slot]) * n + r.js[at]];
+    }
+}
+
+// The channels of the angular sums a pass of the descriptor holds.
+template <class Real, int L>
+constexpr int channel_block() {
+    return (L <= 4 ? 4 : 2) / (sizeof(Real) == 8 ? 2 : 1);
+}
+
+// The sums of the local descriptor of each atom, its column of raw: the
+// angular moments, sum chi^2 of the radial and of the angular pairs, the
+// radial sums of each species. Unrolled to degree L and K radial functions.
+template <class Real, int L, int K>
+__global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<Real> m) {
+    constexpr int kY = (L + 1) * (L + 1), kC = channel_block<Real, L>();
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
     const Program<Real>& p = m.p;
-    const int ti = static_cast<int>(r.x[i].w), types = m.types, kr = m.basis, w0 = p.widths[0];
-    const Real* raw = r.raw + i * r.local_raw;
-    const Real* sums = raw + p.angular_size + 2;
-    Real *a0 = w + r.layout.a0, *x = w + r.layout.x;
-    for (int c = 0; c < w0; ++c) a0[c] = 0;
-    for (int b = 0; b < types; ++b) {
-        const Real* coef = m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0;
-        for (int k = 0; k < kr; ++k) {
-            const Real g = sums[b * kr + k];
-            if (g == Real(0)) continue;
-            for (int c = 0; c < w0; ++c) a0[c] += g * coef[k * w0 + c];
+    const int ti = r.species[i], types = m.types, kr = m.basis, size = p.angular_size;
+    const int na = r.na[i], nr = r.nr[i];
+    const Column<Real> raw = column(r.raw, n, i);
+    Real d0 = 0;
+    for (int b0 = 0; b0 < types; b0 += kTypeBlock) {
+        Real g[kTypeBlock][K];
+#pragma unroll
+        for (int b = 0; b < kTypeBlock; ++b) {
+#pragma unroll
+            for (int k = 0; k < K; ++k) g[b][k] = 0;
+        }
+        for (int q = 0; q < nr; ++q) {
+            const Real4<Real> e = r.pairs[q * n + i];
+            const int tj = static_cast<int>(e.w), tb = tj - b0;
+            if (tb < 0 || tb >= kTypeBlock) continue;
+            const int pair = ti * types + tj;
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z), rc = m.rc_radial[pair];
+            if (!(length < rc)) continue;
+            Real dq, chi, slope, f[K];
+            const Real re = effective(m.takeover, pair, length, dq);
+            envelope(re, rc, chi, slope);
+            chebyshev_t<K, false>(re, rc, f, f);
+#pragma unroll
+            for (int b = 0; b < kTypeBlock; ++b) {
+                if (tb != b) continue;
+#pragma unroll
+                for (int k = 0; k < K; ++k) g[b][k] += chi * f[k];
+            }
+            d0 += chi * chi;
+        }
+#pragma unroll
+        for (int b = 0; b < kTypeBlock; ++b) {
+#pragma unroll
+            for (int k = 0; k < K; ++k) {
+                if (b0 + b < types && k < kr) raw[size + 2 + (b0 + b) * kr + k] = g[b][k];
+            }
         }
     }
-    s0 = sqrt(raw[p.angular_size] + Real(0.25));
-    sa = sqrt(raw[p.angular_size + 1] + Real(0.25));
-    for (int c = 0; c < w0; ++c) a0[c] /= s0;
-    for (int k = 0; k < p.angular_size; ++k) x[k] = raw[k] / sa;
-    mix_forward(p, x, w + r.layout.z, w + r.layout.inter);
+    raw[size] = d0;
+    const int wa = p.widths[1], l_max = p.l_max;
+    Real da = 0;
+    if (wa == 0) {
+        for (int q = 0; q < na; ++q) {
+            const Real4<Real> e = r.pairs[q * n + i];
+            const int pair = ti * types + static_cast<int>(e.w);
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+            Real dq, chi, slope;
+            envelope(effective(m.takeover, pair, length, dq), m.rc_angular[pair], chi, slope);
+            da += chi * chi;
+        }
+    }
+    for (int cb = 0; cb < wa; cb += kC) {
+        Real acc[kC][kY];
+#pragma unroll
+        for (int c = 0; c < kC; ++c) {
+#pragma unroll
+            for (int y = 0; y < kY; ++y) acc[c][y] = 0;
+        }
+        for (int q = 0; q < na; ++q) {
+            const Real4<Real> e = r.pairs[q * n + i];
+            const int pair = ti * types + static_cast<int>(e.w);
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z), rc = m.rc_angular[pair];
+            Real dq, chi, slope, f[K];
+            const Real re = effective(m.takeover, pair, length, dq);
+            envelope(re, rc, chi, slope);
+            chebyshev_t<K, false>(re, rc, f, f);
+            const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa + cb;
+            Real amp[kC];
+#pragma unroll
+            for (int c = 0; c < kC; ++c) {
+                Real s = 0;
+                if (cb + c < wa) {
+#pragma unroll
+                    for (int k = 0; k < K; ++k) {
+                        if (k < kr) s += f[k] * coef[k * wa + c];
+                    }
+                }
+                amp[c] = chi * s;
+            }
+            harmonics_t<L, false>(e.x / length, e.y / length, e.z / length,
+                                  [&](int y, Real value, Real, Real, Real) {
+                                      if (y == 0) return;
+#pragma unroll
+                                      for (int c = 0; c < kC; ++c) acc[c][y] += value * amp[c];
+                                  });
+            if (cb == 0) da += chi * chi;
+        }
+#pragma unroll
+        for (int l = 1; l <= L; ++l) {
+            if (l > l_max) continue;
+            const int wl = p.widths[l], xo = p.angular_offset[l];
+#pragma unroll
+            for (int mm = 0; mm < 2 * l + 1; ++mm) {
+#pragma unroll
+                for (int c = 0; c < kC; ++c) {
+                    if (cb + c < wl) raw[xo + mm * wl + cb + c] = acc[c][l * l + mm];
+                }
+            }
+        }
+    }
+    raw[size + 1] = da;
 }
 
-// The sums of the local descriptor of each atom and its scaled descriptor,
-// the first dim columns of its input.
+// The normalized moments of an atom from its sums: a0, x, s0 and sa; z and
+// inter.
 template <class Real>
-__global__ void mirap_local_forward(Run<Real> r, Tables<Real> m) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
+__device__ inline void local_state(const Tables<Real>& m, int ti, Column<Real> raw,
+                                   Column<Real> w, const Layout& L, Real& s0, Real& sa) {
+    const Program<Real>& p = m.p;
+    const int types = m.types, kr = m.basis, w0 = p.widths[0], size = p.angular_size;
+    const Column<Real> sums = raw + (size + 2), a0 = w + L.a0, x = w + L.x;
+    s0 = sqrt(raw[size] + Real(0.25));
+    sa = sqrt(raw[size + 1] + Real(0.25));
+    for (int c = 0; c < w0; ++c) {
+        Real s = 0;
+        for (int b = 0; b < types; ++b) {
+            const Real* coef =
+                m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0 + c;
+            for (int k = 0; k < kr; ++k) {
+                const Real g = sums[b * kr + k];
+                if (g != Real(0)) s += g * coef[k * w0];
+            }
+        }
+        a0[c] = s / s0;
+    }
+    for (int k = 0; k < size; ++k) x[k] = raw[k] / sa;
+    mix_forward(p, x, w + L.z, w + L.inter);
+}
+
+// The scaled local descriptor of each atom, the first dim columns of its
+// input.
+template <class Real>
+__global__ void mirap_readout(Run<Real> r, Tables<Real> m) {
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
     const Program<Real>& p = m.p;
     const Layout& L = r.layout;
-    Real* w = r.work + i * L.stride;
-    Real *f = w + L.f, *df = w + L.df, *amp = w + L.amp, *y = w + L.y;
-    const Real4<Real> xi = r.x[i];
-    const int ti = static_cast<int>(xi.w), types = m.types, kr = m.basis, wa = p.widths[1];
-    Real* raw = r.raw + i * r.local_raw;
-    for (int k = 0; k < r.local_raw; ++k) raw[k] = 0;
-    Real* sums = raw + p.angular_size + 2;
-    Real d0 = 0, da = 0;
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const Pair<Real> q = pair_of(r, i, r.indices[k * r.n + i], steps);
-        const int tj = q.species, pair = ti * types + tj;
-        const Real rcr = m.rc_radial[pair], rca = m.rc_angular[pair];
-        if (q.r >= rcr && q.r >= rca) continue;
-        Real dq, chi, slope;
-        const Real re = effective(m.takeover, pair, q.r, dq);
-        if (q.r < rcr) {
-            envelope(re, rcr, chi, slope);
-            chebyshev(re, rcr, kr, f, df);
-            for (int b = 0; b < kr; ++b) sums[tj * kr + b] += chi * f[b];
-            d0 += chi * chi;
-        }
-        if (q.r < rca) {
-            envelope(re, rca, chi, slope);
-            chebyshev(re, rca, kr, f, df);
-            const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa;
-            for (int c = 0; c < wa; ++c) {
-                Real s = 0;
-                for (int b = 0; b < kr; ++b) s += f[b] * coef[b * wa + c];
-                amp[c] = chi * s;
-            }
-            harmonics<Real>(p.l_max, q.v[0] / q.r, q.v[1] / q.r, q.v[2] / q.r, y, nullptr);
-            for (int l = 1; l <= p.l_max; ++l) {
-                const int wl = p.widths[l], xo = p.angular_offset[l];
-                for (int mm = 0; mm < 2 * l + 1; ++mm) {
-                    const Real yv = y[l * l + mm];
-                    for (int c = 0; c < wl; ++c) raw[xo + mm * wl + c] += yv * amp[c];
-                }
-            }
-            da += chi * chi;
-        }
-    }
-    raw[p.angular_size] = d0;
-    raw[p.angular_size + 1] = da;
+    const Column<Real> w = column(r.work, r.n, i), input = column(r.input, r.n, i);
     Real s0, sa;
-    local_state(r, m, i, w, s0, sa);
-    Real* out = w + L.out;
-    features_forward(p, w + L.a0, w + L.z, w + L.inter, out);
+    local_state(m, r.species[i], column(r.raw, r.n, i), w, L, s0, sa);
+    features_forward(p, w + L.a0, w + L.z, w + L.inter, input);
     if (p.f_s0 >= 0) {
-        out[p.f_s0] = s0;
-        out[p.f_sa] = sa;
+        input[p.f_s0] = s0;
+        input[p.f_sa] = sa;
     }
-    Real* input = r.input + i * m.net_inputs;
-    for (int k = 0; k < p.dim; ++k) input[k] = (out[k] - m.q_mean[k]) * m.q_inv_std[k];
+    for (int k = 0; k < p.dim; ++k) input[k] = (input[k] - m.q_mean[k]) * m.q_inv_std[k];
 }
 
-// From bar = dE / d (scaled descriptor) of atom i, the derivatives of its
-// pairs added to t.
+// From bar = dE / d (scaled descriptor), its first dim columns, the
+// derivatives of the energy by the sums of each atom into abar.
 template <class Real>
-__device__ inline void local_backward(const Run<Real>& r, const Tables<Real>& m, std::int64_t i,
-                                      const Real* bar, const double* steps) {
+__global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of) {
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
     const Program<Real>& p = m.p;
     const Layout& L = r.layout;
-    Real* w = r.work + i * L.stride;
-    const Real4<Real> xi = r.x[i];
-    const int ti = static_cast<int>(xi.w), types = m.types, kr = m.basis, w0 = p.widths[0];
-    const int wa = p.widths[1];
+    const int ti = r.species[i], types = m.types, kr = m.basis, w0 = p.widths[0];
+    const int size = p.angular_size;
+    const Column<Real> w = column(r.work, n, i), abar = column(r.abar, n, i);
+    const Column<Real> bar = column(bar_of, n, i);
     Real s0, sa;
-    local_state(r, m, i, w, s0, sa);
-    Real *out = w + L.out, *a0 = w + L.a0, *a0b = w + L.a0b, *x = w + L.x, *xb = w + L.xb;
-    Real *gb = w + L.gb, *f = w + L.f, *df = w + L.df, *amp = w + L.amp, *damp = w + L.damp;
-    Real *y = w + L.y, *dy = w + L.dy;
+    local_state(m, ti, column(r.raw, n, i), w, L, s0, sa);
+    const Column<Real> out = w + L.out, a0 = w + L.a0, a0b = w + L.a0b, x = w + L.x;
+    const Column<Real> xb = w + L.xb;
     for (int k = 0; k < p.dim; ++k) out[k] = bar[k] * m.q_inv_std[k];
     features_backward(p, w + L.z, w + L.inter, out, w + L.zb, w + L.ib, xb);
     for (int c = 0; c < w0; ++c) a0b[c] = c < p.scalars ? out[c] : Real(0);
@@ -485,81 +786,103 @@ __device__ inline void local_backward(const Run<Real>& r, const Tables<Real>& m,
     Real sab = p.f_sa >= 0 ? out[p.f_sa] : Real(0);
     Real t0 = 0, ta = 0;
     for (int c = 0; c < w0; ++c) t0 += a0b[c] * a0[c];
-    for (int k = 0; k < p.angular_size; ++k) ta += xb[k] * x[k];
+    for (int k = 0; k < size; ++k) ta += xb[k] * x[k];
     s0b -= t0 / s0;
     sab -= ta / sa;
     for (int c = 0; c < w0; ++c) a0b[c] /= s0;
-    for (int k = 0; k < p.angular_size; ++k) xb[k] /= sa;
-    const Real d0b = Real(0.5) * s0b / s0, dab = Real(0.5) * sab / sa;
+    for (int k = 0; k < size; ++k) abar[k] = xb[k] / sa;
+    abar[size] = Real(0.5) * s0b / s0;
+    abar[size + 1] = Real(0.5) * sab / sa;
     for (int b = 0; b < types; ++b) {
         const Real* coef = m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0;
         for (int k = 0; k < kr; ++k) {
             Real s = 0;
             for (int c = 0; c < w0; ++c) s += a0b[c] * coef[k * w0 + c];
-            gb[b * kr + k] = s;
+            abar[size + 2 + b * kr + k] = s;
         }
-    }
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const std::int64_t slot = k * r.n + i;
-        const Pair<Real> q = pair_of(r, i, r.indices[slot], steps);
-        const int tj = q.species, pair = ti * types + tj;
-        const Real rcr = m.rc_radial[pair], rca = m.rc_angular[pair];
-        if (q.r >= rcr && q.r >= rca) continue;
-        const Real u[3] = {q.v[0] / q.r, q.v[1] / q.r, q.v[2] / q.r};
-        Real dq, chi, slope;
-        const Real re = effective(m.takeover, pair, q.r, dq);
-        Real g[3] = {0, 0, 0};
-        if (q.r < rcr) {
-            envelope(re, rcr, chi, slope);
-            chebyshev(re, rcr, kr, f, df);
-            Real de = Real(2) * d0b * chi * slope;
-            for (int b = 0; b < kr; ++b) de += gb[tj * kr + b] * (slope * f[b] + chi * df[b]);
-            for (int a = 0; a < 3; ++a) g[a] += de * dq * q.v[a] / q.r;
-        }
-        if (q.r < rca) {
-            envelope(re, rca, chi, slope);
-            chebyshev(re, rca, kr, f, df);
-            const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa;
-            for (int c = 0; c < wa; ++c) {
-                Real s = 0, ds = 0;
-                for (int b = 0; b < kr; ++b) {
-                    s += f[b] * coef[b * wa + c];
-                    ds += df[b] * coef[b * wa + c];
-                }
-                amp[c] = chi * s;
-                damp[c] = slope * s + chi * ds;
-            }
-            harmonics<Real>(p.l_max, u[0], u[1], u[2], y, dy);
-            Real gu[3] = {0, 0, 0}, along = 0;
-            for (int l = 1; l <= p.l_max; ++l) {
-                const int wl = p.widths[l], xo = p.angular_offset[l];
-                for (int mm = 0; mm < 2 * l + 1; ++mm) {
-                    Real b = 0, sd = 0;
-                    for (int c = 0; c < wl; ++c) {
-                        const Real e = xb[xo + mm * wl + c];
-                        b += e * amp[c];
-                        sd += e * damp[c];
-                    }
-                    const int iy = l * l + mm;
-                    for (int a = 0; a < 3; ++a) gu[a] += b * dy[3 * iy + a];
-                    along += sd * y[iy];
-                }
-            }
-            const Real ud = gu[0] * u[0] + gu[1] * u[1] + gu[2] * u[2];
-            along = (along + dab * Real(2) * chi * slope) * dq;
-            for (int a = 0; a < 3; ++a) g[a] += (gu[a] - ud * u[a]) / q.r + along * u[a];
-        }
-        for (int a = 0; a < 3; ++a) r.t[a * r.plane + slot] += g[a];
     }
 }
 
-template <class Real>
-__global__ void mirap_local_backward(Run<Real> r, Tables<Real> m) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
+// From abar the derivatives of each atom's local descriptor by the vectors
+// of its pairs, added to t. Unrolled to degree L and K radial functions.
+template <class Real, int L, int K>
+__global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real> m) {
+    constexpr int kY = (L + 1) * (L + 1);
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
-    local_backward(r, m, i, r.input_bar + i * m.net_inputs, steps);
+    const std::int64_t n = r.n;
+    const Program<Real>& p = m.p;
+    const int ti = r.species[i], types = m.types, kr = m.basis, size = p.angular_size;
+    const int wa = p.widths[1], l_max = p.l_max, na = r.na[i], nr = r.nr[i];
+    const Column<Real> abar = column(r.abar, n, i), gb = abar + (size + 2);
+    const Real d0b = abar[size], dab = abar[size + 1];
+    for (int q = 0; q < nr; ++q) {
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        const Real4<Real> e = r.pairs[at];
+        const int tj = static_cast<int>(e.w), pair = ti * types + tj;
+        const Real v[3] = {e.x, e.y, e.z};
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z), rcr = m.rc_radial[pair];
+        const bool radial = length < rcr, angular = q < na;
+        if (!radial && !angular) continue;
+        Real dq, chi, slope, f[K], df[K];
+        const Real re = effective(m.takeover, pair, length, dq);
+        Real g[3] = {0, 0, 0};
+        if (radial) {
+            envelope(re, rcr, chi, slope);
+            chebyshev_t<K, true>(re, rcr, f, df);
+            Real de = Real(2) * d0b * chi * slope;
+#pragma unroll
+            for (int k = 0; k < K; ++k) {
+                if (k < kr) de += gb[tj * kr + k] * (slope * f[k] + chi * df[k]);
+            }
+            for (int a = 0; a < 3; ++a) g[a] += de * dq * v[a] / length;
+        }
+        if (angular) {
+            const Real u[3] = {v[0] / length, v[1] / length, v[2] / length};
+            const Real rca = m.rc_angular[pair];
+            envelope(re, rca, chi, slope);
+            chebyshev_t<K, true>(re, rca, f, df);
+            // b = sum_c xb amp, sd = sum_c xb damp of each harmonic
+            Real b[kY], sd[kY];
+#pragma unroll
+            for (int y = 0; y < kY; ++y) b[y] = sd[y] = 0;
+            const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa;
+            for (int c = 0; c < wa; ++c) {
+                Real s = 0, ds = 0;
+#pragma unroll
+                for (int k = 0; k < K; ++k) {
+                    if (k < kr) {
+                        s += f[k] * coef[k * wa + c];
+                        ds += df[k] * coef[k * wa + c];
+                    }
+                }
+                const Real amp = chi * s, damp = slope * s + chi * ds;
+#pragma unroll
+                for (int l = 1; l <= L; ++l) {
+                    if (l > l_max || c >= p.widths[l]) continue;
+                    const int wl = p.widths[l], xo = p.angular_offset[l];
+#pragma unroll
+                    for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                        const Real xbar = abar[xo + mm * wl + c];
+                        b[l * l + mm] += xbar * amp;
+                        sd[l * l + mm] += xbar * damp;
+                    }
+                }
+            }
+            Real gu[3] = {0, 0, 0}, along = 0;
+            harmonics_t<L, true>(u[0], u[1], u[2],
+                                 [&](int y, Real value, Real dx, Real dy, Real dz) {
+                                     gu[0] += b[y] * dx;
+                                     gu[1] += b[y] * dy;
+                                     gu[2] += b[y] * dz;
+                                     along += sd[y] * value;
+                                 });
+            const Real ud = gu[0] * u[0] + gu[1] * u[1] + gu[2] * u[2];
+            along = (along + dab * Real(2) * chi * slope) * dq;
+            for (int a = 0; a < 3; ++a) g[a] += (gu[a] - ud * u[a]) / length + along * u[a];
+        }
+        for (int a = 0; a < 3; ++a) r.t[a * r.plane + at] += g[a];
+    }
 }
 
 // The layers of the fitting net after the first read the activations of the
@@ -571,18 +894,19 @@ struct Activated {
     }
 };
 
-// z of a layer: the sum and the bias, that of the first layer by the type of
-// the atom.
+// z of a layer, (width, n): the sum and the bias, that of the first layer by
+// the species of the atom.
 template <class Real>
 struct AddBias {
     Real* z;
     const Real* bias;
-    const Real4<Real>* x;
+    const std::int32_t* species;
+    std::int64_t n;
     int width;
     bool typed;
     __device__ void operator()(Real s, std::int64_t i, int c) const {
-        const int row = typed ? static_cast<int>(x[i].w) * width : 0;
-        z[i * width + c] = s + bias[row + c];
+        const int row = typed ? species[i] * width : 0;
+        z[c * n + i] = s + bias[row + c];
     }
 };
 
@@ -590,66 +914,61 @@ struct AddBias {
 template <class Real>
 struct BySlope {
     Real* z;
-    int width;
+    std::int64_t n;
     __device__ void operator()(Real s, std::int64_t i, int c) const {
-        Real& v = z[i * width + c];
+        Real& v = z[c * n + i];
         v = s * silu_slope(v);
     }
 };
 
-// dE / d input, with the linear term of the type of the atom.
+// dE / d input, with the linear term of the species of the atom.
 template <class Real>
 struct ToInputs {
     Real* xbar;
     const Real* linear;
-    const Real4<Real>* x;
+    const std::int32_t* species;
+    std::int64_t n;
     int inputs;
     __device__ void operator()(Real s, std::int64_t i, int c) const {
-        xbar[i * inputs + c] =
-            linear != nullptr ? s + linear[static_cast<int>(x[i].w) * inputs + c] : s;
+        xbar[c * n + i] = linear != nullptr ? s + linear[species[i] * inputs + c] : s;
     }
 };
 
-// The output layer, a group of lanes per atom: its energy with the reference
-// energy and the linear term, and dE / dz of the last layer in place of its z.
+// The output layer: the energy of each atom with the reference energy and
+// the linear term, and dE / dz of the last layer in place of its z.
 template <class Real>
 __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* energies) {
-    const std::int64_t i =
-        (static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x) / kLanes;
-    const int lane = static_cast<int>(threadIdx.x % kLanes);
-    if (i >= r.n) return;  // (the whole group of lanes)
-    const int ti = static_cast<int>(r.x[i].w), last = m.neurons[m.layers - 1];
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
+    const int ti = r.species[i], last = m.neurons[m.layers - 1];
     const Real* wo = m.w_out + ti * last;
-    Real* row = z + i * last;
+    const Column<Real> row = column(z, n, i);
     Real e = 0;
-    for (int o = lane; o < last; o += kLanes) {
+    for (int o = 0; o < last; ++o) {
         const Real v = row[o];
         e += silu(v) * wo[o];
         row[o] = wo[o] * silu_slope(v);
     }
     if (m.linear != nullptr) {
         const int inputs = m.net_inputs;
-        const Real *v = m.linear + ti * inputs, *x = r.input + i * inputs;
-        for (int q = lane; q < inputs; q += kLanes) e += v[q] * x[q];
+        const Real* v = m.linear + ti * inputs;
+        const Column<Real> x = column(r.input, n, i);
+        for (int q = 0; q < inputs; ++q) e += v[q] * x[q];
     }
-    for (int d = kLanes / 2; d > 0; d /= 2) e += MDAPY_SHUFFLE_DOWN(e, d);
-    if (lane == 0) energies[i] = static_cast<double>(m.e_ref[ti] + e);
+    energies[i] = static_cast<double>(m.e_ref[ti] + e);
 }
 
 // ZBL on the angular pairs within the outer radius, half to each atom: its
 // energy added to that of the atom, its derivatives to t.
 template <class Real>
 __global__ void mirap_zbl(Run<Real> r, Tables<Real> m, double* energies) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
-    const Real4<Real> xi = r.x[i];
-    const int ti = static_cast<int>(xi.w);
+    const int ti = r.species[i];
     double repulsion = 0.0;
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const std::int64_t slot = k * r.n + i;
-        const Pair<Real> q = pair_of(r, i, r.indices[slot], steps);
+    for (int k = 0; k < r.na[i]; ++k) {
+        const Pair<Real> q = pair_at(r, i, k);
         const int pair = ti * m.types + q.species;
         const Real* z = m.zbl + 12 * pair;
         const Real outer = z[3], rca = m.rc_angular[pair];
@@ -671,7 +990,7 @@ __global__ void mirap_zbl(Run<Real> r, Tables<Real> m, double* energies) {
         const Real dfc = -Real(0.5 * kPi) * sin(Real(kPi) * u) * width;
         repulsion += static_cast<double>(Real(0.5) * zz * phi * fc / q.r);
         const Real s = Real(0.5) * zz * (dphi * fc + phi * dfc - phi * fc / q.r) / (q.r * q.r);
-        for (int a = 0; a < 3; ++a) r.t[a * r.plane + slot] += s * q.v[a];
+        for (int a = 0; a < 3; ++a) r.t[a * r.plane + q.at] += s * q.v[a];
     }
     energies[i] += repulsion;
 }
@@ -682,9 +1001,9 @@ __global__ void mirap_message_features(Run<Real> r, Tables<Real> m, Message<Real
                                        Layer<Real> layer) {
     const std::int64_t j = atom_index();
     if (j >= r.n) return;
-    const int tj = static_cast<int>(r.x[j].w), n1 = s.hidden > 0 ? s.hidden : s.features;
-    const Real* x = r.input + j * m.net_inputs;
-    Real* z1 = layer.z1 + j * n1;
+    const std::int64_t n = r.n;
+    const int tj = r.species[j], n1 = s.hidden > 0 ? s.hidden : s.features;
+    const Column<Real> x = column(r.input, n, j), z1 = column(layer.z1, n, j);
     for (int o = 0; o < n1; ++o) z1[o] = s.b1[tj * n1 + o];
     for (int q = 0; q < s.inputs; ++q) {
         const Real xq = x[q];
@@ -706,10 +1025,10 @@ __global__ void mirap_message_features(Run<Real> r, Tables<Real> m, Message<Real
 
 // Phi_c = chi sum_k C_kc f_k of the pair (i, j) of types (ti, tj) at r into
 // amp, its slope into damp; dq of the takeover; chi and its slope.
-template <class Real>
+template <class Real, class V>
 __device__ inline void message_radial(const Tables<Real>& m, const Message<Real>& s, int ti,
-                                      int tj, Real r, Real* f, Real* df, Real* amp, Real* damp,
-                                      Real& dq, Real& chi, Real& slope) {
+                                      int tj, Real r, V f, V df, V amp, V damp, Real& dq,
+                                      Real& chi, Real& slope) {
     const int pair = ti * m.types + tj;
     const Real re = effective(m.takeover, pair, r, dq);
     envelope(re, s.cutoff, chi, slope);
@@ -731,20 +1050,19 @@ __device__ inline void message_radial(const Tables<Real>& m, const Message<Real>
 template <class Real>
 __global__ void mirap_message_forward(Run<Real> r, Tables<Real> m, Message<Real> s,
                                       Layer<Real> layer) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
+    const std::int64_t n = r.n;
     const Program<Real>& p = s.p;
     const Layout& L = r.layout;
-    Real* w = r.work + i * L.stride;
-    Real *f = w + L.f, *df = w + L.df, *amp = w + L.amp, *damp = w + L.damp, *y = w + L.y;
-    const Real4<Real> xi = r.x[i];
-    const int ti = static_cast<int>(xi.w), w0 = p.widths[0];
-    Real* raw = layer.raw + i * (s.raw + 1);
+    const Column<Real> w = column(r.work, n, i);
+    const Column<Real> f = w + L.f, df = w + L.df, amp = w + L.amp, damp = w + L.damp;
+    const Column<Real> y = w + L.y;
+    const int ti = r.species[i], w0 = p.widths[0];
+    const Column<Real> raw = column(layer.raw, n, i);
     for (int k = 0; k <= s.raw; ++k) raw[k] = 0;
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const Pair<Real> q = pair_of(r, i, r.indices[k * r.n + i], steps);
+    for (int k = 0; k < r.nr[i]; ++k) {
+        const Pair<Real> q = pair_at(r, i, k);
         if (q.r >= s.cutoff) continue;
         Real dq, chi, slope;
         message_radial(m, s, ti, q.species, q.r, f, df, amp, damp, dq, chi, slope);
@@ -752,7 +1070,7 @@ __global__ void mirap_message_forward(Run<Real> r, Tables<Real> m, Message<Real>
         for (int c = 0; c < s.channels; ++c) amp[c] *= h[c];
         for (int c = 0; c < w0; ++c) raw[c] += amp[c];
         if (p.l_max > 0) {
-            harmonics<Real>(p.l_max, q.v[0] / q.r, q.v[1] / q.r, q.v[2] / q.r, y, nullptr);
+            harmonics<Real>(p.l_max, q.v[0] / q.r, q.v[1] / q.r, q.v[2] / q.r, y, y, false);
             for (int l = 1; l <= p.l_max; ++l) {
                 const int wl = p.widths[l], o = w0 + p.angular_offset[l];
                 for (int mm = 0; mm < 2 * l + 1; ++mm) {
@@ -764,12 +1082,12 @@ __global__ void mirap_message_forward(Run<Real> r, Tables<Real> m, Message<Real>
         raw[s.raw] += chi * chi;
     }
     const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
-    Real *a0 = w + L.a0, *x = w + L.x, *out = w + L.out;
+    const Column<Real> a0 = w + L.a0, x = w + L.x, out = w + L.out;
     for (int c = 0; c < w0; ++c) a0[c] = raw[c] * is;
     for (int k = 0; k < p.angular_size; ++k) x[k] = raw[w0 + k] * is;
     mix_forward(p, x, w + L.z, w + L.inter);
     features_forward(p, a0, w + L.z, w + L.inter, out);
-    Real* input = r.input + i * m.net_inputs + s.offset;
+    const Column<Real> input = column(r.input, n, i) + s.offset;
     for (int k = 0; k < p.dim; ++k) input[k] = (out[k] - s.mean[k]) * s.inv_std[k];
 }
 
@@ -779,25 +1097,23 @@ __global__ void mirap_message_forward(Run<Real> r, Tables<Real> m, Message<Real>
 template <class Real>
 __global__ void mirap_message_backward(Run<Real> r, Tables<Real> m, Message<Real> s,
                                        Layer<Real> layer) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
+    const std::int64_t n = r.n;
     const Program<Real>& p = s.p;
     const Layout& L = r.layout;
-    Real* w = r.work + i * L.stride;
-    Real *f = w + L.f, *df = w + L.df, *amp = w + L.amp, *damp = w + L.damp;
-    Real *y = w + L.y, *dy = w + L.dy, *a0 = w + L.a0, *x = w + L.x, *xb = w + L.xb;
-    Real* out = w + L.out;
-    const Real4<Real> xi = r.x[i];
-    const int ti = static_cast<int>(xi.w), w0 = p.widths[0];
-    const Real* raw = layer.raw + i * (s.raw + 1);
+    const Column<Real> w = column(r.work, n, i);
+    const Column<Real> f = w + L.f, df = w + L.df, amp = w + L.amp, damp = w + L.damp;
+    const Column<Real> y = w + L.y, dy = w + L.dy, a0 = w + L.a0, x = w + L.x, xb = w + L.xb;
+    const Column<Real> out = w + L.out;
+    const int ti = r.species[i], w0 = p.widths[0];
+    const Column<Real> raw = column(layer.raw, n, i);
     Real* bar = layer.bar + i * (s.raw + 1);
     const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
     for (int c = 0; c < w0; ++c) a0[c] = raw[c] * is;
     for (int k = 0; k < p.angular_size; ++k) x[k] = raw[w0 + k] * is;
     mix_forward(p, x, w + L.z, w + L.inter);
-    const Real* qbar = r.input_bar + i * m.net_inputs + s.offset;
+    const Column<Real> qbar = column(r.input_bar, n, i) + s.offset;
     for (int k = 0; k < p.dim; ++k) out[k] = qbar[k] * s.inv_std[k];
     features_backward(p, w + L.z, w + L.inter, out, w + L.zb, w + L.ib, xb);
     Real total = 0;
@@ -811,14 +1127,13 @@ __global__ void mirap_message_backward(Run<Real> r, Tables<Real> m, Message<Real
         bar[w0 + k] = xb[k] * is;
     }
     bar[s.raw] = -Real(0.5) * total * is * is;
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const std::int64_t slot = k * r.n + i;
-        const Pair<Real> q = pair_of(r, i, r.indices[slot], steps);
+    for (int k = 0; k < r.nr[i]; ++k) {
+        const Pair<Real> q = pair_at(r, i, k);
         if (q.r >= s.cutoff) continue;
         const Real u[3] = {q.v[0] / q.r, q.v[1] / q.r, q.v[2] / q.r};
         Real dq, chi, slope;
         message_radial(m, s, ti, q.species, q.r, f, df, amp, damp, dq, chi, slope);
-        if (p.l_max > 0) harmonics<Real>(p.l_max, u[0], u[1], u[2], y, dy);
+        if (p.l_max > 0) harmonics<Real>(p.l_max, u[0], u[1], u[2], y, dy, true);
         Real de = Real(2) * bar[s.raw] * chi * slope;
         Real gu[3] = {0, 0, 0};
         const Real* h = layer.h + q.j * s.features;
@@ -842,7 +1157,7 @@ __global__ void mirap_message_backward(Run<Real> r, Tables<Real> m, Message<Real
         }
         const Real ud = gu[0] * u[0] + gu[1] * u[1] + gu[2] * u[2];
         for (int d = 0; d < 3; ++d) {
-            r.t[d * r.plane + slot] += (gu[d] - ud * u[d]) / q.r + de * dq * u[d];
+            r.t[d * r.plane + q.at] += (gu[d] - ud * u[d]) / q.r + de * dq * u[d];
         }
     }
 }
@@ -852,11 +1167,11 @@ __global__ void mirap_message_backward(Run<Real> r, Tables<Real> m, Message<Real
 // space.
 template <class Real>
 __device__ inline void feature_net_backward(const Message<Real>& s, const Layer<Real>& layer,
-                                            std::int64_t j, const Real* hbar, Real* zb,
-                                            Real* xbar) {
+                                            std::int64_t j, std::int64_t n, Column<Real> hbar,
+                                            Column<Real> zb, Column<Real> xbar) {
     const int n1 = s.hidden > 0 ? s.hidden : s.features;
     if (s.hidden > 0) {
-        const Real* z1 = layer.z1 + j * n1;
+        const Column<Real> z1 = column(layer.z1, n, j);
         for (int o = 0; o < s.hidden; ++o) {
             const Real* row = s.w2 + static_cast<std::int64_t>(o) * s.features;
             Real a = 0;
@@ -876,33 +1191,32 @@ __device__ inline void feature_net_backward(const Message<Real>& s, const Layer<
 
 // Message layer: dE / dh of each atom j, the sum of dE_i / dh_j over the
 // atoms i whose moments it enters, and from it dE / d input of j; with
-// directions (n, 3, features), also g^a_j = sum_i (x_i - x_j)^a dE_i / dh_j.
+// directions (3 features, n), also g^a_j = sum_i (x_i - x_j)^a dE_i / dh_j.
 template <class Real>
 __global__ void mirap_feature_bar(Run<Real> r, Tables<Real> m, Message<Real> s,
                                   Layer<Real> layer, Real* directions) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
     const std::int64_t j = atom_index();
     if (j >= r.n) return;
+    const std::int64_t n = r.n;
     const Program<Real>& p = s.p;
     const Layout& L = r.layout;
-    Real* w = r.work + j * L.stride;
-    Real *f = w + L.f, *df = w + L.df, *amp = w + L.amp, *damp = w + L.damp, *y = w + L.y;
-    Real* hbar = w + L.hbar;
-    const Real4<Real> xj = r.x[j];
-    const int tj = static_cast<int>(xj.w), w0 = p.widths[0];
-    Real* g = directions != nullptr ? directions + j * 3 * s.features : nullptr;
+    const Column<Real> w = column(r.work, n, j);
+    const Column<Real> f = w + L.f, df = w + L.df, amp = w + L.amp, damp = w + L.damp;
+    const Column<Real> y = w + L.y, hbar = w + L.hbar;
+    const int tj = r.species[j], w0 = p.widths[0];
+    const bool with_directions = directions != nullptr;
+    const Column<Real> g = column(with_directions ? directions : r.work, n, j);
     for (int c = 0; c < s.features; ++c) hbar[c] = 0;
-    if (g != nullptr) {
+    if (with_directions) {
         for (int c = 0; c < 3 * s.features; ++c) g[c] = 0;
     }
-    for (int k = 0; k < r.counts[j]; ++k) {
-        const Pair<Real> q = pair_of(r, j, r.indices[k * r.n + j], steps);  // x_i - x_j
+    for (int k = 0; k < r.nr[j]; ++k) {
+        const Pair<Real> q = pair_at(r, j, k);  // x_i - x_j
         if (q.r >= s.cutoff) continue;
         Real dq, chi, slope;
         message_radial(m, s, q.species, tj, q.r, f, df, amp, damp, dq, chi, slope);
         if (p.l_max > 0) {  // the harmonics of r_ij = -r_ji
-            harmonics<Real>(p.l_max, -q.v[0] / q.r, -q.v[1] / q.r, -q.v[2] / q.r, y, nullptr);
+            harmonics<Real>(p.l_max, -q.v[0] / q.r, -q.v[1] / q.r, -q.v[2] / q.r, y, y, false);
         }
         const Real* bar = layer.bar + q.j * (s.raw + 1);
         for (int c = 0; c < s.channels; ++c) {
@@ -915,28 +1229,26 @@ __global__ void mirap_feature_bar(Run<Real> r, Tables<Real> m, Message<Real> s,
             }
             const Real value = eb * amp[c];
             hbar[c] += value;
-            if (g != nullptr) {
+            if (with_directions) {
                 for (int a = 0; a < 3; ++a) g[a * s.features + c] += q.v[a] * value;
             }
         }
     }
-    feature_net_backward(s, layer, j, hbar, w + L.g, r.input_bar + j * m.net_inputs);
+    feature_net_backward(s, layer, j, n, hbar, w + L.g, column(r.input_bar, n, j));
 }
 
 // The centroid virials, direction a: from g^a_j the derivatives of each atom
-// j by its input, held in xbar (n, net_inputs), then by its pairs into t.
+// j by its input, held in xbar (net_inputs, n).
 template <class Real>
 __global__ void mirap_centroid(Run<Real> r, Tables<Real> m, Message<Real> s, Layer<Real> layer,
-                               const Real* directions, int a, Real* xbar) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
+                               Real* directions, int a, Real* xbar) {
     const std::int64_t j = atom_index();
     if (j >= r.n) return;
-    Real* xb = xbar + j * m.net_inputs;
+    const std::int64_t n = r.n;
+    const Column<Real> xb = column(xbar, n, j);
     for (int q = 0; q < m.net_inputs; ++q) xb[q] = 0;
-    const Real* g = directions + (j * 3 + a) * s.features;
-    feature_net_backward(s, layer, j, g, r.work + j * r.layout.stride + r.layout.g, xb);
-    local_backward(r, m, j, xb, steps);
+    const Column<Real> g = column(directions, n, j) + a * s.features;
+    feature_net_backward(s, layer, j, n, g, column(r.work, n, j) + r.layout.g, xb);
 }
 
 // The force of each atom from the derivatives of its pairs and of their
@@ -944,34 +1256,35 @@ __global__ void mirap_centroid(Run<Real> r, Tables<Real> m, Message<Real> s, Lay
 // with row >= 0 (the centroid passes) the force taken from that row of the
 // virials instead.
 template <class Real>
-__global__ void mirap_gather(Run<Real> r, const std::int32_t* reverse, double* forces,
-                             double* virials, int row) {
-    __shared__ double steps[81];
-    fill_steps(r.images, steps);
+__global__ void mirap_gather(Run<Real> r, double* forces, double* virials, int row) {
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
+    const std::int64_t n = r.n;
     double force[3] = {0.0, 0.0, 0.0};
     double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    for (int k = 0; k < r.counts[i]; ++k) {
-        const std::int64_t slot = k * r.n + i;
-        const Pair<Real> q = pair_of(r, i, r.indices[slot], steps);
-        const std::int64_t back = static_cast<std::int64_t>(reverse[slot]) * r.n + q.j;
-        double tji[3];
-        for (int a = 0; a < 3; ++a) {
-            tji[a] = static_cast<double>(r.t[a * r.plane + back]);
-            force[a] += static_cast<double>(r.t[a * r.plane + slot]) - tji[a];
+    for (int k = 0; k < r.nr[i]; ++k) {
+        const std::int64_t at = static_cast<std::int64_t>(k) * n + i;
+        const std::int32_t back = r.rev[at];
+        double tji[3] = {0.0, 0.0, 0.0};
+        if (back >= 0) {
+            const std::int64_t there = static_cast<std::int64_t>(back) * n + r.js[at];
+            for (int a = 0; a < 3; ++a) tji[a] = static_cast<double>(r.t[a * r.plane + there]);
         }
+        for (int a = 0; a < 3; ++a) force[a] += static_cast<double>(r.t[a * r.plane + at]) - tji[a];
+        const Real4<Real> e = r.pairs[at];
+        const double v[3] = {static_cast<double>(e.x), static_cast<double>(e.y),
+                             static_cast<double>(e.z)};
         for (int a = 0; a < 3; ++a) {
-            for (int b = 0; b < 3; ++b) w[3 * a + b] += static_cast<double>(q.v[a]) * tji[b];
+            for (int b = 0; b < 3; ++b) w[3 * a + b] += v[a] * tji[b];
         }
     }
     if (row >= 0) {
-        for (int b = 0; b < 3; ++b) virials[(3 * row + b) * r.n + i] -= force[b];
+        for (int b = 0; b < 3; ++b) virials[(3 * row + b) * n + i] -= force[b];
         return;
     }
     for (int a = 0; a < 3; ++a) forces[3 * i + a] = force[a];
     if (virials != nullptr) {
-        for (int k = 0; k < 9; ++k) virials[k * r.n + i] = w[k];
+        for (int k = 0; k < 9; ++k) virials[k * n + i] = w[k];
     }
 }
 
@@ -1070,7 +1383,7 @@ void describe(const MirapProgram& source, Program<Real>& p, Packed<Real>& packed
     packed.add(&p.sq_k, source.sq_k);
 }
 
-// The work space of a thread in its row.
+// The work rows of an atom.
 Layout layout_of(const MirapModel& m) {
     int basis = m.basis, z_size = m.z_size, coupled = m.inter_size, angular = m.angular_size;
     int dim = m.dim, w0 = m.widths[0], widest = m.widths[1], features = 0;
@@ -1085,6 +1398,7 @@ Layout layout_of(const MirapModel& m) {
         widest = std::max(widest, message.channels);
         widest = std::max(widest, message.hidden > 0 ? message.hidden : message.features);
     }
+    const bool messages = !m.messages.empty();
     Layout L{};
     int at = 0;
     const auto take = [&](int size) {
@@ -1092,12 +1406,13 @@ Layout layout_of(const MirapModel& m) {
         at += std::max(size, 1);
         return place;
     };
-    L.f = take(basis);
-    L.df = take(basis);
-    L.amp = take(widest);
-    L.damp = take(widest);
-    L.y = take(kMaxHarmonics);
-    L.dy = take(3 * kMaxHarmonics);
+    // (the radial functions and harmonics of the pairs: the message layers')
+    L.f = take(messages ? basis : 0);
+    L.df = take(messages ? basis : 0);
+    L.amp = take(messages ? widest : 0);
+    L.damp = take(messages ? widest : 0);
+    L.y = take(messages ? kMaxHarmonics : 0);
+    L.dy = take(messages ? 3 * kMaxHarmonics : 0);
     L.a0 = take(w0);
     L.a0b = take(w0);
     L.x = take(angular);
@@ -1107,11 +1422,30 @@ Layout layout_of(const MirapModel& m) {
     L.inter = take(coupled);
     L.ib = take(coupled);
     L.out = take(dim);
-    L.gb = take(m.types * m.basis);
-    L.g = take(widest);
+    L.g = take(messages ? widest : 0);
     L.hbar = take(features);
     L.stride = at;
     return L;
+}
+
+// Calls f(L, K) with the bounds of the degree and of the radial functions of
+// the local descriptor as constants.
+template <class F>
+void with_bounds(int l_max, int basis, F&& f) {
+    const auto by_basis = [&](auto degree) {
+        if (basis <= 9) {
+            f(degree, std::integral_constant<int, 9>{});
+        } else {
+            f(degree, std::integral_constant<int, kMaxBasis>{});
+        }
+    };
+    if (l_max <= 3) {
+        by_basis(std::integral_constant<int, 3>{});
+    } else if (l_max == 4) {
+        by_basis(std::integral_constant<int, 4>{});
+    } else {
+        by_basis(std::integral_constant<int, kMirapMaxL>{});
+    }
 }
 
 template <class Real>
@@ -1119,6 +1453,11 @@ class Mirap final : public Potential {
 public:
     explicit Mirap(MirapModel model) : model_(std::move(model)) {
         const MirapModel& m = model_;
+        if (m.basis > kMaxBasis) {
+            throw std::invalid_argument("MIRAP on the device takes at most " +
+                                        std::to_string(kMaxBasis) + " radial functions, not " +
+                                        std::to_string(m.basis));
+        }
         cutoff_ = m.cutoff();
         layout_ = layout_of(m);
         Tables<Real>& t = tables_;
@@ -1133,8 +1472,17 @@ public:
             packed_.add(&t.weights_t[n], transposed(m.weights[n], n < m.layers ? m.neurons[n] : 0));
             packed_.add(&t.biases[n], m.biases[n]);
         }
+        double message_cutoff = 0.0;
+        for (const MirapMessage& message : m.messages) {
+            message_cutoff = std::max(message_cutoff, message.cutoff);
+        }
+        std::vector<double> rc_pair(m.rc_radial_pair.size());
+        for (std::size_t k = 0; k < rc_pair.size(); ++k) {
+            rc_pair[k] = std::max({m.rc_radial_pair[k], m.rc_angular_pair[k], message_cutoff});
+        }
         packed_.add(&t.rc_radial, m.rc_radial_pair);
         packed_.add(&t.rc_angular, m.rc_angular_pair);
+        packed_.add(&t.rc_pair, rc_pair);
         packed_.add(&t.coef_radial, m.coef_radial);
         packed_.add(&t.coef_angular, m.coef_angular);
         packed_.add(&t.q_mean, m.q_mean);
@@ -1187,29 +1535,38 @@ public:
         const std::int64_t n = a.n;
         const auto un = static_cast<std::size_t>(n);
         const std::int64_t plane = static_cast<std::int64_t>(l.most) * n;
+        const auto planes = static_cast<std::size_t>(plane);
         const int local_raw = m.angular_size + 2 + m.types * m.basis;
+        pairs_.resize(planes);
+        js_.resize(planes);
+        rev_.resize(planes);
+        where_.resize(planes);
+        na_.resize(un);
+        nr_.resize(un);
         work_.resize(un * layout_.stride);
         raw_.resize(un * local_raw);
+        abar_.resize(un * local_raw);
         input_.resize(un * m.net_inputs);
         input_bar_.resize(un * m.net_inputs);
-        input_bar_.zero();
-        t_.resize(3 * static_cast<std::size_t>(plane));
-        t_.zero();
+        t_.resize(3 * planes);
         if (virial) a.virials.resize(9 * un);
         const Run<Real> r{n,
                           plane,
-                          l.local<Real>(a, box),
-                          l.local<double>(a, box),
-                          l.steps<double>(box),
-                          l.indices.data(),
-                          l.counts.data(),
-                          work_.data(),
+                          a.species.data(),
+                          pairs_.data(),
+                          js_.data(),
+                          rev_.data(),
+                          na_.data(),
+                          nr_.data(),
                           raw_.data(),
-                          local_raw,
+                          abar_.data(),
                           input_.data(),
                           input_bar_.data(),
                           t_.data(),
+                          work_.data(),
                           layout_};
+        const Lists list{l.local<double>(a, box), l.steps<double>(box), l.indices.data(),
+                         l.counts.data(), where_.data()};
         std::vector<Layer<Real>> views(m.messages.size());
         for (std::size_t k = 0; k < m.messages.size(); ++k) {
             const MirapMessage& s = m.messages[k];
@@ -1225,7 +1582,16 @@ public:
         if (centroid) directions_.resize(un * 3 * m.messages[0].features);
         const unsigned g = blocks(n);
         const Tables<Real>& t = tables_;
-        mirap_local_forward<Real><<<g, kBlock>>>(r, t);
+        mirap_pack<Real><<<g, kBlock>>>(r, t, list);
+        MDAPY_LAUNCHED();
+        mirap_reverse<Real><<<g, kBlock>>>(r, list, l.reversed());
+        MDAPY_LAUNCHED();
+        with_bounds(m.l_max, m.basis, [&](auto degree, auto basis) {
+            mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value>
+                <<<g, kBlock>>>(r, t);
+            MDAPY_LAUNCHED();
+        });
+        mirap_readout<Real><<<g, kBlock>>>(r, t);
         MDAPY_LAUNCHED();
         for (std::size_t k = 0; k < views.size(); ++k) {
             mirap_message_features<Real><<<g, kBlock>>>(r, t, messages_[k], views[k]);
@@ -1241,11 +1607,9 @@ public:
                                                    centroid ? directions_.data() : nullptr);
             MDAPY_LAUNCHED();
         }
-        mirap_local_backward<Real><<<g, kBlock>>>(r, t);
-        MDAPY_LAUNCHED();
-        const std::int32_t* reverse = l.reversed();
+        local_backward(r, r.input_bar);
         double* virials = virial ? a.virials.data() : nullptr;
-        mirap_gather<Real><<<g, kBlock>>>(r, reverse, a.forces.data(), virials, -1);
+        mirap_gather<Real><<<g, kBlock>>>(r, a.forces.data(), virials, -1);
         MDAPY_LAUNCHED();
         if (centroid) {
             // E_i depends on h_j, h_j on the pairs (j, k): with g^a_j =
@@ -1257,7 +1621,8 @@ public:
                 mirap_centroid<Real><<<g, kBlock>>>(r, t, messages_[0], views[0],
                                                     directions_.data(), row, input_bar_.data());
                 MDAPY_LAUNCHED();
-                mirap_gather<Real><<<g, kBlock>>>(r, reverse, nullptr, virials, row);
+                local_backward(r, input_bar_.data());
+                mirap_gather<Real><<<g, kBlock>>>(r, nullptr, virials, row);
                 MDAPY_LAUNCHED();
             }
         }
@@ -1277,7 +1642,21 @@ private:
     Tables<Real> tables_{};
     std::vector<Message<Real>> messages_;
     std::unique_ptr<LayerBuffers[]> layers_;
-    // The fitting net: z of each layer, (n, width), then dE / dz in its place;
+
+    // From bar, dE / d input (net_inputs, n), the derivatives of the local
+    // descriptors by the vectors of the pairs added to t.
+    void local_backward(const Run<Real>& r, Real* bar) {
+        const unsigned g = blocks(r.n);
+        mirap_readout_backward<Real><<<g, kBlock>>>(r, tables_, bar);
+        MDAPY_LAUNCHED();
+        with_bounds(model_.l_max, model_.basis, [&](auto degree, auto basis) {
+            mirap_forces<Real, decltype(degree)::value, decltype(basis)::value>
+                <<<g, kBlock>>>(r, tables_);
+            MDAPY_LAUNCHED();
+        });
+    }
+
+    // The fitting net: z of each layer, (width, n), then dE / dz in its place;
     // the energies of the atoms, dE / d input into input_bar and the
     // derivatives of ZBL into t.
     void fit(const Run<Real>& r, double* energies) {
@@ -1291,12 +1670,12 @@ private:
         z[0] = fit_.data();
         for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + n * m.neurons[k - 1];
         product(n, m.neurons[0], m.net_inputs, r.input, t.weights[0], Unchanged{},
-                   AddBias<Real>{z[0], t.biases[0], r.x, m.neurons[0], true});
+                AddBias<Real>{z[0], t.biases[0], r.species, n, m.neurons[0], true});
         for (int k = 1; k < m.layers; ++k) {
             product(n, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
-                       AddBias<Real>{z[k], t.biases[k], r.x, m.neurons[k], false});
+                    AddBias<Real>{z[k], t.biases[k], r.species, n, m.neurons[k], false});
         }
-        mirap_fit_top<Real><<<blocks(kLanes * n), kBlock>>>(r, t, z[m.layers - 1], energies);
+        mirap_fit_top<Real><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
         MDAPY_LAUNCHED();
         if (!m.zbl.empty()) {
             mirap_zbl<Real><<<blocks(n), kBlock>>>(r, t, energies);
@@ -1304,13 +1683,15 @@ private:
         }
         for (int k = m.layers - 1; k > 0; --k) {
             product(n, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
-                       BySlope<Real>{z[k - 1], m.neurons[k - 1]});
+                    BySlope<Real>{z[k - 1], n});
         }
         product(n, m.net_inputs, m.neurons[0], z[0], t.weights_t[0], Unchanged{},
-                   ToInputs<Real>{r.input_bar, t.linear, r.x, m.net_inputs});
+                ToInputs<Real>{r.input_bar, t.linear, r.species, n, m.net_inputs});
     }
 
-    Buffer<Real> work_, raw_, input_, input_bar_, t_, directions_, fit_;
+    Buffer<Real4<Real>> pairs_;
+    Buffer<std::int32_t> js_, rev_, where_, na_, nr_;
+    Buffer<Real> work_, raw_, abar_, input_, input_bar_, t_, directions_, fit_;
 };
 
 }  // namespace

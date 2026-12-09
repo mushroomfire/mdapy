@@ -21,6 +21,7 @@
 #include "calculators/d3.h"
 #include "calculators/eam.h"
 #include "calculators/meam.h"
+#include "calculators/mirap.h"
 #include "calculators/nep.h"
 #include "calculators/pair.h"
 #include "calculators/stillinger_weber.h"
@@ -453,5 +454,7 @@ std::unique_ptr<Potential> make_meam(const calculators::MeamPotential& potential
                                      Precision precision);
 // model prepared (NepModel::prepare)
 std::unique_ptr<Potential> make_nep(const calculators::NepModel& model, Precision precision);
+// experts merged (read_mirap, merge_mirap_experts)
+std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision);
 
 }  // namespace mdapy::cuda

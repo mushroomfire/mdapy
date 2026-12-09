@@ -14,7 +14,9 @@
 //     the list, held in registers (unrolled to bounds of the degree and of
 //     the radial functions), and its angular pairs packed;
 //   readout: each atom its features, the input of the fitting net, and back
-//     from dE / d input the derivatives of the energy by its sums;
+//     from dE / d input the derivatives of the energy by its sums, by teams
+//     of atoms that share their moments in shared memory (a thread for each
+//     atom where they do not fit);
 //   fitting net: a product over all atoms for each layer
 //     (cuda/products.cuh);
 //   angular: a group of lanes for each atom, the derivatives of its energy by
@@ -31,10 +33,14 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <limits>
+#include <map>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -133,11 +139,18 @@ struct Tables {
     Program<Real> p;
     int types, basis, net_inputs, layers;
     int neurons[kMirapMaxLayers];
-    const Real *rc_radial, *rc_angular, *coef_radial, *coef_angular, *q_mean, *q_inv_std;
+    const Real *rc_radial, *rc_angular, *coef_radial, *q_mean, *q_inv_std;
     const Real* weights[kMirapMaxLayers];    // (inputs, width) of each layer
     const Real* weights_t[kMirapMaxLayers];  // (width, inputs)
     const Real* biases[kMirapMaxLayers];
     const Real *w_out, *e_ref, *linear, *zbl, *takeover;
+    // the angular coefficients: (types^2, cang_stride), each pair's (basis,
+    // cang_pitch), the channels padded with zeros to read in pieces of 16
+    // bytes; cang_size numbers in all, staged in the shared memory of a block
+    // when cang_staged
+    const Real* cang;
+    int cang_pitch, cang_stride, cang_size;
+    bool cang_staged;
 };
 
 // The places of the work rows of an atom.
@@ -161,10 +174,18 @@ __device__ inline Column<Real> column(Real* base, std::int64_t n, std::int64_t i
     return {base + i, n};
 }
 
+// The numbers of a row of radj: basis + 1, rounded up to read in pieces of
+// 16 bytes.
+__host__ __device__ constexpr int radj_pitch(int basis) {
+    return (basis + 4) / 4 * 4;
+}
+
 // The atoms, their pairs and the buffers of a computation.
 template <class Real>
 struct Run {
     std::int64_t n;
+    std::int64_t pitch;     // of input, input_bar and the buffers of the fitting nets:
+                            // n rounded up to four (product_pitch)
     const std::int32_t* species;  // of the atoms
     int cap;                // the angular pairs of an atom held at most
     Real4<Real>* angular;   // (cap, n): the vector of each angular pair; w: the neighbor's species
@@ -173,10 +194,10 @@ struct Run {
     Real* ta;               // (n, cap, 3): dE / d (vector of each angular pair)
     Real* raw;              // (local_raw, n): the sums of the local descriptor
     Real* abar;             // (angular_size + 1, n): dE / d (angular sums, sum chi^2 of the angular pairs)
-    Real* radj;             // (n, types, basis + 1): for the neighbors of each species,
+    Real* radj;             // (n, types, radj_pitch(basis)): for the neighbors of each species,
                             // dE / d (sum chi^2 of the radial pairs, their radial sums)
-    Real* input;            // (net_inputs, n): the input of the fitting net
-    Real* input_bar;        // (net_inputs, n): dE / d input
+    Real* input;            // (net_inputs, pitch): the input of the fitting net
+    Real* input_bar;        // (net_inputs, pitch): dE / d input
     Real* work;             // (layout.stride, n)
     Layout layout;
     // the message layers': their pairs, those within the largest of their
@@ -188,6 +209,7 @@ struct Run {
     std::int32_t* nm;       // the pairs of each atom
     std::int16_t* mwhere;   // (most, n): the place of each pair of the list among them, or -1
     Real* tm;               // (n, capm, 3): dE / d (vector of each pair) through the moments
+    Real* pt;               // (most, n, 3): dE_i / d r_ij of each pair of the list, i's own
 };
 
 // The neighbor list.
@@ -205,11 +227,9 @@ struct Lists {
 // ten times that of the vector itself. The vector of the reverse is this one
 // negated, to the last bit.
 template <class Real>
-__device__ inline Real4<Real> list_pair(const Lists& list, const double* steps, const double4a& xi,
-                                        std::int32_t entry, std::int32_t& j) {
+__device__ inline Real4<Real> pair_vector(const double* steps, const double4a& xi,
+                                          const double4a& xj, std::int32_t entry) {
     const auto bits = static_cast<std::uint32_t>(entry);
-    j = static_cast<std::int32_t>(bits & kIndexMask);
-    const double4a xj = list.x[j];
     double v[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
     add_step(steps, bits >> kIndexBits, v[0], v[1], v[2]);
     Real4<Real> e;
@@ -219,6 +239,49 @@ __device__ inline Real4<Real> list_pair(const Lists& list, const double* steps, 
     e.w = static_cast<Real>(xj.w);
     return e;
 }
+
+template <class Real>
+__device__ inline Real4<Real> list_pair(const Lists& list, const double* steps, const double4a& xi,
+                                        std::int32_t entry, std::int32_t& j) {
+    j = static_cast<std::int32_t>(static_cast<std::uint32_t>(entry) & kIndexMask);
+    return pair_vector<Real>(steps, xi, list.x[j], entry);
+}
+
+// The pairs of the list of an atom in their order, as list_pair, the entry
+// of each read two pairs ahead and the position of the neighbor one, so
+// that the latency of the loads passes behind the work of a pair.
+struct ListStream {
+    const Lists& list;
+    std::int64_t n, i;
+    int count;
+    std::int32_t entry1 = 0, entry2 = 0;  // of the next pair and the one after
+    double4a x1{};
+
+    __device__ ListStream(const Lists& l, std::int64_t atoms, std::int64_t atom, int pairs)
+        : list(l), n(atoms), i(atom), count(pairs) {
+        if (count > 0) {
+            entry1 = list.indices[i];
+            x1 = list.x[neighbor(entry1)];
+        }
+        if (count > 1) entry2 = list.indices[n + i];
+    }
+    __device__ static std::int32_t neighbor(std::int32_t entry) {
+        return static_cast<std::int32_t>(static_cast<std::uint32_t>(entry) & kIndexMask);
+    }
+    // Pair k (k = 0, 1, ... in turn): its vector and neighbor j.
+    template <class Real>
+    __device__ Real4<Real> pair(int k, const double* steps, const double4a& xi, std::int32_t& j) {
+        const std::int32_t entry = entry1;
+        const double4a xj = x1;
+        if (k + 1 < count) {
+            entry1 = entry2;
+            x1 = list.x[neighbor(entry1)];
+        }
+        if (k + 2 < count) entry2 = list.indices[static_cast<std::int64_t>(k + 2) * n + i];
+        j = neighbor(entry);
+        return pair_vector<Real>(steps, xi, xj, entry);
+    }
+};
 
 // The buffers of a message layer: z of the hidden layer of its feature net
 // (n1, n), the raw moments with sum chi^2 (raw + 1, n), dE / dh (features,
@@ -480,6 +543,61 @@ constexpr int channel_block() {
     return (L <= 4 ? 4 : 2) / (sizeof(Real) == 8 ? 2 : 1);
 }
 
+// The numbers of a piece of 16 bytes.
+template <class Real>
+constexpr int quad_of() {
+    return 16 / static_cast<int>(sizeof(Real));
+}
+
+// The most shared memory a block takes to stage the angular coefficients.
+constexpr std::size_t kAngularStageBytes = 16 * 1024;
+
+// The bytes of the shared memory of a block before its stage of the angular
+// coefficients, rounded up to pieces of 16 bytes.
+__host__ __device__ constexpr std::size_t stage_offset(std::size_t bytes) {
+    return (bytes + 15) / 16 * 16;
+}
+
+// The angular coefficients (Tables::cang) for the threads of a block: copied
+// to stage when staged (a barrier of the block), else where they are.
+template <class Real>
+__device__ inline const Real* angular_coefficients(const Tables<Real>& m, unsigned char* stage) {
+    if (!m.cang_staged) return m.cang;
+    const int pieces = m.cang_size / quad_of<Real>();
+    const int4* from = reinterpret_cast<const int4*>(m.cang);
+    int4* to = reinterpret_cast<int4*>(stage);
+    for (int k = static_cast<int>(threadIdx.x); k < pieces; k += static_cast<int>(blockDim.x)) {
+        to[k] = __ldg(from + k);
+    }
+    MDAPY_SYNC_BLOCK();
+    return reinterpret_cast<const Real*>(stage);
+}
+
+// C numbers from p, aligned to their size, in one piece where they make one
+// of 8 or 16 bytes.
+template <class Real, int C>
+__device__ __forceinline__ void load_channels(const Real* p, Real (&c)[C]) {
+    constexpr int bytes = C * static_cast<int>(sizeof(Real));
+    if constexpr (std::is_same_v<Real, float> && bytes == 16) {
+        const float4 q = *reinterpret_cast<const float4*>(p);
+        c[0] = q.x;
+        c[1] = q.y;
+        c[2] = q.z;
+        c[3] = q.w;
+    } else if constexpr (std::is_same_v<Real, float> && bytes == 8) {
+        const float2 q = *reinterpret_cast<const float2*>(p);
+        c[0] = q.x;
+        c[1] = q.y;
+    } else if constexpr (std::is_same_v<Real, double> && bytes == 16) {
+        const double2 q = *reinterpret_cast<const double2*>(p);
+        c[0] = q.x;
+        c[1] = q.y;
+    } else {
+#pragma unroll
+        for (int u = 0; u < C; ++u) c[u] = p[u];
+    }
+}
+
 // The sums of the local descriptor of each atom, its column of raw: the
 // angular moments, sum chi^2 of the radial and of the angular pairs, the
 // radial sums of each species; the radial ones over the pairs of the list,
@@ -493,7 +611,9 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
                                                            Lists list, int* over) {
     constexpr int kY = (L + 1) * (L + 1), kC = channel_block<Real, L>();
     __shared__ double steps[81];
+    extern __shared__ __align__(16) unsigned char shared[];
     fill_steps(list.images, steps);
+    const Real* cang = angular_coefficients(m, shared);
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
     const std::int64_t n = r.n;
@@ -511,10 +631,11 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
 #pragma unroll
             for (int k = 0; k < K; ++k) g[b][k] = 0;
         }
+        ListStream stream(list, n, i, count);
         for (int q = 0; q < count; ++q) {
             const std::int64_t slot = static_cast<std::int64_t>(q) * n + i;
             std::int32_t j;
-            const Real4<Real> e = list_pair<Real>(list, steps, xi, list.indices[slot], j);
+            const Real4<Real> e = stream.pair<Real>(q, steps, xi, j);
             const int tj = static_cast<int>(e.w), tb = tj - b0;
             const int pair = ti * types + tj;
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
@@ -600,19 +721,22 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
             const Real re = effective(m.takeover, pair, length, dq);
             envelope(re, rc, chi, slope);
             chebyshev_t<K, false>(re, rc, f, f);
-            const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa + cb;
+            // the block's channels, padded with zeros past wa
+            const Real* coef = cang + pair * m.cang_stride + cb;
             Real amp[kC];
 #pragma unroll
-            for (int c = 0; c < kC; ++c) {
-                Real s = 0;
-                if (cb + c < wa) {
+            for (int c = 0; c < kC; ++c) amp[c] = 0;
 #pragma unroll
-                    for (int k = 0; k < K; ++k) {
-                        if (k < kr) s += f[k] * coef[k * wa + c];
-                    }
+            for (int k = 0; k < K; ++k) {
+                if (k < kr) {
+                    Real cq[kC];
+                    load_channels(coef + k * m.cang_pitch, cq);
+#pragma unroll
+                    for (int c = 0; c < kC; ++c) amp[c] += f[k] * cq[c];
                 }
-                amp[c] = chi * s;
             }
+#pragma unroll
+            for (int c = 0; c < kC; ++c) amp[c] *= chi;
             harmonics_t<L, false>(e.x / length, e.y / length, e.z / length,
                                   [&](int y, Real value, Real, Real, Real) {
                                       if (y == 0) return;
@@ -671,7 +795,7 @@ __global__ void mirap_readout(Run<Real> r, Tables<Real> m) {
     if (i >= r.n) return;
     const Program<Real>& p = m.p;
     const Layout& L = r.layout;
-    const Column<Real> w = column(r.work, r.n, i), input = column(r.input, r.n, i);
+    const Column<Real> w = column(r.work, r.n, i), input = column(r.input, r.pitch, i);
     Real s0, sa;
     local_state(m, r.species[i], column(r.raw, r.n, i), w, L, s0, sa);
     features_forward(p, w + L.a0, w + L.z, w + L.inter, input);
@@ -697,7 +821,7 @@ __global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of
     const int ti = r.species[i], types = m.types, kr = m.basis, w0 = p.widths[0];
     const int size = p.angular_size;
     const Column<Real> w = column(r.work, n, i), abar = column(r.abar, n, i);
-    const Column<Real> bar = column(bar_of, n, i);
+    const Column<Real> bar = column(bar_of, r.pitch, i);
     Real s0, sa;
     local_state(m, ti, column(r.raw, n, i), w, L, s0, sa);
     const Column<Real> out = w + L.out, a0 = w + L.a0, a0b = w + L.a0b, x = w + L.x;
@@ -716,10 +840,11 @@ __global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of
     for (int k = 0; k < size; ++k) abar[k] = xb[k] / sa;
     abar[size] = Real(0.5) * sab / sa;
     const Real d0b = Real(0.5) * s0b / s0;
-    Real* radj = r.radj + i * types * (kr + 1);
+    const int rp = radj_pitch(kr);
+    Real* radj = r.radj + i * types * rp;
     for (int b = 0; b < types; ++b) {
         const Real* coef = m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0;
-        Real* row = radj + b * (kr + 1);
+        Real* row = radj + b * rp;
         row[0] = d0b;
         for (int k = 0; k < kr; ++k) {
             Real s = 0;
@@ -727,6 +852,599 @@ __global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of
             row[1 + k] = s;
         }
     }
+}
+
+// The readout of a team of kLanes atoms, a lane for each, by kTeamWarps
+// warps that share its values in shared memory, a row of kLanes numbers
+// each, entry (row, lane) at row * kLanes + lane: Z (the mixed moments, then
+// the probes), the coupled components and a row of ones. The coupled
+// components and the features are lists of products of three rows (Team),
+// each warp summing those of the targets it owns. Backwards each warp owns
+// rows of Z and of the coupled components, whose derivatives it sums in
+// registers over the terms of every product they enter: by the features,
+// whose derivatives are staged in shared memory after the values a phase at
+// a time, then by the coupled components, whose derivatives are summed
+// first. No atomics. A readout that does not fit runs a thread per atom
+// (mirap_readout).
+constexpr int kTeamWarps = 16;
+constexpr int kTeamThreads = kTeamWarps * kLanes;
+
+// The bounds of the kernels of a team readout: the rows a warp owns
+// backwards and the channels of a degree l >= 1, at most.
+template <int Slots, int Width>
+struct TeamShape {
+    static constexpr int slots = Slots, width = Width, most = Slots > Width ? Slots : Width;
+};
+
+// The blocks of a team readout an SM holds at least, for the bound of the
+// registers of a thread: two where the numbers it keeps in registers (the
+// sums of the rows a warp owns, the channels it mixes) leave room for it.
+template <class Real>
+constexpr int team_blocks(int numbers) {
+    return numbers * static_cast<int>(sizeof(Real)) <= 64 ? 2 : 1;
+}
+
+// The shapes in the order they are tried, the first that holds a readout
+// taken.
+constexpr int kTeamShapes = 6;
+constexpr int kTeamShapeSlots[kTeamShapes] = {8, 16, 24, 32, 32, 40};
+constexpr int kTeamShapeWidth[kTeamShapes] = {16, 16, 16, 16, 32, 32};
+
+// Calls f(shape) with shape k as a type.
+template <class F>
+void with_team_shape(int k, F&& f) {
+    switch (k) {
+        case 0: f(TeamShape<8, 16>{}); break;
+        case 1: f(TeamShape<16, 16>{}); break;
+        case 2: f(TeamShape<24, 16>{}); break;
+        case 3: f(TeamShape<32, 16>{}); break;
+        case 4: f(TeamShape<32, 32>{}); break;
+        default: f(TeamShape<40, 32>{}); break;
+    }
+}
+
+// A readout of a team on the device. An entry of its lists is four ints:
+// the places in shared memory of the three rows whose product, times the
+// coefficient, it adds, in bytes from the lane's first value (row * kLanes *
+// sizeof(Real)), then the coefficient, a float; in double the coefficients
+// are apart, at the places of the entries. Forwards the entries are in
+// segments, one for each target.
+template <class Real>
+struct Team {
+    int rows;             // the values: Z, the coupled components, the row of ones
+    int one;              // the row of ones
+    int phases;           // of the features, backwards
+    const int* fwd_at;    // (2, kTeamWarps + 1): the segments of each warp, the coupled
+                          // components', then the features'
+    const int2* segs;     // the target of each and the end of its entries, which begin
+                          // where those of the one before end
+    const int4* fwd;
+    const Real* fwd_c;
+    const int* stage_at;  // (phases + 1): the features each phase stages, in stage_f
+    const int* stage_f;
+    const int* bwd_at;    // ((phases + 1) kTeamWarps + 1): the runs of each warp in each
+                          // phase, the last phase that of the coupled components
+    const int2* runs;     // the slot of each and the end of its entries, as segs
+    const int4* bwd;
+    const Real* bwd_c;
+    const int* slot_row;  // (kTeamWarps, slots): the row each slot sums, -1 for none
+};
+
+// The first of items numbered from base, dealt to the warps in turn, that
+// is this warp's.
+__device__ __forceinline__ int team_first(int base, int warp) {
+    return ((warp - base) % kTeamWarps + kTeamWarps) % kTeamWarps;
+}
+
+// Calls f(W) with the channels w, from W to Most, as a constant.
+template <int W, int Most, class F>
+__device__ __forceinline__ void with_channels(int w, F&& f) {
+    if constexpr (W <= Most) {
+        if (w == W) {
+            f(std::integral_constant<int, W>{});
+        } else {
+            with_channels<W + 1, Most>(w, f);
+        }
+    }
+}
+
+// The entries a warp reads from a list, team_batch at a time, in the
+// shared memory of its block (before the values): team_batch entries a warp,
+// then in double their coefficients.
+template <class Real>
+struct TeamStream {
+    int4* e;
+    Real* c;
+};
+
+template <class Real>
+constexpr int team_batch() {
+    return std::is_same_v<Real, float> ? kLanes : kLanes / 2;
+}
+
+template <class Real>
+constexpr std::size_t team_stream_bytes() {
+    return static_cast<std::size_t>(kTeamWarps) * team_batch<Real>() *
+           (sizeof(int4) + (std::is_same_v<Real, float> ? 0 : sizeof(Real)));
+}
+
+template <class Real>
+__device__ __forceinline__ TeamStream<Real> team_stream_of(unsigned char* shared, int warp) {
+    constexpr int B = team_batch<Real>();
+    TeamStream<Real> st;
+    st.e = reinterpret_cast<int4*>(shared) + warp * B;
+    st.c = reinterpret_cast<Real*>(shared + kTeamWarps * B * sizeof(int4)) + warp * B;
+    return st;
+}
+
+// The term of entry e, k in the stream, vb the values of the lane's atom.
+template <class Real>
+__device__ __forceinline__ Real team_term(const int4& e, const Real* coef, int k,
+                                          const unsigned char* vb) {
+    Real c;
+    if constexpr (std::is_same_v<Real, float>) {
+        c = __int_as_float(e.w);
+    } else {
+        c = coef[k];
+    }
+    const auto at = [&](int offset) { return *reinterpret_cast<const Real*>(vb + offset); };
+    return c * at(e.x) * at(e.y) * at(e.z);
+}
+
+// sum and the terms of the entries [k, end) of the stream, in their order,
+// four read at a time.
+template <class Real>
+__device__ __forceinline__ Real team_run(const TeamStream<Real>& st, int k, int end,
+                                         const unsigned char* vb, Real sum) {
+    for (; k + 4 <= end; k += 4) {
+        const int4 e0 = st.e[k], e1 = st.e[k + 1], e2 = st.e[k + 2], e3 = st.e[k + 3];
+        const Real t0 = team_term(e0, st.c, k, vb), t1 = team_term(e1, st.c, k + 1, vb);
+        const Real t2 = team_term(e2, st.c, k + 2, vb), t3 = team_term(e3, st.c, k + 3, vb);
+        sum += t0;
+        sum += t1;
+        sum += t2;
+        sum += t3;
+    }
+    for (; k < end; ++k) sum += team_term(st.e[k], st.c, k, vb);
+    return sum;
+}
+
+// The runs [r0, r1) of a list, each a target and the end of its entries
+// (which begin at q for the first, where the one before ends for the rest):
+// the sum of the terms of each, in their order, passed to flush(target,
+// sum). The warp reads the entries into its stream team_batch at a time, the
+// next ones while it sums the last; with Ahead, each run while it sums the
+// one before (two registers more).
+template <bool Ahead, class Real, class Flush>
+__device__ inline void team_stream(const int4* list, const Real* coef, const int2* runs, int r0,
+                                   int r1, int q, const unsigned char* vb, int lane,
+                                   const TeamStream<Real>& st, Flush&& flush) {
+    constexpr int B = team_batch<Real>();
+    if (r0 == r1) return;
+    const int end = __ldg(runs + r1 - 1).y;
+    int r = r0;
+    int2 run = __ldg(runs + r), after = run;
+    if (Ahead && r + 1 < r1) after = __ldg(runs + r + 1);
+    int4 e{};
+    Real c = 0;
+    const auto fetch = [&](int at) {
+        if (lane < B && at < end) {
+            e = __ldg(list + at);
+            if constexpr (!std::is_same_v<Real, float>) c = __ldg(coef + at);
+        }
+    };
+    fetch(q + lane);
+    Real sum = 0;
+    for (int b = q; b < end; b += B) {
+        MDAPY_SYNC_LANES();
+        if (lane < B) {
+            st.e[lane] = e;
+            if constexpr (!std::is_same_v<Real, float>) st.c[lane] = c;
+        }
+        MDAPY_SYNC_LANES();
+        fetch(b + B + lane);
+        const int m = end - b < B ? end - b : B;
+        int k = 0;
+        for (;;) {
+            const int stop = run.y - b < m ? run.y - b : m;
+            sum = team_run(st, k, stop, vb, sum);
+            k = stop;
+            if (run.y > b + m) break;  // it goes on in the next entries
+            flush(run.x, sum);
+            sum = 0;
+            if (++r == r1) break;
+            if constexpr (Ahead) {
+                run = after;
+                if (r + 1 < r1) after = __ldg(runs + r + 1);
+            } else {
+                run = __ldg(runs + r);
+            }
+        }
+    }
+    for (; r < r1; ++r) flush(__ldg(runs + r).x, Real(0));  // no entries at all
+}
+
+// The W channels of a moment, rows kLanes apart from row, mixed in place.
+template <int W, class Real>
+__device__ __forceinline__ void team_mix_group(Real* row, const Real* mix) {
+    Real out[W];
+#pragma unroll
+    for (int c2 = 0; c2 < W; ++c2) out[c2] = row[c2 * kLanes];
+#pragma unroll 1
+    for (int c = 0; c < W; ++c) {
+        const Real xc = row[c * kLanes];
+        const Real* mc = mix + c * W;
+#pragma unroll
+        for (int c2 = 0; c2 < W; ++c2) out[c2] += xc * __ldg(mc + c2);
+    }
+#pragma unroll
+    for (int c2 = 0; c2 < W; ++c2) row[c2 * kLanes] = out[c2];
+}
+
+// The normalized angular moments x(k) of the lane's atoms into the rows of
+// their mixed moments (the same places), then mixed in place, each (l, m) by
+// a warp, at most Width channels; then the probes. Ends with the block's
+// barrier.
+template <int Width, class Real, class X>
+__device__ inline void team_mix(const Program<Real>& p, Real* v, int warp, int lane, X&& x) {
+    for (int k = warp; k < p.angular_size; k += kTeamWarps) v[k * kLanes + lane] = x(k);
+    MDAPY_SYNC_BLOCK();
+    int group = 0;
+    for (int l = 1; l <= p.l_max; ++l) {
+        const int w = p.widths[l], zo = p.mixed_offset[l];
+        const Real* mix = p.mix + p.mix_start[l];
+        for (int m = team_first(group, warp); m < 2 * l + 1; m += kTeamWarps) {
+            Real* row = v + (zo + m * w) * kLanes + lane;
+            with_channels<1, Width>(w, [&](auto channels) {
+                team_mix_group<decltype(channels)::value>(row, mix);
+            });
+        }
+        group += 2 * l + 1;
+    }
+    MDAPY_SYNC_BLOCK();
+    int at = 0;
+    for (int l = 1; l <= p.l_max; ++l) {
+        if (p.probe_identity[l]) continue;
+        const int w = p.widths[l], k_count = p.ranks[l], zo = p.mixed_offset[l];
+        const int po = p.probe_offset[l], items = (2 * l + 1) * k_count;
+        const Real* probe = p.probe + p.probe_start[l];
+        for (int t = team_first(at, warp); t < items; t += kTeamWarps) {
+            const int m = t / k_count, k = t - m * k_count;
+            Real s = 0;
+            for (int c = 0; c < w; ++c) {
+                s += v[(zo + m * w + c) * kLanes + lane] * __ldg(probe + c * k_count + k);
+            }
+            v[(po + m * k_count + k) * kLanes + lane] = s;
+        }
+        at += items;
+    }
+    MDAPY_SYNC_BLOCK();
+}
+
+// The products of list part (0: the coupled components, 1: the features)
+// of the targets this warp owns, each sum passed to store(target, sum); vb
+// the values of the lane's atom.
+template <class Real, class Store>
+__device__ inline void team_products(const Team<Real>& tm, int part, const unsigned char* vb,
+                                     int warp, int lane, const TeamStream<Real>& st,
+                                     Store&& store) {
+    const int* at = tm.fwd_at + part * (kTeamWarps + 1);
+    const int g0 = at[warp], g1 = at[warp + 1];
+    const int q = g0 == 0 ? 0 : __ldg(tm.segs + g0 - 1).y;
+    team_stream<false>(tm.fwd, tm.fwd_c, tm.segs, g0, g1, q, vb, lane, st, store);
+}
+
+// The entries of phase phase of the slots of this warp into their sums.
+template <int S, class Real>
+__device__ __forceinline__ void team_adjoints(const Team<Real>& tm, int phase,
+                                              const unsigned char* vb, int warp, int lane,
+                                              const TeamStream<Real>& st, Real (&sums)[S]) {
+    const int* at = tm.bwd_at + phase * kTeamWarps + warp;
+    const int r0 = at[0], r1 = at[1];
+    const int q = r0 == 0 ? 0 : __ldg(tm.runs + r0 - 1).y;
+    team_stream<true>(tm.bwd, tm.bwd_c, tm.runs, r0, r1, q, vb, lane, st, [&](int slot, Real sum) {
+#pragma unroll
+        for (int s = 0; s < S; ++s) {
+            if (s == slot) sums[s] += sum;
+        }
+    });
+}
+
+// The sums of this warp's slots whose rows pick takes into their rows.
+template <int S, class Real, class Pick>
+__device__ __forceinline__ void team_place(const Team<Real>& tm, Real* vl, int warp,
+                                           const Real (&sums)[S], Pick&& pick) {
+    const int* rows = tm.slot_row + warp * S;
+#pragma unroll
+    for (int s = 0; s < S; ++s) {
+        const int row = rows[s];
+        if (row >= 0 && pick(row)) vl[row * kLanes] = sums[s];
+    }
+}
+
+// Backwards through the products, from dE / dq(f) of the lane's atom
+// (feature f) to dE / dZ in the rows of Z (the values of Z and of the
+// coupled components replaced), staged after the values. Ends with the
+// block's barrier.
+template <int S, class Real, class Bar>
+__device__ inline void team_backward(const Program<Real>& p, const Team<Real>& tm, Real* v,
+                                     int warp, int lane, const TeamStream<Real>& st, Bar&& bar) {
+    Real sums[S];
+#pragma unroll
+    for (int s = 0; s < S; ++s) sums[s] = 0;
+    Real* vl = v + lane;
+    const auto* vb = reinterpret_cast<const unsigned char*>(vl);
+    Real* stage = vl + tm.rows * kLanes;
+    for (int phase = 0; phase < tm.phases; ++phase) {
+        const int f0 = tm.stage_at[phase], f1 = tm.stage_at[phase + 1];
+        for (int j = f0 + warp; j < f1; j += kTeamWarps) {
+            stage[(j - f0) * kLanes] = bar(__ldg(tm.stage_f + j));
+        }
+        MDAPY_SYNC_BLOCK();
+        team_adjoints(tm, phase, vb, warp, lane, st, sums);
+        MDAPY_SYNC_BLOCK();
+    }
+    const int coupled = p.z_size;
+    team_place(tm, vl, warp, sums, [&](int row) { return row >= coupled; });
+    MDAPY_SYNC_BLOCK();
+    team_adjoints(tm, tm.phases, vb, warp, lane, st, sums);
+    MDAPY_SYNC_BLOCK();
+    team_place(tm, vl, warp, sums, [&](int row) { return row < coupled; });
+    MDAPY_SYNC_BLOCK();
+    // through the probes into the mixed moments
+    int at = 0;
+    for (int l = 1; l <= p.l_max; ++l) {
+        if (p.probe_identity[l]) continue;
+        const int w = p.widths[l], k_count = p.ranks[l], zo = p.mixed_offset[l];
+        const int po = p.probe_offset[l], items = (2 * l + 1) * w;
+        const Real* probe = p.probe + p.probe_start[l];
+        for (int t = team_first(at, warp); t < items; t += kTeamWarps) {
+            const int m = t / w, c = t - m * w;
+            Real s = 0;
+            for (int k = 0; k < k_count; ++k) {
+                s += vl[(po + m * k_count + k) * kLanes] * __ldg(probe + c * k_count + k);
+            }
+            vl[(zo + m * w + c) * kLanes] += s;
+        }
+        at += items;
+    }
+    MDAPY_SYNC_BLOCK();
+}
+
+// Through the mix of the degrees: dE / dx(k) of the lane's atom from dE /
+// d (mixed moments) in their rows, each (l, m) by a warp, to emit(k, dE /
+// dx(k)).
+template <class Real, class Emit>
+__device__ inline void team_unmix(const Program<Real>& p, const Real* v, int warp, int lane,
+                                  Emit&& emit) {
+    int group = 0;
+    for (int l = 1; l <= p.l_max; ++l) {
+        const int w = p.widths[l], zo = p.mixed_offset[l], xo = p.angular_offset[l];
+        const Real* mix = p.mix + p.mix_start[l];
+        for (int m = team_first(group, warp); m < 2 * l + 1; m += kTeamWarps) {
+            const Real* row = v + (zo + m * w) * kLanes + lane;
+            for (int c = 0; c < w; ++c) {
+                Real s = row[c * kLanes];
+                const Real* mc = mix + c * w;
+                for (int c2 = 0; c2 < w; ++c2) s += __ldg(mc + c2) * row[c2 * kLanes];
+                emit(xo + m * w + c, s);
+            }
+        }
+        group += 2 * l + 1;
+    }
+}
+
+// The sum of a number of each warp of a team, for each lane, through the
+// rows from scratch (kTeamWarps of them). Ends with the block's barrier
+// before and after.
+template <class Real>
+__device__ inline Real team_total(Real value, Real* scratch, int warp, int lane) {
+    scratch[warp * kLanes + lane] = value;
+    MDAPY_SYNC_BLOCK();
+    Real total = 0;
+    for (int w = 0; w < kTeamWarps; ++w) total += scratch[w * kLanes + lane];
+    MDAPY_SYNC_BLOCK();
+    return total;
+}
+
+// The atom of a lane of a team; lanes past the atoms compute the last one
+// again and write nothing.
+__device__ inline std::int64_t team_atom(std::int64_t n, int lane, bool& here) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * kLanes + lane;
+    here = i < n;
+    return here ? i : n - 1;
+}
+
+// The radial channel c of the local descriptor of an atom of species ti
+// before its normalization, from its column of raw.
+template <class Real>
+__device__ inline Real radial_channel(const Tables<Real>& m, int ti, Column<Real> raw, int c) {
+    const int types = m.types, kr = m.basis, w0 = m.p.widths[0];
+    const Column<Real> sums = raw + (m.p.angular_size + 2);
+    Real s = 0;
+    for (int b = 0; b < types; ++b) {
+        const Real* coef = m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0 + c;
+        for (int k = 0; k < kr; ++k) {
+            const Real g = sums[b * kr + k];
+            if (g != Real(0)) s += g * coef[k * w0];
+        }
+    }
+    return s;
+}
+
+// mirap_readout by teams.
+template <class Real, int Width>
+__global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
+    mirap_team_readout(Run<Real> r, Tables<Real> m, Team<Real> tm) {
+    extern __shared__ __align__(16) unsigned char shared[];
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    bool here = false;
+    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const Program<Real>& p = m.p;
+    const int size = p.angular_size;
+    const Column<Real> raw = column(r.raw, n, i), input = column(r.input, r.pitch, i);
+    const Real s0 = sqrt(raw[size] + Real(0.25)), sa = sqrt(raw[size + 1] + Real(0.25));
+    const int ti = r.species[i];
+    Real* vl = v + lane;
+    const auto* vb = reinterpret_cast<const unsigned char*>(vl);
+    if (warp == 0) vl[tm.one * kLanes] = 1;
+    for (int c = warp; c < p.scalars; c += kTeamWarps) {
+        const Real a0 = radial_channel(m, ti, raw, c) / s0;
+        if (here) input[c] = (a0 - m.q_mean[c]) * m.q_inv_std[c];
+    }
+    if (warp == 0 && here && p.f_s0 >= 0) {
+        input[p.f_s0] = (s0 - m.q_mean[p.f_s0]) * m.q_inv_std[p.f_s0];
+        input[p.f_sa] = (sa - m.q_mean[p.f_sa]) * m.q_inv_std[p.f_sa];
+    }
+    team_mix<Width>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
+    team_products(tm, 0, vb, warp, lane, st,
+                  [&](int k, Real s) { vl[(p.z_size + k) * kLanes] = s; });
+    MDAPY_SYNC_BLOCK();
+    team_products(tm, 1, vb, warp, lane, st, [&](int f, Real s) {
+        if (here) input[f] = (s - m.q_mean[f]) * m.q_inv_std[f];
+    });
+}
+
+// mirap_readout_backward by teams.
+template <class Real, class Shape>
+__global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
+    mirap_team_readout_backward(Run<Real> r, Tables<Real> m, Team<Real> tm, Real* bar_of) {
+    extern __shared__ __align__(16) unsigned char shared[];
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    bool here = false;
+    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const Program<Real>& p = m.p;
+    const int size = p.angular_size, types = m.types, kr = m.basis, w0 = p.widths[0];
+    const Column<Real> raw = column(r.raw, n, i), bar = column(bar_of, r.pitch, i);
+    const Column<Real> abar = column(r.abar, n, i);
+    const Real s0 = sqrt(raw[size] + Real(0.25)), sa = sqrt(raw[size + 1] + Real(0.25));
+    const int ti = r.species[i];
+    Real* vl = v + lane;
+    const auto* vb = reinterpret_cast<const unsigned char*>(vl);
+    if (warp == 0) vl[tm.one * kLanes] = 1;
+    team_mix<Shape::width>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
+    team_products(tm, 0, vb, warp, lane, st,
+                  [&](int k, Real s) { vl[(p.z_size + k) * kLanes] = s; });
+    MDAPY_SYNC_BLOCK();
+    team_backward<Shape::slots>(p, tm, v, warp, lane, st,
+                                [&](int f) { return bar[f] * m.q_inv_std[f]; });
+    Real ta = 0;
+    team_unmix(p, v, warp, lane, [&](int k, Real xb) {
+        ta += xb * (raw[k] / sa);
+        if (here) abar[k] = xb / sa;
+    });
+    // the scalars: dE / d a0 of each channel, over s0, into rows from the
+    // stage for the radial sums
+    Real* scratch = v + tm.rows * kLanes;
+    Real* scalars = scratch + kTeamWarps * kLanes;
+    Real t0 = 0;
+    for (int c = warp; c < w0; c += kTeamWarps) {
+        Real a0b = 0;
+        if (c < p.scalars) {
+            a0b = bar[c] * m.q_inv_std[c];
+            t0 += a0b * (radial_channel(m, ti, raw, c) / s0);
+        }
+        scalars[c * kLanes + lane] = a0b / s0;
+    }
+    ta = team_total(ta, scratch, warp, lane);
+    t0 = team_total(t0, scratch, warp, lane);
+    Real s0b = p.f_s0 >= 0 ? bar[p.f_s0] * m.q_inv_std[p.f_s0] : Real(0);
+    Real sab = p.f_sa >= 0 ? bar[p.f_sa] * m.q_inv_std[p.f_sa] : Real(0);
+    s0b -= t0 / s0;
+    sab -= ta / sa;
+    if (warp == 0 && here) abar[size] = Real(0.5) * sab / sa;
+    const Real d0b = Real(0.5) * s0b / s0;
+    const int rp = radj_pitch(kr);
+    Real* radj = r.radj + i * types * rp;
+    for (int o = warp; o < types * (kr + 1); o += kTeamWarps) {
+        const int b = o / (kr + 1), k = o % (kr + 1) - 1;
+        Real s = d0b;
+        if (k >= 0) {
+            const Real* coef =
+                m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0 + k * w0;
+            s = 0;
+            for (int c = 0; c < w0; ++c) s += scalars[c * kLanes + lane] * coef[c];
+        }
+        if (here) radj[b * rp + k + 1] = s;
+    }
+}
+
+// mirap_message_readout by teams.
+template <class Real, int Width>
+__global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
+    mirap_team_message_readout(Run<Real> r, Message<Real> s, Layer<Real> layer, Team<Real> tm) {
+    extern __shared__ __align__(16) unsigned char shared[];
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    bool here = false;
+    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const Program<Real>& p = s.p;
+    const int w0 = p.widths[0];
+    const Column<Real> raw = column(layer.raw, n, i);
+    const Column<Real> input = column(r.input, r.pitch, i) + s.offset;
+    const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
+    Real* vl = v + lane;
+    const auto* vb = reinterpret_cast<const unsigned char*>(vl);
+    if (warp == 0) vl[tm.one * kLanes] = 1;
+    for (int c = warp; c < p.scalars; c += kTeamWarps) {
+        if (here) input[c] = (raw[c] * is - s.mean[c]) * s.inv_std[c];
+    }
+    team_mix<Width>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
+    team_products(tm, 0, vb, warp, lane, st,
+                  [&](int k, Real sum) { vl[(p.z_size + k) * kLanes] = sum; });
+    MDAPY_SYNC_BLOCK();
+    team_products(tm, 1, vb, warp, lane, st, [&](int f, Real sum) {
+        if (here) input[f] = (sum - s.mean[f]) * s.inv_std[f];
+    });
+}
+
+// mirap_message_readout_backward by teams.
+template <class Real, class Shape>
+__global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
+    mirap_team_message_readout_backward(Run<Real> r, Message<Real> s, Layer<Real> layer,
+                                        Team<Real> tm) {
+    extern __shared__ __align__(16) unsigned char shared[];
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    bool here = false;
+    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const Program<Real>& p = s.p;
+    const int w0 = p.widths[0];
+    const Column<Real> raw = column(layer.raw, n, i);
+    const Column<Real> qbar = column(r.input_bar, r.pitch, i) + s.offset;
+    Real* out = layer.bar + i * (s.raw + 1);
+    const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
+    Real* vl = v + lane;
+    const auto* vb = reinterpret_cast<const unsigned char*>(vl);
+    if (warp == 0) vl[tm.one * kLanes] = 1;
+    team_mix<Shape::width>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
+    team_products(tm, 0, vb, warp, lane, st,
+                  [&](int k, Real sum) { vl[(p.z_size + k) * kLanes] = sum; });
+    MDAPY_SYNC_BLOCK();
+    team_backward<Shape::slots>(p, tm, v, warp, lane, st,
+                                [&](int f) { return qbar[f] * s.inv_std[f]; });
+    Real total = 0;
+    team_unmix(p, v, warp, lane, [&](int k, Real xb) {
+        total += xb * (raw[w0 + k] * is);
+        if (here) out[w0 + k] = xb * is;
+    });
+    for (int c = warp; c < w0; c += kTeamWarps) {
+        const Real ab = c < p.scalars ? qbar[c] * s.inv_std[c] : Real(0);
+        total += ab * (raw[c] * is);
+        if (here) out[c] = ab * is;
+    }
+    total = team_total(total, v + tm.rows * kLanes, warp, lane);
+    if (warp == 0 && here) out[s.raw] = -Real(0.5) * total * is * is;
 }
 
 // From abar the derivatives of each atom's local descriptor by the vectors
@@ -747,6 +1465,8 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
     if (i < n) {
         for (int k = lane; k <= size; k += kGroup) xb[k] = r.abar[k * n + i];
     }
+    const Real* cang = angular_coefficients(
+        m, shared + stage_offset(static_cast<std::size_t>(kBlock / kGroup) * pitch * sizeof(Real)));
     MDAPY_SYNC_BLOCK();
     if (i >= n) return;
     const int ti = r.species[i], types = m.types, kr = m.basis;
@@ -766,26 +1486,39 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
         Real b[kY], sd[kY];
 #pragma unroll
         for (int y = 0; y < kY; ++y) b[y] = sd[y] = 0;
-        const Real* coef = m.coef_angular + static_cast<std::int64_t>(pair) * kr * wa;
-        for (int c = 0; c < wa; ++c) {
-            Real s = 0, ds = 0;
+        // the channels a piece of 16 bytes at a time, padded with zeros past wa
+        constexpr int kQ = quad_of<Real>();
+        const Real* coef = cang + pair * m.cang_stride;
+        for (int c0 = 0; c0 < wa; c0 += kQ) {
+            Real s[kQ], ds[kQ];
+#pragma unroll
+            for (int u = 0; u < kQ; ++u) s[u] = ds[u] = 0;
 #pragma unroll
             for (int k = 0; k < K; ++k) {
                 if (k < kr) {
-                    s += f[k] * coef[k * wa + c];
-                    ds += df[k] * coef[k * wa + c];
+                    Real cq[kQ];
+                    load_channels(coef + k * m.cang_pitch + c0, cq);
+#pragma unroll
+                    for (int u = 0; u < kQ; ++u) {
+                        s[u] += f[k] * cq[u];
+                        ds[u] += df[k] * cq[u];
+                    }
                 }
             }
-            const Real amp = chi * s, damp = slope * s + chi * ds;
 #pragma unroll
-            for (int l = 1; l <= L; ++l) {
-                if (l > l_max || c >= p.widths[l]) continue;
-                const int wl = p.widths[l], xo = p.angular_offset[l];
+            for (int u = 0; u < kQ; ++u) {
+                const int c = c0 + u;
+                const Real amp = chi * s[u], damp = slope * s[u] + chi * ds[u];
 #pragma unroll
-                for (int mm = 0; mm < 2 * l + 1; ++mm) {
-                    const Real xbar = xb[xo + mm * wl + c];
-                    b[l * l + mm] += xbar * amp;
-                    sd[l * l + mm] += xbar * damp;
+                for (int l = 1; l <= L; ++l) {
+                    if (l > l_max || c >= p.widths[l]) continue;
+                    const int wl = p.widths[l], xo = p.angular_offset[l];
+#pragma unroll
+                    for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                        const Real xbar = xb[xo + mm * wl + c];
+                        b[l * l + mm] += xbar * amp;
+                        sd[l * l + mm] += xbar * damp;
+                    }
                 }
             }
         }
@@ -813,6 +1546,31 @@ __device__ __forceinline__ void radial_functions(const Tables<Real>& m, int pair
     const Real re = effective(m.takeover, pair, r, dq);
     envelope(re, rc, chi, slope);
     chebyshev_t<K, true>(re, rc, f, df);
+}
+
+// A row of radj (rp numbers, 16-byte aligned) into a, in pieces of 16 bytes.
+template <class Real, int P>
+__device__ __forceinline__ void radj_row(const Real* row, int rp, Real (&a)[P]) {
+    constexpr int per = 16 / static_cast<int>(sizeof(Real));
+#pragma unroll
+    for (int v = 0; v < P / per; ++v) {
+        if (v * per < rp) {
+            if constexpr (std::is_same_v<Real, float>) {
+                const float4 q = __ldg(reinterpret_cast<const float4*>(row) + v);
+                a[4 * v] = q.x;
+                a[4 * v + 1] = q.y;
+                a[4 * v + 2] = q.z;
+                a[4 * v + 3] = q.w;
+            } else {
+                const double2 q = __ldg(reinterpret_cast<const double2*>(row) + v);
+                a[2 * v] = q.x;
+                a[2 * v + 1] = q.y;
+            }
+        } else {
+#pragma unroll
+            for (int u = 0; u < per; ++u) a[v * per + u] = 0;
+        }
+    }
 }
 
 // dE / dr of the radial terms of an atom from a pair: adjoint = dE / d (sum
@@ -855,17 +1613,54 @@ __device__ inline Real zbl_half(const Tables<Real>& m, int pair, Real r, Real rc
     return Real(0.5) * zz * (dphi * fc + phi * dfc - phi * fc / r) / r;
 }
 
-// The force of each atom over its pairs of the list, with tij = dE_i / d r_ij
-// and tji = dE_j / d r_ji of each, F_i = sum_j tij - tji: their radial and ZBL
-// terms from both ends, their angular ones from ta and those of the message
-// layers from tm; its virial sum_j r_ij (x) tji. Without row (-1), the forces and the virials (with
-// virials), and the ZBL energies added to energies; with row, a centroid
-// pass: the force taken from that row of the virials, without ZBL.
+// The terms of the packed pairs of an atom (ta or tm, cap places of three
+// numbers each) at the places where gives by the slots of its list (-1 for
+// none), each read a pair ahead of its use and its place two.
+template <class Real>
+struct TermsAhead {
+    const std::int16_t* where;
+    const Real* row;
+    std::int64_t n, i;
+    int count, place2 = -1;
+    bool has1 = false;
+    Real t1[3] = {0, 0, 0};
+
+    __device__ TermsAhead(const std::int16_t* w, const Real* terms, std::int64_t atoms,
+                          std::int64_t atom, int cap, int pairs)
+        : where(w), row(nullptr), n(atoms), i(atom), count(pairs) {
+        if (where == nullptr) return;
+        row = terms + atom * cap * 3;
+        if (count > 0) fetch(where[i]);
+        if (count > 1) place2 = where[n + i];
+    }
+    __device__ void fetch(int place) {
+        has1 = place >= 0;
+        if (has1) {
+            for (int c = 0; c < 3; ++c) t1[c] = row[place * 3 + c];
+        }
+    }
+    // The terms of pair k (k = 0, 1, ... in turn) into t, false where it has
+    // no place.
+    __device__ bool next(int k, Real (&t)[3]) {
+        const bool has = has1;
+        for (int c = 0; c < 3; ++c) t[c] = t1[c];
+        if (k + 1 < count) {
+            fetch(place2);
+            place2 = k + 2 < count ? where[static_cast<std::int64_t>(k + 2) * n + i] : -1;
+        }
+        return has;
+    }
+};
+
+// The terms of each atom from the pairs of its list, its own: tij = dE_i /
+// d r_ij of each pair, radial, ZBL, angular (from ta) and of the message
+// layers (from tm), into pt at the place of the pair (0 for a pair beyond
+// the cutoffs of the atom), and the ZBL energies added to energies. Without
+// row (-1) all of them; with row, a centroid pass: radial and angular only.
 // Unrolled to K radial functions; M with message layers.
 template <class Real, int K, bool M>
-__global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real> m, Lists list,
-                                                       double* forces, double* virials,
-                                                       double* energies, int row) {
+__global__ void __launch_bounds__(kBlock) mirap_pair_terms(Run<Real> r, Tables<Real> m,
+                                                           Lists list, double* energies, int row) {
     __shared__ double steps[81];
     fill_steps(list.images, steps);
     const std::int64_t i = atom_index();
@@ -873,88 +1668,88 @@ __global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real>
     const std::int64_t n = r.n;
     const double4a xi = list.x[i];
     const int ti = static_cast<int>(xi.w), types = m.types, kr = m.basis;
-    const int count = list.counts[i], rb = kr + 1;
-    const Real* own = r.radj + i * types * rb;
+    const int count = list.counts[i], rp = radj_pitch(kr);
+    constexpr int P = radj_pitch(K);
+    const Real* own = r.radj + i * types * rp;
     const bool zbl = m.zbl != nullptr && row < 0;
     const bool messages = M && row < 0;
-    double force[3] = {0.0, 0.0, 0.0};
-    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     double repulsion = 0.0;
+    ListStream stream(list, n, i, count);
+    TermsAhead<Real> angular_terms(r.where, r.ta, n, i, r.cap, count);
+    TermsAhead<Real> message_terms(messages ? r.mwhere : nullptr, r.tm, n, i, r.capm, count);
     for (int k = 0; k < count; ++k) {
         const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
         std::int32_t j;
-        const Real4<Real> e = list_pair<Real>(list, steps, xi, list.indices[slot], j);
-        const int tj = static_cast<int>(e.w), pair = ti * types + tj, back = tj * types + ti;
+        const Real4<Real> e = stream.pair<Real>(k, steps, xi, j);
+        Real ta[3], tm[3];
+        const bool has_ta = angular_terms.next(k, ta);
+        const bool has_tm = messages && message_terms.next(k, tm);
+        const int tj = static_cast<int>(e.w), pair = ti * types + tj;
         const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-        const Real rri = m.rc_radial[pair], rrj = m.rc_radial[back];
-        const Real rai = m.rc_angular[pair], raj = m.rc_angular[back];
-        const bool radial_i = length < rri, radial_j = length < rrj;
-        const bool angular_i = length < rai, angular_j = length < raj;
+        const Real rri = m.rc_radial[pair], rai = m.rc_angular[pair];
+        const bool radial = length < rri, angular = length < rai;
         const bool message = messages && length < r.mcut;
-        if (!(radial_i || radial_j || angular_i || angular_j || message)) continue;
-        Real along_i = 0, along_j = 0;  // dE_i / d|r_ij|, dE_j / d|r_ji|
-        if (radial_i || radial_j) {
-            Real dq, chi, slope, f[K], df[K];
-            radial_functions<Real, K>(m, pair, length, rri, dq, chi, slope, f, df);
-            if (radial_i) along_i = radial_slope<Real, K>(own + tj * rb, kr, dq, chi, slope, f, df);
-            if (radial_j) {
-                // the functions of the reverse are these unless its cutoff
-                // or takeover differ
-                const Real* tk = m.takeover;
-                if (rrj != rri || (tk != nullptr && (tk[2 * back] != tk[2 * pair] ||
-                                                     tk[2 * back + 1] != tk[2 * pair + 1]))) {
-                    radial_functions<Real, K>(m, back, length, rrj, dq, chi, slope, f, df);
-                }
-                const Real* theirs = r.radj + static_cast<std::int64_t>(j) * types * rb + ti * rb;
-                along_j = radial_slope<Real, K>(theirs, kr, dq, chi, slope, f, df);
+        Real t[3] = {0, 0, 0};
+        if (radial || angular || message) {
+            Real along = 0;  // dE_i / d|r_ij|
+            if (radial) {
+                Real dq, chi, slope, f[K], df[K], a[P];
+                radial_functions<Real, K>(m, pair, length, rri, dq, chi, slope, f, df);
+                radj_row(own + tj * rp, rp, a);
+                along = radial_slope<Real, K>(a, kr, dq, chi, slope, f, df);
+            }
+            if (zbl && angular) along += zbl_half(m, pair, length, rai, &repulsion);
+            t[0] = along * e.x / length;
+            t[1] = along * e.y / length;
+            t[2] = along * e.z / length;
+            if (angular && has_ta) {
+                for (int c = 0; c < 3; ++c) t[c] += ta[c];
+            }
+            if (message && has_tm) {
+                for (int c = 0; c < 3; ++c) t[c] += tm[c];
             }
         }
-        if (zbl) {
-            if (angular_i) along_i += zbl_half(m, pair, length, rai, &repulsion);
-            if (angular_j) along_j += zbl_half(m, back, length, raj, static_cast<double*>(nullptr));
-        }
-        const Real v[3] = {e.x, e.y, e.z};
-        Real tij[3], tji[3];
-        for (int a = 0; a < 3; ++a) {
-            tij[a] = along_i * v[a] / length;
-            tji[a] = -along_j * v[a] / length;
-        }
-        if (angular_i) {
-            const int mine = r.where[slot];
-            if (mine >= 0) {
-                const Real* d = r.ta + (i * r.cap + mine) * 3;
-                for (int a = 0; a < 3; ++a) tij[a] += d[a];
-            }
-        }
-        if (message) {
-            const int mine = r.mwhere[slot];
-            if (mine >= 0) {
-                const Real* d = r.tm + (i * r.capm + mine) * 3;
-                for (int a = 0; a < 3; ++a) tij[a] += d[a];
-            }
-        }
-        if (angular_j || message) {
-            // the place of the reverse in the list of j
-            const std::int64_t there = static_cast<std::int64_t>(list.reverse[slot]) * n + j;
-            if (angular_j) {
-                const int theirs = r.where[there];
-                if (theirs >= 0) {
-                    const Real* d = r.ta + (static_cast<std::int64_t>(j) * r.cap + theirs) * 3;
-                    for (int a = 0; a < 3; ++a) tji[a] += d[a];
-                }
-            }
-            if (message) {
-                const int theirs = r.mwhere[there];
-                if (theirs >= 0) {
-                    const Real* d = r.tm + (static_cast<std::int64_t>(j) * r.capm + theirs) * 3;
-                    for (int a = 0; a < 3; ++a) tji[a] += d[a];
-                }
-            }
-        }
+        Real* out = r.pt + slot * 3;
+        for (int c = 0; c < 3; ++c) out[c] = t[c];
+    }
+    if (zbl) energies[i] += repulsion;
+}
+
+// The force of each atom over its pairs of the list, F_i = sum_j tij - tji
+// with the terms of mirap_pair_terms, tji at the place of the reverse of each
+// pair in the list of j; its virial sum_j r_ij (x) tji. Pairs at tcut or
+// beyond, past every cutoff, have none. Without row (-1), the forces and the
+// virials (with virials); with row, a centroid pass: the force taken from
+// that row of the virials.
+template <class Real>
+__global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Lists list, Real tcut,
+                                                       double* forces, double* virials, int row) {
+    __shared__ double steps[81];
+    fill_steps(list.images, steps);
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
+    const double4a xi = list.x[i];
+    const int count = list.counts[i];
+    double force[3] = {0.0, 0.0, 0.0};
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    ListStream stream(list, n, i, count);
+    for (int k = 0; k < count; ++k) {
+        const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
+        std::int32_t j;
+        const Real4<Real> e = stream.pair<Real>(k, steps, xi, j);
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        if (!(length < tcut)) continue;
+        const std::int64_t there = static_cast<std::int64_t>(list.reverse[slot]) * n + j;
+        const Real* mine = r.pt + slot * 3;
+        const Real* theirs = r.pt + there * 3;
+        const Real tij[3] = {mine[0], mine[1], mine[2]};
+        const Real tji[3] = {theirs[0], theirs[1], theirs[2]};
         for (int a = 0; a < 3; ++a) {
             force[a] += static_cast<double>(tij[a]) - static_cast<double>(tji[a]);
         }
         if (virials != nullptr && row < 0) {
+            const Real v[3] = {e.x, e.y, e.z};
             for (int a = 0; a < 3; ++a) {
                 for (int b = 0; b < 3; ++b) {
                     w[3 * a + b] += static_cast<double>(v[a]) * static_cast<double>(tji[b]);
@@ -970,31 +1765,77 @@ __global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real>
     if (virials != nullptr) {
         for (int k = 0; k < 9; ++k) virials[k * n + i] = w[k];
     }
-    if (zbl) energies[i] += repulsion;
+}
+
+// The sigmoid in the products: in float by the fast exponential and
+// quotient (a few ulp), for the precise quotient calls a slow path which
+// spills the sums a thread holds.
+template <class Real>
+__device__ __forceinline__ Real product_sigmoid(Real z) {
+    if constexpr (std::is_same_v<Real, float>) {
+        return __fdividef(1.0f, 1.0f + __expf(-z));
+    } else {
+        return Real(1) / (Real(1) + exp(-z));
+    }
+}
+
+template <class Real>
+__device__ __forceinline__ Real product_slope(Real z) {
+    const Real s = product_sigmoid(z);
+    return s * (Real(1) + z * (Real(1) - s));
 }
 
 // The layers of the fitting net after the first read the activations of the
-// layer before.
+// layer before (again for each tile of columns).
 struct Activated {
     template <class Real>
     __device__ Real operator()(Real v) const {
-        return silu(v);
+        if constexpr (std::is_same_v<Real, float>) {
+            return v * product_sigmoid(v);
+        } else {
+            return silu(v);
+        }
     }
 };
 
-// z of a layer, (width, n): the sum and the bias, that of the first layer by
-// the species of the atom.
+// The places of the rows of four atoms from i (count of them; the first
+// again past them) in a table of rows of width numbers by species.
+struct SpeciesRows {
+    int at[4];
+    __device__ SpeciesRows(const std::int32_t* species, std::int64_t i, int count, int width) {
+#pragma unroll
+        for (int x = 0; x < 4; ++x) at[x] = species[i + (x < count ? x : 0)] * width;
+    }
+};
+
+// The stores of the products (products.cuh): into buffers (width, pitch), a
+// column of four neighboring rows from i, count of them, at a time.
+
+// z of a layer: the sum and the bias, that of the first layer by the species
+// of the atom.
 template <class Real>
 struct AddBias {
     Real* z;
     const Real* bias;
     const std::int32_t* species;
-    std::int64_t n;
+    std::int64_t pitch;
     int width;
     bool typed;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        const int row = typed ? species[i] * width : 0;
-        z[c * n + i] = s + bias[row + c];
+    struct Four {
+        Real* z;
+        const Real* bias;
+        SpeciesRows rows;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real out[4];
+#pragma unroll
+            for (int x = 0; x < 4; ++x) out[x] = s[x] + bias[rows.at[x] + c];
+            put_four(z + c * pitch, count, out);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {z + i, bias, SpeciesRows(species, i, count, typed ? width : 0), pitch, count};
     }
 };
 
@@ -1002,11 +1843,21 @@ struct AddBias {
 template <class Real>
 struct BySlope {
     Real* z;
-    std::int64_t n;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        Real& v = z[c * n + i];
-        v = s * silu_slope(v);
-    }
+    std::int64_t pitch;
+    struct Four {
+        Real* z;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real* p = z + c * pitch;
+            Real v[4];
+            get_four(p, count, v);
+#pragma unroll
+            for (int x = 0; x < 4; ++x) v[x] = s[x] * product_slope(v[x]);
+            put_four(p, count, v);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const { return {z + i, pitch, count}; }
 };
 
 // dE / d input, with the linear term of the species of the atom.
@@ -1015,10 +1866,25 @@ struct ToInputs {
     Real* xbar;
     const Real* linear;
     const std::int32_t* species;
-    std::int64_t n;
+    std::int64_t pitch;
     int inputs;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        xbar[c * n + i] = linear != nullptr ? s + linear[species[i] * inputs + c] : s;
+    struct Four {
+        Real* xbar;
+        const Real* linear;
+        SpeciesRows rows;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real out[4] = {s[0], s[1], s[2], s[3]};
+            if (linear != nullptr) {
+#pragma unroll
+                for (int x = 0; x < 4; ++x) out[x] += linear[rows.at[x] + c];
+            }
+            put_four(xbar + c * pitch, count, out);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {xbar + i, linear, SpeciesRows(species, i, count, inputs), pitch, count};
     }
 };
 
@@ -1028,10 +1894,9 @@ template <class Real>
 __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* energies) {
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
-    const std::int64_t n = r.n;
     const int ti = r.species[i], last = m.neurons[m.layers - 1];
     const Real* wo = m.w_out + ti * last;
-    const Column<Real> row = column(z, n, i);
+    const Column<Real> row = column(z, r.pitch, i);
     Real e = 0;
     for (int o = 0; o < last; ++o) {
         const Real v = row[o];
@@ -1041,7 +1906,7 @@ __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* ener
     if (m.linear != nullptr) {
         const int inputs = m.net_inputs;
         const Real* v = m.linear + ti * inputs;
-        const Column<Real> x = column(r.input, n, i);
+        const Column<Real> x = column(r.input, r.pitch, i);
         for (int q = 0; q < inputs; ++q) e += v[q] * x[q];
     }
     energies[i] = static_cast<double>(m.e_ref[ti] + e);
@@ -1056,8 +1921,22 @@ struct ToRows {
     const Real* bias;
     const std::int32_t* species;
     int width;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        out[i * width + c] = bias != nullptr ? s + bias[species[i] * width + c] : s;
+    struct Four {
+        Real* out;
+        const Real* bias;
+        SpeciesRows rows;
+        int width, count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+#pragma unroll
+            for (int x = 0; x < 4; ++x) {
+                if (x < count) {
+                    out[x * width + c] = bias != nullptr ? s[x] + bias[rows.at[x] + c] : s[x];
+                }
+            }
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {out + i * width, bias, SpeciesRows(species, i, count, width), width, count};
     }
 };
 
@@ -1067,9 +1946,22 @@ template <class Real>
 struct SlopeInto {
     Real* out;
     const Real* z;
-    std::int64_t n;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        out[c * n + i] = s * silu_slope(z[c * n + i]);
+    std::int64_t pitch;
+    struct Four {
+        Real* out;
+        const Real* z;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real v[4];
+            get_four(z + c * pitch, count, v);
+#pragma unroll
+            for (int x = 0; x < 4; ++x) v[x] = s[x] * product_slope(v[x]);
+            put_four(out + c * pitch, count, v);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {out + i, z + i, pitch, count};
     }
 };
 
@@ -1078,11 +1970,27 @@ struct SlopeInto {
 template <class Real>
 struct IntoInputs {
     Real* xbar;
-    std::int64_t n;
+    std::int64_t pitch;
     bool add;
-    __device__ void operator()(Real s, std::int64_t i, int c) const {
-        Real& v = xbar[c * n + i];
-        v = add ? v + s : s;
+    struct Four {
+        Real* xbar;
+        std::int64_t pitch;
+        int count;
+        bool add;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real* p = xbar + c * pitch;
+            Real v[4] = {s[0], s[1], s[2], s[3]};
+            if (add) {
+                Real was[4];
+                get_four(p, count, was);
+#pragma unroll
+                for (int x = 0; x < 4; ++x) v[x] = was[x] + v[x];
+            }
+            put_four(p, count, v);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {xbar + i, pitch, count, add};
     }
 };
 
@@ -1102,16 +2010,73 @@ __device__ inline int block_chunks(int count, int chunk, int* chunks_of) {
     return chunks;
 }
 
+// A pair of the message kernels with a warp per atom in shared memory, in
+// pieces of 16 bytes: chi (and the vector of the pair), the radial
+// functions, the harmonics.
+__host__ __device__ constexpr int round_four(int k) {
+    return (k + 3) / 4 * 4;
+}
+
+template <int LM, int KB>
+struct MessageStage {
+    static constexpr int f = 4, y = 4 + round_four(KB);
+    static constexpr int stride = y + round_four((LM + 1) * (LM + 1));
+};
+
+// N numbers from p, 16-byte aligned, a piece of 16 bytes at a time.
+template <class Real, int N>
+__device__ __forceinline__ void load_pieces(const Real* p, Real (&out)[N]) {
+    constexpr int Q = quad_of<Real>();
+    static_assert(N % Q == 0, "whole pieces");
+#pragma unroll
+    for (int k = 0; k < N; k += Q) {
+        Real q[Q];
+        load_channels(p + k, q);
+#pragma unroll
+        for (int u = 0; u < Q; ++u) out[k + u] = q[u];
+    }
+}
+
+// The staged pairs of a chunk, those of mask (a bit for each), by the species
+// of their neighbors: for each species there, pass(species, pairs of it),
+// the species of the pair of this lane in mine. Lets the lanes hold the
+// coefficients of a species in registers over its pairs.
+template <class Pass>
+__device__ __forceinline__ void by_species(unsigned mask, const int* species, int mine,
+                                           Pass&& pass) {
+    while (mask != 0u) {
+        const int s = species[__ffs(static_cast<int>(mask)) - 1];
+        const unsigned group = mask & MDAPY_BALLOT(mine == s);
+        mask &= ~group;
+        pass(s, group);
+    }
+}
+
+// The coefficients C_kc of a pair of species for the CU channels c of a lane
+// (lane + kLanes u), 0 past C.
+template <class Real, int KB, int CU>
+__device__ __forceinline__ void lane_coefficients(const Real* coef, int nb, int C, int lane,
+                                                  Real (&cf)[CU][KB]) {
+#pragma unroll
+    for (int u = 0; u < CU; ++u) {
+        const int c = lane + kLanes * u;
+#pragma unroll
+        for (int b = 0; b < KB; ++b) cf[u][b] = c < C && b < nb ? __ldg(coef + b * C + c) : Real(0);
+    }
+}
+
 // Message layer: the raw moments of each atom, sum over its pairs of
 // chi sum_k C_kc f_k h_jc Y_lm, and sum chi^2, into raw: a warp per atom, its
 // lanes over the channels, the radial functions and harmonics of chunk pairs
-// at a time in shared memory. Unrolled to degree LM, KB radial functions and
-// CU channels a lane.
+// at a time in shared memory, summed by the species of the neighbors.
+// Unrolled to degree LM, KB radial functions and CU channels a lane.
 template <class Real, int LM, int KB, int CU>
 __global__ void __launch_bounds__(kBlock) mirap_message_moments(Run<Real> r, Tables<Real> m,
                                                                 Message<Real> s, Layer<Real> layer,
                                                                 int chunk) {
-    constexpr int kY = (LM + 1) * (LM + 1), kStride = 1 + KB + kY;
+    constexpr int kY = (LM + 1) * (LM + 1);
+    using Stage = MessageStage<LM, KB>;
+    constexpr int kF = round_four(KB), kYs = round_four(kY);
     extern __shared__ __align__(16) unsigned char shared[];
     __shared__ int chunks_of[kBlock / kLanes];
     const int warp = static_cast<int>(threadIdx.x) / kLanes;
@@ -1119,9 +2084,9 @@ __global__ void __launch_bounds__(kBlock) mirap_message_moments(Run<Real> r, Tab
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * (kBlock / kLanes) + warp;
     const std::int64_t n = r.n;
     const bool here = i < n;
-    Real* stage = reinterpret_cast<Real*>(shared) + warp * chunk * kStride;
+    Real* stage = reinterpret_cast<Real*>(shared) + warp * chunk * Stage::stride;
     int* who = reinterpret_cast<int*>(reinterpret_cast<Real*>(shared) +
-                                      (kBlock / kLanes) * chunk * kStride) +
+                                      (kBlock / kLanes) * chunk * Stage::stride) +
                warp * 2 * chunk;
     const Program<Real>& p = s.p;
     const int ti = here ? r.species[i] : 0, types = m.types, C = s.channels, nb = s.basis;
@@ -1136,54 +2101,60 @@ __global__ void __launch_bounds__(kBlock) mirap_message_moments(Run<Real> r, Tab
     Real d2 = 0;
     for (int k = 0; k < chunks; ++k) {
         const int q0 = k * chunk, q = q0 + lane;
+        int tj = 0;
+        bool inside = false;
         if (lane < chunk && q < count) {
             const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
             const Real4<Real> e = r.mpairs[at];
-            const int tj = static_cast<int>(e.w);
+            tj = static_cast<int>(e.w);
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-            Real* st = stage + lane * kStride;
-            Real chi = 0;
+            Real* st = stage + lane * Stage::stride;
             if (length < s.cutoff) {
-                Real dq, slope, f[KB];
+                Real dq, chi, slope, f[KB];
                 const Real re = effective(m.takeover, ti * types + tj, length, dq);
                 envelope(re, s.cutoff, chi, slope);
                 chebyshev_t<KB, false>(re, s.cutoff, f, f);
+                st[0] = chi;
 #pragma unroll
-                for (int b = 0; b < KB; ++b) st[1 + b] = f[b];
+                for (int b = 0; b < KB; ++b) st[Stage::f + b] = f[b];
                 harmonics_t<LM, false>(e.x / length, e.y / length, e.z / length,
                                        [&](int y, Real value, Real, Real, Real) {
-                                           st[1 + KB + y] = value;
+                                           st[Stage::y + y] = value;
                                        });
+                inside = chi != Real(0);
             }
-            st[0] = chi;
             who[lane] = r.mjs[at];
             who[chunk + lane] = tj;
         }
+        const unsigned pairs = MDAPY_BALLOT(inside);
         MDAPY_SYNC_LANES();
-        const int last = count - q0 < chunk ? count - q0 : chunk;
-        for (int t = 0; t < last; ++t) {
-            const Real* st = stage + t * kStride;
-            const Real chi = st[0];
-            if (chi == Real(0)) continue;
-            d2 += chi * chi;
-            const std::int64_t pair = ti * types + who[chunk + t];
-            const Real* coef = s.coef + pair * nb * C;
-            const Real* h = layer.h + static_cast<std::int64_t>(who[t]) * s.features;
+        by_species(pairs, who + chunk, tj, [&](int species, unsigned group) {
+            Real cf[CU][KB];
+            const Real* coef = s.coef + static_cast<std::int64_t>(ti * types + species) * nb * C;
+            lane_coefficients(coef, nb, C, lane, cf);
+            for (unsigned g = group; g != 0u; g &= g - 1u) {
+                const int t = __ffs(static_cast<int>(g)) - 1;
+                const Real* st = stage + t * Stage::stride;
+                const Real chi = st[0];
+                Real f[kF], yv[kYs];
+                load_pieces(st + Stage::f, f);
+                load_pieces(st + Stage::y, yv);
+                d2 += chi * chi;
+                const Real* h = layer.h + static_cast<std::int64_t>(who[t]) * s.features;
 #pragma unroll
-            for (int u = 0; u < CU; ++u) {
-                const int c = lane + kLanes * u;
-                if (c >= C) continue;
-                Real v = 0;
+                for (int u = 0; u < CU; ++u) {
+                    const int c = lane + kLanes * u;
+                    if (c >= C) continue;
+                    Real v = 0;
 #pragma unroll
-                for (int b = 0; b < KB; ++b) {
-                    if (b < nb) v += st[1 + b] * coef[b * C + c];
+                    for (int b = 0; b < KB; ++b) v += f[b] * cf[u][b];
+                    const Real amp = chi * v * h[c];
+                    acc[u][0] += amp;
+#pragma unroll
+                    for (int y = 1; y < kY; ++y) acc[u][y] += yv[y] * amp;
                 }
-                const Real amp = chi * v * h[c];
-                acc[u][0] += amp;
-#pragma unroll
-                for (int y = 1; y < kY; ++y) acc[u][y] += st[1 + KB + y] * amp;
             }
-        }
+        });
         MDAPY_SYNC_LANES();
     }
     if (!here) return;
@@ -1221,7 +2192,7 @@ __global__ void mirap_message_readout(Run<Real> r, Message<Real> s, Layer<Real> 
     for (int k = 0; k < p.angular_size; ++k) x[k] = raw[w0 + k] * is;
     mix_forward(p, x, w + L.z, w + L.inter);
     features_forward(p, a0, w + L.z, w + L.inter, out);
-    const Column<Real> input = column(r.input, n, i) + s.offset;
+    const Column<Real> input = column(r.input, r.pitch, i) + s.offset;
     for (int k = 0; k < p.dim; ++k) input[k] = (out[k] - s.mean[k]) * s.inv_std[k];
 }
 
@@ -1242,7 +2213,7 @@ __global__ void mirap_message_readout_backward(Run<Real> r, Message<Real> s, Lay
     for (int c = 0; c < w0; ++c) a0[c] = raw[c] * is;
     for (int k = 0; k < p.angular_size; ++k) x[k] = raw[w0 + k] * is;
     mix_forward(p, x, w + L.z, w + L.inter);
-    const Column<Real> qbar = column(r.input_bar, n, i) + s.offset;
+    const Column<Real> qbar = column(r.input_bar, r.pitch, i) + s.offset;
     for (int k = 0; k < p.dim; ++k) out[k] = qbar[k] * s.inv_std[k];
     features_backward(p, w + L.z, w + L.inter, out, w + L.zb, w + L.ib, xb);
     Real total = 0;
@@ -1297,28 +2268,27 @@ __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Table
             const Real re = effective(m.takeover, pair, length, dq);
             envelope(re, s.cutoff, chi, slope);
             chebyshev_t<KB, true>(re, s.cutoff, f, df);
-            Real y[kY], dy[kY][3];
-            harmonics_t<LM, true>(u[0], u[1], u[2],
-                                  [&](int k, Real value, Real dx, Real dyy, Real dz) {
-                                      y[k] = value;
-                                      dy[k][0] = dx;
-                                      dy[k][1] = dyy;
-                                      dy[k][2] = dz;
-                                  });
-            Real de = Real(2) * b2 * chi * slope, gu[3] = {0, 0, 0};
+            // over the channels, of each harmonic: b = sum_c amp h bar, sd =
+            // sum_c damp h bar; then through the harmonics and their slopes
+            Real b[kY], sd[kY];
+#pragma unroll
+            for (int k = 0; k < kY; ++k) b[k] = sd[k] = 0;
+            Real de = Real(2) * b2 * chi * slope;
             const Real* coef = s.coef + static_cast<std::int64_t>(pair) * nb * C;
             const Real* h = layer.h + static_cast<std::int64_t>(r.mjs[at]) * s.features;
             for (int c = 0; c < C; ++c) {
                 Real v = 0, dv = 0;
 #pragma unroll
-                for (int b = 0; b < KB; ++b) {
-                    if (b < nb) {
-                        v += f[b] * coef[b * C + c];
-                        dv += df[b] * coef[b * C + c];
+                for (int k = 0; k < KB; ++k) {
+                    if (k < nb) {
+                        const Real ck = __ldg(coef + k * C + c);
+                        v += f[k] * ck;
+                        dv += df[k] * ck;
                     }
                 }
-                const Real amp = chi * v, damp = slope * v + chi * dv;
-                Real eb = c < w0 ? bar[c] : Real(0), b3[3] = {0, 0, 0};
+                const Real hc = __ldg(h + c);
+                const Real ah = chi * v * hc, dh = (slope * v + chi * dv) * hc;
+                if (c < w0) de += dh * bar[c];
 #pragma unroll
                 for (int l = 1; l <= LM; ++l) {
                     if (l > l_max || c >= p.widths[l]) continue;
@@ -1326,15 +2296,20 @@ __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Table
 #pragma unroll
                     for (int mm = 0; mm < 2 * l + 1; ++mm) {
                         const Real a = bar[o + mm * wl + c];
-                        const int k = l * l + mm;
-                        eb += a * y[k];
-                        for (int d = 0; d < 3; ++d) b3[d] += a * dy[k][d];
+                        b[l * l + mm] += ah * a;
+                        sd[l * l + mm] += dh * a;
                     }
                 }
-                const Real hc = h[c];
-                de += eb * hc * damp;
-                for (int d = 0; d < 3; ++d) gu[d] += amp * hc * b3[d];
             }
+            Real gu[3] = {0, 0, 0}, along = 0;
+            harmonics_t<LM, true>(u[0], u[1], u[2],
+                                  [&](int k, Real value, Real dx, Real dy, Real dz) {
+                                      gu[0] += b[k] * dx;
+                                      gu[1] += b[k] * dy;
+                                      gu[2] += b[k] * dz;
+                                      along += sd[k] * value;
+                                  });
+            de += along;
             const Real ud = gu[0] * u[0] + gu[1] * u[1] + gu[2] * u[2];
             for (int d = 0; d < 3; ++d) g[d] = (gu[d] - ud * u[d]) / length + de * dq * u[d];
         }
@@ -1352,7 +2327,9 @@ template <class Real, int LM, int KB, int CU>
 __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables<Real> m,
                                                              Message<Real> s, Layer<Real> layer,
                                                              Real* directions, int chunk) {
-    constexpr int kY = (LM + 1) * (LM + 1), kStride = 4 + KB + kY;
+    constexpr int kY = (LM + 1) * (LM + 1);
+    using Stage = MessageStage<LM, KB>;
+    constexpr int kF = round_four(KB), kYs = round_four(kY);
     extern __shared__ __align__(16) unsigned char shared[];
     __shared__ int chunks_of[kBlock / kLanes];
     const int warp = static_cast<int>(threadIdx.x) / kLanes;
@@ -1360,9 +2337,9 @@ __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables
     const std::int64_t j = static_cast<std::int64_t>(blockIdx.x) * (kBlock / kLanes) + warp;
     const std::int64_t n = r.n;
     const bool here = j < n;
-    Real* stage = reinterpret_cast<Real*>(shared) + warp * chunk * kStride;
+    Real* stage = reinterpret_cast<Real*>(shared) + warp * chunk * Stage::stride;
     int* who = reinterpret_cast<int*>(reinterpret_cast<Real*>(shared) +
-                                      (kBlock / kLanes) * chunk * kStride) +
+                                      (kBlock / kLanes) * chunk * Stage::stride) +
                warp * 2 * chunk;
     const Program<Real>& p = s.p;
     const int tj = here ? r.species[j] : 0, types = m.types, C = s.channels, nb = s.basis;
@@ -1375,68 +2352,75 @@ __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables
     for (int u = 0; u < CU; ++u) hb[u] = gd[u][0] = gd[u][1] = gd[u][2] = 0;
     for (int k = 0; k < chunks; ++k) {
         const int q0 = k * chunk, q = q0 + lane;
+        int ti = 0;
+        bool inside = false;
         if (lane < chunk && q < count) {
             const std::int64_t at = static_cast<std::int64_t>(q) * n + j;
             const Real4<Real> e = r.mpairs[at];  // x_i - x_j
-            const int ti = static_cast<int>(e.w);
+            ti = static_cast<int>(e.w);
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-            Real* st = stage + lane * kStride;
-            Real chi = 0;
+            Real* st = stage + lane * Stage::stride;
             if (length < s.cutoff) {
-                Real dq, slope, f[KB];
+                Real dq, chi, slope, f[KB];
                 const Real re = effective(m.takeover, ti * types + tj, length, dq);
                 envelope(re, s.cutoff, chi, slope);
                 chebyshev_t<KB, false>(re, s.cutoff, f, f);
+                st[0] = chi;
+                st[1] = e.x;
+                st[2] = e.y;
+                st[3] = e.z;
 #pragma unroll
-                for (int b = 0; b < KB; ++b) st[4 + b] = f[b];
+                for (int b = 0; b < KB; ++b) st[Stage::f + b] = f[b];
                 // the harmonics of r_ij = -r_ji
                 harmonics_t<LM, false>(-e.x / length, -e.y / length, -e.z / length,
                                        [&](int y, Real value, Real, Real, Real) {
-                                           st[4 + KB + y] = value;
+                                           st[Stage::y + y] = value;
                                        });
+                inside = chi != Real(0);
             }
-            st[0] = chi;
-            st[1] = e.x;
-            st[2] = e.y;
-            st[3] = e.z;
             who[lane] = r.mjs[at];
             who[chunk + lane] = ti;
         }
+        const unsigned pairs = MDAPY_BALLOT(inside);
         MDAPY_SYNC_LANES();
-        const int last = count - q0 < chunk ? count - q0 : chunk;
-        for (int t = 0; t < last; ++t) {
-            const Real* st = stage + t * kStride;
-            const Real chi = st[0];
-            if (chi == Real(0)) continue;
-            const std::int64_t pair = who[chunk + t] * types + tj;
-            const Real* coef = s.coef + pair * nb * C;
-            const Real* bar = layer.bar + static_cast<std::int64_t>(who[t]) * stride;
+        by_species(pairs, who + chunk, ti, [&](int species, unsigned group) {
+            Real cf[CU][KB];
+            const Real* coef = s.coef + static_cast<std::int64_t>(species * types + tj) * nb * C;
+            lane_coefficients(coef, nb, C, lane, cf);
+            for (unsigned g = group; g != 0u; g &= g - 1u) {
+                const int t = __ffs(static_cast<int>(g)) - 1;
+                const Real* st = stage + t * Stage::stride;
+                Real head[4], f[kF], yv[kYs];
+                load_pieces(st, head);
+                load_pieces(st + Stage::f, f);
+                load_pieces(st + Stage::y, yv);
+                const Real chi = head[0];
+                const Real* bar = layer.bar + static_cast<std::int64_t>(who[t]) * stride;
 #pragma unroll
-            for (int u = 0; u < CU; ++u) {
-                const int c = lane + kLanes * u;
-                if (c >= C) continue;
-                Real v = 0;
+                for (int u = 0; u < CU; ++u) {
+                    const int c = lane + kLanes * u;
+                    if (c >= C) continue;
+                    Real v = 0;
 #pragma unroll
-                for (int b = 0; b < KB; ++b) {
-                    if (b < nb) v += st[4 + b] * coef[b * C + c];
-                }
-                Real eb = c < w0 ? bar[c] : Real(0);
+                    for (int b = 0; b < KB; ++b) v += f[b] * cf[u][b];
+                    Real eb = c < w0 ? bar[c] : Real(0);
 #pragma unroll
-                for (int l = 1; l <= LM; ++l) {
-                    if (l > l_max || c >= p.widths[l]) continue;
-                    const int wl = p.widths[l], o = w0 + p.angular_offset[l];
+                    for (int l = 1; l <= LM; ++l) {
+                        if (l > l_max || c >= p.widths[l]) continue;
+                        const int wl = p.widths[l], o = w0 + p.angular_offset[l];
 #pragma unroll
-                    for (int mm = 0; mm < 2 * l + 1; ++mm) {
-                        eb += bar[o + mm * wl + c] * st[4 + KB + l * l + mm];
+                        for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                            eb += bar[o + mm * wl + c] * yv[l * l + mm];
+                        }
+                    }
+                    const Real value = eb * chi * v;
+                    hb[u] += value;
+                    if (with_directions) {
+                        for (int a = 0; a < 3; ++a) gd[u][a] += head[1 + a] * value;
                     }
                 }
-                const Real value = eb * chi * v;
-                hb[u] += value;
-                if (with_directions) {
-                    for (int a = 0; a < 3; ++a) gd[u][a] += st[1 + a] * value;
-                }
             }
-        }
+        });
         MDAPY_SYNC_LANES();
     }
     if (!here) return;
@@ -1444,10 +2428,10 @@ __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables
     for (int u = 0; u < CU; ++u) {
         const int c = lane + kLanes * u;
         if (c >= s.features) continue;
-        layer.hbar[c * n + j] = c < C ? hb[u] : Real(0);
+        layer.hbar[c * r.pitch + j] = c < C ? hb[u] : Real(0);
         if (with_directions) {
             for (int a = 0; a < 3; ++a) {
-                directions[(a * s.features + c) * n + j] = c < C ? gd[u][a] : Real(0);
+                directions[(a * s.features + c) * r.pitch + j] = c < C ? gd[u][a] : Real(0);
             }
         }
     }
@@ -1495,11 +2479,13 @@ std::vector<double> transposed(const std::vector<double>& w, int width) {
 template <class Real>
 class Packed {
 public:
-    void add(const Real** target, const std::vector<double>& values) {
+    // values at target; with align, at a multiple of align numbers
+    void add(const Real** target, const std::vector<double>& values, std::size_t align = 1) {
         if (values.empty()) {
             *target = nullptr;
             return;
         }
+        while (real_host_.size() % align != 0) real_host_.push_back(Real(0));
         reals_.push_back({target, real_host_.size()});
         real_host_.insert(real_host_.end(), values.begin(), values.end());
     }
@@ -1605,6 +2591,279 @@ Layout layout_of(const MirapModel& m) {
     return L;
 }
 
+// The team readout of a program on the device (Team), when it fits: its
+// shape (kTeamShapes) and the shared memory of a block of its kernels.
+template <class Real>
+struct TeamReadout {
+    bool ok = false;
+    int shape = 0;
+    Team<Real> view{};
+    std::size_t forward_bytes = 0, backward_bytes = 0;
+    Buffer<int> ints;
+    Buffer<int2> segs;
+    Buffer<int4> entries;
+    Buffer<Real> coefficients;
+};
+
+// A product c a b d of three rows of a team's values.
+struct TeamTerm {
+    int a, b, d;
+    double c;
+};
+
+// The entry of a product c a b d of three rows: their places in bytes (the
+// coefficient in float; in double it is apart).
+template <class Real>
+int4 team_entry(int a, int b, int d, double c) {
+    constexpr int row = kLanes * static_cast<int>(sizeof(Real));
+    int4 e;
+    e.x = a * row;
+    e.y = b * row;
+    e.z = d * row;
+    const float f = static_cast<float>(c);
+    std::memcpy(&e.w, &f, sizeof(f));
+    return e;
+}
+
+// The lists of the team readout of program p into out, when it fits:
+// degrees of at most the widest shape's channels whose mixed moments lie
+// where their angular ones do, rows of Z and coupled components the slots of
+// the warps hold, features that are products (of the local descriptor, the
+// scalars and the norms are written apart) and the values with a stage of
+// the features in the shared memory of a block: shared bytes where two
+// blocks may share an SM (as the shape lets them), at most most. The
+// derivatives of a product by each row are merged over the terms of the same
+// rows.
+template <class Real>
+void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::size_t most,
+                  TeamReadout<Real>& out) {
+    constexpr int W = kTeamWarps;
+    out.ok = false;
+    int wide = 0;
+    for (int l = 1; l <= p.l_max; ++l) {
+        if (p.mixed_offset[l] != p.angular_offset[l]) return;
+        wide = std::max(wide, p.widths[l]);
+    }
+    const int z = p.z_size, one = z + p.inter_size, rows = one + 1;
+    int shape = 0;
+    while (shape < kTeamShapes &&
+           (W * kTeamShapeSlots[shape] < one || kTeamShapeWidth[shape] < wide)) {
+        ++shape;
+    }
+    if (shape == kTeamShapes) return;
+    const int S = kTeamShapeSlots[shape];
+    const auto owned = [&](int f) {
+        return f >= p.scalars && f < p.dim && !(local && (f == p.f_s0 || f == p.f_sa));
+    };
+    std::vector<std::vector<TeamTerm>> coupled(p.inter_size), features(p.dim);
+    for (std::size_t t = 0; t < p.inter_k.size(); ++t) {
+        coupled[p.inter_k[t]].push_back({p.inter_u[t], p.inter_v[t], one, p.inter_c[t]});
+    }
+    bool products = true;
+    const auto add = [&](int f, TeamTerm term) {
+        if (owned(f)) {
+            features[f].push_back(term);
+        } else {
+            products = false;
+        }
+    };
+    for (std::size_t t = 0; t < p.quad_f.size(); ++t) {
+        add(p.quad_f[t], {p.quad_u[t], p.quad_v[t], one, p.quad_c[t]});
+    }
+    for (std::size_t t = 0; t < p.cub_f.size(); ++t) {
+        add(p.cub_f[t], {p.cub_u[t], p.cub_v[t], p.cub_w[t], p.cub_c[t]});
+    }
+    for (std::size_t t = 0; t < p.sq_f.size(); ++t) {
+        add(p.sq_f[t], {z + p.sq_k[t], z + p.sq_k[t], one, 1.0});
+    }
+    if (!products) return;
+    // the stage of the features, after the values, in phases
+    std::vector<int> used;
+    for (int f = 0; f < p.dim; ++f) {
+        if (!features[f].empty()) used.push_back(f);
+    }
+    const int nu = static_cast<int>(used.size());
+    const std::size_t row_bytes = kLanes * sizeof(Real), stream = team_stream_bytes<Real>();
+    const int need = W + (local ? p.widths[0] : 0);
+    const int pick = std::max(kTeamShapeSlots[shape], kTeamShapeWidth[shape]);
+    const std::size_t budget = team_blocks<Real>(pick) == 2 ? std::min(shared, most) : most;
+    const auto room_in = [&](std::size_t bytes) {
+        return bytes < stream ? std::int64_t{-1}
+                              : static_cast<std::int64_t>((bytes - stream) / row_bytes) - rows;
+    };
+    auto room = room_in(budget);
+    if (room < need) room = room_in(most);
+    if (room < need) return;
+    const int phases = nu == 0 ? 0 : static_cast<int>((nu + room - 1) / room);
+    const int per = phases == 0 ? 0 : (nu + phases - 1) / phases;
+    const int stage = std::max(per, need);
+
+    // forwards: the targets of each warp, by the products they sum, a segment
+    // each
+    std::vector<int> fwd_at(2 * (W + 1));
+    std::vector<int2> segs;
+    std::vector<int4> fwd;
+    std::vector<Real> fwd_c;
+    const auto deal = [&](const std::vector<std::vector<TeamTerm>>& of, int part) {
+        std::vector<int> targets;
+        for (int k = 0; k < static_cast<int>(of.size()); ++k) {
+            if (part == 0 || owned(k)) targets.push_back(k);
+        }
+        std::stable_sort(targets.begin(), targets.end(),
+                         [&](int a, int b) { return of[a].size() > of[b].size(); });
+        std::vector<std::vector<int>> mine(W);
+        std::vector<std::size_t> load(W, 0);
+        for (int k : targets) {
+            const auto w =
+                static_cast<int>(std::min_element(load.begin(), load.end()) - load.begin());
+            mine[w].push_back(k);
+            load[w] += of[k].size() + 1;
+        }
+        for (int w = 0; w < W; ++w) {
+            fwd_at[part * (W + 1) + w] = static_cast<int>(segs.size());
+            std::sort(mine[w].begin(), mine[w].end());
+            for (int k : mine[w]) {
+                for (const TeamTerm& t : of[k]) {
+                    fwd.push_back(team_entry<Real>(t.a, t.b, t.d, t.c));
+                    fwd_c.push_back(static_cast<Real>(t.c));
+                }
+                segs.push_back({k, static_cast<int>(fwd.size())});
+            }
+        }
+        fwd_at[part * (W + 1) + W] = static_cast<int>(segs.size());
+    };
+    deal(coupled, 0);
+    deal(features, 1);
+
+    // backwards: dE / d (row) of each product by each of its rows, the
+    // multipliers the features (by their place in used), then the coupled
+    // components (nu + k)
+    std::map<std::tuple<int, int, int, int>, double> terms;
+    const auto derive = [&](const TeamTerm& t, int multiplier) {
+        const int r[3] = {t.a, t.b, t.d};
+        for (int j = 0; j < 3; ++j) {
+            if (r[j] == one) continue;
+            int o1 = r[(j + 1) % 3], o2 = r[(j + 2) % 3];
+            if (o1 > o2) std::swap(o1, o2);
+            terms[{r[j], multiplier, o1, o2}] += t.c;
+        }
+    };
+    for (int u = 0; u < nu; ++u) {
+        for (const TeamTerm& t : features[used[u]]) derive(t, u);
+    }
+    for (int k = 0; k < p.inter_size; ++k) {
+        for (const TeamTerm& t : coupled[k]) derive(t, nu + k);
+    }
+    // the rows of each warp, by the terms they sum, S slots each
+    std::vector<int> weight(one, 0);
+    for (const auto& [key, c] : terms) ++weight[std::get<0>(key)];
+    std::vector<int> order(one);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(),
+                     [&](int a, int b) { return weight[a] > weight[b]; });
+    std::vector<int> slot_row(static_cast<std::size_t>(W) * S, -1), slot_of(one), count(W, 0);
+    std::vector<std::int64_t> load(W, 0);
+    for (int row : order) {
+        int w = -1;
+        for (int c = 0; c < W; ++c) {
+            if (count[c] < S && (w < 0 || load[c] < load[w])) w = c;
+        }
+        slot_of[row] = w * S + count[w];
+        slot_row[w * S + count[w]] = row;
+        ++count[w];
+        load[w] += weight[row];
+    }
+    struct Placed {
+        int phase, slot;
+        int4 e;
+        double c;
+    };
+    std::vector<Placed> placed;
+    placed.reserve(terms.size());
+    for (const auto& [key, c] : terms) {
+        const auto [target, multiplier, o1, o2] = key;
+        int phase = phases, row = z + multiplier - nu;
+        if (multiplier < nu) {
+            phase = multiplier / per;
+            row = rows + multiplier - phase * per;
+        } else if (target >= z) {
+            return;  // a coupled component of another
+        }
+        placed.push_back({phase, slot_of[target], team_entry<Real>(row, o1, o2, c), c});
+    }
+    std::stable_sort(placed.begin(), placed.end(), [](const Placed& a, const Placed& b) {
+        return a.phase != b.phase ? a.phase < b.phase : a.slot < b.slot;
+    });
+    // a run for each slot with entries in a phase
+    std::vector<int> bwd_at(static_cast<std::size_t>(phases + 1) * W + 1);
+    std::vector<int2> runs;
+    std::vector<int4> bwd;
+    std::vector<Real> bwd_c;
+    bwd.reserve(placed.size());
+    std::size_t q = 0;
+    for (int phase = 0; phase <= phases; ++phase) {
+        for (int w = 0; w < W; ++w) {
+            bwd_at[static_cast<std::size_t>(phase) * W + w] = static_cast<int>(runs.size());
+            for (int s = 0; s < S; ++s) {
+                const std::size_t q0 = q;
+                for (; q < placed.size() && placed[q].phase == phase && placed[q].slot == w * S + s;
+                     ++q) {
+                    bwd.push_back(placed[q].e);
+                    bwd_c.push_back(static_cast<Real>(placed[q].c));
+                }
+                if (q > q0) runs.push_back({s, static_cast<int>(bwd.size())});
+            }
+        }
+    }
+    bwd_at.back() = static_cast<int>(runs.size());
+    if (q != placed.size()) {
+        throw std::logic_error(
+            "MIRAP on the device: the terms of the team readout were not placed");
+    }
+    std::vector<int> stage_at(phases + 1);
+    for (int phase = 0; phase <= phases; ++phase) stage_at[phase] = std::min(phase * per, nu);
+
+    // one buffer of the indices, one of the segments, one of the entries
+    std::vector<int> ints;
+    std::vector<std::size_t> starts;
+    for (const std::vector<int>* part : {&fwd_at, &stage_at, &used, &bwd_at, &slot_row}) {
+        starts.push_back(ints.size());
+        ints.insert(ints.end(), part->begin(), part->end());
+    }
+    std::vector<int4> entries(fwd);
+    entries.insert(entries.end(), bwd.begin(), bwd.end());
+    out.ints.upload(ints.data(), ints.size());
+    const std::size_t fwd_runs = segs.size();
+    segs.insert(segs.end(), runs.begin(), runs.end());
+    out.segs.upload(segs.data(), segs.size());
+    out.entries.upload(entries.data(), entries.size());
+    Team<Real>& t = out.view;
+    t = Team<Real>{};
+    t.rows = rows;
+    t.one = one;
+    t.phases = phases;
+    t.fwd_at = out.ints.data() + starts[0];
+    t.stage_at = out.ints.data() + starts[1];
+    t.stage_f = out.ints.data() + starts[2];
+    t.bwd_at = out.ints.data() + starts[3];
+    t.slot_row = out.ints.data() + starts[4];
+    t.segs = out.segs.data();
+    t.runs = out.segs.data() + fwd_runs;
+    t.fwd = out.entries.data();
+    t.bwd = out.entries.data() + fwd.size();
+    if constexpr (!std::is_same_v<Real, float>) {
+        std::vector<Real> coefficients(fwd_c);
+        coefficients.insert(coefficients.end(), bwd_c.begin(), bwd_c.end());
+        out.coefficients.upload(coefficients.data(), coefficients.size());
+        t.fwd_c = out.coefficients.data();
+        t.bwd_c = out.coefficients.data() + fwd_c.size();
+    }
+    out.shape = shape;
+    out.forward_bytes = stream + rows * row_bytes;
+    out.backward_bytes = stream + (rows + stage) * row_bytes;
+    out.ok = true;
+}
+
 // Calls f(K) with the bound of the radial functions of the local descriptor
 // as a constant.
 template <class F>
@@ -1704,10 +2963,15 @@ public:
             message_cutoff = std::max(message_cutoff, message.cutoff);
         }
         message_cutoff_ = static_cast<Real>(message_cutoff);
+        // past every cutoff, with a margin for the rounding of the lengths
+        double most_cutoff = message_cutoff;
+        for (double c : m.rc_radial_pair) most_cutoff = std::max(most_cutoff, c);
+        for (double c : m.rc_angular_pair) most_cutoff = std::max(most_cutoff, c);
+        pair_cutoff_ = static_cast<Real>(most_cutoff * (1.0 + 1e-5));
         packed_.add(&t.rc_radial, m.rc_radial_pair);
         packed_.add(&t.rc_angular, m.rc_angular_pair);
         packed_.add(&t.coef_radial, m.coef_radial);
-        packed_.add(&t.coef_angular, m.coef_angular);
+        angular_table(m, t);
         packed_.add(&t.q_mean, m.q_mean);
         packed_.add(&t.q_inv_std, m.q_inv_std);
         packed_.add(&t.w_out, m.w_out);
@@ -1748,6 +3012,7 @@ public:
         }
         packed_.upload();
         layers_ = std::make_unique<LayerBuffers[]>(m.messages.size());
+        plan_teams();
     }
 
     double cutoff() const override { return cutoff_; }
@@ -1798,26 +3063,31 @@ public:
         where_.resize(planes);
         na_.resize(un);
         ta_.resize(3 * static_cast<std::size_t>(cap_) * un);
-        work_.resize(un * layout_.stride);
+        pt_.resize(3 * planes);
+        if (threads_) work_.resize(un * layout_.stride);
         raw_.resize(un * (m.angular_size + 2 + m.types * m.basis));
         abar_.resize(un * (m.angular_size + 1));
-        radj_.resize(un * m.types * (m.basis + 1));
-        input_.resize(un * m.net_inputs);
-        input_bar_.resize(un * m.net_inputs);
+        radj_.resize(un * m.types * radj_pitch(m.basis));
+        const std::int64_t pitch = product_pitch(n);
+        const auto upitch = static_cast<std::size_t>(pitch);
+        input_.resize(upitch * m.net_inputs);
+        input_bar_.resize(upitch * m.net_inputs);
         Run<Real> r{};
         r.n = n;
+        r.pitch = pitch;
         r.species = a.species.data();
         r.cap = cap_;
         r.angular = angular_.data();
         r.na = na_.data();
         r.where = where_.data();
         r.ta = ta_.data();
+        r.pt = pt_.data();
         r.raw = raw_.data();
         r.abar = abar_.data();
         r.radj = radj_.data();
         r.input = input_.data();
         r.input_bar = input_bar_.data();
-        r.work = work_.data();
+        r.work = threads_ ? work_.data() : nullptr;
         r.layout = layout_;
         if (messages) {
             mpairs_.resize(static_cast<std::size_t>(capm_) * un);
@@ -1838,26 +3108,25 @@ public:
             const MirapMessage& s = m.messages[k];
             const auto n1 = static_cast<std::size_t>(s.hidden > 0 ? s.hidden : s.features);
             LayerBuffers& b = layers_[k];
-            b.z1.resize(un * n1);
+            b.z1.resize(upitch * n1);
             b.h.resize(un * s.features);
             b.raw.resize(un * (s.raw + 1));
             b.bar.resize(un * (s.raw + 1));
-            b.hbar.resize(un * s.features);
-            b.zb.resize(un * static_cast<std::size_t>(s.hidden));
+            b.hbar.resize(upitch * s.features);
+            b.zb.resize(upitch * static_cast<std::size_t>(s.hidden));
             views[k] = {b.z1.data(), b.h.data(), b.raw.data(), b.bar.data(), b.hbar.data(),
                         b.zb.data()};
         }
         const bool centroid = virial && m.messages.size() == 1;
-        if (centroid) directions_.resize(un * 3 * m.messages[0].features);
+        if (centroid) directions_.resize(upitch * 3 * m.messages[0].features);
         const unsigned g = blocks(n);
         const Tables<Real>& t = tables_;
         with_bounds(m.l_max, m.basis, [&](auto degree, auto basis) {
             mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value>
-                <<<g, kBlock>>>(r, t, list, over_.data());
+                <<<g, kBlock, staged_bytes()>>>(r, t, list, over_.data());
             MDAPY_LAUNCHED();
         });
-        mirap_readout<Real><<<g, kBlock>>>(r, t);
-        MDAPY_LAUNCHED();
+        local_readout(r);
         for (std::size_t k = 0; k < views.size(); ++k) message_forward(r, k, views[k]);
         fit(r, a.energies.data());
         for (std::size_t k = views.size(); k-- > 0;) {
@@ -1873,10 +3142,11 @@ public:
             // row a; input_bar, done with, holds dPhi^a / d input
             const Message<Real>& s = messages_[0];
             for (int row = 0; row < 3; ++row) {
-                feature_backward(r, s, views[0], directions_.data() + row * s.features * n, false);
+                feature_backward(r, s, views[0], directions_.data() + row * s.features * pitch,
+                                 false);
                 if (m.net_inputs > s.inputs) {
-                    MDAPY_CUDA(cudaMemset(input_bar_.data() + s.inputs * n, 0,
-                                          (m.net_inputs - s.inputs) * un * sizeof(Real)));
+                    MDAPY_CUDA(cudaMemset(input_bar_.data() + s.inputs * pitch, 0,
+                                          (m.net_inputs - s.inputs) * upitch * sizeof(Real)));
                 }
                 local_backward(r, input_bar_.data(), list, nullptr, virials, nullptr, row);
             }
@@ -1893,6 +3163,7 @@ private:
     MirapModel model_;
     double cutoff_ = 0.0;
     Real message_cutoff_ = 0;
+    Real pair_cutoff_ = 0;             // past every cutoff of a pair (mirap_forces)
     int cap_ = 1, capm_ = 1;           // the places of the pairs of an atom
     std::uint64_t sized_serial_ = 0;   // the build of the list they are for
     Layout layout_{};
@@ -1900,6 +3171,120 @@ private:
     Tables<Real> tables_{};
     std::vector<Message<Real>> messages_;
     std::unique_ptr<LayerBuffers[]> layers_;
+    // the team readouts: the local descriptor's, then each message layer's;
+    // a readout that has none runs a thread per atom in work_
+    std::unique_ptr<TeamReadout<Real>[]> teams_;
+    bool threads_ = true;
+
+    // The team readouts that fit in the shared memory of a block of the
+    // device; none on HIP.
+    void plan_teams() {
+        const std::size_t count = 1 + model_.messages.size();
+        teams_ = std::make_unique<TeamReadout<Real>[]>(count);
+#if !defined(MDAPY_GPU_HIP)
+        int device = 0, optin = 0, sm = 0, reserved = 0;
+        MDAPY_CUDA(cudaGetDevice(&device));
+        MDAPY_CUDA(cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
+        MDAPY_CUDA(
+            cudaDeviceGetAttribute(&sm, cudaDevAttrMaxSharedMemoryPerMultiprocessor, device));
+        MDAPY_CUDA(
+            cudaDeviceGetAttribute(&reserved, cudaDevAttrReservedSharedMemoryPerBlock, device));
+        const auto most = static_cast<std::size_t>(optin);
+        const auto shared = static_cast<std::size_t>(std::max(sm / 2 - reserved, 0));
+        team_readout<Real>(model_, true, shared, most, teams_[0]);
+        for (std::size_t k = 0; k < model_.messages.size(); ++k) {
+            team_readout<Real>(model_.messages[k].readout, false, shared, most, teams_[1 + k]);
+        }
+        // the shared memory of each kernel: the most of the readouts it runs
+        std::map<const void*, std::size_t> bytes;
+        const auto need = [&](const void* kernel, std::size_t size) {
+            std::size_t& b = bytes[kernel];
+            b = std::max(b, size);
+        };
+        for (std::size_t k = 0; k < count; ++k) {
+            const TeamReadout<Real>& t = teams_[k];
+            if (!t.ok) continue;
+            with_team_shape(t.shape, [&](auto shape) {
+                using Shape = decltype(shape);
+                if (k == 0) {
+                    need(reinterpret_cast<const void*>(mirap_team_readout<Real, Shape::width>),
+                         t.forward_bytes);
+                    need(reinterpret_cast<const void*>(mirap_team_readout_backward<Real, Shape>),
+                         t.backward_bytes);
+                } else {
+                    need(reinterpret_cast<const void*>(
+                             mirap_team_message_readout<Real, Shape::width>),
+                         t.forward_bytes);
+                    need(reinterpret_cast<const void*>(
+                             mirap_team_message_readout_backward<Real, Shape>),
+                         t.backward_bytes);
+                }
+            });
+        }
+        for (const auto& [kernel, size] : bytes) {
+            MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
+                                            static_cast<int>(size)));
+        }
+#endif
+        threads_ = false;
+        for (std::size_t k = 0; k < count; ++k) threads_ = threads_ || !teams_[k].ok;
+    }
+
+    // The shared memory of a block for the stage of the angular coefficients.
+    std::size_t staged_bytes() const {
+        return tables_.cang_staged ? tables_.cang_size * sizeof(Real) : 0;
+    }
+
+    // The padded table of the angular coefficients (Tables::cang).
+    void angular_table(const MirapModel& m, Tables<Real>& t) {
+        const int types = m.types, kr = m.basis, wa = m.l_max >= 1 ? m.widths[1] : 0;
+        t.cang = nullptr;
+        t.cang_pitch = t.cang_stride = t.cang_size = 0;
+        t.cang_staged = false;
+        if (wa == 0 || kr == 0) return;
+        // rows of whole pieces; the blocks of the pairs a piece of banks
+        // apart (the 32 banks of 4 bytes), as the lanes of a warp read those
+        // of their own pairs
+        constexpr int q = quad_of<Real>(), banks = 128 / static_cast<int>(sizeof(Real));
+        const int pitch = (wa + q - 1) / q * q;
+        int stride = kr * pitch;
+        while (stride % banks != q) stride += q;
+        std::vector<double> table(static_cast<std::size_t>(types) * types * stride, 0.0);
+        for (int pair = 0; pair < types * types; ++pair) {
+            for (int k = 0; k < kr; ++k) {
+                for (int c = 0; c < wa; ++c) {
+                    table[static_cast<std::size_t>(pair) * stride + k * pitch + c] =
+                        m.coef_angular[(static_cast<std::size_t>(pair) * kr + k) * wa + c];
+                }
+            }
+        }
+        packed_.add(&t.cang, table, q);
+        t.cang_pitch = pitch;
+        t.cang_stride = stride;
+        t.cang_size = types * types * stride;
+        t.cang_staged = t.cang_size * sizeof(Real) <= kAngularStageBytes;
+    }
+
+    static unsigned teams_of(std::int64_t n) {
+        return static_cast<unsigned>((n + kLanes - 1) / kLanes);
+    }
+
+    // The readout of the local descriptor into the input.
+    void local_readout(const Run<Real>& r) {
+#if !defined(MDAPY_GPU_HIP)
+        const TeamReadout<Real>& t = teams_[0];
+        if (t.ok) {
+            with_team_shape(t.shape, [&](auto shape) {
+                mirap_team_readout<Real, decltype(shape)::width>
+                    <<<teams_of(r.n), kTeamThreads, t.forward_bytes>>>(r, tables_, t.view);
+            });
+            MDAPY_LAUNCHED();
+            return;
+        }
+#endif
+        mirap_readout<Real><<<blocks(r.n), kBlock>>>(r, tables_);
+        MDAPY_LAUNCHED();
+    }
 
     // The places of the angular pairs and of those of the message layers of
     // an atom, once for each build of the list: the most pairs any atom has
@@ -1931,26 +3316,37 @@ private:
     // input, then the moments and their readout into the input.
     void message_forward(const Run<Real>& r, std::size_t k, const Layer<Real>& v) {
         const Message<Real>& s = messages_[k];
-        const std::int64_t n = r.n;
+        const std::int64_t n = r.n, pitch = r.pitch;
         if (s.hidden > 0) {
-            product(n, s.hidden, s.inputs, r.input, s.w1, Unchanged{},
-                    AddBias<Real>{v.z1, s.b1, r.species, n, s.hidden, true});
-            product(n, s.features, s.hidden, v.z1, s.w2, Activated{},
+            product(n, pitch, s.hidden, s.inputs, r.input, s.w1, Unchanged{},
+                    AddBias<Real>{v.z1, s.b1, r.species, pitch, s.hidden, true});
+            product(n, pitch, s.features, s.hidden, v.z1, s.w2, Activated{},
                     ToRows<Real>{v.h, nullptr, r.species, s.features});
         } else {
-            product(n, s.features, s.inputs, r.input, s.w1, Unchanged{},
+            product(n, pitch, s.features, s.inputs, r.input, s.w1, Unchanged{},
                     ToRows<Real>{v.h, s.b1, r.species, s.features});
         }
         constexpr int kWarps = kBlock / kLanes;
         const auto warps = static_cast<unsigned>((n + kWarps - 1) / kWarps);
         with_message_bounds(model_.messages[k], [&](auto degree, auto basis, auto channels) {
             constexpr int LM = decltype(degree)::value, KB = decltype(basis)::value;
-            constexpr int stride = 1 + KB + (LM + 1) * (LM + 1);
+            constexpr int stride = MessageStage<LM, KB>::stride;
             const int chunk = chunk_of<Real>(stride);
             mirap_message_moments<Real, LM, KB, decltype(channels)::value>
                 <<<warps, kBlock, stage_bytes<Real>(stride, chunk)>>>(r, tables_, s, v, chunk);
             MDAPY_LAUNCHED();
         });
+#if !defined(MDAPY_GPU_HIP)
+        const TeamReadout<Real>& t = teams_[1 + k];
+        if (t.ok) {
+            with_team_shape(t.shape, [&](auto shape) {
+                mirap_team_message_readout<Real, decltype(shape)::width>
+                    <<<teams_of(n), kTeamThreads, t.forward_bytes>>>(r, s, v, t.view);
+            });
+            MDAPY_LAUNCHED();
+            return;
+        }
+#endif
         mirap_message_readout<Real><<<blocks(n), kBlock>>>(r, s, v);
         MDAPY_LAUNCHED();
     }
@@ -1963,7 +3359,18 @@ private:
                           Real* directions) {
         const Message<Real>& s = messages_[k];
         const std::int64_t n = r.n;
-        mirap_message_readout_backward<Real><<<blocks(n), kBlock>>>(r, s, v);
+        bool team = false;
+#if !defined(MDAPY_GPU_HIP)
+        const TeamReadout<Real>& t = teams_[1 + k];
+        if (t.ok) {
+            with_team_shape(t.shape, [&](auto shape) {
+                mirap_team_message_readout_backward<Real, decltype(shape)>
+                    <<<teams_of(n), kTeamThreads, t.backward_bytes>>>(r, s, v, t.view);
+            });
+            team = true;
+        }
+#endif
+        if (!team) mirap_message_readout_backward<Real><<<blocks(n), kBlock>>>(r, s, v);
         MDAPY_LAUNCHED();
         const int pitch = (s.raw + 1) | 1;  // the groups of a warp on other banks
         const auto row_bytes = static_cast<std::size_t>(pitch) * sizeof(Real);
@@ -1977,7 +3384,7 @@ private:
             mirap_message_pairs<Real, LM, KB>
                 <<<groups, atoms * kGroup, atoms * row_bytes>>>(r, tables_, s, v, pitch, add);
             MDAPY_LAUNCHED();
-            constexpr int stride = 4 + KB + (LM + 1) * (LM + 1);
+            constexpr int stride = MessageStage<LM, KB>::stride;
             const int chunk = chunk_of<Real>(stride);
             mirap_message_hbar<Real, LM, KB, decltype(channels)::value>
                 <<<warps, kBlock, stage_bytes<Real>(stride, chunk)>>>(r, tables_, s, v, directions,
@@ -1992,15 +3399,15 @@ private:
     // their place.
     void feature_backward(const Run<Real>& r, const Message<Real>& s, const Layer<Real>& v,
                           const Real* hbar, bool add) {
-        const std::int64_t n = r.n;
+        const std::int64_t n = r.n, pitch = r.pitch;
         if (s.hidden > 0) {
-            product(n, s.hidden, s.features, hbar, s.w2_t, Unchanged{},
-                    SlopeInto<Real>{v.zb, v.z1, n});
-            product(n, s.inputs, s.hidden, v.zb, s.w1_t, Unchanged{},
-                    IntoInputs<Real>{r.input_bar, n, add});
+            product(n, pitch, s.hidden, s.features, hbar, s.w2_t, Unchanged{},
+                    SlopeInto<Real>{v.zb, v.z1, pitch});
+            product(n, pitch, s.inputs, s.hidden, v.zb, s.w1_t, Unchanged{},
+                    IntoInputs<Real>{r.input_bar, pitch, add});
         } else {
-            product(n, s.inputs, s.features, hbar, s.w1_t, Unchanged{},
-                    IntoInputs<Real>{r.input_bar, n, add});
+            product(n, pitch, s.inputs, s.features, hbar, s.w1_t, Unchanged{},
+                    IntoInputs<Real>{r.input_bar, pitch, add});
         }
     }
 
@@ -2010,12 +3417,24 @@ private:
     void local_backward(const Run<Real>& r, Real* bar, const Lists& list, double* forces,
                         double* virials, double* energies, int row) {
         const unsigned g = blocks(r.n);
-        mirap_readout_backward<Real><<<g, kBlock>>>(r, tables_, bar);
+        bool team = false;
+#if !defined(MDAPY_GPU_HIP)
+        const TeamReadout<Real>& t = teams_[0];
+        if (t.ok) {
+            with_team_shape(t.shape, [&](auto shape) {
+                mirap_team_readout_backward<Real, decltype(shape)>
+                    <<<teams_of(r.n), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view, bar);
+            });
+            team = true;
+        }
+#endif
+        if (!team) mirap_readout_backward<Real><<<g, kBlock>>>(r, tables_, bar);
         MDAPY_LAUNCHED();
         constexpr int kAtoms = kBlock / kGroup;
         const int pitch = (model_.angular_size + 1) | 1;  // the groups of a warp on other banks
         const auto groups = static_cast<unsigned>((r.n + kAtoms - 1) / kAtoms);
-        const std::size_t shared = static_cast<std::size_t>(kAtoms) * pitch * sizeof(Real);
+        const std::size_t shared =
+            stage_offset(static_cast<std::size_t>(kAtoms) * pitch * sizeof(Real)) + staged_bytes();
         with_bounds(model_.l_max, model_.basis, [&](auto degree, auto basis) {
             mirap_angular<Real, decltype(degree)::value, decltype(basis)::value>
                 <<<groups, kBlock, shared>>>(r, tables_, pitch);
@@ -2023,14 +3442,16 @@ private:
         });
         with_basis(model_.basis, [&](auto basis) {
             if (r.tm != nullptr) {
-                mirap_forces<Real, decltype(basis)::value, true>
-                    <<<g, kBlock>>>(r, tables_, list, forces, virials, energies, row);
+                mirap_pair_terms<Real, decltype(basis)::value, true>
+                    <<<g, kBlock>>>(r, tables_, list, energies, row);
             } else {
-                mirap_forces<Real, decltype(basis)::value, false>
-                    <<<g, kBlock>>>(r, tables_, list, forces, virials, energies, row);
+                mirap_pair_terms<Real, decltype(basis)::value, false>
+                    <<<g, kBlock>>>(r, tables_, list, energies, row);
             }
             MDAPY_LAUNCHED();
         });
+        mirap_forces<Real><<<g, kBlock>>>(r, list, pair_cutoff_, forces, virials, row);
+        MDAPY_LAUNCHED();
     }
 
     // The fitting net: z of each layer, (width, n), then dE / dz in its place;
@@ -2038,27 +3459,27 @@ private:
     void fit(const Run<Real>& r, double* energies) {
         const MirapModel& m = model_;
         const Tables<Real>& t = tables_;
-        const std::int64_t n = r.n;
+        const std::int64_t n = r.n, pitch = r.pitch;
         std::size_t size = 0;
         for (int k = 0; k < m.layers; ++k) size += static_cast<std::size_t>(m.neurons[k]);
-        fit_.resize(static_cast<std::size_t>(n) * size);
+        fit_.resize(static_cast<std::size_t>(pitch) * size);
         Real* z[kMirapMaxLayers];
         z[0] = fit_.data();
-        for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + n * m.neurons[k - 1];
-        product(n, m.neurons[0], m.net_inputs, r.input, t.weights[0], Unchanged{},
-                AddBias<Real>{z[0], t.biases[0], r.species, n, m.neurons[0], true});
+        for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + pitch * m.neurons[k - 1];
+        product(n, pitch, m.neurons[0], m.net_inputs, r.input, t.weights[0], Unchanged{},
+                AddBias<Real>{z[0], t.biases[0], r.species, pitch, m.neurons[0], true});
         for (int k = 1; k < m.layers; ++k) {
-            product(n, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
-                    AddBias<Real>{z[k], t.biases[k], r.species, n, m.neurons[k], false});
+            product(n, pitch, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
+                    AddBias<Real>{z[k], t.biases[k], r.species, pitch, m.neurons[k], false});
         }
         mirap_fit_top<Real><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
         MDAPY_LAUNCHED();
         for (int k = m.layers - 1; k > 0; --k) {
-            product(n, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
-                    BySlope<Real>{z[k - 1], n});
+            product(n, pitch, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
+                    BySlope<Real>{z[k - 1], pitch});
         }
-        product(n, m.net_inputs, m.neurons[0], z[0], t.weights_t[0], Unchanged{},
-                ToInputs<Real>{r.input_bar, t.linear, r.species, n, m.net_inputs});
+        product(n, pitch, m.net_inputs, m.neurons[0], z[0], t.weights_t[0], Unchanged{},
+                ToInputs<Real>{r.input_bar, t.linear, r.species, pitch, m.net_inputs});
     }
 
     // the local descriptor's
@@ -2066,7 +3487,7 @@ private:
     Buffer<std::int16_t> where_;
     Buffer<std::int32_t> na_;
     Buffer<int> most_, over_;
-    Buffer<Real> work_, raw_, abar_, radj_, ta_, input_, input_bar_, directions_, fit_;
+    Buffer<Real> work_, raw_, abar_, radj_, ta_, pt_, input_, input_bar_, directions_, fit_;
     // the message layers'
     Buffer<Real4<Real>> mpairs_;
     Buffer<std::int32_t> mjs_, nm_;

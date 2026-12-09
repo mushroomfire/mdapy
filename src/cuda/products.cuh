@@ -5,82 +5,197 @@
 //
 // Products of matrices whose rows are the atoms, C = A B, in the precision
 // Real: the layers of fitting nets. A (rows, depth) is stored with the rows
-// fastest, entry (i, k) at k * rows + i, as the buffers of the atoms are; B
-// (depth, columns) row-major. Tiles of kProductRows rows by kProductColumns
-// columns, kProductDepth terms of the sums at a time in shared memory; each
-// thread holds kProductRows / 16 by kProductColumns / 16 sums of its tile, at
-// a stride of 16 rows and 16 columns, the threads of a group on neighboring
-// rows, so that their reads of A and their writes of C with the rows fastest
-// are contiguous. Load maps each entry of A as it is read; Store(sum, i, c)
-// writes the sum of row i, column c.
+// fastest, entry (i, k) at k * pitch + i, as the buffers of the atoms are,
+// pitch a multiple of four; B (depth, columns) row-major. Tiles of 16 tm rows
+// by 16 tn columns (ProductShape), kProductDepth terms of the sums at a time
+// in shared memory, in two buffers: the terms after those being summed are
+// read into registers meanwhile and stored in the other. Each thread holds
+// tm by tn sums of its tile, in groups of four neighboring rows (columns) 64
+// apart, which it reads from shared memory four at a time. The tiles of the
+// same rows are neighbors in the grid, so that their rows of A are read from
+// memory once. Load maps each entry of A as it goes into shared memory (the
+// padding too, past the depth multiplied by that of B, zeros). Store gives,
+// for four neighboring rows from i, count of them under rows,
+// store.rows(i, count): a function of four sums of a column c, (sums, c),
+// that writes them.
 
 #pragma once
 
 #include <cstdint>
+#include <type_traits>
 
 #include "cuda/device.cuh"
 
 namespace mdapy::cuda {
 
-constexpr int kProductRows = 128, kProductColumns = 64, kProductDepth = 8;
+template <class Real>
+struct ProductShape {
+    static constexpr int tm = 8, tn = 8;
+};
+template <>
+struct ProductShape<double> {
+    static constexpr int tm = 8, tn = 4;
+};
+constexpr int kProductDepth = 8;
 constexpr int kProductThreads = 256;
 
-template <class Real, class Load, class Store>
-__global__ void __launch_bounds__(kProductThreads)
-    product_tiles(std::int64_t rows, int columns, int depth, const Real* a, const Real* b,
-                  Load load, Store store) {
-    constexpr int tm = kProductRows / 16, tn = kProductColumns / 16;
-    __shared__ Real as[kProductDepth][kProductRows];
-    __shared__ Real bs[kProductDepth][kProductColumns];
-    const int ty = static_cast<int>(threadIdx.x % 16), tx = static_cast<int>(threadIdx.x / 16);
-    const std::int64_t row0 = static_cast<std::int64_t>(blockIdx.x) * kProductRows;
-    const int column0 = static_cast<int>(blockIdx.y) * kProductColumns;
-    Real sum[tm][tn];
-#pragma unroll
-    for (int u = 0; u < tm; ++u) {
-#pragma unroll
-        for (int v = 0; v < tn; ++v) sum[u][v] = 0;
+// The pitch of buffers that products read and write: n rounded up to four.
+constexpr std::int64_t product_pitch(std::int64_t n) {
+    return (n + 3) / 4 * 4;
+}
+
+// Four neighboring numbers of shared memory, aligned to 16 bytes.
+template <class Real>
+__device__ __forceinline__ void product_four(const Real* p, Real* out) {
+    if constexpr (std::is_same_v<Real, float>) {
+        const float4 q = *reinterpret_cast<const float4*>(p);
+        out[0] = q.x;
+        out[1] = q.y;
+        out[2] = q.z;
+        out[3] = q.w;
+    } else {
+        const double2 q0 = reinterpret_cast<const double2*>(p)[0];
+        const double2 q1 = reinterpret_cast<const double2*>(p)[1];
+        out[0] = q0.x;
+        out[1] = q0.y;
+        out[2] = q1.x;
+        out[3] = q1.y;
     }
-    for (int k0 = 0; k0 < depth; k0 += kProductDepth) {
-        for (int e = static_cast<int>(threadIdx.x); e < kProductRows * kProductDepth;
-             e += kProductThreads) {
-            const int u = e % kProductRows, k = e / kProductRows;
-            const std::int64_t i = row0 + u;
-            as[k][u] = i < rows && k0 + k < depth
-                           ? load(a[static_cast<std::int64_t>(k0 + k) * rows + i])
-                           : Real(0);
+}
+
+// The first count of four neighboring numbers from p, aligned to 16 bytes
+// when there are four; zeros past them.
+template <class Real>
+__device__ __forceinline__ void get_four(const Real* p, int count, Real (&out)[4]) {
+    if (count == 4) {
+        product_four(p, out);
+        return;
+    }
+#pragma unroll
+    for (int x = 0; x < 4; ++x) out[x] = x < count ? p[x] : Real(0);
+}
+
+// The first count of four neighboring numbers into p, as get_four.
+template <class Real>
+__device__ __forceinline__ void put_four(Real* p, int count, const Real (&s)[4]) {
+    if (count == 4) {
+        if constexpr (std::is_same_v<Real, float>) {
+            *reinterpret_cast<float4*>(p) = make_float4(s[0], s[1], s[2], s[3]);
+        } else {
+            reinterpret_cast<double2*>(p)[0] = make_double2(s[0], s[1]);
+            reinterpret_cast<double2*>(p)[1] = make_double2(s[2], s[3]);
         }
-        for (int e = static_cast<int>(threadIdx.x); e < kProductDepth * kProductColumns;
-             e += kProductThreads) {
-            const int k = e / kProductColumns, v = e % kProductColumns;
-            bs[k][v] = k0 + k < depth && column0 + v < columns
-                           ? b[static_cast<std::int64_t>(k0 + k) * columns + column0 + v]
-                           : Real(0);
-        }
-        MDAPY_SYNC_BLOCK();
+        return;
+    }
 #pragma unroll
-        for (int k = 0; k < kProductDepth; ++k) {
-            Real av[tm], bv[tn];
+    for (int x = 0; x < 4; ++x) {
+        if (x < count) p[x] = s[x];
+    }
+}
+
+// Two blocks an SM at least: at most 128 registers a thread.
+template <class Real, class Load, class Store>
+__global__ void __launch_bounds__(kProductThreads, 2)
+    product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+                  const Real* b, Load load, Store store, int column_tiles) {
+    constexpr int tm = ProductShape<Real>::tm, tn = ProductShape<Real>::tn;
+    constexpr int kRows = 16 * tm, kColumns = 16 * tn, kDepth = kProductDepth;
+    // the entries of A and of B each thread reads of a step, those of A in
+    // one row, those of B in one column, ga and gb depths apart
+    constexpr int ga = kProductThreads / kRows, gb = kProductThreads / kColumns;
+    constexpr int ka = kDepth / ga, kb = kDepth / gb;
+    static_assert(tm % 4 == 0 && tn % 4 == 0 && ga * kRows == kProductThreads &&
+                      gb * kColumns == kProductThreads && ka * ga == kDepth && kb * gb == kDepth,
+                  "the shape of the tiles");
+    __shared__ __align__(16) Real as[2][kDepth][kRows];
+    __shared__ __align__(16) Real bs[2][kDepth][kColumns];
+    const int thread = static_cast<int>(threadIdx.x);
+    const int ty = thread % 16, tx = thread / 16;
+    const std::int64_t row0 = static_cast<std::int64_t>(blockIdx.x / column_tiles) * kRows;
+    const int column0 = static_cast<int>(blockIdx.x % column_tiles) * kColumns;
+    const int u = thread % kRows, k1 = thread / kRows;
+    const int v = thread % kColumns, k2 = thread / kColumns;
+    const bool row_in = row0 + u < rows, column_in = column0 + v < columns;
+    const Real* pa = a + k1 * pitch + (row_in ? row0 + u : 0);
+    const Real* pb = b + static_cast<std::int64_t>(k2) * columns + (column_in ? column0 + v : 0);
+    const std::int64_t step_a = ga * pitch;
+    const int step_b = gb * columns;
+    Real ra[ka], rb[kb];
+    // the entries of the step from depth k0; pa and pb then move on a step
+    const auto read = [&](int k0) {
+        if (k0 + kDepth <= depth) {
 #pragma unroll
-            for (int u = 0; u < tm; ++u) av[u] = as[k][ty + 16 * u];
+            for (int q = 0; q < ka; ++q) ra[q] = row_in ? pa[q * step_a] : Real(0);
 #pragma unroll
-            for (int v = 0; v < tn; ++v) bv[v] = bs[k][tx + 16 * v];
+            for (int q = 0; q < kb; ++q) rb[q] = column_in ? pb[q * step_b] : Real(0);
+        } else {
 #pragma unroll
-            for (int u = 0; u < tm; ++u) {
+            for (int q = 0; q < ka; ++q) {
+                ra[q] = row_in && k0 + k1 + ga * q < depth ? pa[q * step_a] : Real(0);
+            }
 #pragma unroll
-                for (int v = 0; v < tn; ++v) sum[u][v] += av[u] * bv[v];
+            for (int q = 0; q < kb; ++q) {
+                rb[q] = column_in && k0 + k2 + gb * q < depth ? pb[q * step_b] : Real(0);
             }
         }
-        MDAPY_SYNC_BLOCK();
+        pa += kDepth * pitch;
+        pb += kDepth * columns;
+    };
+    // Load applied as the entries are kept, long after they were read
+    const auto keep = [&](int buffer) {
+#pragma unroll
+        for (int q = 0; q < ka; ++q) as[buffer][k1 + ga * q][u] = load(ra[q]);
+#pragma unroll
+        for (int q = 0; q < kb; ++q) bs[buffer][k2 + gb * q][v] = rb[q];
+    };
+    Real sum[tm][tn];
+#pragma unroll
+    for (int x = 0; x < tm; ++x) {
+#pragma unroll
+        for (int y = 0; y < tn; ++y) sum[x][y] = 0;
     }
+    read(0);
+    keep(0);
+    MDAPY_SYNC_BLOCK();
+    int buffer = 0;
+    for (int k0 = 0; k0 < depth; k0 += kDepth) {
+        const bool more = k0 + kDepth < depth;
+        if (more) read(k0 + kDepth);
 #pragma unroll
-    for (int u = 0; u < tm; ++u) {
-        const std::int64_t i = row0 + ty + 16 * u;
+        for (int k = 0; k < kDepth; ++k) {
+            Real av[tm], bv[tn];
+#pragma unroll
+            for (int g = 0; g < tm / 4; ++g) {
+                product_four(&as[buffer][k][64 * g + 4 * ty], av + 4 * g);
+            }
+#pragma unroll
+            for (int g = 0; g < tn / 4; ++g) {
+                product_four(&bs[buffer][k][64 * g + 4 * tx], bv + 4 * g);
+            }
+#pragma unroll
+            for (int x = 0; x < tm; ++x) {
+#pragma unroll
+                for (int y = 0; y < tn; ++y) sum[x][y] += av[x] * bv[y];
+            }
+        }
+        // the other buffer was last read before the barrier of the step before
+        if (more) keep(buffer ^ 1);
+        MDAPY_SYNC_BLOCK();
+        buffer ^= 1;
+    }
+    // four neighboring rows of a column at a time
+#pragma unroll
+    for (int g = 0; g < tm / 4; ++g) {
+        const std::int64_t i = row0 + 64 * g + 4 * ty;
         if (i >= rows) continue;
+        const auto four = store.rows(i, rows - i < 4 ? static_cast<int>(rows - i) : 4);
 #pragma unroll
-        for (int v = 0; v < tn; ++v) {
-            const int c = column0 + tx + 16 * v;
-            if (c < columns) store(sum[u][v], i, c);
+        for (int y = 0; y < tn; ++y) {
+            const int c = column0 + 64 * (y / 4) + 4 * tx + y % 4;
+            if (c >= columns) continue;
+            const Real s[4] = {sum[4 * g][y], sum[4 * g + 1][y], sum[4 * g + 2][y],
+                               sum[4 * g + 3][y]};
+            four(s, c);
         }
     }
 }
@@ -94,12 +209,14 @@ struct Unchanged {
 };
 
 template <class Real, class Load, class Store>
-void product(std::int64_t rows, int columns, int depth, const Real* a, const Real* b, Load load,
-             Store store) {
+void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+             const Real* b, Load load, Store store) {
     if (rows == 0 || columns == 0) return;
-    const dim3 grid(static_cast<unsigned>((rows + kProductRows - 1) / kProductRows),
-                    static_cast<unsigned>((columns + kProductColumns - 1) / kProductColumns));
-    product_tiles<Real><<<grid, kProductThreads>>>(rows, columns, depth, a, b, load, store);
+    constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
+    const int column_tiles = (columns + kColumns - 1) / kColumns;
+    const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;
+    product_tiles<Real><<<static_cast<unsigned>(tiles), kProductThreads>>>(
+        rows, pitch, columns, depth, a, b, load, store, column_tiles);
     MDAPY_LAUNCHED();
 }
 

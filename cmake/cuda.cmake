@@ -33,6 +33,16 @@ target_compile_options(mdapy_cuda_kernels PRIVATE
 if(MDAPY_INDEX64)
   target_compile_definitions(mdapy_cuda_kernels PUBLIC MDAPY_INDEX64)
 endif()
+# the generated readouts of the MIRAP tiers (src/cuda/mirap_readouts): large
+# straight-line kernels whose coefficients travel in kernel parameters of up
+# to 32 KB (CUDA 12.1)
+option(MDAPY_MIRAP_READOUTS "The generated readouts of MIRAP on NVIDIA GPUs" ON)
+if(MDAPY_MIRAP_READOUTS AND CUDAToolkit_VERSION VERSION_GREATER_EQUAL 12.1)
+  file(GLOB MDAPY_MIRAP_READOUT_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/mirap_readouts/*.cu")
+  target_sources(mdapy_cuda_kernels PRIVATE ${MDAPY_MIRAP_READOUT_SOURCES})
+  target_compile_definitions(mdapy_cuda_kernels PRIVATE MDAPY_MIRAP_READOUTS)
+endif()
 # the lines of the sources in the kernels, for profilers and compute-sanitizer
 if(MDAPY_CUDA_LINEINFO)
   target_compile_options(mdapy_cuda_kernels PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)

@@ -34,6 +34,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <map>
@@ -50,6 +52,9 @@
 #include "cuda/atoms.cuh"
 #include "cuda/neighbors.cuh"
 #include "cuda/products.cuh"
+#if defined(MDAPY_MIRAP_READOUTS)
+#include "cuda/mirap_readouts/readouts.h"
+#endif
 
 namespace mdapy::cuda {
 
@@ -2856,6 +2861,75 @@ std::vector<double> transposed(const std::vector<double>& w, int width) {
     return t;
 }
 
+#if defined(MDAPY_MIRAP_READOUTS)
+// The checksum of the flattened feature program of a readout (basis the
+// radial functions), as mirap's generator of the generated readouts computes
+// it (kokkos/tools/gen_atom.py, Program.checksum and message_checksum):
+// FNV-1a over the numbers of the program as 32-bit numbers, a byte at a time
+// from the lowest.
+std::uint64_t readout_checksum(const MirapProgram& p, int basis, bool message) {
+    std::uint64_t h = 1469598103934665603ULL;
+    const auto add = [&](std::int64_t value) {
+        const auto u = static_cast<std::uint32_t>(value);
+        for (int shift = 0; shift < 32; shift += 8) {
+            h ^= (u >> shift) & 0xFFu;
+            h *= 1099511628211ULL;
+        }
+    };
+    if (message) add(0x6d657373);
+    add(basis);
+    add(p.l_max);
+    for (int l = 0; l <= p.l_max; ++l) add(p.widths[l]);
+    for (int l = 1; l <= p.l_max; ++l) add(p.ranks[l]);
+    for (int l = 1; l <= p.l_max; ++l) add(p.probe_identity[l] ? 1 : 0);
+    add(p.scalars);
+    if (!message) {
+        add(p.f_s0);
+        add(p.f_sa);
+    }
+    add(p.dim);
+    add(p.inter_size);
+    add(p.z_size);
+    add(static_cast<std::int64_t>(p.quad_f.size()));
+    add(static_cast<std::int64_t>(p.cub_f.size()));
+    add(static_cast<std::int64_t>(p.inter_k.size()));
+    add(static_cast<std::int64_t>(p.sq_f.size()));
+    for (std::size_t t = 0; t < p.quad_f.size(); ++t) {
+        add(p.quad_f[t]);
+        add(p.quad_u[t]);
+        add(p.quad_v[t]);
+    }
+    for (std::size_t t = 0; t < p.cub_f.size(); ++t) {
+        add(p.cub_f[t]);
+        add(p.cub_u[t]);
+        add(p.cub_v[t]);
+        add(p.cub_w[t]);
+    }
+    for (std::size_t t = 0; t < p.inter_k.size(); ++t) {
+        add(p.inter_k[t]);
+        add(p.inter_u[t]);
+        add(p.inter_v[t]);
+    }
+    for (std::size_t t = 0; t < p.sq_f.size(); ++t) {
+        add(p.sq_f[t]);
+        add(p.sq_k[t]);
+    }
+    return h;
+}
+
+// The coefficients of a generated readout: [mix | probes | scale | shift],
+// scale the inverse deviations of the features and shift - mean * scale.
+std::vector<float> readout_constants(const MirapProgram& p, const std::vector<double>& mean,
+                                     const std::vector<double>& inv_std) {
+    std::vector<float> c;
+    for (double v : p.mix) c.push_back(static_cast<float>(v));
+    for (double v : p.probe) c.push_back(static_cast<float>(v));
+    for (int f = 0; f < p.dim; ++f) c.push_back(static_cast<float>(inv_std[f]));
+    for (int f = 0; f < p.dim; ++f) c.push_back(static_cast<float>(-mean[f] * inv_std[f]));
+    return c;
+}
+#endif
+
 // Device copies of the model's tables, packed into one buffer of numbers and
 // one of indices, and the pointers of the views into them.
 template <class Real>
@@ -3445,6 +3519,7 @@ public:
         packed_.upload();
         layers_ = std::make_unique<LayerBuffers[]>(m.messages.size());
         plan_teams();
+        plan_generated();
     }
 
     double cutoff() const override { return cutoff_; }
@@ -3618,6 +3693,64 @@ private:
     // a readout that has none runs a thread per atom in work_
     std::unique_ptr<TeamReadout<Real>[]> teams_;
     bool threads_ = true;
+#if defined(MDAPY_MIRAP_READOUTS)
+    // the generated readouts, in their place in mixed precision: of the local
+    // descriptor, then of each message layer; null where none matches
+    std::vector<const mirap_readouts::Readout*> generated_;
+    std::vector<std::vector<float>> generated_constants_;
+#endif
+
+    // The generated readouts of the model's architecture
+    // (cuda/mirap_readouts) whose blocks fit the shared memory of the device;
+    // in mixed precision only. MDAPY_MIRAP_READOUTS=0 in the environment
+    // leaves them out.
+    void plan_generated() {
+#if defined(MDAPY_MIRAP_READOUTS)
+        const std::size_t count = 1 + model_.messages.size();
+        generated_.assign(count, nullptr);
+        generated_constants_.assign(count, {});
+        if constexpr (std::is_same_v<Real, float>) {
+            const char* off = std::getenv("MDAPY_MIRAP_READOUTS");
+            if (off != nullptr && std::string(off) == "0") return;
+            int device = 0, optin = 0;
+            MDAPY_CUDA(cudaGetDevice(&device));
+            MDAPY_CUDA(
+                cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
+            const auto pick = [&](std::size_t k, const MirapProgram& p, int basis, bool message,
+                                  const std::vector<double>& mean,
+                                  const std::vector<double>& inv_std) {
+                const mirap_readouts::Readout* g =
+                    mirap_readouts::find(readout_checksum(p, basis, message), message);
+                const auto most = static_cast<std::size_t>(optin);
+                if (g == nullptr || std::max(g->forward_shared, g->backward_shared) > most) return;
+                std::vector<float> c = readout_constants(p, mean, inv_std);
+                if (static_cast<int>(c.size()) != g->constants) return;
+                if (std::string(off == nullptr ? "" : off) == "verbose") {
+                    std::fprintf(stderr, "MIRAP: generated readout %s for layer %zu\n", g->name, k);
+                }
+                generated_[k] = g;
+                generated_constants_[k] = std::move(c);
+            };
+            pick(0, model_, model_.basis, false, model_.q_mean, model_.q_inv_std);
+            for (std::size_t k = 0; k < model_.messages.size(); ++k) {
+                const MirapMessage& s = model_.messages[k];
+                pick(1 + k, s.readout, s.basis, true, s.mean, s.inv_std);
+            }
+        }
+#endif
+    }
+
+#if defined(MDAPY_MIRAP_READOUTS)
+    // The buffers of a generated readout of r (mixed precision).
+    mirap_readouts::Args readout_args(const Run<Real>& r) const {
+        mirap_readouts::Args a;
+        a.n = r.n;
+        a.pitch = r.pitch;
+        a.species = r.species;
+        a.types = tables_.types;
+        return a;
+    }
+#endif
 
     // The team readouts that fit in the shared memory of a block of the
     // device; none on HIP.
@@ -3728,6 +3861,19 @@ private:
 
     // The readout of the local descriptor into the input.
     void local_readout(const Run<Real>& r) {
+#if defined(MDAPY_MIRAP_READOUTS)
+        if constexpr (std::is_same_v<Real, float>) {
+            if (generated_[0] != nullptr) {
+                mirap_readouts::Args a = readout_args(r);
+                a.raw = r.raw;
+                a.coef_radial = tables_.coef_radial;
+                a.input = r.input;
+                generated_[0]->forward(a, generated_constants_[0].data());
+                MDAPY_LAUNCHED();
+                return;
+            }
+        }
+#endif
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
         if (t.ok) {
@@ -3798,6 +3944,19 @@ private:
                 <<<warps, kBlock, stage_bytes<Real>(stride, chunk)>>>(r, tables_, s, v, chunk);
             MDAPY_LAUNCHED();
         });
+#if defined(MDAPY_MIRAP_READOUTS)
+        if constexpr (std::is_same_v<Real, float>) {
+            if (generated_[1 + k] != nullptr) {
+                mirap_readouts::Args a = readout_args(r);
+                a.raw = v.raw;
+                a.input = r.input;
+                a.offset = s.offset;
+                generated_[1 + k]->forward(a, generated_constants_[1 + k].data());
+                MDAPY_LAUNCHED();
+                return;
+            }
+        }
+#endif
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
         if (t.ok) {
@@ -3822,9 +3981,23 @@ private:
         const Message<Real>& s = messages_[k];
         const std::int64_t n = r.n;
         bool team = false;
+#if defined(MDAPY_MIRAP_READOUTS)
+        if constexpr (std::is_same_v<Real, float>) {
+            if (generated_[1 + k] != nullptr) {
+                mirap_readouts::Args a = readout_args(r);
+                a.raw = v.raw;
+                a.bar = r.input_bar;
+                a.offset = s.offset;
+                a.mbar = v.bar;
+                a.mbar_pitch = s.raw + 1;
+                generated_[1 + k]->backward(a, generated_constants_[1 + k].data());
+                team = true;
+            }
+        }
+#endif
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
-        if (t.ok) {
+        if (!team && t.ok) {
             with_team_shape(t.shape, [&](auto shape) {
                 mirap_team_message_readout_backward<Real, decltype(shape)>
                     <<<teams_of(n), kTeamThreads, t.backward_bytes>>>(r, s, v, t.view);
@@ -3897,9 +4070,24 @@ private:
                         double* virials, double* energies, int row) {
         const unsigned g = blocks(r.n);
         bool team = false;
+#if defined(MDAPY_MIRAP_READOUTS)
+        if constexpr (std::is_same_v<Real, float>) {
+            if (generated_[0] != nullptr) {
+                mirap_readouts::Args a = readout_args(r);
+                a.raw = r.raw;
+                a.coef_radial = tables_.coef_radial;
+                a.bar = bar;
+                a.abar = r.abar;
+                a.radj = r.radj;
+                a.radj_pitch = radj_pitch(model_.basis);
+                generated_[0]->backward(a, generated_constants_[0].data());
+                team = true;
+            }
+        }
+#endif
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
-        if (t.ok) {
+        if (!team && t.ok) {
             with_team_shape(t.shape, [&](auto shape) {
                 mirap_team_readout_backward<Real, decltype(shape)>
                     <<<teams_of(r.n), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view, bar);

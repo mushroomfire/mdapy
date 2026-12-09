@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -212,6 +213,17 @@ void Davidson::pipelined_local(Hamiltonian& h, const Complex* w, Complex* hw, st
         check_cuda(cudaStreamWaitEvent(cudaStreamPerThread, back_[slot], 0), "cudaStreamWaitEvent");
 }
 
+void Davidson::release() {
+    for (DeviceArray<Complex>* a : {&whole_, &hwhole_, &pscratch_, &whole2_, &hwhole2_, &basis_, &hbasis_, &subspace_,
+                                    &vectors_, &work_, &residual_, &overlap_, &hsub_, &chol_, &diagonal_r_, &pbasis_,
+                                    &pvectors_, &qp_, &picked_})
+        a->resize(0);
+    for (DeviceArray<double>* a : {&overlap_diagonal_, &sums_, &energies_, &scale_, &diagonal_}) a->resize(0);
+    index_.resize(0);
+    blas_.release();  // the partial results of split products, as large as the subspace or more
+    lapack_.release();
+}
+
 void Davidson::eigh(Complex* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }
 
 void Davidson::eigh_real(double* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }
@@ -307,19 +319,45 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
     // the projections follow w through the linear steps; recomputed when a
     // step is ill conditioned, as their error grows with it
     bool fresh = false;
+    // the second projection on v, unless the first left each unit column at
+    // least half its squared norm: what it leaves along v is then of the
+    // rounding of the column (Kahan's "twice is enough", Parlett, The
+    // Symmetric Eigenvalue Problem, 1980), as of 250 tungsten atoms at Gamma,
+    // whose first projections kept 0.40 to 0.89 of the squared norms and left
+    // |v^H S w| below 5e-14; the Cholesky QR is done twice regardless
+    bool again = true;
     for (int pass = 0; pass < 2; ++pass) {
-        if (n > 0 && gamma_) {  // w -= v (v^T S w), real
+        const bool onto = n > 0 && (pass == 0 || again);
+        if (onto && gamma_) {  // w -= v (v^T S w), real
             gram(h, v, pv, n, w, pw, m, rows, overlap_.data());
             const double* o = real(overlap_.data());
             gamma_combine(blas_, r, v, n, o, n, m, -1.0, 1.0, w);
             if (general) dgemm(blas_, Op::N, Op::N, np, m, n, -1.0, real(pv), np, o, n, 1.0, real(pw), np);
-        } else if (n > 0) {  // w -= v (v^H S w), pw likewise
+        } else if (onto) {  // w -= v (v^H S w), pw likewise
             gram(h, v, pv, n, w, pw, m, rows, overlap_.data());
             blas_.gemm(Op::N, Op::N, rows, m, n, kMinus, v, rows, overlap_.data(), n, kOne, w, rows);
             if (general)
                 blas_.gemm(Op::N, Op::N, np, m, n, kMinus, pv, np, overlap_.data(), n, kOne, pw, np);
         }
         gram(h, w, pw, m, w, pw, m, rows, overlap_.data());
+        if (pass == 0 && n > 0) {  // the squared norms the projection left, of rank 0
+            std::vector<double> left(static_cast<std::size_t>(m));
+            diagonal_r_.reserve(static_cast<std::size_t>(m));
+            if (gamma_) {
+                blas_.copy(m, real(overlap_.data()), m + 1, real(diagonal_r_.data()), 1);
+                check_cuda(cudaMemcpy(left.data(), diagonal_r_.data(), left.size() * sizeof(double),
+                                      cudaMemcpyDeviceToHost),
+                           "cudaMemcpy");
+            } else {
+                blas_.copy(m, overlap_.data(), m + 1, diagonal_r_.data(), 1);
+                std::vector<Complex> z(static_cast<std::size_t>(m));
+                diagonal_r_.download(z.data(), z.size());
+                for (std::size_t i = 0; i < z.size(); ++i) left[i] = z[i].x;
+            }
+            double flag = *std::min_element(left.begin(), left.end()) < 0.5 ? 1.0 : 0.0;
+            if (shared_) group_->share_host(&flag, 1);
+            again = flag != 0.0;
+        }
         // Cholesky QR, w <- w R^-1 with w^H S w = R^H R, while R is well
         // conditioned (its diagonal within 1e-4 of its largest)
         const std::size_t mm = static_cast<std::size_t>(m) * m;
@@ -351,7 +389,8 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
                 high = std::max(high, std::abs(x));
             }
             if (low > 1e-4 * high) {
-                if (low < 1e-2 * high) fresh = true;
+                // an ill conditioned factor magnifies what is left along v
+                if (low < 1e-2 * high) fresh = again = true;
                 if (gamma_) {
                     gamma_solve(blas_, r, m, real(chol_.data()), w);
                     if (general) {
@@ -367,7 +406,7 @@ int Davidson::orthonormalize(Hamiltonian* h, const Complex* v, const Complex* pv
         }
         // else w <- w Q Lambda^-1/2 over the eigenpairs of w^H S w above
         // kDependent of the largest
-        fresh = true;
+        fresh = again = true;
         if (gamma_)
             eigh_real(real(overlap_.data()), m);
         else

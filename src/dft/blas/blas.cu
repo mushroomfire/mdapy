@@ -740,6 +740,8 @@ Blas::~Blas() {
     if (vendor_ != nullptr) cublasDestroy(vendor_);
 }
 
+void Blas::release() { partial_.resize(0); }
+
 // A grid of blocks has at most 65535 along its second and third index.
 template <class S>
 void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,

@@ -162,6 +162,8 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `ptm_orientation` | 4 float64 | | rotation of the local lattice from its standard orientation, a quaternion (x, y, z, w) |
 | `ptm_deformation_gradient` | 9 float64 | | elastic deformation gradient of the local lattice, by rows |
 | `ptm_ordering` | int8 | | chemical ordering of the local lattice from polyhedral template matching |
+| `sublattice`, `sublattice_spin` | int8, int8 | | sublattice of an atom of a bcc crystal, +1 on the corners of the cubic cells and −1 on their centers, and that times +1 or −1 for the group of its element, 0 for other elements (`SublatticeOrder`) |
+| `sublattice_order`, `sublattice_domain` | float64, int8 | | the mean sublattice spin in a cube around the site of an atom, and its antiphase domain: +1 or −1 beyond the threshold, 0 between (`SublatticeOrder` with `radius`) |
 | `shear_strain`, `volumetric_strain`, `d2min` | float64 | , , Å² | von Mises and volumetric atomic strain against a reference, and the non-affine squared displacement |
 | `elastic_strain`, `elastic_volumetric_strain` | float64, (3, 3) and scalar | | elastic strain of an atom of a crystal against the ideal crystal, in the spatial frame, and a third of its trace |
 

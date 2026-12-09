@@ -623,7 +623,11 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 nb::gil_scoped_release release;
                 p.compute_heat(a, l, box);
             },
-            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"));
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def("check", [](Potential& p) {
+            nb::gil_scoped_release release;
+            p.check();
+        });
 
     m.def(
         "make_eam",

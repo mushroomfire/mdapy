@@ -706,6 +706,9 @@ class Potential:
         )
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True, heat, centers)
 
+    def check(self):
+        """The kernels of the processor size their buffers at each call."""
+
 
 class OwnPairs(Potential):
     """A potential that finds its pairs itself, D3: within its reach,
@@ -757,6 +760,10 @@ class Overlay:
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.__run(atoms, lambda p: p.compute_heat(atoms, neighbors, h, lo, pbc))
+
+    def check(self):
+        for part in self.parts:
+            part.check()
 
 
 def stand_in(found=True):

@@ -179,6 +179,7 @@ class DeviceAtoms:
     def positions(self) -> np.ndarray:
         """Unwrapped: the GPU wraps the atoms into the box when it builds a
         neighbor list and counts the boxes it moved them by."""
+        self._potential.check()
         return self._atoms.positions() + self._atoms.images() @ self._h
 
     @property
@@ -191,6 +192,7 @@ class DeviceAtoms:
 
     @property
     def forces(self) -> np.ndarray:
+        self._potential.check()
         return self._atoms.forces()
 
     def twice_kinetic(self) -> float:
@@ -269,6 +271,8 @@ class DeviceAtoms:
             )
         if energy and not math.isfinite(e):
             raise CalculationFailed(_NOT_FINITE)
+        if energy:  # (the energy has waited for the device)
+            self._potential.check()
         return e, w
 
     def _evaluate(

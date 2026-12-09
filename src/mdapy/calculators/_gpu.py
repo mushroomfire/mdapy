@@ -188,7 +188,7 @@ class OnDevice:
                 self.potential.compute(
                     atoms, neighbors, h, lo, pbc, energy, virial, atomic
                 )
-            return CalculatorResult(
+            result = CalculatorResult(
                 energy=atoms.total_energy() if "energy" in wanted else None,
                 atomic_energies=atoms.energies()
                 if "atomic_energies" in wanted
@@ -198,3 +198,6 @@ class OnDevice:
                 atomic_virials=atoms.virials() if "atomic_virials" in wanted else None,
                 volume=system.box.volume,
             )
+            # (the copies have waited for the device)
+            self.potential.check()
+            return result

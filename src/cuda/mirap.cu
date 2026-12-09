@@ -1753,6 +1753,21 @@ public:
     double cutoff() const override { return cutoff_; }
     int species() const override { return model_.types; }
 
+    // An atom of more pairs than its places, recorded by mirap_descriptor,
+    // which wrote the places it has and none past them.
+    void check() override {
+        if (sized_serial_ == 0) return;
+        int over[2] = {0, 0};
+        over_.download(over, 2);
+        if (over[0] > 0 || over[1] > 0) {
+            over_.zero();
+            throw std::logic_error(
+                "MIRAP on the device: an atom had more pairs within the cutoffs than the skin "
+                "of the neighbor list allows, the list kept after the atoms moved past it; the "
+                "forces since its last build are wrong");
+        }
+    }
+
     void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
                  bool atomic) override {
         (void)energy;  // the energies come with the forces
@@ -1889,10 +1904,11 @@ private:
     // The places of the angular pairs and of those of the message layers of
     // an atom, once for each build of the list: the most pairs any atom has
     // within the cutoffs and the skin, which no atom passes before the list
-    // is built again (Neighbors::stale); an atom that does all the same,
-    // recorded by mirap_descriptor, is found at the next build.
+    // is built again (Neighbors::stale); an atom that does all the same is
+    // found by check, here and wherever the host waits.
     void size(const Neighbors::Impl& l, const Lists& list) {
         if (l.serial == sized_serial_) return;
+        check();
         most_.resize(2);
         most_.zero();
         mirap_count<Real><<<blocks(l.n), kBlock>>>(l.n, tables_, list,
@@ -1901,15 +1917,6 @@ private:
         MDAPY_LAUNCHED();
         int most[2] = {0, 0};
         most_.download(most, 2);
-        if (sized_serial_ != 0) {
-            int over[2] = {0, 0};
-            over_.download(over, 2);
-            if (over[0] > 0 || over[1] > 0) {
-                throw std::logic_error(
-                    "MIRAP on the device: an atom had more pairs than the skin of the neighbor "
-                    "list allows; the list was not built again in time");
-            }
-        }
         over_.resize(2);
         over_.zero();
         cap_ = std::max(most[0], 1);

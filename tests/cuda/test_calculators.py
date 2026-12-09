@@ -3,6 +3,8 @@ by atom: in double precision to rounding, in mixed precision to single
 precision; the neighbor list of the GPU against that of the processor, and
 when it is built again. Skipped without the GPU part of MDAPY or a device."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -402,6 +404,46 @@ def test_the_list_is_built_again_when_the_atoms_moved_enough():
     atoms.set_positions(np.ascontiguousarray(broken))
     with pytest.raises(cuda.NotFinite, match="not finite"):
         neighbors.update(atoms, h * 1.2, lo, (True,) * 3)
+
+
+MIRAP_FILES = Path(__file__).parents[1] / "calculators" / "mirap_files"
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["plain", "one_message"])
+def test_mirap_tells_a_list_kept_past_its_skin(precision, name):
+    """MIRAP places the pairs of each atom at the builds of the list, as
+    many as any atom has within its cutoffs and the skin. Atoms moved past
+    the skin under a list kept on purpose have more: the computation writes
+    no more than the places, and check raises rather than the numbers
+    passing."""
+    system = shaken(3.52, ("Ni",), 5, jitter=0.0)
+    n = len(system)
+    potential = cuda.make_mirap(str(MIRAP_FILES / f"{name}.txt"), [], [], precision)
+    atoms = cuda.Atoms(n)
+    atoms.set_species(np.full(n, 2, dtype=np.int32))  # Ni of Cr Co Ni
+    x = np.ascontiguousarray(system["positions"])
+    atoms.set_positions(x)
+    h = np.ascontiguousarray(system.box.matrix)
+    lo = np.ascontiguousarray(system.box.origin, dtype=float)
+    pbc = (True,) * 3
+    neighbors = cuda.Neighbors(potential.cutoff, 1.0)
+    assert neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    potential.check()
+    # 0.7 times as far from the centre: the fifth shell, 5.6 A, listed within
+    # the cutoff and the skin, comes within the angular cutoff, 4 A
+    centre = lo + 0.5 * h.sum(axis=0)
+    atoms.set_positions(np.ascontiguousarray(centre + 0.7 * (x - centre)))
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    with pytest.raises(RuntimeError, match="more pairs"):
+        potential.check()
+    potential.check()  # told once
+    # the list built again, the atoms fit
+    assert neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    potential.check()
+    assert np.isfinite(atoms.forces()).all()
 
 
 def test_errors():

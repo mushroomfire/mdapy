@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `mdapy.analysis.SublatticeOrder(plus, minus, a)`: the long-range chemical order of a bcc
+  crystal on its two sublattices, the order of the B2 structure, from the site of each atom:
+  the order parameter, the excess of each element on the corners of the cubic cells, the
+  sublattice and spin of each atom, and with a radius the local order of each atom and the
+  antiphase domain it is in, in a `SublatticeOrderResult`; `mdapy.analysis.LATTICES` names
+  the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../user-guide/analysis/sublattice-order.md).
 - DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
   the first projection leaves each of them at least half its squared norm, as what is left
   along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of

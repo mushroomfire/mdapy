@@ -132,6 +132,12 @@ data: Materials Cloud Archive
 (CC BY 4.0)
 { #bosoni2024 }
 
+**Bragg and Williams (1934).** W. L. Bragg and E. J. Williams, The effect of
+thermal agitation on atomic arrangement in alloys, *Proc. R. Soc. Lond. A*
+**145**, 699 (1934).
+[doi:10.1098/rspa.1934.0132](https://doi.org/10.1098/rspa.1934.0132)
+{ #bragg1934 }
+
 **Brandenburg et al. (2016).** J. G. Brandenburg, J. E. Bates, J. Sun and J. P.
 Perdew, Benchmark tests of a strongly constrained semilocal functional with a
 long-range dispersion correction, *Phys. Rev. B* **94**, 115144 (2016).

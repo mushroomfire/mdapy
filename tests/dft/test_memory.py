@@ -135,10 +135,12 @@ def test_the_steps_in_single_precision_hold_no_solver_in_double(threads):
     # the steps in single precision (those of 250 tungsten atoms, 29 GB beside
     # the solver in single precision, ran an A100 of 80 GB out of memory in
     # the first step): what the first step holds beyond its hold from random
-    # bands, the work arrays of the Hamiltonian in double precision, does not
-    # grow with the bands (with the bases it grew by 4.7 MiB of silicon from
-    # 64 to 128 bands on each host thread); on one host thread, and on
-    # several of the k-points
+    # bands, the work arrays of the Hamiltonian in double precision, grows
+    # with the bands far less than with the bases, which grew by 4.7 MiB of
+    # silicon from 64 to 128 bands on each host thread; the partial results of
+    # its split products, by the bands and the multiprocessors, grow by 0.23
+    # MiB on a V100 (80 multiprocessors) and 0.07 MiB on an RTX A2000 (26);
+    # on one host thread, and on several of the k-points
     def beyond_random(bands):
         runs = [
             silicon_run(
@@ -150,7 +152,7 @@ def test_the_steps_in_single_precision_hold_no_solver_in_double(threads):
         atomic, random = (int(r["memory"]["in_use"][0]) for r in runs)
         return atomic - random
 
-    assert beyond_random(128) - beyond_random(64) < threads * MIB // 4
+    assert beyond_random(128) - beyond_random(64) < threads * 2 * MIB
 
 
 @pytest.mark.parametrize("threads", [1, 4])

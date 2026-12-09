@@ -40,6 +40,12 @@
 
 ::: mdapy.analysis.TotalScatteringResult
 
+## Diffuse scattering
+
+::: mdapy.analysis.DiffuseScattering
+
+::: mdapy.analysis.DiffuseScatteringResult
+
 ## Powder diffraction
 
 ::: mdapy.analysis.PowderDiffraction

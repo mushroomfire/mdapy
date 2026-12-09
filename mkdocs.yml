@@ -248,6 +248,7 @@ nav:
           - Scattering and diffraction:
               - Structure factor: user-guide/analysis/structure-factor.md
               - Total scattering: user-guide/analysis/total-scattering.md
+              - Diffuse scattering: user-guide/analysis/diffuse-scattering.md
               - Powder diffraction: user-guide/analysis/powder-diffraction.md
           - Defects and deformation:
               - Dislocation analysis: user-guide/analysis/dislocations.md

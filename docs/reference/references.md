@@ -56,6 +56,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 University Press, Oxford, 1990).
 { #bader1990 }
 
+**Barnett, Magland and af Klinteberg (2019).** A. H. Barnett, J. Magland and
+L. af Klinteberg, A parallel nonuniform fast Fourier transform library based on an
+"exponential of semicircle" kernel, *SIAM J. Sci. Comput.* **41**, C479 (2019).
+[doi:10.1137/18M120885X](https://doi.org/10.1137/18M120885X)
+{ #barnett2019 }
+
 **Baroni et al. (2001).** S. Baroni, S. de Gironcoli, A. Dal Corso and P. Giannozzi,
 Phonons and related crystal properties from density-functional perturbation theory,
 *Rev. Mod. Phys.* **73**, 515 (2001).
@@ -980,6 +986,12 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 **Wallace (1972).** D. C. Wallace, *Thermodynamics of Crystals* (Wiley,
 New York, 1972).
 { #wallace1972 }
+
+**Warren, Averbach and Roberts (1951).** B. E. Warren, B. L. Averbach and
+B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, *J. Appl. Phys.*
+**22**, 1493 (1951).
+[doi:10.1063/1.1699898](https://doi.org/10.1063/1.1699898)
+{ #warren1951 }
 
 **Weinert et al. (1985).** M. Weinert, R. E. Watson and J. W. Davenport,
 Total-energy differences and eigenvalue sums, *Phys. Rev. B* **32**, 2115

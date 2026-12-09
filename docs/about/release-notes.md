@@ -8,6 +8,19 @@
   sublattice and spin of each atom, and with a radius the local order of each atom and the
   antiphase domain it is in, in a `SublatticeOrderResult`; `mdapy.analysis.LATTICES` names
   the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../user-guide/analysis/sublattice-order.md).
+- `mdapy.analysis.DiffuseScattering(a, radiation=None)`: the intensity that a crystal
+  scatters in a cube of reciprocal space around a point, I(q) = |Σⱼ (wⱼ − ⟨w⟩)
+  exp(−iq·rⱼ)|² / N on the wave vectors of the periodic box, in reciprocal lattice units
+  of its cubic cells: the diffuse scattering of chemical short-range order, antiphase
+  domains and displacements, weighted by X-ray form factors, neutron scattering lengths
+  or weights given for the elements, with or without the mean weight and in Laue units
+  if asked, averaged over the 48 symmetries of the cube with `symmetrize="cubic"`. Atoms
+  on the grid of half cells are summed by a fast Fourier transform of that grid, exact;
+  others by a native non-uniform fast Fourier transform with the kernel of finufft,
+  within a tolerance and the same for any number of threads. Its
+  `DiffuseScatteringResult` has `at`, `section`, and `radial` and `directional`
+  profiles on shells around the center. 9.8 million atoms around H = (1 0 0) with cubic
+  symmetry take 1.4 s on their sites and 3.4 s displaced, on 10 threads. See [Diffuse scattering](../user-guide/analysis/diffuse-scattering.md).
 - DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
   the first projection leaves each of them at least half its squared norm, as what is left
   along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of

@@ -1,6 +1,12 @@
 # Release notes
 
-## Unreleased
+## 2.3.0a5
+
+The fifth preview of MDAPY 2.3: two analyses of chemical order in crystals, the order on
+the two sublattices of a bcc crystal and the diffuse scattering in a cube of reciprocal
+space; a DFT that converges large metallic cells in fewer iterations, gives the memory of
+its solvers back before the forces and the stress, and starts from neutral atoms; and
+faster fast Fourier transforms of double precision on AMD GPUs.
 
 - `mdapy.analysis.SublatticeOrder(plus, minus, a)`: the long-range chemical order of a bcc
   crystal on its two sublattices, the order of the B2 structure, from the site of each atom:

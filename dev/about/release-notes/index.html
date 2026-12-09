@@ -4426,6 +4426,8 @@
       
         
       
+        
+      
     
     
     
@@ -4514,6 +4516,34 @@
     
   
     Total scattering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/analysis/diffuse-scattering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffuse scattering
   
 
     
@@ -12404,6 +12434,19 @@
   sublattice and spin of each atom, and with a radius the local order of each atom and the
   antiphase domain it is in, in a <code>SublatticeOrderResult</code>; <code>mdapy.analysis.LATTICES</code> names
   the lattices it takes, bcc for now. Against sums over the sites in NumPy. See <a href="../../user-guide/analysis/sublattice-order/">Sublattice order</a>.</li>
+<li><code>mdapy.analysis.DiffuseScattering(a, radiation=None)</code>: the intensity that a crystal
+  scatters in a cube of reciprocal space around a point, I(q) = |Σⱼ (wⱼ − ⟨w⟩)
+  exp(−iq·rⱼ)|² / N on the wave vectors of the periodic box, in reciprocal lattice units
+  of its cubic cells: the diffuse scattering of chemical short-range order, antiphase
+  domains and displacements, weighted by X-ray form factors, neutron scattering lengths
+  or weights given for the elements, with or without the mean weight and in Laue units
+  if asked, averaged over the 48 symmetries of the cube with <code>symmetrize="cubic"</code>. Atoms
+  on the grid of half cells are summed by a fast Fourier transform of that grid, exact;
+  others by a native non-uniform fast Fourier transform with the kernel of finufft,
+  within a tolerance and the same for any number of threads. Its
+  <code>DiffuseScatteringResult</code> has <code>at</code>, <code>section</code>, and <code>radial</code> and <code>directional</code>
+  profiles on shells around the center. 9.8 million atoms around H = (1 0 0) with cubic
+  symmetry take 1.4 s on their sites and 3.4 s displaced, on 10 threads. See <a href="../../user-guide/analysis/diffuse-scattering/">Diffuse scattering</a>.</li>
 <li>DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
   the first projection leaves each of them at least half its squared norm, as what is left
   along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of

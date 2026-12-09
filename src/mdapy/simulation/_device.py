@@ -269,10 +269,10 @@ class DeviceAtoms:
                 if virial
                 else np.full((3, 3), np.nan)
             )
-        if energy and not math.isfinite(e):
-            raise CalculationFailed(_NOT_FINITE)
         if energy:  # (the energy has waited for the device)
-            self._potential.check()
+            self._potential.check()  # an error it recorded first: it may be the cause
+            if not math.isfinite(e):
+                raise CalculationFailed(_NOT_FINITE)
         return e, w
 
     def _evaluate(

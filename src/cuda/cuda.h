@@ -431,10 +431,9 @@ public:
         *bytes = 0;
         return nullptr;
     }
-    // Throws std::logic_error when a computation since the potential sized
-    // its buffers went past them (a list kept past its skin): their places
-    // are sized at the builds of the list and not read back at each step.
-    // Reads the device, so called where the host waits anyway.
+    // Throws std::logic_error for an error the device recorded in a
+    // computation since the last check, one its kernels note rather than
+    // stop at. Reads the device, so called where the host waits anyway.
     virtual void check() {}
 };
 

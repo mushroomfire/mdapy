@@ -707,7 +707,7 @@ class Potential:
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True, heat, centers)
 
     def check(self):
-        """The kernels of the processor size their buffers at each call."""
+        """The processor records no errors to report later."""
 
 
 class OwnPairs(Potential):

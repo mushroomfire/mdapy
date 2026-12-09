@@ -15,6 +15,7 @@ struct Neighbors::Impl {
     double skin = 0.0;
     std::int64_t n = 0;
     std::int64_t builds = 0;
+    std::uint64_t serial = 0;        // of the last build, unique among all lists of the process
     int most = 0;                    // columns of the list
     Buffer<std::int32_t> indices;    // (most, n): neighbor k of atom i at k * n + i
     Buffer<std::int32_t> rows;       // (n, most): the same by atom, as a build writes it

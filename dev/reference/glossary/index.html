@@ -4050,6 +4050,8 @@
       
         
       
+        
+      
     
     
     
@@ -4278,6 +4280,34 @@
     
   
     Warren–Cowley parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/analysis/sublattice-order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sublattice order
   
 
     
@@ -11942,6 +11972,18 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>int8</td>
 <td></td>
 <td>chemical ordering of the local lattice from polyhedral template matching</td>
+</tr>
+<tr>
+<td><code>sublattice</code>, <code>sublattice_spin</code></td>
+<td>int8, int8</td>
+<td></td>
+<td>sublattice of an atom of a bcc crystal, +1 on the corners of the cubic cells and −1 on their centers, and that times +1 or −1 for the group of its element, 0 for other elements (<code>SublatticeOrder</code>)</td>
+</tr>
+<tr>
+<td><code>sublattice_order</code>, <code>sublattice_domain</code></td>
+<td>float64, int8</td>
+<td></td>
+<td>the mean sublattice spin in a cube around the site of an atom, and its antiphase domain: +1 or −1 beyond the threshold, 0 between (<code>SublatticeOrder</code> with <code>radius</code>)</td>
 </tr>
 <tr>
 <td><code>shear_strain</code>, <code>volumetric_strain</code>, <code>d2min</code></td>

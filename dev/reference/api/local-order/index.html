@@ -4050,6 +4050,8 @@
       
         
       
+        
+      
     
     
     
@@ -4278,6 +4280,34 @@
     
   
     Warren–Cowley parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/analysis/sublattice-order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sublattice order
   
 
     
@@ -10528,6 +10558,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sublattice-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sublattice order
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sublattice order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SublatticeOrder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SublatticeOrder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrder.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrderResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SublatticeOrderResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#voronoi-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12694,6 +12780,62 @@
     <span class="md-ellipsis">
       
         WarrenCowleyResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sublattice-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sublattice order
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sublattice order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SublatticeOrder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SublatticeOrder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrder.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SublatticeOrderResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SublatticeOrderResult
       
     </span>
   </a>
@@ -17307,6 +17449,502 @@ atoms have no neighbors.</p>
                 <p>(elements, elements) float64 parameter of each pair: row a, column b is
 1 - p(b | a) / c_b; (shells, elements, elements) for shells of
 neighbors.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="sublattice-order">Sublattice order<a class="headerlink" href="#sublattice-order" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.SublatticeOrder" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SublatticeOrder</span>
+
+
+<a href="#mdapy.analysis.SublatticeOrder" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SublatticeOrder</span><span class="p">(</span><span class="n">plus</span><span class="p">,</span> <span class="n">minus</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">lattice</span><span class="o">=</span><span class="s1">'bcc'</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Long-range chemical order on the two sublattices of a bcc crystal,
+the order of the B2 (CsCl) structure: each atom is placed on its site of
+the ideal lattice, which is on the corners of the cubic cells or on
+their centers, and two groups of elements are counted on each.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>plus</code>
+            </td>
+            <td>
+                  <code>str or sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements that the order puts on the first sublattice, the
+corners of the cubic cells, when it is positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>minus</code>
+            </td>
+            <td>
+                  <code>str or sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements that the order puts on the second sublattice, the
+centers, when it is positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>a</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The lattice constant in Å, approximate: the box holds the whole
+number of cubic cells nearest its length over a along each axis,
+and the sites are spaced by the box over the cells.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>lattice</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The lattice, one of <code>LATTICES</code>. Default "bcc".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;bcc&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>origin</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64 position in Å of a site of the first sublattice.
+Default the origin of the box.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>radius</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half the edge in Å of the cube around each site in which the local
+order is the mean spin, a site counted once for each of its periodic
+images inside; without, no local order.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>threshold</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The local order above which an atom is in a domain of positive
+order, and below minus which in one of negative order, from 0 to 1.
+Default 0.5.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.5</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.analysis.SublatticeOrder.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.analysis.SublatticeOrder.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The order of a system.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Atoms with elements on or near the sites of the lattice, in a
+periodic box along the cubic axes.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SublatticeOrderResult
+
+
+  
+      dataclass
+   (mdapy.analysis._sublattice.SublatticeOrderResult)" href="#mdapy.analysis.SublatticeOrderResult">SublatticeOrderResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sublattice and spin of each atom, the order and the excess
+of each element; and the local order and domains, with a radius.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For no atoms, no atom of the plus or minus elements, a box that
+is not periodic or not along the cubic axes, or an atom that is
+not near a site of the lattice or shares one.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Without an element column.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.SublatticeOrderResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SublatticeOrderResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.analysis.SublatticeOrderResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SublatticeOrderResult</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">sublattice</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">excess</span><span class="p">,</span> <span class="n">local_order</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fractions</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">compositions</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>Long-range chemical order on the two sublattices of a bcc crystal.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements, by atomic number.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.cells">cells</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int64 numbers of cubic cells along x, y and z.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.sublattice">sublattice</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) int8, +1 for an atom on the first sublattice, the corners of
+the cubic cells, and -1 on the second, their centers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.spin">spin</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) int8, the sublattice for an atom of the plus elements, minus
+it for one of the minus elements, and 0 for the others.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.order">order</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The mean spin of the atoms of the plus and minus elements: +1 with
+the plus elements all on the first sublattice and the minus ones on
+the second, -1 the other way round, near 0 without order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.excess">excess</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(elements,) float64, for each element, its atoms on the first
+sublattice less those on the second, over all its atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.local_order">local_order</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64, the mean spin of the atoms of the plus and minus
+elements in the cube around each atom's site, 0 where it holds none;
+with a radius.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.domain">domain</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) int8, +1 where the local order is above the threshold, -1
+where it is below minus the threshold, 0 between; with a radius.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.fractions">fractions</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64 fractions of the atoms in the domains +1, -1 and 0;
+with a radius.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SublatticeOrderResult.compositions">compositions</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, elements) float64 fraction of each element among the atoms of
+the domains +1, -1 and 0, 0 for a domain without atoms; with a
+radius.</p>
               </div>
             </td>
           </tr>

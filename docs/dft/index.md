@@ -53,7 +53,9 @@ flowchart TB
 ```
 
 [When the self-consistent field does not converge](scf.md)
-says which of these parameters to change first.
+says which of these parameters to change first. With `comm` several GPUs share the
+k-points and spins of one cell, and with more GPUs than those, its bands: see
+[Many GPUs](gpus.md#many-gpus).
 
 ## What follows from a ground state
 

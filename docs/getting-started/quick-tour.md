@@ -165,10 +165,10 @@ analysis](../analysis/cna.md) and [Rendering](../analysis/visualization/renderin
 
 ## Where next
 
-- **Learn step by step:** the six [lessons](learn/table.md), from a first crystal to your
-  own files.
+- **Learn step by step:** the eight [lessons](learn/table.md), from a first crystal to a
+  crystal under load.
 - **Analyze your trajectories** from LAMMPS, VASP or elsewhere:
-  [Analysis](../analysis/overview.md).
+  [Analysis](../analysis/index.md).
 - **Run simulations** under load, in shocks or cascades:
   [Simulation](../simulation/index.md).
 - **Compute properties** of a material: [Properties](../properties/index.md).

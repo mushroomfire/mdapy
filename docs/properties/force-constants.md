@@ -31,7 +31,7 @@ frames = [
 ]
 constants = force_constants(cell, frames)
 constants.parameters, constants.error  # 17 free force constants, their error
-constants.phonons().frequencies([0.5, 0.5, 0.5])  # THz at L
+constants.phonons().frequencies([0.5, 0.5, 0.5])  # THz at X
 ```
 
 Random displacements of every atom, each pattern by plus and minus, are the usual

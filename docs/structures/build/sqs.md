@@ -92,7 +92,7 @@ fifth shells, left out, are no better than at random.*
 | `steps` | int64 | 100000 | the number of swaps tried |
 | `temperature` | float64 | 1 | the starting temperature of the annealing, in units of the typical change of a swap; 0 keeps only improvements |
 | `seed` | int64 or `numpy.random.Generator` | `None` | the starting alloy and the swaps |
-| `progress`, `cancel` | | `None` | as for [every analysis](../../analysis/overview.md#parameters) |
+| `progress`, `cancel` | | `None` | as for [every analysis](../../analysis/index.md#parameters) |
 
 The shells are the distinct distances between sites, nearest first, so the
 lattice must be perfect.

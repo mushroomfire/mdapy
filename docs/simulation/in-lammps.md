@@ -8,7 +8,9 @@ potentials and packages, on several processes with MPI or on GPUs:
 
 <!-- skip-test -->
 ```python
+from mdapy.build import build_crystal
 from mdapy.calculators import LAMMPS
+from mdapy.simulation import MolecularDynamics
 
 potential = LAMMPS(
     "pair_style eam/alloy\npair_coeff * * Cu_mishin1.eam.alloy Cu", elements=["Cu"]

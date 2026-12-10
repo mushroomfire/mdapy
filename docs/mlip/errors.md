@@ -6,7 +6,7 @@ mean square errors, a table of the errors of each frame and the frames
 that err most, to look at first. Any MDAPY calculator is a model, as a
 [NEP](../simulation/potentials/nep.md) or an [EAM](../simulation/potentials/eam.md), and so is
 any ASE calculator through
-[`from_ase_calculator`](../structures/interop/ase-calculators.md). `read_gpumd` reads
+[`from_ase_calculator`](../simulation/potentials/ase-calculators.md). `read_gpumd` reads
 the same from the files GPUMD writes when it trains a NEP model, and
 torchnep when it trains or predicts, without computing anything.
 

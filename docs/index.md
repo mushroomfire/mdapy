@@ -46,7 +46,7 @@ results. NumPy and polars are its only requirements.
     Defect energies, elastic constants, phonons, thermal conductivity, free energies,
     melting points and phase diagrams, each one call, nearly all with any calculator.
 
--   **[Analysis](analysis/overview.md)**
+-   **[Analysis](analysis/index.md)**
 
     ---
 
@@ -90,13 +90,14 @@ A potential trained on those sets elsewhere comes back as a calculator, such as
 ## Where to start
 
 - **New to MDAPY**: the [quick tour](getting-started/quick-tour.md), then the
-  [lessons](getting-started/learn/table.md), six short pages from a first crystal to your
-  own files.
+  [lessons](getting-started/learn/table.md), eight short pages from a first crystal to a
+  crystal under load.
 - **Analyzing structures and trajectories** from LAMMPS, VASP or elsewhere: lessons
   [1](getting-started/learn/table.md), [2](getting-started/learn/analyses.md) and
-  [6](getting-started/learn/your-files.md), then [Analysis](analysis/overview.md).
-- **Running simulations**: lessons [4](getting-started/learn/energy.md) and
-  [5](getting-started/learn/trajectories.md), then [Simulation](simulation/index.md) and
+  [6](getting-started/learn/your-files.md), then [Analysis](analysis/index.md).
+- **Running simulations**: lessons [4](getting-started/learn/energy.md),
+  [5](getting-started/learn/trajectories.md), [7](getting-started/learn/property.md) and
+  [8](getting-started/learn/load.md), then [Simulation](simulation/index.md) and
   [Properties](properties/index.md).
 - **DFT**, for training sets, relaxations or electronic structure:
   [DFT](dft/index.md).
@@ -171,7 +172,7 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 - **Interoperable.** Systems go to and from [ASE](structures/interop/ase.md),
   [OVITO](structures/interop/ovito.md), [pymatgen](structures/interop/pymatgen.md) and
   [freud](structures/interop/freud.md); the files of LAMMPS, VASP and GPUMD are read and
-  written; any [ASE calculator](structures/interop/ase-calculators.md) or
+  written; any [ASE calculator](simulation/potentials/ase-calculators.md) or
   [LAMMPS](simulation/potentials/lammps.md) interaction is a calculator.
 - **Predictable.** Names say what the code does, a `System` never changes in place, every
   analysis has the form `compute(system)`, each concept has one name

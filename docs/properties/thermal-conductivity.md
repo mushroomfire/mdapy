@@ -1,6 +1,6 @@
 <!-- needs: spglib -->
 
-# Thermal conductivity
+# Thermal conductivity from phonons
 
 `mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)`
 gives the lattice thermal conductivity of a crystal in the relaxation-time approximation:

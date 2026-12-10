@@ -74,7 +74,7 @@ The documentation is written as a book. Its tabs are its parts, and the director
 | Reference | `reference/` | the Python API in `reference/api/`, units and conventions, elements, the glossary, the references, file formats |
 | About | `about/` | the release notes, compatibility, the history of the code, reporting a problem, this page |
 
-Each part opens with a page, `index.md` (`analysis/overview.md` for Analysis), built
+Each part opens with a page, `index.md` (`analysis/index.md` for Analysis), built
 the same way:
 
 1. what the part lets a reader do, in two or three sentences, and what it does not do;
@@ -110,7 +110,9 @@ sections, in this order:
    neighbors, saying when to use it rather than them.
 2. **Minimal example** that runs as shown. `tests/test_docs.py` runs every
    Python block of every page, in order, with shared variables. A block that
-   is only an illustration is preceded by the line `<!-- skip-test -->`. A
+   is only an illustration is preceded by the line `<!-- skip-test -->`; it
+   still defines or imports what it uses, or names it in a comment such as
+   `# slab: a System of a metal slab`, which a test checks. A
    page whose examples need an optional package starts with a line such as
    `<!-- needs: ovito -->`; its examples are skipped where the package is
    not installed. Examples import the package as `import mdapy as mp` and write
@@ -149,6 +151,24 @@ type, shape and unit of each parameter and return value, and the exceptions
 raised. They contain no formulas and no explanation of the method; that
 belongs on the feature page. The [Python API](../reference/api/index.md) page is
 generated from them.
+
+## Development setup
+
+| Extra | Installs | For |
+|---|---|---|
+| `dev` | pytest, pytest-cov, pytest-xdist, coverage, ruff, matplotlib, ASE, spglib | running the tests and the linter |
+| `docs` | MkDocs Material, mkdocstrings | building this site |
+
+An editable install rebuilds nothing on import; rerun the install after
+changing C++ code.
+
+```bash
+pip install -e ".[dev,docs]"
+pytest                      # run the test suite
+pytest --cov                # with coverage (fails below 90 % in total)
+ruff check . && ruff format --check .
+mkdocs serve                # preview the documentation
+```
 
 ## Tests
 

@@ -111,7 +111,7 @@ interfaces, the lower one across the periodic boundary.*
 | `min_solid_bonds` | int32 | 7 | | with `solid`, an atom is solid-like with at least so many solid-like bonds |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the cutoff, hold the `num_neighbors` nearest neighbors of every
 atom, or, with `voronoi`, be a list of
 [Voronoi neighbors](../structures/neighbor.md#voronoi-neighbors), whose

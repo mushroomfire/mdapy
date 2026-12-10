@@ -130,7 +130,7 @@ the hcp atoms of its faces and the other atoms of its corners (white).*
 | `core_atoms` | bool | `False` | | also give the atoms of the core of each line, [below](#core-atoms) |
 
 `compute(system, *, progress=None, cancel=None)` takes the `progress` and
-`cancel` of [every analysis](overview.md#parameters), but no neighbor list.
+`cancel` of [every analysis](index.md#parameters), but no neighbor list.
 No two atoms may be at the same position.
 
 The structures are those of OVITO's dislocation analysis, found with the

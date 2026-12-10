@@ -149,7 +149,7 @@ Exchanging data with other programs needs them, and whoever exchanges has them:
 
 | Package | Install | For |
 |---|---|---|
-| ASE | `pip install "mdapy[ase]"` | [`to_ase`, `from_ase`](../structures/interop/ase.md), and [calculators](../structures/interop/ase-calculators.md) between ASE and MDAPY |
+| ASE | `pip install "mdapy[ase]"` | [`to_ase`, `from_ase`](../structures/interop/ase.md), and [calculators](../simulation/potentials/ase-calculators.md) between ASE and MDAPY |
 | freud | `pip install "mdapy[freud]"` | [`to_freud`, `from_freud`](../structures/interop/freud.md) |
 | pymatgen | `pip install "mdapy[pymatgen]"` | [`to_pymatgen`, `from_pymatgen`](../structures/interop/pymatgen.md) |
 | OVITO | `pip install ovito` | [`to_ovito`, `from_ovito`](../structures/interop/ovito.md) |
@@ -248,38 +248,8 @@ pip install "polars[rt64]"
 python -c "import polars; print(polars.get_index_type())"   # UInt64
 ```
 
-## Tests and documentation
+## For development
 
-| Extra | Installs | For |
-|---|---|---|
-| `dev` | pytest, pytest-cov, pytest-xdist, coverage, ruff, matplotlib, ASE, spglib | running the tests and the linter |
-| `docs` | MkDocs Material, mkdocstrings | building this site |
-
-The tests that compare MDAPY with other programs run where these are
-installed and are skipped otherwise; continuous integration installs them
-all:
-
-| Package | Version | Compared |
-|---|---|---|
-| OVITO | 3.17.1 | structure identification and analyses, atom by atom |
-| freud | 3.6.1 | analyses that freud implements |
-| LAMMPS | stable 30 Sep 2026, with MANYBODY, MEAM, MOLECULE, EXTRA-COMPUTE and VORONOI | calculators, analyses, molecular dynamics; the dynamical matrix where PHONON is built in |
-| phonopy | 4.8.6 | force constants, frequencies, densities of states, thermal properties |
-| seekpath | 2.2.2 | the paths of `band_structure("auto")` |
-| pymatgen | `pymatgen-core` | conversions |
-
-## Development setup
-
-An editable install rebuilds nothing on import; rerun the install after
-changing C++ code.
-
-```bash
-pip install -e ".[dev,docs]"
-pytest                      # run the test suite
-pytest --cov                # with coverage (fails below 90 % in total)
-ruff check . && ruff format --check .
-mkdocs serve                # preview the documentation
-```
-
-The test suite and the coverage rules are described in
-[Contributing](../about/contributing.md).
+Contributors install the source with `pip install -e ".[dev,docs]"`: the extras, the
+commands and the programs the tests compare with are in
+[Contributing](../about/contributing.md#development-setup).

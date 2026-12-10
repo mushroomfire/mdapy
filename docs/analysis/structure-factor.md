@@ -49,7 +49,7 @@ constant; between them $S(q)$ stays near zero.*
 | `weight` | str | `None` | | with the direct method, a column of one value per atom, a component or an expression over the columns, that weighs each atom: its magnetic moment gives the magnetic structure factor ([below](#weighted-by-a-property-of-the-atoms)); by default each atom weighs 1 |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters); the box must be
+arguments of [every analysis](index.md#parameters); the box must be
 periodic in every direction. With the Debye method, a given neighbor list
 must reach `cutoff`. Partial factors need an `element` column.
 

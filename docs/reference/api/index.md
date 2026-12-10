@@ -5,7 +5,7 @@ and units. What each function computes, the formulas, examples and references ar
 page of each feature, listed in the opening of its part:
 [Structures](../../structures/index.md), [Simulation](../../simulation/index.md),
 [DFT](../../dft/index.md), [Properties](../../properties/index.md),
-[Analysis](../../analysis/overview.md) and [MLIP](../../mlip/index.md).
+[Analysis](../../analysis/index.md) and [MLIP](../../mlip/index.md).
 
 ```python
 import mdapy as mp

@@ -291,7 +291,7 @@ the [Warren–Cowley parameters](warren-cowley.md).
 | `template_neighbors` | bool | `False` | | give the neighbors of each atom in the order of its template |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must hold the 18 nearest neighbors of every atom. Without one, the neighbors are
 found as they are needed, in less memory; the diamond and graphene structures
 look at the neighbors of neighbors too, which a list of the 18 nearest,
@@ -299,7 +299,7 @@ look at the neighbors of neighbors too, which a list of the 18 nearest,
 
 ## Results
 
-A `PTMResult`, a [`StructureResult`](overview.md#results) with the types
+A `PTMResult`, a [`StructureResult`](index.md#results) with the types
 `other`, `fcc`, `hcp`, `bcc`, `ico`, `sc`, `cubic_diamond`,
 `hexagonal_diamond` and `graphene`, numbered as in OVITO, and:
 

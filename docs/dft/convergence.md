@@ -41,12 +41,14 @@ def errors(results, best):
 
 cutoffs = [250.0, 300.0, 350.0, 400.0, 450.0, 500.0]
 by_cutoff = errors([compute(e, 0.15) for e in cutoffs], compute(800.0, 0.15))
-spacings = [0.5, 0.4, 0.3, 0.25, 0.2]
+spacings = [0.6, 0.45, 0.3, 0.25, 0.2]
 by_mesh = errors([compute(500.0, k) for k in spacings], compute(500.0, 0.1))
 
 with plot.style():
     fig, (left, right) = plot.figure("double", 60, ncols=2, sharey=True)
-    for name, values in zip(("energy (meV/atom)", "force (meV/Å)", "pressure (GPa)"), by_cutoff):
+    for name, values in zip(
+        ("energy (meV/atom)", "force (meV/Å)", "pressure (GPa)"), by_cutoff
+    ):
         left.semilogy(cutoffs, values, "o-", label=name)
     for values in by_mesh:
         right.semilogy(spacings, values, "o-")
@@ -57,6 +59,13 @@ with plot.style():
     left.legend()
     plot.save(fig, "images/dft-convergence", formats=("png",))
 ```
+
+![The energy, a force and the pressure of silicon against the cutoff and the spacing of the mesh](images/dft-convergence.png)
+
+*Silicon of eight atoms, PseudoDojo's norm-conserving file, on an NVIDIA RTX A2000. The
+energy needs the most: within 1 meV per atom from 450 eV and a spacing of 0.25 1/Å,
+where the largest difference of a force is within 1 meV/Å from 350 eV and 0.25 1/Å,
+and the pressure within 0.1 GPa from 350 eV and 0.3 1/Å.*
 
 A training set takes the cutoff and the mesh at which its energies are within about
 1 meV per atom and its forces within some 10 meV/Å; elastic constants and relaxed cells

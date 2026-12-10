@@ -6,7 +6,7 @@
 runs molecular dynamics of a system and gives back the thermodynamic state,
 the atoms along the way and the system at the end. With any calculator of MDAPY,
 such as [EAM](potentials/eam.md), [NEP](potentials/nep.md) or an
-[ASE calculator](../structures/interop/ase-calculators.md), it runs in MDAPY itself, on the
+[ASE calculator](potentials/ase-calculators.md), it runs in MDAPY itself, on the
 processor or, for a potential with `device="cuda"`, on an NVIDIA [GPU](gpu.md); with a
 [LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md). The
 two take the same calls and give the same runs, step by step.

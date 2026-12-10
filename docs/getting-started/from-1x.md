@@ -152,7 +152,7 @@ From `mdapy.analysis`.
 | `VoidAnalysis(system, rc).compute()` | `SurfaceMesh(radius, regions=True).compute(system)` |
 | `SpatialBinning(data, box, direction, bin_width).compute(name, operation)` | `SpatialBinning(column, bins, axes=..., reduction=...)` |
 
-See [the analyses](../analysis/overview.md).
+See [the analyses](../analysis/index.md).
 
 ## Building structures
 

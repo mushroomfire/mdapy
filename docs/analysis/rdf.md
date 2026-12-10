@@ -51,7 +51,7 @@ a/√2, a, a√(3/2), a√2 and beyond.*
 | `bins` | int32 | 200 | | number of bins of equal width from 0 to `cutoff` |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach `cutoff`; without one, the pairs are counted as they are found,
 never stored. Partial functions need an `element` column.
 

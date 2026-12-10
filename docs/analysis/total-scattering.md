@@ -84,7 +84,7 @@ and their isotopes, `neutron_scattering_lengths(elements, mass_numbers)`.
 | `weights` | dict of str to float64 | `None` | electrons or fm | weights that replace those of the radiation for some elements |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters); the system needs an
+arguments of [every analysis](index.md#parameters); the system needs an
 `element` column and a box periodic in every direction.
 
 ## Results

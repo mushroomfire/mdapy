@@ -44,7 +44,7 @@ render(grains, "images/cnp.png", atoms=grains["positions"][:, 0] < 25, color=cnp
 | `cutoff` | float64 | | Å | neighbors and common neighbors are closer than it |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the cutoff.
 
 ## Results

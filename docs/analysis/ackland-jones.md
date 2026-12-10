@@ -54,12 +54,12 @@ knows nothing of grains.*
 
 `AcklandJonesAnalysis()` has no parameters.
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must hold the 14 nearest neighbors of every atom.
 
 ## Results
 
-A [`StructureResult`](overview.md#results) with the types of
+A [`StructureResult`](index.md#results) with the types of
 [common neighbor analysis](cna.md#results): `other`, `fcc`, `hcp`, `bcc` and
 `ico`.
 

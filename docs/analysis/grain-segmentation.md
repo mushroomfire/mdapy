@@ -87,7 +87,7 @@ include those of the grains; a grain of hcp atoms needs `"hcp"`, a grain of
 silicon `"cubic_diamond"`.
 
 `compute(system, *, ptm=None, neighbors=None, progress=None, cancel=None)`
-takes the arguments of [every analysis](overview.md#parameters) and a
+takes the arguments of [every analysis](index.md#parameters) and a
 [`PTMResult`](ptm.md) of the system, from
 `PolyhedralTemplateMatching(template_neighbors=True)`, to reuse; the box
 must be at least twice as wide as the bonds along its periodic directions.

@@ -53,13 +53,13 @@ bonds of a hydrate (green).*
 | `cutoff` | float64 | 3.5 | Å | neighbors are the molecules closer than it; 3.5 Å for the oxygen atoms of water |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters); the system holds one
+arguments of [every analysis](index.md#parameters); the system holds one
 atom per molecule, for water its oxygen atoms. A given neighbor list must
 reach the cutoff.
 
 ## Results
 
-A [`StructureResult`](overview.md#results) with the types below.
+A [`StructureResult`](index.md#results) with the types below.
 
 ## Errors
 

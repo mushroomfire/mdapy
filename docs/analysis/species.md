@@ -96,7 +96,7 @@ default to a scale of 1 and no tolerance: atoms closer than the sum of
 their radii.
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters); `neighbors` must
+arguments of [every analysis](index.md#parameters); `neighbors` must
 reach the longest bond. `bond_lengths(elements)` gives the bond length of
 each pair of elements.
 

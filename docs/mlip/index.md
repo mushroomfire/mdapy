@@ -64,4 +64,4 @@ written as extended XYZ files, the format of NEP, GPUMD and most other programs.
 trained NEP model is read by the [NEP calculator](../simulation/potentials/nep.md), which
 runs [molecular dynamics](../simulation/index.md) and computes
 [properties](../properties/index.md) as any potential does; other models come through
-their [ASE calculators](../structures/interop/ase-calculators.md).
+their [ASE calculators](../simulation/potentials/ase-calculators.md).

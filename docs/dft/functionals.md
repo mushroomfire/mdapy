@@ -18,7 +18,9 @@ variable `MDAPY_PSEUDO_DIR`:
 from mdapy.calculators import DFT
 
 dft = DFT(600.0, pseudopotentials="pseudo-dojo/nc-sr-04_pbe_standard")
-dft = DFT(600.0, pseudopotentials={"Fe": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "O": "O.upf"})
+dft = DFT(
+    600.0, pseudopotentials={"Fe": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "O": "O.upf"}
+)
 ```
 
 The files are in UPF 2, norm-conserving, ultrasoft or PAW, with
@@ -115,7 +117,7 @@ spin or without:
 ```python
 from mdapy.calculators import DFT
 
-# cell, a large one, and silicon: Systems periodic along a, b and c
+# cell: a large System; silicon: a crystal of silicon; both periodic along a, b and c
 dft = DFT(500.0, kpoints=(1, 1, 1), functional="hse")
 result = dft.compute(cell, ("energy", "forces"))  # a large cell, at Γ
 

@@ -48,12 +48,16 @@ polars code works on it.
 | vacancies, interstitials, substitutions, stacking faults, surfaces | `add_vacancies`, `slip`, `add_vacuum` | [Point defects](build/defects.md), [Slip systems](build/slip-systems.md) |
 | dislocations: edge, screw, dipoles and quadrupoles | `edge_dislocation`, `insert_dislocation` | [Dislocations](build/dislocations.md) |
 | polycrystals, gradient grains and twin lamellae | `build_polycrystal`, `twin_lamellae` | [Polycrystals and twins](build/polycrystals.md) |
+| graphene on the grain boundaries of a polycrystal | `add_graphene` | [Graphene on grain boundaries](build/graphene.md) |
 | **Transforming** | | |
 | periodic copies, wrapping and unwrapping | `replicate`, `wrap`, `unwrap` | [Periodic copies and images](build/transform.md) |
 | an orthogonal cell of a triclinic crystal | `orthogonal_cell` | [Orthogonal cells](build/orthogonal-cell.md) |
 | strain, rotate or shear a system | `affine` | [Affine transformation](build/affine.md) |
 | cut a slab, a sphere or a region | `slice` | [Slices](build/slice.md) |
 | join systems side by side or into one box | `combine` | [Combining systems](build/combine.md) |
+| bonds between near atoms, by a cutoff or covalent radii | `create_bonds` | [Creating bonds](build/bonds.md) |
+| grow a selection by the neighbors of its atoms | `expand_selection` | [Expanding a selection](expand-selection.md) |
+| find atoms that clash where structures meet, to delete them | `find_overlapping` | [Overlapping atoms](overlapping.md) |
 | **Neighbors and threads** | | |
 | the neighbors of each atom within a cutoff, or the nearest k | `NeighborList` | [Neighbor lists](neighbor.md) |
 | how many threads MDAPY takes | `set_num_threads` | [Parallelism](parallelism.md) |
@@ -66,5 +70,5 @@ polars code works on it.
 A system goes to a [calculator](../simulation/potentials/calculators.md) for its energy
 and forces, to [minimization](../simulation/minimize.md) and
 [molecular dynamics](../simulation/index.md), to the [DFT](../dft/index.md), to the
-[analyses](../analysis/overview.md) and [pictures](../analysis/visualization/rendering.md),
+[analyses](../analysis/index.md) and [pictures](../analysis/visualization/rendering.md),
 and back to files that other programs read.

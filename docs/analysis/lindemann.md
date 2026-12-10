@@ -62,7 +62,7 @@ where the index of a solid stands when it melts.*
 `compute(frames, *, progress=None, cancel=None)` takes a sequence of systems
 as the [mean squared displacement](msd.md#parameters) does, with the atoms
 matched by their ids and unwrapped in the same way, and the `progress` and
-`cancel` of [every analysis](overview.md#parameters). The distances are
+`cancel` of [every analysis](index.md#parameters). The distances are
 those between the unwrapped positions, not between the nearest periodic
 images.
 

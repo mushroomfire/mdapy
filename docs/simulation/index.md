@@ -10,7 +10,7 @@ machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
 other crystals, and glasses and liquids of atoms. Molecular force fields, with bonds,
 angles and dihedrals, are not its aim; for those, run LAMMPS or another program and
-bring the trajectories to the [analysis](../analysis/overview.md).
+bring the trajectories to the [analysis](../analysis/index.md).
 
 **Start here:** [Running molecular dynamics](running.md), [Ensembles](ensembles.md) and
 [Records and frames](records.md) cover what every run needs.
@@ -74,7 +74,8 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 ## What it can do
 
 The chapters of this part, in the order of the navigation. ✓ runs there; — does not;
-"forces": the calculator computes on the GPU, the steps are taken on the processor.
+"forces": the calculator computes on the GPU, the steps are taken on the processor; an
+empty cell: the row is itself a choice of where to run, or takes no forces at all.
 Minimization and the elastic band take the forces of any calculator, a LAMMPS one
 included, and take their steps in MDAPY.
 
@@ -137,7 +138,7 @@ These calculations run the dynamics themselves, one call each, and belong to
 
 `md.thermo` is a polars table, one row per record; `md.frames`, `md.iterate` and
 `md.system` give `System` objects, which go to every
-[analysis](../analysis/overview.md) and [picture](../analysis/visualization/rendering.md)
+[analysis](../analysis/index.md) and [picture](../analysis/visualization/rendering.md)
 as a structure read from a file does. The examples run whole studies this way:
 [a copper cluster melting](../examples/cluster-melting.md),
 [radiation damage in tungsten and MoNbTaVW](../examples/radiation-cascade.md) and

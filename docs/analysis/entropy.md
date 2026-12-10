@@ -51,7 +51,7 @@ the boundaries and their junctions (green and yellow).*
 | `average_cutoff` | float64 | `None` | Å | average each value with those of the neighbors closer than it |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the larger of `cutoff` and `average_cutoff`; without one, the
 neighbors within `cutoff` are found and used at once, never stored.
 

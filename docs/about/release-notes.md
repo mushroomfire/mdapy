@@ -2039,7 +2039,7 @@ error.
 
 - Analyses are classes whose `compute(system)` returns an immutable result;
   `System.with_columns(result)` adds its per-atom values. See
-  [Analyses](../analysis/overview.md).
+  [Analyses](../analysis/index.md).
 - Structure identification in `mdapy.identify`:
   [`CommonNeighborAnalysis`](../analysis/cna.md), adaptive or with a fixed
   cutoff, and [`AcklandJonesAnalysis`](../analysis/ackland-jones.md), agreeing
@@ -2324,7 +2324,7 @@ error.
 - `mdapy.interop.to_ase_calculator` makes any MDAPY calculator an ASE
   calculator, and `from_ase_calculator` any ASE calculator, such as that
   of torchnep, an MDAPY calculator. See
-  [ASE calculators](../structures/interop/ase-calculators.md).
+  [ASE calculators](../simulation/potentials/ase-calculators.md).
 - `mdapy.interop.to_ovito` and `from_ovito` convert to and from OVITO data
   collections, with types, standard properties, the topology and the
   attributes, so that results of OVITO pipelines come back as columns.

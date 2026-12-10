@@ -61,7 +61,7 @@ the O–H bonds and `triplet("O", "H", "H")` gives the H–O–H angles.
 | `cutoffs` | dict of (str, str) to float64 | `None` | Å | instead of `cutoff`, a bond length for each pair of elements `(a, b)`, in either order; pairs not given are never bonded |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the largest cutoff; without one, the bonds are found and used at
 once, never stored. Partial counts and `cutoffs` need an `element` column.
 

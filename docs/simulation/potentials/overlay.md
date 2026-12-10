@@ -55,6 +55,10 @@ controls:
 
 <!-- skip-test -->
 ```python
+from mdapy.simulation import MolecularDynamics
+from mdapy.simulation.controls import AdaptiveTimestep
+
+# crystal: copper with a fast atom; stopping: an ElectronicStopping of copper
 with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
     md.run(4000, controls=[AdaptiveTimestep(0.05), stopping])
 ```

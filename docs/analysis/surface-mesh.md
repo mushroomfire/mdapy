@@ -97,7 +97,7 @@ same surface after 8 smoothing steps.*
 | `surface` | bool | `False` | | also mark the atoms on the surface |
 
 `compute(system, *, progress=None, cancel=None)` takes the `progress` and
-`cancel` of [every analysis](overview.md#parameters), but no neighbor list.
+`cancel` of [every analysis](index.md#parameters), but no neighbor list.
 No two atoms may be at the same position. Out of a box that is not periodic
 is empty space.
 

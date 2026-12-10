@@ -112,7 +112,7 @@ which the domains leave at random, with a trace of the domains near H.
 | `tolerance` | float64 | 1e-6 | | relative tolerance of the non-uniform transform, from 1e-14 to 0.1 |
 
 `compute(system, *, progress=None, cancel=None)` takes the arguments of
-[every analysis](overview.md#parameters); the system needs an `element`
+[every analysis](index.md#parameters); the system needs an `element`
 column and a box periodic along x, y and z with its edges along them, the
 cubic axes.
 

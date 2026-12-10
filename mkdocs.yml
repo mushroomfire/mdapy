@@ -162,7 +162,8 @@ plugins:
         user-guide/build/slip-systems.md: structures/build/slip-systems.md
         user-guide/build/sqs.md: structures/build/sqs.md
         user-guide/build/transform.md: structures/build/transform.md
-        user-guide/interop/ase-calculators.md: structures/interop/ase-calculators.md
+        user-guide/interop/ase-calculators.md: simulation/potentials/ase-calculators.md
+        structures/interop/ase-calculators.md: simulation/potentials/ase-calculators.md
         user-guide/interop/ase.md: structures/interop/ase.md
         user-guide/interop/freud.md: structures/interop/freud.md
         user-guide/interop/gpumd.md: structures/interop/gpumd.md
@@ -253,7 +254,8 @@ plugins:
         user-guide/analysis/isosurface.md: analysis/isosurface.md
         user-guide/analysis/lindemann.md: analysis/lindemann.md
         user-guide/analysis/msd.md: analysis/msd.md
-        user-guide/analysis/overview.md: analysis/overview.md
+        user-guide/analysis/overview.md: analysis/index.md
+        analysis/overview.md: analysis/index.md
         user-guide/analysis/planar-faults.md: analysis/planar-faults.md
         user-guide/analysis/powder-diffraction.md: analysis/powder-diffraction.md
         user-guide/analysis/ptm.md: analysis/ptm.md
@@ -314,6 +316,8 @@ nav:
           - 4. Energies and relaxation: getting-started/learn/energy.md
           - 5. A nanoparticle melts: getting-started/learn/trajectories.md
           - 6. Your own files: getting-started/learn/your-files.md
+          - 7. A property of a material: getting-started/learn/property.md
+          - 8. A crystal under load: getting-started/learn/load.md
           - Cheat sheet: getting-started/learn/cheat-sheet.md
   - Structures:
       - structures/index.md
@@ -349,7 +353,6 @@ nav:
           - Parallelism: structures/parallelism.md
       - With other programs:
           - ASE: structures/interop/ase.md
-          - ASE calculators: structures/interop/ase-calculators.md
           - OVITO: structures/interop/ovito.md
           - pymatgen: structures/interop/pymatgen.md
           - freud: structures/interop/freud.md
@@ -371,6 +374,7 @@ nav:
           - NEP: simulation/potentials/nep.md
           - The LAMMPS calculator: simulation/potentials/lammps.md
           - The VASP calculator: simulation/potentials/vasp.md
+          - ASE calculators: simulation/potentials/ase-calculators.md
           - Writing a calculator: simulation/potentials/writing.md
       - Relaxation:
           - Energy minimization: simulation/minimize.md
@@ -459,7 +463,7 @@ nav:
           - Phase diagrams of two elements: properties/phase-diagram.md
           - Pressure-temperature diagrams: properties/pressure-temperature.md
   - Analysis:
-      - Overview: analysis/overview.md
+      - analysis/index.md
       - Structure identification:
           - Common neighbor analysis: analysis/cna.md
           - Polyhedral template matching: analysis/ptm.md

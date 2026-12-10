@@ -29,6 +29,10 @@ and other crystals:
 
 <!-- skip-test -->
 ```python
+from mdapy.io import write
+from mdapy.mlip import generate_structures
+
+# crystals and mixed: as on the page of generated training sets; near: below
 generated = generate_structures("Al", volume=(8.3, 33.2), seed=0).structures
 write("train.xyz", mixed([generated, crystals(50, 4800)], [2, 1], 4800))
 write("near.xyz", near(51, 48))
@@ -37,10 +41,21 @@ other = generate_structures("Al", volume=(8.3, 33.2), seed=7).structures
 write("test.xyz", mixed([other, crystals(57, 1200)], [2, 1], 1200))
 ```
 
-`crystals` and `mixed` are those of the page of generated training sets, `near` is
+`crystals`, `mixed` and `scaled` are those of the page of
+[generated training sets](aluminium-training.md), here with the number of atoms to take
+as an argument, and `near` is
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
+from mdapy.build import build_crystal
+from mdapy.mlip import perturb
+from mdapy.transform import replicate
+
+# scaled: as on the page of generated training sets
+
+
 def near(seed, cells, kind="fcc"):
     rng = np.random.default_rng(seed)
     unit = (
@@ -196,7 +211,8 @@ from mdapy.properties.phonons import phonons, primitive_cell
 from mdapy.transform import replicate
 
 for calculator in (dft, NEP("nep/nep_best.txt")):
-    # a0 of the Birch-Murnaghan fit of seven volumes from 94 to 106 %, then at a0:
+    # a0: the lattice parameter of the Birch-Murnaghan fit of seven volumes from
+    # 94 to 106 %; then at a0:
     crystal = build_crystal("fcc", a0, elements="Al")
     vacancy = vacancy_formation_energy(
         replicate(crystal, (3, 3, 3)), calculator, max_force=0.01
@@ -286,6 +302,8 @@ every axis, 20 ps at each pressure and the last 10 averaged:
 ```python
 from mdapy.properties.defects import stacking_fault_energy
 from mdapy.simulation import MolecularDynamics
+
+# a0: the lattice parameter of the equation of state above
 
 layers = build_crystal("fcc", a0, elements="Al",
                        orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)], repeat=(1, 1, 4))  # fmt: skip

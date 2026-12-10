@@ -4,7 +4,7 @@
 or `NEP`, an ASE calculator, for the optimizers, filters and molecular
 dynamics of ASE; `from_ase_calculator` makes any ASE calculator, such as the
 calculator of a machine-learned potential, an MDAPY calculator, for
-[`minimize`](../../simulation/minimize.md),
+[`minimize`](../minimize.md),
 [defect energies](../../properties/defect-energies.md) and
 [elastic constants](../../properties/elastic-constants.md).
 
@@ -68,8 +68,8 @@ calculator in ASE gives its energy as both `energy` and `free_energy`; an
 ASE calculator in MDAPY gives `free_energy` as the energy where it computes
 one, since the forces derive from it.
 
-Each calculation converts the atoms with [`from_ase`](ase.md) or
-[`to_ase`](ase.md). An ASE calculator in MDAPY has a `cutoff` of 0: it
+Each calculation converts the atoms with [`from_ase`](../../structures/interop/ase.md) or
+[`to_ase`](../../structures/interop/ase.md). An ASE calculator in MDAPY has a `cutoff` of 0: it
 searches its own neighbors and takes no neighbor list of MDAPY.
 
 ## Errors
@@ -81,5 +81,5 @@ one that the ASE calculator does not compute.
 
 ## See also
 
-- [The calculator interface](../../simulation/potentials/calculators.md).
+- [The calculator interface](calculators.md).
 - [ASE calculators](https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html).

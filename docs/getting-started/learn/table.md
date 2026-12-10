@@ -1,6 +1,6 @@
 # 1. A crystal is a table
 
-Six short lessons teach the Python side of MDAPY. Each runs on its own, needs
+Eight short lessons teach the Python side of MDAPY. Each runs on its own, needs
 no input files, and ends with something to try. Three ideas carry you through
 all of them, and this lesson teaches the first two:
 

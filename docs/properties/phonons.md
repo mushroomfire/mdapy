@@ -18,7 +18,7 @@ crystal = minimize(
 cell = primitive_cell(crystal)  # one atom
 result = phonons(cell, potential)
 
-result.frequencies([0.5, 0.5, 0.5])  # THz at L
+result.frequencies([0.5, 0.5, 0.5])  # THz at X
 bands = result.band_structure("fcc")  # Γ–X–U|K–Γ–L–W–X
 bands = result.band_structure("auto", connected=True)  # any crystal, with seekpath
 dos = result.dos(20)  # states per THz per atom

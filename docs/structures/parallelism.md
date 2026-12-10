@@ -53,6 +53,7 @@ reused after `token.reset()`.
 
 <!-- skip-test -->
 ```python
+# some_analysis: any analysis; report: a function report(done, total)
 token = mp.CancelToken()
 # in a GUI: connect a "Stop" button to token.cancel
 try:

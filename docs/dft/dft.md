@@ -187,3 +187,28 @@ labels of a set only with the same `moment_radius`.
 | | `MissingProperty` | no `element` column |
 | | `MemoryError` | the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, and what brings it down: a larger `kspacing`, a lower `encut`, or several GPUs sharing the k-points through `comm` |
 | | [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) | the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them) |
+
+## Sections that moved
+
+This page held the whole DFT until the documentation became parts. Its sections are
+now pages of their own:
+
+- [How the results compare with Quantum ESPRESSO](verification.md#the-calculator-against-quantum-espresso){#how-the-results-compare-with-quantum-espresso}
+- [What it computes](functionals.md#definition){#what-it-computes}
+- [The r2SCAN meta-GGA](functionals.md#the-r2scan-meta-gga){#the-r2scan-meta-gga}
+- [The HSE06 hybrid](functionals.md#the-hse06-hybrid){#the-hse06-hybrid}
+- [The Pulay stress](convergence.md#the-pulay-stress){#the-pulay-stress}
+- [When the self-consistent field does not converge](scf.md){#when-the-self-consistent-field-does-not-converge}
+- [The log and the parameters of each computation](logs.md#the-log-and-the-parameters-of-each-computation){#the-log-and-the-parameters-of-each-computation}
+- [What each label keeps](logs.md#what-each-label-keeps){#what-each-label-keeps}
+- [The ground state in a file](logs.md#the-ground-state-in-a-file){#the-ground-state-in-a-file}
+- [In molecular dynamics](logs.md#in-molecular-dynamics){#in-molecular-dynamics}
+- [Many GPUs](gpus.md#many-gpus){#many-gpus}
+- [Memory of the GPU](gpus.md#memory-of-the-gpu){#memory-of-the-gpu}
+- [The first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state){#the-first-moments-and-the-magnetic-state}
+- [Moments held by a constraint](constraints.md){#moments-held-by-a-constraint}
+- [Relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge){#relaxing-the-moments-of-a-field-that-does-not-converge}
+- [Noncollinear magnetism](noncollinear.md#noncollinear-magnetism){#noncollinear-magnetism}
+- [Spin-orbit coupling](noncollinear.md#spin-orbit-coupling){#spin-orbit-coupling}
+- [Charges and moments of the atoms](charges.md){#charges-and-moments-of-the-atoms}
+- [Slabs and the dipole correction](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}

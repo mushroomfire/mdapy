@@ -91,7 +91,7 @@ pair. For parameters of several shells, `shell` chooses the one to draw; see
 | `num_neighbors` | int32 or sequence of int32 | `None` | | instead of `cutoff`, the number of nearest neighbors; a sequence makes shells of so many nearest neighbors one after the other, such as (12, 6, 24) in fcc |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters); the system needs an
+arguments of [every analysis](index.md#parameters); the system needs an
 `element` column. A given neighbor list must reach the cutoff or hold the
 `num_neighbors` nearest neighbors of every atom.
 

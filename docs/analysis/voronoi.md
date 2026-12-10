@@ -114,7 +114,7 @@ takes does not grow with the faces: some 14 per atom, which take as much as
 the rest of the result several times over.
 
 `compute(system, *, progress=None, cancel=None)` takes the `progress` and
-`cancel` of [every analysis](overview.md#parameters), but no neighbor list:
+`cancel` of [every analysis](index.md#parameters), but no neighbor list:
 the neighbors of each cell are searched as far as the cell needs. No two
 atoms may be at the same position. Directions that are not periodic are
 closed by the faces of the box, moved out as far as needed to include every

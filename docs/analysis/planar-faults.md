@@ -72,7 +72,7 @@ rows of atoms turn the other way.*
 `compute(system, *, ptm=None, neighbors=None, progress=None, cancel=None)`
 runs polyhedral template matching, or takes a `PTMResult` of the same
 system already computed with `template_neighbors=True`; `neighbors`,
-`progress` and `cancel` are those of [every analysis](overview.md#parameters).
+`progress` and `cancel` are those of [every analysis](index.md#parameters).
 
 ## Results
 

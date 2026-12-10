@@ -60,7 +60,7 @@ overlap or touch within the cutoff of 3 Å join into one.*
 | `gyration` | bool | `False` | | also compute the gyration tensor and the radius of gyration of each cluster |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the largest cutoff; without one, the bonds are found and used at
 once, never stored. `cutoffs` need an `element` column. The masses are the
 `mass` column, else those of the elements, else 1 for every atom.

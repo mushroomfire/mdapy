@@ -24,7 +24,7 @@
   <a href="https://mushroomfire.github.io/mdapy/">Documentation</a> ·
   <a href="https://mushroomfire.github.io/mdapy/getting-started/quick-tour/">Quick tour</a> ·
   <a href="https://mushroomfire.github.io/mdapy/getting-started/learn/table/">Lessons</a> ·
-  <a href="#-examples">Examples</a> ·
+  <a href="#-gallery">Gallery</a> ·
   <a href="#-install">Install</a> ·
   <a href="#-citing-mdapy">Cite</a>
 </p>
@@ -49,7 +49,7 @@ simulation and property takes.
 | [**Simulation**](https://mushroomfire.github.io/mdapy/simulation/) | Potentials (EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, NEP, DFT-D3; [LAMMPS](https://www.lammps.org), [VASP](https://www.vasp.at) and ASE calculators); energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths |
 | [**DFT**](https://mushroomfire.github.io/mdapy/dft/) | Plane-wave density functional theory on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons |
 | [**Properties**](https://mushroomfire.github.io/mdapy/properties/) | Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator |
-| [**Analysis**](https://mushroomfire.github.io/mdapy/analysis/overview/) | Close to 50 analyses of structure, local order, scattering, defects and dynamics; ray-traced pictures on the processor or the GPU, movies and plots |
+| [**Analysis**](https://mushroomfire.github.io/mdapy/analysis/) | Close to 50 analyses of structure, local order, scattering, defects and dynamics; ray-traced pictures on the processor or the GPU, movies and plots |
 | [**MLIP**](https://mushroomfire.github.io/mdapy/mlip/) | Training sets of machine-learned potentials: structures made, labelled, checked and chosen, and the errors and uncertainty of a model |
 
 ## ⚛️ Molecular dynamics
@@ -98,9 +98,10 @@ bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–
 dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 ```
 
-## 🎨 Examples
+## 🎨 Gallery
 
-Click a picture for its example, with the whole code.
+Click a picture for its page, with the whole code; the
+[examples](https://mushroomfire.github.io/mdapy/examples/) are whole studies.
 
 <p align="center">
   <a href="https://mushroomfire.github.io/mdapy/examples/movie/"><img alt="A movie that flies through a copper polycrystal" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/examples/images/movie.webp" width="480"></a><br>

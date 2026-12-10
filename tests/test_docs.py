@@ -6,7 +6,8 @@
 
 Code blocks of one page run in order and share variables, in a temporary
 working directory, so examples may write files. A block preceded by the line
-``<!-- skip-test -->`` is an illustration and is not run. A block preceded by
+``<!-- skip-test -->`` is an illustration and is not run, but it defines what
+it uses, or a comment ``# name: what it is`` says what a name stands for. A block preceded by
 ``<!-- script: name.py -->`` is saved under that name and run by itself, as a
 reader runs a script that starts processes. A page with a line
 ``<!-- needs: name -->`` is skipped where the module ``name`` cannot be
@@ -16,11 +17,13 @@ as readers download them. The working directory has an empty folder
 ``images``, where examples save the pictures shown on their page.
 """
 
+import builtins
 import importlib
 import inspect
 import re
 import shutil
 import subprocess
+import symtable
 import sys
 from pathlib import Path
 
@@ -184,6 +187,55 @@ def test_the_files_the_readme_points_to_exist():
         if not (DOCS / f"{page.rstrip('/') or 'index'}.md").exists()
         and not (DOCS / page / "index.md").exists()
     ]
+
+
+# names that stand for the reader's own structure or calculator in an example
+STAND_INS = {"system", "cell", "slab", "crystal", "potential", "frames"}
+# a comment "# name: what it is" (or "# a, b and c: ...") says what a name stands for
+INTRODUCED = re.compile(r"^\s*([A-Za-z_]\w*(?:\s*(?:,|\band\b)\s*[A-Za-z_]\w*)*)\s*:")
+
+
+def free_names(table: symtable.SymbolTable) -> set[str]:
+    """Names a block reads that neither it nor Python defines."""
+    names = set()
+    for symbol in table.get_symbols():
+        if table.get_type() == "module":
+            if symbol.is_referenced() and not symbol.is_assigned():
+                names.add(symbol.get_name())
+        elif symbol.is_global() and symbol.is_referenced():
+            names.add(symbol.get_name())
+    for child in table.get_children():
+        names |= free_names(child)
+    return names
+
+
+def test_examples_define_what_they_use():
+    # skipped blocks are not run: this finds the names they use that no block
+    # before them defines, as an import lost when a page was split
+    known = set(dir(builtins)) | STAND_INS
+    missing = []
+    for page in sorted(DOCS.rglob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        defined: set[str] = set()
+        for match in BLOCK.finditer(text):
+            line = text[: match.start("code")].count("\n") + 1
+            table = symtable.symtable(match["code"], str(page), "exec")
+            own = {
+                s.get_name()
+                for s in table.get_symbols()
+                if s.is_assigned() or s.is_imported()
+            }
+            for comment in re.findall(r"#([^\n]*)", match["code"]):
+                for part in comment.split(";"):
+                    if introduced := INTRODUCED.match(part):
+                        own |= set(re.findall(r"\w+", introduced[1])) - {"and"}
+            script = SCRIPT.fullmatch(match["before"].strip())
+            before = set() if script else defined
+            for name in sorted(free_names(table) - own - before - known):
+                missing.append(f"{page.relative_to(DOCS)}:{line}: {name}")
+            if not script:
+                defined |= own
+    assert not missing, "\n".join(missing)
 
 
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(DOCS)))

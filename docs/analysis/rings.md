@@ -57,7 +57,7 @@ Without `cutoff` or `cutoffs`, the bonds are those of the
 [topology](../structures/topology.md) of the system, such as those of
 a LAMMPS data file, each between the nearest periodic images of its two
 atoms. `compute(system, *, progress=None, cancel=None)` takes the arguments
-of [every analysis](overview.md#parameters). The time grows with the number
+of [every analysis](index.md#parameters). The time grows with the number
 of paths of up to half the largest ring from each atom: rings of up to 12
 atoms of a thousand atoms of diamond take a tenth of a second.
 

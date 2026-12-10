@@ -57,7 +57,7 @@ atoms with a parameter above 0.5 Å²: the stacking fault (yellow, about
 | `num_neighbors` | int32 | 12 | | number $N$ of nearest neighbors, even: 12 for fcc, 8 for bcc |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must hold the `num_neighbors` nearest neighbors of every atom.
 
 ## Results

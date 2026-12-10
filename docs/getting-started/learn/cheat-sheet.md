@@ -62,6 +62,7 @@ Every analysis has the same three steps:
 
 <!-- skip-test -->
 ```python
+# Analysis: any analysis, such as CoordinationNumber; parameters: its parameters
 result = Analysis(parameters).compute(system)
 system = system.with_columns(result)  # per-atom values, as columns
 ```

@@ -134,18 +134,7 @@ Three things help with millions of atoms:
 - `render(..., device="gpu")` draws on the graphics card, usually ten times
   faster: [Rendering](../../analysis/visualization/rendering.md).
 
-## Where next
+## Next
 
-You have now seen the shape of MDAPY. The [cheat sheet](cheat-sheet.md) sums it up.
-Each tab of this site is a part of the book, and each part opens with a page that maps
-it:
-
-- [Structures](../../structures/index.md): systems, files, builders and other programs.
-- [Simulation](../../simulation/index.md): minimization, molecular dynamics and paths.
-- [DFT](../../dft/index.md): the electrons, on a GPU.
-- [Properties](../../properties/index.md): elastic constants, phonons, heat and
-  free energies.
-- [Analysis](../../analysis/overview.md): which analysis answers which question.
-- [MLIP](../../mlip/index.md): training sets and the models trained on them.
-
-The [examples](../../examples/defect-energies.md) work through whole studies.
+The lessons so far analyzed structures. The last two compute with them:
+[a property of a material](property.md), then [a crystal under load](load.md).

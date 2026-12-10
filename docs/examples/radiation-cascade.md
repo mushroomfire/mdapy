@@ -213,7 +213,7 @@ def draw_map(ax, v, e, levels):
     return fill
 
 
-# thresholds[element]: (directions (n, 3), E_d (n,)) of the runs of tde.py
+# thresholds: of each element, (directions (n, 3), E_d (n,)) of the runs of tde.py
 with plot.style():
     fig, axes = plot.figure("double", 110, nrows=2, ncols=3)
     for ax, element, label in zip(axes.ravel(), ["Mo", "Nb", "Ta", "V", "W"], "abcde"):
@@ -388,6 +388,7 @@ Frenkel pairs with their standard error:
 ```python
 from matplotlib.ticker import FuncFormatter
 
+# rows: one dict of each run of cascade.py, its material, energy, damage, pairs, error
 # arc-dpa: E_d (eV), b and c; the power laws N = a E^b of Liu et al., E in keV,
 # for tungsten in two parts that cross at 29 keV
 ARC = {"W": (70.0, -0.56, 0.12), "HEA": (51.0, -0.73, 0.21)}

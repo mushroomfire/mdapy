@@ -50,13 +50,13 @@ of grain boundaries.*
 | `cutoff` | float64 | `None` | Å | cutoff of the neighbors and of the bonds between them; without it, each atom has its own cutoff (adaptive analysis) |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](overview.md#parameters). A given neighbor list
+arguments of [every analysis](index.md#parameters). A given neighbor list
 must reach the cutoff or, without a cutoff, hold the 14 nearest neighbors of
 every atom.
 
 ## Results
 
-A [`StructureResult`](overview.md#results) with the types
+A [`StructureResult`](index.md#results) with the types
 
 | Index | Name | Default color |
 |---|---|---|

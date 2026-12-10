@@ -371,6 +371,7 @@ nav:
           - NEP: simulation/potentials/nep.md
           - The LAMMPS calculator: simulation/potentials/lammps.md
           - The VASP calculator: simulation/potentials/vasp.md
+          - Writing a calculator: simulation/potentials/writing.md
       - Relaxation:
           - Energy minimization: simulation/minimize.md
       - Running molecular dynamics:

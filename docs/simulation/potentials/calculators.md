@@ -1,9 +1,37 @@
 # Calculators
 
-A calculator computes the energy, forces and virial of a system. MDAPY
-defines one interface, `mdapy.calculators.Calculator`, which its own
-potentials implement and which other packages can implement to work with
-everything in MDAPY that needs energies and forces.
+A calculator computes the energy, the forces and the virial of a system. Everything in
+MDAPY that needs them takes one: [minimization](../minimize.md),
+[molecular dynamics](../running.md), the [elastic band](../neb.md), every
+[property](../../properties/index.md) and the measures of [models](../../mlip/index.md).
+One interface, `mdapy.calculators.Calculator`, serves all of them, so a calculator of
+any kind goes wherever another does.
+
+## Choosing a calculator
+
+| Calculator | For | Reads | GPU | Page |
+|---|---|---|:-:|---|
+| **Classical potentials**, computed as LAMMPS computes them | | | | |
+| `EAM` | metals and their alloys | LAMMPS `eam`, `eam/alloy`, `eam/fs` files | ✓ | [EAM](eam.md) |
+| `MEAM` | metals, covalent crystals and their alloys | LAMMPS `meam` library and parameter files | ✓ | [MEAM](meam.md) |
+| `ADP` | alloys whose bonds have a direction | LAMMPS `adp` files | ✓ | [ADP](adp.md) |
+| `Tersoff`, `StillingerWeber` | silicon, carbon, germanium and other covalent crystals | LAMMPS `tersoff` and `sw` files | ✓ | [Tersoff](tersoff.md), [Stillinger–Weber](stillinger-weber.md) |
+| `LennardJones`, `Morse`, `ZBL` | noble gases, simple models, and the repulsion of close atoms | parameters | ✓ | [Pair potentials and ZBL](pair-potentials.md) |
+| **Added together** | | | | |
+| `Overlay` | the sum of several calculators, such as EAM and ZBL | calculators | ✓ | [Overlaid potentials](overlay.md) |
+| `D3` | the dispersion of Grimme's DFT-D3, added to a model or a DFT | parameters of the functional | ✓ | [DFT-D3 dispersion](d3.md) |
+| **Machine-learned** | | | | |
+| `NEP` | any material a model was trained for | `nep.txt` of GPUMD | ✓ | [NEP](nep.md) |
+| `from_ase_calculator` | any model with an ASE calculator | the model's own | | [ASE calculators](../../structures/interop/ase-calculators.md) |
+| **First principles** | | | | |
+| `DFT` | the electrons of cells of up to a few hundred atoms | UPF pseudopotentials | only | [Plane-wave DFT](../../dft/dft.md) |
+| `VASP` | VASP run for each calculation | VASP's inputs | | [The VASP calculator](vasp.md) |
+| **Another engine** | | | | |
+| `LAMMPS` | any interaction of LAMMPS; the dynamics then run in LAMMPS | LAMMPS commands | in LAMMPS | [The LAMMPS calculator](lammps.md) |
+
+A potential of MDAPY goes to the GPU with `device="cuda"`: see [On the GPU](../gpu.md).
+
+## An example
 
 <!-- skip-test -->
 ```python
@@ -18,15 +46,6 @@ result.forces  # (N, 3) eV/Å
 result.stress  # (3, 3) GPa
 system = result.attach(system)  # forces as a column, energy and virial in info
 ```
-
-MDAPY's own calculators are [EAM](eam.md), [MEAM](meam.md), [ADP](adp.md),
-[Tersoff](tersoff.md), [Stillinger–Weber](stillinger-weber.md),
-[Lennard-Jones, Morse and ZBL](pair-potentials.md), which read the files of LAMMPS
-and compute them as LAMMPS does, and the machine-learned [NEP](nep.md); an
-[Overlay](overlay.md) adds several together. Besides,
-[LAMMPS](lammps.md) makes any interaction of LAMMPS a calculator, and
-[VASP](vasp.md) runs VASP for each calculation. Any calculator serves
-[energy minimization](../minimize.md) and [elastic constants](../../properties/elastic-constants.md).
 
 ## The calculator interface
 
@@ -87,25 +106,4 @@ force of atom $i$, the sum running over the atoms; the second form holds for
 systems without periodic directions. In the table above, $\sigma$ is the
 stress and $V$ the volume of the box.
 
-## Writing a calculator
-
-A calculator subclasses `Calculator`, sets `cutoff`, `elements` and
-`implemented`, and defines `compute`, which must accept `neighbors=`.
-
-`mdapy.calculators.testing.check_calculator(calculator, system)` checks an
-implementation on a small system and raises `AssertionError` naming the first
-failed check and its largest deviation. It checks that atomic energies and
-atomic virials sum to the energy and the virial; that forces and the virial
-agree with finite differences of the energy; that translation, rotation and
-reordering of the atoms change nothing beyond rotating and reordering
-vectors; that a cell doubled along **a** has twice the energy; and that a
-neighbor list given with a larger cutoff changes nothing.
-
-| Name | Type | Default | Unit | Meaning |
-|---|---|---|---|---|
-| `calculator` | `Calculator` | | | the calculator to check |
-| `system` | `System` | | | a few dozen atoms the calculator handles |
-| `displacement` | float64 | 1e-4 | Å | step of the finite differences, also used as strain |
-| `rtol`, `atol` | float64 | 1e-6 | | relative and absolute tolerances of the comparisons |
-| `num_atoms` | int32 | 3 | | number of atoms whose forces are checked by finite differences |
-| `seed` | int32 | 0 | | seed of the random rotation, translation and choice of atoms |
+To write a calculator of your own, see [Writing a calculator](writing.md).

@@ -15,6 +15,7 @@ from mdapy.calculators import (
     ADP,
     EAM,
     MEAM,
+    MIRAP,
     NEP,
     ZBL,
     LennardJones,
@@ -553,6 +554,46 @@ def test_mirap_generated_readout_against_the_general_one(monkeypatch):
             a, c, rtol=0, atol=scale, err_msg=f"generated {name}"
         )
         np.testing.assert_allclose(b, c, rtol=0, atol=scale, err_msg=f"general {name}")
+
+
+# mirap's promise for mixed precision: the energies of the atoms to 1e-5 eV,
+# the forces to 1e-4 eV/Å of double precision
+MIRAP_MIXED = {"atomic_energies": 1e-5, "forces": 1e-4}
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "plain",
+        "per_type_cutoffs",
+        "zbl_takeover",
+        "experts",
+        "one_message",
+        "two_messages",
+        "tier_s",
+    ],
+)
+def test_mirap(precision, name):
+    """The calculator on the GPU against the processor, for systems of all
+    the elements of the model and of some, the model built for each."""
+    path = MIRAP_FILES / f"{name}.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision=precision), MIRAP(path)
+    heat = cpu._heat_flux
+    for elements, tilt in ((("Cr", "Co", "Ni"), 0.0), (("Ni", "Cr"), 0.3)):
+        system = shaken(3.56, elements, 5, tilt=tilt)
+        if precision == "double":
+            compare(gpu, cpu, system, precision, heat)
+            continue
+        a, b = gpu.compute(system, ALL), cpu.compute(system, ALL)
+        for key, tolerance in MIRAP_MIXED.items():
+            np.testing.assert_allclose(
+                getattr(a, key), getattr(b, key), rtol=0, atol=tolerance, err_msg=key
+            )
+        # the same bits again
+        again = gpu.compute(system, ALL)
+        assert np.array_equal(again.forces, a.forces)
+        assert np.array_equal(again.atomic_energies, a.atomic_energies)
 
 
 def test_errors():

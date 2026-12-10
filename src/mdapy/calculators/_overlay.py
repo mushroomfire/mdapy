@@ -18,6 +18,7 @@ from mdapy.calculators._base import (
     CalculatorResult,
     _Part,
 )
+from mdapy.calculators._mirap import MIRAP
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
@@ -94,6 +95,9 @@ class Overlay(Calculator):
         self._once_with_rows = any(getattr(p, "_once_with_rows", False) for p in parts)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
+            if any(isinstance(p, MIRAP) for p in parts):
+                # its model on the GPU is built for each system it computes
+                raise InvalidParameter("on the GPU an Overlay does not add MIRAP")
             on = [getattr(p, "_on_device", None) for p in parts]
             if any(o is None for o in on):
                 raise InvalidParameter(

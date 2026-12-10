@@ -802,6 +802,19 @@ def stand_in(found=True):
         made = native.make_nep(*arguments[:-1])
         return Potential(made, native.compute_nep, reverse=True, gathered=True)
 
+    def make_mirap(path, keep, amount, precision):
+        model = native.read_mirap(path)
+        if keep:
+            model = native.select_mirap_types(model, keep)
+        if amount:
+            model = native.merge_mirap_experts(model, amount)[0]
+
+        def compute(made, species, x, h, offsets, j, shifts, progress, cancel):
+            return native.compute_mirap(made, species, x, h, offsets, j, shifts, True,
+                                        progress, cancel)  # fmt: skip
+
+        return Potential(model, compute)
+
     def make_d3(*arguments):
         made = native.make_d3(*arguments[:-1])
         return OwnPairs(made, native.compute_d3, made.reach)
@@ -831,6 +844,7 @@ def stand_in(found=True):
         make_d3=make_d3,
         make_adp=make_adp, make_stillinger_weber=make_stillinger_weber,
         make_tersoff=make_tersoff, make_meam=make_meam, make_nep=make_nep,
+        make_mirap=make_mirap,
         device_name=device_name, device_properties=device_properties,
         NotFinite=NotFinite, device_count=lambda: 1, use_device=lambda device: None,
     )  # fmt: skip

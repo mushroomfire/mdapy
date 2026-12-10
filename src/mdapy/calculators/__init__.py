@@ -12,6 +12,7 @@ from mdapy.calculators._dft.calculator import DFT
 from mdapy.calculators._eam import EAM
 from mdapy.calculators._lammps import LAMMPS
 from mdapy.calculators._meam import MEAM
+from mdapy.calculators._mirap import MIRAP
 from mdapy.calculators._nep import NEP
 from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._pair import ZBL, LennardJones, Morse, UhlenbeckFord
@@ -29,6 +30,7 @@ __all__ = [
     "LAMMPS",
     "LennardJones",
     "MEAM",
+    "MIRAP",
     "Morse",
     "Overlay",
     "PROPERTIES",

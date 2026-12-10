@@ -545,7 +545,16 @@ def _reach(
     tie each atom to its site alone. staged: for the GPU of a process, where
     a potential that computes the atoms of the process alone in stages (EAM,
     the pair potentials) needs the cutoff, and the others twice it."""
-    from mdapy.calculators import ADP, D3, EAM, MEAM, NEP, StillingerWeber, Tersoff
+    from mdapy.calculators import (
+        ADP,
+        D3,
+        EAM,
+        MEAM,
+        MIRAP,
+        NEP,
+        StillingerWeber,
+        Tersoff,
+    )
     from mdapy.calculators._overlay import Overlay
     from mdapy.calculators._pair import _PairCalculator
 
@@ -554,6 +563,12 @@ def _reach(
         raise InvalidParameter(
             "MDAPY's dynamics on several processes does not split D3, whose pairs "
             "reach tens of Å: run it on one process"
+        )
+    if any(isinstance(p, MIRAP) for p in parts):
+        raise InvalidParameter(
+            "MDAPY's dynamics on several processes does not split MIRAP, whose "
+            "experts take the composition of all the atoms and whose message "
+            "layers reach beyond the cutoff: run it on one process"
         )
     pair = isinstance(calculator, _PairCalculator)
     if isinstance(calculator, Overlay) and calculator._split is not None:

@@ -1,0 +1,302 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""MIRAP against mirap (pymirap) itself, live, and against its own
+derivatives and invariances. The model files of mirap_files are small models
+of random weights, one for each part of the file format."""
+
+import bz2
+import gzip
+import importlib.util
+import lzma
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import mdapy
+from mdapy.build import build_crystal
+from mdapy.calculators import MIRAP
+from mdapy.calculators.testing import check_calculator
+from mdapy.errors import FileFormatError, InvalidParameter
+
+FILES = Path(__file__).parent / "mirap_files"
+MODELS = [
+    "plain",
+    "per_type_cutoffs",
+    "zbl_takeover",
+    "experts",
+    "one_message",
+    "two_messages",
+    "tier_s",
+]
+
+
+def crystal(elements, repeat=3, a=3.56, jitter=0.15, seed=0, vacuum=0.0):
+    """An fcc crystal of random elements, its atoms moved at random; with
+    vacuum, a slab open along z with that much space above it in the box."""
+    rng = np.random.default_rng(seed)
+    base = build_crystal("fcc", a, elements="Ni", repeat=repeat)
+    chosen = np.asarray(elements)[rng.integers(0, len(elements), len(base))]
+    moved = base["positions"] + rng.normal(scale=jitter, size=(len(base), 3))
+    matrix = base.box.matrix + np.diag([0.0, 0.0, vacuum])
+    box = mdapy.Box(matrix, pbc=(True, True, not vacuum))
+    return mdapy.System(moved, box).with_columns(element=chosen)
+
+
+def triclinic(elements, seed=0):
+    """A small slanted cell, the images of an atom among its neighbors."""
+    rng = np.random.default_rng(seed)
+    matrix = np.array([[4.1, 0.0, 0.0], [1.3, 3.9, 0.0], [0.7, 1.1, 4.4]])
+    positions = rng.random((6, 3)) @ matrix
+    chosen = np.asarray(elements)[rng.integers(0, len(elements), 6)]
+    return mdapy.System(positions, mdapy.Box(matrix)).with_columns(element=chosen)
+
+
+def systems():
+    return {
+        "CrCoNi": crystal(["Cr", "Co", "Ni"]),
+        "CrNi": crystal(["Cr", "Ni"], seed=1),  # a model of two of its elements
+        "Co": crystal(["Co"], repeat=2, seed=2),
+        # mirap's frames are periodic: the vacuum, wider than the cutoff,
+        # parts the slab from its images there
+        "slab": crystal(["Cr", "Co", "Ni"], seed=3, vacuum=12.0),
+        "triclinic": triclinic(["Cr", "Co", "Ni"], seed=4),
+    }
+
+
+@pytest.fixture(scope="module")
+def mirap_reference():
+    """reference.py of mirap_files, which evaluates a model file of mirap in
+    float64 by autograd."""
+    pytest.importorskip("torch")
+    pytest.importorskip("mirap")
+    spec = importlib.util.spec_from_file_location("reference", FILES / "reference.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("name", MODELS)
+def test_against_mirap(mirap_reference, name):
+    """mirap's evaluator of the model file in float64, to rounding."""
+    import torch
+    from mirap.export import read_mirap
+    from mirap.model import MIRAPConfig
+
+    m = read_mirap(str(FILES / f"{name}.txt"))
+    checkpoint = torch.load(
+        FILES / f"{name}.pt", map_location="cpu", weights_only=False
+    )
+    config = MIRAPConfig.from_dict(checkpoint["config"])
+    potential = MIRAP(FILES / f"{name}.txt")
+    wanted = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
+    for label, system in systems().items():
+        n = len(system)
+        frame = {
+            "positions": np.asarray(system["positions"], dtype=np.float64),
+            "cell": np.asarray(system.box.matrix, dtype=np.float64),
+            "species": [str(e) for e in system["element"]],
+            "natoms": n,
+            "energy": 0.0,
+            "forces": np.zeros((n, 3)),
+            "virial": np.zeros(9),
+        }
+        energies, forces, virials, per_atom = mirap_reference.reference(
+            m, config, frame
+        )
+        result = potential.compute(system, wanted)
+        np.testing.assert_allclose(
+            result.atomic_energies, energies, rtol=0, atol=1e-9, err_msg=label
+        )
+        np.testing.assert_allclose(
+            result.forces, forces, rtol=0, atol=1e-9, err_msg=label
+        )
+        np.testing.assert_allclose(
+            result.virial, virials.sum(0), rtol=0, atol=1e-8, err_msg=label
+        )
+        if per_atom:
+            np.testing.assert_allclose(
+                result.atomic_virials, virials, rtol=0, atol=1e-9, err_msg=label
+            )
+
+
+def test_reads_the_file():
+    potential = MIRAP(FILES / "per_type_cutoffs.txt")
+    assert potential.elements == ("Cr", "Co", "Ni")
+    assert potential.cutoff == 5.0
+    assert (potential.device, potential.precision) == ("cpu", "double")
+    assert repr(potential).startswith("MIRAP(") and "('Cr', 'Co', 'Ni')" in repr(
+        potential
+    )
+    # the heat flux with at most one message layer (test_heat_flux.py)
+    assert potential._heat_flux and MIRAP(FILES / "one_message.txt")._heat_flux
+    assert not MIRAP(FILES / "two_messages.txt")._heat_flux
+
+
+@pytest.mark.parametrize("name", ["plain", "zbl_takeover", "experts", "one_message"])
+def test_passes_the_calculator_checks(name):
+    """Forces and virials by finite differences, invariances, a doubled cell
+    (the same composition, the experts merged the same)."""
+    system = crystal(["Cr", "Co", "Ni"], repeat=2, seed=5)
+    check_calculator(MIRAP(FILES / f"{name}.txt"), system, rtol=1e-6, atol=1e-6)
+
+
+def test_with_more_message_layers_the_virials_add_up():
+    """With two message layers the virials of the atoms are not shared as
+    with one, but sum to the virial, which finite differences give."""
+    system = crystal(["Cr", "Co", "Ni"], repeat=2, seed=6)
+    check_calculator(MIRAP(FILES / "two_messages.txt"), system, rtol=1e-6, atol=1e-6)
+
+
+def test_each_composition_gets_its_own_model():
+    """The model of the elements of a system and its experts merged for its
+    composition, built again when either changes, the same as a calculator
+    that sees the system first."""
+    path = FILES / "experts.txt"
+    wanted = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
+    trio, pair = crystal(["Cr", "Co", "Ni"]), crystal(["Cr", "Ni"], seed=1)
+    doubled = crystal(["Cr", "Co", "Ni"], repeat=6)  # the same fractions as trio
+    first = {
+        k: MIRAP(path).compute(s, wanted) for k, s in (("trio", trio), ("pair", pair))
+    }
+    potential = MIRAP(path)
+    for label, system in (("trio", trio), ("pair", pair), ("trio", trio)):
+        result = potential.compute(system, wanted)
+        for name in wanted:
+            assert np.array_equal(getattr(result, name), getattr(first[label], name)), (
+                name
+            )
+    # another composition, other experts: the energy of the same atoms changes
+    moved = trio.with_columns(element=["Cr"] * 10 + list(trio["element"][10:]))
+    assert potential.compute(moved).energy != potential.compute(trio).energy
+    assert len(potential.compute(doubled).forces) == len(doubled)
+    # a system without atoms
+    empty = mdapy.System(np.zeros((0, 3)), trio.box).with_columns(element=[])
+    assert potential.compute(empty, ("energy",)).energy == 0.0
+
+
+def test_virials_only_when_asked():
+    system = crystal(["Cr", "Ni"], repeat=2)
+    potential = MIRAP(FILES / "plain.txt")
+    result = potential.compute(system, ("energy", "forces"))
+    assert result.virial is None and result.atomic_virials is None
+    full = potential.compute(system, ("energy", "forces", "virial"))
+    assert np.array_equal(full.forces, result.forces)
+    assert full.virial.shape == (3, 3)
+
+
+@pytest.mark.parametrize("suffix", [".xz", ".gz", ".bz2"])
+def test_compressed_files(tmp_path, suffix):
+    opener = {".xz": lzma.open, ".gz": gzip.open, ".bz2": bz2.open}[suffix]
+    path = tmp_path / f"model.txt{suffix}"
+    with open(FILES / "experts.txt", "rb") as f, opener(path, "wb") as packed:
+        shutil.copyfileobj(f, packed)
+    system = crystal(["Cr", "Co", "Ni"], repeat=2)
+    a = MIRAP(path).compute(system, ("energy", "forces", "virial"))
+    b = MIRAP(FILES / "experts.txt").compute(system, ("energy", "forces", "virial"))
+    assert a.energy == b.energy
+    assert np.array_equal(a.forces, b.forces)
+    assert np.array_equal(a.virial, b.virial)
+    broken = tmp_path / f"broken.txt{suffix}"
+    broken.write_bytes(b"not compressed")
+    with pytest.raises(FileFormatError, match="cannot decompress"):
+        MIRAP(broken)
+
+
+def test_same_result_for_any_thread_count():
+    system = crystal(["Cr", "Co", "Ni"], seed=7)
+    potential = MIRAP(FILES / "one_message.txt")
+    wanted = ("energy", "forces", "virial", "atomic_virials")
+    results = []
+    for threads in (1, 4):
+        with mdapy.num_threads(threads):
+            results.append(potential.compute(system, wanted))
+    for name in ("forces", "virial", "atomic_virials"):
+        assert np.array_equal(getattr(results[0], name), getattr(results[1], name))
+    assert results[0].energy == results[1].energy
+
+
+def test_progress_and_cancel():
+    system = crystal(["Cr", "Co", "Ni"])
+    potential = MIRAP(FILES / "plain.txt")
+    seen = []
+    potential.compute(system, progress=lambda done, total: seen.append((done, total)))
+    assert seen and seen[-1][0] == seen[-1][1]
+
+
+def test_errors(tmp_path):
+    with pytest.raises(InvalidParameter, match="no parameters for"):
+        MIRAP(FILES / "plain.txt").compute(crystal(["Cr", "Al"]))
+    with pytest.raises(InvalidParameter, match="double precision only"):
+        MIRAP(FILES / "plain.txt", precision="mixed")
+    bad = tmp_path / "bad.txt"
+    bad.write_text("nep4 1 Cu\n")
+    with pytest.raises(FileFormatError):
+        MIRAP(bad)
+    with pytest.raises(FileNotFoundError):
+        MIRAP(tmp_path / "missing.txt")
+
+
+def test_on_the_gpu_stand_in(monkeypatch):
+    """What calls the GPU, its module stood in for on the processor: the
+    model built for the elements and the composition of each system, again
+    only when they change, and molecular dynamics there."""
+    from types import SimpleNamespace
+
+    from mdapy.calculators import Overlay, _gpu
+    from mdapy.simulation import MolecularDynamics
+
+    from .gpu_stand_in import stand_in
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    path = FILES / "experts.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision="double"), MIRAP(path)
+    assert gpu._on_device.potential is None  # until it sees a system
+    wanted = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
+    # boxes thicker than twice the cutoff and the skin, as the GPU's list needs
+    trio = crystal(["Cr", "Co", "Ni"], repeat=4)
+    pair = crystal(["Cr", "Ni"], repeat=4, seed=1)
+    built = []
+    for system in (trio, pair, trio, trio):
+        a, b = gpu.compute(system, wanted), cpu.compute(system, wanted)
+        for name in wanted:
+            np.testing.assert_allclose(
+                getattr(a, name), getattr(b, name), rtol=1e-12, atol=1e-12
+            )
+        built.append(gpu._on_device.potential)
+    assert built[0] is not built[1] and built[1] is not built[2]
+    assert built[2] is built[3]
+    # molecular dynamics on the GPU with the model of its system, the steps
+    # of the stand-in those of the processor
+    positions = []
+    for potential in (gpu, cpu):
+        with MolecularDynamics(pair, potential, timestep=0.001) as md:
+            md.velocities(300, seed=1)
+            md.run(5)
+            positions.append(md.system["positions"])
+    np.testing.assert_allclose(positions[0], positions[1], rtol=0, atol=1e-9)
+    assert gpu._on_device.potential is not built[3]  # of pair
+    with pytest.raises(InvalidParameter, match="does not add MIRAP"):
+        Overlay([gpu, gpu])
+
+    def too_large(*arguments):
+        raise ValueError("too large for the GPU")
+
+    monkeypatch.setattr(
+        _gpu,
+        "cuda",
+        lambda: SimpleNamespace(**{**vars(stand_in()), "make_mirap": too_large}),
+    )
+    with pytest.raises(InvalidParameter, match="too large"):
+        MIRAP(path, device="cuda").compute(trio)
+
+
+def test_not_split_among_processes():
+    from mdapy.simulation._domain import _reach
+
+    with pytest.raises(InvalidParameter, match="does not split MIRAP"):
+        _reach(MIRAP(FILES / "plain.txt"))

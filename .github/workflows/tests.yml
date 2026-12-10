@@ -227,7 +227,7 @@ jobs:
         run: |
           ls -l /opt/rocm /opt/rocm/llvm/bin/clang++
           "$HIPCXX" --version
-          printf '__global__ void kernel() {}\n' > "$RUNNER_TEMP/kernel.hip"
+          printf '#include <hip/hip_runtime.h>\n__global__ void kernel() {}\n' > "$RUNNER_TEMP/kernel.hip"
           "$HIPCXX" -x hip --offload-arch=gfx90a --rocm-path="$ROCM_PATH" -c "$RUNNER_TEMP/kernel.hip" -o "$RUNNER_TEMP/kernel.o"
       - name: Build mdapy-rocm6 for one architecture
         run: pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define.MDAPY_WERROR=ON

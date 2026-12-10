@@ -116,7 +116,7 @@ jobs:
           CIBW_ARCHS: x86_64
           CIBW_BEFORE_ALL_LINUX: >-
             printf '[rocm]\nname=ROCm 6.3.4\nbaseurl=https://repo.radeon.com/rocm/rhel8/6.3.4/main\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.radeon.com/rocm/rocm.gpg.key\n' > /etc/yum.repos.d/rocm.repo &&
-            dnf install -y hip-devel hip-runtime-amd rocm-llvm rocm-cmake hipcub-devel rocprim-devel rocthrust-devel
+            dnf install -y hip-devel hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-devel rocprim-devel rocthrust-devel
             hipblas-devel hipfft-devel hipsolver-devel
           CIBW_ENVIRONMENT_LINUX: >-
             ROCM_PATH=/opt/rocm

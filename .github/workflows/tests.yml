@@ -213,13 +213,22 @@ jobs:
           wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.4 noble main" \
             | sudo tee /etc/apt/sources.list.d/rocm.list
+          # AMD's packages before Ubuntu's older ROCm of the same names
+          printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' \
+            | sudo tee /etc/apt/preferences.d/rocm-pin-600
           sudo apt-get update -q
-          sudo apt-get install -y -q hip-dev hip-runtime-amd rocm-llvm rocm-cmake hipcub-dev rocprim-dev rocthrust-dev \
-            hipblas-dev hipfft-dev hipsolver-dev
+          sudo apt-get install -y -q hip-dev hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-dev \
+            rocprim-dev rocthrust-dev hipblas-dev hipfft-dev hipsolver-dev
           echo "ROCM_PATH=/opt/rocm" >> "$GITHUB_ENV"
           echo "HIPCXX=/opt/rocm/llvm/bin/clang++" >> "$GITHUB_ENV"
           echo "CMAKE_PREFIX_PATH=/opt/rocm" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=/opt/rocm/lib" >> "$GITHUB_ENV"
+      - name: The HIP compiler
+        run: |
+          ls -l /opt/rocm /opt/rocm/llvm/bin/clang++
+          "$HIPCXX" --version
+          printf '__global__ void kernel() {}\n' > "$RUNNER_TEMP/kernel.hip"
+          "$HIPCXX" -x hip --offload-arch=gfx90a --rocm-path="$ROCM_PATH" -c "$RUNNER_TEMP/kernel.hip" -o "$RUNNER_TEMP/kernel.o"
       - name: Build mdapy-rocm6 for one architecture
         run: pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define.MDAPY_WERROR=ON
       # neither module names a library of ROCm but the HIP runtime: molecular dynamics

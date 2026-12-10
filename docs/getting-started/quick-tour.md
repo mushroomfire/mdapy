@@ -76,6 +76,22 @@ write("relaxed.xyz", relaxed.system)  # with forces, energy and stress
 
 See [Energy minimization](../simulation/minimize.md).
 
+## A property
+
+Properties take a structure and a calculator, one call each. The elastic constants of
+copper:
+
+```python
+from mdapy.properties.elastic import elastic_constants
+
+constants = elastic_constants(relaxed.system, potential)
+constants.constants[:4, :4]  # GPa: C11 169, C12 122, C44 75
+constants.bulk_modulus()  # GPa
+```
+
+See [Properties](../properties/index.md) and
+[Elastic constants](../properties/elastic-constants.md).
+
 ## Molecular dynamics
 
 MDAPY's own engine heats the relaxed crystal to 300 K at zero pressure; with
@@ -92,6 +108,25 @@ with MolecularDynamics(relaxed.system, potential, timestep=0.002) as md:
 ```
 
 See [Molecular dynamics](../simulation/index.md).
+
+## Electrons
+
+On a GPU, the plane-wave DFT computes the same crystal from its electrons, here in its
+primitive cell; as a calculator it goes wherever the potential above went.
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
+cell = primitive_cell(system)  # one atom
+dft = DFT(800.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)
+dft.compute(cell, ("energy", "forces", "virial")).energy  # eV
+bands = electronic_structure(cell, dft).band_structure("fcc")
+```
+
+See [A first calculation](../dft/first.md).
 
 ## Analysis and pictures
 
@@ -127,3 +162,15 @@ in the matte style.*
 
 See [Building structures](../structures/build/polycrystals.md), [Common neighbor
 analysis](../analysis/cna.md) and [Rendering](../analysis/visualization/rendering.md).
+
+## Where next
+
+- **Learn step by step:** the six [lessons](learn/table.md), from a first crystal to your
+  own files.
+- **Analyze your trajectories** from LAMMPS, VASP or elsewhere:
+  [Analysis](../analysis/overview.md).
+- **Run simulations** under load, in shocks or cascades:
+  [Simulation](../simulation/index.md).
+- **Compute properties** of a material: [Properties](../properties/index.md).
+- **Compute electrons** on a GPU: [Density functional theory](../dft/index.md).
+- **Build training sets** for machine-learned potentials: [MLIP](../mlip/index.md).

@@ -136,7 +136,16 @@ Three things help with millions of atoms:
 
 ## Where next
 
-You have now seen the whole shape of MDAPY. The [cheat sheet](cheat-sheet.md)
-sums it up, and the rest of this site is reference: pick the tab of what you
-need, and the [tutorials](../../examples/defect-energies.md) work through real
-studies.
+You have now seen the shape of MDAPY. The [cheat sheet](cheat-sheet.md) sums it up.
+Each tab of this site is a part of the book, and each part opens with a page that maps
+it:
+
+- [Structures](../../structures/index.md): systems, files, builders and other programs.
+- [Simulation](../../simulation/index.md): minimization, molecular dynamics and paths.
+- [DFT](../../dft/index.md): the electrons, on a GPU.
+- [Properties](../../properties/index.md): elastic constants, phonons, heat and
+  free energies.
+- [Analysis](../../analysis/overview.md): which analysis answers which question.
+- [MLIP](../../mlip/index.md): training sets and the models trained on them.
+
+The [examples](../../examples/defect-energies.md) work through whole studies.

@@ -15,7 +15,7 @@ draws** the results. **NumPy and polars are its only requirements.**
 
 <div class="grid cards" markdown>
 
--   :material-cube-outline:{ .lg .middle } **[Structures](structures/index.md)**
+-   :gem:{ .lg .middle } **[Structures](structures/index.md)**
 
     ---
 
@@ -23,7 +23,7 @@ draws** the results. **NumPy and polars are its only requirements.**
     and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and
     freud.
 
--   :material-motion-play-outline:{ .lg .middle } **[Simulation](simulation/index.md)**
+-   :rocket:{ .lg .middle } **[Simulation](simulation/index.md)**
 
     ---
 
@@ -31,7 +31,7 @@ draws** the results. **NumPy and polars are its only requirements.**
     its own molecular dynamics on the processor, on GPUs and over many processes; shock,
     deformation, path integrals and minimum energy paths.
 
--   :material-atom:{ .lg .middle } **[DFT](dft/index.md)**
+-   :atom:{ .lg .middle } **[DFT](dft/index.md)**
 
     ---
 
@@ -39,21 +39,21 @@ draws** the results. **NumPy and polars are its only requirements.**
     spin–orbit coupling: labels, relaxations, bands, densities of states, charges and
     magnetic anisotropy.
 
--   :material-flask-outline:{ .lg .middle } **[Properties](properties/index.md)**
+-   :triangular_ruler:{ .lg .middle } **[Properties](properties/index.md)**
 
     ---
 
     Defect energies, elastic constants, phonons, thermal conductivity, free energies,
     melting points and phase diagrams, each one call, nearly all with any calculator.
 
--   :material-magnify-scan:{ .lg .middle } **[Analysis](analysis/index.md)**
+-   :microscope:{ .lg .middle } **[Analysis](analysis/index.md)**
 
     ---
 
     Close to 50 analyses of structure, local order, scattering, defects and dynamics;
     ray-traced pictures, movies and plots.
 
--   :material-brain:{ .lg .middle } **[MLIP](mlip/index.md)**
+-   :brain:{ .lg .middle } **[MLIP](mlip/index.md)**
 
     ---
 
@@ -64,28 +64,53 @@ draws** the results. **NumPy and polars are its only requirements.**
 
 ## How they fit together
 
-A simulation takes a `System` from Structures and a calculator for its energies and
-forces, a potential or the DFT; properties and analyses come out of the simulations.
-MLIP joins the two kinds of calculator: the DFT labels the training sets, and a potential
-trained on them, such as [NEP](simulation/potentials/nep.md), comes back as a calculator.
+A simulation takes a `System` and a calculator of its energies and forces, a potential or
+the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
+the DFT labels training sets, and a potential trained on them, such as
+[NEP](simulation/potentials/nep.md), comes back as a calculator.
 
-```mermaid
-flowchart LR
-    S["<b>Structures</b><br/>build · read · convert"]
-    subgraph C ["energies and forces"]
-        direction TB
-        D["<b>DFT</b><br/>plane waves on GPUs"]
-        M["<b>MLIP</b><br/>training sets · errors"]
-        P["<b>Potentials</b><br/>EAM · NEP · LAMMPS · ASE"]
-        D -- labels --> M
-        M -- trained model --> P
-    end
-    S -- System --> Sim["<b>Simulation</b><br/>minimization · MD · NEB"]
-    C -- calculator --> Sim
-    Sim --> Pr["<b>Properties</b><br/>elastic · phonons<br/>heat · melting"]
-    Sim -- frames --> A["<b>Analysis</b><br/>structures · defects<br/>pictures"]
-    S -. files .-> A
-```
+<div class="mdapy-map" markdown>
+
+<div class="map-layer" markdown>
+<span class="map-tag">Build</span>
+
+[:gem: **Structures**<small>build · read · convert · crystals, defects, files</small>](structures/index.md){ .map-box }
+
+</div>
+
+<div class="map-down">↓ a System</div>
+
+<div class="map-layer" markdown>
+<span class="map-tag">Energies and forces</span>
+
+[:atom: **DFT**<small>plane waves on GPUs</small>](dft/index.md){ .map-box }
+<span class="map-link">labels</span>
+[:brain: **MLIP**<small>training sets · errors</small>](mlip/index.md){ .map-box .map-bridge }
+<span class="map-link">model</span>
+[:gear: **Potentials**<small>EAM · NEP · LAMMPS</small>](simulation/potentials/calculators.md){ .map-box }
+
+</div>
+
+<div class="map-down">↓ a calculator</div>
+
+<div class="map-layer" markdown>
+<span class="map-tag">Simulate</span>
+
+[:rocket: **Simulation**<small>minimization · molecular dynamics · NEB, on processors and GPUs</small>](simulation/index.md){ .map-box .map-core }
+
+</div>
+
+<div class="map-down">↓ frames</div>
+
+<div class="map-layer" markdown>
+<span class="map-tag">Results</span>
+
+[:triangular_ruler: **Properties**<small>elastic · phonons · heat · melting</small>](properties/index.md){ .map-box }
+[:microscope: **Analysis**<small>structures · defects · pictures, of any file too</small>](analysis/index.md){ .map-box }
+
+</div>
+
+</div>
 
 ## Where to start
 

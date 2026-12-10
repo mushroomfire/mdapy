@@ -95,7 +95,7 @@
 }
 
 /* pictures in grid cards, such as the gallery of examples: one height */
-.md-typeset .grid.cards img {
+.md-typeset .grid.cards img:not(.twemoji) {
   display: block;
   width: 100%;
   height: 170px;
@@ -105,4 +105,109 @@
 /* names in the first column of a table, such as parameters and keys, on one line */
 .md-typeset table:not([class]) td:first-child code {
   white-space: nowrap;
+}
+
+/* The map of the parts on the home page: four layers, from the structure to the
+   results, the simulation in ink at the centre; every box a link. */
+.md-typeset .mdapy-map {
+  margin: 1.4em 0 1.6em;
+  font-size: 0.7rem;
+}
+.md-typeset .mdapy-map .map-layer {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  align-items: center;
+  column-gap: 0.9rem;
+}
+.md-typeset .mdapy-map .map-layer > p {
+  margin: 0;
+}
+.md-typeset .mdapy-map .map-layer > p:last-child {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+.md-typeset .mdapy-map .map-tag {
+  display: block;
+  text-align: right;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map a.map-box {
+  flex: 1 1 0;
+  display: block;
+  padding: 0.55em 0.85em;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.45rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: border-color 125ms;
+}
+.md-typeset .mdapy-map a.map-box:hover {
+  border-color: var(--md-accent-fg-color);
+}
+.md-typeset .mdapy-map a.map-box small {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map a.map-box.map-bridge {
+  border-style: dashed;
+  background: transparent;
+}
+.md-typeset .mdapy-map a.map-box.map-core {
+  padding: 0.8em 1em;
+  border-color: transparent;
+  background: var(--md-default-fg-color);
+  color: var(--md-default-bg-color);
+  font-size: 0.78rem;
+}
+.md-typeset .mdapy-map a.map-box.map-core small {
+  color: var(--md-default-bg-color--light);
+}
+.md-typeset .mdapy-map .map-link {
+  align-self: center;
+  font-size: 0.56rem;
+  white-space: nowrap;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map .map-link::after {
+  content: " →";
+}
+.md-typeset .mdapy-map .map-down {
+  margin-left: 6.5rem;
+  padding: 0.3em 0;
+  text-align: center;
+  font-size: 0.58rem;
+  color: var(--md-default-fg-color--light);
+}
+/* on a phone the layers stack, their names above them */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .mdapy-map .map-layer {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+  .md-typeset .mdapy-map .map-tag {
+    text-align: left;
+  }
+  .md-typeset .mdapy-map .map-layer > p:last-child {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .md-typeset .mdapy-map .map-link {
+    text-align: center;
+  }
+  .md-typeset .mdapy-map .map-link::after {
+    content: " ↓";
+  }
+  .md-typeset .mdapy-map .map-down {
+    margin-left: 0;
+  }
 }

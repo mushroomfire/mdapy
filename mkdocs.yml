@@ -541,6 +541,7 @@ nav:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
   - Examples:
+      - examples/index.md
       - Building structures:
           - A polycrystal of fcc and bcc grains: examples/two-phase-polycrystal.md
           - Columnar grains on a hexagonal pattern: examples/columnar-polycrystal.md

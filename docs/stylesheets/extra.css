@@ -248,3 +248,11 @@
 .md-typeset p.runs-on strong {
   color: var(--md-default-fg-color);
 }
+
+/* pictures in grid cards, such as the gallery of examples: one height */
+.md-typeset .grid.cards img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+}

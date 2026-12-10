@@ -40,7 +40,7 @@ Every term of the energy, the eigenvalues, the Fermi level, the forces, the stre
 the magnetization agree with `pw.x` 7.6 on the same cells, pseudopotentials, cutoffs,
 k-points and FFT grids, for norm-conserving, ultrasoft and PAW pseudopotentials, with
 and without spin, with and without symmetry. The tests run `pw.x` each time; the
-numbers are on the page of the [DFT](dft.md#how-the-results-compare-with-quantum-espresso).
+numbers are on the page of the [DFT](#the-calculator-against-quantum-espresso).
 
 ### The response to a field, HSE06 and spin-orbit coupling
 
@@ -51,7 +51,7 @@ k-point of each mesh given to both codes, without symmetry.
 The high-frequency dielectric tensor and the Born effective charges, against `ph.x`
 (`epsil`) on a 6 × 6 × 6 mesh shifted off Γ (at k + G = 0 `ph.x` takes the radial
 derivative of each projector as zero; see the
-[electronic structure](electronic-structure.md#how-the-results-compare-with-quantum-espresso)):
+[electronic structure](#the-electronic-structure-against-quantum-espresso)):
 
 | Crystal | ε∞ (average of the diagonal) | largest difference of ε∞ | Z* of the first atom | largest difference of Z* |
 |---|---:|---:|---:|---:|
@@ -102,6 +102,364 @@ python benchmarks/dft_features.py qe features eps-Si  # each case, reading its o
 python benchmarks/dft_features.py report features
 ```
 
+## The calculator against Quantum ESPRESSO
+
+Its [speed against Quantum ESPRESSO](../performance/dft.md) on GPUs and processors is on
+its own page. The [verification](verification.md) adds the equations of state of 72 elements against
+all-electron codes.
+
+Quantum ESPRESSO 7.6 (`pw.x`) runs on the same cells, PseudoDojo files, cutoff,
+k-points, FFT grid and smearing, with `pbe_pw`. The tests run it each time. The
+differences:
+
+| | Silicon, diamond, aluminium (four smearings) | bcc iron, fcc nickel, antiferromagnetic chromium, with spin |
+|---|---|---|
+| total energy and each of its terms | below 1e-7 hartree per atom | below 1e-7 hartree per atom once the rounded constant below is allowed for |
+| eigenvalues of the occupied bands, Fermi level | below 1e-7 hartree | below 1e-6 hartree |
+| forces | below 1e-7 hartree/bohr | |
+| stress, in sheared cells | 0.003 kbar | 0.02 kbar |
+| magnetization | | below 1e-4 Bohr magneton |
+
+With the ultrasoft files of pslibrary 1.0.0, on one grid and on two (`ecutrho`
+4 and 8 times `encut`), silicon and aluminium agree in every term of the
+energy, the occupied eigenvalues and the Fermi level to 1e-7 hartree and in
+the forces to 1e-7 hartree/bohr; bcc iron with spin in the energy to 1e-7
+hartree per atom once the rounded constant is allowed for, and in the
+magnetization to 1e-6 Bohr magneton. The stress of sheared silicon agrees to
+0.01 kbar, that of sheared iron with spin to 0.03 kbar, and both with
+differences of strained cells at a fixed basis to 1e-7 hartree.
+
+With the PAW files of pslibrary 1.0.0 (`ecutrho` 8 times `encut`),
+aluminium, silicon of two displaced atoms and bcc iron with spin agree in the
+energy to 1e-8 hartree per atom (iron once the rounded constant is allowed
+for), in the occupied eigenvalues to 1e-7 hartree, in the forces to 1e-7
+hartree/bohr, in the stress to 0.01 kbar and, iron, in the magnetization to
+1e-6 Bohr magneton.
+
+With DFT+U against Quantum ESPRESSO's `HUBBARD (atomic)`, antiferromagnetic NiO
+of four displaced atoms with U = 6 eV on the 3d of nickel, and two displaced
+atoms of copper without spin with U = 4 eV, agree in the energy to 1e-8 hartree
+per atom (NiO once the rounded constant is allowed for), in the Hubbard energy
+to the 8 digits Quantum ESPRESSO prints, in the traces of the occupations to
+1e-5, in the forces to 1e-6 hartree/bohr, in the stress to 0.003 kbar, in the
+occupied eigenvalues to 1e-6 hartree and, NiO, in the magnetization to 1e-6
+Bohr magneton. With ultrasoft and PAW pseudopotentials, two displaced atoms of copper
+(PAW of pslibrary, U = 4 eV) and nickel with spin (the semicore ultrasoft dataset of
+pslibrary) agree with `pw.x` in the forces to 4e-7 hartree/bohr, in the stress to 1e-7
+hartree/bohr³ and in the occupied eigenvalues to 1e-7 hartree, and the change of the
+forces and of the stress that U makes agrees with differences of the energy to 3e-6; the
+energy agrees to 1e-8 hartree (nickel 2e-11), as without U, the Hubbard energy to 1e-8
+hartree and the traces of the occupations to the five decimals `pw.x` prints.
+
+With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
+of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule
+upright in a box (norm-conserving) agrees in the energy to 3e-9 hartree, in the forces to
+2e-7 hartree/bohr and in the dipole to the four digits `pw.x` prints, its electrostatic
+potential with the sawtooth point by point to 2e-6 eV over 100 eV, and its work functions
+to 1e-5 eV; a slab of three layers of aluminium (111) with silicon on one side
+(ultrasoft) in the energy to 3e-9 hartree and in the forces to 2e-9 hartree/bohr.
+`pw.x` gives no stress with the correction; MDAPY's agrees with differences of strained
+cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
+both sides of the water is flat, and the two vacuum levels differ by 4πp/A, the step of
+a layer of dipoles p per area A.
+
+With the constraint of the moments against `pw.x` with `constrained_magnetization =
+"atomic"` and the same `lambda` (`"penalty"`, with the linear edge of the weights of
+`pw.x` where MDAPY's are smooth): fcc nickel held at 5.4 Bohr magnetons, `pw.x`'s
+`starting_magnetization` times the valence, agrees in the radius of the spheres to 1e-4
+bohr, in the moment of the sphere to the 1e-4 Bohr magneton `pw.x` prints, in the energy
+of the constraint to 1e-7 hartree, in the energy without it, which is `pw.x`'s total, to
+1e-7 hartree, and in the magnetization to 1e-5 Bohr magneton. `pw.x` leaves the terms of
+the spheres out of the forces. In two atoms of bcc iron held at 1.3 and 3.1 Bohr magnetons,
+where those terms are 3e-5 hartree/bohr in the forces and 3e-3 hartree in the derivative
+by the strain, MDAPY's agree with differences of the energy to 2e-7 hartree/bohr and
+1e-7 hartree. With `"exact"`, the derivative of the energy by the value of a moment agrees
+with −μ to 2e-5 eV per Bohr magneton. Of noncollinear spins, against `pw.x` with `noncolin`
+and the same constraint: bcc iron held at 1.5 Bohr magnetons along a direction of no
+symmetry agrees in the energy of the constraint to 1e-8 hartree, in the energy without it
+to 2e-8 hartree and in the magnetization of the cell to 1e-6 Bohr magneton; two atoms of
+iron off their sites held at moments in two directions have forces and a derivative by the
+strain that agree with differences of the energy to 2e-7 hartree/bohr and 2e-7 hartree.
+
+With noncollinear spin, against `pw.x` with `noncolin`: iron tilted 40 degrees from z
+agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr
+magneton (without spin-orbit `pw.x` lets its direction drift by 1e-4; MDAPY keeps it),
+and gives the collinear energy to 1e-13 hartree with LDA and with PBE. Three atoms of
+chromium on a triangular lattice with their moments at 120 degrees, breathing so that the
+forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
+hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
+2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
+cells to 2e-7 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
+and its gradient a kink where the magnetization vanishes between the atoms: the field
+converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
+stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
+`pw.x` stalls at 5e-8 Ry after 67 steps).
+
+Noncollinear spins with ultrasoft and PAW pseudopotentials, against `pw.x` with `noncolin`
+at 15 hartree on 2 × 2 × 1 k-points, with LDA: the breathing triangle of chromium (GBRV's
+ultrasoft file) agrees in the energy to 1e-8 hartree, in the stress to 3e-8 hartree/bohr³
+and in the absolute magnetization to 3e-8 Bohr magneton; PAW iron of pslibrary in the same
+triangle, moments of 3.1 Bohr magnetons, in the energy to 7e-9 hartree, in the forces to
+2e-7 hartree/bohr, in the stress to 6e-9 hartree/bohr³, in the one-center energy to 6e-8
+hartree and in the occupied levels to 7e-7 hartree (`pw.x` lets the angles drift, its net
+magnetization 6e-4 to 2e-3 Bohr magneton; MDAPY keeps them). Iron tilted 40 degrees from z,
+ultrasoft and PAW, gives the collinear energy to 3e-13 hartree, the forces to 2e-9
+hartree/bohr and the strain derivative to 4e-7 hartree, with PBE; the one-center terms of
+a magnetization along one axis are the collinear ones to 1e-14, and those of a
+magnetization that turns their strengths agree with differences of the energy. The strain
+derivative of the ultrasoft triangle agrees with differences of strained cells to 2e-7
+hartree, the symmetry of the magnetic group (6 of 18 k-points) gives the whole mesh's
+energy to 2e-13 hartree and forces to 4e-9 hartree/bohr. With PBE and moments that do not
+start parallel, iron in the same triangle converges neither in `pw.x` nor in MDAPY, with
+PAW or ultrasoft files, as the kinks of |**m**| above.
+
+With spin-orbit, against `pw.x` with `lspinorb` and PseudoDojo's FR pseudopotentials: two
+atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to
+2e-8 hartree, in the forces to 3e-7 hartree/bohr, in the stress to 1e-8 hartree/bohr³ and in
+the eigenvalues to 1e-7 hartree, every level twice. Tetragonal iron (c/a 1.1, LDA) magnetized along z and
+along x agrees in the energy to 3e-8 hartree and in the magnetization to 1e-6 Bohr
+magneton, its size changing with the direction (2.7421 and 2.7459), and in the energy of
+magnetic anisotropy, 5.4e-5 hartree, to 3e-11; with PBE the magnetized energies part by
+9e-7 hartree, from the rounded constant of Quantum ESPRESSO's spin-polarized PBE (below).
+The forces of gold
+and strain derivative agree with central differences of the energy to 2e-7. Scalar-relativistic
+pseudopotentials with spin-orbit give the field without spin to 1e-9 hartree.
+
+What differs is Quantum ESPRESSO's own:
+
+- Its Ewald sum is converged to about 1e-7 Ry.
+- Its spin-polarized PBE correlation takes γ = 0.031091, rounded, where its
+  paramagnetic one takes (1 − ln 2)/π². This moves the energy of iron by 1e-6
+  hartree, and with PAW by 4e-6 more through the one-center densities. A NumPy
+  evaluation of the difference on MDAPY's densities accounts for it to 1e-8.
+- Without spin, where the density is negative, as the Fourier tails of the partial core
+  charges leave it in a vacuum, its gradient corrections take the energy of |n| with the
+  sign of n but the potential of |n| without it: the potential is not the derivative of
+  the energy there. MDAPY's is. The energies agree all the same, to 1e-9 hartree for a
+  water molecule in a box of 2900 bohr³, whose stress differs from Quantum ESPRESSO's by
+  2e-9 hartree/bohr³ (0.06 MPa) and agrees with differences of the energy at a fixed
+  basis to 3e-6 hartree, Quantum ESPRESSO's to 9e-6. What remains is the thresholds of
+  the gradient corrections, below which they are left out (1e-6 e/bohr³): the energy is
+  not smooth where the density crosses them, and differences see the crossings.
+
+The forces also agree with differences of the energy of displaced atoms, to 1e-7
+hartree/bohr. The stress agrees with differences of strained cells whose plane
+waves keep their Miller indices, to 5e-8 hartree.
+
+With HSE06, `pw.x` runs silicon of eight atoms moved off their sites at Γ, one q-point and
+q = 0 without extrapolation or regularization (`x_gamma_extrapolation = .false.`,
+`exxdiv_treatment = 'none'`), both taking π/ω² there: what HSE06 adds to the energy of PBE
+agrees to 1e-8 hartree, the occupied levels to 1e-7 hartree and the forces to 1e-6
+hartree/bohr. The stress agrees with differences of the energy to 2e-7 hartree; that of
+`pw.x` differs from it by a pressure, half the derivative by the volume of the term of
+q + G = 0 (the exchange of each band with itself, π/ω² over the volume), which both energies
+hold, and by up to 1e-6 hartree/bohr³ (0.3 kbar) besides: `pw.x`'s stress of exact
+exchange is δE_x/(2Ω) + T/4 where the derivative of the energy is δE_x/Ω + T (T the
+derivative of the kernel, `exx_stress` of `exx_bp.f90`), which its own bands reproduce to
+2e-9 hartree/bohr³ and differences of its own energies under strain confirm. For triplet O2
+in a box with spin at 40 hartree, what HSE06 adds to the energy of PBE agrees to 1e-9
+hartree and the forces to 6e-7 hartree/bohr; its occupied levels move away from those of
+`pw.x` by 3e-6 to 4.4e-6 hartree more than with PBE: beyond s = 8.3, in the tails of the
+density, both hold the reduced gradient of the short-range exchange near 8.57, but the
+potential of `pw.x` (`pbexsr`) leaves out the derivative of that cap; `pw.x` with it put in
+agrees with MDAPY's levels to 4e-7. On a mesh of 2 × 2 × 2 k-points (q the same), two atoms
+of silicon in a sheared cell, one off its site: what HSE06 adds to the energy of PBE agrees
+to 1e-9 hartree, the forces to 5e-8 hartree/bohr and the occupied levels to 5e-8 hartree,
+and the strain derivative agrees with differences of the energy to 1e-7.
+
+With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin in sheared
+cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
+to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
+magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
+forces with them before their mean is taken out to 1e-9 hartree/bohr.
+
+!!! quote "Please cite"
+    The pseudopotentials ([van Setten et al. 2018](../reference/references.md#vansetten2018)
+    for PseudoDojo) and the functional ([Perdew and Wang 1992](../reference/references.md#perdew1992),
+    [Perdew et al. 1996](../reference/references.md#perdew1996), for PBEsol
+    [Perdew et al. 2008](../reference/references.md#perdew2008), for r2SCAN
+    [Furness et al. 2020](../reference/references.md#furness2020), and for HSE06
+    [Heyd et al. 2003](../reference/references.md#heyd2003) and
+    [Lin 2016](../reference/references.md#lin2016)); the methods:
+    [Theurich and Hill (2001)](../reference/references.md#theurich2001) for spin-orbit,
+    [Davidson (1975)](../reference/references.md#davidson1975),
+    [Kresse and Furthmüller (1996)](../reference/references.md#kresse1996),
+    [Kerker (1981)](../reference/references.md#kerker1981),
+    [White and Bird (1994)](../reference/references.md#white1994),
+    [Nielsen and Martin (1985)](../reference/references.md#nielsen1985),
+    [Methfessel and Paxton (1989)](../reference/references.md#methfessel1989),
+    [Marzari et al. (1999)](../reference/references.md#marzari1999).
+    The comparisons are with Quantum ESPRESSO
+    ([Giannozzi et al. 2017](../reference/references.md#giannozzi2017)).
+
+## The electronic structure against Quantum ESPRESSO
+
+Quantum ESPRESSO 7.6 runs in the tests each time, on the same cells,
+pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
+
+- **Bands.** `pw.x` with `calculation = "bands"` after its own self-consistent
+  field, on the same path and a wave vector without symmetry, every band converged
+  (`diago_full_acc`): the eigenvalues of the occupied and empty bands agree to
+  2e-9 hartree for silicon and aluminium (PseudoDojo) and for silicon with PAW
+  (pslibrary), to 4e-9 hartree for nickel (GBRV, ultrasoft), and to 5e-8 hartree for
+  iron with spin, norm-conserving and PAW, whose spin-polarized PBE in Quantum
+  ESPRESSO takes a rounded constant (see the
+  [DFT](#the-calculator-against-quantum-espresso)).
+  Through `electronic_structure`, with the grids the calculator chooses, silicon
+  agrees to 3e-7 eV and PAW iron to 1e-6 eV.
+- **Spinors.** Gold with spin-orbit coupling (PseudoDojo FR) in a sheared cell, against
+  `pw.x` with `lspinorb` and `calculation = "bands"`: through `electronic_structure` the
+  eigenvalues agree to 1.3e-6 eV; k and −k have the same levels, and the levels come in
+  pairs at every wave vector, the two atoms of one element having an inversion. Iron
+  tilted 40 degrees from z without spin-orbit coupling is the collinear field turned: its
+  bands are those of both spins to 2e-5 eV, and its density of states, populations,
+  magnetization, Bader moments and kinetic energy density are the collinear ones turned
+  onto its axis. Silicon with spin-orbit coupling of a scalar-relativistic
+  pseudopotential gives each band of the field without spin twice, its fields and its
+  unfolded bands.
+- **Densities of states.** `dos.x` of Quantum ESPRESSO with
+  `bz_sum = "tetrahedra_lin"` and with `bz_sum = "smearing"`, on the energies of
+  its own `calculation = "nscf"` on a mesh through Γ, every wave vector without
+  symmetry: the densities of MDAPY's sums on the same energies agree to the four
+  digits `dos.x` writes, half a unit of the last at most, for silicon (6 × 6 × 6)
+  and iron with spin (5 × 5 × 5).
+- **Projections.** `projwfc.x` after `pw.x` on the same k-points: the Löwdin charges
+  of each atom by l and the spilling of silicon, and of PAW iron with spin its charges
+  and polarizations by l, to the four digits it prints, and likewise of spinors: the
+  charges by l of gold with spin-orbit coupling, on its states of l and j, and the
+  charges and polarization along z of the tilted iron; the density of states of a
+  p orbital of silicon with Gaussians to the three digits its files keep. The symmetry
+  of the field changes the projected densities of wurtzite SiC, whose operations move
+  its atoms, by less than 2e-5 against every k-point of the mesh solved.
+- **Bader charges.** critic2's weight method (`YT`), run live on the same density and
+  reference written as cube files: the charges and the volumes of the basins of zinc-blende
+  SiC to 5e-9 e and 2e-7 bohr³, those of two Gaussians in an orthogonal cell to the nine
+  digits critic2 prints; in a skewed cell, whose faces critic2 takes otherwise, to 1e-5 e.
+  The basins of two Gaussians of one width meet on a plane, and their electrons, error
+  functions, are reached as the square of the spacing of the grid.
+- **Densities and potentials.** `pp.x` after `pw.x` on the same grid, point by point:
+  the density of silicon to 1e-8 e/bohr³ of 0.1, its electrostatic potential to
+  1.3e-6 eV over a range of 73 eV, and the magnetization of iron to 5e-8 μB/bohr³;
+  the kinetic energy density (`plot_num = 22`) to 1e-7 of its largest value and the
+  electron localization function (`plot_num = 8`) to 3e-7 for silicon and 1e-7 for iron
+  with spin.
+- **Work functions.** A water molecule in a box with the dipole correction, against `pw.x`
+  with `tefield` and `dipfield` and `pp.x` after it: the potential with its sawtooth point
+  by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of
+  aluminium (111) alike on both sides has the same work function, 4.19 eV, with the
+  correction and without it.
+- **Electrons at a temperature.** Against MDAPY's self-consistent field with Fermi–Dirac
+  occupations of width $kT$, whose free energy is Mermin's: for aluminium, the free energy
+  from 750 to 3000 K, −0.04145 eV per atom on meshes of 64³ and 80³ wave vectors, agrees
+  to 0.3 % with the default mesh of `thermal`, and to 1e-6 eV extrapolated from meshes of
+  64³ and 96³, as the square of their spacing. The first step at 3000 K from the density
+  at 750 K, at which the density is fixed, gives the self-consistent free energy to
+  1e-6 eV: the density barely changes with the temperature, the density of states does
+  the rest. The mesh of `dos`, 0.15 1/Å, would leave 4 %. Without the DFT, flat densities
+  of states give Sommerfeld's results to 1e-7, free electrons his limits at low
+  temperatures, and other densities $S = -\partial F/\partial T$ and $C_V = \partial U/\partial T$.
+- **Dielectric response.** `ph.x` with `epsil = .true.` and `trans = .false.` after
+  `pw.x` without symmetry, both converged far (`tr2_ph = 1e-18`), on 3C-SiC with its
+  atoms off their sites and a mesh of 3 × 3 × 3 wave vectors without Γ: ε∞ and the Born
+  effective charges agree to 1.3e-6. On a mesh through Γ they part by more, 1.6e-3 of
+  the dielectric tensor of distorted silicon on 4 × 4 × 4: at k + G = 0, `ph.x` takes
+  the derivative of the radial part of each projector as zero, where for l = 1 it is its
+  slope there, nearly all of the commutator on that plane wave. MDAPY's derivative of the
+  Hamiltonian by the wave vector agrees with central differences of the Hamiltonian at
+  nearby wave vectors, at Γ and elsewhere, to 1e-5 of the largest element (the radial
+  tables of the projectors are cubic between their points, whose slopes step there).
+  With collinear spins, triplet CH2 in a box at two opposite wave vectors: with LDA,
+  ε∞ to 5e-8 and the charges to 1e-5; with PBE, 1e-5 and 1e-4, as `ph.x` leaves out the
+  gradient terms of its kernel where the density is below 1e-6, around the molecule.
+  At a single wave vector without its opposite `ph.x` keeps the imaginary part of its
+  change of the density, which time reversal would take away, and parts by 2e-3. Water
+  without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
+  the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
+  density there is negative, and the charge of oxygen parts by 3e-4.
+- **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
+  converged far (`tr2_ph = 1e-17`), on the same wave vectors of the electrons through Γ.
+  The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the
+  core charge of PseudoDojo) at Γ and at wave vectors on the mesh and off it, to 2e-7 of
+  0.15 with LDA and to 8e-7 with PBE (1.4e-6 at one wave vector), the PBE ones parting
+  on the blocks of each atom with itself, alike at every wave vector; two atoms of
+  aluminium off their sites with each smearing (Gaussian, Methfessel-Paxton,
+  Marzari-Vanderbilt, Fermi-Dirac), at Γ with the shift of the Fermi level and off it,
+  to 3e-7 of 0.05; 3C-SiC off its sites at a general wave vector to 7e-7 of 0.32.
+  Against MDAPY's own forces, which are those of `pw.x` to 4e-9 hartree/bohr: at Γ the
+  matrix of SiC is their derivative by central differences to 4e-7, the error of the
+  differences; a wave of half a reciprocal lattice vector frozen in a supercell of
+  silicon gives a column of the matrix there, and MDAPY's agrees with it to 5e-8 of
+  0.14 with PBE, that of `ph.x` to 1.3e-6, on the block of the atom with itself (2e-7
+  and 4e-7 with LDA): the PBE difference between the programs is on the side of `ph.x`.
+  At half a reciprocal lattice vector **q** and −**q** are one wave vector and the matrix
+  is real. Both programs keep the changes of the density and of the potentials on the
+  plane waves **G** of the density, which **q** + **G** and −**q** + **G** do not fill
+  alike, so that at a cutoff below what an element needs MDAPY's matrix keeps an
+  imaginary part there: 2e-9 for silicon at 12 hartree, 1.5e-5 for SiC at 14 hartree with PBE
+  (6e-6 at 15, 2e-6 at 35; 3e-7 with LDA). `ph.x` takes it away by time reversal, as
+  `phonons` does when it completes the mesh, and the real parts agree to 9e-7. For the
+  same reason a frozen wave, whose supercell keeps the plane waves **q** + **G**, parts
+  from both programs where the cutoff lacks: for SiC at 15 hartree, far below what its
+  carbon needs, by 2e-5 of 0.09 on the block of carbon with itself and by 7e-8
+  elsewhere. Through `phonons`: the force constants of 2 × 2 × 2 cells of silicon are
+  those of atoms displaced in that supercell, with the same wave vectors of the
+  electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
+  frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
+  1e-4 THz.
+- **Phonons by perturbation theory with symmetry.** The dynamical matrix of a wave
+  vector from the wave vectors of the electrons and the atoms that its operations do
+  not relate, against that of the whole mesh with every atom displaced, made symmetric
+  afterwards, both converged to 1e-11 hartree in the potential, in hartree/bohr². Inside
+  the Brillouin zone they are the same calculation: 2e-12 to 2e-11 at Γ, on lines of
+  symmetry and at general wave vectors of silicon, of aluminium with a smearing, of
+  3C-SiC, of two layers of aluminium whose Fermi level moves with a displacement, and
+  of wurtzite SiC stretched until four operations are left, two of them with half a
+  cell along c. On the zone boundary an operation takes **q** to **q** + **G**, and the
+  plane waves **G** of the density, on which both programs keep the changes of the
+  density and of the potentials, are not those of its image: the matrix of the whole
+  mesh is itself not symmetric before it is made so, and the two symmetric matrices
+  part by a share of what it lacks. For silicon at 8 hartree 4e-9 at L and 4e-8 at X;
+  for aluminium 5e-8 and 2e-7; for SiC at 12 hartree, far below what its carbon needs,
+  5e-7 at L and 6e-6 at X, where the whole mesh is 1.5e-5 and 7e-5 from symmetric
+  (at X 8e-9 at 20 hartree, 6e-10 at 30 and 4e-11 at 40; for silicon 2e-11 at 16; for
+  aluminium 4e-10 at 16 and 6e-11 at 24). The largest is half of what the whole mesh lacks: at (1/3, 0, 1/2) of the
+  stretched wurtzite one operation is left, which takes each atom to the other of its
+  kind, so that one atom of each kind is displaced and the rows of the other follow by
+  that operation, where the whole mesh averages the two: 3e-4 of 0.26 at 12 hartree.
+  Through `phonons`, the force constants of 2 × 2 × 2 cells with and without the
+  operations inside each wave vector part by 1e-6 eV/Å² of 14 for silicon, 5e-6 of 5.4
+  for aluminium and 2e-4 of 26 for SiC at 12 hartree. Against `ph.x` with its symmetry
+  on, which solves its irreducible representations on its irreducible wave vectors
+  (`tr2_ph = 1e-17`), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
+  1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ to 1e-6 of 0.37, the differences of
+  the crystals off their sites above.
+- **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
+  perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
+  primitive cell: each degenerate set weighs a whole number of states to 1e-6, those
+  states are the bands of the primitive cell to 0.05 eV (the two fields on meshes of
+  their own), and at the four wave vectors of the primitive cell that fold onto Γ of
+  the cubic cell the weights of each state add up to 1 to 1e-6.
+
+**The error of the mesh** (experimental) is compared instead with the exact band free
+energies of the same potential, every band of both meshes solved: aluminium of one atom at
+544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
+−9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,
+displaced and strained, on 14 × 14 × 14 against 28 × 28 × 28, within 0.008 to 0.010
+meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
+
+!!! quote "Please cite"
+    The DFT as on [its page](dft.md); the paths
+    ([Setyawan and Curtarolo (2010)](../reference/references.md#setyawan2010),
+    [Hinuma et al. (2017)](../reference/references.md#hinuma2017) for
+    `"auto"` and fcc), the tetrahedron method
+    ([Lehmann and Taut (1972)](../reference/references.md#lehmann1972),
+    [Blöchl et al. (1994)](../reference/references.md#blochl1994)), for
+    unfolded bands [Popescu and Zunger (2012)](../reference/references.md#popescu2012),
+    for the dielectric response
+    [Baroni et al. (2001)](../reference/references.md#baroni2001) and
+    [Gonze and Lee (1997)](../reference/references.md#gonze1997), and for the error
+    of the mesh [Shirley (1996)](../reference/references.md#shirley1996).
+
 ## All-electron equations of state
 
 Bosoni et al. computed the equations of state of every element from hydrogen to curium
@@ -129,7 +487,7 @@ paper ran:
 - a Γ-centered mesh of k-points no more than 0.06 1/Å apart (2π included) along each
   reciprocal vector at the smallest volume, the same mesh at every volume: from
   17 × 17 × 17 to 61 × 61 × 61, 400 to 4000 irreducible k-points with the
-  [symmetry](dft.md#what-it-computes) of the crystal;
+  [symmetry](functionals.md#what-it-computes) of the crystal;
 - the Birch–Murnaghan equation of state fitted as the Delta project fits it, the
   energy a cubic polynomial in V^(−2/3), for the volume V0, the bulk modulus B0 and its
   derivative B1.

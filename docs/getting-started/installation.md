@@ -56,33 +56,37 @@ without a GPU, pictures are traced on the processor.
 
 ### Potentials, dynamics and DFT on an NVIDIA GPU
 
-[Potentials and molecular dynamics on the GPU](../simulation/gpu.md)
-need the GPU part of MDAPY, the package `mdapy-cuda12` on Windows x86-64 and Linux x86-64 and ARM, for
-NVIDIA GPUs from the V100 on with a driver supporting CUDA 12:
+[Potentials and molecular dynamics on the GPU](../simulation/gpu.md) and the
+[plane-wave DFT](../dft/dft.md) need the GPU part of MDAPY. On an NVIDIA GPU it is the
+package `mdapy-cuda12`, which pip installs with MDAPY at its version:
 
 ```bash
 pip install "mdapy[cuda12]"
+python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names it and the GPU
 ```
 
-The package also holds MDAPY's [plane-wave DFT](../dft/dft.md), which
-runs on MDAPY's own kernels and needs nothing more; NVIDIA's cuBLAS, cuFFT and cuSOLVER
-only for `DFT(kernels="vendor")`, see
-[NVIDIA's libraries for the DFT](#nvidias-libraries-for-the-dft).
+It is built with CUDA 12 for Windows on x86-64 and Linux on x86-64 and ARM (aarch64, as
+the GH200). It runs on NVIDIA GPUs from the V100 on (compute capability 7.0: V100, T4,
+A100, the RTX 20, 30, 40 and 50 series, L40, H100, GH200, B200) with a driver that
+supports CUDA 12. The CUDA runtime is linked into it, so the machine needs no CUDA
+toolkit. The DFT computes with MDAPY's own kernels; NVIDIA's libraries are needed only
+to compare with them, see [below](#nvidias-libraries-for-the-dft).
 
-Elsewhere MDAPY is built from its source with the CUDA toolkit, which puts the GPU
-part in MDAPY itself:
+Where there is no such package, such as on Jetson boards, MDAPY is built from its
+source with the CUDA toolkit (tested with CUDA 12.6, 12.9 and 13.5), which puts the GPU
+part in MDAPY itself, as the module `mdapy._cuda`:
 
 ```bash
 pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 ```
 
-The build compiles for the GPU of the machine, or for those of
-`-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"`, and links the CUDA runtime
-into MDAPY, so that running it needs only the driver of the GPU. See
-[Installing the GPU part](../simulation/gpu.md#installing-the-gpu-part).
-
-For an AMD GPU, MDAPY is built with ROCm 6 instead,
-`-Ccmake.define.MDAPY_HIP=ON`: see [AMD GPUs](../simulation/gpu.md#amd-gpus).
+It is compiled for the GPU of the machine; `-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"`
+compiles it for others, such as those of a cluster. A GPU part built into MDAPY is
+used before an installed `mdapy-cuda12`. `-Ccmake.define.MDAPY_DFT=ON` builds the DFT
+into MDAPY too, as `mdapy._dft`, with the headers of cuBLAS, cuFFT and cuSOLVER of the
+toolkit; `kernels="vendor"` then loads those libraries from NVIDIA's packages
+(`pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`) or from the
+system, at its first use.
 
 ### NVIDIA's libraries for the DFT
 
@@ -111,10 +115,33 @@ pip puts them, else as the system finds them (`LD_LIBRARY_PATH`, the folders of 
 system). Without them, `DFT(kernels="vendor")` raises an error that names the command
 above.
 
-On an AMD GPU the DFT of `mdapy-rocm6` runs on MDAPY's kernels with the HIP runtime of the
-ROCm installed on the machine, as its potentials do; `kernels="vendor"` loads hipBLAS,
-hipFFT and hipSOLVER of that ROCm in the same way, when first asked for. Nothing comes
-from pip.
+### Potentials, dynamics and DFT on an AMD GPU
+
+On an AMD GPU the same kernels run through HIP of [ROCm](https://rocm.docs.amd.com) 6.
+The GPU part is built from MDAPY's source on the machine, in a clone of its repository,
+as the package `mdapy-rocm6`, for the GPUs that `CMAKE_HIP_ARCHITECTURES` names (here
+the Instinct MI200 series):
+
+```bash
+git clone https://github.com/mushroomfire/mdapy.git
+pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
+```
+
+It holds the potentials, the molecular dynamics and the plane-wave DFT. The build needs
+CMake 3.21 or newer, the clang of ROCm (`HIPCXX`), hipCUB, rocPRIM and rocThrust, and
+the headers of hipBLAS, hipFFT and hipSOLVER; the run needs the HIP runtime, as
+`module load rocm` gives them on a cluster. The DFT runs on MDAPY's kernels; with
+`kernels="vendor"` it loads hipBLAS, hipFFT and hipSOLVER of that ROCm when first asked
+for, from `LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`. The device keeps its
+name: `device="cuda"` is the GPU, whoever made it. It is tested on the Instinct MI250X
+with ROCm 6.3.4.
+
+Instead of a package of its own, the GPU part can be built into MDAPY itself,
+`-Ccmake.define.MDAPY_HIP=ON`, with `-Ccmake.define.MDAPY_DFT=ON` for the DFT:
+
+```bash
+pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_HIP=ON -Ccmake.define.MDAPY_DFT=ON -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
+```
 
 ## Exchange with other programs
 

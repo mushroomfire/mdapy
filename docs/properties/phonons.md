@@ -77,7 +77,7 @@ larger supercell may change the frequencies a little.
 With the calculator [`DFT`](../dft/dft.md) the same force constants come without
 a supercell, from the response of the electrons to displacements of each wave vector
 that the supercell repeats:
-[`ElectronicStructure.phonons`](../dft/electronic-structure.md#results) (experimental).
+[`ElectronicStructure.phonons`](../dft/dfpt.md) (experimental).
 
 `primitive_cell(system, *, tolerance=1e-4)` gives the smallest cell of a
 crystal: the atoms of one primitive cell, in a box of short lattice vectors

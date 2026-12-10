@@ -403,11 +403,30 @@ nav:
           - Rates from transition state theory: simulation/transition-rates.md
   - DFT:
       - dft/index.md
+      - A first calculation: dft/first.md
       - The calculator:
           - Plane-wave DFT: dft/dft.md
+          - Pseudopotentials and functionals: dft/functionals.md
+          - Cutoffs, k-points and their errors: dft/convergence.md
+          - When the field does not converge: dft/scf.md
+          - Logs, labels and restarts: dft/logs.md
+          - GPUs, memory and precision: dft/gpus.md
+      - Magnetism:
+          - Magnetic states and first moments: dft/magnetism.md
+          - Constrained moments: dft/constraints.md
+          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
+          - Magnetic anisotropy: dft/magnetic-anisotropy.md
+      - Surfaces and charges:
+          - Slabs, dipoles and work functions: dft/slabs.md
+          - Charges and moments of the atoms: dft/charges.md
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md
-          - Magnetic anisotropy: dft/magnetic-anisotropy.md
+          - Bands and densities of states: dft/bands.md
+          - Projected densities of states: dft/projections.md
+          - Unfolded bands: dft/unfolding.md
+          - Densities and potentials on the grid: dft/fields.md
+          - Dielectric response: dft/dielectric.md
+          - Phonons by perturbation theory: dft/dfpt.md
       - How it was checked:
           - Verification: dft/verification.md
   - Properties:

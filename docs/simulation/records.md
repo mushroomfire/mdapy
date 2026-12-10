@@ -79,7 +79,7 @@ Lines that are not rows of numbers start with `#`, so that
 `numpy.loadtxt("md.log")` reads the rows of every run as one table. Under
 MPI the main process alone writes. Every run and `iterate` of the
 `MolecularDynamics` writes to the same log, which `close` closes. A calculator
-with a log of its own, as the [DFT](../dft/dft.md#in-molecular-dynamics), writes
+with a log of its own, as the [DFT](../dft/logs.md#in-molecular-dynamics), writes
 it to another file: the same file for both raises `InvalidParameter`, their rows being
 different.
 

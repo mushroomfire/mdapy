@@ -114,7 +114,7 @@ In a metal, the electrons excited across the Fermi level add to the free energy,
 entropy and the heat capacity, and through the change of their free energy with the
 volume to the expansion; most in transition metals, whose d bands put many states at the
 Fermi level. With `electrons=True` and the calculator `DFT`, each relaxed cell also gives
-the [thermal properties of its electrons](../dft/electronic-structure.md#results), at the
+the [thermal properties of its electrons](../dft/bands.md#electrons-at-a-temperature), at the
 density of states of its self-consistent field:
 
 <!-- skip-test -->

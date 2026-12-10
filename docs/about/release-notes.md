@@ -237,13 +237,13 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   of the two surfaces of a slab, and `VolumetricField.planar_average()`: the profile
   of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
   and pp.x with `tefield` and `dipfield`. See
-  [slabs and the dipole correction](../dft/dft.md#slabs-and-the-dipole-correction).
+  [slabs and the dipole correction](../dft/slabs.md#slabs-and-the-dipole-correction).
 - `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each
   computation from two more fields at lower cutoffs (`True`), or given in eV per atom
   from an earlier `last["basis_derivative"]`. See
-  [the Pulay stress](../dft/dft.md#the-pulay-stress).
+  [the Pulay stress](../dft/convergence.md#the-pulay-stress).
 - `DFT(restart="second_order")`: the density of each step of molecular dynamics is
   extrapolated from the last three steps (Arias, Payne and Joannopoulos), not only
   moved with the free atoms, which takes fewer iterations; `restart=True` is as before.
@@ -252,13 +252,13 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line
   of JSON; nothing more is copied from the GPU, and nothing is reported without a log. A
   run's log and that of its calculator cannot share a file. See
-  [the log](../dft/dft.md#the-log-and-the-parameters-of-each-computation).
+  [the log](../dft/logs.md#the-log-and-the-parameters-of-each-computation).
 - `DFT.save(path)` and `DFT(start=path)`: the ground state of a computation in a file of
   NumPy's `.npz`, its structure, energy, forces, density, occupations of PAW or DFT+U,
   k-points and bands with the parameters of the computation, and a computation started
   from its density, which checks that the structure, the pseudopotentials and the grid
   are those of the file. See
-  [the ground state in a file](../dft/dft.md#the-ground-state-in-a-file).
+  [the ground state in a file](../dft/logs.md#the-ground-state-in-a-file).
 - `DFT.last["parameters"]`: every parameter a computation took, its defaults and
   `"auto"` resolved, the pseudopotentials by SHA-256, and the settings of the
   self-consistent field that `DFT` does not take; `DFT(**parameters["arguments"])` gives
@@ -270,7 +270,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   memory (105 GiB of a GH200 during an Al108 that needs 11.4 GiB, after sixteen Fe16 at
   once). A run now keeps no more than its steps used. `DFT.last["gpu_memory"]` holds
   the memory in use by the DFT, reserved by its pool and in use on the GPU, in MiB; see
-  [Memory of the GPU](../dft/dft.md#memory-of-the-gpu).
+  [Memory of the GPU](../dft/gpus.md#memory-of-the-gpu).
 - The DFT raises the error of a configuration whose bands fail on the host threads of
   its k-points, as on one thread; after the first bands of the atoms it waited for ever.
 - DFT+U takes ultrasoft and PAW pseudopotentials, on the projectors S φ of Quantum
@@ -329,7 +329,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   its end warns and sets `last["moments_lost"]`; the log has a column `absolute`, the
   absolute magnetization of each step; with spin a result keeps `magnetization` and
   `absolute_magnetization` in its `info`, with each label. See
-  [The first moments and the magnetic state](../dft/dft.md#the-first-moments-and-the-magnetic-state).
+  [The first moments and the magnetic state](../dft/magnetism.md#the-first-moments-and-the-magnetic-state).
 - `DFT.last["magnetic_moments"]`: with spin, the magnetic moment of each atom in Bohr
   magnetons, the magnetization density integrated within a sphere around it, of radius
   `moment_radius` (by default half the shortest distance between two atoms, periodic
@@ -476,7 +476,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   and `hirshfeld_moment` of a result and of the frames it is attached to, so that labels
   carry them for models of charges and moments. They add up to zero in a neutral cell and
   to the magnetization. See
-  [charges and moments of the atoms](../dft/dft.md#charges-and-moments-of-the-atoms).
+  [charges and moments of the atoms](../dft/charges.md#charges-and-moments-of-the-atoms).
 - `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
   or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
   primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
@@ -552,7 +552,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   its memory is spread over them. The GPUs of a group on one machine pass their data to
   each other directly; otherwise through the processors. Groups of 2, 3 and 4 give the
   energy, forces, stress and eigenvalues of one process to 1e-10 hartree, with PAW and
-  with spin. See [Many GPUs](../dft/dft.md#many-gpus).
+  with spin. See [Many GPUs](../dft/gpus.md#many-gpus).
 - DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
   of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
   with `comm` shares the wave vectors of its band structures, densities of states,
@@ -835,7 +835,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   molecular dynamics, written for CUDA, compile as they are with HIP of ROCm 6
   (`-Ccmake.define.MDAPY_HIP=ON`, the module `mdapy._hip`), and `device="cuda"` uses
   whichever GPU part is there. On the Instinct MI250X they give the results of the
-  processor as on NVIDIA GPUs. See [AMD GPUs](../simulation/gpu.md#amd-gpus).
+  processor as on NVIDIA GPUs. See [AMD GPUs](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu).
 - `pip install "mdapy[full]"` installs matplotlib, spglib and seekpath, the optional
   packages MDAPY's own features use, so that every feature works; the extras `plot` and
   `symmetry` still work.

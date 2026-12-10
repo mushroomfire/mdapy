@@ -26,8 +26,8 @@ hundred atoms run on one GPU; one cell can also share several.
 computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
 response, such as GW or time-dependent DFT, are not computed.
 
-**Start here:** [Plane-wave DFT](dft.md) runs a first calculation and lists every
-parameter; [Electronic structure](electronic-structure.md) draws the bands of silicon.
+**Start here:** [A first calculation](first.md) goes from installing to the bands of
+silicon; [Plane-wave DFT](dft.md) lists every parameter.
 
 ## A self-consistent field
 
@@ -52,7 +52,7 @@ flowchart TB
     R --> L["<b>result</b> · <b>last</b> · log · save"]
 ```
 
-[When the self-consistent field does not converge](dft.md#when-the-self-consistent-field-does-not-converge)
+[When the self-consistent field does not converge](scf.md)
 says which of these parameters to change first.
 
 ## What follows from a ground state
@@ -76,27 +76,28 @@ flowchart LR
 | To | Use | Page |
 |---|---|---|
 | **The calculator** | | |
-| compute the energy, forces and virial of a cell | `DFT(encut, ...).compute` | [Plane-wave DFT](dft.md) |
-| label a training set, relax a cell, run molecular dynamics | `DFT` as any calculator | [Plane-wave DFT](dft.md) |
-| choose a functional: LDA, PBE, PBEsol, r2SCAN, HSE06; add DFT+U | `functional`, `hubbard` | [r2SCAN](dft.md#the-r2scan-meta-gga), [HSE06](dft.md#the-hse06-hybrid) |
-| share one cell, or many cells, among several GPUs | `comm`, `mpirun` | [Many GPUs](dft.md#many-gpus) |
-| write the steps and the parameters of each computation, start again from a ground state | `log`, `save`, `start` | [The log](dft.md#the-log-and-the-parameters-of-each-computation) |
+| compute the energy, forces and virial of a cell; label a training set, relax a cell, run molecular dynamics | `DFT(encut, ...).compute` | [Plane-wave DFT](dft.md) |
+| choose the pseudopotentials and a functional: LDA, PBE, PBEsol, r2SCAN, HSE06; add DFT+U | `pseudopotentials`, `functional`, `hubbard` | [Pseudopotentials and functionals](functionals.md) |
+| converge the cutoff and the mesh, correct the Pulay stress, estimate the error of the mesh | `encut`, `kspacing`, `basis_correction`, `mesh_error` | [Cutoffs, k-points and their errors](convergence.md) |
+| get a field to converge | `preconditioner`, `mixing` | [When the field does not converge](scf.md) |
+| write the steps and the parameters of each computation, start again from a ground state | `log`, `save`, `start` | [Logs, labels and restarts](logs.md) |
+| share one cell, or many cells, among several GPUs; fit a cell in memory | `comm`, `precision` | [GPUs, memory and precision](gpus.md) |
 | **Magnetism** | | |
-| start a magnet in a chosen state: ferro-, ferri-, antiferromagnetic | `magmoms` | [First moments](dft.md#the-first-moments-and-the-magnetic-state) |
-| hold the moment of each atom at a value | `constrain_moments` | [Constraints](dft.md#moments-held-by-a-constraint) |
-| noncollinear moments and spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear](dft.md#noncollinear-magnetism), [spin-orbit](dft.md#spin-orbit-coupling) |
+| start a magnet in a chosen state: ferro-, ferri-, antiferromagnetic | `magmoms` | [Magnetic states](magnetism.md) |
+| hold the moment of each atom at a value | `constrain_moments` | [Constrained moments](constraints.md) |
+| noncollinear moments and spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear magnetism](noncollinear.md) |
 | the energy of the direction of the magnetization | `magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 | **Surfaces and charges** | | |
-| correct the field across the vacuum of a slab | `dipole_correction` | [Slabs](dft.md#slabs-and-the-dipole-correction) |
-| the work function of a surface | `work_function` | [Work functions](electronic-structure.md#results) |
-| the charges and moments of the atoms: Hirshfeld, Bader, orbital populations | `hirshfeld`, `bader`, `populations` | [Charges](dft.md#charges-and-moments-of-the-atoms) |
+| correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |
+| the charges and moments of the atoms by Hirshfeld and Bader | `hirshfeld`, `bader` | [Charges and moments](charges.md) |
 | **Electronic structure** | | |
-| band structures and densities of states | `band_structure`, `dos` | [Electronic structure](electronic-structure.md) |
-| densities projected on the orbitals of the atoms | `projected_dos` | [Electronic structure](electronic-structure.md#results) |
-| the bands of a supercell unfolded onto a primitive cell | `unfold` | [Electronic structure](electronic-structure.md#results) |
-| the density, the magnetization, the potential and the ELF on the grid | `density`, `magnetization`, `elf` | [Electronic structure](electronic-structure.md#results) |
-| the dielectric tensor and Born effective charges of an insulator | `dielectric` | [Electronic structure](electronic-structure.md#results) |
-| phonons by density-functional perturbation theory | `phonons` | [Electronic structure](electronic-structure.md#results) |
+| the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |
+| band structures, densities of states, electrons at a temperature | `band_structure`, `dos`, `thermal` | [Bands and densities of states](bands.md) |
+| densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
+| the bands of a supercell unfolded onto a primitive cell | `unfold` | [Unfolded bands](unfolding.md) |
+| the density, the magnetization, the potential and the ELF on the grid | `density`, `magnetization`, `elf` | [Densities and potentials](fields.md) |
+| the dielectric tensor and Born effective charges of an insulator | `dielectric` | [Dielectric response](dielectric.md) |
+| phonons by density-functional perturbation theory | `phonons` | [Phonons by perturbation theory](dfpt.md) |
 | **Checks** | | |
 | the comparison with Quantum ESPRESSO and all-electron codes | | [How it was checked](verification.md) |
 | its speed | | [Performance](../performance/dft.md) |

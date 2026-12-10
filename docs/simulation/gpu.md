@@ -2,10 +2,10 @@
 
 # On the GPU
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm, with the GPU part of MDAPY: see [Installing the GPU part](#installing-the-gpu-part)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm, with the GPU part of MDAPY: see [Installation](../getting-started/installation.md#on-a-gpu)</p>
 
 The potentials of MDAPY compute on an NVIDIA GPU with CUDA, or on an
-[AMD GPU](#amd-gpus) with ROCm, and
+[AMD GPU](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu) with ROCm, and
 [molecular dynamics](running.md) with them runs there whole, for systems of
 hundreds of thousands to millions of atoms: `device="cuda"` puts a potential on the
 GPU, and `MolecularDynamics` runs on the GPU with a potential that is there.
@@ -67,68 +67,10 @@ lets it drift by less than 0.1 µeV per atom per ps.*
 
 ## Installing the GPU part
 
-The GPU part of MDAPY is a package of its own, `mdapy-cuda12`, built with CUDA 12 for
-Windows on x86-64 and Linux on x86-64 and ARM (aarch64, as the GH200), which pip installs with MDAPY at its
-version:
-
-```bash
-pip install "mdapy[cuda12]"
-```
-
-It runs on NVIDIA GPUs from the V100 on (compute capability 7.0: V100, T4, A100, the
-RTX 20, 30, 40 and 50 series, L40, H100, GH200, B200) with an NVIDIA driver
-supporting CUDA 12, whatever CUDA toolkit the machine has, if any: the CUDA runtime is linked
-into it, and newer drivers run it too.
-The package also holds the [plane-wave DFT](../dft/dft.md), which computes with
-MDAPY's own kernels. Only `DFT(kernels="vendor")` takes NVIDIA's cuBLAS, cuFFT and
-cuSOLVER, which the extra `cuda12-vendor` installs with the GPU part from NVIDIA's packages,
-`pip install "mdapy[cuda12-vendor]"` (see
-[NVIDIA's libraries for the DFT](../getting-started/installation.md#nvidias-libraries-for-the-dft)).
-`mdapy.show_versions()` names the GPU part and the GPU it found, in its row
-`GPU part`. Where there is no such package, such as on Jetson boards,
-MDAPY is built from its source with the CUDA toolkit (tested with CUDA 12.6, 12.9
-and 13.5), which puts the GPU part in MDAPY itself, as the module `mdapy._cuda`:
-
-```bash
-pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
-```
-
-It is compiled for the GPU of the machine; `-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"`
-compiles it for others, such as those of a cluster. A GPU part built into MDAPY is
-used before an installed `mdapy-cuda12`. `-Ccmake.define.MDAPY_DFT=ON` builds
-the DFT into MDAPY too, as `mdapy._dft`, with the headers of cuBLAS, cuFFT and cuSOLVER
-of the toolkit for the build; `kernels="vendor"` loads those of NVIDIA's packages,
-`pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`, or of the
-system, at its first use.
-
-### AMD GPUs
-
-On an AMD GPU the same kernels run through HIP of [ROCm](https://rocm.docs.amd.com):
-MDAPY is built from its source with ROCm 6, which puts the GPU part in MDAPY itself, as
-the module `mdapy._hip`, compiled for the GPUs `CMAKE_HIP_ARCHITECTURES` names, here
-the Instinct MI200 series:
-
-```bash
-pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_HIP=ON -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
-```
-
-The build needs CMake 3.21 or newer, the clang of ROCm (`HIPCXX`) and its hipCUB,
-rocPRIM and rocThrust, and the run its HIP runtime, as `module load rocm` gives them
-on a cluster. The device keeps its name: `device="cuda"` is the GPU, whoever made it,
-and everything on this page holds for both. It is tested on the Instinct MI250X with
-ROCm 6.3.4, against the processor as on NVIDIA GPUs.
-
-The same GPU part with the [plane-wave DFT](../dft/dft.md) is the package
-`mdapy-rocm6`, built in a clone of MDAPY from its folder `rocm6`:
-
-```bash
-pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
-```
-
-Its DFT is built with the headers of hipBLAS, hipFFT and hipSOLVER of the machine's
-ROCm and runs with the HIP runtime alone; `kernels="vendor"` loads those libraries of
-ROCm when first asked for. `-Ccmake.define.MDAPY_DFT=ON` beside `MDAPY_HIP=ON` above
-builds the DFT into MDAPY itself instead.
+The GPU part is a package of its own on NVIDIA GPUs, `pip install "mdapy[cuda12]"`, and is
+built from source on AMD GPUs: see
+[Installation](../getting-started/installation.md#on-a-gpu).
+`mdapy.show_versions()` names the GPU part and the GPU it found, in its row `GPU part`.
 
 ## Potentials
 

@@ -1,5 +1,5 @@
 site_name: MDAPY
-site_description: Molecular Dynamics Analysis in Python
+site_description: An all-in-one Python toolkit for atomistic simulation
 site_url: https://mushroomfire.github.io/mdapy/
 repo_url: https://github.com/mushroomfire/mdapy
 repo_name: mushroomfire/mdapy
@@ -600,5 +600,6 @@ nav:
       - Release notes: about/release-notes.md
       - Compatibility: about/compatibility.md
       - Papers citing MDAPY: about/citations.md
+      - History: about/history.md
       - Reporting a problem: about/reporting.md
       - Contributing: about/contributing.md

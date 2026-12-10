@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>Build, simulate, analyze and visualize atomistic systems in one Python package.</b>
+  <b>An all-in-one Python toolkit for atomistic simulation.</b>
 </p>
 
 <p align="center">
@@ -26,70 +26,41 @@
   <a href="https://mushroomfire.github.io/mdapy/getting-started/learn/table/">Lessons</a> ·
   <a href="#-examples">Examples</a> ·
   <a href="#-install">Install</a> ·
-  <a href="#-tests">Tests</a> ·
   <a href="#-citing-mdapy">Cite</a>
 </p>
 
-> **MDAPY 2.0 is a complete rewrite and is not compatible with MDAPY 1.x.** It brings many
-> more features, and we recommend upgrading:
+MDAPY builds atomistic structures, computes their energies and forces with classical
+potentials, machine-learned potentials or its own plane-wave DFT, runs molecular dynamics
+on processors and GPUs, computes the properties of materials, and analyzes and draws the
+results, in one Python package whose only requirements are NumPy and polars. One `System`
+goes through all of it, and every source of energies and forces is a calculator that every
+simulation and property takes.
+
+> **MDAPY 2.0 is a complete rewrite and is not compatible with MDAPY 1.x.**
 > [From MDAPY 1.x](https://mushroomfire.github.io/mdapy/getting-started/from-1x/) gives the
-> 2.0 way of each common call. The code of 1.x stays on the branch
+> 2.0 way of each common call; the code of 1.x stays on the branch
 > [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x).
 
-If you like MDAPY, please give it a ⭐ [star](https://github.com/mushroomfire/mdapy).
+## 🧰 What it does
 
-## 💡 Why MDAPY
-
-- **All in one.** One package and one `System`, from the first structure through the
-  simulation and the analysis to the last picture. MDAPY has its own
-  [molecular dynamics engine](https://mushroomfire.github.io/mdapy/simulation/), potentials and ray
-  tracer, on the processor and on NVIDIA GPUs, so that a study needs no other program.
-- **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only
-  requirements. Packages such as [matplotlib](https://matplotlib.org) or
-  [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and it carries no other
-  third-party code.
-- **Robust.** Tests cover more than 99 % of the code and compare each feature with analytic
-  results and with mature software. All of them run automatically on Linux, macOS and
-  Windows. Results are the same for any number of threads, and damaged files or impossible
-  inputs give a clear error, not a crash.
-- **Fast.** The heavy parts run in C++, on a parallel engine of MDAPY's own, and molecular
-  dynamics runs whole on an NVIDIA GPU. See the
-  [benchmarks](https://mushroomfire.github.io/mdapy/performance/comparison/).
-- **Interoperable.** It converts systems to and from [ASE](https://wiki.fysik.dtu.dk/ase/),
-  [OVITO](https://www.ovito.org), [pymatgen](https://pymatgen.org) and
-  [freud](https://freud.readthedocs.io), takes any ASE calculator or
-  [LAMMPS](https://www.lammps.org) interaction, runs its dynamics in LAMMPS when asked,
-  shares a process with [PyTorch](https://pytorch.org), and works as one step of
-  [high-throughput calculations](https://mushroomfire.github.io/mdapy/examples/high-throughput/).
-- **Predictable.** Names say what the code does: `minimize`, `elastic_constants`,
-  `CommonNeighborAnalysis`. A `System` never changes in place, every analysis has the form
-  `compute(system)` and returns NumPy arrays, and one unit system, Å, eV and ps, runs
-  through everything.
-- **Stable.** From 2.0.0 on, nothing is taken away: every function, parameter and result
-  stays until 3.0, a name that moves to another module warns two minor releases before
-  its old import goes, and a result changes only to fix a bug, named in the release
-  notes. See
-  [Compatibility](https://mushroomfire.github.io/mdapy/about/compatibility/).
-- **Documented.** Every feature has its own page, with an example, its parameters, its
-  results and its references, and [lessons](https://mushroomfire.github.io/mdapy/getting-started/learn/table/) lead
-  from the first structure on.
+| Part | What is in it |
+|---|---|
+| [**Structures**](https://mushroomfire.github.io/mdapy/structures/) | Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with [ASE](https://wiki.fysik.dtu.dk/ase/), [OVITO](https://www.ovito.org), [pymatgen](https://pymatgen.org) and [freud](https://freud.readthedocs.io) |
+| [**Simulation**](https://mushroomfire.github.io/mdapy/simulation/) | Potentials (EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, NEP, DFT-D3; [LAMMPS](https://www.lammps.org), [VASP](https://www.vasp.at) and ASE calculators); energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths |
+| [**DFT**](https://mushroomfire.github.io/mdapy/dft/) | Plane-wave density functional theory on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons |
+| [**Properties**](https://mushroomfire.github.io/mdapy/properties/) | Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, with any calculator |
+| [**Analysis**](https://mushroomfire.github.io/mdapy/analysis/overview/) | Close to 50 analyses of structure, local order, scattering, defects and dynamics; ray-traced pictures on the processor or the GPU, movies and plots |
+| [**MLIP**](https://mushroomfire.github.io/mdapy/mlip/) | Training sets of machine-learned potentials: structures made, labelled, checked and chosen, and the errors and uncertainty of a model |
 
 ## ⚛️ Molecular dynamics
 
-MDAPY runs molecular dynamics with its own engine, on the processor or entirely on an
-NVIDIA GPU; the same calls run in LAMMPS too. It is made for materials and
-machine-learned potentials: metals, alloys, semiconductors, glasses and liquids, with
-EAM, MEAM, ADP, Tersoff, Stillinger–Weber or NEP, or any model with an ASE calculator.
-Molecular force fields, with bonds and angles, are not its aim. Its features serve
-mechanical and thermal simulations:
-
-- **Ensembles**: NVE, NVT, NPT and NPH, with Nosé–Hoover chains or Langevin dynamics.
-- **Controls**: held, moved and pushed groups of atoms, heat baths, adaptive time steps
-  and switching between potentials.
-- **Mechanical loading**: tension, compression and shear, and indentation.
-- **Shock**: pistons, the Hugoniostat and the multiscale shock technique.
-- **Heat**: thermal conductivity by Green–Kubo, HNEMD and NEMD; free energies, melting
-  points and phase diagrams.
+MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
+or AMD GPU, or over many processes with MPI; the same calls run in LAMMPS too. It is made
+for materials and machine-learned potentials, and its features serve mechanical and
+thermal simulations: NVE, NVT, NPT and NPH ensembles, groups of atoms held, moved or
+pushed, deformation, indentation and shock, thermal conductivity by Green–Kubo, HNEMD and
+NEMD, free energies and melting points. Molecular force fields, with bonds and angles, are
+not its aim.
 
 ```python
 from mdapy.build import build_crystal
@@ -106,21 +77,26 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
 ```
 
-See [Molecular dynamics](https://mushroomfire.github.io/mdapy/simulation/) for what it can do and
-where each feature runs.
+## 🔬 Density functional theory
 
-## 🧰 What it does
+MDAPY's plane-wave DFT runs on a GPU and is a calculator like any other: it labels training
+sets, relaxes cells, runs molecular dynamics and computes phonons, and its self-consistent
+field gives the electronic structure. Its results are those of Quantum ESPRESSO on the same
+input, feature by feature (new in 2.3, under development).
 
-| Area | What is in it |
-|---|---|
-| [**Build**](https://mushroomfire.github.io/mdapy/structures/build/crystals/) | Crystals, polycrystals, alloys, defects and dislocations |
-| [**Simulate**](https://mushroomfire.github.io/mdapy/simulation/) | Its own molecular dynamics on the processor and NVIDIA GPUs: ensembles, controls, deformation, indentation and shock; energy minimization and minimum energy paths |
-| [**Potentials**](https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/) | Native EAM, MEAM, ADP, Tersoff, Stillinger–Weber, Lennard-Jones, Morse and NEP; interfaces to [LAMMPS](https://www.lammps.org) and [ASE](https://wiki.fysik.dtu.dk/ase/) |
-| [**Properties**](https://mushroomfire.github.io/mdapy/properties/elastic-constants/) | Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams |
-| [**Analyze**](https://mushroomfire.github.io/mdapy/analysis/overview/) | More than 40 analyses of structure, local order, defects and dynamics |
-| [**MLIP**](https://mushroomfire.github.io/mdapy/mlip/checks/) | Training sets from [VASP](https://www.vasp.at), descriptors, errors of a model, the frames worth computing |
-| [**Visualize**](https://mushroomfire.github.io/mdapy/analysis/visualization/rendering/) | Ray-traced pictures on the processor or the graphics card, movies and plots |
-| [**Exchange**](https://mushroomfire.github.io/mdapy/structures/io/) | Eight file formats, and systems shared with [ASE](https://wiki.fysik.dtu.dk/ase/), [OVITO](https://www.ovito.org), [pymatgen](https://pymatgen.org) and [freud](https://freud.readthedocs.io) |
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
+silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
+dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
+result = dft.compute(silicon, ("energy", "forces", "virial"))
+structure = electronic_structure(silicon, dft)
+bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
+dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
+```
 
 ## 🎨 Examples
 
@@ -172,6 +148,22 @@ Click a picture for its example, with the whole code.
 More in the [documentation](https://mushroomfire.github.io/mdapy/), from the
 [quick tour](https://mushroomfire.github.io/mdapy/getting-started/quick-tour/) on.
 
+## 💡 Why MDAPY
+
+- **All in one.** From the first structure through the simulation and the analysis to the
+  last picture, with one `System` and one calculator interface.
+- **Light.** NumPy and polars are its only requirements; it carries no third-party code.
+- **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
+  results and mature software, and run on Linux, macOS and Windows.
+- **Fast.** The heavy parts run in C++ on a parallel engine of its own, and molecular
+  dynamics and the DFT run whole on the GPU
+  ([benchmarks](https://mushroomfire.github.io/mdapy/performance/comparison/)).
+- **Interoperable.** Systems go to and from ASE, OVITO, pymatgen and freud; any ASE
+  calculator or LAMMPS interaction is a calculator.
+- **Predictable and stable.** Names say what the code does, a `System` never changes in
+  place, one unit system runs through everything, and nothing is taken away before 3.0
+  ([Compatibility](https://mushroomfire.github.io/mdapy/about/compatibility/)).
+
 ## 📦 Install
 
 ```bash
@@ -179,10 +171,9 @@ pip install mdapy
 pip install "mdapy[cuda12]"  # with the GPU part, on Linux or Windows x86-64 with an NVIDIA GPU
 ```
 
-MDAPY needs Python 3.11 or newer. Code written for 1.x keeps working with
-`pip install "mdapy<2"`, or moves to 2.0 [as this guide shows](https://mushroomfire.github.io/mdapy/getting-started/from-1x/). [Installation](https://mushroomfire.github.io/mdapy/getting-started/installation/)
-describes the other ways to install it, from a source archive or from git, what those need,
-and the optional packages.
+MDAPY needs Python 3.11 or newer. [Installation](https://mushroomfire.github.io/mdapy/getting-started/installation/)
+describes the other ways to install it, AMD GPUs, and the optional packages. Code written
+for 1.x keeps working with `pip install "mdapy<2"`.
 
 ## 🧪 Tests
 
@@ -205,42 +196,12 @@ If MDAPY contributes to a publication, please cite:
 > for molecular dynamics simulations*, Computer Physics Communications **290**, 108764
 > (2023). [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
 
-[Papers citing MDAPY](https://mushroomfire.github.io/mdapy/about/citations/) lists, by year,
-the papers that cite it.
+[Papers citing MDAPY](https://mushroomfire.github.io/mdapy/about/citations/) lists them by
+year, and [History](https://mushroomfire.github.io/mdapy/about/history/) tells how MDAPY
+was written three times.
 
 ## 📄 License
 
 Mozilla Public License 2.0, see [LICENSE](https://github.com/mushroomfire/mdapy/blob/master/LICENSE):
 MDAPY may be used in any software, open or closed, and changes to its own files are
 shared under the same license.
-
-## 📜 Code history
-
-MDAPY has been written three times.
-
-| Series | Years | How it was built | Code |
-|---|---|---|---|
-| 0.x | 2022–2025 | Python, with [Taichi](https://github.com/taichi-dev/taichi) for the kernels | Branch [`mdapy_old`](https://github.com/mushroomfire/mdapy/tree/mdapy_old), last release 0.11.5 |
-| 1.x | 2025–2026 | Rewritten with every kernel in C++, and with NumPy and polars as its only requirements | Branch [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x), last release 1.0.10, [documentation](https://mdapy.readthedocs.io) |
-| 2.x | 2026– | Rewritten again from scratch, for the reasons below | This branch |
-
-Taichi was no longer updated, which also limited the versions of Python that 0.x could run
-on. 1.x was rewritten to be easy to update and maintain, and it needs only NumPy and polars,
-no longer SciPy and Taichi.
-
-2.x goes further: it is easier to maintain, more stable and more consistent, lighter without
-external code, with many more features and a clearer organization. In particular:
-
-- **OpenMP.** The [OpenMP](https://www.openmp.org) runtime of 1.x could clash with those of
-  other packages. 2.x runs a thread pool of its own, so it shares a process with
-  [PyTorch](https://pytorch.org) and [LAMMPS](https://www.lammps.org).
-- **Third-party code.** 1.x carried ten third-party codes to build and keep working. 2.x
-  carries none.
-- **The API.** In 1.x an analysis was a method that changed the system. In 2.x a `System`
-  never changes and every analysis is a class with one form.
-- **Tests.** Tests cover more than 99 % of the code and compare each feature with analytic
-  results and with mature software, which makes 2.x more stable.
-- **Many small calculations.** The threads can be limited for each process, so thousands of
-  small calculations side by side do not fight for cores.
-- **Graphical interfaces.** Long computations report their progress, can be cancelled and
-  leave Python running, so a graphical interface is easy to build on 2.x.

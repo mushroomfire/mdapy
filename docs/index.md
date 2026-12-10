@@ -1,87 +1,120 @@
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-**MDAPY**, short for *Molecular Dynamics Analysis in Python*, builds, simulates,
-analyzes and visualizes atomistic systems in one Python package. It has its own
-molecular dynamics engine, potentials and ray tracer, on the processor and on NVIDIA
-GPUs: a study from the first structure to the last picture needs no other program.
+**MDAPY is an all-in-one Python toolkit for atomistic simulation.** It builds
+structures, computes their energies and forces with classical potentials,
+machine-learned potentials or its own plane-wave DFT, runs molecular dynamics on
+processors and GPUs, computes the properties of materials, and analyzes and draws the
+results. NumPy and polars are its only requirements.
 
 !!! note "MDAPY 2.0 is a complete rewrite"
-    It is not compatible with MDAPY 1.x. It brings many more features, and we recommend
-    upgrading: [From MDAPY 1.x](getting-started/from-1x.md) gives the 2.0 way of each
-    common call. The code of 1.x stays on the branch [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x).
+    It is not compatible with MDAPY 1.x. [From MDAPY 1.x](getting-started/from-1x.md)
+    gives the 2.0 way of each common call; the code of 1.x stays on the branch
+    [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x).
 
-If you like MDAPY, please give it a ⭐ [star](https://github.com/mushroomfire/mdapy).
+## The parts
 
-## 💡 Why MDAPY
+<div class="grid cards" markdown>
 
-- **All in one.** One package and one `System`, from the first structure through the
-  simulation and the analysis to the last picture. MDAPY has its own
-  [molecular dynamics engine](simulation/index.md), potentials and
-  ray tracer, on the processor and on NVIDIA GPUs, so that a study needs no other
-  program.
-- **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only
-  requirements. Packages such as [matplotlib](https://matplotlib.org) or
-  [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and it carries no other
-  third-party code.
-- **Robust.** Tests cover more than 99 % of the code and compare each feature with analytic
-  results and with mature software. All of them run automatically on Linux, macOS and
-  Windows. Results are the same for any number of threads, and damaged files or impossible
-  inputs give a clear error, not a crash.
-- **Fast.** The heavy parts run in C++, on a parallel engine of MDAPY's own, and molecular
-  dynamics runs whole on an NVIDIA GPU. See the [benchmarks](performance/comparison.md).
-- **Interoperable.** It converts systems to and from
-  [ASE](https://wiki.fysik.dtu.dk/ase/), [OVITO](https://www.ovito.org),
-  [pymatgen](https://pymatgen.org) and [freud](https://freud.readthedocs.io), reads and
-  writes the files of [LAMMPS](https://www.lammps.org), [VASP](https://www.vasp.at) and
-  [GPUMD](https://gpumd.org), takes any ASE calculator or LAMMPS interaction as a
-  calculator ([Interoperability](structures/interop/ase.md)), runs its dynamics
-  [in LAMMPS](simulation/in-lammps.md) when asked, shares a process
-  with [PyTorch](https://pytorch.org) ([Parallelism](structures/parallelism.md)), and works as
-  one step of [high-throughput calculations](examples/high-throughput.md).
-- **Predictable.** Names say what the code does: `minimize`, `elastic_constants`,
-  `CommonNeighborAnalysis`. A `System` never changes in place, every analysis has the form
-  `compute(system)` and returns NumPy arrays, each concept has one name
-  ([Glossary](reference/glossary.md)), and one unit system, Å, eV, ps, amu, K, and GPa for
-  stress, runs through everything ([Units and conventions](reference/units.md)).
-- **Stable.** From 2.0.0 on, nothing is taken away: every function, parameter and result
-  stays until 3.0, a name that moves to another module warns two minor releases before
-  its old import goes, and a result changes only to fix a bug, named in the release
-  notes ([Compatibility](about/compatibility.md)).
-- **Documented.** Every feature has its own page on how to use it and, for analyses, what
-  it computes and which papers it follows, and
-  [lessons](getting-started/learn/table.md) lead from the first structure on.
+-   **[Structures](structures/index.md)**
 
-## ⚛️ Molecular dynamics
+    ---
 
-MDAPY runs molecular dynamics with its own engine, on the processor or entirely on an
-NVIDIA [GPU](simulation/gpu.md); the same calls run
-[in LAMMPS](simulation/in-lammps.md) too. It is made for materials
-and machine-learned potentials: metals, alloys, semiconductors, glasses and liquids,
-with [EAM](simulation/potentials/eam.md), [MEAM](simulation/potentials/meam.md),
-[ADP](simulation/potentials/adp.md), [Tersoff](simulation/potentials/tersoff.md),
-[Stillinger–Weber](simulation/potentials/stillinger-weber.md) or
-[NEP](simulation/potentials/nep.md), or any model with an
-[ASE calculator](structures/interop/ase-calculators.md). Molecular force fields, with
-bonds and angles, are not its aim. Its features serve mechanical and thermal
-simulations:
+    The `System`, a table of atoms in a box. Crystals, alloys, defects, dislocations
+    and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and
+    freud.
 
-- **Ensembles**: NVE, NVT, NPT and NPH, with Nosé–Hoover chains or Langevin dynamics
-  ([Ensembles](simulation/ensembles.md)).
-- **Controls**: held, moved and pushed groups of atoms, heat baths, adaptive time steps
-  and switching between potentials
-  ([Groups and controls](simulation/controls.md)).
-- **Mechanical loading**: tension, compression and shear
-  ([Deformation](simulation/deformation.md)), and
-  [indentation](simulation/indentation.md).
-- **Shock**: pistons, the Hugoniostat and the multiscale shock technique
-  ([Choosing a method](simulation/shock.md)).
-- **Heat**: thermal conductivity by [Green–Kubo](properties/green-kubo.md),
-  [HNEMD](properties/hnemd.md) and [NEMD](properties/nemd.md);
-  [free energies](properties/free-energy.md),
-  [melting points](properties/melting-point.md) and
-  [phase diagrams](properties/phase-diagram.md).
-- **Barriers**: the barriers of diffusion and of transitions between two states, by
-  the nudged elastic band ([Minimum energy paths](simulation/neb.md)).
+-   **[Simulation](simulation/index.md)**
+
+    ---
+
+    Potentials, from EAM to NEP and any LAMMPS or ASE calculator; energy minimization;
+    its own molecular dynamics on the processor, on GPUs and over many processes; shock,
+    deformation, path integrals and minimum energy paths.
+
+-   **[DFT](dft/index.md)**
+
+    ---
+
+    Plane-wave density functional theory on NVIDIA and AMD GPUs, with magnetism and
+    spin–orbit coupling: labels, relaxations, bands, densities of states, charges and
+    magnetic anisotropy.
+
+-   **[Properties](properties/index.md)**
+
+    ---
+
+    Defect energies, elastic constants, phonons, thermal conductivity, free energies,
+    melting points and phase diagrams, each one call with any calculator.
+
+-   **[Analysis](analysis/overview.md)**
+
+    ---
+
+    Close to 50 analyses of structure, local order, scattering, defects and dynamics;
+    ray-traced pictures, movies and plots.
+
+-   **[MLIP](mlip/index.md)**
+
+    ---
+
+    Training sets of machine-learned potentials: structures made, labelled, checked and
+    chosen; the errors and the uncertainty of a model.
+
+</div>
+
+## How they fit together
+
+One `System` goes from part to part, and every source of energies and forces is a
+calculator that every simulation and property takes:
+
+```mermaid
+flowchart TB
+    S["<b>Structures</b><br/>build · read · convert"]
+    subgraph C ["calculators: energies and forces"]
+        direction LR
+        P["<b>Potentials</b><br/>EAM · Tersoff · NEP · LAMMPS"]
+        D["<b>DFT</b><br/>plane waves on GPUs"]
+    end
+    S -- System --> C
+    C --> Pr["<b>Properties</b><br/>elastic · phonons · heat · melting"]
+    C --> Sim["<b>Simulation</b><br/>minimization · MD · NEB"]
+    Sim -- frames --> A["<b>Analysis</b><br/>structures · defects · pictures"]
+    Sim -- frames --> M["<b>MLIP</b><br/>training sets"]
+    D -- labels --> M
+```
+
+A potential trained on those sets elsewhere comes back as a calculator, such as
+[NEP](simulation/potentials/nep.md).
+
+## Where to start
+
+- **New to MDAPY**: the [quick tour](getting-started/quick-tour.md), then the
+  [lessons](getting-started/learn/table.md), six short pages from a first crystal to your
+  own files.
+- **Analyzing structures and trajectories** from LAMMPS, VASP or elsewhere: lessons
+  [1](getting-started/learn/table.md), [2](getting-started/learn/analyses.md) and
+  [6](getting-started/learn/your-files.md), then [Analysis](analysis/overview.md).
+- **Running simulations**: lessons [4](getting-started/learn/energy.md) and
+  [5](getting-started/learn/trajectories.md), then [Simulation](simulation/index.md) and
+  [Properties](properties/index.md).
+- **DFT**, for training sets, relaxations or electronic structure:
+  [DFT](dft/index.md).
+- **Machine-learned potentials**: [MLIP](mlip/index.md) and the
+  [examples](examples/crconi.md).
+
+## Molecular dynamics
+
+MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
+or AMD [GPU](simulation/gpu.md), or [over many processes](simulation/processes.md); the
+same calls run [in LAMMPS](simulation/in-lammps.md) too. It is made for materials and
+machine-learned potentials, and its features serve mechanical and thermal simulations:
+[ensembles](simulation/ensembles.md), [groups and controls](simulation/controls.md),
+[deformation](simulation/deformation.md), [indentation](simulation/indentation.md),
+[shock](simulation/shock.md), thermal conductivity by
+[Green–Kubo](properties/green-kubo.md), [HNEMD](properties/hnemd.md) and
+[NEMD](properties/nemd.md), [free energies](properties/free-energy.md) and
+[melting points](properties/melting-point.md). Molecular force fields, with bonds and
+angles, are not its aim.
 
 ```python
 from mdapy.build import build_crystal
@@ -98,126 +131,69 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
 ```
 
-[Molecular dynamics](simulation/index.md) shows what it can do and
-where each feature runs.
+## Density functional theory
 
-## 🧰 What it does
+MDAPY's [plane-wave DFT](dft/index.md) runs on a GPU and is a calculator like any other:
+it labels training sets, relaxes cells, runs molecular dynamics and computes phonons, and
+its self-consistent field gives the [electronic structure](dft/electronic-structure.md).
+Its results are those of Quantum ESPRESSO on the same input, feature by feature
+([Verification](dft/verification.md)).
 
-The main line goes from a structure to a picture, and each step branches out into
-the features around it. One `System` goes along the whole way: each step takes it and
-gives back a `System` or NumPy arrays for the next. Each box opens its pages.
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
 
-<div class="mainline" markdown>
+silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
+dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
+result = dft.compute(silicon, ("energy", "forces", "virial"))
+structure = electronic_structure(silicon, dft)
+bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
+dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
+```
 
-<div class="ml-stage" markdown>
-<div class="ml-up" markdown>
+## Why MDAPY
 
-[<b>Crystals and alloys</b><span>lattices · random alloys · SQS</span>](structures/build/crystals.md){ .ml-chip }
+- **All in one.** From the first structure through the simulation and the analysis to the
+  last picture, with one `System` and one calculator interface.
+- **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only
+  requirements; packages such as [matplotlib](https://matplotlib.org) or
+  [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and it carries no third-party code.
+- **Robust.** Tests cover more than 99 % of the code and compare each feature with analytic
+  results and mature software, on Linux, macOS and Windows; results are the same for any
+  number of threads.
+- **Fast.** The heavy parts run in C++ on a [parallel engine](structures/parallelism.md)
+  of its own, and molecular dynamics and the DFT run whole on the GPU
+  ([benchmarks](performance/comparison.md)).
+- **Interoperable.** Systems go to and from [ASE](structures/interop/ase.md),
+  [OVITO](structures/interop/ovito.md), [pymatgen](structures/interop/pymatgen.md) and
+  [freud](structures/interop/freud.md); the files of LAMMPS, VASP and GPUMD are read and
+  written; any [ASE calculator](structures/interop/ase-calculators.md) or
+  [LAMMPS](simulation/potentials/lammps.md) interaction is a calculator.
+- **Predictable.** Names say what the code does, a `System` never changes in place, every
+  analysis has the form `compute(system)`, each concept has one name
+  ([Glossary](reference/glossary.md)), and one unit system runs through everything
+  ([Units and conventions](reference/units.md)).
+- **Stable.** Nothing is taken away before 3.0, and a result changes only to fix a bug,
+  named in the release notes ([Compatibility](about/compatibility.md)).
 
-[<b>Defects</b><span>vacancies · faults · dislocations</span>](structures/build/defects.md){ .ml-chip }
-
-</div>
-
-[Build](structures/build/crystals.md){ .ml-node }
-
-<div class="ml-down" markdown>
-
-[<b>Polycrystals</b><span>grains · twins · graphene</span>](structures/build/polycrystals.md){ .ml-chip }
-
-[<b>Files</b><span>XYZ · LAMMPS · POSCAR · CIF</span>](structures/io.md){ .ml-chip }
-
-[<b>Other programs</b><span>ASE · OVITO · pymatgen</span>](structures/interop/ase.md){ .ml-chip }
-
-</div>
-</div>
-
-<div class="ml-stage" markdown>
-<div class="ml-up" markdown>
-
-[<b>Potentials</b><span>EAM · Tersoff · NEP · LAMMPS</span>](simulation/potentials/calculators.md){ .ml-chip }
-
-[<b>MLIP</b><span>training sets · errors</span>](mlip/vasp.md){ .ml-chip }
-
-</div>
-
-[Simulate](simulation/index.md){ .ml-node }
-
-<div class="ml-down" markdown>
-
-[<b>Molecular dynamics</b><span>its own engine · GPU</span>](simulation/index.md){ .ml-chip }
-
-[<b>Properties</b><span>elastic · phonons · heat · melting</span>](properties/elastic-constants.md){ .ml-chip }
-
-</div>
-</div>
-
-<div class="ml-stage" markdown>
-<div class="ml-up" markdown>
-
-[<b>Structures</b><span>CNA · PTM · grains</span>](analysis/cna.md){ .ml-chip }
-
-[<b>Defects</b><span>dislocations · Wigner–Seitz</span>](analysis/dislocations.md){ .ml-chip }
-
-</div>
-
-[Analyze](analysis/overview.md){ .ml-node }
-
-<div class="ml-down" markdown>
-
-[<b>Local order</b><span>RDF · bond angles · Voronoi</span>](analysis/rdf.md){ .ml-chip }
-
-[<b>Dynamics</b><span>MSD · strain · profiles</span>](analysis/msd.md){ .ml-chip }
-
-</div>
-</div>
-
-<div class="ml-stage" markdown>
-<div class="ml-up" markdown>
-
-[<b>Rendering</b><span>ray tracing · CPU or GPU</span>](analysis/visualization/rendering.md){ .ml-chip }
-
-[<b>Movies</b><span>flights through a run</span>](analysis/visualization/movies.md){ .ml-chip }
-
-</div>
-
-[Visualize](analysis/visualization/rendering.md){ .ml-node }
-
-<div class="ml-down" markdown>
-
-[<b>Plots</b><span>figures · colors</span>](analysis/visualization/plots.md){ .ml-chip }
-
-[<b>Fitting</b><span>splines · equations of state</span>](analysis/fitting/interpolation.md){ .ml-chip }
-
-</div>
-</div>
-
-<p class="ml-caption">↺ one System along the whole line</p>
-
-</div>
-
-## 📦 Install
+## Install
 
 ```bash
 pip install mdapy
+pip install "mdapy[cuda12]"  # with the GPU part, on Linux or Windows x86-64 with an NVIDIA GPU
 ```
 
-Code written for 1.x keeps working with `pip install "mdapy<2"`, or moves to 2.0 [as
-this guide shows](getting-started/from-1x.md).
+[Installation](getting-started/installation.md) describes the other ways to install it,
+AMD GPUs and the optional packages. Code written for 1.x keeps working with
+`pip install "mdapy<2"`.
 
-[Installation](getting-started/installation.md) describes the other ways to install it, what
-those need, and the optional packages.
-
-## 🧪 Tests
-
-More than 99 % of the code is tested. [Contributing](about/contributing.md) says how to
-run the tests and what a complete run needs.
-
-## 📖 Citing MDAPY
+## Citing MDAPY
 
 If MDAPY contributes to a publication, please cite
 [Wu and Shao (2023)](reference/references.md#wu2023), and the papers that
 the pages of the features you use ask to cite.
-[Papers citing MDAPY](about/citations.md) lists, by year, the papers that cite it.
-
-See the [release notes](about/release-notes.md) for what each
-release contains.
+[Papers citing MDAPY](about/citations.md) lists, by year, the papers that cite it;
+the [release notes](about/release-notes.md) say what each release contains.

@@ -94,6 +94,63 @@ jobs:
           name: wheels-cuda12-${{ matrix.archs }}
           path: wheelhouse/*.whl
 
+  # The GPU part for AMD GPUs, the package mdapy-rocm6 (rocm6/), built with HIP of ROCm
+  # 6.3 (AMD's packages for RHEL 8 in the manylinux container, their repository first,
+  # as EPEL's ROCm 5 packages carry higher version numbers) for the GPUs of
+  # rocm6/pyproject.toml, the Instinct MI200 and MI300 series: its modules _hip and _dft.
+  # The wheel holds no library of ROCm: it uses the ROCm 6 of the machine, the runtime
+  # libamdhip64.so.6 that both modules name, and hipBLAS, hipFFT and hipSOLVER, which
+  # _dft loads at run time for kernels="vendor". The runner has no GPU: the test is that
+  # both modules load, refuse to run without a device, and find those libraries. The
+  # GPU tests run on the built wheels on machines with an AMD GPU before the tag.
+  rocm-wheels:
+    name: wheels — ROCm 6, Linux x86_64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pypa/cibuildwheel@v4.3
+        with:
+          package-dir: rocm6
+        env:
+          CIBW_BUILD: "cp311-* cp312-*"
+          CIBW_SKIP: "*-musllinux_*"
+          CIBW_ARCHS: x86_64
+          CIBW_BEFORE_ALL_LINUX: >-
+            printf '[rocm]\nname=ROCm 6.3.4\nbaseurl=https://repo.radeon.com/rocm/rhel8/6.3.4/main\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.radeon.com/rocm/rocm.gpg.key\npriority=1\n' > /etc/yum.repos.d/rocm.repo &&
+            dnf install -y hip-devel hipcc hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-devel rocprim-devel rocthrust-devel
+            hipblas-devel hipfft-devel hipsolver-devel &&
+            { [ -e /opt/rocm ] || ln -s /opt/rocm-6.3.4 /opt/rocm; } &&
+            ls -ld /opt/rocm* /opt/rocm/llvm/bin/clang++ &&
+            printf '#include <hip/hip_runtime.h>\n__global__ void kernel() {}\nint main() { return 0; }\n' > /tmp/kernel.hip &&
+            /opt/rocm/llvm/bin/clang++ -x hip --offload-arch=gfx90a --rocm-path=/opt/rocm
+            --gcc-toolchain=/opt/rh/gcc-toolset-14/root/usr /tmp/kernel.hip -o /tmp/kernel
+          # the clang of ROCm links with the libstdc++ of the GCC that builds the host code, not
+          # the system's GCC 8, whose library for linking the container lacks
+          CIBW_ENVIRONMENT_LINUX: >-
+            ROCM_PATH=/opt/rocm
+            CC=/opt/rh/gcc-toolset-14/root/usr/bin/gcc
+            CXX=/opt/rh/gcc-toolset-14/root/usr/bin/g++
+            HIPCXX=/opt/rocm/llvm/bin/clang++
+            HIPFLAGS=--gcc-toolchain=/opt/rh/gcc-toolset-14/root/usr
+            CMAKE_PREFIX_PATH=/opt/rocm
+            LD_LIBRARY_PATH=/opt/rocm/lib
+          # the runtime of ROCm stays outside the wheel, as on the machine
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
+            auditwheel repair --exclude libamdhip64.so.6 --exclude libhsa-runtime64.so.1 -w {dest_dir} {wheel}
+          CIBW_TEST_COMMAND: python -I {package}/check_import.py
+      - name: The wheels hold no library of ROCm
+        run: |
+          ls -lh wheelhouse/
+          for wheel in wheelhouse/*.whl; do
+            if unzip -l "$wheel" | grep -E "lib(amdhip64|hsa-runtime64|rocblas|rocfft|rocsolver|hipblas|hipfft|hipsolver)"; then
+              echo "$wheel holds a library of ROCm"; exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-rocm6-x86_64
+          path: wheelhouse/*.whl
+
   windows-cuda-wheels:
     uses: ./.github/workflows/windows-cuda.yml
 
@@ -112,7 +169,7 @@ jobs:
           path: dist/*.tar.gz
 
   publish:
-    needs: [wheels, cuda-wheels, windows-cuda-wheels, sdist]
+    needs: [wheels, cuda-wheels, rocm-wheels, windows-cuda-wheels, sdist]
     # Tag pushes always publish; manual runs only when publish=true.
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest

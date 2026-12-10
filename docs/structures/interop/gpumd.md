@@ -1,4 +1,4 @@
-# GPUMD
+# MDAPY and GPUMD
 
 MDAPY writes the `model.xyz` that GPUMD starts from, reads the extended XYZ
 files GPUMD writes, computes with the NEP potentials GPUMD trains, and builds

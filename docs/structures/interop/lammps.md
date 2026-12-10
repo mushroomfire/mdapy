@@ -1,4 +1,4 @@
-# LAMMPS
+# MDAPY and LAMMPS
 
 MDAPY reads and writes the data and dump files of LAMMPS, and computes
 energies and forces with any interaction of LAMMPS through its Python

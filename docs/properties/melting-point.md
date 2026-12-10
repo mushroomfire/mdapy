@@ -1,5 +1,7 @@
 # Melting point
 
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
+
 `mdapy.properties.thermodynamics.melting_point(crystal, potential, temperature)` gives the melting
 point of a crystal from a first guess, by the two-phase method in
 [molecular dynamics](../simulation/running.md), in MDAPY or in LAMMPS for a

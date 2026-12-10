@@ -1,4 +1,4 @@
-# LAMMPS
+# The LAMMPS calculator
 
 <!-- skip-test -->
 ```python

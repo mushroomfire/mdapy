@@ -1,4 +1,4 @@
-# Choosing a method
+# Shock compression: choosing a method
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix wall/piston`, `nphug` and `msst`</p>
 

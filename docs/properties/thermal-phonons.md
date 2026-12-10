@@ -1,5 +1,7 @@
 # Phonons at finite temperature
 
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
+
 `mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)` gives the
 phonons of a crystal at a temperature from [molecular dynamics](../simulation/running.md): the
 force constants that best give the forces on the moving atoms. They hold what [harmonic phonons](phonons.md) leave out: the vibrations

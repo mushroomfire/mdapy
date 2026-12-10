@@ -1,4 +1,4 @@
-# VASP
+# MDAPY and VASP
 
 MDAPY writes the POSCAR of a calculation and reads its CONTCAR and OUTCAR,
 runs VASP as a calculator and turns its results into training sets of

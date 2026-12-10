@@ -1,9 +1,10 @@
-# Sheets
+# Two-dimensional materials
 
-[Elastic constants](elastic-constants.md), [phonons](phonons.md), the
+Two-dimensional materials such as graphene take the same calls as bulk crystals:
+[elastic constants](elastic-constants.md), [phonons](phonons.md), the
 [quasi-harmonic approximation](quasi-harmonic.md), [elastic constants from
-molecular dynamics](md-elastic.md) and [molecular dynamics](../simulation/running.md) of
-two-dimensional materials such as graphene. A box that is periodic along two
+molecular dynamics](md-elastic.md) and [molecular dynamics](../simulation/running.md).
+This page shows what differs in their results. A box that is periodic along two
 vectors in the x-y plane and not along a third along z makes a system a sheet;
 nothing else changes in the calls. Graphene here takes the
 [NEP model of carbon](../examples/graphene-polycrystal.md#the-boundaries-settle) of

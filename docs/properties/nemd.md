@@ -1,5 +1,7 @@
 # NEMD conductivity
 
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
+
 `mdapy.properties.transport.nemd(system, potential, temperature)` gives the thermal
 conductivity of a crystal along a box vector by nonequilibrium molecular dynamics
 (NEMD): a hot and a cold Langevin bath drive heat through the crystal between them, and

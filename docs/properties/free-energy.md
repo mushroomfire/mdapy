@@ -1,5 +1,7 @@
 # Free energy
 
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
+
 `mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)` gives the free
 energy of a solid or a liquid per atom from [molecular dynamics](../simulation/running.md), in
 MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md): at one temperature by

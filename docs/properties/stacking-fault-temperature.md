@@ -1,5 +1,7 @@
 # Stacking faults at finite temperature
 
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
+
 `mdapy.properties.defects.stacking_fault_free_energy(crystal, potential, direction,
 temperatures)` gives the free energy of a stacking fault per area at each temperature:
 the difference of the [free energies](free-energy.md) of the crystal with and without

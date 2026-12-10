@@ -1,4 +1,4 @@
-# Rates of events
+# Rates from transition state theory
 
 `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` gives the rate of a
 thermally activated event, such as the jump of a vacancy or of a solute, in harmonic

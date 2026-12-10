@@ -1,4 +1,4 @@
-# VASP
+# The VASP calculator
 
 <!-- skip-test -->
 ```python

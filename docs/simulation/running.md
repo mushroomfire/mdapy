@@ -71,16 +71,21 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0, save_every=100)
 ```
 
-On the processor it suits small systems, from a few atoms to some thousands, such as
-those of the training sets of machine-learned potentials; with a potential on an NVIDIA
-GPU the same dynamics runs there, for millions of atoms: see [On the GPU](gpu.md). Its
-[controls](controls.md) hold, move, push, heat, deform, indent and shock the atoms, on
-the processor and on the GPU alike. Large systems on many processors, and fixes beyond
-these, are for LAMMPS.
+The same calls run in three places. On the processor, MDAPY suits systems from a few
+atoms to some hundred thousand, and [many processes](processes.md) started by `mpirun`
+share larger ones. With a potential on an NVIDIA or AMD GPU the whole run stays on the
+card, for millions of atoms: see [On the GPU](gpu.md). With a
+[LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md), for its
+potentials and fixes beyond MDAPY's. The [controls](controls.md) hold, move, push, heat,
+deform, indent and shock the atoms in all three.
+
+## Atoms held still
 
 A `movable` column, (N, 3) bool as VASP's selective dynamics, keeps atoms
 still along the directions where it is False, in MDAPY's dynamics only; the
 temperature then counts the directions in which the atoms move.
+
+## Open boundaries
 
 Along a box vector that is not periodic, atoms may leave the box, as a free surface
 that expands or a cluster that evaporates; the dynamics keeps them. The box that a run

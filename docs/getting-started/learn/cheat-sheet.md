@@ -82,6 +82,8 @@ system = system.with_columns(result)  # per-atom values, as columns
 |---|---|
 | a potential | `EAM.zhou(["Cu"])` or `EAM("Cu.eam.alloy")` |
 | a machine-learned potential | `NEP("nep.txt")` |
+| the same on the GPU | `EAM.zhou(["Cu"], device="cuda")`, `NEP("nep.txt", device="cuda")` |
+| a calculation of DFT | `DFT(500.0, kspacing=0.2)`, on a GPU |
 | a potential of LAMMPS | `LAMMPS("pair_style eam/alloy\npair_coeff * * Cu.eam.alloy Cu", elements=["Cu"])` |
 | energy and forces | `potential.compute(system, ("energy", "forces"))` |
 | to relax the atoms | `minimize(system, potential)`, then `result.system` |
@@ -113,9 +115,9 @@ system = system.with_columns(result)  # per-atom values, as columns
 
 ## Simulate
 
-Molecular dynamics runs with any calculator, in MDAPY itself, or in LAMMPS with a
-`LAMMPS` calculator; the methods written with `lammps` below still need a `LAMMPS`
-calculator. See
+Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
+with a potential there, or in LAMMPS with a `LAMMPS` calculator. So do the properties
+that run dynamics. See
 [Molecular dynamics](../../simulation/running.md),
 [Defect energies](../../properties/defect-energies.md),
 [Melting point](../../properties/melting-point.md) and
@@ -129,15 +131,14 @@ calculator. See
 | what it gives | `md.thermo`, `md.frames`, `md.system` |
 | the energy of a vacancy | `vacancy_formation_energy(crystal, potential).energy` |
 | of a surface | `surface_energy(crystal, potential).energy` |
-| the melting point | `melting_point(crystal, lammps, 1000.0).temperature` |
-| free energies | `free_energy(crystal, lammps, temperatures)` |
+| the melting point | `melting_point(crystal, potential, 1000.0).temperature` |
+| free energies | `free_energy(crystal, potential, temperatures)` |
 
-## Lattice dynamics
+## Properties
 
 Of a relaxed crystal, `relaxed = minimize(crystal, potential, cell="full").system`, and its
 primitive cell, `cell = primitive_cell(relaxed)`. See
 [Elastic constants](../../properties/elastic-constants.md),
-[Electronic structure](../../dft/electronic-structure.md),
 [Phonons](../../properties/phonons.md),
 [Force constants](../../properties/force-constants.md),
 [Quasi-harmonic approximation](../../properties/quasi-harmonic.md) and
@@ -149,9 +150,7 @@ primitive cell, `cell = primitive_cell(relaxed)`. See
 | the moduli of a polycrystal | `result.bulk_modulus()`, `result.shear_modulus()`, `result.young_modulus()` |
 | a modulus along a direction | `result.young_modulus([1, 1, 1])`, `result.poisson_ratio([1, 0, 0], [0, 1, 0])` |
 | it along every direction | `plot.elastic_surface(result)` |
-| elastic constants at a temperature | `md_elastic_constants(relaxed, lammps, 300.0)` |
-| the bands of the electrons | `structure = electronic_structure(cell, dft)`, then `plot.electronic_bands(structure.band_structure("fcc"))` |
-| their density of states | `plot.electronic_dos(structure.dos())`, states per eV of the cell |
+| elastic constants at a temperature | `md_elastic_constants(relaxed, potential, 300.0)` |
 | phonons | `result = phonons(cell, potential)`, then `result.frequencies([0.5, 0.5, 0.5])` in THz |
 | their bands and density of states | `plot.band_structure(result.band_structure("fcc"))`, `plot.phonon_dos(result.dos(20))` |
 | their free energy | `result.thermal([100, 300, 600])` |
@@ -160,7 +159,23 @@ primitive cell, `cell = primitive_cell(relaxed)`. See
 | the thermal expansion | `quasi_harmonic(cell, potential, temperatures)`, then `result.volume` |
 | the thermal conductivity | `thermal_conductivity(constants, temperatures, mesh=11)`, then `result.kappa` |
 | its third order force constants | `force_constants(cell, frames, cutoff_third=4.5)` of `displaced_supercells(cell, supercell=4, method="random", count=2)` |
-| it from molecular dynamics | `green_kubo(system, lammps, 300.0)`, then `result.kappa` |
+| it from molecular dynamics | `green_kubo(system, potential, 300.0)`, then `result.kappa` |
+
+## Compute with DFT
+
+On a GPU, with pseudopotentials in `$MDAPY_PSEUDO_DIR`. See
+[A first calculation](../../dft/first.md),
+[Plane-wave DFT](../../dft/dft.md) and
+[Electronic structure](../../dft/electronic-structure.md).
+
+| I want | Write |
+|---|---|
+| a calculator of DFT | `dft = DFT(500.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)` |
+| a magnet | `DFT(600.0, magmoms={"Fe": 2.5})` |
+| energy, forces and virial | `dft.compute(system, ("energy", "forces", "virial"))`, then `dft.last` |
+| the bands of the electrons | `structure = electronic_structure(cell, dft)`, then `plot.electronic_bands(structure.band_structure("fcc"))` |
+| their density of states | `plot.electronic_dos(structure.dos())`, states per eV of the cell |
+| the density on the grid | `structure.density()`, then `.isosurface(0.4)` for `render(..., mesh=...)` |
 
 ## Fit data
 
@@ -178,7 +193,7 @@ See [Interpolation](../../analysis/fitting/interpolation.md),
 | a function of my own | `fit_curve(lambda x, a, b: a * np.exp(-x / b), x, y, guess=[1.0, 10.0])`, then `fit.parameters` |
 | an equation of state | `eos = fit_eos(volumes, energies)`, then `eos.v0`, `eos.b0`, `eos.pressure(11.0)` |
 
-## Train a potential
+## Training sets
 
 See [Perturbed structures](../../mlip/perturbation.md),
 [Checking frames](../../mlip/checks.md),
@@ -203,7 +218,7 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.transform` | `replicate`, `orthogonal_cell`, `wrap`, `combine`, `slice` and others |
 | `mdapy.identify` | the structure analyses |
 | `mdapy.analysis` | every other analysis, `DislocationAnalysis` and `read_dislocations` among them |
-| `mdapy.calculators` | `EAM`, `NEP`, `LAMMPS`, `VASP` |
+| `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
 | `mdapy.simulation` | `MolecularDynamics`, `minimize`, `thermal_velocities`; the controls in `mdapy.simulation.controls` |
 | `mdapy.properties.defects` | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `stacking_fault_free_energy` |
 | `mdapy.properties.elastic` | `elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
@@ -212,6 +227,6 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.properties.transport` | `thermal_conductivity`, `green_kubo`, `hnemd`, `nemd` |
 | `mdapy.properties.thermodynamics` | `quasi_harmonic`, `free_energy`, `melting_point`, phase diagrams |
 | `mdapy.fitting` | `Spline`, `GridSpline`, `fit_polynomial`, `fit_curve`, `fit_eos` and others |
-| `mdapy.mlip` | `perturb`, `check_frames`, `predict`, `farthest_point_sampling`, descriptors |
+| `mdapy.mlip` | `perturb`, `generate_structures`, `check_frames`, `predict`, `farthest_point_sampling`, descriptors |
 | `mdapy.visualization` | `render`, `plot`, `write_movie` |
 | `mdapy.interop` | `to_ase`, `from_ase`, `to_ovito`, `from_ovito` and others |

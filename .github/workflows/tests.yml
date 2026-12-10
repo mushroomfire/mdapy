@@ -217,7 +217,7 @@ jobs:
           printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' \
             | sudo tee /etc/apt/preferences.d/rocm-pin-600
           sudo apt-get update -q
-          sudo apt-get install -y -q hip-dev hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-dev \
+          sudo apt-get install -y -q hip-dev hipcc hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-dev \
             rocprim-dev rocthrust-dev hipblas-dev hipfft-dev hipsolver-dev
           echo "ROCM_PATH=/opt/rocm" >> "$GITHUB_ENV"
           echo "HIPCXX=/opt/rocm/llvm/bin/clang++" >> "$GITHUB_ENV"

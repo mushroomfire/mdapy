@@ -1,42 +1,50 @@
 # Simulation
 
-MDAPY simulates atoms itself: molecular dynamics, the subject of this part,
-[energy minimization](minimize.md), which relaxes the atoms and the box to the nearest
-minimum of the energy, and [minimum energy paths](neb.md), the nudged elastic band
-between two minima and the barrier on its saddle point. The functions that run them live in `mdapy.simulation`, the
-controls of a run in `mdapy.simulation.controls`; the properties computed from them,
-such as conductivities and free energies, in `mdapy.properties`.
+This part moves atoms. [Energy minimization](minimize.md) relaxes a structure to the
+nearest minimum of the energy, [molecular dynamics](running.md) follows the atoms in
+time at a temperature and a pressure, under load, in a shock or in a cascade, and the
+[nudged elastic band](neb.md) finds the path and the barrier between two minima. All
+three take any [calculator](potentials/calculators.md): a potential of MDAPY, a
+machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 
-MDAPY has its own molecular dynamics engine. It runs on the processor and, for a
-potential on an NVIDIA GPU, entirely on the [GPU](gpu.md), so that a study goes from
-the first structure through the dynamics to the analysis and the last picture in one
-Python script, with no other program. The same calls run [in LAMMPS](in-lammps.md)
-with a [LAMMPS calculator](potentials/lammps.md), for potentials that MDAPY does not
-have or for runs over many processes.
+The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
+other crystals, and glasses and liquids of atoms. Molecular force fields, with bonds,
+angles and dihedrals, are not its aim; for those, run LAMMPS or another program and
+bring the trajectories to the [analysis](../analysis/overview.md).
 
-## What it is for
+**Start here:** [Running molecular dynamics](running.md), [Ensembles](ensembles.md) and
+[Records and frames](records.md) cover what every run needs.
+[Choosing a calculator](potentials/calculators.md) says which potential to take.
 
-The engine is made for materials: metals, alloys, semiconductors and other crystals,
-and glasses and liquids of atoms, with the many-body potentials of MDAPY, such as
-[EAM](potentials/eam.md), [MEAM](potentials/meam.md),
-[Tersoff](potentials/tersoff.md) and
-[Stillinger–Weber](potentials/stillinger-weber.md), and machine-learned potentials,
-such as [NEP](potentials/nep.md) or any model with an
-[ASE calculator](../structures/interop/ase-calculators.md). Molecular force fields, with bonds,
-angles and dihedrals, are not its aim.
+## A run of molecular dynamics
 
-Its features serve mechanical and thermal simulations: the loading of a crystal by
-deformation, indentation and shock, and the transport of heat, free energies and
-melting.
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 460}}}%%
+flowchart TB
+    S["<b>System</b><br/>built, read, or the end of a run"] --> MD
+    P["<b>calculator</b><br/>EAM · Tersoff · NEP · DFT · LAMMPS"] --> MD
+    MD["<b>MolecularDynamics</b><br/>system, calculator, time step"]
+    MD -- "a LAMMPS calculator" --> WL["in LAMMPS"]
+    MD -- "device='cuda'" --> WG["MDAPY on the GPU"]
+    MD -- "any other" --> WC["MDAPY on the processor<br/>mpirun: many processes"]
+    WL --> R
+    WG --> R
+    WC --> R
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/><i>records</i>: thermo · frames · log · restart"]
+    R --> T["<b>md.thermo</b><br/>a table of the state"]
+    R --> F["<b>md.frames · md.system</b><br/>the atoms"]
+    T --> Pr["Properties"]
+    F --> A["Analysis and pictures"]
+```
 
-## How a simulation goes
-
-A `MolecularDynamics` holds the atoms, the potential and the time step. Each `run`
-integrates a number of steps in an [ensemble](ensembles.md), which keeps the energy,
-the temperature or the pressure; [controls](controls.md) given to a run act on groups
-of atoms, the box, the time step or the potential while it lasts. What a run gives back
-is [recorded](records.md): the thermodynamic state in `thermo`, a log, and the atoms
-along the way and at the end.
+A `MolecularDynamics` holds the atoms, the calculator and the time step. The
+calculator decides where the steps are taken: [in LAMMPS](in-lammps.md) for a
+[LAMMPS calculator](potentials/lammps.md), on the [GPU](gpu.md) for a potential put
+there with `device="cuda"`, and otherwise on the processor, which
+[`mpirun`](processes.md) spreads over many processes. Each `run` integrates a number of
+steps in an [ensemble](ensembles.md); [controls](controls.md) act on groups of atoms,
+the box, the time step or the potential while it lasts; and what it gives back is
+[recorded](records.md). A study is a sequence of runs on the same object.
 
 A copper crystal brought to 300 K at zero pressure, then stretched along x:
 
@@ -57,41 +65,57 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     stretched = md.system  # the atoms at the end
 ```
 
-[Running molecular dynamics](running.md) explains these calls, and the pages below
-each part of them.
-
 ## What it can do
 
-✓ runs there; — does not.
+The chapters of this part, in the order of the navigation. ✓ runs there; — does not;
+"forces": the calculator computes on the GPU, the steps are taken on the processor.
+Minimization and the elastic band take the forces of any calculator, a LAMMPS one
+included, and take their steps in MDAPY.
 
-| To | Use | Processor | GPU | LAMMPS |
+| To | Use | Processor | GPU | In LAMMPS |
 |---|---|:-:|:-:|:-:|
+| **Potentials** | | | | |
+| compute energies, forces and the virial of a system | [a calculator](potentials/calculators.md) | ✓ | ✓ | ✓ |
+| **Relaxation** | | | | |
+| relax the atoms, and the box, to the nearest minimum | [`minimize`](minimize.md) | ✓ | forces | — |
+| **Running molecular dynamics** | | | | |
 | keep the energy, the temperature or the pressure | [`ensemble="nve"`, `"nvt"`, `"npt"`, `"nph"`](ensembles.md) | ✓ | ✓ | ✓ |
 | hold the temperature with friction and noise | [`thermostat="langevin"`](ensembles.md#thermostats) | ✓ | ✓ | ✓ |
-| let the box change in every direction, along each axis, in its plane or along one axis | [`barostat`](ensembles.md#barostats) | ✓ | ✓ | ✓ |
+| let the box change in every direction, along each axis, in a plane or along one axis | [`barostat`](ensembles.md#barostats) | ✓ | ✓ | ✓ |
 | start at a temperature, or give part of the atoms one | [`velocities`, `thermal_velocities`](running.md#starting-velocities) | ✓ | ✓ | ✓ |
 | record the state, write a log, keep or stream the atoms | [`thermo`, `log`, `save_every`, `iterate`](records.md) | ✓ | ✓ | ✓ |
 | go on after a crash from a restart file | [`restart`, `load`, `resume`](restart.md) | ✓ | ✓ | — |
-| share a large system among many processes with MPI | [`mpirun`](processes.md) | ✓ | — | ✓ |
+| **Where it runs** | | | | |
+| run hundreds of thousands to millions of atoms on one card | [`device="cuda"`](gpu.md) | | ✓ | |
+| share a large system among many processes with MPI | [`mpirun`](processes.md) | ✓ | ✓ | ✓ |
+| use any potential or package of LAMMPS | [a `LAMMPS` calculator](in-lammps.md) | | | ✓ |
+| **Acting on a run** | | | | |
 | hold, move or push a group of atoms, and record the force on it | [`Hold`, `Move`, `AddForce`](controls.md) | ✓ | ✓ | ✓ |
 | keep a group at a temperature, a heat bath | [`Langevin`](controls.md) | ✓ | ✓ | ✓ |
 | take smaller steps when atoms move fast | [`AdaptiveTimestep`](adaptive-timestep.md) | ✓ | ✓ | ✓ |
 | turn one potential into another | [`Switch`](switching.md) | ✓ | ✓ | — |
+| **Mechanical loading** | | | | |
 | stretch, compress or shear the box | [`Deform`](deformation.md) | ✓ | ✓ | ✓ |
 | press a sphere, a cylinder or a plane into the atoms | [`Indenter`](indentation.md) | ✓ | ✓ | ✓ |
+| **Shock compression** | | | | |
 | drive a shock with a piston, or reflect the atoms at a still wall | [`Wall`](walls.md) | ✓ | ✓ | ✓ |
 | find states on the Hugoniot of a shock | [`ensemble="nphug"`](hugoniostat.md) | ✓ | ✓ | ✓ |
 | follow the matter behind a steady shock | [`ensemble="msst"`](msst.md) | ✓ | ✓ | ✓ |
-| treat light atoms or cold crystals as quantum nuclei, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
-| slow fast atoms by the friction of the electrons, in cascades of radiation damage | [`ElectronicStopping`](electronic-stopping.md) | ✓ | ✓ | ✓ |
+| **Radiation damage** | | | | |
+| slow fast atoms by the friction of the electrons | [`ElectronicStopping`](electronic-stopping.md) | ✓ | ✓ | ✓ |
+| **Quantum nuclei** | | | | |
+| treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
+| **Paths and barriers** | | | | |
+| find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
+| turn a barrier and the vibrations into the rate of an event | [`vineyard_rate`](transition-rates.md) | ✓ | | |
 
-[Choosing a method](shock.md) compares the three ways of a shock. On the GPU, MDAPY
-needs to be built with CUDA: see [On the GPU](gpu.md).
+[Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU
+part of MDAPY: see [Installation](../getting-started/installation.md).
 
 ## Properties from molecular dynamics
 
-These calculations run the dynamics themselves, one call each; their pages say where
-they run.
+These calculations run the dynamics themselves, one call each, and belong to
+[Properties](../properties/index.md); their pages say where they run.
 
 - Thermal conductivity: [Green–Kubo](../properties/green-kubo.md),
   [HNEMD](../properties/hnemd.md) and [NEMD](../properties/nemd.md).
@@ -103,13 +127,12 @@ they run.
   [phonons at finite temperature](../properties/thermal-phonons.md) and
   [stacking faults at finite temperature](../properties/stacking-fault-temperature.md).
 
-## Where to start
+## What comes out
 
-[Running molecular dynamics](running.md), [Ensembles](ensembles.md) and
-[Records and frames](records.md) cover what every simulation needs;
-[On the GPU](gpu.md) and [On many processes](processes.md) take it to millions of
-atoms. The other pages each describe one
-feature. The examples run whole studies in MDAPY:
+`md.thermo` is a polars table, one row per record; `md.frames`, `md.iterate` and
+`md.system` give `System` objects, which go to every
+[analysis](../analysis/overview.md) and [picture](../analysis/visualization/rendering.md)
+as a structure read from a file does. The examples run whole studies this way:
 [a copper cluster melting](../examples/cluster-melting.md),
 [radiation damage in tungsten and MoNbTaVW](../examples/radiation-cascade.md) and
 [shock and spall in copper](../examples/shock.md).

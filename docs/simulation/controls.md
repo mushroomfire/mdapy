@@ -106,6 +106,9 @@ the force at one step, which the vibrations of the atoms shake.*
 
 ## How they act
 
+The [step of the integrator](ensembles.md#how-mdapy-integrates) draws where each
+control acts in a step.
+
 - The order of the controls in `controls` does not matter. In each step, after the
   atoms move, the [walls](walls.md) put back the atoms that passed them; then come the
   forces of the potential, the force on each named `Move` group is recorded, the

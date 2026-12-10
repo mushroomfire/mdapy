@@ -88,6 +88,30 @@ brings the pressure to its target. `barostat` says how the box may change:
 
 ## How MDAPY integrates
 
+One step of a run, in the order MDAPY takes it ([MSST](msst.md) has its own):
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 460}}}%%
+flowchart TB
+    A["<b>start of the step</b>: the weight of a Switch"] --> B
+    B["<b>first half of the thermostats</b><br/>Langevin and heat baths: friction and noise for half a step<br/>Nosé–Hoover chains of the barostat and of the atoms; the barostat's velocity"] --> C
+    C["<b>half kick</b>: the velocities, by half a step of the forces"] --> D
+    D["<b>drift</b>: the positions, by a whole step; the box too under a barostat"] --> E
+    E["<b>walls</b> put back the atoms that passed them"] --> F
+    F["<b>forces</b>: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far<br/>then the Switch's mix · Indenter · ElectronicStopping · AddForce<br/>last Hold and Move set their atoms' velocities"] --> G
+    G["<b>half kick</b>"] --> H
+    H["<b>second half of the thermostats</b>, in the reverse order"] --> I
+    I["<b>end of the step</b>: Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
+    R -- "yes" --> W["thermo · frame · log · restart"]
+    R -- "no" --> A
+    W --> A
+```
+
+On the [GPU](gpu.md) every box stays on the card; each step copies back only the few
+numbers the thermostat and the barostat need. With [path integrals](pimd.md) the forces
+are computed for each bead. The [controls](controls.md#how-they-act) act at the boxes
+named after them.
+
 MDAPY integrates the equations of motion that LAMMPS's fixes `nve`, `nvt`,
 `npt`, `nph`, `nphug` and `msst` integrate, in the same steps: velocity Verlet, a chain of
 three Nosé–Hoover thermostats, and the barostat of Martyna, Tobias and Klein

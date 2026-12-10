@@ -118,8 +118,11 @@ bool launch_thread(void (*kernel)(Args, Constants<N>), const Args& a, const floa
 #define ZS(k) zs_[(k) * 32]
 #define ZB(k) zs_[(k) * 32]
 #define TS(p) zs_[(ZN_ + (p)) * 32]
-// the part of the warp (not a loop: the compiler would compute the addresses
-// of all the stores of the code ahead of it and keep them in local memory)
+// The part of the warp. Keep it an if: as the generator's loop of one trip,
+// for (w_ = warp_; w_ < warp_ + 1; ...), the compiler hoists the addresses of
+// all the stores of the code ahead of the loop and keeps them in local memory
+// (a 64-bit local load before each store: m, l, xl and the message layer
+// spilled hundreds of bytes a thread).
 #define MIRAP_GENW_FOR if (const int w_ = warp_; true)
 #define MIRAP_GENW_SYNC() __syncthreads()
 #define MIRAP_WBAR() __syncwarp()

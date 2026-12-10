@@ -23,11 +23,11 @@ bool xl_message_backward(const Args&, const float*);
 namespace {
 
 const Readout kReadouts[] = {
-    {"s", 11767926900473288334ULL, false, 386, 0, team_shared(105), s_forward, s_backward},
-    {"m", 2917510711629007025ULL, false, 1246, team_shared(260), team_shared(260), m_forward, m_backward},
-    {"l", 1731286340388293002ULL, false, 2304, team_shared(308), team_shared(308), l_forward, l_backward},
-    {"xl", 18162194200387439174ULL, false, 2368, team_shared(308), team_shared(308), xl_forward, xl_backward},
-    {"xl_message", 11842162317682486995ULL, true, 3920, team_shared(346), team_shared(346), xl_message_forward, xl_message_backward},
+    {"s", 13554261656551701521ULL, false, 386, 0, team_shared(105), s_forward, s_backward},
+    {"m", 5884253489102134998ULL, false, 1246, team_shared(260), team_shared(260), m_forward, m_backward},
+    {"l", 873403823645655010ULL, false, 2304, team_shared(308), team_shared(308), l_forward, l_backward},
+    {"xl", 741289816815917662ULL, false, 2368, team_shared(308), team_shared(308), xl_forward, xl_backward},
+    {"xl_message", 4913491736040700027ULL, true, 3920, team_shared(346), team_shared(346), xl_message_forward, xl_message_backward},
 };
 
 }  // namespace

@@ -761,6 +761,12 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         },
         nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"));
     m.def(
+        "_mirap_generated_readouts",
+        [](const std::string& path) {
+            return mdapy::cuda::mirap_generated_readouts(mdapy::calculators::read_mirap(path));
+        },
+        nb::arg("path"));
+    m.def(
         "make_overlay",
         [](std::vector<Potential*> parts) { return mdapy::cuda::make_overlay(std::move(parts)); },
         nb::arg("parts"), nb::keep_alive<0, 1>());

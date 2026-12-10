@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from mdapy._core import calculators as _native
 
 import mdapy
 from mdapy.build import build_crystal
@@ -444,6 +445,114 @@ def test_mirap_tells_a_list_kept_past_its_skin(precision, name):
     potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
     potential.check()
     assert np.isfinite(atoms.forces()).all()
+
+
+TIER_S = MIRAP_FILES / "tier_s.txt"
+
+
+def generated_readouts(path):
+    """The generated readouts mixed precision runs for the model file, by
+    layer ("" where none); skips the test where the build or the driver has
+    none."""
+    names = cuda._mirap_generated_readouts(str(path))
+    if not names:
+        pytest.skip("no generated MIRAP readouts in this build or under this driver")
+    return names
+
+
+def test_mirap_generated_readouts_serve_their_programs(tmp_path, monkeypatch):
+    """A generated readout serves the program it was generated from with the
+    weights of its terms, which it holds as constants: a model of the
+    descriptor of the S tier matches whatever its other weights, the weight
+    of one term changed it does not, nor do other programs; none with
+    MDAPY_MIRAP_READOUTS=0."""
+    assert generated_readouts(TIER_S) == ["s"]
+    assert generated_readouts(MIRAP_FILES / "plain.txt") == [""]
+    assert generated_readouts(MIRAP_FILES / "two_messages.txt") == ["", "", ""]
+    lines = TIER_S.read_text().splitlines()
+
+    def scaled(name, k, word):
+        """The model file with word `word` of line k 1.5 times as large."""
+        edited = list(lines)
+        words = edited[k].split()
+        words[word] = repr(1.5 * float(words[word]))
+        edited[k] = " ".join(words)
+        path = tmp_path / name
+        path.write_text("\n".join(edited) + "\n")
+        return path
+
+    gram = next(k for k, line in enumerate(lines) if line.startswith("gram ")) + 1
+    mix = next(k for k, line in enumerate(lines) if line.startswith("mix 1 "))
+    # the weight of the first term of the first Gram block: another program
+    assert generated_readouts(scaled("term.txt", gram, 2)) == [""]
+    # a coefficient of the mixing of degree 1: a weight the readout reads
+    assert generated_readouts(scaled("mixing.txt", mix, 3)) == ["s"]
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    assert generated_readouts(TIER_S) == [""]
+
+
+def mirap_gpu(path, precision, system, species):
+    """Energies, forces and virials of each atom of the MIRAP model file;
+    computed again without the energies, the forces and virials the same."""
+    potential = cuda.make_mirap(str(path), [], [], precision)
+    atoms = cuda.Atoms(len(system))
+    atoms.set_species(species)
+    atoms.set_positions(np.ascontiguousarray(system["positions"]))
+    h = np.ascontiguousarray(system.box.matrix)
+    lo = np.ascontiguousarray(system.box.origin, dtype=float)
+    pbc = (True,) * 3
+    neighbors = cuda.Neighbors(potential.cutoff, 1.0)
+    neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+    potential.check()
+    energies, forces = atoms.energies().copy(), atoms.forces().copy()
+    virials = atoms.virials().copy().reshape(-1, 3, 3)
+    # the energies left out where not asked for, the rest the same bits
+    potential.compute(atoms, neighbors, h, lo, pbc, False, True, True)
+    with pytest.raises(RuntimeError, match="no energies"):
+        atoms.energies()
+    assert np.array_equal(atoms.forces(), forces)
+    assert np.array_equal(atoms.virials().reshape(-1, 3, 3), virials)
+    return energies, forces, virials
+
+
+def test_mirap_generated_readout_against_the_general_one(monkeypatch):
+    """Mixed precision with the generated readout of the S tier and with the
+    general one (MDAPY_MIRAP_READOUTS=0), each against double precision on
+    the processor, atom by atom."""
+    assert generated_readouts(TIER_S) == ["s"]
+    elements = ("Cr", "Co", "Ni")
+    system = shaken(3.56, elements, 5, tilt=0.3)
+    species = np.array([elements.index(e) for e in system["element"]], dtype=np.int32)
+    model = _native.read_mirap(str(TIER_S))
+    positions = np.ascontiguousarray(system["positions"])
+    matrix = np.ascontiguousarray(system.box.matrix)
+    nl = NeighborList.build(system, model.cutoff)
+    with nl._reading():
+        expected = _native.compute_mirap(
+            model,
+            species,
+            positions,
+            matrix,
+            nl.offsets,
+            nl.j,
+            nl.shifts,
+            True,
+            None,
+            None,
+            nl._reverse(),
+        )
+    generated = mirap_gpu(TIER_S, "mixed", system, species)
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    general = mirap_gpu(TIER_S, "mixed", system, species)
+    for name, a, b, c in zip(
+        ("energies", "forces", "virials"), generated, general, expected
+    ):
+        scale = TOLERANCE["mixed"] * np.abs(c).max()
+        np.testing.assert_allclose(
+            a, c, rtol=0, atol=scale, err_msg=f"generated {name}"
+        )
+        np.testing.assert_allclose(b, c, rtol=0, atol=scale, err_msg=f"general {name}")
 
 
 def test_errors():

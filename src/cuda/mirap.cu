@@ -34,7 +34,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
@@ -1755,7 +1754,7 @@ __device__ inline Real zbl_half(const Tables<Real>& m, int pair, Real r, Real rc
 
 // The terms tij = dE_i / d r_ij of the angular pairs of each atom: through
 // its angular sums from abar, its radial sums from radj and, with zbl, its
-// half of the ZBL energy of the pair, that added to energies. kGroup lanes for
+// half of the ZBL energy of the pair, that added to energies if any. kGroup lanes for
 // each atom over its pairs, dE / d (angular sums, sum chi^2 of the angular
 // pairs) of the atom in the shared memory, pitch apart. Their sum into fa,
 // the sums of the lanes added in a fixed tree, and each tij into tb at the
@@ -1895,7 +1894,7 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
     }
     if (here && lane == 0) {
         for (int a = 0; a < 3; ++a) r.fa[a * n + i] = own[a];
-        if (zbl) energies[i] += repulsion;
+        if (zbl && energies != nullptr) energies[i] += repulsion;
     }
 }
 
@@ -2132,9 +2131,9 @@ struct ToInputs {
     }
 };
 
-// The output layer: the energy of each atom with the reference energy and
-// the linear term, and dE / dz of the last layer in place of its z.
-template <class Real>
+// The output layer: dE / dz of the last layer in place of its z; with E the
+// energy of each atom too, with the reference energy and the linear term.
+template <class Real, bool E>
 __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* energies) {
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
@@ -2150,14 +2149,18 @@ __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* ener
         for (int u = 0; u < 4; ++u) z[u] = row[o + u];
 #pragma unroll
         for (int u = 0; u < 4; ++u) {
-            e += silu(z[u]) * wo[o + u];
+            if constexpr (E) e += silu(z[u]) * wo[o + u];
             row[o + u] = wo[o + u] * silu_slope(z[u]);
         }
     }
     for (; o < last; ++o) {
         const Real v = row[o];
-        e += silu(v) * wo[o];
+        if constexpr (E) e += silu(v) * wo[o];
         row[o] = wo[o] * silu_slope(v);
+    }
+    if constexpr (!E) {
+        (void)energies;
+        return;
     }
     if (m.linear != nullptr) {
         const int inputs = m.net_inputs;
@@ -2863,10 +2866,11 @@ std::vector<double> transposed(const std::vector<double>& w, int width) {
 
 #if defined(MDAPY_MIRAP_READOUTS)
 // The checksum of the flattened feature program of a readout (basis the
-// radial functions), as mirap's generator of the generated readouts computes
-// it (kokkos/tools/gen_atom.py, Program.checksum and message_checksum):
-// FNV-1a over the numbers of the program as 32-bit numbers, a byte at a time
-// from the lowest.
+// radial functions), as cuda/mirap_readouts/generate.py computes it: FNV-1a
+// over the numbers of the program as 32-bit numbers, a byte at a time from
+// the lowest (mirap's kokkos/tools/gen_atom.py, Program.checksum and
+// message_checksum), then over the weights of its terms as float bits, which
+// the generated code holds as literals.
 std::uint64_t readout_checksum(const MirapProgram& p, int basis, bool message) {
     std::uint64_t h = 1469598103934665603ULL;
     const auto add = [&](std::int64_t value) {
@@ -2914,6 +2918,15 @@ std::uint64_t readout_checksum(const MirapProgram& p, int basis, bool message) {
         add(p.sq_f[t]);
         add(p.sq_k[t]);
     }
+    const auto weight = [&](double value) {
+        const float f = static_cast<float>(value);
+        std::uint32_t bits = 0;
+        std::memcpy(&bits, &f, sizeof bits);
+        add(bits);
+    };
+    for (double c : p.quad_c) weight(c);
+    for (double c : p.cub_c) weight(c);
+    for (double c : p.inter_c) weight(c);
     return h;
 }
 
@@ -2927,6 +2940,45 @@ std::vector<float> readout_constants(const MirapProgram& p, const std::vector<do
     for (int f = 0; f < p.dim; ++f) c.push_back(static_cast<float>(inv_std[f]));
     for (int f = 0; f < p.dim; ++f) c.push_back(static_cast<float>(-mean[f] * inv_std[f]));
     return c;
+}
+
+// Whether the driver launches the generated readouts, whose kernels take more
+// than 4 KB of parameters: from CUDA 12.1. The build's guard (CMake, CUDA 12.1
+// or newer) holds for the toolkit, not for the driver of the user.
+bool generated_launch() {
+    int driver = 0;
+    MDAPY_CUDA(cudaDriverGetVersion(&driver));
+    return driver >= 12010;
+}
+
+// The generated readouts of the local descriptor of model and of each of its
+// message layers, null where none serves: a readout serves the layer of the
+// program it was generated from, with the same weights of the terms, when its
+// blocks fit the shared memory of the device and the driver launches it.
+// None with MDAPY_MIRAP_READOUTS=0 in the environment, to compare them with
+// the readouts they replace.
+std::vector<const mirap_readouts::Readout*> generated_readouts(const MirapModel& model) {
+    std::vector<const mirap_readouts::Readout*> found(1 + model.messages.size(), nullptr);
+    const char* off = std::getenv("MDAPY_MIRAP_READOUTS");
+    if ((off != nullptr && std::string(off) == "0") || !generated_launch()) return found;
+    int device = 0, optin = 0;
+    MDAPY_CUDA(cudaGetDevice(&device));
+    MDAPY_CUDA(cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
+    const auto pick = [&](std::size_t k, const MirapProgram& p, int basis, bool message) {
+        const mirap_readouts::Readout* g =
+            mirap_readouts::find(readout_checksum(p, basis, message), message);
+        if (g == nullptr ||
+            std::max(g->forward_shared, g->backward_shared) > static_cast<std::size_t>(optin)) {
+            return;
+        }
+        if (static_cast<int>(p.mix.size() + p.probe.size()) + 2 * p.dim != g->constants) return;
+        found[k] = g;
+    };
+    pick(0, model, model.basis, false);
+    for (std::size_t k = 0; k < model.messages.size(); ++k) {
+        pick(1 + k, model.messages[k].readout, model.messages[k].basis, true);
+    }
+    return found;
 }
 #endif
 
@@ -3542,7 +3594,6 @@ public:
 
     void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
                  bool atomic) override {
-        (void)energy;  // the energies come with the forces
         (void)atomic;  // the virial of each atom is that of the processor
         Atoms::Impl& a = atoms.impl();
         Neighbors::Impl& l = neighbors.impl();
@@ -3556,7 +3607,7 @@ public:
         const std::int64_t n = a.n;
         if (virial) a.virials.resize(9 * static_cast<std::size_t>(n));
         if (n == 0) {
-            a.has_energies = true;
+            a.has_energies = energy;
             a.has_virials = virial;
             return;
         }
@@ -3647,13 +3698,14 @@ public:
         });
         local_readout(r);
         for (std::size_t k = 0; k < views.size(); ++k) message_forward(r, k, views[k]);
-        fit(r, a.energies.data());
+        double* energies = energy ? a.energies.data() : nullptr;
+        fit(r, energies);
         for (std::size_t k = views.size(); k-- > 0;) {
             message_backward(r, k, views[k], k + 1 < views.size(),
                              centroid ? directions_.data() : nullptr);
         }
         double* virials = virial ? a.virials.data() : nullptr;
-        local_backward(r, r.input_bar, list, a.forces.data(), virials, a.energies.data(), -1);
+        local_backward(r, r.input_bar, list, a.forces.data(), virials, energies, -1);
         if (centroid) {
             // E_i depends on h_j, h_j on the pairs (j, k): with g^a_j =
             // sum_i (x_i - x_j)^a dE_i / dh_j and Phi^a = sum_j g^a_j . h_j,
@@ -3670,7 +3722,7 @@ public:
                 local_backward(r, input_bar_.data(), list, nullptr, virials, nullptr, row);
             }
         }
-        a.has_energies = true;
+        a.has_energies = energy;
         a.has_virials = virial;
     }
 
@@ -3700,41 +3752,24 @@ private:
     std::vector<std::vector<float>> generated_constants_;
 #endif
 
-    // The generated readouts of the model's architecture
-    // (cuda/mirap_readouts) whose blocks fit the shared memory of the device;
-    // in mixed precision only. MDAPY_MIRAP_READOUTS=0 in the environment
-    // leaves them out.
+    // The generated readouts (generated_readouts), in mixed precision only,
+    // and their coefficients.
     void plan_generated() {
 #if defined(MDAPY_MIRAP_READOUTS)
         const std::size_t count = 1 + model_.messages.size();
         generated_.assign(count, nullptr);
         generated_constants_.assign(count, {});
         if constexpr (std::is_same_v<Real, float>) {
-            const char* off = std::getenv("MDAPY_MIRAP_READOUTS");
-            if (off != nullptr && std::string(off) == "0") return;
-            int device = 0, optin = 0;
-            MDAPY_CUDA(cudaGetDevice(&device));
-            MDAPY_CUDA(
-                cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
-            const auto pick = [&](std::size_t k, const MirapProgram& p, int basis, bool message,
-                                  const std::vector<double>& mean,
-                                  const std::vector<double>& inv_std) {
-                const mirap_readouts::Readout* g =
-                    mirap_readouts::find(readout_checksum(p, basis, message), message);
-                const auto most = static_cast<std::size_t>(optin);
-                if (g == nullptr || std::max(g->forward_shared, g->backward_shared) > most) return;
-                std::vector<float> c = readout_constants(p, mean, inv_std);
-                if (static_cast<int>(c.size()) != g->constants) return;
-                if (std::string(off == nullptr ? "" : off) == "verbose") {
-                    std::fprintf(stderr, "MIRAP: generated readout %s for layer %zu\n", g->name, k);
-                }
-                generated_[k] = g;
-                generated_constants_[k] = std::move(c);
-            };
-            pick(0, model_, model_.basis, false, model_.q_mean, model_.q_inv_std);
+            generated_ = generated_readouts(model_);
+            if (generated_[0] != nullptr) {
+                generated_constants_[0] =
+                    readout_constants(model_, model_.q_mean, model_.q_inv_std);
+            }
             for (std::size_t k = 0; k < model_.messages.size(); ++k) {
                 const MirapMessage& s = model_.messages[k];
-                pick(1 + k, s.readout, s.basis, true, s.mean, s.inv_std);
+                if (generated_[1 + k] != nullptr) {
+                    generated_constants_[1 + k] = readout_constants(s.readout, s.mean, s.inv_std);
+                }
             }
         }
 #endif
@@ -4143,7 +4178,11 @@ private:
             product(n, pitch, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
                     AddBias<Real>{z[k], t.biases[k], r.species, pitch, m.neurons[k], false});
         }
-        mirap_fit_top<Real><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
+        if (energies != nullptr) {
+            mirap_fit_top<Real, true><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
+        } else {
+            mirap_fit_top<Real, false><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
+        }
         MDAPY_LAUNCHED();
         for (int k = m.layers - 1; k > 0; --k) {
             product(n, pitch, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
@@ -4177,6 +4216,19 @@ std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Prec
         return std::make_unique<Mirap<float>>(model);
     }
     return std::make_unique<Mirap<double>>(model);
+}
+
+std::vector<std::string> mirap_generated_readouts(const calculators::MirapModel& model) {
+    std::vector<std::string> names;
+#if defined(MDAPY_MIRAP_READOUTS)
+    if (!generated_launch()) return names;
+    for (const mirap_readouts::Readout* g : generated_readouts(model)) {
+        names.emplace_back(g != nullptr ? g->name : "");
+    }
+#else
+    (void)model;
+#endif
+    return names;
 }
 
 }  // namespace mdapy::cuda

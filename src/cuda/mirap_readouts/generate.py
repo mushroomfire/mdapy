@@ -26,6 +26,7 @@ table.cu, the list mdapy matches a model's readouts against by checksum.
 import importlib.util
 import os
 import re
+import struct
 import sys
 
 # readouts of at most this many features forward a thread per atom (mirap/kk's
@@ -104,6 +105,21 @@ class Transform:
         return s
 
 
+def checksum(gen, p, message):
+    """The generator's checksum of the program's indices, continued over the
+    weights of its terms (quad, cub, inter, as float bits): the generated
+    code holds them as literals, so a model matches only with the same
+    weights (mirap.cu, readout_checksum)."""
+    h = gen.message_checksum(p, p.km) if message else p.checksum()
+    weights = [t[3] for t in p.quad] + [t[4] for t in p.cub] + [t[3] for t in p.inter]
+    for w in weights:
+        bits = struct.unpack("<I", struct.pack("<f", w))[0]
+        for shift in (0, 8, 16, 24):
+            h ^= (bits >> shift) & 0xFF
+            h = (h * gen.FNV_PRIME) & gen.MASK
+    return h
+
+
 def emit(path, body):
     with open(path, "w") as f:
         f.write(HEAD)
@@ -175,10 +191,9 @@ def write_readout(gen, p, name, message, out):
         ]
         emit(os.path.join(out, f"{name}_{part}.cu"), body)
     shared = f"team_shared({p.Z_size})"
-    cs = gen.message_checksum(p, p.km) if message else p.checksum()
     return {
         "name": name,
-        "checksum": cs,
+        "checksum": checksum(gen, p, message),
         "message": message,
         "constants": t.constants,
         "forward_shared": "0" if thread else shared,
@@ -237,7 +252,7 @@ def main():
         for lay in m.get("mp", []):
             q = gen.message_program(m, lay)
             q.km = lay["K"]
-            cs = gen.message_checksum(q, q.km)
+            cs = checksum(gen, q, True)
             if cs in done:
                 continue
             done.append(cs)

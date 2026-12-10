@@ -460,5 +460,10 @@ std::unique_ptr<Potential> make_meam(const calculators::MeamPotential& potential
 std::unique_ptr<Potential> make_nep(const calculators::NepModel& model, Precision precision);
 // experts merged (read_mirap, merge_mirap_experts)
 std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision);
+// The generated readouts that make_mirap's mixed precision runs for model on
+// the current device, of the local descriptor, then of each message layer
+// ("" where none); none at all in a build without them or under a driver that
+// cannot launch them. For the tests.
+std::vector<std::string> mirap_generated_readouts(const calculators::MirapModel& model);
 
 }  // namespace mdapy::cuda

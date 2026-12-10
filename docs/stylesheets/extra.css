@@ -256,3 +256,8 @@
   height: 170px;
   object-fit: contain;
 }
+
+/* names in the first column of a table, such as parameters and keys, on one line */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}

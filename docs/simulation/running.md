@@ -111,11 +111,38 @@ they are, whatever the box, are [`SpatialBinning`](../analysis/spatial-binning.m
 | Method or attribute | Meaning |
 |---|---|
 | `velocities(temperature, *, seed)` | random velocities of a temperature in K, Gaussian, with no total momentum; the same for the same seed and atoms, whatever their positions |
-| `run(steps, *, ensemble="nve", temperature=None, pressure=None, barostat="iso", thermostat="nose-hoover", thermostat_damping=None, barostat_damping=None, seed=None, keep_momentum=False, hugoniot=None, shock_velocity=None, msst=None, thermo=100, save_every=None, controls=None, progress=None, cancel=None)` | runs `steps` steps |
-| `iterate(steps, *, save_every, ...)`, the other parameters those of `run` | runs as `run` does, giving the atoms every `save_every` steps as the run reaches them and keeping none: see [Frames in files](records.md#frames-in-files) |
+| `run(steps, ...)` | runs `steps` steps, with the parameters below |
+| `iterate(steps, *, save_every, ...)` | runs as `run` does, with its parameters, giving the atoms every `save_every` steps as the run reaches them and keeping none: see [Frames in files](records.md#frames-in-files) |
 | `command(commands)` | runs any LAMMPS commands, one or several lines (LAMMPS only): see [In LAMMPS](in-lammps.md#lammps-commands) |
 | `lammps` | the LAMMPS instance itself (LAMMPS only) |
 | `close()` | closes the instance; leaving a `with` block closes it too |
+
+<!-- skip-test -->
+```python
+md.run(
+    steps,
+    *,
+    ensemble="nve",
+    temperature=None,
+    pressure=None,
+    barostat="iso",
+    thermostat="nose-hoover",
+    thermostat_damping=None,
+    barostat_damping=None,
+    seed=None,
+    keep_momentum=False,
+    hugoniot=None,
+    shock_velocity=None,
+    msst=None,
+    thermo=100,
+    save_every=None,
+    controls=None,
+    progress=None,
+    cancel=None,
+    restart=None,
+    restart_every=None,
+)
+```
 
 | Parameter of `run` | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -134,6 +161,8 @@ they are, whatever the box, are [`SpatialBinning`](../analysis/spatial-binning.m
 | `controls` | sequence | `None` | | `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall` or `Indenter`: what is done to groups of atoms, the box, the time step or the potential during the run, or the walls and indenters that push the atoms; see [Groups and controls](controls.md) |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
 | `cancel` | `CancelToken` | `None` | | stops the run, which raises `Cancelled` |
+| `restart` | str or path | `None` | | writes the whole state of the run to this file every `restart_every` steps and at its end, in MDAPY only: see [Restart](restart.md) |
+| `restart_every` | int32 | 1000 | | the steps between restart files, with `restart` |
 
 A run goes in pieces between the steps at which something is recorded; the
 pieces run as one run would, a temperature or pressure changing from its
@@ -186,35 +215,22 @@ The columns of `thermo`, and those that ensembles and controls add, are in
 
 ## Errors
 
-`MolecularDynamics` raises `InvalidParameter` for a potential that is not a
-calculator, a time step that is not positive, elements without an atom type
-in LAMMPS, a `movable` column that holds atoms in LAMMPS, commands that
-LAMMPS rejects, and a `log` that is neither a path nor a stream, or that
-cannot be written; `MissingProperty` for a system without elements (or, in
-MDAPY, without masses); `ImportError` without the LAMMPS Python module, for a
-LAMMPS calculator. `velocities` and `thermal_velocities` raise `InvalidParameter` for a negative
-temperature or a seed that is not positive, and `thermal_velocities` for a
-mask that is not one bool for each atom and `MissingProperty` for a system
-without masses or elements; `run` for a negative number of
-steps, an unknown ensemble, barostat or thermostat, a damping that is not
-positive, `thermostat_damping=math.inf` without beads, a thermostat without a
-positive temperature, a barostat without a pressure, `"aniso"` or `"tri"` in
-a box that is not periodic, `"xy"` in a box not periodic along its first two
-vectors, `"x"`, `"y"` or `"z"` in a box not periodic along that axis or not
-in the form of LAMMPS, `"nphug"` with two pressures, a temperature, Langevin
-dynamics or controls, `"xy"` or a box that is not periodic, a `hugoniot`
-that is not three numbers with a positive volume or that is given to another
-ensemble, the errors of `"msst"` (see [Multiscale shock technique](msst.md#errors)),
-`thermo`, `save_every` or `seed` that are not positive, a barostat
-in MDAPY with a calculator without virials or, for `"nph"` and `"nphug"`,
-atoms without a temperature, and a thermostat with no atom free to move; in MDAPY, it raises
-`CalculationFailed` when the energy or the forces stop being finite. `command`
-and `lammps` raise `InvalidParameter` in MDAPY, `command` for commands LAMMPS
-rejects, and `lammps` after `close`. `iterate` raises what `run` raises, for
-its options at once and for the rest as its frames are read, and
-`InvalidParameter` without `save_every`; `run`, `iterate`, `velocities` and
-`command` raise `InvalidParameter` while the frames of an `iterate` are
-being read.
+| Raised by | Error | When |
+|---|---|---|
+| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
+| | `MissingProperty` | a system without elements (or, in MDAPY, without masses) |
+| | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
+| `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |
+| `thermal_velocities` | `MissingProperty` | a system without masses or elements |
+| `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
+| | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
+| | | a barostat the box cannot take: `"aniso"` or `"tri"` in a box that is not periodic, `"xy"` in one not periodic along its first two vectors, `"x"`, `"y"` or `"z"` in one not periodic along that axis or not in the form of LAMMPS |
+| | | `"nphug"` with two pressures, a temperature, Langevin dynamics, controls, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
+| `iterate` | `InvalidParameter` | no `save_every`; it checks its options at once and raises the rest of `run`'s errors as its frames are read |
+| `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |
+| `command` | `InvalidParameter` | in MDAPY; commands LAMMPS rejects |
+| `lammps` | `InvalidParameter` | in MDAPY; after `close` |
 
 !!! quote "Please cite"
     For MDAPY's own dynamics:

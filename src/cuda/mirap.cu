@@ -279,6 +279,7 @@ struct ListStream {
     int count;
     std::int32_t entry1 = 0, entry2 = 0;  // of the next pair and the one after
     std::int32_t back = 0, back1 = 0;      // the places of the reverses of this pair and the next
+    std::int32_t entry = 0;                // of this pair
     double4a x1{};
 
     __device__ ListStream(const Lists& l, std::int64_t atoms, std::int64_t atom, int pairs)
@@ -294,10 +295,10 @@ struct ListStream {
         return static_cast<std::int32_t>(static_cast<std::uint32_t>(entry) & kIndexMask);
     }
     // Pair k (k = 0, 1, ... in turn): its vector and neighbor j, the place of
-    // its reverse in the list of j in back.
+    // its reverse in the list of j in back, its entry in entry.
     template <class Real>
     __device__ Real4<Real> pair(int k, const double* steps, const double4a& xi, std::int32_t& j) {
-        const std::int32_t entry = entry1;
+        entry = entry1;
         const double4a xj = x1;
         back = back1;
         if (k + 1 < count) {
@@ -766,11 +767,14 @@ __device__ __forceinline__ int with_channels(int cb, int pitch, F&& f) {
 
 // The angular sums of channels cb to cb + C of the degrees up to LP over the
 // packed angular pairs of atom i into its column of raw; with cb 0 their sum
-// chi^2 into da. The vector of each pair read one pair ahead; PL plain.
+// chi^2 into da. The vector of each pair read one pair ahead (with cb 0 the
+// neighbor's position, the entry two ahead); PL plain.
 template <class Real, int LP, int K, int C, bool PL>
 __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Real>& m,
-                                             const Real* cang, std::int64_t i, int ti, int nq,
-                                             int cb, Column<Real> raw, Real& da) {
+                                             const Lists& list, const double* steps,
+                                             const double4a& xi, const Real* cang,
+                                             std::int64_t i, int ti, int nq, int cb,
+                                             Column<Real> raw, Real& da) {
     constexpr int kY = (LP + 1) * (LP + 1);
     const std::int64_t n = r.n;
     const Program<Real>& p = m.p;
@@ -784,11 +788,39 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
         for (int y = 0; y < kY; ++y) acc[c][y] = 0;
     }
     constexpr int kQ = C < quad_of<Real>() ? C : quad_of<Real>();
+    // the first block: the vectors from the entries of the pairs (packed in
+    // tb), stored in angular, the lanes of a warp at the same place, for the
+    // blocks after it and the kernels that follow
+    const bool first = cb == 0;
+    const std::int32_t* entries = reinterpret_cast<const std::int32_t*>(r.tb);
+    std::int32_t entry1 = 0, entry2 = 0;
+    double4a x1{};
     Real4<Real> ahead{};
-    if (nq > 0) ahead = r.angular[i];
+    if (first) {
+        if (nq > 0) {
+            entry1 = entries[i];
+            x1 = list.x[ListStream::neighbor(entry1)];
+        }
+        if (nq > 1) entry2 = entries[n + i];
+    } else if (nq > 0) {
+        ahead = r.angular[i];
+    }
     for (int q = 0; q < nq; ++q) {
-        const Real4<Real> e = ahead;
-        if (q + 1 < nq) ahead = r.angular[(q + 1) * n + i];
+        Real4<Real> e;
+        if (first) {
+            const std::int32_t entry = entry1;
+            const double4a xj = x1;
+            if (q + 1 < nq) {
+                entry1 = entry2;
+                x1 = list.x[ListStream::neighbor(entry1)];
+            }
+            if (q + 2 < nq) entry2 = entries[(q + 2) * n + i];
+            e = pair_vector<Real>(steps, xi, xj, entry);
+            r.angular[q * n + i] = e;
+        } else {
+            e = ahead;
+            if (q + 1 < nq) ahead = r.angular[(q + 1) * n + i];
+        }
         const int pair = ti * types + static_cast<int>(e.w);
         const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
         const Real rc = angular_cutoff(m, pair, uniform), irc = angular_inverse(m, pair, uniform);
@@ -839,13 +871,17 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
 
 // The sums of the local descriptor of each atom, its column of raw: the
 // radial ones over the pairs of its list (sum chi^2 of the radial pairs and
-// the radial sums of each species), whose first pass packs the angular pairs,
-// up to cap, with the places in where of their reverses (rj), writes the
+// the radial sums of each species), whose first pass packs the entries of
+// the angular pairs, up to cap, into tb (free until mirap_angular; 4 bytes
+// where the vector takes 16: the lanes of a warp store at different places)
+// with the places in where of their reverses (rj), writes the
 // place of each pair among them in where, sets the pairs of mirap_forces in
 // forced and packs the pairs of the message layers, up to capm, as the
 // angular ones (mpairs, mrj, mwhere; shared, those);
 // then the angular ones over the packed pairs, a block of channels at a time
-// to the highest degree with channels in the block, and their sum chi^2. An
+// to the highest degree with channels in the block (the first block, or the
+// pass without channels, packs their vectors into angular), and their sum
+// chi^2. An
 // atom of more pairs than places records its count in over[0] or over[1]
 // (none can before the list is built again, see Mirap::size). Unrolled to
 // degree L and K radial functions; PL plain.
@@ -890,7 +926,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
                 if (length < angular_cutoff(m, pair, uniform)) {
                     if (na < r.cap) {
                         const std::int64_t at = static_cast<std::int64_t>(na) * n + i;
-                        r.angular[at] = e;
+                        reinterpret_cast<std::int32_t*>(r.tb)[at] = stream.entry;
                         r.rj[at] = static_cast<std::int32_t>(stream.back * n + j);
                         at_angular = static_cast<std::int16_t>(na);
                     }
@@ -957,8 +993,12 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
     const int wa = p.widths[1], l_max = p.l_max;
     Real da = 0;
     if (wa == 0) {
+        const std::int32_t* entries = reinterpret_cast<const std::int32_t*>(r.tb);
         for (int q = 0; q < nq; ++q) {
-            const Real4<Real> e = r.angular[q * n + i];
+            const std::int32_t entry = entries[q * n + i];
+            const Real4<Real> e =
+                pair_vector<Real>(steps, xi, list.x[ListStream::neighbor(entry)], entry);
+            r.angular[q * n + i] = e;
             const int pair = ti * types + static_cast<int>(e.w);
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
             Real dq, chi, slope;
@@ -977,8 +1017,8 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
             constexpr int LP = decltype(degree)::value;
             constexpr int most = moment_channels<Real, LP>() > kC ? moment_channels<Real, LP>() : kC;
             block = with_channels<most, kC>(cb, m.cang_pitch, [&](auto channels) {
-                moments_pass<Real, LP, K, decltype(channels)::value, PL>(r, m, cang, i, ti, nq, cb,
-                                                                         raw, da);
+                moments_pass<Real, LP, K, decltype(channels)::value, PL>(
+                    r, m, list, steps, xi, cang, i, ti, nq, cb, raw, da);
             });
         });
         cb += block;

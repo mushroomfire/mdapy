@@ -1,7 +1,7 @@
 # Generated training sets for aluminium
 
 How well does a machine-learned potential learn from
-[generated structures](../user-guide/mlip/generation.md), against the usual
+[generated structures](../mlip/generation.md), against the usual
 training sets of perturbed crystals and molecular dynamics, and how many
 structures are enough? This page answers it for aluminium with a teacher
 and its students. The universal potential
@@ -48,7 +48,7 @@ def labelled(frames):
     return out
 ```
 
-[Molecular dynamics](../user-guide/simulation/running.md) runs in MDAPY,
+[Molecular dynamics](../simulation/running.md) runs in MDAPY,
 with the teacher or a student:
 
 ```python
@@ -90,7 +90,7 @@ Five sets of up to 4800 atoms, each made three times with other seeds:
 
 - **crystals**: fcc, bcc and hcp cells of 32 to 54 atoms at 0.85 to 1.15
   times the volume of the crystal, their atoms displaced and their boxes
-  strained by [`perturb`](../user-guide/mlip/perturbation.md);
+  strained by [`perturb`](../mlip/perturbation.md);
 - **MD**: snapshots of molecular dynamics of 32 atoms with the teacher, from
   300 K in the crystal to 2500 K in the liquid;
 - **generated, no vacuum**: `generate_structures` with periodic cells only;
@@ -659,15 +659,17 @@ clusters, in cells small enough for DFT to compute many of them: with
 k-points of a fixed density, a calculation costs less per atom the fewer
 atoms it has. The entropy of a generation tells how much more structures
 would add, and `extend` makes them where it ended; see
-[Generated structures](../user-guide/mlip/generation.md#how-many-structures).
+[Generated structures](../mlip/generation.md#how-many-structures).
 
 ## See also
 
-- [Generated structures](../user-guide/mlip/generation.md) and
-  [perturbed structures](../user-guide/mlip/perturbation.md): the training
+- [Generated structures](../mlip/generation.md) and
+  [perturbed structures](../mlip/perturbation.md): the training
   sets.
-- [Coverage of descriptor space](../user-guide/mlip/coverage.md): comparing
+- [Coverage of descriptor space](../mlip/coverage.md): comparing
   sets without labels.
-- [Training sets from VASP](../user-guide/mlip/vasp.md): labels from DFT.
+- [Training sets from VASP](../mlip/vasp.md): labels from DFT.
 - [A machine-learned potential for CrCoNi](crconi.md): checking a model
   against DFT and measurements.
+
+Next: [A potential from MDAPY's DFT](dft-potential.md).

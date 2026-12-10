@@ -1,8 +1,7 @@
-# 5. A nanoparticle melts
+# 7. A nanoparticle melts
 
-Everything so far has been one configuration. Over time you get a trajectory,
-a sequence of systems. This lesson heats a copper nanoparticle until it melts
-and watches it happen. The molecular dynamics runs in MDAPY itself, with its
+Lesson 4 read a trajectory, a sequence of systems, from files. This lesson makes
+one: it heats a copper nanoparticle until it melts and watches it happen. The molecular dynamics runs in MDAPY itself, with its
 EAM potential of copper; about half a minute on a laptop.
 
 ## Set up
@@ -130,8 +129,7 @@ for name, frame in (("start", frames[0]), ("middle", frames[35]), ("end", frames
 ## Keep it in a file, and read it back
 
 `mdapy.io.write` takes the whole sequence, and `read_trajectory` opens it without
-reading the frames. A frame is read when you use it, so a trajectory of many
-gigabytes opens at once:
+reading the frames, as in lesson 4:
 
 ```python
 from mdapy.io import read_trajectory, write
@@ -154,7 +152,7 @@ The melting differs a little from one computer to another, so your numbers may t
 
 ## Try it
 
-1. Compute the [Lindemann index](../../user-guide/analysis/lindemann.md) over the last 20
+1. Compute the [Lindemann index](../../analysis/lindemann.md) over the last 20
    frames and over the first 20: `LindemannIndex().compute(frames[-20:])`.
 2. Make the particle larger, with a radius of 25 Å. Does it melt later?
 
@@ -167,7 +165,7 @@ The melting differs a little from one computer to another, so your numbers may t
     print(LindemannIndex().compute(frames[-20:]).index)  # liquid: about 0.13
     ```
 
-Next: [your own files](your-files.md). See also
-[Molecular dynamics](../../user-guide/simulation/running.md),
-[Trajectories](../../basics/trajectory.md) and
-[Time series](../../user-guide/analysis/time-series.md).
+Next: [a crystal under load](load.md). See also
+[Molecular dynamics](../../simulation/running.md),
+[Trajectories](../../structures/trajectory.md) and
+[Time series](../../analysis/time-series.md).

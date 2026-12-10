@@ -3,7 +3,7 @@
 The energies of vacancies, surfaces and stacking faults are the first
 check of a potential for a metal. This page computes them for copper with
 the EAM potential of Zhou et al., and checks that each has converged with
-the size of the cell. See [Defect energies](../user-guide/properties/defect-energies.md)
+the size of the cell. See [Defect energies](../properties/defect-energies.md)
 for the functions themselves.
 
 ## The lattice constant
@@ -161,3 +161,13 @@ with plot.style():
 ```
 
 ![Generalized stacking fault energy of copper on (111)](images/gsfe.png)
+
+## See also
+
+- [Defect energies](../properties/defect-energies.md) and
+  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Plots](../analysis/visualization/plots.md).
+
+Next: [Gamma surfaces of copper and tungsten](gamma-surface.md).

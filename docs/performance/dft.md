@@ -1,6 +1,6 @@
 # Plane-wave DFT
 
-MDAPY's [plane-wave DFT](../user-guide/potentials/dft.md) and Quantum ESPRESSO's
+MDAPY's [plane-wave DFT](../dft/dft.md) and Quantum ESPRESSO's
 `pw.x` compute the same four configurations to their ground state, with the forces and
 the stress: MDAPY on one GPU, `pw.x` on the same GPUs and on a whole node of processors.
 Both take the same cells, pseudopotentials, cutoffs, meshes of k-points, smearing,
@@ -89,7 +89,7 @@ step, and the free energy against that of MDAPY on the H100.
   also where both take real wavefunctions at Γ, and for tungsten. For iron they differ by
   0.11 meV per atom: Quantum ESPRESSO's PBE with spin takes the γ of its correlation as
   0.031091 where PBE has (1 − ln 2)/π², which moves its energy by 4e-6 Ha per atom of
-  iron; the [comparisons of the tests](../user-guide/potentials/dft.md#how-the-results-compare-with-quantum-espresso) take that difference
+  iron; the [comparisons of the tests](../dft/verification.md#the-calculator-against-quantum-espresso) take that difference
   into account and then agree to 1e-7 Ha. Quantum ESPRESSO 7.2 differs from 7.6 by
   another 0.1 meV per atom for this PAW iron. With `"pbe"`, the constants of libxc,
   MDAPY's energies would move by 0.01 to 0.25 meV per atom.
@@ -97,7 +97,7 @@ step, and the free energy against that of MDAPY on the H100.
 ## On several GPUs
 
 With `comm`, the processes of one configuration share its pairs of spin and k-point,
-one GPU each ([Many GPUs](../user-guide/potentials/dft.md#many-gpus)). On a node of four
+one GPU each ([Many GPUs](../dft/gpus.md#many-gpus)). On a node of four
 NVIDIA Tesla V100-PCIE-32GB, the processes started by the `mpiexec` of MPICH 5.0.2 from
 PyPI:
 

@@ -1,4 +1,4 @@
-# 6. Your own files
+# 4. Your own files
 
 Now use what you learned on your own simulations. The usual job is: a folder of
 LAMMPS dumps, an analysis of every frame, and the result in a file for OVITO or
@@ -41,7 +41,7 @@ System: 4000 atoms (Cu4000)
 ```
 
 If a dump names no elements, its atoms have types. Name them with
-`with_columns`, or read a [data file for the topology](../../basics/trajectory.md#a-topology-for-the-frames).
+`with_columns`, or read a [data file for the topology](../../structures/trajectory.md#a-topology-for-the-frames).
 
 ## All the frames
 
@@ -132,11 +132,33 @@ Three things help with millions of atoms:
 - Analyses that need the same neighbors can share one list, which saves most of
   the search: [Sharing neighbor lists](../../examples/neighbor-lists.md).
 - `render(..., device="gpu")` draws on the graphics card, usually ten times
-  faster: [Rendering](../../user-guide/visualization/rendering.md).
+  faster: [Rendering](../../analysis/visualization/rendering.md).
 
-## Where next
+## Try it
 
-You have now seen the whole shape of MDAPY. The [cheat sheet](cheat-sheet.md)
-sums it up, and the rest of this site is reference: pick the tab of what you
-need, and the [tutorials](../../examples/defect-energies.md) work through real
-studies.
+1. Write only the atoms that are not fcc, frame by frame, into `defects.xyz`.
+   `frame.filter("...")` keeps the atoms of a condition over the columns.
+2. Count the fcc atoms of every second dump only.
+
+??? note "An answer"
+
+    ```python
+    with read_trajectory("dump.*.lammpstrj") as trajectory:
+        not_fcc = (frame.filter("cna_structure != 1") for frame in trajectory.map(analyzed))
+        write("defects.xyz", not_fcc)  # 5, 384, 2000 and 4000 atoms
+
+    with read_trajectory("dump.*.lammpstrj") as trajectory:
+        for frame in trajectory[::2].map(analyzed):  # nothing is read until it is used
+            print(frame.info["timestep"], int((frame["cna_structure"] == 1).sum()))
+    ```
+
+    ```text
+    0 3995
+    2000 2000
+    ```
+
+## Next
+
+The lessons so far analyzed structures. The next four compute with them:
+[energies and relaxation](energy.md), [a property of a material](property.md),
+[a nanoparticle melts](trajectories.md) and [a crystal under load](load.md).

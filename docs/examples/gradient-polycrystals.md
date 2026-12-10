@@ -1,8 +1,8 @@
 # A gradient polycrystal
 
 In a gradient polycrystal the grain size changes along one direction, as in a metal whose
-surface was deformed. [`gradient_seeds`](../user-guide/build/polycrystals.md#gradient-polycrystals)
-gives seeds for [`build_polycrystal`](../user-guide/build/polycrystals.md) from a list of
+surface was deformed. [`gradient_seeds`](../structures/build/polycrystals.md#gradient-polycrystals)
+gives seeds for [`build_polycrystal`](../structures/build/polycrystals.md) from a list of
 grain sizes along a box vector, so one list holds any profile. This page builds three
 profiles in columns of copper, where the grains are easy to see, and then one that fills a
 box.
@@ -89,3 +89,11 @@ between fine and coarse grains. For free surfaces, open the box along the gradie
 ```python
 surfaces = graded.with_box(mp.Box(graded.box.matrix, pbc=(True, True, False)))
 ```
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Rendering](../analysis/visualization/rendering.md).
+
+Next: [A polycrystal of graphene](graphene-polycrystal.md).

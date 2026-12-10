@@ -48,7 +48,7 @@ Inside one polycrystal, `build_polycrystal` already removed the atoms of
 neighboring grains that came too close. Where a copper grain meets a
 tantalum grain the two crystals were built separately, so atoms of the two
 can overlap. Remove as few as possible, so that no two stay closer than 0.7 times the
-nearest distance of copper, with [`find_overlapping`](../basics/overlapping.md), as
+nearest distance of copper, with [`find_overlapping`](../structures/overlapping.md), as
 `build_polycrystal` does:
 
 ```python
@@ -117,6 +117,16 @@ render(
 | ![Grains colored by structure](images/composite.png) | ![Grains colored by element](images/composite-elements.png) |
 
 Before a simulation, relax the composite with a potential made for both
-elements (see [Energy minimization](../user-guide/simulation/minimize.md)): the
+elements (see [Energy minimization](../simulation/minimize.md)): the
 boundaries between the phases rearrange, and how much depends strongly on
 the potential.
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md) and
+  [Overlapping atoms](../structures/overlapping.md).
+- [Energy minimization](../simulation/minimize.md) and
+  [Common neighbor analysis](../analysis/cna.md).
+- [Rendering](../analysis/visualization/rendering.md).
+
+Next: [Columnar grains on a hexagonal pattern](columnar-polycrystal.md).

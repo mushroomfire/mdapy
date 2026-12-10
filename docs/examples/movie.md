@@ -1,6 +1,6 @@
 # A movie that flies through a crystal
 
-A picture from [`render`](../user-guide/visualization/rendering.md) is a NumPy array, and
+A picture from [`render`](../analysis/visualization/rendering.md) is a NumPy array, and
 everything about it may change from one picture to the next. A movie is therefore a
 loop. This one tells a polycrystal of nanotwinned copper in order: the plain metal, its
 grains, a slice through them, the structure of each atom. Then a plane sweeps the fcc
@@ -12,7 +12,7 @@ out at the side, and turns around what is left while the crystal comes back.
 </video>
 
 *From the middle on: fcc atoms in green, twin planes (hcp) in red and grain boundaries
-in white, from [common neighbor analysis](../user-guide/analysis/cna.md).*
+in white, from [common neighbor analysis](../analysis/cna.md).*
 
 ## The crystal
 
@@ -177,7 +177,7 @@ Everything that changes goes into a function of the number of the frame:
 
 - `colors` go from those of the elements to one color for each grain, then to those of
   the structures, and back to the elements at the end. Colors are plain arrays from
-  [`atom_colors`](../user-guide/visualization/colors.md), so that one fades into the other;
+  [`atom_colors`](../analysis/visualization/colors.md), so that one fades into the other;
 - `sliced` holds the atoms in front of a plane that comes in and goes back. Its normal is
   55° from the camera, not toward it: seen from the side, with the box still around
   them, the atoms are plainly cut, while a cut facing the camera only looks like another
@@ -272,7 +272,7 @@ twentieth frame takes seconds.*
 
 ## The whole movie
 
-[`write_movie`](../user-guide/visualization/movies.md) takes the pictures one by one from a
+[`write_movie`](../analysis/visualization/movies.md) takes the pictures one by one from a
 generator and gives them to [FFmpeg](https://ffmpeg.org), which must be installed:
 
 <!-- skip-test -->
@@ -296,7 +296,18 @@ The same loop makes other movies with a line or two:
 
 - a trajectory: read `frames = mdapy.io.read_trajectory("run.dump")` and draw `frames[k]`
   in each picture, so that the camera moves while the atoms do;
-- another look: a [style or its settings](../user-guide/visualization/rendering.md), such as
+- another look: a [style or its settings](../analysis/visualization/rendering.md), such as
   `style="shiny"` or `fog` for depth;
 - another subject: any `color` and `atoms`, such as the
-  [dislocations](../user-guide/analysis/dislocations.md) of a system with `dislocations=`.
+  [dislocations](../analysis/dislocations.md) of a system with `dislocations=`.
+
+## See also
+
+- [Movies](../analysis/visualization/movies.md),
+  [Rendering](../analysis/visualization/rendering.md) and
+  [Coloring atoms](../analysis/visualization/colors.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Dislocation analysis](../analysis/dislocations.md).
+- [Polycrystals and twins](../structures/build/polycrystals.md).
+
+Next: [Figures with MDAPY](plotting.md).

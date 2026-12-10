@@ -1,10 +1,11 @@
 # A copper cluster melting
 
-[`MolecularDynamics`](../user-guide/simulation/running.md) runs molecular dynamics in
-MDAPY itself with any calculator but a LAMMPS one, with no LAMMPS installed. This page
-heats a cluster of 627 copper atoms in vacuum until it melts, with the EAM potential of
-Zhou et al. that MDAPY computes, writes the atoms to a file as the run goes, and follows
-the energy and the crystal on the way.
+[Lesson 7](../getting-started/learn/trajectories.md) melts a nanoparticle and keeps
+its frames in memory. This page does it as a longer run would: it heats a cluster of
+627 copper atoms in vacuum over 120 ps with [`MolecularDynamics`](../simulation/running.md),
+in MDAPY itself with the EAM potential of Zhou et al., writes each frame to a file as
+the run reaches it and reads them back one at a time, and finds the heat of melting in
+the energy.
 
 ## A cluster in vacuum
 
@@ -32,7 +33,7 @@ cluster = minimize(cluster, potential).system  # 627 atoms
 
 10 ps at 300 K, then from 300 to 1500 K in 120 ps, by Langevin dynamics, which holds
 every atom at the temperature of the thermostat. `iterate` gives the atoms every 2 ps as
-the run reaches them, and [`mdapy.io.write`](../basics/io.md) writes each to the file and
+the run reaches them, and [`mdapy.io.write`](../structures/io.md) writes each to the file and
 lets it go, so that no frame stays in memory:
 
 ```python
@@ -56,12 +57,12 @@ The 65000 steps take about 25 s on four threads of an Apple M5. Each frame holds
 positions, the velocities and the images of the atoms, the box, and the step and the
 time of the frame. A loop over `md.iterate(...)` would instead give each frame to an
 analysis as it comes, without a file; [Frames in
-files](../user-guide/simulation/records.md#frames-in-files) says more.
+files](../simulation/records.md#frames-in-files) says more.
 
 ## The energy and the crystal
 
 The potential energy from `thermo`, and the atoms that the
-[common neighbor analysis](../user-guide/analysis/cna.md) finds in fcc in each frame of
+[common neighbor analysis](../analysis/cna.md) finds in fcc in each frame of
 the file, read back one at a time, against the temperature of the thermostat:
 
 ```python
@@ -128,3 +129,14 @@ write_png("images/cluster-melting-atoms.png", np.hstack(pictures))
 *The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in green,
 bcc in blue, the others in white. At 900 K part of the crystal remains inside, at 1500 K
 none.*
+
+## See also
+
+- [Running molecular dynamics](../simulation/running.md) and
+  [Records and frames](../simulation/records.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Plots](../analysis/visualization/plots.md).
+
+Next: [Radiation damage in tungsten and MoNbTaVW](radiation-cascade.md).

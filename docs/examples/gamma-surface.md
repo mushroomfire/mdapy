@@ -1,6 +1,6 @@
 # Gamma surfaces
 
-The [stacking fault energy](../user-guide/properties/defect-energies.md) follows one slip
+The [stacking fault energy](../properties/defect-energies.md) follows one slip
 direction. The gamma surface gives the energy of every slip vector in the plane, as a map:
 its valleys show how a dislocation dissociates and which paths slip takes. This page
 computes it for copper on {111} and for tungsten on {110}, with the EAM potentials of Zhou
@@ -33,7 +33,7 @@ tungsten = slab("bcc", 3.165, "W", [(1, -1, 0), (0, 0, 1), (1, 1, 0)])
 
 ## The map
 
-At each slip vector, [`slip`](../user-guide/build/defects.md) moves the upper half of
+At each slip vector, [`slip`](../structures/build/defects.md) moves the upper half of
 the crystal by it, and the atoms relax along the normal of the plane only, as for
 `stacking_fault_energy`; the energy above that of the crystal relaxed in the same way,
 per area of the plane, is the map. The crystal without slip is relaxed once, and a whole
@@ -121,3 +121,13 @@ splitting.*
 Moving by a lattice vector brings the crystal back onto itself, so the energy is zero there,
 and the map has the symmetry of the plane: on {111} the two sites of the fault have the same
 energy, and each map is its own mirror image.
+
+## See also
+
+- [Defect energies](../properties/defect-energies.md) and
+  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Plots](../analysis/visualization/plots.md).
+
+Next: [Elastic anisotropy of copper and titanium](elastic-anisotropy.md).

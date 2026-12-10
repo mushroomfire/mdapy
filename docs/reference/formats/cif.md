@@ -91,5 +91,5 @@ expressions in x, y and z.
 
 ## See also
 
-- [Reading and writing files](../../basics/io.md)
+- [Reading and writing files](../../structures/io.md)
 - The [CIF dictionaries](https://www.iucr.org/resources/cif) of the IUCr.

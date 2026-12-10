@@ -140,3 +140,13 @@ render(
 | ![Columnar grains colored by structure](images/columns.png) | ![Columnar grains colored by grain](images/grains.png) |
 
 Every boundary stays after the relaxation, as a continuous line of white atoms.
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [EAM](../simulation/potentials/eam.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Rendering](../analysis/visualization/rendering.md).
+
+Next: [A gradient polycrystal](gradient-polycrystals.md).

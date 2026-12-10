@@ -24,7 +24,7 @@ needs it, `pip install "mdapy<2"` (see [Compatibility](../about/compatibility.md
 - **Potentials are given to what uses them**, as `minimize(system, potential)`, not
   attached as `system.calc`.
 - **Results have named attributes**, and figures are drawn by
-  [`mdapy.visualization.plot`](../user-guide/visualization/plots.md), not by `plot()`
+  [`mdapy.visualization.plot`](../analysis/visualization/plots.md), not by `plot()`
   methods of the results.
 
 The units are LAMMPS's metal units, Å, eV and ps, as in 1.x; stress and pressure are in GPa
@@ -94,8 +94,8 @@ write("copper.dump", system)
 | `mp.unwrap_trajectory(trajectory)` | `unwrap(frame)` of each frame, by its `image` column; analyses of trajectories follow the atoms themselves (`unwrap=True`) |
 | `system.delete_overlap(rc)` | `system.filter(~find_overlapping(system, rc))`, from `mdapy.neighbor` |
 
-See [Systems](../basics/system.md), [Changing a system](../basics/changing.md) and
-[Reading and writing files](../basics/io.md).
+See [Systems](../structures/system.md), [Changing a system](../structures/changing.md) and
+[Reading and writing files](../structures/io.md).
 
 ## Neighbors
 
@@ -106,7 +106,7 @@ See [Systems](../basics/system.md), [Changing a system](../basics/changing.md) a
 | `system.build_voronoi_neighbor()` | `mp.NeighborList.build(system, voronoi=True)` |
 | `system.create_bonds(rc)` | `create_bonds(system, rc)`, from `mdapy.transform`: the bonds in the topology |
 
-See [Neighbor lists](../basics/neighbor.md).
+See [Neighbor lists](../structures/neighbor.md).
 
 ## Structure analyses
 
@@ -152,7 +152,7 @@ From `mdapy.analysis`.
 | `VoidAnalysis(system, rc).compute()` | `SurfaceMesh(radius, regions=True).compute(system)` |
 | `SpatialBinning(data, box, direction, bin_width).compute(name, operation)` | `SpatialBinning(column, bins, axes=..., reduction=...)` |
 
-See [the analyses](../user-guide/analysis/overview.md).
+See [the analyses](../analysis/index.md).
 
 ## Building structures
 
@@ -165,7 +165,7 @@ From `mdapy.build`.
 | `mp.build_hea(element_list, element_ratio, ...)` | `random_alloy(build_crystal(...), {"Cu": 0.5, "Ni": 0.5}, seed=1)` |
 | `mp.SQS(system, cutoffs).compute()` | `sqs_alloy(system, fractions)` |
 | `mp.CreatePolycrystal(unit, box, seed_number).compute()` | `build_polycrystal(unit, mp.Box(box), grains, seed=1)`; `add_graphene` for graphene at the boundaries |
-| `build_partial_dislocation_fcc(...)` | [`insert_dislocation`](../user-guide/build/dislocations.md), `dislocation_cylinder` and the other dislocation builders |
+| `build_partial_dislocation_fcc(...)` | [`insert_dislocation`](../structures/build/dislocations.md), `dislocation_cylinder` and the other dislocation builders |
 
 ## Potentials and simulations
 
@@ -186,9 +186,9 @@ From `mdapy.build`.
 | `potential_tool.PCA`, `fps_sample` | `principal_components`, `farthest_point_sampling`, from `mdapy.mlip` |
 | `outcar2xyz(...)` | `write("train.xyz", read_trajectory("OUTCAR", "outcar"))` |
 
-See [Calculators](../user-guide/potentials/calculators.md),
-[Minimization](../user-guide/simulation/minimize.md) and
-[Molecular dynamics](../user-guide/simulation/running.md).
+See [Calculators](../simulation/potentials/calculators.md),
+[Minimization](../simulation/minimize.md) and
+[Molecular dynamics](../simulation/running.md).
 
 ## Pictures and figures
 
@@ -200,8 +200,8 @@ See [Calculators](../user-guide/potentials/calculators.md),
 | `mp.set_figure()`, `mp.save_figure(fig, name)` | `with plot.style(): fig, ax = plot.figure()`, `plot.save(fig, name)` |
 | `rdf.plot()` and the other `plot()` methods | `plot.rdf(rdf)`, `plot.structure_factor`, `plot.msd`, `plot.warren_cowley`, `plot.band_structure` and others |
 
-See [Rendering](../user-guide/visualization/rendering.md) and
-[Plots](../user-guide/visualization/plots.md).
+See [Rendering](../analysis/visualization/rendering.md) and
+[Plots](../analysis/visualization/plots.md).
 
 ## What 2.0 does otherwise
 
@@ -240,16 +240,16 @@ picture and `show_image(render(system))` shows it in a notebook. A graphical
 application with fuller features is developed separately.
 
 **Since 2.1**: `orthogonal_cell` is `mdapy.transform.orthogonal_cell` (see
-[Orthogonal cells](../user-guide/build/orthogonal-cell.md)), `Spline` is
-`mdapy.fitting.Spline` (see [Interpolation](../user-guide/fitting/interpolation.md)),
+[Orthogonal cells](../structures/build/orthogonal-cell.md)), `Spline` is
+`mdapy.fitting.Spline` (see [Interpolation](../analysis/fitting/interpolation.md)),
 and `BondStiffness(system, calculator, ...)` is `mdapy.properties.phonons.bond_stiffness`,
 which takes the cells and frames of any number of crystals, from any calculator or from
 DFT, and returns a `BondStiffness` that gives the force constants of any structure (see
-[Bond stiffness](../user-guide/properties/bond-stiffness.md)).
+[Bond stiffness](../properties/bond-stiffness.md)).
 
 **`set_pka`** is a few lines of NumPy, in the example of
 [a collision cascade](../examples/radiation-cascade.md#the-knock-on-atom) to copy.
 
 **Threads**: `MDAPY_NUM_THREADS` sets the number of threads as in 1.x, and
 `mp.set_num_threads(n)` changes it while running (see
-[Parallelism](../basics/parallelism.md)).
+[Parallelism](../structures/parallelism.md)).

@@ -1,7 +1,7 @@
 # A polycrystal of graphene
 
 Two-dimensional grains are a columnar polycrystal one layer thick. This page builds seven
-grains of graphene with [`build_polycrystal`](../user-guide/build/polycrystals.md), lets the
+grains of graphene with [`build_polycrystal`](../structures/build/polycrystals.md), lets the
 atoms at the boundaries settle with a potential, and finds the boundaries from the rings of
 the sheet.
 
@@ -36,7 +36,7 @@ same way.
 ## The boundaries settle
 
 Minimizing and a short run at 300 K bond the atoms at the boundaries where they can reach
-each other, here with a [NEP](../user-guide/potentials/nep.md) model of carbon trained with
+each other, here with a [NEP](../simulation/potentials/nep.md) model of carbon trained with
 TorchNEP on the GAP-2017 data. The box follows the sheet with `barostat="xy"`.
 
 !!! note "Cite the model and the data"
@@ -65,7 +65,7 @@ with MolecularDynamics(minimized, carbon, timestep=0.0005) as md:
 
 ## The rings show the boundaries
 
-[Ring statistics](../user-guide/analysis/rings.md) finds hexagons inside the grains and other
+[Ring statistics](../analysis/rings.md) finds hexagons inside the grains and other
 rings along their boundaries. A ring larger than `max_size`, here 20, is not found and stays
 white:
 
@@ -118,4 +118,15 @@ the grains stay whole. Right: the rings up to 20 atoms, those of 10 or more in o
 Pentagons, heptagons and rings of up to nine atoms form where the boundaries closed; with
 this potential they closed whole, leaving no larger ring.*
 
-The elastic constants and phonons of a perfect sheet are on [Sheets](../user-guide/properties/sheets.md).
+The elastic constants and phonons of a perfect sheet are on [Sheets](../properties/sheets.md).
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md) and
+  [Graphene on grain boundaries](../structures/build/graphene.md).
+- [NEP](../simulation/potentials/nep.md), [Energy minimization](../simulation/minimize.md)
+  and [Running molecular dynamics](../simulation/running.md).
+- [Ring statistics](../analysis/rings.md) and
+  [Rendering](../analysis/visualization/rendering.md).
+
+Next: [A molecular polycrystal](molecular-polycrystal.md).

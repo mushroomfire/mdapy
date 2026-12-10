@@ -1,0 +1,208 @@
+# Pseudopotentials and functionals
+
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+
+The [DFT calculator](dft.md) reads its pseudopotentials from UPF files, takes the
+functional of exchange and correlation from them unless `functional` names another, and
+adds a Hubbard U where `hubbard` asks for one. The equations it then solves, and how it
+gets the forces and the stress, are under [Definition](#definition) at the end.
+
+## Pseudopotential files
+
+`pseudopotentials` is a folder that holds one file of each element, `Si.upf` or one
+`Si_*.upf`, or a mapping of each element to its file; without it, the folder of the
+variable `MDAPY_PSEUDO_DIR`:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(600.0, pseudopotentials="pseudo-dojo/nc-sr-04_pbe_standard")
+dft = DFT(
+    600.0, pseudopotentials={"Fe": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "O": "O.upf"}
+)
+```
+
+The files are in UPF 2, norm-conserving, ultrasoft or PAW, with
+their projectors, the core charge of the nonlinear core correction and,
+ultrasoft and PAW, their augmentation charges by angular momentum
+(`q_with_l`, as the files of a recent `ld1.x` or of atompaw); and in UPF 1,
+norm-conserving or ultrasoft, such as GBRV's, whose augmentation charges are
+pseudized inside `rinner` as Quantum ESPRESSO pseudizes them. Every file of
+SSSP 1.3 is read, and its folder can be given as `pseudopotentials`. The
+tested ones are PseudoDojo's norm-conserving tables, the ultrasoft and PAW
+files of pslibrary 1.0.0, GBRV's ultrasoft tungsten and atompaw's lanthanum.
+
+## Functionals
+
+The functional is that of the pseudopotentials, as Quantum ESPRESSO takes it, unless
+`functional` names another, such as `DFT(600.0, functional="pbesol")`. They are
+LDA (Perdew–Wang), PBE and PBEsol, with and
+without spin. `"pbe_pw"` is PBE on Perdew and Wang's correlation with the
+constants of their paper, as Quantum ESPRESSO's PBE, and the default for PBE
+pseudopotentials. `"pbe"` uses those of libxc; the two differ by about 1e-6 of
+the correlation energy, 0.01 to 0.25 meV per atom. `"pbesol_pw"` and `"pbesol"`
+are PBEsol likewise; a PBEsol run may take PBE
+pseudopotentials, as Quantum ESPRESSO's `input_dft` does, but PBEsol ones
+are better. `"r2scan"` is the meta-GGA r2SCAN ([below](#the-r2scan-meta-gga)) and `"hse"`
+the hybrid HSE06 ([below](#the-hse06-hybrid)).
+
+## DFT+U
+
+`hubbard` gives an element the label of one of its pseudo-orbitals and U in eV, as
+`DFT(600.0, hubbard={"Ni": ("3d", 6.0)})` for the 3d of nickel. It is DFT+U
+of [Dudarev et al. (1998)](../reference/references.md#dudarev1998):
+E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
+occupations of the pseudo-orbital named in `hubbard` on Quantum ESPRESSO's
+atomic projectors, the pseudo-orbitals as they are, not orthogonalized
+([Cococcioni and de Gironcoli 2005](../reference/references.md#cococcioni2005)).
+As Quantum ESPRESSO on reading a pseudopotential, a pseudo-orbital whose norm in the
+file (with the overlap of an ultrasoft or PAW one) is off one by more than 1e-6 is
+divided by it: the 3d of the semicore ultrasoft nickel of pslibrary by 1 + 1.3e-5,
+which the occupations take twice.
+The occupations start as Quantum ESPRESSO starts them, the majority spin
+filled first, and are mixed with the density; the forces and the stress
+include them. U belongs to its projectors: values fitted with those of
+other codes, such as the spheres of VASP's PAW or the orthogonalized
+orbitals of Quantum ESPRESSO's linear response, do not carry over. With
+ultrasoft and PAW pseudopotentials the projectors are S φ, the
+pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
+stress then include the change of S φ with the projectors of the atoms
+around.
+
+## The r2SCAN meta-GGA
+
+`functional="r2scan"` takes the meta-GGA r2SCAN of
+[Furness et al. (2020)](../reference/references.md#furness2020), which besides the
+density and its gradient depends on the kinetic energy density of the bands,
+τ = ½ Σ f |∇ψ|² of each spin. It describes the bonds of solids, their lattices and
+energies of formation, and magnets better than PBE, at a few times its cost:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(800.0, kspacing=0.2, functional="r2scan")
+result = dft.compute(system, ("energy", "forces", "virial"))
+```
+
+The functional is libxc's `MGGA_X_R2SCAN` and `MGGA_C_R2SCAN`, written again for the GPU:
+the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
+from the bands at each step and is mixed with the density, as Quantum ESPRESSO mixes it;
+the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
+τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
+the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
+taken, as Quantum ESPRESSO and VASP commonly take them.
+
+A meta-GGA feels the grid more than a GGA: moving all the atoms together changes its
+energy a little, and the forces then sum to a small net force, which is taken out as for
+any functional (`last["net_force"]`; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
+700 eV). A larger `ecutrho` makes the grid finer.
+
+For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
+precision (`precision` is then double), and none of DFT+U or adaptive damping. The
+[electronic structure](electronic-structure.md) takes it too: its bands come
+at the density and the kinetic energy density of the field.
+
+## The HSE06 hybrid
+
+`functional="hse"` takes the hybrid HSE06 of
+[Heyd, Scuseria and Ernzerhof (2003)](../reference/references.md#heyd2003): a quarter of
+the exchange of short range is the exact exchange of the bands, screened as
+erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come much nearer
+experiment than those of PBE. It takes Γ alone, real bands, or a mesh of k-points, with
+spin or without:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+# cell: a large System; silicon: a crystal of silicon; both periodic along a, b and c
+dft = DFT(500.0, kpoints=(1, 1, 1), functional="hse")
+result = dft.compute(cell, ("energy", "forces"))  # a large cell, at Γ
+
+dft = DFT(500.0, kpoints=(4, 4, 4), functional="hse")
+result = dft.compute(silicon, ("energy", "virial"))  # the whole mesh, 64 k-points
+```
+
+The exact exchange of the occupied bands is built from the products of every pair of
+them on the grid of the density, compressed as
+[Lin (2016)](../reference/references.md#lin2016) does, and built again from the bands
+of every step of the self-consistent field, which a first field of PBE starts. Quantum
+ESPRESSO keeps it fixed through each field and builds it again between fields; the two
+reach the same ground state, this one in about a fifth of the steps for silicon. Should
+one field not reach it, more follow, each with the exact exchange of the last bands held
+fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
+with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
+and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
+the occupied bands of every k' of the mesh, through the screened interaction at
+k − k' + **G** (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of
+its k-points. With the symmetry of the crystal the fields of PBE and HSE06 solve the
+irreducible k-points alone, and the exchange takes the bands of each other k' of the mesh
+as the images of those of its irreducible one: rotated and moved on the grid by the
+operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3 solves 4 of
+the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
+with `symmetry=False`, every k-point of the mesh is solved. There are no ultrasoft or PAW
+pseudopotentials, noncollinear spins or spin-orbit coupling yet. With `comm` the pairs of
+spin and k-point are shared among pools as for PBE ([many GPUs](gpus.md#many-gpus)), each pool
+holding the occupied bands of every k-point on the grid for the exchange of its own, and
+the processes of a band group, as for a large cell at Γ, share the exchange of the bands,
+each process that of its part of them, each holding every occupied band whole.
+
+## Definition
+
+- **Plane waves** of kinetic energy up to `encut` at each k-point of the mesh;
+  k-points related by time reversal count once. The bands live on the FFT grid
+  of four times the cutoff, the density and the potentials on that of
+  `ecutrho`, chosen as Quantum ESPRESSO chooses them: along each vector at
+  least 2 m + 1 points, m the largest Miller index of the sphere, with 2, 3
+  and 5 as the only factors, and with the symmetry a multiple of the
+  denominators of its fractional translations (4 in diamond). When the mesh is Γ alone, as for
+  large cells, the bands are real: they keep half of the plane waves, the
+  other half being their complex conjugates, with real Fourier transforms and
+  real products of the bands, for the same results in less time and half the
+  memory.
+- **Ultrasoft pseudopotentials** solve H ψ = ε S ψ with the overlap
+  S = 1 + Σ |β⟩ q ⟨β|; the strengths of the projectors of each atom follow the
+  potential at every step, and the density adds the augmentation charges.
+- **PAW** adds to that the one-center terms of each atom, on its radial mesh:
+  the all-electron and pseudo densities of the occupations of its projectors,
+  their Hartree and exchange-correlation energies, and the strengths these
+  add to the projectors. The occupations are mixed along with the density, as
+  Quantum ESPRESSO mixes them. The energy is Quantum ESPRESSO's total energy,
+  without the energy of the frozen core.
+- **The self-consistent field:** the bands by block Davidson, from the
+  pseudo-orbitals of the free atoms at the start, the density from the free atoms made
+  neutral (a file that holds the density of an ion, such as GBRV's Ni with 16 of its 18
+  electrons, gets the missing ones in its most diffuse s pseudo-orbital) and mixed
+  by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
+  preconditioner. A run that does not converge raises. With `restart`, a run
+  starts from the bands of the last, plane wave by plane wave, and from its
+  density with the free atoms moved from where they were to where they are
+  (`restart=True`, Quantum ESPRESSO's `pot_extrapolation='atomic'`); with
+  `restart="second_order"` the density less its free atoms is extrapolated
+  from the last three runs, d(t+1) = d(t) + α (d(t) − d(t−1)) + β (d(t−1) −
+  d(t−2)), α and β fitted to the displacements of the atoms (one step: the
+  atomic; two: α = 1, β = 0). A run of other k-points, bands, spins or a number of atoms starts cold.
+- **Symmetry:** the operations of the crystal that keep its atoms, their
+  kinds and first moments, found by spglib to 1e-5 bohr. The k-points of the
+  mesh reduce to the irreducible ones, k equivalent to R^T k and to −k. The
+  output density is the average of its images on the sphere of reciprocal
+  space, so the fractional translations need not fit the FFT grid; the
+  occupations of the projectors and the one-center strengths of PAW are averaged
+  with the rotations of the real harmonics, and the forces and the stress over
+  the operations. A configuration without symmetry, as most of a training set,
+  runs on the mesh with time reversal alone.
+- **Forces** with Quantum ESPRESSO's correction for a density not quite
+  self-consistent. Their mean, which only the FFT grid leaves, is taken out
+  and kept in `last["net_force"]`.
+- **The dipole correction** adds the sawtooth to the potential of each density, its
+  energy and its forces on the ions, and the derivative of its energy under a strain at
+  fixed fractions of the charges; with ultrasoft and PAW pseudopotentials the strengths
+  of the projectors and the stress of the augmentation charges see the sawtooth too, as
+  they see the rest of the potential.
+- **The virial** is the derivative of the energy under a strain that keeps the
+  Miller indices of the plane waves, as Quantum ESPRESSO's and VASP's stresses are.
+  Energies at a fixed cutoff, as the labels of different volumes are, take more plane
+  waves in a larger cell, and their derivative differs from it by the Pulay stress of
+  the incomplete basis ([the Pulay stress](convergence.md#the-pulay-stress)).

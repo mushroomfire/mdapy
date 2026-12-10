@@ -3,14 +3,14 @@
 A sheet of graphene is stiff in its plane and soft across it. Its vibrations
 across the plane, whose frequency is quadratic in the wave vector, ripple it at
 any temperature, and the ripples soften it in its plane. This page computes the
-elastic constants of graphene with a [NEP](../user-guide/potentials/nep.md) model of
+elastic constants of graphene with a [NEP](../simulation/potentials/nep.md) model of
 carbon trained with TorchNEP on the GAP-2017 data, that of the
 [graphene polycrystal](graphene-polycrystal.md): static, from the quasi-harmonic
 approximation, and from molecular dynamics from 100 to 1000 K. It then shows how
 they depend on the size of the sheet. See
-[Sheets](../user-guide/properties/sheets.md),
-[Quasi-harmonic approximation](../user-guide/properties/quasi-harmonic.md) and
-[Elastic constants from molecular dynamics](../user-guide/properties/md-elastic.md)
+[Sheets](../properties/sheets.md),
+[Quasi-harmonic approximation](../properties/quasi-harmonic.md) and
+[Elastic constants from molecular dynamics](../properties/md-elastic.md)
 for the functions themselves.
 
 !!! note "Cite the model and the data"
@@ -58,7 +58,7 @@ $(C_{11} + C_{12})/2$ for a hexagonal sheet.
 
 ## The quasi-harmonic approximation
 
-[`quasi_harmonic`](../user-guide/properties/quasi-harmonic.md) finds the area
+[`quasi_harmonic`](../properties/quasi-harmonic.md) finds the area
 of the sheet at each temperature from the free energy of its vibrations, and
 the area modulus there. It takes a second:
 
@@ -85,17 +85,17 @@ The vibrations at zero point stretch the sheet by 0.5 % from its static area,
 vibrations across the sheet shrink it and soften it. Near 950 K its area
 reaches the static one, under which these vibrations have imaginary
 frequencies, and the approximation ends there, as
-[Sheets](../user-guide/properties/sheets.md#quasi-harmonic-approximation)
+[Sheets](../properties/sheets.md#quasi-harmonic-approximation)
 explains.
 
 ## From molecular dynamics
 
-[`md_elastic_constants`](../user-guide/properties/md-elastic.md) takes all the
+[`md_elastic_constants`](../properties/md-elastic.md) takes all the
 anharmonic vibrations. For a sheet it uses by default the fluctuations of the
 stress at the mean area of the sheet. Here it runs on 16 × 16 cells, 512 atoms,
 with a time step of 0.5 fs: 500 ps at zero pressure for the mean area, then
 500 ps at that area for the fluctuations, at each temperature. The model runs on a
-[GPU](../user-guide/simulation/gpu.md) in double precision, as the Born term takes
+[GPU](../simulation/gpu.md) in double precision, as the Born term takes
 differences of the virial under strains of 10⁻⁵:
 
 <!-- skip-test -->
@@ -262,3 +262,13 @@ the two agree on the smaller sheets and part as it grows.*
   sheet.
 - **The size is part of the result.** Give the number of cells with the
   constants of a free sheet.
+
+## See also
+
+- [Two-dimensional materials](../properties/sheets.md) and
+  [Elastic constants](../properties/elastic-constants.md).
+- [Elastic constants from molecular dynamics](../properties/md-elastic.md) and
+  [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
+- [NEP](../simulation/potentials/nep.md) and [On the GPU](../simulation/gpu.md).
+
+Next, in Machine-learned potentials and DFT: [A machine-learned potential for CrCoNi](crconi.md).

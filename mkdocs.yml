@@ -1,5 +1,5 @@
 site_name: MDAPY
-site_description: Molecular Dynamics Analysis in Python
+site_description: An all-in-one Python toolkit for atomistic simulation
 site_url: https://mushroomfire.github.io/mdapy/
 repo_url: https://github.com/mushroomfire/mdapy
 repo_name: mushroomfire/mdapy
@@ -66,6 +66,10 @@ markdown_extensions:
 exclude_docs: |
   overrides/
 
+# the front page is reached by the logo, not by a tab
+not_in_nav: |
+  /index.md
+
 extra:
   version:
     provider: mike
@@ -100,39 +104,198 @@ plugins:
   - redirects:
       # the pages of user-guide/simulation/ of 2.0 and 2.1, sent to their places
       redirect_maps:
-        user-guide/simulation/calculators.md: user-guide/potentials/calculators.md
-        user-guide/simulation/eam.md: user-guide/potentials/eam.md
-        user-guide/simulation/meam.md: user-guide/potentials/meam.md
-        user-guide/simulation/adp.md: user-guide/potentials/adp.md
-        user-guide/simulation/tersoff.md: user-guide/potentials/tersoff.md
-        user-guide/simulation/stillinger-weber.md: user-guide/potentials/stillinger-weber.md
-        user-guide/simulation/pair-potentials.md: user-guide/potentials/pair-potentials.md
-        user-guide/simulation/nep.md: user-guide/potentials/nep.md
-        user-guide/simulation/lammps.md: user-guide/potentials/lammps.md
-        user-guide/simulation/vasp.md: user-guide/potentials/vasp.md
-        user-guide/simulation/defect-energies.md: user-guide/properties/defect-energies.md
-        user-guide/simulation/elastic-constants.md: user-guide/properties/elastic-constants.md
-        user-guide/simulation/thermal-elastic.md: user-guide/properties/thermal-elastic.md
-        user-guide/simulation/md-elastic.md: user-guide/properties/md-elastic.md
-        user-guide/simulation/phonons.md: user-guide/properties/phonons.md
-        user-guide/simulation/force-constants.md: user-guide/properties/force-constants.md
-        user-guide/simulation/bond-stiffness.md: user-guide/properties/bond-stiffness.md
-        user-guide/simulation/thermal-phonons.md: user-guide/properties/thermal-phonons.md
-        user-guide/simulation/quasi-harmonic.md: user-guide/properties/quasi-harmonic.md
-        user-guide/simulation/sheets.md: user-guide/properties/sheets.md
-        user-guide/simulation/thermal-conductivity.md: user-guide/properties/thermal-conductivity.md
-        user-guide/simulation/green-kubo.md: user-guide/properties/green-kubo.md
-        user-guide/simulation/hnemd.md: user-guide/properties/hnemd.md
-        user-guide/simulation/nemd.md: user-guide/properties/nemd.md
-        user-guide/simulation/free-energy.md: user-guide/properties/free-energy.md
-        user-guide/simulation/melting-point.md: user-guide/properties/melting-point.md
-        user-guide/simulation/phase-diagram.md: user-guide/properties/phase-diagram.md
-        user-guide/simulation/pressure-temperature.md: user-guide/properties/pressure-temperature.md
-        user-guide/simulation/stacking-fault-temperature.md: user-guide/properties/stacking-fault-temperature.md
-        user-guide/simulation/dynamics.md: user-guide/simulation/running.md
+        user-guide/simulation/calculators.md: simulation/potentials/calculators.md
+        user-guide/simulation/eam.md: simulation/potentials/eam.md
+        user-guide/simulation/meam.md: simulation/potentials/meam.md
+        user-guide/simulation/adp.md: simulation/potentials/adp.md
+        user-guide/simulation/tersoff.md: simulation/potentials/tersoff.md
+        user-guide/simulation/stillinger-weber.md: simulation/potentials/stillinger-weber.md
+        user-guide/simulation/pair-potentials.md: simulation/potentials/pair-potentials.md
+        user-guide/simulation/nep.md: simulation/potentials/nep.md
+        user-guide/simulation/lammps.md: simulation/potentials/lammps.md
+        user-guide/simulation/vasp.md: simulation/potentials/vasp.md
+        user-guide/simulation/defect-energies.md: properties/defect-energies.md
+        user-guide/simulation/elastic-constants.md: properties/elastic-constants.md
+        user-guide/simulation/thermal-elastic.md: properties/thermal-elastic.md
+        user-guide/simulation/md-elastic.md: properties/md-elastic.md
+        user-guide/simulation/phonons.md: properties/phonons.md
+        user-guide/simulation/force-constants.md: properties/force-constants.md
+        user-guide/simulation/bond-stiffness.md: properties/bond-stiffness.md
+        user-guide/simulation/thermal-phonons.md: properties/thermal-phonons.md
+        user-guide/simulation/quasi-harmonic.md: properties/quasi-harmonic.md
+        user-guide/simulation/sheets.md: properties/sheets.md
+        user-guide/simulation/thermal-conductivity.md: properties/thermal-conductivity.md
+        user-guide/simulation/green-kubo.md: properties/green-kubo.md
+        user-guide/simulation/hnemd.md: properties/hnemd.md
+        user-guide/simulation/nemd.md: properties/nemd.md
+        user-guide/simulation/free-energy.md: properties/free-energy.md
+        user-guide/simulation/melting-point.md: properties/melting-point.md
+        user-guide/simulation/phase-diagram.md: properties/phase-diagram.md
+        user-guide/simulation/pressure-temperature.md: properties/pressure-temperature.md
+        user-guide/simulation/stacking-fault-temperature.md: properties/stacking-fault-temperature.md
+        user-guide/simulation/dynamics.md: simulation/running.md
         reference/api/relaxation.md: reference/api/simulation.md
         reference/api/lattice-dynamics.md: reference/api/properties/phonons.md
         reference/api/thermodynamics.md: reference/api/properties/thermodynamics.md
+        basics/box.md: structures/box.md
+        basics/changing.md: structures/changing.md
+        basics/expand-selection.md: structures/expand-selection.md
+        basics/io.md: structures/io.md
+        basics/neighbor.md: structures/neighbor.md
+        basics/overlapping.md: structures/overlapping.md
+        basics/parallelism.md: structures/parallelism.md
+        basics/selecting.md: structures/selecting.md
+        basics/system.md: structures/system.md
+        basics/topology.md: structures/topology.md
+        basics/trajectory.md: structures/trajectory.md
+        user-guide/build/affine.md: structures/build/affine.md
+        user-guide/build/alloys.md: structures/build/alloys.md
+        user-guide/build/bonds.md: structures/build/bonds.md
+        user-guide/build/combine.md: structures/build/combine.md
+        user-guide/build/crystals.md: structures/build/crystals.md
+        user-guide/build/defects.md: structures/build/defects.md
+        user-guide/build/dislocations.md: structures/build/dislocations.md
+        user-guide/build/graphene.md: structures/build/graphene.md
+        user-guide/build/orthogonal-cell.md: structures/build/orthogonal-cell.md
+        user-guide/build/polycrystals.md: structures/build/polycrystals.md
+        user-guide/build/slice.md: structures/build/slice.md
+        user-guide/build/slip-systems.md: structures/build/slip-systems.md
+        user-guide/build/sqs.md: structures/build/sqs.md
+        user-guide/build/transform.md: structures/build/transform.md
+        user-guide/interop/ase-calculators.md: simulation/potentials/ase-calculators.md
+        structures/interop/ase-calculators.md: simulation/potentials/ase-calculators.md
+        user-guide/interop/ase.md: structures/interop/ase.md
+        user-guide/interop/freud.md: structures/interop/freud.md
+        user-guide/interop/gpumd.md: structures/interop/gpumd.md
+        user-guide/interop/lammps.md: structures/interop/lammps.md
+        user-guide/interop/ovito.md: structures/interop/ovito.md
+        user-guide/interop/pymatgen.md: structures/interop/pymatgen.md
+        user-guide/interop/vasp.md: structures/interop/vasp.md
+        user-guide/potentials/adp.md: simulation/potentials/adp.md
+        user-guide/potentials/calculators.md: simulation/potentials/calculators.md
+        user-guide/potentials/d3.md: simulation/potentials/d3.md
+        user-guide/potentials/dft-verification.md: dft/verification.md
+        user-guide/potentials/dft.md: dft/dft.md
+        user-guide/potentials/eam.md: simulation/potentials/eam.md
+        user-guide/potentials/lammps.md: simulation/potentials/lammps.md
+        user-guide/potentials/meam.md: simulation/potentials/meam.md
+        user-guide/potentials/nep.md: simulation/potentials/nep.md
+        user-guide/potentials/overlay.md: simulation/potentials/overlay.md
+        user-guide/potentials/pair-potentials.md: simulation/potentials/pair-potentials.md
+        user-guide/potentials/stillinger-weber.md: simulation/potentials/stillinger-weber.md
+        user-guide/potentials/tersoff.md: simulation/potentials/tersoff.md
+        user-guide/potentials/vasp.md: simulation/potentials/vasp.md
+        user-guide/simulation/adaptive-timestep.md: simulation/adaptive-timestep.md
+        user-guide/simulation/controls.md: simulation/controls.md
+        user-guide/simulation/deformation.md: simulation/deformation.md
+        user-guide/simulation/electronic-stopping.md: simulation/electronic-stopping.md
+        user-guide/simulation/ensembles.md: simulation/ensembles.md
+        user-guide/simulation/gpu.md: simulation/gpu.md
+        user-guide/simulation/hugoniostat.md: simulation/hugoniostat.md
+        user-guide/simulation/in-lammps.md: simulation/in-lammps.md
+        user-guide/simulation/indentation.md: simulation/indentation.md
+        user-guide/simulation/index.md: simulation/index.md
+        user-guide/simulation/minimize.md: simulation/minimize.md
+        user-guide/simulation/msst.md: simulation/msst.md
+        user-guide/simulation/neb.md: simulation/neb.md
+        user-guide/simulation/pimd.md: simulation/pimd.md
+        user-guide/simulation/processes.md: simulation/processes.md
+        user-guide/simulation/records.md: simulation/records.md
+        user-guide/simulation/restart.md: simulation/restart.md
+        user-guide/simulation/running.md: simulation/running.md
+        user-guide/simulation/shock.md: simulation/shock.md
+        user-guide/simulation/switching.md: simulation/switching.md
+        user-guide/simulation/walls.md: simulation/walls.md
+        user-guide/properties/activation-volume.md: properties/activation-volume.md
+        user-guide/properties/bond-stiffness.md: properties/bond-stiffness.md
+        user-guide/properties/defect-energies.md: properties/defect-energies.md
+        user-guide/properties/elastic-constants.md: properties/elastic-constants.md
+        user-guide/properties/elastic-dipole.md: properties/elastic-dipole.md
+        user-guide/properties/electronic-structure.md: dft/electronic-structure.md
+        user-guide/properties/force-constants.md: properties/force-constants.md
+        user-guide/properties/free-energy.md: properties/free-energy.md
+        user-guide/properties/green-kubo.md: properties/green-kubo.md
+        user-guide/properties/hnemd.md: properties/hnemd.md
+        user-guide/properties/magnetic-anisotropy.md: dft/magnetic-anisotropy.md
+        user-guide/properties/md-elastic.md: properties/md-elastic.md
+        user-guide/properties/melting-point.md: properties/melting-point.md
+        user-guide/properties/nemd.md: properties/nemd.md
+        user-guide/properties/phase-diagram.md: properties/phase-diagram.md
+        user-guide/properties/phonons.md: properties/phonons.md
+        user-guide/properties/pressure-temperature.md: properties/pressure-temperature.md
+        user-guide/properties/quasi-harmonic.md: properties/quasi-harmonic.md
+        user-guide/properties/sheets.md: properties/sheets.md
+        user-guide/properties/stacking-fault-temperature.md: properties/stacking-fault-temperature.md
+        user-guide/properties/thermal-conductivity.md: properties/thermal-conductivity.md
+        user-guide/properties/thermal-elastic.md: properties/thermal-elastic.md
+        user-guide/properties/thermal-phonons.md: properties/thermal-phonons.md
+        user-guide/properties/transition-rates.md: simulation/transition-rates.md
+        user-guide/analysis/ackland-jones.md: analysis/ackland-jones.md
+        user-guide/analysis/atomic-strain.md: analysis/atomic-strain.md
+        user-guide/analysis/bond-angles.md: analysis/bond-angles.md
+        user-guide/analysis/bond-lengths.md: analysis/bond-lengths.md
+        user-guide/analysis/chill-plus.md: analysis/chill-plus.md
+        user-guide/analysis/clusters.md: analysis/clusters.md
+        user-guide/analysis/cna.md: analysis/cna.md
+        user-guide/analysis/cnp.md: analysis/cnp.md
+        user-guide/analysis/coordination.md: analysis/coordination.md
+        user-guide/analysis/csp.md: analysis/csp.md
+        user-guide/analysis/diamond.md: analysis/diamond.md
+        user-guide/analysis/diffuse-scattering.md: analysis/diffuse-scattering.md
+        user-guide/analysis/dislocations.md: analysis/dislocations.md
+        user-guide/analysis/displacement.md: analysis/displacement.md
+        user-guide/analysis/drift.md: analysis/drift.md
+        user-guide/analysis/elastic-strain.md: analysis/elastic-strain.md
+        user-guide/analysis/entropy.md: analysis/entropy.md
+        user-guide/analysis/frame-difference.md: analysis/frame-difference.md
+        user-guide/analysis/freeze.md: analysis/freeze.md
+        user-guide/analysis/grain-segmentation.md: analysis/grain-segmentation.md
+        user-guide/analysis/histogram.md: analysis/histogram.md
+        user-guide/analysis/isosurface.md: analysis/isosurface.md
+        user-guide/analysis/lindemann.md: analysis/lindemann.md
+        user-guide/analysis/msd.md: analysis/msd.md
+        user-guide/analysis/overview.md: analysis/index.md
+        analysis/overview.md: analysis/index.md
+        user-guide/analysis/planar-faults.md: analysis/planar-faults.md
+        user-guide/analysis/powder-diffraction.md: analysis/powder-diffraction.md
+        user-guide/analysis/ptm.md: analysis/ptm.md
+        user-guide/analysis/rdf.md: analysis/rdf.md
+        user-guide/analysis/reduce.md: analysis/reduce.md
+        user-guide/analysis/rings.md: analysis/rings.md
+        user-guide/analysis/smooth-trajectory.md: analysis/smooth-trajectory.md
+        user-guide/analysis/space-group.md: analysis/space-group.md
+        user-guide/analysis/spatial-binning.md: analysis/spatial-binning.md
+        user-guide/analysis/spatial-correlation.md: analysis/spatial-correlation.md
+        user-guide/analysis/species.md: analysis/species.md
+        user-guide/analysis/steinhardt.md: analysis/steinhardt.md
+        user-guide/analysis/structure-factor.md: analysis/structure-factor.md
+        user-guide/analysis/sublattice-order.md: analysis/sublattice-order.md
+        user-guide/analysis/surface-mesh.md: analysis/surface-mesh.md
+        user-guide/analysis/temperature.md: analysis/temperature.md
+        user-guide/analysis/time-average.md: analysis/time-average.md
+        user-guide/analysis/time-series.md: analysis/time-series.md
+        user-guide/analysis/total-scattering.md: analysis/total-scattering.md
+        user-guide/analysis/trajectory-lines.md: analysis/trajectory-lines.md
+        user-guide/analysis/voronoi.md: analysis/voronoi.md
+        user-guide/analysis/warren-cowley.md: analysis/warren-cowley.md
+        user-guide/analysis/wigner-seitz.md: analysis/wigner-seitz.md
+        user-guide/visualization/colors.md: analysis/visualization/colors.md
+        user-guide/visualization/movies.md: analysis/visualization/movies.md
+        user-guide/visualization/plots.md: analysis/visualization/plots.md
+        user-guide/visualization/polyhedra.md: analysis/visualization/polyhedra.md
+        user-guide/visualization/rendering.md: analysis/visualization/rendering.md
+        user-guide/fitting/curve-fitting.md: analysis/fitting/curve-fitting.md
+        user-guide/fitting/equation-of-state.md: analysis/fitting/equation-of-state.md
+        user-guide/fitting/interpolation.md: analysis/fitting/interpolation.md
+        user-guide/mlip/checks.md: mlip/checks.md
+        user-guide/mlip/coverage.md: mlip/coverage.md
+        user-guide/mlip/errors.md: mlip/errors.md
+        user-guide/mlip/generation.md: mlip/generation.md
+        user-guide/mlip/perturbation.md: mlip/perturbation.md
+        user-guide/mlip/selection.md: mlip/selection.md
+        user-guide/mlip/soap.md: mlip/soap.md
+        user-guide/mlip/uncertainty.md: mlip/uncertainty.md
+        user-guide/mlip/vasp.md: mlip/vasp.md
 
 validation:
   omitted_files: warn
@@ -141,7 +304,6 @@ validation:
   anchors: warn
 
 nav:
-  - Home: index.md
   - Getting started:
       - First steps:
           - Installation: getting-started/installation.md
@@ -151,26 +313,239 @@ nav:
           - 1. A crystal is a table: getting-started/learn/table.md
           - 2. Asking the atoms questions: getting-started/learn/analyses.md
           - 3. From numbers to figures: getting-started/learn/figures.md
-          - 4. Energies and relaxation: getting-started/learn/energy.md
-          - 5. A nanoparticle melts: getting-started/learn/trajectories.md
-          - 6. Your own files: getting-started/learn/your-files.md
+          - 4. Your own files: getting-started/learn/your-files.md
+          - 5. Energies and relaxation: getting-started/learn/energy.md
+          - 6. A property of a material: getting-started/learn/property.md
+          - 7. A nanoparticle melts: getting-started/learn/trajectories.md
+          - 8. A crystal under load: getting-started/learn/load.md
           - Cheat sheet: getting-started/learn/cheat-sheet.md
-  - Basics:
+  - Structures:
+      - structures/index.md
       - The system:
-          - Systems: basics/system.md
-          - Simulation box: basics/box.md
-          - Selecting and ordering atoms: basics/selecting.md
-          - Expanding a selection: basics/expand-selection.md
-          - Overlapping atoms: basics/overlapping.md
-          - Changing a system: basics/changing.md
-          - Topology: basics/topology.md
-      - Files and frames:
-          - Reading and writing files: basics/io.md
-          - Trajectories: basics/trajectory.md
-      - Computing:
-          - Neighbor lists: basics/neighbor.md
-          - Parallelism: basics/parallelism.md
+          - Systems: structures/system.md
+          - Simulation box: structures/box.md
+          - Selecting and ordering atoms: structures/selecting.md
+          - Changing a system: structures/changing.md
+          - Topology: structures/topology.md
+      - Files and trajectories:
+          - Reading and writing files: structures/io.md
+          - Trajectories: structures/trajectory.md
+      - Building:
+          - Crystals: structures/build/crystals.md
+          - Random alloys: structures/build/alloys.md
+          - Special quasirandom structures: structures/build/sqs.md
+          - Point defects, stacking faults and surfaces: structures/build/defects.md
+          - Surfaces and slip systems: structures/build/slip-systems.md
+          - Dislocations: structures/build/dislocations.md
+          - Polycrystals and twins: structures/build/polycrystals.md
+          - Graphene on grain boundaries: structures/build/graphene.md
+      - Transforming:
+          - Periodic copies and images: structures/build/transform.md
+          - Orthogonal cells: structures/build/orthogonal-cell.md
+          - Affine transformation: structures/build/affine.md
+          - Slices: structures/build/slice.md
+          - Combining systems: structures/build/combine.md
+          - Creating bonds: structures/build/bonds.md
+          - Expanding a selection: structures/expand-selection.md
+          - Overlapping atoms: structures/overlapping.md
+      - Neighbors and threads:
+          - Neighbor lists: structures/neighbor.md
+          - Parallelism: structures/parallelism.md
+      - With other programs:
+          - ASE: structures/interop/ase.md
+          - OVITO: structures/interop/ovito.md
+          - pymatgen: structures/interop/pymatgen.md
+          - freud: structures/interop/freud.md
+          - MDAPY and LAMMPS: structures/interop/lammps.md
+          - MDAPY and VASP: structures/interop/vasp.md
+          - MDAPY and GPUMD: structures/interop/gpumd.md
+  - Simulation:
+      - simulation/index.md
+      - Potentials:
+          - Calculators: simulation/potentials/calculators.md
+          - EAM: simulation/potentials/eam.md
+          - MEAM: simulation/potentials/meam.md
+          - ADP: simulation/potentials/adp.md
+          - Tersoff: simulation/potentials/tersoff.md
+          - Stillinger–Weber: simulation/potentials/stillinger-weber.md
+          - Pair potentials and ZBL: simulation/potentials/pair-potentials.md
+          - Overlaid potentials: simulation/potentials/overlay.md
+          - DFT-D3 dispersion: simulation/potentials/d3.md
+          - NEP: simulation/potentials/nep.md
+          - The LAMMPS calculator: simulation/potentials/lammps.md
+          - The VASP calculator: simulation/potentials/vasp.md
+          - ASE calculators: simulation/potentials/ase-calculators.md
+          - Writing a calculator: simulation/potentials/writing.md
+      - Relaxation:
+          - Energy minimization: simulation/minimize.md
+      - Running molecular dynamics:
+          - Running molecular dynamics: simulation/running.md
+          - Ensembles: simulation/ensembles.md
+          - Records and frames: simulation/records.md
+          - Restart files: simulation/restart.md
+      - Where it runs:
+          - On the GPU: simulation/gpu.md
+          - On many processes: simulation/processes.md
+          - In LAMMPS: simulation/in-lammps.md
+      - Acting on a run:
+          - Groups and controls: simulation/controls.md
+          - Adaptive time step: simulation/adaptive-timestep.md
+          - Switching between potentials: simulation/switching.md
+      - Mechanical loading:
+          - Deformation: simulation/deformation.md
+          - Indentation: simulation/indentation.md
+      - Shock compression:
+          - Choosing a method: simulation/shock.md
+          - Walls: simulation/walls.md
+          - Hugoniostat: simulation/hugoniostat.md
+          - Multiscale shock technique: simulation/msst.md
+      - Radiation damage:
+          - Electronic stopping: simulation/electronic-stopping.md
+      - Quantum nuclei:
+          - Path integrals: simulation/pimd.md
+      - Paths and barriers:
+          - Minimum energy paths: simulation/neb.md
+          - Rates from transition state theory: simulation/transition-rates.md
+  - DFT:
+      - dft/index.md
+      - A first calculation: dft/first.md
+      - The calculator:
+          - The DFT calculator: dft/dft.md
+          - Pseudopotentials and functionals: dft/functionals.md
+          - Cutoffs, k-points and their errors: dft/convergence.md
+          - When the field does not converge: dft/scf.md
+          - Logs, labels and restarts: dft/logs.md
+          - GPUs, memory and precision: dft/gpus.md
+      - Magnetism:
+          - Magnetic states and first moments: dft/magnetism.md
+          - Constrained moments: dft/constraints.md
+          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
+          - Magnetic anisotropy: dft/magnetic-anisotropy.md
+      - Surfaces and charges:
+          - Slabs, dipoles and work functions: dft/slabs.md
+          - Charges and moments of the atoms: dft/charges.md
+      - Electronic structure:
+          - Electronic structure: dft/electronic-structure.md
+          - Bands and densities of states: dft/bands.md
+          - Projected densities of states: dft/projections.md
+          - Unfolded bands: dft/unfolding.md
+          - Densities and potentials on the grid: dft/fields.md
+          - Dielectric response: dft/dielectric.md
+          - Phonons by perturbation theory: dft/dfpt.md
+      - How it was checked:
+          - Verification: dft/verification.md
+  - Properties:
+      - properties/index.md
+      - Defects:
+          - Defect energies: properties/defect-energies.md
+          - Elastic dipoles: properties/elastic-dipole.md
+          - Activation volumes: properties/activation-volume.md
+          - Stacking faults at finite temperature: properties/stacking-fault-temperature.md
+      - Elasticity:
+          - Elastic constants: properties/elastic-constants.md
+          - Elastic constants at finite temperature: properties/thermal-elastic.md
+          - Elastic constants from molecular dynamics: properties/md-elastic.md
+          - Two-dimensional materials: properties/sheets.md
+      - Phonons:
+          - Phonons: properties/phonons.md
+          - Force constants: properties/force-constants.md
+          - Bond stiffness: properties/bond-stiffness.md
+          - Phonons at finite temperature: properties/thermal-phonons.md
+      - Thermal conductivity:
+          - From phonons: properties/thermal-conductivity.md
+          - Green–Kubo: properties/green-kubo.md
+          - HNEMD: properties/hnemd.md
+          - NEMD: properties/nemd.md
+      - Thermodynamics:
+          - Quasi-harmonic approximation: properties/quasi-harmonic.md
+          - Free energy: properties/free-energy.md
+          - Melting point: properties/melting-point.md
+          - Phase diagrams of two elements: properties/phase-diagram.md
+          - Pressure-temperature diagrams: properties/pressure-temperature.md
+  - Analysis:
+      - analysis/index.md
+      - Structure identification:
+          - Common neighbor analysis: analysis/cna.md
+          - Polyhedral template matching: analysis/ptm.md
+          - Ackland–Jones analysis: analysis/ackland-jones.md
+          - Centro-symmetry parameter: analysis/csp.md
+          - Common neighbor parameter: analysis/cnp.md
+          - Diamond structure: analysis/diamond.md
+          - CHILL+: analysis/chill-plus.md
+          - Planar faults: analysis/planar-faults.md
+          - Grain segmentation: analysis/grain-segmentation.md
+          - Space group: analysis/space-group.md
+      - Local order:
+          - Radial distribution function: analysis/rdf.md
+          - Coordination number: analysis/coordination.md
+          - Bond angle distribution: analysis/bond-angles.md
+          - Bond length distribution: analysis/bond-lengths.md
+          - Spatial correlation function: analysis/spatial-correlation.md
+          - Steinhardt parameters: analysis/steinhardt.md
+          - Warren–Cowley parameters: analysis/warren-cowley.md
+          - Sublattice order: analysis/sublattice-order.md
+          - Voronoi analysis: analysis/voronoi.md
+          - Ring statistics: analysis/rings.md
+          - Entropy fingerprint: analysis/entropy.md
+      - Scattering and diffraction:
+          - Structure factor: analysis/structure-factor.md
+          - Total scattering: analysis/total-scattering.md
+          - Diffuse scattering: analysis/diffuse-scattering.md
+          - Powder diffraction: analysis/powder-diffraction.md
+      - Defects and deformation:
+          - Dislocation analysis: analysis/dislocations.md
+          - Wigner–Seitz analysis: analysis/wigner-seitz.md
+          - Atomic displacement: analysis/displacement.md
+          - Atomic strain: analysis/atomic-strain.md
+          - Elastic strain: analysis/elastic-strain.md
+      - Clusters, surfaces and molecules:
+          - Cluster analysis: analysis/clusters.md
+          - Surface mesh: analysis/surface-mesh.md
+          - Isosurfaces and voxels: analysis/isosurface.md
+          - Chemical species: analysis/species.md
+      - Dynamics:
+          - Mean squared displacement: analysis/msd.md
+          - Lindemann index: analysis/lindemann.md
+          - Atomic temperature: analysis/temperature.md
+          - Center-of-mass drift: analysis/drift.md
+      - Along a trajectory:
+          - Time averages: analysis/time-average.md
+          - Time series: analysis/time-series.md
+          - Difference between frames: analysis/frame-difference.md
+          - Frozen values: analysis/freeze.md
+          - Smoothed trajectories: analysis/smooth-trajectory.md
+          - Trajectory lines: analysis/trajectory-lines.md
+      - Binning and statistics:
+          - Spatial binning: analysis/spatial-binning.md
+          - Histograms: analysis/histogram.md
+          - Reductions: analysis/reduce.md
+      - Pictures:
+          - Rendering: analysis/visualization/rendering.md
+          - Coloring atoms: analysis/visualization/colors.md
+          - Coordination polyhedra: analysis/visualization/polyhedra.md
+          - Movies: analysis/visualization/movies.md
+      - Figures and fitting:
+          - Plots: analysis/visualization/plots.md
+          - Interpolation: analysis/fitting/interpolation.md
+          - Curve fitting: analysis/fitting/curve-fitting.md
+          - Equations of state: analysis/fitting/equation-of-state.md
+  - MLIP:
+      - mlip/index.md
+      - Making structures:
+          - Perturbed structures: mlip/perturbation.md
+          - Generated structures: mlip/generation.md
+      - Labelling and checking:
+          - Training sets from VASP: mlip/vasp.md
+          - Checking frames: mlip/checks.md
+      - Choosing frames:
+          - SOAP descriptors: mlip/soap.md
+          - Coverage of descriptor space: mlip/coverage.md
+          - Choosing frames: mlip/selection.md
+      - Measuring a model:
+          - Errors of a model: mlip/errors.md
+          - Uncertainty and novelty: mlip/uncertainty.md
   - Examples:
+      - examples/index.md
       - Building structures:
           - A polycrystal of fcc and bcc grains: examples/two-phase-polycrystal.md
           - Columnar grains on a hexagonal pattern: examples/columnar-polycrystal.md
@@ -200,187 +575,8 @@ nav:
       - Pictures and figures:
           - A movie that flies through a crystal: examples/movie.md
           - Figures with MDAPY: examples/plotting.md
-  - User guide:
-      - Structure builder:
-          - Crystals and alloys:
-              - Crystals: user-guide/build/crystals.md
-              - Random alloys: user-guide/build/alloys.md
-              - Special quasirandom structures: user-guide/build/sqs.md
-          - Defects:
-              - Point defects, stacking faults and surfaces: user-guide/build/defects.md
-              - Surfaces and slip systems: user-guide/build/slip-systems.md
-              - Dislocations: user-guide/build/dislocations.md
-          - Polycrystals:
-              - Polycrystals and twins: user-guide/build/polycrystals.md
-              - Graphene on grain boundaries: user-guide/build/graphene.md
-          - Transforming:
-              - Periodic copies and images: user-guide/build/transform.md
-              - Orthogonal cells: user-guide/build/orthogonal-cell.md
-              - Affine transformation: user-guide/build/affine.md
-              - Slices: user-guide/build/slice.md
-              - Combining systems: user-guide/build/combine.md
-              - Creating bonds: user-guide/build/bonds.md
-      - Analysis:
-          - Overview: user-guide/analysis/overview.md
-          - Structure identification:
-              - Common neighbor analysis: user-guide/analysis/cna.md
-              - Polyhedral template matching: user-guide/analysis/ptm.md
-              - Ackland–Jones analysis: user-guide/analysis/ackland-jones.md
-              - Centro-symmetry parameter: user-guide/analysis/csp.md
-              - Common neighbor parameter: user-guide/analysis/cnp.md
-              - Diamond structure: user-guide/analysis/diamond.md
-              - CHILL+: user-guide/analysis/chill-plus.md
-              - Planar faults: user-guide/analysis/planar-faults.md
-              - Grain segmentation: user-guide/analysis/grain-segmentation.md
-              - Space group: user-guide/analysis/space-group.md
-          - Local order:
-              - Radial distribution function: user-guide/analysis/rdf.md
-              - Coordination number: user-guide/analysis/coordination.md
-              - Bond angle distribution: user-guide/analysis/bond-angles.md
-              - Bond length distribution: user-guide/analysis/bond-lengths.md
-              - Spatial correlation function: user-guide/analysis/spatial-correlation.md
-              - Steinhardt parameters: user-guide/analysis/steinhardt.md
-              - Warren–Cowley parameters: user-guide/analysis/warren-cowley.md
-              - Sublattice order: user-guide/analysis/sublattice-order.md
-              - Voronoi analysis: user-guide/analysis/voronoi.md
-              - Ring statistics: user-guide/analysis/rings.md
-              - Entropy fingerprint: user-guide/analysis/entropy.md
-          - Scattering and diffraction:
-              - Structure factor: user-guide/analysis/structure-factor.md
-              - Total scattering: user-guide/analysis/total-scattering.md
-              - Diffuse scattering: user-guide/analysis/diffuse-scattering.md
-              - Powder diffraction: user-guide/analysis/powder-diffraction.md
-          - Defects and deformation:
-              - Dislocation analysis: user-guide/analysis/dislocations.md
-              - Wigner–Seitz analysis: user-guide/analysis/wigner-seitz.md
-              - Cluster analysis: user-guide/analysis/clusters.md
-              - Surface mesh: user-guide/analysis/surface-mesh.md
-              - Chemical species: user-guide/analysis/species.md
-              - Atomic displacement: user-guide/analysis/displacement.md
-              - Atomic strain: user-guide/analysis/atomic-strain.md
-              - Elastic strain: user-guide/analysis/elastic-strain.md
-          - Dynamics:
-              - Mean squared displacement: user-guide/analysis/msd.md
-              - Lindemann index: user-guide/analysis/lindemann.md
-              - Atomic temperature: user-guide/analysis/temperature.md
-              - Center-of-mass drift: user-guide/analysis/drift.md
-          - Along a trajectory:
-              - Time averages: user-guide/analysis/time-average.md
-              - Time series: user-guide/analysis/time-series.md
-              - Difference between frames: user-guide/analysis/frame-difference.md
-              - Frozen values: user-guide/analysis/freeze.md
-              - Smoothed trajectories: user-guide/analysis/smooth-trajectory.md
-              - Trajectory lines: user-guide/analysis/trajectory-lines.md
-          - Binning and statistics:
-              - Spatial binning: user-guide/analysis/spatial-binning.md
-              - Isosurfaces and voxels: user-guide/analysis/isosurface.md
-              - Histograms: user-guide/analysis/histogram.md
-              - Reductions: user-guide/analysis/reduce.md
-      - Potentials:
-          - The calculator interface: user-guide/potentials/calculators.md
-          - EAM: user-guide/potentials/eam.md
-          - MEAM: user-guide/potentials/meam.md
-          - ADP: user-guide/potentials/adp.md
-          - Tersoff: user-guide/potentials/tersoff.md
-          - Stillinger–Weber: user-guide/potentials/stillinger-weber.md
-          - Pair potentials and ZBL: user-guide/potentials/pair-potentials.md
-          - Overlaid potentials: user-guide/potentials/overlay.md
-          - DFT-D3 dispersion: user-guide/potentials/d3.md
-          - NEP: user-guide/potentials/nep.md
-          - LAMMPS: user-guide/potentials/lammps.md
-          - VASP: user-guide/potentials/vasp.md
-          - Plane-wave DFT: user-guide/potentials/dft.md
-          - Verification of the DFT: user-guide/potentials/dft-verification.md
-      - Simulation:
-          - user-guide/simulation/index.md
-          - Running:
-              - Running molecular dynamics: user-guide/simulation/running.md
-              - Ensembles: user-guide/simulation/ensembles.md
-              - Records and frames: user-guide/simulation/records.md
-              - On the GPU: user-guide/simulation/gpu.md
-              - On many processes: user-guide/simulation/processes.md
-              - In LAMMPS: user-guide/simulation/in-lammps.md
-              - Restart files: user-guide/simulation/restart.md
-          - Controls:
-              - Groups and controls: user-guide/simulation/controls.md
-              - Adaptive time step: user-guide/simulation/adaptive-timestep.md
-              - Switching between potentials: user-guide/simulation/switching.md
-          - Mechanical loading:
-              - Deformation: user-guide/simulation/deformation.md
-              - Indentation: user-guide/simulation/indentation.md
-          - Shock compression:
-              - Choosing a method: user-guide/simulation/shock.md
-              - Walls: user-guide/simulation/walls.md
-              - Hugoniostat: user-guide/simulation/hugoniostat.md
-              - Multiscale shock technique: user-guide/simulation/msst.md
-          - Quantum nuclei:
-              - Path integrals: user-guide/simulation/pimd.md
-          - Radiation damage:
-              - Electronic stopping: user-guide/simulation/electronic-stopping.md
-          - Relaxation and paths:
-              - Energy minimization: user-guide/simulation/minimize.md
-              - Minimum energy paths: user-guide/simulation/neb.md
-      - Properties:
-          - Defects:
-              - Defect energies: user-guide/properties/defect-energies.md
-              - Elastic dipoles: user-guide/properties/elastic-dipole.md
-              - Activation volumes: user-guide/properties/activation-volume.md
-              - Stacking faults at finite temperature: user-guide/properties/stacking-fault-temperature.md
-          - Elastic constants:
-              - Elastic constants: user-guide/properties/elastic-constants.md
-              - At finite temperature: user-guide/properties/thermal-elastic.md
-              - From molecular dynamics: user-guide/properties/md-elastic.md
-              - Sheets: user-guide/properties/sheets.md
-          - Electronic structure:
-              - Electronic structure: user-guide/properties/electronic-structure.md
-              - Magnetic anisotropy: user-guide/properties/magnetic-anisotropy.md
-          - Phonons:
-              - Phonons: user-guide/properties/phonons.md
-              - Force constants: user-guide/properties/force-constants.md
-              - Bond stiffness: user-guide/properties/bond-stiffness.md
-              - Phonons at finite temperature: user-guide/properties/thermal-phonons.md
-          - Transport:
-              - From phonons: user-guide/properties/thermal-conductivity.md
-              - Green–Kubo: user-guide/properties/green-kubo.md
-              - HNEMD: user-guide/properties/hnemd.md
-              - NEMD: user-guide/properties/nemd.md
-              - Rates of events: user-guide/properties/transition-rates.md
-          - Thermodynamics:
-              - Quasi-harmonic approximation: user-guide/properties/quasi-harmonic.md
-              - Free energy: user-guide/properties/free-energy.md
-              - Melting point: user-guide/properties/melting-point.md
-              - Phase diagrams of two elements: user-guide/properties/phase-diagram.md
-              - Pressure-temperature diagrams: user-guide/properties/pressure-temperature.md
-      - MLIP:
-          - Training sets from VASP: user-guide/mlip/vasp.md
-          - SOAP descriptors: user-guide/mlip/soap.md
-          - Choosing frames: user-guide/mlip/selection.md
-          - Errors of a model: user-guide/mlip/errors.md
-          - Uncertainty and novelty: user-guide/mlip/uncertainty.md
-          - Coverage of descriptor space: user-guide/mlip/coverage.md
-          - Checking frames: user-guide/mlip/checks.md
-          - Perturbed structures: user-guide/mlip/perturbation.md
-          - Generated structures: user-guide/mlip/generation.md
-      - Visualization:
-          - Rendering: user-guide/visualization/rendering.md
-          - Movies: user-guide/visualization/movies.md
-          - Coloring atoms: user-guide/visualization/colors.md
-          - Coordination polyhedra: user-guide/visualization/polyhedra.md
-          - Plots: user-guide/visualization/plots.md
-      - Fitting:
-          - Interpolation: user-guide/fitting/interpolation.md
-          - Curve fitting: user-guide/fitting/curve-fitting.md
-          - Equations of state: user-guide/fitting/equation-of-state.md
-      - Interoperability:
-          - ASE: user-guide/interop/ase.md
-          - ASE calculators: user-guide/interop/ase-calculators.md
-          - OVITO: user-guide/interop/ovito.md
-          - pymatgen: user-guide/interop/pymatgen.md
-          - freud: user-guide/interop/freud.md
-          - LAMMPS: user-guide/interop/lammps.md
-          - VASP: user-guide/interop/vasp.md
-          - GPUMD: user-guide/interop/gpumd.md
   - Performance:
+      - performance/index.md
       - Analyses: performance/comparison.md
       - Reading and writing files: performance/files.md
       - Building structures: performance/builders.md
@@ -390,14 +586,10 @@ nav:
   - Reference:
       - Python API:
           - Overview: reference/api/index.md
-          - Structures and files: reference/api/structures.md
-          - Structure builder: reference/api/build.md
-          - Analysis:
-              - Structure identification: reference/api/identification.md
-              - Local order: reference/api/local-order.md
-              - Defects and deformation: reference/api/defects.md
-              - Dynamics and trajectories: reference/api/dynamics.md
-              - Binning and statistics: reference/api/statistics.md
+          - Structures:
+              - Structures and files: reference/api/structures.md
+              - Structure builder: reference/api/build.md
+              - Interoperability: reference/api/interop.md
           - Potentials: reference/api/calculators.md
           - Simulation: reference/api/simulation.md
           - Properties:
@@ -407,10 +599,15 @@ nav:
               - Phonons: reference/api/properties/phonons.md
               - Transport: reference/api/properties/transport.md
               - Thermodynamics: reference/api/properties/thermodynamics.md
+          - Analysis:
+              - Structure identification: reference/api/identification.md
+              - Local order: reference/api/local-order.md
+              - Defects and deformation: reference/api/defects.md
+              - Dynamics and trajectories: reference/api/dynamics.md
+              - Binning and statistics: reference/api/statistics.md
+              - Visualization: reference/api/visualization.md
+              - Fitting: reference/api/fitting.md
           - MLIP: reference/api/mlip.md
-          - Visualization: reference/api/visualization.md
-          - Fitting: reference/api/fitting.md
-          - Interoperability: reference/api/interop.md
           - Threads, errors, elements and units: reference/api/utilities.md
       - Conventions:
           - Units and conventions: reference/units.md
@@ -430,5 +627,6 @@ nav:
       - Release notes: about/release-notes.md
       - Compatibility: about/compatibility.md
       - Papers citing MDAPY: about/citations.md
+      - History: about/history.md
       - Reporting a problem: about/reporting.md
       - Contributing: about/contributing.md

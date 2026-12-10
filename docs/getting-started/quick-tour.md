@@ -19,7 +19,7 @@ system = build_crystal("fcc", a, elements="Cu", repeat=(3, 3, 3))
 len(system), system.box.volume  # 108 atoms, Å^3
 ```
 
-See [Systems](../basics/system.md), [Topology](../basics/topology.md) and [Simulation box](../basics/box.md).
+See [Systems](../structures/system.md), [Topology](../structures/topology.md) and [Simulation box](../structures/box.md).
 
 ## Files
 
@@ -31,8 +31,8 @@ back = read("copper.xyz")
 np.abs(back["positions"] - system["positions"]).max()  # 0.0
 ```
 
-See [Reading and writing files](../basics/io.md) and, for a whole trajectory,
-[Trajectories](../basics/trajectory.md).
+See [Reading and writing files](../structures/io.md) and, for a whole trajectory,
+[Trajectories](../structures/trajectory.md).
 
 ## Neighbors
 
@@ -42,7 +42,7 @@ nl.counts  # 12 neighbors for every atom of fcc
 nl.distances.min()  # a / sqrt(2)
 ```
 
-See [Neighbor lists](../basics/neighbor.md).
+See [Neighbor lists](../structures/neighbor.md).
 
 ## Energy and forces
 
@@ -55,7 +55,7 @@ result.energy / len(system)  # eV per atom
 result.stress  # (3, 3) GPa
 ```
 
-See [Calculators](../user-guide/potentials/calculators.md) and [EAM](../user-guide/potentials/eam.md).
+See [Calculators](../simulation/potentials/calculators.md) and [EAM](../simulation/potentials/eam.md).
 
 ## Relaxation
 
@@ -74,7 +74,23 @@ relaxed.converged, relaxed.energy, relaxed.stress
 write("relaxed.xyz", relaxed.system)  # with forces, energy and stress
 ```
 
-See [Energy minimization](../user-guide/simulation/minimize.md).
+See [Energy minimization](../simulation/minimize.md).
+
+## A property
+
+Properties take a structure and a calculator, one call each. The elastic constants of
+copper:
+
+```python
+from mdapy.properties.elastic import elastic_constants
+
+constants = elastic_constants(relaxed.system, potential)
+constants.constants[:4, :4]  # GPa: C11 169, C12 122, C44 75
+constants.bulk_modulus()  # GPa
+```
+
+See [Properties](../properties/index.md) and
+[Elastic constants](../properties/elastic-constants.md).
 
 ## Molecular dynamics
 
@@ -91,7 +107,26 @@ with MolecularDynamics(relaxed.system, potential, timestep=0.002) as md:
     warm = md.system  # the atoms at the end, with their velocities
 ```
 
-See [Molecular dynamics](../user-guide/simulation/index.md).
+See [Molecular dynamics](../simulation/index.md).
+
+## Electrons
+
+On a GPU, the plane-wave DFT computes the same crystal from its electrons, here in its
+primitive cell; as a calculator it goes wherever the potential above went.
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
+cell = primitive_cell(system)  # one atom
+dft = DFT(800.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)
+dft.compute(cell, ("energy", "forces", "virial")).energy  # eV
+bands = electronic_structure(cell, dft).band_structure("fcc")
+```
+
+See [A first calculation](../dft/first.md).
 
 ## Analysis and pictures
 
@@ -125,5 +160,17 @@ render(
 *Six grains of copper cut in half: fcc atoms green, grain boundaries white,
 in the matte style.*
 
-See [Building structures](../user-guide/build/polycrystals.md), [Common neighbor
-analysis](../user-guide/analysis/cna.md) and [Rendering](../user-guide/visualization/rendering.md).
+See [Building structures](../structures/build/polycrystals.md), [Common neighbor
+analysis](../analysis/cna.md) and [Rendering](../analysis/visualization/rendering.md).
+
+## Where next
+
+- **Learn step by step:** the eight [lessons](learn/table.md), from a first crystal to a
+  crystal under load.
+- **Analyze your trajectories** from LAMMPS, VASP or elsewhere:
+  [Analysis](../analysis/index.md).
+- **Run simulations** under load, in shocks or cascades:
+  [Simulation](../simulation/index.md).
+- **Compute properties** of a material: [Properties](../properties/index.md).
+- **Compute electrons** on a GPU: [Density functional theory](../dft/index.md).
+- **Build training sets** for machine-learned potentials: [MLIP](../mlip/index.md).

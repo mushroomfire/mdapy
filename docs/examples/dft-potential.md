@@ -3,7 +3,7 @@
 A machine-learned potential is as good as its labels. This page makes the whole chain
 in MDAPY: structures of aluminium generated as in
 [Generated training sets for aluminium](aluminium-training.md), labelled by MDAPY's
-[plane-wave DFT](../user-guide/potentials/dft.md) on the GPU, a NEP model trained on them
+[plane-wave DFT](../dft/dft.md) on the GPU, a NEP model trained on them
 with [torchnep](https://github.com/mushroomfire/torchnep)
 ([Wu et al. 2026](../reference/references.md#wu2026torchnep)), and the model's properties
 against those of the DFT itself: the equation of state, the elastic constants, the
@@ -29,6 +29,10 @@ and other crystals:
 
 <!-- skip-test -->
 ```python
+from mdapy.io import write
+from mdapy.mlip import generate_structures
+
+# crystals and mixed: as on the page of generated training sets; near: below
 generated = generate_structures("Al", volume=(8.3, 33.2), seed=0).structures
 write("train.xyz", mixed([generated, crystals(50, 4800)], [2, 1], 4800))
 write("near.xyz", near(51, 48))
@@ -37,10 +41,21 @@ other = generate_structures("Al", volume=(8.3, 33.2), seed=7).structures
 write("test.xyz", mixed([other, crystals(57, 1200)], [2, 1], 1200))
 ```
 
-`crystals` and `mixed` are those of the page of generated training sets, `near` is
+`crystals`, `mixed` and `scaled` are those of the page of
+[generated training sets](aluminium-training.md), here with the number of atoms to take
+as an argument, and `near` is
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
+from mdapy.build import build_crystal
+from mdapy.mlip import perturb
+from mdapy.transform import replicate
+
+# scaled: as on the page of generated training sets
+
+
 def near(seed, cells, kind="fcc"):
     rng = np.random.default_rng(seed)
     unit = (
@@ -184,8 +199,8 @@ the tenth held out (red) against the DFT.*
 ## Properties
 
 The same functions of `mdapy.properties`, the
-[defect energies](../user-guide/properties/defect-energies.md) and the
-[phonons](../user-guide/properties/phonons.md), take the DFT and the model alike:
+[defect energies](../properties/defect-energies.md) and the
+[phonons](../properties/phonons.md), take the DFT and the model alike:
 
 <!-- skip-test -->
 ```python
@@ -196,7 +211,8 @@ from mdapy.properties.phonons import phonons, primitive_cell
 from mdapy.transform import replicate
 
 for calculator in (dft, NEP("nep/nep_best.txt")):
-    # a0 of the Birch-Murnaghan fit of seven volumes from 94 to 106 %, then at a0:
+    # a0: the lattice parameter of the Birch-Murnaghan fit of seven volumes from
+    # 94 to 106 %; then at a0:
     crystal = build_crystal("fcc", a0, elements="Al")
     vacancy = vacancy_formation_energy(
         replicate(crystal, (3, 3, 3)), calculator, max_force=0.01
@@ -278,7 +294,7 @@ fig.savefig("properties.png", dpi=300)
 The generalized stacking fault, (111) planes slipped along [11̄2] in a slab of 12 layers,
 each point relaxed normal to the planes; the cold crystal compressed to 70 % of its
 volume; and the Hugoniot, the states a shock reaches from the crystal at 300 K, by
-molecular dynamics of 2048 atoms with the [Hugoniostat](../user-guide/simulation/hugoniostat.md)
+molecular dynamics of 2048 atoms with the [Hugoniostat](../simulation/hugoniostat.md)
 ([Ravelo et al. 2004](../reference/references.md#ravelo2004)), its barostat alike along
 every axis, 20 ps at each pressure and the last 10 averaged:
 
@@ -286,6 +302,8 @@ every axis, 20 ps at each pressure and the last 10 averaged:
 ```python
 from mdapy.properties.defects import stacking_fault_energy
 from mdapy.simulation import MolecularDynamics
+
+# a0: the lattice parameter of the equation of state above
 
 layers = build_crystal("fcc", a0, elements="Al",
                        orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)], repeat=(1, 1, 4))  # fmt: skip
@@ -421,8 +439,8 @@ points 27 minutes on the RTX A2000.
 
 ## See also
 
-- [Plane-wave DFT](../user-guide/potentials/dft.md), its
-  [verification](../user-guide/potentials/dft-verification.md) and its
+- [The DFT calculator](../dft/dft.md), its
+  [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
 - [Generated training sets for aluminium](aluminium-training.md), the same structures
   labelled by MatterSim.
@@ -431,3 +449,5 @@ points 27 minutes on the RTX A2000.
     The pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018);
     the model: [Fan et al. (2022)](../reference/references.md#fan2022) and
     [Wu et al. (2026)](../reference/references.md#wu2026torchnep).
+
+Next, in Many calculations: [Screening alloys in many processes](high-throughput.md).

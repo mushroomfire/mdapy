@@ -2,7 +2,10 @@
 
 This reference is generated from the docstrings, which describe parameters, return values
 and units. What each function computes, the formulas, examples and references are on the
-page of each feature, listed on the [home page](../../index.md).
+page of each feature, listed in the opening of its part:
+[Structures](../../structures/index.md), [Simulation](../../simulation/index.md),
+[DFT](../../dft/index.md), [Properties](../../properties/index.md),
+[Analysis](../../analysis/index.md) and [MLIP](../../mlip/index.md).
 
 ```python
 import mdapy as mp
@@ -12,20 +15,20 @@ import mdapy as mp
 
 - [Structures and files](structures.md)
 - [Structure builder](build.md)
-
-## Analysis
-
-- [Structure identification](identification.md)
-- [Local order](local-order.md)
-- [Defects and deformation](defects.md)
-- [Dynamics and trajectories](dynamics.md)
-- [Binning and statistics](statistics.md)
+- [Interoperability](interop.md): `mdapy.interop`
 
 ## Simulation
 
 - [Potentials](calculators.md): `mdapy.calculators`
 - [Simulation](simulation.md): `mdapy.simulation`, energy minimization, minimum energy
   paths and molecular dynamics, and `mdapy.simulation.controls`
+
+## DFT
+
+- [`DFT`](calculators.md#density-functional-theory), the calculator, its parameters and
+  `last`, on the page of the potentials
+- [Electronic structure](properties/electronic.md): `electronic_structure` and its bands,
+  densities of states and other results
 
 ## Properties
 
@@ -38,10 +41,20 @@ import mdapy as mp
 - [Transport](properties/transport.md): `mdapy.properties.transport`
 - [Thermodynamics](properties/thermodynamics.md): `mdapy.properties.thermodynamics`
 
-## Other
+## Analysis
 
-- [MLIP](mlip.md)
-- [Visualization](visualization.md)
+- [Structure identification](identification.md)
+- [Local order](local-order.md)
+- [Defects and deformation](defects.md)
+- [Dynamics and trajectories](dynamics.md)
+- [Binning and statistics](statistics.md)
+- [Visualization](visualization.md): pictures and plots
 - [Fitting](fitting.md)
-- [Interoperability](interop.md)
+
+## MLIP
+
+- [MLIP](mlip.md): `mdapy.mlip`
+
+## In every part
+
 - [Threads, errors, elements and units](utilities.md)

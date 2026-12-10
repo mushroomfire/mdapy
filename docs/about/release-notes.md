@@ -13,7 +13,7 @@ faster fast Fourier transforms of double precision on AMD GPUs.
   the order parameter, the excess of each element on the corners of the cubic cells, the
   sublattice and spin of each atom, and with a radius the local order of each atom and the
   antiphase domain it is in, in a `SublatticeOrderResult`; `mdapy.analysis.LATTICES` names
-  the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../user-guide/analysis/sublattice-order.md).
+  the lattices it takes, bcc for now. Against sums over the sites in NumPy. See [Sublattice order](../analysis/sublattice-order.md).
 - `mdapy.analysis.DiffuseScattering(a, radiation=None)`: the intensity that a crystal
   scatters in a cube of reciprocal space around a point, I(q) = |Σⱼ (wⱼ − ⟨w⟩)
   exp(−iq·rⱼ)|² / N on the wave vectors of the periodic box, in reciprocal lattice units
@@ -26,7 +26,7 @@ faster fast Fourier transforms of double precision on AMD GPUs.
   within a tolerance and the same for any number of threads. Its
   `DiffuseScatteringResult` has `at`, `section`, and `radial` and `directional`
   profiles on shells around the center. 9.8 million atoms around H = (1 0 0) with cubic
-  symmetry take 1.4 s on their sites and 3.4 s displaced, on 10 threads. See [Diffuse scattering](../user-guide/analysis/diffuse-scattering.md).
+  symmetry take 1.4 s on their sites and 3.4 s displaced, on 10 threads. See [Diffuse scattering](../analysis/diffuse-scattering.md).
 - DFT: the Davidson solver projects the new vectors on its basis once instead of twice when
   the first projection leaves each of them at least half its squared norm, as what is left
   along the basis is then of the rounding (Kahan's "twice is enough"); the two passes of
@@ -220,7 +220,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   Gaussians (`dos`), relative to the Fermi level and with spin; `plot.electronic_bands`
   and `plot.electronic_dos` draw them. The bands agree with those of Quantum ESPRESSO's
   `calculation = "bands"`, the densities with its `dos.x`. See
-  [Electronic structure](../user-guide/properties/electronic-structure.md).
+  [Electronic structure](../dft/electronic-structure.md).
 - `DFT` takes norm-conserving and ultrasoft or PAW pseudopotentials together in one cell,
   in any order of the atoms: silicon of PseudoDojo with carbon of pslibrary agrees with
   `pw.x` in the energy, the forces and the stress either way.
@@ -237,13 +237,13 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   of the two surfaces of a slab, and `VolumetricField.planar_average()`: the profile
   of a field across it. Energies, forces, dipoles and potentials equal those of pw.x
   and pp.x with `tefield` and `dipfield`. See
-  [slabs and the dipole correction](../user-guide/potentials/dft.md#slabs-and-the-dipole-correction).
+  [slabs and the dipole correction](../dft/slabs.md#slabs-and-the-dipole-correction).
 - `DFT(basis_correction=...)`: the Pulay stress of the incomplete basis in the virial,
   −2/3 of dE/dln(`encut`) on its diagonal, so that the stress is the derivative of
   energies at a fixed cutoff, as labels of several volumes are: estimated at each
   computation from two more fields at lower cutoffs (`True`), or given in eV per atom
   from an earlier `last["basis_derivative"]`. See
-  [the Pulay stress](../user-guide/potentials/dft.md#the-pulay-stress).
+  [the Pulay stress](../dft/convergence.md#the-pulay-stress).
 - `DFT(restart="second_order")`: the density of each step of molecular dynamics is
   extrapolated from the last three steps (Arias, Payne and Joannopoulos), not only
   moved with the free atoms, which takes fewer iterations; `restart=True` is as before.
@@ -252,13 +252,13 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   as rows that `numpy.loadtxt` reads, with the parameters of each computation as one line
   of JSON; nothing more is copied from the GPU, and nothing is reported without a log. A
   run's log and that of its calculator cannot share a file. See
-  [the log](../user-guide/potentials/dft.md#the-log-and-the-parameters-of-each-computation).
+  [the log](../dft/logs.md#the-log-and-the-parameters-of-each-computation).
 - `DFT.save(path)` and `DFT(start=path)`: the ground state of a computation in a file of
   NumPy's `.npz`, its structure, energy, forces, density, occupations of PAW or DFT+U,
   k-points and bands with the parameters of the computation, and a computation started
   from its density, which checks that the structure, the pseudopotentials and the grid
   are those of the file. See
-  [the ground state in a file](../user-guide/potentials/dft.md#the-ground-state-in-a-file).
+  [the ground state in a file](../dft/logs.md#the-ground-state-in-a-file).
 - `DFT.last["parameters"]`: every parameter a computation took, its defaults and
   `"auto"` resolved, the pseudopotentials by SHA-256, and the settings of the
   self-consistent field that `DFT` does not take; `DFT(**parameters["arguments"])` gives
@@ -270,7 +270,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   memory (105 GiB of a GH200 during an Al108 that needs 11.4 GiB, after sixteen Fe16 at
   once). A run now keeps no more than its steps used. `DFT.last["gpu_memory"]` holds
   the memory in use by the DFT, reserved by its pool and in use on the GPU, in MiB; see
-  [Memory of the GPU](../user-guide/potentials/dft.md#memory-of-the-gpu).
+  [Memory of the GPU](../dft/gpus.md#memory-of-the-gpu).
 - The DFT raises the error of a configuration whose bands fail on the host threads of
   its k-points, as on one thread; after the first bands of the atoms it waited for ever.
 - DFT+U takes ultrasoft and PAW pseudopotentials, on the projectors S φ of Quantum
@@ -329,7 +329,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   its end warns and sets `last["moments_lost"]`; the log has a column `absolute`, the
   absolute magnetization of each step; with spin a result keeps `magnetization` and
   `absolute_magnetization` in its `info`, with each label. See
-  [The first moments and the magnetic state](../user-guide/potentials/dft.md#the-first-moments-and-the-magnetic-state).
+  [The first moments and the magnetic state](../dft/magnetism.md#the-first-moments-and-the-magnetic-state).
 - `DFT.last["magnetic_moments"]`: with spin, the magnetic moment of each atom in Bohr
   magnetons, the magnetization density integrated within a sphere around it, of radius
   `moment_radius` (by default half the shortest distance between two atoms, periodic
@@ -456,33 +456,33 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   fields of the self-consistent field on its grid as a `VolumetricField`, in e/Å³, μB/Å³
   and eV, with its `integral()` and the `isosurface(level)` that `render` draws; equal to
   those of Quantum ESPRESSO's `pp.x` point by point. See
-  [densities and potentials](../user-guide/properties/electronic-structure.md#results).
+  [densities and potentials](../dft/electronic-structure.md#results).
 - `ElectronicStructure.projected_dos(...)` and `populations()`: the density of states of
   each atom and pseudo-orbital, and the electrons and moments of each in the
   self-consistent field, the states projected on the pseudo-orbitals made orthonormal as
   Löwdin did (with the overlap of ultrasoft and PAW pseudopotentials), with the spilling;
   the Löwdin charges and polarizations equal those of Quantum ESPRESSO's `projwfc.x`.
-  See [projections on the atoms](../user-guide/properties/electronic-structure.md#results).
+  See [projections on the atoms](../dft/electronic-structure.md#results).
 - `ElectronicStructure.bader()` and `DFT(bader=True)`: Bader's charge, volume and with
   spin moment of each atom, as a `BaderResult`, by the weight method of Yu and Trinkle on
   the grid of the density, any cell, the basins those of the valence density with the
   partial core charges of the pseudopotentials; maxima away from the atoms listed; in
   `last` and as the columns `bader_charge` and `bader_moment` of the labels. They equal
   critic2's weight method on the same field to 5e-9 e. See
-  [Bader charges](../user-guide/properties/electronic-structure.md#results).
+  [Bader charges](../dft/electronic-structure.md#results).
 - `DFT(hirshfeld=True)`: Hirshfeld's charge of each atom, and with spin its moment, the
   density shared among the atoms in proportion to the densities of their free atoms; in
   `last` (`hirshfeld_charges`, `hirshfeld_moments`) and as the columns `hirshfeld_charge`
   and `hirshfeld_moment` of a result and of the frames it is attached to, so that labels
   carry them for models of charges and moments. They add up to zero in a neutral cell and
   to the magnetization. See
-  [charges and moments of the atoms](../user-guide/potentials/dft.md#charges-and-moments-of-the-atoms).
+  [charges and moments of the atoms](../dft/charges.md#charges-and-moments-of-the-atoms).
 - `ElectronicStructure.unfold(primitive, path)`: the bands of a supercell, of an alloy
   or a crystal with a defect, unfolded onto a path through the Brillouin zone of a
   primitive cell, each state with its spectral weight, as an `UnfoldedBandStructure`
   with its `spectral` function; `plot.unfolded_bands` draws them. A perfect crystal
   unfolds onto the bands of its primitive cell. See
-  [unfolded bands](../user-guide/properties/electronic-structure.md#results).
+  [unfolded bands](../dft/electronic-structure.md#results).
 - `ElectronicStructure.kinetic_energy_density()` and `elf()`: the kinetic energy density
   of the bands and the electron localization function on the grid, as `VolumetricField`s;
   against `pp.x` (`plot_num` 22 and 8) to 1e-7 of the largest kinetic energy density and
@@ -542,7 +542,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   silicon at 450 eV 3 s, 9 s, 19 s and 57 s for 2, 3, 4 and 6 cells a side, displaced
   atoms 1.2 s and 8.5 s for 2 and 3. Norm-conserving
   pseudopotentials, LDA and GGA, without spin, on one GPU, for now. See
-  [Electronic structure](../user-guide/properties/electronic-structure.md#results).
+  [Electronic structure](../dft/electronic-structure.md#results).
 
 ### DFT: several GPUs and speed
 
@@ -552,7 +552,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   its memory is spread over them. The GPUs of a group on one machine pass their data to
   each other directly; otherwise through the processors. Groups of 2, 3 and 4 give the
   energy, forces, stress and eigenvalues of one process to 1e-10 hartree, with PAW and
-  with spin. See [Many GPUs](../user-guide/potentials/dft.md#many-gpus).
+  with spin. See [Many GPUs](../dft/gpus.md#many-gpus).
 - DFT on several processes: HSE06 over pools of spin and k-point, each pool the exchange
   of its own pairs with the occupied bands of every pool; `ElectronicStructure` of a `DFT`
   with `comm` shares the wave vectors of its band structures, densities of states,
@@ -686,22 +686,22 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   ghosts back, and bricks thinner than the cutoff pass the ghosts on. It needs
   mpi4py. A process of one thread computes each pair of EAM, ADP and the pair
   potentials once among the processes. See
-  [On many processes](../user-guide/simulation/processes.md), and its times on 1 to 40
+  [On many processes](../simulation/processes.md), and its times on 1 to 40
   processes in [Performance](../performance/mpi.md).
 - `minimize` under `mpirun` shares the forces of MDAPY's potentials among the
   processes, each computing the atoms of its brick with their ghosts, every process
   taking the steps of FIRE over every atom: the minimization of one process, with and
-  without the box relaxing. See [Energy minimization](../user-guide/simulation/minimize.md).
+  without the box relaxing. See [Energy minimization](../simulation/minimize.md).
 - `comm=`, an mpi4py communicator, for `MolecularDynamics`, `minimize`, `neb` and the
   `LAMMPS` calculator: `MPI.COMM_SELF` gives each process a simulation of its own, a
   temperature or a seed on each, and a communicator of a group splits one among the
   group. The processes of one simulation check that they hold the same system and take
   the same runs, and all raise when one differs, where a temperature on each process
   would have run one system made of the atoms of each. See
-  [A simulation on each process](../user-guide/simulation/processes.md#a-simulation-on-each-process).
+  [A simulation on each process](../simulation/processes.md#a-simulation-on-each-process).
 - `neb` on many processes shares the images among them, each process computing its own
   whole: the path of one process, to the last bit, with any calculator. See
-  [Minimum energy paths](../user-guide/simulation/neb.md#on-many-processes).
+  [Minimum energy paths](../simulation/neb.md#on-many-processes).
 - On many processes with a potential on the GPU, each process keeps its atoms and
   their ghosts on a GPU of its machine and runs the steps there, as LAMMPS's KOKKOS
   does: each step sends only the positions of the ghosts and the sums of the
@@ -709,7 +709,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   of a machine take its GPUs in turn. What they send goes to MPI in the memory of the
   GPU when MPI moves it, as Open MPI built with CUDA tells, or as
   `MDAPY_GPU_AWARE_MPI` says. See [With a GPU
-  each](../user-guide/simulation/processes.md#with-a-gpu-each).
+  each](../simulation/processes.md#with-a-gpu-each).
 - On many processes of one thread the processes of a crystal compute as much each:
   the atoms of a lattice plane on a face of a brick all go to one of its two bricks,
   and the pairs across a face are shared half and half between them. Stillinger–Weber
@@ -728,14 +728,14 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   Zykova-Timan and Parrinello scales the centroids and the box by the centroid-virial
   pressure, as LAMMPS's `barostat BZP`: neon at 20 K and zero pressure takes the volume
   of LAMMPS, 5763 ± 7 against 5759 ± 7 Å³, and heavy atoms that of the classical
-  crystal. See [Path integrals](../user-guide/simulation/pimd.md).
+  crystal. See [Path integrals](../simulation/pimd.md).
 - Restart files of molecular dynamics: `run(..., restart="md.restart",
   restart_every=1000)` and `iterate` write the state of the dynamics every so many
   steps and at the end of a run, replacing the last once the new one is whole;
   `MolecularDynamics.load(path, potential)` reads it, `resume()` finishes the run it
   stopped in, as if it had not stopped, to the rounding of the forces, and `save(path)`
   writes one between runs. On the processor and the GPU, in every ensemble and with
-  every control. See [Restart files](../user-guide/simulation/restart.md).
+  every control. See [Restart files](../simulation/restart.md).
 - A restart of molecular dynamics on the GPU keeps the boxes each atom crossed, its
   `image`, which the run after a restart counted again from zero.
 - The noise of Langevin dynamics and baths is drawn by a counter-based generator,
@@ -748,7 +748,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   element, for cascades of radiation damage, the energy the electrons took recorded
   as `electronic_loss`; as LAMMPS's `fix electron/stopping`, the same runs step by
   step, on the processor, on many processes, on the GPU and in LAMMPS. See
-  [Electronic stopping](../user-guide/simulation/electronic-stopping.md).
+  [Electronic stopping](../simulation/electronic-stopping.md).
 - MDAPY's own dynamics on the processor, `minimize` and `neb` give MDAPY's potentials
   their neighbor list with the skin as it is between two builds, instead of the pairs
   within the cutoff at each step, and they pass over the pairs beyond their cutoffs: the
@@ -772,14 +772,14 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   another potential with `Overlay`, in single points and in molecular dynamics. Its
   results are those of s-dftd3 1.7.0 to rounding with the same constants, and those of
   LAMMPS's `pair_style dispersion/d3` to the rounding of its tables; on the GPU it finds
-  its pairs itself, for any box. See [DFT-D3 dispersion](../user-guide/potentials/d3.md).
+  its pairs itself, for any box. See [DFT-D3 dispersion](../simulation/potentials/d3.md).
 - `ZBL`, the screened nuclear repulsion of Ziegler, Biersack and Littmark switched off
   between two distances, as LAMMPS's `pair_style zbl`, on the processor and the GPU.
-  See [Pair potentials](../user-guide/potentials/pair-potentials.md#the-zbl-repulsion).
+  See [Pair potentials](../simulation/potentials/pair-potentials.md#the-zbl-repulsion).
 - `Overlay`, calculators added together, as LAMMPS's `pair_style hybrid/overlay`: a
   ZBL on an EAM for the close collisions of a cascade, the same as LAMMPS atom by atom
   and in a cascade with electronic stopping step by step; on the processor, on many
-  processes, split as its calculators, and on the GPU. See [Overlaid potentials](../user-guide/potentials/overlay.md).
+  processes, split as its calculators, and on the GPU. See [Overlaid potentials](../simulation/potentials/overlay.md).
 - `CalculatorResult.per_atom`: other values of each atom by column name, which become
   columns as the forces do.
 
@@ -790,21 +790,21 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   barrier and the normal modes of its initial state and its saddle point, such as those
   of `neb`, as a `VineyardResult` with its `rate(temperature)`; with any calculator. The
   modes of a perfect crystal are its phonons at the wave vectors its box holds. See
-  [rates of events](../user-guide/properties/transition-rates.md).
+  [rates of events](../simulation/transition-rates.md).
 - `mdapy.properties.defects.activation_volume(initial, saddle, calculator)`: how a stress
   changes the barrier of a thermally activated event, from its initial state and its
   saddle point, such as those of `neb`: the change of the elastic dipole and, with the
   elastic constants, the activation volume tensor, as an `ActivationVolumeResult`. The
   jump of a vacancy in tungsten agrees with the barriers of bands found again in
   strained boxes to 0.5 %. See
-  [activation volumes](../user-guide/properties/activation-volume.md).
+  [activation volumes](../properties/activation-volume.md).
 - `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)`: the elastic
   dipole of a point defect, from the stress it leaves in the box of the perfect crystal,
   and with the elastic constants its relaxation volume tensor, as an
   `ElasticDipoleResult`; with any calculator. A
   vacancy and a dumbbell of tungsten agree with the strain of the box relaxed to zero
   stress around them to 0.6 % in 1024 sites. See
-  [elastic dipoles](../user-guide/properties/elastic-dipole.md).
+  [elastic dipoles](../properties/elastic-dipole.md).
 
 ### Analysis
 
@@ -813,12 +813,12 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   them, each pair of elements weighted by the form factors or the scattering lengths;
   its `TotalScatteringResult` has `transform`, G(r) from S(q) over the range an
   experiment measures, with the function of Lorch. Against the sum over the wave vectors of the box in NumPy. See
-  [Total scattering](../user-guide/analysis/total-scattering.md).
+  [Total scattering](../analysis/total-scattering.md).
 - `mdapy.analysis.PowderDiffraction(wavelength, two_theta)`: the X-ray or neutron powder
   pattern of every wave vector of the box at its own angle, with the Lorentz-polarization
   factor, a Debye–Waller factor and a broadening, in a `PowderDiffractionResult`; against LAMMPS's `compute xrd` and the
   reflections of copper. See
-  [Powder diffraction](../user-guide/analysis/powder-diffraction.md).
+  [Powder diffraction](../analysis/powder-diffraction.md).
 - `mdapy.elements.xray_form_factors(elements, q)`, the form factors of the neutral atoms
   of Waasmaier and Kirfel (1995), and `neutron_scattering_lengths(elements,
   mass_numbers)`, the coherent scattering lengths of the elements and their isotopes of
@@ -827,7 +827,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   expression over the columns in the sums of the direct method; the magnetic moments of
   the atoms give the magnetic structure factor, where a magnetic order scatters, such as
   antiferromagnetic chromium at (100). See
-  [weighted by a property of the atoms](../user-guide/analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
+  [weighted by a property of the atoms](../analysis/structure-factor.md#weighted-by-a-property-of-the-atoms).
 
 ### Installation and GPUs
 
@@ -835,7 +835,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   molecular dynamics, written for CUDA, compile as they are with HIP of ROCm 6
   (`-Ccmake.define.MDAPY_HIP=ON`, the module `mdapy._hip`), and `device="cuda"` uses
   whichever GPU part is there. On the Instinct MI250X they give the results of the
-  processor as on NVIDIA GPUs. See [AMD GPUs](../user-guide/simulation/gpu.md#amd-gpus).
+  processor as on NVIDIA GPUs. See [AMD GPUs](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu).
 - `pip install "mdapy[full]"` installs matplotlib, spglib and seekpath, the optional
   packages MDAPY's own features use, so that every feature works; the extras `plot` and
   `symmetry` still work.
@@ -882,20 +882,20 @@ included, holds in every later 2.x release. Since 2.2.0rc1:
 - With an `Indenter`, MDAPY's own dynamics on the processor took the energy of the last
   indenter for the virial of the atoms, so that the pressure and the stress of `thermo`,
   and a barostat, were wrong while an indenter was there; on the GPU and in LAMMPS they
-  were right. See [Indentation](../user-guide/simulation/indentation.md).
+  were right. See [Indentation](../simulation/indentation.md).
 - `nemd` takes the temperature of each slab from the atoms in it at the start, as it
   takes the baths, and places the slab at their mean position. The atoms of a bath on
   the edge of its slab vibrated across it and warmed or cooled the next slab, by up to
   1 K in solid argon at 40 K, on one side of the bath only. The conductivity, fitted
   without the slabs next to the baths, moved within its errors. See
-  [NEMD](../user-guide/properties/nemd.md).
-- Examples run again, larger and longer: [Deformation](../user-guide/simulation/deformation.md)
+  [NEMD](../properties/nemd.md).
+- Examples run again, larger and longer: [Deformation](../simulation/deformation.md)
   draws the stresses of copper as they are and adds graphene pulled along its two
-  directions; [NEMD](../user-guide/properties/nemd.md) shows the heat of the baths and its
-  table of lengths with three seeds; [Indentation](../user-guide/simulation/indentation.md)
+  directions; [NEMD](../properties/nemd.md) shows the heat of the baths and its
+  table of lengths with three seeds; [Indentation](../simulation/indentation.md)
   presses a film 36 nm thick and draws its dislocation lines; the wave diagram of
   [shock and spall](../examples/shock.md) leaves the slabs without atoms white. Graphene in
-  [Sheets](../user-guide/properties/sheets.md) and
+  [Sheets](../properties/sheets.md) and
   [Elastic constants of graphene](../examples/graphene-elastic.md) takes the NEP model of
   carbon in place of LCBOP.
 
@@ -951,7 +951,7 @@ documentation follow.
   LAMMPS's fixes `nve`, `nvt`, `npt` and `nph`, which give the same runs with the same
   constants, and Langevin dynamics, `run(..., thermostat="langevin", seed=)`, also in
   LAMMPS; a `movable` column keeps atoms still. See
-  [Molecular dynamics](../user-guide/simulation/running.md).
+  [Molecular dynamics](../simulation/running.md).
 - The potentials of MDAPY run on an NVIDIA GPU with CUDA: `EAM`, `EAM.zhou`,
   `LennardJones`, `Morse`, `ADP`, `Tersoff`, `StillingerWeber`, `MEAM` and `NEP` take `device="cuda"`
   and `precision`, `"mixed"` (by default,
@@ -960,18 +960,18 @@ documentation follow.
   the device with a neighbor list of their own; every calculator has `device` and
   `precision`. `MolecularDynamics` with such a potential runs on the GPU whole, in
   every ensemble and with atoms held by a `movable` column; the atoms are copied back
-  only for records and frames. See [On the GPU](../user-guide/simulation/gpu.md).
+  only for records and frames. See [On the GPU](../simulation/gpu.md).
 - The GPU part of MDAPY is a package of its own on PyPI, `mdapy-cuda12`, built with
   CUDA 12 for Linux on x86-64 and ARM and NVIDIA GPUs from the V100 on:
   `pip install "mdapy[cuda12]"` installs it at the version of MDAPY, and it needs only
   the driver of the GPU, 525 or newer. MDAPY built from its source with the CUDA
   toolkit holds its own, which comes first; `show_versions` names the GPU part in use.
-  See [Installing the GPU part](../user-guide/simulation/gpu.md#installing-the-gpu-part).
+  See [Installing the GPU part](../simulation/gpu.md#installing-the-gpu-part).
 - `MolecularDynamics.iterate(steps, *, save_every, ...)` runs as `run` does and gives the
   atoms every `save_every` steps as the run reaches them, keeping none, so that
   `mdapy.io.write(path, md.iterate(...))` writes a trajectory while it runs, in LAMMPS
   and in MDAPY; the run stops where the reading stops. See
-  [Frames in files](../user-guide/simulation/records.md#frames-in-files). A run of no
+  [Frames in files](../simulation/records.md#frames-in-files). A run of no
   steps records the thermodynamic state once, and with `save_every` keeps the atoms once,
   not twice.
 - `MolecularDynamics(log=...)` and `minimize(log=..., log_every=10)` write what
@@ -979,61 +979,61 @@ documentation follow.
   potential, the settings of each run, the thermodynamic state with the wall
   time, and the speed of each run or where it stopped; rows of numbers between
   lines that start with `#`, which `numpy.loadtxt` reads back. See
-  [Molecular dynamics](../user-guide/simulation/records.md#log).
+  [Molecular dynamics](../simulation/records.md#log).
 - The logs of molecular dynamics, `minimize` and `neb` name the hardware in their
   heading: the processor, its logical CPUs and the memory of the machine, and a GPU's
   memory, compute capability and multiprocessors. See
-  [Records and frames](../user-guide/simulation/records.md#log).
+  [Records and frames](../simulation/records.md#log).
 - `mdapy.simulation.thermal_velocities(system, temperature, *, seed, mask=None)`:
   velocities of a temperature for the atoms of a system, or of a part of
   them, with no total momentum, those `MolecularDynamics.velocities` gives in
   MDAPY with the same seed; a system's velocities are where a run starts. See
-  [Molecular dynamics](../user-guide/simulation/running.md#running).
+  [Molecular dynamics](../simulation/running.md#running).
 - Controls of molecular dynamics: `run(..., controls=[...])` and `iterate`
   hold groups of atoms still (`mdapy.simulation.controls.Hold`), move them at a
   velocity and record the force on them (`Move`), push them (`AddForce`), or
   keep them at a temperature and record the heat this takes (`Langevin`), for
   that run, in MDAPY and in LAMMPS alike; the temperature and the thermostat
   count the directions that move freely. See
-  [Groups and controls](../user-guide/simulation/controls.md).
+  [Groups and controls](../simulation/controls.md).
 - The controls of a run of molecular dynamics, `Hold`, `Move`, `AddForce`, `Langevin`,
   `Deform`, `AdaptiveTimestep`, `Switch`, `Wall` and `Indenter`, live in a module of their
   own, `mdapy.simulation.controls`, beside `MolecularDynamics` in `mdapy.simulation`:
   `from mdapy.simulation.controls import Deform`. See
-  [Groups and controls](../user-guide/simulation/controls.md).
+  [Groups and controls](../simulation/controls.md).
 - `mdapy.simulation.controls.Deform`, a control that stretches, compresses or shears the
   box at constant strain rates, engineering or true, the atoms carried with it,
   with a barostat on the lengths it leaves for uniaxial stress; in MDAPY, on the
   GPU and in LAMMPS (`fix deform`) alike. See
-  [Deformation](../user-guide/simulation/deformation.md).
+  [Deformation](../simulation/deformation.md).
 - `mdapy.simulation.controls.AdaptiveTimestep`, a control that sets the time step by the
   fastest atom, so that no atom moves more than a distance in a step, within
   bounds, as LAMMPS's `fix dt/reset`: for collision cascades; in MDAPY, on the GPU
-  and in LAMMPS alike. See [Adaptive time step](../user-guide/simulation/adaptive-timestep.md).
+  and in LAMMPS alike. See [Adaptive time step](../simulation/adaptive-timestep.md).
 - `mdapy.simulation.controls.Indenter`, a control of a virtual indenter, as LAMMPS's
   `fix indent`: a sphere, a cylinder or a plane, still or moving, that pushes the
   atoms inside it out with a force K d², recording the force on it and its energy;
   in MDAPY, on the GPU and in LAMMPS alike. See
-  [Indentation](../user-guide/simulation/indentation.md).
+  [Indentation](../simulation/indentation.md).
 - `mdapy.simulation.controls.Wall`, a control of a flat wall across an axis that reflects
   the atoms that pass it, still (a momentum mirror) or moving at a velocity (a
   piston that drives a shock wave), as LAMMPS's `fix wall/reflect` and
   `fix wall/piston`; in MDAPY, on the GPU and in LAMMPS alike. See
-  [Walls](../user-guide/simulation/walls.md).
+  [Walls](../simulation/walls.md).
 - `run(..., ensemble="nphug")`, the Hugoniostat of LAMMPS's `fix nphug`: a barostat
   at one pressure, along one axis or alike along every axis, and a thermostat that
   drives the energy to the Hugoniot of the state at the start, or of `hugoniot`;
   `thermo` records the distance from it and the shock and particle velocities. And
   barostats along one axis, `barostat="x"`, `"y"` or `"z"`, as `fix npt ... z`.
   In MDAPY, on the GPU and in LAMMPS alike. See
-  [Hugoniostat](../user-guide/simulation/hugoniostat.md).
+  [Hugoniostat](../simulation/hugoniostat.md).
 - `run(..., ensemble="msst", barostat="z", shock_velocity=...)`, the multiscale
   shock technique of LAMMPS's `fix msst`: the box compressed along an axis as by a
   steady shock of that velocity, its settings `q`, `mu` and `tscale` in `msst`, the
   reference in `hugoniot`; `thermo` records the distances from the Hugoniot and the
   Rayleigh line, the particle velocity, the Lagrangian position and the energy of
   the box. In MDAPY, on the GPU and in LAMMPS alike. See
-  [Multiscale shock technique](../user-guide/simulation/msst.md).
+  [Multiscale shock technique](../simulation/msst.md).
 
 ### Minimum energy paths
 
@@ -1045,20 +1045,20 @@ documentation follow.
   time, as VASP in directories of their own; the images start on a straight line or
   relaxed on the image dependent pair potential (`interpolation="idpp"`). `NEBResult`
   holds the band, its energies, the distances along it and the barrier, and `profile`
-  the energy between the images. See [Minimum energy paths](../user-guide/simulation/neb.md).
+  the energy between the images. See [Minimum energy paths](../simulation/neb.md).
 
 ### Potentials
 
 - Native calculators of the classic potentials of LAMMPS, which read its files and compute
   energies, forces and virials as LAMMPS does, atom by atom, sharing the energy and the
   virial of each term among its atoms as LAMMPS does:
-  [`MEAM`](../user-guide/potentials/meam.md) (`pair_style meam`, first and second
+  [`MEAM`](../simulation/potentials/meam.md) (`pair_style meam`, first and second
   neighbors, the reference structures fcc, bcc, hcp, dia, dim, sc, b1, b2 and l12),
-  [`ADP`](../user-guide/potentials/adp.md) (`pair_style adp`),
-  [`Tersoff`](../user-guide/potentials/tersoff.md) (`pair_style tersoff`),
-  [`StillingerWeber`](../user-guide/potentials/stillinger-weber.md) (`pair_style sw`),
-  [`LennardJones`](../user-guide/potentials/pair-potentials.md) (`pair_style lj/cut`, with its
-  mixing rules) and [`Morse`](../user-guide/potentials/pair-potentials.md) (`pair_style morse`).
+  [`ADP`](../simulation/potentials/adp.md) (`pair_style adp`),
+  [`Tersoff`](../simulation/potentials/tersoff.md) (`pair_style tersoff`),
+  [`StillingerWeber`](../simulation/potentials/stillinger-weber.md) (`pair_style sw`),
+  [`LennardJones`](../simulation/potentials/pair-potentials.md) (`pair_style lj/cut`, with its
+  mixing rules) and [`Morse`](../simulation/potentials/pair-potentials.md) (`pair_style morse`).
   Where two entries of a Tersoff or Stillinger–Weber file meet in one term and disagree,
   LAMMPS takes one by the numbering of the atoms or the order of the neighbors; these take
   their mean, the same whatever the order. Each has the `cutoff`, `elements` and
@@ -1071,25 +1071,25 @@ documentation follow.
   conductivity by nonequilibrium molecular dynamics, a hot and a cold Langevin bath in
   two slabs of the box, the heat they drive over the gradient of temperature between
   them; in MDAPY, on the GPU and in LAMMPS. See
-  [NEMD conductivity](../user-guide/properties/nemd.md).
+  [NEMD conductivity](../properties/nemd.md).
 - `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)`: the
   thermal conductivity by homogeneous nonequilibrium molecular dynamics in MDAPY, a
   small field pushing each atom through its virial, as GPUMD does, with EAM, the
-  pair potentials and NEP. See [HNEMD conductivity](../user-guide/properties/hnemd.md).
+  pair potentials and NEP. See [HNEMD conductivity](../properties/hnemd.md).
 - `hnemd(..., convective=True)` puts the energy each atom carries in the field and in
   the flux, as Evans's method does, for liquids and hot solids of one element: each atom
   pushed also by the field times its energy less their mean, its kinetic energy at the
   velocity the end of the step gives it. At constant energy the field does the work of
   the whole flux, on the processor and the GPU. See
-  [HNEMD conductivity](../user-guide/properties/hnemd.md).
+  [HNEMD conductivity](../properties/hnemd.md).
 - `green_kubo` takes MDAPY's EAM, pair potentials and NEP: its molecular dynamics
   run in MDAPY, with the heat flux of the atomic energies and virials of the
   potential, the flux of LAMMPS's `compute heat/flux` for the same atoms; or in
   LAMMPS, as before, for a LAMMPS calculator. Stillinger–Weber, Tersoff, ADP and
   MEAM, whose virials of each atom do not give the heat flux, are refused. See
-  [Green–Kubo conductivity](../user-guide/properties/green-kubo.md).
-- The [Green–Kubo](../user-guide/properties/green-kubo.md) and
-  [HNEMD](../user-guide/properties/hnemd.md) conductivities take Stillinger–Weber and
+  [Green–Kubo conductivity](../properties/green-kubo.md).
+- The [Green–Kubo](../properties/green-kubo.md) and
+  [HNEMD](../properties/hnemd.md) conductivities take Stillinger–Weber and
   Tersoff, on the processor and the GPU: their heat flux has the energy of each
   three-body term whole with its centre atom and the virials of each atom of Fan et al.
   (2015). The energies and virials of each atom that `compute` gives stay LAMMPS's
@@ -1102,7 +1102,7 @@ documentation follow.
   is 9 % lower at 300 K, and 12 % lower in the liquid at 1600 K, than with the flux of
   2.1, which LAMMPS's `compute heat/flux` gives. The energies and virials of each atom
   that `compute` gives stay LAMMPS's. See
-  [Green–Kubo conductivity](../user-guide/properties/green-kubo.md).
+  [Green–Kubo conductivity](../properties/green-kubo.md).
 - `thermal_conductivity(..., progress=None, cancel=None)` reports its progress and stops
   when asked, between the pieces of the scattering of each wave vector, as the other long
   calculations do: `progress(done, total)` counts the pieces, and a `CancelToken` raises
@@ -1117,22 +1117,22 @@ documentation follow.
   `pair_style ufm`, also on the GPU. `run(..., keep_momentum=True)` gives Langevin
   dynamics whose random forces keep the total momentum (`fix langevin ... zero yes`).
   `stacking_fault_free_energy` runs in MDAPY likewise. See
-  [Switching between potentials](../user-guide/simulation/switching.md) and
-  [Free energy](../user-guide/properties/free-energy.md).
+  [Switching between potentials](../simulation/switching.md) and
+  [Free energy](../properties/free-energy.md).
 - `melting_point` takes any calculator: its molecular dynamics run in MDAPY, or in
   LAMMPS for a LAMMPS calculator; the solid half is held by a `Hold` while the
   other melts with a thermostat of its own, and the crystal gets its velocities
   from `thermal_velocities`, in either engine. See
-  [Melting point](../user-guide/properties/melting-point.md).
+  [Melting point](../properties/melting-point.md).
 - `md_elastic_constants` takes any calculator: its molecular dynamics run in
   MDAPY, or in LAMMPS for a LAMMPS calculator, with the Langevin thermostat of
   `run` in either; the Born term of the fluctuations in MDAPY is that of
   LAMMPS's `compute born/matrix numdiff`. The kinetic term counts all N atoms,
   as the thermostat no longer holds the momentum of the center of mass. See
-  [Elastic constants from molecular dynamics](../user-guide/properties/md-elastic.md).
+  [Elastic constants from molecular dynamics](../properties/md-elastic.md).
 - `thermal_phonons` takes any calculator: its molecular dynamics run in MDAPY,
   or in LAMMPS for a LAMMPS calculator, with the Langevin thermostat of `run`
-  in either. See [Phonons at finite temperature](../user-guide/properties/thermal-phonons.md).
+  in either. See [Phonons at finite temperature](../properties/thermal-phonons.md).
 
 ### Analysis and visualization
 
@@ -1140,16 +1140,16 @@ documentation follow.
   mass, the velocity of the center of mass of a bin for a column of velocities;
   `"temperature"` of the velocities and `"stress"` of the virials of each atom, both
   about the center of mass of each bin, for the profiles of shocks and flows. See
-  [Spatial binning](../user-guide/analysis/spatial-binning.md#moving-atoms).
+  [Spatial binning](../analysis/spatial-binning.md#moving-atoms).
 - `SpatialBinning(..., bounds=[(lo, hi)])` bins a fixed range of each axis, in Å along
   its box vector from (0, 0, 0), instead of the box: the same bins in every frame of a
   run whose box changes or whose atoms leave it along a direction that is not periodic,
   as in the release of a shock. See
-  [Spatial binning](../user-guide/analysis/spatial-binning.md#fixed-bins).
+  [Spatial binning](../analysis/spatial-binning.md#fixed-bins).
 - `render(..., dislocation_color="family")` colors dislocation lines by the family of their
   Burgers vector, as before; `"character"` by the angle of each piece of a line to its
   Burgers vector, from blue for screw to red for edge on coolwarm; or in one color. See
-  [Screw and edge](../user-guide/analysis/dislocations.md#screw-and-edge).
+  [Screw and edge](../analysis/dislocations.md#screw-and-edge).
 - `mdapy.io.read`, `read_trajectory` and `detect_format` name
   `mdapy.analysis.read_dislocations` in their error for a CA file (`.ca`), which holds
   dislocations rather than atoms; they only said that the format was unknown.
@@ -1161,7 +1161,7 @@ documentation follow.
   model: the methods of QUESTS, with its descriptor of the nearest neighbors of each atom,
   `mlip.QUESTS(cutoff, num_neighbors)`, whose `descriptors` have `dimension` values per
   atom. The information gain stays finite far from all reference points. See
-  [Coverage of descriptor space](../user-guide/mlip/coverage.md).
+  [Coverage of descriptor space](../mlip/coverage.md).
 - `mlip.generate_structures` makes the structures of a training set without a model or a
   calculation: periodic cells of 2 to 32 atoms, many small and few large, of random shape
   and composition, a fifth of them slabs or clusters in vacuum, whose atoms, box and
@@ -1172,18 +1172,18 @@ documentation follow.
   element by default, and gives them in the order they were kept with the entropy of the
   set as they were, in a `GeneratedStructures`, whose `extend` adds more where the
   generation ended; the `config_type` of each, bulk, slab or cluster, groups them. See
-  [Generated structures](../user-guide/mlip/generation.md).
+  [Generated structures](../mlip/generation.md).
 
 ### Documentation
 
 - The documentation gives MDAPY's own molecular dynamics a part of its own in the user
-  guide, [Simulation](../user-guide/simulation/index.md): an overview of what the engine
+  guide, [Simulation](../simulation/index.md): an overview of what the engine
   is for and of every feature with where it runs, then running,
-  [ensembles](../user-guide/simulation/ensembles.md),
-  [records and frames](../user-guide/simulation/records.md),
-  [LAMMPS](../user-guide/simulation/in-lammps.md), the controls, mechanical loading and
-  shock, with a page on [choosing a method](../user-guide/simulation/shock.md) of shock,
-  and [energy minimization](../user-guide/simulation/minimize.md). The potentials and
+  [ensembles](../simulation/ensembles.md),
+  [records and frames](../simulation/records.md),
+  [LAMMPS](../simulation/in-lammps.md), the controls, mechanical loading and
+  shock, with a page on [choosing a method](../simulation/shock.md) of shock,
+  and [energy minimization](../simulation/minimize.md). The potentials and
   the properties have parts of their own, the properties in the groups of
   `mdapy.properties`; the pages of `user-guide/simulation/` that moved there keep their
   old addresses, which lead to them.
@@ -1199,12 +1199,12 @@ documentation follow.
   to hold the atoms that left it, never smaller than the box given, as LAMMPS's
   boundary `m` grows it, which the LAMMPS dynamics already did: in `system`, the frames,
   and the volume and pressure of `thermo`. It stayed as given, with the atoms outside
-  it. See [Running molecular dynamics](../user-guide/simulation/running.md#parameters).
+  it. See [Running molecular dynamics](../simulation/running.md#parameters).
 - In LAMMPS, atoms held along some directions by `Hold` and pushed by an `AddForce`
   given after it moved along the held directions: LAMMPS applies its fixes in the
   order they are defined, and the added force came after the `setforce`. The added
   forces are now defined first, so that the order of the controls does not matter, as
-  in MDAPY. See [Groups and controls](../user-guide/simulation/controls.md).
+  in MDAPY. See [Groups and controls](../simulation/controls.md).
 
 ## 2.1.0
 
@@ -1228,7 +1228,7 @@ Since 2.1.0rc2:
 - The documentation says in words what each symbol of a formula stands for, and the
   [cheat sheet](../getting-started/learn/cheat-sheet.md) holds the additions of 2.1: fitting,
   lattice dynamics from elastic constants to the thermal conductivity, dislocations and CA
-  files, and NEP with LAMMPS. The page of [EAM](../user-guide/potentials/eam.md) says that
+  files, and NEP with LAMMPS. The page of [EAM](../simulation/potentials/eam.md) says that
   an average atom needs a potential of the eam/alloy form, as `EAM.average` refuses an
   `eam/fs` one.
 - `md_elastic_constants` takes `method=None` by default: the strains for a crystal, the
@@ -1256,21 +1256,21 @@ Since 2.1.0rc2:
   started by `mpirun` builds the system on the main process and runs it, LAMMPS writing the
   frames with a dump as it runs; the other analyses the files with every core. The frames of
   `save_every` stay in the memory of every process, about 60 bytes per atom each; see
-  [Frames in files](../user-guide/simulation/records.md#frames-in-files).
+  [Frames in files](../simulation/records.md#frames-in-files).
 - `quasi_harmonic` compares the jump of the free energy where a pair of atoms crosses the
   cutoff with its change over an eighth of the range of the volumes, the spacing of the
   default nine, whatever their number. It compared it with the change between neighbouring
   volumes, so that more volumes over the same range were refused although the results did
   not change: 13 volumes of `EAM.zhou` copper from 0.97 to 1.07 at 400 K had a jump of 3.5 %
   and were refused, 7 had 0.9 %; both now have 1.6 % and give the same results within 1 %.
-  See [Crossing the cutoff](../user-guide/properties/quasi-harmonic.md#crossing-the-cutoff).
+  See [Crossing the cutoff](../properties/quasi-harmonic.md#crossing-the-cutoff).
 - `plot.parity` draws several sets on the same axes: their range and one diagonal hold them
   all, where each call had set them to its own set.
 - `plot.rdf`, `plot.structure_factor`, `plot.bond_angles` and `plot.msd` show the points
   of a curve of 30 points or fewer as dots on its line, such as the MSD of a few frames.
-  The pictures of the [quasi-harmonic approximation](../user-guide/properties/quasi-harmonic.md),
-  the [elastic constants at finite temperature](../user-guide/properties/thermal-elastic.md)
-  and the [thermal conductivity](../user-guide/properties/thermal-conductivity.md) show the
+  The pictures of the [quasi-harmonic approximation](../properties/quasi-harmonic.md),
+  the [elastic constants at finite temperature](../properties/thermal-elastic.md)
+  and the [thermal conductivity](../properties/thermal-conductivity.md) show the
   temperatures computed the same way.
 
 ## 2.1.0rc2
@@ -1288,18 +1288,18 @@ holds. Until 2.1.0 only fixes follow.
   it for every crossing, so that every range of volumes about the fcc crystal of
   `EAM.zhou`, whose cutoff is its fifth shell, was refused for a jump of 1 %. Potentials
   cut off without smoothing, or NEP, jump by 4 to 33 % and are refused as before. See
-  [Crossing the cutoff](../user-guide/properties/quasi-harmonic.md#crossing-the-cutoff).
+  [Crossing the cutoff](../properties/quasi-harmonic.md#crossing-the-cutoff).
 - `EAM(path)` reads `eam/fs` files of LAMMPS, Finnis–Sinclair potentials in which each
   element gives each element an electron density of its own, such as those of Mendelev
   et al. for Cu–Zr, Al–Fe and Fe–P, and computes them as `pair_style eam/fs`; `write`
   writes them back as `eam/fs`. The format is told apart from `eam/alloy` by the number
   of values in the file. See
-  [Finnis–Sinclair potentials](../user-guide/potentials/eam.md#finnissinclair-potentials).
+  [Finnis–Sinclair potentials](../simulation/potentials/eam.md#finnissinclair-potentials).
 - `EAM(path)` reads the funcfl files of LAMMPS `pair_style eam`, one element each, such as
   the potentials of Foiles et al. (`Cu_u3.eam`), and `EAM([paths])` mixes several of them
   into an alloy as LAMMPS does: the tables interpolated onto one grid, the pairs from the
   effective charges. `EAM.path` is then the tuple of the files. See
-  [Funcfl files](../user-guide/potentials/eam.md#funcfl-files).
+  [Funcfl files](../simulation/potentials/eam.md#funcfl-files).
 - A new example, [LAMMPS on many processes with MPI](../examples/mpi.md): a script started by
   `mpirun` builds and analyses on its main process and runs LAMMPS through MDAPY on every
   process, 12 times faster on 16 processes for 108 000 atoms.
@@ -1320,7 +1320,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   `write(path, *, full=False)` and `read_force_constants(path, cell, supercell)` write and
   read phonopy's `FORCE_CONSTANTS`, compact or full, for any supercell matrix: force
   constants of phonopy, from VASP for example, give MDAPY's phonons. See
-  [Force constants](../user-guide/properties/force-constants.md).
+  [Force constants](../properties/force-constants.md).
 - `mdapy.lattice_dynamics.force_constants(cell, frames, *, symmetry=None)` fits the second
   order force constants of a crystal to the forces of displaced supercells from any
   calculator or from DFT, with the symmetry of the crystal, the exchange of the two atoms
@@ -1346,14 +1346,14 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   `ThermalConductivity` holds `kappa`, the `q` and `weights` of the irreducible wave
   vectors, and the `frequencies`, `group_velocities`, `gamma`, `lifetimes` and
   `heat_capacities` of their modes, the scattering computed in parallel in C++. See
-  [Thermal conductivity](../user-guide/properties/thermal-conductivity.md).
+  [Thermal conductivity](../properties/thermal-conductivity.md).
 - `mdapy.lattice_dynamics.green_kubo(system, potential, temperature, ...)` gives the thermal
   conductivity from the heat flux of equilibrium molecular dynamics in LAMMPS by the
   Green–Kubo relation, with the centroid stress of each atom for many-body potentials;
   `green_kubo_from_flux` does it with a flux from any dynamics. Its `GreenKubo` holds the
   `temperature`, `volume`, the `times` of the correlation, the `running` integral,
   `kappa`, its `errors` from blocks and the `flux`. See
-  [Green–Kubo conductivity](../user-guide/properties/green-kubo.md).
+  [Green–Kubo conductivity](../properties/green-kubo.md).
 - `Phonons.group_velocities(q, *, symmetry=None)` gives the group velocity of each mode in
   Å/ps, from the derivative of the dynamical matrix, with modes of equal frequency set
   apart along (1, 2, 3) and averaged over the rotations that keep the wave vector, as
@@ -1371,7 +1371,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   `error`, and gives the `stiffness` of any bond and the `force_constants`, so the phonons
   and vibrational free energy, of any arrangement of the elements, such as a special
   quasirandom structure. See
-  [Bond stiffness](../user-guide/properties/bond-stiffness.md).
+  [Bond stiffness](../properties/bond-stiffness.md).
 - A new example, [Lattice dynamics of solid argon](../examples/argon.md), follows argon from
   the forces of a few displaced supercells to its thermal conductivity: phonons, the files
   of phonopy, thermal displacements, Grüneisen parameters, springs along the bonds, third
@@ -1398,7 +1398,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   a quantity along every direction as a surface in 3D, and `plot.elastic_section(result,
   quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360,
   color=None, label=None)` along the directions of a plane. See
-  [Elastic constants](../user-guide/properties/elastic-constants.md#along-directions) and
+  [Elastic constants](../properties/elastic-constants.md#along-directions) and
   the example [Elastic anisotropy of copper and titanium](../examples/elastic-anisotropy.md).
 - `md_elastic_constants(..., method="fluctuation")` gives the elastic constants from the
   fluctuations of the stress in one run at the mean box: the Born term, the
@@ -1407,7 +1407,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   their errors, with errors 1.5 to 25 times smaller at equal steps and independent
   of the size; for constants that relax strongly, as the shear of silicon, the
   strains stay better. See
-  [From the fluctuations of the stress](../user-guide/properties/md-elastic.md#from-the-fluctuations-of-the-stress).
+  [From the fluctuations of the stress](../properties/md-elastic.md#from-the-fluctuations-of-the-stress).
 - `md_elastic_constants` keeps the strained crystal at the temperature with a Langevin
   thermostat, whose noise the two runs of a component share; the Nosé–Hoover thermostat
   it had, being deterministic, did not bring all the vibrations back to the
@@ -1424,31 +1424,31 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
 ### Dislocations
 
 - `DislocationAnalysis` is no longer experimental. Its page lists the
-  [limits](../user-guide/analysis/dislocations.md#limits), general grain boundaries
-  first, and [where the results differ from OVITO](../user-guide/analysis/dislocations.md#where-the-results-differ-from-ovito)
+  [limits](../analysis/dislocations.md#limits), general grain boundaries
+  first, and [where the results differ from OVITO](../analysis/dislocations.md#where-the-results-differ-from-ovito)
   and why. The stair-rods `1/6<310>` and `1/3<110>` of fcc have their own families, which
   were `other`.
 - `DislocationResult.write(path)` writes the lines, the crystal clusters and the defect
   mesh of a dislocation analysis as a crystal analysis (CA) file of OVITO, which OVITO
   opens, and `mdapy.analysis.read_dislocations(path)` reads such files back, also those
-  OVITO writes; see [CA files](../user-guide/analysis/dislocations.md#ca-files).
+  OVITO writes; see [CA files](../analysis/dislocations.md#ca-files).
 - `DislocationAnalysis(..., core_atoms=True)` marks the atoms of the core of each
   dislocation line, the bad crystal its Burgers circuits enclose, as OVITO's option to
   mark the dislocation core atoms: `DislocationResult.core_atoms` holds the line of each
   atom, −1 for none, and is the column `dxa_core_atoms`. See
-  [Core atoms](../user-guide/analysis/dislocations.md#core-atoms).
+  [Core atoms](../analysis/dislocations.md#core-atoms).
 - `DislocationAnalysis(..., low_ca_ratio=True)` finds the atoms of hcp of a low c/a,
   below some 1.15, stretched along their c axis to the ideal c/a, as OVITO's option of
   the name: a hot crystal is then hcp down to a c/a of some 0.75. See
-  [Parameters](../user-guide/analysis/dislocations.md#parameters).
+  [Parameters](../analysis/dislocations.md#parameters).
 - `DislocationResult.density` and `DislocationResult.densities()` give the length of
   the lines per volume of the box, in all and of each family of Burgers vectors. The
   page shows how to analyze some atoms only, such as one sublattice of an alloy, as
   OVITO's option to analyze the selected atoms does: see
-  [Some atoms only](../user-guide/analysis/dislocations.md#some-atoms-only).
+  [Some atoms only](../analysis/dislocations.md#some-atoms-only).
 - `DislocationLine.character()` gives the angle between a dislocation line and its
   Burgers vector at each point, 0° for screw and 90° for edge; see
-  [Screw and edge](../user-guide/analysis/dislocations.md#screw-and-edge).
+  [Screw and edge](../analysis/dislocations.md#screw-and-edge).
 - `DislocationAnalysis` and `SurfaceMesh` analyze every crystal: perfect fcc, hcp and
   diamond crystals from some 15 000 atoms on, built systems and hot crystals were refused
   at random, more often the larger they were, with a message to replicate the system. The
@@ -1478,7 +1478,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   `md_elastic_constants` of a sheet returns its `SheetElasticResult` in N/m, which
   gains `errors`; and `MolecularDynamics.run` changes a sheet in its plane with the
   barostats `"iso"`, `"aniso"` and `"tri"`, as with `"xy"`. See
-  [Sheets](../user-guide/properties/sheets.md).
+  [Sheets](../properties/sheets.md).
 
 ### Other additions and changes
 
@@ -1494,12 +1494,12 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   Murnaghan, with its `energy` and `pressure` at any volume. Each fit gives its
   parameters with their errors and covariance, and each result can be made of given
   parameters, such as a polynomial of known coefficients. See
-  [Interpolation](../user-guide/fitting/interpolation.md),
-  [Curve fitting](../user-guide/fitting/curve-fitting.md) and
-  [Equations of state](../user-guide/fitting/equation-of-state.md).
+  [Interpolation](../analysis/fitting/interpolation.md),
+  [Curve fitting](../analysis/fitting/curve-fitting.md) and
+  [Equations of state](../analysis/fitting/equation-of-state.md).
 - `mdapy.transform.orthogonal_cell(system, *, minimal=False, max_search=20, tolerance=1e-6)`
   puts a crystal in a box whose lattice vectors lie along x, y and z, as atomsk's
-  orthogonal cell; see [Orthogonal cells](../user-guide/build/orthogonal-cell.md).
+  orthogonal cell; see [Orthogonal cells](../structures/build/orthogonal-cell.md).
 - `build_crystal` takes one `repeat` for every vector, as `replicate` does, and refuses
   `a` or `c` that are not numbers with `InvalidParameter`; text raised `TypeError`.
 - `render(color=)` takes a component such as `"positions.z"` or an expression over the
@@ -1692,7 +1692,7 @@ documentation and bug fixes follow.
 
 - `render` puts its legend in a column of its own at the left of the picture and frames
   the scene beside it, so that the legend never covers the atoms or the box. See
-  [Rendering](../user-guide/visualization/rendering.md).
+  [Rendering](../analysis/visualization/rendering.md).
 - `render(line_color=...)` takes a color for each line, such as one for each atom whose
   path `trajectory_lines` gives.
 - The ninth of `LABEL_COLORS` is brown: it was the orange of the first.
@@ -1704,12 +1704,12 @@ documentation and bug fixes follow.
 Documentation:
 
 - The README shows the examples as a gallery of pictures, each linked to its page.
-- [Polyhedral template matching](../user-guide/analysis/ptm.md) shows every structure and
+- [Polyhedral template matching](../analysis/ptm.md) shows every structure and
   every chemical ordering it knows, the RMSD and orientations;
-  [Voronoi analysis](../user-guide/analysis/voronoi.md) draws cells as voro++ does;
-  [Space group](../user-guide/analysis/space-group.md) explains the point group with its
-  axes and stereograms; [Slip systems](../user-guide/build/slip-systems.md) has the
-  pyramidal systems of hcp; [Frozen values](../user-guide/analysis/freeze.md) follows the
+  [Voronoi analysis](../analysis/voronoi.md) draws cells as voro++ does;
+  [Space group](../analysis/space-group.md) explains the point group with its
+  axes and stereograms; [Slip systems](../structures/build/slip-systems.md) has the
+  pyramidal systems of hcp; [Frozen values](../analysis/freeze.md) follows the
   atoms of a crystal into its melt.
 - The pictures of stacking faults at finite temperature, of phonons at finite temperature
   and of phase diagrams come with the code that draws them, and every picture with a
@@ -1717,7 +1717,7 @@ Documentation:
 - [The CrCoNi example](../examples/crconi.md) compares the elastic constants of molecular
   dynamics, run with `pair_style nep/kk` on a GPU, with the quasi-harmonic ones and the
   moduli of both with measurements.
-- [Special quasirandom structures](../user-guide/build/sqs.md) plot their Warren–Cowley
+- [Special quasirandom structures](../structures/build/sqs.md) plot their Warren–Cowley
   parameters shell by shell against those of a random alloy.
 - The [performance](../performance/comparison.md) pages show for each case how many times
   faster MDAPY is at every size, the largest gains on top. The analyses are measured again
@@ -1730,13 +1730,13 @@ Documentation:
 - `find_overlapping` and `build_polycrystal` delete as few atoms as they can: the atoms that
   overlap the fewest are kept first. `find_overlapping` used to delete the later atom of every
   pair, also when the earlier one was deleted too. See
-  [Overlapping atoms](../basics/overlapping.md).
+  [Overlapping atoms](../structures/overlapping.md).
 - `build_polycrystal` keeps molecules whole when the unit has a `molecule` column: a molecule
   belongs to the grain of its center, those too close go whole, and the topology is kept. It
   also keeps the other columns of the unit, such as charges. `find_overlapping` has an option
   `molecules`. See [A molecular polycrystal](../examples/molecular-polycrystal.md).
 - `plot.warren_cowley` draws the Warren–Cowley parameters as a matrix with its values written
-  in, as MDAPY 1.x did. See [Warren–Cowley parameters](../user-guide/analysis/warren-cowley.md).
+  in, as MDAPY 1.x did. See [Warren–Cowley parameters](../analysis/warren-cowley.md).
 - `build_polycrystal` places only the atoms of each grain, on all threads, and gives the same
   atoms in the same order as before: 2 million atoms of copper in 20 grains, with `min_distance`
   0.01 Å, take 0.017 s instead of 1.9 s on 10 threads, and the process peaks at 182 MB instead
@@ -1748,7 +1748,7 @@ Documentation:
 - Gzipped files are written on all threads, as one stream of blocks that every program reads,
   no larger than before: a LAMMPS dump of 2 million atoms takes 0.7 s instead of 4.4 s on 10
   threads. Use `.gz` to compress: the other formats compress on one thread. See
-  [Compressed files](../basics/io.md#compressed-files).
+  [Compressed files](../structures/io.md#compressed-files).
 - LAMMPS data files are read and written about as fast as dumps: their atoms are no longer
   sorted to check their IDs, and what depends on the type is found once for each type. On 40
   threads, 10 million atoms take 0.15 s instead of 0.62 s to read and 0.35 s instead of 0.52 s
@@ -1810,8 +1810,8 @@ error.
   shows the atoms, the box, the columns, the global information and the
   topology. `select`, `drop` and `rename` choose, remove and rename
   columns as polars does, and `with_info({})` clears the global
-  information. See [Systems](../basics/system.md) and
-  [Changing a system](../basics/changing.md).
+  information. See [Systems](../structures/system.md) and
+  [Changing a system](../structures/changing.md).
 - `System.filter`, `System.gather` and `System.sort` keep atoms by a
   condition, take them by index and order them, as polars does with rows.
   Conditions are Python expressions over the columns, such as
@@ -1822,14 +1822,14 @@ error.
   conditions as a boolean mask. `system["positions.z"]` gives the values of a
   column, a component or such an expression as a read-only NumPy array,
   without a copy for columns and components. See
-  [Selecting and ordering atoms](../basics/selecting.md).
+  [Selecting and ordering atoms](../structures/selecting.md).
 - `mdapy.Topology`: bonds, angles, dihedrals and impropers with types and
   labels, kept consistent when atoms are selected or reordered. See
-  [Topology](../basics/topology.md).
+  [Topology](../structures/topology.md).
 - `mdapy.Box`: immutable simulation box with lattice vectors, origin and
   periodicity; fractional coordinates, wrapping with image flags, exact
   minimum images, and conversion to LAMMPS restricted triclinic form. See
-  [Simulation box](../basics/box.md).
+  [Simulation box](../structures/box.md).
 
 ### Reading and writing
 
@@ -1837,7 +1837,7 @@ error.
   frames, finding the format from the file name. Files compressed with gzip,
   bzip2, xz or zstd (Python 3.14) are read and written transparently.
   `mdapy.io.formats` and `mdapy.io.detect_format` list and identify formats. See
-  [Reading and writing files](../basics/io.md).
+  [Reading and writing files](../structures/io.md).
 - Extended XYZ with the conventions of ASE and GPUMD: velocities from `vel`
   (Å/fs) or ASE `momenta`, stress in GPa, any per-atom column and any global
   value, written so that they read back unchanged. See
@@ -1869,7 +1869,7 @@ error.
   topology read from a data file, matched by id, with its bonds, charges
   and molecules, as OVITO's load trajectory; `Trajectory.map` gives the
   frames through a function, each computed when it is used, for the
-  analyses of trajectories. See [Trajectories](../basics/trajectory.md). `Trajectory.file_of` gives the file that holds a frame.
+  analyses of trajectories. See [Trajectories](../structures/trajectory.md). `Trajectory.file_of` gives the file that holds a frame.
 - Reading CIF files, crystals expanded by their symmetry operations as
   pymatgen, ASE and OVITO read them, and PDB files, with atom names,
   residues, models as frames and the bonds of `CONECT`; VASP OUTCAR
@@ -1895,15 +1895,15 @@ error.
   positions in the same box (`fits`), so it outlives `with_columns`. A system
   whose atoms fill a tiny part of the space they span, which would take hours,
   is refused with an error.
-  See [Neighbor lists](../basics/neighbor.md).
+  See [Neighbor lists](../structures/neighbor.md).
 - `mdapy.neighbor.expand_selection`: a selection grown by the atoms within a
   cutoff, the nearest neighbors or the bonded atoms of the selected ones,
   step by step, as OVITO's expand selection. See
-  [Expanding a selection](../basics/expand-selection.md).
+  [Expanding a selection](../structures/expand-selection.md).
 - `mdapy.neighbor.find_overlapping`: the atoms closer than a distance to
   another, the later atom of each such pair so that deleting them leaves
   none that close, or all of them, as OVITO's find overlapping particles.
-  See [Overlapping atoms](../basics/overlapping.md).
+  See [Overlapping atoms](../structures/overlapping.md).
 - Analyses given a list read it where it is, without a copy: those of the
   k nearest neighbors put the k nearest pairs of each atom first in the
   list itself, once, in parallel; those within a cutoff read the pairs
@@ -1925,7 +1925,7 @@ error.
 - `mdapy.calculators.Calculator`, the interface of every calculator, and
   `CalculatorResult` with energies, forces, virials and stress.
   `mdapy.calculators.testing.check_calculator` tests any implementation. See
-  [Calculators](../user-guide/potentials/calculators.md).
+  [Calculators](../simulation/potentials/calculators.md).
 - `mdapy.calculators.EAM` for potentials in the LAMMPS eam/alloy format,
   agreeing with LAMMPS.
 - `mdapy.calculators.NEP` for neuroevolution potentials (nep4 and nep4_zbl
@@ -1940,7 +1940,7 @@ error.
 - `mdapy.calculators.VASP` runs VASP for each calculation with a command,
   as in the job script of a cluster: it writes the inputs, keeps the wave
   functions between calls and reads the OUTCAR. `CalculationFailed` reports
-  a run that stopped. See [VASP](../user-guide/potentials/vasp.md).
+  a run that stopped. See [VASP](../simulation/potentials/vasp.md).
 
 ### Simulation
 
@@ -1951,30 +1951,30 @@ error.
   asked, with the virial and the stress of each. Its steps use no BLAS, whose
   threads took the cores from the kernels under OpenBLAS (0.5 s against 3.5 s
   for 4000 atoms on 16 threads). See
-  [Energy minimization](../user-guide/simulation/minimize.md).
+  [Energy minimization](../simulation/minimize.md).
 - `mdapy.simulation.free_energy`: the free energy of solids and liquids per atom from
   molecular dynamics in LAMMPS, by switching to springs or to the Uhlenbeck-Ford model
   and following the enthalpy to other temperatures; `crossing` gives where two phases
-  meet. See [Free energy](../user-guide/properties/free-energy.md).
+  meet. See [Free energy](../properties/free-energy.md).
 - `mdapy.simulation.melting_point`: the melting point from a first guess, by the
   two-phase method. `MolecularDynamics.run` takes the ensemble `"nph"`. See
-  [Melting point](../user-guide/properties/melting-point.md).
+  [Melting point](../properties/melting-point.md).
 - `mdapy.simulation.binary_phase_diagram` and `plot.phase_diagram`: the phase diagram
   of two elements from the free energies of their phases. See
-  [Phase diagrams](../user-guide/properties/phase-diagram.md).
+  [Phase diagrams](../properties/phase-diagram.md).
 - `mdapy.simulation.pressure_temperature_diagram` and `plot.pressure_temperature`: the
   phase diagram of one element against pressure and temperature, from the free energies of
   its phases at each pressure. See
-  [Pressure-temperature diagrams](../user-guide/properties/pressure-temperature.md).
+  [Pressure-temperature diagrams](../properties/pressure-temperature.md).
 - `mdapy.simulation.stacking_fault_free_energy`: the free energy of a stacking fault at
   each temperature, from two crystals in one box. See
-  [Stacking faults at finite temperature](../user-guide/properties/stacking-fault-temperature.md).
+  [Stacking faults at finite temperature](../properties/stacking-fault-temperature.md).
 - `slip`: an atom outside the box moves as its image in the box does; a layer of a
   relaxed crystal at the bottom of the box was split by rounding, and gave a stacking
   fault energy far too large.
 - `mdapy.lattice_dynamics.elastic_constants`: the (6, 6) elastic constants
   from the stress under small strains, with relaxed positions, and Voigt,
-  Reuss and Hill moduli. See [Elastic constants](../user-guide/properties/elastic-constants.md).
+  Reuss and Hill moduli. See [Elastic constants](../properties/elastic-constants.md).
 - `mdapy.lattice_dynamics.phonons`: harmonic phonons from the forces on
   displaced atoms with any calculator, the force constants made symmetric
   and free of translations; frequencies and polarization vectors at any
@@ -1987,31 +1987,31 @@ error.
   branches followed through crossings; imaginary frequencies in the density
   of states; band structures written and read as phonopy's band.dat;
   `plot.band_structure` and `plot.phonon_dos`. `units.PLANCK`.
-  See [Phonons](../user-guide/properties/phonons.md).
+  See [Phonons](../properties/phonons.md).
 - `mdapy.lattice_dynamics.quasi_harmonic`: the quasi-harmonic
   approximation from phonons at several volumes: the equilibrium volume,
   Gibbs energy, entropy, bulk modulus, thermal expansion and heat capacity
   at constant pressure against temperature, at any pressure, the shape of
   the box relaxed at each volume. See
-  [Quasi-harmonic approximation](../user-guide/properties/quasi-harmonic.md).
+  [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
 - `mdapy.lattice_dynamics.thermal_elastic_constants`: isothermal and
   adiabatic elastic constants at finite temperature, quasi-harmonic or
-  quasi-static. See [Elastic constants at finite temperature](../user-guide/properties/thermal-elastic.md).
+  quasi-static. See [Elastic constants at finite temperature](../properties/thermal-elastic.md).
 - Sheets: a box periodic along two vectors in the x-y plane makes a system a
   two-dimensional material. `elastic_constants` gives its constants in N/m as a
   `SheetElasticResult`, with Young's, shear and area moduli and Poisson's
   ratios; `phonons` takes supercells and meshes in the plane and band paths
   through it; `primitive_cell` takes it too; `MolecularDynamics.run` controls the
   pressure in the plane with `barostat="xy"`, and runs a flat sheet, which LAMMPS
-  refused when its height shrank to nothing. See [Sheets](../user-guide/properties/sheets.md).
+  refused when its height shrank to nothing. See [Sheets](../properties/sheets.md).
 - `mdapy.lattice_dynamics.thermal_phonons` and `phonons_from_frames`: phonons at a
   temperature, from the forces on atoms in molecular dynamics, by the force
   constants that best give them. See
-  [Phonons at finite temperature](../user-guide/properties/thermal-phonons.md).
+  [Phonons at finite temperature](../properties/thermal-phonons.md).
 - `mdapy.lattice_dynamics.md_elastic_constants`: isothermal elastic
   constants at a temperature from the mean stress of molecular dynamics in
   LAMMPS under small strains, with standard errors from block averages. See
-  [Elastic constants from molecular dynamics](../user-guide/properties/md-elastic.md).
+  [Elastic constants from molecular dynamics](../properties/md-elastic.md).
 - Symmetry with spglib (optional, the extra `symmetry`): `phonons`,
   `quasi_harmonic`, `elastic_constants` and `thermal_elastic_constants`
   skip the displacements and strains that the symmetry of the crystal
@@ -2020,54 +2020,54 @@ error.
   the 73 strains of the elastic constants of a cubic crystal at finite
   temperature. The elastic constants take the rotations alone, in
   milliseconds also for cells of hundreds of atoms. See
-  [Space group](../user-guide/analysis/space-group.md).
+  [Space group](../analysis/space-group.md).
 - `mdapy.simulation.MolecularDynamics`: molecular dynamics in LAMMPS with
   the interaction of a LAMMPS calculator: random velocities, runs at
   constant energy, temperature or pressure with ramps, the thermodynamic
   state as a polars table, frames and the final system back in the
   orientation of the box, any LAMMPS command in between; the same
   trajectory as the same LAMMPS input. See
-  [Molecular dynamics](../user-guide/simulation/running.md).
+  [Molecular dynamics](../simulation/running.md).
 
 - `mdapy.simulation.vacancy_formation_energy`, `surface_energy` and
   `stacking_fault_energy` (the generalized stacking fault energy, relaxed
   along the normal), agreeing with LAMMPS; `minimize` keeps atoms still
   along the directions where a `movable` column is False. See
-  [Defect energies](../user-guide/properties/defect-energies.md).
+  [Defect energies](../properties/defect-energies.md).
 
 ### Analyses
 
 - Analyses are classes whose `compute(system)` returns an immutable result;
   `System.with_columns(result)` adds its per-atom values. See
-  [Analyses](../user-guide/analysis/overview.md).
+  [Analyses](../analysis/index.md).
 - Structure identification in `mdapy.identify`:
-  [`CommonNeighborAnalysis`](../user-guide/analysis/cna.md), adaptive or with a fixed
-  cutoff, and [`AcklandJonesAnalysis`](../user-guide/analysis/ackland-jones.md), agreeing
+  [`CommonNeighborAnalysis`](../analysis/cna.md), adaptive or with a fixed
+  cutoff, and [`AcklandJonesAnalysis`](../analysis/ackland-jones.md), agreeing
   atom by atom with LAMMPS, for fcc, hcp, bcc and icosahedral atoms;
-  [`DiamondStructure`](../user-guide/analysis/diamond.md) for cubic and hexagonal
+  [`DiamondStructure`](../analysis/diamond.md) for cubic and hexagonal
   diamond and their first and second neighbors, as OVITO;
-  [`ChillPlus`](../user-guide/analysis/chill-plus.md) for ice, hydrates and
-  liquid water; and the [centro-symmetry](../user-guide/analysis/csp.md) and
-  [common neighbor](../user-guide/analysis/cnp.md) parameters.
-- [`ChemicalSpecies`](../user-guide/analysis/species.md): molecules and their Hill
+  [`ChillPlus`](../analysis/chill-plus.md) for ice, hydrates and
+  liquid water; and the [centro-symmetry](../analysis/csp.md) and
+  [common neighbor](../analysis/cnp.md) parameters.
+- [`ChemicalSpecies`](../analysis/species.md): molecules and their Hill
   formulas by the bond rule of Jmol (covalent radii, the default) or of VMD
   and OVITO (van der Waals radii), radii given by hand or bond lengths per
   pair of elements, and the number of each along a trajectory; the same
   molecules as ASE and as OVITO. `mdapy.elements` has the covalent
   and van der Waals radii, which pictures now read from it.
-- [`SpaceGroup`](../user-guide/analysis/space-group.md): the space group of a
+- [`SpaceGroup`](../analysis/space-group.md): the space group of a
   crystal, its symmetry operations and equivalent atoms, with spglib, for
   cells of up to 2000 atoms.
-- [`PolyhedralTemplateMatching`](../user-guide/analysis/ptm.md): the structure,
+- [`PolyhedralTemplateMatching`](../analysis/ptm.md): the structure,
   orientation, elastic deformation and chemical ordering of each atom, for
   nine structures, implemented by MDAPY itself; the same as OVITO atom by
   atom.
-- [`PlanarFaults`](../user-guide/analysis/planar-faults.md): intrinsic and multilayer
+- [`PlanarFaults`](../analysis/planar-faults.md): intrinsic and multilayer
   stacking faults and coherent twin boundaries of fcc crystals from the
   hcp-like atoms of polyhedral template matching, and their areas; the same
   as OVITO's Identify fcc planar faults atom by atom; optionally extrinsic
   stacking faults too.
-- [`GrainSegmentation`](../user-guide/analysis/grain-segmentation.md): the grains of a
+- [`GrainSegmentation`](../analysis/grain-segmentation.md): the grains of a
   polycrystal from the lattice orientations of polyhedral template
   matching, by node pair sampling with an automatic threshold or along a
   minimum spanning tree, with stacking faults and twin boundaries joined to
@@ -2076,26 +2076,26 @@ error.
   each grain, the same as OVITO's Grain segmentation atom by atom.
 - Distributions and order parameters in `mdapy.analysis`, agreeing with
   OVITO where it has them: the
-  [`RadialDistributionFunction`](../user-guide/analysis/rdf.md) and its partial
-  functions; [`CoordinationNumber`](../user-guide/analysis/coordination.md) with
+  [`RadialDistributionFunction`](../analysis/rdf.md) and its partial
+  functions; [`CoordinationNumber`](../analysis/coordination.md) with
   cutoffs per pair of elements; the
-  [`StructureFactor`](../user-guide/analysis/structure-factor.md), exact over the wave
+  [`StructureFactor`](../analysis/structure-factor.md), exact over the wave
   vectors of the box or by the Debye method, with Faber–Ziman partial
-  factors; the [`SpatialCorrelation`](../user-guide/analysis/spatial-correlation.md)
+  factors; the [`SpatialCorrelation`](../analysis/spatial-correlation.md)
   function of two properties of the atoms, by fast Fourier transforms on a
   grid and by a direct sum over neighbors, the same as OVITO's spatial
-  correlation function; the [`BondAngleDistribution`](../user-guide/analysis/bond-angles.md) for
-  each triplet of elements; the [`BondLengthDistribution`](../user-guide/analysis/bond-lengths.md)
-  of the bonds of a topology, in total and for each pair of elements; [`RingStatistics`](../user-guide/analysis/rings.md), the
+  correlation function; the [`BondAngleDistribution`](../analysis/bond-angles.md) for
+  each triplet of elements; the [`BondLengthDistribution`](../analysis/bond-lengths.md)
+  of the bonds of a topology, in total and for each pair of elements; [`RingStatistics`](../analysis/rings.md), the
   shortest-path rings of a network of bonds up to 36 atoms, without the
   paths around the periodic box, drawn as polygons;
-  [`WarrenCowley`](../user-guide/analysis/warren-cowley.md)
-  short-range order, over shells of neighbors by distance or by number; [`SteinhardtParameters`](../user-guide/analysis/steinhardt.md) up
+  [`WarrenCowley`](../analysis/warren-cowley.md)
+  short-range order, over shells of neighbors by distance or by number; [`SteinhardtParameters`](../analysis/steinhardt.md) up
   to degree 20, optionally averaged, and with `solid=True` the solid-like
   bonds and atoms of ten Wolde, Ruiz-Montero and Frenkel, as freud's
   `SolidLiquid` (MDAPY 1.x `identify_liquid`); the
-  [`EntropyFingerprint`](../user-guide/analysis/entropy.md); and the
-  [`VoronoiAnalysis`](../user-guide/analysis/voronoi.md), computed by MDAPY's own code,
+  [`EntropyFingerprint`](../analysis/entropy.md); and the
+  [`VoronoiAnalysis`](../analysis/voronoi.md), computed by MDAPY's own code,
   with the volumes and coordination of the cells and, when asked for, their
   faces and Voronoi indices (`faces=True`), which otherwise are not kept,
   the face and edge thresholds of OVITO, boxes that are not periodic, and
@@ -2103,71 +2103,71 @@ error.
   voronoi=True)` for the atoms that share a face, and Steinhardt parameters
   over them, optionally weighted by the face areas.
 - Dynamics in `mdapy.analysis`: the
-  [`MeanSquaredDisplacement`](../user-guide/analysis/msd.md) of a trajectory, over
+  [`MeanSquaredDisplacement`](../analysis/msd.md) of a trajectory, over
   every time origin or from the first frame, agreeing with LAMMPS and OVITO;
-  the [`LindemannIndex`](../user-guide/analysis/lindemann.md) of each atom and of the
+  the [`LindemannIndex`](../analysis/lindemann.md) of each atom and of the
   frames so far; both match the atoms of the frames by their ids and
   follow them through the periodic boundaries by their image flags or by
   the nearest image, unless the positions are already unwrapped. The
-  [`AtomicTemperature`](../user-guide/analysis/temperature.md) of each atom and its
+  [`AtomicTemperature`](../analysis/temperature.md) of each atom and its
   neighbors, relative to their center of mass.
-  [`TimeAverage`](../user-guide/analysis/time-average.md): the mean of a column of
+  [`TimeAverage`](../analysis/time-average.md): the mean of a column of
   the atoms, of the box or of anything computed from a frame over a
   trajectory, the atoms matched by id and their positions unwrapped, as
-  OVITO's time averaging. [`trajectory_lines`](../user-guide/analysis/trajectory-lines.md):
+  OVITO's time averaging. [`trajectory_lines`](../analysis/trajectory-lines.md):
   the paths of the atoms, unwrapped by their image flags or the nearest
   image, drawn by `render(lines=...)`.
-  [`mdapy.transform.remove_drift`](../user-guide/analysis/drift.md): the frames of a
+  [`mdapy.transform.remove_drift`](../analysis/drift.md): the frames of a
   trajectory moved to keep the center of mass of all the atoms or of some
   where it is in a reference frame, read when they are used, as OVITO's
-  center of mass correction. [`TimeSeries`](../user-guide/analysis/time-series.md): a
+  center of mass correction. [`TimeSeries`](../analysis/time-series.md): a
   column reduced to one number, or anything computed, in every frame, as
-  OVITO's time series; [`FrameDifference`](../user-guide/analysis/frame-difference.md),
+  OVITO's time series; [`FrameDifference`](../analysis/frame-difference.md),
   the change of a column of each atom from a reference frame;
-  [`mdapy.transform.freeze`](../user-guide/analysis/freeze.md), the values of a column
+  [`mdapy.transform.freeze`](../analysis/freeze.md), the values of a column
   in a reference frame given to the atoms of another; and
-  [`mdapy.transform.smooth_trajectory`](../user-guide/analysis/smooth-trajectory.md),
+  [`mdapy.transform.smooth_trajectory`](../analysis/smooth-trajectory.md),
   the positions and other real numbers averaged over a window of frames;
   each as OVITO's modifier of the same name, the atoms matched by id.
 - Statistics of a column in `mdapy.analysis`, agreeing with OVITO:
-  [`Histogram`](../user-guide/analysis/histogram.md), the counts of the values of a
+  [`Histogram`](../analysis/histogram.md), the counts of the values of a
   column, a component or an expression in bins, of all atoms or of a mask;
-  [`reduce`](../user-guide/analysis/reduce.md), one number from them: mean, sum,
+  [`reduce`](../analysis/reduce.md), one number from them: mean, sum,
   extremes, median, variance, standard deviation, the count of those not
   zero, or the atom of the lowest or highest, NaN values left out.
 - Defects and deformation in `mdapy.analysis`, agreeing with OVITO:
-  [`ClusterAnalysis`](../user-guide/analysis/clusters.md) for clusters of bonded atoms
+  [`ClusterAnalysis`](../analysis/clusters.md) for clusters of bonded atoms
   and whether they span the box, and on request their unwrapped positions,
   centers of mass and gyration tensors;
-  [`AtomicDisplacement`](../user-guide/analysis/displacement.md), the displacement
+  [`AtomicDisplacement`](../analysis/displacement.md), the displacement
   of each atom from a reference matched by id, with the minimum image and
   the affine mapping of OVITO's displacement vectors;
-  [`SpatialBinning`](../user-guide/analysis/spatial-binning.md), a property in bins
+  [`SpatialBinning`](../analysis/spatial-binning.md), a property in bins
   along one to three box vectors, its mean, sum, density, minimum or
   maximum, the values of OVITO's spatial binning; the
-  [`isosurface`](../user-guide/analysis/isosurface.md) of a grid of such values, by
+  [`isosurface`](../analysis/isosurface.md) of a grid of such values, by
   marching tetrahedra, across the periodic boundaries, and its cells as
   colors on the faces of the box by `mdapy.visualization.voxel_faces`;
-  [`WignerSeitz`](../user-guide/analysis/wigner-seitz.md) for vacancies and
+  [`WignerSeitz`](../analysis/wigner-seitz.md) for vacancies and
   interstitials, the sites of the reference kept in a k-d tree for every
-  configuration; and [`AtomicStrain`](../user-guide/analysis/atomic-strain.md), the
+  configuration; and [`AtomicStrain`](../analysis/atomic-strain.md), the
   von Mises and volumetric strains against a reference, its atoms matched
   by id, and on request the
   Green–Lagrange strain tensor and $D^2_\text{min}$. As in OVITO, the
   results that cost more are computed only when asked for.
-- [`ElasticStrain`](../user-guide/analysis/elastic-strain.md) in `mdapy.analysis`: the
+- [`ElasticStrain`](../analysis/elastic-strain.md) in `mdapy.analysis`: the
   elastic strain of each atom of an fcc, hcp, bcc or diamond crystal
   against the ideal crystal of given lattice constants, in the spatial
   frame, with the structures of the dislocation analysis; the same as
   OVITO's elastic strain calculation atom by atom.
-- [`SurfaceMesh`](../user-guide/analysis/surface-mesh.md) in `mdapy.analysis`: the
+- [`SurfaceMesh`](../analysis/surface-mesh.md) in `mdapy.analysis`: the
   surface of the solid of atoms by the alpha-shape method of OVITO's
   Construct surface mesh, from a Delaunay tessellation of MDAPY's own, with
   its area, the volume of the solid, the regions of solid and empty space
   and the voids among them, the atoms on the surface, and Taubin's
   smoothing; the same areas, volumes and atoms as OVITO. The surface is a
   `mdapy.analysis.TriangleMesh`, a mesh of triangles across periodic boundaries.
-- [`DislocationAnalysis`](../user-guide/analysis/dislocations.md) in `mdapy.analysis`,
+- [`DislocationAnalysis`](../analysis/dislocations.md) in `mdapy.analysis`,
   experimental: the dislocation lines of fcc, hcp, bcc, cubic and
   hexagonal diamond crystals by OVITO's dislocation extraction algorithm,
   written anew: Burgers vectors in the lattice frame and in space, partials
@@ -2182,18 +2182,18 @@ error.
   cubic and hexagonal, of one element or ordered on their sublattices,
   along any crystal directions, with the shortest period along each;
   the same atoms as atomsk, ordered plane by plane without sorting them
-  (2 million atoms in some 0.05 s). See [Crystals](../user-guide/build/crystals.md).
+  (2 million atoms in some 0.05 s). See [Crystals](../structures/build/crystals.md).
 - `mdapy.build.random_alloy`: elements at random in given fractions with
-  exact counts. See [Random alloys](../user-guide/build/alloys.md).
+  exact counts. See [Random alloys](../structures/build/alloys.md).
 - `mdapy.build.sqs_alloy`: special quasirandom structures, the pairs of the
   nearest shells those of a random alloy. See
-  [SQS](../user-guide/build/sqs.md).
+  [SQS](../structures/build/sqs.md).
 - Defects in `mdapy.build`: `add_vacancies`, `add_interstitials` and
   `substitute`; `slip` for stacking faults; `add_vacuum` for surfaces;
   `insert_dislocation`, the isotropic screw and edge dislocations of
   atomsk, and `edge_dislocation` of two crystals. See
-  [Point defects](../user-guide/build/defects.md) and
-  [Dislocations](../user-guide/build/dislocations.md).
+  [Point defects](../structures/build/defects.md) and
+  [Dislocations](../structures/build/dislocations.md).
 - Dislocations in anisotropic elasticity in `mdapy.build`:
   `insert_dislocation(..., elastic=)`, the displacements of Stroh, the same
   as atomsk with an elastic tensor; `dislocation_cylinder`, a cylinder
@@ -2204,65 +2204,65 @@ error.
   diamond ones split into Shockley partials around an intrinsic stacking
   fault. Burgers vectors as the dislocation analysis and OVITO find them,
   the opposite of Hirth and Lothe's (and atomsk's). See
-  [Dislocations](../user-guide/build/dislocations.md).
+  [Dislocations](../structures/build/dislocations.md).
 - `mdapy.build.add_graphene`: graphene on the grain boundaries of a
   polycrystal, one or more AB-stacked layers centered on each face between
   two grains, each face once, in a random orientation, cut to the face;
   a fraction of the boundary area covered by whole faces; the atoms of the
   grains too close to the carbon removed. `build_polycrystal` keeps the
-  seeds in `info["seeds"]`. See [Graphene on grain boundaries](../user-guide/build/graphene.md).
+  seeds in `info["seeds"]`. See [Graphene on grain boundaries](../structures/build/graphene.md).
 - `mdapy.build.build_polycrystal`: Voronoi grains of any periodic unit,
   columnar when the box is thin, `twin_lamellae` for twinned grains,
   `rotations_about` for the turns of columns, and `gradient_seeds` for grains
   whose size changes along one direction, from one side or both. See
-  [Polycrystals](../user-guide/build/polycrystals.md), which also builds grains
+  [Polycrystals](../structures/build/polycrystals.md), which also builds grains
   of graphene, and [Gamma surfaces](../examples/gamma-surface.md).
 - `mdapy.transform.replicate` copies a system along its periodic
   directions as LAMMPS `replicate` does, with the ids, molecules and
   topology of each copy and molecules kept whole through the image flags;
   `wrap` and `unwrap` move atoms into the box or to their unwrapped
-  positions. See [Periodic copies and images](../user-guide/build/transform.md).
+  positions. See [Periodic copies and images](../structures/build/transform.md).
 - `mdapy.transform.slice`: the atoms on one side of any plane or in a slab
   about it, as the Slice of OVITO: a normal in Cartesian coordinates or as
   Miller indices of the box, at a distance or through a point, acting on
   all atoms or some; `slice_mask` the same as a mask. See
-  [Slices](../user-guide/build/slice.md).
+  [Slices](../structures/build/slice.md).
 - `mdapy.transform.affine`: moves, rotates, shears or scales the atoms, their
   velocities, forces and displacements, and the box, all atoms or a
   selection, as OVITO's affine transformation modifier. See
-  [Affine transformation](../user-guide/build/affine.md).
+  [Affine transformation](../structures/build/affine.md).
 - `mdapy.transform.combine`: the atoms of a second system added to a
   first, in its box, as OVITO's combine datasets: the columns of either,
   ids numbered on, molecules and topology terms offset. See
-  [Combining systems](../user-guide/build/combine.md).
+  [Combining systems](../structures/build/combine.md).
 - `mdapy.transform.create_bonds`: bonds in the topology between the atoms
   closer than a cutoff, or covalent bonds, as OVITO's create bonds; drawn by
-  `render(bonds="topology")`. See [Creating bonds](../user-guide/build/bonds.md).
+  `render(bonds="topology")`. See [Creating bonds](../structures/build/bonds.md).
 
 ### MLIP
 
 - Training sets from VASP: the ionic steps of OUTCAR files, read as
   trajectories with energies, forces, virials and convergence, written to
-  extended XYZ. See [Training sets from VASP](../user-guide/mlip/vasp.md).
+  extended XYZ. See [Training sets from VASP](../mlip/vasp.md).
 - `mdapy.mlip.SOAP`: the smooth overlap of atomic positions of each atom,
   the same values as DScribe's SOAP with Gaussian radial functions, in
   C++, for any structures whatever made them. See
-  [SOAP descriptors](../user-guide/mlip/soap.md).
+  [SOAP descriptors](../mlip/soap.md).
 - `mdapy.mlip.structure_descriptors`, `farthest_point_sampling` and
   `principal_components`: frames chosen far from a training set and from
   each other in the space of NEP descriptors, and their projection on a
-  plane. See [Choosing frames](../user-guide/mlip/selection.md).
+  plane. See [Choosing frames](../mlip/selection.md).
 - `mdapy.mlip.perturb`: copies of a structure with atoms displaced and the
-  box strained at random. See [Perturbed structures](../user-guide/mlip/perturbation.md).
+  box strained at random. See [Perturbed structures](../mlip/perturbation.md).
 - `mdapy.mlip.predict` and `read_gpumd`: errors of any model against the
   labels of a training set, frame by frame, or read from the outputs of
-  NEP training in GPUMD and of torchnep. See [Errors of a model](../user-guide/mlip/errors.md).
+  NEP training in GPUMD and of torchnep. See [Errors of a model](../mlip/errors.md).
 - `mdapy.mlip.committee` and `novelty`: the spread of the predictions of
   several models and the distance from a training set in the space of
   descriptors, to find frames worth labeling. See
-  [Uncertainty and novelty](../user-guide/mlip/uncertainty.md).
+  [Uncertainty and novelty](../mlip/uncertainty.md).
 - `mdapy.mlip.check_frames`: atoms too close, net forces and missing
-  labels in a training set. See [Checking frames](../user-guide/mlip/checks.md).
+  labels in a training set. See [Checking frames](../mlip/checks.md).
 - Training sets of many small frames: `predict`, `committee` and
   `structure_descriptors` compute NEP models and SOAP, and `check_frames`
   the closest pairs, many frames at a time in C++, a frame on a thread,
@@ -2285,7 +2285,7 @@ error.
   vectors, cut at the periodic faces of the box;
   arrows of any vector of the atoms, such as displacements or forces,
   as OVITO's vector display draws them; polylines such as the paths of
-  atoms; [coordination polyhedra](../user-guide/visualization/polyhedra.md), the convex
+  atoms; [coordination polyhedra](../analysis/visualization/polyhedra.md), the convex
   hulls of the neighbors of atoms with their volumes, as OVITO builds them;
   molecules as balls and sticks, licorice or space filling, with covalent
   bonds found from the elements; a `Scene` of spheres, cylinders and
@@ -2296,7 +2296,7 @@ error.
   the GPU, with Metal on macOS, Vulkan on Linux or Direct3D 12 on Windows, which
   use the ray tracing units of the GPU where it has them; `show_image` shows a picture in a
   notebook; `legend=True` says what the colors mean. See
-  [Rendering](../user-guide/visualization/rendering.md). A driver that runs on the processor does not count as a GPU.
+  [Rendering](../analysis/visualization/rendering.md). A driver that runs on the processor does not count as a GPU.
 - Colors of atoms in `mdapy.visualization`: `color_coding`, `color_by_type`
   and `assign_color` color all atoms or a mask and keep the colors in the
   `color` column, which `render` draws by default, as OVITO's modifiers of
@@ -2308,35 +2308,35 @@ error.
   and all of one radius; `atom_names` gives the names these colors go by,
   and `read_trajectory(path, elements=[...])` names the types, so that files
   written afterwards hold the elements.
-  See [Coloring atoms](../user-guide/visualization/colors.md).
+  See [Coloring atoms](../analysis/visualization/colors.md).
 - `mdapy.visualization.plot`: matplotlib set up for journals, in notebooks too
   (widths of columns, Nature's artwork guide, Okabe–Ito colors, panel labels, saving
   as PDF, SVG and PNG) and plots of results: parity, g(r), S(q), bond
   angles, MSD with the diffusion coefficient, stacking fault energies,
   counts of structures, and two columns of the atoms against each other
-  (`scatter`). See [Plots](../user-guide/visualization/plots.md).
+  (`scatter`). See [Plots](../analysis/visualization/plots.md).
 
 ### Interoperability
 
 - `mdapy.interop.to_ase` and `from_ase` convert to and from `ase.Atoms`,
   with velocities, charges, constraints, other numeric columns and the
-  results of a calculation. See [ASE](../user-guide/interop/ase.md).
+  results of a calculation. See [ASE](../structures/interop/ase.md).
 - `mdapy.interop.to_ase_calculator` makes any MDAPY calculator an ASE
   calculator, and `from_ase_calculator` any ASE calculator, such as that
   of torchnep, an MDAPY calculator. See
-  [ASE calculators](../user-guide/interop/ase-calculators.md).
+  [ASE calculators](../simulation/potentials/ase-calculators.md).
 - `mdapy.interop.to_ovito` and `from_ovito` convert to and from OVITO data
   collections, with types, standard properties, the topology and the
   attributes, so that results of OVITO pipelines come back as columns.
-  See [OVITO](../user-guide/interop/ovito.md).
+  See [OVITO](../structures/interop/ovito.md).
 - `mdapy.interop.to_pymatgen` and `from_pymatgen` convert to and from
-  pymatgen structures and molecules. See [pymatgen](../user-guide/interop/pymatgen.md).
+  pymatgen structures and molecules. See [pymatgen](../structures/interop/pymatgen.md).
 - `mdapy.interop.to_freud` gives the box and points of freud's analyses,
   for systems periodic in every direction, and `from_freud` takes them
-  back. See [freud](../user-guide/interop/freud.md).
+  back. See [freud](../structures/interop/freud.md).
 - Pages on exchanging files and calculators with
-  [LAMMPS](../user-guide/interop/lammps.md), [VASP](../user-guide/interop/vasp.md) and
-  [GPUMD](../user-guide/interop/gpumd.md).
+  [LAMMPS](../structures/interop/lammps.md), [VASP](../structures/interop/vasp.md) and
+  [GPUMD](../structures/interop/gpumd.md).
 
 ### Performance
 
@@ -2368,7 +2368,7 @@ error.
   most analyses show what their example makes or finds, drawn by MDAPY's
   renderer or plotted with `mdapy.visualization.plot`, from code on the
   page that the documentation tests run.
-- [Surfaces and slip systems](../user-guide/build/slip-systems.md): the orientations of
+- [Surfaces and slip systems](../structures/build/slip-systems.md): the orientations of
   the common surfaces and slip systems of fcc, bcc, hcp and diamond, how to
   build their slabs and faults, their surface energies and generalized
   stacking fault energies, and the shuffle and glide planes of silicon.
@@ -2390,7 +2390,7 @@ error.
   threads. The calling thread works too, idle threads wait for the next
   step briefly before they sleep, and a step of a few pieces wakes only as
   many threads, so small systems are not slowed down by many cores. See
-  [Parallelism](../basics/parallelism.md).
+  [Parallelism](../structures/parallelism.md).
 - `mdapy.show_versions` prints the versions of MDAPY, Python and the packages it
   depends on, and the processor, memory and GPU of the machine, to paste into an
   issue. The bug report form of the issue tracker asks for it and for the shortest
@@ -2401,12 +2401,12 @@ error.
   cluster on part of a node starts no thread for the rest of it (108 s against
   6 s for the same relaxations on 2 of 16 CPUs). A forked process gets a
   warning: polars hangs in it once its parent has used its threads, so start
-  processes with `spawn`. See [Parallelism](../basics/parallelism.md#many-processes).
+  processes with `spawn`. See [Parallelism](../structures/parallelism.md#many-processes).
 - `mdapy.CancelToken`, `progress` callbacks and Ctrl-C stop or follow long
   computations.
 - `mdapy.visualization.write_movie` writes pictures as a movie with the FFmpeg of
   the user, taking them one by one from a generator. See
-  [Movies](../user-guide/visualization/movies.md).
+  [Movies](../analysis/visualization/movies.md).
 - `render` refuses pictures above 8192 pixels on a side or 16384 subpixels, and
   `write_movie` movies above 8192 × 4320 pixels, as larger ones can use up the memory
   or play nowhere.

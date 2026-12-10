@@ -19,7 +19,7 @@ alloy, against the NRT and arc-dpa models.
     short range for the close collisions of cascades. It is published under the AGPL-3.0 in
     [GPUMD-Wizard](https://github.com/Jonsnow-willow/GPUMD-Wizard), from where the
     scripts here download it; MDAPY does not ship it. The molecular dynamics run in
-    MDAPY with the NEP on a [GPU](../user-guide/simulation/gpu.md), `device="cuda"`.
+    MDAPY with the NEP on a [GPU](../simulation/gpu.md), `device="cuda"`.
 
 ## The crystal at 300 K
 
@@ -96,10 +96,10 @@ of atoms. The protocol of Liu et al.:
 - a PKA among the atoms nearest the center, in the alloy of the element studied, along a
   random direction;
 - 6 ps at constant energy, the atoms within a lattice constant of the faces of the box
-  kept at 300 K by a [`Langevin`](../user-guide/simulation/controls.md) bath, the time
-  step [adapting](../user-guide/simulation/adaptive-timestep.md) to the fastest atom, no
+  kept at 300 K by a [`Langevin`](../simulation/controls.md) bath, the time
+  step [adapting](../simulation/adaptive-timestep.md) to the fastest atom, no
   electronic stopping;
-- a pair is stable when the [Wigner–Seitz analysis](../user-guide/analysis/wigner-seitz.md)
+- a pair is stable when the [Wigner–Seitz analysis](../analysis/wigner-seitz.md)
   against the perfect crystal still finds a vacancy at the end; E_d is 1 eV below the
   least energy that leaves one.
 
@@ -213,7 +213,7 @@ def draw_map(ax, v, e, levels):
     return fill
 
 
-# thresholds[element]: (directions (n, 3), E_d (n,)) of the runs of tde.py
+# thresholds: of each element, (directions (n, 3), E_d (n,)) of the runs of tde.py
 with plot.style():
     fig, axes = plot.figure("double", 110, nrows=2, ncols=3)
     for ax, element, label in zip(axes.ravel(), ["Mo", "Nb", "Ta", "V", "W"], "abcde"):
@@ -306,7 +306,7 @@ The protocol of Liu et al., for 1, 2, 5, 10, 20 and 30 keV, and 50 keV in tungst
 - 50 ps at constant energy, the atoms within 3 lattice constants of the faces at 300 K;
 - electronic stopping as a friction on the atoms above 10 eV, of Lindhard and Scharff
   ([1961](../reference/references.md#lindhard1961)) for each element in the alloy by
-  Bragg's rule ([electronic stopping](../user-guide/simulation/electronic-stopping.md));
+  Bragg's rule ([electronic stopping](../simulation/electronic-stopping.md));
 - an adaptive time step of at most 0.015 Å and 1 fs;
 - the Frenkel pairs by Wigner–Seitz every picosecond, and at the end the clusters of
   defects: vacancies within 1.2 a of each other (between the second and third
@@ -388,6 +388,7 @@ Frenkel pairs with their standard error:
 ```python
 from matplotlib.ticker import FuncFormatter
 
+# rows: one dict of each run of cascade.py, its material, energy, damage, pairs, error
 # arc-dpa: E_d (eV), b and c; the power laws N = a E^b of Liu et al., E in keV,
 # for tungsten in two parts that cross at 29 keV
 ARC = {"W": (70.0, -0.56, 0.12), "HEA": (51.0, -0.73, 0.21)}
@@ -522,13 +523,15 @@ H200 GPUs of the Triton cluster of Aalto University.
 
 ## See also
 
-- [Wigner–Seitz analysis](../user-guide/analysis/wigner-seitz.md) and
-  [clusters](../user-guide/analysis/clusters.md).
-- [Molecular dynamics](../user-guide/simulation/running.md),
-  [adaptive time step](../user-guide/simulation/adaptive-timestep.md),
-  [groups and controls](../user-guide/simulation/controls.md) and
-  [on the GPU](../user-guide/simulation/gpu.md).
+- [Wigner–Seitz analysis](../analysis/wigner-seitz.md) and
+  [clusters](../analysis/clusters.md).
+- [Molecular dynamics](../simulation/running.md),
+  [adaptive time step](../simulation/adaptive-timestep.md),
+  [groups and controls](../simulation/controls.md) and
+  [on the GPU](../simulation/gpu.md).
 
 !!! quote "Please cite"
     The potential and the protocols: [Liu et al. (2025)](../reference/references.md#liu2025);
     arc-dpa: [Nordlund et al. (2018)](../reference/references.md#nordlund2018).
+
+Next: [Isotopes of lithium hydride](lih-isotopes.md).

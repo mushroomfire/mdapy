@@ -184,6 +184,16 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 
 - **All in one.** From the first structure through the simulation and the analysis to the
   last picture, with one `System` and one calculator interface.
+- **Its own molecular dynamics and DFT.** Both are written in MDAPY, not wrapped from
+  other programs: [molecular dynamics](simulation/index.md) runs on the processor, on
+  NVIDIA and AMD GPUs and over many processes, and the [plane-wave DFT](dft/index.md) runs
+  whole on NVIDIA and AMD GPUs, with magnetism, spin–orbit coupling and hybrid
+  functionals.
+- **Rich.** Close to 50 [analyses](analysis/index.md); defect energies, elastic
+  constants, phonons, thermal conductivity, free energies, melting points and phase
+  diagrams ([Properties](properties/index.md)); potentials from EAM to NEP; training sets
+  of [machine-learned potentials](mlip/index.md). Each is one call, and nearly every
+  property runs with any calculator.
 - **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only
   requirements; packages such as [matplotlib](https://matplotlib.org) or
   [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and it carries no third-party code.

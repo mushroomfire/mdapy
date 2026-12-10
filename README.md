@@ -53,6 +53,14 @@ processors and on NVIDIA and AMD GPUs**, computes the **properties of materials*
 
 - **All in one.** From the first structure through the simulation and the analysis to the
   last picture, with one `System` and one calculator interface.
+- **Its own molecular dynamics and DFT.** Both are written in MDAPY, not wrapped from
+  other programs: molecular dynamics runs on the processor, on NVIDIA and AMD GPUs and
+  over many processes, and the plane-wave DFT runs whole on NVIDIA and AMD GPUs, with
+  magnetism, spin–orbit coupling and hybrid functionals.
+- **Rich.** Close to 50 analyses; defect energies, elastic constants, phonons, thermal
+  conductivity, free energies, melting points and phase diagrams; potentials from EAM to
+  NEP; training sets of machine-learned potentials. Each is one call, and nearly every
+  property runs with any calculator.
 - **Light.** NumPy and polars are its only requirements; it carries no third-party code.
 - **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
   results and mature software, and run on Linux, macOS and Windows.
@@ -237,8 +245,7 @@ If MDAPY contributes to a publication, please cite:
 > (2023). [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
 
 [Papers citing MDAPY](https://mushroomfire.github.io/mdapy/about/citations/) lists them by
-year, and [History](https://mushroomfire.github.io/mdapy/about/history/) tells how MDAPY
-was written three times.
+year.
 
 ## 📄 License
 

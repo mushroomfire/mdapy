@@ -134,8 +134,8 @@ partial dislocations that left the faults behind, and the disorder where faults 
        to 8.5 GPa at 2 %. Given more time, the thermal motion of the atoms starts the
        first dislocation at a lower stress. One run of each would not tell, as the seeds
        alone differ by 0.2 GPa.
-    2. Shockley partials, 1/6⟨112⟩, edge the faults; stair-rod dislocations, 1/6⟨110⟩,
-       lie where two faults on different {111} planes meet:
+    2. Shockley partials, 1/6⟨112⟩, edge the faults; stair-rod dislocations, 1/6⟨110⟩
+       and a few 1/6⟨310⟩, lie where two faults on different {111} planes meet:
 
         ```python
         from mdapy.analysis import DislocationAnalysis

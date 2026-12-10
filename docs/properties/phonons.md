@@ -179,7 +179,8 @@ result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
 - the sections of a path by hand, each a list of labeled wave vectors
   joined by straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`,
   each wave vector in the reciprocal vectors of the cell given. These depend on the
-  cell: in the one-atom cell of `primitive_cell` X is (0.5, 0.5, 0.5), not the
+  cell: in the primitive cell of an fcc lattice from `primitive_cell` X is
+  (0.5, 0.5, 0.5), not the
   (0.5, 0, 0.5) of textbooks, whose primitive vectors differ, so a path copied from
   a table may be wrong; the named paths are right for any cell in the orientation
   `build_crystal` gives, primitive or not.

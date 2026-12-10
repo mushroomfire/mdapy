@@ -1,8 +1,7 @@
 # 7. A nanoparticle melts
 
-Lesson 4 read a trajectory, a sequence of systems, that another program wrote.
-This lesson makes one: it heats a copper nanoparticle until it melts and
-watches it happen. The molecular dynamics runs in MDAPY itself, with its
+Lesson 4 read a trajectory, a sequence of systems, from files. This lesson makes
+one: it heats a copper nanoparticle until it melts and watches it happen. The molecular dynamics runs in MDAPY itself, with its
 EAM potential of copper; about half a minute on a laptop.
 
 ## Set up
@@ -130,8 +129,7 @@ for name, frame in (("start", frames[0]), ("middle", frames[35]), ("end", frames
 ## Keep it in a file, and read it back
 
 `mdapy.io.write` takes the whole sequence, and `read_trajectory` opens it without
-reading the frames. A frame is read when you use it, so a trajectory of many
-gigabytes opens at once:
+reading the frames, as in lesson 4:
 
 ```python
 from mdapy.io import read_trajectory, write

@@ -122,7 +122,7 @@ System: 952 atoms (Cu952)
 ![A nanoparticle colored by the excess energy of its atoms](images/excess.png)
 
 *The atoms of the surface are bound less strongly, most of all at the corners.
-This is why a small particle melts below the bulk, as the next lesson shows.*
+This is why a small particle melts below the bulk, as lesson 7 shows.*
 
 ## Try it
 

@@ -134,6 +134,29 @@ Three things help with millions of atoms:
 - `render(..., device="gpu")` draws on the graphics card, usually ten times
   faster: [Rendering](../../analysis/visualization/rendering.md).
 
+## Try it
+
+1. Write only the atoms that are not fcc, frame by frame, into `defects.xyz`.
+   `frame.filter("...")` keeps the atoms of a condition over the columns.
+2. Count the fcc atoms of every second dump only.
+
+??? note "An answer"
+
+    ```python
+    with read_trajectory("dump.*.lammpstrj") as trajectory:
+        not_fcc = (frame.filter("cna_structure != 1") for frame in trajectory.map(analyzed))
+        write("defects.xyz", not_fcc)  # 5, 384, 2000 and 4000 atoms
+
+    with read_trajectory("dump.*.lammpstrj") as trajectory:
+        for frame in trajectory[::2].map(analyzed):  # nothing is read until it is used
+            print(frame.info["timestep"], int((frame["cna_structure"] == 1).sum()))
+    ```
+
+    ```text
+    0 3995
+    2000 2000
+    ```
+
 ## Next
 
 The lessons so far analyzed structures. The next four compute with them:

@@ -32,6 +32,7 @@ the top of the page finds any name.
 | mask | (N,) bool, true for the atoms of a selection; `System.where` gives the mask of conditions, and analyses take one as `atoms`. |
 | overlapping atoms | Atoms closer than a distance to another, such as the copies of an atom or the atoms where structures put together clash; `find_overlapping` selects them. |
 | orthogonal cell | A box of the same crystal whose lattice vectors lie along x, y and z: along each, the shortest combination of the lattice vectors of the box that lies along it; `orthogonal_cell` makes one. |
+| primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
 | copy | One of the systems `replicate` places side by side; copy (i, j, l) of (n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) is number i + n<sub>a</sub>(j + n<sub>b</sub> l). |
 | combined system | The atoms of two systems in one, in the box of the first, as `combine` makes it; OVITO calls it combining datasets. |
 | file pattern | A file name with `*`, standing for the files it matches, in the order of the numbers in their names, such as `dump.*.lammpstrj`. |
@@ -54,7 +55,7 @@ the top of the page finds any name.
 | ADP | The angular-dependent potential: the embedded atom method with the dipole and quadrupole of the neighbors of each atom; `ADP` reads the files of LAMMPS `pair_style adp`. |
 | bond order | In the Tersoff potential, the factor b<sub>ij</sub> of the attraction of a bond, falling with the number of the other neighbors of the atom and their angles. |
 | `.tersoff`, `.sw` | The files of LAMMPS `pair_style tersoff` and `sw`: an entry of numbers for each triplet of elements i j k, the two-body ones of a pair i–j in the entry i j j. |
-| label | A name of a potential file that is not an element, as `Si(D)` of a Tersoff file or `AlS` of a MEAM library; `elements={"Si": "Si(D)"}` maps the element of the atoms to it. |
+| label (of a potential file) | A name of a potential file that is not an element, as `Si(D)` of a Tersoff file or `AlS` of a MEAM library; `elements={"Si": "Si(D)"}` maps the element of the atoms to it. |
 | mixing rule | How the parameters of a pair of two elements follow from those of each, as the geometric or arithmetic means of `LennardJones` (`pair_modify mix` of LAMMPS). |
 | net force | The sum of the forces on all atoms of a frame: zero for a crystal or a cluster in vacuum. |
 | `energy` | total energy (eV) |
@@ -169,8 +170,6 @@ the top of the page finds any name.
 | frequencies | of vibrations, in THz; imaginary ones as negative numbers |
 | wave vector `q` | in units of the reciprocal lattice vectors of the cell: `(h, k, l)` is h **b**1 + k **b**2 + l **b**3, with **a**i · **b**j = 2π δij |
 | `mesh` | number of wave vectors along each reciprocal lattice vector, of a mesh through Γ |
-| primitive cell | the smallest periodic cell of a crystal, from `primitive_cell` |
-| space group | the operations that map a crystal onto itself, from `SpaceGroup`: `number` (1 to 230), `symbol` (Hermann–Mauguin), `rotations` and `translations` (Cartesian, Å) |
 | `equivalent` | for each atom, the first atom that symmetry makes it equivalent to |
 | `symmetry` | whether phonons and elastic constants use the symmetry of the crystal, found by spglib: `True`, `False`, or `None`, whenever spglib is installed |
 | `gibbs_energy` | Gibbs energy per atom (eV), with the static energy, the free energy of the vibrations and the pressure times the volume |
@@ -227,6 +226,7 @@ the top of the page finds any name.
 | smoothed trajectory | The frames of a trajectory with their positions and other real numbers averaged over a window of frames about each. |
 | trajectory line | The path of an atom over the frames of a trajectory, followed through the periodic boundaries. |
 | drift | The motion of the center of mass of all the atoms, or of some, over a trajectory; `remove_drift` moves each frame to keep the center of mass where it is in a reference frame. |
+| space group | the operations that map a crystal onto itself, from `SpaceGroup`: `number` (1 to 230), `symbol` (Hermann–Mauguin), `rotations` and `translations` (Cartesian, Å) |
 | spanning cluster | A cluster that joins a periodic image of itself through its bonds, so that it has no unbroken position. |
 | ring | A closed path of bonds through distinct atoms; a shortest-path ring has no two atoms closer through the network than along it. |
 | covalent bond | A pair of atoms closer than the sum of their covalent radii and 0.45 Å, as pictures draw them. |
@@ -278,9 +278,10 @@ the top of the page finds any name.
 |---|---|
 | training set | Frames with reference energies, forces and virials, usually from DFT, in extended XYZ, to fit a machine-learned potential. |
 | SOAP | The smooth overlap of atomic positions: the power spectrum of the Gaussian density of the neighbors of an atom, a descriptor of its neighborhood that does not change when it is turned, moved or reordered. |
+| descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` |
 | structure descriptor | The mean of the descriptors of the atoms of a frame, one point per frame. |
 | farthest point sampling | Choosing points one by one, each the farthest from those chosen before. |
-| label | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |
+| label (of a training set) | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |
 | parity plot | The predictions of a model against the labels, one point each; on the diagonal where they agree. |
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |
 | model deviation | The largest over the atoms of a frame of the spread of the forces of a committee, as DP-GEN chooses frames by it. |
@@ -290,7 +291,6 @@ the top of the page finds any name.
 | information gain | What a point adds to a set of reference points in descriptor space, the differential entropy of QUESTS: negative among them, positive away from them, where a model trained on them extrapolates. |
 | generated structure | A small periodic cell of a training set made without a model, or a slab or cluster in vacuum: a random cell whose atoms, box and elements were moved while they raised the entropy of the descriptors of the set. |
 | entropy of a generated set | Half the logarithm of the determinant of the covariance of the scaled descriptors of its atoms, the entropy in nats of a Gaussian of them, which `generate_structures` raises with each structure it keeps and gives in `GeneratedStructures.entropy`. |
-| descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` |
 
 ## Per-atom properties
 

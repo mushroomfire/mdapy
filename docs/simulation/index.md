@@ -22,7 +22,7 @@ bring the trajectories to the [analysis](../analysis/index.md).
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
     S["<b>System</b><br/>built, read, or the end of a run"] --> MD
-    P["<b>calculator</b><br/>EAM · Tersoff · NEP · DFT · LAMMPS"] --> MD
+    P["<b>calculator</b><br/>EAM · Tersoff · MIRAP · DFT · LAMMPS"] --> MD
     MD["<b>MolecularDynamics</b><br/>system, calculator, time step"]
     subgraph E ["each also over many processes, with mpirun"]
         WL["in LAMMPS"]

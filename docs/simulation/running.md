@@ -5,7 +5,7 @@
 `mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None)`
 runs molecular dynamics of a system and gives back the thermodynamic state,
 the atoms along the way and the system at the end. With any calculator of MDAPY,
-such as [EAM](potentials/eam.md), [NEP](potentials/nep.md) or an
+such as [EAM](potentials/eam.md), [MIRAP](potentials/mirap.md) or an
 [ASE calculator](potentials/ase-calculators.md), it runs in MDAPY itself, on the
 processor or, for a potential with `device="cuda"`, on an NVIDIA [GPU](gpu.md); with a
 [LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md). The
@@ -56,14 +56,15 @@ energy at once, and the thermostat holds the rest at 300 K. The barostat
 expands the box from the lattice parameter of 0 K, 3.615 Å, to that of 300 K at zero
 pressure, 3.648 Å; after the dashed line the box is fixed (nvt).*
 
-The same calls run a calculator that LAMMPS does not have, here a NEP model, or any
-model with an ASE calculator, with no LAMMPS installed:
+The same calls run a calculator that LAMMPS does not have, here a universal
+[MIRAP](potentials/mirap.md) model, or any model with an ASE calculator, with no LAMMPS
+installed:
 
 <!-- skip-test -->
 ```python
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 
-model = NEP("nep.txt")
+model = MIRAP("mirap-m-omat.txt.xz")
 small = build_crystal("fcc", 3.615, elements="Cu", repeat=(3, 3, 3))
 with MolecularDynamics(small, model, timestep=0.002) as md:
     md.velocities(300, seed=1)

@@ -1,7 +1,7 @@
 # ASE calculators
 
 `mdapy.interop.to_ase_calculator` makes any MDAPY calculator, such as `EAM`
-or `NEP`, an ASE calculator, for the optimizers, filters and molecular
+or `MIRAP`, an ASE calculator, for the optimizers, filters and molecular
 dynamics of ASE; `from_ase_calculator` makes any ASE calculator, such as the
 calculator of a machine-learned potential, an MDAPY calculator, for
 [`minimize`](../minimize.md),
@@ -30,13 +30,15 @@ relaxed = minimize(copper, from_ase_calculator(EMT()), cell="isotropic")
 relaxed.system.box.lengths / 2  # [3.590, 3.590, 3.590], the lattice of EMT
 ```
 
-Any ASE calculator serves, for example the NEP calculator of torchnep:
+Any ASE calculator serves, for example that of
+[mirap](https://github.com/mushroomfire/mirap) for its MIRAP-X models, whose
+equivariant layers the [MIRAP](mirap.md) calculator does not read:
 
 <!-- skip-test -->
 ```python
-from torchnep.ase_calculator import NEP
+from mirap.calculator import MIRAPCalculator
 
-potential = from_ase_calculator(NEP("nep.txt"))
+potential = from_ase_calculator(MIRAPCalculator("mirap-x-omat.pt", device="cuda"))
 potential.compute(system, ("energy", "forces", "virial"))
 ```
 

@@ -27,7 +27,8 @@ draws** the results. **NumPy and polars are its only requirements.**
 
     ---
 
-    Potentials, from EAM to NEP and any LAMMPS or ASE calculator; energy minimization;
+    Potentials, from EAM to the machine-learned MIRAP and any LAMMPS or ASE calculator;
+    energy minimization;
     its own molecular dynamics on the processor, on GPUs and over many processes; shock,
     deformation, path integrals and minimum energy paths.
 
@@ -57,7 +58,8 @@ draws** the results. **NumPy and polars are its only requirements.**
 
     ---
 
-    Training sets of machine-learned potentials: structures made, labelled, checked and
+    [MIRAP](simulation/potentials/mirap.md), universal or trained on your own data, in
+    molecular dynamics on processors and GPUs; training sets made, labelled, checked and
     chosen; the errors and the uncertainty of a model.
 
 </div>
@@ -66,8 +68,8 @@ draws** the results. **NumPy and polars are its only requirements.**
 
 A simulation takes a `System` and a calculator of its energies and forces, a potential or
 the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
-the DFT labels training sets, and a potential trained on them, such as
-[NEP](simulation/potentials/nep.md), comes back as a calculator.
+the DFT labels training sets, and a potential trained on them, a
+[MIRAP](simulation/potentials/mirap.md) model above all, comes back as a calculator.
 
 <div class="mdapy-map" markdown>
 
@@ -87,7 +89,7 @@ the DFT labels training sets, and a potential trained on them, such as
 <span class="map-link">labels</span>
 [:brain: **MLIP**<small>training sets · errors</small>](mlip/index.md){ .map-box .map-bridge }
 <span class="map-link">model</span>
-[:gear: **Potentials**<small>EAM · NEP · LAMMPS</small>](simulation/potentials/calculators.md){ .map-box }
+[:gear: **Potentials**<small>EAM · MIRAP · LAMMPS</small>](simulation/potentials/calculators.md){ .map-box }
 
 </div>
 
@@ -125,8 +127,8 @@ the DFT labels training sets, and a potential trained on them, such as
   [Properties](properties/index.md).
 - **DFT**, for training sets, relaxations or electronic structure:
   [DFT](dft/index.md).
-- **Machine-learned potentials**: [MLIP](mlip/index.md) and the
-  [examples](examples/crconi.md).
+- **Machine-learned potentials**: [MIRAP](simulation/potentials/mirap.md),
+  [MLIP](mlip/index.md) and the [examples](examples/crconi.md).
 
 ## Molecular dynamics
 
@@ -155,6 +157,32 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.run(2500, ensemble="npt", temperature=300, pressure=0.0)
     md.run(2500, ensemble="nvt", temperature=300, controls=[Deform(xx=0.02)])
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
+```
+
+## Machine-learned potentials
+
+[MIRAP](simulation/potentials/mirap.md) is MDAPY's main machine-learned potential. Its
+universal models cover 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest
+to the most accurate, and a model trained on your own data with
+[mirap](https://github.com/mushroomfire/mirap) runs the same way. MDAPY computes MIRAP
+itself, on the processor or the GPU, in its molecular dynamics, its properties and its
+analyses of descriptors; [MLIP](mlip/index.md) makes, labels and checks the training
+sets.
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal, random_alloy
+from mdapy.calculators import MIRAP
+from mdapy.simulation import MolecularDynamics
+
+# a universal model of 89 elements, from https://github.com/mushroomfire/MIRAP_models
+mirap = MIRAP("mirap-m-omat.txt.xz", device="cuda")
+sites = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
+cantor = random_alloy(sites, {"Co": 1, "Cr": 1, "Fe": 1, "Mn": 1, "Ni": 1}, seed=1)
+with MolecularDynamics(cantor, mirap, timestep=0.002) as md:
+    md.velocities(300, seed=1)
+    md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
+    volume = md.thermo["volume"]  # the volume of the alloy at 300 K
 ```
 
 ## Density functional theory
@@ -191,7 +219,7 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
   functionals.
 - **Rich.** Close to 50 [analyses](analysis/index.md); defect energies, elastic
   constants, phonons, thermal conductivity, free energies, melting points and phase
-  diagrams ([Properties](properties/index.md)); potentials from EAM to NEP; training sets
+  diagrams ([Properties](properties/index.md)); potentials from EAM to MIRAP; training sets
   of [machine-learned potentials](mlip/index.md). Each is one call, and nearly every
   property runs with any calculator.
 - **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only

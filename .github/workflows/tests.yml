@@ -193,6 +193,49 @@ jobs:
       - name: Load it with them
         run: python -I cuda12/check_import.py nvidia
 
+  # The GPU part for AMD GPUs, mdapy-rocm6, compiled for one architecture with HIP of
+  # ROCm 6.3 and its clang, warnings as errors: the module _hip and the DFT, _dft, which
+  # builds with the headers of hipBLAS, hipFFT and hipSOLVER. The runner has no GPU: the
+  # modules are only loaded, name no library of ROCm but its runtime, and _dft finds
+  # hipBLAS, hipFFT and hipSOLVER of the ROCm installed. Their tests run on a machine
+  # with an AMD GPU.
+  rocm:
+    name: build — ROCm 6
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: ROCm 6.3
+        run: |
+          sudo mkdir -p /etc/apt/keyrings
+          wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.4 noble main" \
+            | sudo tee /etc/apt/sources.list.d/rocm.list
+          sudo apt-get update -q
+          sudo apt-get install -y -q hip-dev hip-runtime-amd rocm-llvm rocm-cmake hipcub-dev rocprim-dev rocthrust-dev \
+            hipblas-dev hipfft-dev hipsolver-dev
+          echo "ROCM_PATH=/opt/rocm" >> "$GITHUB_ENV"
+          echo "HIPCXX=/opt/rocm/llvm/bin/clang++" >> "$GITHUB_ENV"
+          echo "CMAKE_PREFIX_PATH=/opt/rocm" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=/opt/rocm/lib" >> "$GITHUB_ENV"
+      - name: Build mdapy-rocm6 for one architecture
+        run: pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define.MDAPY_WERROR=ON
+      # neither module names a library of ROCm but the HIP runtime: molecular dynamics
+      # and the DFT with MDAPY's kernels need only the runtime
+      - name: The libraries the modules name
+        run: |
+          site=$(python -I -c "import mdapy_rocm6, os; print(os.path.dirname(mdapy_rocm6.__file__))")
+          for module in _hip _dft; do
+            readelf -d "$site"/$module*.so | grep NEEDED
+            if readelf -d "$site"/$module*.so | grep -E "NEEDED.*(rocblas|rocfft|rocsolver|hipblas|hipfft|hipsolver)"; then
+              echo "$module names a library of ROCm beyond its runtime"; exit 1
+            fi
+          done
+      - name: Load it
+        run: python -I rocm6/check_import.py
+
   coverage:
     name: coverage
     runs-on: ubuntu-latest

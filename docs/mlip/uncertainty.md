@@ -3,7 +3,7 @@
 A model is unsure where it has not been trained. Two measures find such
 frames without labels, to choose the ones worth a DFT calculation:
 `committee` gives how much the predictions of several models differ, such
-as NEP models trained with other seeds, or models of other kinds; and
+as MIRAP models trained with other seeds, or models of other kinds; and
 `novelty` how far a frame lies from all frames of the training set in the
 space of descriptors, such as [SOAP](soap.md). Neither depends on the
 kind of model.
@@ -11,7 +11,7 @@ kind of model.
 <!-- files: ../examples/crconi -->
 ```python
 import numpy as np
-from mdapy.calculators import EAM, NEP
+from mdapy.calculators import EAM, MIRAP
 from mdapy.io import read
 from mdapy.mlip import SOAP, committee, novelty, structure_descriptors
 from mdapy.visualization import plot
@@ -39,7 +39,7 @@ candidates = {
 
 soap = SOAP(["Cr", "Co", "Ni"], cutoff=5.0, n_max=6, l_max=4)
 known = structure_descriptors(train, soap)
-models = [NEP("nep.txt"), EAM.zhou(["Cr", "Co", "Ni"])]
+models = [MIRAP("mirap.txt.xz"), EAM.zhou(["Cr", "Co", "Ni"])]
 with plot.style():
     fig, ax = plot.figure()
     for name, frames in candidates.items():
@@ -55,7 +55,7 @@ with plot.style():
 ![Novelty and committee spread of candidate frames](images/uncertainty.png)
 
 *Thirty candidate frames of CrCoNi against a training set of the alloy
-shaken by 0.02 to 0.08 Å, with a committee of two models, a NEP and an
+shaken by 0.02 to 0.08 Å, with a committee of two models, a MIRAP and an
 EAM. Frames like the training set lie close to it, and the models agree
 on them; frames shaken more lie farther, and the models differ the more
 the farther they lie; frames with vacancies lie far from it, yet the

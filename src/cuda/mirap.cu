@@ -2195,6 +2195,41 @@ struct AddBias {
     }
 };
 
+// The last layer without the energies: in place of its z, dE / dz = w_out
+// of the species times the slope at z (z as AddBias writes it), the output
+// layer of mirap_fit_top in the store, with the same arithmetic.
+template <class Real>
+struct TopSlope {
+    Real* z;
+    const Real* bias;
+    const Real* w_out;
+    const std::int32_t* species;
+    std::int64_t pitch;
+    int width;
+    bool typed;
+    struct Four {
+        Real* z;
+        const Real* bias;
+        const Real* w_out;
+        SpeciesRows rows;
+        std::int64_t pitch;
+        int count;
+        bool typed;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real out[4];
+#pragma unroll
+            for (int x = 0; x < 4; ++x) {
+                const Real v = s[x] + bias[(typed ? rows.at[x] : 0) + c];
+                out[x] = w_out[rows.at[x] + c] * product_slope(v);
+            }
+            put_four(z + c * pitch, count, out);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {z + i, bias, w_out, SpeciesRows(species, i, count, width), pitch, count, typed};
+    }
+};
+
 // dE / dz of the layer below, in place of its z.
 template <class Real>
 struct BySlope {
@@ -2244,9 +2279,10 @@ struct ToInputs {
     }
 };
 
-// The output layer: dE / dz of the last layer in place of its z; with E the
-// energy of each atom too, with the reference energy and the linear term.
-template <class Real, bool E>
+// The output layer with the energies: dE / dz of the last layer in place of
+// its z (as TopSlope) and the energy of each atom, with the reference energy
+// and the linear term.
+template <class Real>
 __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* energies) {
     const std::int64_t i = atom_index();
     if (i >= r.n) return;
@@ -2262,18 +2298,14 @@ __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* ener
         for (int u = 0; u < 4; ++u) z[u] = row[o + u];
 #pragma unroll
         for (int u = 0; u < 4; ++u) {
-            if constexpr (E) e += silu(z[u]) * wo[o + u];
-            row[o + u] = wo[o + u] * silu_slope(z[u]);
+            e += silu(z[u]) * wo[o + u];
+            row[o + u] = wo[o + u] * product_slope(z[u]);
         }
     }
     for (; o < last; ++o) {
         const Real v = row[o];
-        if constexpr (E) e += silu(v) * wo[o];
-        row[o] = wo[o] * silu_slope(v);
-    }
-    if constexpr (!E) {
-        (void)energies;
-        return;
+        e += silu(v) * wo[o];
+        row[o] = wo[o] * product_slope(v);
     }
     if (m.linear != nullptr) {
         const int inputs = m.net_inputs;
@@ -4339,18 +4371,26 @@ private:
         Real* z[kMirapMaxLayers];
         z[0] = fit_.data();
         for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + pitch * m.neurons[k - 1];
-        product(n, pitch, m.neurons[0], m.net_inputs, r.input, t.weights[0], Unchanged{},
-                AddBias<Real>{z[0], t.biases[0], r.species, pitch, m.neurons[0], true});
-        for (int k = 1; k < m.layers; ++k) {
-            product(n, pitch, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
-                    AddBias<Real>{z[k], t.biases[k], r.species, pitch, m.neurons[k], false});
+        // without energies the store of the last layer writes its dE / dz
+        // (TopSlope), with them mirap_fit_top after it
+        const bool top = energies == nullptr;
+        const auto layer = [&](int k, auto load, const Real* a, int depth) {
+            const bool typed = k == 0;
+            if (top && k == m.layers - 1) {
+                product(n, pitch, m.neurons[k], depth, a, t.weights[k], load,
+                        TopSlope<Real>{z[k], t.biases[k], t.w_out, r.species, pitch,
+                                       m.neurons[k], typed});
+            } else {
+                product(n, pitch, m.neurons[k], depth, a, t.weights[k], load,
+                        AddBias<Real>{z[k], t.biases[k], r.species, pitch, m.neurons[k], typed});
+            }
+        };
+        layer(0, Unchanged{}, r.input, m.net_inputs);
+        for (int k = 1; k < m.layers; ++k) layer(k, Activated{}, z[k - 1], m.neurons[k - 1]);
+        if (!top) {
+            mirap_fit_top<Real><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
+            MDAPY_LAUNCHED();
         }
-        if (energies != nullptr) {
-            mirap_fit_top<Real, true><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
-        } else {
-            mirap_fit_top<Real, false><<<blocks(n), kBlock>>>(r, t, z[m.layers - 1], energies);
-        }
-        MDAPY_LAUNCHED();
         for (int k = m.layers - 1; k > 0; --k) {
             product(n, pitch, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
                     BySlope<Real>{z[k - 1], pitch});

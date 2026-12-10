@@ -121,17 +121,17 @@ jobs:
             hipblas-devel hipfft-devel hipsolver-devel &&
             { [ -e /opt/rocm ] || ln -s /opt/rocm-6.3.4 /opt/rocm; } &&
             ls -ld /opt/rocm* /opt/rocm/llvm/bin/clang++ &&
-            printf '#include <hip/hip_runtime.h>\n__global__ void kernel() {}\n' > /tmp/kernel.hip &&
-            /opt/rocm/llvm/bin/clang++ -v -x hip --offload-arch=gfx90a --rocm-path=/opt/rocm -c /tmp/kernel.hip -o /tmp/kernel.o
-          CIBW_BEFORE_BUILD_LINUX: >-
-            env | grep -E "ROCM|HIP|^CC|^CXX|^PATH|LD_LIBRARY" ;
-            mkdir -p /tmp/hiptest &&
-            printf 'cmake_minimum_required(VERSION 3.21)\nproject(t LANGUAGES CXX HIP)\n' > /tmp/hiptest/CMakeLists.txt &&
-            { cmake -S /tmp/hiptest -B /tmp/hiptest/build -DCMAKE_HIP_ARCHITECTURES='gfx90a;gfx942' ||
-            { tail -n 250 /tmp/hiptest/build/CMakeFiles/CMakeConfigureLog.yaml; false; }; }
+            printf '#include <hip/hip_runtime.h>\n__global__ void kernel() {}\nint main() { return 0; }\n' > /tmp/kernel.hip &&
+            /opt/rocm/llvm/bin/clang++ -x hip --offload-arch=gfx90a --rocm-path=/opt/rocm
+            --gcc-toolchain=/opt/rh/gcc-toolset-14/root/usr /tmp/kernel.hip -o /tmp/kernel
+          # the clang of ROCm links with the libstdc++ of the GCC that builds the host code, not
+          # the system's GCC 8, whose library for linking the container lacks
           CIBW_ENVIRONMENT_LINUX: >-
             ROCM_PATH=/opt/rocm
+            CC=/opt/rh/gcc-toolset-14/root/usr/bin/gcc
+            CXX=/opt/rh/gcc-toolset-14/root/usr/bin/g++
             HIPCXX=/opt/rocm/llvm/bin/clang++
+            HIPFLAGS=--gcc-toolchain=/opt/rh/gcc-toolset-14/root/usr
             CMAKE_PREFIX_PATH=/opt/rocm
             LD_LIBRARY_PATH=/opt/rocm/lib
           # the runtime of ROCm stays outside the wheel, as on the machine

@@ -57,27 +57,47 @@ published at once by running the workflow on its tag by hand.
 
 ## Documentation layout
 
-The tabs follow what the reader is doing, and the directories of `docs/` follow the tabs:
+The documentation is written as a book. Its tabs are its parts, and the directories of
+`docs/` follow them:
 
 | Tab | Directory | Holds |
 |---|---|---|
 | Getting started | `getting-started/` | installation, the quick tour, the lessons and the cheat sheet in `getting-started/learn/` |
-| Basics | `basics/` | what every user needs: systems, the box, selecting atoms, files, trajectories, neighbor lists, parallelism |
+| Structures | `structures/` | systems, the box, selecting atoms, files and trajectories, the builders in `build/`, neighbor lists and threads, and other programs in `interop/` |
+| Simulation | `simulation/` | the potentials in `potentials/`, minimization, molecular dynamics and its controls, paths and barriers |
+| DFT | `dft/` | the plane-wave DFT: the calculator, magnetism, surfaces and charges, the electronic structure, and how it was checked |
+| Properties | `properties/` | defects, elasticity, phonons, thermal conductivity and thermodynamics |
+| Analysis | `analysis/` | the analyses, pictures in `visualization/`, figures and fits in `fitting/` |
+| MLIP | `mlip/` | training sets and the measures of models |
 | Examples | `examples/` | whole calculations from start to end, each a page of its own |
-| User guide | `user-guide/` | one directory per area, each page one feature: `build/`, `analysis/`, `potentials/`, `simulation/`, `properties/`, `mlip/`, `visualization/`, `fitting/`, `interop/` |
 | Performance | `performance/` | timings of MDAPY and of other programs |
 | Reference | `reference/` | the Python API in `reference/api/`, units and conventions, elements, the glossary, the references, file formats |
-| About | `about/` | the release notes, compatibility, the papers citing MDAPY, reporting a problem, this page |
+| About | `about/` | the release notes, compatibility, the history of the code, reporting a problem, this page |
 
-Each feature has its own page, named after it (`eam.md`, `minimize.md`), in
-the section of its tab that fits it; closely tied classes, such as an
-analysis and its result, share the page. A feature that fits no section goes
-to a section **Misc** of its tab until a section for it exists. A new page is
-added to the navigation in `mkdocs.yml`.
+Each part opens with a page, `index.md` (`analysis/overview.md` for Analysis), built
+the same way:
 
-`simulation/` opens with an overview, `index.md`, whose table lists every
-feature of the engine and where it runs; a new feature of molecular dynamics adds its
-row there, and its page starts, under the title, with the line that says where it runs:
+1. what the part lets a reader do, in two or three sentences, and what it does not do;
+2. **Start here**: the two or three pages everyone needs;
+3. a flowchart where the part has a process, as a `mermaid` block in ink and grays
+   (a run of molecular dynamics, the self-consistent field, the loop of a training
+   set), 8 to 14 boxes;
+4. **What it can do**: one table, "to do this → use this → page", its rows grouped by
+   the chapters of the navigation in bold rows; in Simulation also where each runs;
+5. **What comes out**: what the part gives and which part takes it next.
+
+A chapter with alternatives has a chooser, a table of the alternatives (what each takes,
+gives and costs) and a line "use it for ..." for each, as
+[Shock compression](../simulation/shock.md) does.
+
+Each feature has its own page, named after it (`eam.md`, `minimize.md`), in the chapter
+of its part that fits it; closely tied classes, such as an analysis and its result,
+share the page. A class with many tasks, such as `DFT` or `ElectronicStructure`, spans
+several pages, one per task, with its full parameter table on one of them. A new page
+is added to the navigation in `mkdocs.yml` and to the table of its part's opening.
+
+Every page of molecular dynamics, and of a property that runs dynamics, starts, under
+the title, with the line that says where it runs:
 `<p class="runs-on" markdown>**Runs on** ...</p>`. A page that moves leaves its old
 path in the `redirects` of `mkdocs.yml`, so that links to it keep working.
 
@@ -86,7 +106,8 @@ path in the `redirects` of `mkdocs.yml`, so that links to it keep working.
 Each feature has a hand-written page that tells how to use it, with these
 sections, in this order:
 
-1. **Title and one sentence** saying what the feature does.
+1. **Title and one sentence** saying what the feature does, and a second, when it has
+   neighbors, saying when to use it rather than them.
 2. **Minimal example** that runs as shown. `tests/test_docs.py` runs every
    Python block of every page, in order, with shared variables. A block that
    is only an illustration is preceded by the line `<!-- skip-test -->`. A
@@ -104,8 +125,8 @@ sections, in this order:
 4. **Results**: the attributes and every public method, as tables, with the
    conventions needed to read them.
 5. **Errors**: when the documented exceptions are raised.
-6. For analyses, **Definition**: what is computed, with formulas, so that a
-   result can be interpreted.
+6. **Definition**, where a result needs it to be read: what is computed, with formulas.
+   Every analysis has one.
 7. **Please cite**: for a feature built on published work, a box
    (`!!! quote "Please cite"`) at the end of the page, linking the
    papers to cite when the feature is used.

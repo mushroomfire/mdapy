@@ -103,8 +103,8 @@ flowchart TB
     H["<b>second half of the thermostats</b>, in the reverse order"] --> I
     I["<b>end of the step</b>: Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
     R -- "yes" --> W["thermo · frame · log · restart"]
-    R -- "no" --> A
-    W --> A
+    R -- "no" --> N(["the next step, from the top"])
+    W --> N
 ```
 
 On the [GPU](gpu.md) every box stays on the card; each step copies back only the few

@@ -1,6 +1,18 @@
-# The first moments and the magnetic state
+# Magnetic states and first moments
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+
+The DFT computes magnets with spin, from the moments the atoms start with. This chapter
+has four pages:
+
+| To | Give | Page |
+|---|---|---|
+| find the magnetic state of a cell, with moments up or down | `magmoms` of numbers | this page |
+| hold each moment at a size, or a direction, and get the energy of that state | `constrain_moments` | [Constrained moments](constraints.md) |
+| let the moments turn: spirals, canted and triangular orders, spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear magnetism and spin-orbit coupling](noncollinear.md) |
+| find the easy axis and the energy of turning the magnetization | `structure.magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
+
+## The first moments and the magnetic state
 
 A magnet has more than one self-consistent state: moments of other sizes and signs, and
 always the state without moments. `magmoms` chooses among them, by the signs and the sizes
@@ -11,6 +23,7 @@ carry, with its sign:
 ```python
 from mdapy.calculators import DFT
 
+# cell: a System of Co2CrNi, periodic along a, b and c
 dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6})
 result = dft.compute(cell, ("energy", "forces", "virial"))
 print(dft.last["magnetization"], dft.last["absolute_magnetization"])
@@ -22,8 +35,8 @@ is mixed: until the Hartree energy of the residual of the total density is below
 per atom, 12 steps at most. `last["held_steps"]` counts these steps, and the log marks
 where they begin and end. In the potential of superposed free atoms, which the first
 step has, the bands do not carry the moments they are given, however tightly they are
-solved. In a cell of Co2CrNi started as above, with 3.6 Bohr magnetons on Co and Ni and −1
-on Cr, the first step returns 0.6 and −0.5, the second 2.2 and −0.1, and the steps after,
+solved. In a cell of Co2CrNi started as above, with 3.6 Bohr magnetons on its Co and Ni together
+(1.5 on each Co, 0.6 on Ni) and −1 on Cr, the first step returns 0.6 and −0.5, the second 2.2 and −0.1, and the steps after,
 as the density settles, 2.0 and −1.2: near the 2.1 and −2.2 of the ferrimagnet the cell
 converges to. A magnetization mixed from the first steps has lost its start before the
 density is right, and the run ends where those steps left it, in a state of smaller

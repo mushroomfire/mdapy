@@ -2,14 +2,13 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
-
 `dielectric` gives the high-frequency dielectric tensor of an
 insulator, ε∞, that of the electrons with the ions held fixed, and the Born effective
 charge of each atom, the force on it per unit of a homogeneous electric field, by
 density-functional perturbation theory: the response of the bands of the
 self-consistent field to the field, which changes the density, which changes the
-potential, until the two agree.
+potential, until the two agree. It is a method of an `ElectronicStructure`, the result
+of [`electronic_structure(system, dft)`](electronic-structure.md); `structure` below is one.
 
 <!-- skip-test -->
 ```python

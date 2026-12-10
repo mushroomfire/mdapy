@@ -406,7 +406,7 @@ nav:
       - dft/index.md
       - A first calculation: dft/first.md
       - The calculator:
-          - Plane-wave DFT: dft/dft.md
+          - The DFT calculator: dft/dft.md
           - Pseudopotentials and functionals: dft/functionals.md
           - Cutoffs, k-points and their errors: dft/convergence.md
           - When the field does not converge: dft/scf.md

@@ -117,8 +117,7 @@ they are, whatever the box, are [`SpatialBinning`](../analysis/spatial-binning.m
 | `lammps` | the LAMMPS instance itself (LAMMPS only) |
 | `close()` | closes the instance; leaving a `with` block closes it too |
 
-<!-- skip-test -->
-```python
+```text
 md.run(
     steps,
     *,

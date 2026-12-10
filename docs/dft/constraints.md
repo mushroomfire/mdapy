@@ -1,4 +1,4 @@
-# Moments held by a constraint
+# Constrained moments
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
@@ -12,6 +12,7 @@ toward its Curie point, or labels of moments, energies and forces for a model of
 ```python
 from mdapy.calculators import DFT
 
+# cell: a System of bcc iron, periodic along a, b and c
 for m in (1.6, 2.0, 2.4, 2.8):
     dft = DFT(600.0, magmoms={"Fe": m}, constrain_moments=True, moment_radius=1.2)
     energy = dft.compute(cell).energy
@@ -58,6 +59,10 @@ spin-orbit coupling that of a moment turned away from the easy axis:
 
 <!-- skip-test -->
 ```python
+from mdapy.build import build_crystal
+from mdapy.properties.phonons import primitive_cell
+
+iron = primitive_cell(build_crystal("bcc", 2.83, elements="Fe"))
 dft = DFT(800.0, kpoints=(12, 12, 12), spin_orbit=True, pseudopotentials="pd-fr",
           magmoms={"Fe": (2.2, 0.0, 0.0)}, constrain_moments=True)  # fmt: skip
 dft.compute(iron)  # its moment held along x
@@ -94,6 +99,7 @@ relaxes its moments instead of failing:
 
 <!-- skip-test -->
 ```python
+# alloy: a System of chromium, cobalt and nickel, periodic along a, b and c
 dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, relax_moments=True)
 energy = dft.compute(alloy).energy
 # the largest field, strength and steps of each held field, the steps of the free one

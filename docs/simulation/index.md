@@ -24,15 +24,21 @@ flowchart TB
     S["<b>System</b><br/>built, read, or the end of a run"] --> MD
     P["<b>calculator</b><br/>EAM · Tersoff · NEP · DFT · LAMMPS"] --> MD
     MD["<b>MolecularDynamics</b><br/>system, calculator, time step"]
-    MD -- "a LAMMPS calculator" --> WL["in LAMMPS"]
-    MD -- "device='cuda'" --> WG["MDAPY on the GPU"]
-    MD -- "any other" --> WC["MDAPY on the processor<br/>mpirun: many processes"]
+    subgraph E ["each also over many processes, with mpirun"]
+        WL["in LAMMPS"]
+        WG["MDAPY on the GPU"]
+        WC["MDAPY on the processor"]
+    end
+    MD -- "a LAMMPS calculator" --> WL
+    MD -- "device='cuda'" --> WG
+    MD -- "any other" --> WC
     WL --> R
     WG --> R
     WC --> R
     R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
+    R --> L["<b>files</b><br/>log · restart"]
     T --> Pr["Properties"]
     F --> A["Analysis and pictures"]
 ```

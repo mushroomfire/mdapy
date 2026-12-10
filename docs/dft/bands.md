@@ -2,7 +2,10 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
+`energies` gives the bands of a crystal at any wave vector, `band_structure` along a
+path through its Brillouin zone and `dos` its density of states, all from the potential
+of one self-consistent field, with no new field for each wave vector. They are methods of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once; `structure` below is one. The
+bands and the density of states of silicon:
 
 <!-- skip-test -->
 ```python

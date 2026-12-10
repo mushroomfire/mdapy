@@ -421,7 +421,7 @@ points 27 minutes on the RTX A2000.
 
 ## See also
 
-- [Plane-wave DFT](../dft/dft.md), its
+- [The DFT calculator](../dft/dft.md), its
   [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
 - [Generated training sets for aluminium](aluminium-training.md), the same structures

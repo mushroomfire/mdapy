@@ -1,20 +1,24 @@
 # Verification of the DFT
 
 A density functional code is only as useful as it is right. MDAPY's
-[plane-wave DFT](dft.md) is checked in three ways, from the code to the physics:
+[plane-wave DFT](dft.md) is checked in four ways, from the code to the physics: against
+its own derivatives; against [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6
+run on the same input; against the all-electron equations of state of 72 elements and
+294 oxides, by the protocol of [Bosoni et al. (2024)](../reference/references.md#bosoni2024);
+and against those of six magnetic elements with spin, of the Delta project. The first
+two show that MDAPY solves the equations it means to solve. The last two measure its
+results against the exact solution of density functional theory with the same
+functional, where what remains is the error of the pseudopotentials.
 
-1. against its own derivatives and invariances;
-2. against [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 (`pw.x`), run
-   on the same input;
-3. against all-electron equations of state of 72 elements, from hydrogen to radon, in
-   four crystal structures, and of six oxides of 49 metals, by the protocol of
-   [Bosoni et al. (2024)](../reference/references.md#bosoni2024).
-4. against the all-electron equations of state of six magnetic elements with spin,
-   those of the Delta project.
-
-The first two show that MDAPY solves the equations it means to solve. The last two
-measure its results against the exact solution of density functional theory with
-the same functional, where what remains is the error of the pseudopotentials.
+| What | Against | How close | Section |
+|---|---|---|---|
+| forces, stress, symmetry, exchange and correlation, eigenvalues | MDAPY's own differences of the energy, libxc, NumPy | forces 1e-7 hartree/bohr, stress 5e-8 hartree | [Its own derivatives](#its-own-derivatives) |
+| energy and each of its terms, eigenvalues, Fermi level, forces, stress, magnetization; norm-conserving, ultrasoft and PAW, with and without spin | `pw.x` on the same input, in the tests | energy below 1e-7 hartree per atom, stress 0.003 to 0.03 kbar, magnetization 1e-4 Bohr magneton | [The calculator against Quantum ESPRESSO](#the-calculator-against-quantum-espresso) |
+| dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling | `ph.x` and `pw.x` on the same input | ε∞ 8e-6, Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom | [The response to a field, HSE06 and spin-orbit coupling](#the-response-to-a-field-hse06-and-spin-orbit-coupling) |
+| bands, spinors, densities of states, projections, Bader charges, densities and potentials, work functions, phonons by perturbation theory | `pw.x`, `dos.x`, `projwfc.x`, `pp.x`, `ph.x`, critic2, in the tests | bands 2e-9 to 5e-8 hartree; spinors 1.3e-6 eV | [The electronic structure against Quantum ESPRESSO](#the-electronic-structure-against-quantum-espresso) |
+| equations of state of 288 elemental crystals and 294 oxides, PseudoDojo | the paper's Quantum ESPRESSO; WIEN2k and FLEUR | ν below 0.013 against Quantum ESPRESSO; against the all-electron codes the ν of Quantum ESPRESSO, structure by structure | [All-electron equations of state](#all-electron-equations-of-state) |
+| the same with SSSP 1.3, 256 structures | the paper's Quantum ESPRESSO, and `pw.x` 7.6 where they differ | 248 within ν 0.01 | [With SSSP](#with-sssp) |
+| six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 
 ## Its own derivatives
 
@@ -105,8 +109,7 @@ python benchmarks/dft_features.py report features
 ## The calculator against Quantum ESPRESSO
 
 Its [speed against Quantum ESPRESSO](../performance/dft.md) on GPUs and processors is on
-its own page. The [verification](verification.md) adds the equations of state of 72 elements against
-all-electron codes.
+its own page.
 
 Quantum ESPRESSO 7.6 (`pw.x`) runs on the same cells, PseudoDojo files, cutoff,
 k-points, FFT grid and smearing, with `pbe_pw`. The tests run it each time. The
@@ -487,7 +490,7 @@ paper ran:
 - a Γ-centered mesh of k-points no more than 0.06 1/Å apart (2π included) along each
   reciprocal vector at the smallest volume, the same mesh at every volume: from
   17 × 17 × 17 to 61 × 61 × 61, 400 to 4000 irreducible k-points with the
-  [symmetry](functionals.md#what-it-computes) of the crystal;
+  [symmetry](functionals.md#definition) of the crystal;
 - the Birch–Murnaghan equation of state fitted as the Delta project fits it, the
   energy a cubic polynomial in V^(−2/3), for the volume V0, the bulk modulus B0 and its
   derivative B1.

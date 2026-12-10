@@ -1,6 +1,6 @@
 # HNEMD conductivity
 
-<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · not in LAMMPS</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · not in LAMMPS</p>
 
 `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)` gives the
 thermal conductivity of a crystal by homogeneous nonequilibrium molecular dynamics

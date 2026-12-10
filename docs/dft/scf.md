@@ -32,6 +32,7 @@ not the vacuum; dilute magnetic alloys with PAW, such as FeNi, better with the d
 from mdapy.calculators import DFT
 from mdapy.errors import CalculationFailed
 
+# slab: a System of a metal slab with vacuum, periodic along a, b and c
 dft = DFT(600.0, preconditioner="ldos")
 try:
     result = dft.compute(slab, ("energy", "forces", "virial"))

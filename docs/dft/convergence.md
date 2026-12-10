@@ -4,6 +4,66 @@
 
 A result of the [DFT](dft.md) depends on the cutoff of the plane waves `encut`, the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the smearing `sigma`. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.
 
+## Converging the cutoff and the mesh
+
+Raise one at a time, the other held at a high value, and compare each result with that
+of the highest: the energy per atom, the largest difference of a force and the pressure.
+Silicon with one atom off its site, so that the forces are not zero:
+
+<!-- skip-test -->
+```python
+import numpy as np
+
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.visualization import plot
+
+silicon = build_crystal("diamond", 5.431, elements="Si")  # 8 atoms
+positions = silicon["positions"].copy()
+positions[0] += 0.05  # Å
+cell = silicon.with_columns(positions=positions)
+
+
+def compute(encut, kspacing):
+    dft = DFT(encut, kspacing=kspacing, smearing="fixed")
+    result = dft.compute(cell, ("energy", "forces", "virial"))
+    pressure = -np.trace(result.stress) / 3  # GPa
+    return result.energy / len(cell), result.forces, pressure
+
+
+def errors(results, best):
+    return (
+        [abs(e - best[0]) * 1000 for e, _, _ in results],  # meV per atom
+        [np.abs(f - best[1]).max() * 1000 for _, f, _ in results],  # meV/Å
+        [abs(p - best[2]) for _, _, p in results],  # GPa
+    )
+
+
+cutoffs = [250.0, 300.0, 350.0, 400.0, 450.0, 500.0]
+by_cutoff = errors([compute(e, 0.15) for e in cutoffs], compute(800.0, 0.15))
+spacings = [0.5, 0.4, 0.3, 0.25, 0.2]
+by_mesh = errors([compute(500.0, k) for k in spacings], compute(500.0, 0.1))
+
+with plot.style():
+    fig, (left, right) = plot.figure("double", 60, ncols=2, sharey=True)
+    for name, values in zip(("energy (meV/atom)", "force (meV/Å)", "pressure (GPa)"), by_cutoff):
+        left.semilogy(cutoffs, values, "o-", label=name)
+    for values in by_mesh:
+        right.semilogy(spacings, values, "o-")
+    left.set_xlabel("encut (eV)")
+    right.set_xlabel("kspacing (1/Å)")
+    right.invert_xaxis()
+    left.set_ylabel("Difference from the converged value")
+    left.legend()
+    plot.save(fig, "images/dft-convergence", formats=("png",))
+```
+
+A training set takes the cutoff and the mesh at which its energies are within about
+1 meV per atom and its forces within some 10 meV/Å; elastic constants and relaxed cells
+need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
+stress below. A metal needs a denser mesh than silicon, the denser the smaller its
+smearing `sigma`.
+
 ## The Pulay stress
 
 A strained cell keeps the plane waves of its sphere in the derivative that gives the
@@ -62,6 +122,10 @@ on the two meshes differs as the energy does.
 
 <!-- skip-test -->
 ```python
+from mdapy.build import build_crystal
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
 aluminium = primitive_cell(build_crystal("fcc", 4.05, elements="Al"))
 dft = DFT(544.0, kpoints=(8, 8, 8), smearing="gaussian", sigma=0.2)
 structure = electronic_structure(aluminium, dft)

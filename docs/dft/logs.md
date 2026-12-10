@@ -66,7 +66,7 @@ the self-consistent field keeps of each step, already on the processor, so
 nothing more comes from the GPU. Without a log, no step is reported. Under MPI the first
 process writes; threads that share a GPU give each calculator its own file.
 
-### What each label keeps
+## What each label keeps
 
 Each computation keeps every parameter it took in `last["parameters"]`, its defaults and
 `"auto"` resolved: the mixing, `ecutrho`, the mesh, the bands, the symmetry, the precision
@@ -91,7 +91,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | Key | Meaning |
 |---|---|
 | `mdapy` | the version of MDAPY |
-| `arguments` | the arguments of `DFT` that give the same computation: those of the table above but `pseudopotentials`, `gpu`, `comm`, `log` and `start` |
+| `arguments` | the arguments of `DFT` that give the same computation: those of the [parameters of `DFT`](dft.md#parameters) but `pseudopotentials`, `gpu`, `comm`, `log` and `start` |
 | `pseudopotentials` | of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential |
 | `internal` | the settings of the self-consistent field that `DFT` does not take, such as the 8 steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest |
 | `environment` | the variables `MDAPY_DFT_*` that were set |
@@ -100,7 +100,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 The record gives the same computation, not the same digits: another GPU, or other
 kernels, add in another order, and the results agree to the tolerance.
 
-### The ground state in a file
+## The ground state in a file
 
 `save` writes the ground state of the last computation, and `start` takes it up again:
 the first computation then starts from its density, and from the occupations of the
@@ -151,7 +151,7 @@ symmetry and spin. `InvalidParameter` says which differs. `save` before a comput
 raises `InvalidParameter`, as does a file that is not a ground state or one of a later
 version.
 
-### In molecular dynamics
+## In molecular dynamics
 
 The DFT's log and that of the dynamics go to two files:
 

@@ -1,9 +1,6 @@
 # Magnetic anisotropy
 
-!!! warning "Under development"
-    The energies come from MDAPY's [plane-wave DFT](dft.md), which is new
-    and runs on a GPU. They are those of Quantum ESPRESSO on the same input, as
-    [below](#how-the-results-compare-with-quantum-espresso).
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: its comparison with the force theorem of Quantum ESPRESSO (`lforcet`) is [below](#how-the-results-compare-with-quantum-espresso)</p>
 
 `ElectronicStructure.magnetic_anisotropy(directions)` gives the energy of magnetic
 anisotropy by the force theorem: how the energy of a magnet changes as its

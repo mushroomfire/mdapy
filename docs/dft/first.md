@@ -104,7 +104,7 @@ bands below the top of the valence bands at Γ, the gap, and four conduction ban
 - Converge `encut` and `kspacing` for the quantity you need:
   [Cutoffs, k-points and their errors](convergence.md).
 - A metal needs a smearing, `smearing="marzari-vanderbilt"` and `sigma`, and a magnet
-  first moments, `magmoms`: [Plane-wave DFT](dft.md) lists every parameter, and
+  first moments, `magmoms`: [The DFT calculator](dft.md) lists every parameter, and
   [Magnetic states](magnetism.md) how to start a magnet.
 - Labels for a training set: [A potential from DFT](../examples/dft-potential.md).
 - A field that does not converge: [When the field does not converge](scf.md).

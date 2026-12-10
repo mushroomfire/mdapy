@@ -48,7 +48,11 @@ vacuum; the potential is then flat on both sides of the slab, at two vacuum leve
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
 import mdapy
+from mdapy.properties.electronic import electronic_structure
+from mdapy.visualization import plot
 
 # aluminium (111), four layers stacked ABCA, oxygen in the fcc hollows of the top
 a, layer = 4.04 / np.sqrt(2), 4.04 / np.sqrt(3)

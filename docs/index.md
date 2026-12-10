@@ -44,7 +44,7 @@ results. NumPy and polars are its only requirements.
     ---
 
     Defect energies, elastic constants, phonons, thermal conductivity, free energies,
-    melting points and phase diagrams, each one call with any calculator.
+    melting points and phase diagrams, each one call, nearly all with any calculator.
 
 -   **[Analysis](analysis/overview.md)**
 
@@ -81,6 +81,7 @@ flowchart TB
     Sim -- frames --> A["<b>Analysis</b><br/>structures · defects · pictures"]
     Sim -- frames --> M["<b>MLIP</b><br/>training sets"]
     D -- labels --> M
+    S -. files .-> A
 ```
 
 A potential trained on those sets elsewhere comes back as a calculator, such as

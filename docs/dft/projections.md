@@ -2,21 +2,22 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
-
 The states project on the pseudo-orbitals of the atoms
 that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
 as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
 ESPRESSO's `projwfc.x` makes them. `projected_dos` gives the density of states of each
 atom and pseudo-orbital, its m together, as `dos` gives the whole, and `populations`
-the electrons of each in the self-consistent field, and with spin its moment:
+the electrons of each in the self-consistent field, and with spin its moment. Both are methods of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once; `structure` below is one.
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
 from mdapy.build import build_crystal
 from mdapy.calculators import DFT
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import primitive_cell
+from mdapy.visualization import plot
 
 iron = primitive_cell(build_crystal("bcc", 2.83, elements="Fe"))
 dft = DFT(1200.0, kspacing=0.2, smearing="marzari-vanderbilt", magmoms={"Fe": 2.5})

@@ -24,7 +24,7 @@ any kind goes wherever another does.
 | `NEP` | any material a model was trained for | `nep.txt` of GPUMD | ✓ | [NEP](nep.md) |
 | `from_ase_calculator` | any model with an ASE calculator | the model's own | | [ASE calculators](../../structures/interop/ase-calculators.md) |
 | **First principles** | | | | |
-| `DFT` | the electrons of cells of up to a few hundred atoms | UPF pseudopotentials | only | [Plane-wave DFT](../../dft/dft.md) |
+| `DFT` | the electrons of cells of up to a few hundred atoms | UPF pseudopotentials | only | [The DFT calculator](../../dft/dft.md) |
 | `VASP` | VASP run for each calculation | VASP's inputs | | [The VASP calculator](vasp.md) |
 | **Another engine** | | | | |
 | `LAMMPS` | any interaction of LAMMPS; the dynamics then run in LAMMPS | LAMMPS commands | in LAMMPS | [The LAMMPS calculator](lammps.md) |

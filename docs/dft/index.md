@@ -27,7 +27,7 @@ computed in a periodic cell with vacuum around it. Excited states beyond the die
 response, such as GW or time-dependent DFT, are not computed.
 
 **Start here:** [A first calculation](first.md) goes from installing to the bands of
-silicon; [Plane-wave DFT](dft.md) lists every parameter.
+silicon; [The DFT calculator](dft.md) lists every parameter.
 
 ## A self-consistent field
 
@@ -58,25 +58,28 @@ says which of these parameters to change first.
 ## What follows from a ground state
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart TB
     G["<b>DFT</b><br/>a ground state"]
     G -- "compute" --> C["<b>a calculator</b>"]
-    C --> C1["minimization · molecular dynamics · NEB"]
-    C --> C2["phonons · elastic constants · equations of state"]
-    C --> C3["labels of training sets"]
+    C --> CL["minimization · molecular dynamics · NEB<br/>phonons · elastic constants<br/>equations of state<br/>labels of training sets"]
     G -- "electronic_structure" --> E["<b>ElectronicStructure</b>"]
-    E --> E1["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature"]
-    E --> E2["<b>fields</b>: density · magnetization · potential<br/>ELF · work function"]
-    E --> E3["<b>atoms</b>: Bader · populations"]
-    E --> E4["<b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy"]
+    E --> EL["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature<br/><b>fields</b>: density · magnetization<br/>potential · ELF · work function<br/><b>atoms</b>: Bader · populations<br/><b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy"]
 ```
+
+The pages: [bands and densities of states](bands.md),
+[projected densities of states](projections.md), [unfolded bands](unfolding.md),
+[fields on the grid](fields.md), [charges and moments of the atoms](charges.md),
+[dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md),
+[magnetic anisotropy](magnetic-anisotropy.md); the [electronic structure](electronic-structure.md)
+gives the whole interface.
 
 ## What it can do
 
 | To | Use | Page |
 |---|---|---|
 | **The calculator** | | |
-| compute the energy, forces and virial of a cell; label a training set, relax a cell, run molecular dynamics | `DFT(encut, ...).compute` | [Plane-wave DFT](dft.md) |
+| compute the energy, forces and virial of a cell; label a training set, relax a cell, run molecular dynamics | `DFT(encut, ...).compute` | [The DFT calculator](dft.md) |
 | choose the pseudopotentials and a functional: LDA, PBE, PBEsol, r2SCAN, HSE06; add DFT+U | `pseudopotentials`, `functional`, `hubbard` | [Pseudopotentials and functionals](functionals.md) |
 | converge the cutoff and the mesh, correct the Pulay stress, estimate the error of the mesh | `encut`, `kspacing`, `basis_correction`, `mesh_error` | [Cutoffs, k-points and their errors](convergence.md) |
 | get a field to converge | `preconditioner`, `mixing` | [When the field does not converge](scf.md) |

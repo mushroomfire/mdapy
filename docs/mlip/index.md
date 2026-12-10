@@ -45,7 +45,7 @@ step MDAPY does not do.
 | small cells of random shape, size and composition, without a model | `generate_structures` | [Generated structures](generation.md) |
 | frames along molecular dynamics, at temperatures and under loads | `MolecularDynamics` | [Running molecular dynamics](../simulation/running.md) |
 | **Labelling and checking** | | |
-| energies, forces and virials from MDAPY's plane-wave DFT | `DFT` | [Plane-wave DFT](../dft/dft.md) |
+| energies, forces and virials from MDAPY's plane-wave DFT | `DFT` | [The DFT calculator](../dft/dft.md) |
 | the ionic steps of VASP calculations, from their OUTCAR files | `read_trajectory` | [Training sets from VASP](vasp.md) |
 | VASP run from MDAPY, one frame at a time | `VASP` | [The VASP calculator](../simulation/potentials/vasp.md) |
 | frames whose atoms overlap or whose forces do not sum to zero | `check_frames` | [Checking frames](checks.md) |

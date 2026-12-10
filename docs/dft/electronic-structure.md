@@ -1,10 +1,6 @@
 # Electronic structure
 
-
-!!! warning "Under development"
-    The electronic structure comes from MDAPY's [plane-wave DFT](dft.md),
-    which is new and runs on a GPU. Its results are those of Quantum ESPRESSO on the
-    same input, as [the electronic structure against Quantum ESPRESSO](verification.md#the-electronic-structure-against-quantum-espresso).
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso)</p>
 
 `mdapy.properties.electronic.electronic_structure(system, calculator)` runs the
 self-consistent field of a crystal once with the calculator

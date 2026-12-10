@@ -2,12 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
-
 `density`, `magnetization`, `electrostatic_potential`, `kinetic_energy_density` and
 `elf` give the fields of the self-consistent field on its grid, each a
 `VolumetricField`: integrate it, cut an isosurface for a picture, average it over planes
-or write it to a file. The density of silicon and the magnetization of iron:
+or write it to a file. These are methods of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once; `structure` below is one.
+The density of silicon and the magnetization of iron:
 
 <!-- skip-test -->
 ```python

@@ -1,4 +1,4 @@
-# Plane-wave DFT
+# The DFT calculator
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
@@ -40,8 +40,7 @@ NVIDIA's libraries. Without it, `DFT` raises an error that says what to install.
 
 ## Parameters
 
-<!-- skip-test -->
-```python
+```text
 DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     smearing="gaussian", sigma=0.1, magmoms=None, hubbard=None, spin_orbit=False,
     functional=None, tolerance=1e-6, max_iterations=100, mixing=None,
@@ -96,7 +95,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `moment_radius` | float64 | `None` | Å | with spin, the radius of the spheres within which the magnetic moment of each atom is integrated; by default half the shortest distance between two atoms of the cell, their periodic images included, the same for all atoms, so that the spheres do not overlap; with `constrain_moments`, the outer radius of the spheres of the constraint |
-| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([moments held by a constraint](constraints.md#moments-held-by-a-constraint)) |
+| `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([constrained moments](constraints.md)) |
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge (experimental, [relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)) |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
@@ -107,8 +106,8 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
-| `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"`: the first steps of the self-consistent field in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, `last["single_steps"]` the steps in single precision. `"auto"`: mixed on those GPUs, double on V100, A100, H100 and GH200. Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that only just fits in double runs with `"double"` |
-| `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | Whose kernels run on the GPU. `"mdapy"`: those of MDAPY, the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load; only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. `"vendor"`: the GPU libraries of the vendor throughout (cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `cuda12-vendor`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs). The results agree to rounding; `last["provenance"]` keeps which one ran |
+| `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"` runs the first steps in single precision, for GPUs of little double precision; `"auto"` chooses by the GPU ([precision and kernels](gpus.md#precision-and-kernels)) |
+| `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | whose kernels run on the GPU: MDAPY's own, or the libraries of the vendor; the results agree to rounding ([precision and kernels](gpus.md#precision-and-kernels)) |
 | `comm` | mpi4py communicator | `None` | | processes that compute each configuration together, one GPU each, sharing its k-points and spins, and where they are more than those, the plane waves of the bands of each ([many GPUs](gpus.md#many-gpus)); every process calls `compute` with the same system and gets the whole result; without `gpu` each takes the GPU of its rank on its machine |
 | `log` | path or stream | `None` | | where every step of the self-consistent field of each computation is written, with the parameters it took ([the log and the parameters of each computation](logs.md#the-log-and-the-parameters-of-each-computation)) |
 
@@ -150,7 +149,7 @@ The keys of `last`:
 | `moment_radius` | float64 | Å | the radius used |
 | `held_steps` | int32 | | the first steps whose magnetization stayed that of `magmoms` |
 | `moments_lost` | bool | | whether the moments it started with are gone ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
-| **With `constrain_moments`** | | | ([moments held by a constraint](constraints.md#moments-held-by-a-constraint)) |
+| **With `constrain_moments`** | | | ([constrained moments](constraints.md)) |
 | `magnetic_moments` | | Bohr magneton | those of the spheres of the constraint |
 | `constraint_radii` | (N,) float64 | Å | the outer radii of the spheres |
 | `constraint_energy` | float64 | eV | the energy of the constraint |
@@ -170,10 +169,7 @@ energy is the free energy of the smearing, VASP's TOTEN. `provenance` holds
 what makes the labels of a set comparable: the SHA-256 of each pseudopotential,
 the cutoff, the mesh, the smearing and its width, the functional, the spins, the
 grid and the bands. Labels of a set should share them. It also holds the
-`kernels`, which changes the results by rounding alone. With MDAPY's kernels
-the same computation on the same GPU gives the same numbers to the last bit at
-each run; the libraries of the vendor do not promise it when the k-points are
-solved side by side.
+`kernels`, which changes the results by rounding alone ([precision and kernels](gpus.md#precision-and-kernels)).
 
 The magnetic moments are those of the smooth density on the grid, with the
 augmentation charges of ultrasoft and PAW pseudopotentials but not the one-center

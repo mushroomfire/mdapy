@@ -48,7 +48,10 @@ the electrons of its basin, the charge its valence less those, and its volume:
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
 import mdapy
+from mdapy.properties.electronic import electronic_structure
 from mdapy.transform import replicate
 from mdapy.visualization import render
 

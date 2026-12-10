@@ -17,7 +17,8 @@ import numpy as np
 
 from mdapy.calculators import DFT
 
-# three atoms of a triangular lattice, their moments at 120 degrees in the plane
+# triangle: a System of three atoms of a triangular lattice, periodic along a, b and c;
+# their moments at 120 degrees in the plane
 moments = 2.0 * np.array(
     [[np.cos(t), np.sin(t), 0.0] for t in np.radians([0, 120, 240])]
 )
@@ -74,8 +75,12 @@ projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo'
 
 <!-- skip-test -->
 ```python
+from mdapy.build import build_crystal
 from mdapy.calculators import DFT
+from mdapy.properties.phonons import primitive_cell
 
+gold = primitive_cell(build_crystal("fcc", 4.08, elements="Au"))
+iron = primitive_cell(build_crystal("bcc", 2.83, elements="Fe"))
 dft = DFT(800.0, kpoints=(8, 8, 8), spin_orbit=True, pseudopotentials="pd-fr")
 result = dft.compute(gold, ("energy", "forces", "virial"))  # no magnetization
 

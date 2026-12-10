@@ -2,13 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
-
 !!! warning "Experimental"
     `phonons` is new. Its dynamical matrices are compared with those of Quantum
-    ESPRESSO's `ph.x` on the same input and with MDAPY's own forces
-    [how the results compare with Quantum ESPRESSO](magnetic-anisotropy.md#how-the-results-compare-with-quantum-espresso), for norm-conserving
-    pseudopotentials without spin. For a small cell and a small supercell, displaced
+    ESPRESSO's `ph.x` on the same input and with MDAPY's own forces, for
+    norm-conserving pseudopotentials without spin: see
+    [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso). For a small cell and a small supercell, displaced
     atoms are as fast or faster ([times](#phonon-times) below).
 
 `phonons` gives the harmonic [phonons](../properties/phonons.md) of the crystal without a supercell:
@@ -17,7 +15,8 @@ that turns from cell to cell with a wave vector **q**, which the cell itself hol
 whatever **q** is. The second derivatives of the energy by such displacements, the
 dynamical matrix at **q**, are found at every wave vector that a supercell repeats,
 and their Fourier sum is the force constants of that supercell, the same that
-[`phonons`](../properties/phonons.md) finds by displacing atoms in it:
+[`phonons`](../properties/phonons.md) finds by displacing atoms in it. This `phonons` is a
+method of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md); `structure` below is one.
 
 <!-- skip-test -->
 ```python
@@ -25,6 +24,7 @@ from mdapy.build import build_crystal
 from mdapy.calculators import DFT
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import primitive_cell
+from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 dft = DFT(450.0, kpoints=(6, 6, 6), smearing="fixed", tolerance=1e-9)
@@ -62,6 +62,9 @@ the non-analytic correction from its dielectric response, both from the same ban
 
 <!-- skip-test -->
 ```python
+silicon_carbide = primitive_cell(
+    build_crystal("zincblende", 4.36, elements=["Si", "C"])
+)
 structure = electronic_structure(silicon_carbide, dft)
 response = structure.dielectric(10)
 polar = structure.phonons(4).with_dielectric(response.epsilon, response.born_charges)

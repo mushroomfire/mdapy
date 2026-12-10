@@ -6,8 +6,14 @@ This page says how several GPUs share one configuration or many, and how much me
 
 ## Many GPUs
 
-A configuration runs on one GPU. Many configurations, as the labels of a
-training set, share the GPUs of a machine as processes of their own, one GPU
+GPUs serve the DFT in two ways. Many configurations, as the labels of a training set,
+run side by side, each on one GPU, or several on one GPU. One configuration too large
+or too slow for one GPU runs on several through `comm`:
+[one configuration on several GPUs](#one-configuration-on-several-gpus).
+
+### Many configurations
+
+Many configurations share the GPUs of a machine as processes of their own, one GPU
 each, started by `mpirun`:
 
 <!-- skip-test -->
@@ -52,7 +58,9 @@ Four to eight threads fill a GPU with cells of a few dozen atoms; a cell of hund
 atoms fills it alone. Configurations side by side hold the sum of their
 [memory](#memory-of-the-gpu).
 
-One configuration of many k-points or of two spins can also run on several GPUs:
+### One configuration on several GPUs
+
+One configuration of many k-points or of two spins can run on several GPUs:
 with `comm`, the processes share its pairs of spin and k-point, each GPU holding
 the bands of its own, and every process gets the whole result. This pays when a
 configuration has at least as many such pairs as GPUs.
@@ -110,6 +118,29 @@ itself, with the same results. Silicon of 512 atoms at Γ on four V100 joined th
 the processors takes 109.6 s on one GPU, 43.8 s on four without NCCL and 38.2 s with it
 (2.9 times one GPU).
 
+## Precision and kernels
+
+`precision` chooses the arithmetic of the self-consistent field:
+
+| `precision` | What runs |
+|---|---|
+| `"double"` (default) | every step in double precision |
+| `"mixed"` | the first steps in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, and `last["single_steps"]` counts the steps in single |
+| `"auto"` | mixed on GPUs of little double precision, double on V100, A100, H100 and GH200 |
+
+Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that
+only just fits in double runs with `"double"`.
+
+`kernels` chooses whose kernels run on the GPU:
+
+| `kernels` | What runs |
+|---|---|
+| `"mdapy"` (default) | MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run |
+| `"vendor"` | the GPU libraries of the vendor throughout: cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `cuda12-vendor`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs. They do not promise the same bits at each run when the k-points are solved side by side |
+
+The results of the two agree to rounding, and `last["provenance"]` keeps which one ran.
+Their speeds are in [Performance](../performance/dft.md).
+
 ## Memory of the GPU
 
 A configuration holds on the GPU the bands of each of its k-points and spins, n plane
@@ -162,6 +193,14 @@ the pools of the field do; every process gets the whole result. The fields of th
 # mpirun -np 4 python sic.py, on a machine of four GPUs
 from mpi4py import MPI
 
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
+silicon_carbide = primitive_cell(
+    build_crystal("zincblende", 4.36, elements=["Si", "C"])
+)
 dft = DFT(800.0, kspacing=0.2, smearing="fixed", comm=MPI.COMM_WORLD)
 structure = electronic_structure(silicon_carbide, dft)
 response = structure.dielectric(10)

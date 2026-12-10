@@ -2,20 +2,22 @@
 
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
 
-`structure` below is an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once.
-
 The bands of a supercell, of an alloy or a crystal with a defect,
 fold into its small Brillouin zone. `unfold` carries them back onto a path through the
 zone of the primitive cell: at each wave vector of that path every state of the
 supercell, with its spectral weight, the part of it that has the translational
-symmetry of the primitive cell at that wave vector:
+symmetry of the primitive cell at that wave vector. `unfold` is a method of an
+`ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md); `structure` below is one.
 
 <!-- skip-test -->
 ```python
+import numpy as np
+
 from mdapy.build import build_crystal
 from mdapy.calculators import DFT
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import primitive_cell
+from mdapy.visualization import plot
 
 silicon = build_crystal("diamond", 5.431, elements="Si")
 primitive = primitive_cell(silicon)

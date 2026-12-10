@@ -4,7 +4,9 @@ This part computes the properties of a material, each in one call: the energies 
 defects, elastic constants, phonons, thermal conductivity, free energies, melting points
 and phase diagrams. A property is a function of a structure and a calculator. Any
 calculator will do: a potential of MDAPY, a machine-learned model, the
-[DFT](../dft/index.md) or LAMMPS. The calls live in `mdapy.properties.defects`,
+[DFT](../dft/index.md) or LAMMPS; but the heat flux of `green_kubo` and `hnemd` needs a
+potential that gives the stress of each atom, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff (or LAMMPS for
+`green_kubo`). The calls live in `mdapy.properties.defects`,
 `.elastic`, `.phonons`, `.transport` and `.thermodynamics`, named by what they give.
 
 Some properties come from static calculations: relaxations and the forces on displaced
@@ -30,7 +32,7 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | elastic constants at 0 K | `elastic_constants` | | [Elastic constants](elastic-constants.md) |
 | elastic constants at temperatures, quasi-harmonic | `thermal_elastic_constants` | | [At finite temperature](thermal-elastic.md) |
 | elastic constants at a temperature, with every anharmonic effect | `md_elastic_constants` | MD | [From molecular dynamics](md-elastic.md) |
-| Young's modulus and the elastic constants of a sheet | `young_modulus`, … | | [Two-dimensional materials](sheets.md) |
+| Young's modulus and the elastic constants of a sheet | `elastic_constants(sheet, potential).young_modulus()` | | [Two-dimensional materials](sheets.md) |
 | **Phonons** | | | |
 | harmonic phonons: band structures, densities of states, thermodynamics | `phonons` | | [Phonons](phonons.md) |
 | second and third order force constants fitted to forces | `force_constants` | | [Force constants](force-constants.md) |
@@ -66,12 +68,12 @@ anharmonic softening that molecular dynamics holds.
 
 ## Which thermal conductivity
 
-| Call | Holds | Costs | Use it for |
-|---|---|---|---|
-| `thermal_conductivity` | three-phonon scattering of harmonic phonons, the relaxation-time approximation | force constants of two orders, no dynamics | crystals at low and moderate temperature, by mode; quantum occupations |
-| `green_kubo` | every order of anharmonicity, at equilibrium | long runs and many seeds, a slowly converging integral | crystals and liquids |
-| `hnemd` | every order, under a field small enough to stay linear | one run per direction, faster than Green–Kubo | crystals, with a potential whose atomic virials give the heat flux |
-| `nemd` | every order, across a finite length | a long box between baths; its conductivity grows with length | nanostructures and interfaces, length-dependent conductivity |
+| Call | Holds | Costs | Calculators | Use it for |
+|---|---|---|---|---|
+| `thermal_conductivity` | three-phonon scattering of harmonic phonons, the relaxation-time approximation | force constants of two orders, no dynamics | any, through its force constants | crystals at low and moderate temperature, by mode; quantum occupations |
+| `green_kubo` | every order of anharmonicity, at equilibrium | long runs and many seeds, a slowly converging integral | EAM, a pair potential, NEP, Stillinger–Weber or Tersoff; LAMMPS | crystals and liquids |
+| `hnemd` | every order, under a field small enough to stay linear | one run per direction, faster than Green–Kubo | EAM, a pair potential, NEP, Stillinger–Weber or Tersoff | crystals |
+| `nemd` | every order, across a finite length | a long box between baths; its conductivity grows with length | any | nanostructures and interfaces, length-dependent conductivity |
 
 The three dynamic methods treat the atoms as classical. Below the Debye temperature,
 where the occupations of the phonons are quantum, the relaxation-time conductivity holds

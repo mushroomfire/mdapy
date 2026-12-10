@@ -1,6 +1,6 @@
 # Green–Kubo conductivity
 
-<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md), with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · [LAMMPS](../simulation/in-lammps.md), with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
 
 `mdapy.properties.transport.green_kubo(system, potential, temperature, ...)` gives the
 thermal conductivity of a crystal or a liquid from the fluctuations of the heat flux in

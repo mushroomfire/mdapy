@@ -117,7 +117,8 @@ system = system.with_columns(result)  # per-atom values, as columns
 
 Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
 with a potential there, or in LAMMPS with a `LAMMPS` calculator. So do the properties
-that run dynamics. See
+that run dynamics, but for the heat flux of `green_kubo` and `hnemd`, which needs
+EAM, a pair potential, NEP, Stillinger–Weber or Tersoff. See
 [Molecular dynamics](../../simulation/running.md),
 [Defect energies](../../properties/defect-energies.md),
 [Melting point](../../properties/melting-point.md) and
@@ -165,7 +166,7 @@ primitive cell, `cell = primitive_cell(relaxed)`. See
 
 On a GPU, with pseudopotentials in `$MDAPY_PSEUDO_DIR`. See
 [A first calculation](../../dft/first.md),
-[Plane-wave DFT](../../dft/dft.md) and
+[The DFT calculator](../../dft/dft.md) and
 [Electronic structure](../../dft/electronic-structure.md).
 
 | I want | Write |

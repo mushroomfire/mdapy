@@ -83,8 +83,9 @@ built from source on AMD GPUs: see
 | [`Tersoff`](potentials/tersoff.md), [`StillingerWeber`](potentials/stillinger-weber.md) | every triplet of elements; the energy and the virial of each three-body term shared among its atoms as on the processor when the atoms' own are asked for |
 | [`MEAM`](potentials/meam.md) | every reference structure and option of the processor, screening within and beyond rc; the densities of each atom held in double precision |
 | [`NEP`](potentials/nep.md) | NEP4 with and without ZBL, harmonics up to l = 8 and the four- and five-body terms, at most 20 functions of each kind; the descriptors and the network in single precision in mixed precision. `descriptors` stays on the processor |
+| [`MIRAP`](potentials/mirap.md) | every model file of mirap, its model built for the elements and the composition of the system; the terms of each pair and the network in single precision in mixed precision |
 | [`D3`](potentials/d3.md) | its pairs found by itself, from cells of a third of its cutoff, with no neighbor list |
-| [`Overlay`](potentials/overlay.md) | the sum of the potentials above, all with `device="cuda"` and the same elements in the same order |
+| [`Overlay`](potentials/overlay.md) | the sum of the potentials above but MIRAP, all with `device="cuda"` and the same elements in the same order |
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # HNEMD conductivity
 
-<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · not in LAMMPS</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · not in LAMMPS</p>
 
 `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)` gives the
 thermal conductivity of a crystal by homogeneous nonequilibrium molecular dynamics
@@ -62,7 +62,7 @@ where it goes to zero.*
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms in a box periodic in every direction, of its size at the temperature, with an `element` column |
-| `potential` | `Calculator` | | | the interaction, whose virials of each atom give the heat flux: [EAM](../simulation/potentials/eam.md), a [pair potential](../simulation/potentials/pair-potentials.md), [NEP](../simulation/potentials/nep.md), [Stillinger–Weber](../simulation/potentials/stillinger-weber.md) or [Tersoff](../simulation/potentials/tersoff.md), on the processor or the [GPU](../simulation/gpu.md) |
+| `potential` | `Calculator` | | | the interaction, whose virials of each atom give the heat flux: [EAM](../simulation/potentials/eam.md), a [pair potential](../simulation/potentials/pair-potentials.md), [NEP](../simulation/potentials/nep.md), [MIRAP](../simulation/potentials/mirap.md) of at most one message layer, [Stillinger–Weber](../simulation/potentials/stillinger-weber.md) or [Tersoff](../simulation/potentials/tersoff.md), on the processor or the [GPU](../simulation/gpu.md) |
 | `temperature` | float64 | | K | the temperature of the thermostat |
 | `field` | (3,) float64 | | 1/Å | the driving field |
 | `timestep` | float64 | 0.001 | ps | the time step |

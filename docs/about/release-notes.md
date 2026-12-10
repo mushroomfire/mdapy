@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- `mdapy.calculators.MIRAP(path, device="cpu", precision=None)`: the models of
+  [mirap](https://github.com/mushroomfire/mirap), the Moment-Invariant Radial–Angular
+  Potential, from its model files, plain or compressed (`.xz`, `.gz`, `.bz2`), such as
+  its universal models of 89 elements: every property on the processor and on NVIDIA's
+  GPUs, in mixed or double precision, in molecular dynamics on one process. A system
+  takes the model of its own elements, with the composition experts mixed for its
+  composition, built again only when they change. Against mirap's own evaluator in
+  double precision, to rounding; the virials of the atoms give the heat flux with at
+  most one message layer. See [MIRAP](../simulation/potentials/mirap.md).
+
 ## 2.3.0a5
 
 The fifth preview of MDAPY 2.3: two analyses of chemical order in crystals, the order on

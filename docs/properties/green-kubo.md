@@ -1,6 +1,6 @@
 # Green–Kubo conductivity
 
-<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · [LAMMPS](../simulation/in-lammps.md), with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · [LAMMPS](../simulation/in-lammps.md), with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
 
 `mdapy.properties.transport.green_kubo(system, potential, temperature, ...)` gives the
 thermal conductivity of a crystal or a liquid from the fluctuations of the heat flux in
@@ -61,7 +61,7 @@ time.*
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms in a box periodic in every direction, of its size at the temperature, with an `element` column |
-| `potential` | `Calculator` | | | the interaction: in MDAPY, [EAM](../simulation/potentials/eam.md), a [pair potential](../simulation/potentials/pair-potentials.md), [NEP](../simulation/potentials/nep.md), [Stillinger–Weber](../simulation/potentials/stillinger-weber.md) or [Tersoff](../simulation/potentials/tersoff.md); in LAMMPS, a many-body one must give LAMMPS the centroid stress of each atom |
+| `potential` | `Calculator` | | | the interaction: in MDAPY, [EAM](../simulation/potentials/eam.md), a [pair potential](../simulation/potentials/pair-potentials.md), [NEP](../simulation/potentials/nep.md), [MIRAP](../simulation/potentials/mirap.md) of at most one message layer, [Stillinger–Weber](../simulation/potentials/stillinger-weber.md) or [Tersoff](../simulation/potentials/tersoff.md); in LAMMPS, a many-body one must give LAMMPS the centroid stress of each atom |
 | `temperature` | float64 | | K | the temperature |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `equilibration` | int32 | 10000 | | steps at constant temperature first |

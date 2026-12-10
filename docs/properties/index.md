@@ -5,7 +5,7 @@ defects, elastic constants, phonons, thermal conductivity, free energies, meltin
 and phase diagrams. A property is a function of a structure and a calculator. Any
 calculator will do: a potential of MDAPY, a machine-learned model, the
 [DFT](../dft/index.md) or LAMMPS; but the heat flux of `green_kubo` and `hnemd` needs a
-potential that gives the stress of each atom, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff (or LAMMPS for
+potential that gives the stress of each atom, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff (or LAMMPS for
 `green_kubo`). The calls live in `mdapy.properties.defects`,
 `.elastic`, `.phonons`, `.transport` and `.thermodynamics`, named by what they give.
 
@@ -71,8 +71,8 @@ anharmonic softening that molecular dynamics holds.
 | Call | Holds | Costs | Calculators | Use it for |
 |---|---|---|---|---|
 | `thermal_conductivity` | three-phonon scattering of harmonic phonons, the relaxation-time approximation | force constants of two orders, no dynamics | any, through its force constants | crystals at low and moderate temperature, by mode; quantum occupations |
-| `green_kubo` | every order of anharmonicity, at equilibrium | long runs and many seeds, a slowly converging integral | EAM, a pair potential, NEP, Stillinger–Weber or Tersoff; LAMMPS | crystals and liquids |
-| `hnemd` | every order, under a field small enough to stay linear | one run per direction, faster than Green–Kubo | EAM, a pair potential, NEP, Stillinger–Weber or Tersoff | crystals |
+| `green_kubo` | every order of anharmonicity, at equilibrium | long runs and many seeds, a slowly converging integral | EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff; LAMMPS | crystals and liquids |
+| `hnemd` | every order, under a field small enough to stay linear | one run per direction, faster than Green–Kubo | EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff | crystals |
 | `nemd` | every order, across a finite length | a long box between baths; its conductivity grows with length | any | nanostructures and interfaces, length-dependent conductivity |
 
 The three dynamic methods treat the atoms as classical. Below the Debye temperature,

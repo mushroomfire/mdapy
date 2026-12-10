@@ -1,7 +1,7 @@
 # Molecular dynamics on the GPU
 
 MDAPY and LAMMPS run the same molecular dynamics at constant energy on one NVIDIA GPU,
-for each potential that MDAPY has on the [GPU](../user-guide/simulation/gpu.md) and the
+for each potential that MDAPY has on the [GPU](../simulation/gpu.md) and the
 KOKKOS package of LAMMPS has too: EAM, Lennard-Jones, Morse, ADP, Stillinger–Weber,
 Tersoff and MEAM, from 16 000 to 2 million atoms, in mixed and in double precision.
 
@@ -133,7 +133,7 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 
 ## On several GPUs of a node
 
-MDAPY's own dynamics [on many processes](../user-guide/simulation/processes.md#with-a-gpu-each),
+MDAPY's own dynamics [on many processes](../simulation/processes.md#with-a-gpu-each),
 one process of MPI on each GPU, against LAMMPS with KOKKOS and MPI, on 1, 2 and 4 GPUs
 of one node, in mixed precision, for the largest systems of the cases above.
 

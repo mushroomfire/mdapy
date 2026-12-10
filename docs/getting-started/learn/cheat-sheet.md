@@ -116,10 +116,10 @@ system = system.with_columns(result)  # per-atom values, as columns
 Molecular dynamics runs with any calculator, in MDAPY itself, or in LAMMPS with a
 `LAMMPS` calculator; the methods written with `lammps` below still need a `LAMMPS`
 calculator. See
-[Molecular dynamics](../../user-guide/simulation/running.md),
-[Defect energies](../../user-guide/properties/defect-energies.md),
-[Melting point](../../user-guide/properties/melting-point.md) and
-[Free energy](../../user-guide/properties/free-energy.md).
+[Molecular dynamics](../../simulation/running.md),
+[Defect energies](../../properties/defect-energies.md),
+[Melting point](../../properties/melting-point.md) and
+[Free energy](../../properties/free-energy.md).
 
 | I want | Write |
 |---|---|
@@ -136,12 +136,12 @@ calculator. See
 
 Of a relaxed crystal, `relaxed = minimize(crystal, potential, cell="full").system`, and its
 primitive cell, `cell = primitive_cell(relaxed)`. See
-[Elastic constants](../../user-guide/properties/elastic-constants.md),
-[Electronic structure](../../user-guide/properties/electronic-structure.md),
-[Phonons](../../user-guide/properties/phonons.md),
-[Force constants](../../user-guide/properties/force-constants.md),
-[Quasi-harmonic approximation](../../user-guide/properties/quasi-harmonic.md) and
-[Thermal conductivity](../../user-guide/properties/thermal-conductivity.md).
+[Elastic constants](../../properties/elastic-constants.md),
+[Electronic structure](../../dft/electronic-structure.md),
+[Phonons](../../properties/phonons.md),
+[Force constants](../../properties/force-constants.md),
+[Quasi-harmonic approximation](../../properties/quasi-harmonic.md) and
+[Thermal conductivity](../../properties/thermal-conductivity.md).
 
 | I want | Write |
 |---|---|
@@ -164,9 +164,9 @@ primitive cell, `cell = primitive_cell(relaxed)`. See
 
 ## Fit data
 
-See [Interpolation](../../user-guide/fitting/interpolation.md),
-[Curve fitting](../../user-guide/fitting/curve-fitting.md) and
-[Equations of state](../../user-guide/fitting/equation-of-state.md).
+See [Interpolation](../../analysis/fitting/interpolation.md),
+[Curve fitting](../../analysis/fitting/curve-fitting.md) and
+[Equations of state](../../analysis/fitting/equation-of-state.md).
 
 | I want | Write |
 |---|---|
@@ -180,10 +180,10 @@ See [Interpolation](../../user-guide/fitting/interpolation.md),
 
 ## Train a potential
 
-See [Perturbed structures](../../user-guide/mlip/perturbation.md),
-[Checking frames](../../user-guide/mlip/checks.md),
-[Errors of a model](../../user-guide/mlip/errors.md) and
-[Choosing frames](../../user-guide/mlip/selection.md).
+See [Perturbed structures](../../mlip/perturbation.md),
+[Checking frames](../../mlip/checks.md),
+[Errors of a model](../../mlip/errors.md) and
+[Choosing frames](../../mlip/selection.md).
 
 | I want | Write |
 |---|---|

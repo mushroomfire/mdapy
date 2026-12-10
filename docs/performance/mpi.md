@@ -5,8 +5,8 @@ processes of one thread each with MPI, with six potentials of the
 [GPU benchmarks](gpu.md): copper with the EAM of Zhou et al. and with a Morse potential
 at 600 K, nickel with ADP at 600 K, argon with Lennard-Jones at 60 K, and silicon with
 Stillinger–Weber and Tersoff at 1000 K, each at about 250 000 and 2 million atoms:
-MDAPY's own dynamics [on many processes](../user-guide/simulation/processes.md), and
-LAMMPS through MDAPY's [LAMMPS calculator](../user-guide/potentials/lammps.md). Both read
+MDAPY's own dynamics [on many processes](../simulation/processes.md), and
+LAMMPS through MDAPY's [LAMMPS calculator](../simulation/potentials/lammps.md). Both read
 the same files: the `eam/alloy` file written by `EAM.zhou(["Cu"]).write(path)`, and the
 `Ni.adp`, `Si.sw` and `Si.tersoff` of LAMMPS. Each run takes 50 steps after 20, of 2 fs
 for copper and nickel, 5 fs for argon and 1 fs for silicon, and the time of a step is the

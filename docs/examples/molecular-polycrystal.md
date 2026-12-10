@@ -1,7 +1,7 @@
 # A molecular polycrystal
 
 A crystal of molecules must not be cut at its grain boundaries. With a `molecule` column in
-its unit, [`build_polycrystal`](../user-guide/build/polycrystals.md) keeps each molecule whole:
+its unit, [`build_polycrystal`](../structures/build/polycrystals.md) keeps each molecule whole:
 a molecule belongs to the grain that holds its center, and of molecules too close to each
 other whole ones are removed. This page builds a polycrystal of ice and checks it.
 
@@ -39,7 +39,7 @@ unit = (
 )
 ```
 
-A file without molecules gets them from [`ChemicalSpecies`](../user-guide/analysis/species.md):
+A file without molecules gets them from [`ChemicalSpecies`](../analysis/species.md):
 `unit.with_columns(ChemicalSpecies().compute(unit))`.
 
 ## The polycrystal
@@ -56,7 +56,7 @@ ice["molecule"].max(), len(ice)  # 29805 molecules, 89415 atoms
 
 ## Are the molecules whole?
 
-[`ChemicalSpecies`](../user-guide/analysis/species.md) finds the molecules from the distances
+[`ChemicalSpecies`](../analysis/species.md) finds the molecules from the distances
 alone, without the `molecule` column:
 
 ```python
@@ -70,7 +70,7 @@ those that the box wraps, so `mdapy.io.write("ice.data", ice)` makes a data file
 
 ## Which ice?
 
-[CHILL+](../user-guide/analysis/chill-plus.md) looks at the oxygen atoms alone: cubic ice inside
+[CHILL+](../analysis/chill-plus.md) looks at the oxygen atoms alone: cubic ice inside
 the grains, and other structures at the boundaries.
 
 ```python

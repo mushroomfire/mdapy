@@ -36,8 +36,8 @@ works, and these parts raise an error that names the package to install.
 
 | Package | For |
 |---|---|
-| matplotlib | the plots of [`mdapy.visualization.plot`](../user-guide/visualization/plots.md) |
-| spglib | the [space group](../user-guide/analysis/space-group.md); phonons and elastic constants from fewer computations; the k-points of the [DFT](../user-guide/potentials/dft.md) reduced by symmetry |
+| matplotlib | the plots of [`mdapy.visualization.plot`](../analysis/visualization/plots.md) |
+| spglib | the [space group](../analysis/space-group.md); phonons and elastic constants from fewer computations; the k-points of the [DFT](../dft/dft.md) reduced by symmetry |
 | seekpath | `band_structure("auto")`, the standard path of any crystal; it installs spglib too |
 
 The extras `plot` and `symmetry` of earlier versions still work.
@@ -46,7 +46,7 @@ The extras `plot` and `symmetry` of earlier versions still work.
 
 ### Pictures on the GPU
 
-[Pictures](../user-guide/visualization/rendering.md#on-the-gpu) are traced on the GPU
+[Pictures](../analysis/visualization/rendering.md#on-the-gpu) are traced on the GPU
 with Metal on macOS and Direct3D 12 on Windows, in every build, and with Vulkan
 on Linux when the build finds Vulkan's headers: install them before MDAPY, as
 `libvulkan-dev` on Debian and Ubuntu or `vulkan-headers` on Fedora and RHEL. MDAPY opens the
@@ -56,7 +56,7 @@ without a GPU, pictures are traced on the processor.
 
 ### Potentials, dynamics and DFT on an NVIDIA GPU
 
-[Potentials and molecular dynamics on the GPU](../user-guide/simulation/gpu.md)
+[Potentials and molecular dynamics on the GPU](../simulation/gpu.md)
 need the GPU part of MDAPY, the package `mdapy-cuda12` on Windows x86-64 and Linux x86-64 and ARM, for
 NVIDIA GPUs from the V100 on with a driver supporting CUDA 12:
 
@@ -64,7 +64,7 @@ NVIDIA GPUs from the V100 on with a driver supporting CUDA 12:
 pip install "mdapy[cuda12]"
 ```
 
-The package also holds MDAPY's [plane-wave DFT](../user-guide/potentials/dft.md), which
+The package also holds MDAPY's [plane-wave DFT](../dft/dft.md), which
 runs on MDAPY's own kernels and needs nothing more; NVIDIA's cuBLAS, cuFFT and cuSOLVER
 only for `DFT(kernels="vendor")`, see
 [NVIDIA's libraries for the DFT](#nvidias-libraries-for-the-dft).
@@ -79,14 +79,14 @@ pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 The build compiles for the GPU of the machine, or for those of
 `-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"`, and links the CUDA runtime
 into MDAPY, so that running it needs only the driver of the GPU. See
-[Installing the GPU part](../user-guide/simulation/gpu.md#installing-the-gpu-part).
+[Installing the GPU part](../simulation/gpu.md#installing-the-gpu-part).
 
 For an AMD GPU, MDAPY is built with ROCm 6 instead,
-`-Ccmake.define.MDAPY_HIP=ON`: see [AMD GPUs](../user-guide/simulation/gpu.md#amd-gpus).
+`-Ccmake.define.MDAPY_HIP=ON`: see [AMD GPUs](../simulation/gpu.md#amd-gpus).
 
 ### NVIDIA's libraries for the DFT
 
-The [plane-wave DFT](../user-guide/potentials/dft.md) in the GPU part, the package
+The [plane-wave DFT](../dft/dft.md) in the GPU part, the package
 `mdapy-cuda12`, computes with MDAPY's own kernels. With `DFT(kernels="vendor")` it takes
 NVIDIA's cuBLAS, cuFFT and cuSOLVER instead, libraries of CUDA 12 that the package does not
 hold, to compare the two, or for the FFT of a grid given whose sizes are not products of
@@ -122,11 +122,11 @@ Exchanging data with other programs needs them, and whoever exchanges has them:
 
 | Package | Install | For |
 |---|---|---|
-| ASE | `pip install "mdapy[ase]"` | [`to_ase`, `from_ase`](../user-guide/interop/ase.md), and [calculators](../user-guide/interop/ase-calculators.md) between ASE and MDAPY |
-| freud | `pip install "mdapy[freud]"` | [`to_freud`, `from_freud`](../user-guide/interop/freud.md) |
-| pymatgen | `pip install "mdapy[pymatgen]"` | [`to_pymatgen`, `from_pymatgen`](../user-guide/interop/pymatgen.md) |
-| OVITO | `pip install ovito` | [`to_ovito`, `from_ovito`](../user-guide/interop/ovito.md) |
-| LAMMPS | its Python module, built with LAMMPS | the [LAMMPS calculator](../user-guide/potentials/lammps.md), [molecular dynamics](../user-guide/simulation/running.md) and [elastic constants from molecular dynamics](../user-guide/properties/md-elastic.md) |
+| ASE | `pip install "mdapy[ase]"` | [`to_ase`, `from_ase`](../structures/interop/ase.md), and [calculators](../structures/interop/ase-calculators.md) between ASE and MDAPY |
+| freud | `pip install "mdapy[freud]"` | [`to_freud`, `from_freud`](../structures/interop/freud.md) |
+| pymatgen | `pip install "mdapy[pymatgen]"` | [`to_pymatgen`, `from_pymatgen`](../structures/interop/pymatgen.md) |
+| OVITO | `pip install ovito` | [`to_ovito`, `from_ovito`](../structures/interop/ovito.md) |
+| LAMMPS | its Python module, built with LAMMPS | the [LAMMPS calculator](../simulation/potentials/lammps.md), [molecular dynamics](../simulation/running.md) and [elastic constants from molecular dynamics](../properties/md-elastic.md) |
 
 Extras combine, as `pip install "mdapy[full,ase]"`. OVITO's package from PyPI warns in a
 conda environment, where conda's own is preferred, so it is not an extra; nor is LAMMPS,
@@ -137,7 +137,7 @@ needs.
 
 | Tool | For | Without it |
 |---|---|---|
-| [FFmpeg](https://ffmpeg.org), the program | [movies](../user-guide/visualization/movies.md) made from pictures | pictures alone |
+| [FFmpeg](https://ffmpeg.org), the program | [movies](../analysis/visualization/movies.md) made from pictures | pictures alone |
 | [mpi4py](https://mpi4py.readthedocs.io), with the MPI of the machine | molecular dynamics on many processes, the DFT on several GPUs | everything in one process |
 
 mpi4py is not an extra: on a cluster it has to be built with the cluster's own MPI, which

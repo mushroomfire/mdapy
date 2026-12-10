@@ -148,6 +148,6 @@ print(len(back))
     ```
 
 Next: [asking the atoms questions](analyses.md). The reference pages for this
-lesson are [Systems](../../basics/system.md), [Changing a system](../../basics/changing.md),
-[Selecting and ordering atoms](../../basics/selecting.md) and
-[Rendering](../../user-guide/visualization/rendering.md).
+lesson are [Systems](../../structures/system.md), [Changing a system](../../structures/changing.md),
+[Selecting and ordering atoms](../../structures/selecting.md) and
+[Rendering](../../analysis/visualization/rendering.md).

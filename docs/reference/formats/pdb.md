@@ -68,7 +68,7 @@ and is not periodic. Other records, and the alternate locations, chains,
 occupancies and temperature factors of atoms, are left out.
 
 The bonds are those of `CONECT` only; OVITO also bonds atoms close enough,
-as [`covalent_bonds`](../../user-guide/visualization/rendering.md#molecules) does.
+as [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) does.
 
 ## Errors
 
@@ -80,6 +80,6 @@ atom the model lacks.
 
 ## See also
 
-- [Reading and writing files](../../basics/io.md)
+- [Reading and writing files](../../structures/io.md)
 - The [PDB format](https://www.wwpdb.org/documentation/file-format) of the
   wwPDB.

@@ -9,7 +9,7 @@ atoms in atomic mass units, with A ≈ 0.054 Å
 ([Anderson et al. 1970](../reference/references.md#anderson1970)): 0.02 Å from ⁶LiH to
 ⁷LiT. Classical molecular
 dynamics, whose atoms are points, cannot see it: the masses of the atoms do not enter
-the equilibrium of a classical crystal. [Path integrals](../user-guide/simulation/pimd.md)
+the equilibrium of a classical crystal. [Path integrals](../simulation/pimd.md)
 can.
 
 This page repeats the study of [Ying et al. (2025)](../reference/references.md#ying2025)
@@ -135,9 +135,9 @@ larger the crystal, on a straight line in μ^−1/2.*
 
 ## See also
 
-- [Path integrals](../user-guide/simulation/pimd.md), their thermostats, barostat and
+- [Path integrals](../simulation/pimd.md), their thermostats, barostat and
   estimators.
-- [Molecular dynamics on the GPU](../user-guide/simulation/gpu.md).
+- [Molecular dynamics on the GPU](../simulation/gpu.md).
 
 !!! quote "Please cite"
     The study and its training set: [Ying et al. (2025)](../reference/references.md#ying2025);

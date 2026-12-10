@@ -1,6 +1,6 @@
 # A copper cluster melting
 
-[`MolecularDynamics`](../user-guide/simulation/running.md) runs molecular dynamics in
+[`MolecularDynamics`](../simulation/running.md) runs molecular dynamics in
 MDAPY itself with any calculator but a LAMMPS one, with no LAMMPS installed. This page
 heats a cluster of 627 copper atoms in vacuum until it melts, with the EAM potential of
 Zhou et al. that MDAPY computes, writes the atoms to a file as the run goes, and follows
@@ -32,7 +32,7 @@ cluster = minimize(cluster, potential).system  # 627 atoms
 
 10 ps at 300 K, then from 300 to 1500 K in 120 ps, by Langevin dynamics, which holds
 every atom at the temperature of the thermostat. `iterate` gives the atoms every 2 ps as
-the run reaches them, and [`mdapy.io.write`](../basics/io.md) writes each to the file and
+the run reaches them, and [`mdapy.io.write`](../structures/io.md) writes each to the file and
 lets it go, so that no frame stays in memory:
 
 ```python
@@ -56,12 +56,12 @@ The 65000 steps take about 25 s on four threads of an Apple M5. Each frame holds
 positions, the velocities and the images of the atoms, the box, and the step and the
 time of the frame. A loop over `md.iterate(...)` would instead give each frame to an
 analysis as it comes, without a file; [Frames in
-files](../user-guide/simulation/records.md#frames-in-files) says more.
+files](../simulation/records.md#frames-in-files) says more.
 
 ## The energy and the crystal
 
 The potential energy from `thermo`, and the atoms that the
-[common neighbor analysis](../user-guide/analysis/cna.md) finds in fcc in each frame of
+[common neighbor analysis](../analysis/cna.md) finds in fcc in each frame of
 the file, read back one at a time, against the temperature of the thermostat:
 
 ```python

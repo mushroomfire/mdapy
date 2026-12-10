@@ -139,6 +139,6 @@ with plot.style():
 
 Next: [energies and relaxation](energy.md). [Figures with MDAPY](../../examples/plotting.md)
 shows how to change the size of the text, the lines and the colors. See also
-[Plots](../../user-guide/visualization/plots.md),
-[Radial distribution function](../../user-guide/analysis/rdf.md) and
-[Histograms](../../user-guide/analysis/histogram.md).
+[Plots](../../analysis/visualization/plots.md),
+[Radial distribution function](../../analysis/rdf.md) and
+[Histograms](../../analysis/histogram.md).

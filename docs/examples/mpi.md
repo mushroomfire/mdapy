@@ -3,15 +3,15 @@
 LAMMPS runs a large system on many processes with MPI: each owns a part of the
 box and its atoms. A script that drives LAMMPS through MDAPY runs this way too.
 `mpirun` starts the same script in every process, and every LAMMPS call made
-through MDAPY, the [LAMMPS calculator](../user-guide/potentials/lammps.md) and
-[`MolecularDynamics`](../user-guide/simulation/running.md), runs on all of
+through MDAPY, the [LAMMPS calculator](../simulation/potentials/lammps.md) and
+[`MolecularDynamics`](../simulation/running.md), runs on all of
 them together: LAMMPS splits the atoms among the processes, and the results
 come back whole to each. One script then builds a structure and runs it, and
 LAMMPS writes the frames as it goes; a second script analyses them afterwards,
 with every core.
 
 MDAPY's own dynamics runs on many processes too, with MDAPY's potentials: see
-[On many processes](../user-guide/simulation/processes.md). This page heats a copper
+[On many processes](../simulation/processes.md). This page heats a copper
 crystal with a void on many processes in LAMMPS, and finds how much of it stays fcc.
 
 ## What it needs
@@ -165,7 +165,7 @@ the vibrations make the rest, scattered through the crystal, "other".*
 
 The atoms of a dump come in the order LAMMPS holds them, each with its `id`,
 which counting structures does not need;
-[Frames in files](../user-guide/simulation/records.md#frames-in-files) says
+[Frames in files](../simulation/records.md#frames-in-files) says
 how they match the atoms of the system.
 
 ## How long it takes

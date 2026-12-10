@@ -3,7 +3,7 @@
 A machine-learned potential is as good as its labels. This page makes the whole chain
 in MDAPY: structures of aluminium generated as in
 [Generated training sets for aluminium](aluminium-training.md), labelled by MDAPY's
-[plane-wave DFT](../user-guide/potentials/dft.md) on the GPU, a NEP model trained on them
+[plane-wave DFT](../dft/dft.md) on the GPU, a NEP model trained on them
 with [torchnep](https://github.com/mushroomfire/torchnep)
 ([Wu et al. 2026](../reference/references.md#wu2026torchnep)), and the model's properties
 against those of the DFT itself: the equation of state, the elastic constants, the
@@ -184,8 +184,8 @@ the tenth held out (red) against the DFT.*
 ## Properties
 
 The same functions of `mdapy.properties`, the
-[defect energies](../user-guide/properties/defect-energies.md) and the
-[phonons](../user-guide/properties/phonons.md), take the DFT and the model alike:
+[defect energies](../properties/defect-energies.md) and the
+[phonons](../properties/phonons.md), take the DFT and the model alike:
 
 <!-- skip-test -->
 ```python
@@ -278,7 +278,7 @@ fig.savefig("properties.png", dpi=300)
 The generalized stacking fault, (111) planes slipped along [11̄2] in a slab of 12 layers,
 each point relaxed normal to the planes; the cold crystal compressed to 70 % of its
 volume; and the Hugoniot, the states a shock reaches from the crystal at 300 K, by
-molecular dynamics of 2048 atoms with the [Hugoniostat](../user-guide/simulation/hugoniostat.md)
+molecular dynamics of 2048 atoms with the [Hugoniostat](../simulation/hugoniostat.md)
 ([Ravelo et al. 2004](../reference/references.md#ravelo2004)), its barostat alike along
 every axis, 20 ps at each pressure and the last 10 averaged:
 
@@ -421,8 +421,8 @@ points 27 minutes on the RTX A2000.
 
 ## See also
 
-- [Plane-wave DFT](../user-guide/potentials/dft.md), its
-  [verification](../user-guide/potentials/dft-verification.md) and its
+- [Plane-wave DFT](../dft/dft.md), its
+  [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
 - [Generated training sets for aluminium](aluminium-training.md), the same structures
   labelled by MatterSim.

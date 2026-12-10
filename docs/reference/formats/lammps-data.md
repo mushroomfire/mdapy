@@ -138,7 +138,7 @@ When writing, `triclinic` selects the form:
 |---|---|
 | `"auto"` | Bounds and tilt factors when **a** lies along x and **b** in the xy plane; otherwise the general form. Positions are never rotated. |
 | `"general"` | Always the general form, `avec bvec cvec abc origin`. |
-| `"restricted"` | Always bounds and tilt factors; the box, positions and velocities are rotated as by [`Box.to_lammps`](../../basics/box.md). |
+| `"restricted"` | Always bounds and tilt factors; the box, positions and velocities are rotated as by [`Box.to_lammps`](../../structures/box.md). |
 
 LAMMPS needs right-handed edge vectors, so for a left-handed box **b** and
 **c**, and the second and third image flags, are swapped; the lattice and
@@ -146,7 +146,7 @@ the positions are unchanged.
 
 ## Topology, labels and coefficients
 
-Bonds, Angles, Dihedrals and Impropers become the [topology](../../basics/topology.md),
+Bonds, Angles, Dihedrals and Impropers become the [topology](../../structures/topology.md),
 with atom IDs turned into rows; type labels of the Bond, Angle, Dihedral and
 Improper Type Labels sections become `type_label` columns of its tables.
 Bond IDs are not kept: written terms are numbered from 1.

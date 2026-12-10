@@ -4,7 +4,7 @@
 talks: a style, figures of the width of a journal's column, plots of common results,
 and saving to PDF, SVG and PNG. This page draws its figures with `plot` and the
 axes it returns, and changes their look, from the size of the text to the colors
-of the lines, without importing matplotlib. See [Plots](../user-guide/visualization/plots.md)
+of the lines, without importing matplotlib. See [Plots](../analysis/visualization/plots.md)
 for every function.
 
 ## The data

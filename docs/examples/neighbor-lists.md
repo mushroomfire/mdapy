@@ -2,7 +2,7 @@
 
 Every analysis finds the neighbors it needs by itself. When several
 analyses of one system need the same neighbors, a [neighbor
-list](../basics/neighbor.md) built once and given to each with `neighbors=` saves
+list](../structures/neighbor.md) built once and given to each with `neighbors=` saves
 the searches. This page shows when that pays, and when it does not.
 
 The system is a crystal of 108 000 copper atoms, displaced at random as at
@@ -130,7 +130,7 @@ instead of 0.34 s. Polyhedral template matching spends most of its time
 matching templates, which a list does not shorten.
 
 A list within a cutoff is also the way to your own sums over pairs, with
-NumPy, as in [Neighbor lists](../basics/neighbor.md#methods).
+NumPy, as in [Neighbor lists](../structures/neighbor.md#methods).
 
 ## One list, the same atoms
 
@@ -156,6 +156,6 @@ except InvalidParameter as error:
     print(error)  # the neighbor list was built for other positions or another box
 ```
 
-[Energy minimization](../user-guide/simulation/minimize.md) keeps its own list
+[Energy minimization](../simulation/minimize.md) keeps its own list
 between steps, with a margin beyond the cutoff of the calculator, and
 searches again only when an atom has moved far enough to need it.

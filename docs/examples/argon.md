@@ -10,11 +10,11 @@ constants: the harmonic force constants and the phonons, the files of phonopy, t
 thermal displacements and the Grüneisen parameters, springs along the bonds, the third
 order force constants and the thermal conductivity of the phonons, and the conductivity
 of molecular dynamics by the Green–Kubo relation. See
-[Force constants](../user-guide/properties/force-constants.md),
-[Phonons](../user-guide/properties/phonons.md),
-[Bond stiffness](../user-guide/properties/bond-stiffness.md),
-[Thermal conductivity](../user-guide/properties/thermal-conductivity.md) and
-[Green–Kubo conductivity](../user-guide/properties/green-kubo.md) for the functions
+[Force constants](../properties/force-constants.md),
+[Phonons](../properties/phonons.md),
+[Bond stiffness](../properties/bond-stiffness.md),
+[Thermal conductivity](../properties/thermal-conductivity.md) and
+[Green–Kubo conductivity](../properties/green-kubo.md) for the functions
 themselves.
 
 ## The crystal

@@ -41,7 +41,7 @@ System: 4000 atoms (Cu4000)
 ```
 
 If a dump names no elements, its atoms have types. Name them with
-`with_columns`, or read a [data file for the topology](../../basics/trajectory.md#a-topology-for-the-frames).
+`with_columns`, or read a [data file for the topology](../../structures/trajectory.md#a-topology-for-the-frames).
 
 ## All the frames
 
@@ -132,7 +132,7 @@ Three things help with millions of atoms:
 - Analyses that need the same neighbors can share one list, which saves most of
   the search: [Sharing neighbor lists](../../examples/neighbor-lists.md).
 - `render(..., device="gpu")` draws on the graphics card, usually ten times
-  faster: [Rendering](../../user-guide/visualization/rendering.md).
+  faster: [Rendering](../../analysis/visualization/rendering.md).
 
 ## Where next
 

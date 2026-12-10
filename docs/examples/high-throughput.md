@@ -125,7 +125,7 @@ in it matter more than they seem to:
   run with `BrokenProcessPool`, and would do so again until it is taken out.
 - **The jobs are small.** A job holds four numbers and strings, not a system,
   so little has to travel between processes. Systems can be
-  [pickled](../basics/changing.md#other-processes) when a job has to carry one.
+  [pickled](../structures/changing.md#other-processes) when a job has to carry one.
 
 ## One thread in each process
 
@@ -145,7 +145,7 @@ The energies are the same in every row and on both machines, down to the
 5 decimals compared. Without a limit the ten processes gain little or nothing
 over a single thread, and are six to seven times slower than they could be. The
 threads of MDAPY do the harm: after each piece of work they keep checking for more for a moment,
-[as they should in one process](../basics/parallelism.md#working-with-pytorch-and-lammps),
+[as they should in one process](../structures/parallelism.md#working-with-pytorch-and-lammps),
 and in many processes they check while others wait for the core. Those of polars
 cost no time here, as they sleep in such small jobs, but they are still threads:
 limit them too, because a cluster may count them.
@@ -171,7 +171,7 @@ MDAPY warns in every forked process. `spawn` starts
 each process afresh, on every system, and costs an import of a fraction of a
 second. Each process then imports the script itself, so everything that runs the
 jobs goes under `if __name__ == "__main__":`, and what every process needs, like
-the model, stays at the top. See [Parallelism](../basics/parallelism.md#many-processes).
+the model, stays at the top. See [Parallelism](../structures/parallelism.md#many-processes).
 
 ## When many processes pay
 

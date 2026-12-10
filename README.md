@@ -24,35 +24,67 @@
   <a href="https://mushroomfire.github.io/mdapy/">Documentation</a> ·
   <a href="https://mushroomfire.github.io/mdapy/getting-started/quick-tour/">Quick tour</a> ·
   <a href="https://mushroomfire.github.io/mdapy/getting-started/learn/table/">Lessons</a> ·
-  <a href="#-gallery">Gallery</a> ·
+  <a href="https://mushroomfire.github.io/mdapy/examples/">Examples</a> ·
   <a href="#-install">Install</a> ·
   <a href="#-citing-mdapy">Cite</a>
 </p>
 
-MDAPY builds atomistic structures, computes their energies and forces with classical
-potentials, machine-learned potentials or its own plane-wave DFT, runs molecular dynamics
-on processors and GPUs, computes the properties of materials, and analyzes and draws the
-results, in one Python package whose only requirements are NumPy and polars. One `System`
-goes through all of it, and every source of energies and forces is a calculator that every
-simulation and property takes.
+MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
+structures, computes their energies and forces with **classical potentials,
+machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
+processors and on NVIDIA and AMD GPUs**, computes the **properties of materials**, and
+**analyzes and draws** the results. **NumPy and polars are its only requirements.**
+
+<table>
+<tr>
+<td align="center" width="25%"><a href="https://mushroomfire.github.io/mdapy/examples/shock/"><img alt="Shock and spall" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/shock.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/shock/"><b>Shock and spall</b></a></td>
+<td align="center" width="25%"><a href="https://mushroomfire.github.io/mdapy/dft/unfolding/"><img alt="Bands from the DFT" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/unfolded.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/dft/unfolding/"><b>Bands from the DFT</b></a></td>
+<td align="center" width="25%"><a href="https://mushroomfire.github.io/mdapy/examples/crconi/"><img alt="NEP against DFT" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/crconi.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/crconi/"><b>NEP against DFT</b></a></td>
+<td align="center" width="25%"><a href="https://mushroomfire.github.io/mdapy/analysis/dislocations/"><img alt="Dislocations" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/dislocations.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/dislocations/"><b>Dislocations</b></a></td>
+</tr>
+</table>
 
 > **MDAPY 2.0 is a complete rewrite and is not compatible with MDAPY 1.x.**
 > [From MDAPY 1.x](https://mushroomfire.github.io/mdapy/getting-started/from-1x/) gives the
 > 2.0 way of each common call; the code of 1.x stays on the branch
 > [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x).
 
-## 🧰 What it does
+## 💡 Why MDAPY
 
-| Part | What is in it |
-|---|---|
-| [**Structures**](https://mushroomfire.github.io/mdapy/structures/) | Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with [ASE](https://wiki.fysik.dtu.dk/ase/), [OVITO](https://www.ovito.org), [pymatgen](https://pymatgen.org) and [freud](https://freud.readthedocs.io) |
-| [**Simulation**](https://mushroomfire.github.io/mdapy/simulation/) | Potentials (EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, NEP, DFT-D3; [LAMMPS](https://www.lammps.org), [VASP](https://www.vasp.at) and ASE calculators); energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths |
-| [**DFT**](https://mushroomfire.github.io/mdapy/dft/) | Plane-wave density functional theory on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons |
-| [**Properties**](https://mushroomfire.github.io/mdapy/properties/) | Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator |
-| [**Analysis**](https://mushroomfire.github.io/mdapy/analysis/) | Close to 50 analyses of structure, local order, scattering, defects and dynamics; ray-traced pictures on the processor or the GPU, movies and plots |
-| [**MLIP**](https://mushroomfire.github.io/mdapy/mlip/) | Training sets of machine-learned potentials: structures made, labelled, checked and chosen, and the errors and uncertainty of a model |
+- **All in one.** From the first structure through the simulation and the analysis to the
+  last picture, with one `System` and one calculator interface.
+- **Light.** NumPy and polars are its only requirements; it carries no third-party code.
+- **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
+  results and mature software, and run on Linux, macOS and Windows.
+- **Fast.** The heavy parts run in C++ on a parallel engine of its own, and molecular
+  dynamics and the DFT run whole on the GPU
+  ([benchmarks](https://mushroomfire.github.io/mdapy/performance/)).
+- **Interoperable.** Systems go to and from [ASE](https://wiki.fysik.dtu.dk/ase/),
+  [OVITO](https://www.ovito.org), [pymatgen](https://pymatgen.org) and
+  [freud](https://freud.readthedocs.io); any ASE calculator or
+  [LAMMPS](https://www.lammps.org) interaction is a calculator.
+- **Predictable and stable.** Names say what the code does, a `System` never changes in
+  place, one unit system runs through everything, and nothing is taken away before 3.0
+  ([Compatibility](https://mushroomfire.github.io/mdapy/about/compatibility/)).
 
-## ⚛️ Molecular dynamics
+## 🧭 How it fits together
+
+A simulation takes a `System` and a calculator of its energies and forces, a potential or
+the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
+the DFT labels training sets, and a potential trained on them comes back as a calculator.
+
+<table>
+<tr><th>Step</th><th>Part</th><th align="left">What is in it</th></tr>
+<tr><td><b>Build</b></td><td>💎&nbsp;<a href="https://mushroomfire.github.io/mdapy/structures/"><b>Structures</b></a></td><td>Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud</td></tr>
+<tr><td rowspan="3"><b>Energies and forces</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/"><b>Potentials</b></a></td><td>EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, NEP, DFT-D3; LAMMPS, <a href="https://www.vasp.at">VASP</a> and ASE calculators</td></tr>
+<tr><td>⚛️&nbsp;<a href="https://mushroomfire.github.io/mdapy/dft/"><b>DFT</b></a></td><td>Plane waves on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons</td></tr>
+<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>Training sets of machine-learned potentials: structures made, labelled by the DFT, checked and chosen; the errors and the uncertainty of a model</td></tr>
+<tr><td><b>Simulate</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/"><b>Simulation</b></a></td><td>Energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths</td></tr>
+<tr><td rowspan="2"><b>Results</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/properties/"><b>Properties</b></a></td><td>Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator</td></tr>
+<tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>Close to 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
+</table>
+
+## 🚀 Molecular dynamics
 
 MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
 or AMD GPU, or over many processes with MPI; the same calls run in LAMMPS too. It is made
@@ -77,12 +109,13 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
 ```
 
-## 🔬 Density functional theory
+## ⚛️ Density functional theory
 
 MDAPY's plane-wave DFT runs on a GPU and is a calculator like any other: it labels training
 sets, relaxes cells, runs molecular dynamics and computes phonons, and its self-consistent
-field gives the electronic structure. Its results are those of Quantum ESPRESSO on the same
-input, feature by feature (new in 2.3, under development).
+field gives the electronic structure. Its results are those of
+[Quantum ESPRESSO](https://www.quantum-espresso.org) on the same input, feature by feature ([Verification](https://mushroomfire.github.io/mdapy/dft/verification/); new in 2.3, under
+development).
 
 ```python
 from mdapy.build import build_crystal
@@ -98,10 +131,26 @@ bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–
 dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 ```
 
+## 🔬 Analysis of any file
+
+The analyses take a `System` from MDAPY's own simulations or from the files of LAMMPS,
+VASP, GPUMD and others, and the ray tracer draws it.
+
+```python
+from mdapy.identify import CommonNeighborAnalysis
+from mdapy.io import read
+from mdapy.visualization import render
+
+system = read("frame.lammpstrj")  # a LAMMPS dump; also POSCAR, extended XYZ and others
+structures = CommonNeighborAnalysis().compute(system)
+structures.counts()  # atoms of each structure: other, fcc, hcp, bcc and ico
+render(system, "frame.png", color=structures, legend=True)
+```
+
 ## 🎨 Gallery
 
-Click a picture for its page, with the whole code; the
-[examples](https://mushroomfire.github.io/mdapy/examples/) are whole studies.
+<details>
+<summary>A movie and 21 more pictures, each linked to its page with the whole code</summary>
 
 <p align="center">
   <a href="https://mushroomfire.github.io/mdapy/examples/movie/"><img alt="A movie that flies through a copper polycrystal" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/examples/images/movie.webp" width="480"></a><br>
@@ -117,53 +166,39 @@ Click a picture for its page, with the whole code; the
 <tr>
 <td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/examples/molecular-polycrystal/"><img alt="Ice polycrystal" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/ice.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/molecular-polycrystal/"><b>Ice polycrystal</b></a></td>
 <td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/structures/build/sqs/"><img alt="Quasirandom alloys" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/sqs.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/structures/build/sqs/"><b>Quasirandom alloys</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/dislocations/"><img alt="Dislocations" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/dislocations.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/dislocations/"><b>Dislocations</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/dft/verification/"><img alt="DFT against all-electron codes" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/dft-verification.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/dft/verification/"><b>DFT against all-electron codes</b></a></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/ptm/"><img alt="Structure types" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/icosahedron.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/ptm/"><b>Structure types</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/voronoi/"><img alt="Voronoi cells" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/voronoi.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/voronoi/"><b>Voronoi cells</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/space-group/"><img alt="Point groups" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/point-group.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/space-group/"><b>Point groups</b></a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/atomic-strain/"><img alt="Atomic strain" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/strain.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/atomic-strain/"><b>Atomic strain</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/rings/"><img alt="Rings" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/rings.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/rings/"><b>Rings</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/clusters/"><img alt="Clusters" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/clusters.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/clusters/"><b>Clusters</b></a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/chill-plus/"><img alt="Ice and water" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/ice-structure.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/chill-plus/"><b>Ice and water</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/trajectory-lines/"><img alt="Atom paths" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/trajectories.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/trajectory-lines/"><b>Atom paths</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/visualization/polyhedra/"><img alt="Polyhedra" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/polyhedra.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/visualization/polyhedra/"><b>Polyhedra</b></a></td>
-</tr>
-<tr>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/dft/fields/"><img alt="Electron localization" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/elf.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/dft/fields/"><b>Electron localization</b></a></td>
 <td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/examples/gamma-surface/"><img alt="Gamma surfaces" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/gamma-surface.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/gamma-surface/"><b>Gamma surfaces</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/examples/crconi/"><img alt="NEP against DFT" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/crconi.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/crconi/"><b>NEP against DFT</b></a></td>
 <td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/properties/phase-diagram/"><img alt="Phase diagrams" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/phase-diagram.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/properties/phase-diagram/"><b>Phase diagrams</b></a></td>
 </tr>
 <tr>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/surface-mesh/"><img alt="Surface meshes" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/surface-mesh.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/surface-mesh/"><b>Surface meshes</b></a></td>
-<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/mlip/uncertainty/"><img alt="Model uncertainty" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/uncertainty.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/mlip/uncertainty/"><b>Model uncertainty</b></a></td>
 <td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/examples/high-throughput/"><img alt="High throughput" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/high-throughput.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/examples/high-throughput/"><b>High throughput</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/mlip/uncertainty/"><img alt="Model uncertainty" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/uncertainty.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/mlip/uncertainty/"><b>Model uncertainty</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/ptm/"><img alt="Structure types" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/icosahedron.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/ptm/"><b>Structure types</b></a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/voronoi/"><img alt="Voronoi cells" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/voronoi.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/voronoi/"><b>Voronoi cells</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/space-group/"><img alt="Point groups" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/point-group.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/space-group/"><b>Point groups</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/atomic-strain/"><img alt="Atomic strain" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/strain.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/atomic-strain/"><b>Atomic strain</b></a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/rings/"><img alt="Rings" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/rings.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/rings/"><b>Rings</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/clusters/"><img alt="Clusters" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/clusters.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/clusters/"><b>Clusters</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/chill-plus/"><img alt="Ice and water" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/ice-structure.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/chill-plus/"><b>Ice and water</b></a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/trajectory-lines/"><img alt="Atom paths" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/trajectories.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/trajectory-lines/"><b>Atom paths</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/visualization/polyhedra/"><img alt="Polyhedra" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/polyhedra.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/visualization/polyhedra/"><b>Polyhedra</b></a></td>
+<td align="center" width="33%"><a href="https://mushroomfire.github.io/mdapy/analysis/surface-mesh/"><img alt="Surface meshes" src="https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/assets/readme/surface-mesh.png" width="100%"></a><br><a href="https://mushroomfire.github.io/mdapy/analysis/surface-mesh/"><b>Surface meshes</b></a></td>
 </tr>
 </table>
 
-More in the [documentation](https://mushroomfire.github.io/mdapy/), from the
-[quick tour](https://mushroomfire.github.io/mdapy/getting-started/quick-tour/) on.
+</details>
 
-## 💡 Why MDAPY
-
-- **All in one.** From the first structure through the simulation and the analysis to the
-  last picture, with one `System` and one calculator interface.
-- **Light.** NumPy and polars are its only requirements; it carries no third-party code.
-- **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
-  results and mature software, and run on Linux, macOS and Windows.
-- **Fast.** The heavy parts run in C++ on a parallel engine of its own, and molecular
-  dynamics and the DFT run whole on the GPU
-  ([benchmarks](https://mushroomfire.github.io/mdapy/performance/comparison/)).
-- **Interoperable.** Systems go to and from ASE, OVITO, pymatgen and freud; any ASE
-  calculator or LAMMPS interaction is a calculator.
-- **Predictable and stable.** Names say what the code does, a `System` never changes in
-  place, one unit system runs through everything, and nothing is taken away before 3.0
-  ([Compatibility](https://mushroomfire.github.io/mdapy/about/compatibility/)).
+The [examples](https://mushroomfire.github.io/mdapy/examples/) are whole studies, from the first structure to the last
+figure.
 
 ## 📦 Install
 

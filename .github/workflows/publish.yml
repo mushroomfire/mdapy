@@ -118,7 +118,11 @@ jobs:
           CIBW_BEFORE_ALL_LINUX: >-
             printf '[rocm]\nname=ROCm 6.3.4\nbaseurl=https://repo.radeon.com/rocm/rhel8/6.3.4/main\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.radeon.com/rocm/rocm.gpg.key\npriority=1\n' > /etc/yum.repos.d/rocm.repo &&
             dnf install -y hip-devel hipcc hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-devel rocprim-devel rocthrust-devel
-            hipblas-devel hipfft-devel hipsolver-devel
+            hipblas-devel hipfft-devel hipsolver-devel &&
+            { [ -e /opt/rocm ] || ln -s /opt/rocm-6.3.4 /opt/rocm; } &&
+            ls -ld /opt/rocm* /opt/rocm/llvm/bin/clang++ &&
+            printf '#include <hip/hip_runtime.h>\n__global__ void kernel() {}\n' > /tmp/kernel.hip &&
+            /opt/rocm/llvm/bin/clang++ -v -x hip --offload-arch=gfx90a --rocm-path=/opt/rocm -c /tmp/kernel.hip -o /tmp/kernel.o
           CIBW_ENVIRONMENT_LINUX: >-
             ROCM_PATH=/opt/rocm
             HIPCXX=/opt/rocm/llvm/bin/clang++

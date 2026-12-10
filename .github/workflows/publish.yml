@@ -95,7 +95,8 @@ jobs:
           path: wheelhouse/*.whl
 
   # The GPU part for AMD GPUs, the package mdapy-rocm6 (rocm6/), built with HIP of ROCm
-  # 6.3 (AMD's packages for RHEL 8 in the manylinux container) for the GPUs of
+  # 6.3 (AMD's packages for RHEL 8 in the manylinux container, their repository first,
+  # as EPEL's ROCm 5 packages carry higher version numbers) for the GPUs of
   # rocm6/pyproject.toml, the Instinct MI200 and MI300 series: its modules _hip and _dft.
   # The wheel holds no library of ROCm: it uses the ROCm 6 of the machine, the runtime
   # libamdhip64.so.6 that both modules name, and hipBLAS, hipFFT and hipSOLVER, which
@@ -115,7 +116,7 @@ jobs:
           CIBW_SKIP: "*-musllinux_*"
           CIBW_ARCHS: x86_64
           CIBW_BEFORE_ALL_LINUX: >-
-            printf '[rocm]\nname=ROCm 6.3.4\nbaseurl=https://repo.radeon.com/rocm/rhel8/6.3.4/main\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.radeon.com/rocm/rocm.gpg.key\n' > /etc/yum.repos.d/rocm.repo &&
+            printf '[rocm]\nname=ROCm 6.3.4\nbaseurl=https://repo.radeon.com/rocm/rhel8/6.3.4/main\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.radeon.com/rocm/rocm.gpg.key\npriority=1\n' > /etc/yum.repos.d/rocm.repo &&
             dnf install -y hip-devel hipcc hip-runtime-amd rocm-llvm rocm-device-libs rocm-cmake hipcub-devel rocprim-devel rocthrust-devel
             hipblas-devel hipfft-devel hipsolver-devel
           CIBW_ENVIRONMENT_LINUX: >-

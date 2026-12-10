@@ -943,6 +943,9 @@ public:
     }
 
     double* input_bar(std::int64_t i) { return &input_bar_[static_cast<std::size_t>(i) * m_.net_inputs]; }
+    const double* input(std::int64_t i) const {
+        return &input_[static_cast<std::size_t>(i) * m_.net_inputs];
+    }
 
 private:
     struct Layer {
@@ -1100,6 +1103,44 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
             }
         }
     }
+}
+
+void mirap_descriptors(const MirapModel& model, std::int64_t n, const std::int32_t* species,
+                       const double* positions, const double* matrix, const std::int64_t* offsets,
+                       const index_t* neighbors, const std::int8_t* shifts, double* descriptors,
+                       const Control& control) {
+    const std::size_t layers = model.messages.size();
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (species[i] < 0 || species[i] >= model.types) {
+            throw InvalidInput("MIRAP: a species outside the model's elements");
+        }
+    }
+    Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts);
+    // the stages: the descriptor, per message layer its features and moments,
+    // the copy
+    const std::int64_t stages = 2 + 2 * static_cast<std::int64_t>(layers);
+    std::int64_t stage_now = 0;
+    const auto each = [&](auto&& body) {
+        parallel_for(
+            n, 0,
+            [&](std::int64_t begin, std::int64_t end) {
+                Work w(model);
+                for (std::int64_t i = begin; i < end; ++i) {
+                    body(i, w);
+                }
+            },
+            stage(control, stage_now++, stages));
+    };
+    each([&](std::int64_t i, Work& w) { mirap.local_forward(i, w); });
+    for (std::size_t k = 0; k < layers; ++k) {
+        each([&](std::int64_t j, Work&) { mirap.message_features(k, j); });
+        each([&](std::int64_t i, Work& w) { mirap.message_forward(k, i, w); });
+    }
+    const auto inputs = static_cast<std::size_t>(model.net_inputs);
+    each([&](std::int64_t i, Work&) {
+        const double* x = mirap.input(i);
+        std::copy(x, x + inputs, descriptors + static_cast<std::size_t>(i) * inputs);
+    });
 }
 
 }  // namespace mdapy::calculators

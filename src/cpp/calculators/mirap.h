@@ -188,4 +188,12 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
                    double* forces, double* virials, const Control& control = {},
                    const std::int64_t* reverse = nullptr);
 
+// The descriptors (n x net_inputs) of n atoms, the input of the fitting net:
+// the scaled invariants of each atom, then the features of each message
+// layer; the arguments as compute_mirap's.
+void mirap_descriptors(const MirapModel& model, std::int64_t n, const std::int32_t* species,
+                       const double* positions, const double* matrix, const std::int64_t* offsets,
+                       const index_t* neighbors, const std::int8_t* shifts, double* descriptors,
+                       const Control& control = {});
+
 }  // namespace mdapy::calculators

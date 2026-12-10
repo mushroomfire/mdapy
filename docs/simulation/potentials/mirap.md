@@ -18,6 +18,7 @@ from mdapy.calculators import MIRAP
 potential = MIRAP("mirap-m-omat.txt.xz", device="cuda")
 aluminium = build_crystal("fcc", 4.04, elements="Al", repeat=10)
 result = potential.compute(aluminium, ("energy", "forces", "virial"))
+descriptors = potential.descriptors(aluminium)  # (N, D)
 ```
 
 | Parameter | Type | Meaning |
@@ -35,6 +36,7 @@ result = potential.compute(aluminium, ("energy", "forces", "virial"))
 | Method | Returns |
 |---|---|
 | `compute(system, properties, *, neighbors=None, progress=None, cancel=None)` | as every calculator, with the `progress=` and `cancel=` of [Parallelism](../../structures/parallelism.md#progress-and-cancellation) |
+| `descriptors(system, *, neighbors=None, progress=None, cancel=None)` | (N, D) descriptors of each atom, the input of the fitting net (mirap's `"fit"` level): the scaled invariants of each atom, then the features of each message layer; computed on the processor, also for a calculator on the GPU. [Choosing frames](../../mlip/selection.md) and the other analyses of descriptors take them |
 
 ## The model of a system
 

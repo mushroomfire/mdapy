@@ -1053,6 +1053,26 @@ nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
     return nb::make_tuple(e, f, w);
 }
 
+nb::object mirap_descriptors(const calculators::MirapModel& model, Species species,
+                             Positions positions, Matrix matrix, Offsets offsets,
+                             Neighbors neighbors, Shifts shifts, nb::handle progress,
+                             const CancelToken* cancel) {
+    check_input(model.types, species, positions, offsets, neighbors, shifts);
+    const auto n = static_cast<std::int64_t>(species.shape(0));
+    double* q;
+    const std::size_t shape[2] = {static_cast<std::size_t>(n),
+                                  static_cast<std::size_t>(model.net_inputs)};
+    nb::object d = new_array(2, shape, q);
+    run_released(
+        [&](const Control& control) {
+            calculators::mirap_descriptors(model, n, species.data(), positions.data(),
+                                           matrix.data(), offsets.data(), neighbors.data(),
+                                           shifts.data(), q, control);
+        },
+        progress, cancel);
+    return d;
+}
+
 }  // namespace
 
 void bind_calculators(nb::module_& m) {
@@ -1070,6 +1090,10 @@ void bind_calculators(nb::module_& m) {
           nb::arg("keep"));
     m.def("merge_mirap_experts", &calculators::merge_mirap_experts, nb::arg("model"),
           nb::arg("amount"));
+    m.def("mirap_descriptors", &mirap_descriptors, nb::arg("model"), nb::arg("species"),
+          nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
+          nb::arg("shifts"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
     m.def("compute_mirap", &compute_mirap, nb::arg("model"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("virial") = true, nb::arg("progress") = nb::none(),

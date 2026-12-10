@@ -124,6 +124,56 @@ def test_against_mirap(mirap_reference, name):
             )
 
 
+@pytest.mark.parametrize("name", MODELS)
+def test_descriptors_against_mirap(mirap_reference, name):
+    """The input of the fitting net. Exactly through mirap's evaluator of the
+    model file, whose net is replaced by a linear term v alone, so that the
+    energy of each atom is its input times v; and component by component
+    against mirap's "fit" level of the checkpoint the file was exported
+    from, whose weights the file rounds to 11 digits."""
+    import torch
+    from mirap.calculator import MIRAPCalculator
+    from mirap.export import read_mirap
+    from mirap.model import MIRAPConfig
+
+    from mdapy.interop import to_ase
+
+    m = read_mirap(str(FILES / f"{name}.txt"))
+    checkpoint = torch.load(
+        FILES / f"{name}.pt", map_location="cpu", weights_only=False
+    )
+    config = MIRAPConfig.from_dict(checkpoint["config"])
+    stored = MIRAPCalculator(str(FILES / f"{name}.pt"))
+    potential = MIRAP(FILES / f"{name}.txt")
+    rng = np.random.default_rng(0)
+    for label, system in systems().items():
+        descriptors = potential.descriptors(system)
+        v = rng.normal(size=descriptors.shape[1])
+        fit = dict(m["fit"])
+        fit["w_out"] = np.zeros_like(fit["w_out"])
+        fit["e_ref"] = np.zeros_like(fit["e_ref"])
+        fit["linear"] = np.tile(v, (m["T"], 1))
+        n = len(system)
+        frame = {
+            "positions": np.asarray(system["positions"], dtype=np.float64),
+            "cell": np.asarray(system.box.matrix, dtype=np.float64),
+            "species": [str(e) for e in system["element"]],
+            "natoms": n,
+            "energy": 0.0,
+            "forces": np.zeros((n, 3)),
+            "virial": np.zeros(9),
+        }
+        linear = dict(m, fit=fit, zbl=None)
+        projected = mirap_reference.reference(linear, config, frame)[0]
+        np.testing.assert_allclose(
+            descriptors @ v, projected, rtol=0, atol=1e-11, err_msg=label
+        )
+        expected = stored.get_descriptors(to_ase(system), level="fit")
+        np.testing.assert_allclose(
+            descriptors, expected, rtol=0, atol=1e-6, err_msg=label
+        )
+
+
 def test_reads_the_file():
     potential = MIRAP(FILES / "per_type_cutoffs.txt")
     assert potential.elements == ("Cr", "Co", "Ni")

@@ -205,6 +205,44 @@ class MIRAP(Calculator):
             volume=system.box.volume,
         )
 
+    def descriptors(
+        self,
+        system: System,
+        *,
+        neighbors: NeighborList | None = None,
+        progress: Any = None,
+        cancel: Any = None,
+    ) -> np.ndarray:
+        """The descriptors of each atom, the input of the fitting net.
+
+        Parameters
+        ----------
+        system : System
+            The atoms, with an ``element`` column.
+        neighbors : NeighborList, optional
+            A neighbor list of this system with at least ``cutoff``.
+
+        Returns
+        -------
+        numpy.ndarray
+            (N, D) float64 descriptors: the scaled invariants of each atom, then
+            the features of each message layer.
+        """
+        species = _element_indices(system, self.elements, "MIRAP")
+        neighbors = _given_or_built(system, self.cutoff, neighbors)
+        with neighbors._reading():
+            return _native.mirap_descriptors(
+                self.__full,
+                species,
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                progress,
+                _native_token(cancel),
+            )
+
     def __repr__(self) -> str:
         return (
             f"MIRAP({self.path!r}, elements={self.elements}, cutoff={self.cutoff}"

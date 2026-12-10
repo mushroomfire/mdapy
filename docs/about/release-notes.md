@@ -10,7 +10,8 @@
   takes the model of its own elements, with the composition experts mixed for its
   composition, built again only when they change. Against mirap's own evaluator in
   double precision, to rounding; the virials of the atoms give the heat flux with at
-  most one message layer. See [MIRAP](../simulation/potentials/mirap.md).
+  most one message layer. `MIRAP.descriptors(system)` gives the input of its fitting net
+  for each atom, as mirap's own, for the analyses of descriptors. See [MIRAP](../simulation/potentials/mirap.md).
 
 ## 2.3.0a5
 

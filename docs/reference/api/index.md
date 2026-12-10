@@ -2,7 +2,10 @@
 
 This reference is generated from the docstrings, which describe parameters, return values
 and units. What each function computes, the formulas, examples and references are on the
-page of each feature, listed on the [home page](../../index.md).
+page of each feature, listed in the opening of its part:
+[Structures](../../structures/index.md), [Simulation](../../simulation/index.md),
+[DFT](../../dft/index.md), [Properties](../../properties/index.md),
+[Analysis](../../analysis/overview.md) and [MLIP](../../mlip/index.md).
 
 ```python
 import mdapy as mp

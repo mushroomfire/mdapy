@@ -346,3 +346,13 @@ submit it again and it goes on from `results.csv`. For work beyond one node, or
 for a record of how each number was made, workflow managers such as
 [AiiDA](https://www.aiida.net) and [jobflow](https://github.com/materialsproject/jobflow)
 run functions like `relax` as their jobs.
+
+## See also
+
+- [Parallelism](../structures/parallelism.md).
+- [Random alloys](../structures/build/alloys.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Elastic constants](../properties/elastic-constants.md) and
+  [NEP](../simulation/potentials/nep.md).
+
+Next: [Sharing neighbor lists](neighbor-lists.md).

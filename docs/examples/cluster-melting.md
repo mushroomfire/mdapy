@@ -1,10 +1,11 @@
 # A copper cluster melting
 
-[`MolecularDynamics`](../simulation/running.md) runs molecular dynamics in
-MDAPY itself with any calculator but a LAMMPS one, with no LAMMPS installed. This page
-heats a cluster of 627 copper atoms in vacuum until it melts, with the EAM potential of
-Zhou et al. that MDAPY computes, writes the atoms to a file as the run goes, and follows
-the energy and the crystal on the way.
+[Lesson 7](../getting-started/learn/trajectories.md) melts a nanoparticle and keeps
+its frames in memory. This page does it as a longer run would: it heats a cluster of
+627 copper atoms in vacuum over 120 ps with [`MolecularDynamics`](../simulation/running.md),
+in MDAPY itself with the EAM potential of Zhou et al., writes each frame to a file as
+the run reaches it and reads them back one at a time, and finds the heat of melting in
+the energy.
 
 ## A cluster in vacuum
 
@@ -128,3 +129,14 @@ write_png("images/cluster-melting-atoms.png", np.hstack(pictures))
 *The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in green,
 bcc in blue, the others in white. At 900 K part of the crystal remains inside, at 1500 K
 none.*
+
+## See also
+
+- [Running molecular dynamics](../simulation/running.md) and
+  [Records and frames](../simulation/records.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Plots](../analysis/visualization/plots.md).
+
+Next: [Radiation damage in tungsten and MoNbTaVW](radiation-cascade.md).

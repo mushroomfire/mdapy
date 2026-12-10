@@ -1,9 +1,9 @@
-# 7. A property of a material
+# 6. A property of a material
 
-Lesson 4 computed the energy of a vacancy by hand, from two energies. Most properties of
+Lesson 5 computed the energy of a vacancy by hand, from two energies. Most properties of
 a material take many more computations, strained boxes or displaced atoms, each relaxed;
 MDAPY does them in one call, a function of a crystal and a calculator. This lesson gets
-the elastic constants and the phonons of copper with the potential of lesson 4, in
+the elastic constants and the phonons of copper with the potential of lesson 5, in
 seconds on a laptop.
 
 ## Relax the crystal
@@ -46,8 +46,9 @@ C11 168.6, C12 121.6, C44 75.4 GPa
 bulk modulus 137.3 GPa
 ```
 
-Copper measures 168, 121 and 75 GPa at room temperature. The same result gives the
-moduli along any direction: [Elastic constants](../../properties/elastic-constants.md).
+Copper measures 168, 121 and 75 GPa at room temperature, the values the potential was
+fitted to. The same result gives the moduli along any direction:
+[Elastic constants](../../properties/elastic-constants.md).
 
 ## Phonons
 
@@ -88,7 +89,8 @@ longitudinal branch some 15 % high.*
 ## Heat in the vibrations
 
 The phonons give the heat capacity of the crystal, quantum mechanically: each mode
-holds k<sub>B</sub> T only when it is well below k<sub>B</sub> T in energy:
+holds its full k<sub>B</sub> T only when its quantum of energy, hν, is well below
+k<sub>B</sub> T:
 
 ```python
 import numpy as np
@@ -126,4 +128,25 @@ dynamics at a temperature.
     clamped = elastic_constants(crystal, potential, relax=False)
     print(np.abs(clamped.constants - elastic.constants).max())  # 0: every atom of
     # fcc copper is a center of symmetry, so a strain moves no atom off its place
+
+    aluminium = EAM.zhou(["Al"])
+    al = build_crystal("fcc", 4.05, elements="Al")
+    al = minimize(al, aluminium, cell="full", max_stress=1e-4).system
+    c = elastic_constants(al, aluminium).constants
+    print(f"C11 {c[0, 0]:.1f}, C12 {c[0, 1]:.1f}, C44 {c[3, 3]:.1f} GPa")
+    top = phonons(primitive_cell(al), aluminium).band_structure("fcc").frequencies.max()
+    print(f"highest frequency {top:.2f} THz")
     ```
+
+    ```text
+    C11 105.5, C12 59.8, C44 27.8 GPa
+    highest frequency 9.09 THz
+    ```
+
+    Aluminium is softer, as its constants say, yet it vibrates faster than copper's
+    8.39 THz: a frequency grows as the square root of a stiffness over a mass, and an
+    atom of aluminium weighs 27 u against 63.5 u.
+
+Next: [a nanoparticle melts](trajectories.md). See also
+[Elastic constants](../../properties/elastic-constants.md),
+[Phonons](../../properties/phonons.md) and [Properties](../../properties/index.md).

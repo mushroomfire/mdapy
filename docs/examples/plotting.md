@@ -241,3 +241,14 @@ format.
 
 In a notebook a figure shows when its `with plot.style():` ends, as the style
 holds only inside it: make the figure, change it and save it inside the `with`.
+
+## See also
+
+- [Plots](../analysis/visualization/plots.md).
+- [Radial distribution function](../analysis/rdf.md),
+  [Coordination number](../analysis/coordination.md) and
+  [Common neighbor analysis](../analysis/cna.md).
+- [Crystals](../structures/build/crystals.md) and
+  [Random alloys](../structures/build/alloys.md).
+
+Back to [the examples](index.md).

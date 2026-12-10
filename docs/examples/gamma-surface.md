@@ -121,3 +121,13 @@ splitting.*
 Moving by a lattice vector brings the crystal back onto itself, so the energy is zero there,
 and the map has the symmetry of the plane: on {111} the two sites of the fault have the same
 energy, and each map is its own mirror image.
+
+## See also
+
+- [Defect energies](../properties/defect-energies.md) and
+  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Plots](../analysis/visualization/plots.md).
+
+Next: [Elastic anisotropy of copper and titanium](elastic-anisotropy.md).

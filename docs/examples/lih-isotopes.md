@@ -143,3 +143,5 @@ larger the crystal, on a straight line in μ^−1/2.*
     The study and its training set: [Ying et al. (2025)](../reference/references.md#ying2025);
     the model: [Wu et al. (2026)](../reference/references.md#wu2026torchnep); the
     measurements: [Anderson et al. (1970)](../reference/references.md#anderson1970).
+
+Next: [Shock and spall in copper](shock.md).

@@ -119,3 +119,14 @@ Pentagons, heptagons and rings of up to nine atoms form where the boundaries clo
 this potential they closed whole, leaving no larger ring.*
 
 The elastic constants and phonons of a perfect sheet are on [Sheets](../properties/sheets.md).
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md) and
+  [Graphene on grain boundaries](../structures/build/graphene.md).
+- [NEP](../simulation/potentials/nep.md), [Energy minimization](../simulation/minimize.md)
+  and [Running molecular dynamics](../simulation/running.md).
+- [Ring statistics](../analysis/rings.md) and
+  [Rendering](../analysis/visualization/rendering.md).
+
+Next: [A molecular polycrystal](molecular-polycrystal.md).

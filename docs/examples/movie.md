@@ -300,3 +300,14 @@ The same loop makes other movies with a line or two:
   `style="shiny"` or `fog` for depth;
 - another subject: any `color` and `atoms`, such as the
   [dislocations](../analysis/dislocations.md) of a system with `dislocations=`.
+
+## See also
+
+- [Movies](../analysis/visualization/movies.md),
+  [Rendering](../analysis/visualization/rendering.md) and
+  [Coloring atoms](../analysis/visualization/colors.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Dislocation analysis](../analysis/dislocations.md).
+- [Polycrystals and twins](../structures/build/polycrystals.md).
+
+Next: [Figures with MDAPY](plotting.md).

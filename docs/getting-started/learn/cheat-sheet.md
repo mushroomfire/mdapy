@@ -1,6 +1,6 @@
 # Cheat sheet
 
-The lessons and the most used parts of the user guide on one page. Everything here
+The lessons and the most used calls of the other parts on one page. Everything here
 assumes:
 
 <!-- skip-test -->
@@ -10,8 +10,8 @@ import mdapy as mp
 ```
 
 and the imports in [the table at the end](#where-each-thing-is-imported-from). The
-sections after [Show and save it](#show-and-save-it) go beyond the lessons; each links the
-pages that tell more.
+sections from [Compute with DFT](#compute-with-dft) on go beyond the lessons; each
+section links the pages that tell more.
 
 ## Get a system
 
@@ -19,6 +19,7 @@ pages that tell more.
 |---|---|
 | a file | `system = read("file.data")` |
 | a crystal | `build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 8))` |
+| a crystal along chosen directions | `build_crystal("fcc", 3.615, elements="Cu", orientation=[[1, 1, 1], [-1, 1, 0], [-1, -1, 2]])` |
 | a polycrystal | `build_polycrystal(crystal, mp.Box(100.0), 8, seed=1)` |
 | an alloy | `random_alloy(crystal, {"Cu": 0.5, "Ni": 0.5}, seed=1)` |
 | vacancies | `add_vacancies(crystal, 10, seed=1)` |
@@ -121,6 +122,7 @@ with a potential there, or in LAMMPS with a `LAMMPS` calculator. So do the prope
 that run dynamics, but for the heat flux of `green_kubo` and `hnemd`, which needs
 EAM, a pair potential, NEP, Stillinger–Weber or Tersoff. See
 [Molecular dynamics](../../simulation/running.md),
+[Controls](../../simulation/controls.md), [Deformation](../../simulation/deformation.md),
 [Defect energies](../../properties/defect-energies.md),
 [Melting point](../../properties/melting-point.md) and
 [Free energy](../../properties/free-energy.md).
@@ -131,6 +133,9 @@ EAM, a pair potential, NEP, Stillinger–Weber or Tersoff. See
 | to start it at a temperature | `md.velocities(600, seed=1)` |
 | to run it | `md.run(10000, ensemble="npt", temperature=300, pressure=0.0, save_every=500)` |
 | what it gives | `md.thermo`, `md.frames`, `md.system` |
+| the stress over time | `np.stack(md.thermo["stress"].to_numpy())`, GPa, xx yy zz yz xz xy |
+| to stretch the box, 2 % per ps along x | `md.run(5000, ensemble="npt", temperature=300, pressure=0.0, barostat="aniso", controls=[Deform(xx=0.02)])` |
+| to hold atoms, or move them at a velocity | `controls=[Hold(bottom), Move(top, (0.2, 0.0, 0.0))]`, each group a boolean mask, the velocity in Å/ps |
 | the energy of a vacancy | `vacancy_formation_energy(crystal, potential).energy` |
 | of a surface | `surface_energy(crystal, potential).energy` |
 | the melting point | `melting_point(crystal, potential, 1000.0).temperature` |

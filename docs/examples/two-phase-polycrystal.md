@@ -120,3 +120,13 @@ Before a simulation, relax the composite with a potential made for both
 elements (see [Energy minimization](../simulation/minimize.md)): the
 boundaries between the phases rearrange, and how much depends strongly on
 the potential.
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md) and
+  [Overlapping atoms](../structures/overlapping.md).
+- [Energy minimization](../simulation/minimize.md) and
+  [Common neighbor analysis](../analysis/cna.md).
+- [Rendering](../analysis/visualization/rendering.md).
+
+Next: [Columnar grains on a hexagonal pattern](columnar-polycrystal.md).

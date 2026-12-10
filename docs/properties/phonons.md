@@ -177,7 +177,12 @@ result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
   x, y and z, or with a along x and c along z, as `build_crystal` makes
   them;
 - the sections of a path by hand, each a list of labeled wave vectors
-  joined by straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0.5))], ...]`.
+  joined by straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`,
+  each wave vector in the reciprocal vectors of the cell given. These depend on the
+  cell: in the one-atom cell of `primitive_cell` X is (0.5, 0.5, 0.5), not the
+  (0.5, 0, 0.5) of textbooks, whose primitive vectors differ, so a path copied from
+  a table may be wrong; the named paths are right for any cell in the orientation
+  `build_crystal` gives, primitive or not.
 
 `points` is the number of wave vectors on each line. The frequencies are
 ascending at each wave vector, so that two branches that cross swap
@@ -268,7 +273,7 @@ def scaled(cell, volume):
 
 smaller = phonons(scaled(cell, 0.99), potential, supercell=result.supercell)
 larger = phonons(scaled(cell, 1.01), potential, supercell=result.supercell)
-result.gruneisen([0.5, 0.5, 0.5], smaller=smaller, larger=larger)  # at L
+result.gruneisen([0.5, 0.5, 0.5], smaller=smaller, larger=larger)  # at X
 ```
 
 **Thermal displacements.** The mean products ⟨u<sub>α</sub>u<sub>β</sub>⟩ of the

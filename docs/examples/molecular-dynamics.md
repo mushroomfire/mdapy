@@ -227,3 +227,14 @@ process, so the settings of the first instance with Kokkos hold for the others, 
 MDAPY shuts it down when Python exits. The
 [example of CrCoNi](crconi.md#from-molecular-dynamics) runs its molecular dynamics
 on a GPU in this way, with `pair_style nep/kk`.
+
+## See also
+
+- [The LAMMPS calculator](../simulation/potentials/lammps.md) and
+  [Running molecular dynamics](../simulation/running.md).
+- [Groups and controls](../simulation/controls.md) and
+  [Deformation](../simulation/deformation.md).
+- [Records and frames](../simulation/records.md) and
+  [Steinhardt parameters](../analysis/steinhardt.md).
+
+Next, in Properties: [Defect energies of copper](defect-energies.md).

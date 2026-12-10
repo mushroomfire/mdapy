@@ -1,8 +1,8 @@
-# 5. A nanoparticle melts
+# 7. A nanoparticle melts
 
-Everything so far has been one configuration. Over time you get a trajectory,
-a sequence of systems. This lesson heats a copper nanoparticle until it melts
-and watches it happen. The molecular dynamics runs in MDAPY itself, with its
+Lesson 4 read a trajectory, a sequence of systems, that another program wrote.
+This lesson makes one: it heats a copper nanoparticle until it melts and
+watches it happen. The molecular dynamics runs in MDAPY itself, with its
 EAM potential of copper; about half a minute on a laptop.
 
 ## Set up
@@ -167,7 +167,7 @@ The melting differs a little from one computer to another, so your numbers may t
     print(LindemannIndex().compute(frames[-20:]).index)  # liquid: about 0.13
     ```
 
-Next: [your own files](your-files.md). See also
+Next: [a crystal under load](load.md). See also
 [Molecular dynamics](../../simulation/running.md),
 [Trajectories](../../structures/trajectory.md) and
 [Time series](../../analysis/time-series.md).

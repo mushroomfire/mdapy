@@ -1,6 +1,6 @@
 # 8. A crystal under load
 
-Lesson 5 heated a particle, lesson 7 held a crystal at rest. Simulations of materials
+Lesson 6 held a crystal at rest, lesson 7 heated a particle. Simulations of materials
 more often load it: stretch, compress, shear, indent or shock it, and look at what gives
 way. This lesson stretches copper until it yields, then finds the defects that let it;
 half a minute on a laptop.
@@ -78,6 +78,10 @@ with plot.style():
 *The stress rises with the strain, more slowly as the crystal softens, until at 8.4 %
 it falls from 8.3 to under 3 GPa within 2 % more: the crystal yields.*
 
+The first slope, about 130 GPa, is below the 191 GPa that the elastic constants of
+[lesson 6](property.md) give along [111]. Those hold at 0 K and for small strains; this
+crystal is at 300 K, and it softens as it stretches.
+
 ## What gave way
 
 Common neighbor analysis tells the atoms still in an fcc crystal from those in an hcp
@@ -112,16 +116,40 @@ after {'other': 725, 'fcc': 952, 'hcp': 802, 'bcc': 41}
 ![The atoms of copper that are not fcc after it yields](images/tension-faults.png)
 
 *With the fcc atoms hidden: planes of hcp atoms, stacking faults, cross the crystal on
-{111} planes inclined to the pull, edged by atoms that fit no crystal, the cores of the
-partial dislocations that left the faults behind.*
+{111} planes inclined to the pull, edged by atoms that fit no crystal: the cores of the
+partial dislocations that left the faults behind, and the disorder where faults cross.*
 
 ## Try it
 
-1. Pull at 1 % per ps. Does the crystal yield at a smaller stress?
+1. Pull at 1 % per ps, with 6000 steps to reach the same strain. Does the crystal
+   yield at a smaller stress?
 2. Find the dislocations themselves with
    [`DislocationAnalysis`](../../analysis/dislocations.md) on the last frame.
-3. Leave out `orientation`, so that x runs along a cube axis, and pull to 20 %. What
-   does common neighbor analysis find now?
+3. Pull the crystal at 10 K: `md.velocities(20, seed=1)` and `temperature=10` in both
+   runs. Does it hold more? Is its first slope nearer the 191 GPa of lesson 6?
+
+??? note "An answer"
+
+    1. Yes, a little: over three seeds each, 7.7 to 7.9 GPa at 1 % per ps against 8.3
+       to 8.5 GPa at 2 %. Given more time, the thermal motion of the atoms starts the
+       first dislocation at a lower stress. One run of each would not tell, as the seeds
+       alone differ by 0.2 GPa.
+    2. Shockley partials, 1/6⟨112⟩, edge the faults; stair-rod dislocations, 1/6⟨110⟩,
+       lie where two faults on different {111} planes meet:
+
+        ```python
+        from mdapy.analysis import DislocationAnalysis
+
+        dislocations = DislocationAnalysis("fcc").compute(after)
+        print({k: round(v) for k, v in dislocations.lengths().items() if v})  # Å
+        ```
+
+        ```text
+        {'1/6<112>': 311, '1/6<110>': 209, '1/6<310>': 18}
+        ```
+
+    3. It holds 11.8 GPa, until about 10 % strain, and its first slope is 159 GPa. The
+       rest of the way to 191 GPa is the softening as it stretches.
 
 ## Where next
 

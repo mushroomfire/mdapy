@@ -454,3 +454,15 @@ moduli, within 1.9 GPa from 300 to 1000 K, and the strains and the
 fluctuations within 0.5 GPa. The shear modulus follows the measurements to
 1.1 GPa over the whole range; Young's modulus departs from them as the
 temperature rises, by 3 % at 900 K.
+
+## See also
+
+- [Elastic constants](../properties/elastic-constants.md),
+  [Elastic constants from molecular dynamics](../properties/md-elastic.md) and
+  [Elastic constants at finite temperature](../properties/thermal-elastic.md).
+- [Phonons](../properties/phonons.md) and
+  [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
+- [NEP](../simulation/potentials/nep.md) and
+  [The LAMMPS calculator](../simulation/potentials/lammps.md).
+
+Next: [Generated training sets for aluminium](aluminium-training.md).

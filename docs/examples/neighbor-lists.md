@@ -159,3 +159,14 @@ except InvalidParameter as error:
 [Energy minimization](../simulation/minimize.md) keeps its own list
 between steps, with a margin beyond the cutoff of the calculator, and
 searches again only when an atom has moved far enough to need it.
+
+## See also
+
+- [Neighbor lists](../structures/neighbor.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Common neighbor analysis](../analysis/cna.md),
+  [Radial distribution function](../analysis/rdf.md) and
+  [Coordination number](../analysis/coordination.md).
+- [Steinhardt parameters](../analysis/steinhardt.md).
+
+Next: [LAMMPS on many processes with MPI](mpi.md).

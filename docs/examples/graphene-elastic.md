@@ -262,3 +262,13 @@ the two agree on the smaller sheets and part as it grows.*
   sheet.
 - **The size is part of the result.** Give the number of cells with the
   constants of a free sheet.
+
+## See also
+
+- [Two-dimensional materials](../properties/sheets.md) and
+  [Elastic constants](../properties/elastic-constants.md).
+- [Elastic constants from molecular dynamics](../properties/md-elastic.md) and
+  [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
+- [NEP](../simulation/potentials/nep.md) and [On the GPU](../simulation/gpu.md).
+
+Next, in Machine-learned potentials and DFT: [A machine-learned potential for CrCoNi](crconi.md).

@@ -48,7 +48,8 @@ a laptop, which the tests of the documentation run.
 
     [![A copper cluster melting](images/cluster-melting.png)](cluster-melting.md)
 
-    MDAPY's own dynamics heats a nanoparticle through its melting point. *laptop*
+    MDAPY's own dynamics heats a nanoparticle through its melting point, writes its
+    frames to a file as it runs and finds the heat of melting. *laptop*
 
 -   **[Radiation damage in tungsten and MoNbTaVW](radiation-cascade.md)**
 

@@ -239,3 +239,13 @@ longer analysis, that costs memory and cores:
 - **A small system gains little** from many processes, as each holds few
   atoms. One process with the threads of LAMMPS, such as
   `cmdargs=["-k", "on", "t", "8", "-sf", "kk"]` with Kokkos, does as well.
+
+## See also
+
+- [The LAMMPS calculator](../simulation/potentials/lammps.md) and
+  [On many processes](../simulation/processes.md).
+- [Running molecular dynamics](../simulation/running.md) and
+  [Records and frames](../simulation/records.md).
+- [Common neighbor analysis](../analysis/cna.md).
+
+Next, in Pictures and figures: [A movie that flies through a crystal](movie.md).

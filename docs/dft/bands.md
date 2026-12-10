@@ -17,7 +17,7 @@ from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
-structure.energies([0.5, 0.0, 0.5])  # eV relative to the Fermi level, at X
+structure.energies([0.5, 0.5, 0.5])  # eV relative to the Fermi level, at X
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # states per eV of the cell, 14 × 14 × 14 wave vectors
 
@@ -42,7 +42,12 @@ iron and tungsten with spin-orbit coupling.
 the standard path of any crystal from its symmetry by
 [seekpath](https://seekpath.readthedocs.io), `"sc"`, `"fcc"`, `"bcc"` or
 `"hexagonal"` for that of the lattice in the orientation `build_crystal` gives, or
-the sections of a path by hand, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0, 0.5))], ...]`.
+the sections of a path by hand, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`,
+each wave vector in the reciprocal vectors of the cell given. These depend on the
+cell: in the one-atom cell of `primitive_cell` X is (0.5, 0.5, 0.5), not the
+(0.5, 0, 0.5) of textbooks, whose primitive vectors differ, so a path copied from a
+table may be wrong; the named paths are right for any cell in the orientation
+`build_crystal` gives, primitive or not.
 `points` is the number of wave vectors on each line, its ends included.
 
 | Attribute | Type | Meaning |

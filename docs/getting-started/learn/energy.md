@@ -1,4 +1,4 @@
-# 4. Energies and relaxation
+# 5. Energies and relaxation
 
 So far the atoms stayed where they were put. With an interatomic potential they
 have an energy and forces, and can relax. This lesson computes a real number, the
@@ -139,7 +139,7 @@ This is why a small particle melts below the bulk, as the next lesson shows.*
     print(hole.energy - (len(small) - 1) * perfect)  # 1.279 eV: 6 meV more
     ```
 
-Next: [a nanoparticle melts](trajectories.md). See also
+Next: [a property of a material](property.md). See also
 [Calculators](../../simulation/potentials/calculators.md),
 [Energy minimization](../../simulation/minimize.md) and
 [Defect energies](../../properties/defect-energies.md).

@@ -1,4 +1,4 @@
-# 6. Your own files
+# 4. Your own files
 
 Now use what you learned on your own simulations. The usual job is: a folder of
 LAMMPS dumps, an analysis of every frame, and the result in a file for OVITO or
@@ -136,5 +136,6 @@ Three things help with millions of atoms:
 
 ## Next
 
-The lessons so far analyzed structures. The last two compute with them:
-[a property of a material](property.md), then [a crystal under load](load.md).
+The lessons so far analyzed structures. The next four compute with them:
+[energies and relaxation](energy.md), [a property of a material](property.md),
+[a nanoparticle melts](trajectories.md) and [a crystal under load](load.md).

@@ -291,3 +291,12 @@ universal anisotropy 2.24
 
 Along z, now [111], the Young's modulus is that of ⟨111⟩ above, and the anisotropy
 index, which belongs to the crystal and not to its axes, is the same.
+
+## See also
+
+- [Elastic constants](../properties/elastic-constants.md).
+- [NEP](../simulation/potentials/nep.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Plots](../analysis/visualization/plots.md).
+
+Next: [Lattice dynamics of solid argon](argon.md).

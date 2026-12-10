@@ -671,3 +671,5 @@ would add, and `extend` makes them where it ended; see
 - [Training sets from VASP](../mlip/vasp.md): labels from DFT.
 - [A machine-learned potential for CrCoNi](crconi.md): checking a model
   against DFT and measurements.
+
+Next: [A potential from MDAPY's DFT](dft-potential.md).

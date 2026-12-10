@@ -8,7 +8,7 @@ transformed; and they go on to the calculators, the simulations and the analyses
 other parts.
 
 **Start here:** [Systems](system.md) and [Reading and writing files](io.md); lessons
-[1](../getting-started/learn/table.md) and [6](../getting-started/learn/your-files.md)
+[1](../getting-started/learn/table.md) and [4](../getting-started/learn/your-files.md)
 teach both step by step.
 
 ## Where systems come from and where they go

@@ -533,3 +533,5 @@ H200 GPUs of the Triton cluster of Aalto University.
 !!! quote "Please cite"
     The potential and the protocols: [Liu et al. (2025)](../reference/references.md#liu2025);
     arc-dpa: [Nordlund et al. (2018)](../reference/references.md#nordlund2018).
+
+Next: [Isotopes of lithium hydride](lih-isotopes.md).

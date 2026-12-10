@@ -93,10 +93,9 @@ A potential trained on those sets elsewhere comes back as a calculator, such as
   [lessons](getting-started/learn/table.md), eight short pages from a first crystal to a
   crystal under load.
 - **Analyzing structures and trajectories** from LAMMPS, VASP or elsewhere: lessons
-  [1](getting-started/learn/table.md), [2](getting-started/learn/analyses.md) and
-  [6](getting-started/learn/your-files.md), then [Analysis](analysis/index.md).
-- **Running simulations**: lessons [4](getting-started/learn/energy.md),
-  [5](getting-started/learn/trajectories.md), [7](getting-started/learn/property.md) and
+  [1](getting-started/learn/table.md) to [4](getting-started/learn/your-files.md),
+  then [Analysis](analysis/index.md).
+- **Running simulations**: lessons [5](getting-started/learn/energy.md) to
   [8](getting-started/learn/load.md), then [Simulation](simulation/index.md) and
   [Properties](properties/index.md).
 - **DFT**, for training sets, relaxations or electronic structure:
@@ -168,7 +167,7 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
   number of threads.
 - **Fast.** The heavy parts run in C++ on a [parallel engine](structures/parallelism.md)
   of its own, and molecular dynamics and the DFT run whole on the GPU
-  ([benchmarks](performance/comparison.md)).
+  ([benchmarks](performance/index.md)).
 - **Interoperable.** Systems go to and from [ASE](structures/interop/ase.md),
   [OVITO](structures/interop/ovito.md), [pymatgen](structures/interop/pymatgen.md) and
   [freud](structures/interop/freud.md); the files of LAMMPS, VASP and GPUMD are read and

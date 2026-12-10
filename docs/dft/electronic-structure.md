@@ -21,7 +21,7 @@ silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
 structure = electronic_structure(silicon, dft)
 
-structure.energies([0.5, 0.0, 0.5])  # eV relative to the Fermi level, at X
+structure.energies([0.5, 0.5, 0.5])  # eV relative to the Fermi level, at X
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # states per eV of the cell, 14 × 14 × 14 wave vectors
 

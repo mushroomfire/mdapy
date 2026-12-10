@@ -161,3 +161,13 @@ with plot.style():
 ```
 
 ![Generalized stacking fault energy of copper on (111)](images/gsfe.png)
+
+## See also
+
+- [Defect energies](../properties/defect-energies.md) and
+  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and
+  [Energy minimization](../simulation/minimize.md).
+- [Plots](../analysis/visualization/plots.md).
+
+Next: [Gamma surfaces of copper and tungsten](gamma-surface.md).

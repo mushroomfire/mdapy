@@ -119,3 +119,11 @@ slab of whole molecules, by grain, with the bonds of the topology.*
 
 At the boundaries the hydrogen bonds do not follow the rules of ice, so relax the polycrystal
 with a potential for water before computing anything that depends on them.
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md).
+- [Chemical species](../analysis/species.md) and [CHILL+](../analysis/chill-plus.md).
+- [Rendering](../analysis/visualization/rendering.md).
+
+Next, in Molecular dynamics: [A copper cluster melting](cluster-melting.md).

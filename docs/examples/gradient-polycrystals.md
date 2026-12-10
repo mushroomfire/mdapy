@@ -89,3 +89,11 @@ between fine and coarse grains. For free surfaces, open the box along the gradie
 ```python
 surfaces = graded.with_box(mp.Box(graded.box.matrix, pbc=(True, True, False)))
 ```
+
+## See also
+
+- [Polycrystals and twins](../structures/build/polycrystals.md).
+- [Common neighbor analysis](../analysis/cna.md) and
+  [Rendering](../analysis/visualization/rendering.md).
+
+Next: [A polycrystal of graphene](graphene-polycrystal.md).

@@ -449,3 +449,5 @@ points 27 minutes on the RTX A2000.
     The pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018);
     the model: [Fan et al. (2022)](../reference/references.md#fan2022) and
     [Wu et al. (2026)](../reference/references.md#wu2026torchnep).
+
+Next, in Many calculations: [Screening alloys in many processes](high-throughput.md).

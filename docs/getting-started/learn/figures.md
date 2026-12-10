@@ -137,7 +137,7 @@ with plot.style():
     The peak drops to about half and widens by about twice: its area, the
     number of neighbors, stays.
 
-Next: [energies and relaxation](energy.md). [Figures with MDAPY](../../examples/plotting.md)
+Next: [your own files](your-files.md). [Figures with MDAPY](../../examples/plotting.md)
 shows how to change the size of the text, the lines and the colors. See also
 [Plots](../../analysis/visualization/plots.md),
 [Radial distribution function](../../analysis/rdf.md) and

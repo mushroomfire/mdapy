@@ -198,3 +198,5 @@ waves crossed, patches of the copper are distorted towards bcc.*
   and [Multiscale shock technique](../simulation/msst.md).
 - [Spatial binning](../analysis/spatial-binning.md) and
   [Common neighbor analysis](../analysis/cna.md).
+
+Next: [Running LAMMPS from MDAPY](molecular-dynamics.md).

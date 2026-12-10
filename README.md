@@ -169,11 +169,15 @@ More in the [documentation](https://mushroomfire.github.io/mdapy/), from the
 
 ```bash
 pip install mdapy
-pip install "mdapy[cuda12]"  # with the GPU part, on Linux or Windows x86-64 with an NVIDIA GPU
+# the GPU part for NVIDIA GPUs (CUDA 12): Linux x86-64 and ARM, Windows x86-64
+pip install "mdapy[cuda12]"
+# the GPU part for AMD GPUs (ROCm 6), built on Linux for the GPUs named (here the MI200 series)
+git clone https://github.com/mushroomfire/mdapy.git
+pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 ```
 
 MDAPY needs Python 3.11 or newer. [Installation](https://mushroomfire.github.io/mdapy/getting-started/installation/)
-describes the other ways to install it, AMD GPUs, and the optional packages. Code written
+describes the other ways to install it, what the ROCm build needs, and the optional packages. Code written
 for 1.x keeps working with `pip install "mdapy<2"`.
 
 ## 🧪 Tests

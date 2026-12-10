@@ -1,10 +1,10 @@
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-**MDAPY is an all-in-one Python toolkit for atomistic simulation.** It builds
-structures, computes their energies and forces with classical potentials,
-machine-learned potentials or its own plane-wave DFT, runs molecular dynamics on
-processors and GPUs, computes the properties of materials, and analyzes and draws the
-results. NumPy and polars are its only requirements.
+MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
+structures, computes their energies and forces with **classical potentials,
+machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
+processors and GPUs**, computes the **properties of materials**, and **analyzes and
+draws** the results. **NumPy and polars are its only requirements.**
 
 !!! note "MDAPY 2.0 is a complete rewrite"
     It is not compatible with MDAPY 1.x. [From MDAPY 1.x](getting-started/from-1x.md)
@@ -15,7 +15,7 @@ results. NumPy and polars are its only requirements.
 
 <div class="grid cards" markdown>
 
--   **[Structures](structures/index.md)**
+-   :material-cube-outline:{ .lg .middle } **[Structures](structures/index.md)**
 
     ---
 
@@ -23,7 +23,7 @@ results. NumPy and polars are its only requirements.
     and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and
     freud.
 
--   **[Simulation](simulation/index.md)**
+-   :material-motion-play-outline:{ .lg .middle } **[Simulation](simulation/index.md)**
 
     ---
 
@@ -31,7 +31,7 @@ results. NumPy and polars are its only requirements.
     its own molecular dynamics on the processor, on GPUs and over many processes; shock,
     deformation, path integrals and minimum energy paths.
 
--   **[DFT](dft/index.md)**
+-   :material-atom:{ .lg .middle } **[DFT](dft/index.md)**
 
     ---
 
@@ -39,21 +39,21 @@ results. NumPy and polars are its only requirements.
     spin–orbit coupling: labels, relaxations, bands, densities of states, charges and
     magnetic anisotropy.
 
--   **[Properties](properties/index.md)**
+-   :material-flask-outline:{ .lg .middle } **[Properties](properties/index.md)**
 
     ---
 
     Defect energies, elastic constants, phonons, thermal conductivity, free energies,
     melting points and phase diagrams, each one call, nearly all with any calculator.
 
--   **[Analysis](analysis/index.md)**
+-   :material-magnify-scan:{ .lg .middle } **[Analysis](analysis/index.md)**
 
     ---
 
     Close to 50 analyses of structure, local order, scattering, defects and dynamics;
     ray-traced pictures, movies and plots.
 
--   **[MLIP](mlip/index.md)**
+-   :material-brain:{ .lg .middle } **[MLIP](mlip/index.md)**
 
     ---
 
@@ -64,28 +64,28 @@ results. NumPy and polars are its only requirements.
 
 ## How they fit together
 
-One `System` goes from part to part, and every source of energies and forces is a
-calculator that every simulation and property takes:
+A simulation takes a `System` from Structures and a calculator for its energies and
+forces, a potential or the DFT; properties and analyses come out of the simulations.
+MLIP joins the two kinds of calculator: the DFT labels the training sets, and a potential
+trained on them, such as [NEP](simulation/potentials/nep.md), comes back as a calculator.
 
 ```mermaid
-flowchart TB
+flowchart LR
     S["<b>Structures</b><br/>build · read · convert"]
-    subgraph C ["calculators: energies and forces"]
-        direction LR
-        P["<b>Potentials</b><br/>EAM · Tersoff · NEP · LAMMPS"]
+    subgraph C ["energies and forces"]
+        direction TB
         D["<b>DFT</b><br/>plane waves on GPUs"]
+        M["<b>MLIP</b><br/>training sets · errors"]
+        P["<b>Potentials</b><br/>EAM · NEP · LAMMPS · ASE"]
+        D -- labels --> M
+        M -- trained model --> P
     end
-    S -- System --> C
-    C --> Pr["<b>Properties</b><br/>elastic · phonons · heat · melting"]
-    C --> Sim["<b>Simulation</b><br/>minimization · MD · NEB"]
-    Sim -- frames --> A["<b>Analysis</b><br/>structures · defects · pictures"]
-    Sim -- frames --> M["<b>MLIP</b><br/>training sets"]
-    D -- labels --> M
+    S -- System --> Sim["<b>Simulation</b><br/>minimization · MD · NEB"]
+    C -- calculator --> Sim
+    Sim --> Pr["<b>Properties</b><br/>elastic · phonons<br/>heat · melting"]
+    Sim -- frames --> A["<b>Analysis</b><br/>structures · defects<br/>pictures"]
     S -. files .-> A
 ```
-
-A potential trained on those sets elsewhere comes back as a calculator, such as
-[NEP](simulation/potentials/nep.md).
 
 ## Where to start
 
@@ -184,11 +184,15 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 
 ```bash
 pip install mdapy
-pip install "mdapy[cuda12]"  # with the GPU part, on Linux or Windows x86-64 with an NVIDIA GPU
+# the GPU part for NVIDIA GPUs (CUDA 12): Linux x86-64 and ARM, Windows x86-64
+pip install "mdapy[cuda12]"
+# the GPU part for AMD GPUs (ROCm 6), built on Linux for the GPUs named (here the MI200 series)
+git clone https://github.com/mushroomfire/mdapy.git
+pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 ```
 
 [Installation](getting-started/installation.md) describes the other ways to install it,
-AMD GPUs and the optional packages. Code written for 1.x keeps working with
+what the ROCm build needs and the optional packages. Code written for 1.x keeps working with
 `pip install "mdapy<2"`.
 
 ## Citing MDAPY

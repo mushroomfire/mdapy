@@ -9,7 +9,7 @@ at.
 
 <!-- skip-test -->
 ```python
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.io import read_trajectory, write
 from mdapy.mlip import (
     farthest_point_sampling,
@@ -18,7 +18,8 @@ from mdapy.mlip import (
 )
 from mdapy.visualization import plot
 
-potential = NEP("nep.txt")
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.0/mirap-s-omat.txt.xz
+potential = MIRAP("mirap-s-omat.txt.xz")
 train = read_trajectory("train.xyz")
 candidates = read_trajectory("md.xyz")
 
@@ -44,12 +45,12 @@ with plot.style():
 
 ![Frames chosen by farthest point sampling](images/selection.png)
 
-*Silicon with a NEP model of GPUMD: a training set of slightly perturbed
+*Silicon with the universal MIRAP model of tier S: a training set of slightly perturbed
 diamond crystals (blue) and 200 candidates in four groups, their atoms
 displaced by 0.05 to 0.4 Å (grey, from the top down; the strains of the
-first group spread it sideways). Farthest point sampling takes most of the
+first group spread it sideways). Farthest point sampling takes 40 of the
 50 from the group displaced most, farthest from the training set and from
-one another, and a few from each of the others.*
+one another, and 5, 1 and 4 from the others.*
 
 The descriptors of a NEP model and SOAP are computed for many frames at a
 time, a frame on each of the threads of

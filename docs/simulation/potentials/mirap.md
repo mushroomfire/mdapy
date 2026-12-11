@@ -5,7 +5,7 @@ Moment-Invariant Radial–Angular Potential, from the model file that mirap writ
 (its first line is `mirap 4`), and computes every property, on the processor or on
 the GPU. The universal models of mirap for 89 elements, in five sizes, are in the
 releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models);
-mirap's [Pretrained models](https://mushroomfire.github.io/mirap/models/) says which
+mirap's [Pretrained models](https://mushroomfire.github.io/mirap/latest/models/) says which
 one to take. A model of your own comes from `mirap train` (see
 [mirap's documentation](https://mushroomfire.github.io/mirap/)).
 

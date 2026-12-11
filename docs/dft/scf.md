@@ -13,6 +13,8 @@ stage.
 |---|---|
 | a slab, a surface, a vacancy or a cell of metal and vacuum that creeps or oscillates | `preconditioner="ldos"` |
 | a concentrated magnetic alloy, such as CrCoNi, whose moments wander or fall | `preconditioner="ldos"`; dilute ones with PAW, such as FeNi, converge better with the default |
+| with `preconditioner="ldos"` still, moments that compete, such as those of chromium in CrCoNi expanded, and a field that wanders among their arrangements | `relax_moments=True`, from several first moments, the lowest energy kept: see [Relaxing the moments](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge) |
+| a large bulk cell of a magnetic metal that converges slowly, such as iron of 54 atoms | `kerker=3.0`, about half the steps; not for molecules and slabs, whose vacuum then takes more |
 | the change and the residual jump up and down from step to step | a smaller `mixing`, 0.2 or 0.3, and more `max_iterations` |
 | more absolute magnetization than there are electrons | the steps ran away: a smaller `mixing`, 0.2 or 0.3 |
 | a magnet that loses its moments (`last["moments_lost"]`) or ends in another state | first moments of the expected signs and sizes, `magmoms`: see [Magnetic states](magnetism.md) |

@@ -18,6 +18,14 @@
   model, and the examples of CrCoNi, elastic anisotropy, screening alloys, generated
   training sets for aluminium, whose teacher and students are MIRAP models, and a
   potential from MDAPY's DFT, both of which train with mirap. NEP stays supported as before.
+- `DFT(relax_moments=True)` is no longer experimental. Its page says when to take it:
+  collinear cells whose moments compete, whose field does not converge, with
+  `preconditioner="ldos"`, from several first moments, the lowest energy kept; the
+  verification of the DFT shows it on CrCoNi expanded, where it gave a result from each of
+  38 starts. See
+  [Relaxing the moments](../dft/constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge).
+- The parameters of the DFT say that a Kerker wave vector of 3.0 Å⁻¹ converges large cells
+  of magnetic metals in fewer steps, and molecules and slabs in more.
 
 ## 2.3.0a5
 

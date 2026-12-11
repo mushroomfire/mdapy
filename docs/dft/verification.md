@@ -19,6 +19,7 @@ functional, where what remains is the error of the pseudopotentials.
 | equations of state of 288 elemental crystals and 294 oxides, PseudoDojo | the paper's Quantum ESPRESSO; WIEN2k and FLEUR | ν below 0.013 against Quantum ESPRESSO; against the all-electron codes the ν of Quantum ESPRESSO, structure by structure | [All-electron equations of state](#all-electron-equations-of-state) |
 | the same with SSSP 1.3, 256 structures | the paper's Quantum ESPRESSO, and `pw.x` 7.6 where they differ | 248 within ν 0.01 | [With SSSP](#with-sssp) |
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
+| `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 
 ## Its own derivatives
 
@@ -1272,6 +1273,38 @@ python benchmarks/dft_magnetic.py report verification --library sssp
     | Zr | XO2 | 33.419 | 236.4 | 4.22 | 0.000 | 0.000 | 0.163 | 0.163 |
     | Zr | X2O5 | 143.744 | 214.8 | 4.25 | 0.000 | 0.000 | 0.156 | 0.156 |
     | Zr | XO3 | 72.278 | 117.6 | 3.78 | 0.000 | 0.000 | 0.061 | 0.061 |
+
+## Moments that compete
+
+Equiatomic CrCoNi of 27 atoms expanded by 4, 8 and 12 % in volume is the hardest of the
+cells of `benchmarks/dft_robustness.py` for the self-consistent field: random fcc,
+SSSP 1.3 with its GBRV ultrasoft files at 45 and 360 Ry, Gaussian smearing of 0.1 eV.
+From the ferromagnetic start and from the one with chromium reversed (cobalt 2, nickel 1,
+chromium ±2 Bohr magnetons), neither MDAPY, with either preconditioner, nor `pw.x`
+7.6, with its default or its local Thomas–Fermi mixing, converges in 100 steps. With
+`relax_moments=True` and `preconditioner="ldos"`, 100 steps for each field, and from
+random starts too, the moments of chromium of random sign:
+
+| | 4 % | 8 % | 12 % |
+|---|---:|---:|---:|
+| results from the two starts of the set | 2 of 2 | 2 of 2 | 2 of 2 |
+| results from random starts | 4 of 4 | 12 of 12 | 16 of 16 |
+| random starts that reach the lowest state found | 3 | 1 | 1 |
+| one random start above the lowest state found, on average (meV/atom) | 0.17 | 2.9 | 7.6 |
+| the lowest of eight random starts above it, on average (meV/atom) | 0 | 0.2 | 1.4 |
+| self-consistent states found by the 140 runs of every mixing that converged (meV/atom) | 4 within 0.74 | 12 within 7.9 | 24 within 16.4 |
+
+- **A result from every start.** Of the 38 results 8 converged in the first field, 24
+  are free fields after the relaxation and 6 the last held field, its fields below 0.002
+  eV per Bohr magneton and the free field wandering near it. Where both converge, the
+  held field less its constraint and the free field agree to 1e-6 eV per atom.
+- **Not the lowest state.** The frustrated moments of chromium give these cells many
+  collinear self-consistent states a few meV per atom apart, the more the larger the
+  volume, and the field ends in one near its start. Other mixings found no lower state
+  than the lowest of the random starts. Labels of such cells therefore take the lowest
+  of several starts: of eight, on average 0.2 and 1.4 meV per atom above the lowest
+  found, at 8 and 12 %.
+- **Time.** A random start took 12 to 29 minutes on a GH200, the median of each volume.
 
 !!! quote "Please cite"
     The protocol and the all-electron data: [Bosoni et al. (2024)](../reference/references.md#bosoni2024);

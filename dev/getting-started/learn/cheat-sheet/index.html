@@ -12984,11 +12984,11 @@ section links the pages that tell more.</p>
 </tr>
 <tr>
 <td>a machine-learned potential</td>
-<td><code>NEP("nep.txt")</code></td>
+<td><code>MIRAP("mirap-m-omat.txt.xz")</code>, a universal model, or <code>MIRAP("mirap.txt")</code> of your own</td>
 </tr>
 <tr>
 <td>the same on the GPU</td>
-<td><code>EAM.zhou(["Cu"], device="cuda")</code>, <code>NEP("nep.txt", device="cuda")</code></td>
+<td><code>EAM.zhou(["Cu"], device="cuda")</code>, <code>MIRAP("mirap.txt", device="cuda")</code></td>
 </tr>
 <tr>
 <td>a calculation of DFT</td>
@@ -13094,7 +13094,8 @@ section links the pages that tell more.</p>
 <p>Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
 with a potential there, or in LAMMPS with a <code>LAMMPS</code> calculator. So do the properties
 that run dynamics, but for the heat flux of <code>green_kubo</code> and <code>hnemd</code>, which needs
-EAM, a pair potential, NEP, Stillinger–Weber or Tersoff. See
+EAM, a pair potential, MIRAP of at most one message layer, NEP, Stillinger–Weber or
+Tersoff. See
 <a href="../../../simulation/running/">Molecular dynamics</a>,
 <a href="../../../simulation/controls/">Controls</a>, <a href="../../../simulation/deformation/">Deformation</a>,
 <a href="../../../properties/defect-energies/">Defect energies</a>,
@@ -13332,7 +13333,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 </tr>
 <tr>
 <td>the errors of a model</td>
-<td><code>p = predict(frames, NEP("nep.txt"))</code>, then <code>p.rmse()</code>, <code>p.worst(10)</code></td>
+<td><code>p = predict(frames, MIRAP("mirap.txt"))</code>, then <code>p.rmse()</code>, <code>p.worst(10)</code></td>
 </tr>
 <tr>
 <td>its parity plot</td>
@@ -13340,7 +13341,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 </tr>
 <tr>
 <td>the frames most unlike each other</td>
-<td><code>farthest_point_sampling(structure_descriptors(frames, nep), 100)</code></td>
+<td><code>farthest_point_sampling(structure_descriptors(frames, mirap), 100)</code></td>
 </tr>
 </tbody>
 </table>
@@ -13379,7 +13380,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 </tr>
 <tr>
 <td><code>mdapy.calculators</code></td>
-<td><code>EAM</code>, <code>MEAM</code>, <code>Tersoff</code>, <code>NEP</code>, <code>Overlay</code>, <code>D3</code>, <code>DFT</code>, <code>LAMMPS</code>, <code>VASP</code> and others</td>
+<td><code>EAM</code>, <code>MEAM</code>, <code>Tersoff</code>, <code>MIRAP</code>, <code>NEP</code>, <code>Overlay</code>, <code>D3</code>, <code>DFT</code>, <code>LAMMPS</code>, <code>VASP</code> and others</td>
 </tr>
 <tr>
 <td><code>mdapy.simulation</code></td>

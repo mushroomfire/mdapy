@@ -12667,7 +12667,7 @@
 <p><code>mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None)</code>
 runs molecular dynamics of a system and gives back the thermodynamic state,
 the atoms along the way and the system at the end. With any calculator of MDAPY,
-such as <a href="../potentials/eam/">EAM</a>, <a href="../potentials/nep/">NEP</a> or an
+such as <a href="../potentials/eam/">EAM</a>, <a href="../potentials/mirap/">MIRAP</a> or an
 <a href="../potentials/ase-calculators/">ASE calculator</a>, it runs in MDAPY itself, on the
 processor or, for a potential with <code>device="cuda"</code>, on an NVIDIA <a href="../gpu/">GPU</a>; with a
 <a href="../potentials/lammps/">LAMMPS calculator</a> it runs <a href="../in-lammps/">in LAMMPS</a>. The
@@ -12710,12 +12710,13 @@ start to end.</p>
 energy at once, and the thermostat holds the rest at 300 K. The barostat
 expands the box from the lattice parameter of 0 K, 3.615 Å, to that of 300 K at zero
 pressure, 3.648 Å; after the dashed line the box is fixed (nvt).</em></p>
-<p>The same calls run a calculator that LAMMPS does not have, here a NEP model, or any
-model with an ASE calculator, with no LAMMPS installed:</p>
+<p>The same calls run a calculator that LAMMPS does not have, here a universal
+<a href="../potentials/mirap/">MIRAP</a> model, or any model with an ASE calculator, with no LAMMPS
+installed:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-omat.txt.xz"</span><span class="p">)</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">small</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>

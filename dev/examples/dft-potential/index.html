@@ -12654,15 +12654,14 @@
 <p>A machine-learned potential is as good as its labels. This page makes the whole chain
 in MDAPY: structures of aluminium generated as in
 <a href="../aluminium-training/">Generated training sets for aluminium</a>, labelled by MDAPY's
-<a href="../../dft/dft/">plane-wave DFT</a> on the GPU, a NEP model trained on them
-with <a href="https://github.com/mushroomfire/torchnep">torchnep</a>
-(<a href="../../reference/references/#wu2026torchnep">Wu et al. 2026</a>), and the model's properties
+<a href="../../dft/dft/">plane-wave DFT</a> on the GPU, a <a href="../../simulation/potentials/mirap/">MIRAP</a>
+model trained on them with <a href="https://github.com/mushroomfire/mirap">mirap</a>, and the model's properties
 against those of the DFT itself: the equation of state, the elastic constants, the
 vacancy, a surface and the phonons near the crystal; the stacking fault and the
 compression to 70 % of the volume far from it, and the Hugoniot against experiment. The
 elastic constants of aluminium need far more k-points than labels do; the last section
 shows how many.</p>
-<!-- needs: torchnep -->
+<!-- needs: mirap -->
 
 <h2 id="the-labels">The labels<a class="headerlink" href="#the-labels" title="Permanent link">&para;</a></h2>
 <p>The "generated + crystals" set of that page: two thirds of the atoms from
@@ -12759,49 +12758,100 @@ so every property below, are the same either way.</p>
 the generated cells close to them. The others are dimers and small clusters in vacuum,
 near the free atom and 3 to 5 eV per atom above the crystal, and compressions to half
 its volume, 5 to 10 eV above. The solid in molecular dynamics stays far below them: even
-on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Counted alike, those
-cells lead the fit, and differences of tens of meV per atom near the crystal are lost:
-hcp came out 1 to 19 meV per atom below fcc, against 30 above in the DFT, and the
-stacking fault negative. Left out, they are never seen, and the model fails on every cell
-of their kind: its energies over all the test cells were 0.6 to 1 eV per atom off.
-Weighted, the cells within 2 eV per atom lead and the others stay in. The weight was
-chosen on the intrinsic stacking fault (below; 143 mJ/m² in the DFT) of models trained
-with weights of 5, 10, 20 and 50: 14, 57 to 77 (three seeds), 77 to 91 (three) and
-79 mJ/m². It rises up to a weight of about 20 and no further. A tenth of the training
-cells, held out, chooses the best epoch, and the test cells are not seen:</p>
+on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Weighted, the cells
+within 2 eV per atom lead the fit and the others stay in. Models of seed 0 trained with
+weights from 1 to 50, against the DFT (the properties below):</p>
+<table>
+<thead>
+<tr>
+<th>Weight</th>
+<th style="text-align: right;">B0 (GPa)</th>
+<th style="text-align: right;">(100) surface (J/m²)</th>
+<th style="text-align: right;">Intrinsic fault (mJ/m²)</th>
+<th style="text-align: right;">Maximum of the slip (mJ/m²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">82.5</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">496</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;">555</td>
+</tr>
+<tr>
+<td>20</td>
+<td style="text-align: right;">78.7</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">583</td>
+</tr>
+<tr>
+<td>50</td>
+<td style="text-align: right;">78.4</td>
+<td style="text-align: right;">1.054</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">579</td>
+</tr>
+<tr>
+<td>DFT</td>
+<td style="text-align: right;">78.4</td>
+<td style="text-align: right;">1.006</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">502</td>
+</tr>
+</tbody>
+</table>
+<p>Without a weight the model already gets the intrinsic stacking fault, which the energy of
+hcp against fcc sets. The weight brings the bulk modulus and the surface to
+the DFT, up to about 20; it also raises the maximum of the slip, the cell least like the
+crystal, by a sixth. The models here take 20. A tenth of the training cells is held out to
+follow the training, and the test cells are not seen:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchnep</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_nep</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">NEP_IN</span> <span class="o">=</span> <span class="s2">"""type       1 Al</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">version    4</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">cutoff     6 4</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">n_max      8 8</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">basis_size 8 8</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">l_max      4 2 0</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s2">neuron     50</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">epoch      600</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">batch      </span><span class="si">{batch}</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">lr         0.01</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">stage2     1</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s2">"""</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_atom</span><span class="p">)</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>          <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="s2">"near"</span><span class="p">,</span> <span class="s2">"near-hcp"</span><span class="p">)</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>          <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">-dft.xyz"</span><span class="p">)]</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">lowest</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="k">else</span> <span class="n">f</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>          <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"nep"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="n">write</span><span class="p">(</span><span class="s2">"nep/train.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">batch</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="mi">150</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">))</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"nep/nep.in"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">NEP_IN</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">batch</span><span class="o">=</span><span class="n">batch</span><span class="p">))</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">train_nep</span><span class="p">(</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    <span class="s2">"nep/nep.in"</span><span class="p">,</span> <span class="s2">"nep/train.xyz"</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="s2">"nep"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">valid_ratio</span><span class="o">=</span><span class="mf">0.1</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">INPUT</span> <span class="o">=</span> <span class="s2">"""[model]</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">preset = "M"</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">type_names = ["Al"]</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">cutoff_radial = 6.0</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">cutoff_angular = 5.0</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">mole_experts = false</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">[train]</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">train_xyz = "train.xyz"</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">valid_ratio = 0.1</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">batch_size = 16</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s2">epochs = </span><span class="si">{epochs}</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="s2">lr = 1e-3</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="s2">lr_min = 1e-6</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="s2">stage2_start = 0.67</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="s2">predict = true</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="s2">seed = 0</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="s2">"""</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">*</span> <span class="n">e_atom</span><span class="p">)</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>          <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="s2">"near"</span><span class="p">,</span> <span class="s2">"near-hcp"</span><span class="p">)</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>          <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">-dft.xyz"</span><span class="p">)]</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">)</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">lowest</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="k">else</span> <span class="n">f</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>          <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"mirap"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="n">write</span><span class="p">(</span><span class="s2">"mirap/train.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="n">epochs</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">6000</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">/</span> <span class="p">(</span><span class="mf">0.9</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)))</span>  <span class="c1"># 6000 steps of 16 cells</span>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"mirap/input.toml"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">INPUT</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="n">epochs</span><span class="p">))</span>
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"mirap"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="s2">"input.toml"</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="s2">"mirap"</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>Two models, of the seeds 0 and 1, trained in 312 and 381 s on an RTX A2000. Their errors
-on the 91 test cells and on the 25 of them within 2 eV per atom of the lowest:</p>
+<p>Two models, of the seeds 0 and 1, trained in 275 and 280 s on an RTX A2000, 181 epochs of
+36 steps each. Their errors on the 91 test cells and on the 25 of them within 2 eV per
+atom of the lowest:</p>
 <table>
 <thead>
 <tr>
@@ -12816,47 +12866,51 @@ on the 91 test cells and on the 25 of them within 2 eV per atom of the lowest:</
 <tbody>
 <tr>
 <td>seed 0</td>
-<td style="text-align: right;">29</td>
-<td style="text-align: right;">0.156</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">10.7</td>
-<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">0.173</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">0.027</td>
 </tr>
 <tr>
 <td>seed 1</td>
-<td style="text-align: right;">29</td>
-<td style="text-align: right;">0.168</td>
-<td style="text-align: right;">113</td>
-<td style="text-align: right;">13.6</td>
-<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">0.031</td>
 </tr>
 </tbody>
 </table>
 <p>The test cells are generated ones, as the training cells: their energies lie 3.4 eV per
 atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.</p>
-<p>torchnep draws the training from the files it writes:</p>
+<p>mirap draws the training from the files it writes:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchnep.plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEPPlotter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mirap</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">NEPPlotter</span><span class="p">()</span><span class="o">.</span><span class="n">dashboard</span><span class="p">(</span><span class="s2">"nep"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"training.png"</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">plot</span><span class="o">.</span><span class="n">curves</span><span class="p">(</span><span class="s2">"mirap/loss.out"</span><span class="p">)</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"training.png"</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">predicted</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"mirap/predict/train.npz"</span><span class="p">,</span> <span class="s2">"mirap/predict/valid.npz"</span><span class="p">]</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">plot</span><span class="o">.</span><span class="n">parity</span><span class="p">(</span><span class="n">predicted</span><span class="p">)</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"parity.png"</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The training of the model of seed 0: its loss curves and the energies, forces and stresses of the training cells and of the tenth held out against the DFT" src="../images/dft-potential-training.png" /></p>
-<p><em>The model of seed 0: the root mean square errors of the energy, the forces and the virial
-against the epoch, of the training cells and of the tenth held out, the second stage from
-the dashed line; and the energies, forces and stresses of the training cells (blue) and of
-the tenth held out (red) against the DFT.</em></p>
+<p><img alt="The training of the model of seed 0: its loss and its errors against the epoch" src="../images/dft-potential-training.png" /></p>
+<p><em>The model of seed 0: the loss and the mean absolute errors of the energy, the forces and
+the stress against the epoch, of the training cells and of the tenth held out. The second
+stage of the training starts at epoch 121, where the loss jumps.</em></p>
+<p><img alt="The energies, forces and stresses of the model of seed 0 against the DFT" src="../images/dft-potential-parity.png" /></p>
+<p><em>The energies, forces and stresses of the training cells and of the tenth held out, of the
+model of seed 0 against the DFT.</em></p>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <p>The same functions of <code>mdapy.properties</code>, the
 <a href="../../properties/defect-energies/">defect energies</a> and the
 <a href="../../properties/phonons/">phonons</a>, take the DFT and the model alike:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">surface_energy</span><span class="p">,</span> <span class="n">vacancy_formation_energy</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">for</span> <span class="n">calculator</span> <span class="ow">in</span> <span class="p">(</span><span class="n">dft</span><span class="p">,</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep/nep_best.txt"</span><span class="p">)):</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">for</span> <span class="n">calculator</span> <span class="ow">in</span> <span class="p">(</span><span class="n">dft</span><span class="p">,</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap/mirap.txt"</span><span class="p">)):</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="c1"># a0: the lattice parameter of the Birch-Murnaghan fit of seven volumes from</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="c1"># 94 to 106 %; then at a0:</span>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
@@ -12874,8 +12928,8 @@ the tenth held out (red) against the DFT.</em></p>
 <th></th>
 <th style="text-align: right;">DFT</th>
 <th style="text-align: right;">DFT, k-points twice as dense</th>
-<th style="text-align: right;">NEP, seed 0</th>
-<th style="text-align: right;">NEP, seed 1</th>
+<th style="text-align: right;">MIRAP, seed 0</th>
+<th style="text-align: right;">MIRAP, seed 1</th>
 </tr>
 </thead>
 <tbody>
@@ -12883,43 +12937,43 @@ the tenth held out (red) against the DFT.</em></p>
 <td>a0 (Å)</td>
 <td style="text-align: right;">4.038</td>
 <td style="text-align: right;">4.036</td>
-<td style="text-align: right;">4.034</td>
-<td style="text-align: right;">4.036</td>
+<td style="text-align: right;">4.038</td>
+<td style="text-align: right;">4.037</td>
 </tr>
 <tr>
 <td>B0 (GPa)</td>
 <td style="text-align: right;">78.4</td>
 <td style="text-align: right;">77.5</td>
-<td style="text-align: right;">78.9</td>
-<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">78.7</td>
+<td style="text-align: right;">78.2</td>
 </tr>
 <tr>
 <td>vacancy (eV)</td>
 <td style="text-align: right;">0.669</td>
 <td style="text-align: right;">0.656</td>
-<td style="text-align: right;">0.663</td>
-<td style="text-align: right;">0.732</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">0.556</td>
 </tr>
 <tr>
 <td>(100) surface (J/m²)</td>
 <td style="text-align: right;">1.006</td>
 <td style="text-align: right;">1.008</td>
-<td style="text-align: right;">0.925</td>
-<td style="text-align: right;">1.036</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">0.916</td>
 </tr>
 <tr>
 <td>X, TA and LA (THz)</td>
 <td style="text-align: right;">5.81, 9.61</td>
 <td style="text-align: right;">5.84, 9.66</td>
-<td style="text-align: right;">5.96, 9.38</td>
-<td style="text-align: right;">5.83, 9.31</td>
+<td style="text-align: right;">5.92, 9.57</td>
+<td style="text-align: right;">5.88, 9.55</td>
 </tr>
 <tr>
 <td>L, TA and LA (THz)</td>
 <td style="text-align: right;">4.16, 9.61</td>
 <td style="text-align: right;">4.18, 9.65</td>
-<td style="text-align: right;">4.63, 9.70</td>
-<td style="text-align: right;">4.40, 9.84</td>
+<td style="text-align: right;">4.25, 9.53</td>
+<td style="text-align: right;">4.29, 9.62</td>
 </tr>
 </tbody>
 </table>
@@ -12934,14 +12988,14 @@ the tenth held out (red) against the DFT.</em></p>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">who</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="s2">"dft"</span><span class="p">:</span> <span class="s2">"DFT"</span><span class="p">,</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="s2">"dft-fine"</span><span class="p">:</span> <span class="s2">"DFT, k-points twice as dense"</span><span class="p">,</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="s2">"nep_0"</span><span class="p">:</span> <span class="s2">"NEP, seed 0"</span><span class="p">,</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="s2">"nep_1"</span><span class="p">:</span> <span class="s2">"NEP, seed 1"</span><span class="p">,</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="s2">"mirap_0"</span><span class="p">:</span> <span class="s2">"MIRAP, seed 0"</span><span class="p">,</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="s2">"mirap_1"</span><span class="p">:</span> <span class="s2">"MIRAP, seed 1"</span><span class="p">,</span>
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="p">}</span>
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="n">style</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="s2">"dft"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"k"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span>
 <a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="s2">"dft-fine"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"0.55"</span><span class="p">,</span> <span class="s2">":"</span><span class="p">),</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="s2">"nep_0"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"C0"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">),</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>    <span class="s2">"nep_1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"C1"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">),</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="s2">"mirap_0"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"C0"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">),</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>    <span class="s2">"mirap_1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"C1"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">),</span>
 <a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="p">}</span>
 <a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="n">props</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"properties-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">who</span><span class="p">}</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">eos</span><span class="p">,</span> <span class="n">bands</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">))</span>
@@ -12967,14 +13021,17 @@ the tenth held out (red) against the DFT.</em></p>
 <p><em>a: the equation of state, the energy per atom against the volume per atom from 94 to
 106 %. b: the phonons along the high-symmetry path of fcc.</em></p>
 <ul>
-<li><strong>The equation of state</strong> of the models lies within 0.004 Å of the DFT in a0 and
-  1.7 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
+<li><strong>The equation of state</strong> of the models lies within 0.001 Å of the DFT in a0 and
+  0.3 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
   0.9 GPa: the labels are converged enough for it.</li>
-<li><strong>The vacancy</strong> comes out 0.006 eV low and 0.06 eV high; <strong>the (100) surface</strong>
-  0.08 J/m² low and 0.03 high.</li>
-<li><strong>The phonons</strong> agree along the path within 0.22 and 0.19 THz in the root mean square;
-  the largest differences, 0.5 to 0.6 THz, are the lowest branch at W, high in the model
-  of seed 0, and the longitudinal one between Γ and X, low in that of seed 1.</li>
+<li><strong>The vacancy</strong> of the model of seed 0 comes out within 0.001 eV and that of seed 1
+  0.11 eV low; <strong>the (100) surface</strong> 0.01 and 0.09 J/m² low. The two seeds differ there as
+  much as the second differs from the DFT: the spread of models trained on the same cells
+  is a measure of their uncertainty.</li>
+<li><strong>The phonons</strong> agree along the path within 0.10 THz in the root mean square, where the
+  DFT with k-points twice as dense moves them by 0.06; the largest differences, about
+  0.4 THz, are the longitudinal branch halfway from Γ to X and the lowest branch between
+  K and Γ, low in both models.</li>
 </ul>
 <h2 id="far-from-the-crystal">Far from the crystal<a class="headerlink" href="#far-from-the-crystal" title="Permanent link">&para;</a></h2>
 <p>The generalized stacking fault, (111) planes slipped along [11̄2] in a slab of 12 layers,
@@ -12994,9 +13051,9 @@ every axis, 20 ps at each pressure and the last 10 averaged:</p>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">curve</span> <span class="o">=</span> <span class="n">stacking_fault_energy</span><span class="p">(</span>
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="n">layers</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="p">[</span><span class="n">a0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span>
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="p">)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">nep</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep/nep_best.txt"</span><span class="p">)</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">gpu</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap/mirap.txt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
 <a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">gpu</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"iso"</span><span class="p">)</span>
 <a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">warm</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
@@ -13004,7 +13061,7 @@ every axis, 20 ps at each pressure and the last 10 averaged:</p>
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>    <span class="n">ambient</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="n">reference</span> <span class="o">=</span> <span class="p">(</span><span class="n">ambient</span><span class="p">[</span><span class="s2">"total_energy"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">ambient</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="k">for</span> <span class="n">pressure</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">):</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">warm</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">warm</span><span class="p">,</span> <span class="n">gpu</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nphug"</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="n">pressure</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"iso"</span><span class="p">,</span>
 <a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>               <span class="n">hugoniot</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">thermostat_damping</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barostat_damping</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>        <span class="n">late</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">)</span>
@@ -13016,20 +13073,19 @@ volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of a
 against the particle velocity, the measured ones with the linear fit of their table.</em></p>
 <ul>
 <li><strong>The stacking fault</strong> of the DFT has its unstable maximum at 175 mJ/m² and the
-  intrinsic fault at 143; the models have 139 and 131, and 77 and 82, half the DFT's
-  intrinsic fault. Its energy is that of hcp against fcc, 29.6 meV per atom above in the
-  DFT and 17 and 18 in the models: near the crystal the models put fcc 2 to 6 meV per
-  atom too high and hcp 8 to 11 too low, errors of the size of their errors there, and
-  no cell of training holds a fault. The maximum of the slip, 502 mJ/m², they give
-  within 16.</li>
-<li><strong>The cold compression</strong> to 70 % of the volume takes 60.7 GPa in the DFT and 61.2 and
-  59.7 in the models; at 80 %, 28.5 against 29.8 and 29.5.</li>
+  intrinsic fault at 143; the models have 172 and 169, and 145 and 146. No cell of
+  training holds a fault: the intrinsic fault, two planes stacked as in hcp, follows from
+  the energy of hcp against fcc, 29.6 meV per atom in the DFT, which the cells of hcp near
+  the crystal carry. The maximum of the slip, 502 mJ/m² in the DFT, the models put 16 and
+  19 % higher, at 583 and 598.</li>
+<li><strong>The cold compression</strong> to 70 % of the volume takes 60.7 GPa in the DFT and 63.3 and
+  61.7 in the models; at 80 %, 28.5 against 29.1 and 28.5.</li>
 <li><strong>The Hugoniot</strong> of the models follows the measured one of aluminium 1100: from 10 to
-  50 GPa their shock velocities lie 0.2 to 1.4 % below the linear fit of the
-  measurements, and the shocked crystal reaches 1300 K at 50 GPa. The measurements go up
-  to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the models are
-  compared with the fit continued. At 300 K the crystal of the models is 1.7 % less dense
-  than the alloy (2.665 and 2.668 g/cm³ against 2.713).</li>
+  50 GPa their shock velocities lie between 1.7 % below and 0.8 % above the linear fit
+  of the measurements, and the shocked crystal reaches 1300 K at 50 GPa. The
+  measurements go up to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the
+  models are compared with the fit continued. At 300 K the crystal of the models is 1.6 %
+  less dense than the alloy (2.671 and 2.669 g/cm³ against 2.713).</li>
 </ul>
 <h2 id="elastic-constants-and-k-points">Elastic constants and k-points<a class="headerlink" href="#elastic-constants-and-k-points" title="Permanent link">&para;</a></h2>
 <p>The elastic constants are the curvature of the energy under small strains, and in a
@@ -13078,15 +13134,15 @@ dense; diamonds, at the right: the two models.</em></p>
 <td style="text-align: right;">33</td>
 </tr>
 <tr>
-<td>NEP, seed 0</td>
-<td style="text-align: right;">117</td>
-<td style="text-align: right;">59</td>
-<td style="text-align: right;">32</td>
+<td>MIRAP, seed 0</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">35</td>
 </tr>
 <tr>
-<td>NEP, seed 1</td>
-<td style="text-align: right;">118</td>
-<td style="text-align: right;">61</td>
+<td>MIRAP, seed 1</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">59</td>
 <td style="text-align: right;">35</td>
 </tr>
 </tbody>
@@ -13118,9 +13174,7 @@ energy of each cell carries an error of the k-points that jumps from cell to cel
 bands cross the Fermi level, steps as large as the elastic energy of a strain of 1 %.
 The model is a smooth function of the atoms fitted to hundreds of cells strained by up to
 5 %; it cannot follow those steps and averages them out, keeping the smooth curvature
-under them. Fitted to fewer cells, models follow the labels more closely: trained on the
-196 cells within 2 eV per atom of the lowest alone, they gave C11 of 89 to 99 GPa. What
-the fit averages out is the scatter of the labels, not their bias: an error the same in
+under them. What the fit averages out is the scatter of the labels, not their bias: an error the same in
 every cell, of the pseudopotential, the functional or the smearing, the model learns as
 it is. Quantum
 ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11 of
@@ -13133,7 +13187,7 @@ ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>label<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">4</span><span class="w">  </span><span class="c1"># and 1 4, 2 4, 3 4: on four GPUs; then near, near-hcp and test</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w">        </span><span class="c1"># and 1</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>errors
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>properties<span class="w"> </span>dft<span class="w">  </span><span class="c1"># and dft-fine, nep_0, nep_1</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>properties<span class="w"> </span>dft<span class="w">  </span><span class="c1"># and dft-fine, mirap_0, mirap_1</span>
 <a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>hugoniot<span class="w"> </span><span class="m">0</span><span class="w">     </span><span class="c1"># and 1</span>
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>python<span class="w"> </span>kconv.py<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">28</span><span class="w"> </span><span class="m">32</span><span class="w">  </span><span class="c1"># Gaussian 0.1 eV</span>
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nv">SMEARING</span><span class="o">=</span>marzari-vanderbilt<span class="w"> </span><span class="nv">SIGMA</span><span class="o">=</span><span class="m">0</span>.25<span class="w"> </span>python<span class="w"> </span>kconv.py<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">32</span>
@@ -13144,20 +13198,21 @@ ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11
 <p>The properties of the DFT took 34 minutes on an H100 with the labels' mesh and two hours
 on an A100 with the mesh twice as dense, the vacancy of 107 atoms most of them, and its
 stacking fault 4.4 hours on a V100; those of a model, a second, and its Hugoniot of five
-points 27 minutes on the RTX A2000.</p>
+points 4 to 6 minutes on the GPU of the RTX A2000.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../dft/dft/">The DFT calculator</a>, its
   <a href="../../dft/verification/">verification</a> and its
   <a href="../../performance/dft/">speed</a>.</li>
 <li><a href="../aluminium-training/">Generated training sets for aluminium</a>, the same structures
-  labelled by MatterSim.</li>
+  labelled by a universal MIRAP model.</li>
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a>.</li>
 </ul>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p>The pseudopotentials: <a href="../../reference/references/#vansetten2018">van Setten et al. (2018)</a>;
-the model: <a href="../../reference/references/#fan2022">Fan et al. (2022)</a> and
-<a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>.</p>
+the model: MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a>
+asks.</p>
 </div>
 <p>Next, in Many calculations: <a href="../high-throughput/">Screening alloys in many processes</a>.</p>
 

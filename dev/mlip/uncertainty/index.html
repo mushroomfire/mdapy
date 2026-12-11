@@ -12582,13 +12582,13 @@
 <p>A model is unsure where it has not been trained. Two measures find such
 frames without labels, to choose the ones worth a DFT calculation:
 <code>committee</code> gives how much the predictions of several models differ, such
-as NEP models trained with other seeds, or models of other kinds; and
+as MIRAP models trained with other seeds, or models of other kinds; and
 <code>novelty</code> how far a frame lies from all frames of the training set in the
 space of descriptors, such as <a href="../soap/">SOAP</a>. Neither depends on the
 kind of model.</p>
 <!-- files: ../examples/crconi -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span><span class="p">,</span> <span class="n">NEP</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span><span class="p">,</span> <span class="n">MIRAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">SOAP</span><span class="p">,</span> <span class="n">committee</span><span class="p">,</span> <span class="n">novelty</span><span class="p">,</span> <span class="n">structure_descriptors</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -12616,7 +12616,7 @@ kind of model.</p>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">soap</span> <span class="o">=</span> <span class="n">SOAP</span><span class="p">([</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">],</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_max</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">l_max</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">known</span> <span class="o">=</span> <span class="n">structure_descriptors</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">soap</span><span class="p">)</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">),</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])]</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap.txt.xz"</span><span class="p">),</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])]</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">candidates</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -12630,7 +12630,7 @@ kind of model.</p>
 </code></pre></div>
 <p><img alt="Novelty and committee spread of candidate frames" src="../images/uncertainty.png" /></p>
 <p><em>Thirty candidate frames of CrCoNi against a training set of the alloy
-shaken by 0.02 to 0.08 Å, with a committee of two models, a NEP and an
+shaken by 0.02 to 0.08 Å, with a committee of two models, a MIRAP and an
 EAM. Frames like the training set lie close to it, and the models agree
 on them; frames shaken more lie farther, and the models differ the more
 the farther they lie; frames with vacancies lie far from it, yet the

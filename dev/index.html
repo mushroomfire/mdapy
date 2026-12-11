@@ -12443,6 +12443,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#machine-learned-potentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine-learned potentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#density-functional-theory" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12531,7 +12542,8 @@ freud.</p>
 <li>
 <p><img alt="🚀" class="twemoji lg middle" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f680.svg" title=":rocket:" /> <strong><a href="simulation/">Simulation</a></strong></p>
 <hr />
-<p>Potentials, from EAM to NEP and any LAMMPS or ASE calculator; energy minimization;
+<p>Potentials, from EAM to the machine-learned MIRAP and any LAMMPS or ASE calculator;
+energy minimization;
 its own molecular dynamics on the processor, on GPUs and over many processes; shock,
 deformation, path integrals and minimum energy paths.</p>
 </li>
@@ -12557,7 +12569,8 @@ ray-traced pictures, movies and plots.</p>
 <li>
 <p><img alt="🧠" class="twemoji lg middle" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f9e0.svg" title=":brain:" /> <strong><a href="mlip/">MLIP</a></strong></p>
 <hr />
-<p>Training sets of machine-learned potentials: structures made, labelled, checked and
+<p><a href="simulation/potentials/mirap/">MIRAP</a>, universal or trained on your own data, in
+molecular dynamics on processors and GPUs; training sets made, labelled, checked and
 chosen; the errors and the uncertainty of a model.</p>
 </li>
 </ul>
@@ -12565,8 +12578,8 @@ chosen; the errors and the uncertainty of a model.</p>
 <h2 id="how-they-fit-together">How they fit together<a class="headerlink" href="#how-they-fit-together" title="Permanent link">&para;</a></h2>
 <p>A simulation takes a <code>System</code> and a calculator of its energies and forces, a potential or
 the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
-the DFT labels training sets, and a potential trained on them, such as
-<a href="simulation/potentials/nep/">NEP</a>, comes back as a calculator.</p>
+the DFT labels training sets, and a potential trained on them, a
+<a href="simulation/potentials/mirap/">MIRAP</a> model above all, comes back as a calculator.</p>
 <div class="mdapy-map">
 <div class="map-layer">
 <p><span class="map-tag">Build</span></p>
@@ -12579,7 +12592,7 @@ the DFT labels training sets, and a potential trained on them, such as
 <span class="map-link">labels</span>
 <a class="map-box map-bridge" href="mlip/"><img alt="🧠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f9e0.svg" title=":brain:" /> <strong>MLIP</strong><small>training sets · errors</small></a>
 <span class="map-link">model</span>
-<a class="map-box" href="simulation/potentials/calculators/"><img alt="⚙" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2699.svg" title=":gear:" /> <strong>Potentials</strong><small>EAM · NEP · LAMMPS</small></a></p>
+<a class="map-box" href="simulation/potentials/calculators/"><img alt="⚙" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2699.svg" title=":gear:" /> <strong>Potentials</strong><small>EAM · MIRAP · LAMMPS</small></a></p>
 </div>
 <div class="map-down">↓ a calculator</div>
 <div class="map-layer">
@@ -12606,8 +12619,8 @@ the DFT labels training sets, and a potential trained on them, such as
   <a href="properties/">Properties</a>.</li>
 <li><strong>DFT</strong>, for training sets, relaxations or electronic structure:
   <a href="dft/">DFT</a>.</li>
-<li><strong>Machine-learned potentials</strong>: <a href="mlip/">MLIP</a> and the
-  <a href="examples/crconi/">examples</a>.</li>
+<li><strong>Machine-learned potentials</strong>: <a href="simulation/potentials/mirap/">MIRAP</a>,
+  <a href="mlip/">MLIP</a> and the <a href="examples/crconi/">examples</a>.</li>
 </ul>
 <h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p>MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
@@ -12634,6 +12647,28 @@ angles, are not its aim.</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">Deform</span><span class="p">(</span><span class="n">xx</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)])</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">stress</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">]</span>  <span class="c1"># the stress as copper is stretched along x</span>
 </code></pre></div>
+<h2 id="machine-learned-potentials">Machine-learned potentials<a class="headerlink" href="#machine-learned-potentials" title="Permanent link">&para;</a></h2>
+<p><a href="simulation/potentials/mirap/">MIRAP</a> is MDAPY's main machine-learned potential. Its
+universal models cover 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest
+to the most accurate, and a model trained on your own data with
+<a href="https://github.com/mushroomfire/mirap">mirap</a> runs the same way. MDAPY computes MIRAP
+itself, on the processor or the GPU, in its molecular dynamics, its properties and its
+analyses of descriptors; <a href="mlip/">MLIP</a> makes, labels and checks the training
+sets.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># a universal model of 89 elements, from https://github.com/mushroomfire/MIRAP_models</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">mirap</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-omat.txt.xz"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">cantor</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Co"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Cr"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Fe"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Mn"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">cantor</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">]</span>  <span class="c1"># the volume of the alloy at 300 K</span>
+</code></pre></div>
 <h2 id="density-functional-theory">Density functional theory<a class="headerlink" href="#density-functional-theory" title="Permanent link">&para;</a></h2>
 <p>MDAPY's <a href="dft/">plane-wave DFT</a> runs on a GPU and is a calculator like any other:
 it labels training sets, relaxes cells, runs molecular dynamics and computes phonons, and
@@ -12641,17 +12676,17 @@ its self-consistent field gives the <a href="dft/electronic-structure/">electron
 Its results are those of Quantum ESPRESSO on the same input, feature by feature
 (<a href="dft/verification/">Verification</a>).</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>  <span class="c1"># eV, 1/Å</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV, 14 × 14 × 14 wave vectors</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>  <span class="c1"># eV, 1/Å</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV, 14 × 14 × 14 wave vectors</span>
 </code></pre></div>
 <h2 id="why-mdapy">Why MDAPY<a class="headerlink" href="#why-mdapy" title="Permanent link">&para;</a></h2>
 <ul>
@@ -12664,7 +12699,7 @@ Its results are those of Quantum ESPRESSO on the same input, feature by feature
   functionals.</li>
 <li><strong>Rich.</strong> Close to 50 <a href="analysis/">analyses</a>; defect energies, elastic
   constants, phonons, thermal conductivity, free energies, melting points and phase
-  diagrams (<a href="properties/">Properties</a>); potentials from EAM to NEP; training sets
+  diagrams (<a href="properties/">Properties</a>); potentials from EAM to MIRAP; training sets
   of <a href="mlip/">machine-learned potentials</a>. Each is one call, and nearly every
   property runs with any calculator.</li>
 <li><strong>Light.</strong> <a href="https://numpy.org">NumPy</a> and <a href="https://pola.rs">polars</a> are its only
@@ -12689,12 +12724,12 @@ Its results are those of Quantum ESPRESSO on the same input, feature by feature
   named in the release notes (<a href="about/compatibility/">Compatibility</a>).</li>
 </ul>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># the GPU part for NVIDIA GPUs (CUDA 12): Linux x86-64 and ARM, Windows x86-64</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># the GPU part for AMD GPUs (ROCm 6), built on Linux for the GPUs named (here the MI200 series)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># the GPU part for NVIDIA GPUs (CUDA 12): Linux x86-64 and ARM, Windows x86-64</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># the GPU part for AMD GPUs (ROCm 6), built on Linux for the GPUs named (here the MI200 series)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
 </code></pre></div>
 <p><a href="getting-started/installation/">Installation</a> describes the other ways to install it,
 what the ROCm build needs and the optional packages. Code written for 1.x keeps working with

@@ -5,7 +5,7 @@
 
 """The figures of the page "A potential from MDAPY's DFT", from the files of
 dft_training.py and kconv.py in FOLDER: the training of the model of seed 0
-(torchnep's loss curves and the energies, forces and stresses of the training
+(mirap's learning curves, and the energies, forces and stresses of the training
 frames and of the tenth held out against the DFT); the equations of state and the phonons of
 the DFT and of the two models; the elastic constants of the DFT against
 the mesh of k-points; and far from the crystal, the stacking fault and the
@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from torchnep.plot import NEPPlotter
+from matplotlib.ticker import MaxNLocator
+from mirap import plot as mirap_plot
 
 from mdapy.visualization import plot
 
@@ -28,14 +29,14 @@ folder, images = Path(sys.argv[1]), Path(sys.argv[2])
 who = {
     "dft": "DFT",
     "dft-fine": "DFT, k-points twice as dense",
-    "nep_0": "NEP, seed 0",
-    "nep_1": "NEP, seed 1",
+    "mirap_0": "MIRAP, seed 0",
+    "mirap_1": "MIRAP, seed 1",
 }
 style = {
     "dft": ("k", "-"),
     "dft-fine": ("0.55", ":"),
-    "nep_0": ("C0", "--"),
-    "nep_1": ("C1", "--"),
+    "mirap_0": ("C0", "--"),
+    "mirap_1": ("C1", "--"),
 }
 props = {k: json.loads((folder / f"properties-{k}.json").read_text()) for k in who}
 # the Hugoniot of aluminium 1100 measured: its density (g/cm³), the shock and the
@@ -47,8 +48,16 @@ ALUMINIUM_1100 = np.array([
     (2.713, 7.534, 1.600), (2.706, 7.489, 1.606), (2.713, 7.785, 1.812),
 ])  # fmt: skip
 
-NEPPlotter().dashboard(
-    str(folder / "nep_0"), out=str(images / "dft-potential-training.png")
+# the model of seed 0: its learning curves, and its training and held-out frames
+# against the DFT
+run = folder / "mirap_0"
+curves = mirap_plot.curves(str(run / "loss.out"))
+for ax in curves.axes:
+    ax.xaxis.set_major_locator(MaxNLocator(5, integer=True))
+curves.savefig(images / "dft-potential-training.png", dpi=200, bbox_inches="tight")
+predicted = [str(run / "predict" / f"{part}.npz") for part in ("train", "valid")]
+mirap_plot.parity(predicted).savefig(
+    images / "dft-potential-parity.png", dpi=200, bbox_inches="tight"
 )
 
 with plot.style():
@@ -90,13 +99,13 @@ with plot.style():
         for value, color, size in zip((c[0, 0], c[0, 1], c[3, 3]), ("C0", "C1", "C2"), (12, 7, 7)):  # fmt: skip
             ax.plot(mesh, value, "*", ms=size, c=color, mec="k", mew=0.4, zorder=3)
         ax.axvline(mesh, c="0.55", lw=0.7, ls=":", zorder=0)
-    for k in ("nep_0", "nep_1"):
+    for k in ("mirap_0", "mirap_1"):
         c = np.asarray(props[k]["elastic_GPa"])
         for value, color in zip((c[0, 0], c[0, 1], c[3, 3]), ("C0", "C1", "C2")):
             ax.plot(35, value, "D", ms=4, c=color, mec="k", mew=0.4, zorder=3)
     ax.text(11.4, 4, "labels", fontsize=6, color="0.3")
     ax.text(22.4, 4, "twice as dense", fontsize=6, color="0.3")
-    ax.text(35, 4, "NEP", fontsize=6, color="0.3", ha="center")
+    ax.text(35, 4, "MIRAP", fontsize=6, color="0.3", ha="center")
     ax.set_xlim(6.5, 36.5)
     ax.set_xticks([10, 15, 20, 25, 30])  # no tick under the models
     ax.set(
@@ -109,7 +118,7 @@ with plot.style():
 
     # far from the crystal: the stacking fault, the compression and the Hugoniot
     fig, (fault, pv, shock) = plot.figure("double", 52, nrows=1, ncols=3)
-    for k in ("dft", "nep_0", "nep_1"):
+    for k in ("dft", "mirap_0", "mirap_1"):
         color, line = style[k]
         p = props[k]
         fault.plot(p["gsfe_fraction"], 1e3 * np.asarray(p["gsfe_J_m2"]), line, marker="o", ms=2.5, c=color,

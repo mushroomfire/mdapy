@@ -12683,56 +12683,56 @@ themselves and their definitions, and <a href="../../analysis/visualization/plot
 the figures.</p>
 <div class="admonition note">
 <p class="admonition-title">Cite the model and the data</p>
-<p>The NEP model for 16 metals and their alloys was trained with TorchNEP
-(<a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>) on the
-data of <a href="../../reference/references/#song2024">Song et al. (2024)</a>. Cite
-both papers when you use it.</p>
+<p>The MIRAP models for 16 metals and their alloys were trained with
+<a href="https://github.com/mushroomfire/mirap">mirap</a> on the data of
+<a href="../../reference/references/#song2024">Song et al. (2024)</a>. Cite that paper and
+MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a> asks,
+when you use them.</p>
 </div>
 <!-- files: high-throughput -->
 
-<p>Download the model <a href="../high-throughput/nep.txt"><code>nep.txt</code></a>, a copy of
-<code>UNEP16/n44/nep_torchnep_seed0.txt</code> in the
-<a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP_models repository</a>,
-into the working directory; <a href="../high-throughput/">Screening alloys in many processes</a>
-uses it too.</p>
+<p>Download the model <a href="../high-throughput/mirap-m-unep16.txt.xz"><code>mirap-m-unep16.txt.xz</code></a>,
+from the releases of <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>, into
+the working directory; <a href="../high-throughput/">Screening alloys in many processes</a> takes
+the faster model of the same data.</p>
 <h2 id="the-constants-of-copper">The constants of copper<a class="headerlink" href="#the-constants-of-copper" title="Permanent link">&para;</a></h2>
 <p>Relax the cubic crystal at zero stress, then compute its constants:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">nep</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">mirap</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-unep16.txt.xz"</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">relaxed</span><span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">repeat</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">element</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="n">repeat</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">return</span> <span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">return</span> <span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.63</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">nep</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">mirap</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a = </span><span class="si">{</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> Å"</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">copper</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">c</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">constants</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zener ratio </span><span class="si">{</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"universal anisotropy </span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">universal_anisotropy</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>a = 3.631 Å
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>[[173.9 127.4 127.4   0.    0.   -0. ]
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [127.4 173.9 127.4   0.    0.   -0. ]
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [127.4 127.4 173.9   0.    0.    0. ]
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a> [  0.    0.   -0.   83.5  -0.   -0. ]
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a> [  0.   -0.    0.    0.   83.5  -0. ]
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a> [  0.   -0.   -0.   -0.   -0.   83.5]]
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Zener ratio 3.58
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>universal anisotropy 2.24
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>a = 3.634 Å
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>[[173.3 120.6 120.6   0.    0.   -0. ]
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> [120.6 173.3 120.6   0.    0.   -0. ]
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> [120.6 120.6 173.3   0.    0.    0. ]
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a> [  0.    0.   -0.   79.4  -0.    0. ]
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a> [  0.   -0.    0.    0.   79.4  -0. ]
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a> [  0.   -0.   -0.    0.    0.   79.4]]
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Zener ratio 3.02
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>universal anisotropy 1.62
 </code></pre></div>
 <p>A cubic crystal has three independent constants, <span class="arithmatex">\(C_{11}\)</span>, <span class="arithmatex">\(C_{12}\)</span> and <span class="arithmatex">\(C_{44}\)</span>, the
 entries of the matrix above in Voigt order (xx, yy, zz, yz, xz, xy). Its Zener ratio
 <span class="arithmatex">\(2C_{44}/(C_{11} - C_{12})\)</span> is 1 when it is isotropic; copper's, above 3, is far from it. The universal
-anisotropy index measures the same for any crystal: zero when isotropic, 2.24 here.</p>
+anisotropy index measures the same for any crystal: zero when isotropic, 1.62 here.</p>
 <h2 id="a-polycrystal">A polycrystal<a class="headerlink" href="#a-polycrystal" title="Permanent link">&para;</a></h2>
 <p>A polycrystal of grains in every orientation is isotropic: one bulk and one shear
 modulus describe it, and from them its Young's modulus and Poisson ratio. Its moduli
@@ -12746,24 +12746,24 @@ with the same stress; the Hill average, their mean, is the usual estimate:</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="sa">f</span><span class="s2">"  nu </span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">(</span><span class="n">average</span><span class="o">=</span><span class="n">average</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>voigt  K 142.9 GPa  G 59.4 GPa  E 156.5 GPa  nu 0.317
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>reuss  K 142.9 GPa  G 41.0 GPa  E 112.4 GPa  nu 0.369
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>hill   K 142.9 GPa  G 50.2 GPa  E 134.9 GPa  nu 0.343
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>voigt  K 138.2 GPa  G 58.2 GPa  E 153.0 GPa  nu 0.315
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>reuss  K 138.2 GPa  G 44.0 GPa  E 119.2 GPa  nu 0.356
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>hill   K 138.2 GPa  G 51.1 GPa  E 136.4 GPa  nu 0.335
 </code></pre></div>
 <p>The bulk modulus has no spread: a cubic crystal shrinks alike in every direction under
-pressure. The shear modulus spreads by more than a third between the bounds, as
+pressure. The shear modulus spreads by almost a third between the bounds, as
 copper's anisotropy lies in shear.</p>
 <h2 id="stiff-and-soft-directions">Stiff and soft directions<a class="headerlink" href="#stiff-and-soft-directions" title="Permanent link">&para;</a></h2>
 <p>The Young's modulus of a single crystal depends on the direction it is pulled along:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span> <span class="n">direction</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">young_modulus</span><span class="p">(</span><span class="n">direction</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[1, 0, 0] 66.3 GPa
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[1, 1, 0] 136.0 GPa
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>[1, 1, 1] 209.6 GPa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[1, 0, 0] 74.3 GPa
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[1, 1, 0] 140.5 GPa
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>[1, 1, 1] 199.9 GPa
 </code></pre></div>
-<p>Copper is more than three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
-polycrystal, at 135 GPa, lies in between. The modulus along every direction is a
+<p>Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
+polycrystal, at 136 GPa, lies in between. The modulus along every direction is a
 surface, drawn on <a href="../../properties/elastic-constants/#along-directions">Elastic constants</a>;
 its sections in three planes are easier to read:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -12789,11 +12789,11 @@ of the shear. Dislocations in copper glide on {111} planes along ⟨110⟩:</p>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">soft</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">shear_modulus</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">{{</span><span class="s2">111</span><span class="se">}}</span><span class="s2">&lt;110&gt; </span><span class="si">{</span><span class="n">slip</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">  </span><span class="se">{{</span><span class="s2">100</span><span class="se">}}</span><span class="s2">&lt;010&gt; </span><span class="si">{</span><span class="n">cube</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">  </span><span class="se">{{</span><span class="s2">110</span><span class="se">}}</span><span class="s2">&lt;1-10&gt; </span><span class="si">{</span><span class="n">soft</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{111}&lt;110&gt; 30.7  {100}&lt;010&gt; 83.5  {110}&lt;1-10&gt; 23.3 GPa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{111}&lt;110&gt; 33.9  {100}&lt;010&gt; 79.4  {110}&lt;1-10&gt; 26.3 GPa
 </code></pre></div>
 <p>The shear of the cube faces is <span class="arithmatex">\(C_{44}\)</span>, that of {110} along ⟨1-10⟩ is <span class="arithmatex">\((C_{11} -
-C_{12})/2\)</span>, and the slip systems, at 30.7 GPa, are much softer than the polycrystal's
-50.2 GPa. On a (111) plane the modulus is the same along every direction of the shear.
+C_{12})/2\)</span>, and the slip systems, at 33.9 GPa, are much softer than the polycrystal's
+51.1 GPa. On a (111) plane the modulus is the same along every direction of the shear.
 Across each direction <span class="arithmatex">\(\mathbf n\)</span>, the shear modulus ranges between a smallest and a
 largest value over the directions of the shear; <code>elastic_surface</code> draws either:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -12818,13 +12818,13 @@ grows along [1-10]:</p>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>0.868
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>-0.185
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>0.423
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>0.776
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>-0.115
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>0.410
 </code></pre></div>
 <p>A negative Poisson ratio along some direction is common among cubic metals
 (<a href="../../reference/references/#baughman1998">Baughman et al. (1998)</a>). Stretched along a
-cube axis, copper narrows by 0.423 in every direction across it. Drawn for the
+cube axis, copper narrows by 0.410 in every direction across it. Drawn for the
 stretches in the cube face, the smallest ratio turns negative around ⟨110⟩, where its
 curve is dashed:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -12844,23 +12844,23 @@ negative.</em></p>
 <p>Hexagonal titanium has five independent constants. In the box that <code>build_crystal</code>
 makes, its c axis lies along z:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.94</span><span class="p">,</span> <span class="s2">"Ti"</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">c</span><span class="o">=</span><span class="mf">4.65</span><span class="p">)</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">nep</span><span class="p">)</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">mirap</span><span class="p">)</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">titanium</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">titanium</span><span class="o">.</span><span class="n">young_modulus</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]),</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">titanium</span><span class="o">.</span><span class="n">linear_compressibility</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]),</span> <span class="mi">5</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>[[171.1  81.7  80.1   0.    0.   -0. ]
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a> [ 81.7 171.1  80.1  -0.    0.   -0. ]
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a> [ 80.1  80.1 208.1  -0.    0.    0. ]
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a> [ -0.    0.    0.   47.7   0.    0. ]
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a> [ -0.    0.    0.   -0.   47.7  -0. ]
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a> [  0.    0.    0.    0.   -0.   44.7]]
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>[121.8 121.8 157.3]
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>[0.00322 0.00233]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>[[170.9  85.3  69.7   0.    0.    0. ]
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a> [ 85.3 170.9  69.7   0.    0.    0. ]
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a> [ 69.7  69.7 198.7   0.    0.    0. ]
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a> [ -0.    0.    0.   53.8   0.   -0. ]
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a> [  0.   -0.   -0.   -0.   53.8   0. ]
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a> [  0.    0.   -0.    0.    0.   42.8]]
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>[121.2 121.2 160.8]
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>[0.00313 0.00283]
 </code></pre></div>
 <p><span class="arithmatex">\(C_{66}\)</span> is <span class="arithmatex">\((C_{11} - C_{12})/2\)</span>, and in the basal plane every direction is alike: the
-Young's modulus is 121.8 GPa along x and along y, and along any direction between them.
-Along the c axis it is 157.3 GPa, and under pressure the crystal shrinks some 28 % less
+Young's modulus is 121.2 GPa along x and along y, and along any direction between them.
+Along the c axis it is 160.8 GPa, and under pressure the crystal shrinks some 10 % less
 along c than across it. A plane through the c axis shows both:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -12881,27 +12881,27 @@ change, as they are those of the turned crystal, but nothing physical does:</p>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">relaxed</span><span class="p">(</span>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>        <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.63</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="p">),</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">nep</span><span class="p">,</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">mirap</span><span class="p">,</span>
 <a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="p">)</span>
 <a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">turned</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">turned</span><span class="o">.</span><span class="n">young_modulus</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">])</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa along z"</span><span class="p">)</span>
 <a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"universal anisotropy </span><span class="si">{</span><span class="n">turned</span><span class="o">.</span><span class="n">universal_anisotropy</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>[[234.1 107.3  87.3 -28.4   0.   -0. ]
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a> [107.3 234.1  87.3  28.4   0.   -0. ]
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a> [ 87.3  87.3 254.2   0.    0.   -0. ]
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a> [-28.4  28.4  -0.   43.3  -0.    0. ]
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a> [ -0.    0.    0.    0.   43.3 -28.4]
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a> [  0.   -0.   -0.   -0.  -28.4  63.4]]
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>209.6 GPa along z
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>universal anisotropy 2.24
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>[[226.4 102.9  85.3 -25.   -0.    0. ]
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a> [102.9 226.4  85.3  25.    0.   -0. ]
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a> [ 85.3  85.3 244.1   0.   -0.    0. ]
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a> [-25.   25.   -0.   44.    0.   -0. ]
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a> [ -0.   -0.   -0.    0.   44.  -25. ]
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a> [  0.    0.    0.   -0.  -25.   61.7]]
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>199.9 GPa along z
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>universal anisotropy 1.62
 </code></pre></div>
 <p>Along z, now [111], the Young's modulus is that of ⟨111⟩ above, and the anisotropy
 index, which belongs to the crystal and not to its axes, is the same.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../properties/elastic-constants/">Elastic constants</a>.</li>
-<li><a href="../../simulation/potentials/nep/">NEP</a> and
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and
   <a href="../../simulation/minimize/">Energy minimization</a>.</li>
 <li><a href="../../analysis/visualization/plots/">Plots</a>.</li>
 </ul>

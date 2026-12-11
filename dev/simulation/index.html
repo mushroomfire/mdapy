@@ -12521,7 +12521,7 @@ bring the trajectories to the <a href="../analysis/">analysis</a>.</p>
 <pre class="mermaid"><code>%%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
     S["&lt;b&gt;System&lt;/b&gt;&lt;br/&gt;built, read, or the end of a run"] --&gt; MD
-    P["&lt;b&gt;calculator&lt;/b&gt;&lt;br/&gt;EAM · Tersoff · NEP · DFT · LAMMPS"] --&gt; MD
+    P["&lt;b&gt;calculator&lt;/b&gt;&lt;br/&gt;EAM · Tersoff · MIRAP · DFT · LAMMPS"] --&gt; MD
     MD["&lt;b&gt;MolecularDynamics&lt;/b&gt;&lt;br/&gt;system, calculator, time step"]
     subgraph E ["each also over many processes, with mpirun"]
         WL["in LAMMPS"]

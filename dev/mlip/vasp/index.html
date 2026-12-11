@@ -12537,7 +12537,7 @@
 <h1 id="training-sets-from-vasp">Training sets from VASP<a class="headerlink" href="#training-sets-from-vasp" title="Permanent link">&para;</a></h1>
 <p>The ionic steps of VASP calculations, read from their OUTCAR files with
 their energies, forces and virials, become the extended XYZ training set of
-NEP, GPUMD and other machine-learned potentials in a few lines:</p>
+MIRAP, NEP and other machine-learned potentials in a few lines:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -12590,7 +12590,7 @@ dynamics, in the format <a href="../../reference/formats/outcar/"><code>outcar</
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
 <p><a href="../../reference/formats/extxyz/">Extended XYZ</a> files keep the <code>energy</code>
 and <code>virial</code> of each frame in its comment line and the <code>forces</code> as a
-column, as NEP and GPUMD read them. <code>converged</code> is set to <code>None</code> above so
+column, as mirap, GPUMD and torchnep read them. <code>converged</code> is set to <code>None</code> above so
 that the file leaves it out.</p>
 
 

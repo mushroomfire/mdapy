@@ -12478,11 +12478,13 @@
 <p>This part builds the training sets of machine-learned interatomic potentials and
 measures the models trained on them. MDAPY makes the structures, labels them with its
 <a href="../dft/">DFT</a> or with VASP, checks the frames, chooses the ones worth keeping,
-and compares a model with the labels. The training itself is done by another program,
-such as the <code>nep</code> of <a href="https://gpumd.org">GPUMD</a> or
-<a href="https://github.com/mushroomfire/torchnep">torchnep</a>; the model comes back to MDAPY as a
-calculator, such as <a href="../simulation/potentials/nep/">NEP</a>, for molecular dynamics and
-properties.</p>
+and compares a model with the labels. The training itself is done by
+<a href="https://github.com/mushroomfire/mirap">mirap</a> (<code>pip install pymirap</code>), and the model comes
+back to MDAPY as the <a href="../simulation/potentials/mirap/">MIRAP</a> calculator, MDAPY's main
+machine-learned potential, for molecular dynamics, properties and descriptors. A universal
+MIRAP model of 89 elements also labels structures where no DFT is at hand. Other programs
+train too, such as <a href="https://github.com/mushroomfire/torchnep">torchnep</a> or the <code>nep</code> of
+<a href="https://gpumd.org">GPUMD</a>, whose models MDAPY reads as <a href="../simulation/potentials/nep/">NEP</a>.</p>
 <p><strong>Start here:</strong> <a href="../examples/dft-potential/">A potential from DFT</a> goes around the whole
 loop below for aluminium; <a href="../examples/aluminium-training/">Generated training sets for aluminium</a>
 compares ways of making the structures.</p>
@@ -12491,11 +12493,11 @@ compares ways of making the structures.</p>
 flowchart TB
     Make["&lt;b&gt;make structures&lt;/b&gt;&lt;br/&gt;perturb · generate_structures · frames of MD"]
     Check["&lt;b&gt;check&lt;/b&gt;&lt;br/&gt;check_frames"]
-    Label["&lt;b&gt;label&lt;/b&gt;&lt;br/&gt;MDAPY's DFT · VASP · OUTCAR files"]
+    Label["&lt;b&gt;label&lt;/b&gt;&lt;br/&gt;MDAPY's DFT · VASP · OUTCAR files · a universal MIRAP"]
     Choose["&lt;b&gt;choose&lt;/b&gt;&lt;br/&gt;SOAP · QUESTS · entropy · farthest_point_sampling"]
-    Train["&lt;b&gt;train&lt;/b&gt;&lt;br/&gt;outside MDAPY: GPUMD's nep, torchnep"]
+    Train["&lt;b&gt;train&lt;/b&gt;&lt;br/&gt;outside MDAPY: mirap"]
     Measure["&lt;b&gt;measure&lt;/b&gt;&lt;br/&gt;predict · read_gpumd"]
-    Use["&lt;b&gt;use&lt;/b&gt;&lt;br/&gt;NEP in molecular dynamics and properties"]
+    Use["&lt;b&gt;use&lt;/b&gt;&lt;br/&gt;MIRAP in molecular dynamics and properties"]
     Find["&lt;b&gt;find what it does not know&lt;/b&gt;&lt;br/&gt;committee · novelty"]
     Make --&gt; Check --&gt; Label --&gt; Choose --&gt; Train --&gt; Measure --&gt; Use --&gt; Find
     Find -- "new structures to label" --&gt; Label
@@ -12566,8 +12568,8 @@ step MDAPY does not do.</p>
 </tr>
 <tr>
 <td>descriptors of the environment of each atom</td>
-<td><code>SOAP</code>, <code>QUESTS</code></td>
-<td><a href="soap/">SOAP descriptors</a></td>
+<td><code>SOAP</code>, <code>QUESTS</code>, <code>MIRAP.descriptors</code></td>
+<td><a href="soap/">SOAP descriptors</a>, <a href="../simulation/potentials/mirap/">MIRAP</a></td>
 </tr>
 <tr>
 <td>how much of descriptor space a set covers, and what new frames add to it</td>
@@ -12598,11 +12600,13 @@ step MDAPY does not do.</p>
 </table>
 <h2 id="what-comes-out">What comes out<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>Training sets are lists of <code>System</code> frames with their energies, forces and virials,
-written as extended XYZ files, the format of NEP, GPUMD and most other programs. A
-trained NEP model is read by the <a href="../simulation/potentials/nep/">NEP calculator</a>, which
-runs <a href="../simulation/">molecular dynamics</a> and computes
-<a href="../properties/">properties</a> as any potential does; other models come through
-their <a href="../simulation/potentials/ase-calculators/">ASE calculators</a>.</p>
+written as extended XYZ files, the format mirap trains on and that of GPUMD and most
+other programs. A trained MIRAP model is read by the
+<a href="../simulation/potentials/mirap/">MIRAP calculator</a>, which runs
+<a href="../simulation/">molecular dynamics</a> and computes
+<a href="../properties/">properties</a> as any potential does, on the processor or the GPU;
+NEP models are read by the <a href="../simulation/potentials/nep/">NEP calculator</a>, and other
+models come through their <a href="../simulation/potentials/ase-calculators/">ASE calculators</a>.</p>
 
 
 

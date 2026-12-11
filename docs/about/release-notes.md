@@ -1,6 +1,12 @@
 # Release notes
 
-## Unreleased
+## 2.3.0rc1
+
+The first release candidate of MDAPY 2.3: MIRAP, the machine-learned potential of
+[mirap](https://github.com/mushroomfire/mirap), as a calculator on the processor and on
+GPUs, in molecular dynamics on one process or on many, and the documentation's
+machine-learned potential; the documentation as a book, in parts; wheels of the GPU part
+for AMD GPUs; and the relaxation of the moments of the DFT, no longer experimental.
 
 - `mdapy.calculators.MIRAP(path, device="cpu", precision=None)`: the models of
   [mirap](https://github.com/mushroomfire/mirap), the Moment-Invariant Radial–Angular
@@ -26,6 +32,12 @@
   [Relaxing the moments](../dft/constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge).
 - The parameters of the DFT say that a Kerker wave vector of 3.0 Å⁻¹ converges large cells
   of magnetic metals in fewer steps, and molecules and slabs in more.
+- `pip install "mdapy[rocm6]"` installs the GPU part for AMD GPUs, `mdapy-rocm6`, from
+  wheels for the Instinct MI200 and MI300 series (gfx90a, gfx942) on Linux x86-64, which
+  take the HIP runtime of the ROCm 6 on the machine; other GPUs still build it from source.
+- The documentation is a book: its parts are tabs (Structures, Simulation, DFT, Properties,
+  Analysis, MLIP), each opening with what it holds and how to choose within it; the DFT is
+  split by task; eight lessons; every old page redirects to its new place.
 
 ## 2.3.0a5
 

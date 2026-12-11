@@ -3765,9 +3765,9 @@ public:
         if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < cutoff_) {
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
-        if (a.active() != a.n) {
-            throw std::invalid_argument("MIRAP on the device takes no ghost atoms");
-        }
+        // on many processes the atoms of the process and the ghosts, computed
+        // whole as one system (simulation/_domain.py, _mirap_reach); the
+        // energies and virials are summed over the atoms of the process
         const MirapModel& m = model_;
         const std::int64_t n = a.n;
         if (virial) a.virials.resize(9 * static_cast<std::size_t>(n));

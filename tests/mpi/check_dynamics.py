@@ -24,7 +24,14 @@ from mpi4py import MPI
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, LennardJones, Springs, StillingerWeber, Tersoff
+from mdapy.calculators import (
+    EAM,
+    MIRAP,
+    LennardJones,
+    Springs,
+    StillingerWeber,
+    Tersoff,
+)
 from mdapy.simulation import MolecularDynamics, _domain
 from mdapy.simulation._controls import _HeatField
 from mdapy.simulation.controls import (
@@ -52,6 +59,22 @@ def copper(repeat=11, tilt=0.0, pbc=(True, True, True)):
     matrix = crystal.box.matrix.copy()
     matrix[1, 0] += tilt * matrix[0, 0]
     return crystal.with_box(mdapy.Box(matrix, pbc=pbc), scale_positions=True)
+
+
+def alloy(repeat=8):
+    """Chromium, cobalt and nickel in layers along z, some of each in each:
+    the bricks of the processes, with their ghosts, of other compositions
+    than the whole."""
+    system = build_crystal("fcc", 3.56, elements="Ni", repeat=(repeat,) * 3)
+    z = system["positions"][:, 2] / system.box.matrix[2, 2]
+    rng = np.random.default_rng(5)
+    layer = np.clip((z * 3).astype(int), 0, 2)
+    mixed = rng.random(len(system)) < 0.2
+    layer[mixed] = rng.integers(0, 3, int(mixed.sum()))
+    return system.with_columns(element=list(np.array(["Cr", "Co", "Ni"])[layer]))
+
+
+MIRAPS = Path(__file__).parents[1] / "calculators" / "mirap_files"
 
 
 def cases():
@@ -121,6 +144,11 @@ def cases():
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),
         "hnemd convective": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                             "controls": [_HeatField((1e-4, 0.0, 0.0), True)]}),
+        # the experts of the composition of all the atoms; a message layer
+        "mirap": (alloy(), MIRAP(MIRAPS / "experts.txt"),
+                  {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
+        "mirap message": (alloy(), MIRAP(MIRAPS / "one_message.txt"),
+                          {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
     }  # fmt: skip
 
 

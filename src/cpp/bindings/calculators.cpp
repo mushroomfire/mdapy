@@ -1084,6 +1084,14 @@ void bind_calculators(nb::module_& m) {
                      [](const calculators::MirapModel& model) {
                          return static_cast<int>(model.messages.size());
                      })
+        .def_prop_ro("message_cutoffs",
+                     [](const calculators::MirapModel& model) {
+                         std::vector<double> cutoffs;
+                         for (const calculators::MirapMessage& message : model.messages) {
+                             cutoffs.push_back(message.cutoff);
+                         }
+                         return cutoffs;
+                     })
         .def_prop_ro("cutoff", &calculators::MirapModel::cutoff);
     m.def("read_mirap", &calculators::read_mirap, nb::arg("path"));
     m.def("select_mirap_types", &calculators::select_mirap_types, nb::arg("model"),

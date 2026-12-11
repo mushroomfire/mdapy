@@ -544,7 +544,8 @@ def _reach(
     the neighbors, twice the cutoff and the cutoff. The springs of a Switch
     tie each atom to its site alone. staged: for the GPU of a process, where
     a potential that computes the atoms of the process alone in stages (EAM,
-    the pair potentials) needs the cutoff, and the others twice it."""
+    the pair potentials) needs the cutoff, and the others twice it. MIRAP
+    reaches further, through its message layers (_mirap_reach)."""
     from mdapy.calculators import (
         ADP,
         D3,
@@ -564,12 +565,8 @@ def _reach(
             "MDAPY's dynamics on several processes does not split D3, whose pairs "
             "reach tens of Å: run it on one process"
         )
-    if any(isinstance(p, MIRAP) for p in parts):
-        raise InvalidParameter(
-            "MDAPY's dynamics on several processes does not split MIRAP, whose "
-            "experts take the composition of all the atoms and whose message "
-            "layers reach beyond the cutoff: run it on one process"
-        )
+    if isinstance(calculator, MIRAP):
+        return _mirap_reach(calculator)
     pair = isinstance(calculator, _PairCalculator)
     if isinstance(calculator, Overlay) and calculator._split is not None:
         # split as its calculators, each with its own reach
@@ -585,9 +582,12 @@ def _reach(
         for part in calculator.calculators:
             _reach(part)  # each one that splits
             c = float(part.cutoff)
-            reaches.append(
-                (c, 0.0) if isinstance(part, _PairCalculator) else (2.0 * c, c)
-            )
+            if isinstance(part, MIRAP):
+                reaches.append(_mirap_reach(part))
+            else:
+                reaches.append(
+                    (c, 0.0) if isinstance(part, _PairCalculator) else (2.0 * c, c)
+                )
         return max(r for r, _ in reaches), max(c for _, c in reaches)
     if staged and _on_gpu(calculator) and calculator._on_device.potential.thin:
         return float(calculator.cutoff), 0.0
@@ -607,6 +607,34 @@ def _reach(
         "ADP, MEAM, NEP, Tersoff, Stillinger-Weber and the pair potentials, not "
         f"{type(calculator).__name__}: run it on one process"
     )
+
+
+def _mirap_reach(potential: Any) -> tuple[float, float]:
+    """The reach of MIRAP, which computes the atoms and the ghosts whole: the
+    energy of an atom reaches its cutoff c and, through the message layers,
+    their cutoffs s further; the forces on the atoms of the brick take the
+    energies of the atoms within c + s of it, and those the features of the
+    atoms within s of them, each from its own neighbors: those within
+    c + 2 s, and ghosts within 2 (c + s)."""
+    c, s = float(potential.cutoff), float(potential._message_reach)
+    return 2.0 * (c + s), c + 2.0 * s
+
+
+def _for_parts(calculator: Any, table: pl.DataFrame) -> Any:
+    """The calculator for the parts of the system of table, all the atoms,
+    that processes compute: MIRAP, alone or in an Overlay, with its experts
+    merged for the composition of the whole system (MIRAP._for_parts_of);
+    the others as they are."""
+    from mdapy.calculators import MIRAP
+    from mdapy.calculators._overlay import Overlay
+
+    if isinstance(calculator, MIRAP):
+        return calculator._for_parts_of(table)
+    if isinstance(calculator, Overlay) and any(
+        isinstance(p, MIRAP) for p in calculator.calculators
+    ):
+        return Overlay([_for_parts(p, table) for p in calculator.calculators])
+    return calculator
 
 
 def _on_gpu(calculator: Any) -> bool:
@@ -708,6 +736,8 @@ class DomainAtoms(_HostAtoms):
         self.__far: np.ndarray = np.zeros(0)
         self.__part: Any = None  # their table
         self.__box: Box | None = None  # their box, not periodic
+        # the calculators for this process's part (_for_parts), by calculator
+        self.__parts: dict = {}
 
     def __mine(self, ids: np.ndarray) -> None:
         self._ids = ids
@@ -864,7 +894,7 @@ class DomainAtoms(_HostAtoms):
         """The pairs of the atoms whose neighbors the calculator needs: this
         process's atoms, and for a many-body potential the ghosts within its
         cutoff and the skin of the brick."""
-        from mdapy.calculators import MEAM, NEP, StillingerWeber, Tersoff
+        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff
 
         centers = self.__bricks.local
         inner = _reach(calculator, target=True)[1]
@@ -873,7 +903,7 @@ class DomainAtoms(_HostAtoms):
         full = NeighborList.build(current, float(calculator.cutoff) + self.__skin)
         parts = getattr(calculator, "calculators", (calculator,))
         symmetric = any(
-            isinstance(p, (MEAM, NEP, StillingerWeber, Tersoff)) for p in parts
+            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff)) for p in parts
         )
         return _centered(full, centers, symmetric)
 
@@ -955,6 +985,7 @@ class DomainAtoms(_HostAtoms):
                 SimpleNamespace(atomic_energies=part.atomic_energies,
                                 atomic_virials=part.atomic_virials),
             )  # fmt: skip
+        calculator = self.__for_parts(calculator, table)
         current = System(table=self.__part.with_columns(
             pl.Series("positions", self.__ghosts.copy(), dtype=pl.Array(pl.Float64, 3))
         ), box=self.__box)  # fmt: skip
@@ -977,6 +1008,17 @@ class DomainAtoms(_HostAtoms):
             work,
             SimpleNamespace(atomic_energies=energies, atomic_virials=virials),
         )
+
+    def __for_parts(self, calculator: Any, table: pl.DataFrame) -> Any:
+        """The calculator for this process's part of the atoms of table, the
+        atoms of the run (_for_parts), made once for each calculator."""
+        kept = self.__parts.get(id(calculator))
+        if kept is None or kept[0] is not calculator:
+            kept = self.__parts[id(calculator)] = (
+                calculator,
+                _for_parts(calculator, table),
+            )
+        return kept[1]
 
     def _neighbor_counts(self, which: np.ndarray, cutoff: float) -> np.ndarray:
         """From the list of the potential over this process's atoms and the
@@ -1023,6 +1065,7 @@ class DomainAtoms(_HostAtoms):
         "_DomainAtoms__part",
         "_DomainAtoms__box",
         "_DomainAtoms__skin",
+        "_DomainAtoms__parts",
     )
 
     def state(self) -> dict[str, Any]:
@@ -1067,6 +1110,7 @@ class SharedForces:
             None if _on_gpu(calculator) else getattr(calculator, "_split", None)
         )
         self.__kept: Any = None  # of the last build, while it serves
+        self.__part: Any = None  # the calculator for the parts (_for_parts)
 
     def __build(self, system: System) -> None:
         """This process's atoms and ghosts: the atom and the shift of each,
@@ -1123,14 +1167,19 @@ class SharedForces:
             pl.Series("positions", positions, dtype=pl.Array(pl.Float64, 3))
         ), box=sub_box)  # fmt: skip
         calculator = self.calculator
+        if self.__part is None:
+            self.__part = _for_parts(calculator, system.table)
         centers = len(mine)
         if self.__inner > 0.0:
             centers += int(
                 np.searchsorted(far[order], self.__inner + self.__skin, "right")
             )
-        from mdapy.calculators import MEAM, NEP, StillingerWeber, Tersoff
+        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff
 
-        symmetric = isinstance(calculator, (MEAM, NEP, StillingerWeber, Tersoff))
+        parts = getattr(calculator, "calculators", (calculator,))
+        symmetric = any(
+            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff)) for p in parts
+        )
         full = (
             None
             if _on_gpu(calculator)
@@ -1195,7 +1244,7 @@ class SharedForces:
             energy, forces, virial = part.energy, part.forces, part.virial
             energies, virials = part.atomic_energies, part.atomic_virials
         else:  # whole, the atoms and the ghosts
-            calculator = self.calculator
+            calculator = self.__part
             current = kept.sub.with_columns(positions=positions)
             # the list of the build with the atoms where they are now, which
             # MDAPY's potentials take with its skin; on the GPU one of its own

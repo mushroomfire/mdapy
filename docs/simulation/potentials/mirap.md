@@ -47,7 +47,12 @@ composition experts mixes them by the fractions of the elements of the system, a
 mirap trained it: the same atoms in a box of another composition have other
 energies. `MIRAP` builds the model when the first system comes and builds it again
 only when a system has other elements or another composition; a molecular dynamics
-run keeps its model from start to end.
+run keeps its model from start to end. On [several processes](../processes.md), with
+a GPU each or on the processor, each process computes the atoms of its brick and the
+ghosts around it with the model of all the atoms, its experts mixed for the
+composition of the whole box, and the run is that of one process, to the rounding of
+the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers:
+the box must be thicker than that, and the skin, along each vector it is cut along.
 
 The energies and forces are those of mirap in double precision, to rounding. In
 mixed precision on the GPU, the energies of the atoms are within 1e-5 eV and the
@@ -64,11 +69,8 @@ do not, and those two refuse it.
 The atoms need an `element` column. Elements the model does not have raise
 `InvalidParameter`. A malformed file, or one that does not decompress, raises
 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError); a
-missing one, `FileNotFoundError`. MDAPY's dynamics on
-[several processes](../processes.md) does not split MIRAP, whose experts take the
-composition of all the atoms and whose message layers reach beyond the cutoff: it
-raises `InvalidParameter`, and a run with MIRAP goes on one process with one GPU. On
-the GPU an [`Overlay`](overlay.md) does not add MIRAP.
+missing one, `FileNotFoundError`. On the GPU an [`Overlay`](overlay.md) does not add
+MIRAP.
 
 !!! quote "Please cite"
-    MIRAP as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks, and the paper of the model.
+    [Wu et al. (2026)](../../reference/references.md#wu2026mirap), and the paper of the model.

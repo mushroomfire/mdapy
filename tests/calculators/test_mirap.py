@@ -345,8 +345,28 @@ def test_on_the_gpu_stand_in(monkeypatch):
         MIRAP(path, device="cuda").compute(trio)
 
 
-def test_not_split_among_processes():
+def test_the_reach_among_processes():
+    """On many processes MIRAP computes the atoms of each with the ghosts
+    whole: ghosts within twice its cutoff and the cutoffs of its message
+    layers, the neighbors of those within its cutoff and twice theirs."""
     from mdapy.simulation._domain import _reach
 
-    with pytest.raises(InvalidParameter, match="does not split MIRAP"):
-        _reach(MIRAP(FILES / "plain.txt"))
+    assert _reach(MIRAP(FILES / "plain.txt")) == (10.0, 5.0)
+    assert _reach(MIRAP(FILES / "two_messages.txt")) == pytest.approx((25.2, 20.2))
+
+
+def test_parts_of_a_system_take_its_composition():
+    """For the parts of a system that processes compute, the model of its
+    elements with the experts merged for its composition, whatever the part
+    holds; the calculator it came from as it was."""
+    path = FILES / "experts.txt"
+    wanted = ("energy", "forces", "virial")
+    whole, pair = crystal(["Cr", "Co", "Ni"]), crystal(["Cr", "Ni"], seed=1)
+    potential = MIRAP(path)
+    alone = potential.compute(pair, wanted)
+    part = potential._for_parts_of(whole.table)
+    assert part.compute(pair).energy != alone.energy
+    np.testing.assert_array_equal(
+        part.compute(whole, wanted).forces, MIRAP(path).compute(whole, wanted).forces
+    )
+    assert potential.compute(pair, wanted).energy == alone.energy

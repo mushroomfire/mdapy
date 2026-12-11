@@ -496,6 +496,54 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
         same(split, alone)
 
 
+def layered_alloy(repeat=4):
+    """Chromium, cobalt and nickel in layers along z, across which processes
+    cut the box: each brick, with its ghosts, of another composition than
+    the whole."""
+    from calculators.test_mirap import crystal
+
+    system = crystal(["Ni"], repeat=repeat, jitter=0.1, seed=5)
+    z = system["positions"][:, 2] / system.box.matrix[2, 2]
+    rng = np.random.default_rng(5)
+    layer = np.clip((z * 3).astype(int), 0, 2)
+    mixed = rng.random(len(system)) < 0.2  # some of each element in each layer
+    layer[mixed] = rng.integers(0, 3, int(mixed.sum()))
+    return system.with_columns(element=list(np.array(["Cr", "Co", "Ni"])[layer]))
+
+
+@pytest.mark.parametrize(
+    "name", ["plain", "experts", "one_message", "two_messages", "overlay"]
+)
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_mirap_splits(monkeypatch, name, device):
+    """MIRAP computes the atoms of each process and the ghosts whole: ghosts
+    as far as its message layers reach, and its experts merged for the
+    composition of all the atoms, not of the brick; the run of one process,
+    on the processor and on a GPU each."""
+    from mdapy.calculators import MIRAP
+
+    from calculators.test_mirap import FILES
+
+    gpu = {}
+    if device == "cuda":
+        if name == "overlay":
+            pytest.skip("on the GPU an Overlay does not add MIRAP")
+        monkeypatch.setattr(_gpu, "cuda", stand_in)
+        gpu = {"device": "cuda", "precision": "double"}
+    if name == "overlay":
+        potential = Overlay([MIRAP(FILES / "experts.txt"),
+                             ZBL(["Cr", "Co", "Ni"], 1.0, 2.0)])  # fmt: skip
+    else:
+        potential = MIRAP(FILES / f"{name}.txt", **gpu)
+    # along z, cut in three, thicker than the reach of the ghosts
+    system = layered_alloy((4, 4, 4 if "message" not in name else 8))
+    options = {"ensemble": "npt", "temperature": 600, "pressure": 0.0}
+    alone = run(system, potential, options, steps=20)
+    for split in processes.run(3, lambda rank: run(system, potential, options, steps=20),
+                               monkeypatch):  # fmt: skip
+        same(split, alone)
+
+
 @pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber"])
 def test_three_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, name):
     """On one thread a process computes each term of its atoms once, its
@@ -870,12 +918,13 @@ def shaken(system, seed=0, scale=0.08):
 
 
 def minimizations(tmp_path):
-    from mdapy.calculators import MEAM, Tersoff
+    from mdapy.calculators import MEAM, MIRAP, Tersoff
 
     from calculators.meam_files import CASES as MEAMS
     from calculators.meam_files import write_library, write_parameters
     from calculators.potential_files import write_tersoff
     from calculators.test_meam import crystal as meam_crystal
+    from calculators.test_mirap import FILES as MIRAPS
 
     eam = EAM.zhou(["Cu"])
     names, lines, structure, a = MEAMS["silicon and carbon, dia, screening beyond rc"]
@@ -896,12 +945,20 @@ def minimizations(tmp_path):
                               seed=3), meam, {}, 2),
         "small": (shaken(copper(3)), eam, {"cell": "isotropic"}, 8),
         "surface": (shaken(copper(pbc=(True, True, False))), eam, {}, 4),
+        # the experts of the composition of all the atoms, and a message layer;
+        # far from their minima: the restarts of FIRE, where the power changes
+        # sign, turn the rounding into other steps after a hundred
+        "mirap": (layered_alloy(), MIRAP(MIRAPS / "experts.txt"),
+                  {"cell": "full", "max_steps": 100}, 2),
+        "mirap message": (layered_alloy((4, 4, 6)), MIRAP(MIRAPS / "one_message.txt"),
+                          {"max_steps": 100}, 2),
     }  # fmt: skip
 
 
 @pytest.mark.parametrize(
-    "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface"]
-)
+    "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "mirap",
+             "mirap message"]
+)  # fmt: skip
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
     """Every process takes the steps of FIRE over every atom, the forces
     shared among them: the minimization of one process, to the rounding."""
@@ -910,11 +967,11 @@ def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
     from mdapy.simulation import minimize
 
     system, potential, options, size = minimizations(tmp_path)[case]
+    options = {"max_steps": 300, **options}
 
     def run(rank):
         log = io.StringIO()
-        result = minimize(system, potential, max_force=1e-4, max_steps=300, log=log,
-                          **options)  # fmt: skip
+        result = minimize(system, potential, max_force=1e-4, log=log, **options)
         return result, log.getvalue()
 
     alone, _ = run(None)

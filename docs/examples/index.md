@@ -131,9 +131,9 @@ a laptop, which the tests of the documentation run.
 
 -   **[A potential from MDAPY's DFT](dft-potential.md)**
 
-    [![A potential from MDAPY's DFT](images/dft-potential-training.png)](dft-potential.md)
+    [![A potential from MDAPY's DFT](images/dft-potential.png)](dft-potential.md)
 
-    Structures, DFT labels on GPUs, a NEP model and its properties. *GPUs, torchnep*
+    Structures, DFT labels on GPUs, a MIRAP model and its properties. *GPUs, mirap*
 
 </div>
 

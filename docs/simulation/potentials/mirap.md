@@ -1,0 +1,74 @@
+# MIRAP
+
+`MIRAP(path)` reads a model of [mirap](https://github.com/mushroomfire/mirap), the
+Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
+(its first line is `mirap 4`), and computes every property, on the processor or on
+the GPU. The universal models of mirap for 89 elements, in five sizes, are in the
+releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models);
+mirap's [Pretrained models](https://mushroomfire.github.io/mirap/models/) says which
+one to take. A model of your own comes from `mirap train` (see
+[mirap's documentation](https://mushroomfire.github.io/mirap/)).
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import MIRAP
+
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.0/mirap-m-omat.txt.xz
+potential = MIRAP("mirap-m-omat.txt.xz", device="cuda")
+aluminium = build_crystal("fcc", 4.04, elements="Al", repeat=10)
+result = potential.compute(aluminium, ("energy", "forces", "virial"))
+descriptors = potential.descriptors(aluminium)  # (N, D)
+```
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `path` | str or path-like | the model file, plain or compressed as `.xz`, `.gz` or `.bz2` |
+| `device` | str | `"cpu"`, or `"cuda"` to compute on the GPU: see [On the GPU](../gpu.md) |
+| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `path` | str | the model file |
+| `elements` | tuple of str | the elements of the model, in the order of the file |
+| `cutoff` | float64 | the largest cutoff of the model in Å |
+
+| Method | Returns |
+|---|---|
+| `compute(system, properties, *, neighbors=None, progress=None, cancel=None)` | as every calculator, with the `progress=` and `cancel=` of [Parallelism](../../structures/parallelism.md#progress-and-cancellation) |
+| `descriptors(system, *, neighbors=None, progress=None, cancel=None)` | (N, D) descriptors of each atom, the input of the fitting net (mirap's `"fit"` level): the scaled invariants of each atom, then the features of each message layer; computed on the processor, also for a calculator on the GPU. [Choosing frames](../../mlip/selection.md) and the other analyses of descriptors take them |
+
+## The model of a system
+
+A system takes from a model of many elements the model of its own elements, as
+mirap's `pair_style mirap/kk` of LAMMPS does: the tables of the other elements
+are left out, which changes no result but the time and the memory. A model with
+composition experts mixes them by the fractions of the elements of the system, as
+mirap trained it: the same atoms in a box of another composition have other
+energies. `MIRAP` builds the model when the first system comes and builds it again
+only when a system has other elements or another composition; a molecular dynamics
+run keeps its model from start to end.
+
+The energies and forces are those of mirap in double precision, to rounding. In
+mixed precision on the GPU, the energies of the atoms are within 1e-5 eV and the
+forces within 1e-4 eV/Å of double precision. Both precisions give the same bits in
+every run of the same atoms.
+
+The virials of the atoms sum to the virial. With at most one message layer they are
+mirap's and give the heat flux, so that [Green–Kubo](../../properties/green-kubo.md)
+and [HNEMD](../../properties/hnemd.md) take the model; with more message layers they
+do not, and those two refuse it.
+
+## Errors
+
+The atoms need an `element` column. Elements the model does not have raise
+`InvalidParameter`. A malformed file, or one that does not decompress, raises
+[`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError); a
+missing one, `FileNotFoundError`. MDAPY's dynamics on
+[several processes](../processes.md) does not split MIRAP, whose experts take the
+composition of all the atoms and whose message layers reach beyond the cutoff: it
+raises `InvalidParameter`, and a run with MIRAP goes on one process with one GPU. On
+the GPU an [`Overlay`](overlay.md) does not add MIRAP.
+
+!!! quote "Please cite"
+    MIRAP as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks, and the paper of the model.

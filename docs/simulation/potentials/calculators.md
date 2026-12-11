@@ -21,6 +21,7 @@ any kind goes wherever another does.
 | `Overlay` | the sum of several calculators, such as EAM and ZBL | calculators | ✓ | [Overlaid potentials](overlay.md) |
 | `D3` | the dispersion of Grimme's DFT-D3, added to a model or a DFT | parameters of the functional | ✓ | [DFT-D3 dispersion](d3.md) |
 | **Machine-learned** | | | | |
+| `MIRAP` | 89 elements with mirap's universal models, or any material a model was trained for | the model file of mirap | ✓ | [MIRAP](mirap.md) |
 | `NEP` | any material a model was trained for | `nep.txt` of GPUMD | ✓ | [NEP](nep.md) |
 | `from_ase_calculator` | any model with an ASE calculator | the model's own | | [ASE calculators](ase-calculators.md) |
 | **First principles** | | | | |

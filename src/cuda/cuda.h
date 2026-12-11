@@ -21,6 +21,7 @@
 #include "calculators/d3.h"
 #include "calculators/eam.h"
 #include "calculators/meam.h"
+#include "calculators/mirap.h"
 #include "calculators/nep.h"
 #include "calculators/pair.h"
 #include "calculators/stillinger_weber.h"
@@ -430,6 +431,10 @@ public:
         *bytes = 0;
         return nullptr;
     }
+    // Throws std::logic_error for an error the device recorded in a
+    // computation since the last check, one its kernels note rather than
+    // stop at. Reads the device, so called where the host waits anyway.
+    virtual void check() {}
 };
 
 // Potentials added together: each computes in turn, its forces, energies
@@ -453,5 +458,12 @@ std::unique_ptr<Potential> make_meam(const calculators::MeamPotential& potential
                                      Precision precision);
 // model prepared (NepModel::prepare)
 std::unique_ptr<Potential> make_nep(const calculators::NepModel& model, Precision precision);
+// experts merged (read_mirap, merge_mirap_experts)
+std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision);
+// The generated readouts that make_mirap's mixed precision runs for model on
+// the current device, of the local descriptor, then of each message layer
+// ("" where none); none at all in a build without them or under a driver that
+// cannot launch them. For the tests.
+std::vector<std::string> mirap_generated_readouts(const calculators::MirapModel& model);
 
 }  // namespace mdapy::cuda

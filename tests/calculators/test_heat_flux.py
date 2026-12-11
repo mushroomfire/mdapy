@@ -16,12 +16,20 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, NEP, LennardJones, StillingerWeber, Tersoff
+from mdapy.calculators import (
+    EAM,
+    MIRAP,
+    NEP,
+    LennardJones,
+    StillingerWeber,
+    Tersoff,
+)
 from mdapy.calculators._base import HEAT_FLUX_TERMS
 
 from .eam_files import write_setfl
 from .nep_files import write_nep
 from .potential_files import write_sw, write_tersoff
+from .test_mirap import FILES as MIRAP_FILES
 
 HEAT = ("atomic_energies", "atomic_virials", HEAT_FLUX_TERMS)
 
@@ -88,11 +96,34 @@ def potentials(tmp_path):
             NEP(write_nep(tmp_path / "nep.txt")),
             jittered("fcc", 3.6, ("Cu", "Ni")),
         ),
+        "MIRAP": (
+            MIRAP(MIRAP_FILES / "tier_s.txt"),
+            jittered("fcc", 3.56, ("Cr", "Co", "Ni")),
+        ),
+        "MIRAP with a message layer": (
+            MIRAP(MIRAP_FILES / "one_message.txt"),
+            jittered("fcc", 3.56, ("Cr", "Co", "Ni")),
+        ),
+        # whose virials of the atoms only add up to the virial
+        "MIRAP with two message layers": (
+            MIRAP(MIRAP_FILES / "two_messages.txt"),
+            jittered("fcc", 3.56, ("Cr", "Co", "Ni")),
+        ),
     }
 
 
 @pytest.mark.parametrize(
-    "name", ["Stillinger-Weber", "Tersoff", "Lennard-Jones", "NEP", "EAM", "EAM/fs"]
+    "name",
+    [
+        "Stillinger-Weber",
+        "Tersoff",
+        "Lennard-Jones",
+        "NEP",
+        "MIRAP",
+        "MIRAP with a message layer",
+        "EAM",
+        "EAM/fs",
+    ],
 )
 def test_the_flux_is_the_change_of_the_moment_of_the_energies(tmp_path, name):
     potential, crystal = potentials(tmp_path)[name]
@@ -101,8 +132,12 @@ def test_the_flux_is_the_change_of_the_moment_of_the_energies(tmp_path, name):
     np.testing.assert_allclose(flux, moment, rtol=0, atol=2e-6 * np.abs(flux).max())
 
 
-@pytest.mark.parametrize("name", ["Stillinger-Weber", "Tersoff", "EAM"])
+@pytest.mark.parametrize(
+    "name", ["Stillinger-Weber", "Tersoff", "EAM", "MIRAP with two message layers"]
+)
 def test_the_shares_of_lammps_do_not_give_the_flux(tmp_path, name):
+    """Nor the virials of MIRAP with two message layers, which has then no
+    heat flux."""
     potential, crystal = potentials(tmp_path)[name]
     flux, moment = flux_and_moment(potential, cluster(crystal, 7.0), heat=False)
     assert np.abs(flux - moment).max() > 0.02 * np.abs(moment).max()

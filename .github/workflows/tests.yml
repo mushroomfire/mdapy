@@ -300,6 +300,9 @@ jobs:
       # QUESTS for the comparisons of its descriptor and entropy, at its
       # reference version
       - run: pip install quests==2026.2.22
+      # mirap, on PyTorch for the processor, for the comparisons of MIRAP with
+      # its own evaluator, at its reference version
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install pymirap==1.0.0
       # atomsk for the comparisons of the structure builder, at its reference
       # version, built once; it needs the Fortran and LAPACK libraries to run
       - run: .github/ubuntu-dns.sh && sudo apt-get update -q && sudo apt-get install -y -q gfortran liblapack-dev

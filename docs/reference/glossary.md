@@ -278,7 +278,10 @@ the top of the page finds any name.
 |---|---|
 | training set | Frames with reference energies, forces and virials, usually from DFT, in extended XYZ, to fit a machine-learned potential. |
 | SOAP | The smooth overlap of atomic positions: the power spectrum of the Gaussian density of the neighbors of an atom, a descriptor of its neighborhood that does not change when it is turned, moved or reordered. |
-| descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` |
+| MIRAP | the Moment-Invariant Radial–Angular Potential of mirap: invariants of the moments of the neighbors of each atom by distance and direction, fed to a network, with optional message layers that pass features of the neighbors and composition experts mixed by the fractions of the elements; `MIRAP` reads its model files |
+| composition experts | several sets of weights of some layers of a MIRAP network, mixed into one by weights that a small gate network computes from the fractions of the elements of the system |
+| message layer | of MIRAP: a layer that adds to the features of each atom those of its neighbors within its cutoff, so that an energy reaches farther than the cutoff |
+| descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` and `MIRAP.descriptors` |
 | structure descriptor | The mean of the descriptors of the atoms of a frame, one point per frame. |
 | farthest point sampling | Choosing points one by one, each the farthest from those chosen before. |
 | label (of a training set) | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |

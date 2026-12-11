@@ -1,0 +1,254 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""MIRAP potentials in the model files that mirap exports."""
+
+import bz2
+import gzip
+import lzma
+import math
+import os
+import shutil
+import tempfile
+import threading
+import weakref
+from collections.abc import Iterable
+from typing import Any
+
+import numpy as np
+
+from mdapy._core import calculators as _native
+from mdapy.calculators import _gpu
+from mdapy.calculators._base import Calculator, CalculatorResult, _element_indices
+from mdapy.core.system import System
+from mdapy.core.threads import _native_token
+from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.neighbor import NeighborList
+from mdapy.neighbor._neighbor_list import _given_or_built
+
+#: How the compressed model files open, by the extension of their names.
+_OPENERS = {".xz": lzma.open, ".gz": gzip.open, ".bz2": bz2.open}
+
+
+class MIRAP(Calculator):
+    """MIRAP potential (Moment-Invariant Radial-Angular Potential) of a model
+    file of mirap (``mirap 4``).
+
+    Parameters
+    ----------
+    path : str or os.PathLike
+        The model file, plain or compressed (``.xz``, ``.gz``, ``.bz2``).
+    device : {"cpu", "cuda"}, optional
+        Where energies, forces and virials are computed: on the processor, or
+        on an NVIDIA GPU with a neighbor list of its own. Default "cpu".
+    precision : {"mixed", "double"}, optional
+        On the GPU: single precision for the terms of each pair and the
+        network, and double for the positions and for the sums of energies,
+        forces and virials, or double throughout. Default "mixed" on the GPU,
+        "double" on the processor, which has no other.
+
+    Attributes
+    ----------
+    elements : tuple of str
+        The elements of the model, in the order of the file.
+    cutoff : float64
+        The largest cutoff radius in Å.
+    """
+
+    _takes_wider_lists = True
+
+    def __init__(
+        self,
+        path: str | os.PathLike,
+        *,
+        device: str = "cpu",
+        precision: str | None = None,
+    ):
+        self.device, self.precision = _gpu.resolve(device, precision)
+        self.path = os.fspath(path)
+        if not os.path.isfile(self.path):
+            raise FileNotFoundError(f"no MIRAP model file {self.path}")
+        self.__file = self.path
+        opener = _OPENERS.get(os.path.splitext(self.path)[1].lower())
+        if opener is not None:
+            # the model of the GPU is read again from a file for each
+            # composition, so the file stays as long as the calculator
+            directory = tempfile.mkdtemp(prefix="mdapy-mirap-")
+            weakref.finalize(self, shutil.rmtree, directory, True)
+            self.__file = os.path.join(directory, "model.txt")
+            try:
+                with opener(self.path, "rb") as packed, open(self.__file, "wb") as f:
+                    shutil.copyfileobj(packed, f)
+            except (OSError, EOFError, lzma.LZMAError) as error:
+                raise FileFormatError(
+                    f"cannot decompress the model: {error}", self.path
+                ) from None
+        try:
+            self.__full = _native.read_mirap(self.__file)
+        except ValueError as error:
+            raise FileFormatError(str(error), self.path) from None
+        self.elements = tuple(self.__full.names)
+        self.cutoff = float(self.__full.cutoff)
+        self.__experts = int(self.__full.experts)
+        # the virials of the atoms give the heat flux with at most one
+        # message layer, through which they are shared as mirap's; with more
+        # they only add up to the virial
+        self._heat_flux = self.__full.messages <= 1
+        # the model of the last composition: the elements kept (none: all of
+        # them) and the amounts of its experts (none: without experts)
+        self.__key: tuple | None = None
+        self.__selected: tuple[tuple, Any] = ((), self.__full)
+        self.__model = self.__full
+        self.__lock = threading.Lock()
+        self.__gpu: _gpu.OnDevice | None = None
+        if self.device == "cuda":
+            _gpu.cuda()  # the GPU part is installed
+            # built for the elements and the composition of the first system
+            self.__gpu = _gpu.OnDevice(None, self.cutoff)
+
+    def __prepared(self, system: System) -> tuple[np.ndarray, Any]:
+        """The species of the atoms in the model of their elements alone, in
+        the order of the file, (N,) int32, and that model, its experts
+        merged for the composition of the system."""
+        indices = _element_indices(system, self.elements, "MIRAP")
+        counts = np.bincount(indices, minlength=len(self.elements))
+        present = np.flatnonzero(counts)
+        if len(present) in (0, len(self.elements)):
+            present = np.arange(len(self.elements))
+        keep = () if len(present) == len(self.elements) else tuple(present.tolist())
+        amount: tuple = ()
+        if self.__experts and len(indices):  # without atoms, equal amounts
+            shares = counts[present]
+            amount = tuple((shares // math.gcd(*shares.tolist())).tolist())
+        lookup = np.full(len(self.elements), -1, dtype=np.int32)
+        lookup[present] = np.arange(len(present), dtype=np.int32)
+        species = lookup[indices]
+        with self.__lock:
+            if (keep, amount) != self.__key:
+                self.__build(keep, amount)
+                self.__key = (keep, amount)
+            return species, self.__model
+
+    def __build(self, keep: tuple, amount: tuple) -> None:
+        """The model of the elements keep with its experts merged for amount,
+        on the GPU or on the processor."""
+        weights = [float(a) for a in amount]
+        if self.__gpu is not None:
+            try:
+                made = _gpu.cuda().make_mirap(
+                    self.__file, list(keep), weights, self.precision
+                )
+            except ValueError as error:  # too large for the GPU
+                raise InvalidParameter(str(error)) from None
+            self.__gpu.potential = made
+            return
+        if self.__selected[0] != keep:
+            model = (
+                _native.select_mirap_types(self.__full, list(keep))
+                if keep
+                else self.__full
+            )
+            self.__selected = (keep, model)
+        model = self.__selected[1]
+        if weights:
+            model = _native.merge_mirap_experts(model, weights)[0]
+        self.__model = model
+
+    def _species(self, system: System) -> np.ndarray:
+        """The index of each atom in the model of the elements of the system,
+        (N,) int32; on the GPU, that model is built for the system."""
+        return self.__prepared(system)[0]
+
+    @property
+    def _on_device(self) -> _gpu.OnDevice | None:
+        """The potential on the GPU, for its molecular dynamics there; it
+        holds the model of a system once _species has seen it."""
+        return self.__gpu
+
+    def compute(
+        self,
+        system: System,
+        properties: Iterable[str] = ("energy", "forces"),
+        *,
+        neighbors: NeighborList | None = None,
+        progress: Any = None,
+        cancel: Any = None,
+    ) -> CalculatorResult:
+        wanted = self._check_properties(properties)
+        species, model = self.__prepared(system)
+        if self.__gpu is not None:  # with a neighbor list of its own on the GPU
+            return self.__gpu.compute(system, species, wanted)
+        neighbors = _given_or_built(system, self.cutoff, neighbors)
+        virial = bool({"virial", "atomic_virials"} & wanted)
+        with neighbors._reading():
+            energies, forces, virials = _native.compute_mirap(
+                model,
+                species,
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                virial,
+                progress,
+                _native_token(cancel),
+                neighbors._reverse(),
+            )
+        return CalculatorResult(
+            energy=float(energies.sum()),
+            atomic_energies=energies,
+            forces=forces,
+            virial=None if virials is None else virials.sum(axis=0),
+            atomic_virials=virials,
+            volume=system.box.volume,
+        )
+
+    def descriptors(
+        self,
+        system: System,
+        *,
+        neighbors: NeighborList | None = None,
+        progress: Any = None,
+        cancel: Any = None,
+    ) -> np.ndarray:
+        """The descriptors of each atom, the input of the fitting net.
+
+        Parameters
+        ----------
+        system : System
+            The atoms, with an ``element`` column.
+        neighbors : NeighborList, optional
+            A neighbor list of this system with at least ``cutoff``.
+
+        Returns
+        -------
+        numpy.ndarray
+            (N, D) float64 descriptors: the scaled invariants of each atom, then
+            the features of each message layer.
+        """
+        species = _element_indices(system, self.elements, "MIRAP")
+        neighbors = _given_or_built(system, self.cutoff, neighbors)
+        with neighbors._reading():
+            return _native.mirap_descriptors(
+                self.__full,
+                species,
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                progress,
+                _native_token(cancel),
+            )
+
+    def __repr__(self) -> str:
+        return (
+            f"MIRAP({self.path!r}, elements={self.elements}, cutoff={self.cutoff}"
+            + (
+                f", device='cuda', precision={self.precision!r})"
+                if self.device == "cuda"
+                else ")"
+            )
+        )

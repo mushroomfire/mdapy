@@ -61,6 +61,10 @@ public:
         run(atoms, [&](Potential& p) { p.compute_heat(atoms, neighbors, box); });
     }
 
+    void check() override {
+        for (Potential* p : parts_) p->check();
+    }
+
 private:
     // The first computes; each next one's forces, energies and virials have
     // those of the ones before added, where both computed them.

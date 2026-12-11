@@ -11,6 +11,7 @@
 #include "cuda/primitives.cuh"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
@@ -598,6 +599,8 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
     l.atoms_version = a.version;
     l.n = n;
     ++l.builds;
+    static std::atomic<std::uint64_t> serials{0};
+    l.serial = ++serials;
 }
 
 void Neighbors::get(const Atoms& atoms, std::int32_t* counts, std::int32_t* indices,

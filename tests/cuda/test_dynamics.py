@@ -162,6 +162,26 @@ def test_nep_runs_as_on_the_processor(tmp_path):
         np.testing.assert_allclose(tx[column], ty[column], rtol=1e-8, atol=1e-8)
 
 
+def test_mirap_runs_as_on_the_processor():
+    """The model of the system's elements, its experts merged for them."""
+    from mdapy.calculators import MIRAP
+
+    from calculators.test_mirap import FILES
+
+    path = FILES / "experts.txt"
+    system = build_crystal("fcc", 3.56, elements="Cr", repeat=(4, 4, 4))
+    kinds = np.random.default_rng(0).choice(["Cr", "Ni"], len(system))
+    system = system.with_columns(element=list(kinds))
+    options = {"ensemble": "nvt", "temperature": 600}
+    x, tx = run(system, MIRAP(path, device="cuda", precision="double"), 100, **options)
+    y, ty = run(system, MIRAP(path), 100, **options)
+    d = x["positions"] - y["positions"]
+    d -= np.round(d @ np.linalg.inv(y.box.matrix)) @ y.box.matrix
+    assert np.abs(d).max() < 1e-7
+    for column in ("temperature", "potential_energy", "pressure"):
+        np.testing.assert_allclose(tx[column], ty[column], rtol=1e-8, atol=1e-8)
+
+
 def test_mixed_precision_keeps_the_energy():
     system = crystal(repeat=8)
     gpu = EAM.zhou(["Cu", "Ni"], device="cuda")

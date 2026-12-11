@@ -623,7 +623,11 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 nb::gil_scoped_release release;
                 p.compute_heat(a, l, box);
             },
-            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"));
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def("check", [](Potential& p) {
+            nb::gil_scoped_release release;
+            p.check();
+        });
 
     m.def(
         "make_eam",
@@ -742,6 +746,26 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),
         nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"), nb::arg("c_angular"),
         nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("precision"));
+    m.def(
+        "make_mirap",
+        [](const std::string& path, const std::vector<int>& keep,
+           const std::vector<double>& amount, const std::string& precision) {
+            mdapy::calculators::MirapModel model = mdapy::calculators::read_mirap(path);
+            if (!keep.empty()) {
+                model = mdapy::calculators::select_mirap_types(model, keep);
+            }
+            if (!amount.empty()) {
+                model = mdapy::calculators::merge_mirap_experts(model, amount).first;
+            }
+            return mdapy::cuda::make_mirap(model, precision_of(precision));
+        },
+        nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"));
+    m.def(
+        "_mirap_generated_readouts",
+        [](const std::string& path) {
+            return mdapy::cuda::mirap_generated_readouts(mdapy::calculators::read_mirap(path));
+        },
+        nb::arg("path"));
     m.def(
         "make_overlay",
         [](std::vector<Potential*> parts) { return mdapy::cuda::make_overlay(std::move(parts)); },

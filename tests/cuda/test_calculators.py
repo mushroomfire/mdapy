@@ -3,8 +3,11 @@ by atom: in double precision to rounding, in mixed precision to single
 precision; the neighbor list of the GPU against that of the processor, and
 when it is built again. Skipped without the GPU part of MDAPY or a device."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+from mdapy._core import calculators as _native
 
 import mdapy
 from mdapy.build import build_crystal
@@ -12,6 +15,7 @@ from mdapy.calculators import (
     ADP,
     EAM,
     MEAM,
+    MIRAP,
     NEP,
     ZBL,
     LennardJones,
@@ -402,6 +406,194 @@ def test_the_list_is_built_again_when_the_atoms_moved_enough():
     atoms.set_positions(np.ascontiguousarray(broken))
     with pytest.raises(cuda.NotFinite, match="not finite"):
         neighbors.update(atoms, h * 1.2, lo, (True,) * 3)
+
+
+MIRAP_FILES = Path(__file__).parents[1] / "calculators" / "mirap_files"
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["plain", "one_message"])
+def test_mirap_tells_a_list_kept_past_its_skin(precision, name):
+    """MIRAP places the pairs of each atom at the builds of the list, as
+    many as any atom has within its cutoffs and the skin. Atoms moved past
+    the skin under a list kept on purpose have more: the computation writes
+    no more than the places, and check raises rather than the numbers
+    passing."""
+    system = shaken(3.52, ("Ni",), 5, jitter=0.0)
+    n = len(system)
+    potential = cuda.make_mirap(str(MIRAP_FILES / f"{name}.txt"), [], [], precision)
+    atoms = cuda.Atoms(n)
+    atoms.set_species(np.full(n, 2, dtype=np.int32))  # Ni of Cr Co Ni
+    x = np.ascontiguousarray(system["positions"])
+    atoms.set_positions(x)
+    h = np.ascontiguousarray(system.box.matrix)
+    lo = np.ascontiguousarray(system.box.origin, dtype=float)
+    pbc = (True,) * 3
+    neighbors = cuda.Neighbors(potential.cutoff, 1.0)
+    assert neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    potential.check()
+    # 0.7 times as far from the centre: the fifth shell, 5.6 A, listed within
+    # the cutoff and the skin, comes within the angular cutoff, 4 A
+    centre = lo + 0.5 * h.sum(axis=0)
+    atoms.set_positions(np.ascontiguousarray(centre + 0.7 * (x - centre)))
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    with pytest.raises(RuntimeError, match="more pairs"):
+        potential.check()
+    potential.check()  # told once
+    # the list built again, the atoms fit
+    assert neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, False, False)
+    potential.check()
+    assert np.isfinite(atoms.forces()).all()
+
+
+TIER_S = MIRAP_FILES / "tier_s.txt"
+
+
+def generated_readouts(path):
+    """The generated readouts mixed precision runs for the model file, by
+    layer ("" where none); skips the test where the build or the driver has
+    none."""
+    names = cuda._mirap_generated_readouts(str(path))
+    if not names:
+        pytest.skip("no generated MIRAP readouts in this build or under this driver")
+    return names
+
+
+def test_mirap_generated_readouts_serve_their_programs(tmp_path, monkeypatch):
+    """A generated readout serves the program it was generated from with the
+    weights of its terms, which it holds as constants: a model of the
+    descriptor of the S tier matches whatever its other weights, the weight
+    of one term changed it does not, nor do other programs; none with
+    MDAPY_MIRAP_READOUTS=0."""
+    assert generated_readouts(TIER_S) == ["s"]
+    assert generated_readouts(MIRAP_FILES / "plain.txt") == [""]
+    assert generated_readouts(MIRAP_FILES / "two_messages.txt") == ["", "", ""]
+    lines = TIER_S.read_text().splitlines()
+
+    def scaled(name, k, word):
+        """The model file with word `word` of line k 1.5 times as large."""
+        edited = list(lines)
+        words = edited[k].split()
+        words[word] = repr(1.5 * float(words[word]))
+        edited[k] = " ".join(words)
+        path = tmp_path / name
+        path.write_text("\n".join(edited) + "\n")
+        return path
+
+    gram = next(k for k, line in enumerate(lines) if line.startswith("gram ")) + 1
+    mix = next(k for k, line in enumerate(lines) if line.startswith("mix 1 "))
+    # the weight of the first term of the first Gram block: another program
+    assert generated_readouts(scaled("term.txt", gram, 2)) == [""]
+    # a coefficient of the mixing of degree 1: a weight the readout reads
+    assert generated_readouts(scaled("mixing.txt", mix, 3)) == ["s"]
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    assert generated_readouts(TIER_S) == [""]
+
+
+def mirap_gpu(path, precision, system, species):
+    """Energies, forces and virials of each atom of the MIRAP model file;
+    computed again without the energies, the forces and virials the same."""
+    potential = cuda.make_mirap(str(path), [], [], precision)
+    atoms = cuda.Atoms(len(system))
+    atoms.set_species(species)
+    atoms.set_positions(np.ascontiguousarray(system["positions"]))
+    h = np.ascontiguousarray(system.box.matrix)
+    lo = np.ascontiguousarray(system.box.origin, dtype=float)
+    pbc = (True,) * 3
+    neighbors = cuda.Neighbors(potential.cutoff, 1.0)
+    neighbors.update(atoms, h, lo, pbc)
+    potential.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+    potential.check()
+    energies, forces = atoms.energies().copy(), atoms.forces().copy()
+    virials = atoms.virials().copy().reshape(-1, 3, 3)
+    # the energies left out where not asked for, the rest the same bits
+    potential.compute(atoms, neighbors, h, lo, pbc, False, True, True)
+    with pytest.raises(RuntimeError, match="no energies"):
+        atoms.energies()
+    assert np.array_equal(atoms.forces(), forces)
+    assert np.array_equal(atoms.virials().reshape(-1, 3, 3), virials)
+    return energies, forces, virials
+
+
+def test_mirap_generated_readout_against_the_general_one(monkeypatch):
+    """Mixed precision with the generated readout of the S tier and with the
+    general one (MDAPY_MIRAP_READOUTS=0), each against double precision on
+    the processor, atom by atom."""
+    assert generated_readouts(TIER_S) == ["s"]
+    elements = ("Cr", "Co", "Ni")
+    system = shaken(3.56, elements, 5, tilt=0.3)
+    species = np.array([elements.index(e) for e in system["element"]], dtype=np.int32)
+    model = _native.read_mirap(str(TIER_S))
+    positions = np.ascontiguousarray(system["positions"])
+    matrix = np.ascontiguousarray(system.box.matrix)
+    nl = NeighborList.build(system, model.cutoff)
+    with nl._reading():
+        expected = _native.compute_mirap(
+            model,
+            species,
+            positions,
+            matrix,
+            nl.offsets,
+            nl.j,
+            nl.shifts,
+            True,
+            None,
+            None,
+            nl._reverse(),
+        )
+    generated = mirap_gpu(TIER_S, "mixed", system, species)
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    general = mirap_gpu(TIER_S, "mixed", system, species)
+    for name, a, b, c in zip(
+        ("energies", "forces", "virials"), generated, general, expected
+    ):
+        scale = TOLERANCE["mixed"] * np.abs(c).max()
+        np.testing.assert_allclose(
+            a, c, rtol=0, atol=scale, err_msg=f"generated {name}"
+        )
+        np.testing.assert_allclose(b, c, rtol=0, atol=scale, err_msg=f"general {name}")
+
+
+# mirap's promise for mixed precision: the energies of the atoms to 1e-5 eV,
+# the forces to 1e-4 eV/Å of double precision
+MIRAP_MIXED = {"atomic_energies": 1e-5, "forces": 1e-4}
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "plain",
+        "per_type_cutoffs",
+        "zbl_takeover",
+        "experts",
+        "one_message",
+        "two_messages",
+        "tier_s",
+    ],
+)
+def test_mirap(precision, name):
+    """The calculator on the GPU against the processor, for systems of all
+    the elements of the model and of some, the model built for each."""
+    path = MIRAP_FILES / f"{name}.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision=precision), MIRAP(path)
+    heat = cpu._heat_flux
+    for elements, tilt in ((("Cr", "Co", "Ni"), 0.0), (("Ni", "Cr"), 0.3)):
+        system = shaken(3.56, elements, 5, tilt=tilt)
+        if precision == "double":
+            compare(gpu, cpu, system, precision, heat)
+            continue
+        a, b = gpu.compute(system, ALL), cpu.compute(system, ALL)
+        for key, tolerance in MIRAP_MIXED.items():
+            np.testing.assert_allclose(
+                getattr(a, key), getattr(b, key), rtol=0, atol=tolerance, err_msg=key
+            )
+        # the same bits again
+        again = gpu.compute(system, ALL)
+        assert np.array_equal(again.forces, a.forces)
+        assert np.array_equal(again.atomic_energies, a.atomic_energies)
 
 
 def test_errors():

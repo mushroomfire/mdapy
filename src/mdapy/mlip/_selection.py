@@ -166,9 +166,10 @@ def structure_descriptors(frames: Sequence[System], calculator: Any) -> np.ndarr
     ----------
     frames : sequence of System
         The frames.
-    calculator : SOAP, NEP or any object with descriptors(system)
+    calculator : SOAP, MIRAP, NEP or any object with descriptors(system)
         What gives the (N, D) descriptors of the atoms of a frame, such as
-        ``mdapy.mlip.SOAP`` or ``mdapy.calculators.NEP``.
+        ``mdapy.mlip.SOAP``, ``mdapy.calculators.MIRAP`` or
+        ``mdapy.calculators.NEP``.
 
     Returns
     -------

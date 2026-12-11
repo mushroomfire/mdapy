@@ -371,6 +371,7 @@ nav:
           - Pair potentials and ZBL: simulation/potentials/pair-potentials.md
           - Overlaid potentials: simulation/potentials/overlay.md
           - DFT-D3 dispersion: simulation/potentials/d3.md
+          - MIRAP: simulation/potentials/mirap.md
           - NEP: simulation/potentials/nep.md
           - The LAMMPS calculator: simulation/potentials/lammps.md
           - The VASP calculator: simulation/potentials/vasp.md

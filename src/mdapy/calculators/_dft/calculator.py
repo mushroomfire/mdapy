@@ -304,7 +304,7 @@ class DFT(Calculator):
         Default 1.
     relax_moments : bool, optional
         With ``magmoms`` of collinear spin, relax the moments of a field that
-        does not converge in ``max_iterations`` (experimental): fields with
+        does not converge in ``max_iterations``: fields with
         the moment of each atom held near that of the field before by a
         penalty, whose field is minus the derivative of the energy by the
         moment, each a proximal step downhill; the penalty, first 1 eV per

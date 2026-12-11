@@ -70,9 +70,6 @@ dft.compute(iron)  # its moment held along x
 
 ## Relaxing the moments of a field that does not converge
 
-!!! warning "Experimental"
-    `relax_moments` is new: its rules and results may change.
-
 In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
 energy hardly changes as the moments of some atoms turn or shrink, and the
 self-consistent field can wander among such arrangements without converging. With
@@ -100,23 +97,43 @@ relaxes its moments instead of failing:
 <!-- skip-test -->
 ```python
 # alloy: a System of chromium, cobalt and nickel, periodic along a, b and c
-dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, relax_moments=True)
+dft = DFT(600.0, magmoms={"Cr": -1.0, "Co": 1.5, "Ni": 0.6}, preconditioner="ldos",
+          relax_moments=True)  # fmt: skip
 energy = dft.compute(alloy).energy
 # the largest field, strength and steps of each held field, the steps of the free one
 relaxed = dft.last["moment_relaxation"]
 ```
 
-The state reached is a minimum of the energy near the moments where the field wandered,
-not necessarily the lowest: several first moments find the others.
+A field that converges is returned as it is, so `relax_moments` costs nothing where it is
+not needed and can stay on through a whole set of cells, such as the labels of a
+machine-learned potential.
 
-How it does: equiatomic CrCoNi of 27 atoms with the ultrasoft files of SSSP, expanded by 8
-and 12 %, where neither the defaults nor Quantum ESPRESSO (with its local-TF mixing too)
-converge. At 8 % from a ferrimagnetic start 12 held fields bring the largest field from 0.43
-to 0.0014 eV per Bohr magneton and the free field converges in 19 steps, at the energy of the
-last held field less its constraint to 1e-6 eV/atom; at 12 % the free field converges in 5
-steps. At 8 % from a ferromagnetic start the held fields reach 0.0013 eV per Bohr magneton
-but the free field still wanders within 7e-6 eV/atom of that state; the held field is then
-the result. Where both converge, at 8 % from the ferrimagnetic start, the held field less its
-constraint and the free field agree to 1e-6 eV/atom. Among cells of Cr, Co and Ni made by `generate_structures`,
-7 of the 8 cells whose field converged neither with the defaults nor with
-`preconditioner="ldos"` converge with it, after 6 to 16 held fields.
+### When to use it
+
+- **Collinear magnetic cells whose field does not converge**: alloys and compounds whose
+  moments compete, such as CrCoNi expanded, whose chromium is frustrated. Take it with
+  `preconditioner="ldos"`, which converges more of these cells in the first field.
+- **For the lowest of several states, from several first moments.** Such cells hold many
+  self-consistent arrangements of their moments a few meV per atom apart, and the field
+  ends in one near its first moments: the relaxation gives a result, not the lowest.
+  Start from several first moments, such as random signs for the moments of chromium,
+  and keep the lowest energy:
+
+<!-- skip-test -->
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+symbols = alloy["element"].to_list()
+lowest = np.inf
+for _ in range(8):
+    sign = iter(rng.choice([-1.0, 1.0], symbols.count("Cr")))
+    first = [{"Co": 2.0, "Ni": 1.0}.get(s) or 2.0 * next(sign) for s in symbols]
+    dft = DFT(600.0, magmoms=first, preconditioner="ldos", relax_moments=True)
+    lowest = min(lowest, dft.compute(alloy).energy)
+```
+
+In CrCoNi of 27 atoms expanded by 8 and 12 %, where neither the defaults nor Quantum
+ESPRESSO converge, every start gave a result; one random start ended on average 2.9 and
+7.6 meV per atom above the lowest state found, the lowest of eight 0.2 and 1.4: see
+[How it was checked](verification.md#moments-that-compete).

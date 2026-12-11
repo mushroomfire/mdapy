@@ -12786,9 +12786,10 @@
 
 <h1 id="a-machine-learned-potential-for-crconi">A machine-learned potential for CrCoNi<a class="headerlink" href="#a-machine-learned-potential-for-crconi" title="Permanent link">&para;</a></h1>
 <p>A machine-learned potential is checked against the first-principles
-calculations it learned from, and against measurements. This page takes the
-NEP model for CrCoNi alloys of
-<a href="../../reference/references/#wu2026">Wu et al. (2026)</a> and computes the
+calculations it learned from, and against measurements. This page takes a
+<a href="../../simulation/potentials/mirap/">MIRAP</a> model for CrCoNi alloys, trained by
+<a href="https://github.com/mushroomfire/mirap">mirap</a> on the DFT training set of
+<a href="../../reference/references/#wu2026">Wu et al. (2026)</a>, and computes the
 phonon dispersions of bcc Cr, hcp Co and fcc Ni, drawn over the DFT
 dispersions (VASP and phonopy) of the same paper, and the elastic constants
 of the CrCoNi alloy from 0 to 1000 K, against measured ones. See
@@ -12798,36 +12799,41 @@ of the CrCoNi alloy from 0 to 1000 K, against measured ones. See
 for the functions themselves.</p>
 <div class="admonition note">
 <p class="admonition-title">Cite the model and the data</p>
-<p>The NEP model and the DFT dispersions come from
-<a href="../../reference/references/#wu2026">Wu et al. (2026)</a>. Cite that
-paper when you use them.</p>
+<p>The training set and the DFT dispersions come from
+<a href="../../reference/references/#wu2026">Wu et al. (2026)</a>; the model was trained
+on that set by mirap's tutorial, <code>mirap train examples/crconi/input.toml</code>.
+Cite that paper and that of MIRAP,
+<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>, when you use them.</p>
 </div>
 <!-- files: crconi -->
 
-<p>Download the model <a href="nep.txt"><code>nep.txt</code></a> (a copy of the one in the
-<a href="https://github.com/mushroomfire/NEP-CrCoNi">NEP-CrCoNi repository</a>, which
-also holds the training data) and the DFT dispersions
+<p>Download the model <a href="mirap.txt.xz"><code>mirap.txt.xz</code></a> (its training data are in
+the <a href="https://github.com/mushroomfire/NEP-CrCoNi">NEP-CrCoNi repository</a>) and the DFT
+dispersions
 <a href="Cr.band.dat"><code>Cr.band.dat</code></a>, <a href="Co.band.dat"><code>Co.band.dat</code></a> and
 <a href="Ni.band.dat"><code>Ni.band.dat</code></a>, and <a href="SQS.xyz"><code>SQS.xyz</code></a>, a
 special quasirandom structure of equiatomic CrCoNi with 108 atoms, into the
 working directory.</p>
+<p>The page runs on one GPU. It took 5 hours on an NVIDIA GH200 and 32 cores: 21 minutes
+for the quasi-harmonic approximation, 85 for molecular dynamics under strains and 3.2
+hours for the fluctuations of the stress.</p>
 <h2 id="phonons-of-cr-co-and-ni">Phonons of Cr, Co and Ni<a class="headerlink" href="#phonons-of-cr-co-and-ni" title="Permanent link">&para;</a></h2>
 <h3 id="the-crystals">The crystals<a class="headerlink" href="#the-crystals" title="Permanent link">&para;</a></h3>
 <p>Relax the conventional cell of each metal at zero pressure with the model,
 and reduce it to its primitive cell:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">nep</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">mirap</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap.txt.xz"</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">relaxed</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">structure</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="sd">"""The conventional cell of a metal, relaxed at zero pressure."""</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">minimize</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">minimize</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">conventional</span> <span class="o">=</span> <span class="p">{</span>
@@ -12839,15 +12845,15 @@ and reduce it to its primitive cell:</p>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">conventional</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mi">4</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cr [2.843 2.843 2.843]
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Co [2.494  2.494  4.0174]
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Ni [3.5164 3.5164 3.5164]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cr [2.8433 2.8433 2.8433]
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Co [2.4942 2.4942 4.0191]
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Ni [3.5165 3.5165 3.5165]
 </code></pre></div>
 <h3 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h3>
 <p>The force constants come from displacements of the atoms in a supercell,
 by default the most nearly cubic one at least twice the cutoff of the
 model across:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="n">element</span><span class="p">:</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">nep</span><span class="p">)</span> <span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">primitive</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="n">element</span><span class="p">:</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">mirap</span><span class="p">)</span> <span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">primitive</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 </code></pre></div>
@@ -12908,9 +12914,9 @@ lines of the model, whose lattice constants differ a little.</p>
 <a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>    <span class="p">)</span>
 <a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">element</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">difference</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> THz root mean square"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Cr: 0.36 THz root mean square
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Co: 0.34 THz root mean square
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Ni: 0.17 THz root mean square
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Cr: 0.23 THz root mean square
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Co: 0.21 THz root mean square
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Ni: 0.10 THz root mean square
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
@@ -12922,27 +12928,26 @@ lines of the model, whose lattice constants differ a little.</p>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#eb6834"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#2a78d6"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"NEP"</span><span class="p">)</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#2a78d6"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MIRAP"</span><span class="p">)</span>
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#eb6834"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"DFT"</span><span class="p">)</span>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crconi-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the NEP model against DFT" src="../images/crconi-phonons.png" /></p>
+<p><img alt="Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the MIRAP model against DFT" src="../images/crconi-phonons.png" /></p>
 <h3 id="converged-with-the-supercell">Converged with the supercell?<a class="headerlink" href="#converged-with-the-supercell" title="Permanent link">&para;</a></h3>
 <p>Force constants beyond the supercell are left out. Check the dispersion of
 Ni in a supercell of 6 × 6 × 6 conventional cells, given as a matrix of
 primitive cells:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">matrix</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">conventional</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">primitive</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">],</span> <span class="n">nep</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">],</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">again</span> <span class="o">=</span> <span class="n">larger</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">sections</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">101</span><span class="p">)</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">change</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">again</span><span class="o">.</span><span class="n">frequencies</span> <span class="o">-</span> <span class="n">bands</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">]</span><span class="o">.</span><span class="n">frequencies</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">larger</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">change</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> THz"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Phonons(1 atom, supercell of 864 cells) 0.018 THz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Phonons(1 atom, supercell of 864 cells) 0.024 THz
 </code></pre></div>
 <p>The default supercell is converged to some hundredths of a THz, well below
-the differences from DFT; the largest of those, the highest optical branch
-of Co at Γ, is the model's own.</p>
+the differences from DFT, which are the model's own.</p>
 <h2 id="elastic-constants-of-crconi">Elastic constants of CrCoNi<a class="headerlink" href="#elastic-constants-of-crconi" title="Permanent link">&para;</a></h2>
 <h3 id="at-0-k">At 0 K<a class="headerlink" href="#at-0-k" title="Permanent link">&para;</a></h3>
 <p>Relax the special quasirandom structure at zero pressure, and compute its
@@ -12954,7 +12959,7 @@ three equivalent directions:</p>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">start</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"SQS.xyz"</span><span class="p">)</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">sqs</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">start</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">20000</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">start</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">20000</span>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
 <a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
@@ -12967,10 +12972,10 @@ three equivalent directions:</p>
 <a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    <span class="p">)</span>
 <a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
 <a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="n">static</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="n">static</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
 <a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="n">cubic</span><span class="p">(</span><span class="n">static</span><span class="o">.</span><span class="n">constants</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>C11 288.6, C12 183.7, C44 143.8 GPa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>C11 286.7, C12 173.7, C44 144.5 GPa
 </code></pre></div>
 <h3 id="from-0-to-1000-k">From 0 to 1000 K<a class="headerlink" href="#from-0-to-1000-k" title="Permanent link">&para;</a></h3>
 <p>The <a href="../../properties/quasi-harmonic/">quasi-harmonic approximation</a>
@@ -12979,65 +12984,68 @@ of its vibrations, and
 <a href="../../properties/thermal-elastic/"><code>thermal_elastic_constants</code></a> the
 elastic constants there, from the second derivatives of the static energy
 and of the free energy of the vibrations under strain. The structure, 10.6 Å
-across, is taken as its own supercell to keep this affordable; it takes
-about 10 minutes on ten cores.</p>
+across, is taken as its own supercell to keep this affordable. The sixth
+neighbours of the crystal lie at the cutoff of the model, 6 Å, and pairs of
+them cross it between the volumes; the functions of MIRAP vanish there with
+their first derivatives but not their second, so the free energy jumps a
+little where a pair crosses. Over the default volumes, 0.97 to 1.09 of the
+cell, the jump is 3 % of the change of the free energy over an eighth of their
+range, more than the 2 % that <code>quasi_harmonic</code> accepts
+(<a href="../../properties/quasi-harmonic/#crossing-the-cutoff">Crossing the cutoff</a>);
+over volumes from 0.96 to 1.11 it is within it. Volumes from 0.95 to 1.13
+give the same thermal expansion to 0.01 %.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">thermal_elastic_constants</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.thermodynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">quasi_harmonic</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1001</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">qha</span> <span class="o">=</span> <span class="n">quasi_harmonic</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">thermal_elastic_constants</span><span class="p">(</span><span class="n">qha</span><span class="p">,</span> <span class="n">nep</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"0 K: C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="n">cubic</span><span class="p">(</span><span class="n">thermal</span><span class="o">.</span><span class="n">isothermal</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nb">print</span><span class="p">(</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qha</span><span class="o">.</span><span class="n">volume</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">sqs</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sqs</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> larger than the static cell"</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">volumes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.96</span><span class="p">,</span> <span class="mf">1.11</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">qha</span> <span class="o">=</span> <span class="n">quasi_harmonic</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">volumes</span><span class="o">=</span><span class="n">volumes</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">thermal_elastic_constants</span><span class="p">(</span><span class="n">qha</span><span class="p">,</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"0 K: C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="n">cubic</span><span class="p">(</span><span class="n">thermal</span><span class="o">.</span><span class="n">isothermal</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qha</span><span class="o">.</span><span class="n">volume</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">sqs</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sqs</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> larger than the static cell"</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>0 K: C11 283.2, C12 181.1, C44 140.1 GPa
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>0.52% larger than the static cell
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>0 K: C11 278.9, C12 171.2, C44 140.7 GPa
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>0.55% larger than the static cell
 </code></pre></div>
-<p>At 0 K the two methods differ by 2 to 3 % on the same structure: the
-vibrations of the atoms at zero point expand the crystal by 0.5 %, which
+<p>At 0 K the two methods differ by 1.4 to 2.7 % on the same structure: the
+vibrations of the atoms at zero point expand the crystal by 0.55 %, which
 softens it, while the strains of <code>elastic_constants</code> act on the static
-crystal. At the same volume, the second derivatives of the energy and the
-stresses under strain give the same constants to 0.1 GPa.</p>
+crystal.</p>
 <h3 id="from-molecular-dynamics">From molecular dynamics<a class="headerlink" href="#from-molecular-dynamics" title="Permanent link">&para;</a></h3>
 <p>The quasi-harmonic approximation takes the anharmonic vibrations in only through the
 volume. <a href="../../properties/md-elastic/"><code>md_elastic_constants</code></a> takes them all,
-from the mean stress of molecular dynamics under small strains. Here it runs in LAMMPS
-with the NEP of KOKKOS, <code>pair_style nep/kk</code>, on a GPU, in 4 × 4 × 4 copies of the
-structure, 6912 atoms, for 120 ps under each of the 12 strains; each temperature takes
-about 10 minutes on one GPU:</p>
+from the mean stress of molecular dynamics under small strains. Here MDAPY runs it with
+the model on a <a href="../../simulation/gpu/">GPU</a>, in 4 × 4 × 4 copies of the structure, 6912
+atoms, for 120 ps under each of the 12 strains; each temperature takes
+about 11 minutes on a GH200 (22 on a V100):</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">gpu</span> <span class="o">=</span> <span class="n">LAMMPS</span><span class="p">(</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="s2">"pair_style nep/kk</span><span class="se">\n</span><span class="s2">pair_coeff * * nep.txt Cr Co Ni"</span><span class="p">,</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    <span class="p">[</span><span class="s2">"Cr"</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">],</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="n">cmdargs</span><span class="o">=</span><span class="p">[</span><span class="s2">"-k"</span><span class="p">,</span> <span class="s2">"on"</span><span class="p">,</span> <span class="s2">"g"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"-sf"</span><span class="p">,</span> <span class="s2">"kk"</span><span class="p">,</span> <span class="s2">"-pk"</span><span class="p">,</span> <span class="s2">"kokkos"</span><span class="p">,</span> <span class="s2">"newton"</span><span class="p">,</span> <span class="s2">"on"</span><span class="p">,</span> <span class="s2">"neigh"</span><span class="p">,</span> <span class="s2">"half"</span><span class="p">],</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">1001</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">md</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="n">md_elastic_constants</span><span class="p">(</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>        <span class="n">crystal</span><span class="p">,</span> <span class="n">gpu</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">50000</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>    <span class="p">)</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">hot</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="p">]</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">hot</span><span class="p">[::</span><span class="mi">3</span><span class="p">],</span> <span class="n">md</span><span class="p">[::</span><span class="mi">3</span><span class="p">]):</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.0f</span><span class="s2"> K: C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">cubic</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">)))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">gpu</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap.txt.xz"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">sqs</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">1001</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">md</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="n">md_elastic_constants</span><span class="p">(</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>        <span class="n">crystal</span><span class="p">,</span> <span class="n">gpu</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">50000</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="p">)</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">hot</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="p">]</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">hot</span><span class="p">[::</span><span class="mi">3</span><span class="p">],</span> <span class="n">md</span><span class="p">[::</span><span class="mi">3</span><span class="p">]):</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.0f</span><span class="s2"> K: C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">cubic</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">)))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>300 K: C11 268.6, C12 173.7, C44 131.8 GPa
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>600 K: C11 247.7, C12 163.5, C44 119.9 GPa
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>900 K: C11 225.2, C12 152.7, C44 107.4 GPa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>300 K: C11 262.7, C12 164.0, C44 132.8 GPa
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>600 K: C11 239.2, C12 154.2, C44 120.5 GPa
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>900 K: C11 215.5, C12 144.2, C44 107.6 GPa
 </code></pre></div>
 <p>With <code>method="fluctuation"</code>, the crystal runs once more at each temperature, at
 its mean box, and the constants come from the
 <a href="../../properties/md-elastic/#from-the-fluctuations-of-the-stress">fluctuations of the stress</a>:
 1 ns at zero pressure for the mean box, then 1 ns at that box, about
-17 minutes on one GPU:</p>
+24 minutes on a GH200 at each temperature:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">fluctuating</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">md_elastic_constants</span><span class="p">(</span>
@@ -13049,12 +13057,11 @@ its mean box, and the constants come from the
 <a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">hot</span><span class="p">[::</span><span class="mi">3</span><span class="p">],</span> <span class="n">fluctuating</span><span class="p">[::</span><span class="mi">3</span><span class="p">]):</span>
 <a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.0f</span><span class="s2"> K: C11 </span><span class="si">%.1f</span><span class="s2">, C12 </span><span class="si">%.1f</span><span class="s2">, C44 </span><span class="si">%.1f</span><span class="s2"> GPa"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">cubic</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">)))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>300 K: C11 268.9, C12 173.7, C44 131.9 GPa
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>600 K: C11 247.8, C12 163.7, C44 119.8 GPa
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>900 K: C11 225.5, C12 152.9, C44 107.6 GPa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>300 K: C11 263.0, C12 164.0, C44 133.0 GPa
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>600 K: C11 239.2, C12 154.0, C44 120.6 GPa
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>900 K: C11 215.6, C12 143.9, C44 107.7 GPa
 </code></pre></div>
-<p>The two methods differ by at most 0.4 GPa at every temperature from 300 to
-1000 K, within twice their standard errors of 0.1 to 0.4 GPa: the strains and
+<p>At 300, 600 and 900 K the two methods differ by at most 0.3 GPa: the strains and
 the fluctuations of the same crystal give the same constants.</p>
 <p>Against the isothermal constants of the quasi-harmonic approximation:</p>
 <!-- skip-test -->
@@ -13081,14 +13088,14 @@ the fluctuations of the same crystal give the same constants.</p>
 <a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crconi-md"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Isothermal elastic constants of CrCoNi: quasi-harmonic against molecular dynamics" src="../images/crconi-md.png" /></p>
-<p><em>The isothermal constants of CrCoNi with the NEP model: lines from the quasi-harmonic
+<p><em>The isothermal constants of CrCoNi with the MIRAP model: lines from the quasi-harmonic
 approximation, points from molecular dynamics, by strains (filled, with their standard
 errors, smaller than the points) and by fluctuations (open squares). At 300 K
-molecular dynamics and the quasi-harmonic approximation agree to 1 GPa. Above, the
-constants of molecular dynamics soften more slowly: at 1000 K C11 is 217 against 213 GPa,
-C12 149 against 142 GPa and C44 104 against 100 GPa: the quasi-harmonic approximation,
-which takes the anharmonic vibrations in only through the volume, softens the crystal
-faster.</em></p>
+molecular dynamics lies above the quasi-harmonic approximation by 2.5 GPa in C11 and
+1 GPa in C12 and C44. Above, the constants of molecular dynamics soften more slowly: at
+600 K C11 is 239.2 against 235.3 GPa, C12 154.2 against 151.1 GPa and C44 120.5 against
+119.3 GPa: the quasi-harmonic approximation, which takes the anharmonic vibrations in
+only through the volume, softens the crystal faster.</em></p>
 <p>Molecular dynamics treats the atoms as classical, the quasi-harmonic approximation
 quantum mechanically, with their zero-point vibrations; from 300 K on the difference is
 small for the constants, and below it the quasi-harmonic constants are the ones to use.</p>
@@ -13138,12 +13145,12 @@ shear modulus as it is and raises the bulk modulus alone:</p>
 <a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>            <span class="n">quasi</span><span class="p">[:,</span> <span class="n">k</span><span class="p">],</span>
 <a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>            <span class="s2">"-o"</span><span class="p">,</span>
 <a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a>            <span class="n">color</span><span class="o">=</span><span class="s2">"#2a78d6"</span><span class="p">,</span>
-<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>            <span class="n">label</span><span class="o">=</span><span class="s2">"NEP, quasi-harmonic"</span><span class="p">,</span>
+<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>            <span class="n">label</span><span class="o">=</span><span class="s2">"MIRAP, quasi-harmonic"</span><span class="p">,</span>
 <a id="__codelineno-19-37" name="__codelineno-19-37" href="#__codelineno-19-37"></a>        <span class="p">)</span>
 <a id="__codelineno-19-38" name="__codelineno-19-38" href="#__codelineno-19-38"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hot</span><span class="p">,</span> <span class="n">strains</span><span class="p">[:,</span> <span class="n">k</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#d55e00"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-<a id="__codelineno-19-39" name="__codelineno-19-39" href="#__codelineno-19-39"></a>                <span class="n">label</span><span class="o">=</span><span class="s2">"NEP, MD, strains"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-19-39" name="__codelineno-19-39" href="#__codelineno-19-39"></a>                <span class="n">label</span><span class="o">=</span><span class="s2">"MIRAP, MD, strains"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-19-40" name="__codelineno-19-40" href="#__codelineno-19-40"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hot</span><span class="p">,</span> <span class="n">fluctuations</span><span class="p">[:,</span> <span class="n">k</span><span class="p">],</span> <span class="s2">"s"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#d55e00"</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
-<a id="__codelineno-19-41" name="__codelineno-19-41" href="#__codelineno-19-41"></a>                <span class="n">markersize</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"NEP, MD, fluctuations"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-19-41" name="__codelineno-19-41" href="#__codelineno-19-41"></a>                <span class="n">markersize</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MIRAP, MD, fluctuations"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-19-42" name="__codelineno-19-42" href="#__codelineno-19-42"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hot</span><span class="p">,</span> <span class="n">measured</span><span class="p">[:,</span> <span class="n">k</span><span class="p">],</span> <span class="s2">"X"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#1f1f1e"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Exp."</span><span class="p">)</span>
 <a id="__codelineno-19-43" name="__codelineno-19-43" href="#__codelineno-19-43"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"temperature (K)"</span><span class="p">)</span>
 <a id="__codelineno-19-44" name="__codelineno-19-44" href="#__codelineno-19-44"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
@@ -13151,20 +13158,20 @@ shear modulus as it is and raises the bulk modulus alone:</p>
 <a id="__codelineno-19-46" name="__codelineno-19-46" href="#__codelineno-19-46"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crconi-moduli"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Young's modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  300 K: 230.8, 230.4, 230.9, 231.2
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  600 K: 209.4, 209.2, 209.1, 206.3
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  900 K: 185.0, 186.2, 186.6, 180.3
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  300 K: 230.7, 233.3, 233.7, 231.2
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  600 K: 207.0, 209.3, 209.6, 206.3
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  900 K: 184.3, 184.3, 184.8, 180.3
 <a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  300 K: 87.7, 87.5, 87.7, 88.5
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>  600 K: 79.0, 78.8, 78.7, 79.2
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>  900 K: 69.2, 69.5, 69.6, 69.6
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  300 K: 88.2, 89.2, 89.4, 88.5
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>  600 K: 78.5, 79.3, 79.4, 79.2
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>  900 K: 69.3, 69.1, 69.3, 69.6
 </code></pre></div>
-<p><img alt="Young's and shear moduli of CrCoNi against temperature: the NEP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements" src="../images/crconi-moduli.png" /></p>
+<p><img alt="Young's and shear moduli of CrCoNi against temperature: the MIRAP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements" src="../images/crconi-moduli.png" /></p>
 <p>The quasi-harmonic approximation and molecular dynamics give nearly the same
-moduli, within 1.9 GPa from 300 to 1000 K, and the strains and the
+moduli, within 2.6 GPa at 300, 600 and 900 K, and the strains and the
 fluctuations within 0.5 GPa. The shear modulus follows the measurements to
-1.1 GPa over the whole range; Young's modulus departs from them as the
-temperature rises, by 3 % at 900 K.</p>
+0.9 GPa; Young's modulus departs from them as the temperature rises, by 2 to
+2.5 % at 900 K.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../properties/elastic-constants/">Elastic constants</a>,
@@ -13172,8 +13179,8 @@ temperature rises, by 3 % at 900 K.</p>
   <a href="../../properties/thermal-elastic/">Elastic constants at finite temperature</a>.</li>
 <li><a href="../../properties/phonons/">Phonons</a> and
   <a href="../../properties/quasi-harmonic/">Quasi-harmonic approximation</a>.</li>
-<li><a href="../../simulation/potentials/nep/">NEP</a> and
-  <a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a>.</li>
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and
+  <a href="../../simulation/gpu/">On the GPU</a>.</li>
 </ul>
 <p>Next: <a href="../aluminium-training/">Generated training sets for aluminium</a>.</p>
 

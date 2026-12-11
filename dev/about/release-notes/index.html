@@ -13741,9 +13741,10 @@
   <a href="https://github.com/mushroomfire/mirap">mirap</a>, the Moment-Invariant Radial–Angular
   Potential, from its model files, plain or compressed (<code>.xz</code>, <code>.gz</code>, <code>.bz2</code>), such as
   its universal models of 89 elements: every property on the processor and on NVIDIA's
-  GPUs, in mixed or double precision, in molecular dynamics on one process. A system
-  takes the model of its own elements, with the composition experts mixed for its
-  composition, built again only when they change. Against mirap's own evaluator in
+  GPUs, in mixed or double precision, in molecular dynamics on one process or on many,
+  with a GPU each or on the processor. A system takes the model of its own elements,
+  with the composition experts mixed for its composition, built again only when they
+  change; the processes of a run take the composition of all the atoms. Against mirap's own evaluator in
   double precision, to rounding; the virials of the atoms give the heat flux with at
   most one message layer. <code>MIRAP.descriptors(system)</code> gives the input of its fitting net
   for each atom, as mirap's own, for the analyses of descriptors. See <a href="../../simulation/potentials/mirap/">MIRAP</a>.</li>

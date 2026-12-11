@@ -12649,7 +12649,12 @@ composition experts mixes them by the fractions of the elements of the system, a
 mirap trained it: the same atoms in a box of another composition have other
 energies. <code>MIRAP</code> builds the model when the first system comes and builds it again
 only when a system has other elements or another composition; a molecular dynamics
-run keeps its model from start to end.</p>
+run keeps its model from start to end. On <a href="../../processes/">several processes</a>, with
+a GPU each or on the processor, each process computes the atoms of its brick and the
+ghosts around it with the model of all the atoms, its experts mixed for the
+composition of the whole box, and the run is that of one process, to the rounding of
+the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers:
+the box must be thicker than that, and the skin, along each vector it is cut along.</p>
 <p>The energies and forces are those of mirap in double precision, to rounding. In
 mixed precision on the GPU, the energies of the atoms are within 1e-5 eV and the
 forces within 1e-4 eV/Å of double precision. Both precisions give the same bits in
@@ -12662,14 +12667,11 @@ do not, and those two refuse it.</p>
 <p>The atoms need an <code>element</code> column. Elements the model does not have raise
 <code>InvalidParameter</code>. A malformed file, or one that does not decompress, raises
 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>; a
-missing one, <code>FileNotFoundError</code>. MDAPY's dynamics on
-<a href="../../processes/">several processes</a> does not split MIRAP, whose experts take the
-composition of all the atoms and whose message layers reach beyond the cutoff: it
-raises <code>InvalidParameter</code>, and a run with MIRAP goes on one process with one GPU. On
-the GPU an <a href="../overlay/"><code>Overlay</code></a> does not add MIRAP.</p>
+missing one, <code>FileNotFoundError</code>. On the GPU an <a href="../overlay/"><code>Overlay</code></a> does not add
+MIRAP.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
-<p>MIRAP as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a> asks, and the paper of the model.</p>
+<p><a href="../../../reference/references/#wu2026mirap">Wu et al. (2026)</a>, and the paper of the model.</p>
 </div>
 
 

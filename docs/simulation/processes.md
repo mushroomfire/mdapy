@@ -129,7 +129,11 @@ has no ghosts. What an atom of a many-body potential has of its neighbors goes
 to its ghosts within each step, as the slope of the embedding function of EAM,
 or the forces of a process's atoms on the ghosts go back to the atoms, as for
 Tersoff and NEP; MEAM, whose screening reaches the neighbors of the neighbors,
-keeps ghosts within twice its cutoff. Bricks thinner than the cutoff pass the
+keeps ghosts within twice its cutoff. MIRAP computes the atoms of the process and
+the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
+layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
+models), and its experts merged for the composition of all the atoms, whatever the
+brick holds. Bricks thinner than the cutoff pass the
 ghosts on, brick to brick, so that a box may be cut into as many bricks as it
 has room for, as long as it is thicker than the cutoff and the skin along each
 vector it is cut along. The atoms go to the processes of their bricks, and the
@@ -153,12 +157,10 @@ digits with the number of processes and of threads.
 Every ensemble and every control that runs on the processor (see
 [What it can do](index.md#what-it-can-do)), with MDAPY's own potentials:
 [EAM](potentials/eam.md), [ADP](potentials/adp.md),
-[MEAM](potentials/meam.md), [NEP](potentials/nep.md),
+[MEAM](potentials/meam.md), [MIRAP](potentials/mirap.md), [NEP](potentials/nep.md),
 [Tersoff](potentials/tersoff.md),
 [Stillinger–Weber](potentials/stillinger-weber.md) and the
-[pair potentials](potentials/pair-potentials.md). [MIRAP](potentials/mirap.md),
-whose experts take the composition of all the atoms and whose message layers
-reach beyond the cutoff, and other calculators, as those
+[pair potentials](potentials/pair-potentials.md). Other calculators, as those
 of ASE or [VASP](potentials/vasp.md), run on one process; a
 [LAMMPS](potentials/lammps.md) potential runs the dynamics in LAMMPS, which
 splits it itself. [`neb`](neb.md#on-many-processes) shares its images among the
@@ -185,7 +187,9 @@ The terms of Stillinger-Weber and Tersoff, and the energies of NEP, are those of
 atoms of the process, and the forces they leave on the ghosts go back to their
 atoms, with their virials under a heat field, and with NEP whenever virials are
 computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
-each GPU computes the atoms of its process from all their neighbors.
+each GPU computes the atoms of its process from all their neighbors; MIRAP takes
+them within twice its cutoff and the cutoffs of its message layers, and the skin,
+as on the processor.
 
 What the processes send each other goes to MPI in the memory of the GPU itself
 when MPI moves that memory (an MPI built with CUDA, often called GPU-aware or

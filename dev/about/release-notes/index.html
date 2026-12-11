@@ -12275,10 +12275,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230rc1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0rc1
       
     </span>
   </a>
@@ -13086,10 +13086,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#230rc1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        2.3.0rc1
       
     </span>
   </a>
@@ -13735,7 +13735,12 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="230rc1">2.3.0rc1<a class="headerlink" href="#230rc1" title="Permanent link">&para;</a></h2>
+<p>The first release candidate of MDAPY 2.3: MIRAP, the machine-learned potential of
+<a href="https://github.com/mushroomfire/mirap">mirap</a>, as a calculator on the processor and on
+GPUs, in molecular dynamics on one process or on many, and the documentation's
+machine-learned potential; the documentation as a book, in parts; wheels of the GPU part
+for AMD GPUs; and the relaxation of the moments of the DFT, no longer experimental.</p>
 <ul>
 <li><code>mdapy.calculators.MIRAP(path, device="cpu", precision=None)</code>: the models of
   <a href="https://github.com/mushroomfire/mirap">mirap</a>, the Moment-Invariant Radial–Angular
@@ -13761,6 +13766,12 @@
   <a href="../../dft/constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments</a>.</li>
 <li>The parameters of the DFT say that a Kerker wave vector of 3.0 Å⁻¹ converges large cells
   of magnetic metals in fewer steps, and molecules and slabs in more.</li>
+<li><code>pip install "mdapy[rocm6]"</code> installs the GPU part for AMD GPUs, <code>mdapy-rocm6</code>, from
+  wheels for the Instinct MI200 and MI300 series (gfx90a, gfx942) on Linux x86-64, which
+  take the HIP runtime of the ROCm 6 on the machine; other GPUs still build it from source.</li>
+<li>The documentation is a book: its parts are tabs (Structures, Simulation, DFT, Properties,
+  Analysis, MLIP), each opening with what it holds and how to choose within it; the DFT is
+  split by task; eight lessons; every old page redirects to its new place.</li>
 </ul>
 <h2 id="230a5">2.3.0a5<a class="headerlink" href="#230a5" title="Permanent link">&para;</a></h2>
 <p>The fifth preview of MDAPY 2.3: two analyses of chemical order in crystals, the order on

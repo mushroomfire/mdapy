@@ -6,6 +6,7 @@
 """MIRAP potentials in the model files that mirap exports."""
 
 import bz2
+import copy
 import gzip
 import lzma
 import math
@@ -92,6 +93,12 @@ class MIRAP(Calculator):
         self.elements = tuple(self.__full.names)
         self.cutoff = float(self.__full.cutoff)
         self.__experts = int(self.__full.experts)
+        # how much further than its descriptor the energy of an atom reaches:
+        # through each message layer, the cutoff of that layer
+        self._message_reach = float(sum(self.__full.message_cutoffs))
+        # the count of each element of the whole system when this calculator
+        # computes parts of it (_for_parts_of); none: each system is whole
+        self.__whole: np.ndarray | None = None
         # the virials of the atoms give the heat flux with at most one
         # message layer, through which they are shared as mirap's; with more
         # they only add up to the virial
@@ -111,15 +118,20 @@ class MIRAP(Calculator):
     def __prepared(self, system: System) -> tuple[np.ndarray, Any]:
         """The species of the atoms in the model of their elements alone, in
         the order of the file, (N,) int32, and that model, its experts
-        merged for the composition of the system."""
+        merged for the composition of the system, or of the whole system
+        that it is a part of."""
         indices = _element_indices(system, self.elements, "MIRAP")
-        counts = np.bincount(indices, minlength=len(self.elements))
+        counts = (
+            np.bincount(indices, minlength=len(self.elements))
+            if self.__whole is None
+            else self.__whole
+        )
         present = np.flatnonzero(counts)
         if len(present) in (0, len(self.elements)):
             present = np.arange(len(self.elements))
         keep = () if len(present) == len(self.elements) else tuple(present.tolist())
         amount: tuple = ()
-        if self.__experts and len(indices):  # without atoms, equal amounts
+        if self.__experts and counts.any():  # without atoms, equal amounts
             shares = counts[present]
             amount = tuple((shares // math.gcd(*shares.tolist())).tolist())
         lookup = np.full(len(self.elements), -1, dtype=np.int32)
@@ -166,6 +178,25 @@ class MIRAP(Calculator):
         """The potential on the GPU, for its molecular dynamics there; it
         holds the model of a system once _species has seen it."""
         return self.__gpu
+
+    def _for_parts_of(self, whole: Any) -> "MIRAP":
+        """This potential for the parts of a system, its System or table
+        whole, that processes compute, a brick of atoms with its ghosts each:
+        the model of the elements of the whole system, its experts merged for
+        the composition of the whole, whatever the part holds, as one process
+        computes it."""
+        part = copy.copy(self)
+        part.__whole = np.bincount(
+            _element_indices(whole, self.elements, "MIRAP"),
+            minlength=len(self.elements),
+        )
+        part.__key = None
+        part.__lock = threading.Lock()
+        # the model of the GPU is read from the file of this one
+        part.__origin = self
+        if self.__gpu is not None:
+            part.__gpu = _gpu.OnDevice(None, self.cutoff)
+        return part
 
     def compute(
         self,

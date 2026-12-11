@@ -245,16 +245,16 @@ class Calculator(ABC):
         return wanted
 
 
-def _element_indices(
-    system: System, elements: tuple[str, ...], name: str
-) -> np.ndarray:
-    """The index in ``elements`` of each atom's element, as int32."""
-    if "element" not in system.table.columns:
+def _element_indices(system: Any, elements: tuple[str, ...], name: str) -> np.ndarray:
+    """The index in ``elements`` of each atom's element, as int32, of a
+    System or of its table."""
+    table = system.table if isinstance(system, System) else system
+    if "element" not in table.columns:
         raise MissingProperty(f"{name} needs the element column")
     lookup = np.full(len(SYMBOLS), -1, dtype=np.int32)
     for index, element in enumerate(elements):
         lookup[SYMBOLS.index(element)] = index
-    numbers = system.table["element"].to_physical().to_numpy()
+    numbers = table["element"].to_physical().to_numpy()
     indices = lookup[numbers]
     if (indices < 0).any():
         missing = sorted({SYMBOLS[z] for z in numbers[indices < 0]})

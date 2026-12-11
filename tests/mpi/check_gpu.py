@@ -21,7 +21,7 @@ from mpi4py import MPI
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, NEP, LennardJones, StillingerWeber, Tersoff
+from mdapy.calculators import EAM, MIRAP, NEP, LennardJones, StillingerWeber, Tersoff
 from mdapy.simulation import MolecularDynamics, _domain
 from mdapy.simulation._controls import _HeatField
 from mdapy.simulation.controls import Deform, Hold, Langevin, Move
@@ -62,6 +62,12 @@ nep = NEP(write_nep(files / "nep.txt", zbl="universal"), device="cuda",
           precision="double")  # fmt: skip
 cuni = mixed(("Cu", "Ni"), structure=("fcc", 3.6, 12))
 heat = _HeatField((2e-4, 0.0, 1e-4))
+# MIRAP computes the atoms and the ghosts whole, its experts merged for the
+# composition of all the atoms; two message layers reach 25.2 Å
+miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
+mirap = MIRAP(miraps / "experts.txt", device="cuda", precision="double")
+messages = MIRAP(miraps / "two_messages.txt", device="cuda", precision="double")
+crconi = mixed(("Cr", "Co", "Ni"), p=[0.5, 0.3, 0.2], structure=("fcc", 3.56, 9))
 CASES = {
     "nve": (crystal, eam, {}),
     "npt": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0}),
@@ -82,6 +88,9 @@ CASES = {
     # and the virials, which the atoms of NEP gather from their neighbors
     "nep": (cuni, nep, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
     "nep heat": (cuni, nep, {"ensemble": "nvt", "temperature": 600, "controls": [heat]}),
+    "mirap": (crconi, mirap, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
+    "mirap messages": (crconi, messages, {"ensemble": "npt", "temperature": 600,
+                                          "pressure": 0.0}),
 }  # fmt: skip
 
 

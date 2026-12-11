@@ -26,7 +26,7 @@ import polars as pl
 from mdapy import _core, units
 from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
 from mdapy.calculators._springs import Springs
-from mdapy.core.box import Box
+from mdapy.core.box import Box, _det
 from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
@@ -861,7 +861,7 @@ class _Native:
         }
         box = system.box
         lammps_box = box.to_lammps()
-        self.__swapped = bool(np.linalg.det(box.matrix) < 0)
+        self.__swapped = _det(box.matrix) < 0
         self.__rotation = lammps_box.rotation
         self.__pbc = box.pbc
         lengths = lammps_box.hi - lammps_box.lo

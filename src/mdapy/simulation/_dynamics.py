@@ -19,7 +19,7 @@ import polars as pl
 
 from mdapy import units
 from mdapy.calculators._lammps import LAMMPS, _close, _lammps
-from mdapy.core.box import Box
+from mdapy.core.box import Box, _det
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
 from mdapy.elements import SYMBOLS, atomic_masses
@@ -232,7 +232,7 @@ class _Lammps:
             if k not in ("energy", "virial", "stress")
         }
         box = system.box
-        self.__swapped = bool(np.linalg.det(box.matrix) < 0)
+        self.__swapped = _det(box.matrix) < 0
         lammps_box = box.to_lammps()
         self.__rotation = lammps_box.rotation
         self.__lo = lammps_box.lo

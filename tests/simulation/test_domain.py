@@ -945,10 +945,11 @@ def minimizations(tmp_path):
                               seed=3), meam, {}, 2),
         "small": (shaken(copper(3)), eam, {"cell": "isotropic"}, 8),
         "surface": (shaken(copper(pbc=(True, True, False))), eam, {}, 4),
-        # the experts of the composition of all the atoms, and a message layer
-        "mirap": (layered_alloy(), MIRAP(MIRAPS / "experts.txt"), {"cell": "full"}, 2),
-        # far from its minimum: the restarts of FIRE, where the power changes
+        # the experts of the composition of all the atoms, and a message layer;
+        # far from their minima: the restarts of FIRE, where the power changes
         # sign, turn the rounding into other steps after a hundred
+        "mirap": (layered_alloy(), MIRAP(MIRAPS / "experts.txt"),
+                  {"cell": "full", "max_steps": 100}, 2),
         "mirap message": (layered_alloy((4, 4, 6)), MIRAP(MIRAPS / "one_message.txt"),
                           {"max_steps": 100}, 2),
     }  # fmt: skip

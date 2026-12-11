@@ -59,7 +59,7 @@ processors and on NVIDIA and AMD GPUs**, computes the **properties of materials*
   magnetism, spin–orbit coupling and hybrid functionals.
 - **Rich.** Close to 50 analyses; defect energies, elastic constants, phonons, thermal
   conductivity, free energies, melting points and phase diagrams; potentials from EAM to
-  NEP; training sets of machine-learned potentials. Each is one call, and nearly every
+  MIRAP; training sets of machine-learned potentials. Each is one call, and nearly every
   property runs with any calculator.
 - **Light.** NumPy and polars are its only requirements; it carries no third-party code.
 - **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
@@ -79,14 +79,15 @@ processors and on NVIDIA and AMD GPUs**, computes the **properties of materials*
 
 A simulation takes a `System` and a calculator of its energies and forces, a potential or
 the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
-the DFT labels training sets, and a potential trained on them comes back as a calculator.
+the DFT labels training sets, and a potential trained on them, a MIRAP model above all,
+comes back as a calculator.
 
 <table>
 <tr><th>Step</th><th>Part</th><th align="left">What is in it</th></tr>
 <tr><td><b>Build</b></td><td>💎&nbsp;<a href="https://mushroomfire.github.io/mdapy/structures/"><b>Structures</b></a></td><td>Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud</td></tr>
-<tr><td rowspan="3"><b>Energies and forces</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/"><b>Potentials</b></a></td><td>EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, NEP, DFT-D3; LAMMPS, <a href="https://www.vasp.at">VASP</a> and ASE calculators</td></tr>
+<tr><td rowspan="3"><b>Energies and forces</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/"><b>Potentials</b></a></td><td>The machine-learned MIRAP and NEP; EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, DFT-D3; LAMMPS, <a href="https://www.vasp.at">VASP</a> and ASE calculators</td></tr>
 <tr><td>⚛️&nbsp;<a href="https://mushroomfire.github.io/mdapy/dft/"><b>DFT</b></a></td><td>Plane waves on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons</td></tr>
-<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>Training sets of machine-learned potentials: structures made, labelled by the DFT, checked and chosen; the errors and the uncertainty of a model</td></tr>
+<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP, universal or trained on your own data, on processors and GPUs; training sets of machine-learned potentials: structures made, labelled by the DFT, checked and chosen; the errors and the uncertainty of a model</td></tr>
 <tr><td><b>Simulate</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/"><b>Simulation</b></a></td><td>Energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths</td></tr>
 <tr><td rowspan="2"><b>Results</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/properties/"><b>Properties</b></a></td><td>Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator</td></tr>
 <tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>Close to 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
@@ -115,6 +116,30 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.run(2500, ensemble="npt", temperature=300, pressure=0.0)
     md.run(2500, ensemble="nvt", temperature=300, controls=[Deform(xx=0.02)])
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
+```
+
+## 🧠 Machine-learned potentials
+
+[MIRAP](https://mushroomfire.github.io/mdapy/simulation/potentials/mirap/) is MDAPY's main
+machine-learned potential. Its universal models cover 89 elements, H to Bi and Ac to Pu,
+in five sizes from the fastest to the most accurate, and a model trained on your own data
+with [mirap](https://github.com/mushroomfire/mirap) runs the same way. MDAPY computes MIRAP
+itself, on the processor or the GPU, in its molecular dynamics, its properties and its
+analyses of descriptors; its MLIP part makes, labels and checks the training sets.
+
+```python
+from mdapy.build import build_crystal, random_alloy
+from mdapy.calculators import MIRAP
+from mdapy.simulation import MolecularDynamics
+
+# a universal model of 89 elements, from https://github.com/mushroomfire/MIRAP_models
+mirap = MIRAP("mirap-m-omat.txt.xz", device="cuda")
+sites = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
+cantor = random_alloy(sites, {"Co": 1, "Cr": 1, "Fe": 1, "Mn": 1, "Ni": 1}, seed=1)
+with MolecularDynamics(cantor, mirap, timestep=0.002) as md:
+    md.velocities(300, seed=1)
+    md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
+    volume = md.thermo["volume"]  # the volume of the alloy at 300 K
 ```
 
 ## ⚛️ Density functional theory

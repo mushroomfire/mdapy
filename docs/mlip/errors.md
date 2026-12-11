@@ -4,7 +4,7 @@
 the labels of frames, such as those of a training set from DFT: the root
 mean square errors, a table of the errors of each frame and the frames
 that err most, to look at first. Any MDAPY calculator is a model, as a
-[NEP](../simulation/potentials/nep.md) or an [EAM](../simulation/potentials/eam.md), and so is
+[MIRAP](../simulation/potentials/mirap.md) or an [EAM](../simulation/potentials/eam.md), and so is
 any ASE calculator through
 [`from_ase_calculator`](../simulation/potentials/ase-calculators.md). `read_gpumd` reads
 the same from the files GPUMD writes when it trains a NEP model, and
@@ -13,7 +13,7 @@ torchnep when it trains or predicts, without computing anything.
 <!-- files: ../examples/crconi -->
 ```python
 import numpy as np
-from mdapy.calculators import EAM, NEP
+from mdapy.calculators import EAM, MIRAP
 from mdapy.io import read, write
 from mdapy.mlip import predict
 from mdapy.visualization import plot
@@ -36,8 +36,8 @@ for amplitude in shaking:
         )
     )
 
-# a NEP model of CrCoNi, trained on DFT, against those labels
-result = predict(frames, NEP("nep.txt"))
+# a MIRAP model of CrCoNi, trained on DFT, against those labels
+result = predict(frames, MIRAP("mirap.txt.xz"))
 result.rmse()  # {"energy": eV/atom, "forces": eV/Å, "virial": eV/atom}
 table = result.table()  # the errors of each frame
 worst = result.worst(5)  # the five frames of the largest force errors
@@ -58,9 +58,9 @@ with plot.style():
     plot.save(fig, "images/errors", formats=("png",))
 ```
 
-![Forces of a NEP model against labels of an EAM](images/errors.png)
+![Forces of a MIRAP model against labels of an EAM](images/errors.png)
 
-*Left: each force component of the NEP model against the label of the
+*Left: each force component of the MIRAP model against the label of the
 EAM, over all atoms of the thirty frames. Right: the root mean square
 force error of each frame grows with how far its atoms are shaken, as
 the two potentials part further from the crystal; `worst` picks the

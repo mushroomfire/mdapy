@@ -83,8 +83,8 @@ system = system.with_columns(result)  # per-atom values, as columns
 | I want | Write |
 |---|---|
 | a potential | `EAM.zhou(["Cu"])` or `EAM("Cu.eam.alloy")` |
-| a machine-learned potential | `NEP("nep.txt")` |
-| the same on the GPU | `EAM.zhou(["Cu"], device="cuda")`, `NEP("nep.txt", device="cuda")` |
+| a machine-learned potential | `MIRAP("mirap-m-omat.txt.xz")`, a universal model, or `MIRAP("mirap.txt")` of your own |
+| the same on the GPU | `EAM.zhou(["Cu"], device="cuda")`, `MIRAP("mirap.txt", device="cuda")` |
 | a calculation of DFT | `DFT(500.0, kspacing=0.2)`, on a GPU |
 | a potential of LAMMPS | `LAMMPS("pair_style eam/alloy\npair_coeff * * Cu.eam.alloy Cu", elements=["Cu"])` |
 | energy and forces | `potential.compute(system, ("energy", "forces"))` |
@@ -120,7 +120,8 @@ system = system.with_columns(result)  # per-atom values, as columns
 Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
 with a potential there, or in LAMMPS with a `LAMMPS` calculator. So do the properties
 that run dynamics, but for the heat flux of `green_kubo` and `hnemd`, which needs
-EAM, a pair potential, NEP, Stillinger–Weber or Tersoff. See
+EAM, a pair potential, MIRAP of at most one message layer, NEP, Stillinger–Weber or
+Tersoff. See
 [Molecular dynamics](../../simulation/running.md),
 [Controls](../../simulation/controls.md), [Deformation](../../simulation/deformation.md),
 [Defect energies](../../properties/defect-energies.md),
@@ -211,9 +212,9 @@ See [Perturbed structures](../../mlip/perturbation.md),
 |---|---|
 | shaken and strained copies | `frames = perturb(crystal, 50, seed=1)` |
 | to check frames | `check_frames(frames)` |
-| the errors of a model | `p = predict(frames, NEP("nep.txt"))`, then `p.rmse()`, `p.worst(10)` |
+| the errors of a model | `p = predict(frames, MIRAP("mirap.txt"))`, then `p.rmse()`, `p.worst(10)` |
 | its parity plot | `plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")` |
-| the frames most unlike each other | `farthest_point_sampling(structure_descriptors(frames, nep), 100)` |
+| the frames most unlike each other | `farthest_point_sampling(structure_descriptors(frames, mirap), 100)` |
 
 ## Where each thing is imported from
 
@@ -225,7 +226,7 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.transform` | `replicate`, `orthogonal_cell`, `wrap`, `combine`, `slice` and others |
 | `mdapy.identify` | the structure analyses |
 | `mdapy.analysis` | every other analysis, `DislocationAnalysis` and `read_dislocations` among them |
-| `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
+| `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `MIRAP`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
 | `mdapy.simulation` | `MolecularDynamics`, `minimize`, `thermal_velocities`; the controls in `mdapy.simulation.controls` |
 | `mdapy.properties.defects` | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `stacking_fault_free_energy` |
 | `mdapy.properties.elastic` | `elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |

@@ -3,16 +3,16 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A NEP model of aluminium trained on labels of MDAPY's DFT, and its properties
-against those of the DFT itself.
+"""A MIRAP model of aluminium trained by mirap on labels of MDAPY's DFT, and its
+properties against those of the DFT itself.
 
     python dft_training.py sets                 # train.xyz, near.xyz, near-hcp.xyz and test.xyz, unlabelled
     python dft_training.py atom                 # atom.json: the energy of the isolated atom
     python dft_training.py label SET PART PARTS # labels of the frames i % PARTS == PART of SET
-    python dft_training.py train SEED           # nep_SEED/nep_best.txt, its loss.out
+    python dft_training.py train SEED           # mirap_SEED/mirap.txt, its loss.out
     python dft_training.py errors               # errors.json: the models on the test frames
-    python dft_training.py properties WHO       # properties-WHO.json, WHO = dft, dft-fine or nep_SEED
-    python dft_training.py hugoniot SEED        # the Hugoniot of nep_SEED into properties-nep_SEED.json
+    python dft_training.py properties WHO       # properties-WHO.json, WHO = dft, dft-fine or mirap_SEED
+    python dft_training.py hugoniot SEED        # the Hugoniot of mirap_SEED into properties-mirap_SEED.json
 
 The structures are the "generated + crystals" set of the page on generated
 training sets for aluminium: two thirds of the atoms from generate_structures,
@@ -42,18 +42,27 @@ VOLUME = (8.3, 33.2)
 fcc = build_crystal("fcc", 4.05, elements="Al", repeat=(2, 2, 2))
 bcc = build_crystal("bcc", 3.24, elements="Al", repeat=(3, 3, 3))
 hcp = build_crystal("hcp", 2.86, elements="Al", repeat=(3, 2, 2))
-NEP_IN = """type       1 Al
-version    4
-cutoff     6 4
-n_max      8 8
-basis_size 8 8
-l_max      4 2 0
-neuron     50
-epoch      600
-batch      {batch}
-lr         0.01
-stage2     1
+MIRAP_INPUT = """[model]
+preset = "M"
+type_names = ["Al"]
+cutoff_radial = 6.0
+cutoff_angular = 5.0
+mole_experts = false
+
+[train]
+train_xyz = "train.xyz"
+valid_ratio = 0.1
+batch_size = {batch}
+epochs = {epochs}
+lr = 1e-3
+lr_min = 1e-6
+stage2_start = 0.67
+checkpoint_every = 0
+predict = true
+seed = {seed}
 """
+BATCH = 16  # frames in each step
+STEPS = 6000  # steps of the training
 
 
 def pseudopotential() -> Path:
@@ -214,12 +223,13 @@ def lowest_energy():
 
 
 def train(seed):
-    """NEP of seed `seed` on every training frame, those within WINDOW of the
-    lowest weighing WEIGHT times; a tenth of them held out to choose the best
-    epoch; the test frames are not seen."""
-    from torchnep import train_nep
+    """MIRAP of seed `seed` on every training frame, those within WINDOW of the
+    lowest weighing WEIGHT times; a tenth of them held out for the errors along
+    the training; the test frames are not seen."""
+    import math
+    import subprocess
 
-    folder = Path(f"nep_{seed}")
+    folder = Path(f"mirap_{seed}")
     folder.mkdir(exist_ok=True)
     every = merged("train") + merged("near") + merged("near-hcp")
     near = {id(f) for f in window(every, lowest_energy())}
@@ -229,20 +239,18 @@ def train(seed):
         flush=True,
     )
     write(folder / "train.xyz", frames)
-    atoms = sum(len(f) for f in frames)
-    (folder / "nep.in").write_text(
-        NEP_IN.format(batch=max(1, round(150 * len(frames) / atoms)))
-    )
+    epochs = math.ceil(STEPS * BATCH / (0.9 * len(frames)))
+    text = MIRAP_INPUT.format(batch=BATCH, epochs=epochs, seed=seed)
+    (folder / "input.toml").write_text(text)
     start = time.time()
-    train_nep(str(folder / "nep.in"), str(folder / "train.xyz"), output_dir=str(folder),
-              device="cuda", run_seed=seed, valid_ratio=0.1)  # fmt: skip
-    print(f"trained nep_{seed} in {time.time() - start:.0f} s", flush=True)
+    subprocess.run(["mirap", "train", "input.toml"], cwd=folder, check=True)
+    print(f"trained mirap_{seed} in {time.time() - start:.0f} s", flush=True)
 
 
 def errors():
     """The errors of each model on every test frame and on those within WINDOW
     of the lowest training energy."""
-    from mdapy.calculators import NEP
+    from mdapy.calculators import MIRAP
 
     every = merged("test")
     near = {id(f) for f in window(every, lowest_energy())}
@@ -250,12 +258,12 @@ def errors():
         f"{len(near)} of {len(every)} test frames within {WINDOW} eV/atom", flush=True
     )
     out = {}
-    for folder in sorted(Path(".").glob("nep_*")):
-        nep = NEP(str(folder / "nep_best.txt"))
+    for folder in sorted(Path(".").glob("mirap_*")):
+        model = MIRAP(folder / "mirap.txt")
         de, df, dv, pe, pf, inside = [], [], [], [], [], []
         for frame in every:
             inside.append(id(frame) in near)
-            r = nep.compute(frame, ("energy", "forces", "virial"))
+            r = model.compute(frame, ("energy", "forces", "virial"))
             n = len(frame)
             de.append((r.energy - frame.info["energy"]) / n)
             df.append((r.forces - frame["forces"]).ravel())
@@ -295,7 +303,7 @@ def errors():
 def properties(who):
     """The properties of the DFT or of a model, each written as soon as it is
     known into properties-WHO.json, those already there kept."""
-    from mdapy.calculators import NEP
+    from mdapy.calculators import MIRAP
     from mdapy.properties.defects import (
         stacking_fault_energy,
         surface_energy,
@@ -310,7 +318,7 @@ def properties(who):
         if who == "dft"
         else dft(KSPACING / 2)
         if who == "dft-fine"
-        else NEP(f"{who}/nep_best.txt")
+        else MIRAP(f"{who}/mirap.txt")
     )
     path = Path(f"properties-{who}.json")
     out = json.loads(path.read_text()) if path.exists() else {}
@@ -392,13 +400,13 @@ def hugoniot(seed):
     """Points of the Hugoniot of the model of seed `seed`, from the crystal
     of 2048 atoms at 300 K and no pressure: 20 ps of nphug alike along every
     axis at each pressure, the last 10 ps averaged."""
-    from mdapy.calculators import NEP
+    from mdapy.calculators import MIRAP
     from mdapy.simulation import MolecularDynamics
 
-    who = f"nep_{seed}"
+    who = f"mirap_{seed}"
     path = Path(f"properties-{who}.json")
     out = json.loads(path.read_text())
-    calc = NEP(f"{who}/nep_best.txt")
+    calc = MIRAP(f"{who}/mirap.txt", device="cuda")
     start = time.time()
     crystal = build_crystal("fcc", out["a0"], elements="Al", repeat=8)
     with MolecularDynamics(crystal, calc, timestep=0.001) as md:

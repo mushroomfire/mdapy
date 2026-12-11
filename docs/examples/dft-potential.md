@@ -3,16 +3,15 @@
 A machine-learned potential is as good as its labels. This page makes the whole chain
 in MDAPY: structures of aluminium generated as in
 [Generated training sets for aluminium](aluminium-training.md), labelled by MDAPY's
-[plane-wave DFT](../dft/dft.md) on the GPU, a NEP model trained on them
-with [torchnep](https://github.com/mushroomfire/torchnep)
-([Wu et al. 2026](../reference/references.md#wu2026torchnep)), and the model's properties
+[plane-wave DFT](../dft/dft.md) on the GPU, a [MIRAP](../simulation/potentials/mirap.md)
+model trained on them with [mirap](https://github.com/mushroomfire/mirap), and the model's properties
 against those of the DFT itself: the equation of state, the elastic constants, the
 vacancy, a surface and the phonons near the crystal; the stacking fault and the
 compression to 70 % of the volume far from it, and the Hugoniot against experiment. The
 elastic constants of aluminium need far more k-points than labels do; the last section
 shows how many.
 
-<!-- needs: torchnep -->
+<!-- needs: mirap -->
 
 ## The labels
 
@@ -125,34 +124,47 @@ Of the 592 training cells, 196 lie within 2 eV per atom of the lowest: the cryst
 the generated cells close to them. The others are dimers and small clusters in vacuum,
 near the free atom and 3 to 5 eV per atom above the crystal, and compressions to half
 its volume, 5 to 10 eV above. The solid in molecular dynamics stays far below them: even
-on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Counted alike, those
-cells lead the fit, and differences of tens of meV per atom near the crystal are lost:
-hcp came out 1 to 19 meV per atom below fcc, against 30 above in the DFT, and the
-stacking fault negative. Left out, they are never seen, and the model fails on every cell
-of their kind: its energies over all the test cells were 0.6 to 1 eV per atom off.
-Weighted, the cells within 2 eV per atom lead and the others stay in. The weight was
-chosen on the intrinsic stacking fault (below; 143 mJ/m² in the DFT) of models trained
-with weights of 5, 10, 20 and 50: 14, 57 to 77 (three seeds), 77 to 91 (three) and
-79 mJ/m². It rises up to a weight of about 20 and no further. A tenth of the training
-cells, held out, chooses the best epoch, and the test cells are not seen:
+on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Weighted, the cells
+within 2 eV per atom lead the fit and the others stay in. Models of seed 0 trained with
+weights from 1 to 50, against the DFT (the properties below):
+
+| Weight | B0 (GPa) | (100) surface (J/m²) | Intrinsic fault (mJ/m²) | Maximum of the slip (mJ/m²) |
+|---|---:|---:|---:|---:|
+| 1 | 82.5 | 0.947 | 140 | 496 |
+| 5 | 80.1 | 0.959 | 146 | 555 |
+| 20 | 78.7 | 0.997 | 145 | 583 |
+| 50 | 78.4 | 1.054 | 145 | 579 |
+| DFT | 78.4 | 1.006 | 143 | 502 |
+
+Without a weight the model already gets the intrinsic stacking fault, which the energy of
+hcp against fcc sets. The weight brings the bulk modulus and the surface to
+the DFT, up to about 20; it also raises the maximum of the slip, the cell least like the
+crystal, by a sixth. The models here take 20. A tenth of the training cells is held out to
+follow the training, and the test cells are not seen:
 
 <!-- skip-test -->
 ```python
+import math
+import subprocess
 from pathlib import Path
 
-from torchnep import train_nep
+INPUT = """[model]
+preset = "M"
+type_names = ["Al"]
+cutoff_radial = 6.0
+cutoff_angular = 5.0
+mole_experts = false
 
-NEP_IN = """type       1 Al
-version    4
-cutoff     6 4
-n_max      8 8
-basis_size 8 8
-l_max      4 2 0
-neuron     50
-epoch      600
-batch      {batch}
-lr         0.01
-stage2     1
+[train]
+train_xyz = "train.xyz"
+valid_ratio = 0.1
+batch_size = 16
+epochs = {epochs}
+lr = 1e-3
+lr_min = 1e-6
+stage2_start = 0.67
+predict = true
+seed = 0
 """
 frames = [f.with_info(energy=f.info["energy"] - len(f) * e_atom)
           for name in ("train", "near", "near-hcp")
@@ -160,41 +172,46 @@ frames = [f.with_info(energy=f.info["energy"] - len(f) * e_atom)
 lowest = min(f.info["energy"] / len(f) for f in frames)
 frames = [f.with_info(weight=20.0) if f.info["energy"] / len(f) < lowest + 2.0 else f
           for f in frames]  # fmt: skip
-Path("nep").mkdir(exist_ok=True)
-write("nep/train.xyz", frames)
-batch = round(150 * len(frames) / sum(len(f) for f in frames))
-Path("nep/nep.in").write_text(NEP_IN.format(batch=batch))
-train_nep(
-    "nep/nep.in", "nep/train.xyz", output_dir="nep", device="cuda", valid_ratio=0.1
-)
+Path("mirap").mkdir(exist_ok=True)
+write("mirap/train.xyz", frames)
+epochs = math.ceil(6000 * 16 / (0.9 * len(frames)))  # 6000 steps of 16 cells
+Path("mirap/input.toml").write_text(INPUT.format(epochs=epochs))
+subprocess.run(["mirap", "train", "input.toml"], cwd="mirap", check=True)
 ```
 
-Two models, of the seeds 0 and 1, trained in 312 and 381 s on an RTX A2000. Their errors
-on the 91 test cells and on the 25 of them within 2 eV per atom of the lowest:
+Two models, of the seeds 0 and 1, trained in 275 and 280 s on an RTX A2000, 181 epochs of
+36 steps each. Their errors on the 91 test cells and on the 25 of them within 2 eV per
+atom of the lowest:
 
 | Model | Energy (meV/atom) | Forces (eV/Å) | Virial (meV/atom) | Energy, the 25 | Forces, the 25 |
 |---|---:|---:|---:|---:|---:|
-| seed 0 | 29 | 0.156 | 120 | 10.7 | 0.035 |
-| seed 1 | 29 | 0.168 | 113 | 13.6 | 0.036 |
+| seed 0 | 56 | 0.173 | 99 | 12.5 | 0.027 |
+| seed 1 | 65 | 0.205 | 116 | 10.2 | 0.031 |
 
 The test cells are generated ones, as the training cells: their energies lie 3.4 eV per
 atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.
 
-torchnep draws the training from the files it writes:
+mirap draws the training from the files it writes:
 
 <!-- skip-test -->
 ```python
-from torchnep.plot import NEPPlotter
+from mirap import plot
 
-NEPPlotter().dashboard("nep", out="training.png")
+plot.curves("mirap/loss.out").savefig("training.png")
+predicted = ["mirap/predict/train.npz", "mirap/predict/valid.npz"]
+plot.parity(predicted).savefig("parity.png")
 ```
 
-![The training of the model of seed 0: its loss curves and the energies, forces and stresses of the training cells and of the tenth held out against the DFT](images/dft-potential-training.png)
+![The training of the model of seed 0: its loss and its errors against the epoch](images/dft-potential-training.png)
 
-*The model of seed 0: the root mean square errors of the energy, the forces and the virial
-against the epoch, of the training cells and of the tenth held out, the second stage from
-the dashed line; and the energies, forces and stresses of the training cells (blue) and of
-the tenth held out (red) against the DFT.*
+*The model of seed 0: the loss and the mean absolute errors of the energy, the forces and
+the stress against the epoch, of the training cells and of the tenth held out. The second
+stage of the training starts at epoch 121, where the loss jumps.*
+
+![The energies, forces and stresses of the model of seed 0 against the DFT](images/dft-potential-parity.png)
+
+*The energies, forces and stresses of the training cells and of the tenth held out, of the
+model of seed 0 against the DFT.*
 
 ## Properties
 
@@ -205,12 +222,12 @@ The same functions of `mdapy.properties`, the
 <!-- skip-test -->
 ```python
 from mdapy.build import build_crystal
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.properties.defects import surface_energy, vacancy_formation_energy
 from mdapy.properties.phonons import phonons, primitive_cell
 from mdapy.transform import replicate
 
-for calculator in (dft, NEP("nep/nep_best.txt")):
+for calculator in (dft, MIRAP("mirap/mirap.txt")):
     # a0: the lattice parameter of the Birch-Murnaghan fit of seven volumes from
     # 94 to 106 %; then at a0:
     crystal = build_crystal("fcc", a0, elements="Al")
@@ -223,14 +240,14 @@ for calculator in (dft, NEP("nep/nep_best.txt")):
     )
 ```
 
-| | DFT | DFT, k-points twice as dense | NEP, seed 0 | NEP, seed 1 |
+| | DFT | DFT, k-points twice as dense | MIRAP, seed 0 | MIRAP, seed 1 |
 |---|---:|---:|---:|---:|
-| a0 (Å) | 4.038 | 4.036 | 4.034 | 4.036 |
-| B0 (GPa) | 78.4 | 77.5 | 78.9 | 80.1 |
-| vacancy (eV) | 0.669 | 0.656 | 0.663 | 0.732 |
-| (100) surface (J/m²) | 1.006 | 1.008 | 0.925 | 1.036 |
-| X, TA and LA (THz) | 5.81, 9.61 | 5.84, 9.66 | 5.96, 9.38 | 5.83, 9.31 |
-| L, TA and LA (THz) | 4.16, 9.61 | 4.18, 9.65 | 4.63, 9.70 | 4.40, 9.84 |
+| a0 (Å) | 4.038 | 4.036 | 4.038 | 4.037 |
+| B0 (GPa) | 78.4 | 77.5 | 78.7 | 78.2 |
+| vacancy (eV) | 0.669 | 0.656 | 0.668 | 0.556 |
+| (100) surface (J/m²) | 1.006 | 1.008 | 0.997 | 0.916 |
+| X, TA and LA (THz) | 5.81, 9.61 | 5.84, 9.66 | 5.92, 9.57 | 5.88, 9.55 |
+| L, TA and LA (THz) | 4.16, 9.61 | 4.18, 9.65 | 4.25, 9.53 | 4.29, 9.62 |
 
 The figure, from the values these functions return (kept by
 [`dft_training.py`](dft-potential/dft_training.py) in `properties-WHO.json`):
@@ -245,14 +262,14 @@ import numpy as np
 who = {
     "dft": "DFT",
     "dft-fine": "DFT, k-points twice as dense",
-    "nep_0": "NEP, seed 0",
-    "nep_1": "NEP, seed 1",
+    "mirap_0": "MIRAP, seed 0",
+    "mirap_1": "MIRAP, seed 1",
 }
 style = {
     "dft": ("k", "-"),
     "dft-fine": ("0.55", ":"),
-    "nep_0": ("C0", "--"),
-    "nep_1": ("C1", "--"),
+    "mirap_0": ("C0", "--"),
+    "mirap_1": ("C1", "--"),
 }
 props = {k: json.loads(open(f"properties-{k}.json").read()) for k in who}  # fmt: skip
 fig, (eos, bands) = plt.subplots(1, 2, figsize=(7, 2.6))
@@ -280,14 +297,17 @@ fig.savefig("properties.png", dpi=300)
 *a: the equation of state, the energy per atom against the volume per atom from 94 to
 106 %. b: the phonons along the high-symmetry path of fcc.*
 
-- **The equation of state** of the models lies within 0.004 Å of the DFT in a0 and
-  1.7 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
+- **The equation of state** of the models lies within 0.001 Å of the DFT in a0 and
+  0.3 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
   0.9 GPa: the labels are converged enough for it.
-- **The vacancy** comes out 0.006 eV low and 0.06 eV high; **the (100) surface**
-  0.08 J/m² low and 0.03 high.
-- **The phonons** agree along the path within 0.22 and 0.19 THz in the root mean square;
-  the largest differences, 0.5 to 0.6 THz, are the lowest branch at W, high in the model
-  of seed 0, and the longitudinal one between Γ and X, low in that of seed 1.
+- **The vacancy** of the model of seed 0 comes out within 0.001 eV and that of seed 1
+  0.11 eV low; **the (100) surface** 0.01 and 0.09 J/m² low. The two seeds differ there as
+  much as the second differs from the DFT: the spread of models trained on the same cells
+  is a measure of their uncertainty.
+- **The phonons** agree along the path within 0.10 THz in the root mean square, where the
+  DFT with k-points twice as dense moves them by 0.06; the largest differences, about
+  0.4 THz, are the longitudinal branch halfway from Γ to X and the lowest branch between
+  K and Γ, low in both models.
 
 ## Far from the crystal
 
@@ -310,9 +330,9 @@ layers = build_crystal("fcc", a0, elements="Al",
 curve = stacking_fault_energy(
     layers, calculator, [a0 * np.sqrt(6) / 2, 0, 0], points=13, max_force=0.01
 )
-nep = NEP("nep/nep_best.txt")
+gpu = MIRAP("mirap/mirap.txt", device="cuda")
 crystal = build_crystal("fcc", a0, elements="Al", repeat=8)
-with MolecularDynamics(crystal, nep, timestep=0.001) as md:
+with MolecularDynamics(crystal, gpu, timestep=0.001) as md:
     md.velocities(600, seed=1)
     md.run(10000, ensemble="npt", temperature=300, pressure=0.0, barostat="iso")
     warm = md.system
@@ -320,7 +340,7 @@ with MolecularDynamics(crystal, nep, timestep=0.001) as md:
     ambient = md.thermo[-1]
 reference = (ambient["total_energy"][0], ambient["volume"][0], 0.0)
 for pressure in (10.0, 20.0, 30.0, 40.0, 50.0):
-    with MolecularDynamics(warm, nep, timestep=0.001) as md:
+    with MolecularDynamics(warm, gpu, timestep=0.001) as md:
         md.run(20000, ensemble="nphug", pressure=pressure, barostat="iso",
                hugoniot=reference, thermostat_damping=0.1, barostat_damping=1.0)  # fmt: skip
         late = md.thermo.filter(md.thermo["time"] >= 10.0)
@@ -334,20 +354,19 @@ volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of a
 against the particle velocity, the measured ones with the linear fit of their table.*
 
 - **The stacking fault** of the DFT has its unstable maximum at 175 mJ/m² and the
-  intrinsic fault at 143; the models have 139 and 131, and 77 and 82, half the DFT's
-  intrinsic fault. Its energy is that of hcp against fcc, 29.6 meV per atom above in the
-  DFT and 17 and 18 in the models: near the crystal the models put fcc 2 to 6 meV per
-  atom too high and hcp 8 to 11 too low, errors of the size of their errors there, and
-  no cell of training holds a fault. The maximum of the slip, 502 mJ/m², they give
-  within 16.
-- **The cold compression** to 70 % of the volume takes 60.7 GPa in the DFT and 61.2 and
-  59.7 in the models; at 80 %, 28.5 against 29.8 and 29.5.
+  intrinsic fault at 143; the models have 172 and 169, and 145 and 146. No cell of
+  training holds a fault: the intrinsic fault, two planes stacked as in hcp, follows from
+  the energy of hcp against fcc, 29.6 meV per atom in the DFT, which the cells of hcp near
+  the crystal carry. The maximum of the slip, 502 mJ/m² in the DFT, the models put 16 and
+  19 % higher, at 583 and 598.
+- **The cold compression** to 70 % of the volume takes 60.7 GPa in the DFT and 63.3 and
+  61.7 in the models; at 80 %, 28.5 against 29.1 and 28.5.
 - **The Hugoniot** of the models follows the measured one of aluminium 1100: from 10 to
-  50 GPa their shock velocities lie 0.2 to 1.4 % below the linear fit of the
-  measurements, and the shocked crystal reaches 1300 K at 50 GPa. The measurements go up
-  to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the models are
-  compared with the fit continued. At 300 K the crystal of the models is 1.7 % less dense
-  than the alloy (2.665 and 2.668 g/cm³ against 2.713).
+  50 GPa their shock velocities lie between 1.7 % below and 0.8 % above the linear fit
+  of the measurements, and the shocked crystal reaches 1300 K at 50 GPa. The
+  measurements go up to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the
+  models are compared with the fit continued. At 300 K the crystal of the models is 1.6 %
+  less dense than the alloy (2.671 and 2.669 g/cm³ against 2.713).
 
 ## Elastic constants and k-points
 
@@ -371,8 +390,8 @@ dense; diamonds, at the right: the two models.*
 | DFT, k-points twice as dense (22³) | 103 | 66 | 31 |
 | DFT, 24³ | 117 | 57 | 32 |
 | DFT, 32³ | 114 | 58 | 33 |
-| NEP, seed 0 | 117 | 59 | 32 |
-| NEP, seed 1 | 118 | 61 | 35 |
+| MIRAP, seed 0 | 118 | 60 | 35 |
+| MIRAP, seed 1 | 117 | 59 | 35 |
 
 *The DFT with the smearing of Marzari and Vanderbilt of 0.25 eV, as the labels.*
 
@@ -404,9 +423,7 @@ energy of each cell carries an error of the k-points that jumps from cell to cel
 bands cross the Fermi level, steps as large as the elastic energy of a strain of 1 %.
 The model is a smooth function of the atoms fitted to hundreds of cells strained by up to
 5 %; it cannot follow those steps and averages them out, keeping the smooth curvature
-under them. Fitted to fewer cells, models follow the labels more closely: trained on the
-196 cells within 2 eV per atom of the lowest alone, they gave C11 of 89 to 99 GPa. What
-the fit averages out is the scatter of the labels, not their bias: an error the same in
+under them. What the fit averages out is the scatter of the labels, not their bias: an error the same in
 every cell, of the pseudopotential, the functional or the smearing, the model learns as
 it is. Quantum
 ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11 of
@@ -422,7 +439,7 @@ python dft_training.py atom
 python dft_training.py label train 0 4  # and 1 4, 2 4, 3 4: on four GPUs; then near, near-hcp and test
 python dft_training.py train 0        # and 1
 python dft_training.py errors
-python dft_training.py properties dft  # and dft-fine, nep_0, nep_1
+python dft_training.py properties dft  # and dft-fine, mirap_0, mirap_1
 python dft_training.py hugoniot 0     # and 1
 python kconv.py 8 12 16 20 24 28 32  # Gaussian 0.1 eV
 SMEARING=marzari-vanderbilt SIGMA=0.25 python kconv.py 8 10 12 14 16 20 24 32
@@ -435,7 +452,7 @@ The scripts: [`dft_training.py`](dft-potential/dft_training.py),
 The properties of the DFT took 34 minutes on an H100 with the labels' mesh and two hours
 on an A100 with the mesh twice as dense, the vacancy of 107 atoms most of them, and its
 stacking fault 4.4 hours on a V100; those of a model, a second, and its Hugoniot of five
-points 27 minutes on the RTX A2000.
+points 4 to 6 minutes on the GPU of the RTX A2000.
 
 ## See also
 
@@ -443,11 +460,12 @@ points 27 minutes on the RTX A2000.
   [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
 - [Generated training sets for aluminium](aluminium-training.md), the same structures
-  labelled by MatterSim.
+  labelled by a universal MIRAP model.
+- [MIRAP](../simulation/potentials/mirap.md).
 
 !!! quote "Please cite"
     The pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018);
-    the model: [Fan et al. (2022)](../reference/references.md#fan2022) and
-    [Wu et al. (2026)](../reference/references.md#wu2026torchnep).
+    the model: MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation)
+    asks.
 
 Next, in Many calculations: [Screening alloys in many processes](high-throughput.md).

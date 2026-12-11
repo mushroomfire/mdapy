@@ -4,35 +4,32 @@ How well does a machine-learned potential learn from
 [generated structures](../mlip/generation.md), against the usual
 training sets of perturbed crystals and molecular dynamics, and how many
 structures are enough? This page answers it for aluminium with a teacher
-and its students. The universal potential
-[MatterSim](https://github.com/microsoft/mattersim)
-([Yang et al. 2024](../reference/references.md#yang2024)) labels every
-structure in place of DFT; NEP models trained with
-[torchnep](https://github.com/mushroomfire/torchnep)
-([Wu et al. 2026](../reference/references.md#wu2026torchnep)) on each set are
+and its students. The universal [MIRAP](../simulation/potentials/mirap.md)
+model of tier L labels every structure in place of DFT; MIRAP models of tier M
+trained with [mirap](https://github.com/mushroomfire/mirap) on each set are
 compared with it on structures none of them was trained on: crystals,
 defects, compressed and expanded solids, liquids, surfaces, grain
 boundaries and a cluster, and in molecular dynamics of their own.
 
-The page runs on one GPU with MatterSim and torchnep installed. It took 70
-minutes on an NVIDIA H100: 40 for the generation, the dynamics and the
-labels, 25 for the 120 trainings.
+The page runs on one GPU with mirap installed. It took 6.4 hours on an NVIDIA
+V100 and 16 cores: 1.7 for the training sets, the teacher on the processor, 4.5
+for the 120 trainings and 10 minutes for the rest.
 
-<!-- needs: mattersim -->
-<!-- needs: torchnep -->
+<!-- needs: mirap -->
+<!-- needs: gpu -->
 
 ## The teacher
 
-MatterSim, an ASE calculator, becomes an MDAPY one, which labels frames
-with their energy, forces and virial and runs molecular dynamics:
+The universal model of tier L, an MDAPY [MIRAP](../simulation/potentials/mirap.md)
+calculator on the processor, labels frames with their energy, forces and virial and runs
+molecular dynamics:
 
 ```python
 import numpy as np
-from mattersim.forcefield import MatterSimCalculator
-from mdapy.interop import from_ase_calculator
+from mdapy.calculators import MIRAP
 
-mattersim = MatterSimCalculator(load_path="MatterSim-v1.0.0-1M.pth", device="cuda")
-teacher = from_ase_calculator(mattersim)
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.0/mirap-l-omat.txt.xz
+teacher = MIRAP("mirap-l-omat.txt.xz")
 
 
 def labelled(frames):
@@ -287,6 +284,7 @@ tests = {
     "cluster": shaken(cluster, 4, 0.1, 14),
 }
 tests = {name: labelled(frames) for name, frames in tests.items()}
+write("tests.xyz", [frame for frames in tests.values() for frame in frames])
 GROUPS = {
     "equilibrium": ["MD 300 K", "bcc", "hcp", "vacancy", "fcc 0.8 V0"],
     "interstitial": ["interstitial"],
@@ -303,50 +301,59 @@ GROUPS = {
 
 ## Training
 
-Each set and its first 600, 1200 and 2400 atoms train two NEP models each,
-of other random seeds, with the same model and schedule; only the batch
-follows the size of the frames, about 150 atoms in each. All the frames
-train the models, none held out: the test structures below judge them. Six
-trainings share the GPU at a time:
+Each set and its first 600, 1200 and 2400 atoms train two MIRAP models each,
+of other random seeds, with the same model and schedule: 16 frames in each step
+and 6000 steps, whatever the size of the set, at a learning rate of 3e-3. These
+were chosen on sets of a third seed, against 2000 steps, 4, 8 and 32 frames in
+each step and learning rates of 3e-4 and 1e-3, never on the test structures.
+All the frames train the models, none held out: the test structures below
+judge them. mirap reads them as its validation set but only reports on them,
+at the end. Six trainings share the GPU at a time:
 
 ```python
+import math
 import subprocess
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from mdapy.io import read_trajectory
 
-NEP_IN = """type       1 Al
-version    4
-cutoff     6 4
-n_max      4 4
-basis_size 8 8
-l_max      4 2 0
-neuron     50
-epoch      300
-batch      {batch}
-lr         0.01
-stage2     1
+INPUT = """[model]
+preset = "M"
+type_names = ["Al"]
+cutoff_radial = 6.0
+cutoff_angular = 5.0
+mole_experts = false
+
+[train]
+train_xyz = "train.xyz"
+valid_xyz = "../../tests.xyz"
+batch_size = {batch}
+epochs = {epochs}
+lr = 3e-3
+lr_min = 1e-6
+stage2_start = 0.67
+eval_every = {epochs}
+checkpoint_every = 0
+seed = {run}
 """
+BATCH = 16  # frames in each step
+STEPS = 6000  # steps of each training, whatever the size of its set
 NAMES = ["crystals", "MD", "generated, no vacuum", "generated", "generated + crystals"]
 
 
 def train(name, seed, budget, run):
-    """A NEP model of the first frames of a training set up to the budget of
+    """A MIRAP model of the first frames of a training set up to the budget of
     atoms: its file, and the atoms it was trained on."""
     folder = Path("runs") / f"{name}_{seed}_{budget}_{run}"
     folder.mkdir(parents=True, exist_ok=True)
     frames = first(read_trajectory(f"train/{name}_{seed}.xyz"), budget)
     atoms = sum(len(f) for f in frames)
     write(folder / "train.xyz", frames)
-    batch = max(1, round(150 * len(frames) / atoms))
-    (folder / "nep.in").write_text(NEP_IN.format(batch=batch))
-    code = (
-        "from torchnep import train_nep; train_nep('nep.in', 'train.xyz', "
-        f"device='cuda', run_seed={run})"
-    )
-    command = [sys.executable, "-c", code]
+    epochs = math.ceil(STEPS * BATCH / len(frames))
+    text = INPUT.format(batch=BATCH, epochs=epochs, run=run)
+    (folder / "input.toml").write_text(text)
+    command = ["mirap", "train", "input.toml"]
     subprocess.run(command, cwd=folder, check=True, capture_output=True)
-    return folder / "nep_best.txt", atoms
+    return folder / "mirap.txt", atoms
 
 
 jobs = [
@@ -368,15 +375,14 @@ each group:
 
 ```python
 import polars as pl
-from mdapy.calculators import NEP
 from mdapy.mlip import predict
 
 rows = []
 for (name, seed, budget, run), (path, atoms) in models.items():
-    nep = NEP(path)
+    student = MIRAP(path)
     row = {"set": name, "budget": budget, "atoms": atoms}
     for test, frames in tests.items():
-        rmse = predict(frames, nep).rmse()
+        rmse = predict(frames, student).rmse()
         row[f"F {test}"] = 1000 * rmse["forces"]
         row[f"E {test}"] = 1000 * rmse["energy"]
     rows.append(row)
@@ -398,21 +404,23 @@ for name in NAMES:
 ```text
 forces (meV/Å) | energies (meV/atom)
                         equilibrium  interstitial       extreme    interfaces       cluster
-crystals                  14 |    2    569 |   22     71 |   43     43 |   13    317 |  328
-MD                        13 |    4    756 |   27     97 |   49     24 |    3    276 |  211
-generated, no vacuum      30 |   14     40 |   17     46 |   13     47 |   12    198 |   98
-generated                 29 |   15     35 |   18     48 |    7     48 |   16    100 |   34
-generated + crystals      20 |   10     35 |   10     39 |    6     39 |   11    107 |   29
+crystals                   5 |    0    347 |    6     62 |   11     92 |   13    649 |  326
+MD                        12 |    8    485 |   22     71 |  138     45 |   13    360 |  354
+generated, no vacuum      15 |    4     31 |    3     29 |    5     35 |    5    109 |   64
+generated                 16 |    4     46 |    5     31 |    5     44 |    5    155 |   13
+generated + crystals       6 |    1     40 |    1     20 |    5     38 |    4    188 |   23
 ```
 
-*The models of perturbed crystals and of MD are best near equilibrium, and
-those of MD on surfaces too, where its liquid snapshots give atoms with few
-neighbors; far from what they hold they fail: an interstitial atom (0.6 to
-0.8 eV/Å), half the volume of the crystal and the cluster. Generated
-structures cover all of these. Their slabs and clusters, the default, halve
-the error of the cluster's forces and divide that of its energy by three;
-flat surfaces gain nothing, (111) better and (100) worse. With a third of crystals, generated structures are
-the best or close to it in every group but equilibrium and interfaces.*
+*The models of perturbed crystals are the best near equilibrium, 5 meV/Å;
+far from what they hold, those of crystals and of MD fail: an interstitial
+atom (0.35 and 0.49 eV/Å), the cluster, and for MD the energies of the extreme
+group (138 meV/atom). Generated structures cover all of these. Their slabs and
+clusters, the default, divide the error of the cluster's energy by five, but
+its forces and those of the interfaces come out worse, 155 against 109 meV/Å
+and 44 against 35. With a third of
+crystals, generated structures come close to the crystals at equilibrium
+(6 meV/Å, 1 meV/atom) and have the lowest energy errors, or close to them, in
+every group but the cluster.*
 
 The mean over the fifteen test sets, against the atoms of the training set:
 
@@ -447,22 +455,23 @@ with plot.style():
 
 ![Learning curves of the five training sets](images/aluminium-learning.png)
 
-*The mean errors over the fifteen test sets. Those of crystals and MD fall
-slowly, as more of the same adds little, to about 100 meV/Å at 4800 atoms;
-those of the generated sets faster, to 44 and 51. Generated
-structures with crystals are best at every size, 37 meV/Å and 11 meV/atom at
-4800 atoms, and still falling.*
+*The mean errors over the fifteen test sets. Those of crystals and MD hardly
+fall past 1200 atoms, as more of the same adds little, and stay near
+100 meV/Å; those of the generated sets fall steadily, to 31 and 39 meV/Å at
+4800 atoms. Generated structures with crystals have the lowest energy errors at
+every size, below 10 meV/atom from 600 atoms on and 4 at 4800, and forces the lowest
+up to 1200 atoms and within 2 meV/Å of the lowest beyond, still falling.*
 
 The predictions of one model of generated structures with crystals, the
 first of the largest set, against the teacher on every test structure:
 
 ```python
 path, _ = models[("generated + crystals", 0, BUDGET, 0)]
-nep = NEP(path)
+student = MIRAP(path)
 with plot.style():
     fig, (left, right) = plot.figure("double", ncols=2)
     for group, members in GROUPS.items():
-        p = predict([frame for test in members for frame in tests[test]], nep)
+        p = predict([frame for test in members for frame in tests[test]], student)
         for ax, values, unit in (
             (left, p.energy, "meV/atom"),
             (right, p.forces, "meV/Å"),
@@ -470,19 +479,19 @@ with plot.style():
             plot.parity(
                 values[:, 0], values[:, 1], ax=ax, label=group, unit=unit, scale=1000
             )
-    left.set_xlabel("MatterSim energy (eV/atom)")
-    left.set_ylabel("NEP energy (eV/atom)")
-    right.set_xlabel("MatterSim force (eV/Å)")
-    right.set_ylabel("NEP force (eV/Å)")
+    left.set_xlabel("Teacher energy (eV/atom)")
+    left.set_ylabel("Student energy (eV/atom)")
+    right.set_xlabel("Teacher force (eV/Å)")
+    right.set_ylabel("Student force (eV/Å)")
     plot.save(fig, "images/aluminium-parity", formats=("png",))
 ```
 
 ![Energies and forces of a model of generated structures and crystals against the teacher](images/aluminium-parity.png)
 
-*One model, of the first seed: the energies within 1 to 14 meV/atom and the
-forces within 19 to 47 meV/Å in every group but the cluster (116 meV/Å), for
-forces from below 1 eV/Å in the cluster to 16 eV/Å around the interstitial
-atom, the largest of the tests.*
+*One model, of the first seed: the energies within 0.6 to 13 meV/atom and the
+forces within 7 to 33 meV/Å in every group but the cluster (26 meV/atom,
+148 meV/Å), for forces from below 1 eV/Å in the cluster to 16 eV/Å around the
+interstitial atom, the largest of the tests.*
 
 ## Properties
 
@@ -556,7 +565,7 @@ def properties(calculator):
 reference = properties(teacher)
 found = pl.DataFrame(
     [
-        {"set": name} | properties(NEP(path))
+        {"set": name} | properties(MIRAP(path))
         for (name, seed, budget, run), (path, atoms) in models.items()
         if budget == BUDGET
     ]
@@ -574,21 +583,24 @@ for name in NAMES:
 
 ```text
                              a (Å)    C11 (GPa)    C12 (GPa)    C44 (GPa)   E_vac (eV)  γ100 (J/m²)  γ111 (J/m²)    bcc (meV) 0.6 V0 (meV)
-teacher                      4.037      117.787       61.329       34.731        0.596        0.755        0.622       76.370     1582.912
-crystals                     0.002        6.280        0.759        2.514        0.097        0.129        0.089        3.021      165.185
-MD                           0.001        2.224        0.961        0.707        0.045        0.018        0.029        7.993      195.059
-generated, no vacuum         0.028       13.319       13.497        2.352        0.044        0.007        0.013       22.446      181.363
-generated                    0.010        6.509        8.799        4.226        0.041        0.036        0.050       31.695       65.631
-generated + crystals         0.006        4.177        5.657        4.831        0.030        0.036        0.059       22.666       38.881
+teacher                      4.033      116.438       56.834       33.757        0.722        0.927        0.767       84.356     1672.797
+crystals                     0.000        0.443        0.240        0.138        0.060        0.130        0.179        0.040       34.308
+MD                           0.001        2.333        1.076        1.102        0.055        0.175        0.133       16.065      576.770
+generated, no vacuum         0.003        3.067        1.217        1.998        0.036        0.023        0.035        3.934       12.770
+generated                    0.006        6.372        1.577        1.882        0.073        0.052        0.054        6.266       25.157
+generated + crystals         0.002        1.586        0.679        0.741        0.047        0.047        0.054        0.700        9.907
 ```
 
-*Near equilibrium, the models of crystals and of MD give the lattice
-constant within 0.002 Å, the elastic constants within 6 GPa and bcc
-over fcc within 8 meV/atom; those of generated structures alone are off by
-0.01 to 0.03 Å, up to 13 GPa and over 20 meV/atom. With a third of crystals,
-generated structures come to 0.006 Å and 4 to 6 GPa, with the best vacancy
-formation energy, and give the energy of fcc at 0.6 V0 within 39 meV/atom,
-which crystals and MD miss by 165 and 195.*
+*Near equilibrium, the models of crystals give the lattice constant and the
+elastic constants all but exactly, within 0.0005 Å and 0.5 GPa, and bcc over
+fcc within 0.04 meV/atom; those of MD are off by up to 2.3 GPa and
+16 meV/atom, those of generated structures alone by up to 0.006 Å, 6.4 GPa and
+6 meV/atom.
+The surfaces are another matter: crystals and MD miss them by 0.13 to
+0.18 J/m², the generated sets by 0.02 to 0.05. With a third of crystals,
+generated structures come within 0.002 Å, 1.6 GPa and 0.7 meV/atom, and give
+the energy of fcc at 0.6 V0 within 10 meV/atom, which crystals and MD miss by
+34 and 577.*
 
 ## On their own
 
@@ -605,7 +617,7 @@ rows = []
 for (name, seed, budget, run), (path, atoms) in models.items():
     if budget != BUDGET:
         continue
-    student = NEP(path)
+    student = MIRAP(path)
     row = {"set": name}
     for label, (volume, temperature) in RUNS.items():
         start = scaled(fcc3, volume)
@@ -633,25 +645,26 @@ for name in NAMES:
 ```text
 forces (meV/Å) and the runs that failed
                          liquid 3000 K    0.5 V0 1500 K     1.6 V0 600 K
-crystals                       93  0/6        1499  2/6         127  0/6
-MD                             66  0/6        2156  6/6          80  0/6
-generated, no vacuum           77  0/6          81  0/6          70  0/6
-generated                      81  0/6         102  0/6          76  0/6
-generated + crystals           73  0/6          84  0/6          74  0/6
+crystals                      139  0/6        1260  0/6         232  0/6
+MD                             46  0/6        2132  0/6         103  0/6
+generated, no vacuum           49  0/6          81  0/6          51  0/6
+generated                      57  0/6          84  0/6          58  0/6
+generated + crystals           46  0/6         100  0/6          57  0/6
 ```
 
-*At half the volume of the crystal, the models of crystals and of MD fail:
-two atoms come within 1.5 Å in 2 and in all 6 of their runs, and where they
-still run their forces are off by 1.5 to 2.2 eV/Å. No model of a generated
-set fails, and their errors stay below 0.11 eV/Å. MD is best in the liquid,
-which it was trained on.*
+*No run fails, but at half the volume of the crystal the forces of the models
+of crystals and of MD are off by 1.3 and 2.1 eV/Å, and those of crystals by
+0.23 eV/Å at 1.6 times it. The models of the generated sets stay within
+0.10 eV/Å in every run. MD, which was trained on the liquid, and generated
+structures with crystals are the best there, 46 meV/Å.*
 
 ## How many structures
 
 Each generation made its default 1000 structures, some 7000 atoms, of which
 the sets took 4800. The errors of the generated sets still fall at 4800
-atoms, by 15 to 30 % in the last doubling, while those of crystals and MD
-fall by 5 to 10 %: more of the same adds little, more generated structures add new
+atoms, by about a fifth in the forces and a quarter to two fifths in the
+energies in the last doubling, while those of crystals and MD hardly change:
+more of the same adds little, more generated structures add new
 environments. For aluminium, some thousands of atoms of generated
 structures, with a third as many of perturbed crystals for the details of
 equilibrium, make a set that holds from compressed solids to liquids and

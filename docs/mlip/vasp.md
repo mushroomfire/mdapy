@@ -2,7 +2,7 @@
 
 The ionic steps of VASP calculations, read from their OUTCAR files with
 their energies, forces and virials, become the extended XYZ training set of
-NEP, GPUMD and other machine-learned potentials in a few lines:
+MIRAP, NEP and other machine-learned potentials in a few lines:
 
 <!-- skip-test -->
 ```python
@@ -37,5 +37,5 @@ dynamics, in the format [`outcar`](../reference/formats/outcar.md):
 
 [Extended XYZ](../reference/formats/extxyz.md) files keep the `energy`
 and `virial` of each frame in its comment line and the `forces` as a
-column, as NEP and GPUMD read them. `converged` is set to `None` above so
+column, as mirap, GPUMD and torchnep read them. `converged` is set to `None` above so
 that the file leaves it out.

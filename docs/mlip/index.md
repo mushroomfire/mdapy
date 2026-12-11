@@ -3,11 +3,13 @@
 This part builds the training sets of machine-learned interatomic potentials and
 measures the models trained on them. MDAPY makes the structures, labels them with its
 [DFT](../dft/index.md) or with VASP, checks the frames, chooses the ones worth keeping,
-and compares a model with the labels. The training itself is done by another program,
-such as the `nep` of [GPUMD](https://gpumd.org) or
-[torchnep](https://github.com/mushroomfire/torchnep); the model comes back to MDAPY as a
-calculator, such as [NEP](../simulation/potentials/nep.md), for molecular dynamics and
-properties.
+and compares a model with the labels. The training itself is done by
+[mirap](https://github.com/mushroomfire/mirap) (`pip install pymirap`), and the model comes
+back to MDAPY as the [MIRAP](../simulation/potentials/mirap.md) calculator, MDAPY's main
+machine-learned potential, for molecular dynamics, properties and descriptors. A universal
+MIRAP model of 89 elements also labels structures where no DFT is at hand. Other programs
+train too, such as [torchnep](https://github.com/mushroomfire/torchnep) or the `nep` of
+[GPUMD](https://gpumd.org), whose models MDAPY reads as [NEP](../simulation/potentials/nep.md).
 
 **Start here:** [A potential from DFT](../examples/dft-potential.md) goes around the whole
 loop below for aluminium; [Generated training sets for aluminium](../examples/aluminium-training.md)
@@ -20,11 +22,11 @@ compares ways of making the structures.
 flowchart TB
     Make["<b>make structures</b><br/>perturb · generate_structures · frames of MD"]
     Check["<b>check</b><br/>check_frames"]
-    Label["<b>label</b><br/>MDAPY's DFT · VASP · OUTCAR files"]
+    Label["<b>label</b><br/>MDAPY's DFT · VASP · OUTCAR files · a universal MIRAP"]
     Choose["<b>choose</b><br/>SOAP · QUESTS · entropy · farthest_point_sampling"]
-    Train["<b>train</b><br/>outside MDAPY: GPUMD's nep, torchnep"]
+    Train["<b>train</b><br/>outside MDAPY: mirap"]
     Measure["<b>measure</b><br/>predict · read_gpumd"]
-    Use["<b>use</b><br/>NEP in molecular dynamics and properties"]
+    Use["<b>use</b><br/>MIRAP in molecular dynamics and properties"]
     Find["<b>find what it does not know</b><br/>committee · novelty"]
     Make --> Check --> Label --> Choose --> Train --> Measure --> Use --> Find
     Find -- "new structures to label" --> Label
@@ -50,7 +52,7 @@ step MDAPY does not do.
 | VASP run from MDAPY, one frame at a time | `VASP` | [The VASP calculator](../simulation/potentials/vasp.md) |
 | frames whose atoms overlap or whose forces do not sum to zero | `check_frames` | [Checking frames](checks.md) |
 | **Choosing frames** | | |
-| descriptors of the environment of each atom | `SOAP`, `QUESTS` | [SOAP descriptors](soap.md) |
+| descriptors of the environment of each atom | `SOAP`, `QUESTS`, `MIRAP.descriptors` | [SOAP descriptors](soap.md), [MIRAP](../simulation/potentials/mirap.md) |
 | how much of descriptor space a set covers, and what new frames add to it | `entropy`, `information_gain` | [Coverage of descriptor space](coverage.md) |
 | the frames most unlike those already chosen | `structure_descriptors`, `farthest_point_sampling` | [Choosing frames](selection.md) |
 | **Measuring a model** | | |
@@ -60,8 +62,10 @@ step MDAPY does not do.
 ## What comes out
 
 Training sets are lists of `System` frames with their energies, forces and virials,
-written as extended XYZ files, the format of NEP, GPUMD and most other programs. A
-trained NEP model is read by the [NEP calculator](../simulation/potentials/nep.md), which
-runs [molecular dynamics](../simulation/index.md) and computes
-[properties](../properties/index.md) as any potential does; other models come through
-their [ASE calculators](../simulation/potentials/ase-calculators.md).
+written as extended XYZ files, the format mirap trains on and that of GPUMD and most
+other programs. A trained MIRAP model is read by the
+[MIRAP calculator](../simulation/potentials/mirap.md), which runs
+[molecular dynamics](../simulation/index.md) and computes
+[properties](../properties/index.md) as any potential does, on the processor or the GPU;
+NEP models are read by the [NEP calculator](../simulation/potentials/nep.md), and other
+models come through their [ASE calculators](../simulation/potentials/ase-calculators.md).

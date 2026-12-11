@@ -12,6 +12,11 @@
   double precision, to rounding; the virials of the atoms give the heat flux with at
   most one message layer. `MIRAP.descriptors(system)` gives the input of its fitting net
   for each atom, as mirap's own, for the analyses of descriptors. See [MIRAP](../simulation/potentials/mirap.md).
+- The documentation takes MIRAP as its machine-learned potential: the home page, the
+  README and the pages of MLIP, molecular dynamics, the errors and the uncertainty of a
+  model, and the examples of CrCoNi, elastic anisotropy, screening alloys, generated
+  training sets for aluminium, whose teacher and students are MIRAP models, and a
+  potential from MDAPY's DFT, both of which train with mirap. NEP stays supported as before.
 
 ## 2.3.0a5
 

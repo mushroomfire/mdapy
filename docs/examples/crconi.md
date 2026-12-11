@@ -1,9 +1,10 @@
 # A machine-learned potential for CrCoNi
 
 A machine-learned potential is checked against the first-principles
-calculations it learned from, and against measurements. This page takes the
-NEP model for CrCoNi alloys of
-[Wu et al. (2026)](../reference/references.md#wu2026) and computes the
+calculations it learned from, and against measurements. This page takes a
+[MIRAP](../simulation/potentials/mirap.md) model for CrCoNi alloys, trained by
+[mirap](https://github.com/mushroomfire/mirap) on the DFT training set of
+[Wu et al. (2026)](../reference/references.md#wu2026), and computes the
 phonon dispersions of bcc Cr, hcp Co and fcc Ni, drawn over the DFT
 dispersions (VASP and phonopy) of the same paper, and the elastic constants
 of the CrCoNi alloy from 0 to 1000 K, against measured ones. See
@@ -14,19 +15,25 @@ for the functions themselves.
 
 !!! note "Cite the model and the data"
 
-    The NEP model and the DFT dispersions come from
-    [Wu et al. (2026)](../reference/references.md#wu2026). Cite that
-    paper when you use them.
+    The training set and the DFT dispersions come from
+    [Wu et al. (2026)](../reference/references.md#wu2026); the model was trained
+    on that set by mirap's tutorial, `mirap train examples/crconi/input.toml`.
+    Cite that paper and that of MIRAP,
+    [Wu et al. (2026)](../reference/references.md#wu2026mirap), when you use them.
 
 <!-- files: crconi -->
 
-Download the model [`nep.txt`](crconi/nep.txt) (a copy of the one in the
-[NEP-CrCoNi repository](https://github.com/mushroomfire/NEP-CrCoNi), which
-also holds the training data) and the DFT dispersions
+Download the model [`mirap.txt.xz`](crconi/mirap.txt.xz) (its training data are in
+the [NEP-CrCoNi repository](https://github.com/mushroomfire/NEP-CrCoNi)) and the DFT
+dispersions
 [`Cr.band.dat`](crconi/Cr.band.dat), [`Co.band.dat`](crconi/Co.band.dat) and
 [`Ni.band.dat`](crconi/Ni.band.dat), and [`SQS.xyz`](crconi/SQS.xyz), a
 special quasirandom structure of equiatomic CrCoNi with 108 atoms, into the
 working directory.
+
+The page runs on one GPU. It took 5 hours on an NVIDIA GH200 and 32 cores: 21 minutes
+for the quasi-harmonic approximation, 85 for molecular dynamics under strains and 3.2
+hours for the fluctuations of the stress.
 
 ## Phonons of Cr, Co and Ni
 
@@ -38,17 +45,17 @@ and reduce it to its primitive cell:
 ```python
 import numpy as np
 from mdapy.build import build_crystal
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.properties.phonons import phonons, primitive_cell
 from mdapy.simulation import minimize
 
-nep = NEP("nep.txt")
+mirap = MIRAP("mirap.txt.xz")
 
 
 def relaxed(element, structure, a):
     """The conventional cell of a metal, relaxed at zero pressure."""
     start = build_crystal(structure, a, elements=element)
-    return minimize(start, nep, cell="full", max_force=1e-6, max_stress=1e-5).system
+    return minimize(start, mirap, cell="full", max_force=1e-6, max_stress=1e-5).system
 
 
 conventional = {
@@ -62,9 +69,9 @@ for element, cell in conventional.items():
 ```
 
 ```text
-Cr [2.843 2.843 2.843]
-Co [2.494  2.494  4.0174]
-Ni [3.5164 3.5164 3.5164]
+Cr [2.8433 2.8433 2.8433]
+Co [2.4942 2.4942 4.0191]
+Ni [3.5165 3.5165 3.5165]
 ```
 
 ### Phonons
@@ -74,7 +81,7 @@ by default the most nearly cubic one at least twice the cutoff of the
 model across:
 
 ```python
-results = {element: phonons(cell, nep) for element, cell in primitive.items()}
+results = {element: phonons(cell, mirap) for element, cell in primitive.items()}
 for element, result in results.items():
     print(element, result)
 ```
@@ -147,9 +154,9 @@ for element in paths:
 ```
 
 ```text
-Cr: 0.36 THz root mean square
-Co: 0.34 THz root mean square
-Ni: 0.17 THz root mean square
+Cr: 0.23 THz root mean square
+Co: 0.21 THz root mean square
+Ni: 0.10 THz root mean square
 ```
 
 ```python
@@ -163,13 +170,13 @@ with plot.style():
             ax.plot(x, frequencies, color="#eb6834", lw=0.8, ls="--")
         ax.set_title(title)
         ax.set_ylim(0, None)
-    axes[0].plot([], [], color="#2a78d6", label="NEP")
+    axes[0].plot([], [], color="#2a78d6", label="MIRAP")
     axes[0].plot([], [], color="#eb6834", lw=0.8, ls="--", label="DFT")
     axes[0].legend(frameon=False)
     plot.save(fig, "images/crconi-phonons", formats=("png",))
 ```
 
-![Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the NEP model against DFT](images/crconi-phonons.png)
+![Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the MIRAP model against DFT](images/crconi-phonons.png)
 
 ### Converged with the supercell?
 
@@ -179,19 +186,18 @@ primitive cells:
 
 ```python
 matrix = 6 * conventional["Ni"].box.matrix @ np.linalg.inv(primitive["Ni"].box.matrix)
-larger = phonons(primitive["Ni"], nep, supercell=np.rint(matrix).astype(int))
+larger = phonons(primitive["Ni"], mirap, supercell=np.rint(matrix).astype(int))
 again = larger.band_structure(sections["Ni"], points=101)
 change = np.abs(again.frequencies - bands["Ni"].frequencies).max()
 print(larger, f"{change:.3f} THz")
 ```
 
 ```text
-Phonons(1 atom, supercell of 864 cells) 0.018 THz
+Phonons(1 atom, supercell of 864 cells) 0.024 THz
 ```
 
 The default supercell is converged to some hundredths of a THz, well below
-the differences from DFT; the largest of those, the highest optical branch
-of Co at Γ, is the model's own.
+the differences from DFT, which are the model's own.
 
 ## Elastic constants of CrCoNi
 
@@ -208,7 +214,7 @@ from mdapy.properties.elastic import ElasticResult, elastic_constants
 
 start = read("SQS.xyz")
 sqs = minimize(
-    start, nep, cell="full", max_force=1e-6, max_stress=1e-5, max_steps=20000
+    start, mirap, cell="full", max_force=1e-6, max_stress=1e-5, max_steps=20000
 ).system
 
 
@@ -221,12 +227,12 @@ def cubic(c):
     )
 
 
-static = elastic_constants(sqs, nep, max_force=1e-6)
+static = elastic_constants(sqs, mirap, max_force=1e-6)
 print("C11 %.1f, C12 %.1f, C44 %.1f GPa" % cubic(static.constants))
 ```
 
 ```text
-C11 288.6, C12 183.7, C44 143.8 GPa
+C11 286.7, C12 173.7, C44 144.5 GPa
 ```
 
 ### From 0 to 1000 K
@@ -237,8 +243,16 @@ of its vibrations, and
 [`thermal_elastic_constants`](../properties/thermal-elastic.md) the
 elastic constants there, from the second derivatives of the static energy
 and of the free energy of the vibrations under strain. The structure, 10.6 Å
-across, is taken as its own supercell to keep this affordable; it takes
-about 10 minutes on ten cores.
+across, is taken as its own supercell to keep this affordable. The sixth
+neighbours of the crystal lie at the cutoff of the model, 6 Å, and pairs of
+them cross it between the volumes; the functions of MIRAP vanish there with
+their first derivatives but not their second, so the free energy jumps a
+little where a pair crosses. Over the default volumes, 0.97 to 1.09 of the
+cell, the jump is 3 % of the change of the free energy over an eighth of their
+range, more than the 2 % that `quasi_harmonic` accepts
+([Crossing the cutoff](../properties/quasi-harmonic.md#crossing-the-cutoff));
+over volumes from 0.96 to 1.11 it is within it. Volumes from 0.95 to 1.13
+give the same thermal expansion to 0.01 %.
 
 <!-- skip-test -->
 ```python
@@ -246,8 +260,9 @@ from mdapy.properties.elastic import thermal_elastic_constants
 from mdapy.properties.thermodynamics import quasi_harmonic
 
 temperatures = np.arange(0, 1001, 100.0)
-qha = quasi_harmonic(sqs, nep, temperatures, supercell=1, mesh=4)
-thermal = thermal_elastic_constants(qha, nep, supercell=1, mesh=4)
+volumes = np.linspace(0.96, 1.11, 9)
+qha = quasi_harmonic(sqs, mirap, temperatures, volumes=volumes, supercell=1, mesh=4)
+thermal = thermal_elastic_constants(qha, mirap, supercell=1, mesh=4)
 print("0 K: C11 %.1f, C12 %.1f, C44 %.1f GPa" % cubic(thermal.isothermal[0]))
 print(
     f"{qha.volume[0] * len(sqs) / sqs.box.volume - 1:.2%} larger than the static cell"
@@ -255,36 +270,30 @@ print(
 ```
 
 ```text
-0 K: C11 283.2, C12 181.1, C44 140.1 GPa
-0.52% larger than the static cell
+0 K: C11 278.9, C12 171.2, C44 140.7 GPa
+0.55% larger than the static cell
 ```
 
-At 0 K the two methods differ by 2 to 3 % on the same structure: the
-vibrations of the atoms at zero point expand the crystal by 0.5 %, which
+At 0 K the two methods differ by 1.4 to 2.7 % on the same structure: the
+vibrations of the atoms at zero point expand the crystal by 0.55 %, which
 softens it, while the strains of `elastic_constants` act on the static
-crystal. At the same volume, the second derivatives of the energy and the
-stresses under strain give the same constants to 0.1 GPa.
+crystal.
 
 ### From molecular dynamics
 
 The quasi-harmonic approximation takes the anharmonic vibrations in only through the
 volume. [`md_elastic_constants`](../properties/md-elastic.md) takes them all,
-from the mean stress of molecular dynamics under small strains. Here it runs in LAMMPS
-with the NEP of KOKKOS, `pair_style nep/kk`, on a GPU, in 4 × 4 × 4 copies of the
-structure, 6912 atoms, for 120 ps under each of the 12 strains; each temperature takes
-about 10 minutes on one GPU:
+from the mean stress of molecular dynamics under small strains. Here MDAPY runs it with
+the model on a [GPU](../simulation/gpu.md), in 4 × 4 × 4 copies of the structure, 6912
+atoms, for 120 ps under each of the 12 strains; each temperature takes
+about 11 minutes on a GH200 (22 on a V100):
 
 <!-- skip-test -->
 ```python
-from mdapy.calculators import LAMMPS
 from mdapy.properties.elastic import md_elastic_constants
 from mdapy.transform import replicate
 
-gpu = LAMMPS(
-    "pair_style nep/kk\npair_coeff * * nep.txt Cr Co Ni",
-    ["Cr", "Co", "Ni"],
-    cmdargs=["-k", "on", "g", "1", "-sf", "kk", "-pk", "kokkos", "newton", "on", "neigh", "half"],
-)  # fmt: skip
+gpu = MIRAP("mirap.txt.xz", device="cuda")
 crystal = replicate(sqs, (4, 4, 4))
 hot = np.arange(300, 1001, 100.0)
 md = [
@@ -298,16 +307,16 @@ for t, result in zip(hot[::3], md[::3]):
 ```
 
 ```text
-300 K: C11 268.6, C12 173.7, C44 131.8 GPa
-600 K: C11 247.7, C12 163.5, C44 119.9 GPa
-900 K: C11 225.2, C12 152.7, C44 107.4 GPa
+300 K: C11 262.7, C12 164.0, C44 132.8 GPa
+600 K: C11 239.2, C12 154.2, C44 120.5 GPa
+900 K: C11 215.5, C12 144.2, C44 107.6 GPa
 ```
 
 With `method="fluctuation"`, the crystal runs once more at each temperature, at
 its mean box, and the constants come from the
 [fluctuations of the stress](../properties/md-elastic.md#from-the-fluctuations-of-the-stress):
 1 ns at zero pressure for the mean box, then 1 ns at that box, about
-17 minutes on one GPU:
+24 minutes on a GH200 at each temperature:
 
 <!-- skip-test -->
 ```python
@@ -323,13 +332,12 @@ for t, result in zip(hot[::3], fluctuating[::3]):
 ```
 
 ```text
-300 K: C11 268.9, C12 173.7, C44 131.9 GPa
-600 K: C11 247.8, C12 163.7, C44 119.8 GPa
-900 K: C11 225.5, C12 152.9, C44 107.6 GPa
+300 K: C11 263.0, C12 164.0, C44 133.0 GPa
+600 K: C11 239.2, C12 154.0, C44 120.6 GPa
+900 K: C11 215.6, C12 143.9, C44 107.7 GPa
 ```
 
-The two methods differ by at most 0.4 GPa at every temperature from 300 to
-1000 K, within twice their standard errors of 0.1 to 0.4 GPa: the strains and
+At 300, 600 and 900 K the two methods differ by at most 0.3 GPa: the strains and
 the fluctuations of the same crystal give the same constants.
 
 Against the isothermal constants of the quasi-harmonic approximation:
@@ -361,14 +369,14 @@ with plot.style():
 
 ![Isothermal elastic constants of CrCoNi: quasi-harmonic against molecular dynamics](images/crconi-md.png)
 
-*The isothermal constants of CrCoNi with the NEP model: lines from the quasi-harmonic
+*The isothermal constants of CrCoNi with the MIRAP model: lines from the quasi-harmonic
 approximation, points from molecular dynamics, by strains (filled, with their standard
 errors, smaller than the points) and by fluctuations (open squares). At 300 K
-molecular dynamics and the quasi-harmonic approximation agree to 1 GPa. Above, the
-constants of molecular dynamics soften more slowly: at 1000 K C11 is 217 against 213 GPa,
-C12 149 against 142 GPa and C44 104 against 100 GPa: the quasi-harmonic approximation,
-which takes the anharmonic vibrations in only through the volume, softens the crystal
-faster.*
+molecular dynamics lies above the quasi-harmonic approximation by 2.5 GPa in C11 and
+1 GPa in C12 and C44. Above, the constants of molecular dynamics soften more slowly: at
+600 K C11 is 239.2 against 235.3 GPa, C12 154.2 against 151.1 GPa and C44 120.5 against
+119.3 GPa: the quasi-harmonic approximation, which takes the anharmonic vibrations in
+only through the volume, softens the crystal faster.*
 
 Molecular dynamics treats the atoms as classical, the quasi-harmonic approximation
 quantum mechanically, with their zero-point vibrations; from 300 K on the difference is
@@ -423,12 +431,12 @@ with plot.style():
             quasi[:, k],
             "-o",
             color="#2a78d6",
-            label="NEP, quasi-harmonic",
+            label="MIRAP, quasi-harmonic",
         )
         ax.plot(hot, strains[:, k], "o", color="#d55e00", markersize=4,
-                label="NEP, MD, strains")  # fmt: skip
+                label="MIRAP, MD, strains")  # fmt: skip
         ax.plot(hot, fluctuations[:, k], "s", color="#d55e00", markerfacecolor="none",
-                markersize=7, label="NEP, MD, fluctuations")  # fmt: skip
+                markersize=7, label="MIRAP, MD, fluctuations")  # fmt: skip
         ax.plot(hot, measured[:, k], "X", color="#1f1f1e", label="Exp.")
         ax.set_xlabel("temperature (K)")
         ax.set_ylabel(name)
@@ -438,22 +446,22 @@ with plot.style():
 
 ```text
 Young's modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
-  300 K: 230.8, 230.4, 230.9, 231.2
-  600 K: 209.4, 209.2, 209.1, 206.3
-  900 K: 185.0, 186.2, 186.6, 180.3
+  300 K: 230.7, 233.3, 233.7, 231.2
+  600 K: 207.0, 209.3, 209.6, 206.3
+  900 K: 184.3, 184.3, 184.8, 180.3
 shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
-  300 K: 87.7, 87.5, 87.7, 88.5
-  600 K: 79.0, 78.8, 78.7, 79.2
-  900 K: 69.2, 69.5, 69.6, 69.6
+  300 K: 88.2, 89.2, 89.4, 88.5
+  600 K: 78.5, 79.3, 79.4, 79.2
+  900 K: 69.3, 69.1, 69.3, 69.6
 ```
 
-![Young's and shear moduli of CrCoNi against temperature: the NEP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements](images/crconi-moduli.png)
+![Young's and shear moduli of CrCoNi against temperature: the MIRAP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements](images/crconi-moduli.png)
 
 The quasi-harmonic approximation and molecular dynamics give nearly the same
-moduli, within 1.9 GPa from 300 to 1000 K, and the strains and the
+moduli, within 2.6 GPa at 300, 600 and 900 K, and the strains and the
 fluctuations within 0.5 GPa. The shear modulus follows the measurements to
-1.1 GPa over the whole range; Young's modulus departs from them as the
-temperature rises, by 3 % at 900 K.
+0.9 GPa; Young's modulus departs from them as the temperature rises, by 2 to
+2.5 % at 900 K.
 
 ## See also
 
@@ -462,7 +470,7 @@ temperature rises, by 3 % at 900 K.
   [Elastic constants at finite temperature](../properties/thermal-elastic.md).
 - [Phonons](../properties/phonons.md) and
   [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
-- [NEP](../simulation/potentials/nep.md) and
-  [The LAMMPS calculator](../simulation/potentials/lammps.md).
+- [MIRAP](../simulation/potentials/mirap.md) and
+  [On the GPU](../simulation/gpu.md).
 
 Next: [Generated training sets for aluminium](aluminium-training.md).

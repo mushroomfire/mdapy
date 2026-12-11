@@ -121,7 +121,7 @@ a laptop, which the tests of the documentation run.
 
     [![A machine-learned potential for CrCoNi](images/crconi-phonons.png)](crconi.md)
 
-    A model checked against its DFT labels and against measurements. *a long run*
+    A model checked against its DFT labels and against measurements. *GPU, hours*
 
 -   **[Generated training sets for aluminium](aluminium-training.md)**
 

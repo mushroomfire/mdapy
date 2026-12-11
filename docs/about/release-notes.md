@@ -14,8 +14,9 @@
   for each atom, as mirap's own, for the analyses of descriptors. See [MIRAP](../simulation/potentials/mirap.md).
 - The documentation takes MIRAP as its machine-learned potential: the home page, the
   README and the pages of MLIP, molecular dynamics, the errors and the uncertainty of a
-  model, and the examples of CrCoNi, elastic anisotropy, screening alloys and a potential
-  from MDAPY's DFT, which trains its model with mirap. NEP stays supported as before.
+  model, and the examples of CrCoNi, elastic anisotropy, screening alloys, generated
+  training sets for aluminium, whose teacher and students are MIRAP models, and a
+  potential from MDAPY's DFT, both of which train with mirap. NEP stays supported as before.
 
 ## 2.3.0a5
 

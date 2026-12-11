@@ -127,7 +127,7 @@ a laptop, which the tests of the documentation run.
 
     [![Generated training sets for aluminium](images/aluminium-learning.png)](aluminium-training.md)
 
-    Generated structures against perturbed crystals as training sets. *MatterSim*
+    Generated structures against perturbed crystals as training sets, a MIRAP teacher and its students. *GPU, mirap, hours*
 
 -   **[A potential from MDAPY's DFT](dft-potential.md)**
 

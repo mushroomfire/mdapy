@@ -12540,6 +12540,14 @@ stage.</p>
 <td><code>preconditioner="ldos"</code>; dilute ones with PAW, such as FeNi, converge better with the default</td>
 </tr>
 <tr>
+<td>with <code>preconditioner="ldos"</code> still, moments that compete, such as those of chromium in CrCoNi expanded, and a field that wanders among their arrangements</td>
+<td><code>relax_moments=True</code>, from several first moments, the lowest energy kept: see <a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments</a></td>
+</tr>
+<tr>
+<td>a large bulk cell of a magnetic metal that converges slowly, such as iron of 54 atoms</td>
+<td><code>kerker=3.0</code>, about half the steps; not for molecules and slabs, whose vacuum then takes more</td>
+</tr>
+<tr>
 <td>the change and the residual jump up and down from step to step</td>
 <td>a smaller <code>mixing</code>, 0.2 or 0.3, and more <code>max_iterations</code></td>
 </tr>

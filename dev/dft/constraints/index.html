@@ -4832,6 +4832,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Relaxing the moments of a field that does not converge">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-to-use-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to use it
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -12493,6 +12510,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Relaxing the moments of a field that does not converge">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-to-use-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to use it
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -12577,10 +12611,6 @@ spin-orbit coupling that of a moment turned away from the easy axis:</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># its moment held along x</span>
 </code></pre></div>
 <h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Experimental</p>
-<p><code>relax_moments</code> is new: its rules and results may change.</p>
-</div>
 <p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
 energy hardly changes as the moments of some atoms turn or shrink, and the
 self-consistent field can wander among such arrangements without converging. With
@@ -12607,24 +12637,42 @@ relaxes its moments instead of failing:</p>
 </ol>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># alloy: a System of chromium, cobalt and nickel, periodic along a, b and c</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>          <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
 </code></pre></div>
-<p>The state reached is a minimum of the energy near the moments where the field wandered,
-not necessarily the lowest: several first moments find the others.</p>
-<p>How it does: equiatomic CrCoNi of 27 atoms with the ultrasoft files of SSSP, expanded by 8
-and 12 %, where neither the defaults nor Quantum ESPRESSO (with its local-TF mixing too)
-converge. At 8 % from a ferrimagnetic start 12 held fields bring the largest field from 0.43
-to 0.0014 eV per Bohr magneton and the free field converges in 19 steps, at the energy of the
-last held field less its constraint to 1e-6 eV/atom; at 12 % the free field converges in 5
-steps. At 8 % from a ferromagnetic start the held fields reach 0.0013 eV per Bohr magneton
-but the free field still wanders within 7e-6 eV/atom of that state; the held field is then
-the result. Where both converge, at 8 % from the ferrimagnetic start, the held field less its
-constraint and the free field agree to 1e-6 eV/atom. Among cells of Cr, Co and Ni made by <code>generate_structures</code>,
-7 of the 8 cells whose field converged neither with the defaults nor with
-<code>preconditioner="ldos"</code> converge with it, after 6 to 16 held fields.</p>
+<p>A field that converges is returned as it is, so <code>relax_moments</code> costs nothing where it is
+not needed and can stay on through a whole set of cells, such as the labels of a
+machine-learned potential.</p>
+<h3 id="when-to-use-it">When to use it<a class="headerlink" href="#when-to-use-it" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Collinear magnetic cells whose field does not converge</strong>: alloys and compounds whose
+  moments compete, such as CrCoNi expanded, whose chromium is frustrated. Take it with
+  <code>preconditioner="ldos"</code>, which converges more of these cells in the first field.</li>
+<li><strong>For the lowest of several states, from several first moments.</strong> Such cells hold many
+  self-consistent arrangements of their moments a few meV per atom apart, and the field
+  ends in one near its first moments: the relaxation gives a result, not the lowest.
+  Start from several first moments, such as random signs for the moments of chromium,
+  and keep the lowest energy:</li>
+</ul>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">symbols</span> <span class="o">=</span> <span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">lowest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">sign</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">symbols</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"Cr"</span><span class="p">)))</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">first</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"Co"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="nb">next</span><span class="p">(</span><span class="n">sign</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">]</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">)</span>
+</code></pre></div>
+<p>In CrCoNi of 27 atoms expanded by 8 and 12 %, where neither the defaults nor Quantum
+ESPRESSO converge, every start gave a result; one random start ended on average 2.9 and
+7.6 meV per atom above the lowest state found, the lowest of eight 0.2 and 1.4: see
+<a href="../verification/#moments-that-compete">How it was checked</a>.</p>
 
 
 

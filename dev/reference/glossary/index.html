@@ -2637,6 +2637,8 @@
       
         
       
+        
+      
     
     
     
@@ -2921,6 +2923,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -13732,8 +13762,20 @@ the top of the page finds any name.</p>
 <td>The smooth overlap of atomic positions: the power spectrum of the Gaussian density of the neighbors of an atom, a descriptor of its neighborhood that does not change when it is turned, moved or reordered.</td>
 </tr>
 <tr>
+<td>MIRAP</td>
+<td>the Moment-Invariant Radial–Angular Potential of mirap: invariants of the moments of the neighbors of each atom by distance and direction, fed to a network, with optional message layers that pass features of the neighbors and composition experts mixed by the fractions of the elements; <code>MIRAP</code> reads its model files</td>
+</tr>
+<tr>
+<td>composition experts</td>
+<td>several sets of weights of some layers of a MIRAP network, mixed into one by weights that a small gate network computes from the fractions of the elements of the system</td>
+</tr>
+<tr>
+<td>message layer</td>
+<td>of MIRAP: a layer that adds to the features of each atom those of its neighbors within its cutoff, so that an energy reaches farther than the cutoff</td>
+</tr>
+<tr>
 <td>descriptors</td>
-<td>(N, dim) per-atom inputs of the network of a machine-learned potential, such as those of <code>NEP.descriptors</code></td>
+<td>(N, dim) per-atom inputs of the network of a machine-learned potential, such as those of <code>NEP.descriptors</code> and <code>MIRAP.descriptors</code></td>
 </tr>
 <tr>
 <td>structure descriptor</td>

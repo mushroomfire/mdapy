@@ -2633,6 +2633,8 @@
       
         
       
+        
+      
     
     
     
@@ -2917,6 +2919,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -13012,7 +13042,7 @@ the skipped tests and why. A complete run needs the following.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.17.1<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">seekpath</span><span class="o">==</span><span class="m">2</span>.2.2<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>torch<span class="w"> </span>torchnep<span class="w"> </span><span class="nv">dftd3</span><span class="o">==</span><span class="m">1</span>.7.0
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>torch<span class="w"> </span>torchnep<span class="w"> </span><span class="nv">pymirap</span><span class="o">==</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">dftd3</span><span class="o">==</span><span class="m">1</span>.7.0
 </code></pre></div>
 <table>
 <thead>
@@ -13065,6 +13095,10 @@ the skipped tests and why. A complete run needs the following.</p>
 <tr>
 <td><a href="https://github.com/mushroomfire/torchnep">torchnep</a>, with <a href="https://pytorch.org">PyTorch</a></td>
 <td>the files of training and of predictions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mushroomfire/mirap">pymirap</a>, with PyTorch</td>
+<td>MIRAP, against mirap's own evaluator</td>
 </tr>
 <tr>
 <td><a href="https://dftd3.readthedocs.io">dftd3</a>, the Python package of s-dftd3</td>

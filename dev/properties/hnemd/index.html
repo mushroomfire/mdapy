@@ -2635,6 +2635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2919,6 +2921,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -12530,7 +12560,7 @@
 
 
 <h1 id="hnemd-conductivity">HNEMD conductivity<a class="headerlink" href="#hnemd-conductivity" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · not in LAMMPS</p>
+<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · not in LAMMPS</p>
 <p><code>mdapy.properties.transport.hnemd(system, potential, temperature, *, field)</code> gives the
 thermal conductivity of a crystal by homogeneous nonequilibrium molecular dynamics
 (HNEMD) in MDAPY (<a href="../../reference/references/#fan2019">Fan et al. (2019)</a>): a small
@@ -12602,7 +12632,7 @@ where it goes to zero.</em></p>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction, whose virials of each atom give the heat flux: <a href="../../simulation/potentials/eam/">EAM</a>, a <a href="../../simulation/potentials/pair-potentials/">pair potential</a>, <a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber</a> or <a href="../../simulation/potentials/tersoff/">Tersoff</a>, on the processor or the <a href="../../simulation/gpu/">GPU</a></td>
+<td>the interaction, whose virials of each atom give the heat flux: <a href="../../simulation/potentials/eam/">EAM</a>, a <a href="../../simulation/potentials/pair-potentials/">pair potential</a>, <a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/potentials/mirap/">MIRAP</a> of at most one message layer, <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber</a> or <a href="../../simulation/potentials/tersoff/">Tersoff</a>, on the processor or the <a href="../../simulation/gpu/">GPU</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>

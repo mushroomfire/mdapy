@@ -2640,6 +2640,8 @@
       
         
       
+        
+      
     
     
     
@@ -2927,6 +2929,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -12687,12 +12717,16 @@ built from source on AMD GPUs: see
 <td>NEP4 with and without ZBL, harmonics up to l = 8 and the four- and five-body terms, at most 20 functions of each kind; the descriptors and the network in single precision in mixed precision. <code>descriptors</code> stays on the processor</td>
 </tr>
 <tr>
+<td><a href="../potentials/mirap/"><code>MIRAP</code></a></td>
+<td>every model file of mirap, its model built for the elements and the composition of the system; the terms of each pair and the network in single precision in mixed precision</td>
+</tr>
+<tr>
 <td><a href="../potentials/d3/"><code>D3</code></a></td>
 <td>its pairs found by itself, from cells of a third of its cutoff, with no neighbor list</td>
 </tr>
 <tr>
 <td><a href="../potentials/overlay/"><code>Overlay</code></a></td>
-<td>the sum of the potentials above, all with <code>device="cuda"</code> and the same elements in the same order</td>
+<td>the sum of the potentials above but MIRAP, all with <code>device="cuda"</code> and the same elements in the same order</td>
 </tr>
 </tbody>
 </table>

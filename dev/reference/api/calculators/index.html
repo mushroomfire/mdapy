@@ -2637,6 +2637,8 @@
       
         
       
+        
+      
     
     
     
@@ -2921,6 +2923,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -11350,6 +11380,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.calculators.MIRAP" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MIRAP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.MIRAP.descriptors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        descriptors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.calculators.NEP" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13187,6 +13245,34 @@
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.MIRAP" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MIRAP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.MIRAP.descriptors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        descriptors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -16849,6 +16935,250 @@ positive.</p>
 
 
 
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.calculators.MIRAP" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">MIRAP</span>
+
+
+<a href="#mdapy.calculators.MIRAP" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">MIRAP</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="#mdapy.calculators.Calculator">Calculator</a></code></p>
+
+
+
+        <p>MIRAP potential (Moment-Invariant Radial-Angular Potential) of a model
+file of mirap (<code>mirap 4</code>).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The model file, plain or compressed (<code>.xz</code>, <code>.gz</code>, <code>.bz2</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code>(cpu, cuda)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where energies, forces and virials are computed: on the processor, or
+on an NVIDIA GPU with a neighbor list of its own. Default "cpu".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;cpu&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>precision</code>
+            </td>
+            <td>
+                  <code>(mixed, double)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>On the GPU: single precision for the terms of each pair and the
+network, and double for the positions and for the sums of energies,
+forces and virials, or double throughout. Default "mixed" on the GPU,
+"double" on the processor, which has no other.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;mixed&#34;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.MIRAP.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements of the model, in the order of the file.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.MIRAP.cutoff">cutoff</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest cutoff radius in Å.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.calculators.MIRAP.descriptors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">descriptors</span>
+
+
+<a href="#mdapy.calculators.MIRAP.descriptors" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">descriptors</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The descriptors of each atom, the input of the fitting net.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>neighbors</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="NeighborList (mdapy.neighbor.NeighborList)" href="../structures/#mdapy.NeighborList">NeighborList</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A neighbor list of this system with at least <code>cutoff</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, D) float64 descriptors: the scaled invariants of each atom, then
+the features of each message layer.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 
 

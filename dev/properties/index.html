@@ -2635,6 +2635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2919,6 +2921,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -12464,7 +12494,7 @@ defects, elastic constants, phonons, thermal conductivity, free energies, meltin
 and phase diagrams. A property is a function of a structure and a calculator. Any
 calculator will do: a potential of MDAPY, a machine-learned model, the
 <a href="../dft/">DFT</a> or LAMMPS; but the heat flux of <code>green_kubo</code> and <code>hnemd</code> needs a
-potential that gives the stress of each atom, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff (or LAMMPS for
+potential that gives the stress of each atom, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff (or LAMMPS for
 <code>green_kubo</code>). The calls live in <code>mdapy.properties.defects</code>,
 <code>.elastic</code>, <code>.phonons</code>, <code>.transport</code> and <code>.thermodynamics</code>, named by what they give.</p>
 <p>Some properties come from static calculations: relaxations and the forces on displaced
@@ -12707,14 +12737,14 @@ anharmonic softening that molecular dynamics holds.</p>
 <td><code>green_kubo</code></td>
 <td>every order of anharmonicity, at equilibrium</td>
 <td>long runs and many seeds, a slowly converging integral</td>
-<td>EAM, a pair potential, NEP, Stillinger–Weber or Tersoff; LAMMPS</td>
+<td>EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff; LAMMPS</td>
 <td>crystals and liquids</td>
 </tr>
 <tr>
 <td><code>hnemd</code></td>
 <td>every order, under a field small enough to stay linear</td>
 <td>one run per direction, faster than Green–Kubo</td>
-<td>EAM, a pair potential, NEP, Stillinger–Weber or Tersoff</td>
+<td>EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff</td>
 <td>crystals</td>
 </tr>
 <tr>

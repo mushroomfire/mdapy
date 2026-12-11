@@ -2635,6 +2635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2919,6 +2921,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -12551,7 +12581,7 @@
 <h1 id="choosing-frames">Choosing frames<a class="headerlink" href="#choosing-frames" title="Permanent link">&para;</a></h1>
 <p>A training set grows best with frames unlike those it has.
 <code>structure_descriptors</code> gives each frame the mean of the descriptors of its
-atoms, of a NEP model or <a href="../soap/">SOAP</a> of any structures,
+atoms, of a <a href="../../simulation/potentials/mirap/">MIRAP</a> or NEP model or <a href="../soap/">SOAP</a> of any structures,
 <code>farthest_point_sampling</code> chooses the frames that cover the space of
 descriptors, and <code>principal_components</code> projects them onto a plane to look
 at.</p>
@@ -12610,7 +12640,7 @@ alone; those of other models frame by frame.</p>
 <tbody>
 <tr>
 <td><code>structure_descriptors(frames, calculator)</code></td>
-<td>the frames, and anything with <code>descriptors(system)</code>, such as <a href="../../simulation/potentials/nep/">NEP</a> or <a href="../soap/">SOAP</a></td>
+<td>the frames, and anything with <code>descriptors(system)</code>, such as <a href="../../simulation/potentials/mirap/">MIRAP</a>, <a href="../../simulation/potentials/nep/">NEP</a> or <a href="../soap/">SOAP</a></td>
 </tr>
 <tr>
 <td><code>farthest_point_sampling(points, count, *, start=0, selected=None)</code></td>

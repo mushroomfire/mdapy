@@ -2635,6 +2635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2919,6 +2921,34 @@
     
   
     DFT-D3 dispersion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/mirap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MIRAP
   
 
     
@@ -12530,7 +12560,7 @@
 
 
 <h1 id="greenkubo-conductivity">Green–Kubo conductivity<a class="headerlink" href="#greenkubo-conductivity" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there, EAM, a pair potential, NEP, Stillinger–Weber or Tersoff · <a href="../../simulation/in-lammps/">LAMMPS</a>, with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
+<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · <a href="../../simulation/in-lammps/">LAMMPS</a>, with a many-body potential that gives LAMMPS the centroid stress of each atom</p>
 <p><code>mdapy.properties.transport.green_kubo(system, potential, temperature, ...)</code> gives the
 thermal conductivity of a crystal or a liquid from the fluctuations of the heat flux in
 equilibrium <a href="../../simulation/running/">molecular dynamics</a>, in MDAPY or in LAMMPS for a
@@ -12601,7 +12631,7 @@ time.</em></p>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction: in MDAPY, <a href="../../simulation/potentials/eam/">EAM</a>, a <a href="../../simulation/potentials/pair-potentials/">pair potential</a>, <a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber</a> or <a href="../../simulation/potentials/tersoff/">Tersoff</a>; in LAMMPS, a many-body one must give LAMMPS the centroid stress of each atom</td>
+<td>the interaction: in MDAPY, <a href="../../simulation/potentials/eam/">EAM</a>, a <a href="../../simulation/potentials/pair-potentials/">pair potential</a>, <a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/potentials/mirap/">MIRAP</a> of at most one message layer, <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber</a> or <a href="../../simulation/potentials/tersoff/">Tersoff</a>; in LAMMPS, a many-body one must give LAMMPS the centroid stress of each atom</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>

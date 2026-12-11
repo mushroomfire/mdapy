@@ -164,6 +164,7 @@ With the default volumes:
 | EAM of Mishin et al. (`Cu_mishin1.eam.alloy`) | vanish with their first and second derivatives | 0.2 % |
 | `EAM.zhou` | about 1e-6 of their largest | 1 % |
 | NEP | vanish with their first derivatives | 4 to 17 % |
+| MIRAP, the model of [CrCoNi](../examples/crconi.md#from-0-to-1000-k) | vanish with their first derivatives | 3 % |
 | EAM of Foiles et al. (`Cu_u3.eam`), Mendelev et al. (`Al_mm.eam.fs`) | cut off | 8 to 33 % |
 
 Up to 2 % the results change by less than 1 % with where the volumes fall

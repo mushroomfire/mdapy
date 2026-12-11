@@ -110,8 +110,8 @@ fluctuating = md_elastic_constants(
 
 The two methods agree within their errors, for copper (EAM of Mishin) from 20
 to 900 K and from 256 to 2048 atoms, for copper under 10 GPa, for C11 and C12
-of silicon (Tersoff) at 10 and 300 K, and for the CrCoNi alloy with a NEP model
-from 300 to 1000 K, to 0.4 GPa, in
+of silicon (Tersoff) at 10 and 300 K, and for the CrCoNi alloy with a MIRAP model
+at 300, 600 and 900 K, to 0.3 GPa, in
 [A machine-learned potential for CrCoNi](../examples/crconi.md#from-molecular-dynamics).
 They differ for a sheet, which wrinkles under a strain that compresses it; see
 [Sheets](sheets.md#elastic-constants-from-molecular-dynamics). What they cost

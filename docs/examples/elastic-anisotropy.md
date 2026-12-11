@@ -11,18 +11,18 @@ the figures.
 
 !!! note "Cite the model and the data"
 
-    The NEP model for 16 metals and their alloys was trained with TorchNEP
-    ([Wu et al. (2026)](../reference/references.md#wu2026torchnep)) on the
-    data of [Song et al. (2024)](../reference/references.md#song2024). Cite
-    both papers when you use it.
+    The MIRAP models for 16 metals and their alloys were trained with
+    [mirap](https://github.com/mushroomfire/mirap) on the data of
+    [Song et al. (2024)](../reference/references.md#song2024). Cite that paper and
+    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks,
+    when you use them.
 
 <!-- files: high-throughput -->
 
-Download the model [`nep.txt`](high-throughput/nep.txt), a copy of
-`UNEP16/n44/nep_torchnep_seed0.txt` in the
-[TorchNEP_models repository](https://github.com/mushroomfire/TorchNEP_models),
-into the working directory; [Screening alloys in many processes](high-throughput.md)
-uses it too.
+Download the model [`mirap-m-unep16.txt.xz`](high-throughput/mirap-m-unep16.txt.xz),
+from the releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models), into
+the working directory; [Screening alloys in many processes](high-throughput.md) takes
+the faster model of the same data.
 
 ## The constants of copper
 
@@ -31,20 +31,20 @@ Relax the cubic crystal at zero stress, then compute its constants:
 ```python
 import numpy as np
 from mdapy.build import build_crystal
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.properties.elastic import elastic_constants
 from mdapy.simulation import minimize
 
-nep = NEP("nep.txt")
+mirap = MIRAP("mirap-m-unep16.txt.xz")
 
 
 def relaxed(structure, a, element, repeat, **options):
     crystal = build_crystal(structure, a, elements=element, repeat=repeat, **options)
-    return minimize(crystal, nep, cell="full", max_stress=1e-6).system
+    return minimize(crystal, mirap, cell="full", max_stress=1e-6).system
 
 
 crystal = relaxed("fcc", 3.63, "Cu", (3, 3, 3))
-copper = elastic_constants(crystal, nep)
+copper = elastic_constants(crystal, mirap)
 print(f"a = {crystal.box.matrix[0, 0] / 3:.3f} Å")
 print(np.round(copper.constants, 1))
 c = copper.constants
@@ -53,21 +53,21 @@ print(f"universal anisotropy {copper.universal_anisotropy():.2f}")
 ```
 
 ```text
-a = 3.631 Å
-[[173.9 127.4 127.4   0.    0.   -0. ]
- [127.4 173.9 127.4   0.    0.   -0. ]
- [127.4 127.4 173.9   0.    0.    0. ]
- [  0.    0.   -0.   83.5  -0.   -0. ]
- [  0.   -0.    0.    0.   83.5  -0. ]
- [  0.   -0.   -0.   -0.   -0.   83.5]]
-Zener ratio 3.58
-universal anisotropy 2.24
+a = 3.634 Å
+[[173.3 120.6 120.6   0.    0.   -0. ]
+ [120.6 173.3 120.6   0.    0.   -0. ]
+ [120.6 120.6 173.3   0.    0.    0. ]
+ [  0.    0.   -0.   79.4  -0.    0. ]
+ [  0.   -0.    0.    0.   79.4  -0. ]
+ [  0.   -0.   -0.    0.    0.   79.4]]
+Zener ratio 3.02
+universal anisotropy 1.62
 ```
 
 A cubic crystal has three independent constants, $C_{11}$, $C_{12}$ and $C_{44}$, the
 entries of the matrix above in Voigt order (xx, yy, zz, yz, xz, xy). Its Zener ratio
 $2C_{44}/(C_{11} - C_{12})$ is 1 when it is isotropic; copper's, above 3, is far from it. The universal
-anisotropy index measures the same for any crystal: zero when isotropic, 2.24 here.
+anisotropy index measures the same for any crystal: zero when isotropic, 1.62 here.
 
 ## A polycrystal
 
@@ -87,13 +87,13 @@ for average in ("voigt", "reuss", "hill"):
 ```
 
 ```text
-voigt  K 142.9 GPa  G 59.4 GPa  E 156.5 GPa  nu 0.317
-reuss  K 142.9 GPa  G 41.0 GPa  E 112.4 GPa  nu 0.369
-hill   K 142.9 GPa  G 50.2 GPa  E 134.9 GPa  nu 0.343
+voigt  K 138.2 GPa  G 58.2 GPa  E 153.0 GPa  nu 0.315
+reuss  K 138.2 GPa  G 44.0 GPa  E 119.2 GPa  nu 0.356
+hill   K 138.2 GPa  G 51.1 GPa  E 136.4 GPa  nu 0.335
 ```
 
 The bulk modulus has no spread: a cubic crystal shrinks alike in every direction under
-pressure. The shear modulus spreads by more than a third between the bounds, as
+pressure. The shear modulus spreads by almost a third between the bounds, as
 copper's anisotropy lies in shear.
 
 ## Stiff and soft directions
@@ -106,13 +106,13 @@ for direction in ([1, 0, 0], [1, 1, 0], [1, 1, 1]):
 ```
 
 ```text
-[1, 0, 0] 66.3 GPa
-[1, 1, 0] 136.0 GPa
-[1, 1, 1] 209.6 GPa
+[1, 0, 0] 74.3 GPa
+[1, 1, 0] 140.5 GPa
+[1, 1, 1] 199.9 GPa
 ```
 
-Copper is more than three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
-polycrystal, at 135 GPa, lies in between. The modulus along every direction is a
+Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
+polycrystal, at 136 GPa, lies in between. The modulus along every direction is a
 surface, drawn on [Elastic constants](../properties/elastic-constants.md#along-directions);
 its sections in three planes are easier to read:
 
@@ -148,12 +148,12 @@ print(f"{{111}}<110> {slip:.1f}  {{100}}<010> {cube:.1f}  {{110}}<1-10> {soft:.1
 ```
 
 ```text
-{111}<110> 30.7  {100}<010> 83.5  {110}<1-10> 23.3 GPa
+{111}<110> 33.9  {100}<010> 79.4  {110}<1-10> 26.3 GPa
 ```
 
 The shear of the cube faces is $C_{44}$, that of {110} along ⟨1-10⟩ is $(C_{11} -
-C_{12})/2$, and the slip systems, at 30.7 GPa, are much softer than the polycrystal's
-50.2 GPa. On a (111) plane the modulus is the same along every direction of the shear.
+C_{12})/2$, and the slip systems, at 33.9 GPa, are much softer than the polycrystal's
+51.1 GPa. On a (111) plane the modulus is the same along every direction of the shear.
 Across each direction $\mathbf n$, the shear modulus ranges between a smallest and a
 largest value over the directions of the shear; `elastic_surface` draws either:
 
@@ -188,14 +188,14 @@ print(f"{copper.poisson_ratio([1, 0, 0], [0, 1, 0]):.3f}")
 ```
 
 ```text
-0.868
--0.185
-0.423
+0.776
+-0.115
+0.410
 ```
 
 A negative Poisson ratio along some direction is common among cubic metals
 ([Baughman et al. (1998)](../reference/references.md#baughman1998)). Stretched along a
-cube axis, copper narrows by 0.423 in every direction across it. Drawn for the
+cube axis, copper narrows by 0.410 in every direction across it. Drawn for the
 stretches in the cube face, the smallest ratio turns negative around ⟨110⟩, where its
 curve is dashed:
 
@@ -223,26 +223,26 @@ makes, its c axis lies along z:
 
 ```python
 crystal = relaxed("hcp", 2.94, "Ti", (4, 4, 3), c=4.65)
-titanium = elastic_constants(crystal, nep)
+titanium = elastic_constants(crystal, mirap)
 print(np.round(titanium.constants, 1))
 print(np.round(titanium.young_modulus([[1, 0, 0], [0, 1, 0], [0, 0, 1]]), 1))
 print(np.round(titanium.linear_compressibility([[1, 0, 0], [0, 0, 1]]), 5))
 ```
 
 ```text
-[[171.1  81.7  80.1   0.    0.   -0. ]
- [ 81.7 171.1  80.1  -0.    0.   -0. ]
- [ 80.1  80.1 208.1  -0.    0.    0. ]
- [ -0.    0.    0.   47.7   0.    0. ]
- [ -0.    0.    0.   -0.   47.7  -0. ]
- [  0.    0.    0.    0.   -0.   44.7]]
-[121.8 121.8 157.3]
-[0.00322 0.00233]
+[[170.9  85.3  69.7   0.    0.    0. ]
+ [ 85.3 170.9  69.7   0.    0.    0. ]
+ [ 69.7  69.7 198.7   0.    0.    0. ]
+ [ -0.    0.    0.   53.8   0.   -0. ]
+ [  0.   -0.   -0.   -0.   53.8   0. ]
+ [  0.    0.   -0.    0.    0.   42.8]]
+[121.2 121.2 160.8]
+[0.00313 0.00283]
 ```
 
 $C_{66}$ is $(C_{11} - C_{12})/2$, and in the basal plane every direction is alike: the
-Young's modulus is 121.8 GPa along x and along y, and along any direction between them.
-Along the c axis it is 157.3 GPa, and under pressure the crystal shrinks some 28 % less
+Young's modulus is 121.2 GPa along x and along y, and along any direction between them.
+Along the c axis it is 160.8 GPa, and under pressure the crystal shrinks some 10 % less
 along c than across it. A plane through the c axis shows both:
 
 ```python
@@ -271,7 +271,7 @@ turned = elastic_constants(
     relaxed(
         "fcc", 3.63, "Cu", (2, 1, 1), orientation=[(1, -1, 0), (1, 1, -2), (1, 1, 1)]
     ),
-    nep,
+    mirap,
 )
 print(np.round(turned.constants, 1))
 print(f"{turned.young_modulus([0, 0, 1]):.1f} GPa along z")
@@ -279,14 +279,14 @@ print(f"universal anisotropy {turned.universal_anisotropy():.2f}")
 ```
 
 ```text
-[[234.1 107.3  87.3 -28.4   0.   -0. ]
- [107.3 234.1  87.3  28.4   0.   -0. ]
- [ 87.3  87.3 254.2   0.    0.   -0. ]
- [-28.4  28.4  -0.   43.3  -0.    0. ]
- [ -0.    0.    0.    0.   43.3 -28.4]
- [  0.   -0.   -0.   -0.  -28.4  63.4]]
-209.6 GPa along z
-universal anisotropy 2.24
+[[226.4 102.9  85.3 -25.   -0.    0. ]
+ [102.9 226.4  85.3  25.    0.   -0. ]
+ [ 85.3  85.3 244.1   0.   -0.    0. ]
+ [-25.   25.   -0.   44.    0.   -0. ]
+ [ -0.   -0.   -0.    0.   44.  -25. ]
+ [  0.    0.    0.   -0.  -25.   61.7]]
+199.9 GPa along z
+universal anisotropy 1.62
 ```
 
 Along z, now [111], the Young's modulus is that of ⟨111⟩ above, and the anisotropy
@@ -295,7 +295,7 @@ index, which belongs to the crystal and not to its axes, is the same.
 ## See also
 
 - [Elastic constants](../properties/elastic-constants.md).
-- [NEP](../simulation/potentials/nep.md) and
+- [MIRAP](../simulation/potentials/mirap.md) and
   [Energy minimization](../simulation/minimize.md).
 - [Plots](../analysis/visualization/plots.md).
 

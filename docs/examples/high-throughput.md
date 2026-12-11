@@ -12,17 +12,18 @@ constants of the five with the lowest energy of mixing.
 
 !!! note "Cite the model and the data"
 
-    The NEP model for 16 metals and their alloys was trained with TorchNEP
-    ([Wu et al. (2026)](../reference/references.md#wu2026torchnep)) on the
-    data of [Song et al. (2024)](../reference/references.md#song2024). Cite
-    both papers when you use it.
+    The MIRAP models for 16 metals and their alloys were trained with
+    [mirap](https://github.com/mushroomfire/mirap) on the data of
+    [Song et al. (2024)](../reference/references.md#song2024). Cite that paper and
+    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks,
+    when you use them.
 
 <!-- files: high-throughput -->
 
-Download the model [`nep.txt`](high-throughput/nep.txt), a copy of
-`UNEP16/n44/nep_torchnep_seed0.txt` in the
-[TorchNEP_models repository](https://github.com/mushroomfire/TorchNEP_models),
-into the working directory.
+Download the model [`mirap-s-unep16.txt.xz`](high-throughput/mirap-s-unep16.txt.xz),
+the fastest of the MIRAP models of the 16 metals, from the releases of
+[MIRAP_models](https://github.com/mushroomfire/MIRAP_models), into the working
+directory.
 
 ## The script
 
@@ -46,11 +47,11 @@ import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.errors import MdapyError
 from mdapy.simulation import minimize
 
-POTENTIAL = NEP("nep.txt")  # each process reads it once, when it starts
+POTENTIAL = MIRAP("mirap-s-unep16.txt.xz")  # each process reads it once, when it starts
 LATTICE = {
     "Cu": 3.61,
     "Ag": 4.09,
@@ -114,7 +115,7 @@ if __name__ == "__main__":
             file.flush()
 ```
 
-The 196 relaxations take about 9 s on the ten cores of an Apple M5. Three things
+The 196 relaxations take about 20 s on the ten cores of an Apple M5. Three things
 in it matter more than they seem to:
 
 - **A failed job gives a row, not an end.** A structure that MDAPY refuses or
@@ -135,20 +136,26 @@ cores from each other. For 100 relaxations of 108 atoms with this model:
 
 | Processes | Threads of MDAPY | Threads of polars | Apple M5, 10 cores | Intel i5-12600K, 16 threads |
 |---|---|---|---|---|
-| 1 | 1 | 1 | 22.6 s | 45.1 s |
-| 1 | all | all | 7.5 s | 11.3 s |
-| 10 | all | all | **25.6 s** | **38.9 s** |
-| 10 | 1 | all | 4.4 s | 5.8 s |
-| 10 | 1 | 1 | 4.4 s | 5.7 s |
+| 1 | 1 | 1 | 44.7 s | 67.7 s |
+| 1 | all | all | 19.0 s | 61.5 s |
+| 10 | all | all | **49.3 s** | **58.1 s** |
+| 10 | 1 | all | 10.9 s | 9.8 s |
+| 10 | 1 | 1 | 10.9 s | 9.5 s |
 
 The energies are the same in every row and on both machines, down to the
-5 decimals compared. Without a limit the ten processes gain little or nothing
-over a single thread, and are six to seven times slower than they could be. The
+5 decimals compared. Without a limit the ten processes are no faster than a
+single thread, and four to six times slower than they could be. The
 threads of MDAPY do the harm: after each piece of work they keep checking for more for a moment,
 [as they should in one process](../structures/parallelism.md#working-with-pytorch-and-lammps),
 and in many processes they check while others wait for the core. Those of polars
 cost no time here, as they sleep in such small jobs, but they are still threads:
 limit them too, because a cluster may count them.
+
+On the i5, one process with all 16 threads was hardly faster than one thread:
+another program kept one of its logical CPUs busy throughout. Measured again beside
+it, the same process took 17.3 s with 12 threads and 69.1 s with all 16. Threads that
+wait for each other lose most when one of them shares its core, so leave a CPU free, or
+set `MDAPY_NUM_THREADS`, where other programs run.
 
 Other libraries in a job have their own settings: `OPENBLAS_NUM_THREADS` and
 `OMP_NUM_THREADS` for NumPy's linear algebra and `torch.set_num_threads(1)` for a
@@ -158,8 +165,8 @@ Set the environment at the very top of the script, as above: polars reads
 its variable only when it is first imported, and MDAPY reads its own at import.
 
 Use one process for each logical CPU, as the script does, also where they share
-a core: on the i5, 200 relaxations ran 8 times faster in 10 processes than in
-one, and 10 times faster in 16. A process holds about 100 MB here.
+a core: on the i5, 200 relaxations ran 7.5 times faster in 10 processes than in
+one, and 8 times faster in 16. A process holds about 100 MB here.
 
 ## Start the processes with spawn
 
@@ -176,10 +183,10 @@ the model, stays at the top. See [Parallelism](../structures/parallelism.md#many
 ## When many processes pay
 
 Processes pay for small systems, because each job is too short for threads to
-share it well. For larger ones the difference goes away: 10 relaxations of 4000
-atoms took 16.0 s in ten processes and 16.1 s in one process with all its threads
-on the M5, and 21.4 s and 19.6 s on the i5. From some thousands of atoms on, one
-process using all its threads is as fast and much simpler.
+share it well. For larger ones the difference shrinks: 10 relaxations of 4000
+atoms took 37.3 s in ten processes and 40.7 s in one process with all its threads
+on the M5, and 42.1 s and 46.2 s on the i5. From some thousands of atoms on, one
+process using all its threads is nearly as fast and much simpler.
 
 ## Reading the results
 
@@ -217,11 +224,11 @@ shape: (5, 6)
 │ --- ┆ --- ┆ ---  ┆ ---    ┆ ---    ┆ ---     │
 │ str ┆ str ┆ f64  ┆ f64    ┆ f64    ┆ f64     │
 ╞═════╪═════╪══════╪════════╪════════╪═════════╡
-│ Pt  ┆ Al  ┆ 0.5  ┆ -736.5 ┆ 8.9    ┆ 3.941   │
-│ Pd  ┆ Al  ┆ 0.5  ┆ -653.1 ┆ 6.9    ┆ 3.925   │
-│ Pt  ┆ Al  ┆ 0.75 ┆ -544.6 ┆ 3.5    ┆ 3.941   │
-│ Pd  ┆ Al  ┆ 0.75 ┆ -530.2 ┆ 5.8    ┆ 3.921   │
-│ Pt  ┆ Al  ┆ 0.25 ┆ -470.0 ┆ 5.6    ┆ 3.987   │
+│ Pt  ┆ Al  ┆ 0.5  ┆ -748.8 ┆ 10.6   ┆ 3.946   │
+│ Pd  ┆ Al  ┆ 0.5  ┆ -655.9 ┆ 7.1    ┆ 3.927   │
+│ Pt  ┆ Al  ┆ 0.75 ┆ -561.1 ┆ 4.7    ┆ 3.941   │
+│ Pd  ┆ Al  ┆ 0.75 ┆ -533.1 ┆ 6.5    ┆ 3.921   │
+│ Pt  ┆ Al  ┆ 0.25 ┆ -473.6 ┆ 4.4    ┆ 3.962   │
 └─────┴─────┴──────┴────────┴────────┴─────────┘
 ```
 
@@ -260,11 +267,11 @@ this process, on all its threads:
 
 ```python
 from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import NEP
+from mdapy.calculators import MIRAP
 from mdapy.properties.elastic import elastic_constants
 from mdapy.simulation import minimize
 
-potential = NEP("nep.txt")
+potential = MIRAP("mirap-s-unep16.txt.xz")
 rows = []
 for a, b, x, lattice in alloys.head(5).select("a", "b", "x", "lattice").iter_rows():
     sites = build_crystal("fcc", lattice, repeat=(3, 3, 3))
@@ -290,11 +297,11 @@ shape: (5, 5)
 │ --- ┆ --- ┆ ---  ┆ ---   ┆ ---   │
 │ str ┆ str ┆ f64  ┆ f64   ┆ f64   │
 ╞═════╪═════╪══════╪═══════╪═══════╡
-│ Pt  ┆ Al  ┆ 0.5  ┆ 137.7 ┆ 37.1  │
-│ Pd  ┆ Al  ┆ 0.5  ┆ 123.6 ┆ 40.1  │
-│ Pt  ┆ Al  ┆ 0.75 ┆ 197.3 ┆ 54.3  │
-│ Pd  ┆ Al  ┆ 0.75 ┆ 146.9 ┆ 48.3  │
-│ Pt  ┆ Al  ┆ 0.25 ┆ 85.5  ┆ 20.6  │
+│ Pt  ┆ Al  ┆ 0.5  ┆ 127.1 ┆ 36.5  │
+│ Pd  ┆ Al  ┆ 0.5  ┆ 123.2 ┆ 40.5  │
+│ Pt  ┆ Al  ┆ 0.75 ┆ 206.1 ┆ 50.3  │
+│ Pd  ┆ Al  ┆ 0.75 ┆ 150.9 ┆ 47.4  │
+│ Pt  ┆ Al  ┆ 0.25 ┆ 105.3 ┆ 33.7  │
 └─────┴─────┴──────┴───────┴───────┘
 ```
 
@@ -353,6 +360,6 @@ run functions like `relax` as their jobs.
 - [Random alloys](../structures/build/alloys.md) and
   [Energy minimization](../simulation/minimize.md).
 - [Elastic constants](../properties/elastic-constants.md) and
-  [NEP](../simulation/potentials/nep.md).
+  [MIRAP](../simulation/potentials/mirap.md).
 
 Next: [Sharing neighbor lists](neighbor-lists.md).

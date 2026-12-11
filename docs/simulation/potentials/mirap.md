@@ -73,4 +73,4 @@ missing one, `FileNotFoundError`. On the GPU an [`Overlay`](overlay.md) does not
 MIRAP.
 
 !!! quote "Please cite"
-    MIRAP as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks, and the paper of the model.
+    [Wu et al. (2026)](../../reference/references.md#wu2026mirap), and the paper of the model.

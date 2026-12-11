@@ -1030,6 +1030,12 @@ CrCoNi medium-entropy alloys, *Commun. Mater.* **7**, 245 (2026).
 [doi:10.1038/s43246-026-01245-3](https://doi.org/10.1038/s43246-026-01245-3)
 { #wu2026 }
 
+**Wu et al. (2026), MIRAP.** Y.-C. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour,
+T. Ala-Nissila and M. Alava, Co-designing interatomic potentials with molecular
+dynamics shifts the accuracy–speed Pareto frontier (2026).
+[arXiv:2612.16718](https://arxiv.org/abs/2612.16718)
+{ #wu2026mirap }
+
 **Wu et al. (2026), TorchNEP.** Y.-C. Wu, X. Chang, T. Mäkinen, A.
 Esfandiarpour, J.-L. Shao, T. Ala-Nissila, Z. Fan and M. Alava, TorchNEP:
 ultra-efficient and accurate training of neuroevolution potentials (2026).

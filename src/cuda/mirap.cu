@@ -1333,10 +1333,11 @@ __device__ inline void team_stream(const int4* list, const Real* coef, const int
     if (r0 == r1) return;
     const int end = __ldg(runs + r1 - 1).y;
     int r = r0;
-    int2 run = __ldg(runs + r), after = run;
+    int2 run = __ldg(runs + r);
+    [[maybe_unused]] int2 after = run;
     if (Ahead && r + 1 < r1) after = __ldg(runs + r + 1);
     int4 e{};
-    Real c = 0;
+    [[maybe_unused]] Real c = 0;
     const auto fetch = [&](int at) {
         if (lane < B && at < end) {
             e = __ldg(list + at);
@@ -3446,9 +3447,20 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
         }
         placed.push_back({phase, slot_of[target], team_entry<Real>(row, o1, o2, c), c});
     }
-    std::stable_sort(placed.begin(), placed.end(), [](const Placed& a, const Placed& b) {
-        return a.phase != b.phase ? a.phase < b.phase : a.slot < b.slot;
+    // sorted through indices: a stable sort of the 16-byte aligned entries
+    // themselves does not compile with MSVC
+    std::vector<std::size_t> by(placed.size());
+    std::iota(by.begin(), by.end(), std::size_t{0});
+    std::stable_sort(by.begin(), by.end(), [&](std::size_t a, std::size_t b) {
+        const Placed &x = placed[a], &y = placed[b];
+        return x.phase != y.phase ? x.phase < y.phase : x.slot < y.slot;
     });
+    {
+        std::vector<Placed> sorted;
+        sorted.reserve(placed.size());
+        for (const std::size_t i : by) sorted.push_back(placed[i]);
+        placed.swap(sorted);
+    }
     // a run for each slot with entries in a phase
     std::vector<int> bwd_at(static_cast<std::size_t>(phases + 1) * W + 1);
     std::vector<int2> runs;

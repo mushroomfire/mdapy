@@ -142,6 +142,23 @@ def test_the_onecenter_data(tmp_path, core, gga):
         paw.onecenter(ultrasoft, gga)
 
 
+def test_the_onecenter_data_of_spin_orbit(tmp_path):
+    """Of a fully relativistic dataset the products of the small components
+    of the AE partial waves: apart, and in the AE charge too, as Quantum
+    ESPRESSO's PAW_init; the PS side as without them."""
+    path = upf_files.write(tmp_path / "X.upf", "PAW")
+    scalar = paw.onecenter(read_upf(path), False)
+    assert "small" not in scalar
+    path.write_text(upf_files.relativistic(path.read_text(encoding="utf-8")))
+    pp = read_upf(path)
+    data = paw.onecenter(pp, False)
+    s = pp.paw.ae_small_waves
+    for k, (p, q) in enumerate(paw.radial_pairs(pp)):
+        np.testing.assert_array_equal(data["small"][k], s[p] * s[q])
+    np.testing.assert_allclose(data["ae"], scalar["ae"] + data["small"], rtol=1e-15)
+    np.testing.assert_array_equal(data["ps"], scalar["ps"])
+
+
 def test_the_onecenter_data_of_pslibrary():
     """Fe: the compensation charges give the pseudo densities of each pair the
     multipoles of the all-electron ones, int r^L (n_AE - n_PS,L) dr = 0 to the

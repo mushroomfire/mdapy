@@ -208,6 +208,17 @@ energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
 [doi:10.1103/PhysRevB.41.11919](https://doi.org/10.1103/PhysRevB.41.11919)
 { #daalderop1990 }
 
+**Dal Corso and Mosca Conte (2005).** A. Dal Corso and A. Mosca Conte, Spin-orbit
+coupling with ultrasoft pseudopotentials: Application to Au and Pt, *Phys. Rev. B*
+**71**, 115106 (2005).
+[doi:10.1103/PhysRevB.71.115106](https://doi.org/10.1103/PhysRevB.71.115106)
+{ #dalcorso2005 }
+
+**Dal Corso (2010).** A. Dal Corso, Projector augmented-wave method: Application to
+relativistic spin-density functional theory, *Phys. Rev. B* **82**, 075116 (2010).
+[doi:10.1103/PhysRevB.82.075116](https://doi.org/10.1103/PhysRevB.82.075116)
+{ #dalcorso2010 }
+
 **Davidson (1975).** E. R. Davidson, The iterative calculation of a few of the
 lowest eigenvalues and corresponding eigenvectors of large real-symmetric
 matrices, *J. Comput. Phys.* **17**, 87 (1975).

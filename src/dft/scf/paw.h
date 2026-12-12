@@ -29,7 +29,9 @@
 // the gradient correction of GGA, as QE's PAW_gcxc_potential, of the up and
 // down densities (n +- s |m|) / 2 expanded again in the harmonics of the
 // density, s the sign of m along the axis (set_axis; 1 without), its
-// potentials of up and down taken to V and s (v_up - v_down) / 2 along m.
+// potentials of up and down taken to V and s (v_up - v_down) / 2 along m;
+// or, with spin-orbit coupling, of (n +- g) / 2, g = xc::smooth_signed_size,
+// the field (v_up - v_down) / 2 along dg/dm.
 
 #pragma once
 
@@ -59,6 +61,12 @@ struct SpeciesOneCenter {
     std::vector<double> coef;                     // (pairs, l2) G(LM, a, b)
     std::vector<int> pair;                        // (pairs) the radial pair of each
     std::vector<double> ae_core, ps_core;         // (mesh)
+    // of a fully relativistic dataset, (Q, mesh) the products of the small
+    // components of the AE partial waves, which ae holds too, and the angle
+    // phi (nx) of each direction: of noncollinear spins the magnetization of
+    // the small components m_s turns to m_s - 2 (m_s . r^) r^, as Quantum
+    // ESPRESSO's add_small_mag and compute_g (PRB 82, 075116); empty for none
+    std::vector<double> small, phi;
     int pairs() const { return functions * (functions + 1) / 2; }
 };
 
@@ -86,14 +94,18 @@ public:
                    OneCenterEnergies* parts = nullptr, int rank = 0, int ranks = 1);
     // of noncollinear spins, the axis of the sign of |m| in the gradient
     // correction (QE's ux of GGA, the first moment of the atoms, parallel to
-    // the others or not), null or zero for none
-    void set_axis(const double* axis);
+    // the others or not), null or zero for none; with terms >= 0 (spin-orbit
+    // coupling and moments that all start parallel) the gradient correction
+    // takes (n +- g) / 2 and its field along dg/dm instead, g the smooth
+    // signed size of xc::smooth_signed_size about the axis
+    void set_axis(const double* axis, int terms = -1);
 
 private:
     struct Device {
         DeviceArray<double> r, sqr, whole, inner, ww, sin_theta, ylm, wwylm, dylmt, dylmp, angular, ae, ps, coef;
         DeviceArray<int> pair, ell;
         DeviceArray<double> ae_core, ps_core;
+        DeviceArray<double> small, hat;  // of SpeciesOneCenter::small, and r^ (nx, 3)
     };
     void chunk(int species, const std::vector<int>& atoms, const std::vector<std::vector<double>>& becsum,
                std::vector<std::vector<double>>& d, OneCenterEnergies& energies);
@@ -108,6 +120,7 @@ private:
     std::vector<std::size_t> offsets_;  // where the pairs of each atom start
     int spins_;  // 1, 2 or 4 (noncollinear)
     double axis_[3] = {0.0, 0.0, 0.0};
+    int terms_ = -1;
     Functional functional_;
     double threshold_;
     bool gga_;
@@ -119,6 +132,9 @@ private:
     // of |m| of each point, up and down on the directions and in harmonics,
     // the LDA part of the gradient correction, the potentials of up and down
     DeviceArray<double> n4_, sign_, ud_, ud_lm_, f_lda_, v_lda_, vs_lda_, vout_lm_, vout_rad_, v4_rad_;
+    // of the small components: their densities in harmonics and on the
+    // directions, and G of their strengths on the directions and in harmonics
+    DeviceArray<double> small_lm_, small4_, g4_, g_lm_;
 };
 
 }  // namespace mdapy::dft

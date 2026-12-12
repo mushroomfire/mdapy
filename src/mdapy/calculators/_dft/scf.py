@@ -17,6 +17,7 @@ from . import constraint as constraints
 from . import dipole as dipoles
 from . import ewald as ewalds
 from . import symmetry as symmetries
+from .spin_orbit import spin_angles
 from .spin_orbit import strengths as spin_orbit_strengths
 
 _FUNCTIONALS = {
@@ -422,8 +423,8 @@ def run(
     bands of spinors, each of one electron (twice as many by default), the
     k-points without time reversal (with symmetry, spin-orbit coupling
     without magnetization keeps it), the symmetry that of the magnetic group,
-    norm-conserving, ultrasoft or PAW pseudopotentials (not ultrasoft or
-    PAW with spin-orbit, for now); the eigenvalues and
+    norm-conserving, ultrasoft or PAW pseudopotentials, also with
+    spin-orbit; the eigenvalues and
     occupations (K, bands), the density (4, n1, n2, n3), n then the
     magnetization mx, my, mz, and magnetization the vector of the cell; with
     symmetry, mesh holds the whole mesh (kpoints) and the index of the
@@ -660,8 +661,7 @@ def run(
             )
     if spins == 4:
         refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
-                   "gamma": bool(gamma),
-                   "ultrasoft or PAW pseudopotentials with spin_orbit": bool(spin_orbit) and any(pp.ultrasoft for pp in pseudos)}  # fmt: skip
+                   "gamma": bool(gamma)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "noncollinear spin takes none of "
@@ -981,7 +981,9 @@ def run(
         exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
-        spin_orbit=[spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
+        # D on spinors of each species, with F of a fully relativistic one
+        spin_orbit=[(spin_orbit_strengths(pp), spin_angles(pp)) if pp.spin_orbit
+                    else spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
         magnetization=magnetized,
         phonon=phonon_arguments,
         )  # fmt: skip

@@ -76,6 +76,10 @@ class Paw:
         (M,) float64 the all-electron local potential in hartree.
     core_energy : float64
         The energy of the frozen core in hartree.
+    ae_small_waves : numpy.ndarray or None
+        (P, M) float64 r times the small components of the all-electron
+        partial waves of a fully relativistic dataset, zero beyond the
+        augmentation points; None for a scalar-relativistic one.
     """
 
     lmax_rho: int
@@ -90,6 +94,7 @@ class Paw:
     ae_core: np.ndarray
     ae_local: np.ndarray
     core_energy: float
+    ae_small_waves: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -213,18 +218,18 @@ def _flag(value: str) -> bool:
 
 def read_upf(path: str | Path) -> Pseudopotential:
     """The norm-conserving, ultrasoft or PAW pseudopotential of a UPF file:
-    of version 2, its augmentation charges by angular momentum (q_with_l);
-    or a norm-conserving or ultrasoft one of version 1, such as those of
-    GBRV, its augmentation charges pseudized inside rinner as Quantum
-    ESPRESSO pseudizes them.
+    of version 2, its augmentation charges by angular momentum (q_with_l),
+    also fully relativistic (PP_SPIN_ORB, of PAW the small components of the
+    AE partial waves); or a norm-conserving or ultrasoft one of version 1,
+    such as those of GBRV, its augmentation charges pseudized inside rinner
+    as Quantum ESPRESSO pseudizes them.
 
     Raises
     ------
     InvalidParameter
-        For a file of another kind (spin-orbit and ultrasoft or PAW),
-        augmentation charges of version 2 without their angular momenta or
-        pseudized inside rinner, or one that misses a part the
-        pseudopotential needs.
+        For a file of another kind, augmentation charges of version 2
+        without their angular momenta or pseudized inside rinner, or one that
+        misses a part the pseudopotential needs.
     """
     path = Path(path)
     raw = path.read_bytes()
@@ -246,11 +251,6 @@ def read_upf(path: str | Path) -> Pseudopotential:
             f"are supported, not {kind or 'this kind'}"
         )
     relativistic = _flag(head.get("has_so", "F"))
-    if relativistic and ultrasoft:
-        raise InvalidParameter(
-            f"{path.name}: spin-orbit ultrasoft and PAW pseudopotentials are not "
-            "supported"
-        )
     mesh = int(head["mesh_size"])
 
     def radial(tag: str) -> np.ndarray:
@@ -361,7 +361,8 @@ def read_upf(path: str | Path) -> Pseudopotential:
             raise InvalidParameter(f"{path.name}: no PP_QIJL")
     paw = None
     if is_paw:
-        paw = _read_paw(path.name, text, head, mesh, count, multipoles, points, radial)
+        paw = _read_paw(path.name, text, head, mesh, count, multipoles, points, radial,
+                        relativistic)  # fmt: skip
     return Pseudopotential(
         element=head["element"].strip(),
         valence=_float(head["z_valence"]),
@@ -429,13 +430,19 @@ def scalar_relativistic(pseudo: Pseudopotential) -> Pseudopotential:
     Raises
     ------
     InvalidParameter
-        If the projectors or orbitals of l > 0 are not in pairs of j one after
-        the other, the strengths are not diagonal, or those of a pair differ
-        in sign.
+        For a fully relativistic ultrasoft or PAW one, which Quantum
+        ESPRESSO's average_pp refuses too; if the projectors or orbitals of l
+        > 0 are not in pairs of j one after the other, the strengths are not
+        diagonal, or those of a pair differ in sign.
     """
     if not pseudo.spin_orbit:
         return pseudo
     name = pseudo.element
+    if pseudo.ultrasoft:
+        raise InvalidParameter(
+            f"{name}: a fully relativistic ultrasoft or PAW pseudopotential takes "
+            "spin_orbit=True; without spin-orbit coupling take its scalar-relativistic file"
+        )
     dij = np.asarray(pseudo.dij, dtype=float)
     if np.abs(dij - np.diag(np.diag(dij))).max() > 0.0:
         raise InvalidParameter(
@@ -478,8 +485,11 @@ def scalar_relativistic(pseudo: Pseudopotential) -> Pseudopotential:
     )
 
 
-def _read_paw(name, text, head, mesh, count, multipoles, points, radial) -> Paw:
-    """The one-center parts of a PAW file."""
+def _read_paw(
+    name, text, head, mesh, count, multipoles, points, radial, relativistic=False
+) -> Paw:
+    """The one-center parts of a PAW file; of a fully relativistic one the
+    small components too (PP_AEWFC_REL)."""
     found = re.search(r"<PP_MESH\b([^>]*)>", text)
     grid = dict(_ATTRIBUTE.findall(found.group(1))) if found else {}
     if not {"dx", "xmin", "zmesh"} <= grid.keys():
@@ -508,6 +518,10 @@ def _read_paw(name, text, head, mesh, count, multipoles, points, radial) -> Paw:
     # the partial waves of the one-center densities reach the augmentation points
     ae[:, points:] = 0.0
     ps[:, points:] = 0.0
+    small = None
+    if relativistic:
+        small = waves("PP_AEWFC_REL")
+        small[:, points:] = 0.0
     return Paw(
         lmax_rho=int(head["l_max_rho"]),
         dx=_float(grid["dx"]),
@@ -521,6 +535,7 @@ def _read_paw(name, text, head, mesh, count, multipoles, points, radial) -> Paw:
         ae_core=inner("PP_AE_NLCC", mesh),
         ae_local=0.5 * inner("PP_AE_VLOC", mesh),
         core_energy=0.5 * _float(paw[0].get("core_energy", "0")),
+        ae_small_waves=small,
     )
 
 

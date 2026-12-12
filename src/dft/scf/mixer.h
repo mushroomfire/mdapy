@@ -20,7 +20,8 @@
 // is; that of the magnetization, the total moment, is mixed.
 // Real components outside the metric can come along, as Quantum ESPRESSO
 // mixes the occupations of the projectors of PAW: the same g_i, and the share
-// beta of their residual, magnetic_beta in the second of two channels.
+// beta of their residual, magnetic_beta in the second of two channels; with
+// along_weight their residuals join the least squares of the g_i.
 //
 // The densities, the differences of the steps kept and the work stay on the
 // GPU; only the small least-squares problem of the g_i and the components that
@@ -55,6 +56,10 @@ struct MixingOptions {
     // density of states at the Fermi level (Herbst and Levitt, J. Phys.:
     // Condens. Matter 33, 085503 (2021)) that the SCF sets each step
     bool ldos = false;
+    // the weight of the residuals of the components that come along in the
+    // least squares, w sum_j r_j^2 beside the metric of the density; 0 leaves
+    // them out of it
+    double along_weight = 0.0;
 };
 
 class Mixer {

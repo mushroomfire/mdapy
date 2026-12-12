@@ -7,9 +7,11 @@
 ultrasoft or PAW pseudopotential of version 2, or a norm-conserving or
 ultrasoft one of version 1, on a logarithmic mesh, with Gaussians for its
 radial functions. Content gives the values in rydberg, as the files hold
-them; the tests take them back from read_upf in hartree."""
+them; the tests take them back from read_upf in hartree. Relativistic makes
+a file of version 2 fully relativistic."""
 
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -93,7 +95,35 @@ def content(kind: str = "NC", core: bool = True) -> dict:
         data["ae_core"] = 10.0 * np.exp(-4 * r * r)
         data["ae_local"] = -2 * 26.0 * erf(r) / r
         data["core_energy"] = -200.0
+        # r times the small components of a fully relativistic dataset
+        data["small_waves"] = [0.02 * r ** (ell + 2) * np.exp(-r * r / 2) * (1 + 0.1 * i)
+                               for i, ell in enumerate(ANGULAR)]  # fmt: skip
     return data
+
+
+def relativistic(text: str, betas: int | None = None) -> str:
+    """The file made fully relativistic: has_so and a PP_SPIN_ORB with the j
+    of each projector (l + 1/2, and l - 1/2 for the second of an l) and of
+    each orbital (l + 1/2), the first betas of them; of PAW the small
+    components of content's small_waves (PP_AEWFC_REL)."""
+    text = text.replace('has_so="F"', 'has_so="T"', 1)
+    seen, lines = set(), []
+    for i, ell in enumerate(ANGULAR[:betas]):
+        j = ell - 0.5 if ell in seen and ell > 0 else ell + 0.5
+        seen.add(ell)
+        lines.append(f'<PP_RELBETA.{i + 1} index="{i + 1}" lll="{ell}" jjj="{j}"/>')
+    for k, ell in enumerate(re.findall(r'<PP_CHI\.\d+[^>]*\bl="(\d+)"', text)):
+        lines.append(
+            f'<PP_RELWFC.{k + 1} index="{k + 1}" lchi="{ell}" jchi="{int(ell) + 0.5}" nn="1"/>'
+        )
+    block = "<PP_SPIN_ORB>\n" + "\n".join(lines) + "\n</PP_SPIN_ORB>\n"
+    if "</PP_FULL_WFC>" in text:
+        small = content("PAW")["small_waves"]
+        waves = [
+            _block(f"PP_AEWFC_REL.{i + 1}", s, index=i + 1) for i, s in enumerate(small)
+        ]
+        text = text.replace("</PP_FULL_WFC>", "\n".join(waves) + "\n</PP_FULL_WFC>", 1)
+    return text.replace("</PP_PSWFC>", "</PP_PSWFC>\n" + block, 1)
 
 
 def _rows(values) -> str:

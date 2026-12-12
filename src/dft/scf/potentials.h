@@ -126,8 +126,13 @@ public:
     // the sign that of m . axis with an axis (3 values on the host; the
     // direction of moments that all start parallel) and 1 without, through
     // compute; then V = (h_up + h_dn) / 2 and B = sign (h_up - h_dn) / 2 m /
-    // |m|, 0 where |m| < 1e-20. The potentials of two spins only.
-    PotentialEnergies compute_noncollinear(const double* rho, double* hxc, const double* axis);
+    // |m|, 0 where |m| < 1e-20. The potentials of two spins only. With terms
+    // >= 0, an axis u and GGA (spin-orbit coupling, which turns m off u, so
+    // that sign |m| would jump where m . u changes sign): compute on (n +- g)
+    // / 2 with g the smooth signed size of xc::smooth_signed_size, B = (h_up
+    // - h_dn) / 2 dg/dm, and the LDA part of the functional moved from |g| to
+    // |m| point by point, its field along m.
+    PotentialEnergies compute_noncollinear(const double* rho, double* hxc, const double* axis, int terms = -1);
 
     // sum over count functions of int a b (of a when b is null), on the device,
     // count x points each
@@ -170,6 +175,7 @@ private:
     DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> along_, along_hxc_, signs_;  // noncollinear: up and down along m, their potentials, the signs
+    DeviceArray<double> local_;  // noncollinear with terms: the LDA part at |m| and at |g|
     DeviceArray<double> sum_, flux_;
     DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
         drho_;  // of respond

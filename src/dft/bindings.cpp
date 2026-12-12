@@ -126,20 +126,32 @@ std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list 
             sp.orbital_tables.assign(ot.data(), ot.data() + ot.size());
             sp.orbital_angular = nb::cast<std::vector<int>>(o[1]);
         }
-        if (!spin_orbit.is_none()) {  // of each species None or D on spinors, (2 w, 2 w) complex
+        if (!spin_orbit.is_none()) {
+            // of each species None, D on spinors (2 w, 2 w) complex, or the
+            // pair (D, F) of a fully relativistic one, F as
+            // SpeciesProjectors::spin_angle
             nb::list so = nb::cast<nb::list>(spin_orbit);
             if (nb::len(so) != nb::len(tables)) throw std::invalid_argument("spin_orbit of every species");
-            if (!so[s].is_none()) {
-                auto m = nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(
-                    so[s]);
+            auto by_columns = [](nb::handle h, std::vector<double>& out) {
+                auto m = nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(h);
                 const std::size_t w2 = m.shape(0);
-                if (m.shape(1) != w2) throw std::invalid_argument("D on spinors is square");
-                sp.spin_orbit.resize(2 * w2 * w2);
+                if (m.shape(1) != w2) throw std::invalid_argument("D and F on spinors are square");
+                out.resize(2 * w2 * w2);
                 for (std::size_t r = 0; r < w2; ++r)
-                    for (std::size_t c = 0; c < w2; ++c) {  // by columns
-                        sp.spin_orbit[2 * (c * w2 + r)] = m(r, c).real();
-                        sp.spin_orbit[2 * (c * w2 + r) + 1] = m(r, c).imag();
+                    for (std::size_t c = 0; c < w2; ++c) {
+                        out[2 * (c * w2 + r)] = m(r, c).real();
+                        out[2 * (c * w2 + r) + 1] = m(r, c).imag();
                     }
+            };
+            if (nb::isinstance<nb::tuple>(so[s])) {
+                nb::tuple pair = nb::cast<nb::tuple>(so[s]);
+                if (nb::len(pair) != 2) throw std::invalid_argument("spin_orbit of a species is D or (D, F)");
+                by_columns(pair[0], sp.spin_orbit);
+                by_columns(pair[1], sp.spin_angle);
+                if (sp.spin_angle.size() != sp.spin_orbit.size())
+                    throw std::invalid_argument("F takes the shape of D on spinors");
+            } else if (!so[s].is_none()) {
+                by_columns(so[s], sp.spin_orbit);
             }
         }
         kinds.push_back(std::move(sp));
@@ -198,6 +210,10 @@ mdapy::dft::SpeciesOneCenter paw_of(nb::handle item) {
     sp.pair = nb::cast<std::vector<int>>(d["pair"]);
     sp.ae_core = doubles_of(d["ae_core"]);
     sp.ps_core = doubles_of(d["ps_core"]);
+    if (d.contains("small")) {  // of a fully relativistic dataset
+        sp.small = doubles_of(d["small"]);
+        sp.phi = doubles_of(d["phi"]);
+    }
     sp.nx = static_cast<int>(sp.ww.size());
     sp.radial = sp.mesh > 0 ? static_cast<int>(sp.ae.size() / static_cast<std::size_t>(sp.mesh)) : 0;
     return sp;

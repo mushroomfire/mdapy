@@ -192,11 +192,14 @@ class DFT(Calculator):
         angular momentum j = l +- 1/2. Without magmoms the magnetization is
         held at zero (a nonmagnetic crystal, its bands in Kramers pairs);
         with them, numbers along z or vectors, it follows the moments, whose
-        direction then matters. Norm-conserving pseudopotentials, fully
-        relativistic for the heavy elements (scalar-relativistic ones act
-        alike on both spins). Without it fully relativistic ones act through
-        their scalar-relativistic average, as Quantum ESPRESSO's average_pp
-        takes them. Not with DFT+U. Default False.
+        direction then matters. Norm-conserving, ultrasoft or PAW
+        pseudopotentials, fully relativistic for the heavy elements
+        (scalar-relativistic ones act alike on both spins); of ultrasoft and
+        PAW ones the augmentation acts through the states of j too, as
+        Quantum ESPRESSO's. Without it fully relativistic norm-conserving ones
+        act through their scalar-relativistic average, as Quantum ESPRESSO's
+        average_pp takes them; ultrasoft and PAW ones then take their
+        scalar-relativistic files. Not with DFT+U. Default False.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -2074,8 +2077,11 @@ class DFT(Calculator):
                 "pseudopotentials"
             )
         if any(pp.ultrasoft for pp in files):
+            # the collinear field would need their scalar-relativistic
+            # average, which Quantum ESPRESSO's average_pp refuses too
             raise InvalidParameter(
-                "spin-orbit coupling takes norm-conserving pseudopotentials only, for now"
+                "the force theorem takes norm-conserving pseudopotentials; with ultrasoft or "
+                "PAW ones compare self-consistent runs with spin_orbit along each direction"
             )
         if ground.get("hubbard"):
             raise InvalidParameter("spin-orbit coupling takes no DFT+U yet")

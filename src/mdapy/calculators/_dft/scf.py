@@ -1093,7 +1093,7 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     (K, 3)), and owner_index, the index in full of the first of its star;
     None without symmetry."""
     if arguments["basis_cell"] is not None or not symmetries.wanted(
-        arguments["symmetry"], math.prod(arguments["kgrid"])
+        arguments["symmetry"], len(full)
     ):
         return None
     magmoms = arguments["magmoms"]

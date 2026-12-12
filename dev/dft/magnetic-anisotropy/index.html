@@ -12722,9 +12722,11 @@ tetragonal crystal.</p>
 <p><code>magnetic_anisotropy</code> raises <code>InvalidParameter</code> for directions that are not (D, 3) or
 (3,), not finite or of zero length, and a mesh that is not one or three positive
 integers; for a field without collinear spins (without spin, with noncollinear spins or
-spin-orbit coupling), without fully relativistic pseudopotentials, and for what
-spin-orbit coupling does not take yet: ultrasoft and PAW pseudopotentials, DFT+U,
-HSE06, r2SCAN. It raises <code>CalculationFailed</code> when a band does not converge.</p>
+spin-orbit coupling), without fully relativistic pseudopotentials, and for ultrasoft
+and PAW pseudopotentials, which Quantum ESPRESSO's force theorem does not take either
+(compare self-consistent fields with <code>spin_orbit=True</code> and the magnetization along each
+direction instead), DFT+U, HSE06 and r2SCAN. It raises <code>CalculationFailed</code> when a band
+does not converge.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The force theorem (<a href="../../reference/references/#weinert1985">Weinert et al. (1985)</a>,
 <a href="../../reference/references/#daalderop1990">Daalderop et al. (1990)</a>) takes the

@@ -13258,6 +13258,14 @@ the top of the page finds any name.</p>
 <td>of a fully relativistic pseudopotential, the projectors of j = l + 1/2 and l − 1/2 of each l made one, weighted by 2j + 1, as Quantum ESPRESSO's <code>average_pp</code>: what <code>DFT</code> takes of such files without <code>spin_orbit</code></td>
 </tr>
 <tr>
+<td>small components</td>
+<td>of a fully relativistic PAW dataset, the small components of its all-electron partial waves (<code>PP_AEWFC_REL</code>): with <code>spin_orbit</code>, their density adds to the one-center charge and turns its magnetization, as in Quantum ESPRESSO. See <a href="../../dft/noncollinear/#spin-orbit-coupling">Noncollinear magnetism</a></td>
+</tr>
+<tr>
+<td>smooth sign</td>
+<td>of DFT with spin-orbit coupling, PBE and moments that start parallel: the magnetization along their direction that the gradient correction takes, |<strong>m</strong>| c (1 + s²/2 + 3s⁴/8 + 5s⁶/16) with c and s the cosine and sine of the angle between them, in place of Quantum ESPRESSO's sign of <strong>m</strong> along it (<code>lsign</code>), which jumps where <strong>m</strong> crosses it. See <a href="../../dft/noncollinear/#spin-orbit-coupling">Noncollinear magnetism</a></td>
+</tr>
+<tr>
 <td>absolute magnetization</td>
 <td>of the DFT with spin: the integral of the absolute value of the magnetization density over the cell, in Bohr magnetons, which also counts moments that cancel in <code>magnetization</code>; <code>DFT.last["absolute_magnetization"]</code>, the column <code>absolute</code> of the log. Below 0.05 for each atom started with a moment, the moments are lost: <code>DFT.last["moments_lost"]</code></td>
 </tr>

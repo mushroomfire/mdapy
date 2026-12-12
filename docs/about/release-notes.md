@@ -1,6 +1,10 @@
 # Release notes
 
-## Unreleased
+## 2.3.0rc2
+
+The second release candidate of MDAPY 2.3: spin-orbit coupling of the DFT with ultrasoft and
+PAW pseudopotentials, checked against Quantum ESPRESSO, and a fix of molecular dynamics
+started from many threads at once.
 
 - `DFT(spin_orbit=True)` takes fully relativistic ultrasoft and PAW pseudopotentials, such
   as pslibrary's `rel-pbe` datasets, beside norm-conserving ones: their augmentation acts

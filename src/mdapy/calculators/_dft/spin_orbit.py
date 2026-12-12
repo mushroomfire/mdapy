@@ -13,7 +13,10 @@ Y_{l j m_j} = sum_s c_s(l, j, m_j) Y_{l, m_j - s} chi_s the coupling of l and
 spin 1/2. On the real spherical harmonics of the projector columns (m from
 -l to l) and the two spins, this is D_{n n'} F^{l j}, F^{l j} the projector
 on the states of total angular momentum j: (l + 1 + 2 L.S) / (2l + 1) for
-j = l + 1/2 and (l - 2 L.S) / (2l + 1) for j = l - 1/2."""
+j = l + 1/2 and (l - 2 L.S) / (2l + 1) for j = l - 1/2. Of an ultrasoft or
+PAW one the augmentation acts through the same F of each projector alone
+(spin_angles), as Quantum ESPRESSO's qq_so, newd_so and add_becsum_so
+(Dal Corso and Mosca Conte, PRB 71, 115106; Dal Corso, PRB 82, 075116)."""
 
 import math
 
@@ -101,4 +104,33 @@ def strengths(pseudo) -> np.ndarray:
                     columns = slice(t * width + first[b], t * width + first[b] + size)
                     out[rows, columns] += pseudo.dij[a, b] * block[s * size : (s + 1) * size,
                                                                    t * size : (t + 1) * size]  # fmt: skip
+    return out
+
+
+def spin_angles(pseudo) -> np.ndarray:
+    """F (2 w, 2 w) complex of a fully relativistic species, rows and columns
+    as those of strengths: on the columns of each projector of l and j the
+    projector F^{l j}, zero between projectors, as Quantum ESPRESSO's fcoef
+    after init_us_1 (same beta alone). The augmentation acts through it:
+    the overlaps on spinors are F (q x 1) F (qq_so), the strengths F M F of
+    those of the four functions n, x, y, z (newd_so), and the occupations
+    those of F P (add_becsum_so)."""
+    angular = [p.angular for p in pseudo.projectors]
+    first = np.cumsum([0] + [2 * ell + 1 for ell in angular])
+    width = int(first[-1])
+    out = np.zeros((2 * width, 2 * width), dtype=complex)
+    for a, p in enumerate(pseudo.projectors):
+        ell, size = p.angular, 2 * p.angular + 1
+        block = (
+            np.eye(2 * size)
+            if p.total_angular is None
+            else spin_angle(ell, p.total_angular)
+        )
+        for s in range(2):
+            for t in range(2):
+                rows = slice(s * width + first[a], s * width + first[a] + size)
+                columns = slice(t * width + first[a], t * width + first[a] + size)
+                out[rows, columns] = block[
+                    s * size : (s + 1) * size, t * size : (t + 1) * size
+                ]
     return out

@@ -95,7 +95,10 @@ def onecenter(pp, gga: bool) -> dict:
       Simpson's rule over the mesh (whole) and up to kkbeta (inner);
     - the quadrature of quadrature();
     - ae (Q, M) the products of AE partial waves of the radial pairs, ps (Q,
-      lmax_rho + 1, M) those of the PS ones plus r^2 Q^L of each L;
+      lmax_rho + 1, M) those of the PS ones plus r^2 Q^L of each L; of a
+      fully relativistic dataset ae with the products of the small
+      components, which small (Q, M) holds apart, and phi the angle of each
+      direction;
     - coef (P, l2) the Gaunt coefficients G(LM, a, b) of the pairs a <= b of
       projector functions, pair (P,) their radial pair;
     - the AE and PS core charges."""
@@ -107,6 +110,11 @@ def onecenter(pp, gga: bool) -> dict:
     radial_ = radial_pairs(pp)
     where = {pair: i for i, pair in enumerate(radial_)}
     ae = np.array([data.ae_waves[p] * data.ae_waves[q] for p, q in radial_])
+    small = None
+    if data.ae_small_waves is not None:  # as QE: in the charge, and apart
+        s = data.ae_small_waves
+        small = np.array([s[p] * s[q] for p, q in radial_])
+        ae = ae + small
     ps = np.zeros((len(radial_), lmax_rho + 1, m))
     for i, (p, q) in enumerate(radial_):
         ps[i] = data.ps_waves[p] * data.ps_waves[q]
@@ -133,6 +141,8 @@ def onecenter(pp, gga: bool) -> dict:
         ae_core=data.ae_core, ps_core=np.zeros(m) if pp.core is None else pp.core,
         lmax_rho=lmax_rho, functions=len(functions),
     )  # fmt: skip
+    if small is not None:
+        out["small"] = np.ascontiguousarray(small)
     return out
 
 

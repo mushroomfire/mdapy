@@ -94,9 +94,11 @@ tetragonal crystal.
 `magnetic_anisotropy` raises `InvalidParameter` for directions that are not (D, 3) or
 (3,), not finite or of zero length, and a mesh that is not one or three positive
 integers; for a field without collinear spins (without spin, with noncollinear spins or
-spin-orbit coupling), without fully relativistic pseudopotentials, and for what
-spin-orbit coupling does not take yet: ultrasoft and PAW pseudopotentials, DFT+U,
-HSE06, r2SCAN. It raises `CalculationFailed` when a band does not converge.
+spin-orbit coupling), without fully relativistic pseudopotentials, and for ultrasoft
+and PAW pseudopotentials, which Quantum ESPRESSO's force theorem does not take either
+(compare self-consistent fields with `spin_orbit=True` and the magnetization along each
+direction instead), DFT+U, HSE06 and r2SCAN. It raises `CalculationFailed` when a band
+does not converge.
 
 ## Definition
 

@@ -86,6 +86,52 @@ def test_what_j_is_refused():
         spin_orbit.spin_angle(1, 2.5)
 
 
+def test_the_spin_angles_of_a_species(tmp_path):
+    """F of a fully relativistic ultrasoft species: on each projector's own
+    columns its F^{l j}, Hermitian and idempotent with trace 2j + 1, nothing
+    between projectors; the overlaps on spinors F (q x 1) F are q_ab F^{l j}
+    between projectors of one l and j and zero between those of different j
+    (Quantum ESPRESSO's qq_so); of a scalar-relativistic one F the identity."""
+    path = upf_files.write(tmp_path / "X.upf", "US")
+    scalar = read_upf(path)
+    path.write_text(upf_files.relativistic(path.read_text(encoding="utf-8")))
+    pp = read_upf(path)
+    angular = [p.angular for p in pp.projectors]
+    js = [p.total_angular for p in pp.projectors]
+    first = np.cumsum([0] + [2 * ell + 1 for ell in angular])
+    width = int(first[-1])
+    f = spin_orbit.spin_angles(pp)
+    assert f.shape == (2 * width, 2 * width)
+    np.testing.assert_allclose(f, f.conj().T, atol=1e-15)
+    np.testing.assert_allclose(f @ f, f, atol=1e-14)
+    assert np.trace(f).real == pytest.approx(sum(2 * j + 1 for j in js), abs=1e-13)
+
+    def rows(a):  # a projector's rows, up and down
+        size = 2 * angular[a] + 1
+        return np.r_[
+            first[a] : first[a] + size, width + first[a] : width + first[a] + size
+        ]
+
+    q = np.zeros((width, width))
+    for a in range(len(angular)):
+        for b in range(len(angular)):
+            if angular[a] == angular[b]:
+                q[first[a] : first[a + 1], first[b] : first[b + 1]] = pp.q[a, b] * np.eye(2 * angular[a] + 1)  # fmt: skip
+    overlaps = f @ np.kron(np.eye(2), q) @ f
+    np.testing.assert_allclose(overlaps, overlaps.conj().T, atol=1e-15)
+    for a in range(len(angular)):
+        np.testing.assert_allclose(f[np.ix_(rows(a), rows(a))], spin_orbit.spin_angle(angular[a], js[a]), atol=1e-15)  # fmt: skip
+        for b in range(len(angular)):
+            if b != a:
+                assert not f[np.ix_(rows(a), rows(b))].any()
+            block = overlaps[np.ix_(rows(a), rows(b))]
+            if angular[a] == angular[b] and js[a] == js[b]:
+                np.testing.assert_allclose(block, pp.q[a, b] * spin_orbit.spin_angle(angular[a], js[a]), atol=1e-15)  # fmt: skip
+            else:
+                np.testing.assert_allclose(block, 0.0, atol=1e-15)
+    np.testing.assert_array_equal(spin_orbit.spin_angles(scalar), np.eye(2 * width))
+
+
 def test_strengths_of_a_species(tmp_path):
     """D on spinors: of a scalar-relativistic species D alike on both spins;
     of a fully relativistic one D F^{l j} between the projectors of one l and

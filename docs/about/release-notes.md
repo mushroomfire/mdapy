@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- `DFT(spin_orbit=True)` takes fully relativistic ultrasoft and PAW pseudopotentials, such
+  as pslibrary's `rel-pbe` datasets, beside norm-conserving ones: their augmentation acts
+  through the states of j, and the small components of PAW's all-electron partial waves
+  add to its one-center charge and turn its magnetization, as in Quantum ESPRESSO. Against
+  `pw.x` 7.6 with `lspinorb`, pslibrary's datasets made by its `ld1.x`: platinum off its
+  sites in a sheared cell, ultrasoft and PAW, the energy to 2e-8 hartree, the forces to
+  5e-8 hartree/bohr, the levels to 2e-7 and the stress to 3e-9 on the diagonal (pw.x's
+  shear stress there departs from the slope of its own energy by 3e-7 hartree/bohr³, with
+  or without spin-orbit coupling); tetragonal iron magnetized along z and along x with
+  LDA, the energy to 4e-9 hartree, the size of the magnetization to 2e-6 and the energy of
+  magnetic anisotropy to 5e-9 hartree; the forces and the stress against differences of
+  the energy. With PAW the occupations of the projectors join the least squares of the
+  mixing, as those of j = l ± 1/2 hardly differ in the density. With PBE, spin-orbit
+  coupling and moments that start parallel, the gradient correction takes a smooth sign of
+  the magnetization along their direction in place of Quantum ESPRESSO's, which jumps
+  where spin-orbit coupling turns the magnetization across it: with that sign the field
+  never settles, in `pw.x` too, and the moment changes with the grid (by 0.02 μB for PAW
+  iron from 12 to 16 times the cutoff of the bands; by 1e-4 μB with the smooth sign). Iron
+  with ultrasoft and PAW pseudopotentials now converges in about 20 steps; against `pw.x`
+  the energy is within 5e-6 hartree, the energy of magnetic anisotropy within 3e-7 hartree
+  (1 %) and the moment 0.01 to 0.04 μB smaller. Norm-conserving iron changes by 2e-5 μB,
+  and nothing changes without spin-orbit coupling. The force theorem takes norm-conserving
+  pseudopotentials still, as Quantum ESPRESSO's; with ultrasoft or PAW ones the energy of
+  magnetic anisotropy comes from self-consistent fields along each direction. See
+  [Noncollinear magnetism](../dft/noncollinear.md).
 - Molecular dynamics finds the handedness of the box by the triple product, as `Box` does,
   so that runs started from many threads at once no longer meet a spurious floating-point
   warning of LAPACK's determinant on some machines.

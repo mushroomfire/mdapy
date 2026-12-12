@@ -511,6 +511,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     const double* axis = input.spin_axis[0] != 0.0 || input.spin_axis[1] != 0.0 || input.spin_axis[2] != 0.0
                              ? input.spin_axis.data()
                              : nullptr;
+    // with spin-orbit coupling m turns off the axis, and sign |m| of the
+    // gradient correction jumps by 2 |m_perp| where m . axis changes sign:
+    // no fixed point, the energy hops between levels as points flip (as
+    // pw.x's does), and the moment changes with the grid. The gradient
+    // correction then takes a smooth signed size of m (xc::smooth_signed_size,
+    // Potentials::compute_noncollinear, OneCenter::set_axis)
+    const int terms = nc && axis != nullptr && h.spin_orbit() ? xc::kSmoothTerms : -1;
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
                    options.xc_threshold, basis, input.kernels);
     if (input.dipole_axis >= 0)
@@ -709,7 +716,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 potential_of(s, v);
             auto packed = aug.strengths(veff_g.data(), share_rank, share_ranks);  // a part of G each
             share_sum(packed.data(), packed.size());
-            strengths[s] = nc && s > 0 ? std::vector<double>(bare.size(), 0.0) : bare;
+            // with spin-orbit the Hamiltonian adds D0 on spinors itself
+            strengths[s] = nc && (s > 0 || h.spin_orbit()) ? std::vector<double>(bare.size(), 0.0) : bare;
             std::size_t at = 0;
             for (std::size_t i = 0; i < input.atoms.size(); ++i) {
                 const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[i].species)]);
@@ -818,10 +826,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                               options.xc_threshold, input.kernels);
         if (nc && xc::gradient(options.functional)) {
             // QE's ux of PAW (compute_ux): the first moment of the atoms,
-            // whether the others are parallel to it or not
+            // whether the others are parallel to it or not; projected on the
+            // axis of the grid as it
             for (const auto& m : input.atom_axes)
                 if (m[0] * m[0] + m[1] * m[1] + m[2] * m[2] > 1e-12) {
-                    centers->set_axis(m.data());
+                    centers->set_axis(terms >= 0 ? axis : m.data(), terms);
                     break;
                 }
         }
@@ -1123,7 +1132,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the mixer of (total, magnetization) on the sphere of the density
     std::vector<double> g2(ng);
     for (std::size_t g = 0; g < ng; ++g) g2[g] = 2.0 * pot.sphere().kinetic[g];
-    Mixer mixer(g2, input.lattice.volume, ns, options.mixing);
+    MixingOptions mixing = options.mixing;
+    // PAW with spin-orbit: the occupations of the projectors of j = l - 1/2
+    // and l + 1/2 of an l hardly differ in the density, whose augmentation
+    // charges are nearly alike, but do in the energy of the spheres. Their
+    // residuals join the least squares of the mixing, an occupation as the
+    // charge of an electron spread over a bohr in the density's metric,
+    // 1 / ((2 pi)^(3/2) Omega); left out, the mixing stalls, or runs away
+    // after the density has converged (platinum, beta 0.7, 0.1 eV of smearing)
+    if (paw && h.spin_orbit()) mixing.along_weight = 1.0 / (std::pow(2.0 * 3.14159265358979323846, 1.5) * input.lattice.volume);
+    Mixer mixer(g2, input.lattice.volume, ns, mixing);
     DeviceArray<double> rho_in, rho_out, hxc(parts * points), veff(vparts * points), hxc_output;
     // adaptive damping: the step taken last (its input on the sphere, output,
     // potentials of both, output energy and residual), the step of the mixing
@@ -1465,7 +1483,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         // the potential of rho_in
         if (iteration == 1) result.times.setup += clock.lap();
-        const PotentialEnergies e = nc ? pot.compute_noncollinear(rho_in.data(), hxc.data(), axis)
+        const PotentialEnergies e = nc ? pot.compute_noncollinear(rho_in.data(), hxc.data(), axis, terms)
                                        : pot.compute(rho_in.data(), hxc.data(), meta ? tau_in.data() : nullptr,
                                                      meta ? vtau.data() : nullptr);
         last_field = e.field;
@@ -1860,7 +1878,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 hxc_output.resize(parts * points);
                 DeviceArray<double> vtau_output(meta ? spins * points : 0);
                 const PotentialEnergies e_o =
-                    nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis)
+                    nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis, terms)
                        : pot.compute(rho_out.data(), hxc_output.data(), meta ? tau_out.data() : nullptr,
                                      meta ? vtau_output.data() : nullptr);
                 double paw_o = 0.0;
@@ -2336,7 +2354,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // V_Hxc of rho_out, for the correction of the forces and the stress (the
     // last potentials computed, whose gradients the stress of GGA takes)
     DeviceArray<double> hxc_out(parts * points), vtau_out(meta ? spins * points : 0);
-    const PotentialEnergies e_out = nc ? pot.compute_noncollinear(rho_out.data(), hxc_out.data(), axis)
+    const PotentialEnergies e_out = nc ? pot.compute_noncollinear(rho_out.data(), hxc_out.data(), axis, terms)
                                        : pot.compute(rho_out.data(), hxc_out.data(), meta ? tau_out.data() : nullptr,
                                                      meta ? vtau_out.data() : nullptr);
     result.dipole = e_out.dipole;

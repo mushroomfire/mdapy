@@ -590,48 +590,138 @@ void Potentials::restrict(double* values, int count) {
 namespace {
 
 // (n, mx, my, mz) to the densities of spin up and down along m, (n +- s) / 2
-// with s = sign |m|, sign that of m . (ux, uy, uz) with lsign, else 1
-__global__ void along_kernel(std::size_t points, const double* rho, bool lsign, double ux, double uy, double uz,
-                             double* along, double* signs) {
+// with s = sign |m|, sign that of m . (ux, uy, uz) with lsign, else 1; with
+// terms >= 0 s = g, xc::smooth_signed_size
+__global__ void along_kernel(std::size_t points, const double* rho, bool lsign, int terms, double ux, double uy,
+                             double uz, double* along, double* signs) {
     const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (r >= points) return;
     const double n = rho[r], x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
     const double sign = lsign ? (x * ux + y * uy + z * uz >= 0.0 ? 1.0 : -1.0) : 1.0;
-    const double s = sign * ::sqrt(x * x + y * y + z * z);
+    double dg[3];
+    const double s = terms >= 0 ? xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, dg)
+                                : sign * ::sqrt(x * x + y * y + z * z);
     along[r] = 0.5 * (n + s);
     along[points + r] = 0.5 * (n - s);
     signs[r] = sign;
 }
 
-// the potentials of up and down to V and B along m
+// the potentials of up and down to V and B along m; with terms >= 0 along
+// dg/dm
 __global__ void from_along_kernel(std::size_t points, const double* rho, const double* signs, const double* h,
-                                  double* hxc) {
+                                  int terms, double ux, double uy, double uz, double* hxc) {
     const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (r >= points) return;
     const double x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
     const double up = h[r], down = h[points + r], m = ::sqrt(x * x + y * y + z * z);
     hxc[r] = 0.5 * (up + down);
-    const double b = m > 1e-20 ? signs[r] * 0.5 * (up - down) / m : 0.0;
-    hxc[points + r] = b * x;
-    hxc[2 * points + r] = b * y;
-    hxc[3 * points + r] = b * z;
+    double b[3];
+    if (terms >= 0) {
+        xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, b);
+        for (double& c : b) c *= 0.5 * (up - down);
+    } else {
+        const double along = m > 1e-20 ? signs[r] * 0.5 * (up - down) / m : 0.0;
+        b[0] = along * x;
+        b[1] = along * y;
+        b[2] = along * z;
+    }
+    hxc[points + r] = b[0];
+    hxc[2 * points + r] = b[1];
+    hxc[3 * points + r] = b[2];
+}
+
+// of terms >= 0: the spin densities with the core, interleaved, without
+// gradients, (n +- |m|) / 2 into at and (n +- |g|) / 2 into along
+__global__ void local_densities_kernel(std::size_t points, const double* rho, const double* core, int terms,
+                                       double ux, double uy, double uz, double* at, double* along) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    const double n = rho[r], x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
+    const double c = core == nullptr ? 0.0 : 0.5 * core[r];
+    double dg[3];
+    const double m = ::sqrt(x * x + y * y + z * z);
+    const double g = ::fabs(xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, dg));
+    at[2 * r] = 0.5 * (n + m) + c;
+    at[2 * r + 1] = 0.5 * (n - m) + c;
+    along[2 * r] = 0.5 * (n + g) + c;
+    along[2 * r + 1] = 0.5 * (n - g) + c;
+}
+
+// of terms >= 0: the LDA part at |m| less that at |g| added to the
+// potentials, V and B (along m at |m|, along sign(g) dg/dm at |g|); its
+// energy per volume into f, int (dV n + dB . m) per volume into density
+__global__ void local_difference_kernel(std::size_t points, const double* rho, int terms, double ux, double uy,
+                                        double uz, const double* f_at, const double* v_at, const double* f_along,
+                                        const double* v_along, double* hxc, double* f, double* density) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    const double n = rho[r], x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
+    double dg[3];
+    const double m = ::sqrt(x * x + y * y + z * z);
+    const double g = xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, dg);
+    const double dv = 0.5 * (v_at[2 * r] + v_at[2 * r + 1]) - 0.5 * (v_along[2 * r] + v_along[2 * r + 1]);
+    const double b_at = m > 1e-20 ? 0.5 * (v_at[2 * r] - v_at[2 * r + 1]) / m : 0.0;
+    const double b_along = (g >= 0.0 ? 1.0 : -1.0) * 0.5 * (v_along[2 * r] - v_along[2 * r + 1]);
+    const double db[3] = {b_at * x - b_along * dg[0], b_at * y - b_along * dg[1], b_at * z - b_along * dg[2]};
+    hxc[r] += dv;
+    hxc[points + r] += db[0];
+    hxc[2 * points + r] += db[1];
+    hxc[3 * points + r] += db[2];
+    f[r] = f_at[r] - f_along[r];
+    density[r] = dv * n + db[0] * x + db[1] * y + db[2] * z;
 }
 
 }  // namespace
 
-PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hxc, const double* axis) {
+PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hxc, const double* axis, int terms) {
     if (spins_ != 2) throw std::logic_error("noncollinear densities take the potentials of two spins");
     const std::size_t points = fft_.points();
     along_.resize(2 * points);
     along_hxc_.resize(2 * points);
     signs_.resize(points);
     const bool lsign = axis != nullptr;
-    along_kernel<<<blocks(points), kThreads>>>(points, rho, lsign, lsign ? axis[0] : 0.0, lsign ? axis[1] : 0.0,
-                                               lsign ? axis[2] : 0.0, along_.data(), signs_.data());
+    if (!lsign || !xc::gradient(functional_)) terms = -1;
+    const double ux = lsign ? axis[0] : 0.0, uy = lsign ? axis[1] : 0.0, uz = lsign ? axis[2] : 0.0;
+    along_kernel<<<blocks(points), kThreads>>>(points, rho, lsign, terms, ux, uy, uz, along_.data(),
+                                               signs_.data());
     launched("the densities along m");
     PotentialEnergies out = compute(along_.data(), along_hxc_.data());
-    from_along_kernel<<<blocks(points), kThreads>>>(points, rho, signs_.data(), along_hxc_.data(), hxc);
+    from_along_kernel<<<blocks(points), kThreads>>>(points, rho, signs_.data(), along_hxc_.data(), terms, ux, uy,
+                                                    uz, hxc);
     launched("the noncollinear potentials");
+    if (terms >= 0) {
+        // the LDA part of the functional, PW or PW_MOD as its correlation, at
+        // |m| rather than |g|
+        const Functional local = xc::modified(functional_) ? Functional::LdaPwMod : Functional::LdaPw;
+        local_.resize(16 * points);
+        double* at = local_.data();                   // 2 per point
+        double* along = at + 2 * points;              // 2
+        double* sigma = along + 2 * points;           // 3, zero
+        double* vs = sigma + 3 * points;              // 3
+        double* f_at = vs + 3 * points;               // 1
+        double* f_along = f_at + points;              // 1
+        double* v_at = f_along + points;              // 2
+        double* v_along = v_at + 2 * points;          // 2, then the energy and the density per volume
+        check_cuda(cudaMemset(sigma, 0, 3 * points * sizeof(double)), "cudaMemset");
+        local_densities_kernel<<<blocks(points), kThreads>>>(points, rho, core_.size() ? core_.data() : nullptr,
+                                                             terms, ux, uy, uz, at, along);
+        launched("the LDA densities at |m| and |g|");
+        evaluate_xc(local, points, at, sigma, threshold_, f_at, v_at, vs, true);
+        evaluate_xc(local, points, along, sigma, threshold_, f_along, v_along, vs, true);
+        double* f = at;  // the densities are spent
+        double* density = along;
+        local_difference_kernel<<<blocks(points), kThreads>>>(points, rho, terms, ux, uy, uz, f_at, v_at, f_along,
+                                                              v_along, hxc, f, density);
+        launched("the LDA part at |m|");
+        const double dv = lattice_.volume / static_cast<double>(points);
+        DeviceArray<double>& sum = sum_;
+        dot_kernel<<<blocks(points), kThreads>>>(points, f, nullptr, sum.data());
+        launched("its energy");
+        out.xc += dv * total(sum, blocks(points));
+        dot_kernel<<<blocks(points), kThreads>>>(points, density, nullptr, sum.data());
+        launched("its int V n + B . m");
+        out.hxc_density += dv * total(sum, blocks(points));
+    }
     if (!targets_.empty() && constraint_components_ == 3) {
         // the vector moments of the spheres, their fields added to B
         const std::size_t atoms = targets_.size() / 3, entries = sphere_points_.size();

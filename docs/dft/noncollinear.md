@@ -99,8 +99,29 @@ along z or vectors, the magnetization follows the moments as for noncollinear sp
 direction now changes the energy: the difference between two directions is the energy of
 magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points;
 the [force theorem](magnetic-anisotropy.md) gives it from one collinear field.
+Norm-conserving, ultrasoft and PAW pseudopotentials all take spin-orbit coupling, such as
+the fully relativistic `rel-pbe` datasets of pslibrary: of ultrasoft and PAW ones the
+augmentation charges act through the states of j too, and the small components of PAW's
+all-electron partial waves add to its one-center charge and turn its magnetization, as in
+Quantum ESPRESSO ([Dal Corso and Mosca Conte 2005](../reference/references.md#dalcorso2005),
+[Dal Corso 2010](../reference/references.md#dalcorso2010)).
 Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
-on both spins. Without `spin_orbit`, fully relativistic ones act through their
-scalar-relativistic average, the projectors of j = l ± 1/2 of each l weighted by 2j + 1,
-as Quantum ESPRESSO averages them. Spin-orbit takes
-norm-conserving pseudopotentials only, for now, and otherwise what noncollinear spins take.
+on both spins. Without `spin_orbit`, fully relativistic norm-conserving ones act through
+their scalar-relativistic average, the projectors of j = l ± 1/2 of each l weighted by
+2j + 1, as Quantum ESPRESSO averages them; ultrasoft and PAW ones are refused there, as
+by Quantum ESPRESSO, and take their scalar-relativistic files instead. Spin-orbit
+coupling otherwise takes what noncollinear spins take.
+
+With PBE and moments that all start parallel, spin-orbit coupling turns the magnetization
+off their direction, by up to 0.15 rad around iron's atoms, and the sign of **m** along that
+direction, which the gradient correction takes from Quantum ESPRESSO, would jump wherever
+**m** crosses it: the field would never settle, as that of `pw.x` does not, and the moment
+would change with the grid. With spin-orbit coupling the gradient correction therefore
+takes a smooth sign, |**m**| c (1 + s²/2 + 3s⁴/8 + 5s⁶/16) with c and s the cosine and sine
+of the angle between **m** and the direction: within 2e-5 of the sign for angles up to
+0.3 rad, and zero where c is. Iron with PAW then converges in about 20 steps, and its moment
+changes by 1e-4 μB from 12 to 16 times the cutoff of the bands on the grid, where with the
+sign it changes by 0.02 μB. Against `pw.x`, whose field keeps changing, the energy of
+magnetic anisotropy is within 1 %, and the moment is 0.01 to 0.04 μB smaller. LDA does not
+take the sign, and without spin-orbit coupling the magnetization stays along the moments,
+where the two agree.

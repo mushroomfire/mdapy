@@ -191,6 +191,45 @@ MDAPY_HD T correlation_gradient(Functional functional, const T& n, const T& zeta
     return n * pbe_h(n, zeta, grad2, ec, correlation_beta(functional));
 }
 
+// Of noncollinear spins with spin-orbit coupling, the magnetization m along
+// an axis u for the gradient correction of GGA: Quantum ESPRESSO's sign(c)
+// |m|, c = m . u / |m| (its lsign), jumps by 2 |m_perp| where c changes
+// sign, which spin-orbit coupling makes happen at points of finite |m|; the
+// energy then has no fixed point. Instead g = |m| c P(s^2), s^2 = 1 - c^2,
+// P the first terms + 1 terms of the series of 1 / sqrt(1 - s^2) = 1 / |c|,
+// 1 + s^2 / 2 + 3 s^4 / 8 + ...: smooth, zero where c is, and sign(c) |m| (1 -
+// O(s^(2 terms + 2))) elsewhere; terms 0 is the projection m . u. Gives g
+// and its derivative dg/dm into dg (zero where |m| <= least). kSmoothTerms
+// terms with spin-orbit coupling: within 2e-5 |m| of sign(c) |m| where m
+// turns by up to 0.3 rad off u, and of slope 2.19 |m| where c is zero (QE's:
+// a jump); the moment of iron (PAW, PBE) then changes by 1e-4 from 12 to 16
+// times the cutoff of the bands on the grid, by 0.02 with QE's sign.
+constexpr int kSmoothTerms = 3;
+MDAPY_HD double smooth_signed_size(double x, double y, double z, double ux, double uy, double uz, int terms,
+                                   double least, double dg[3]) {
+    const double m = std::sqrt(x * x + y * y + z * z);
+    if (!(m > least)) {
+        dg[0] = dg[1] = dg[2] = 0.0;
+        return 0.0;
+    }
+    const double c = (x * ux + y * uy + z * uz) / m, t = 1.0 - c * c;
+    // P(t) and P'(t), a_j = a_(j-1) (2 j - 1) / (2 j)
+    double p = 1.0, dp = 0.0, a = 1.0, power = 1.0;
+    for (int j = 1; j <= terms; ++j) {
+        a *= (2.0 * j - 1.0) / (2.0 * j);
+        dp += j * a * power;
+        power *= t;
+        p += a * power;
+    }
+    const double h = c * p, dh = p - 2.0 * c * c * dp;
+    // dg/dm = (h - c h') m / |m| + h' u
+    const double along = (h - c * dh) / m;
+    dg[0] = along * x + dh * ux;
+    dg[1] = along * y + dh * uy;
+    dg[2] = along * z + dh * uz;
+    return m * h;
+}
+
 }  // namespace xc
 
 // The functional at each of count points: f the energy per volume, v (2 per

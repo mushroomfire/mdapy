@@ -140,7 +140,9 @@ def test_what_the_field_refuses():
     with pytest.raises(InvalidParameter, match="needs fully relativistic"):
         dft._force_theorem({**ground, "files": ground["pseudos"]}, u, counts)
     augmented = dataclasses.replace(ground["files"][0], q=np.zeros((1, 1)))
-    with pytest.raises(InvalidParameter, match="norm-conserving pseudopotentials only"):
+    with pytest.raises(
+        InvalidParameter, match="the force theorem takes norm-conserving"
+    ):
         dft._force_theorem({**ground, "files": [augmented]}, u, counts)
     with pytest.raises(InvalidParameter, match="no DFT\\+U"):
         dft._force_theorem({**ground, "hubbard": {0: ("3D", 0.1)}}, u, counts)

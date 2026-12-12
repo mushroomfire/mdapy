@@ -52,6 +52,12 @@ struct SpeciesProjectors {
     // complex by columns as pairs (re, im), rows and columns (spin, column) with
     // the spin the slowest, w its projector columns; empty for D alike on both
     std::vector<double> spin_orbit;
+    // of a fully relativistic species with spin-orbit, F (2 w, 2 w) complex
+    // likewise: on the columns of each projector of l and j the projector on
+    // the states of total angular momentum j (Quantum ESPRESSO's fcoef), zero
+    // between projectors; empty for the identity. The augmentation, its
+    // strengths and the overlaps act through it.
+    std::vector<double> spin_angle;
 };
 
 struct Atom {
@@ -129,7 +135,10 @@ public:
     // Spinors with spin-orbit: some species gave SpeciesProjectors::spin_orbit,
     // and their projections of a band, up and down (2 projectors()), take D on
     // both spins together, (2 projectors(), 2 projectors()) block diagonal by
-    // atom, the species without it D alike on both spins.
+    // atom, the species without it D alike on both spins. With an overlap
+    // (set_overlaps) S is then F (q x 1) F on spinors, F of
+    // SpeciesProjectors::spin_angle, and the occupations (add_becsum) those of
+    // F P, as Quantum ESPRESSO's qq_so and add_becsum_so.
     bool spin_orbit() const noexcept { return has_spin_orbit_; }
     // the rows of a band: 2 n of spinors, else n
     std::size_t rows() const noexcept { return spinor_ ? 2 * sphere_.size() : sphere_.size(); }
@@ -287,10 +296,12 @@ public:
     // order of the atoms a block (width, width) row by row, width its
     // projector functions; they replace those of the species.
     void set_strengths(const std::vector<double>& blocks);
-    // Of ultrasoft spinors without spin-orbit, the strengths of the four
-    // functions n, x, y, z (each blocks as set_strengths): D0 + int V Q and
-    // int B_a Q, the nonlocal part of H on spinors then D^{ss'} = D_n +
-    // sigma . (D_x, D_y, D_z).
+    // Of ultrasoft spinors, the strengths of the four functions n, x, y, z
+    // (each blocks as set_strengths): without spin-orbit D0 + int V Q and int
+    // B_a Q, the nonlocal part of H on spinors then D^{ss'} = D_n + sigma .
+    // (D_x, D_y, D_z); with spin-orbit int V Q alone for n, without D0, and
+    // D on spinors D0 (spin_orbit) + F M F, M = D_n + sigma . (D_x, D_y, D_z),
+    // as Quantum ESPRESSO's newd_so.
     void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
@@ -418,6 +429,18 @@ private:
     // dp = D p of count columns of projections; of component columns with
     // spin-orbit, D on spinors on each pair
     void strengths_times(const Complex* p, int count, Complex* dp);
+    // With spin-orbit: D0 on spinors (spin_orbit_ as made) on the host, of
+    // set_spinor_strengths, and F of each atom (as spin_orbit_, the identity
+    // of a species without one) on the host and the device
+    std::vector<Complex> spin_bare_, spin_angle_host_;
+    DeviceArray<Complex> spin_angle_;
+    // F (q x 1) F of each atom, the overlaps on spinors with spin-orbit and an
+    // overlap (as spin_orbit_), and its use: S then mixes the spins
+    DeviceArray<Complex> spin_overlap_;
+    bool spin_overlaps_ = false;
+    // qp = q p of count columns of projections, of component columns with
+    // spin_overlaps_ those on spinors on each pair
+    void overlaps_times(const Complex* p, int count, Complex* qp);
     DeviceArray<Complex> qmatrix_;  // the overlaps, likewise
     DeviceArray<double> dreal_, qreal_;  // the same, real, for Gamma
     bool has_overlap_ = false;
@@ -493,7 +516,8 @@ private:
     DeviceArray<float> kinetic_f_, potential_f_;
     DeviceArray<float> dreal_f_, qreal_f_, values_f_;  // of Gamma, as dreal_, qreal_ and values_
     DeviceArray<cuComplex> beta_f_, dmatrix_f_, qmatrix_f_, boxes_f_, projections_f_, scaled_f_;
-    DeviceArray<cuComplex> spin_orbit_f_;  // spin_orbit_ in single precision
+    DeviceArray<cuComplex> spin_orbit_f_;    // spin_orbit_ in single precision
+    DeviceArray<cuComplex> spin_overlap_f_;  // spin_overlap_ likewise
 };
 
 }  // namespace mdapy::dft

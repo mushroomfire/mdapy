@@ -25,7 +25,7 @@ from mdapy.calculators._dft.upf import Orbital, Projector, read_upf, scalar_rela
 from mdapy.errors import InvalidParameter
 
 from dft import public, upf_files
-from dft.upf_files import ANGULAR, CUT, MESH, POINTS, RINNER, VALENCE
+from dft.upf_files import ANGULAR, CUT, MESH, POINTS, RINNER, VALENCE, relativistic
 
 
 def check_common(pp, data, path):
@@ -81,6 +81,34 @@ def test_spin_orbit(tmp_path):
         o.angular + 0.5 for o in pp.orbitals
     ]
     np.testing.assert_array_equal(pp.dij, plain.dij)
+
+
+@pytest.mark.parametrize("kind", ["US", "PAW"])
+def test_spin_orbit_ultrasoft_and_paw(tmp_path, kind):
+    """Fully relativistic ultrasoft and PAW files: the j of each projector,
+    the augmentation as written, and of PAW the small components of the AE
+    partial waves, zero beyond the augmentation points; a scalar-relativistic
+    average of them is refused, as by Quantum ESPRESSO's average_pp."""
+    path = upf_files.write(tmp_path / "X.upf", kind)
+    plain = read_upf(path)
+    path.write_text(relativistic(path.read_text(encoding="utf-8")))
+    pp = read_upf(path)
+    assert pp.spin_orbit and pp.ultrasoft
+    assert [p.total_angular for p in pp.projectors] == [0.5, 0.5, 1.5, 2.5]
+    np.testing.assert_array_equal(pp.q, plain.q)
+    if kind == "US":
+        assert pp.paw is None
+    else:
+        small = pp.paw.ae_small_waves
+        assert plain.paw.ae_small_waves is None and small.shape == (len(ANGULAR), MESH)
+        written = np.array(upf_files.content("PAW")["small_waves"])
+        np.testing.assert_allclose(small[:, :POINTS], written[:, :POINTS], rtol=1e-15)
+        assert not small[:, POINTS:].any()
+        np.testing.assert_array_equal(pp.paw.ae_waves, plain.paw.ae_waves)
+    with pytest.raises(
+        InvalidParameter, match="X: a fully relativistic ultrasoft or PAW"
+    ):
+        scalar_relativistic(pp)
 
 
 def paired(tmp_path, strengths=(0.5, 1.2, 0.8, -0.3, -0.6)):
@@ -261,24 +289,6 @@ def replace(old, new):
     return change
 
 
-def relativistic(text, betas=None):
-    """The file made fully relativistic: has_so and a PP_SPIN_ORB with the j
-    of each projector (l + 1/2, and l - 1/2 for the second of an l) and of
-    each orbital (l + 1/2), the first betas of them."""
-    text = text.replace('has_so="F"', 'has_so="T"', 1)
-    seen, lines = set(), []
-    for i, ell in enumerate(ANGULAR[:betas]):
-        j = ell - 0.5 if ell in seen and ell > 0 else ell + 0.5
-        seen.add(ell)
-        lines.append(f'<PP_RELBETA.{i + 1} index="{i + 1}" lll="{ell}" jjj="{j}"/>')
-    for k, ell in enumerate(re.findall(r'<PP_CHI\.\d+[^>]*\bl="(\d+)"', text)):
-        lines.append(
-            f'<PP_RELWFC.{k + 1} index="{k + 1}" lchi="{ell}" jchi="{int(ell) + 0.5}" nn="1"/>'
-        )
-    block = "<PP_SPIN_ORB>\n" + "\n".join(lines) + "\n</PP_SPIN_ORB>\n"
-    return text.replace("</PP_PSWFC>", "</PP_PSWFC>\n" + block, 1)
-
-
 def shorten(tag):
     """A change of a file: the element tag holding its first values only."""
     return lambda text: re.sub(rf"(<{tag}\b[^>]*>\s*\S+ \S+ \S+ \S+).*?(</{tag}>)", r"\1\n\2",
@@ -291,7 +301,9 @@ V2 = [
     ("NC", replace('pseudo_type="NC"', 'pseudo_type="1/r"'), "norm-conserving, ultrasoft and PAW"),
     ("NC", replace('has_so="F"', 'has_so=".TRUE."'), "a spin-orbit file without PP_SPIN_ORB"),
     ("NC", lambda t: relativistic(t, betas=1), "1 of 4 PP_RELBETA"),
-    ("US", replace('has_so="F"', 'has_so="T"'), "spin-orbit ultrasoft and PAW"),
+    ("US", replace('has_so="F"', 'has_so="T"'), "a spin-orbit file without PP_SPIN_ORB"),
+    ("PAW", lambda t: re.sub(r"<PP_AEWFC_REL\.4\b.*?</PP_AEWFC_REL\.4>", "", relativistic(t), flags=re.S),
+     "3 PP_AEWFC_REL of 4"),  # fmt: skip
     ("NC", drop("PP_RAB"), "no PP_RAB"),
     ("NC", shorten("PP_LOCAL"), "PP_LOCAL holds 4 of 801 values"),
     ("NC", replace('number_of_proj="4"', 'number_of_proj="5"'), "4 of 5 projectors"),

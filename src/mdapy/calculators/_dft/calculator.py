@@ -261,7 +261,8 @@ class DFT(Calculator):
         irreducible k-points alone and make the density, the forces and the
         stress symmetric; with vectors of the moments or spin-orbit coupling,
         that of the magnetic group, whose operations keep each moment or
-        reverse it together with time. Default None: when spglib is installed.
+        reverse it together with time. Default None: when spglib is installed,
+        and without it a warning over a mesh of more than one k-point.
     moment_radius : float64, optional
         With spin, the radius in Å of the spheres within which the magnetic
         moment of each atom is integrated. Default none: half the shortest

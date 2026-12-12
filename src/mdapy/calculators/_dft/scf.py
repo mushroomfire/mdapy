@@ -699,8 +699,8 @@ def run(
             )
         symmetry, gamma = False, False
     ops = None
-    wanted = symmetries.available() if symmetry is None else bool(symmetry)
-    if wanted and basis_cell is None:
+    points = 1 if kpoints is not None else math.prod(kgrid)
+    if basis_cell is None and symmetries.wanted(symmetry, points):
         # of noncollinear moments the magnetic group
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
@@ -1092,12 +1092,9 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     s R^T k + G0 (rotation (K, 9), translation (K, 3), sign (K,), shift G0
     (K, 3)), and owner_index, the index in full of the first of its star;
     None without symmetry."""
-    wanted = (
-        symmetries.available()
-        if arguments["symmetry"] is None
-        else bool(arguments["symmetry"])
-    )
-    if not wanted or arguments["basis_cell"] is not None:
+    if arguments["basis_cell"] is not None or not symmetries.wanted(
+        arguments["symmetry"], math.prod(arguments["kgrid"])
+    ):
         return None
     magmoms = arguments["magmoms"]
     ops = symmetries.operations(

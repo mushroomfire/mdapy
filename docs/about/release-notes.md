@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Molecular dynamics finds the handedness of the box by the triple product, as `Box` does,
+  so that runs started from many threads at once no longer meet a spurious floating-point
+  warning of LAPACK's determinant on some machines.
+
 ## 2.3.0rc1
 
 The first release candidate of MDAPY 2.3: MIRAP, the machine-learned potential of

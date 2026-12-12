@@ -237,19 +237,21 @@ def test_forces_and_stress_against_differences(kind, magnetized):
     """The forces and the strain derivative against central differences of
     the energy, an atom moved and the cell strained at a fixed set of plane
     waves: platinum without magnetism, iron with its moments tilted, of PAW
-    with PBE and its smooth sign, of ultrasoft with LDA (with PBE its energy
-    settles to 3e-10 hartree only, too coarse for these differences)."""
-    functional = None
+    with PBE and its smooth sign, of ultrasoft with LDA and its density to
+    1e-12 (with PBE its energy settles to 3e-10 hartree only, too coarse for
+    these differences)."""
+    functional, tight = None, dict(TIGHT)
     if magnetized:
         cell, positions, k, w, m = iron_pair()
         pp = read_upf(espresso.pseudo(IRON[kind]))
-        functional = "lda_pw" if kind == "ultrasoft" else None
+        if kind == "ultrasoft":
+            functional, tight["density_tolerance"] = "lda_pw", 1e-12
     else:
         cell, positions, k, w = platinum()
         m = None
         pp = read_upf(espresso.pseudo(PLATINUM[kind]))
     options = dict(kpoints=k, weights=w, smearing="gaussian", sigma=0.01, spin_orbit=True, magmoms=m,
-                   functional=functional, density_cutoff=DUAL * 12.0, **TIGHT)  # fmt: skip
+                   functional=functional, density_cutoff=DUAL * 12.0, **tight)  # fmt: skip
     r = scf.run(cell, positions, [0, 0], [pp], 12.0, stress=True, **options)
     assert r["converged"]
     h = 2.5e-4

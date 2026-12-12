@@ -12820,7 +12820,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>bool</td>
 <td><code>None</code></td>
 <td></td>
-<td>the symmetry of the crystal, found by <a href="https://spglib.readthedocs.io">spglib</a>: the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; by default when spglib is installed</td>
+<td>the symmetry of the crystal, found by <a href="https://spglib.readthedocs.io">spglib</a>: the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; by default when spglib is installed, and without it a warning over a mesh of more than one k-point, as every k-point of the mesh is then computed</td>
 </tr>
 <tr>
 <td><code>basis_correction</code></td>

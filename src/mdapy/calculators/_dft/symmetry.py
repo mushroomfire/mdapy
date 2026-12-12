@@ -22,6 +22,7 @@ with time reversal. By them:
   - the forces on J the average of C F_I, the stress of C s C^T."""
 
 import math
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -82,6 +83,27 @@ def available() -> bool:
     except ImportError:
         return False
     return True
+
+
+def wanted(symmetry: bool | None, points: int) -> bool:
+    """Whether the operations of the crystal are used: as symmetry says, by
+    default whenever spglib is installed. A default without spglib over a mesh
+    of points k-points, more than one, warns: the irreducible k-points can be
+    many times fewer, and nothing else would tell that every one of the mesh
+    is computed."""
+    if symmetry is not None:
+        return bool(symmetry)
+    if available():
+        return True
+    if points > 1:
+        warnings.warn(
+            "spglib is not installed, so the DFT computes every k-point of the mesh "
+            "without the symmetry of the crystal, which can take many times longer. "
+            'Install spglib (pip install spglib, or "mdapy[full]"), or pass '
+            "symmetry=False to compute without it and without this warning",
+            stacklevel=2,
+        )
+    return False
 
 
 def fft_factors(symmetry: Symmetry) -> tuple[int, int, int]:

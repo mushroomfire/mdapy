@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- The DFT warns when spglib is not installed and the mesh has more than one k-point: it
+  then computes every k-point of the mesh without the symmetry of the crystal, which can
+  take many times longer (6 to 11 times as many k-points for L1₀ FePt with spin-orbit
+  coupling). `symmetry=False` computes without it and without the warning.
+
 ## 2.3.0rc2
 
 The second release candidate of MDAPY 2.3: spin-orbit coupling of the DFT with ultrasoft and

@@ -11,6 +11,7 @@ with symmetry against runs on the whole mesh without, and against pw.x 7.6
 using its own symmetry on the same irreducible k-points."""
 
 import sys
+import warnings
 
 import numpy as np
 import pytest
@@ -127,6 +128,21 @@ def test_available(monkeypatch):
     assert symmetry.available()
     monkeypatch.setitem(sys.modules, "spglib", None)
     assert not symmetry.available()
+
+
+def test_wanted(monkeypatch):
+    """The operations as symmetry says, by default whenever spglib is
+    installed; without it a default over a mesh of more than one k-point
+    warns, and nothing else does."""
+    assert symmetry.wanted(None, 8) and symmetry.wanted(True, 8)
+    assert not symmetry.wanted(False, 8)
+    monkeypatch.setitem(sys.modules, "spglib", None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert not symmetry.wanted(None, 1) and not symmetry.wanted(False, 8)
+        assert symmetry.wanted(True, 8)
+    with pytest.warns(UserWarning, match="every k-point of the mesh"):
+        assert not symmetry.wanted(None, 8)
 
 
 @pytest.mark.parametrize("old_handling", [True, False])
@@ -397,6 +413,27 @@ def test_with_and_without_symmetry(name):
         assert a["magnetization"] == pytest.approx(b["magnetization"], abs=1e-6)
     if name == "Si shifted":
         assert np.abs(b["forces"]).max() > 1e-2
+
+
+def test_without_spglib(monkeypatch):
+    """By default without spglib: the whole mesh, as with symmetry=False, and
+    a warning that says so."""
+    gpu.device()
+    cell, positions, options = CASES["Si diamond"]
+    pp = ultrasoft_or_nc("Si diamond")
+    monkeypatch.setitem(sys.modules, "spglib", None)
+    with pytest.warns(UserWarning, match="spglib is not installed"):
+        found = scf.run(cell, positions, [0, 0], [pp], 12.0, stress=False, **options)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        plain = scf.run(
+            cell, positions, [0, 0], [pp], 12.0, stress=False, symmetry=False, **options
+        )
+    assert found["operations"] == plain["operations"] == 1
+    assert (
+        len(found["kpoints"]) == len(plain["kpoints"]) == 14
+    )  # 27 with k and -k as one
+    assert found["energy"] == pytest.approx(plain["energy"], abs=1e-12)
 
 
 @pytest.mark.parametrize("name", ["Si PAW diamond", "Fe PAW bcc"])

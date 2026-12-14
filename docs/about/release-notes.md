@@ -9,6 +9,8 @@
 - The plane-wave DFT, with its phonons by perturbation theory
   (`ElectronicStructure.phonons`) and the error of its mesh (`mesh_error`), is no longer
   experimental: see [How it was checked](../dft/verification.md).
+- The tests compare with OVITO 3.18.0. Its direct structure factor now averages over
+  every pair of wave vectors of the box, as MDAPY's does: the two agree.
 
 ## 2.3.0rc2
 

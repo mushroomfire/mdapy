@@ -36,6 +36,8 @@ render(
     representation="ball_and_stick",
     box=False,  # the box about a molecule
     view=(0.3, 0.5, -1.0),
+    style="shiny",  # shades the white hydrogens
+    samples=8,
     width=500,
     height=400,
     legend=True,

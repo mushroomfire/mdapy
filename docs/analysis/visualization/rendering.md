@@ -3,7 +3,7 @@
 `mdapy.visualization.render` draws a system by ray tracing: atoms as
 spheres, optionally bonds, the box, Voronoi cells, surfaces, dislocations and
 arrows of vectors, with ambient
-occlusion, shadows and outlines, in four styles. A `Scene` takes any
+occlusion, shadows and outlines, in five styles. A `Scene` takes any
 spheres, cylinders and polygons for pictures made by hand.
 
 ```python
@@ -24,22 +24,21 @@ boundaries = render(
 
 ```python
 import numpy as np
-from mdapy.visualization import STYLES, write_png
+from mdapy.visualization import write_png
 
 pictures = [
-    render(grains, color=structures, style=style, width=600, height=450, device="auto")
-    for style in STYLES
+    render(grains, color=structures, style=style, width=400, height=400, device="auto")
+    for style in ("bright", "matte", "fast", "shiny", "flat")  # STYLES holds the names
 ]
-write_png(
-    "images/styles.png",
-    np.vstack([np.hstack(pictures[:2]), np.hstack(pictures[2:])]),
-)
+blank = np.full_like(pictures[0], 255)
+rows = [np.hstack(pictures[:3]), np.hstack([*pictures[3:], blank])]
+write_png("images/styles.png", np.vstack(rows))
 ```
 
 ![The styles](images/styles.png)
 
-*The four styles on a polycrystal colored by common neighbor analysis:
-fast and matte (top), shiny and flat (bottom).*
+*The five styles on a polycrystal colored by common neighbor analysis.
+Top: bright, the default, matte and fast. Bottom: shiny and flat.*
 
 ## Parameters
 
@@ -47,11 +46,11 @@ fast and matte (top), shiny and flat (bottom).*
 value_range=None, representation="spheres", radius=None, bonds=None,
 bond_radius=None, box=True,
 box_radius=None, box_color="black", polyhedra=None, polyhedra_alpha=0.6,
-polyhedra_color="atom", polyhedra_edges=None, mesh=None, mesh_color="#8fb0d8",
+polyhedra_color="atom", polyhedra_edges=None, mesh=None, mesh_color="#aacffa",
 mesh_alpha=1.0, dislocations=None, dislocation_radius=0.5, dislocation_color="family",
 burgers_vectors=False, burgers_scale=3.0, burgers_radius=0.3,
 burgers_color=(0.7, 0.7, 0.7), vectors=None, vector_scale=1.0,
-vector_radius=0.5, vector_color=(1.0, 1.0, 0.0), vector_alignment="base",
+vector_radius=0.5, vector_color="#ed733f", vector_alignment="base",
 lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legend=False,
 **options)`
 
@@ -85,7 +84,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `vectors` | str or (N, 3) float32 | `None` | | an arrow for each atom shown: a column of three components, such as `displacement`, `velocities` or `forces`, or vectors; [below](#vectors) |
 | `vector_scale` | float32 | 1 | | the length of the arrows in units of the vectors; negative reverses them |
 | `vector_radius` | float32 | 0.5 | Å | the radius of their shafts |
-| `vector_color` | color or `"atom"` | yellow | | one color for the arrows, or the color of each atom |
+| `vector_color` | color or `"atom"` | orange | | one color for the arrows, or the color of each atom |
 | `vector_alignment` | str | `"base"` | | the point of the arrow at its atom: `base`, `center` or `head` |
 | `lines` | (M, T, 3) float32 or list of (T, 3) float32 | `None` | Å | polylines, such as the paths of [`trajectory_lines`](../trajectory-lines.md) |
 | `line_radius`, `line_color` | float32, color or a color for each line | 0.1, gray | Å | their radius and color |
@@ -143,7 +142,7 @@ The `options` are those of `Scene.render`:
 | `zoom` | float32 | 1 | magnification of the scene framed to fill the picture |
 | `focus` | (3,) float32 | middle of the scene | the point in Å at the middle of the picture |
 | `span` | float32 | the scene framed | the length in Å the picture shows from bottom to top at the focus, in place of the framing and `zoom`: with `focus`, the region a viewport shows |
-| `style` | str | `"matte"` | one of the styles below |
+| `style` | str | `"bright"` | one of the styles below |
 | `background` | color or `None` | `"white"` | `None` for transparent |
 | `device` | str | `"cpu"` | `"cpu"`, `"gpu"`, or `"auto"` for the GPU when there is one; see below |
 | `progress`, `cancel` | | `None` | as in [Parallelism](../../structures/parallelism.md#progress-and-cancellation) |
@@ -152,6 +151,7 @@ The `options` are those of `Scene.render`:
 |---|---|
 | `fast` | quick, as the viewports of OVITO: an ambient part, a light from the viewer and a broad highlight from the upper left, neither occlusion nor shadows |
 | `matte` | matte spheres, as the pictures of the Tachyon renderer of OVITO: a bright sky darkened by ambient occlusion, a weak light from the viewer with sharp shadows |
+| `bright` | matte spheres in more light: `matte` with a little more light where the sky is hidden, so that the faces of a crystal show the colors of its atoms nearly as given |
 | `shiny` | shiny spheres with a metallic sheen, after the pictures of the OSPRay renderer of OVITO: light from a sky and a wide key light that bounces once between the atoms, soft shadows and small highlights; about three times slower than `matte` |
 | `flat` | plain colors, every atom outlined, as ASE draws atoms; for small systems |
 

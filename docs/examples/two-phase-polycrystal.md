@@ -112,7 +112,7 @@ render(
 )
 ```
 
-| By structure: fcc green, bcc blue, others white | By element |
+| By structure: fcc blue, bcc amber, others white | By element |
 |---|---|
 | ![Grains colored by structure](images/composite.png) | ![Grains colored by element](images/composite-elements.png) |
 

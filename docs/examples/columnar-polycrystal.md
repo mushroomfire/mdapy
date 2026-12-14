@@ -135,7 +135,7 @@ render(
 )
 ```
 
-| By structure: fcc green, others white | By grain |
+| By structure: fcc blue, others white | By grain |
 |---|---|
 | ![Columnar grains colored by structure](images/columns.png) | ![Columnar grains colored by grain](images/grains.png) |
 

@@ -69,7 +69,7 @@ bader.charges  # e: 2.27 on Ti, -1.13 on O
 bader.volumes  # Å³: 7.2 and 12.0
 charged = replicate(rutile.with_columns(bader_charge=bader.charges), (3, 3, 1))
 render(charged, "images/electronic-bader.png", color="bader_charge", colormap="coolwarm",
-       value_range=(-2.5, 2.5), legend="Bader charge (e)", view="top")  # fmt: skip
+       value_range=(-2.5, 2.5), legend="Bader charge (e)", radius=0.5, view="top")  # fmt: skip
 ```
 
 ![Bader charges of rutile](images/electronic-bader.png)

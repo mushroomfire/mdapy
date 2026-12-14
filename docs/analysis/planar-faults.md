@@ -54,8 +54,8 @@ render(
 
 ![Planar faults](images/planar-faults.png)
 
-*Seen along x. From the bottom: the intrinsic stacking fault (orange, two
-planes), the extrinsic stacking fault (purple, two planes with one fcc plane
+*Seen along x. From the bottom: the intrinsic stacking fault (red, two
+planes), the extrinsic stacking fault (orange, two planes with one fcc plane
 between) and the two coherent twin boundaries (blue) around the twin, whose
 rows of atoms turn the other way.*
 
@@ -82,7 +82,7 @@ A `PlanarFaultResult`:
 |---|---|---|
 | `fault` | (N,) int8 | the type of each atom, an index into `names` |
 | `names` | tuple of str | `non-hcp`, `other hcp`, `intrinsic stacking fault`, `coherent twin boundary` and `multilayer stacking fault`, numbered as in OVITO, and `extrinsic stacking fault` |
-| `colors` | tuple of (3,) float64 | OVITO's colors of the types |
+| `colors` | tuple of (3,) float64 | the default color of each type |
 | `interatomic_distance` | (N,) float64 | the distance in Å between nearest neighbors of the lattice each atom matched |
 | `counts()` | dict of str to int64 | the number of atoms of each type |
 | `areas()` | dict of str to float64 | the area in Å² of the intrinsic stacking faults, the coherent twin boundaries and the extrinsic stacking faults |

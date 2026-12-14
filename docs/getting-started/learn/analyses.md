@@ -136,7 +136,7 @@ render(
 
 ![The same nanoparticle, colored by structure](images/structures.png)
 
-*Green for fcc atoms, white for the rest: the surface, as common neighbor
+*Blue for fcc atoms, white for the rest: the surface, as common neighbor
 analysis needs a full shell of neighbors.*
 
 ## Try it

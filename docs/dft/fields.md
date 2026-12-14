@@ -19,15 +19,24 @@ silicon = build_crystal("diamond", 5.431, elements="Si")  # the cubic cell
 structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
 density = structure.density()  # e/Å³
 density.integral()  # 32 valence electrons
+surface = density.isosurface(0.45)
+blue, red = "#4a92dd", "#d32b48"
 render(
-    silicon, "images/electronic-density.png", radius=0.45, mesh=density.isosurface(0.45)
+    silicon, "images/electronic-density.png", radius=0.45, mesh=surface, mesh_color=blue
 )
 
 iron = build_crystal("bcc", 2.83, elements="Fe")
 dft = DFT(1200.0, kspacing=0.2, smearing="marzari-vanderbilt", magmoms={"Fe": 2.5})
 m = electronic_structure(iron, dft).magnetization()  # μB/Å³
 m.integral(), dft.last["magnetization"]  # the same
-render(iron, "images/electronic-magnetization.png", radius=0.25, mesh=m.isosurface(1.5))
+surface = m.isosurface(1.5)
+render(
+    iron,
+    "images/electronic-magnetization.png",
+    radius=0.25,
+    mesh=surface,
+    mesh_color=red,
+)
 ```
 
 ![Valence density of silicon](images/electronic-density.png){ width="49%" }
@@ -57,7 +66,8 @@ pseudo-wavefunctions of the valence, as VASP's and Quantum ESPRESSO's are:
 <!-- skip-test -->
 ```python
 elf = structure.elf()  # the silicon above
-render(silicon, "images/electronic-elf.png", radius=0.45, mesh=elf.isosurface(0.85))
+surface = elf.isosurface(0.85)
+render(silicon, "images/electronic-elf.png", radius=0.45, mesh=surface, mesh_color=blue)
 ```
 
 ![Electron localization function of silicon](images/electronic-elf.png){ width="49%" }

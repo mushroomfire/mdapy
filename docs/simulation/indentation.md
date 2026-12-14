@@ -77,9 +77,9 @@ with plot.style():
 
 ![The load on a sphere of 4 nm pressed into copper against its depth, with the curve of Hertz](images/indentation-load.png)
 
-*The load follows the elastic contact of Hertz, with a reduced modulus of 80 GPa, to
+*The load follows the elastic contact of Hertz, with a reduced modulus of 84 GPa, to
 about 8 Å; then the crystal yields under the indenter, and the load grows more slowly,
-falling back by 20 to 25 nN at times as dislocations nucleate and glide away, to 330 nN
+falling back by 20 to 30 nN at times as dislocations nucleate and glide away, to 310 nN
 at 20 Å. The run took 8 minutes on one V100.*
 
 The film at the deepest: the atoms that are not fcc by the
@@ -134,15 +134,15 @@ write_png("images/indentation-defects.png", np.hstack(pictures))
 
 ![The stacking faults and the dislocation lines under a sphere pressed 2 nm into copper](images/indentation-defects.png)
 
-*Left, under the dent, the atoms of the contact in gray, stacking faults on the four
+*Left, under the dent, the atoms of the contact in white, stacking faults on the four
 {111} planes, two layers of hcp atoms each, run out from the indenter, bounded by partial
-dislocations: some 6500 hcp atoms at 20 Å. Loops of them have glided away along ⟨110⟩,
-the deepest to 18 nm below the surface; the lower half of the film, down to its bottom,
-stays fcc. The atoms scattered through the film are taken out of fcc for a moment by the
-vibrations at 300 K. Right, the dislocation lines in the colors of the families of their
-Burgers vectors: 389 nm of lines, 334 nm of them Shockley partials (green) at the edges
-of the faults, with stair-rods (magenta) and Hirth locks (yellow) where faults on two
-{111} planes meet, which close the loops that glide away.*
+dislocations: some 9300 hcp atoms at 20 Å. Loops of them have glided away along ⟨110⟩,
+the deepest halfway through the film, whose lower half stays fcc. The atoms scattered
+through the film are taken out of fcc for a moment by the vibrations at 300 K. Right, the
+dislocation lines in the colors of the families of their Burgers vectors: 481 nm of lines,
+426 nm of them Shockley partials (amber) at the edges of the faults, with stair-rods
+(magenta) and Hirth locks (green) where faults on two {111} planes meet, which close the
+loops that glide away.*
 
 ## Parameters
 

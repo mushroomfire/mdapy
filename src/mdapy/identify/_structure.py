@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from mdapy import _colors
 from mdapy._core import identify as _native
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -87,13 +88,7 @@ class CommonNeighborAnalysis:
     __METHOD = "cna"
     NAMES = ("other", "fcc", "hcp", "bcc", "ico")
     #: Their default colors.
-    COLORS = (
-        (0.95, 0.95, 0.95),
-        (0.4, 1.0, 0.4),
-        (1.0, 0.4, 0.4),
-        (0.4, 0.4, 1.0),
-        (0.95, 0.8, 0.2),
-    )
+    COLORS = (_colors.OTHER, _colors.FCC, _colors.HCP, _colors.BCC, _colors.ICO)
 
     def __init__(self, cutoff: float | None = None):
         if cutoff is not None and not cutoff > 0:
@@ -250,16 +245,8 @@ class DiamondStructure:
         "hexagonal_diamond_first_neighbor",
         "hexagonal_diamond_second_neighbor",
     )
-    #: Their default colors, those of OVITO.
-    COLORS = (
-        (0.95, 0.95, 0.95),
-        (19 / 255, 160 / 255, 254 / 255),
-        (0 / 255, 254 / 255, 245 / 255),
-        (126 / 255, 254 / 255, 181 / 255),
-        (254 / 255, 137 / 255, 0 / 255),
-        (254 / 255, 220 / 255, 0 / 255),
-        (204 / 255, 229 / 255, 81 / 255),
-    )
+    #: Their default colors.
+    COLORS = _colors.DIAMOND
 
     def compute(
         self,
@@ -325,14 +312,7 @@ class ChillPlus:
         "interfacial_hydrate",
     )
     #: Their default colors.
-    COLORS = (
-        (0.95, 0.95, 0.95),
-        (0.0, 0.8, 1.0),
-        (1.0, 0.6, 0.0),
-        (0.6, 0.2, 0.6),
-        (0.2, 0.6, 0.2),
-        (0.6, 0.8, 0.2),
-    )
+    COLORS = _colors.ICE
 
     def __init__(self, cutoff: float = 3.5):
         if not cutoff > 0:

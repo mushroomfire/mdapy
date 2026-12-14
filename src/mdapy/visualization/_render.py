@@ -14,6 +14,7 @@ import numpy as np
 import polars as pl
 from numpy.typing import ArrayLike
 
+from mdapy import _colors
 from mdapy.core._atoms import _mask
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
@@ -23,7 +24,6 @@ from mdapy.visualization._scene import (
     LABEL_COLORS,
     Scene,
     _color,
-    _hex,
     element_colors,
     element_radii,
     write_png,
@@ -31,20 +31,7 @@ from mdapy.visualization._scene import (
 from mdapy.visualization._scene import colormap as _colormap
 
 # colors of the faces of Voronoi cells by their number of edges, 3 to 9
-_ORDER_COLORS = np.array(
-    [
-        _hex(c)
-        for c in (
-            "#f2a541",
-            "#3b75af",
-            "#6a3d9a",
-            "#2ca02c",
-            "#e6007e",
-            "#8c564b",
-            "#555555",
-        )
-    ]
-)
+_ORDER_COLORS = np.array(_colors.FACES)
 
 
 def atom_names(system: System) -> np.ndarray:
@@ -442,7 +429,7 @@ def render(
     polyhedra_color: str = "atom",
     polyhedra_edges: float | None = None,
     mesh: Any = None,
-    mesh_color: Any = "#8fb0d8",
+    mesh_color: Any = "#aacffa",
     mesh_alpha: float = 1.0,
     dislocations: Any = None,
     dislocation_radius: float = 0.5,
@@ -454,7 +441,7 @@ def render(
     vectors: Any = None,
     vector_scale: float = 1.0,
     vector_radius: float = 0.5,
-    vector_color: Any = (1.0, 1.0, 0.0),
+    vector_color: Any = "#ed733f",
     vector_alignment: str = "base",
     lines: Any = None,
     line_radius: float = 0.1,
@@ -556,7 +543,7 @@ def render(
         Radius of the shafts of the arrows in Å. Default 0.5.
     vector_color : optional
         One color for the arrows, or "atom" for the color of each atom.
-        Default yellow.
+        Default orange.
     vector_alignment : {"base", "center", "head"}, optional
         The point of the arrow at its atom: its tail, its middle or its
         tip. Default base.

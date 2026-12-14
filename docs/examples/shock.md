@@ -132,11 +132,11 @@ with plot.style():
 drives a shock of 51 GPa (blue) at 5.2 km/s. At 5 ps it stops, and a release follows
 the shock and wears it down. At 14 ps the shock reaches the free
 surface at 73 nm and comes back as a release. The two releases meet near 66 nm at
-20 ps, where they pull the copper by 19.5 GPa (red): it spalls there, and the layer
+21 ps, where they pull the copper by 19.3 GPa (red): it spalls there, and the layer
 beyond, the scab, rings between its two new surfaces. b: The free surface jumps to
 2.0 km/s, twice the velocity of the piston, as the shock reflects there; it slows as
-the release behind the shock arrives, down to 0.47 km/s, and speeds up again at
-25.5 ps, when the compression that the spall sends back reaches it: the pull-back
+the release behind the shock arrives, down to 0.50 km/s, and speeds up again at
+25.6 ps, when the compression that the spall sends back reaches it: the pull-back
 signal by which experiments measure the strength of spall.*
 
 ## The spall
@@ -174,7 +174,7 @@ with plot.style():
             -0.01, 0.5, f"{t:g} ps", transform=ax.transAxes, ha="right", va="center"
         )
     handles = [
-        Line2D([], [], marker="o", linestyle="", markerfacecolor=color, label=name)
+        Line2D([], [], color="0.3", marker="o", ls="", mfc=color, mew=0.5, label=name)
         for name, color in zip(structures.names[:4], structures.colors[:4])
     ]
     fig.legend(handles=handles, loc="upper center", ncols=4, frameon=False)
@@ -187,10 +187,10 @@ with plot.style():
 planes, two layers of hcp atoms each, and just behind it the lattice, compressed along
 z alone, is distorted towards bcc. At 14 ps the shock has crossed the whole crystal. At
 18 ps the two releases meet near 66 nm and the copper there loses its order under
-tension. At 22 ps voids open in it; at 26 ps they grow and join, and at 32 ps a thin
-neck of disordered copper still holds the two parts. At 40 ps the scab has torn off and
-flies away from the rest; the box has grown with it. Behind the spall, where the
-waves crossed, patches of the copper are distorted towards bcc.*
+tension. At 22 ps voids open in it; at 26 ps they grow and join, with one more apart from them
+nearer the piston, and at 32 ps the scab has torn off. At 40 ps it flies away from the
+rest; the box has grown with it. The release that runs back through the copper distorts it
+towards bcc on its way, from 22 to 32 ps.*
 
 ## See also
 

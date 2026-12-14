@@ -97,9 +97,9 @@ with plot.style():
 ![Energy and fcc atoms of a melting copper cluster](images/cluster-melting.png)
 
 *About half the atoms of the cluster are at its surface, where the common neighbor
-analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and at 1100 K its
-last atoms go: the cluster is liquid. The energy rises faster between about 1000 and
-1250 K than below and above: the heat of melting, spread over that range.*
+analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K its
+last atoms are gone: the cluster is liquid. The energy rises faster between about 1000 and
+1200 K than below and above: the heat of melting, spread over that range.*
 
 The cluster cut in half, its atoms colored by their structure, at 300, 900 and 1500 K:
 
@@ -126,8 +126,8 @@ write_png("images/cluster-melting-atoms.png", np.hstack(pictures))
 
 ![A copper cluster at 300, 900 and 1500 K](images/cluster-melting-atoms.png)
 
-*The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in green,
-bcc in blue, the others in white. At 900 K part of the crystal remains inside, at 1500 K
+*The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in blue,
+hcp in red, bcc in amber, the others in white. At 900 K part of the crystal remains inside, at 1500 K
 none.*
 
 ## See also

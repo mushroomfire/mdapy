@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 
+from mdapy import _colors
 from mdapy._core import identify as _native
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
@@ -122,17 +123,17 @@ class PolyhedralTemplateMatching:
         "hexagonal_diamond",
         "graphene",
     )
-    #: Their default colors, OVITO's.
+    #: Their default colors.
     COLORS = (
-        (0.95, 0.95, 0.95),
-        (0.4, 1.0, 0.4),
-        (1.0, 0.4, 0.4),
-        (0.4, 0.4, 1.0),
-        (0.95, 0.8, 0.2),
-        (0.6275, 0.0784, 0.9961),
-        (0.0745, 0.6275, 0.9961),
-        (0.9961, 0.5373, 0.0),
-        (0.6275, 0.4706, 0.9961),
+        _colors.OTHER,
+        _colors.FCC,
+        _colors.HCP,
+        _colors.BCC,
+        _colors.ICO,
+        _colors.SC,
+        _colors.CUBIC_DIAMOND,
+        _colors.HEXAGONAL_DIAMOND,
+        _colors.GRAPHENE,
     )
     #: Names of the chemical ordering types.
     ORDERING_NAMES = (
@@ -145,17 +146,8 @@ class PolyhedralTemplateMatching:
         "zincblende_wurtzite",
         "boron_nitride",
     )
-    #: Their default colors, OVITO's.
-    ORDERING_COLORS = (
-        (0.95, 0.95, 0.95),
-        (0.40, 0.62, 1.00),
-        (1.00, 0.60, 0.20),
-        (0.35, 0.85, 0.35),
-        (1.00, 0.35, 0.35),
-        (0.75, 0.40, 1.00),
-        (0.20, 0.88, 0.90),
-        (1.00, 0.90, 0.20),
-    )
+    #: Their default colors.
+    ORDERING_COLORS = _colors.ORDERING
 
     def __init__(
         self,

@@ -108,10 +108,10 @@ write_png("images/dislocations.png", np.hstack(pictures))
 
 ![Partial dislocations and a stacking-fault tetrahedron](images/dislocations.png)
 
-*Left: the four Shockley partials (green) with their Burgers vectors (gray
+*Left: the four Shockley partials (amber) with their Burgers vectors (gray
 arrows), and between each pair the two layers of hcp atoms (red) of its
 stacking fault, one across the periodic boundary. Right: the stacking-fault tetrahedron of the relaxed Frank loop,
-Shockley partials (green) and stair-rods (magenta) along its edges, with
+Shockley partials (amber) and stair-rods (magenta) along its edges, with
 the hcp atoms of its faces and the other atoms of its corners (white).*
 
 ## Parameters
@@ -315,7 +315,7 @@ write_png("images/dislocation_cores.png", picture)
 ![The atoms of the cores of four partial dislocations](images/dislocation_cores.png)
 
 *The atoms of the cores of the four Shockley partials of the first example,
-in the colors of their structures, around the lines (green).*
+in the colors of their structures, around the lines (amber).*
 
 A line that ends on a free surface has in its core the bad crystal up to
 the surface, not the atoms of the surface its circuits spread over. Where a

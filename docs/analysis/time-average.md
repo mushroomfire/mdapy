@@ -51,7 +51,7 @@ write_png(
 ![Common neighbor analysis of one frame and of the averaged positions](images/time-average.png)
 
 *Left: one frame, in which the vibrations leave half of the atoms
-unrecognized (white) among the fcc atoms (green). Right: the positions
+unrecognized (white) among the fcc atoms (blue). Right: the positions
 averaged over 20 frames, all fcc.*
 
 ## Parameters

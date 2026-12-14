@@ -56,7 +56,7 @@ render(
 ![A slab through a polycrystal](images/slice.png)
 
 *A slab 6 Å thick through the middle of a copper polycrystal seen from
-above: the grains in fcc green, the grain boundaries white. The structures
+above: the grains in the blue of fcc, the grain boundaries white. The structures
 come from the whole polycrystal, kept as a column of colors; found in the
 slab alone, its two faces would not be fcc.*
 

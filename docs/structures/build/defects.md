@@ -74,7 +74,7 @@ write_png("images/defects.png", np.hstack(pictures))
 
 *Left: six vacancies in copper, shown by the twelve neighbors each one leaves
 without fcc order; the other atoms are hidden. Middle: the intrinsic stacking
-fault, two (111) planes of hcp order (red) in fcc (green), seen along y.
+fault, two (111) planes of hcp order (red) in fcc (blue), seen along y.
 Right: the slab, with its (111) surfaces (white) facing the vacuum.*
 
 ## Parameters

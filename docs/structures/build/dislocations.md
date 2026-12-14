@@ -53,7 +53,7 @@ write_png("images/dislocations.png", np.hstack([along_screw, along_edge]))
 
 ![Dislocations](images/dislocations.png)
 
-*Left: the screw dislocation in iron seen along its line: bcc atoms (blue)
+*Left: the screw dislocation in iron seen along its line: bcc atoms (amber)
 around the core (white); the faces of the box, where the cut ends, are not bcc
 either. Right: the relaxed edge dislocation in copper seen along its line,
 without the fcc atoms: two Shockley partials (white) around a ribbon of

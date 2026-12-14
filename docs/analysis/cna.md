@@ -39,7 +39,7 @@ write_png("images/cna.png", np.hstack([whole, boundaries]))
 
 ![Common neighbor analysis of a polycrystal](images/cna.png)
 
-*A copper polycrystal of six grains as built, colored by structure: fcc green,
+*A copper polycrystal of six grains as built, colored by structure: fcc blue,
 other white. Right: the same without the fcc atoms, which leaves the network
 of grain boundaries.*
 
@@ -60,11 +60,11 @@ A [`StructureResult`](index.md#results) with the types
 
 | Index | Name | Default color |
 |---|---|---|
-| 0 | `other` | light grey |
-| 1 | `fcc` | green |
+| 0 | `other` | white |
+| 1 | `fcc` | light blue |
 | 2 | `hcp` | red |
-| 3 | `bcc` | blue |
-| 4 | `ico` | yellow |
+| 3 | `bcc` | amber |
+| 4 | `ico` | green |
 
 ## Errors
 

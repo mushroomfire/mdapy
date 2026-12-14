@@ -12766,7 +12766,7 @@
 <p><code>mdapy.visualization.render</code> draws a system by ray tracing: atoms as
 spheres, optionally bonds, the box, Voronoi cells, surfaces, dislocations and
 arrows of vectors, with ambient
-occlusion, shadows and outlines, in four styles. A <code>Scene</code> takes any
+occlusion, shadows and outlines, in five styles. A <code>Scene</code> takes any
 spheres, cylinders and polygons for pictures made by hand.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -12783,30 +12783,29 @@ spheres, cylinders and polygons for pictures made by hand.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">STYLES</span><span class="p">,</span> <span class="n">write_png</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">structures</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">450</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">style</span> <span class="ow">in</span> <span class="n">STYLES</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">structures</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bright"</span><span class="p">,</span> <span class="s2">"matte"</span><span class="p">,</span> <span class="s2">"fast"</span><span class="p">,</span> <span class="s2">"shiny"</span><span class="p">,</span> <span class="s2">"flat"</span><span class="p">)</span>  <span class="c1"># STYLES holds the names</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">]</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">write_png</span><span class="p">(</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="s2">"images/styles.png"</span><span class="p">,</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[:</span><span class="mi">2</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[</span><span class="mi">2</span><span class="p">:])]),</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">blank</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">pictures</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">255</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[:</span><span class="mi">3</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="o">*</span><span class="n">pictures</span><span class="p">[</span><span class="mi">3</span><span class="p">:],</span> <span class="n">blank</span><span class="p">])]</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/styles.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="The styles" src="../images/styles.png" /></p>
-<p><em>The four styles on a polycrystal colored by common neighbor analysis:
-fast and matte (top), shiny and flat (bottom).</em></p>
+<p><em>The five styles on a polycrystal colored by common neighbor analysis.
+Top: bright, the default, matte and fast. Bottom: shiny and flat.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>render(system, path=None, *, atoms=None, color=None, colormap="viridis",
 value_range=None, representation="spheres", radius=None, bonds=None,
 bond_radius=None, box=True,
 box_radius=None, box_color="black", polyhedra=None, polyhedra_alpha=0.6,
-polyhedra_color="atom", polyhedra_edges=None, mesh=None, mesh_color="#8fb0d8",
+polyhedra_color="atom", polyhedra_edges=None, mesh=None, mesh_color="#aacffa",
 mesh_alpha=1.0, dislocations=None, dislocation_radius=0.5, dislocation_color="family",
 burgers_vectors=False, burgers_scale=3.0, burgers_radius=0.3,
 burgers_color=(0.7, 0.7, 0.7), vectors=None, vector_scale=1.0,
-vector_radius=0.5, vector_color=(1.0, 1.0, 0.0), vector_alignment="base",
+vector_radius=0.5, vector_color="#ed733f", vector_alignment="base",
 lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legend=False,
 **options)</code></p>
 <table>
@@ -13019,7 +13018,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 <tr>
 <td><code>vector_color</code></td>
 <td>color or <code>"atom"</code></td>
-<td>yellow</td>
+<td>orange</td>
 <td></td>
 <td>one color for the arrows, or the color of each atom</td>
 </tr>
@@ -13176,7 +13175,7 @@ colors, up to twelve of them.</p>
 <tr>
 <td><code>style</code></td>
 <td>str</td>
-<td><code>"matte"</code></td>
+<td><code>"bright"</code></td>
 <td>one of the styles below</td>
 </tr>
 <tr>
@@ -13214,6 +13213,10 @@ colors, up to twelve of them.</p>
 <tr>
 <td><code>matte</code></td>
 <td>matte spheres, as the pictures of the Tachyon renderer of OVITO: a bright sky darkened by ambient occlusion, a weak light from the viewer with sharp shadows</td>
+</tr>
+<tr>
+<td><code>bright</code></td>
+<td>matte spheres in more light: <code>matte</code> with a little more light where the sky is hidden, so that the faces of a crystal show the colors of its atoms nearly as given</td>
 </tr>
 <tr>
 <td><code>shiny</code></td>

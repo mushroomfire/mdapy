@@ -12667,9 +12667,9 @@ the file, read back one at a time, against the temperature of the thermostat:</p
 </code></pre></div>
 <p><img alt="Energy and fcc atoms of a melting copper cluster" src="../images/cluster-melting.png" /></p>
 <p><em>About half the atoms of the cluster are at its surface, where the common neighbor
-analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and at 1100 K its
-last atoms go: the cluster is liquid. The energy rises faster between about 1000 and
-1250 K than below and above: the heat of melting, spread over that range.</em></p>
+analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K its
+last atoms are gone: the cluster is liquid. The energy rises faster between about 1000 and
+1200 K than below and above: the heat of melting, spread over that range.</em></p>
 <p>The cluster cut in half, its atoms colored by their structure, at 300, 900 and 1500 K:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -12691,8 +12691,8 @@ last atoms go: the cluster is liquid. The energy rises faster between about 1000
 <a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/cluster-melting-atoms.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="A copper cluster at 300, 900 and 1500 K" src="../images/cluster-melting-atoms.png" /></p>
-<p><em>The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in green,
-bcc in blue, the others in white. At 900 K part of the crystal remains inside, at 1500 K
+<p><em>The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in blue,
+hcp in red, bcc in amber, the others in white. At 900 K part of the crystal remains inside, at 1500 K
 none.</em></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>

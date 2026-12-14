@@ -12725,11 +12725,11 @@ velocity of the free surface:</p>
 drives a shock of 51 GPa (blue) at 5.2 km/s. At 5 ps it stops, and a release follows
 the shock and wears it down. At 14 ps the shock reaches the free
 surface at 73 nm and comes back as a release. The two releases meet near 66 nm at
-20 ps, where they pull the copper by 19.5 GPa (red): it spalls there, and the layer
+21 ps, where they pull the copper by 19.3 GPa (red): it spalls there, and the layer
 beyond, the scab, rings between its two new surfaces. b: The free surface jumps to
 2.0 km/s, twice the velocity of the piston, as the shock reflects there; it slows as
-the release behind the shock arrives, down to 0.47 km/s, and speeds up again at
-25.5 ps, when the compression that the spall sends back reaches it: the pull-back
+the release behind the shock arrives, down to 0.50 km/s, and speeds up again at
+25.6 ps, when the compression that the spall sends back reaches it: the pull-back
 signal by which experiments measure the strength of spall.</em></p>
 <h2 id="the-spall">The spall<a class="headerlink" href="#the-spall" title="Permanent link">&para;</a></h2>
 <p>A slice 1.2 nm thick across x of each kept frame, its atoms colored by their structure,
@@ -12763,7 +12763,7 @@ all in the box at 40 ps:</p>
 <a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>            <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> ps"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span>
 <a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>        <span class="p">)</span>
 <a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>        <span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>        <span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.3"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">mew</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
 <a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">structures</span><span class="o">.</span><span class="n">names</span><span class="p">[:</span><span class="mi">4</span><span class="p">],</span> <span class="n">structures</span><span class="o">.</span><span class="n">colors</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
 <a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="p">]</span>
 <a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">handles</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -12774,10 +12774,10 @@ all in the box at 40 ps:</p>
 planes, two layers of hcp atoms each, and just behind it the lattice, compressed along
 z alone, is distorted towards bcc. At 14 ps the shock has crossed the whole crystal. At
 18 ps the two releases meet near 66 nm and the copper there loses its order under
-tension. At 22 ps voids open in it; at 26 ps they grow and join, and at 32 ps a thin
-neck of disordered copper still holds the two parts. At 40 ps the scab has torn off and
-flies away from the rest; the box has grown with it. Behind the spall, where the
-waves crossed, patches of the copper are distorted towards bcc.</em></p>
+tension. At 22 ps voids open in it; at 26 ps they grow and join, with one more apart from them
+nearer the piston, and at 32 ps the scab has torn off. At 40 ps it flies away from the
+rest; the box has grown with it. The release that runs back through the copper distorts it
+towards bcc on its way, from 22 to 32 ps.</em></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../simulation/walls/">Walls</a>, <a href="../../simulation/hugoniostat/">Hugoniostat</a>

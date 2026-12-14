@@ -12631,6 +12631,9 @@ with <code>--pre</code>.</p>
 name, and a new result is added beside the old ones, never in their place. Results, such
 as a <code>RadialDistributionResult</code>, are made by MDAPY: their attributes are part of the API,
 their constructors are not, so that a later release can add to them.</p>
+<p>How a picture looks is not part of this: the colors of the structures and the style drawn
+by default may change in a minor release, as they did in 2.3, and the release notes say
+so. A <code>style</code> and colors that a script gives are drawn as before.</p>
 <p>A test holds MDAPY to this: it compares the API with that of each release and fails on
 a name that went away, from its module and from every other, on a parameter that
 changed, and on an addition or a move the release notes do not name.</p>

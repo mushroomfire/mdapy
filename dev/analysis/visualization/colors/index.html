@@ -8570,6 +8570,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-colors-of-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The colors of structures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12577,6 +12588,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-colors-of-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The colors of structures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12761,7 +12783,7 @@ elements of that kind (<code>"display"</code>, <code>"covalent"</code> or <code>
 in place of their own; each times <code>scale</code>.</p>
 <p>A system with a <code>type</code> column and no <code>element</code> column, as a LAMMPS dump of
 <code>id type x y z</code>, has its atom types in place of the elements, named <code>Type 1</code>,
-<code>Type 2</code> and so on: each in a color of its own, as OVITO's, type k taking
+<code>Type 2</code> and so on: each in a color of its own, type k taking
 <code>TYPE_COLORS[(k - 1) % 9]</code>, and all of one radius, as types say nothing of
 their sizes. <code>elements</code> takes those names, such as <code>{"Type 2": "#222222"}</code>;
 <code>atom_names(system)</code> gives the name of each atom, atoms of the element X
@@ -12780,6 +12802,84 @@ then those of the elements, and files written from it hold them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">atom_colors</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"#9ecae1"</span><span class="p">})</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">radii</span> <span class="o">=</span> <span class="n">atom_radii</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">picture</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="n">radii</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="the-colors-of-structures">The colors of structures<a class="headerlink" href="#the-colors-of-structures" title="Permanent link">&para;</a></h2>
+<p>A structure has the same color in every analysis that finds it:</p>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Color</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>other</code></td>
+<td>white</td>
+<td><code>#f1ede4</code></td>
+</tr>
+<tr>
+<td><code>fcc</code></td>
+<td>light blue</td>
+<td><code>#7bb4f5</code></td>
+</tr>
+<tr>
+<td><code>hcp</code></td>
+<td>red</td>
+<td><code>#d32b48</code></td>
+</tr>
+<tr>
+<td><code>bcc</code></td>
+<td>amber</td>
+<td><code>#f3aa02</code></td>
+</tr>
+<tr>
+<td><code>ico</code></td>
+<td>green</td>
+<td><code>#50c697</code></td>
+</tr>
+<tr>
+<td><code>sc</code></td>
+<td>violet</td>
+<td><code>#9a7cf0</code></td>
+</tr>
+<tr>
+<td><code>cubic_diamond</code></td>
+<td>teal</td>
+<td><code>#1b9db1</code></td>
+</tr>
+<tr>
+<td><code>hexagonal_diamond</code></td>
+<td>orange</td>
+<td><code>#ed733f</code></td>
+</tr>
+<tr>
+<td><code>graphene</code></td>
+<td>slate</td>
+<td><code>#5c6b82</code></td>
+</tr>
+</tbody>
+</table>
+<p>They are told apart by readers with red-green color blindness too. The
+<a href="../../diamond/#results">neighbors of diamond</a>, the <a href="../../chill-plus/#definition">ices</a>,
+the <a href="../../ptm/">orderings</a>, the <a href="../../planar-faults/">planar faults</a> and the
+<a href="../../dislocations/">dislocation lines</a> take these colors, or lighter and darker tones
+of them.</p>
+<p>Each analysis holds its colors as <code>COLORS</code>, in the order of its <code>NAMES</code>, and its result as
+<code>colors</code>. To draw with others, give the color of each atom and the legend:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">found</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">mine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">colors</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">mine</span><span class="p">[</span><span class="n">found</span><span class="o">.</span><span class="n">names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">]</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">picture</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">alloy</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">color</span><span class="o">=</span><span class="n">mine</span><span class="p">[</span><span class="n">found</span><span class="o">.</span><span class="n">structure</span><span class="p">],</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">legend</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">mine</span><span class="p">)),</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">)</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>InvalidParameter</code> for an unknown colormap or color, a column of text for

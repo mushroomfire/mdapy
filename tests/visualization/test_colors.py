@@ -196,3 +196,106 @@ def test_colors_and_radii_of_elements_given():
     )
     plain = mdapy.System(np.zeros((2, 3)), mdapy.Box(5.0))
     np.testing.assert_allclose(atom_radii(plain), element_radii(["X", "X"]))
+
+
+def _oklab(srgb, seen_by):
+    """OKLab coordinates of sRGB colors as seen by an eye: normal, or
+    without red or green cones (Machado, Oliveira and Fernandes, 2009)."""
+    eyes = {
+        "normal": np.eye(3),
+        "protanopia": [
+            [0.152286, 1.052583, -0.204868],
+            [0.114503, 0.786281, 0.099216],
+            [-0.003882, -0.048116, 1.051998],
+        ],
+        "deuteranopia": [
+            [0.367322, 0.860646, -0.227968],
+            [0.280085, 0.672501, 0.047413],
+            [-0.011820, 0.042940, 0.968881],
+        ],
+    }
+    c = np.asarray(srgb, dtype=float)
+    linear = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    linear = np.clip(linear @ np.array(eyes[seen_by]).T, 0, 1)
+    cones = linear @ np.transpose(
+        [
+            [0.4122214708, 0.5363325363, 0.0514459929],
+            [0.2119034982, 0.6806995451, 0.1073969566],
+            [0.0883024619, 0.2817188376, 0.6299787005],
+        ]
+    )
+    return np.cbrt(cones) @ np.transpose(
+        [
+            [0.2104542553, 0.7936177850, -0.0040720468],
+            [1.9779984951, -2.4285922050, 0.4505937099],
+            [0.0259040371, 0.7827717662, -0.8086757660],
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "seen_by, apart, at_least",
+    [("normal", 0.13, 0.07), ("protanopia", 0.09, 0.05), ("deuteranopia", 0.09, 0.05)],
+)
+def test_the_default_colors_tell_structures_apart(seen_by, apart, at_least):
+    """Any two structures by a clear distance, also for color-blind eyes; the
+    tints of the other sets by at least a visible one."""
+    from mdapy.analysis import DislocationAnalysis
+    from mdapy.identify import (
+        ChillPlus,
+        DiamondStructure,
+        PlanarFaults,
+        PolyhedralTemplateMatching,
+    )
+
+    def closest(colors):
+        x = _oklab(colors, seen_by)
+        distance = np.linalg.norm(x[:, None] - x[None], axis=2)
+        return distance[np.triu_indices(len(x), 1)].min()
+
+    assert closest(PolyhedralTemplateMatching.COLORS) > apart
+    assert closest(TYPE_COLORS) > apart
+    for colors in (
+        DiamondStructure.COLORS,
+        ChillPlus.COLORS,
+        PolyhedralTemplateMatching.ORDERING_COLORS,
+        PlanarFaults.COLORS,
+        LABEL_COLORS,
+        *(list(c.values()) for c in DislocationAnalysis.FAMILY_COLORS.values()),
+    ):
+        assert closest(colors) > at_least
+
+
+def test_one_structure_has_one_color():
+    """The same color for a structure in every analysis that finds it."""
+    from mdapy.analysis import DislocationAnalysis, ElasticStrain
+    from mdapy.identify import (
+        AcklandJonesAnalysis,
+        CommonNeighborAnalysis,
+        DiamondStructure,
+        PolyhedralTemplateMatching,
+    )
+
+    ptm = PolyhedralTemplateMatching
+    colors = dict(zip(ptm.NAMES, ptm.COLORS, strict=True))
+    for analysis in (
+        CommonNeighborAnalysis,
+        AcklandJonesAnalysis,
+        DiamondStructure,
+        DislocationAnalysis,
+        ElasticStrain,
+    ):
+        for name, color in zip(analysis.NAMES, analysis.COLORS, strict=True):
+            assert color == colors.get(name, color)
+
+
+def test_colors_of_many_grains():
+    """The colors of the labels first, then others, all different."""
+    from mdapy._colors import distinct
+
+    colors = distinct(60)
+    assert colors.shape == (60, 3) and colors.min() >= 0 and colors.max() <= 1
+    np.testing.assert_array_equal(colors[:12], LABEL_COLORS)
+    np.testing.assert_array_equal(distinct(5), LABEL_COLORS[:5])
+    assert distinct(0).shape == (0, 3)
+    assert len(np.unique((255 * colors).round(), axis=0)) == 60

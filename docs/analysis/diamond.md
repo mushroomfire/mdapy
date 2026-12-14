@@ -33,8 +33,8 @@ render(
 
 ![Diamond structure analysis of a silicon polycrystal](images/diamond.png)
 
-*Six grains of silicon as built: cubic diamond in blue, its first and
-second neighbors in cyan and green. An atom is cubic diamond only if its
+*Six grains of silicon as built: cubic diamond in teal, its first and
+second neighbors in two lighter tones. An atom is cubic diamond only if its
 second neighbors are in order too; the atoms of the boundaries next to the
 grains are their neighbors, the others white.*
 
@@ -51,15 +51,15 @@ A [`StructureResult`](index.md#results) with the types
 
 | Index | Name | Default color |
 |---|---|---|
-| 0 | `other` | light grey |
-| 1 | `cubic_diamond` | blue |
-| 2 | `cubic_diamond_first_neighbor` | cyan |
-| 3 | `cubic_diamond_second_neighbor` | light green |
+| 0 | `other` | white |
+| 1 | `cubic_diamond` | teal |
+| 2 | `cubic_diamond_first_neighbor` | light teal |
+| 3 | `cubic_diamond_second_neighbor` | pale teal |
 | 4 | `hexagonal_diamond` | orange |
-| 5 | `hexagonal_diamond_first_neighbor` | yellow |
-| 6 | `hexagonal_diamond_second_neighbor` | yellow green |
+| 5 | `hexagonal_diamond_first_neighbor` | light orange |
+| 6 | `hexagonal_diamond_second_neighbor` | pale orange |
 
-The types, their numbers and their colors are those of OVITO.
+The types and their numbers are those of OVITO.
 
 ## Errors
 

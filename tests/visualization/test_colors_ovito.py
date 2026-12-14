@@ -10,7 +10,13 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.visualization import assign_color, atom_colors, color_by_type, color_coding
+from mdapy.visualization import (
+    TYPE_COLORS,
+    assign_color,
+    atom_colors,
+    color_by_type,
+    color_coding,
+)
 
 ovito = pytest.importorskip("ovito")
 from ovito.modifiers import (  # noqa: E402
@@ -129,7 +135,8 @@ def test_color_by_type_groups_the_atoms_as_ovito():
 
 
 def test_colors_of_atom_types(tmp_path):
-    """A dump of types without elements: the colors OVITO gives the types."""
+    """A dump of types without elements: as OVITO, nine colors in turn, so
+    the same types share a color; the colors are MDAPY's own."""
     from ovito.io import import_file
 
     path = tmp_path / "types.dump"
@@ -149,7 +156,13 @@ def test_colors_of_atom_types(tmp_path):
     theirs = [types.type_by_id(k).color for k in range(1, count + 1)]
     system = mdapy.io.read(path)
     assert "element" not in system.table.columns
-    np.testing.assert_allclose(atom_colors(system), theirs, atol=1e-6)
+    ours = atom_colors(system)
+    same = [
+        (np.abs(c[:, None] - c[None]) < 1e-6).all(axis=2)
+        for c in (ours, np.array(theirs))
+    ]
+    np.testing.assert_array_equal(*same)
+    np.testing.assert_allclose(ours[:9], TYPE_COLORS)
 
 
 def test_selections():

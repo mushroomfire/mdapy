@@ -46,7 +46,7 @@ write_png("images/gradient-polycrystals.png", np.vstack(pictures))
 
 ![Three gradient polycrystals](images/gradient-polycrystals.png)
 
-*Columnar copper, the atoms of the grains green and those of the boundaries white. Top:
+*Columnar copper, the atoms of the grains blue and those of the boundaries white. Top:
 fine grains on the left growing to the right. Middle: fine grains on both sides and coarse
 ones in the middle. Bottom: a steep gradient on the left and a gentle one on the right,
 with grains of different sizes at the two ends.*

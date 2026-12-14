@@ -44,6 +44,14 @@ MORE_MODULES = (
     "mdapy.simulation.controls",
     "mdapy.visualization.plot",
 )
+#: What may change within a major release, as it only changes how a picture
+#: looks: docs/about/compatibility.md. Those of 2.3 go when its snapshot is here.
+LOOKS = {
+    "mdapy.visualization.Scene.render: default of style",
+    "mdapy.visualization.render: default of mesh_color",
+    "mdapy.visualization.render: default of vector_color",
+    "mdapy.visualization.style_settings: positional parameter style",
+}
 
 
 def modules() -> list[str]:
@@ -330,10 +338,13 @@ def unnamed(added: list[str], text: str) -> list[str]:
 def test_the_api_keeps_what_the_last_release_had():
     path = snapshot()
     broken, _ = compare(read(path), api())
-    assert not broken, (
+    code = [change for change in broken if change not in LOOKS]
+    assert not code, (
         f"the API breaks code written for {path.stem}; such changes wait for the "
-        "next major release:\n" + "\n".join(broken)
+        "next major release:\n" + "\n".join(code)
     )
+    gone = LOOKS - set(broken)
+    assert not gone, f"{path.stem} has these already: take them out of LOOKS: {gone}"
 
 
 def test_additions_are_in_the_release_notes():

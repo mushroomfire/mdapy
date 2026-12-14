@@ -11,7 +11,7 @@ out at the side, and turns around what is left while the crystal comes back.
   <source src="../images/movie.mp4" type="video/mp4">
 </video>
 
-*From the middle on: fcc atoms in green, twin planes (hcp) in red and grain boundaries
+*From the middle on: fcc atoms in blue, twin planes (hcp) in red and grain boundaries
 in white, from [common neighbor analysis](../analysis/cna.md).*
 
 ## The crystal
@@ -190,7 +190,7 @@ Everything that changes goes into a function of the number of the frame:
 - the edges of the box go while the camera is near them, where they would be thick
   bars.
 
-Inside, the light is the hard part. `matte` shades an atom by how much of the sky it
+Inside, the light is the hard part. The `bright` style shades an atom by how much of the sky it
 sees, and from a channel between planes it sees none: with `ao_distance` at its default,
 without limit, everything inside is black. Near the atoms the shading therefore shrinks
 to the atoms next to each one, and the shadows go. Do this slowly, here over 5 seconds on
@@ -243,7 +243,6 @@ def frame(k, **options):
         atoms=~(sliced | gone | (distance < 2.5)),
         color=colors,
         radius=radii * ease((distance - 2.5) / 5.0),
-        style="matte",
         ao_distance=6.0 * (100.0 / 6.0) ** deep,
         shadow_strength=deep,
         view=look,

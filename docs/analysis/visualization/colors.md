@@ -103,7 +103,7 @@ in place of their own; each times `scale`.
 
 A system with a `type` column and no `element` column, as a LAMMPS dump of
 `id type x y z`, has its atom types in place of the elements, named `Type 1`,
-`Type 2` and so on: each in a color of its own, as OVITO's, type k taking
+`Type 2` and so on: each in a color of its own, type k taking
 `TYPE_COLORS[(k - 1) % 9]`, and all of one radius, as types say nothing of
 their sizes. `elements` takes those names, such as `{"Type 2": "#222222"}`;
 `atom_names(system)` gives the name of each atom, atoms of the element X
@@ -127,6 +127,46 @@ print(sorted(set(atom_names(frames[0]))))  # ['Cu', 'Type 2']
 colors = atom_colors(alloy, elements={"Al": "#9ecae1"})
 radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
 picture = render(alloy, color=colors, radius=radii, width=400, height=400)
+```
+
+## The colors of structures
+
+A structure has the same color in every analysis that finds it:
+
+| Structure | Color | |
+|---|---|---|
+| `other` | white | `#f1ede4` |
+| `fcc` | light blue | `#7bb4f5` |
+| `hcp` | red | `#d32b48` |
+| `bcc` | amber | `#f3aa02` |
+| `ico` | green | `#50c697` |
+| `sc` | violet | `#9a7cf0` |
+| `cubic_diamond` | teal | `#1b9db1` |
+| `hexagonal_diamond` | orange | `#ed733f` |
+| `graphene` | slate | `#5c6b82` |
+
+They are told apart by readers with red-green color blindness too. The
+[neighbors of diamond](../diamond.md#results), the [ices](../chill-plus.md#definition),
+the [orderings](../ptm.md), the [planar faults](../planar-faults.md) and the
+[dislocation lines](../dislocations.md) take these colors, or lighter and darker tones
+of them.
+
+Each analysis holds its colors as `COLORS`, in the order of its `NAMES`, and its result as
+`colors`. To draw with others, give the color of each atom and the legend:
+
+```python
+from mdapy.identify import CommonNeighborAnalysis
+
+found = CommonNeighborAnalysis().compute(alloy)
+mine = np.array(found.colors)
+mine[found.names.index("fcc")] = [0.6, 0.8, 0.6]
+picture = render(
+    alloy,
+    color=mine[found.structure],
+    legend=dict(zip(found.names, mine)),
+    width=400,
+    height=400,
+)
 ```
 
 ## Errors

@@ -148,7 +148,6 @@ render(
     "images/quick-tour.png",
     atoms=grains["positions"][:, 0] < 30,  # the half at x < 30 Å
     color=structures,
-    style="matte",
     width=900,
     height=600,
     legend=True,
@@ -157,8 +156,7 @@ render(
 
 ![A polycrystal cut in half](images/quick-tour.png)
 
-*Six grains of copper cut in half: fcc atoms green, grain boundaries white,
-in the matte style.*
+*Six grains of copper cut in half: fcc atoms blue, grain boundaries white.*
 
 See [Building structures](../structures/build/polycrystals.md), [Common neighbor
 analysis](../analysis/cna.md) and [Rendering](../analysis/visualization/rendering.md).

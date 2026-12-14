@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from mdapy import _colors
 from mdapy._core import identify as _native
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -91,15 +92,8 @@ class PlanarFaults:
         "multilayer stacking fault",
         "extrinsic stacking fault",
     )
-    # the colors of OVITO
-    COLORS = (
-        (1.0, 1.0, 1.0),
-        (1.0, 0.4, 0.4),
-        (0.9, 0.7, 0.2),
-        (0.4, 0.4, 1.0),
-        (0.0, 1.0, 0.9),
-        (0.7, 0.3, 0.9),
-    )
+    #: Their default colors.
+    COLORS = _colors.FAULTS
 
     def __init__(
         self,

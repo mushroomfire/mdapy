@@ -17,6 +17,7 @@ import numpy as np
 import polars as pl
 from numpy.typing import ArrayLike
 
+from mdapy import _colors
 from mdapy._core import visualization as _native
 from mdapy.core.box import Box
 from mdapy.core.threads import _native_token
@@ -59,6 +60,23 @@ STYLES: dict[str, dict[str, Any]] = {
         "ao_samples": 12,
         "ao_distance": float("inf"),
         "diffuse": 0.144,
+        "key": (-0.2, 0.2, 1.0),
+        "shadow_strength": 1.0,
+        "fill_intensity": 0.0,
+        "specular": 0.0,
+        "samples": 3,
+    },
+    # matte spheres in more light, the default: the light of matte, brighter
+    # where the sky is hidden, so that the colors of the atoms show on the
+    # faces of crystals as they are given
+    "bright": {
+        "srgb": True,
+        "base_light": 0.37,
+        "ambient": 0.615,
+        "ao_strength": 0.91,
+        "ao_samples": 12,
+        "ao_distance": float("inf"),
+        "diffuse": 0.118,
         "key": (-0.2, 0.2, 1.0),
         "shadow_strength": 1.0,
         "fill_intensity": 0.0,
@@ -257,22 +275,7 @@ _COLORMAPS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
 
 #: Distinct colors for labels, such as the values of a column colored by
 #: type or the clusters of an analysis, taken in turn.
-LABEL_COLORS = np.array(
-    [
-        (0.97, 0.51, 0.47),
-        (0.40, 0.76, 0.65),
-        (0.55, 0.63, 0.80),
-        (0.91, 0.54, 0.76),
-        (0.65, 0.85, 0.33),
-        (1.00, 0.85, 0.18),
-        (0.90, 0.77, 0.58),
-        (0.45, 0.62, 0.94),
-        (0.62, 0.42, 0.26),
-        (0.70, 0.70, 0.70),
-        (0.30, 0.69, 0.29),
-        (0.60, 0.31, 0.64),
-    ]
-)
+LABEL_COLORS = np.array(_colors.LABELS)
 LABEL_COLORS.flags.writeable = False
 
 #: The names of the colormaps of ``colormap``.
@@ -354,21 +357,9 @@ def _per_element(elements: Sequence[str] | pl.Series, values: Any) -> np.ndarray
     return table[index.to_numpy()]
 
 
-#: The colors of atom types without elements, as OVITO's: type k takes
+#: The colors of atom types without elements: type k takes
 #: ``TYPE_COLORS[(k - 1) % 9]``.
-TYPE_COLORS = np.array(
-    [
-        (1.0, 0.4, 0.4),
-        (0.4, 0.4, 1.0),
-        (1.0, 1.0, 0.0),
-        (1.0, 0.4, 1.0),
-        (0.4, 1.0, 0.2),
-        (0.8, 1.0, 0.7),
-        (0.7, 0.0, 1.0),
-        (0.2, 1.0, 1.0),
-        (0.97, 0.97, 0.97),
-    ]
-)
+TYPE_COLORS = np.array(_colors.TYPES)
 TYPE_COLORS.flags.writeable = False
 
 
@@ -429,14 +420,14 @@ def element_radii(
     return _per_element(elements, radius).reshape(-1)
 
 
-def style_settings(style: str = "matte") -> dict[str, Any]:
+def style_settings(style: str = "bright") -> dict[str, Any]:
     """Every setting of a style: the options of ``Scene.render`` it
     changes, and the defaults of the others.
 
     Parameters
     ----------
     style : str, optional
-        One of ``STYLES``. Default matte.
+        One of ``STYLES``. Default bright.
 
     Returns
     -------
@@ -837,7 +828,7 @@ class Scene:
         zoom: float = 1.0,
         focus: ArrayLike | None = None,
         span: float | None = None,
-        style: str = "matte",
+        style: str = "bright",
         background: Any = "white",
         device: str = "cpu",
         progress: Any = None,
@@ -873,7 +864,7 @@ class Scene:
             the focus, in place of the framing and zoom. Default the scene
             framed.
         style : str, optional
-            One of ``STYLES``. Default matte.
+            One of ``STYLES``. Default bright.
         background : color or None, optional
             The background, or None for transparent. Default white.
         device : {"cpu", "gpu", "auto"}, optional

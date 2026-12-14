@@ -45,9 +45,9 @@ render(
 
 ![Ackland-Jones analysis of an iron polycrystal](images/ackland-jones.png)
 
-*Five grains of bcc iron (blue) after a short relaxation. The atoms of the
-boundaries take any type, mostly other (white) but also fcc (green), hcp
-(red) and ico (yellow): the analysis looks at the angles between bonds and
+*Five grains of bcc iron (amber) after a short relaxation. The atoms of the
+boundaries take any type, mostly other (white) but also fcc (blue), hcp
+(red) and ico (green): the analysis looks at the angles between bonds and
 knows nothing of grains.*
 
 ## Parameters

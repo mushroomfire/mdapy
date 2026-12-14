@@ -272,6 +272,23 @@ def test_lighting_shading_and_threads():
         assert one_sphere(style=style).shape == (200, 200, 4)
 
 
+def test_the_bright_style_shows_the_colors_of_a_crystal():
+    """On the faces of a crystal the atoms are darker than their color, less
+    so in the bright style than in the matte one, with the shading kept."""
+    crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(6, 6, 6))
+    color = np.array([0.3, 0.5, 0.7])
+    options = dict(color=color, box=False, width=160, height=160, background=None)
+    lit = {}
+    for style in ("matte", "bright"):
+        image = render(crystal, style=style, **options).astype(float) / 255
+        lit[style] = image[image[..., 3] == 1][:, :3].mean(axis=1) / color.mean()
+    assert np.median(lit["matte"]) + 0.02 < np.median(lit["bright"]) < 1.0
+    assert lit["bright"].std() > 0.7 * lit["matte"].std()
+    np.testing.assert_array_equal(
+        render(crystal, **options), render(crystal, style="bright", **options)
+    )
+
+
 def sphere_pixel(normal):
     """The pixel of one_sphere, seen from the top, where the surface has the
     normal: the sphere is 2 / 1.04 of the picture wide."""
@@ -396,12 +413,12 @@ def test_focus_and_span_frame_a_given_region():
 def test_style_settings():
     from mdapy.visualization import STYLES, style_settings
 
-    assert list(STYLES) == ["fast", "matte", "shiny", "flat"]
+    assert list(STYLES) == ["fast", "matte", "bright", "shiny", "flat"]
     flat = style_settings("flat")
     assert flat["flat"] is True and flat["outline_width"] == 1.0
     assert flat["supersample"] == 2 and flat["ao_distance"] is None
     assert flat["highlight"] is None and flat["metalness"] == 0.0
-    assert style_settings() == style_settings("matte")
+    assert style_settings() == style_settings("bright")
     assert all(set(style_settings(name)) == set(flat) for name in STYLES)
     # a copy: changing it changes no style
     flat["flat"] = False
@@ -794,9 +811,9 @@ def test_vector_arrows():
     array = render(moved, atoms=shown, radius=0.3, vectors=vectors, **options)
     np.testing.assert_array_equal(column, array)
     added = (column[..., 3] > 127) & ~(bare[..., 3] > 127)
-    yellow = column[added][:, :3].astype(int)
-    yellow = yellow[yellow.max(axis=1) > 100]
-    assert len(yellow) > 20 and (yellow[:, 2] < yellow[:, 0] - 50).mean() > 0.9
+    orange = column[added][:, :3].astype(int)
+    orange = orange[orange.max(axis=1) > 100]
+    assert len(orange) > 20 and (orange[:, 2] < orange[:, 0] - 50).mean() > 0.9
     tinted = render(
         moved,
         atoms=shown,
@@ -1163,6 +1180,7 @@ needs_gpu = pytest.mark.skipif(not gpu_available(), reason="no GPU")
     "options",
     [
         {"style": "matte"},
+        {"style": "bright"},
         {"style": "fast", "background": None},
         {"style": "flat", "perspective": True, "fog": 0.5},
         {"style": "matte", "toon_levels": 3, "outline_width": 1.2, "ao_samples": 0},

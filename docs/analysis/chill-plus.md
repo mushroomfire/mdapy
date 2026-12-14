@@ -43,7 +43,7 @@ render(
 
 *Hexagonal ice (light blue) under its disordered half (white, other). The
 molecules at the two interfaces, the lower one across the periodic boundary,
-are interfacial ice (purple); a few disordered molecules happen to have the
+are interfacial ice (violet); a few disordered molecules happen to have the
 bonds of a hydrate (green).*
 
 ## Parameters
@@ -86,11 +86,11 @@ molecule with four neighbors is, checked from the top of the table down:
 | Index | Name | Default color | Bonds |
 |---|---|---|---|
 | 1 | `hexagonal_ice` | light blue | 3 staggered and 1 eclipsed |
-| 2 | `cubic_ice` | orange | 4 staggered |
-| 3 | `interfacial_ice` | purple | 3 staggered and no eclipsed, or 2 staggered |
+| 2 | `cubic_ice` | dark blue | 4 staggered |
+| 3 | `interfacial_ice` | violet | 3 staggered and no eclipsed, or 2 staggered |
 | 4 | `hydrate` | green | 4 eclipsed |
-| 5 | `interfacial_hydrate` | yellow-green | 3 eclipsed |
-| 0 | `other` | light grey | any other molecule |
+| 5 | `interfacial_hydrate` | pale green | 3 eclipsed |
+| 0 | `other` | white | any other molecule |
 
 !!! quote "Please cite"
     [Nguyen and Molinero (2015)](../reference/references.md#nguyen2015).

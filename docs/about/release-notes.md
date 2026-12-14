@@ -9,6 +9,16 @@
 - The plane-wave DFT, with its phonons by perturbation theory
   (`ElectronicStructure.phonons`) and the error of its mesh (`mesh_error`), is no longer
   experimental: see [How it was checked](../dft/verification.md).
+- MDAPY has colors of its own for structures, planar faults, dislocation lines, atom types,
+  labels and the faces of Voronoi cells, in place of OVITO's: fcc light blue, hcp red, bcc
+  amber, and [the others](../analysis/visualization/colors.md#the-colors-of-structures).
+  A structure has one color in every analysis that finds it, and any two of the nine
+  structures are told apart with red-green color blindness too. The numbers and names of
+  the types are those of OVITO as before. Surfaces are drawn in a lighter blue and arrows
+  in orange by default, and grains beyond the twelfth take colors of their own.
+- Pictures are drawn in the style `bright` by default: the matte spheres of `matte` in more
+  light, so that the faces of a crystal show the colors of its atoms nearly as given.
+  `style="matte"` draws as before, after OVITO's Tachyon renderer.
 - The tests compare with OVITO 3.18.0. Its direct structure factor now averages over
   every pair of wave vectors of the box, as MDAPY's does: the two agree.
 

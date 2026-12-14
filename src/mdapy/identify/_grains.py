@@ -5,12 +5,12 @@
 
 """Grains of a polycrystal from the lattice orientations of its atoms."""
 
-import colorsys
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 
+from mdapy import _colors
 from mdapy._core import identify as _native
 from mdapy.core.indices import index_dtype
 from mdapy.core.result import Result
@@ -98,17 +98,6 @@ class GrainResult(Result):
 
     def columns(self) -> dict[str, np.ndarray]:
         return {"grain": self.grain}
-
-
-def _grain_colors(count: int) -> np.ndarray:
-    """Distinct colors: hues spaced by the golden ratio."""
-    colors = np.empty((count, 3))
-    for k in range(count):
-        hue = (0.11 + 0.6180339887498949 * k) % 1.0
-        saturation = 0.55 + 0.3 * ((k * 7) % 5) / 4
-        value = 0.95 - 0.2 * ((k * 3) % 4) / 3
-        colors[k] = colorsys.hsv_to_rgb(hue, saturation, value)
-    return colors
 
 
 class GrainSegmentation:
@@ -301,7 +290,7 @@ class GrainSegmentation:
             center=found["center"].reshape(-1, 3),
             radius=found["radius"],
             radius_of_gyration=found["gyration"],
-            colors=_grain_colors(len(size)),
+            colors=_colors.distinct(len(size)),
             threshold=float(found["threshold"]),
             merge_distance=found["merge_distance"],
             merge_size=found["merge_size"],

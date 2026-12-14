@@ -199,13 +199,13 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 |---|---|---|---|
 | `forces` | (3,) float64 | eV/Å | always |
 | `magmoms` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `magnetic_moments` of `last` |
-| `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments` `True` or `"exact"`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
+| `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
 | `hirshfeld_charge`, `hirshfeld_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Bohr magneton | with `hirshfeld`, the moment with spin |
 | `bader_charge`, `bader_volume`, `bader_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Å³, Bohr magneton | with `bader`, the moment with spin |
 
 | Entry of `info` | Unit | Computed |
 |---|---|---|
-| `energy` | eV | always |
+| `energy` | eV | always; with `constrain_moments="penalty"` less `constraint_energy` |
 | `virial` | eV | when asked |
 | `fermi` | eV | always |
 | `magnetization`, `absolute_magnetization` | Bohr magneton | with spin |

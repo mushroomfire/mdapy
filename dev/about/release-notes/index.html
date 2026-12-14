@@ -13785,6 +13785,9 @@
   then computes every k-point of the mesh without the symmetry of the crystal, which can
   take many times longer (6 to 11 times as many k-points for L1₀ FePt with spin-orbit
   coupling). <code>symmetry=False</code> computes without it and without the warning.</li>
+<li>The plane-wave DFT, with its phonons by perturbation theory
+  (<code>ElectronicStructure.phonons</code>) and the error of its mesh (<code>mesh_error</code>), is no longer
+  experimental: see <a href="../../dft/verification/">How it was checked</a>.</li>
 </ul>
 <h2 id="230rc2">2.3.0rc2<a class="headerlink" href="#230rc2" title="Permanent link">&para;</a></h2>
 <p>The second release candidate of MDAPY 2.3: spin-orbit coupling of the DFT with ultrasoft and

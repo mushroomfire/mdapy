@@ -12594,7 +12594,7 @@
 
 
 <h1 id="cutoffs-k-points-and-their-errors">Cutoffs, k-points and their errors<a class="headerlink" href="#cutoffs-k-points-and-their-errors" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · under development: see <a href="../verification/">How it was checked</a></p>
+<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
 <p>A result of the <a href="../dft/">DFT</a> depends on the cutoff of the plane waves <code>encut</code>, the mesh of k-points (<code>kspacing</code> or <code>kpoints</code>) and, in a metal, the smearing <code>sigma</code>. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.</p>
 <h2 id="converging-the-cutoff-and-the-mesh">Converging the cutoff and the mesh<a class="headerlink" href="#converging-the-cutoff-and-the-mesh" title="Permanent link">&para;</a></h2>
 <p>Raise one at a time, the other held at a high value, and compare each result with that
@@ -12700,12 +12700,8 @@ it changes on a mesh <code>fold</code> times denser along each reciprocal lattic
 potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
 gives the bands at any wave vector at a small part of their cost, and its band free energy
 on the two meshes differs as the energy does.</p>
-<div class="admonition warning">
-<p class="admonition-title">Experimental</p>
-<p><code>mesh_error</code> is new: its results and its parameters may change. It takes
-norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
-collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.</p>
-</div>
+<p>It takes norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
+collinear spin, not spinors, r2SCAN, HSE06 or the dipole correction.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>

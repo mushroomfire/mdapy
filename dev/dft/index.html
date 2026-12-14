@@ -12497,12 +12497,9 @@ forces and stresses to relaxations, molecular dynamics, phonons, elastic constan
 the labels of training sets; through <code>electronic_structure</code> it gives the bands, the
 densities of states, the fields on the grid, the charges of the atoms and the magnetic
 anisotropy.</p>
-<div class="admonition warning">
-<p class="admonition-title">Under development</p>
-<p>MDAPY's density functional theory is new, and its speed is still being worked on.
-Its results are those of Quantum ESPRESSO on the same input, as
-<a href="verification/">How it was checked</a> shows.</p>
-</div>
+<p>Its results are those of Quantum ESPRESSO on the same input:
+<a href="verification/">How it was checked</a> compares the two feature by feature, and with
+all-electron codes.</p>
 <p><strong>What it needs.</strong> An NVIDIA GPU from the V100 on, with the GPU part of MDAPY
 (<code>pip install "mdapy[cuda12]"</code>), or an AMD GPU with ROCm (see
 <a href="../getting-started/installation/">Installation</a>); and pseudopotentials as UPF files,

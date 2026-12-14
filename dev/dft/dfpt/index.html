@@ -12516,15 +12516,7 @@
 
 
 <h1 id="phonons-by-perturbation-theory">Phonons by perturbation theory<a class="headerlink" href="#phonons-by-perturbation-theory" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · under development: see <a href="../verification/">How it was checked</a></p>
-<div class="admonition warning">
-<p class="admonition-title">Experimental</p>
-<p><code>phonons</code> is new. Its dynamical matrices are compared with those of Quantum
-ESPRESSO's <code>ph.x</code> on the same input and with MDAPY's own forces, for
-norm-conserving pseudopotentials without spin: see
-<a href="../verification/#the-electronic-structure-against-quantum-espresso">How it was checked</a>. For a small cell and a small supercell, displaced
-atoms are as fast or faster (<a href="#phonon-times">times</a> below).</p>
-</div>
+<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
 <p><code>phonons</code> gives the harmonic <a href="../../properties/phonons/">phonons</a> of the crystal without a supercell:
 the response of the bands of the self-consistent field to a displacement of the atoms
 that turns from cell to cell with a wave vector <strong>q</strong>, which the cell itself holds

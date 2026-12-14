@@ -12993,7 +12993,7 @@ changing C++ code.</p>
 </li>
 <li>Where LAMMPS, OVITO, freud or atomsk implements the same method, the
   tests compare with it, run live at the reference versions, LAMMPS
-  stable_30Sep2026, OVITO 3.17.1, freud 3.6.1 and atomsk Beta 0.13.1; freud
+  stable_30Sep2026, OVITO 3.18.0, freud 3.6.1 and atomsk Beta 0.13.1; freud
   computes in single precision, so its values agree to about 1e-6. They
   are skipped where these are not installed. Results are never compared
   against stored snapshots of other software.</li>
@@ -13040,7 +13040,7 @@ tools, <a href="https://matplotlib.org">matplotlib</a>, <a href="https://ase-lib
 where it is missing, so a plain run passes on any machine; <code>pytest -rs</code> lists
 the skipped tests and why. A complete run needs the following.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.17.1<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.18.0<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">seekpath</span><span class="o">==</span><span class="m">2</span>.2.2<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>torch<span class="w"> </span>torchnep<span class="w"> </span><span class="nv">pymirap</span><span class="o">==</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">dftd3</span><span class="o">==</span><span class="m">1</span>.7.0
 </code></pre></div>

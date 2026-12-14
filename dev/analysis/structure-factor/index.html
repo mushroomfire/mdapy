@@ -12887,28 +12887,18 @@ A_{ab}(q) = \frac{S_{ab}(q) - x_a \delta_{ab}}{x_a x_b} + 1 ,
 <p>with the fractions <span class="arithmatex">\(x_a = N_a / N\)</span> and <span class="arithmatex">\(\delta_{ab}\)</span> 1 for <span class="arithmatex">\(a = b\)</span> and 0 otherwise;
 these are the conventions of OVITO.</p>
 <h2 id="why-the-results-differ-from-ovito">Why the results differ from OVITO<a class="headerlink" href="#why-the-results-differ-from-ovito" title="Permanent link">&para;</a></h2>
-<p>MDAPY follows the definitions above. OVITO's structure factor modifier
-(3.17.1) makes two other choices, so that its curves differ from those of
-MDAPY although the sums are the same: computed with OVITO's choices, MDAPY
-gives OVITO's numbers.</p>
-<ul>
-<li><strong>Direct method</strong>: OVITO averages over the wave vectors with
-  <span class="arithmatex">\(h, k, l \ge 0\)</span> only, an eighth of them. As <span class="arithmatex">\(\mathbf q\)</span> and
-  <span class="arithmatex">\(-\mathbf q\)</span> give the same value, this leaves out the vectors of mixed
-  signs, such as <span class="arithmatex">\((1, -1, 0)\)</span>. In a cubic crystal these are equivalent to
-  vectors kept, but a family of equivalent vectors then counts by how many
-  of its members have zero components; in a crystal of lower symmetry, a
-  strained or textured one, or a small disordered system, they carry other
-  values that OVITO's average misses. MDAPY averages over every wave vector,
-  one of each pair <span class="arithmatex">\(\pm\mathbf q\)</span>.</li>
-<li><strong>Debye method</strong>: OVITO transforms <span class="arithmatex">\(g(r)\)</span> rather than <span class="arithmatex">\(g(r) - 1\)</span>. The
-  difference,
-  <span class="arithmatex">\(\frac{4\pi\rho}{q} \int_0^{r_c} r \sin(qr)\, w(r)\, \mathrm dr\)</span>,
-  is the transform of a uniform density inside <span class="arithmatex">\(r_c\)</span>: it holds
-  nothing of the structure, grows without bound as <span class="arithmatex">\(q \to 0\)</span> and decays
-  with ripples at large <span class="arithmatex">\(q\)</span>. MDAPY leaves it out, so that <span class="arithmatex">\(S(q)\)</span> tends to 1
-  at large <span class="arithmatex">\(q\)</span> and stays finite at small <span class="arithmatex">\(q\)</span>.</li>
-</ul>
+<p>MDAPY follows the definitions above. The direct methods of the two agree, both
+averaging over every pair of wave vectors <span class="arithmatex">\(\pm\mathbf q\)</span> of the box (OVITO before
+3.18 took those with <span class="arithmatex">\(h, k, l \ge 0\)</span> only). In the Debye method OVITO transforms
+<span class="arithmatex">\(g(r)\)</span> rather than <span class="arithmatex">\(g(r) - 1\)</span>, so that its curve differs from that of MDAPY,
+although the sums are the same. The difference,</p>
+<div class="arithmatex">\[
+\frac{4\pi\rho}{q} \int_0^{r_c} r \sin(qr)\, w(r)\, \mathrm dr ,
+\]</div>
+<p>is the transform of a uniform density inside <span class="arithmatex">\(r_c\)</span>: it holds
+nothing of the structure, grows without bound as <span class="arithmatex">\(q \to 0\)</span> and decays
+with ripples at large <span class="arithmatex">\(q\)</span>. MDAPY leaves it out, so that <span class="arithmatex">\(S(q)\)</span> tends to 1
+at large <span class="arithmatex">\(q\)</span> and stays finite at small <span class="arithmatex">\(q\)</span>.</p>
 <p>The alloy above with both integrands:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="mf">7.2</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">720</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># the bins of the radial distribution function</span>

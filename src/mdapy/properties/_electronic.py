@@ -293,6 +293,10 @@ class DielectricResponse(Result):
     def __post_init__(self):
         _read_only(self.epsilon, self.born_charges, self.mesh)
 
+    def columns(self) -> dict[str, np.ndarray]:
+        """The column ``born_charges``."""
+        return {"born_charges": self.born_charges}
+
 
 @dataclass(frozen=True)
 class MeshError(Result):
@@ -388,18 +392,31 @@ class OrbitalPopulations(Result):
     spilling : float64
         The mean over the occupied states of the part of each outside the
         pseudo-orbitals.
+    atoms : int32
+        The number of atoms N.
     """
 
     channels: tuple[tuple[int, str, int], ...]
     populations: np.ndarray
     moments: np.ndarray | None
     spilling: float
+    atoms: int
 
     def of_atoms(self) -> np.ndarray:
         """(N,) float64 the electrons of each atom, its channels together."""
-        atoms = max(a for a, _, _ in self.channels) + 1
-        out = np.zeros(atoms)
-        np.add.at(out, [a for a, _, _ in self.channels], self.populations)
+        return self.__summed(self.populations)
+
+    def columns(self) -> dict[str, np.ndarray]:
+        """The electrons of each atom, ``lowdin_electrons``, and with spin its
+        moment, ``lowdin_moment``, its channels together."""
+        out = {"lowdin_electrons": self.of_atoms()}
+        if self.moments is not None:
+            out["lowdin_moment"] = self.__summed(self.moments)
+        return out
+
+    def __summed(self, values: np.ndarray) -> np.ndarray:
+        out = np.zeros((self.atoms, *values.shape[1:]))
+        np.add.at(out, [a for a, _, _ in self.channels], values)
         return out
 
 
@@ -515,6 +532,13 @@ class BaderResult(Result):
     nonnuclear: np.ndarray
     vacuum_electrons: float
     vacuum_volume: float
+
+    def columns(self) -> dict[str, np.ndarray]:
+        """``bader_charge``, ``bader_volume`` and with spin ``bader_moment``."""
+        out = {"bader_charge": self.charges, "bader_volume": self.volumes}
+        if self.moments is not None:
+            out["bader_moment"] = self.moments
+        return out
 
 
 class ElectronicStructure:
@@ -987,6 +1011,7 @@ class ElectronicStructure:
             populations=held.sum(axis=0),
             moments=moments,
             spilling=spilling,
+            atoms=len(self.system),
         )
 
     def density(self) -> VolumetricField:

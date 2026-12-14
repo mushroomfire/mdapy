@@ -250,7 +250,12 @@ def test_one_atom_of_iron_holds_the_moment_of_its_cell():
     assert dft.last["hirshfeld_moments"] == pytest.approx(
         [dft.last["magnetization"]], abs=1e-6
     )
-    assert set(result.columns()) == {"forces", "hirshfeld_charge", "hirshfeld_moment"}
+    assert set(result.columns()) == {
+        "forces",
+        "hirshfeld_charge",
+        "hirshfeld_moment",
+        "magmoms",
+    }
 
 
 def test_ultrasoft_nickel_counts_the_augmentation():

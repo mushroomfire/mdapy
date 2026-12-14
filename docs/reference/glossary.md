@@ -316,6 +316,11 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `mass` | float64 | amu | mass |
 | `charge` | float64 | e | charge |
 | `hirshfeld_charge`, `hirshfeld_moment` | float64, float64 | e, Bohr magneton | Hirshfeld's charge of an atom, its valence less the electrons of its share of the density, and with spin its share of the magnetization; each point shared in proportion to the densities of the free atoms (`DFT(hirshfeld=True)`) |
+| `bader_charge`, `bader_volume`, `bader_moment` | float64, float64, float64 | e, Å³, Bohr magneton | Bader's charge, volume and moment of an atom: of the basin of the density around it (`DFT(bader=True)`, `ElectronicStructure.bader`) |
+| `lowdin_electrons`, `lowdin_moment` | float64, float64 | 1, Bohr magneton | the electrons in the pseudo-orbitals of an atom and their moment, as Löwdin counted them (`ElectronicStructure.populations`) |
+| `born_charges` | (3, 3) float64 | e | Born effective charge, the derivative of the force on an atom by a homogeneous electric field: the field along the rows, the force along the columns |
+| `magmoms` | float64 or (3,) float64 | Bohr magneton | magnetic moment, a number along z or a vector; of a DFT with spin that of a sphere around the atom ([labels of the moments](../dft/constraints.md#labels-of-the-moments)) |
+| `mforces` | float64 or (3,) float64 | eV/Bohr magneton | force on the magnetic moment, minus the derivative of the energy by it |
 | `image` | (3,) int32 | | periodic image flags |
 | `atom_name` | str | | name of the atom in its residue, as in PDB files, such as `CA` |
 | `residue`, `residue_number` | str, int64 | | name and number of the residue of an atom, as in PDB files |

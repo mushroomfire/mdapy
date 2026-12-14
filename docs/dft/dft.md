@@ -99,7 +99,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge ([relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)) |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
-| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge` and `bader_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
+| `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge`, `bader_volume` and `bader_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
 
 ### The GPU, the processes and the log
 
@@ -163,6 +163,9 @@ The keys of `last`:
 | `bader_volumes` | (N,) float64 | Å³ | the volume of each atom |
 | **With `dipole_correction`** | | | |
 | `dipole` | float64 | e·Å | the dipole of the cell across the vacuum, the ions positive |
+| **With `hubbard`** | | | ([DFT+U](functionals.md#dftu)) |
+| `hubbard_energy` | float64 | eV | the energy of U |
+| `hubbard_occupations` | list of (S, 2l + 1, 2l + 1) float64 | | the occupations of the orbitals of each atom with U, a spin channel each |
 
 The system must be periodic along a, b and c and have an `element` column. The
 energy is the free energy of the smearing, VASP's TOTEN. `provenance` holds
@@ -176,6 +179,47 @@ augmentation charges of ultrasoft and PAW pseudopotentials but not the one-cente
 corrections of PAW, within spheres that do not overlap: they depend on the radius, and
 their sum is less than `magnetization`, which counts the whole cell. Compare them across
 labels of a set only with the same `moment_radius`.
+
+## The results in the system
+
+`attach` writes the results into the system, as the results of the
+[analyses](../analysis/index.md) go into it: what each atom has becomes a column of its
+table, what the cell has an entry of `info`. [Extended XYZ](../reference/formats/extxyz.md)
+and [MDAPY](../reference/formats/mdapy.md) files keep both:
+
+<!-- skip-test -->
+```python
+dft = DFT(600.0, magmoms={"Fe": 2.5}, hirshfeld=True)
+frame = dft.compute(cell, ("energy", "forces", "virial")).attach(cell)
+frame.table  # element, positions, forces, hirshfeld_charge, hirshfeld_moment, magmoms
+frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
+```
+
+| Column | Type | Unit | Computed |
+|---|---|---|---|
+| `forces` | (3,) float64 | eV/Å | always |
+| `magmoms` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `magnetic_moments` of `last` |
+| `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments` `True` or `"exact"`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
+| `hirshfeld_charge`, `hirshfeld_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Bohr magneton | with `hirshfeld`, the moment with spin |
+| `bader_charge`, `bader_volume`, `bader_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Å³, Bohr magneton | with `bader`, the moment with spin |
+
+| Entry of `info` | Unit | Computed |
+|---|---|---|
+| `energy` | eV | always |
+| `virial` | eV | when asked |
+| `fermi` | eV | always |
+| `magnetization`, `absolute_magnetization` | Bohr magneton | with spin |
+| `constraint_energy` | eV | with `constrain_moments` |
+| `hubbard_energy` | eV | with `hubbard` |
+| `exchange_energy` | eV | with `functional="hse"` |
+| `dipole` | e·Å | with `dipole_correction` |
+| `dft` | | always: [every parameter of the computation](logs.md#the-log-and-the-parameters-of-each-computation) |
+
+What tells of the run and not of the cell, such as its steps and the memory of the GPU, is
+in `last` alone. Columns and entries the system already had and the computation does not give stay
+as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), the
+[populations](projections.md) and the [Born charges](dielectric.md) of an
+`ElectronicStructure` go into a system the same way, by `system.with_columns(result)`.
 
 ## Errors
 

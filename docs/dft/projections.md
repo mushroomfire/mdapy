@@ -57,7 +57,11 @@ pseudo-orbitals are vectors, (C, 3); with fully relativistic ones there are none
 | `populations` | (C,) float64 | of `OrbitalPopulations`: the electrons of each channel, both spins |
 | `moments` | (C,) or (C, 3) float64 or `None` | of `OrbitalPopulations`: with collinear spin the electrons up less down of each channel; of magnetized spinors on scalar-relativistic pseudo-orbitals the vector of each; μB |
 | `of_atoms()` | (N,) float64 | of `OrbitalPopulations`: the electrons of each atom |
+| `atoms` | int32 | of `OrbitalPopulations`: the number of atoms N |
 | `spilling` | float64 | the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in `ProjectedDOS`, of the occupied states in `OrbitalPopulations` |
+
+`iron.with_columns(populations)` adds the electrons of each atom as the column
+`lowdin_electrons` and, with spin, its moment as `lowdin_moment`.
 
 The pseudo-orbitals span the states near the atoms; the states far above the Fermi
 level, and those between the atoms, spill out of them, so that the channels add up to

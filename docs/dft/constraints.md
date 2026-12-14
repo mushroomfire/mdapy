@@ -68,6 +68,37 @@ dft = DFT(800.0, kpoints=(12, 12, 12), spin_orbit=True, pseudopotentials="pd-fr"
 dft.compute(iron)  # its moment held along x
 ```
 
+## Labels of the moments
+
+`attach` writes the moments into the system as the column `magmoms` and the force on each,
+−∂E/∂**m**, as `mforces`, which [extended XYZ](../reference/formats/extxyz.md) files keep:
+numbers of collinear spins, vectors of noncollinear ones. A set of such frames labels a
+model of both the atoms and their moments:
+
+<!-- skip-test -->
+```python
+from mdapy.io import read, write
+
+dft = DFT(600.0, magmoms={"Fe": 2.0}, constrain_moments=True, moment_radius=1.2)
+frame = dft.compute(cell).attach(cell)
+write("labels.xyz", frame)
+
+frame = read("labels.xyz")
+frame["magmoms"]  # Bohr magnetons
+frame["mforces"]  # eV per Bohr magneton
+frame.info["dft"]["constraint_radii"]  # {"Fe": 1.2}, in Å
+```
+
+- `True` and `"exact"` give both columns. The energy is that of the held state, and
+  `mforces` minus its derivative by `magmoms`.
+- `"penalty"` gives `magmoms` alone: its energy holds that of the constraint, whose
+  derivative by the moments `last["constraint_fields"]` is not.
+- Without `constrain_moments`, a computation with spin gives `magmoms` alone, the moments
+  of spheres of `moment_radius` with a sharp edge.
+
+The moments depend on the radius of the spheres, and the default one on the distances in
+each cell: give one `moment_radius` for every label of a set.
+
 ## Relaxing the moments of a field that does not converge
 
 In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the

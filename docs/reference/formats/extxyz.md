@@ -62,6 +62,9 @@ MDAPY columns:
 | `charge:R:1`, `initial_charges:R:1` | `charge` | |
 | `energies:R:1`, `energy_atom:R:1` | `atomic_energies` | |
 | `atomic_virials:R:9` | `atomic_virials` | 3×3, row by row. |
+| `born_charges:R:9` | `born_charges` | 3×3, row by row. |
+| `magmoms:R:1`, `magmoms:R:3` | `magmoms` | Magnetic moments in Bohr magnetons: numbers along z, or vectors. |
+| `mforces:R:1`, `mforces:R:3` | `mforces` | The force on each moment, −∂E/∂**m**, in eV per Bohr magneton. |
 
 When several properties give the same column, a property named as the column
 gives it, such as `forces` beside `force`; otherwise the first one does, such as
@@ -75,7 +78,7 @@ When writing, `element` is written as `species`, `positions` as `pos`,
 columns keep their names; nested array columns are flattened row by row.
 The file holds numbers and text without their widths, so integer columns of
 any width come back as `int64`, `float32` as `float64`, and nested arrays
-other than `atomic_virials` as their flat components; the
+other than `atomic_virials` and `born_charges` as their flat components; the
 [MDAPY format](mdapy.md) keeps every type and shape.
 Columns of other types, missing values, and strings that are empty or
 contain blanks cannot be written.

@@ -132,6 +132,7 @@ def test_spin(folder, tmp_path):
     assert result.info["absolute_magnetization"] == dft.last["absolute_magnetization"]
     labelled = result.attach(iron)
     assert labelled.info["magnetization"] == dft.last["magnetization"]
+    assert labelled.info["fermi"] == dft.last["fermi"]
     plain = calculator(folder)
     labels = plain.compute(silicon())
     assert "magnetization" not in plain.last and plain.last["iterations"] > 1
@@ -168,9 +169,13 @@ def test_magnetic_moments(folder):
     dft = DFT(
         16 * HARTREE, pseudopotentials=folder, kpoints=(2, 2, 2), magmoms={"Fe": 2.5}
     )
-    dft.compute(iron)
+    labelled = dft.compute(iron).attach(iron)
     m = dft.last["magnetic_moments"]
     assert m.shape == (2,) and m.dtype == np.float64
+    # in the result too, without forces on them, which nothing held
+    np.testing.assert_array_equal(labelled["magmoms"], m)
+    assert "mforces" not in labelled.table.columns
+    assert "constraint_radii" not in labelled.info["dft"]
     # the default radius: half the distance between nearest neighbors
     assert dft.last["moment_radius"] == pytest.approx(a * np.sqrt(3) / 4)
     assert np.all(m > 1.5) and np.all(m < 3.0)

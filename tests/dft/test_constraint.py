@@ -255,10 +255,11 @@ def test_iron_forces_and_virial_against_differences():
         assert r["strain_derivative"][a, b] == pytest.approx(fd, abs=2e-7)
 
 
-def test_the_targets_reached_and_their_field(monkeypatch):
+def test_the_targets_reached_and_their_field(monkeypatch, tmp_path):
     from mdapy import Box, System
     from mdapy.calculators import DFT
     from mdapy.errors import CalculationFailed, InvalidParameter
+    from mdapy.io import read, write
 
     from dft import espresso, gpu
 
@@ -287,12 +288,36 @@ def test_the_targets_reached_and_their_field(monkeypatch):
     e = [held([1.8 + s * h, 2.4])[1].energy for s in (1, -1)]
     print(f"\ndE/dt_1 {(e[0] - e[1]) / (2 * h):.5f}, -mu_1 {-mu[0]:.5f} eV/muB")
     assert (e[0] - e[1]) / (2 * h) == pytest.approx(-mu[0], abs=2e-3)
+    # the label, through a file: the moments and the force on each
+    write(tmp_path / "held.xyz", result.attach(system))
+    frame = read(tmp_path / "held.xyz")
+    np.testing.assert_array_equal(frame["magmoms"], dft.last["magnetic_moments"])
+    np.testing.assert_array_equal(frame["mforces"], mu)
+    np.testing.assert_array_equal(frame["forces"], result.forces)
+    assert frame.info["energy"] == result.energy
+    assert frame.info["fermi"] == dft.last["fermi"]
+    assert frame.info["constraint_energy"] == dft.last["constraint_energy"]
+    # and the spheres of the constraint: the same from the record
+    record = frame.info["dft"]
+    assert record["constraint_radii"] == {
+        "Fe": pytest.approx(dft.last["constraint_radii"][0], rel=1e-12)
+    }
+    assert record["arguments"]["moment_radius"] is None
+    again = DFT(pseudopotentials=options["pseudopotentials"], **record["arguments"])
+    assert again.compute(frame).energy == pytest.approx(result.energy, abs=1e-6)
+    np.testing.assert_array_equal(
+        again.last["constraint_radii"], dft.last["constraint_radii"]
+    )
     # the penalty alone, in spheres of a radius given: the moments short of
     # their targets, by the field over twice the strength
     dft = DFT(1000.0, **options, magmoms=[1.8, 2.4], constrain_moments="penalty",
               constraint_strength=2.0, moment_radius=1.1)  # fmt: skip
-    dft.compute(system)
+    labels = dft.compute(system)
     np.testing.assert_allclose(dft.last["constraint_radii"], [1.1, 1.1], rtol=1e-12)
+    assert labels.info["dft"]["constraint_radii"] == {"Fe": pytest.approx(1.1)}
+    assert labels.info["dft"]["arguments"]["moment_radius"] == 1.1
+    # its energy holds that of the constraint: no forces on the moments
+    assert list(labels.per_atom) == ["magmoms"]
     assert dft.last["constraint_steps"] == 1
     off = dft.last["magnetic_moments"] - np.array([1.8, 2.4])
     assert (np.abs(off) > 1e-3).all()

@@ -21,6 +21,22 @@
   `style="matte"` draws as before, after OVITO's Tachyon renderer.
 - The tests compare with OVITO 3.18.0. Its direct structure factor now averages over
   every pair of wave vectors of the box, as MDAPY's does: the two agree.
+- `attach` writes the whole result of a DFT into the system, as the results of the analyses
+  go into it: what each atom has into columns, what the cell has into `info`. New are the
+  moments of the atoms, `magmoms` (Bohr magnetons), with `constrain_moments` the force on
+  each, −∂E/∂**m**, `mforces` (eV per Bohr magneton), the volumes of Bader's basins,
+  `bader_volume`, and in `info` the Fermi level and, where computed, the dipole and the
+  energies of the constraint, of U and of the exact exchange. See
+  [The results in the system](../dft/dft.md#the-results-in-the-system) and
+  [Labels of the moments](../dft/constraints.md#labels-of-the-moments).
+- `System.with_columns` takes the results of `ElectronicStructure.bader`, `populations` and
+  `dielectric`.
+- Extended XYZ files read and write `magmoms` and `mforces`, numbers or vectors, and
+  `born_charges`.
+- The record of a computation with `constrain_moments` (`info["dft"]`) holds the radii of
+  the spheres of the constraint, `constraint_radii`. Its `moment_radius` was that of the
+  free moments where none was given, so that a computation made again from the record held
+  the moments in other spheres.
 
 ## 2.3.0rc2
 

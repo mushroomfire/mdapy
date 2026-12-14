@@ -35,8 +35,8 @@ set the shares: compare them across labels computed with the same files.
 With `bader=True` each computation also shares the density by Bader's surfaces of zero
 flux, as [`ElectronicStructure.bader`](#bader-charges-of-a-ground-state) does:
 `last` holds `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, and a
-result the columns `bader_charge` and `bader_moment`. Bader's charges are larger than
-Hirshfeld's, which share every point among all atoms near it, and they jump when a
+result the columns `bader_charge`, `bader_volume` and `bader_moment`. Bader's charges are
+larger than Hirshfeld's, which share every point among all atoms near it, and they jump when a
 surface of zero flux passes a saddle of the density as the atoms move.
 
 ## Bader charges of a ground state
@@ -67,7 +67,7 @@ structure = electronic_structure(rutile, DFT(1000.0, smearing="gaussian", sigma=
 bader = structure.bader()
 bader.charges  # e: 2.27 on Ti, -1.13 on O
 bader.volumes  # Å³: 7.2 and 12.0
-charged = replicate(rutile.with_columns(bader_charge=bader.charges), (3, 3, 1))
+charged = replicate(rutile.with_columns(bader), (3, 3, 1))  # bader_charge, bader_volume
 render(charged, "images/electronic-bader.png", color="bader_charge", colormap="coolwarm",
        value_range=(-2.5, 2.5), legend="Bader charge (e)", radius=0.5, view="top")  # fmt: skip
 ```
@@ -84,6 +84,9 @@ electrons, 1.13 to each of the two oxygens of its formula.*
 | `moments` | (N,) float64 or `None` | with spin, the magnetization of each basin, μB |
 | `nonnuclear` | (A, 3) float64 | the positions in Å of maxima farther than 0.53 Å from every atom |
 | `vacuum_electrons`, `vacuum_volume` | float64 | the electrons and the volume (Å³) of the vacuum |
+
+`system.with_columns(bader)` adds the columns `bader_charge`, `bader_volume` and, with
+spin, `bader_moment`.
 
 The basins follow the weight method of
 [Yu and Trinkle (2011)](../reference/references.md#yu2011): each point of the grid of

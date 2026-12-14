@@ -150,9 +150,10 @@ def test_forces_and_virial_against_differences():
     ],
     ids=lambda c: c[0],
 )
-def test_the_calculator_reaches_the_targets(case):
+def test_the_calculator_reaches_the_targets(case, tmp_path):
     from mdapy import Box, System
     from mdapy.calculators import DFT
+    from mdapy.io import read, write
 
     gpu.device()
     _, file, spin_orbit, moment, target = case
@@ -161,7 +162,7 @@ def test_the_calculator_reaches_the_targets(case):
               functional="lda_pw", pseudopotentials={"Fe": espresso.pseudo(file)},
               spin_orbit=spin_orbit, magmoms={"Fe": moment}, constrain_moments=True,
               constraint_strength=2.0)  # fmt: skip
-    dft.compute(system)
+    result = dft.compute(system)
     print(f"\n{case[0]}: M {dft.last['magnetic_moments'].round(6).tolist()}, steps "
           f"{dft.last['constraint_steps']}, fields {dft.last['constraint_fields'].round(5).tolist()}")  # fmt: skip
     assert dft.last["magnetic_moments"].shape == (1, 3)
@@ -169,3 +170,8 @@ def test_the_calculator_reaches_the_targets(case):
     assert dft.last["constraint_fields"].shape == (1, 3)
     assert dft.last["constraint_steps"] > 1
     assert abs(dft.last["constraint_energy"]) < 1e-5
+    write(tmp_path / "held.xyz", result.attach(system))
+    assert "magmoms:R:3:mforces:R:3" in (tmp_path / "held.xyz").read_text()
+    frame = read(tmp_path / "held.xyz")
+    np.testing.assert_array_equal(frame["magmoms"], dft.last["magnetic_moments"])
+    np.testing.assert_array_equal(frame["mforces"], dft.last["constraint_fields"])

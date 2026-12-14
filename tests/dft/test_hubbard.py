@@ -184,7 +184,9 @@ def test_the_calculator():
     dft = DFT(CUTOFF / EV, pseudopotentials=folder, kpoints=(2, 2, 2), sigma=0.005 / EV,
               magmoms=MOMENTS, hubbard={"Ni": ("3d", 6.0)}, functional="pbe_pw",
               tolerance=1e-9, restart=True)  # fmt: skip
-    first = dft.compute(nio).energy
+    result = dft.compute(nio)
+    first = result.energy
+    assert result.info["hubbard_energy"] == dft.last["hubbard_energy"]
     reference = ours(SITES)
     assert first == pytest.approx(reference["energy"] / EV, abs=1e-6)
     # E_U to the first order of the density of a tolerance of 1e-9 eV

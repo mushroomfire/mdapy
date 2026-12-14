@@ -527,6 +527,16 @@ def test_trailing_blank_lines(tmp_path):
         ("1\nProperties=species:S:1:pos:Q:3\nH 0 0 0\n", 2, "invalid property pos:Q:3"),
         ("1\nProperties=species:S:1:pos:R:0\nH 0 0 0\n", 2, "invalid property pos:R:0"),
         ("1\nProperties=species:S:1:pos:R:2\nH 0 0\n", 2, "'pos' must be pos:R:3"),
+        (
+            "1\nProperties=species:S:1:pos:R:3:magmoms:R:2\nH 0 0 0 1 2\n",
+            2,
+            "'magmoms' must be magmoms:R:1 or magmoms:R:3",
+        ),
+        (
+            "1\nProperties=species:S:1:pos:R:3:mforces:I:1\nH 0 0 0 1\n",
+            2,
+            "'mforces' must be mforces:R:1 or mforces:R:3",
+        ),
         ("1\nProperties=species:S:1\nH\n", 2, "Properties has no pos property"),
         (
             "1\nProperties=species:S:1:pos:R:3:forces:R:3:forces:R:3\nH 0 0 0 0 0 0 0 0 0\n",
@@ -553,6 +563,26 @@ def test_errors_name_the_line(tmp_path, text, line, message):
         read_text(tmp_path, text, frame=-1)
     assert info.value.line == line
     assert str(info.value).startswith(f"{tmp_path / 't.xyz'}:{line}: ")
+
+
+@pytest.mark.parametrize("shape", [(3,), (3, 3)], ids=["collinear", "vectors"])
+def test_moments_and_the_forces_on_them(tmp_path, shape):
+    rng = np.random.default_rng(5)
+    m, f = rng.normal(size=shape), rng.normal(size=shape)
+    iron = mdapy.System(rng.random((3, 3)), mdapy.Box(5.0), elements=["Fe"] * 3)
+    iron = iron.with_columns(magmoms=m, mforces=f)
+    back = round_trip(tmp_path, iron).table
+    assert_tables_identical(back, iron.table.select(back.columns))
+    width = 1 if len(shape) == 1 else 3
+    text = (tmp_path / "rt.xyz").read_text().splitlines()[1]
+    assert f"magmoms:R:{width}:mforces:R:{width}" in text
+
+
+def test_born_charges_come_back_as_matrices(tmp_path):
+    z = np.random.default_rng(6).normal(size=(2, 3, 3))
+    system = mdapy.System(np.zeros((2, 3)), mdapy.Box(5.0), elements=["Si", "C"])
+    back = round_trip(tmp_path, system.with_columns(born_charges=z))
+    np.testing.assert_array_equal(back["born_charges"], z)
 
 
 def test_second_velocity_source_is_kept_as_a_column(tmp_path):

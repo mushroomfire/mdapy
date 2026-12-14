@@ -364,6 +364,7 @@ def test_the_calculator():
               symmetry=False, tolerance=1e-6)  # fmt: skip
     result = dft.compute(system, ("energy", "forces"))
     assert dft.last["hybrid_steps"] >= 1 and dft.last["exchange_energy"] < 0.0
+    assert result.info["exchange_energy"] == dft.last["exchange_energy"]
     assert dft.last["provenance"]["functional"] == "hse"
     pbe = DFT(
         8 * 27.211386245988, kpoints=(1, 1, 1), pseudopotentials=files, symmetry=False

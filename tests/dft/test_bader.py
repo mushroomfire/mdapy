@@ -265,6 +265,10 @@ def test_silicon_carbide():
         result.per_atom["bader_charge"], found.charges, atol=1e-10
     )
     np.testing.assert_allclose(dft.last["bader_volumes"], found.volumes, atol=1e-10)
+    # of each computation and of the electronic structure the same columns
+    ours, theirs = result.attach(system), system.with_columns(found)
+    for name in ("bader_charge", "bader_volume"):
+        np.testing.assert_allclose(ours[name], theirs[name], atol=1e-10)
     print(f"\nSiC: charges {found.charges[[0, 2]]}, volumes {found.volumes[[0, 2]]} Å³")
     # silicon gives carbon its electrons; the atoms of a kind alike; a
     # neutral cell without vacuum
@@ -318,4 +322,7 @@ def test_iron_with_spin():
     np.testing.assert_allclose(found.charges, 0.0, atol=1e-6)
     np.testing.assert_allclose(
         result.per_atom["bader_moment"], dft.last["bader_moments"]
+    )
+    np.testing.assert_array_equal(
+        system.with_columns(found)["bader_moment"], found.moments
     )

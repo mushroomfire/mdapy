@@ -133,6 +133,34 @@ def test_labels_and_channels():
     np.testing.assert_array_equal(summed.sum(axis=0), [2 * l + 1 for l in ells] * 2)  # noqa: E741
 
 
+@pytest.mark.parametrize("spin", [None, "collinear", "vectors"])
+def test_the_populations_of_the_atoms_as_columns(spin):
+    """The channels of each atom together, zero for an atom without orbitals,
+    the last one here."""
+    import mdapy
+    from mdapy.properties.electronic import OrbitalPopulations
+
+    channels = ((0, "3S", 0), (0, "3D", 2), (1, "4S", 0))
+    electrons = np.array([2.0, 6.5, 0.5])
+    moments = {
+        None: None,
+        "collinear": np.array([0.1, 2.0, -0.2]),
+        "vectors": np.array([[0.1, 0.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, -0.2]]),
+    }[spin]
+    found = OrbitalPopulations(channels, electrons, moments, 0.01, atoms=3)
+    system = mdapy.System(np.zeros((3, 3)), elements=["Fe", "Na", "H"])
+    labelled = system.with_columns(found)
+    assert labelled["lowdin_electrons"].tolist() == [8.5, 0.5, 0.0]
+    if spin is None:
+        assert "lowdin_moment" not in labelled.table.columns
+        return
+    expected = {
+        "collinear": [2.1, -0.2, 0.0],
+        "vectors": [[2.1, 1.0, 0.0], [0.0, 0.0, -0.2], [0.0, 0.0, 0.0]],
+    }[spin]
+    np.testing.assert_allclose(labelled["lowdin_moment"], expected, atol=1e-15)
+
+
 def test_a_species_without_orbitals_and_the_stars():
     # no pseudo-orbitals: no functions
     q = np.ones((5, 3))
@@ -371,6 +399,13 @@ def test_paw_iron_with_spin_against_projwfc():
         lowdin["polarization"][0]["total"], abs=2e-4
     )
     assert populations.spilling == pytest.approx(lowdin["spilling"], abs=2e-4)
+    labelled = system.with_columns(populations)
+    assert labelled["lowdin_electrons"][0] == pytest.approx(
+        lowdin["charge"][0]["total"], abs=2e-4
+    )
+    assert labelled["lowdin_moment"][0] == pytest.approx(
+        lowdin["polarization"][0]["total"], abs=2e-4
+    )
 
 
 def test_the_projected_dos_of_silicon_against_projwfc():

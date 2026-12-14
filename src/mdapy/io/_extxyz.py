@@ -41,8 +41,10 @@ _VALUE_KEYS = ("energy", "virial", "stress")
 _DEFAULT_PROPERTIES = "species:S:1:pos:R:3"
 _KINDS = {"R": "f", "I": "i", "L": "b", "S": "s"}
 
-# Property in the file -> (column, type, width). velocities come from vel in
-# Å/fs (GPUMD) or from momenta in ASE units.
+# Property in the file -> (column, type, width or widths). velocities come from
+# vel in Å/fs (GPUMD) or from momenta in ASE units; magnetic moments (Bohr
+# magnetons) and the forces on them (eV per Bohr magneton) are numbers along z
+# or vectors.
 _READ_NAMES = {
     "species": ("element", "S", 1),
     "Z": ("element", "I", 1),
@@ -58,6 +60,9 @@ _READ_NAMES = {
     "energies": ("atomic_energies", "R", 1),
     "energy_atom": ("atomic_energies", "R", 1),
     "atomic_virials": ("atomic_virials", "R", 9),
+    "born_charges": ("born_charges", "R", 9),
+    "magmoms": ("magmoms", "R", (1, 3)),
+    "mforces": ("mforces", "R", (1, 3)),
 }
 # Column -> property in the file, where the names differ.
 _WRITE_NAMES = {
@@ -326,7 +331,7 @@ def _column(
         codes, categories = values
         series = strings(codes.ravel(), categories, target)
         return series.reshape((-1, width)) if width > 1 else series
-    if target == "atomic_virials":
+    if target in ("atomic_virials", "born_charges"):
         values = values.reshape(-1, 3, 3)
     return pl.Series(target, values)
 
@@ -352,11 +357,10 @@ def _read(source: Source, position: FramePosition) -> System:
         known = _READ_NAMES.get(name)
         taken = known is not None and known[0] != name and known[0] in named
         if known is not None and not taken and known[0] not in targets:
-            if (ptype, width) != known[1:]:
-                raise reader.error(
-                    f"property {name!r} must be {name}:{known[1]}:{known[2]}",
-                    comment_line,
-                )
+            widths = known[2] if isinstance(known[2], tuple) else (known[2],)
+            if ptype != known[1] or width not in widths:
+                forms = " or ".join(f"{name}:{known[1]}:{w}" for w in widths)
+                raise reader.error(f"property {name!r} must be {forms}", comment_line)
             target = known[0]
         if target in targets:
             raise reader.error(f"property {target!r} appears twice", comment_line)

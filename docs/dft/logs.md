@@ -95,6 +95,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | `pseudopotentials` | of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential |
 | `internal` | the settings of the self-consistent field that `DFT` does not take, such as the 8 steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest |
 | `environment` | the variables `MDAPY_DFT_*` that were set |
+| `constraint_radii` | with `constrain_moments`, the outer radius in Å of the spheres of each element, which the moments depend on |
 | `gpu`, `processes` | the GPU, and the processes of `comm` |
 
 The record gives the same computation, not the same digits: another GPU, or other

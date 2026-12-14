@@ -230,6 +230,7 @@ def test_the_electronic_structure():
     response = structure.dielectric(4)
     assert response.mesh.tolist() == [4, 4, 4]
     epsilon, born = response.epsilon, response.born_charges
+    np.testing.assert_array_equal(system.with_columns(response)["born_charges"], born)
     np.testing.assert_allclose(epsilon, epsilon[0, 0] * np.eye(3), atol=1e-6)
     for z in born:
         np.testing.assert_allclose(z, z[0, 0] * np.eye(3), atol=1e-6)

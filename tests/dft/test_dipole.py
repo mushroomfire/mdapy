@@ -344,6 +344,7 @@ def test_a_slab_alike_on_both_sides():
     dft = DFT(**options, dipole_correction=2)
     corrected = electronic_structure(system, dft)
     assert abs(dft.last["dipole"]) < 1e-4
+    assert dft.compute(system).info["dipole"] == dft.last["dipole"]
     work = corrected.work_function()
     plain = electronic_structure(system, DFT(**options)).work_function()
     print(

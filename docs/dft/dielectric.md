@@ -33,6 +33,8 @@ response.born_charges  # +2.696 for Si and −2.703 for C on the diagonals
 | `born_charges` | (N, 3, 3) float64 | the Born effective charge of each atom in e, the field along the rows and the force along the columns |
 | `mesh` | (3,) int32 | the wave vectors of the mesh along each reciprocal lattice vector |
 
+`silicon_carbide.with_columns(response)` adds the column `born_charges`.
+
 The density of the self-consistent field stays fixed for the bands, which are solved on
 every wave vector of the mesh (those of −k from those of k); `mesh` is one count or
 three, by default the same count along the three vectors, the fewest with at most

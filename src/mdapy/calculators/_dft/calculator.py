@@ -57,6 +57,18 @@ SCF_WITHOUT_UNITS = frozenset({
 # moment, below which the moments of a computation count as lost
 _LOST_MOMENT = 0.05
 
+# the entries of last of the whole cell that go into the info of a result,
+# each where it was computed
+_OF_THE_CELL = (
+    "fermi",
+    "magnetization",
+    "absolute_magnetization",
+    "constraint_energy",
+    "hubbard_energy",
+    "exchange_energy",
+    "dipole",
+)
+
 # the moments of the atoms within this of their targets (Bohr magnetons) end
 # the steps of their multipliers, at most this many
 _CONSTRAINT_TOLERANCE = 1e-4
@@ -429,6 +441,18 @@ class DFT(Calculator):
 
     Notes
     -----
+    ``compute(...).attach(system)`` writes what is of each atom into columns
+    and what is of the cell into ``info``. The columns: ``forces``; with
+    ``magmoms`` the moments of ``last["magnetic_moments"]`` as ``magmoms``,
+    and with ``constrain_moments`` True or ``"exact"`` the force on each,
+    ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
+    ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
+    ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
+    ``energy``, ``virial``, ``fermi``, where computed ``magnetization``,
+    ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
+    ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
+    the parameters.
+
     The energy is the free energy of the smearing, VASP's TOTEN. The virial
     is the derivative at a fixed set of plane waves: it lacks the Pulay
     stress of an incomplete basis, which a higher cutoff makes small.
@@ -718,15 +742,20 @@ class DFT(Calculator):
                 )
         return self.__writer
 
-    def __record(self, pseudos, species, mesh, ecutrho, mixing, radius, setup, options):
+    def __record(
+        self, pseudos, species, kinds, mesh, ecutrho, mixing, radius, setup, options
+    ):
         """Every parameter a computation took, defaults and "auto" resolved:
         the arguments of DFT that give it again, the pseudopotentials by
-        SHA-256, the settings of scf.run that DFT does not set, and the
-        variables MDAPY_DFT_* of the environment."""
+        SHA-256, the settings of scf.run that DFT does not set, the variables
+        MDAPY_DFT_* of the environment and the radii of a constraint."""
         from mdapy import __version__
+        from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
+        if self.constrain_moments:
+            radius = self.moment_radius  # none: the default of the constraint
         magmoms = self.magmoms
 
         # numbers, or the vectors of noncollinear spin as lists
@@ -786,7 +815,7 @@ class DFT(Calculator):
                 value = value * SCF_UNITS[name]
             internal[name] = value
         _dft = loader.module()
-        return {
+        record = {
             "mdapy": __version__,
             "arguments": arguments,
             "pseudopotentials": {
@@ -802,6 +831,14 @@ class DFT(Calculator):
             "gpu": _dft.device_name(),
             "processes": 1 if self.comm is None else int(self.comm.Get_size()),
         }
+        if "constraint" in options:
+            # the moments are those of the spheres of the constraint: their
+            # outer radii, one for each species
+            outer = options["constraint"]["radii"] * constraints.OUTER * BOHR
+            record["constraint_radii"] = {
+                e: float(outer[kinds.index(k)]) for k, e in enumerate(species)
+            }
+        return record
 
     def __restart_state(self):
         if not self.restart:
@@ -989,8 +1026,9 @@ class DFT(Calculator):
                 raise InvalidParameter(
                     "constrain_moments holds the moments at magmoms: give magmoms"
                 )
-            inner = None
-            if self.moment_radius is not None:
+            if self.moment_radius is None:
+                inner = constraints.inner_radii(cell / BOHR, fractional, kinds)
+            else:
                 inner = np.full(
                     len(elements), self.moment_radius / constraints.OUTER / BOHR
                 )
@@ -1026,7 +1064,7 @@ class DFT(Calculator):
             if started is not None:
                 ground.check_grid(started, self.start, setup["spins"], setup["grid"])
             record.update(
-                self.__record(pseudos, species, mesh, ecutrho, mixing, radius, setup, options)
+                self.__record(pseudos, species, kinds, mesh, ecutrho, mixing, radius, setup, options)
             )  # fmt: skip
             if writer.on:
                 writer.start(
@@ -1336,11 +1374,19 @@ class DFT(Calculator):
             per_atom = (per_atom or {}) | self.__bader(
                 r, cell, fractional, kinds, pseudos, ecutrho
             )
+        if "magnetic_moments" in self.last:
+            # the moments, and where they are held the force on each. The
+            # penalty alone leaves its energy in that of the result, whose
+            # derivative by the moments its fields are not
+            per_atom = dict(per_atom or {}, magmoms=self.last["magnetic_moments"])
+            if self.constrain_moments and self.constrain_moments != "penalty":
+                per_atom["mforces"] = self.last["constraint_fields"]
+        # what is of the cell and not of an atom goes with each label too; the
+        # steps and the memory, which are of the run, stay in last
         info: dict[str, Any] = {"dft": record}
-        if r["spins"] != 1:
-            # with each label, to compare the magnetic states of a set
-            info["magnetization"] = self.last["magnetization"]
-            info["absolute_magnetization"] = self.last["absolute_magnetization"]
+        info.update(
+            {name: self.last[name] for name in _OF_THE_CELL if name in self.last}
+        )
         if lost:
             warnings.warn(
                 f"the magnetic moments are gone: {magnetic} atoms started with moments "
@@ -1403,7 +1449,10 @@ class DFT(Calculator):
         )  # fmt: skip
         self.last["bader_charges"] = found["charges"]
         self.last["bader_volumes"] = found["volumes"] * BOHR**3
-        columns = {"bader_charge": found["charges"]}
+        columns = {
+            "bader_charge": found["charges"],
+            "bader_volume": self.last["bader_volumes"],
+        }
         if found["moments"] is not None:
             self.last["bader_moments"] = found["moments"]
             columns["bader_moment"] = found["moments"]

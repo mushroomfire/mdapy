@@ -260,7 +260,7 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     dft = calculator()
     result = dft.compute(aluminium())
     record = dft.last["parameters"]
-    assert result.info == {"dft": record}
+    assert result.info == {"dft": record, "fermi": dft.last["fermi"]}
     arguments = record["arguments"]
     # defaults and "auto" resolved
     assert arguments["ecutrho"] == 1200.0 and arguments["mixing"] == 0.7

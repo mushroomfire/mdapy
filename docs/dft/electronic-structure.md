@@ -1,6 +1,6 @@
 # Electronic structure
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso)</p>
 
 `mdapy.properties.electronic.electronic_structure(system, calculator)` runs the
 self-consistent field of a crystal once with the calculator
@@ -141,8 +141,8 @@ occupied level.
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom ([page](charges.md#bader-charges-of-a-ground-state)) |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
-| `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (experimental) ([page](dfpt.md)) |
-| `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom (experimental) ([page](convergence.md#the-error-of-the-mesh)) |
+| `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
+| `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | of collinear spins, the energy of magnetic anisotropy by the force theorem |
 
 `bands` is the number of bands from the lowest, by default that of the

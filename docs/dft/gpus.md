@@ -1,6 +1,6 @@
 # GPUs, memory and precision
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 This page says how several GPUs share one configuration or many, and how much memory of the GPU a cell takes; the parameters `precision` and `kernels` of the [DFT](dft.md) choose the arithmetic and whose kernels run.
 

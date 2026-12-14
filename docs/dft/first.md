@@ -1,6 +1,6 @@
 # A first calculation
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 This page goes from installing the DFT to the energy, the forces and the bands of
 silicon. Each step takes seconds on one GPU.

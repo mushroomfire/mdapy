@@ -1,6 +1,6 @@
 # The DFT calculator
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 `DFT` computes the energy, the forces and the virial of a periodic cell by Kohn–Sham
 density functional theory in plane waves, on a GPU. It is a

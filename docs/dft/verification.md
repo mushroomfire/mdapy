@@ -444,7 +444,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.
 
-**The error of the mesh** (experimental) is compared instead with the exact band free
+**The error of the mesh** is compared instead with the exact band free
 energies of the same potential, every band of both meshes solved: aluminium of one atom at
 544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
 −9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,

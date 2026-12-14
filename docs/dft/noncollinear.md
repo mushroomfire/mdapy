@@ -1,6 +1,6 @@
 # Noncollinear magnetism and spin-orbit coupling
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 Moments given as vectors make the spins noncollinear, and `spin_orbit=True` couples the spin of the electrons to their motion; both make the bands spinors.
 

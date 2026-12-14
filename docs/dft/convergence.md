@@ -1,6 +1,6 @@
 # Cutoffs, k-points and their errors
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 A result of the [DFT](dft.md) depends on the cutoff of the plane waves `encut`, the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the smearing `sigma`. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.
 
@@ -124,10 +124,8 @@ potential of the field: a reduced Hamiltonian, made of the bands of a coarse mes
 gives the bands at any wave vector at a small part of their cost, and its band free energy
 on the two meshes differs as the energy does.
 
-!!! warning "Experimental"
-    `mesh_error` is new: its results and its parameters may change. It takes
-    norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
-    collinear spin, not yet spinors, r2SCAN, HSE06 or the dipole correction.
+It takes norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
+collinear spin, not spinors, r2SCAN, HSE06 or the dipole correction.
 
 <!-- skip-test -->
 ```python

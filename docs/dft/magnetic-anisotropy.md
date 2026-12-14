@@ -1,6 +1,6 @@
 # Magnetic anisotropy
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: its comparison with the force theorem of Quantum ESPRESSO (`lforcet`) is [below](#how-the-results-compare-with-quantum-espresso)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · its comparison with the force theorem of Quantum ESPRESSO (`lforcet`) is [below](#how-the-results-compare-with-quantum-espresso)</p>
 
 `ElectronicStructure.magnetic_anisotropy(directions)` gives the energy of magnetic
 anisotropy by the force theorem: how the energy of a magnet changes as its

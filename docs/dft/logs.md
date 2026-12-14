@@ -1,6 +1,6 @@
 # Logs, labels and restarts
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 Each computation of the [DFT](dft.md) can write its steps to a log, keeps every parameter it took with its result, and can save its ground state for the next one to start from. Labels of a training set carry all of it into their files.
 

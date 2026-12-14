@@ -1,6 +1,6 @@
 # Unfolded bands
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 The bands of a supercell, of an alloy or a crystal with a defect,
 fold into its small Brillouin zone. `unfold` carries them back onto a path through the

@@ -1,6 +1,6 @@
 # When the self-consistent field does not converge
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 A self-consistent field that has not converged after `max_iterations` steps raises
 [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) with

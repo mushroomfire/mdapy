@@ -6,6 +6,9 @@
   then computes every k-point of the mesh without the symmetry of the crystal, which can
   take many times longer (6 to 11 times as many k-points for L1₀ FePt with spin-orbit
   coupling). `symmetry=False` computes without it and without the warning.
+- The plane-wave DFT, with its phonons by perturbation theory
+  (`ElectronicStructure.phonons`) and the error of its mesh (`mesh_error`), is no longer
+  experimental: see [How it was checked](../dft/verification.md).
 
 ## 2.3.0rc2
 

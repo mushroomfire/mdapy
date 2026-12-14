@@ -9,10 +9,9 @@ the labels of training sets; through `electronic_structure` it gives the bands, 
 densities of states, the fields on the grid, the charges of the atoms and the magnetic
 anisotropy.
 
-!!! warning "Under development"
-    MDAPY's density functional theory is new, and its speed is still being worked on.
-    Its results are those of Quantum ESPRESSO on the same input, as
-    [How it was checked](verification.md) shows.
+Its results are those of Quantum ESPRESSO on the same input:
+[How it was checked](verification.md) compares the two feature by feature, and with
+all-electron codes.
 
 **What it needs.** An NVIDIA GPU from the V100 on, with the GPU part of MDAPY
 (`pip install "mdapy[cuda12]"`), or an AMD GPU with ROCm (see

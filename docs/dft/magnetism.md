@@ -1,6 +1,6 @@
 # Magnetic states and first moments
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · under development: see [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 The DFT computes magnets with spin, from the moments the atoms start with. This chapter
 has four pages:

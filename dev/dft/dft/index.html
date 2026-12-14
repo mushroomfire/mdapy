@@ -4638,6 +4638,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-results-in-the-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The results in the system
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12662,6 +12673,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-results-in-the-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The results in the system
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13009,7 +13031,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns <code>bader_charge</code> and <code>bader_moment</code> of a result (<a href="../charges/#charges-and-moments-of-the-atoms">charges and moments of the atoms</a>)</td>
+<td>also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns <code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code> of a result (<a href="../charges/#charges-and-moments-of-the-atoms">charges and moments of the atoms</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -13332,6 +13354,24 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>e·Å</td>
 <td>the dipole of the cell across the vacuum, the ions positive</td>
 </tr>
+<tr>
+<td><strong>With <code>hubbard</code></strong></td>
+<td></td>
+<td></td>
+<td>(<a href="../functionals/#dftu">DFT+U</a>)</td>
+</tr>
+<tr>
+<td><code>hubbard_energy</code></td>
+<td>float64</td>
+<td>eV</td>
+<td>the energy of U</td>
+</tr>
+<tr>
+<td><code>hubbard_occupations</code></td>
+<td>list of (S, 2l + 1, 2l + 1) float64</td>
+<td></td>
+<td>the occupations of the orbitals of each atom with U, a spin channel each</td>
+</tr>
 </tbody>
 </table>
 <p>The system must be periodic along a, b and c and have an <code>element</code> column. The
@@ -13345,6 +13385,120 @@ augmentation charges of ultrasoft and PAW pseudopotentials but not the one-cente
 corrections of PAW, within spheres that do not overlap: they depend on the radius, and
 their sum is less than <code>magnetization</code>, which counts the whole cell. Compare them across
 labels of a set only with the same <code>moment_radius</code>.</p>
+<h2 id="the-results-in-the-system">The results in the system<a class="headerlink" href="#the-results-in-the-system" title="Permanent link">&para;</a></h2>
+<p><code>attach</code> writes the results into the system, as the results of the
+<a href="../../analysis/">analyses</a> go into it: what each atom has becomes a column of its
+table, what the cell has an entry of <code>info</code>. <a href="../../reference/formats/extxyz/">Extended XYZ</a>
+and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">},</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">frame</span><span class="o">.</span><span class="n">table</span>  <span class="c1"># element, positions, forces, hirshfeld_charge, hirshfeld_moment, magmoms</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"fermi"</span><span class="p">],</span> <span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Computed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forces</code></td>
+<td>(3,) float64</td>
+<td>eV/Å</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>magmoms</code></td>
+<td>float64; noncollinear (3,) float64</td>
+<td>Bohr magneton</td>
+<td>with spin: <code>magnetic_moments</code> of <code>last</code></td>
+</tr>
+<tr>
+<td><code>mforces</code></td>
+<td>float64; noncollinear (3,) float64</td>
+<td>eV per Bohr magneton</td>
+<td>with <code>constrain_moments</code> <code>True</code> or <code>"exact"</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
+</tr>
+<tr>
+<td><code>hirshfeld_charge</code>, <code>hirshfeld_moment</code></td>
+<td>float64; the moments of spinors (3,) float64</td>
+<td>elementary charge, Bohr magneton</td>
+<td>with <code>hirshfeld</code>, the moment with spin</td>
+</tr>
+<tr>
+<td><code>bader_charge</code>, <code>bader_volume</code>, <code>bader_moment</code></td>
+<td>float64; the moments of spinors (3,) float64</td>
+<td>elementary charge, Å³, Bohr magneton</td>
+<td>with <code>bader</code>, the moment with spin</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Entry of <code>info</code></th>
+<th>Unit</th>
+<th>Computed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>energy</code></td>
+<td>eV</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>virial</code></td>
+<td>eV</td>
+<td>when asked</td>
+</tr>
+<tr>
+<td><code>fermi</code></td>
+<td>eV</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>magnetization</code>, <code>absolute_magnetization</code></td>
+<td>Bohr magneton</td>
+<td>with spin</td>
+</tr>
+<tr>
+<td><code>constraint_energy</code></td>
+<td>eV</td>
+<td>with <code>constrain_moments</code></td>
+</tr>
+<tr>
+<td><code>hubbard_energy</code></td>
+<td>eV</td>
+<td>with <code>hubbard</code></td>
+</tr>
+<tr>
+<td><code>exchange_energy</code></td>
+<td>eV</td>
+<td>with <code>functional="hse"</code></td>
+</tr>
+<tr>
+<td><code>dipole</code></td>
+<td>e·Å</td>
+<td>with <code>dipole_correction</code></td>
+</tr>
+<tr>
+<td><code>dft</code></td>
+<td></td>
+<td>always: <a href="../logs/#the-log-and-the-parameters-of-each-computation">every parameter of the computation</a></td>
+</tr>
+</tbody>
+</table>
+<p>What tells of the run and not of the cell, such as its steps and the memory of the GPU, is
+in <code>last</code> alone. Columns and entries the system already had and the computation does not give stay
+as they were. The <a href="../charges/#bader-charges-of-a-ground-state">Bader charges</a>, the
+<a href="../projections/">populations</a> and the <a href="../dielectric/">Born charges</a> of an
+<code>ElectronicStructure</code> go into a system the same way, by <code>system.with_columns(result)</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

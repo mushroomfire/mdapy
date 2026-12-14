@@ -4824,6 +4824,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#labels-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels of the moments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12502,6 +12513,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#labels-of-the-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels of the moments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12610,6 +12632,33 @@ spin-orbit coupling that of a moment turned away from the easy axis:</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="p">(</span><span class="mf">2.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># its moment held along x</span>
 </code></pre></div>
+<h2 id="labels-of-the-moments">Labels of the moments<a class="headerlink" href="#labels-of-the-moments" title="Permanent link">&para;</a></h2>
+<p><code>attach</code> writes the moments into the system as the column <code>magmoms</code> and the force on each,
+−∂E/∂<strong>m</strong>, as <code>mforces</code>, which <a href="../../reference/formats/extxyz/">extended XYZ</a> files keep:
+numbers of collinear spins, vectors of noncollinear ones. A set of such frames labels a
+model of both the atoms and their moments:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">write</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"magmoms"</span><span class="p">]</span>  <span class="c1"># Bohr magnetons</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"mforces"</span><span class="p">]</span>  <span class="c1"># eV per Bohr magneton</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"constraint_radii"</span><span class="p">]</span>  <span class="c1"># {"Fe": 1.2}, in Å</span>
+</code></pre></div>
+<ul>
+<li><code>True</code> and <code>"exact"</code> give both columns. The energy is that of the held state, and
+  <code>mforces</code> minus its derivative by <code>magmoms</code>.</li>
+<li><code>"penalty"</code> gives <code>magmoms</code> alone: its energy holds that of the constraint, whose
+  derivative by the moments <code>last["constraint_fields"]</code> is not.</li>
+<li>Without <code>constrain_moments</code>, a computation with spin gives <code>magmoms</code> alone, the moments
+  of spheres of <code>moment_radius</code> with a sharp edge.</li>
+</ul>
+<p>The moments depend on the radius of the spheres, and the default one on the distances in
+each cell: give one <code>moment_radius</code> for every label of a set.</p>
 <h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
 <p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
 energy hardly changes as the moments of some atoms turn or shrink, and the
@@ -12636,12 +12685,12 @@ relaxes its moments instead of failing:</p>
    (some 1e-3 Bohr magneton) and its energy by the square of that.</li>
 </ol>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># alloy: a System of chromium, cobalt and nickel, periodic along a, b and c</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>          <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># alloy: a System of chromium, cobalt and nickel, periodic along a, b and c</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>          <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
 </code></pre></div>
 <p>A field that converges is returned as it is, so <code>relax_moments</code> costs nothing where it is
 not needed and can stay on through a whole set of cells, such as the labels of a
@@ -12658,16 +12707,16 @@ machine-learned potential.</p>
   and keep the lowest energy:</li>
 </ul>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">symbols</span> <span class="o">=</span> <span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">lowest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">sign</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">symbols</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"Cr"</span><span class="p">)))</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">first</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"Co"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="nb">next</span><span class="p">(</span><span class="n">sign</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">]</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">symbols</span> <span class="o">=</span> <span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">lowest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">sign</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">symbols</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"Cr"</span><span class="p">)))</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">first</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"Co"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="nb">next</span><span class="p">(</span><span class="n">sign</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">]</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">)</span>
 </code></pre></div>
 <p>In CrCoNi of 27 atoms expanded by 8 and 12 %, where neither the defaults nor Quantum
 ESPRESSO converge, every start gave a result; one random start ended on average 2.9 and

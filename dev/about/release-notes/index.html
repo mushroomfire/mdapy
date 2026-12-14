@@ -13800,6 +13800,22 @@
   <code>style="matte"</code> draws as before, after OVITO's Tachyon renderer.</li>
 <li>The tests compare with OVITO 3.18.0. Its direct structure factor now averages over
   every pair of wave vectors of the box, as MDAPY's does: the two agree.</li>
+<li><code>attach</code> writes the whole result of a DFT into the system, as the results of the analyses
+  go into it: what each atom has into columns, what the cell has into <code>info</code>. New are the
+  moments of the atoms, <code>magmoms</code> (Bohr magnetons), with <code>constrain_moments</code> the force on
+  each, −∂E/∂<strong>m</strong>, <code>mforces</code> (eV per Bohr magneton), the volumes of Bader's basins,
+  <code>bader_volume</code>, and in <code>info</code> the Fermi level and, where computed, the dipole and the
+  energies of the constraint, of U and of the exact exchange. See
+  <a href="../../dft/dft/#the-results-in-the-system">The results in the system</a> and
+  <a href="../../dft/constraints/#labels-of-the-moments">Labels of the moments</a>.</li>
+<li><code>System.with_columns</code> takes the results of <code>ElectronicStructure.bader</code>, <code>populations</code> and
+  <code>dielectric</code>.</li>
+<li>Extended XYZ files read and write <code>magmoms</code> and <code>mforces</code>, numbers or vectors, and
+  <code>born_charges</code>.</li>
+<li>The record of a computation with <code>constrain_moments</code> (<code>info["dft"]</code>) holds the radii of
+  the spheres of the constraint, <code>constraint_radii</code>. Its <code>moment_radius</code> was that of the
+  free moments where none was given, so that a computation made again from the record held
+  the moments in other spheres.</li>
 </ul>
 <h2 id="230rc2">2.3.0rc2<a class="headerlink" href="#230rc2" title="Permanent link">&para;</a></h2>
 <p>The second release candidate of MDAPY 2.3: spin-orbit coupling of the DFT with ultrasoft and

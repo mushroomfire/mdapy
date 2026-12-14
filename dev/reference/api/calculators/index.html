@@ -19017,7 +19017,18 @@ the result's <code>info</code> keeps it under <code>dft</code> (see the guide).<
 
 <details class="note" open>
   <summary>Notes</summary>
-  <p>The energy is the free energy of the smearing, VASP's TOTEN. The virial
+  <p><code>compute(...).attach(system)</code> writes what is of each atom into columns
+and what is of the cell into <code>info</code>. The columns: <code>forces</code>; with
+<code>magmoms</code> the moments of <code>last["magnetic_moments"]</code> as <code>magmoms</code>,
+and with <code>constrain_moments</code> True or <code>"exact"</code> the force on each,
+<code>last["constraint_fields"]</code>, as <code>mforces</code>; with <code>hirshfeld</code>
+<code>hirshfeld_charge</code> and <code>hirshfeld_moment</code>, with <code>bader</code>
+<code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code>. <code>info</code>:
+<code>energy</code>, <code>virial</code>, <code>fermi</code>, where computed <code>magnetization</code>,
+<code>absolute_magnetization</code>, <code>constraint_energy</code>, <code>hubbard_energy</code>,
+<code>exchange_energy</code> and <code>dipole</code>, in the units of <code>last</code>, and <code>dft</code>,
+the parameters.</p>
+<p>The energy is the free energy of the smearing, VASP's TOTEN. The virial
 is the derivative at a fixed set of plane waves: it lacks the Pulay
 stress of an incomplete basis, which a higher cutoff makes small.</p>
 </details>

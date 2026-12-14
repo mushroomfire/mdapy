@@ -12712,6 +12712,21 @@ MDAPY columns:</p>
 <td><code>atomic_virials</code></td>
 <td>3×3, row by row.</td>
 </tr>
+<tr>
+<td><code>born_charges:R:9</code></td>
+<td><code>born_charges</code></td>
+<td>3×3, row by row.</td>
+</tr>
+<tr>
+<td><code>magmoms:R:1</code>, <code>magmoms:R:3</code></td>
+<td><code>magmoms</code></td>
+<td>Magnetic moments in Bohr magnetons: numbers along z, or vectors.</td>
+</tr>
+<tr>
+<td><code>mforces:R:1</code>, <code>mforces:R:3</code></td>
+<td><code>mforces</code></td>
+<td>The force on each moment, −∂E/∂<strong>m</strong>, in eV per Bohr magneton.</td>
+</tr>
 </tbody>
 </table>
 <p>When several properties give the same column, a property named as the column
@@ -12725,7 +12740,7 @@ a frame has <code>species:S:1:pos:R:3</code>, as plain XYZ files do.</p>
 columns keep their names; nested array columns are flattened row by row.
 The file holds numbers and text without their widths, so integer columns of
 any width come back as <code>int64</code>, <code>float32</code> as <code>float64</code>, and nested arrays
-other than <code>atomic_virials</code> as their flat components; the
+other than <code>atomic_virials</code> and <code>born_charges</code> as their flat components; the
 <a href="../mdapy/">MDAPY format</a> keeps every type and shape.
 Columns of other types, missing values, and strings that are empty or
 contain blanks cannot be written.</p>

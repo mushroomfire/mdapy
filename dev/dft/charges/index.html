@@ -12566,8 +12566,8 @@ set the shares: compare them across labels computed with the same files.</p>
 <p>With <code>bader=True</code> each computation also shares the density by Bader's surfaces of zero
 flux, as <a href="#bader-charges-of-a-ground-state"><code>ElectronicStructure.bader</code></a> does:
 <code>last</code> holds <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, and a
-result the columns <code>bader_charge</code> and <code>bader_moment</code>. Bader's charges are larger than
-Hirshfeld's, which share every point among all atoms near it, and they jump when a
+result the columns <code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code>. Bader's charges are
+larger than Hirshfeld's, which share every point among all atoms near it, and they jump when a
 surface of zero flux passes a saddle of the density as the atoms move.</p>
 <h2 id="bader-charges-of-a-ground-state">Bader charges of a ground state<a class="headerlink" href="#bader-charges-of-a-ground-state" title="Permanent link">&para;</a></h2>
 <p><code>bader()</code> shares the valence density among the atoms by the surfaces
@@ -12594,7 +12594,7 @@ the electrons of its basin, the charge its valence less those, and its volume:</
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">bader</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">bader</span><span class="p">()</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">bader</span><span class="o">.</span><span class="n">charges</span>  <span class="c1"># e: 2.27 on Ti, -1.13 on O</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">bader</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># Å³: 7.2 and 12.0</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">charged</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">rutile</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">bader_charge</span><span class="o">=</span><span class="n">bader</span><span class="o">.</span><span class="n">charges</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">charged</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">rutile</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">bader</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>  <span class="c1"># bader_charge, bader_volume</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">render</span><span class="p">(</span><span class="n">charged</span><span class="p">,</span> <span class="s2">"images/electronic-bader.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"bader_charge"</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"coolwarm"</span><span class="p">,</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>       <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">),</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"Bader charge (e)"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
@@ -12637,6 +12637,8 @@ electrons, 1.13 to each of the two oxygens of its formula.</em></p>
 </tr>
 </tbody>
 </table>
+<p><code>system.with_columns(bader)</code> adds the columns <code>bader_charge</code>, <code>bader_volume</code> and, with
+spin, <code>bader_moment</code>.</p>
 <p>The basins follow the weight method of
 <a href="../../reference/references/#yu2011">Yu and Trinkle (2011)</a>: each point of the grid of
 the density goes to its neighbors of higher density in proportion to the flux through

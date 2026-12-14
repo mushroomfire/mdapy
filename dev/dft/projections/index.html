@@ -12531,12 +12531,19 @@ pseudo-orbitals are vectors, (C, 3); with fully relativistic ones there are none
 <td>of <code>OrbitalPopulations</code>: the electrons of each atom</td>
 </tr>
 <tr>
+<td><code>atoms</code></td>
+<td>int32</td>
+<td>of <code>OrbitalPopulations</code>: the number of atoms N</td>
+</tr>
+<tr>
 <td><code>spilling</code></td>
 <td>float64</td>
 <td>the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in <code>ProjectedDOS</code>, of the occupied states in <code>OrbitalPopulations</code></td>
 </tr>
 </tbody>
 </table>
+<p><code>iron.with_columns(populations)</code> adds the electrons of each atom as the column
+<code>lowdin_electrons</code> and, with spin, its moment as <code>lowdin_moment</code>.</p>
 <p>The pseudo-orbitals span the states near the atoms; the states far above the Fermi
 level, and those between the atoms, spill out of them, so that the channels add up to
 the whole density less the spilling. The density of each channel with the tetrahedron

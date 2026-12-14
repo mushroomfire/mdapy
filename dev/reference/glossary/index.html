@@ -13921,6 +13921,36 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>Hirshfeld's charge of an atom, its valence less the electrons of its share of the density, and with spin its share of the magnetization; each point shared in proportion to the densities of the free atoms (<code>DFT(hirshfeld=True)</code>)</td>
 </tr>
 <tr>
+<td><code>bader_charge</code>, <code>bader_volume</code>, <code>bader_moment</code></td>
+<td>float64, float64, float64</td>
+<td>e, Å³, Bohr magneton</td>
+<td>Bader's charge, volume and moment of an atom: of the basin of the density around it (<code>DFT(bader=True)</code>, <code>ElectronicStructure.bader</code>)</td>
+</tr>
+<tr>
+<td><code>lowdin_electrons</code>, <code>lowdin_moment</code></td>
+<td>float64, float64</td>
+<td>1, Bohr magneton</td>
+<td>the electrons in the pseudo-orbitals of an atom and their moment, as Löwdin counted them (<code>ElectronicStructure.populations</code>)</td>
+</tr>
+<tr>
+<td><code>born_charges</code></td>
+<td>(3, 3) float64</td>
+<td>e</td>
+<td>Born effective charge, the derivative of the force on an atom by a homogeneous electric field: the field along the rows, the force along the columns</td>
+</tr>
+<tr>
+<td><code>magmoms</code></td>
+<td>float64 or (3,) float64</td>
+<td>Bohr magneton</td>
+<td>magnetic moment, a number along z or a vector; of a DFT with spin that of a sphere around the atom (<a href="../../dft/constraints/#labels-of-the-moments">labels of the moments</a>)</td>
+</tr>
+<tr>
+<td><code>mforces</code></td>
+<td>float64 or (3,) float64</td>
+<td>eV/Bohr magneton</td>
+<td>force on the magnetic moment, minus the derivative of the energy by it</td>
+</tr>
+<tr>
 <td><code>image</code></td>
 <td>(3,) int32</td>
 <td></td>

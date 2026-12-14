@@ -11602,6 +11602,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.OrbitalPopulations.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -11615,6 +11626,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="BaderResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.BaderResult.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -13179,6 +13207,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.OrbitalPopulations.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -13192,6 +13231,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="BaderResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.BaderResult.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -16266,7 +16322,7 @@ vector.</p>
   </span>
 
 <a href="#mdapy.properties.electronic.OrbitalPopulations" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">OrbitalPopulations</span><span class="p">(</span><span class="n">channels</span><span class="p">,</span> <span class="n">populations</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">spilling</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">OrbitalPopulations</span><span class="p">(</span><span class="n">channels</span><span class="p">,</span> <span class="n">populations</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">spilling</span><span class="p">,</span> <span class="n">atoms</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -16344,6 +16400,17 @@ pseudo-orbitals.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.OrbitalPopulations.atoms">atoms</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of atoms N.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -16382,6 +16449,27 @@ pseudo-orbitals.</p>
     <div class="doc doc-contents ">
 
         <p>(N,) float64 the electrons of each atom, its channels together.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.OrbitalPopulations.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+<a href="#mdapy.properties.electronic.OrbitalPopulations.columns" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The electrons of each atom, <code>lowdin_electrons</code>, and with spin its
+moment, <code>lowdin_moment</code>, its channels together.</p>
 
 
     </div>
@@ -16529,6 +16617,26 @@ every atom, whose basins went to the nearest atom; empty for none.</p>
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.BaderResult.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+<a href="#mdapy.properties.electronic.BaderResult.columns" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>bader_charge</code>, <code>bader_volume</code> and with spin <code>bader_moment</code>.</p>
+
+
+    </div>
+
+</div>
 
 
 

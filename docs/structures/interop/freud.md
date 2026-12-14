@@ -39,11 +39,13 @@ together, so distances and angles do not change.
 `from_freud` gives a box with freud's vectors, its origin at the corner of
 the box centered on the origin, and the periodicity of the freud box.
 
-!!! warning "freud and OVITO in one process"
-    With freud 3.6.1 and OVITO 3.17.1 in one process, the Voronoi
-    tessellation of whichever was imported second crashes the process; both
-    use the Voronoi library voro++. Run them in separate processes, or
-    import the one whose Voronoi tessellation you need first.
+!!! warning "freud with OVITO or LAMMPS in one process"
+    freud, OVITO and the VORONOI package of LAMMPS each hold the Voronoi
+    library voro++. With freud 3.6.1 and OVITO 3.18.0 in one process, the
+    Voronoi tessellation of whichever was imported second crashes or never
+    ends; with freud and LAMMPS, `compute voronoi/atom` of LAMMPS crashes. Run
+    them in separate processes, or, of freud and OVITO, import the one whose
+    Voronoi tessellation you need first.
 
 ## Errors
 

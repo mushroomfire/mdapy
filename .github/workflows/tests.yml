@@ -285,7 +285,7 @@ jobs:
           assert not missing, missing
           "
       # OVITO for the comparisons with OVITO, at its reference version
-      - run: pip install ovito==3.17.1
+      - run: pip install ovito==3.18.0
       # freud at its reference version for the comparisons with it, and
       # pymatgen for the conversions
       - run: pip install freud-analysis==3.6.1 pymatgen-core
@@ -319,7 +319,7 @@ jobs:
           mkdir -p atomsk-bin && cp atomsk/src/atomsk atomsk-bin/
       - run: echo "$PWD/atomsk-bin" >> "$GITHUB_PATH"
       - run: atomsk --version | grep -q "Beta 0.13.1"
-      - run: python -c "import ovito; assert ovito.version_string == '3.17.1'"
+      - run: python -c "import ovito; assert ovito.version_string == '3.18.0'"
       # the public pseudopotentials of the tests of the DFT, downloaded once
       - uses: actions/cache@v4
         with:

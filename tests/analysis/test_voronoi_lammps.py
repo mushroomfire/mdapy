@@ -4,7 +4,12 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Voronoi cells against LAMMPS compute voronoi/atom (voro++, the VORONOI
-package). Skipped where LAMMPS is not installed."""
+package). Skipped where LAMMPS is not installed. LAMMPS runs in a process of
+its own: freud, which other tests load, holds a voro++ too, with which the
+compute crashes."""
+
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -14,7 +19,34 @@ from mdapy.analysis import VoronoiAnalysis
 
 from lattices import crystal
 
-lammps = pytest.importorskip("lammps")
+pytest.importorskip("lammps")
+
+# the data file, the boundaries and the file of the volumes and the numbers of
+# faces, by atom; nothing is written by a LAMMPS without the package
+VORO = """
+import sys
+import numpy as np
+from lammps import lammps
+
+data, boundary, out = sys.argv[1:]
+lmp = lammps(cmdargs=["-log", "none", "-screen", "none", "-nocite"])
+if "VORONOI" in lmp.installed_packages:
+    lmp.commands_string(f'''
+units metal
+atom_style atomic
+boundary {boundary}
+read_data {data}
+mass * 1.0
+pair_style zero 6.0
+pair_coeff * *
+compute voronoi all voronoi/atom
+run 0
+''')
+    n = lmp.extract_global("nlocal")
+    order = np.argsort(np.array(lmp.numpy.extract_atom("id")[:n]))
+    np.save(out, np.array(lmp.numpy.extract_compute("voronoi", 1, 2)[:n])[order])
+lmp.close()
+"""
 
 
 @pytest.mark.parametrize("pbc", [True, (True, False, True)])
@@ -29,31 +61,14 @@ def test_volumes_and_faces_as_voro(tmp_path, pbc):
     )
     data = tmp_path / "in.data"
     mdapy.io.write(data, system)
-    lmp = lammps.lammps(cmdargs=["-log", "none", "-screen", "none", "-nocite"])
-    try:
-        if "VORONOI" not in lmp.installed_packages:
-            pytest.skip("LAMMPS without the VORONOI package")
-        boundary = " ".join("p" if p else "f" for p in system.box.pbc)
-        lmp.commands_string(
-            f"""
-units metal
-atom_style atomic
-boundary {boundary}
-read_data {data}
-mass * 1.0
-pair_style zero 6.0
-pair_coeff * *
-compute voronoi all voronoi/atom
-run 0
-"""
-        )
-        n = lmp.extract_global("nlocal")
-        order = np.argsort(np.array(lmp.numpy.extract_atom("id")[:n], copy=True))
-        cells = np.array(lmp.numpy.extract_compute("voronoi", 1, 2)[:n], copy=True)[
-            order
-        ]
-    finally:
-        lmp.close()
+    boundary = " ".join("p" if p else "f" for p in system.box.pbc)
+    out = tmp_path / "cells.npy"
+    subprocess.run(
+        [sys.executable, "-c", VORO, str(data), boundary, str(out)], check=True
+    )
+    if not out.exists():
+        pytest.skip("LAMMPS without the VORONOI package")
+    cells = np.load(out)
     result = VoronoiAnalysis(faces=True).compute(system)
     np.testing.assert_allclose(result.volume, cells[:, 0], rtol=1e-10)
     # LAMMPS counts the walls of the box among the faces; coordination does not

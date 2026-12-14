@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The elastic strain against that of OVITO 3.17.1, atom by atom, on
+"""The elastic strain against that of OVITO 3.18.0, atom by atom, on
 dislocations, stacking faults and deformed crystals of the five lattices.
 Skipped where OVITO is not installed."""
 

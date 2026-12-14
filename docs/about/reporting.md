@@ -37,7 +37,7 @@ mdapy-rocm6          not installed
 nvidia-cublas-cu12   not installed
 nvidia-cufft-cu12    not installed
 nvidia-cusolver-cu12 not installed
-ovito                3.17.1
+ovito                3.18.0
 pymatgen-core        2026.10.16
 seekpath             2.2.2
 spglib               not installed

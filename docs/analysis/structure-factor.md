@@ -176,27 +176,20 @@ these are the conventions of OVITO.
 
 ## Why the results differ from OVITO
 
-MDAPY follows the definitions above. OVITO's structure factor modifier
-(3.17.1) makes two other choices, so that its curves differ from those of
-MDAPY although the sums are the same: computed with OVITO's choices, MDAPY
-gives OVITO's numbers.
+MDAPY follows the definitions above. The direct methods of the two agree, both
+averaging over every pair of wave vectors $\pm\mathbf q$ of the box (OVITO before
+3.18 took those with $h, k, l \ge 0$ only). In the Debye method OVITO transforms
+$g(r)$ rather than $g(r) - 1$, so that its curve differs from that of MDAPY,
+although the sums are the same. The difference,
 
-- **Direct method**: OVITO averages over the wave vectors with
-  $h, k, l \ge 0$ only, an eighth of them. As $\mathbf q$ and
-  $-\mathbf q$ give the same value, this leaves out the vectors of mixed
-  signs, such as $(1, -1, 0)$. In a cubic crystal these are equivalent to
-  vectors kept, but a family of equivalent vectors then counts by how many
-  of its members have zero components; in a crystal of lower symmetry, a
-  strained or textured one, or a small disordered system, they carry other
-  values that OVITO's average misses. MDAPY averages over every wave vector,
-  one of each pair $\pm\mathbf q$.
-- **Debye method**: OVITO transforms $g(r)$ rather than $g(r) - 1$. The
-  difference,
-  $\frac{4\pi\rho}{q} \int_0^{r_c} r \sin(qr)\, w(r)\, \mathrm dr$,
-  is the transform of a uniform density inside $r_c$: it holds
-  nothing of the structure, grows without bound as $q \to 0$ and decays
-  with ripples at large $q$. MDAPY leaves it out, so that $S(q)$ tends to 1
-  at large $q$ and stays finite at small $q$.
+$$
+\frac{4\pi\rho}{q} \int_0^{r_c} r \sin(qr)\, w(r)\, \mathrm dr ,
+$$
+
+is the transform of a uniform density inside $r_c$: it holds
+nothing of the structure, grows without bound as $q \to 0$ and decays
+with ripples at large $q$. MDAPY leaves it out, so that $S(q)$ tends to 1
+at large $q$ and stays finite at small $q$.
 
 The alloy above with both integrands:
 

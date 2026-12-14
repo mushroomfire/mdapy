@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Analyses against OVITO 3.17.1, for every analysis OVITO has. Skipped
+"""Analyses against OVITO 3.18.0, for every analysis OVITO has. Skipped
 where OVITO is not installed."""
 
 import numpy as np
@@ -890,52 +890,24 @@ def ovito_structure_factor(system, mode, q_max, bins):
     return xy[:, 0], xy[:, 1]
 
 
-def test_structure_factor_octant_of_ovito():
-    """OVITO's direct method averages over the wave vectors of one octant,
-    h, k, l >= 0, which weights a family of equivalent vectors by how many
-    of them have zero components; mdapy over all of them. Each is NumPy's
-    average over its set."""
+@pytest.mark.parametrize("sheared", [False, True])
+def test_structure_factor_direct_against_ovito(sheared):
+    """The direct method of OVITO averages over one of each pair of wave
+    vectors +q and -q of the box, as MDAPY does, for any cell."""
     rng = np.random.default_rng(2)
-    box = mdapy.Box(14.0)
+    matrix = np.diag([14.0, 14.0, 14.0])
+    if sheared:
+        matrix = np.array([[13.0, 0.0, 0.0], [3.0, 14.0, 0.0], [-2.0, 4.0, 15.0]])
+    box = mdapy.Box(matrix)
     system = mdapy.System(box.to_cartesian(rng.random((300, 3))), box, elements="Cu")
-    q, expected = ovito_structure_factor(
+    _, expected = ovito_structure_factor(
         system, StructureFactorModifier.Mode.Direct, 6.0, 60
     )
-    m = int(6.0 * 14.0 / (2 * np.pi)) + 1
-    hkl = np.array(
-        [
-            (h, k, l)
-            for h in range(-m, m + 1)
-            for k in range(-m, m + 1)
-            for l in range(-m, m + 1)  # noqa: E741
-            if (h, k, l) != (0, 0, 0)
-        ]
-    )
-    vectors = 2 * np.pi * hkl / 14.0
-    length = np.linalg.norm(vectors, axis=1)
-    keep = length <= 6.0
-    hkl, vectors, length = hkl[keep], vectors[keep], length[keep]
-    f = np.exp(1j * system["positions"] @ vectors.T).sum(axis=0) / np.sqrt(len(system))
-    each = (f.conj() * f).real
-    binned = np.minimum((length / 0.1).astype(int), 59)
-
-    def mean(mask):
-        return np.array(
-            [
-                each[mask & (binned == b)].mean()
-                if (mask & (binned == b)).any()
-                else np.nan
-                for b in range(60)
-            ]
-        )
-
-    octant = mean((hkl >= 0).all(axis=1))
-    found = np.isfinite(octant)
-    np.testing.assert_allclose(expected[found], octant[found], rtol=1e-10, atol=1e-12)
-    ours = StructureFactor(6.0, 60).compute(system)
-    everything = mean(np.ones(len(hkl), dtype=bool))
-    np.testing.assert_allclose(ours.s[found], everything[found], rtol=1e-10, atol=1e-12)
-    assert np.abs(octant[found] - everything[found]).max() > 0.1  # not the same
+    s = StructureFactor(6.0, 60).compute(system).s
+    found = np.isfinite(s)  # bins without a wave vector: NaN here, 0 in OVITO
+    assert found.sum() > 40
+    np.testing.assert_allclose(expected[found], s[found], rtol=1e-10, atol=1e-12)
+    np.testing.assert_array_equal(expected[~found], 0.0)
 
 
 @pytest.mark.parametrize("lengths", [14.0, (14.0, 13.0, 15.0)])

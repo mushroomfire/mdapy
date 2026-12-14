@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The dislocation analysis against that of OVITO 3.17.1, on dislocations
+"""The dislocation analysis against that of OVITO 3.18.0, on dislocations
 built from elastic fields or relaxed to one state. Skipped where OVITO is
 not installed."""
 
@@ -356,7 +356,7 @@ def assert_same_cores(ours, marked, apart, lines=None, extra=0):
 @pytest.mark.parametrize("name", ["perfect fcc loop", "shockley loop", "bcc loop"])
 def test_core_atoms_of_loops(name):
     """The atoms OVITO marks as the cores, atom by atom: on macOS the same, on
-    Linux OVITO 3.17 marks up to 11 atoms more, of the good crystal next to
+    Linux OVITO marks up to 11 atoms more, of the good crystal next to
     the loop, as it does next to long lines."""
     crystal, system = cubic_loops()[name]
     ours, marked, _, apart = cores(system, crystal)

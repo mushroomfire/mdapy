@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The CA files of the dislocation analysis: read back, read by OVITO 3.17.1,
+"""The CA files of the dislocation analysis: read back, read by OVITO 3.18.0,
 and those OVITO writes read here: the same lines, Burgers vectors, clusters,
 junctions, defect mesh and lengths."""
 

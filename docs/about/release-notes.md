@@ -27,6 +27,13 @@
 - NEP on the GPU works out several angular functions together, with the numbers of the
   spherical harmonics known to the compiler: a step takes 5 to 35 % less time in mixed and
   in double precision, with the same results to rounding.
+- The orbitals of the atoms that start the bands of noncollinear spins, up and down along
+  each moment, have a random part, the same in the spinor up and in the spinor down (with
+  spin-orbit coupling they had one already). Without it the bands solved loosely from them
+  lacked some kinds of band, which only many iterations found: three chromium atoms at 120
+  degrees lost a band below the Fermi level with their first bands solved to 1e-4 hartree,
+  as a computation started from a file solves them. Fields started from the free atoms
+  were not affected: their first bands are solved to 1e-6 hartree, as before.
 - The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.

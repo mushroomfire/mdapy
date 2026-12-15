@@ -1258,8 +1258,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         std::copy(input.weights.begin(), input.weights.end(), weights.begin() + static_cast<std::ptrdiff_t>(s * nk));
     // the first bands of a cold start: the lowest Ritz vectors of the
     // pseudo-orbitals of the free atoms in the first potential, each with a
-    // random part as Quantum ESPRESSO's 'atomic+random' (not of spinors
-    // without spin-orbit coupling), with random
+    // random part as Quantum ESPRESSO's 'atomic+random', with random
     // bands after them when they are fewer than the bands; the random bands as
     // they are when the orbitals are more than twice the bands (memory) or
     // linearly dependent
@@ -1282,6 +1281,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             std::vector<Complex> phi(half * a);
             orbitals.download(phi.data(), phi.size());
+            // without spin-orbit coupling a random part in each orbital, the
+            // same of its spinors up and down, which stay along the axis of
+            // their atom and so do not turn the magnetization. Without it only
+            // the rounding of many iterations gives the bands of a kind that
+            // no orbital holds: three chromium atoms at 120 degrees, their
+            // first bands solved to 1e-4 hartree, lost one below the Fermi
+            // level
+            if (!h.spin_orbit()) randomize(phi, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
             // the axis of the atom of each orbital, in the order of h.atomic
             std::vector<std::array<double, 3>> axes;
             if (!input.atom_axes.empty())
@@ -1294,10 +1301,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // coupling conserves where the axis is one of the crystal's (Gamma
             // and Z of iron along [001]): a band of another kind, which none of
             // them holds, the solver never finds (iron along [001] lost one
-            // below the Fermi level at Z); a random part in each breaks it.
-            // Without the coupling the bands are up and down along the
-            // magnetization, as the orbitals start, and a random part would
-            // only turn the magnetization, which nothing holds
+            // below the Fermi level at Z); a random part in each spinor breaks
+            // it. Without the coupling the bands are up and down along the
+            // magnetization, as the orbitals start, and a random part of the
+            // spin would only turn the magnetization, which nothing holds
             if (h.spin_orbit()) randomize(both, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
             if (group.shared()) {  // the rows of this process of each component
                 DeviceArray<Complex> whole, rows;

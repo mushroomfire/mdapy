@@ -459,6 +459,31 @@ __global__ void gga_stress_kernel(std::size_t points, const double* grads, const
         for (int d = 0; d < 6; ++d) sums[6 * blockIdx.x + d] = partial[d][0];
 }
 
+// the same of the multi-collinear GGA: sum over the fields N, mx, my and mz
+// of h_a d_b of each, their gradients and fluxes (12 x points each, d_j of
+// field c at 3 c + j)
+__global__ void multicollinear_stress_kernel(std::size_t points, const double* grads, const double* fluxes,
+                                             double* sums) {
+    double local[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
+    for (std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x; i < points;
+         i += static_cast<std::size_t>(gridDim.x) * blockDim.x)
+        for (int c = 0; c < 4; ++c)
+            for (int d = 0; d < 6; ++d)
+                local[d] += fluxes[static_cast<std::size_t>(3 * c + pairs[d][0]) * points + i] *
+                            grads[static_cast<std::size_t>(3 * c + pairs[d][1]) * points + i];
+    __shared__ double partial[6][kThreads];
+    for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] = local[d];
+    MDAPY_SYNC_BLOCK();
+    for (int k = kThreads / 2; k > 0; k >>= 1) {
+        if (static_cast<int>(threadIdx.x) < k)
+            for (int d = 0; d < 6; ++d) partial[d][threadIdx.x] += partial[d][threadIdx.x + k];
+        MDAPY_SYNC_BLOCK();
+    }
+    if (threadIdx.x == 0)
+        for (int d = 0; d < 6; ++d) sums[6 * blockIdx.x + d] = partial[d][0];
+}
+
 // the sum of the partial sums of count blocks in sum, in their order
 double total(DeviceArray<double>& sum, unsigned count) {
     double host = 0.0;
@@ -590,26 +615,24 @@ void Potentials::restrict(double* values, int count) {
 namespace {
 
 // (n, mx, my, mz) to the densities of spin up and down along m, (n +- s) / 2
-// with s = sign |m|, sign that of m . (ux, uy, uz) with lsign, else 1; with
-// terms >= 0 s = g, xc::smooth_signed_size
-__global__ void along_kernel(std::size_t points, const double* rho, bool lsign, int terms, double ux, double uy,
-                             double uz, double* along, double* signs) {
+// with s = |m|; with terms >= 0 s = g, xc::smooth_signed_size about (ux, uy,
+// uz)
+__global__ void along_kernel(std::size_t points, const double* rho, int terms, double ux, double uy, double uz,
+                             double* along) {
     const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (r >= points) return;
     const double n = rho[r], x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
-    const double sign = lsign ? (x * ux + y * uy + z * uz >= 0.0 ? 1.0 : -1.0) : 1.0;
     double dg[3];
     const double s = terms >= 0 ? xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, dg)
-                                : sign * ::sqrt(x * x + y * y + z * z);
+                                : ::sqrt(x * x + y * y + z * z);
     along[r] = 0.5 * (n + s);
     along[points + r] = 0.5 * (n - s);
-    signs[r] = sign;
 }
 
 // the potentials of up and down to V and B along m; with terms >= 0 along
 // dg/dm
-__global__ void from_along_kernel(std::size_t points, const double* rho, const double* signs, const double* h,
-                                  int terms, double ux, double uy, double uz, double* hxc) {
+__global__ void from_along_kernel(std::size_t points, const double* rho, const double* h, int terms, double ux,
+                                  double uy, double uz, double* hxc) {
     const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (r >= points) return;
     const double x = rho[points + r], y = rho[2 * points + r], z = rho[3 * points + r];
@@ -620,7 +643,7 @@ __global__ void from_along_kernel(std::size_t points, const double* rho, const d
         xc::smooth_signed_size(x, y, z, ux, uy, uz, terms, 1e-20, b);
         for (double& c : b) c *= 0.5 * (up - down);
     } else {
-        const double along = m > 1e-20 ? signs[r] * 0.5 * (up - down) / m : 0.0;
+        const double along = m > 1e-20 ? 0.5 * (up - down) / m : 0.0;
         b[0] = along * x;
         b[1] = along * y;
         b[2] = along * z;
@@ -671,24 +694,102 @@ __global__ void local_difference_kernel(std::size_t points, const double* rho, i
     density[r] = dv * n + db[0] * x + db[1] * y + db[2] * z;
 }
 
+// N = n + core
+__global__ void total_density_kernel(std::size_t points, const double* rho, const double* core, double* out) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    out[r] = rho[r] + (core == nullptr ? 0.0 : core[r]);
+}
+
+// one component of the potential of the multi-collinear GGA, v - div, added
+// to hxc, and (v - div) rho added to density (set with first)
+__global__ void add_xc_kernel(std::size_t points, const double* v, const double* div, const double* rho, bool first,
+                              double* hxc, double* density) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    const double x = v[r] - div[r];
+    hxc[r] += x;
+    density[r] = (first ? 0.0 : density[r]) + x * rho[r];
+}
+
 }  // namespace
+
+void Potentials::multicollinear(const double* rho, double* hxc, PotentialEnergies& out) {
+    const std::size_t points = fft_.points(), n = sphere_.size();
+    const double dv = lattice_.volume / static_cast<double>(points);
+    if (pairs_ == 0) {
+        const std::vector<double> d = multicollinear_directions(kMulticollinearOrder);
+        directions_.upload(d.data(), d.size());
+        pairs_ = static_cast<int>(d.size() / 4);
+    }
+    mc_.resize(31 * points);
+    double* grads = mc_.data();          // 12: grad N, then d_j m_k at 3 + 3 k + j
+    double* f = grads + 12 * points;     // 1; N until the energy
+    double* vn = f + points;             // 1
+    double* vm = vn + points;            // 3
+    double* fluxes = vm + 3 * points;    // 12, in the order of grads
+    double* divergence = fluxes + 12 * points;
+    double* density = divergence + points;
+    const double* core = core_.size() ? core_.data() : nullptr;
+    total_density_kernel<<<blocks(points), kThreads>>>(points, rho, core, f);
+    launched("N");
+    // the gradients of N and of each component of m
+    spare_.reserve(2 * n);
+    Complex* dens = spare_.data();
+    Complex* comp = spare_.data() + n;
+    for (std::size_t c = 0; c < 4; ++c) {
+        to_sphere(c == 0 ? f : rho + c * points, dens, 1);
+        for (int j = 0; j < 3; ++j) {
+            times_ig<<<blocks(n), kThreads>>>(n, j, g_.data(), dens, comp);
+            launched("a gradient");
+            from_sphere(comp, grads + (3 * c + static_cast<std::size_t>(j)) * points, 1);
+        }
+    }
+    evaluate_noncollinear_gga(functional_, points, rho, core, grads, grads + 3 * points, directions_.data(), pairs_,
+                              threshold_, f, vn, vm, fluxes, fluxes + 3 * points);
+    DeviceArray<double>& sum = sum_;
+    sum.reserve(std::max(blocks(n), blocks(points)) + 1);
+    dot_kernel<<<blocks(points), kThreads>>>(points, f, nullptr, sum.data());
+    launched("the XC energy");
+    out.xc += dv * total(sum, blocks(points));
+    // V = dE/dn - div h_N and B_k = dE/dm_k - div h_m_k
+    flux_g_.reserve(3 * n);
+    div_.reserve(n);
+    for (std::size_t c = 0; c < 4; ++c) {
+        to_sphere(fluxes + 3 * c * points, flux_g_.data(), 3);
+        divergence_kernel<<<blocks(n), kThreads>>>(n, g_.data(), flux_g_.data(), div_.data());
+        launched("the divergence");
+        from_sphere(div_.data(), divergence, 1);
+        add_xc_kernel<<<blocks(points), kThreads>>>(points, c == 0 ? vn : vm + (c - 1) * points, divergence,
+                                                    rho + c * points, c == 0, hxc + c * points, density);
+        launched("the potential of the multi-collinear GGA");
+    }
+    dot_kernel<<<blocks(points), kThreads>>>(points, density, nullptr, sum.data());
+    launched("int V n + B . m");
+    out.hxc_density += dv * total(sum, blocks(points));
+}
 
 PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hxc, const double* axis, int terms) {
     if (spins_ != 2) throw std::logic_error("noncollinear densities take the potentials of two spins");
     const std::size_t points = fft_.points();
     along_.resize(2 * points);
     along_hxc_.resize(2 * points);
-    signs_.resize(points);
-    const bool lsign = axis != nullptr;
-    if (!lsign || !xc::gradient(functional_)) terms = -1;
-    const double ux = lsign ? axis[0] : 0.0, uy = lsign ? axis[1] : 0.0, uz = lsign ? axis[2] : 0.0;
-    along_kernel<<<blocks(points), kThreads>>>(points, rho, lsign, terms, ux, uy, uz, along_.data(),
-                                               signs_.data());
+    const bool gga = xc::gradient(functional_);
+    if (axis == nullptr || !gga) terms = -1;
+    // the axis matters only to the smooth signed size of spin-orbit coupling
+    const bool smooth = terms >= 0;
+    const double ux = smooth ? axis[0] : 0.0, uy = smooth ? axis[1] : 0.0, uz = smooth ? axis[2] : 0.0;
+    along_kernel<<<blocks(points), kThreads>>>(points, rho, terms, ux, uy, uz, along_.data());
     launched("the densities along m");
-    PotentialEnergies out = compute(along_.data(), along_hxc_.data());
-    from_along_kernel<<<blocks(points), kThreads>>>(points, rho, signs_.data(), along_hxc_.data(), terms, ux, uy,
-                                                    uz, hxc);
+    const bool mc = gga && terms < 0;  // the multi-collinear GGA
+    PotentialEnergies out = compute_parts(along_.data(), along_hxc_.data(), nullptr, nullptr, !mc);
+    from_along_kernel<<<blocks(points), kThreads>>>(points, rho, along_hxc_.data(), terms, ux, uy, uz, hxc);
     launched("the noncollinear potentials");
+    if (mc) {
+        // its hxc_density is int V_H n (and of the dipole), up and down alike
+        multicollinear(rho, hxc, out);
+        multicollinear_ = true;
+    }
     if (terms >= 0) {
         // the LDA part of the functional, PW or PW_MOD as its correlation, at
         // |m| rather than |g|
@@ -755,6 +856,12 @@ PotentialEnergies Potentials::compute_noncollinear(const double* rho, double* hx
 }
 
 PotentialEnergies Potentials::compute(const double* rho, double* hxc, const double* tau, double* vtau) {
+    return compute_parts(rho, hxc, tau, vtau, true);
+}
+
+PotentialEnergies Potentials::compute_parts(const double* rho, double* hxc, const double* tau, double* vtau,
+                                            bool xc) {
+    multicollinear_ = false;
     const std::size_t points = fft_.points(), n = sphere_.size();
     const double dv = lattice_.volume / static_cast<double>(points);
     PotentialEnergies out;
@@ -788,7 +895,7 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc, const doub
     launched("the spin densities");
     sigma_.resize(3 * points);
     sigma_.zero();
-    const bool gga = xc::gradient(functional_);
+    const bool gga = xc && xc::gradient(functional_);
     if (gga) {
         // n_up and n_down apart, on the sphere, and the 3 components of each gradient
         apart_.reserve(2 * points);
@@ -812,7 +919,10 @@ PotentialEnergies Potentials::compute(const double* rho, double* hxc, const doub
     v_.resize(2 * points);
     vs_.resize(3 * points);
     const bool meta = xc::meta(functional_);
-    if (meta) {  // of the kinetic energy densities too
+    if (!xc) {
+        f_.zero();
+        v_.zero();
+    } else if (meta) {  // of the kinetic energy densities too
         if (tau == nullptr || vtau == nullptr) throw std::invalid_argument("a meta-GGA takes tau and gives V_tau");
         taus_.resize(2 * points);
         vt_.resize(2 * points);
@@ -1146,10 +1256,16 @@ std::array<double, 6> Potentials::gga_strain() const {
     std::array<double, 6> out{};
     if (!xc::gradient(functional_)) return out;
     const std::size_t points = fft_.points();
-    if (grads_.size() < 6 * points || vs_.size() < 3 * points) throw std::logic_error("no potential computed");
     const unsigned grid = std::min<unsigned>(blocks(points), 1024u);
     DeviceArray<double> sums(6 * (static_cast<std::size_t>(grid) + 1));
-    gga_stress_kernel<<<grid, kThreads>>>(points, grads_.data(), vs_.data(), sums.data());
+    if (multicollinear_) {
+        // the gradients, then the fluxes after the energy and dE/dn, dE/dm
+        const double* grads = mc_.data();
+        multicollinear_stress_kernel<<<grid, kThreads>>>(points, grads, grads + 17 * points, sums.data());
+    } else {
+        if (grads_.size() < 6 * points || vs_.size() < 3 * points) throw std::logic_error("no potential computed");
+        gga_stress_kernel<<<grid, kThreads>>>(points, grads_.data(), vs_.data(), sums.data());
+    }
     launched("the stress of GGA");
     ordered_sums<6>(static_cast<int>(grid), sums.data(), out.data());
     const double dv = lattice_.volume / static_cast<double>(points);

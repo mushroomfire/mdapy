@@ -183,7 +183,8 @@ and the same constraint: bcc iron held at 1.5 Bohr magnetons along a direction o
 symmetry agrees in the energy of the constraint to 1e-8 hartree, in the energy without it
 to 2e-8 hartree and in the magnetization of the cell to 1e-6 Bohr magneton; two atoms of
 iron off their sites held at moments in two directions have forces and a derivative by the
-strain that agree with differences of the energy to 2e-7 hartree/bohr and 2e-7 hartree.
+strain that agree with differences of the energy to 2e-7 hartree/bohr and 2e-7 hartree, with
+LDA and with PBE.
 
 With noncollinear spin, against `pw.x` with `noncolin`: iron tilted 40 degrees from z
 agrees in the energy to 2e-8 hartree and in the size of the magnetization to 1e-5 Bohr
@@ -193,11 +194,22 @@ chromium on a triangular lattice with their moments at 120 degrees, breathing so
 forces are not zero, agree in the energy to 2e-8 hartree, in the forces to 4e-8
 hartree/bohr, in the eigenvalues to 1e-6 hartree and in the absolute magnetization to
 2e-5 Bohr magneton, with LDA; their strain derivative agrees with differences of strained
-cells to 2e-7 hartree. With PBE and moments that do not start parallel, |**m**| has no sign
-and its gradient a kink where the magnetization vanishes between the atoms: the field
-converges more slowly, and at higher cutoffs, which resolve the kinks, its residual can
-stall above tight tolerances, in `pw.x` as in MDAPY (the same triangle at 20 hartree:
-`pw.x` stalls at 5e-8 Ry after 67 steps).
+cells to 2e-7 hartree.
+
+With PBE the gradient correction of exchange is the multi-collinear one where |**m**| is
+small against n, passing smoothly to that of (n ± |**m**|)/2 where it is not
+([Noncollinear magnetism](noncollinear.md)); `pw.x` does not have it, so noncollinear PBE is
+checked by itself. At points and on the grid, with |**m**| up to 0.97 of n, it gives the
+collinear functional of moments along any axis, of either sign, to 1e-11 of the potentials,
+and its potentials and derivative by the strain agree with differences of the energy, the
+potentials to 1e-8 of their size, the strain derivative with a difference that falls as the
+square of the step. Two moments of iron held 1 and 3 degrees from parallel change the
+energy as the square of the angle (the ratio 8.99, against 9), twice the change over the
+angle agreeing with the torque of the constraint fields to 0.03 % at 1 degree; held parallel
+and antiparallel they give the collinear energies to 4e-13 hartree. The breathing triangle of chromium converges with PBE in 24 steps at 20
+hartree and in 23 at 25 hartree, its angles within 2e-4 degree of 120, where `pw.x`, whose
+gradient of |**m**| has a kink where the magnetization vanishes between the atoms, stalls at
+5e-8 Ry after 67 steps at 20 hartree.
 
 Noncollinear spins with ultrasoft and PAW pseudopotentials, against `pw.x` with `noncolin`
 at 15 hartree on 2 × 2 × 1 k-points, with LDA: the breathing triangle of chromium (GBRV's
@@ -207,15 +219,16 @@ triangle, moments of 3.1 Bohr magnetons, in the energy to 7e-9 hartree, in the f
 2e-7 hartree/bohr, in the stress to 6e-9 hartree/bohr³, in the one-center energy to 6e-8
 hartree and in the occupied levels to 7e-7 hartree (`pw.x` lets the angles drift, its net
 magnetization 6e-4 to 2e-3 Bohr magneton; MDAPY keeps them). Iron tilted 40 degrees from z,
-ultrasoft and PAW, gives the collinear energy to 3e-13 hartree, the forces to 2e-9
-hartree/bohr and the strain derivative to 4e-7 hartree, with PBE; the one-center terms of
+ultrasoft and PAW, gives the collinear energy to 2e-12 hartree, the forces to 3e-8
+hartree/bohr and the strain derivative to 8e-7 hartree, with PBE; the one-center terms of
 a magnetization along one axis are the collinear ones to 1e-14, and those of a
 magnetization that turns their strengths agree with differences of the energy. The strain
 derivative of the ultrasoft triangle agrees with differences of strained cells to 2e-7
 hartree, the symmetry of the magnetic group (6 of 18 k-points) gives the whole mesh's
-energy to 2e-13 hartree and forces to 4e-9 hartree/bohr. With PBE and moments that do not
-start parallel, iron in the same triangle converges neither in `pw.x` nor in MDAPY, with
-PAW or ultrasoft files, as the kinks of |**m**| above.
+energy to 2e-13 hartree and forces to 4e-9 hartree/bohr. With PBE, the triangle of
+chromium with the ultrasoft file converges in 27 steps and that of iron with PAW in 31,
+their angles within 2e-4 degree of 120; iron in that triangle converges in `pw.x` with
+neither file, from the kinks of |**m**| above.
 
 With spin-orbit, against `pw.x` with `lspinorb` and PseudoDojo's FR pseudopotentials: two
 atoms of gold in a sheared cell, one off its site, without magnetism, agree in the energy to

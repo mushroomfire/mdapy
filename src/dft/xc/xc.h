@@ -20,11 +20,15 @@
 //        PBE (on PW) less a quarter of its short-range exchange of screening
 //        0.106 1/bohr (dft/xc/hse.h), as Quantum ESPRESSO's "hse"; the
 //        quarter of exact short-range exchange comes from the bands.
+// Noncollinear spins take the gradient correction of exchange of the
+// multi-collinear approach where |m| is small against n and the collinear one
+// along m where it is not (noncollinear_exchange, evaluate_noncollinear_gga).
 
 #pragma once
 
 #include <cmath>
 #include <cstddef>
+#include <vector>
 
 #include "dft/xc/dual.h"
 
@@ -230,7 +234,205 @@ MDAPY_HD double smooth_signed_size(double x, double y, double z, double ux, doub
     return m * h;
 }
 
+// Of noncollinear spins, the gradient correction of exchange of the
+// multi-collinear approach (Pu et al., Phys. Rev. Research 5, 013036 (2023))
+// at one point: the average over the directions e of the sphere of E(m . e)
+// + s dE/ds + grad s . dE/d(grad s) at s = m . e, where E(s) = X((N + s) / 2,
+// |grad N + grad s|^2 / 4) + X((N - s) / 2, |grad N - grad s|^2 / 4) is the
+// collinear one of X = exchange_gradient of each spin, N = n + core. It is
+// E(sign |m|) wherever m is collinear, its sign changes included, and smooth
+// in m elsewhere, with no direction of m and so no 1 / |m|; the gradients of
+// the spins along m, grad |m|, give an energy with a cusp in the angle
+// between nearly parallel moments where m changes sign (the walls of the
+// interstitial of iron). With pairs (e, -e) of weights w summing to 1: per
+// volume the energy, its derivatives by N and by m (3), and by grad N (3)
+// and by grad m (9, [3 k + j] that by d_j m_k): the fluxes whose divergences
+// the potentials take. gm[3 k + j] = d_j m_k. Each spin of each direction
+// where N is above 1e-10, its density above zero and |its gradient|^2 above
+// 1e-20: no cut that depends on the direction where zeta = |m| / N is below
+// the 0.5 of noncollinear_exchange, which takes it there.
+struct Multicollinear {
+    double energy = 0.0, dn = 0.0, dm[3] = {0.0, 0.0, 0.0}, hn[3] = {0.0, 0.0, 0.0};
+    double hm[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+};
+
+// U = X + s X_rho / 2 + (grad s . g) X_gamma of one spin of a direction, rho =
+// (N + s) / 2, g = (grad N + grad s) / 2, gamma = |g|^2, and its derivatives
+// by N, s, grad N and grad s; false (and nothing) below the thresholds
+MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const double gs[3], double mu, double& u,
+                                  double& du_n, double& du_s, double hu_n[3], double hu_s[3]) {
+    const double rho = 0.5 * (n + s);
+    double g[3], gamma = 0.0, q = 0.0;
+    for (int j = 0; j < 3; ++j) {
+        g[j] = 0.5 * (gn[j] + gs[j]);
+        gamma += g[j] * g[j];
+        q += gs[j] * g[j];
+    }
+    if (!(n > 1e-10 && rho > 0.0 && gamma > 1e-20)) return false;
+    using H2 = Hyper<2>;
+    const H2 x = exchange_gradient(H2::input(rho, 0), H2::input(gamma, 1), mu);
+    const double xr = x.d[0], xg = x.d[1], xrr = x.h[0], xrg = x.h[1], xgg = x.h[3];
+    u = x.v + 0.5 * s * xr + q * xg;
+    const double common = xg + 0.5 * s * xrg + q * xgg;
+    du_n = 0.5 * (xr + 0.5 * s * xrr + q * xrg);
+    du_s = xr + 0.25 * s * xrr + 0.5 * q * xrg;
+    for (int j = 0; j < 3; ++j) {
+        hu_n[j] = g[j] * common + 0.5 * gs[j] * xg;
+        hu_s[j] = g[j] * (common + xg) + 0.5 * gs[j] * xg;
+    }
+    return true;
+}
+
+// The pairs of directions are count rows (ex, ey, ez, w) of directions
+// (multicollinear_directions).
+MDAPY_HD Multicollinear multicollinear_exchange(double n, const double m[3], const double gn[3], const double gm[9],
+                                                double mu, const double* directions, int count) {
+    Multicollinear out;
+    for (int p = 0; p < count; ++p) {
+        const double* e = directions + 4 * p;
+        const double w = e[3];
+        const double s = m[0] * e[0] + m[1] * e[1] + m[2] * e[2];
+        double gs[3], minus[3];
+        for (int j = 0; j < 3; ++j) {
+            gs[j] = gm[j] * e[0] + gm[3 + j] * e[1] + gm[6 + j] * e[2];
+            minus[j] = -gs[j];
+        }
+        // the spin along e and along -e, E_eff(s) = U(s) + U(-s)
+        double ds = 0.0, hs[3] = {0.0, 0.0, 0.0};
+        for (int side = 0; side < 2; ++side) {
+            double u, du_n, du_s, hu_n[3], hu_s[3];
+            const double sign = side == 0 ? 1.0 : -1.0;
+            if (!multicollinear_spin(n, sign * s, gn, side == 0 ? gs : minus, mu, u, du_n, du_s, hu_n, hu_s))
+                continue;
+            out.energy += w * u;
+            out.dn += w * du_n;
+            ds += sign * w * du_s;
+            for (int j = 0; j < 3; ++j) {
+                out.hn[j] += w * hu_n[j];
+                hs[j] += sign * w * hu_s[j];
+            }
+        }
+        for (int k = 0; k < 3; ++k) {
+            out.dm[k] += ds * e[k];
+            for (int j = 0; j < 3; ++j) out.hm[3 * k + j] += e[k] * hs[j];
+        }
+    }
+    return out;
+}
+
+// The window in zeta = |m| / N of noncollinear_exchange: the multi-collinear
+// correction below its first, the locally collinear one above its second
+constexpr double kMulticollinearBelow = 0.3, kCollinearAbove = 0.5;
+
+// The gradient correction of exchange of noncollinear spins at one point:
+// multicollinear_exchange where zeta = |m| / N is below 0.3; above 0.5 the
+// collinear one of the densities along m, (N +- |m|) / 2, with gradients
+// (grad N +- grad |m|) / 2, grad |m| = sum_k (m_k / |m|) grad m_k, as Quantum
+// ESPRESSO's; between them the two weighted by a quintic in zeta^2, smooth to
+// the second derivative. Toward zeta = 1 the density of the spin against
+// some directions vanishes and the average over them converges slowly (of
+// a fully polarized atom, B off by more than itself at 256 pairs), while |m|
+// is far from zero, where grad |m| has no kink; both are the collinear
+// functional wherever m is collinear. Outputs as multicollinear_exchange's, zero where
+// N is not above 1e-10.
+MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const double gn[3], const double gm[9],
+                                              double mu, const double* directions, int count) {
+    Multicollinear out;
+    if (!(n > 1e-10)) return out;
+    const double mm = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], u = mm / (n * n);
+    constexpr double lo = kMulticollinearBelow * kMulticollinearBelow, hi = kCollinearAbove * kCollinearAbove;
+    if (u <= lo) return multicollinear_exchange(n, m, gn, gm, mu, directions, count);
+    // the weight of the multi-collinear part and its derivative by u
+    double w = 0.0, dw = 0.0;
+    if (u < hi) {
+        const double t = (u - lo) / (hi - lo);
+        w = 1.0 - t * t * t * (10.0 - 15.0 * t + 6.0 * t * t);
+        dw = -30.0 * t * t * (1.0 - t) * (1.0 - t) / (hi - lo);
+    }
+    // the collinear part c, of a = |m| > 0.3 N and b = grad |m|, and its
+    // derivatives by N, a, grad N and b; each spin as the collinear exchange of
+    // each spin
+    const double a = std::sqrt(mm);
+    double unit[3], b[3];
+    for (int k = 0; k < 3; ++k) unit[k] = m[k] / a;
+    for (int j = 0; j < 3; ++j) b[j] = unit[0] * gm[j] + unit[1] * gm[3 + j] + unit[2] * gm[6 + j];
+    double c = 0.0, c_n = 0.0, c_a = 0.0, c_gn[3] = {0.0, 0.0, 0.0}, c_b[3] = {0.0, 0.0, 0.0};
+    for (int side = 0; side < 2; ++side) {
+        const double sign = side == 0 ? 1.0 : -1.0, rho = 0.5 * (n + sign * a);
+        double g[3], gamma = 0.0;
+        for (int j = 0; j < 3; ++j) {
+            g[j] = 0.5 * (gn[j] + sign * b[j]);
+            gamma += g[j] * g[j];
+        }
+        if (!(rho > 1e-10 && gamma > 1e-20)) continue;
+        using D2 = Dual<2>;
+        const D2 x = exchange_gradient(D2::input(rho, 0), D2::input(gamma, 1), mu);
+        c += x.v;
+        c_n += 0.5 * x.d[0];
+        c_a += 0.5 * sign * x.d[0];
+        for (int j = 0; j < 3; ++j) {
+            c_gn[j] += x.d[1] * g[j];
+            c_b[j] += sign * x.d[1] * g[j];
+        }
+    }
+    double along = 0.0;  // c_b . b
+    for (int j = 0; j < 3; ++j) along += c_b[j] * b[j];
+    const double v = 1.0 - w;
+    out.energy = v * c;
+    out.dn = v * c_n;
+    for (int j = 0; j < 3; ++j) out.hn[j] = v * c_gn[j];
+    for (int k = 0; k < 3; ++k) {
+        // b by m_k: (grad m_k - unit_k b) / a
+        double turn = 0.0;
+        for (int j = 0; j < 3; ++j) turn += c_b[j] * gm[3 * k + j];
+        out.dm[k] = v * (c_a * unit[k] + (turn - unit[k] * along) / a);
+        for (int j = 0; j < 3; ++j) out.hm[3 * k + j] = v * unit[k] * c_b[j];
+    }
+    if (w > 0.0) {
+        const Multicollinear mc = multicollinear_exchange(n, m, gn, gm, mu, directions, count);
+        // and the weight's derivatives, by u = m . m / N^2
+        const double difference = dw * (mc.energy - c);
+        out.energy += w * mc.energy;
+        out.dn += w * mc.dn - 2.0 * u * difference / n;
+        for (int k = 0; k < 3; ++k) {
+            out.dm[k] += w * mc.dm[k] + 2.0 * difference * m[k] / (n * n);
+            out.hn[k] += w * mc.hn[k];
+        }
+        for (int k = 0; k < 9; ++k) out.hm[k] += w * mc.hm[k];
+    }
+    return out;
+}
+
 }  // namespace xc
+
+// The pairs of directions (e, -e) of the multi-collinear average over the
+// sphere: Gauss-Legendre of order (even) in cos(theta) > 0 times 2 order
+// angles phi, rows (ex, ey, ez, w), the weights summing to 1. Of order 16
+// the collinear limit is exact to 1e-11 below zeta = 0.5, the window of
+// noncollinear_exchange, and a spin rotation changes the energy of iron by
+// 1e-15 of it.
+std::vector<double> multicollinear_directions(int order);
+
+// the order of the directions of the potentials, 8 x 32 pairs
+constexpr int kMulticollinearOrder = 16;
+
+// Of noncollinear spins without an axis, the functional with the
+// multi-collinear gradient correction of exchange at each of count points:
+// the LDA part and the gradient correction of correlation as the collinear
+// functional of the densities along m, (N +- |m|) / 2, and of |grad N|^2, N =
+// n + core (n_core of each point, (count) values), and the gradient
+// correction of exchange xc::noncollinear_exchange. Of the fields
+// (n, mx, my, mz) (4 x count), the gradients of N (3 x count) and of m (9 x
+// count, [3 k + j] that by d_j m_k), the directions (count rows of 4) on the
+// device: f the energy per volume, vn and vm (3 x count) its derivatives by n
+// and m at each point, hn (3 x count) and hm (9 x count) the fluxes, its
+// derivatives by grad N and grad m. Thresholds of the LDA and correlation as
+// evaluate_xc's of the two densities. Without lda the gradient correction
+// alone (of the one-center densities of PAW, whose LDA part is QE's).
+void evaluate_noncollinear_gga(Functional functional, std::size_t count, const double* rho, const double* core,
+                               const double* grad_n, const double* grad_m, const double* directions, int pairs,
+                               double threshold, double* f, double* vn, double* vm, double* hn, double* hm,
+                               bool lda = true);
 
 // The functional at each of count points: f the energy per volume, v (2 per
 // point) its derivatives by n_up and n_down, vs (3 per point) by s_uu, s_ud

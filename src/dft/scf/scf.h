@@ -90,9 +90,9 @@ struct ScfInput {
     // without it.
     int rank = 0, ranks = 1;
     std::function<void(double*, std::size_t)> allreduce;
-    // noncollinear: the axis of the sign of |m| in the gradients of GGA
-    // (Potentials::compute_noncollinear), the direction of moments that all
-    // start parallel; zero for none
+    // noncollinear: the direction of moments that all start parallel, the
+    // axis of the smooth signed size of m in the gradients of GGA with
+    // spin-orbit coupling (Potentials::compute_noncollinear); zero for none
     std::array<double, 3> spin_axis{};
     // noncollinear: the direction of moments that all start parallel, along
     // which the first bands are spin up and down (z without); zero for none

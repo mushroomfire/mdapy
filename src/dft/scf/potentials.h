@@ -121,18 +121,21 @@ public:
                    Complex* dxc = nullptr, bool prepared = false);
 
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
-    // into hxc (V, Bx, By, Bz): as Quantum ESPRESSO with nspin = 4, the
-    // densities of spin up and down along m, (n +- s) / 2 with s = sign |m|,
-    // the sign that of m . axis with an axis (3 values on the host; the
-    // direction of moments that all start parallel) and 1 without, through
-    // compute; then V = (h_up + h_dn) / 2 and B = sign (h_up - h_dn) / 2 m /
-    // |m|, 0 where |m| < 1e-20. The potentials of two spins only. With terms
-    // >= 0, an axis u and GGA (spin-orbit coupling, which turns m off u, so
-    // that sign |m| would jump where m . u changes sign): compute on (n +- g)
-    // / 2 with g the smooth signed size of xc::smooth_signed_size, B = (h_up
-    // - h_dn) / 2 dg/dm, and the LDA part of the functional moved from |g| to
-    // |m| point by point, its field along m.
+    // into hxc (V, Bx, By, Bz). Of LDA as Quantum ESPRESSO with nspin = 4:
+    // the densities of spin up and down along m, (n +- |m|) / 2, through
+    // compute, then V = (h_up + h_dn) / 2 and B = (h_up - h_dn) / 2 m / |m|,
+    // 0 where |m| < 1e-20. Of GGA with terms < 0 the gradient correction of
+    // exchange of the multi-collinear approach, the rest of the functional
+    // along m (evaluate_noncollinear_gga, on directions_ of order
+    // kMulticollinearOrder), whatever the axis: V = dE/dN - div dE/d(grad N)
+    // and B_k = dE/dm_k - div dE/d(grad m_k), N = n + core. With terms >= 0,
+    // an axis u (3 values on the host) and GGA (spin-orbit coupling): compute
+    // on (n +- g) / 2 with g the smooth signed size of
+    // xc::smooth_signed_size, B = (h_up - h_dn) / 2 dg/dm, and the LDA part
+    // of the functional moved from |g| to |m| point by point, its field along
+    // m. The potentials of two spins only.
     PotentialEnergies compute_noncollinear(const double* rho, double* hxc, const double* axis, int terms = -1);
+
 
     // sum over count functions of int a b (of a when b is null), on the device,
     // count x points each
@@ -140,7 +143,9 @@ public:
 
     // The part of GGA in dE_xc/d epsilon of the last density computed,
     // -int sum_s h_s,a grad n_s,b with h_s the flux of the spin (xx yy zz yz xz
-    // xy), hartree; zero for LDA.
+    // xy), hartree; zero for LDA. Of the multi-collinear gradient correction
+    // (compute_noncollinear) the sum over N, mx, my and mz of their fluxes
+    // and gradients.
     std::array<double, 6> gga_strain() const;
 
     // A density on the grid restricted to the sphere: its components beyond
@@ -159,7 +164,12 @@ public:
     Fft& fft() noexcept { return fft_; }
 
 private:
-    void gradient(const Complex* components, double* out);  // the 3 components of a gradient
+    // compute, with the exchange and correlation or without it (the Hartree
+    // potential, the dipole correction and the constraint alone, E_xc 0)
+    PotentialEnergies compute_parts(const double* rho, double* hxc, const double* tau, double* vtau, bool xc);
+    // the exchange and correlation of the multi-collinear GGA added to hxc
+    // (V, B) of rho, its energy and int V n + B . m into out
+    void multicollinear(const double* rho, double* hxc, PotentialEnergies& out);
 
     Lattice lattice_;
     Int3 grid_;
@@ -174,8 +184,15 @@ private:
     DeviceArray<Complex> boxes_, components_;
     DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
-    DeviceArray<double> along_, along_hxc_, signs_;  // noncollinear: up and down along m, their potentials, the signs
+    DeviceArray<double> along_, along_hxc_;  // noncollinear: up and down along m, their potentials
     DeviceArray<double> local_;  // noncollinear with terms: the LDA part at |m| and at |g|
+    // the multi-collinear GGA: the pairs of directions (4 values each), and
+    // per point the gradients of N and m (12), the energy, dE/dn, dE/dm (3)
+    // and the fluxes of N and m (12) in the order of the gradients; whether
+    // the last potentials were of it (gga_strain)
+    DeviceArray<double> directions_, mc_;
+    int pairs_ = 0;
+    bool multicollinear_ = false;
     DeviceArray<double> sum_, flux_;
     DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
         drho_;  // of respond

@@ -511,12 +511,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     const double* axis = input.spin_axis[0] != 0.0 || input.spin_axis[1] != 0.0 || input.spin_axis[2] != 0.0
                              ? input.spin_axis.data()
                              : nullptr;
-    // with spin-orbit coupling m turns off the axis, and sign |m| of the
-    // gradient correction jumps by 2 |m_perp| where m . axis changes sign:
-    // no fixed point, the energy hops between levels as points flip (as
-    // pw.x's does), and the moment changes with the grid. The gradient
-    // correction then takes a smooth signed size of m (xc::smooth_signed_size,
-    // Potentials::compute_noncollinear, OneCenter::set_axis)
+    // GGA of noncollinear spins takes the multi-collinear gradient
+    // correction of exchange, but with spin-orbit coupling and moments that
+    // start parallel: m turns off their axis, and the gradient correction
+    // takes a smooth signed size of m about it (xc::smooth_signed_size,
+    // Potentials::compute_noncollinear, OneCenter::set_axis), where QE's sign
+    // |m| would jump by 2 |m_perp| as m . axis changes sign
     const int terms = nc && axis != nullptr && h.spin_orbit() ? xc::kSmoothTerms : -1;
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
                    options.xc_threshold, basis, input.kernels);
@@ -824,16 +824,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         data.resize(input.species.size());
         centers = std::make_unique<OneCenter>(std::move(data), kinds, widths, ns, options.functional,
                                               options.xc_threshold, input.kernels);
-        if (nc && xc::gradient(options.functional)) {
-            // QE's ux of PAW (compute_ux): the first moment of the atoms,
-            // whether the others are parallel to it or not; projected on the
-            // axis of the grid as it
-            for (const auto& m : input.atom_axes)
-                if (m[0] * m[0] + m[1] * m[1] + m[2] * m[2] > 1e-12) {
-                    centers->set_axis(terms >= 0 ? axis : m.data(), terms);
-                    break;
-                }
-        }
+        // with spin-orbit coupling the smooth signed size about the axis of
+        // the grid; without, the multi-collinear gradient correction
+        if (nc && terms >= 0) centers->set_axis(axis, terms);
         // each process a part of the atoms, the sums make the whole
         one = [&centers, &share_sum, share_rank, share_ranks](const std::vector<std::vector<double>>& b,
                                                               std::vector<std::vector<double>>& d) {

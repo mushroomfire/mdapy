@@ -100,13 +100,10 @@ frame.info["dft"]["constraint_radii"]  # {"Fe": 1.2}, in Å
 The moments depend on the radius of the spheres, and the default one on the distances in
 each cell: give one `moment_radius` for every label of a set.
 
-Compute every label of a set with collinear spins, or every one with noncollinear ones that
-are not all parallel. With PBE and the other functionals of the gradient, moments that all
-start parallel take the sign of **m** along them, and tilted ones its size
-([Noncollinear magnetism](noncollinear.md#noncollinear-magnetism)), and the energy is not
-continuous between the two: parallel moments of bcc iron lie 4 meV per atom below the same
-two moments 0.1° apart. In a set of tilted moments, then, turn one moment of each parallel
-cell by 0.1°.
+Labels of collinear and of noncollinear spins belong in one set: parallel noncollinear
+moments give the collinear energy, and with PBE the energy turns from it smoothly as the
+moments tilt, at second order in the angle
+([Noncollinear magnetism](noncollinear.md#noncollinear-magnetism)).
 
 ## Relaxing the moments of a field that does not converge
 

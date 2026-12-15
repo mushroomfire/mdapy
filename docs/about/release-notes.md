@@ -8,6 +8,22 @@
   al. (2012); the final state may be in a turned box. `NEBResult.max_stress` gives the
   largest stress of the band on a box. See
   [Changing boxes](../simulation/neb.md#changing-boxes).
+- The DFT of noncollinear spins without spin-orbit coupling takes, with PBE and PBEsol, the
+  gradient correction of exchange of the multi-collinear approach
+  ([Pu et al. 2023](../reference/references.md#pu2023)) where the magnetization is below
+  0.3 of the density, on the grid and in the one-center terms of PAW. It took everywhere the
+  gradients of the spin densities along the magnetization, (n ± |**m**|)/2, as Quantum
+  ESPRESSO does; it still takes them above 0.5 of the density, weighted smoothly between.
+  Those gradients have a kink where **m** vanishes and turns, as in the interstitial of
+  iron, so that moments turned slightly from parallel changed the energy in proportion to
+  the angle, by an amount that changed with the grid (parallel moments of bcc iron lay
+  4 meV per atom below the same two moments 0.1° apart), and fields of moments at angles
+  converged slowly or not at all. The energy is now the collinear one for collinear
+  moments of either sign and smooth in the angles: of second order in a small turn, its
+  derivative the torque of the fields of the constraint, and the three moments of chromium
+  at 120 degrees converge with PBE as with LDA. Labels of noncollinear moments made with
+  PBE before should be computed again; collinear ones and those of LDA, and spin-orbit
+  coupling, are unchanged.
 
 ## 2.3.0rc3
 

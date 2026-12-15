@@ -87,7 +87,10 @@ def iron_pair():
     return np.diag([a, a, a]), np.array([[0.0, 0.0, 0.0], [0.52, 0.49, 0.51]])
 
 
-def test_forces_and_virial_against_differences():
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe_pw"])
+def test_forces_and_virial_against_differences(functional):
+    # with PBE, moments that are not parallel: the gradients of the spins along
+    # m from those of n and m, B the derivative of that energy on the grid
     gpu.device()
     pp = read_upf(espresso.pseudo("Fe_std.upf"))
     cell, fractions = iron_pair()
@@ -95,7 +98,8 @@ def test_forces_and_virial_against_differences():
     targets = np.array([[0.0, 0.0, 1.3], 3.1 * AXIS])
     options = dict(kinds=[0, 0], pseudos=[pp], cutoff=16.0, kgrid=(2, 2, 2), smearing="gaussian",
                    sigma=0.01, magmoms=np.array([[0.0, 0.0, 2.0], 2.0 * AXIS]), beta=0.3,
-                   constraint=dict(targets=targets, strength=0.05, radii=radii), **TIGHT)  # fmt: skip
+                   constraint=dict(targets=targets, strength=0.05, radii=radii),
+                   **dict(TIGHT, functional=functional))  # fmt: skip
     with pytest.raises(ValueError, match="vectors of noncollinear spin"):
         scf.run(
             cell,
@@ -134,6 +138,61 @@ def test_forces_and_virial_against_differences():
         # A100 and an H100, the derivative 11.41872533 to 11.41872545 with
         # the start of the field (other tests run before it in the process)
         assert r["strain_derivative"][a, b] == pytest.approx(fd, abs=5e-7)
+
+
+def bcc_pair():
+    a = 2.83 / BOHR
+    return np.diag([a, a, a]), np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.5]])
+
+
+def test_moments_turned_slightly_in_pbe():
+    # the two moments of bcc iron held theta apart, PBE: E(theta) - E(0) of
+    # second order, its derivative the torque of the fields of the
+    # constraint, dE/dtheta = -mu_2 . dt_2/dtheta; held parallel the energy of
+    # collinear spins, and antiparallel too. The gradients of |m| gave a cusp
+    # a |theta| from the interstitial, where m changes sign.
+    gpu.device()
+    pp = read_upf(espresso.pseudo("Fe_std.upf"))
+    cell, fractions = bcc_pair()
+    radii = constraint.inner_radii(cell, fractions, [0, 0])
+    options = dict(kinds=[0, 0], pseudos=[pp], cutoff=16.0, kgrid=(2, 2, 2), smearing="gaussian",
+                   sigma=0.01, beta=0.3, max_iterations=200, **dict(TIGHT, functional="pbe_pw"))  # fmt: skip
+    size = 2.5
+
+    def held(targets):
+        r = scf.run(cell, fractions, magmoms=targets,
+                    constraint=dict(targets=targets, strength=0.05, radii=radii), **options)  # fmt: skip
+        assert r["converged"]
+        return r
+
+    energies, torques, runs = [], [], []
+    angles = np.radians([0.0, 1.0, 3.0])
+    for t in angles:
+        r = held(size * np.array([[0.0, 0.0, 1.0], [np.sin(t), 0.0, np.cos(t)]]))
+        runs.append(r)
+        energies.append(r["energy"])
+        torques.append(
+            -r["constraint_fields"][1] @ (size * np.array([np.cos(t), 0.0, -np.sin(t)]))
+        )
+    rise = np.array(energies[1:]) - energies[0]
+    print(f"\nFe turned 1 and 3 degrees in PBE: E - E(0) {rise} Ha, ratio {rise[1] / rise[0]:.4f}, "
+          f"2 dE / theta {2 * rise / angles[1:]} torque {np.array(torques[1:])} Ha/rad")  # fmt: skip
+    # on this coarse mesh turning lowers the energy, with LDA too
+    assert abs(rise[0]) > 1e-6
+    assert rise[1] / rise[0] == pytest.approx(9.0, rel=0.01)
+    np.testing.assert_allclose(2 * rise / angles[1:], torques[1:], rtol=0.01)
+    for targets in ([size, size], [size, -size]):  # parallel and antiparallel
+        collinear = held(np.array(targets))
+        vectors = (
+            runs[0]
+            if targets[1] > 0
+            else held(np.array(targets)[:, None] * [0.0, 0.0, 1.0])
+        )
+        print(
+            f"moments {targets}: E - E(collinear) {vectors['energy'] - collinear['energy']:.1e} Ha"
+        )
+        assert vectors["energy"] == pytest.approx(collinear["energy"], abs=1e-9)
+        np.testing.assert_allclose(vectors["forces"], collinear["forces"], atol=1e-7)
 
 
 @pytest.mark.parametrize(

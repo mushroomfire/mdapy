@@ -211,6 +211,29 @@ def test_the_triangle_against_pw(kind):
         assert r["onecenter"] == pytest.approx(qe["onecenter"], abs=1e-5)
 
 
+@pytest.mark.parametrize("kind", ["ultrasoft", "paw"])
+def test_the_triangle_converges_in_pbe(kind):
+    """The triangle of test_the_triangle_against_pw with PBE: the gradient
+    correction of the multi-collinear approach, on the grid and in the
+    one-center terms of PAW, is smooth where m vanishes between the atoms,
+    and the field converges; with the gradients of (n +- |m|) / 2 it
+    converged neither in pw.x nor in MDAPY."""
+    from dft.test_noncollinear import _moments
+
+    element, name = ("Cr", CHROMIUM) if kind == "ultrasoft" else ("Fe", IRON["paw"])
+    pp = read_upf(espresso.pseudo(name))
+    cell, x, m = triangle()
+    k = np.array([[0, 0, 0], [0.5, 0, 0], [0, 0.5, 0], [0.5, 0.5, 0]], dtype=float)
+    r = scf.run(cell, x, [0, 0, 0], [pp], 15.0, kpoints=k, weights=np.full(4, 0.25), smearing="gaussian",
+                sigma=0.02, magmoms=m, functional="pbe_pw", density_cutoff=120.0, beta=0.3, max_iterations=200,
+                symmetry=False, energy_tolerance=1e-12, density_tolerance=1e-13)  # fmt: skip
+    moments = _moments(r, cell, x)
+    print(f"\n{element}3 {kind} at 120 in PBE: {len(r['energies'])} steps, angles {angles(moments)}, "
+          f"|M| {np.linalg.norm(moments, axis=1)}")  # fmt: skip
+    assert r["converged"]
+    np.testing.assert_allclose(angles(moments), 120.0, atol=0.1)
+
+
 def angles(moments):
     """The angles between the moments of the three atoms, degrees."""
     unit = moments / np.linalg.norm(moments, axis=1)[:, None]

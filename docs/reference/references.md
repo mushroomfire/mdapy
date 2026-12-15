@@ -743,6 +743,12 @@ electronic structure, *Phys. Rev. B* **80**, 235126 (2009).
 [doi:10.1103/PhysRevB.80.235126](https://doi.org/10.1103/PhysRevB.80.235126)
 { #prendergast2009 }
 
+**Pu et al. (2023).** Z. Pu, H. Li, Q. Sun, N. Zhang, Y. Zhang, S. Shao, H. Jiang,
+Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* **5**,
+013036 (2023).
+[doi:10.1103/PhysRevResearch.5.013036](https://doi.org/10.1103/PhysRevResearch.5.013036)
+{ #pu2023 }
+
 **Pyykkö and Atsumi (2009).** P. Pyykkö and M. Atsumi, Molecular single-bond
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)

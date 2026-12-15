@@ -12727,13 +12727,12 @@ Its results are those of Quantum ESPRESSO on the same input, feature by feature
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># the GPU part for NVIDIA GPUs (CUDA 12): Linux x86-64 and ARM, Windows x86-64</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># the GPU part for AMD GPUs (ROCm 6), built on Linux for the GPUs named (here the MI200 series)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># the GPU part for AMD GPUs (ROCm 6): Linux x86-64, Instinct MI200 and MI300 series</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
 </code></pre></div>
 <p><a href="getting-started/installation/">Installation</a> describes the other ways to install it,
-what the ROCm build needs and the optional packages. Code written for 1.x keeps working with
-<code>pip install "mdapy&lt;2"</code>.</p>
+how to build the GPU part for other AMD GPUs and the optional packages. Code written for
+1.x keeps working with <code>pip install "mdapy&lt;2"</code>.</p>
 <h2 id="citing-mdapy">Citing MDAPY<a class="headerlink" href="#citing-mdapy" title="Permanent link">&para;</a></h2>
 <p>If MDAPY contributes to a publication, please cite
 <a href="reference/references/#wu2023">Wu and Shao (2023)</a>, and the papers that

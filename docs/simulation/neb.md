@@ -123,7 +123,11 @@ Unless atoms are held, the band measures its steps, its tangents and its
 mean force on them out of the forces of the band, as
 [Melander et al. (2015)](../reference/references.md#melander2015) take out
 translations. A calculator that ties atoms to places, as `Springs` does, alone
-or in an `Overlay`, keeps the shifts.
+or in an `Overlay`, keeps the shifts. Any other is taken to depend only on
+where the atoms are relative to each other: for interactions that tie atoms to
+places otherwise, as a LAMMPS calculator with `fix spring/self`, a wall or an
+electric field, an ASE calculator with an external field, or a calculator of
+one's own, hold an atom (`movable`) to keep the shifts counted.
 
 The band starts on the straight line between the states. Where atoms turn,
 as a molecule or a group on a surface does, the straight line brings them too

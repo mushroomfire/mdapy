@@ -7,7 +7,8 @@
 with the improved tangent of Henkelman and Jónsson (2000) and the climbing
 image of Henkelman, Uberuaga and Jónsson (2000), as LAMMPS's neb; with the
 box of each image free under a pressure, the generalized solid-state band of
-Sheppard et al. (2012)."""
+Sheppard et al. (2012); the shifts of whole images, which change no energy,
+kept out of the band as by Melander, Laasonen and Jónsson (2015)."""
 
 import math
 from collections.abc import Sequence
@@ -75,7 +76,8 @@ class NEBResult(Result):
         (M,) float64 distance of each image from the first along the band, in
         Å: the sums of the lengths of the steps between images, over all
         atoms; with ``cell``, also over the strain of the box, which counts
-        as three atoms.
+        as three atoms. Unless atoms are held, the mean step of the atoms of
+        each image, a shift of the whole image, does not count.
     barrier : float64
         Highest energy of the band less that of the first state, in eV.
     highest : int32
@@ -104,8 +106,9 @@ class NEBResult(Result):
     steps: int
     max_force: float
     max_stress: float | None = None
-    # with a moving box, the slope of the energy along the band at each
-    # image, which the forces on the atoms alone do not give
+    # the slope of the energy along the band at each image, from the forces
+    # on all its variables, with a moving box more than those on the atoms,
+    # along the steps that the distances measure
     _slopes: np.ndarray | None = field(default=None, repr=False, compare=False)
 
     def profile(self, points: int = 200) -> tuple[np.ndarray, np.ndarray]:
@@ -519,12 +522,32 @@ def neb(
         if "movable" in initial.table.columns
         else None
     )
+    n = len(initial)
+    # A shift of all the atoms of an image together changes neither its
+    # energy nor its forces, yet the springs would count it: unless atoms are
+    # held, or the calculator ties them to places, the band measures its
+    # steps without the mean step of the atoms of each image and takes the
+    # mean out of the forces on them (Melander et al. 2015).
+    shifts = (
+        n > 1
+        and (movable is None or bool(movable.all()))
+        and all(c._translation_invariant for c in calculators)
+    )
+
+    def unshifted(rows: np.ndarray) -> np.ndarray:
+        # rows of images, (..., n, 3) or with cell (..., n + 3, 3), the rows
+        # of the atoms of each less their mean
+        if not shifts:
+            return rows
+        out = rows.copy()
+        out[..., :n, :] -= rows[..., :n, :].mean(axis=-2, keepdims=True)
+        return out
+
     # With cell, the variables of an image are those of minimize: the
     # positions u in the initial box, less its origin, and s F, F the
     # symmetric strain of the initial box into the image's, s =
     # N^(1/6) V^(1/3) of the initial box, so that the rows of s F move about
     # as the atoms, three more of the mean mass.
-    n = len(initial)
     box, origin = initial.box, initial.box.origin
     project = _projector(cell, box.pbc)
     scale = float(max(n, 1)) ** (1 / 6) * float(box.volume) ** (1 / 3)
@@ -687,7 +710,9 @@ def neb(
         energies[1:-1] = [e for e, _ in done]
         climber = 1 + int(np.argmax(energies[1:-1])) if climb else None
         rows = np.concatenate([band[:1], moving, end[None]])
-        out = _band_forces(rows, energies, forces, spring, climber)
+        out = _band_forces(
+            unshifted(rows), energies, unshifted(forces), spring, climber
+        )
         if movable is not None:
             out = out * movable
         largest, stress = measured(out)
@@ -779,18 +804,17 @@ def neb(
         if pool is not None:
             pool.shutdown()
 
-    steps = rows[1:] - rows[:-1]
+    measuring = unshifted(rows)
+    steps = measuring[1:] - measuring[:-1]
     distances = np.concatenate(
         [[0.0], np.cumsum(np.sqrt((steps * steps).sum(axis=(1, 2))))]
     )
-    slopes = None
-    if cell:
-        # the slopes of the enthalpy along the band, from the forces on all
-        # the variables of each image
-        forces = np.stack(
-            [generalized(row, r)[1] for row, r in zip(rows, [first, *results, last])]
-        )
-        slopes = _slopes(rows, forces if movable is None else forces * movable)
+    # the slopes of the energy, or the enthalpy, along the band, from the
+    # forces on all the variables of each image
+    forces = np.stack(
+        [generalized(row, r)[1] for row, r in zip(rows, [first, *results, last])]
+    )
+    slopes = _slopes(measuring, forces if movable is None else forces * movable)
     top = int(np.argmax(energies))
     return NEBResult(
         images=band_now(),

@@ -8,6 +8,11 @@
   al. (2012); the final state may be in a turned box. `NEBResult.max_stress` gives the
   largest stress of the band on a box. See
   [Changing boxes](../simulation/neb.md#changing-boxes).
+- `mdapy.simulation.neb`: a shift of a whole image, which changes no energy, no longer
+  counts in the band, as by Melander et al. (2015): images given shifted, a final state
+  shifted as a whole, or forces that do not sum to zero give the band of the states as
+  they are. Unless atoms are held, `NEBResult.distances` leaves out the mean step of the
+  atoms of each image. See [The band](../simulation/neb.md#the-band).
 
 ## 2.3.0rc3
 

@@ -16938,7 +16938,9 @@ in every direction; best its primitive cell.</p>
               <div class="doc-md-description">
                 <p>Repeats of the cell along its vectors, one or three, or a (3, 3)
 integer matrix. Default the supercell nearest a cube that is at least
-twice the cutoff of the potential thick in every direction.</p>
+twice the cutoff of the potential thick in every direction, and on
+the GPU, which needs it, twice the cutoff and the skin of 1 Å of the
+neighbor list.</p>
               </div>
             </td>
             <td>

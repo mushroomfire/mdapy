@@ -540,12 +540,11 @@ def _reach(
     neighbors it needs too: the cutoff, and none, for the potentials that
     compute the atoms of a process alone (``_split``), sending what each atom
     has of its neighbors to the ghosts or the forces on the ghosts back, and
-    the pair potentials; for MEAM, whose screening reaches the neighbors of
-    the neighbors, twice the cutoff and the cutoff. The springs of a Switch
-    tie each atom to its site alone. staged: for the GPU of a process, where
-    a potential that computes the atoms of the process alone in stages (EAM,
-    the pair potentials) needs the cutoff, and the others twice it. MIRAP
-    reaches further, through its message layers (_mirap_reach)."""
+    the pair potentials. The springs of a Switch tie each atom to its site
+    alone. staged: for the GPU of a process, where a potential that computes
+    the atoms of the process alone in stages (EAM, the pair potentials) needs
+    the cutoff, and the others twice it. MIRAP reaches further, through its
+    message layers (_mirap_reach)."""
     from mdapy.calculators import (
         ADP,
         D3,
@@ -591,14 +590,13 @@ def _reach(
         return max(r for r, _ in reaches), max(c for _, c in reaches)
     if staged and _on_gpu(calculator) and calculator._on_device.potential.thin:
         return float(calculator.cutoff), 0.0
-    if isinstance(calculator, MEAM) or (
-        _on_gpu(calculator) and not pair
-    ):  # fmt: skip
-        # MEAM, and any many-body potential on the GPU, which computes the
-        # atoms and the ghosts whole
+    if _on_gpu(calculator) and not pair:
+        # any many-body potential on the GPU, which computes the atoms and the
+        # ghosts whole
         return 2.0 * float(calculator.cutoff), float(calculator.cutoff)
     if (
-        isinstance(calculator, (_PairCalculator, EAM, ADP, NEP, StillingerWeber, Tersoff))
+        isinstance(calculator,
+                   (_PairCalculator, EAM, ADP, MEAM, NEP, StillingerWeber, Tersoff))
         or (target and isinstance(calculator, Springs))
     ):  # fmt: skip
         return float(calculator.cutoff), 0.0

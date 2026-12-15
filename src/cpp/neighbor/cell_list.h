@@ -114,6 +114,8 @@ private:
         return floor_div(k, cells);
     }
 
+    static constexpr std::int64_t kBatch = 128;  // slots that passed the screen, kept together
+
     static std::int64_t floor_div(std::int64_t a, std::int64_t b) {
         std::int64_t q = a / b;
         if ((a % b != 0) && ((a < 0) != (b < 0))) {
@@ -156,14 +158,60 @@ void CellGrid::scan(std::int64_t t, Visit&& visit) const {
     // offset is the same for a whole cell; the pairs that pass are measured
     // exactly as documented. The cells along the first direction, which
     // varies fastest in the order of the cells, are read in runs, each run a
-    // range of slots in one periodic image.
+    // range of slots in one periodic image. The slots that pass the screen are
+    // noted without a branch on each, up to kBatch of one image, and then
+    // measured.
     const double* xw = own.wrapped;
     const Axis& last = axes_[0];
+    std::int32_t image[3] = {0, 0, 0};  // of the batch
+    double base[3] = {xw[0], xw[1], xw[2]};
+    std::int64_t passed[kBatch];
+    [[maybe_unused]] double measured[kBatch];
+    std::int64_t count = 0;
+    const auto measure = [&]() {
+        for (std::int64_t k = 0; k < count; ++k) {
+            const std::int64_t s = passed[k];
+            const Slot& other = slots_[s];
+            // shift in the original coordinates
+            const std::int32_t* wj = other.wraps;
+            const std::int32_t pair_shift[3] = {image[0] + wrap[0] - wj[0],
+                                                image[1] + wrap[1] - wj[1],
+                                                image[2] + wrap[2] - wj[2]};
+            if constexpr (!kExact) {
+                if (measured[k] < inner2_) {
+                    if (s != t || pair_shift[0] != 0 || pair_shift[1] != 0 || pair_shift[2] != 0) {
+                        if constexpr (kSlots) {
+                            visit(s, pair_shift);
+                        } else {
+                            visit(other.atom, pair_shift, measured[k]);
+                        }
+                    }
+                    continue;
+                }
+            }
+            double r[3];
+            const double r2 = pair_vector(xi, other.position, pair_shift, h, r);
+            if (r2 < cutoff2_) {
+                const index_t j = other.atom;
+                if (j == self && pair_shift[0] == 0 && pair_shift[1] == 0 && pair_shift[2] == 0) {
+                    continue;
+                }
+                if constexpr (kSlots && kExact) {
+                    visit(s, pair_shift, r2);
+                } else if constexpr (kSlots) {
+                    visit(s, pair_shift);
+                } else {
+                    visit(j, pair_shift, r2);
+                }
+            }
+        }
+        count = 0;
+    };
     for (std::int64_t dz = -axes_[2].reach; dz <= axes_[2].reach; ++dz) {
         for (std::int64_t dy = -axes_[1].reach; dy <= axes_[1].reach; ++dy) {
             const std::int64_t step[3] = {0, dy, dz};
             std::int64_t row = 0;
-            std::int32_t image[3] = {0, 0, 0};
+            std::int32_t shifted[3] = {0, 0, 0};
             bool inside = true;
             for (int d = 2; d >= 1 && inside; --d) {
                 const Axis& axis = axes_[d];
@@ -171,7 +219,7 @@ void CellGrid::scan(std::int64_t t, Visit&& visit) const {
                 if (axis.periodic) {
                     const std::int64_t shift = wrap_shift(k, axis.cells);
                     k -= shift * axis.cells;
-                    image[d] = static_cast<std::int32_t>(shift);
+                    shifted[d] = static_cast<std::int32_t>(shift);
                 } else if (k < 0 || k >= axis.cells) {
                     inside = false;
                 }
@@ -191,59 +239,38 @@ void CellGrid::scan(std::int64_t t, Visit&& visit) const {
                 const std::int64_t run = std::min(z_end - z, last.cells - 1 - k);
                 const std::int64_t first = row * last.cells + k;
                 z += run + 1;
-                image[0] = static_cast<std::int32_t>(shift);
-                double base[3] = {xw[0], xw[1], xw[2]};
-                if ((image[0] | image[1] | image[2]) != 0) {
+                shifted[0] = static_cast<std::int32_t>(shift);
+                if (shifted[0] != image[0] || shifted[1] != image[1] || shifted[2] != image[2]) {
+                    measure();
+                    for (int d = 0; d < 3; ++d) image[d] = shifted[d];
                     for (int e = 0; e < 3; ++e) {
-                        base[e] -= image[0] * h[e] + image[1] * h[3 + e] + image[2] * h[6 + e];
+                        base[e] = xw[e];
+                        if ((image[0] | image[1] | image[2]) != 0) {
+                            base[e] -= image[0] * h[e] + image[1] * h[3 + e] + image[2] * h[6 + e];
+                        }
                     }
                 }
-                for (std::int64_t s = cell_start_[first]; s < cell_start_[first + run + 1]; ++s) {
-                    const Slot& other = slots_[s];
-                    const double* yj = other.wrapped;
-                    const double ax = yj[0] - base[0], ay = yj[1] - base[1], az = yj[2] - base[2];
-                    const double a2 = ax * ax + ay * ay + az * az;
-                    if (a2 >= screen2_) {
-                        continue;
+                std::int64_t s = cell_start_[first];
+                const std::int64_t end = cell_start_[first + run + 1];
+                while (s < end) {
+                    if (count == kBatch) {
+                        measure();
                     }
-                    // shift in the original coordinates
-                    const std::int32_t* wj = other.wraps;
-                    const std::int32_t pair_shift[3] = {image[0] + wrap[0] - wj[0],
-                                                        image[1] + wrap[1] - wj[1],
-                                                        image[2] + wrap[2] - wj[2]};
-                    if constexpr (!kExact) {
-                        if (a2 < inner2_) {
-                            if (s != t || pair_shift[0] != 0 || pair_shift[1] != 0 ||
-                                pair_shift[2] != 0) {
-                                if constexpr (kSlots) {
-                                    visit(s, pair_shift);
-                                } else {
-                                    visit(other.atom, pair_shift, a2);
-                                }
-                            }
-                            continue;
-                        }
-                    }
-                    double r[3];
-                    const double r2 = pair_vector(xi, other.position, pair_shift, h, r);
-                    if (r2 < cutoff2_) {
-                        const index_t j = other.atom;
-                        if (j == self && pair_shift[0] == 0 && pair_shift[1] == 0 &&
-                            pair_shift[2] == 0) {
-                            continue;
-                        }
-                        if constexpr (kSlots && kExact) {
-                            visit(s, pair_shift, r2);
-                        } else if constexpr (kSlots) {
-                            visit(s, pair_shift);
-                        } else {
-                            visit(j, pair_shift, r2);
-                        }
+                    for (const std::int64_t to = std::min(end, s + kBatch - count); s < to; ++s) {
+                        const double* yj = slots_[s].wrapped;
+                        const double ax = yj[0] - base[0];
+                        const double ay = yj[1] - base[1];
+                        const double az = yj[2] - base[2];
+                        const double a2 = ax * ax + ay * ay + az * az;
+                        passed[count] = s;
+                        if constexpr (!kExact) measured[count] = a2;
+                        count += a2 < screen2_ ? 1 : 0;
                     }
                 }
             }
         }
     }
+    measure();
 }
 
 // Every pair closer than the cutoff, the pair (i, i, 0) excluded; within an

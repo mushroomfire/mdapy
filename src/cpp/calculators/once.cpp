@@ -5,6 +5,7 @@
 
 #include "calculators/once.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "neighbor/cell_list.h"
@@ -49,47 +50,86 @@ OncePairs build_once(const double* positions, std::int64_t n, const double* matr
     const neighbor::CellGrid grid(positions, n, matrix, origin, pbc, cutoff);
     std::vector<std::int64_t> slot(static_cast<std::size_t>(n));
     for (std::int64_t t = 0; t < n; ++t) slot[static_cast<std::size_t>(grid.atom(t))] = t;
+    // the pairs of one atom, every one, as the search finds them
+    Buffer<index_t> atoms(256);
+    Buffer<std::int8_t> images(3 * 256);
+    Buffer<double> squares(256);
+    const auto more = [&](std::size_t size) {
+        atoms.resize(size);
+        images.resize(3 * size);
+        squares.resize(size);
+    };
+    // room in a list for count pairs more, of those of i centers so far
+    const auto room = [&](OncePairs& list, std::size_t size, std::size_t count, std::int64_t i) {
+        if (list.neighbors.size() >= size + count) return;
+        const std::size_t atom = static_cast<std::size_t>(i) + 1;
+        const std::size_t expected = (size + count) / atom * static_cast<std::size_t>(centers);
+        const std::size_t to =
+            std::max(2 * (size + count), i < 256 ? std::size_t{0} : expected + expected / 16);
+        list.neighbors.resize(to);
+        list.shifts.resize(3 * to);
+        list.distances.resize(to);
+    };
+    const auto close = [&](OncePairs& list, std::size_t size) {
+        list.neighbors.resize(size);
+        list.shifts.resize(3 * size);
+        list.distances.resize(size);
+        for (std::int64_t i = centers; i < n; ++i) {
+            list.offsets[static_cast<std::size_t>(i) + 1] = static_cast<std::int64_t>(size);
+        }
+    };
     OncePairs out;
     out.offsets.assign(static_cast<std::size_t>(n) + 1, 0);
     if (full != nullptr) full->offsets.assign(static_cast<std::size_t>(n) + 1, 0);
+    std::size_t size = 0, every = 0;
     for (std::int64_t i = 0; i < centers; ++i) {
+        std::size_t count = 0;
         grid.visit(slot[static_cast<std::size_t>(i)],
                    [&](index_t neighbor, const std::int32_t* found, double r2) {
                        neighbor::check_shift(found);
-                       const std::int8_t shift[3] = {static_cast<std::int8_t>(found[0]),
-                                                     static_cast<std::int8_t>(found[1]),
-                                                     static_cast<std::int8_t>(found[2])};
-                       const double distance = std::sqrt(r2);
-                       if (full != nullptr) {
-                           full->neighbors.push_back(neighbor);
-                           full->shifts.insert(full->shifts.end(), shift, shift + 3);
-                           full->distances.push_back(distance);
+                       if (count == atoms.size()) more(2 * count);
+                       atoms[count] = neighbor;
+                       for (std::size_t e = 0; e < 3; ++e) {
+                           images[3 * count + e] = static_cast<std::int8_t>(found[e]);
                        }
-                       const auto j = static_cast<std::int64_t>(neighbor);
-                       if (!once_first(i, j, shift, centers, ids)) return;
-                       if (j >= centers && ids[i] == ids[j]) {
-                           double v[3];
-                           neighbor::pair_vector(positions + 3 * i, positions + 3 * j, shift,
-                                                 matrix, v);
-                           if (!once_then(i, j, v, centers, ids)) return;
-                       }
-                       out.neighbors.push_back(neighbor);
-                       out.shifts.insert(out.shifts.end(), shift, shift + 3);
-                       out.distances.push_back(distance);
+                       squares[count] = r2;
+                       ++count;
                    });
-        out.offsets[static_cast<std::size_t>(i) + 1] = static_cast<std::int64_t>(out.neighbors.size());
         if (full != nullptr) {
-            full->offsets[static_cast<std::size_t>(i) + 1] =
-                static_cast<std::int64_t>(full->neighbors.size());
+            room(*full, every, count, i);
+            std::copy_n(atoms.data(), count, full->neighbors.data() + every);
+            std::copy_n(images.data(), 3 * count, full->shifts.data() + 3 * every);
+            double* distances = full->distances.data() + every;
+            for (std::size_t k = 0; k < count; ++k) distances[k] = std::sqrt(squares[k]);
+            every += count;
+            full->offsets[static_cast<std::size_t>(i) + 1] = static_cast<std::int64_t>(every);
         }
-    }
-    for (std::int64_t i = centers; i < n; ++i) {
-        out.offsets[static_cast<std::size_t>(i) + 1] = out.offsets[static_cast<std::size_t>(i)];
-        if (full != nullptr) {
-            full->offsets[static_cast<std::size_t>(i) + 1] =
-                full->offsets[static_cast<std::size_t>(i)];
+        // those this process computes: every pair written, the next over it
+        // where it is not kept, without a branch on the order of two centers
+        room(out, size, count, i);
+        const std::size_t first = size;
+        for (std::size_t k = 0; k < count; ++k) {
+            const auto j = static_cast<std::int64_t>(atoms[k]);
+            const std::int8_t* shift = images.data() + 3 * k;
+            bool kept = i < j;
+            if (j >= centers || j == i) {
+                kept = once_first(i, j, shift, centers, ids);
+                if (kept && j >= centers && ids[i] == ids[j]) {
+                    double v[3];
+                    neighbor::pair_vector(positions + 3 * i, positions + 3 * j, shift, matrix, v);
+                    kept = once_then(i, j, v, centers, ids);
+                }
+            }
+            out.neighbors[size] = atoms[k];
+            for (std::size_t e = 0; e < 3; ++e) out.shifts[3 * size + e] = shift[e];
+            out.distances[size] = squares[k];
+            size += kept ? 1 : 0;
         }
+        for (std::size_t k = first; k < size; ++k) out.distances[k] = std::sqrt(out.distances[k]);
+        out.offsets[static_cast<std::size_t>(i) + 1] = static_cast<std::int64_t>(size);
     }
+    close(out, size);
+    if (full != nullptr) close(*full, every);
     return out;
 }
 

@@ -84,7 +84,7 @@ def test_other_calculators_get_the_pairs_within_their_cutoff():
     assert len(seen) == 31 and max(seen) < eam.cutoff
 
 
-@pytest.mark.parametrize("name", ["EAM", "Lennard-Jones", "ADP"])
+@pytest.mark.parametrize("name", ["EAM", "Lennard-Jones", "ADP", "MEAM"])
 def test_the_virial_left_out(tmp_path, name):
     """At the steps that need no pressure the dynamics asks for no virial:
     the same forces and energy without it."""

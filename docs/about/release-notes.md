@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased
+
+- `mdapy.simulation.neb(cell=None, pressure=0.0, max_stress=1e-2)`: the boxes of the
+  images change too, as in `minimize`, and the band finds the path of least enthalpy at a
+  pressure, as of a phase transition, by the generalized solid-state band of Sheppard et
+  al. (2012); the final state may be in a turned box. `NEBResult.max_stress` gives the
+  largest stress of the band on a box. See
+  [Changing boxes](../simulation/neb.md#changing-boxes).
+
 ## 2.3.0rc3
 
 The third release candidate of MDAPY 2.3: the plane-wave DFT is no longer experimental, the

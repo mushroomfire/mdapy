@@ -5,24 +5,36 @@
 
 """The minimum energy path between two states by the nudged elastic band,
 with the improved tangent of Henkelman and Jónsson (2000) and the climbing
-image of Henkelman, Uberuaga and Jónsson (2000), as LAMMPS's neb."""
+image of Henkelman, Uberuaga and Jónsson (2000), as LAMMPS's neb; with the
+box of each image free under a pressure, the generalized solid-state band of
+Sheppard et al. (2012)."""
 
 import math
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
+from mdapy import units
 from mdapy.calculators._base import Calculator
+from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.simulation import _domain
 from mdapy.simulation._log import _Log, _machine, _on_gpu
-from mdapy.simulation._minimize import _FTM2V, _Fire, _masses, _Neighbors
+from mdapy.simulation._minimize import (
+    _FTM2V,
+    CELL_MODES,
+    _Fire,
+    _masses,
+    _Neighbors,
+    _projector,
+    _rows_times,
+)
 
 #: How the images between the two states start.
 INTERPOLATIONS = ("linear", "idpp")
@@ -33,6 +45,7 @@ _LOG_COLUMNS = (
     ("max_force", "{:.6e}", 14),
     ("barrier", "{:.8f}", 16),
     ("highest", "{:d}", 8),
+    ("max_stress", "{:.6f}", 14),
 )
 
 # The image dependent pair potential of Smidstrup et al. (2014): the pairs
@@ -52,13 +65,17 @@ class NEBResult(Result):
     images : tuple of System
         The band, the two states first and last, each with a ``forces``
         column and ``energy`` in ``info``: the forces of the calculator, not
-        those of the band.
+        those of the band. With ``cell``, each in its own box, with the
+        ``virial`` in ``info`` too, and the final state turned, if its box
+        was, to the orientation of the initial state's.
     energies : numpy.ndarray
-        (M,) float64 energy of each image in eV.
+        (M,) float64 energy of each image in eV; with ``cell``, the enthalpy,
+        the energy plus the pressure times the volume.
     distances : numpy.ndarray
         (M,) float64 distance of each image from the first along the band, in
         Å: the sums of the lengths of the steps between images, over all
-        atoms.
+        atoms; with ``cell``, also over the strain of the box, which counts
+        as three atoms.
     barrier : float64
         Highest energy of the band less that of the first state, in eV.
     highest : int32
@@ -66,12 +83,16 @@ class NEBResult(Result):
         saddle point.
     converged : bool
         Whether no force of the band on an atom of the images between the
-        states exceeds ``max_force``.
+        states exceeds ``max_force`` and, with ``cell``, no stress of the
+        band on their boxes exceeds ``max_stress``.
     steps : int32
         Number of steps taken.
     max_force : float64
         Largest force of the band on an atom of the images between the
         states, in eV/Å.
+    max_stress : float64 or None
+        Largest component of the stress of the band on the boxes of the
+        images between the states, in GPa; None without ``cell``.
     """
 
     images: tuple[System, ...]
@@ -82,6 +103,10 @@ class NEBResult(Result):
     converged: bool
     steps: int
     max_force: float
+    max_stress: float | None = None
+    # with a moving box, the slope of the energy along the band at each
+    # image, which the forces on the atoms alone do not give
+    _slopes: np.ndarray | None = field(default=None, repr=False, compare=False)
 
     def profile(self, points: int = 200) -> tuple[np.ndarray, np.ndarray]:
         """The energy along the band between the images: a cubic between each
@@ -109,17 +134,12 @@ class NEBResult(Result):
             raise InvalidParameter(
                 f"points must be an integer of 2 or more, not {points!r}"
             )
-        band = np.stack([image["positions"] for image in self.images])
-        forces = np.stack([image["forces"] for image in self.images])
-        # the direction of the band at each image: to its neighbors, or to
-        # its one neighbor at the ends
-        ahead = np.concatenate([band[1:2], band[2:], band[-1:]])
-        behind = np.concatenate([band[:1], band[:-2], band[-2:-1]])
-        directions = ahead - behind
-        lengths = np.sqrt((directions * directions).sum(axis=(1, 2)))
-        slopes = -(forces * directions).sum(axis=(1, 2)) / np.where(
-            lengths > 0, lengths, 1.0
-        )
+        if self._slopes is not None:
+            slopes = self._slopes
+        else:
+            band = np.stack([image["positions"] for image in self.images])
+            forces = np.stack([image["forces"] for image in self.images])
+            slopes = _slopes(band, forces)
         s, e = self.distances, self.energies
         grid = np.linspace(s[0], s[-1], points)
         k = np.clip(np.searchsorted(s, grid, side="right") - 1, 0, len(s) - 2)
@@ -134,6 +154,24 @@ class NEBResult(Result):
             h00 * e[k] + h10 * h * slopes[k] + h01 * e[k + 1] + h11 * h * slopes[k + 1]
         )
         return grid, values
+
+
+def _slopes(band: np.ndarray, forces: np.ndarray) -> np.ndarray:
+    """The slope of the energy along a band at each image, from the forces
+    on its variables and the direction of the band: to its neighbors, or to
+    its one neighbor at the ends."""
+    ahead = np.concatenate([band[1:2], band[2:], band[-1:]])
+    behind = np.concatenate([band[:1], band[:-2], band[-2:-1]])
+    directions = ahead - behind
+    lengths = np.sqrt((directions * directions).sum(axis=(1, 2)))
+    return -(forces * directions).sum(axis=(1, 2)) / np.where(lengths > 0, lengths, 1.0)
+
+
+def _deformation(box0: Box, box: Box) -> tuple[np.ndarray, np.ndarray]:
+    """The strain without rotation F of box0 and the rotation R that give
+    box: box R = box0 F, rows of box vectors, F symmetric."""
+    w, s, vt = np.linalg.svd(np.linalg.solve(box0.matrix, box.matrix))
+    return (w * s) @ w.T, vt.T @ w.T
 
 
 def _tangent(
@@ -252,17 +290,21 @@ def _idpp(
     )
 
 
-def _check_states(initial: System, final: System) -> None:
+def _check_states(initial: System, final: System, cell: str | None = None) -> None:
     if len(initial) != len(final):
         raise InvalidParameter(
             f"the states have {len(initial)} and {len(final)} atoms; the band needs "
             "the same atoms in the same order"
         )
-    if not (
-        np.allclose(initial.box.matrix, final.box.matrix, rtol=0, atol=1e-8)
-        and np.array_equal(initial.box.pbc, final.box.pbc)
-    ):
-        raise InvalidParameter("the states need the same box")
+    same_pbc = np.array_equal(initial.box.pbc, final.box.pbc)
+    if cell is None:
+        if not (
+            np.allclose(initial.box.matrix, final.box.matrix, rtol=0, atol=1e-8)
+            and same_pbc
+        ):
+            raise InvalidParameter("the states need the same box")
+    elif not same_pbc:
+        raise InvalidParameter("the states need the same periodic directions")
     for column in ("element", "type"):
         if column in initial.table.columns and column in final.table.columns:
             if initial.table[column].to_list() != final.table[column].to_list():
@@ -285,27 +327,37 @@ def neb(
     max_steps: int = 1000,
     max_step: float = 0.1,
     timestep: float = 0.001,
+    cell: str | None = None,
+    pressure: float = 0.0,
+    max_stress: float = 1e-2,
     callback: Any = None,
     log: Any = None,
     log_every: int = 10,
     comm: Any = None,
 ) -> NEBResult:
     """Finds the minimum energy path between two states with the nudged
-    elastic band, its highest image climbing to the saddle point.
+    elastic band, its highest image climbing to the saddle point; with
+    ``cell``, the path of least enthalpy at a pressure, the box of each image
+    changing along it, as in a phase transition.
 
     Parameters
     ----------
     initial, final : System
         The two states, each a minimum of the energy (relaxed with
-        ``minimize``), with the same atoms in the same order and the same
-        box; a ``mass`` or an ``element`` column; a ``movable`` column of the
+        ``minimize``), or with ``cell`` of the enthalpy at ``pressure``
+        (relaxed with ``minimize`` and the same ``cell`` and ``pressure``),
+        with the same atoms in the same order and the same box, or with
+        ``cell`` the same periodic directions and a box that the initial
+        box turns into by a strain the mode allows, after a rotation; a
+        ``mass`` or an ``element`` column; a ``movable`` column of the
         initial state, (N, 3) bool, keeps each atom still along the
-        directions where it is False.
+        directions where it is False, with ``cell`` the directions of the
+        initial box.
     calculator : Calculator or sequence of Calculator
-        Computes energies and forces; or one for each image between the
-        states, which then compute at the same time, each in a thread of its
-        own: for calculators that each run on their own, such as VASP in
-        directories of their own.
+        Computes energies and forces, and with ``cell`` the virial; or one
+        for each image between the states, which then compute at the same
+        time, each in a thread of its own: for calculators that each run on
+        their own, such as VASP in directories of their own.
     images : int32 or sequence of System, optional
         Number of images between the states, interpolated by
         ``interpolation``, or the images themselves to start from. Default 5.
@@ -319,28 +371,44 @@ def neb(
         How the images start: on the straight line between the states, each
         atom by its shortest periodic displacement, or relaxed from it on the
         image dependent pair potential, which keeps the distances between
-        atoms near those of the states. Default "linear".
+        atoms near those of the states; with ``cell``, the boxes on the
+        straight line between the strains of the states and the atoms
+        relaxed in the initial box. Default "linear".
     max_force : float64, optional
         Convergence: the largest force of the band on an atom of an image, in
         eV/Å. Default 0.01.
     max_steps : int32, optional
         Largest number of steps. Default 1000.
     max_step : float64, optional
-        Largest displacement of an atom along x, y or z in one step, in Å.
-        Default 0.1.
+        Largest displacement of an atom along x, y or z in one step, in Å;
+        with ``cell``, also of the box vectors, scaled to the size of an
+        atom's. Default 0.1.
     timestep : float64, optional
         First time step of the FIRE 2.0 dynamics of the band, in ps. Default
         0.001.
+    cell : {None, "isotropic", "axes", "full"}, optional
+        How the box of each image may change along its periodic directions,
+        as for ``minimize``: not at all (default), by one scale factor, by a
+        scale factor along each Cartesian axis, or by any strain without
+        rotation. The strain of the box counts in the band as three atoms of
+        the mean mass, as the generalized solid-state band of Sheppard et
+        al. (2012).
+    pressure : float64, optional
+        External hydrostatic pressure in GPa when the boxes change: the
+        energies of the band are the enthalpies. Default 0.
+    max_stress : float64, optional
+        Convergence when the boxes change: the largest component of the
+        stress of the band on the box of an image, in GPa. Default 0.01.
     callback : callable, optional
         Called after every step as ``callback(step, images, energies,
         max_force)``, with the band as a tuple of System; returning True
         stops it.
     log : str, os.PathLike or stream, optional
         Writes the band's relaxation to this file, which it overwrites, or to
-        this stream: a heading, the largest force, the barrier and the image
-        of highest energy every ``log_every`` steps and at the last, and how
-        it ended. Lines that are not rows of numbers start with #. Default
-        None, writing none.
+        this stream: a heading, the largest force, the barrier, the image of
+        highest energy and, when the boxes change, the largest stress every
+        ``log_every`` steps and at the last, and how it ended. Lines that are
+        not rows of numbers start with #. Default None, writing none.
     log_every : int32, optional
         Writes a row to the log every this many steps. Default 10.
     comm : mpi4py communicator, optional
@@ -360,15 +428,18 @@ def neb(
     InvalidParameter
         For invalid options, states that differ in their atoms or box,
         images that do not fit them, calculators that do not compute
-        energies and forces, comm that is not a communicator, processes of
-        one band that hold different states or options, or a LAMMPS
-        calculator on several processes while the images are shared.
+        energies and forces (and virials with ``cell``), comm that is not a
+        communicator, processes of one band that hold different states or
+        options, or a LAMMPS calculator on several processes while the
+        images are shared.
     MissingProperty
         If the system has neither masses nor elements.
     CalculationFailed
         If an energy or a force is not finite.
     """
-    _check_states(initial, final)
+    if cell not in CELL_MODES:
+        raise InvalidParameter(f"cell must be one of {CELL_MODES}, not {cell!r}")
+    _check_states(initial, final, cell)
     if isinstance(images, int) and not isinstance(images, bool):
         if images < 1:
             raise InvalidParameter(f"images must be at least 1, not {images}")
@@ -380,7 +451,7 @@ def neb(
                 raise InvalidParameter(
                     "images must be an integer or a sequence of System"
                 )
-            _check_states(initial, image)
+            _check_states(initial, image, cell)
         count = len(given)
     else:
         raise InvalidParameter("images must be an integer or a sequence of System")
@@ -394,6 +465,8 @@ def neb(
         raise InvalidParameter(
             "max_steps must be at least 0, and max_step and timestep positive"
         )
+    if cell is not None and not max_stress > 0:
+        raise InvalidParameter("max_stress must be positive")
     if isinstance(log_every, bool) or not isinstance(log_every, int) or log_every < 1:
         raise InvalidParameter(
             f"log_every must be a positive integer, not {log_every!r}"
@@ -408,10 +481,12 @@ def neb(
             raise InvalidParameter(
                 f"give one calculator, or one for each of the {count} images"
             )
+    properties = ("energy", "forces", "virial") if cell else ("energy", "forces")
     for c in calculators:
-        if not {"energy", "forces"} <= c.implemented:
+        if not set(properties) <= c.implemented:
             raise InvalidParameter(
                 f"{type(c).__name__} does not compute energies and forces"
+                + (" and virials" if cell else "")
             )
     from mdapy.calculators._lammps import LAMMPS
 
@@ -431,8 +506,10 @@ def neb(
         )
     inputs = (*_domain.of_system(initial), *_domain.of_system(final), count, climb,
               spring, interpolation, max_force, max_steps, max_step, timestep,
-              log_every, *(type(c).__name__ for c in calculators),
-              *(image["positions"] for image in given or ()))  # fmt: skip
+              cell, pressure, max_stress, log_every,
+              *(type(c).__name__ for c in calculators),
+              *(image["positions"] for image in given or ()),
+              *(image.box.matrix for image in given or ()))  # fmt: skip
     for c in (comm, *lammps_comms):
         _domain.agree(c, "the states, the images or the options of a band", *inputs)
 
@@ -442,28 +519,79 @@ def neb(
         if "movable" in initial.table.columns
         else None
     )
-    # the band, each atom of the final state where its shortest periodic
-    # displacement from the initial state takes it, so that the images
-    # change continuously along it
-    box = initial.box
-    start = initial["positions"]
+    # With cell, the variables of an image are those of minimize: the
+    # positions u in the initial box, less its origin, and s F, F the
+    # symmetric strain of the initial box into the image's, s =
+    # N^(1/6) V^(1/3) of the initial box, so that the rows of s F move about
+    # as the atoms, three more of the mean mass.
+    n = len(initial)
+    box, origin = initial.box, initial.box.origin
+    project = _projector(cell, box.pbc)
+    scale = float(max(n, 1)) ** (1 / 6) * float(box.volume) ** (1 / 3)
+    if cell:
+        masses = np.concatenate([masses, np.full(3, float(masses.mean()))])
+        if movable is not None:
+            movable = np.vstack([movable, np.ones((3, 3), dtype=bool)])
+    start = initial["positions"] - origin if cell else initial["positions"]
     inverse = np.linalg.inv(box.matrix)
 
     def nearest(positions: np.ndarray) -> np.ndarray:
         # each atom moved by whole box vectors to within half a box of its
-        # place in the initial state
+        # place in the initial state, so that the images change continuously
+        # along the band
         whole = np.where(box.pbc, np.round((positions - start) @ inverse), 0.0)
         return positions - whole @ box.matrix
 
-    end = nearest(final["positions"])
+    def variables_of(state: System) -> np.ndarray:
+        # the variables of a state: its positions, or with cell its positions
+        # turned to the initial box and unstrained, and the strain
+        if not cell:
+            return nearest(state["positions"])
+        strain, turn = _deformation(box, state.box)
+        allowed = project(strain - np.eye(3))
+        if np.linalg.det(turn) < 0 or not np.allclose(
+            allowed, strain - np.eye(3), rtol=0, atol=1e-8
+        ):
+            raise InvalidParameter(
+                f"the box of a state is not a strain of the initial box that cell "
+                f"{cell!r} allows, after a rotation"
+            )
+        # the exact strain the mode allows, from the box given to 1e-8
+        strain = np.eye(3) + allowed
+        unstrained = (state["positions"] - state.box.origin) @ turn
+        u = nearest(np.linalg.solve(strain, unstrained.T).T)
+        return np.vstack([u, scale * strain])
+
+    def place(row: np.ndarray) -> System:
+        if not cell:
+            return initial.with_columns(positions=row)
+        strain = row[n:] / scale
+        strained = Box(box.matrix @ strain.T, origin=origin, pbc=box.pbc)
+        return initial.with_box(strained).with_columns(
+            positions=origin + _rows_times(row[:n], strain.T)
+        )
+
+    first_row = (
+        np.vstack([start, scale * np.eye(3)]) if cell else start
+    )  # the initial state
+    end = variables_of(final)
     if given is None:
         fractions = np.arange(1, count + 1)[:, None, None] / (count + 1)
-        middle = start[None] + fractions * (end - start)[None]
+        middle = first_row[None] + fractions * (end - first_row)[None]
     else:
-        middle = np.stack([nearest(image["positions"]) for image in given])
-    band = np.concatenate([start[None], middle, end[None]])
+        middle = np.stack([variables_of(image) for image in given])
+    band = np.concatenate([first_row[None], middle, end[None]])
     if interpolation == "idpp":
-        band = _idpp(band, initial, spring, movable)
+        if cell:
+            atoms = _idpp(
+                band[:, :n] + origin,
+                initial,
+                spring,
+                None if movable is None else movable[:n],
+            )
+            band = np.concatenate([atoms - origin, band[:, n:]], axis=1)
+        else:
+            band = _idpp(band, initial, spring, movable)
 
     lists = [_Neighbors(c) for c in calculators]
     ends = [_Neighbors(calculators[0]), _Neighbors(calculators[-1])]
@@ -475,15 +603,30 @@ def neb(
     pool = ThreadPoolExecutor(len(groups)) if len(groups) > 1 else None
 
     def computed(c: Calculator, system: System, neighbors: _Neighbors):
-        result = c.compute(system, ("energy", "forces"), neighbors=neighbors.of(system))
+        result = c.compute(system, properties, neighbors=neighbors.of(system))
         if not (np.isfinite(result.energy) and np.isfinite(result.forces).all()):
             raise CalculationFailed(
                 "the energy or the forces are not finite: atoms may overlap"
             )
         return result
 
-    first = computed(calculators[0], initial.with_columns(positions=start), ends[0])
-    last = computed(calculators[-1], initial.with_columns(positions=end), ends[1])
+    def generalized(row: np.ndarray, result: Any) -> tuple[float, np.ndarray]:
+        # the energy, or with cell the enthalpy, of an image and the forces
+        # on its variables
+        forces = result.forces
+        if not cell:
+            return result.energy, forces
+        strain = row[n:] / scale
+        work = pressure * units.GPA_TO_EV_PER_A3 * box.volume * np.linalg.det(strain)
+        on_box = project(result.virial - work * np.eye(3)) @ np.linalg.inv(strain).T
+        on_box = on_box / scale
+        return result.energy + work, np.vstack(
+            [_rows_times(forces, strain), 0.5 * (on_box + on_box.T)]
+        )
+
+    first_system, last_system = place(band[0]), place(end)
+    first = computed(calculators[0], first_system, ends[0])
+    last = computed(calculators[-1], last_system, ends[1])
     systems: list[System] = [initial] * count
     results: list[Any] = [None] * count
     # under MPI, the images shared among the processes, each computing its
@@ -494,7 +637,7 @@ def neb(
 
     def compute(moving: np.ndarray) -> None:
         for k in range(count):
-            systems[k] = initial.with_columns(positions=moving[k])
+            systems[k] = place(moving[k])
 
         def run(indices: list[int]) -> None:
             for k in indices:
@@ -512,24 +655,42 @@ def neb(
                     results[k] = result
 
     energies = np.empty(count + 2)
-    energies[0], energies[-1] = first.energy, last.energy
+    energies[0] = generalized(band[0], first)[0]
+    energies[-1] = generalized(end, last)[0]
     climber: int | None = None
-    largest = math.inf
+    largest, stress = math.inf, math.inf if cell else 0.0
+    rows = band
+
+    def measured(out: np.ndarray) -> tuple[float, float]:
+        # the largest force of the band on an atom, in eV/Å, and with cell
+        # the largest stress of the band on a box, in GPa
+        if not cell:
+            return _largest(out), 0.0
+        force, stress = 0.0, 0.0
+        for row, f in zip(rows[1:-1], out):
+            strain = row[n:] / scale
+            force = max(force, _largest(_rows_times(f[:n], np.linalg.inv(strain))))
+            on_box = scale * f[n:] @ strain.T
+            volume = box.volume * np.linalg.det(strain)
+            component = float(np.abs(on_box + on_box.T).max()) / 2 / volume
+            stress = max(stress, component * units.EV_PER_A3_TO_GPA)
+        return force, stress
 
     def evaluate(variables: np.ndarray) -> np.ndarray:
-        nonlocal climber, largest
-        moving = variables.reshape(count, *start.shape)
+        nonlocal climber, largest, stress, rows
+        moving = variables.reshape(count, *first_row.shape)
         compute(moving)
-        forces = np.stack([r.forces for r in results])
+        done = [generalized(row, r) for row, r in zip(moving, results)]
+        forces = np.stack([f for _, f in done])
         if movable is not None:
             forces = forces * movable
-        energies[1:-1] = [r.energy for r in results]
+        energies[1:-1] = [e for e, _ in done]
         climber = 1 + int(np.argmax(energies[1:-1])) if climb else None
-        full = np.concatenate([start[None], moving, end[None]])
-        out = _band_forces(full, energies, forces, spring, climber)
+        rows = np.concatenate([band[:1], moving, end[None]])
+        out = _band_forces(rows, energies, forces, spring, climber)
         if movable is not None:
             out = out * movable
-        largest = _largest(out)
+        largest, stress = measured(out)
         return out.reshape(-1, 3)
 
     inverse_mass = np.tile((_FTM2V / masses)[:, None], (count, 1))
@@ -539,13 +700,21 @@ def neb(
     )
 
     def band_now() -> tuple[System, ...]:
-        states = (first.attach(initial.with_columns(positions=start)),)
         middle = tuple(r.attach(s) for r, s in zip(results, systems))
-        return states + middle + (last.attach(initial.with_columns(positions=end)),)
+        return (first.attach(first_system),) + middle + (last.attach(last_system),)
+
+    def converged() -> bool:
+        return largest < max_force and (not cell or stress < max_stress)
 
     def write() -> None:
         top = int(np.argmax(energies))
-        writer.row(fire.step, largest, float(energies[top] - energies[0]), top)
+        writer.row(
+            fire.step,
+            largest,
+            float(energies[top] - energies[0]),
+            top,
+            stress if cell else math.nan,
+        )
 
     variables = band[1:-1].reshape(-1, 3).copy()
     fire = _Fire(variables, evaluate(variables), inverse_mass, timestep, max_step)
@@ -569,12 +738,18 @@ def neb(
                     else []
                 ),
                 f"spring {spring!r} eV/Å², max_force {max_force!r} eV/Å, "
-                f"max_steps {max_steps}",
+                f"max_steps {max_steps}, "
+                + (
+                    f"the boxes change ({cell}) at {pressure!r} GPa, "
+                    f"max_stress {max_stress!r} GPa"
+                    if cell
+                    else "the box is kept"
+                ),
                 "",
             )
             writer.columns(_LOG_COLUMNS)
             write()
-        while largest >= max_force and fire.step < max_steps:
+        while not converged() and fire.step < max_steps:
             fire.advance(evaluate)
             if fire.step % log_every == 0:
                 write()
@@ -591,7 +766,7 @@ def neb(
                 write()
             how = (
                 "converged"
-                if largest < max_force
+                if converged()
                 else (
                     "stopped by the callback"
                     if fire.step < max_steps
@@ -604,20 +779,28 @@ def neb(
         if pool is not None:
             pool.shutdown()
 
-    full = band_now()
-    positions = np.stack([image["positions"] for image in full])
-    steps = positions[1:] - positions[:-1]
+    steps = rows[1:] - rows[:-1]
     distances = np.concatenate(
         [[0.0], np.cumsum(np.sqrt((steps * steps).sum(axis=(1, 2))))]
     )
+    slopes = None
+    if cell:
+        # the slopes of the enthalpy along the band, from the forces on all
+        # the variables of each image
+        forces = np.stack(
+            [generalized(row, r)[1] for row, r in zip(rows, [first, *results, last])]
+        )
+        slopes = _slopes(rows, forces if movable is None else forces * movable)
     top = int(np.argmax(energies))
     return NEBResult(
-        images=full,
+        images=band_now(),
         energies=energies.copy(),
         distances=distances,
         barrier=float(energies[top] - energies[0]),
         highest=top,
-        converged=largest < max_force,
+        converged=converged(),
         steps=fire.step,
         max_force=largest,
+        max_stress=stress if cell else None,
+        _slopes=slopes,
     )

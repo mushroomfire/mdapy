@@ -5,7 +5,9 @@
 
 """The nudged elastic band: the saddle point of an analytic surface, the
 symmetry of a vacancy hop, the curvatures at its saddle, ASE's band on the
-same potential, and its options and errors."""
+same potential, and its options and errors; with the boxes changing, the
+saddle of the path of Bain against a scan and its curvatures, the limit of a
+fixed box, turned boxes, and a vacancy hop under pressure."""
 
 import io
 import time
@@ -15,6 +17,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from mdapy import units
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.calculators._base import Calculator, CalculatorResult
@@ -506,3 +509,276 @@ def test_the_images_shared_among_processes(monkeypatch, tmp_path):
         return neb(initial, final, EAM.zhou(["Cu"]), images=3, callback=stop).steps
 
     assert processes.run(2, stopped, monkeypatch) == [3, 3]
+
+
+def bct(a: float, c: float) -> System:
+    """Two atoms of W in a body-centered tetragonal box: bcc at c = a, fcc
+    at c = √2 a, the two ends of the path of Bain."""
+    table = pl.DataFrame(
+        {"element": ["W", "W"], "positions": [[0.0, 0.0, 0.0], [a / 2, a / 2, c / 2]]},
+        schema={"element": pl.String, "positions": pl.Array(pl.Float64, 3)},
+    )
+    return System(table=table, box=Box(np.diag([a, a, c])))
+
+
+def enthalpy(system: System, pressure: float) -> float:
+    energy = EAM.zhou(["W"]).compute(system, ("energy",)).energy
+    return energy + pressure * units.GPA_TO_EV_PER_A3 * system.box.volume
+
+
+def golden(f, a: float, b: float, tol: float) -> tuple[float, float]:
+    """The point of the least value of f on [a, b], by golden sections."""
+    g = (5**0.5 - 1) / 2
+    c, d = b - g * (b - a), a + g * (b - a)
+    fc, fd = f(c), f(d)
+    while b - a > tol:
+        if fc < fd:
+            b, d, fd = d, c, fc
+            c = b - g * (b - a)
+            fc = f(c)
+        else:
+            a, c, fc = c, d, fd
+            d = a + g * (b - a)
+            fd = f(d)
+    return (a + b) / 2, f((a + b) / 2)
+
+
+@cache
+def bain(pressure: float) -> tuple[System, System, float, float]:
+    """bcc and fcc W of Zhou's EAM, each relaxed at a pressure in GPa, and
+    the saddle of the path of Bain between them from a scan: along c/a, the
+    least enthalpy over a, whose highest is the saddle, its c/a and its
+    enthalpy above bcc."""
+    eam = EAM.zhou(["W"])
+    ends = [
+        minimize(bct(a, c), eam, cell="axes", pressure=pressure, max_force=1e-10,
+                 max_stress=1e-8, max_steps=5000).system
+        for a, c in ((3.16, 3.16), (2.8, 2.8 * 2**0.5))
+    ]  # fmt: skip
+
+    def least(ratio: float) -> float:
+        return golden(lambda a: enthalpy(bct(a, ratio * a), pressure), 2.5, 3.6, 1e-10)[
+            1
+        ]
+
+    ratio, top = golden(lambda q: -least(q), 1.1, 1.4, 1e-9)
+    return ends[0], ends[1], ratio, -top - enthalpy(ends[0], pressure)
+
+
+@pytest.mark.parametrize("cell, images", [("axes", 3), ("full", 7)])
+def test_changing_boxes_climb_to_the_saddle_of_the_path_of_bain(cell, images):
+    bcc, fcc, ratio, barrier = bain(10.0)
+    result = neb(
+        bcc, fcc, EAM.zhou(["W"]), images=images, cell=cell, pressure=10.0,
+        max_force=1e-8, max_stress=1e-7, max_steps=5000,
+    )  # fmt: skip
+    assert result.converged and result.max_stress < 1e-7
+    assert result.highest not in (0, images + 1)
+    assert result.barrier == pytest.approx(barrier, abs=1e-9)
+    assert 1.25 < ratio < 1.35  # at 0 GPa near 1.23
+    saddle = result.images[result.highest].box.matrix
+    np.testing.assert_allclose(saddle, np.diag(np.diag(saddle)), atol=1e-12)
+    a, b, c = np.diag(saddle)
+    assert a == pytest.approx(b, rel=1e-12) and c / a == pytest.approx(ratio, abs=1e-6)
+    # the enthalpies, the ends and their boxes kept
+    for image, h in zip(result.images, result.energies):
+        assert "virial" in image.info
+        assert h == pytest.approx(enthalpy(image, 10.0), abs=1e-10)
+    np.testing.assert_array_equal(result.images[0].box.matrix, bcc.box.matrix)
+    np.testing.assert_allclose(result.images[-1].box.matrix, fcc.box.matrix, atol=1e-12)
+    # the cubic through the images, with the slopes of the enthalpy, peaks at
+    # the climbing image
+    distances, profile = result.profile(2001)
+    assert profile.max() == pytest.approx(result.energies.max(), abs=1e-4)
+    assert np.all(np.diff(result.distances) > 0)
+
+
+def test_the_saddle_of_the_path_of_bain_has_one_negative_curvature():
+    bcc, fcc, _, _ = bain(10.0)
+    result = neb(
+        bcc, fcc, EAM.zhou(["W"]), images=3, cell="full", pressure=10.0,
+        max_force=1e-8, max_stress=1e-7, max_steps=5000,
+    )  # fmt: skip
+    saddle = result.images[result.highest]
+    box, x = saddle.box.matrix, saddle["positions"]
+
+    def at(v: np.ndarray) -> float:
+        # the enthalpy at six strains and the displacements of the atoms
+        e = v[:6]
+        strain = np.eye(3) + np.array(
+            [[e[0], e[5], e[4]], [e[5], e[1], e[3]], [e[4], e[3], e[2]]]
+        )
+        moved = saddle.with_box(Box(box @ strain))
+        return enthalpy(
+            moved.with_columns(positions=x @ strain + v[6:].reshape(-1, 3)), 10.0
+        )
+
+    h, n = 1e-4, 6 + x.size
+    hessian = np.empty((n, n))
+    for i in range(n):
+        for j in range(i, n):
+            corners = []
+            for a, b in ((h, h), (h, -h), (-h, h), (-h, -h)):
+                v = np.zeros(n)
+                v[i] += a
+                v[j] += b
+                corners.append(at(v))
+            hessian[i, j] = hessian[j, i] = (
+                corners[0] - corners[1] - corners[2] + corners[3]
+            ) / (4 * h * h)
+    curvatures = np.linalg.eigvalsh(hessian)
+    # one negative, three zero for the translations, the rest positive
+    assert curvatures[0] < -1.0
+    np.testing.assert_allclose(curvatures[1:4], 0.0, atol=1e-3)
+    assert curvatures[4] > 1.0
+
+
+def test_a_box_held_by_open_boundaries_gives_the_band_of_a_fixed_box():
+    # with no periodic direction no strain is allowed: the band of the
+    # fixed box, its energies raised by the pressure times the volume
+    initial, final = vacancy_hop()
+    eam = EAM.zhou(["Cu"])
+    initial, final = (
+        s.with_box(Box(s.box.matrix, origin=s.box.origin, pbc=False))
+        for s in (initial, final)
+    )
+    fixed = neb(initial, final, eam, images=3, max_steps=40)
+    held = neb(initial, final, eam, images=3, max_steps=40, cell="full", pressure=5.0)
+    assert held.steps == fixed.steps == 40 and held.max_stress == 0.0
+    work = 5.0 * units.GPA_TO_EV_PER_A3 * initial.box.volume
+    np.testing.assert_allclose(held.energies - work, fixed.energies, rtol=0, atol=1e-9)
+    np.testing.assert_allclose(held.distances, fixed.distances, rtol=0, atol=1e-9)
+    for a, b in zip(held.images, fixed.images):
+        np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-9)
+        np.testing.assert_array_equal(a.box.matrix, b.box.matrix)
+
+
+def test_a_turned_final_box_is_turned_back():
+    bcc, fcc, _, barrier = bain(10.0)
+    angle, axis = 0.7, np.array([1.0, 2.0, 2.0]) / 3.0
+    k = np.array(
+        [[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]]
+    )
+    turn = np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * k @ k
+    turned = fcc.with_box(Box(fcc.box.matrix @ turn)).with_columns(
+        # and moved by a box vector
+        positions=(fcc["positions"] + fcc.box.matrix[1]) @ turn
+    )
+    result = neb(
+        bcc, turned, EAM.zhou(["W"]), images=3, cell="axes", pressure=10.0,
+        max_force=1e-8, max_stress=1e-7, max_steps=5000,
+    )  # fmt: skip
+    assert result.converged and result.barrier == pytest.approx(barrier, abs=1e-9)
+    np.testing.assert_allclose(result.images[-1].box.matrix, fcc.box.matrix, atol=1e-12)
+    # a mirror image is no strain
+    mirrored = fcc.with_box(Box(fcc.box.matrix @ np.diag([1.0, 1.0, -1.0])))
+    with pytest.raises(InvalidParameter, match="strain"):
+        neb(bcc, mirrored, EAM.zhou(["W"]), cell="full")
+
+
+@cache
+def vacancy_hop_under_pressure() -> tuple[System, System]:
+    eam = EAM.zhou(["Cu"])
+    return tuple(
+        minimize(s, eam, cell="full", pressure=2.0, max_force=1e-6,
+                 max_stress=1e-6, max_steps=5000).system
+        for s in vacancy_hop()
+    )  # fmt: skip
+
+
+def test_a_vacancy_hops_with_its_box_free():
+    initial, final = vacancy_hop_under_pressure()
+    eam = EAM.zhou(["Cu"])
+    stream = io.StringIO()
+    result = neb(
+        initial, final, eam, images=3, cell="full", pressure=2.0, max_force=1e-4,
+        max_stress=1e-4, max_steps=5000, log=stream, log_every=7,
+    )  # fmt: skip
+    assert result.converged and result.highest == 2
+    # the climbing image stands still: no force on its atoms, the stress
+    # the pressure
+    saddle = result.images[2]
+    assert np.abs(saddle["forces"]).max() < 1e-3
+    stress = -saddle.info["virial"] / saddle.box.volume * units.EV_PER_A3_TO_GPA
+    np.testing.assert_allclose(stress, -2.0 * np.eye(3), atol=1e-3)
+    # the boxes change along the band, a little
+    volumes = [image.box.volume for image in result.images]
+    assert volumes[2] > volumes[0] + 1.0 and max(volumes) - min(volumes) < 10.0
+    # the box relaxes the strain of the saddle, a tetragonal one of 1 %
+    # along z for the hop in the x y plane: a lower barrier than in the box
+    # of the states
+    fixed = neb(initial, final, eam, images=3, max_force=1e-4, max_steps=5000)
+    assert fixed.barrier - 0.05 < result.barrier < fixed.barrier - 0.02
+    text = stream.getvalue()
+    assert "the boxes change (full) at 2.0 GPa" in text and "converged after" in text
+    rows = np.loadtxt(io.StringIO(text), ndmin=2)
+    assert rows[-1, 0] == result.steps
+    assert rows[-1, 4] == pytest.approx(result.max_stress, abs=1e-6)
+    # a band started from its own images is done
+    again = neb(
+        initial, final, eam, images=result.images[1:-1], cell="full", pressure=2.0,
+        max_force=1e-4, max_stress=1e-4,
+    )  # fmt: skip
+    assert again.converged and again.steps == 0
+    np.testing.assert_allclose(again.energies, result.energies, atol=1e-10)
+
+
+def test_atoms_held_still_in_changing_boxes():
+    initial, final = vacancy_hop_under_pressure()
+    eam = EAM.zhou(["Cu"])
+    x = initial["positions"]
+    far = np.linalg.norm(x - x.mean(axis=0), axis=1) > 3.0
+    held = initial.with_columns(movable=np.repeat(~far[:, None], 3, axis=1))
+    result = neb(
+        held, final, eam, images=3, cell="full", pressure=2.0,
+        interpolation="idpp", max_steps=30,
+    )  # fmt: skip
+    start = neb(held, final, eam, images=3, cell="full", pressure=2.0, max_steps=0)
+    assert far.sum() > 10 and result.steps == 30
+    for before, after in zip(start.images, result.images):
+        # still in the initial box, and so in the fractions of their own
+        fractions = [
+            (s["positions"][far] - s.box.origin) @ np.linalg.inv(s.box.matrix)
+            for s in (before, after)
+        ]
+        np.testing.assert_allclose(fractions[1], fractions[0], rtol=0, atol=1e-12)
+
+
+def test_invalid_options_of_changing_boxes():
+    bcc, fcc, _, _ = bain(10.0)
+    eam = EAM.zhou(["W"])
+    with pytest.raises(InvalidParameter, match="cell"):
+        neb(bcc, fcc, eam, cell="shear")
+    with pytest.raises(InvalidParameter, match="max_stress"):
+        neb(bcc, fcc, eam, cell="axes", max_stress=0.0)
+    # bcc into fcc is no strain of one factor
+    with pytest.raises(InvalidParameter, match="strain"):
+        neb(bcc, fcc, eam, cell="isotropic")
+    # a sheared image is no strain along the axes
+    sheared = Box(bcc.box.matrix + [[0.0, 0.1, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
+    with pytest.raises(InvalidParameter, match="strain"):
+        neb(bcc, fcc, eam, images=[bcc.with_box(sheared)], cell="axes")
+    with pytest.raises(InvalidParameter, match="periodic"):
+        neb(bcc, fcc.with_box(Box(fcc.box.matrix, pbc=[1, 1, 0])), eam, cell="axes")
+    with pytest.raises(InvalidParameter, match="virials"):
+        neb(minimum(0.62, 0.03), minimum(-0.05, 0.47), MullerBrown(), cell="full")
+    # without cell, max_stress is not looked at
+    assert neb(bcc, bcc, eam, images=1, max_stress=0.0).converged
+
+
+def test_changing_boxes_shared_among_processes(monkeypatch):
+    from simulation import processes
+
+    bcc, fcc, _, _ = bain(10.0)
+    options = dict(images=5, cell="axes", pressure=10.0, max_force=1e-6,
+                   max_stress=1e-5)  # fmt: skip
+    alone = neb(bcc, fcc, EAM.zhou(["W"]), **options)
+    for size in (2, 3):
+        split = processes.run(
+            size, lambda rank: neb(bcc, fcc, EAM.zhou(["W"]), **options), monkeypatch
+        )
+        for result in split:
+            assert result.steps == alone.steps and result.converged
+            np.testing.assert_array_equal(result.energies, alone.energies)
+            for a, b in zip(result.images, alone.images):
+                np.testing.assert_array_equal(a.box.matrix, b.box.matrix)

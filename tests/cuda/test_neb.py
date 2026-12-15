@@ -52,3 +52,25 @@ def test_the_band_on_the_gpu_is_the_band_on_the_processor(precision, energy):
     assert gpu.barrier == pytest.approx(cpu.barrier, abs=energy)
     for a, b in zip(gpu.images, cpu.images):
         np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-3)
+
+
+@pytest.mark.parametrize("precision, energy", [("double", 1e-8), ("mixed", 1e-4)])
+def test_changing_boxes_on_the_gpu_are_those_on_the_processor(precision, energy):
+    # the path of Bain in W at 10 GPa, from bcc to fcc
+    cpu_eam = EAM.zhou(["W"])
+    bcc = build_crystal("bcc", 3.165, elements="W", repeat=(3, 3, 3))
+    fcc = bcc.with_box(
+        bcc.box.matrix @ np.diag([0.89, 0.89, 0.89 * 2**0.5]), scale_positions=True
+    )
+    ends = [
+        minimize(s, cpu_eam, cell="axes", pressure=10.0, max_force=1e-6).system
+        for s in (bcc, fcc)
+    ]
+    options = dict(images=3, cell="axes", pressure=10.0, max_force=1e-4,
+                   max_stress=1e-4)  # fmt: skip
+    cpu = neb(*ends, cpu_eam, **options)
+    gpu = neb(*ends, EAM.zhou(["W"], device="cuda", precision=precision), **options)
+    assert gpu.converged and gpu.highest == cpu.highest
+    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy * 54)
+    for a, b in zip(gpu.images, cpu.images):
+        np.testing.assert_allclose(a.box.matrix, b.box.matrix, rtol=0, atol=1e-3)

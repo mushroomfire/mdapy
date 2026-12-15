@@ -1,6 +1,11 @@
 # Release notes
 
-## Unreleased
+## 2.3.0rc3
+
+The third release candidate of MDAPY 2.3: the plane-wave DFT is no longer experimental, the
+pictures and the analyses take colors of MDAPY's own, MEAM on the processor and NEP on the GPU
+run faster, and `attach` writes the whole result of a DFT, the moments and the forces on them
+among it, into the system.
 
 - The DFT warns when spglib is not installed and the mesh has more than one k-point: it
   then computes every k-point of the mesh without the symmetry of the crystal, which can

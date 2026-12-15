@@ -34,9 +34,6 @@ struct PairPotential {
     // terms over the screening length, Z_i Z_j e^2, the coefficients a, b,
     // a / 3 and b / 4 of the switch, the inner cutoff and its square, 0
     std::vector<double> coefficients;
-    // every term finite beyond its cutoff, which is above 0: the kernels
-    // compute each pair of a list and weight it 0 beyond the cutoff
-    bool masked = false;
 };
 
 // Energies (n), forces (n x 3) and virials (n x 9) of n atoms, with a full

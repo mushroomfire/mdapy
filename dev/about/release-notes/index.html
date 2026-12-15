@@ -13813,6 +13813,11 @@
   degrees lost a band below the Fermi level with their first bands solved to 1e-4 hartree,
   as a computation started from a file solves them. Fields started from the free atoms
   were not affected: their first bands are solved to 1e-6 hartree, as before.</li>
+<li>Lennard-Jones, Morse, Uhlenbeck–Ford, ZBL and EAM on the processor compute the pairs of
+  the skin of a neighbor list too and weight them zero, where they skipped them: which
+  pairs lie beyond the cutoff follows no order a processor can predict once the atoms have
+  moved, and the skips cost it more than the terms. A step of Lennard-Jones and of EAM on
+  four processes takes about a fifth less time, with the same numbers to the last bit.</li>
 <li>The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.</li>

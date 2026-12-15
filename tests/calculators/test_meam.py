@@ -148,6 +148,48 @@ def test_library_errors(tmp_path, replace, message):
         MEAM(write_library(tmp_path / "ok.meam", ["Cu"]), ["Cu"], tmp_path / "missing")
 
 
+@pytest.mark.parametrize("case", sorted(CASES))
+@pytest.mark.parametrize("once", [False, True])
+def test_the_atoms_in_two_parts(tmp_path, case, once):
+    """The energy of some atoms alone, as a process of MPI computes its own,
+    with the forces it gives every atom: the parts sum to the whole, on one
+    thread put straight on the atoms or gathered, with the virial or
+    without."""
+    names, lines, structure, a = CASES[case]
+    meam, *_ = make(tmp_path, names, lines)
+    system = crystal(structure, a, meam.elements, repeat=2, seed=len(case))
+    whole = meam.compute(system, ("atomic_energies", "forces", "atomic_virials"))
+    n = len(system)
+    first = np.random.default_rng(1).permutation(n)
+    owned = n // 3
+    sums = [np.zeros(n), np.zeros((n, 3)), np.zeros((n, 3, 3))]
+    for order, count in ((first, owned), (np.roll(first, -owned), n - owned)):
+        part = system.gather(order)
+        neighbors = mdapy.NeighborList.build(part, meam.cutoff + 0.5)
+        atoms = (
+            np.ascontiguousarray(meam._species(part)),
+            np.ascontiguousarray(part["positions"]),
+            part.box.matrix,
+        )
+        wanted = ("energy", "forces", "atomic_energies", "atomic_virials")
+        options = (neighbors, count, None, lambda x: x, order)
+        pairs = (None, None, None) if once else None
+        result = meam._split(atoms, wanted, *options, pairs)
+        assert result.energy == pytest.approx(result.atomic_energies[:count].sum())
+        np.testing.assert_array_equal(result.atomic_energies[count:], 0.0)
+        for total, values in zip(
+            sums, (result.atomic_energies, result.forces, result.atomic_virials)
+        ):
+            total[order] += values
+        bare = meam._split(atoms, ("energy", "forces"), *options, pairs)
+        assert bare.energy == result.energy and np.isnan(bare.virial).all()
+        np.testing.assert_array_equal(bare.forces, result.forces)
+    scale = np.abs(whole.forces).max()
+    np.testing.assert_allclose(sums[0], whole.atomic_energies, rtol=1e-12)
+    np.testing.assert_allclose(sums[1], whole.forces, atol=1e-12 * scale)
+    np.testing.assert_allclose(sums[2], whole.atomic_virials, atol=1e-11 * scale)
+
+
 def test_every_case_is_in_the_library():
     for names, *_ in CASES.values():
         assert all(name in LIBRARY for name in names)

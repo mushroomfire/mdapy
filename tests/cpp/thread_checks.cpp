@@ -732,6 +732,12 @@ void classic_potentials(const Pairs& p, const mdapy::calculators::EamPotential& 
         meam.table.insert(meam.table.end(), s1.begin(), s1.end());
         meam.table.insert(meam.table.end(), s2.begin(), s2.end());
         meam.table.insert(meam.table.end(), s3.begin(), s3.end());
+        const double* built = meam.table.data() + meam.table.size() - 7 * phi.size();
+        for (std::size_t m = 0; m < phi.size(); ++m) {
+            for (std::size_t row = 0; row < 7; ++row) {
+                meam.knots.push_back(built[row * phi.size() + m]);
+            }
+        }
     }
 
     const std::size_t n = static_cast<std::size_t>(p.n);

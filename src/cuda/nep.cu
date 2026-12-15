@@ -5,18 +5,19 @@
 //
 // NEP on the device, the terms of calculators/nep.cpp in four kernels:
 //   descriptors: each atom its radial descriptors, the list of its angular
-//     pairs, then for each angular function n the sums of harmonics s_n of
-//     its pairs, kept, and the angular descriptors of n;
+//     pairs, then for a few angular functions n at a time the sums of
+//     harmonics s_n of its pairs, kept, and the angular descriptors of n;
 //   network: each atom on a warp, its energy and the derivatives of the
 //     energy by its descriptors, in place of the descriptors;
-//   angular: for each n the derivatives of the energy by s_n, then by the
-//     vector of each angular pair, kept per pair;
+//   angular: for the same functions n at a time the derivatives of the energy
+//     by s_n, then by the vector of each angular pair, kept per pair;
 //   forces: each atom the radial forces of its pairs from both ends, the ZBL
 //     forces, and the angular derivatives of its pairs and of their
 //     reverses; its virial from the derivatives of its neighbors' energies.
-// The sums of each atom are held in registers: unrolled to at most 8 or 20
+// The sums of each atom are held in registers: unrolled to 4, 8, 12 or 20
 // functions of each kind and to harmonics up to l = 4 or l = 8, the basis
-// functions and the harmonics computed again where they are needed.
+// functions and the harmonics of a pair computed once for the functions n
+// taken together (kTogether).
 
 #include <algorithm>
 #include <stdexcept>
@@ -33,6 +34,10 @@ namespace {
 // radial and angular functions, and Chebyshev polynomials, of each kind
 constexpr int kMaxFunctions = 20;
 constexpr int kWarp = kLanes;  // an atom of the network on a group of lanes
+// The angular functions n whose sums of harmonics up to l = L are held in
+// registers together.
+template <class Real, int L>
+constexpr int kTogether = (L <= 4 ? 4 : 2) / (sizeof(Real) == 4 ? 1 : 2);
 
 template <class Real>
 struct NepTables {
@@ -47,9 +52,8 @@ struct NepTables {
     const Real* b0;          // (types, neurons)
     const Real* w1;          // (types, neurons)
     Real b1;
-    const Real* q_scaler;      // (dim)
-    const Real* zbl_rows;      // (types, types, 12)
-    const Real* coefficients;  // of the harmonics, NepModel::harmonics
+    const Real* q_scaler;  // (dim)
+    const Real* zbl_rows;  // (types, types, 12)
 };
 
 // The buffers of a computation: the descriptors and then the derivatives
@@ -100,50 +104,117 @@ __device__ inline void for_chebyshev(Real r, Real rc, int k_max, Use&& use) {
     }
 }
 
-// use(h, y_h, g_h) for the real spherical harmonics of the unit vector u up
-// to l_max <= L, as calculators/nep.cpp orders them, with g_h their
-// gradients by u when Gradient (zero otherwise); the gradient by the vector
-// u r is the part of g_h across u, over r. Unrolled, so that h is known
-// when compiled.
-template <class Real, int L, bool Gradient, class Use>
-__device__ inline void for_harmonics(int l_max, const Real* __restrict__ c, const Real* u,
-                                     Use&& use) {
-    Real re[L + 1], im[L + 1], zp[L + 1];
-    re[0] = 1;
-    im[0] = 0;
-    zp[0] = 1;
+constexpr double factorial(int n) {
+    double value = 1.0;
+    for (int k = 2; k <= n; ++k) value *= k;
+    return value;
+}
+
+constexpr double square_root(double x) {
+    double value = 1.0;
+    for (int k = 0; k < 100; ++k) value = 0.5 * (value + x / value);
+    return value;
+}
+
+// NepModel::harmonics when compiled: the coefficient of z^k in the m-th
+// derivative of the Legendre polynomial of degree l, scaled to the orthonormal
+// real harmonics; zero where l - m - k is odd.
+constexpr double harmonic_coefficient(int l, int m, int k) {
+    const int power = k + m, i = (l - power) / 2;
+    double value = factorial(2 * l - 2 * i) / (factorial(i) * factorial(l - i) * factorial(k));
+    for (int b = 0; b < l; ++b) value *= 0.5;
+    if (i % 2 == 1) value = -value;
+    const double pi = 3.14159265358979323846;
+    return value * square_root((m == 0 ? 1.0 : 2.0) * (2 * l + 1) / (4.0 * pi) *
+                               factorial(l - m) / factorial(l + m));
+}
+
+// The powers of a unit vector u in its harmonics: the real and the imaginary
+// part of (u_x + i u_y)^m, and u_z^k.
+template <class Real, int L>
+struct Powers {
+    Real re[L + 1], im[L + 1], z[L + 1];
+
+    __device__ __forceinline__ explicit Powers(const Real* u) {
+        re[0] = 1;
+        im[0] = 0;
+        z[0] = 1;
 #pragma unroll
-    for (int m = 1; m <= L; ++m) {
-        re[m] = re[m - 1] * u[0] - im[m - 1] * u[1];
-        im[m] = re[m - 1] * u[1] + im[m - 1] * u[0];
-        zp[m] = zp[m - 1] * u[2];
+        for (int m = 1; m <= L; ++m) {
+            re[m] = re[m - 1] * u[0] - im[m - 1] * u[1];
+            im[m] = re[m - 1] * u[1] + im[m - 1] * u[0];
+            z[m] = z[m - 1] * u[2];
+        }
     }
-    int offset = 0, h = 0;
-#pragma unroll
-    for (int l = 1; l <= L; ++l) {
-        if (l > l_max) break;
-#pragma unroll
-        for (int m = 0; m <= l; ++m) {
-            Real p = 0, dp = 0;
-#pragma unroll
-            for (int k = 0; k <= l - m; ++k) {
-                const Real coefficient = c[offset + k];
-                p += coefficient * zp[k];
-                if (Gradient && k > 0) dp += Real(k) * coefficient * zp[k - 1];
-            }
-            offset += l - m + 1;
-            if (m == 0) {
-                const Real g[3] = {0, 0, dp};
-                use(h, p, g);
-                h += 1;
-            } else {
-                const Real pm = p * Real(m);
-                const Real g0[3] = {pm * re[m - 1], -pm * im[m - 1], dp * re[m]};
-                const Real g1[3] = {pm * im[m - 1], pm * re[m - 1], dp * im[m]};
-                use(h, p * re[m], g0);
-                use(h + 1, p * im[m], g1);
-                h += 2;
-            }
+};
+
+// The polynomial in u_z of the harmonics l, m, and its derivative with Slope.
+template <class Real, int l, int m, bool Slope, int k = (l - m) % 2>
+__device__ __forceinline__ void polynomial(const Real* z, Real& p, Real& dp) {
+    if constexpr (k <= l - m) {
+        constexpr Real c = static_cast<Real>(harmonic_coefficient(l, m, k));
+        p += c * z[k];
+        if constexpr (Slope && k > 0) {
+            constexpr Real d = static_cast<Real>(k * harmonic_coefficient(l, m, k));
+            dp += d * z[k - 1];
+        }
+        polynomial<Real, l, m, Slope, k + 2>(z, p, dp);
+    }
+}
+
+// use(h, y_h) for the real spherical harmonics of the unit vector of the
+// powers up to l_max <= L, as calculators/nep.cpp orders them, h known when
+// compiled.
+template <class Real, int L, int l = 1, int m = 0, class Use>
+__device__ __forceinline__ void for_harmonics(int l_max, const Powers<Real, L>& u, Use&& use) {
+    if constexpr (l <= L) {
+        if (m == 0 && l > l_max) return;
+        Real p = 0, none = 0;
+        polynomial<Real, l, m, false>(u.z, p, none);
+        if constexpr (m == 0) {
+            use(l * l - 1, p);
+        } else {
+            use(l * l + 2 * m - 2, p * u.re[m]);
+            use(l * l + 2 * m - 1, p * u.im[m]);
+        }
+        if constexpr (m < l) {
+            for_harmonics<Real, L, l, m + 1>(l_max, u, use);
+        } else {
+            for_harmonics<Real, L, l + 1, 0>(l_max, u, use);
+        }
+    }
+}
+
+// The sums over the harmonics h of a_h y_h, into along, and of b_h times the
+// gradient of y_h by the unit vector, into side, with a_h and b_h from
+// weights(h, a_h, b_h); the gradient by the vector u r is the part of side
+// across u, over r.
+template <class Real, int L, int l = 1, int m = 0, class Weights>
+__device__ __forceinline__ void sum_harmonics(int l_max, const Powers<Real, L>& u,
+                                              Weights&& weights, Real& along, Real* side) {
+    if constexpr (l <= L) {
+        if (m == 0 && l > l_max) return;
+        Real p = 0, dp = 0;
+        polynomial<Real, l, m, true>(u.z, p, dp);
+        if constexpr (m == 0) {
+            Real a, b;
+            weights(l * l - 1, a, b);
+            along += a * p;
+            side[2] += b * dp;
+        } else {
+            Real a0, b0, a1, b1;
+            weights(l * l + 2 * m - 2, a0, b0);
+            weights(l * l + 2 * m - 1, a1, b1);
+            const Real pm = p * Real(m);
+            along += p * (a0 * u.re[m] + a1 * u.im[m]);
+            side[0] += pm * (b0 * u.re[m - 1] + b1 * u.im[m - 1]);
+            side[1] += pm * (b1 * u.re[m - 1] - b0 * u.im[m - 1]);
+            side[2] += dp * (b0 * u.re[m] + b1 * u.im[m]);
+        }
+        if constexpr (m < l) {
+            sum_harmonics<Real, L, l, m + 1>(l_max, u, weights, along, side);
+        } else {
+            sum_harmonics<Real, L, l + 1, 0>(l_max, u, weights, along, side);
         }
     }
 }
@@ -272,50 +343,70 @@ __global__ void nep_descriptors(std::int64_t n, std::int64_t centers, const Real
         if (m < nr) qi[m] = q[m] * t.q_scaler[m];
     }
     energies[i] = repulsion;
-    for (int m = 0; m < na; ++m) {
-        Real s[kH];
+    constexpr int M = kTogether<Real, L>;
+    for (int from = 0; from < na; from += M) {  // functions from to from + M - 1
+        Real sums[M][kH];
 #pragma unroll
-        for (int h = 0; h < kH; ++h) s[h] = 0;
+        for (int e = 0; e < M; ++e) {
+#pragma unroll
+            for (int h = 0; h < kH; ++h) sums[e][h] = 0;
+        }
         for (int a = 0; a < angular; ++a) {
             const Pair<Real> p = pair_of(w.angular[static_cast<std::int64_t>(a) * n + i], x, xi, steps);
-            const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + m;
-            Real g = 0;
+            const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + from;
+            Real g[M];
+#pragma unroll
+            for (int e = 0; e < M; ++e) g[e] = 0;
             for_chebyshev(p.r, mean(t.rc_angular, ti, p.species), t.ka - 1,
-                          [&](int b, Real f, Real) { g += c[b * na] * f; });
+                          [&](int b, Real f, Real) {
+#pragma unroll
+                              for (int e = 0; e < M; ++e) {
+                                  if (from + e < na) g[e] += c[b * na + e] * f;
+                              }
+                          });
             const Real inverse = Real(1) / p.r;
             const Real u[3] = {p.v[0] * inverse, p.v[1] * inverse, p.v[2] * inverse};
-            for_harmonics<Real, L, false>(l_max, t.coefficients, u,
-                                          [&](int h, Real y, const Real*) { s[h] += g * y; });
+            for_harmonics<Real, L>(l_max, Powers<Real, L>(u), [&](int h, Real y) {
+#pragma unroll
+                for (int e = 0; e < M; ++e) sums[e][h] += g[e] * y;
+            });
         }
 #pragma unroll
-        for (int h = 0; h < kH; ++h) {
-            if (h < H) w.s[(static_cast<std::int64_t>(m) * H + h) * n + i] = s[h];
-        }
-        int first = 0;
+        for (int e = 0; e < M; ++e) {
+            const int m = from + e;
+            if (m >= na) break;
+            const Real* s = sums[e];
 #pragma unroll
-        for (int l = 1; l <= L; ++l) {
-            if (l <= l_max) {
-                Real sum = 0;
-#pragma unroll
-                for (int h = 0; h < 2 * l + 1; ++h) sum += s[first + h] * s[first + h];
-                const int d = nr + (l - 1) * na + m;
-                qi[d] = sum * t.q_scaler[d];
+            for (int h = 0; h < kH; ++h) {
+                if (h < H) w.s[(static_cast<std::int64_t>(m) * H + h) * n + i] = s[h];
             }
-            first += 2 * l + 1;
-        }
-        if (t.four_body) {
-            const Real* b = s + 3;
-            const int d = nr + l_max * na + m;
-            qi[d] = (alpha * b[0] *
-                         (Real(-2) * b[0] * b[0] - Real(3) * (b[1] * b[1] + b[2] * b[2]) +
-                          Real(6) * (b[3] * b[3] + b[4] * b[4])) +
-                     beta * (b[3] * (b[2] * b[2] - b[1] * b[1]) - Real(2) * b[1] * b[2] * b[4])) *
-                    t.q_scaler[d];
-        }
-        if (t.five_body) {
-            const Real sum = s[0] * s[0] + s[1] * s[1] + s[2] * s[2];
-            const int d = nr + (l_max + 1) * na + m;
-            qi[d] = five * sum * sum * t.q_scaler[d];
+            int first = 0;
+#pragma unroll
+            for (int l = 1; l <= L; ++l) {
+                if (l <= l_max) {
+                    Real sum = 0;
+#pragma unroll
+                    for (int h = 0; h < 2 * l + 1; ++h) sum += s[first + h] * s[first + h];
+                    const int d = nr + (l - 1) * na + m;
+                    qi[d] = sum * t.q_scaler[d];
+                }
+                first += 2 * l + 1;
+            }
+            if (t.four_body) {
+                const Real* b = s + 3;
+                const int d = nr + l_max * na + m;
+                qi[d] = (alpha * b[0] *
+                             (Real(-2) * b[0] * b[0] - Real(3) * (b[1] * b[1] + b[2] * b[2]) +
+                              Real(6) * (b[3] * b[3] + b[4] * b[4])) +
+                         beta * (b[3] * (b[2] * b[2] - b[1] * b[1]) -
+                                 Real(2) * b[1] * b[2] * b[4])) *
+                        t.q_scaler[d];
+            }
+            if (t.five_body) {
+                const Real sum = s[0] * s[0] + s[1] * s[1] + s[2] * s[2];
+                const int d = nr + (l_max + 1) * na + m;
+                qi[d] = five * sum * sum * t.q_scaler[d];
+            }
         }
     }
 }
@@ -376,66 +467,90 @@ __global__ void nep_angular(std::int64_t n, std::int64_t centers, std::int64_t p
     const int nr = t.nr, na = t.na, l_max = t.l_max, H = t.harmonics;
     const Real* slope = w.q + i * t.dim;
     const int angular = w.angular_counts[i];
-    for (int m = 0; m < na; ++m) {
-        // dE / ds of the sums of harmonics of n = m
-        Real s[kH], g[kH];
+    constexpr int M = kTogether<Real, L>;
+    for (int from = 0; from < na; from += M) {  // functions from to from + M - 1
+        // dE / ds of the sums of harmonics of each
+        Real slopes[M][kH];
 #pragma unroll
-        for (int h = 0; h < kH; ++h) {
-            s[h] = h < H ? w.s[(static_cast<std::int64_t>(m) * H + h) * n + i] : Real(0);
-        }
-        int first = 0;
+        for (int e = 0; e < M; ++e) {
+            const int m = from + e;
+            Real* g = slopes[e];
+            if (m >= na) {
 #pragma unroll
-        for (int l = 1; l <= L; ++l) {
-            const Real e = l <= l_max ? slope[nr + (l - 1) * na + m] : Real(0);
+                for (int h = 0; h < kH; ++h) g[h] = 0;
+                continue;
+            }
+            Real s[kH];
 #pragma unroll
-            for (int h = 0; h < 2 * l + 1; ++h) g[first + h] = Real(2) * e * s[first + h];
-            first += 2 * l + 1;
-        }
-        if (t.four_body) {
-            const Real e = slope[nr + l_max * na + m];
-            const Real* b = s + 3;
-            g[3] += e * alpha *
-                    (Real(-6) * b[0] * b[0] - Real(3) * (b[1] * b[1] + b[2] * b[2]) +
-                     Real(6) * (b[3] * b[3] + b[4] * b[4]));
-            g[4] += e * (Real(-6) * alpha * b[0] * b[1] -
-                         Real(2) * beta * (b[3] * b[1] + b[2] * b[4]));
-            g[5] += e * (Real(-6) * alpha * b[0] * b[2] +
-                         Real(2) * beta * (b[3] * b[2] - b[1] * b[4]));
-            g[6] += e * (Real(12) * alpha * b[0] * b[3] + beta * (b[2] * b[2] - b[1] * b[1]));
-            g[7] += e * (Real(12) * alpha * b[0] * b[4] - Real(2) * beta * b[1] * b[2]);
-        }
-        if (t.five_body) {
-            const Real e = slope[nr + (l_max + 1) * na + m];
-            const Real sum = s[0] * s[0] + s[1] * s[1] + s[2] * s[2];
+            for (int h = 0; h < kH; ++h) {
+                s[h] = h < H ? w.s[(static_cast<std::int64_t>(m) * H + h) * n + i] : Real(0);
+            }
+            int first = 0;
 #pragma unroll
-            for (int h = 0; h < 3; ++h) g[h] += e * Real(4) * five * sum * s[h];
+            for (int l = 1; l <= L; ++l) {
+                const Real f = l <= l_max ? slope[nr + (l - 1) * na + m] : Real(0);
+#pragma unroll
+                for (int h = 0; h < 2 * l + 1; ++h) g[first + h] = Real(2) * f * s[first + h];
+                first += 2 * l + 1;
+            }
+            if (t.four_body) {
+                const Real f = slope[nr + l_max * na + m];
+                const Real* b = s + 3;
+                g[3] += f * alpha *
+                        (Real(-6) * b[0] * b[0] - Real(3) * (b[1] * b[1] + b[2] * b[2]) +
+                         Real(6) * (b[3] * b[3] + b[4] * b[4]));
+                g[4] += f * (Real(-6) * alpha * b[0] * b[1] -
+                             Real(2) * beta * (b[3] * b[1] + b[2] * b[4]));
+                g[5] += f * (Real(-6) * alpha * b[0] * b[2] +
+                             Real(2) * beta * (b[3] * b[2] - b[1] * b[4]));
+                g[6] += f * (Real(12) * alpha * b[0] * b[3] + beta * (b[2] * b[2] - b[1] * b[1]));
+                g[7] += f * (Real(12) * alpha * b[0] * b[4] - Real(2) * beta * b[1] * b[2]);
+            }
+            if (t.five_body) {
+                const Real f = slope[nr + (l_max + 1) * na + m];
+                const Real sum = s[0] * s[0] + s[1] * s[1] + s[2] * s[2];
+#pragma unroll
+                for (int h = 0; h < 3; ++h) g[h] += f * Real(4) * five * sum * s[h];
+            }
         }
         // the derivatives by the vectors of the angular pairs
         for (int a = 0; a < angular; ++a) {
             const std::int64_t place = static_cast<std::int64_t>(a) * n + i;
             const Pair<Real> p = pair_of(w.angular[place], x, xi, steps);
-            const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + m;
-            Real gn = 0, gp = 0;
+            const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + from;
+            Real gn[M], gp[M];
+#pragma unroll
+            for (int e = 0; e < M; ++e) gn[e] = gp[e] = 0;
             for_chebyshev(p.r, mean(t.rc_angular, ti, p.species), t.ka - 1,
                           [&](int b, Real f, Real fp) {
-                              gn += c[b * na] * f;
-                              gp += c[b * na] * fp;
+#pragma unroll
+                              for (int e = 0; e < M; ++e) {
+                                  if (from + e < na) {
+                                      const Real ce = c[b * na + e];
+                                      gn[e] += ce * f;
+                                      gp[e] += ce * fp;
+                                  }
+                              }
                           });
             const Real inverse = Real(1) / p.r;
             const Real u[3] = {p.v[0] * inverse, p.v[1] * inverse, p.v[2] * inverse};
             Real along = 0, side[3] = {0, 0, 0};
-            for_harmonics<Real, L, true>(l_max, t.coefficients, u,
-                                         [&](int h, Real y, const Real* grad) {
-                                             along += g[h] * y;
-                                             side[0] += g[h] * grad[0];
-                                             side[1] += g[h] * grad[1];
-                                             side[2] += g[h] * grad[2];
-                                         });
+            sum_harmonics<Real, L>(
+                l_max, Powers<Real, L>(u),
+                [&](int h, Real& y_weight, Real& gradient_weight) {
+                    y_weight = gradient_weight = 0;
+#pragma unroll
+                    for (int e = 0; e < M; ++e) {
+                        y_weight += gp[e] * slopes[e][h];
+                        gradient_weight += gn[e] * slopes[e][h];
+                    }
+                },
+                along, side);
             // the part across u, over r
             const Real radial = side[0] * u[0] + side[1] * u[1] + side[2] * u[2];
             for (int a3 = 0; a3 < 3; ++a3) {
-                const Real d = gp * along * u[a3] + gn * (side[a3] - radial * u[a3]) * inverse;
-                if (m == 0) {
+                const Real d = along * u[a3] + (side[a3] - radial * u[a3]) * inverse;
+                if (from == 0) {
                     w.derivative[a3 * plane + place] = d;
                 } else {
                     w.derivative[a3 * plane + place] += d;
@@ -570,7 +685,6 @@ public:
         up(w1_, m.w1);
         up(q_scaler_, m.q_scaler);
         up(zbl_, m.zbl.empty() ? std::vector<double>(12, 0.0) : m.zbl);
-        up(coefficients_, m.harmonics);
     }
 
     double cutoff() const override { return cutoff_; }
@@ -638,22 +752,22 @@ private:
                                 w1_.data(),
                                 static_cast<Real>(model_.b1),
                                 q_scaler_.data(),
-                                zbl_.data(),
-                                coefficients_.data()};
+                                zbl_.data()};
         const NepWork<Real> w{q_.data(),           s_.data(),           angular_.data(),
                               angular_counts_.data(), angular_of_.data(), derivative_.data()};
         const Launch launch{n, centred ? a.active() : n, plane, x, b, l, reverse, t, w, a,
                             virial};
-        const bool few = std::max(model_.n_radial, model_.n_angular) < 8;
-        const bool low = model_.l_max <= 4;
-        if (few && low) {
+        const int most = model_.n_radial + 1;
+        if (model_.l_max > 4) {
+            most <= 8 ? run<8, 8>(launch) : run<kMaxFunctions, 8>(launch);
+        } else if (most <= 4) {
+            run<4, 4>(launch);
+        } else if (most <= 8) {
             run<8, 4>(launch);
-        } else if (few) {
-            run<8, 8>(launch);
-        } else if (low) {
-            run<kMaxFunctions, 4>(launch);
+        } else if (most <= 12) {
+            run<12, 4>(launch);
         } else {
-            run<kMaxFunctions, 8>(launch);
+            run<kMaxFunctions, 4>(launch);
         }
         a.has_energies = true;
         a.has_virials = virial;
@@ -706,7 +820,7 @@ private:
     calculators::NepModel model_;
     double cutoff_;
     Buffer<Real> rc_radial_, rc_angular_, c_radial_, c_angular_, w0_, w0_swapped_, b0_, w1_,
-        q_scaler_, zbl_, coefficients_;
+        q_scaler_, zbl_;
     Buffer<Real> q_, s_, derivative_;
     Buffer<std::int32_t> angular_, angular_counts_, angular_of_;
 };

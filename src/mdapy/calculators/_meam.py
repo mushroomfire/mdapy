@@ -16,7 +16,13 @@ import numpy as np
 
 from mdapy import _core
 from mdapy.calculators import _gpu
-from mdapy.calculators._base import Calculator, CalculatorResult
+from mdapy.calculators._base import (
+    WITHOUT_VIRIAL,
+    Calculator,
+    CalculatorResult,
+    _Part,
+    _reversed_part,
+)
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
@@ -710,6 +716,10 @@ class MEAM(Calculator):
     """
 
     _takes_wider_lists = True
+    # on one thread each process of MPI takes every pair of its own atoms
+    # alone, and puts the forces straight on the atoms
+    _pairs_once = True
+    _once_with_rows = True
 
     def __init__(
         self,
@@ -824,7 +834,9 @@ class MEAM(Calculator):
         progress: Any = None,
         cancel: Any = None,
     ) -> CalculatorResult:
+        properties = tuple(properties)
         wanted = self._check_properties(properties)
+        virial = WITHOUT_VIRIAL not in properties
         species = self._species(system)
         if self.__gpu is not None:  # with a neighbor list of its own on the GPU
             return self.__gpu.compute(system, species, wanted)
@@ -841,15 +853,53 @@ class MEAM(Calculator):
                 progress,
                 _native_token(cancel),
                 neighbors._reverse(),
+                virial=virial,
             )
         return CalculatorResult(
             energy=float(energies.sum()),
             atomic_energies=energies,
             forces=forces,
-            virial=virials.sum(axis=0),
+            virial=virials.sum(axis=0) if virial else None,
             atomic_virials=virials,
             volume=system.box.volume,
         )
+
+    def _split(
+        self,
+        atoms: tuple,
+        properties: tuple,
+        neighbors: NeighborList,
+        owned: int,
+        forward: Any,
+        reverse: Any,
+        ids: np.ndarray,
+        once: tuple | None = None,
+    ) -> _Part:
+        """The part of the first owned atoms, a process's of MPI, of the
+        species, positions and box matrix of atoms (a system with ghosts):
+        their energies and the derivatives of them alone, which reach the
+        ghosts within the cutoff, the screening among them, and the forces on
+        the ghosts sent back to their atoms. On one thread, with once given,
+        the forces put straight on the atoms."""
+        virial = (
+            bool({"virial", "atomic_virials"} & set(properties))
+            and WITHOUT_VIRIAL not in properties
+        )
+        with neighbors._reading():
+            energies, forces, virials = _native.compute_meam(
+                self.__potential,
+                atoms[0],
+                atoms[1],
+                atoms[2],
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                reverse=None if once is not None else neighbors._reverse(),
+                centers=owned,
+                virial=virial,
+                once=once is not None,
+            )
+        return _reversed_part(energies, forces, virials, properties, reverse)
 
     def __repr__(self) -> str:
         return (

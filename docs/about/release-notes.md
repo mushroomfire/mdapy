@@ -19,6 +19,17 @@
 - Pictures are drawn in the style `bright` by default: the matte spheres of `matte` in more
   light, so that the faces of a crystal show the colors of its atoms nearly as given.
   `style="matte"` draws as before, after OVITO's Tachyon renderer.
+- MEAM on the processor computes each atom from its own neighbors alone, the screening
+  among them, where it went through all the pairs several times: about twice as fast on
+  one thread and four times on ten, with the same energies, forces and virials to
+  rounding. Run on many processes it keeps ghosts within its cutoff, no longer within
+  twice it, and sends the forces on them back, as Tersoff does.
+- NEP on the GPU works out several angular functions together, with the numbers of the
+  spherical harmonics known to the compiler: a step takes 5 to 35 % less time in mixed and
+  in double precision, with the same results to rounding.
+- The neighbor search takes about a quarter less time for long cutoffs, and so does the
+  list of molecular dynamics on many processes, whose pairs stay the same and in the same
+  order.
 - The tests compare with OVITO 3.18.0. Its direct structure factor now averages over
   every pair of wave vectors of the box, as MDAPY's does: the two agree.
 - `attach` writes the whole result of a DFT into the system, as the results of the analyses

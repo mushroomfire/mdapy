@@ -544,8 +544,8 @@ def test_mirap_splits(monkeypatch, name, device):
         same(split, alone)
 
 
-@pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber"])
-def test_three_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, name):
+@pytest.mark.parametrize("name", ["MEAM", "Tersoff", "Stillinger-Weber"])
+def test_many_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, name):
     """On one thread a process computes each term of its atoms once, its
     forces on the ghosts sent back: the run of one process, to the rounding,
     under a barostat that takes the virial at every step."""

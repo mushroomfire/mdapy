@@ -30,8 +30,9 @@ struct MeamPotential {
     std::vector<double> element;
     std::vector<double> ebound;      // elements^2
     std::vector<double> cmin, cmax;  // elements^3, [i][j][k], k the screening atom
-    // per pair of elements a <= b, 7 rows of nr: phi and its spline
-    std::vector<double> table;
+    // per pair of elements a <= b, 7 rows of nr: phi and its spline; and the
+    // same, the 7 numbers of each knot together
+    std::vector<double> table, knots;
 
     enum Row { RHO0, BETA0, BETA1, BETA2, BETA3, T1, T2, T3, A, EC, RE, RHO_REF, Z, IBAR, S1, S2, S3 };
 
@@ -42,21 +43,17 @@ struct MeamPotential {
     std::size_t triple(int i, int j, int k) const {
         return static_cast<std::size_t>((i * elements + j) * elements + k);
     }
-    const double* pair_table(int a, int b) const {
+    const double* pair_knots(int a, int b) const {
         if (a > b) {
             const int t = a;
             a = b;
             b = t;
         }
         const int index = a * elements - a * (a - 1) / 2 + (b - a);
-        return table.data() + static_cast<std::size_t>(index) * 7 * static_cast<std::size_t>(nr);
+        return knots.data() + static_cast<std::size_t>(index) * 7 * static_cast<std::size_t>(nr);
     }
 };
 
-// Energies (n), forces (n x 3) and virials (n x 9) of n atoms, with a full
-// neighbor list of at least potential.cutoff in CSR form whose pair vectors
-// are those of neighbor::pair_vector; the energies and virials shared among
-// the atoms as LAMMPS tallies them, the virials symmetric.
 // The potential of its tables: element (17, elements), ebound (elements,
 // elements), cmin and cmax (elements^3), tables (pairs, 7, nr); options
 // ialloy, mix_ref_t, emb_lin_neg, bkgd_dyn; numbers rc, delr,
@@ -66,10 +63,26 @@ MeamPotential make_meam_potential(int elements, const double* element, const dou
                                   const double* cmin, const double* cmax, const double* tables,
                                   int nr, const int* options, const double* numbers);
 
+// The energy of a centre is that of its embedding and half of its pair
+// functions, a function of the vectors to its neighbors within
+// potential.cutoff, the screening among them: the energies (n), forces (n x 3)
+// and virials (n x 9, or null for none) of n atoms, with a full neighbor list
+// of at least that cutoff in CSR form whose pair vectors are those of
+// neighbor::pair_vector; the energies and virials shared among the atoms as
+// LAMMPS tallies them, the virials symmetric. With centers, the energies of
+// the first centers atoms alone, all atoms getting their forces.
 void compute_meam(const MeamPotential& potential, std::int64_t n, const std::int32_t* species,
                   const double* positions, const double* matrix, const std::int64_t* offsets,
                   const index_t* neighbors, const std::int8_t* shifts, double* energies,
                   double* forces, double* virials, const Control& control = {},
-                  const std::int64_t* reverse = nullptr);
+                  const std::int64_t* reverse = nullptr, std::int64_t centers = -1);
+
+// The same of the first centers atoms on one thread, put straight on the
+// atoms: the rows of the others may be empty.
+void compute_meam_once(const MeamPotential& potential, std::int64_t n,
+                       const std::int32_t* species, const double* positions,
+                       const double* matrix, const std::int64_t* offsets,
+                       const index_t* neighbors, const std::int8_t* shifts, std::int64_t centers,
+                       double* energies, double* forces, double* virials);
 
 }  // namespace mdapy::calculators

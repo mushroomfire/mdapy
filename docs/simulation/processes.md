@@ -128,8 +128,7 @@ images among them; along a box vector of one brick the box stays periodic and
 has no ghosts. What an atom of a many-body potential has of its neighbors goes
 to its ghosts within each step, as the slope of the embedding function of EAM,
 or the forces of a process's atoms on the ghosts go back to the atoms, as for
-Tersoff and NEP; MEAM, whose screening reaches the neighbors of the neighbors,
-keeps ghosts within twice its cutoff. MIRAP computes the atoms of the process and
+Tersoff, MEAM and NEP. MIRAP computes the atoms of the process and
 the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
 layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
 models), and its experts merged for the composition of all the atoms, whatever the

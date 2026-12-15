@@ -308,29 +308,23 @@ using Ids = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::devic
 using Origin = nb::ndarray<const double, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Periodic = nb::ndarray<const bool, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 
-// The pairs of a full neighbor list of the atoms that a process of MPI
-// computes on one thread, each pair once among the processes: offsets, j and
-// shifts of a list of their own.
+// A NumPy array that owns the memory of a vector, without copying it.
+template <class T, class A>
+nb::object to_array(std::vector<T, A>&& values, std::initializer_list<std::size_t> shape) {
+    auto* owned = new std::vector<T, A>(std::move(values));
+    nb::capsule owner(owned, [](void* p) noexcept { delete static_cast<std::vector<T, A>*>(p); });
+    return nb::ndarray<nb::numpy, T>(owned->data(), shape.size(), shape.begin(), owner).cast();
+}
+
 // The arrays of a list of pairs: offsets, neighbors, shifts and, when kept,
 // distances.
-nb::tuple pair_arrays(const calculators::OncePairs& pairs, bool distances) {
-    std::int64_t* o;
-    index_t* j;
-    std::int8_t* sh;
-    const std::size_t shape1[1] = {pairs.offsets.size()};
-    const std::size_t shape2[1] = {pairs.neighbors.size()};
-    const std::size_t shape3[2] = {pairs.neighbors.size(), 3};
-    nb::object a = new_array(1, shape1, o);
-    nb::object b = new_array(1, shape2, j);
-    nb::object c = new_array(2, shape3, sh);
-    std::copy(pairs.offsets.begin(), pairs.offsets.end(), o);
-    std::copy(pairs.neighbors.begin(), pairs.neighbors.end(), j);
-    std::copy(pairs.shifts.begin(), pairs.shifts.end(), sh);
+nb::tuple pair_arrays(calculators::OncePairs&& pairs, bool distances) {
+    const std::size_t n = pairs.offsets.size(), count = pairs.neighbors.size();
+    nb::object a = to_array(std::move(pairs.offsets), {n});
+    nb::object b = to_array(std::move(pairs.neighbors), {count});
+    nb::object c = to_array(std::move(pairs.shifts), {count, 3});
     if (!distances) return nb::make_tuple(a, b, c);
-    double* d;
-    nb::object e = new_array(1, shape2, d);
-    std::copy(pairs.distances.begin(), pairs.distances.end(), d);
-    return nb::make_tuple(a, b, c, e);
+    return nb::make_tuple(a, b, c, to_array(std::move(pairs.distances), {count}));
 }
 
 // The pairs each process of MPI computes once of its first centers atoms,
@@ -349,10 +343,13 @@ nb::tuple build_once(Positions positions, Matrix matrix, Origin origin, Periodic
                                        pbc.data(), cutoff, centers, ids.data(),
                                        full ? &all : nullptr);
     }
-    if (!full) return pair_arrays(once, true);
-    return nb::make_tuple(pair_arrays(once, true), pair_arrays(all, true));
+    if (!full) return pair_arrays(std::move(once), true);
+    return nb::make_tuple(pair_arrays(std::move(once), true), pair_arrays(std::move(all), true));
 }
 
+// The pairs of a full neighbor list of the atoms that a process of MPI
+// computes on one thread, each pair once among the processes: offsets, j and
+// shifts of a list of their own.
 nb::tuple once_pairs(Offsets offsets, Neighbors neighbors, Shifts shifts, std::int64_t centers,
                      Ids ids, Positions positions, Matrix matrix) {
     const auto n = static_cast<std::int64_t>(positions.shape(0));
@@ -370,19 +367,7 @@ nb::tuple once_pairs(Offsets offsets, Neighbors neighbors, Shifts shifts, std::i
                                        shifts.data(), ids.data(), positions.data(),
                                        matrix.data());
     }
-    std::int64_t* o;
-    index_t* j;
-    std::int8_t* sh;
-    const std::size_t shape1[1] = {once.offsets.size()};
-    const std::size_t shape2[1] = {once.neighbors.size()};
-    const std::size_t shape3[2] = {once.neighbors.size(), 3};
-    nb::object a = new_array(1, shape1, o);
-    nb::object b = new_array(1, shape2, j);
-    nb::object c = new_array(2, shape3, sh);
-    std::copy(once.offsets.begin(), once.offsets.end(), o);
-    std::copy(once.neighbors.begin(), once.neighbors.end(), j);
-    std::copy(once.shifts.begin(), once.shifts.end(), sh);
-    return nb::make_tuple(a, b, c);
+    return pair_arrays(std::move(once), false);
 }
 
 // On one thread, each pair once among the processes of MPI: the densities the
@@ -860,25 +845,40 @@ calculators::MeamPotential make_meam(Table element, Table ebound, Array cmin, Ar
                                             numbers.data());
 }
 
+// The energies, forces and virials (None without virial) the energies of the
+// first centers atoms, or of all, give every atom; with once, on one thread,
+// put straight on the atoms.
 nb::tuple compute_meam(const calculators::MeamPotential& potential, Species species,
                        Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                        Shifts shifts, nb::handle progress, const CancelToken* cancel,
-                       const std::optional<Reverse>& reverse) {
+                       const std::optional<Reverse>& reverse, std::int64_t centers, bool virial,
+                       bool once) {
     check_input(potential.elements, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
-    double *energies, *forces, *virials;
+    const std::int64_t c = centers < 0 ? n : centres_of(centers, species);
+    double *energies, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
     nb::object e = new_array(1, shape1, energies);
     nb::object f = new_array(2, shape2, forces);
-    nb::object w = new_array(3, shape3, virials);
+    nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
+    if (once) {
+        {
+            nb::gil_scoped_release release;
+            calculators::compute_meam_once(potential, n, species.data(), positions.data(),
+                                           matrix.data(), offsets.data(), neighbors.data(),
+                                           shifts.data(), c, energies, forces, virials);
+        }
+        return nb::make_tuple(e, f, w);
+    }
     const std::int64_t* given = reverse_of(reverse, neighbors);
     run_released(
         [&](const Control& control) {
             calculators::compute_meam(potential, n, species.data(), positions.data(),
                                       matrix.data(), offsets.data(), neighbors.data(),
-                                      shifts.data(), energies, forces, virials, control, given);
+                                      shifts.data(), energies, forces, virials, control, given,
+                                      c);
         },
         progress, cancel);
     return nb::make_tuple(e, f, w);
@@ -1114,7 +1114,8 @@ void bind_calculators(nb::module_& m) {
     m.def("compute_meam", &compute_meam, nb::arg("potential"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("progress") = nb::none(),
-          nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none());
+          nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none(),
+          nb::arg("centers") = -1, nb::arg("virial") = true, nb::arg("once") = false);
     nb::class_<calculators::AdpPotential>(m, "AdpPotential")
         .def_ro("elements", &calculators::AdpPotential::elements)
         .def_ro("cutoff", &calculators::AdpPotential::cutoff);

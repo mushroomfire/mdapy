@@ -14,7 +14,8 @@ pip install "mdapy[cuda12]"
 python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names the GPU
 ```
 
-On an AMD GPU the GPU part is built from source: see
+On an AMD GPU of the Instinct MI200 or MI300 series it is `pip install "mdapy[rocm6]"`; other AMD
+GPUs build it from source: see
 [Installation](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu).
 
 ## Get pseudopotentials

@@ -67,9 +67,9 @@ lets it drift by less than 0.1 µeV per atom per ps.*
 
 ## Installing the GPU part
 
-The GPU part is a package of its own on NVIDIA GPUs, `pip install "mdapy[cuda12]"`, and is
-built from source on AMD GPUs: see
-[Installation](../getting-started/installation.md#on-a-gpu).
+The GPU part is a package of its own, `pip install "mdapy[cuda12]"` on NVIDIA GPUs and
+`pip install "mdapy[rocm6]"` on the AMD Instinct MI200 and MI300 series; other AMD GPUs
+build it from source: see [Installation](../getting-started/installation.md#on-a-gpu).
 `mdapy.show_versions()` names the GPU part and the GPU it found, in its row `GPU part`.
 
 ## Potentials

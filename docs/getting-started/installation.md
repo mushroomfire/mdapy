@@ -7,7 +7,7 @@ depends on what it is used for, from the core alone to every feature on a GPU:
 |---|---|---|
 | Core | NumPy 2.3.1 or newer and polars 2, all that most of MDAPY needs | `pip install mdapy` |
 | Every feature | the core, with matplotlib, spglib and seekpath | `pip install "mdapy[full]"` |
-| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[full,cuda12]"`, `pip install "mdapy[full,cuda12-vendor]"` |
+| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[full,cuda12]"`, `pip install "mdapy[full,cuda12-vendor]"`, on AMD GPUs `pip install "mdapy[full,rocm6]"` |
 | Exchange with other programs | ASE, OVITO, freud, pymatgen, LAMMPS, which their users have | as needed |
 | Special tools | FFmpeg for movies, mpi4py for several processes | as needed |
 | Building | a C++ compiler and CMake; the CUDA toolkit or ROCm for the GPU part | only when building from source |
@@ -117,20 +117,30 @@ above.
 
 ### Potentials, dynamics and DFT on an AMD GPU
 
-On an AMD GPU the same kernels run through HIP of [ROCm](https://rocm.docs.amd.com) 6.
-The GPU part is built from MDAPY's source on the machine, in a clone of its repository,
-as the package `mdapy-rocm6`, for the GPUs that `CMAKE_HIP_ARCHITECTURES` names (here
-the Instinct MI200 series):
+On an AMD GPU the same kernels run through HIP of [ROCm](https://rocm.docs.amd.com) 6,
+in the package `mdapy-rocm6`, which pip installs with MDAPY at its version:
+
+```bash
+pip install "mdapy[rocm6]"
+python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names it and the GPU
+```
+
+It is built for Linux on x86-64 and the Instinct MI200 and MI300 series (gfx90a and
+gfx942), and holds the potentials, the molecular dynamics and the plane-wave DFT. It
+takes the HIP runtime of the ROCm 6 on the machine, as `module load rocm` gives it on a
+cluster.
+
+For other GPUs, or from a changed source, the package is built on the machine in a
+clone of MDAPY's repository, for the GPUs that `CMAKE_HIP_ARCHITECTURES` names (here the
+Instinct MI200 series):
 
 ```bash
 git clone https://github.com/mushroomfire/mdapy.git
 pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 ```
 
-It holds the potentials, the molecular dynamics and the plane-wave DFT. The build needs
-CMake 3.21 or newer, the clang of ROCm (`HIPCXX`), hipCUB, rocPRIM and rocThrust, and
-the headers of hipBLAS, hipFFT and hipSOLVER; the run needs the HIP runtime, as
-`module load rocm` gives them on a cluster. The DFT runs on MDAPY's kernels; with
+The build needs CMake 3.21 or newer, the clang of ROCm (`HIPCXX`), hipCUB, rocPRIM and
+rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The DFT runs on MDAPY's kernels; with
 `kernels="vendor"` it loads hipBLAS, hipFFT and hipSOLVER of that ROCm when first asked
 for, from `LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`. The device keeps its
 name: `device="cuda"` is the GPU, whoever made it. It is tested on the Instinct MI250X

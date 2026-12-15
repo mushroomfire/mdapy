@@ -13818,6 +13818,9 @@
   pairs lie beyond the cutoff follows no order a processor can predict once the atoms have
   moved, and the skips cost it more than the terms. A step of Lennard-Jones and of EAM on
   four processes takes about a fifth less time, with the same numbers to the last bit.</li>
+<li>Molecular dynamics on many processes copies the rows of the ghosts with fewer passes over
+  memory: a step of Lennard-Jones on four processes takes about 5 % less time, with the
+  same numbers to the last bit.</li>
 <li>The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.</li>

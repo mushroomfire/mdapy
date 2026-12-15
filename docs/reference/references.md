@@ -796,6 +796,12 @@ tools, *Comput. Mater. Sci.* **49**, 299 (2010).
 [doi:10.1016/j.commatsci.2010.05.010](https://doi.org/10.1016/j.commatsci.2010.05.010)
 { #setyawan2010 }
 
+**Sheppard et al. (2012).** D. Sheppard, P. Xiao, W. Chemelewski, D. D. Johnson
+and G. Henkelman, A generalized solid-state nudged elastic band method, *J. Chem.
+Phys.* **136**, 074103 (2012).
+[doi:10.1063/1.3684549](https://doi.org/10.1063/1.3684549)
+{ #sheppard2012 }
+
 **Shimizu et al. (2007).** F. Shimizu, S. Ogata and J. Li, Theory of shear
 banding in metallic glasses and molecular dynamics calculations, *Mater.
 Trans.* **48**, 2923 (2007).

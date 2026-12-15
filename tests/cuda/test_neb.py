@@ -52,3 +52,28 @@ def test_the_band_on_the_gpu_is_the_band_on_the_processor(precision, energy):
     assert gpu.barrier == pytest.approx(cpu.barrier, abs=energy)
     for a, b in zip(gpu.images, cpu.images):
         np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-3)
+
+
+@pytest.mark.parametrize("precision, energy", [("double", 1e-8), ("mixed", 1e-4)])
+def test_changing_boxes_on_the_gpu_are_those_on_the_processor(precision, energy):
+    # the vacancy hop at 2 GPa with the boxes free: a path that stays a path
+    # of least enthalpy when rounding breaks its symmetry
+    cpu_eam = EAM.zhou(["Cu"])
+    initial, final = (
+        minimize(s, cpu_eam, cell="full", pressure=2.0, max_force=1e-6,
+                 max_stress=1e-6, max_steps=5000).system
+        for s in vacancy_hop()
+    )  # fmt: skip
+    options = dict(images=3, cell="full", pressure=2.0, max_force=1e-4,
+                   max_stress=1e-4)  # fmt: skip
+    cpu = neb(initial, final, cpu_eam, **options)
+    gpu = neb(
+        initial, final, EAM.zhou(["Cu"], device="cuda", precision=precision),
+        **options,
+    )  # fmt: skip
+    assert gpu.converged and gpu.highest == cpu.highest
+    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy)
+    assert gpu.barrier == pytest.approx(cpu.barrier, abs=energy)
+    for a, b in zip(gpu.images, cpu.images):
+        np.testing.assert_allclose(a.box.matrix, b.box.matrix, rtol=0, atol=1e-4)
+        np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-3)

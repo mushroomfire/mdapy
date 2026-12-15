@@ -190,6 +190,13 @@ tungsten with Zhou's EAM. The pressure raises the saddle point, from 0.190 to
 0.254 eV per atom, and moves it toward fcc, from c/a = 1.233 to 1.295: the
 highest of the least enthalpies over the box at each c/a, to 1e-9 eV.*
 
+Two atoms keep the band tetragonal. In a larger box, the tetragonal crystal
+between bcc and fcc may be unstable to shuffles of its atoms; in tungsten with
+Zhou's EAM it is from about c/a = 1.2 on. A band started on the tetragonal
+path in such a box stays on it only while nothing breaks its symmetry. Any
+break, such as the rounding of single precision on a GPU, lets the atoms
+shuffle, and the band finds a lower path through a lower saddle point.
+
 The variables of an image are those of [`minimize`](minimize.md) with `cell`:
 the positions of the atoms in the box of the initial state and the strain of
 that box into its own, which counts as three atoms of the mean mass, scaled so

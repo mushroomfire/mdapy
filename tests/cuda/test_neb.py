@@ -56,24 +56,24 @@ def test_the_band_on_the_gpu_is_the_band_on_the_processor(precision, energy):
 
 @pytest.mark.parametrize("precision, energy", [("double", 1e-8), ("mixed", 1e-4)])
 def test_changing_boxes_on_the_gpu_are_those_on_the_processor(precision, energy):
-    # the path of Bain in W at 10 GPa, from bcc to fcc, in a box that stays
-    # thicker than twice the cutoff and the skin, as the GPU needs, though
-    # it shrinks along x and y toward fcc
-    cpu_eam = EAM.zhou(["W"])
-    bcc = build_crystal("bcc", 3.165, elements="W", repeat=(6, 6, 5))
-    fcc = bcc.with_box(
-        bcc.box.matrix @ np.diag([0.89, 0.89, 0.89 * 2**0.5]), scale_positions=True
-    )
-    ends = [
-        minimize(s, cpu_eam, cell="axes", pressure=10.0, max_force=1e-6).system
-        for s in (bcc, fcc)
-    ]
-    options = dict(images=3, cell="axes", pressure=10.0, max_force=1e-4,
+    # the vacancy hop at 2 GPa with the boxes free: a path that stays a path
+    # of least enthalpy when rounding breaks its symmetry
+    cpu_eam = EAM.zhou(["Cu"])
+    initial, final = (
+        minimize(s, cpu_eam, cell="full", pressure=2.0, max_force=1e-6,
+                 max_stress=1e-6, max_steps=5000).system
+        for s in vacancy_hop()
+    )  # fmt: skip
+    options = dict(images=3, cell="full", pressure=2.0, max_force=1e-4,
                    max_stress=1e-4)  # fmt: skip
-    cpu = neb(*ends, cpu_eam, **options)
-    gpu = neb(*ends, EAM.zhou(["W"], device="cuda", precision=precision), **options)
+    cpu = neb(initial, final, cpu_eam, **options)
+    gpu = neb(
+        initial, final, EAM.zhou(["Cu"], device="cuda", precision=precision),
+        **options,
+    )  # fmt: skip
     assert gpu.converged and gpu.highest == cpu.highest
-    atoms = len(bcc)
-    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy * atoms)
+    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy)
+    assert gpu.barrier == pytest.approx(cpu.barrier, abs=energy)
     for a, b in zip(gpu.images, cpu.images):
-        np.testing.assert_allclose(a.box.matrix, b.box.matrix, rtol=0, atol=1e-3)
+        np.testing.assert_allclose(a.box.matrix, b.box.matrix, rtol=0, atol=1e-4)
+        np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-3)

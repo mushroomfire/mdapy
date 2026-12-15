@@ -671,8 +671,12 @@ def run(
         if default_bands:
             bands = 2 * bands  # each holds one electron
         if first_tolerance == 0.0:
-            # the first bands tight: loose ones break the symmetry of the first
-            # moments, and the angles between them relax slowly (a soft mode)
+            # the bands of every step tight, as no step is looser than the
+            # first: loose ones break the symmetry of the first moments, whose
+            # directions then relax slowly with spin-orbit coupling and not at
+            # all without it (a turn of all of them). Loose from the second
+            # step on, iron with the coupling along x ended with 2e-5 of its
+            # moment along z, and a triangle of chromium 1e-3 out of its plane
             first_tolerance = 1e-6
     if dielectric:  # the response to an electric field, of the whole mesh
         refused = {"noncollinear spin": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),

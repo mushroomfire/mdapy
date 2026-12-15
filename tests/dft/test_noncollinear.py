@@ -230,6 +230,29 @@ def test_the_triangle_against_pw():
     assert angles == pytest.approx([120.0] * 3, abs=0.1)
 
 
+def test_first_bands_of_every_kind():
+    # the bands of the first step from the orbitals of the atoms, up and down
+    # along the moment of each, are those from random functions: the orbitals
+    # alone lacked a kind of band below the Fermi level, which only the
+    # rounding of many more iterations found
+    pp = read_upf(espresso.pseudo("Cr_std.upf"))
+    cell, x, m = triangle()
+    k, w = kmesh(2)
+    bands = {}
+    for atomic, first in ((True, 1e-4), (False, 1e-6)):
+        r = scf.run(cell, x, [0, 0, 0], [pp], 18.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.004,
+                    magmoms=m, functional="lda_pw", max_iterations=1, first_tolerance=first,
+                    davidson_iterations=300, stress=False, symmetry=False, atomic_start=atomic)  # fmt: skip
+        bands[atomic] = np.asarray(r["eigenvalues"])
+        fermi = r["fermi"]
+    occupied = int((bands[False] < fermi).sum(axis=1).max())
+    print(f"\n{occupied} bands, largest difference "
+          f"{np.abs(bands[True] - bands[False])[:, :occupied].max():.1e} Ha")  # fmt: skip
+    np.testing.assert_allclose(
+        bands[True][:, :occupied], bands[False][:, :occupied], atol=1e-6
+    )
+
+
 def _moments(r, cell, x):
     from mdapy.calculators._dft import moments
 

@@ -298,6 +298,27 @@ def test_pair_potentials(precision):
     )  # fmt: skip
 
 
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+def test_uhlenbeck_ford_of_atoms_almost_on_each_other(precision):
+    # finite where 1 - exp(-r^2 / sigma^2) rounds to 0 in single precision, as
+    # in the ideal gas of a liquid's free energy
+    box = mdapy.Box(np.eye(3) * 30.0, pbc=False)
+    pair = mdapy.System(
+        [[10.0, 10.0, 10.0], [10.0 + 1e-4, 10.0, 10.0]], box, elements=["Ar"] * 2
+    )
+    r = (10.0 + 1e-4) - 10.0  # 1e-4 as the positions hold it
+    result = UhlenbeckFord(
+        {"Ar": (0.25, 1.5)}, 6.0, device="cuda", precision=precision
+    ).compute(pair, ("energy", "forces"))
+    gap = -np.expm1(-(r**2) / 1.5**2)
+    # in mixed precision the distance is that of positions in single precision
+    tolerance = 1e-12 if precision == "double" else 1e-2
+    assert result.energy == pytest.approx(-0.25 * np.log(gap), rel=tolerance)
+    assert result.forces[1, 0] == pytest.approx(
+        2 * 0.25 / 1.5**2 * (1 - gap) / gap * r, rel=tolerance
+    )
+
+
 def test_atoms_on_the_faces_of_the_box():
     """Atoms on the faces and a hair outside, which the wrap may leave at 1
     by rounding: each must be in the cell where it is."""

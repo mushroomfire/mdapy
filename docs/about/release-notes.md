@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The Uhlenbeck-Ford model computes 1 - exp(-r²/σ²) by `expm1`, so its energy and forces
+  stay finite as two atoms meet. In single and mixed precision on the GPU they were
+  infinite below about 2e-4 Å: the free energy of a liquid, whose ideal gas lets atoms pass
+  through each other, could stop now and then with "the energy or the forces are not
+  finite".
 - The DFT warns when spglib is not installed and the mesh has more than one k-point: it
   then computes every k-point of the mesh without the symmetry of the crystal, which can
   take many times longer (6 to 11 times as many k-points for L1₀ FePt with spin-orbit

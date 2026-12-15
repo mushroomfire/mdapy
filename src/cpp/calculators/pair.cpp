@@ -34,9 +34,12 @@ inline void morse(const double* c, double offset, double r2, double& energy, dou
 
 inline void uhlenbeck_ford(const double* c, double offset, double r2, double& energy,
                            double& fpair) {
-    const double expuf = std::exp(-r2 * c[1]);
-    fpair = c[0] * expuf / (1.0 - expuf);
-    energy = -c[2] * std::log(1.0 - expuf) - offset;
+    // 1 - exp(-r^2 / sigma^2) by expm1, whose rounding stays relative as two
+    // atoms meet: 1 - exp rounds to 0 below r ~ 1e-8 sigma, the force then
+    // infinite, and zero times it NaN where a switch weighs the model by 0
+    const double gap = -std::expm1(-r2 * c[1]);
+    fpair = c[0] * (1.0 - gap) / gap;
+    energy = -c[2] * std::log(gap) - offset;
 }
 
 // The universal screening function of Ziegler, Biersack and Littmark: the

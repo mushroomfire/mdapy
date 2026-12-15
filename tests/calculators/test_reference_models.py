@@ -22,14 +22,16 @@ UF = {"Ar": (0.25, 1.5), "Kr": (0.4, 1.7, 6.5)}
 
 def test_one_pair_is_the_formula():
     box = mdapy.Box(np.eye(3) * 30.0, pbc=False)
-    for r in (0.4, 1.0, 2.5):
+    # and two atoms almost on each other, as in the ideal gas the model is
+    # switched from, where 1 - exp(-r^2 / sigma^2) would round to 0
+    for r in (0.4, 1.0, 2.5, 1e-9):
         pair = mdapy.System([[0.0, 0.0, 0.0], [r, 0.0, 0.0]], box, elements=["Ar"] * 2)
         result = UhlenbeckFord({"Ar": (0.25, 1.5)}, 6.0).compute(
             pair, ("energy", "forces")
         )
-        x = np.exp(-(r**2) / 1.5**2)
-        assert result.energy == pytest.approx(-0.25 * np.log(1 - x), rel=1e-13)
-        force = 2 * 0.25 / 1.5**2 * x / (1 - x) * r  # repulsive, on the second
+        gap = -np.expm1(-(r**2) / 1.5**2)
+        assert result.energy == pytest.approx(-0.25 * np.log(gap), rel=1e-13)
+        force = 2 * 0.25 / 1.5**2 * (1 - gap) / gap * r  # repulsive, on the second
         assert result.forces[1, 0] == pytest.approx(force, rel=1e-12)
     # any atom, and a shift that takes the energy at the cutoff off
     far = mdapy.System([[0.0, 0.0, 0.0], [5.0, 0.0, 0.0]], box)

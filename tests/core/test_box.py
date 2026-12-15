@@ -190,11 +190,18 @@ def test_wrap_of_many_atoms_is_that_of_the_formula(rng):
 
 
 def test_wrap_leaves_atoms_that_are_not_finite():
-    given = np.array([[np.nan, 12.0, 3.0], [np.inf, -np.inf, 25.0], [12.0, -3.0, 25.0]])
+    given = np.array(
+        [
+            [np.nan, 12.0, 3.0],
+            [np.inf, -np.inf, 25.0],
+            [np.inf, 5.0, 5.0],
+            [12.0, -3.0, 25.0],
+        ]
+    )
     wrapped, image = Box(10.0).wrap(given)
-    np.testing.assert_array_equal(image, [[0, 0, 0], [0, 0, 0], [1, -1, 2]])
-    np.testing.assert_array_equal(wrapped[:2], given[:2])
-    np.testing.assert_array_equal(wrapped[2], [2.0, 7.0, 5.0])
+    np.testing.assert_array_equal(image, [[0, 0, 0], [0, 0, 0], [0, 0, 0], [1, -1, 2]])
+    np.testing.assert_array_equal(wrapped[:3], given[:3])
+    np.testing.assert_array_equal(wrapped[3], [2.0, 7.0, 5.0])
 
 
 def test_wrap_of_nothing():

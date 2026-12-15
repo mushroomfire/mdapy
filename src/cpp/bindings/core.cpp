@@ -40,13 +40,15 @@ nb::tuple wrap_positions(Positions positions, Matrix matrix, Matrix inverse, Vec
     auto* wrapped = new Buffer<double>(3 * n);
     auto* image = new Buffer<std::int64_t>(3 * n);
     nb::object first = owned_array(wrapped, n), second = owned_array(image, n);
+    bool far = false;
     run_released(
         [&](const Control& control) {
-            wrap(positions.data(), static_cast<std::int64_t>(n), matrix.data(), inverse.data(),
-                 origin.data(), pbc.data(), wrapped->data(), image->data(), control);
+            far = wrap(positions.data(), static_cast<std::int64_t>(n), matrix.data(),
+                       inverse.data(), origin.data(), pbc.data(), wrapped->data(), image->data(),
+                       control);
         },
         nb::none(), nullptr);
-    return nb::make_tuple(first, second);
+    return nb::make_tuple(first, second, far);
 }
 
 using Indices = nb::ndarray<const std::int64_t, nb::shape<-1>, nb::c_contig, nb::device::cpu>;

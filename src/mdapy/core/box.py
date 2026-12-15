@@ -429,21 +429,19 @@ class Box:
             the image flags would not fit in int64.
         """
         r = np.asarray(positions, dtype=np.float64).reshape(-1, 3)
-        finite = r[np.isfinite(r).all(axis=1)]  # the others stay as they are
-        if len(finite):
-            images = np.abs((finite - self.__origin) @ self.__inverse)[:, self.__pbc]
-            if images.size and images.max() > 2.0**62:
-                raise InvalidParameter(
-                    f"positions {images.max():.3g} boxes away from the box: their "
-                    "image flags would not fit in int64"
-                )
-        return _core.core.wrap(
+        wrapped, image, far = _core.core.wrap(
             np.ascontiguousarray(r),
             np.ascontiguousarray(self.__matrix),
             np.ascontiguousarray(self.__inverse),
             np.ascontiguousarray(self.__origin),
             np.ascontiguousarray(self.__pbc),
         )
+        if far:
+            raise InvalidParameter(
+                "positions more than 2**62 boxes away from the box: their image "
+                "flags would not fit in int64"
+            )
+        return wrapped, image
 
     def minimum_image(self, vectors: ArrayLike) -> np.ndarray:
         """Shortest periodic images of displacement vectors.

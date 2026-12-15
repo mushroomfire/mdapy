@@ -42,6 +42,11 @@
   twice the cutoff thick that it took could be too thin, and the run then failed (a MIRAP
   model of aluminium with a cutoff of 6 Å in its primitive cell: 3 × 3 × 3 cubic cells,
   12.2 Å, where 4 × 4 × 4 are needed).
+- `Box.wrap` looks for positions too far from the box for their image flags on all threads,
+  as it wraps them, where it went over them on one thread before: `build_polycrystal`, which
+  wraps every atom it places, builds 2 million atoms of copper as fast as in 2.0 again, about
+  five times as fast as in 2.1 and 2.2 on ten cores. A coordinate that is infinite along a
+  periodic direction now keeps an image flag of 0, as a coordinate that is not a number does.
 - The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.

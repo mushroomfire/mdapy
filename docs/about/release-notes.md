@@ -39,6 +39,11 @@
   pairs lie beyond the cutoff follows no order a processor can predict once the atoms have
   moved, and the skips cost it more than the terms. A step of Lennard-Jones and of EAM on
   four processes takes about a fifth less time, with the same numbers to the last bit.
+- `thermal_phonons` with a potential on the GPU takes by default a supercell thicker than
+  twice the cutoff and the skin of 1 Å, which the dynamics on the GPU needs: the supercell
+  twice the cutoff thick that it took could be too thin, and the run then failed (a MIRAP
+  model of aluminium with a cutoff of 6 Å in its primitive cell: 3 × 3 × 3 cubic cells,
+  12.2 Å, where 4 × 4 × 4 are needed).
 - The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.

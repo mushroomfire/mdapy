@@ -281,7 +281,10 @@ class Bricks:
         x = np.empty((size,) + values.shape[1:], dtype=values.dtype)
         x[: self.local] = values
         for chosen, shift, destination, source, start, count in self.__sends:
-            sent = x[chosen] + shift @ self.h if shifted else x[chosen]
+            # rows by take, which copies them whole, faster than an index
+            sent = x.take(chosen, axis=0)
+            if shifted:
+                sent += shift @ self.h
             self.__swap(sent, destination, x[start : start + count], source)
         return x
 
@@ -731,6 +734,7 @@ class DomainAtoms(_HostAtoms):
         self.__sub_ids: np.ndarray = self._ids  # the ids of them
         # the order of the ghosts, nearest the brick first, and how far each is
         self.__order: np.ndarray = np.arange(len(mine))
+        self.__inverse: np.ndarray = self.__order  # the row of each in that order
         self.__far: np.ndarray = np.zeros(0)
         self.__part: Any = None  # their table
         self.__box: Box | None = None  # their box, not periodic
@@ -819,7 +823,7 @@ class DomainAtoms(_HostAtoms):
         if self.__built is None:
             self.__build(table, box)
         else:
-            self.__ghosts = bricks.follow(self._x)[self.__order]
+            self.__ghosts = bricks.follow(self._x).take(self.__order, axis=0)
 
     def __build(self, table: pl.DataFrame, box: Box) -> None:
         """The atoms moved to their bricks and the ghosts found; the rows of
@@ -839,6 +843,8 @@ class DomainAtoms(_HostAtoms):
         far = self.__beyond(ghosts[n:])
         order = np.argsort(far, kind="stable")
         self.__order = np.concatenate([np.arange(n), n + order])
+        self.__inverse = np.empty_like(self.__order)
+        self.__inverse[self.__order] = np.arange(len(self.__order))
         self.__far = far[order]
         self.__ghosts, ids = ghosts[self.__order], ids[self.__order]
         self.__sub_ids = np.ascontiguousarray(ids, dtype=np.int64)
@@ -863,13 +869,12 @@ class DomainAtoms(_HostAtoms):
 
     def __forward(self, values: np.ndarray) -> np.ndarray:
         """Values of this process's atoms, and of the ghosts after them."""
-        return self.__bricks.forward(values)[self.__order]
+        return self.__bricks.forward(values).take(self.__order, axis=0)
 
     def __reverse(self, values: np.ndarray) -> np.ndarray:
         """Values of the atoms and the ghosts: those of this process's atoms,
         the ghosts' added."""
-        ordered = np.empty_like(values)
-        ordered[self.__order] = values
+        ordered = np.asarray(values).take(self.__inverse, axis=0)
         return self.__bricks.reverse(ordered, copy=False)
 
     def __beyond(self, x: np.ndarray) -> np.ndarray:
@@ -1059,6 +1064,7 @@ class DomainAtoms(_HostAtoms):
         "_DomainAtoms__matrix",
         "_DomainAtoms__sub_ids",
         "_DomainAtoms__order",
+        "_DomainAtoms__inverse",
         "_DomainAtoms__far",
         "_DomainAtoms__part",
         "_DomainAtoms__box",

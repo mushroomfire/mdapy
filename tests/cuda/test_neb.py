@@ -56,9 +56,11 @@ def test_the_band_on_the_gpu_is_the_band_on_the_processor(precision, energy):
 
 @pytest.mark.parametrize("precision, energy", [("double", 1e-8), ("mixed", 1e-4)])
 def test_changing_boxes_on_the_gpu_are_those_on_the_processor(precision, energy):
-    # the path of Bain in W at 10 GPa, from bcc to fcc
+    # the path of Bain in W at 10 GPa, from bcc to fcc, in a box that stays
+    # thicker than twice the cutoff and the skin, as the GPU needs, though
+    # it shrinks along x and y toward fcc
     cpu_eam = EAM.zhou(["W"])
-    bcc = build_crystal("bcc", 3.165, elements="W", repeat=(3, 3, 3))
+    bcc = build_crystal("bcc", 3.165, elements="W", repeat=(6, 6, 5))
     fcc = bcc.with_box(
         bcc.box.matrix @ np.diag([0.89, 0.89, 0.89 * 2**0.5]), scale_positions=True
     )
@@ -71,6 +73,7 @@ def test_changing_boxes_on_the_gpu_are_those_on_the_processor(precision, energy)
     cpu = neb(*ends, cpu_eam, **options)
     gpu = neb(*ends, EAM.zhou(["W"], device="cuda", precision=precision), **options)
     assert gpu.converged and gpu.highest == cpu.highest
-    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy * 54)
+    atoms = len(bcc)
+    np.testing.assert_allclose(gpu.energies, cpu.energies, rtol=0, atol=energy * atoms)
     for a, b in zip(gpu.images, cpu.images):
         np.testing.assert_allclose(a.box.matrix, b.box.matrix, rtol=0, atol=1e-3)

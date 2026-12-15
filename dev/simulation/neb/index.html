@@ -4349,6 +4349,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#changing-boxes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing boxes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calculators" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12533,6 +12544,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#changing-boxes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing boxes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calculators" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12578,7 +12600,8 @@
 <p class="runs-on"><strong>Runs on</strong> the processor, on <a href="#on-many-processes">many processes</a> · the <a href="../gpu/">GPU</a> with a potential there · any calculator, each image a calculation of its own</p>
 <p><code>mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True,
 spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000,
-max_step=0.1, timestep=0.001, callback=None, log=None, log_every=10, comm=None)</code> finds
+max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, callback=None,
+log=None, log_every=10, comm=None)</code> finds
 the minimum energy path between two states with the nudged elastic band
 (<a href="../../reference/references/#jonsson1998">Jónsson et al. (1998)</a>): a chain
 of images between them, each pulled down across the path by the forces of the
@@ -12588,7 +12611,9 @@ The image of highest energy climbs to the saddle point
 (<a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>), and
 the barrier is its energy above the initial state. The band relaxes by
 <a href="../minimize/">FIRE 2.0</a>, the minimization of LAMMPS, and reaches the band of
-LAMMPS's <code>neb</code> with <code>fix neb</code> and <code>min_style fire</code>.</p>
+LAMMPS's <code>neb</code> with <code>fix neb</code> and <code>min_style fire</code>. With <code>cell</code>, the box of
+each image changes too, and the band finds the path of least enthalpy at a
+pressure, as of a phase transition: <a href="#changing-boxes">Changing boxes</a>.</p>
 <p>A vacancy in copper hops to a neighboring site:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -12643,14 +12668,14 @@ with Zhou's EAM.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the two states, each a minimum of the energy (relaxed with <a href="../minimize/"><code>minimize</code></a>), with the same atoms in the same order and the same box, and a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the initial state, (N, 3) bool, keeps each atom still where it is False</td>
+<td>the two states, each a minimum of the energy (relaxed with <a href="../minimize/"><code>minimize</code></a>), with the same atoms in the same order and the same box, and a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the initial state, (N, 3) bool, keeps each atom still where it is False; with <code>cell</code>, minima of the enthalpy, each in a box of its own, <a href="#changing-boxes">below</a></td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code> or sequence of <code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>computes energies and forces; or one for each image, which then compute at the same time, below</td>
+<td>computes energies and forces, and with <code>cell</code> the virial; or one for each image, which then compute at the same time, below</td>
 </tr>
 <tr>
 <td><code>images</code></td>
@@ -12709,6 +12734,27 @@ with Zhou's EAM.</em></p>
 <td>first time step of the FIRE dynamics of the band</td>
 </tr>
 <tr>
+<td><code>cell</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td>how the box of each image may change along its periodic directions, as for <a href="../minimize/"><code>minimize</code></a>: <code>None</code>, not at all; <code>"isotropic"</code>, by one scale factor; <code>"axes"</code>, along each Cartesian axis; <code>"full"</code>, by any strain without rotation</td>
+</tr>
+<tr>
+<td><code>pressure</code></td>
+<td>float64</td>
+<td>0.0</td>
+<td>GPa</td>
+<td>the pressure on the boxes with <code>cell</code>: the energies of the band are the enthalpies</td>
+</tr>
+<tr>
+<td><code>max_stress</code></td>
+<td>float64</td>
+<td>1e-2</td>
+<td>GPa</td>
+<td>with <code>cell</code>, converged when also no component of the stress of the band on the box of an image exceeds it</td>
+</tr>
+<tr>
 <td><code>callback</code></td>
 <td>callable</td>
 <td><code>None</code></td>
@@ -12720,7 +12766,7 @@ with Zhou's EAM.</em></p>
 <td>str, path or stream</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes the relaxation of the band to this file, which it overwrites, or to this stream, as the <a href="../records/#log">log of molecular dynamics</a> does: a heading, then <code>step</code>, <code>max_force</code> (eV/Å), <code>barrier</code> (eV), <code>highest</code> (the image of highest energy) and <code>wall</code> (s) every <code>log_every</code> steps and at the last, and how it ended</td>
+<td>writes the relaxation of the band to this file, which it overwrites, or to this stream, as the <a href="../records/#log">log of molecular dynamics</a> does: a heading, then <code>step</code>, <code>max_force</code> (eV/Å), <code>barrier</code> (eV), <code>highest</code> (the image of highest energy), <code>max_stress</code> (GPa, with <code>cell</code>) and <code>wall</code> (s) every <code>log_every</code> steps and at the last, and how it ended</td>
 </tr>
 <tr>
 <td><code>log_every</code></td>
@@ -12751,17 +12797,17 @@ with Zhou's EAM.</em></p>
 <tr>
 <td><code>images</code></td>
 <td>tuple of <code>System</code></td>
-<td>the band, the two states first and last, each with the <code>forces</code> of the calculator as a column and its <code>energy</code> in <code>info</code></td>
+<td>the band, the two states first and last, each with the <code>forces</code> of the calculator as a column and its <code>energy</code> in <code>info</code>; with <code>cell</code>, each in its own box, with its <code>virial</code> in <code>info</code></td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(M,) float64</td>
-<td>energy of each image in eV</td>
+<td>energy of each image in eV; with <code>cell</code>, the enthalpy</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(M,) float64</td>
-<td>distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up</td>
+<td>distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up; with <code>cell</code>, the strain of the box counts as three atoms more</td>
 </tr>
 <tr>
 <td><code>barrier</code></td>
@@ -12776,7 +12822,7 @@ with Zhou's EAM.</em></p>
 <tr>
 <td><code>converged</code></td>
 <td>bool</td>
-<td>whether no force of the band exceeds <code>max_force</code></td>
+<td>whether no force of the band exceeds <code>max_force</code>, and with <code>cell</code> no stress <code>max_stress</code></td>
 </tr>
 <tr>
 <td><code>steps</code></td>
@@ -12787,6 +12833,11 @@ with Zhou's EAM.</em></p>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>largest force of the band on an atom of an image, in eV/Å</td>
+</tr>
+<tr>
+<td><code>max_stress</code></td>
+<td>float64 or None</td>
+<td>largest component of the stress of the band on the box of an image, in GPa; <code>None</code> without <code>cell</code></td>
 </tr>
 </tbody>
 </table>
@@ -12819,6 +12870,76 @@ LAMMPS, all together as one system, with the masses of the atoms. LAMMPS runs
 the band first without a climbing image, then climbs with the image highest at
 that moment; MDAPY climbs from the start with whichever image is highest, as
 ASE does, and reaches the same saddle.</p>
+<h2 id="changing-boxes">Changing boxes<a class="headerlink" href="#changing-boxes" title="Permanent link">&para;</a></h2>
+<p>With <code>cell</code>, the box of each image changes along the band as well as its
+atoms: the path of a phase transition, at a <code>pressure</code>, with the generalized
+solid-state band of
+<a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>. The
+energies of the band are the enthalpies, the energy plus the pressure times
+the volume, and the image of highest enthalpy climbs to the saddle point,
+where no force acts on its atoms and the stress on its box is the pressure.
+The path of Bain takes bcc to fcc by stretching the two atoms of a cube along
+one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span><span class="p">,</span> <span class="n">neb</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"W"</span><span class="p">])</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.165</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">)</span>  <span class="c1"># two atoms, c/a = 1</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># the same two atoms at c/a = √2: fcc, its cubic box turned by 45° about z</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">bcc</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">bcc</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.89</span><span class="p">,</span> <span class="mf">0.89</span><span class="p">,</span> <span class="mf">0.89</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">scale_positions</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="k">for</span> <span class="n">pressure</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">):</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="c1"># each state a minimum of the enthalpy, its box free along its axes</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">ends</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="n">minimize</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"axes"</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="n">pressure</span><span class="p">,</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                     <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">bcc</span><span class="p">,</span> <span class="n">fcc</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="p">]</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="n">band</span> <span class="o">=</span> <span class="n">neb</span><span class="p">(</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>            <span class="o">*</span><span class="n">ends</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"axes"</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="n">pressure</span><span class="p">,</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>            <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="n">a</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">band</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="n">band</span><span class="o">.</span><span class="n">highest</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="c1"># 0.0 GPa: 0.190 eV/atom at c/a 1.233; 10.0 GPa: 0.254 eV/atom at c/a 1.295</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pressure</span><span class="si">}</span><span class="s2"> GPa: </span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">barrier</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV/atom at c/a </span><span class="si">{</span><span class="n">c</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        <span class="n">distance</span><span class="p">,</span> <span class="n">enthalpy</span> <span class="o">=</span> <span class="n">band</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="p">(</span><span class="n">enthalpy</span> <span class="o">-</span> <span class="n">band</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>                          <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pressure</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">band</span><span class="o">.</span><span class="n">distances</span><span class="p">,</span> <span class="p">(</span><span class="n">band</span><span class="o">.</span><span class="n">energies</span> <span class="o">-</span> <span class="n">band</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>                <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">())</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Distance along the band (Å)"</span><span class="p">)</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Enthalpy (eV/atom)"</span><span class="p">)</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/neb_bain"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The path of Bain in tungsten at two pressures" src="../images/neb_bain.png" /></p>
+<p><em>The enthalpy along the path of Bain from bcc (left) to fcc (right) in
+tungsten with Zhou's EAM. The pressure raises the saddle point, from 0.190 to
+0.254 eV per atom, and moves it toward fcc, from c/a = 1.233 to 1.295: the
+highest of the least enthalpies over the box at each c/a, to 1e-9 eV.</em></p>
+<p>Two atoms keep the band tetragonal. In a larger box, the tetragonal crystal
+between bcc and fcc may be unstable to shuffles of its atoms; in tungsten with
+Zhou's EAM it is from about c/a = 1.2 on. A band started on the tetragonal
+path in such a box stays on it only while nothing breaks its symmetry. Any
+break, such as the rounding of single precision on a GPU, lets the atoms
+shuffle, and the band finds a lower path through a lower saddle point.</p>
+<p>The variables of an image are those of <a href="../minimize/"><code>minimize</code></a> with <code>cell</code>:
+the positions of the atoms in the box of the initial state and the strain of
+that box into its own, which counts as three atoms of the mean mass, scaled so
+that a step of the strain is about as long as a step of an atom (the
+"Jacobian" of Sheppard et al.). The springs, the tangent and the climbing image
+act on all of them alike. The final state may be in a box turned against that
+of the initial state: its rotation is taken away, and the final image of the
+result is in the orientation of the initial state. Its box must be one that a
+strain the mode allows makes of the initial box, as fcc is of bcc along the
+axes here. Without <code>cell</code>, the band is that of a fixed box, to the last bit.</p>
 <h2 id="calculators">Calculators<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h2>
 <p>With one calculator the images compute one after another, each with every
 thread of MDAPY's potentials or on the GPU: the fastest for MDAPY's own
@@ -12828,15 +12949,15 @@ each in a thread of its own: for calculators that each run on their own, such
 as <a href="../potentials/vasp/">VASP</a>, each in a directory of its own, in a job that
 has the processors for all of them:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">VASP</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">incar</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ENCUT"</span><span class="p">:</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"EDIFF"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"ISMEAR"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"SIGMA"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">command</span> <span class="o">=</span> <span class="s2">"srun --exact -n 32 vasp_std"</span>  <span class="c1"># 32 processes for each image</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">calculators</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">VASP</span><span class="p">(</span><span class="n">incar</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">command</span><span class="o">=</span><span class="n">command</span><span class="p">,</span> <span class="n">directory</span><span class="o">=</span><span class="sa">f</span><span class="s2">"neb/</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">]</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">band</span> <span class="o">=</span> <span class="n">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">calculators</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">VASP</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">incar</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ENCUT"</span><span class="p">:</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"EDIFF"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"ISMEAR"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"SIGMA"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">command</span> <span class="o">=</span> <span class="s2">"srun --exact -n 32 vasp_std"</span>  <span class="c1"># 32 processes for each image</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">calculators</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">VASP</span><span class="p">(</span><span class="n">incar</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">command</span><span class="o">=</span><span class="n">command</span><span class="p">,</span> <span class="n">directory</span><span class="o">=</span><span class="sa">f</span><span class="s2">"neb/</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">]</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">band</span> <span class="o">=</span> <span class="n">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">calculators</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
 </code></pre></div>
 <p>The band of a machine-learned potential is a good start for one of DFT: give
 its images, <code>images=band.images[1:-1]</code>, to start the band of VASP near its end.</p>
@@ -12848,21 +12969,23 @@ The path is that of one process, to the last bit. The main process writes the lo
 <code>callback</code> that asks to stop on one process stops them all. With one calculator for
 each image, each process computes its images with theirs.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">5</span><span class="w"> </span>python<span class="w"> </span>band.py<span class="w">  </span><span class="c1"># one image on each process</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">5</span><span class="w"> </span>python<span class="w"> </span>band.py<span class="w">  </span><span class="c1"># one image on each process</span>
 </code></pre></div>
 <p><code>neb</code> raises <code>InvalidParameter</code> for states with other atoms, elements or
-boxes, images that do not fit them, a number of images below 1, an unknown
-<code>interpolation</code>, a non-positive <code>spring</code>, <code>max_force</code>, <code>max_step</code>,
-<code>timestep</code> or <code>log_every</code>, a negative <code>max_steps</code>, calculators that do not
-compute energies and forces or are not one for each image, or a <code>log</code> that
-cannot be written;
+boxes, or with <code>cell</code> other periodic directions or a box that no strain of
+the mode makes of the initial one, images that do not fit them, a number of
+images below 1, an unknown <code>interpolation</code> or <code>cell</code>, a non-positive
+<code>spring</code>, <code>max_force</code>, <code>max_step</code>, <code>timestep</code>, <code>log_every</code> or, with <code>cell</code>,
+<code>max_stress</code>, a negative <code>max_steps</code>, calculators that do not compute
+energies and forces (and virials with <code>cell</code>) or are not one for each image,
+or a <code>log</code> that cannot be written;
 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
 for states with neither masses nor elements; and
 <a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
 when an energy or a force is not finite.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>, <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a> and, with <code>interpolation="idpp"</code>, <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>.</p>
+<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>, <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>, with <code>interpolation="idpp"</code> <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>, and with <code>cell</code> <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>.</p>
 </div>
 
 

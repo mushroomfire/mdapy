@@ -13946,13 +13946,15 @@ information of <code>system</code> and the step number as <code>timestep</code> 
 
 
 <a href="#mdapy.simulation.neb" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">climb</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">spring</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log_every</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">climb</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">spring</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log_every</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
         <p>Finds the minimum energy path between two states with the nudged
-elastic band, its highest image climbing to the saddle point.</p>
+elastic band, its highest image climbing to the saddle point; with
+<code>cell</code>, the path of least enthalpy at a pressure, the box of each image
+changing along it, as in a phase transition.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -13976,10 +13978,15 @@ elastic band, its highest image climbing to the saddle point.</p>
             <td>
               <div class="doc-md-description">
                 <p>The two states, each a minimum of the energy (relaxed with
-<code>minimize</code>), with the same atoms in the same order and the same
-box; a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the
+<code>minimize</code>), or with <code>cell</code> of the enthalpy at <code>pressure</code>
+(relaxed with <code>minimize</code> and the same <code>cell</code> and <code>pressure</code>),
+with the same atoms in the same order and the same box, or with
+<code>cell</code> the same periodic directions and a box that the initial
+box turns into by a strain the mode allows, after a rotation; a
+<code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the
 initial state, (N, 3) bool, keeps each atom still along the
-directions where it is False.</p>
+directions where it is False, with <code>cell</code> the directions of the
+initial box.</p>
               </div>
             </td>
             <td>
@@ -13996,10 +14003,15 @@ directions where it is False.</p>
             <td>
               <div class="doc-md-description">
                 <p>The two states, each a minimum of the energy (relaxed with
-<code>minimize</code>), with the same atoms in the same order and the same
-box; a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the
+<code>minimize</code>), or with <code>cell</code> of the enthalpy at <code>pressure</code>
+(relaxed with <code>minimize</code> and the same <code>cell</code> and <code>pressure</code>),
+with the same atoms in the same order and the same box, or with
+<code>cell</code> the same periodic directions and a box that the initial
+box turns into by a strain the mode allows, after a rotation; a
+<code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the
 initial state, (N, 3) bool, keeps each atom still along the
-directions where it is False.</p>
+directions where it is False, with <code>cell</code> the directions of the
+initial box.</p>
               </div>
             </td>
             <td>
@@ -14015,10 +14027,10 @@ directions where it is False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Computes energies and forces; or one for each image between the
-states, which then compute at the same time, each in a thread of its
-own: for calculators that each run on their own, such as VASP in
-directories of their own.</p>
+                <p>Computes energies and forces, and with <code>cell</code> the virial; or one
+for each image between the states, which then compute at the same
+time, each in a thread of its own: for calculators that each run on
+their own, such as VASP in directories of their own.</p>
               </div>
             </td>
             <td>
@@ -14088,7 +14100,9 @@ eV/Å². Default 1.0.</p>
                 <p>How the images start: on the straight line between the states, each
 atom by its shortest periodic displacement, or relaxed from it on the
 image dependent pair potential, which keeps the distances between
-atoms near those of the states. Default "linear".</p>
+atoms near those of the states; with <code>cell</code>, the boxes on the
+straight line between the strains of the states and the atoms
+relaxed in the initial box. Default "linear".</p>
               </div>
             </td>
             <td>
@@ -14137,8 +14151,9 @@ eV/Å. Default 0.01.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Largest displacement of an atom along x, y or z in one step, in Å.
-Default 0.1.</p>
+                <p>Largest displacement of an atom along x, y or z in one step, in Å;
+with <code>cell</code>, also of the box vectors, scaled to the size of an
+atom's. Default 0.1.</p>
               </div>
             </td>
             <td>
@@ -14160,6 +14175,61 @@ Default 0.1.</p>
             </td>
             <td>
                   <code>0.001</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell</code>
+            </td>
+            <td>
+                  <code>(None, isotropic, axes, full)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How the box of each image may change along its periodic directions,
+as for <code>minimize</code>: not at all (default), by one scale factor, by a
+scale factor along each Cartesian axis, or by any strain without
+rotation. The strain of the box counts in the band as three atoms of
+the mean mass, as the generalized solid-state band of Sheppard et
+al. (2012).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>pressure</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>External hydrostatic pressure in GPa when the boxes change: the
+energies of the band are the enthalpies. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_stress</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Convergence when the boxes change: the largest component of the
+stress of the band on the box of an image, in GPa. Default 0.01.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.01</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -14190,10 +14260,10 @@ stops it.</p>
             <td>
               <div class="doc-md-description">
                 <p>Writes the band's relaxation to this file, which it overwrites, or to
-this stream: a heading, the largest force, the barrier and the image
-of highest energy every <code>log_every</code> steps and at the last, and how
-it ended. Lines that are not rows of numbers start with #. Default
-None, writing none.</p>
+this stream: a heading, the largest force, the barrier, the image of
+highest energy and, when the boxes change, the largest stress every
+<code>log_every</code> steps and at the last, and how it ended. Lines that are
+not rows of numbers start with #. Default None, writing none.</p>
               </div>
             </td>
             <td>
@@ -14285,9 +14355,10 @@ started.</p>
               <div class="doc-md-description">
                 <p>For invalid options, states that differ in their atoms or box,
 images that do not fit them, calculators that do not compute
-energies and forces, comm that is not a communicator, processes of
-one band that hold different states or options, or a LAMMPS
-calculator on several processes while the images are shared.</p>
+energies and forces (and virials with <code>cell</code>), comm that is not a
+communicator, processes of one band that hold different states or
+options, or a LAMMPS calculator on several processes while the
+images are shared.</p>
               </div>
             </td>
           </tr>
@@ -14332,7 +14403,7 @@ calculator on several processes while the images are shared.</p>
   </span>
 
 <a href="#mdapy.simulation.NEBResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">NEBResult</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">barrier</span><span class="p">,</span> <span class="n">highest</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">max_force</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">NEBResult</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">barrier</span><span class="p">,</span> <span class="n">highest</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">max_force</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_slopes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -14368,7 +14439,9 @@ calculator on several processes while the images are shared.</p>
               <div class="doc-md-description">
                 <p>The band, the two states first and last, each with a <code>forces</code>
 column and <code>energy</code> in <code>info</code>: the forces of the calculator, not
-those of the band.</p>
+those of the band. With <code>cell</code>, each in its own box, with the
+<code>virial</code> in <code>info</code> too, and the final state turned, if its box
+was, to the orientation of the initial state's.</p>
               </div>
             </td>
           </tr>
@@ -14379,7 +14452,8 @@ those of the band.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(M,) float64 energy of each image in eV.</p>
+                <p>(M,) float64 energy of each image in eV; with <code>cell</code>, the enthalpy,
+the energy plus the pressure times the volume.</p>
               </div>
             </td>
           </tr>
@@ -14392,7 +14466,8 @@ those of the band.</p>
               <div class="doc-md-description">
                 <p>(M,) float64 distance of each image from the first along the band, in
 Å: the sums of the lengths of the steps between images, over all
-atoms.</p>
+atoms; with <code>cell</code>, also over the strain of the box, which counts
+as three atoms.</p>
               </div>
             </td>
           </tr>
@@ -14427,7 +14502,8 @@ saddle point.</p>
             <td>
               <div class="doc-md-description">
                 <p>Whether no force of the band on an atom of the images between the
-states exceeds <code>max_force</code>.</p>
+states exceeds <code>max_force</code> and, with <code>cell</code>, no stress of the
+band on their boxes exceeds <code>max_stress</code>.</p>
               </div>
             </td>
           </tr>
@@ -14451,6 +14527,18 @@ states exceeds <code>max_force</code>.</p>
               <div class="doc-md-description">
                 <p>Largest force of the band on an atom of the images between the
 states, in eV/Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.NEBResult.max_stress">max_stress</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest component of the stress of the band on the boxes of the
+images between the states, in GPa; None without <code>cell</code>.</p>
               </div>
             </td>
           </tr>

@@ -65,9 +65,11 @@ __global__ void pair_force(std::int64_t count_of, std::int64_t n, const Real4<Re
             fpair = c.w * (dexp * dexp - dexp) / r;
             e = c.x * (dexp * dexp - Real(2) * dexp) - t.offset[pair];
         } else if (Style == PairStyle::UhlenbeckFord) {
-            const Real expuf = exp(-r2 * c.y);
-            fpair = c.x * expuf / (Real(1) - expuf);
-            e = -c.z * log(Real(1) - expuf) - t.offset[pair];
+            // by expm1, as on the processor: in single precision 1 - exp
+            // rounds to 0 for atoms closer than 1e-4 sigma
+            const Real gap = -expm1(-r2 * c.y);
+            fpair = c.x * (Real(1) - gap) / gap;
+            e = -c.z * log(gap) - t.offset[pair];
         } else {
             // the exponents in c; Z_i Z_j e^2, a, b and a / 3 in c1; b / 4,
             // the inner cutoff and its square in c2 (calculators/pair.h)

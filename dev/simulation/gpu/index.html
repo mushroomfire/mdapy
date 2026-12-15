@@ -12675,9 +12675,9 @@ the time step of 2 fs, as the atoms leave the perfect crystal, where no force ac
 After it, double precision keeps the energy to 0.2 µeV per atom, and mixed precision
 lets it drift by less than 0.1 µeV per atom per ps.</em></p>
 <h2 id="installing-the-gpu-part">Installing the GPU part<a class="headerlink" href="#installing-the-gpu-part" title="Permanent link">&para;</a></h2>
-<p>The GPU part is a package of its own on NVIDIA GPUs, <code>pip install "mdapy[cuda12]"</code>, and is
-built from source on AMD GPUs: see
-<a href="../../getting-started/installation/#on-a-gpu">Installation</a>.
+<p>The GPU part is a package of its own, <code>pip install "mdapy[cuda12]"</code> on NVIDIA GPUs and
+<code>pip install "mdapy[rocm6]"</code> on the AMD Instinct MI200 and MI300 series; other AMD GPUs
+build it from source: see <a href="../../getting-started/installation/#on-a-gpu">Installation</a>.
 <code>mdapy.show_versions()</code> names the GPU part and the GPU it found, in its row <code>GPU part</code>.</p>
 <h2 id="potentials">Potentials<a class="headerlink" href="#potentials" title="Permanent link">&para;</a></h2>
 <table>

@@ -12841,7 +12841,7 @@ depends on what it is used for, from the core alone to every feature on a GPU:</
 <tr>
 <td>On a GPU</td>
 <td>the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them</td>
-<td><code>pip install "mdapy[full,cuda12]"</code>, <code>pip install "mdapy[full,cuda12-vendor]"</code></td>
+<td><code>pip install "mdapy[full,cuda12]"</code>, <code>pip install "mdapy[full,cuda12-vendor]"</code>, on AMD GPUs <code>pip install "mdapy[full,rocm6]"</code></td>
 </tr>
 <tr>
 <td>Exchange with other programs</td>
@@ -12966,24 +12966,30 @@ pip puts them, else as the system finds them (<code>LD_LIBRARY_PATH</code>, the 
 system). Without them, <code>DFT(kernels="vendor")</code> raises an error that names the command
 above.</p>
 <h3 id="potentials-dynamics-and-dft-on-an-amd-gpu">Potentials, dynamics and DFT on an AMD GPU<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-amd-gpu" title="Permanent link">&para;</a></h3>
-<p>On an AMD GPU the same kernels run through HIP of <a href="https://rocm.docs.amd.com">ROCm</a> 6.
-The GPU part is built from MDAPY's source on the machine, in a clone of its repository,
-as the package <code>mdapy-rocm6</code>, for the GPUs that <code>CMAKE_HIP_ARCHITECTURES</code> names (here
-the Instinct MI200 series):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+<p>On an AMD GPU the same kernels run through HIP of <a href="https://rocm.docs.amd.com">ROCm</a> 6,
+in the package <code>mdapy-rocm6</code>, which pip installs with MDAPY at its version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names it and the GPU</span>
 </code></pre></div>
-<p>It holds the potentials, the molecular dynamics and the plane-wave DFT. The build needs
-CMake 3.21 or newer, the clang of ROCm (<code>HIPCXX</code>), hipCUB, rocPRIM and rocThrust, and
-the headers of hipBLAS, hipFFT and hipSOLVER; the run needs the HIP runtime, as
-<code>module load rocm</code> gives them on a cluster. The DFT runs on MDAPY's kernels; with
+<p>It is built for Linux on x86-64 and the Instinct MI200 and MI300 series (gfx90a and
+gfx942), and holds the potentials, the molecular dynamics and the plane-wave DFT. It
+takes the HIP runtime of the ROCm 6 on the machine, as <code>module load rocm</code> gives it on a
+cluster.</p>
+<p>For other GPUs, or from a changed source, the package is built on the machine in a
+clone of MDAPY's repository, for the GPUs that <code>CMAKE_HIP_ARCHITECTURES</code> names (here the
+Instinct MI200 series):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+</code></pre></div>
+<p>The build needs CMake 3.21 or newer, the clang of ROCm (<code>HIPCXX</code>), hipCUB, rocPRIM and
+rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The DFT runs on MDAPY's kernels; with
 <code>kernels="vendor"</code> it loads hipBLAS, hipFFT and hipSOLVER of that ROCm when first asked
 for, from <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>. The device keeps its
 name: <code>device="cuda"</code> is the GPU, whoever made it. It is tested on the Instinct MI250X
 with ROCm 6.3.4.</p>
 <p>Instead of a package of its own, the GPU part can be built into MDAPY itself,
 <code>-Ccmake.define.MDAPY_HIP=ON</code>, with <code>-Ccmake.define.MDAPY_DFT=ON</code> for the DFT:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_HIP<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.MDAPY_DFT<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_HIP<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.MDAPY_DFT<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
 </code></pre></div>
 <h2 id="exchange-with-other-programs">Exchange with other programs<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
 <p>Exchanging data with other programs needs them, and whoever exchanges has them:</p>
@@ -13053,16 +13059,16 @@ needs.</p>
 knows its network.</p>
 <h2 id="building-from-source">Building from source<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h2>
 <p>Build the source archive on PyPI, instead of taking a built package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>mdapy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>mdapy
 </code></pre></div>
 <p>or a source archive you have downloaded, <code>pip install mdapy-*.tar.gz</code>. For the newest code,
 directly from git:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/mushroomfire/mdapy.git"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/mushroomfire/mdapy.git"</span>
 </code></pre></div>
 <p>or from a clone, which also has the tests and the documentation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>mdapy
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">cd</span><span class="w"> </span>mdapy
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
 </code></pre></div>
 <h3 id="what-a-build-needs">What a build needs<a class="headerlink" href="#what-a-build-needs" title="Permanent link">&para;</a></h3>
 <p>Installing from a source archive or from git compiles MDAPY, which needs:</p>
@@ -13107,23 +13113,23 @@ source archives, which takes <a href="#what-a-build-needs">the tools above</a>. 
 usually comes from a module, such as <code>module load gcc</code>. In a <a href="https://conda-forge.org">conda</a>
 environment, get a compiler and NumPy that run on the old system first, and <code>pip</code> then builds
 MDAPY alone:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>compilers<span class="w"> </span>numpy<span class="w"> </span>polars
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>compilers<span class="w"> </span>numpy<span class="w"> </span>polars
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
 </code></pre></div>
 <h3 id="64-bit-atom-indices">64-bit atom indices<a class="headerlink" href="#64-bit-atom-indices" title="Permanent link">&para;</a></h3>
 <p>Atom indices in results such as neighbor lists are 32-bit integers, enough
 for 2,147,483,647 atoms and half the memory of 64-bit ones. For larger
 systems, build MDAPY with 64-bit indices:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>-Ccmake.define.MDAPY_INDEX64<span class="o">=</span>ON
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>-Ccmake.define.MDAPY_INDEX64<span class="o">=</span>ON
 </code></pre></div>
 <p><code>mdapy.index_dtype</code> tells which build is installed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; print(mdapy.index_dtype)"</span><span class="w">   </span><span class="c1"># int64</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; print(mdapy.index_dtype)"</span><span class="w">   </span><span class="c1"># int64</span>
 </code></pre></div>
 <p>The table of a <code>System</code> holds a row per atom, and the default runtime of
 polars at most 4,294,967,295 rows. Beyond that, install the 64-bit runtime
 of polars too, which polars then takes by itself:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"polars[rt64]"</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import polars; print(polars.get_index_type())"</span><span class="w">   </span><span class="c1"># UInt64</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"polars[rt64]"</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import polars; print(polars.get_index_type())"</span><span class="w">   </span><span class="c1"># UInt64</span>
 </code></pre></div>
 <h2 id="for-development">For development<a class="headerlink" href="#for-development" title="Permanent link">&para;</a></h2>
 <p>Contributors install the source with <code>pip install -e ".[dev,docs]"</code>: the extras, the

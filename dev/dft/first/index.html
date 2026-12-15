@@ -12632,7 +12632,8 @@ silicon. Each step takes seconds on one GPU.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names the GPU</span>
 </code></pre></div>
-<p>On an AMD GPU the GPU part is built from source: see
+<p>On an AMD GPU of the Instinct MI200 or MI300 series it is <code>pip install "mdapy[rocm6]"</code>; other AMD
+GPUs build it from source: see
 <a href="../../getting-started/installation/#potentials-dynamics-and-dft-on-an-amd-gpu">Installation</a>.</p>
 <h2 id="get-pseudopotentials">Get pseudopotentials<a class="headerlink" href="#get-pseudopotentials" title="Permanent link">&para;</a></h2>
 <p>The DFT reads pseudopotentials in the UPF format: norm-conserving, ultrasoft or PAW.

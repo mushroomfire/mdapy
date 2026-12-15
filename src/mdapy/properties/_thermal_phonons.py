@@ -27,6 +27,7 @@ from mdapy.properties._phonons import (
     _symmetrized,
 )
 from mdapy.simulation._dynamics import MolecularDynamics
+from mdapy.simulation._integrator import _SKIN
 
 # damping time in ps of the thermostat, which samples vibrations as a Nosé-Hoover
 # thermostat does not
@@ -227,7 +228,9 @@ def thermal_phonons(
     supercell : int32 or array_like, optional
         Repeats of the cell along its vectors, one or three, or a (3, 3)
         integer matrix. Default the supercell nearest a cube that is at least
-        twice the cutoff of the potential thick in every direction.
+        twice the cutoff of the potential thick in every direction, and on
+        the GPU, which needs it, twice the cutoff and the skin of 1 Å of the
+        neighbor list.
     pressure : float64 or None, optional
         Pressure in GPa at which the box takes its mean size first; None to
         keep the box of cell. Default 0.
@@ -282,7 +285,10 @@ def thermal_phonons(
     if int(num_frames) < 1 or int(seed) < 1:
         raise InvalidParameter("num_frames and seed must be positive")
     if supercell is None:
-        matrix = _default_supercell(cell.box.matrix, 2 * potential.cutoff)
+        # on the GPU the box must be thicker than twice the cutoff and the
+        # skin of the dynamics' neighbor list
+        skin = _SKIN + 1e-6 if getattr(potential, "device", "cpu") == "cuda" else 0.0
+        matrix = _default_supercell(cell.box.matrix, 2 * (potential.cutoff + skin))
     else:
         matrix = _supercell_matrix(supercell)
     settle = max(int(round(equilibration / timestep)), 1)

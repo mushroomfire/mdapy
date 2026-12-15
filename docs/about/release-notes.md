@@ -42,6 +42,11 @@
 - Molecular dynamics on many processes copies the rows of the ghosts with fewer passes over
   memory: a step of Lennard-Jones on four processes takes about 5 % less time, with the
   same numbers to the last bit.
+- `thermal_phonons` with a potential on the GPU takes by default a supercell thicker than
+  twice the cutoff and the skin of 1 Å, which the dynamics on the GPU needs: the supercell
+  twice the cutoff thick that it took could be too thin, and the run then failed (a MIRAP
+  model of aluminium with a cutoff of 6 Å in its primitive cell: 3 × 3 × 3 cubic cells,
+  12.2 Å, where 4 × 4 × 4 are needed).
 - `Box.wrap` looks for positions too far from the box for their image flags on all threads,
   as it wraps them, where it went over them on one thread before: `build_polycrystal`, which
   wraps every atom it places, builds 2 million atoms of copper as fast as in 2.0 again, about

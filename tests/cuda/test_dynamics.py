@@ -1004,3 +1004,18 @@ def test_overlay_as_on_the_processor():
     np.testing.assert_allclose(
         ta["potential_energy"], tb["potential_energy"], rtol=1e-9
     )
+
+
+def test_the_default_supercell_of_thermal_phonons_fits_the_gpu():
+    # a cube of 3 a, 10.8 Å, is twice the cutoff thick but not twice the
+    # cutoff and the skin, which the dynamics on the GPU needs: a cube of 4 a
+    from mdapy.properties.phonons import primitive_cell, thermal_phonons
+
+    potential = LennardJones({"Cu": (0.4, 2.3)}, 5.0, device="cuda")
+    cell = primitive_cell(build_crystal("fcc", 3.615, elements="Cu"))
+    result = thermal_phonons(cell, potential, 50.0, pressure=None, timestep=0.002,
+                             equilibration=0.1, production=0.4, num_frames=8)  # fmt: skip
+    s = np.asarray(result.supercell) @ cell.box.matrix
+    areas = np.linalg.norm(np.cross(s[[1, 2, 0]], s[[2, 0, 1]]), axis=1)
+    assert np.min(abs(np.linalg.det(s)) / areas) > 2 * (5.0 + 1.0)
+    assert round(abs(np.linalg.det(result.supercell))) == 256

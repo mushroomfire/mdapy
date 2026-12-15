@@ -77,7 +77,7 @@ feel their neighbors further from where they rest.*
 | `cell` | `System` | | | the cell of the crystal, relaxed, periodic in every direction, with an `element` column; best its primitive cell |
 | `potential` | `Calculator` | | | the interaction: any calculator of energies and forces; the dynamics run in MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md) |
 | `temperature` | float64 | | K | the temperature |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | as in [`phonons`](phonons.md); by default the supercell nearest a cube that is at least twice the cutoff of the potential thick in every direction |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | as in [`phonons`](phonons.md); by default the supercell nearest a cube that is at least twice the cutoff of the potential thick in every direction, and on the GPU twice the cutoff and the skin of 1 Å of the neighbor list, as its dynamics needs |
 | `pressure` | float64 or `None` | 0 | GPa | the pressure at which the box takes its mean size first, with the symmetry of the crystal; `None` to keep the box of `cell` |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `equilibration` | float64 | 10 | ps | the time of each equilibration |

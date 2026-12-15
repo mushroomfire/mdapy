@@ -86,11 +86,10 @@ void eam_densities(const EamPotential& potential, std::int64_t centers,
                     const double r2 = neighbor::pair_vector(
                         positions + 3 * i, positions + 3 * static_cast<std::int64_t>(neighbors[p]),
                         shifts + 3 * p, matrix, r);
-                    // every pair, weighted 0 beyond the cutoff (pair.cpp, cut_term):
-                    // the splines go on finite past their tables
-                    const double weight = static_cast<double>(r2 < cutoff2);
-                    sum += potential.density_of(species[neighbors[p]], species[i])
-                               .value(std::sqrt(r2)) * weight;
+                    if (r2 < cutoff2) {
+                        sum += potential.density_of(species[neighbors[p]], species[i])
+                                   .value(std::sqrt(r2));
+                    }
                 }
                 double embedding;
                 potential.embedding[species[i]].evaluate(sum, embedding, slopes[i]);
@@ -129,7 +128,9 @@ void forces_of(const EamPotential& potential, std::int64_t centers, const std::i
                     // del = x_i - x_j, as in LAMMPS
                     const double del[3] = {-v[0], -v[1], -v[2]};
                     const double r2 = del[0] * del[0] + del[1] * del[1] + del[2] * del[2];
-                    const double weight = static_cast<double>(r2 < cutoff2);  // as above
+                    if (!(r2 < cutoff2)) {
+                        continue;
+                    }
                     const index_t j = neighbors[p];
                     const int sj = species[j];
                     const double r = std::sqrt(r2);
@@ -149,7 +150,7 @@ void forces_of(const EamPotential& potential, std::int64_t centers, const std::i
                     const double phi = z2 * recip;
                     const double phip = z2p * recip - phi * recip;
                     const double psip = slope[i] * rho_jp + slope[j] * rho_ip + phip;
-                    const double fpair = -psip * recip * weight;
+                    const double fpair = -psip * recip;
                     for (int a = 0; a < 3; ++a) {
                         f[a] += del[a] * fpair;
                     }
@@ -159,14 +160,14 @@ void forces_of(const EamPotential& potential, std::int64_t centers, const std::i
                         // Fan et al. (2015), U_j = F(rho_j) + phi / 2 over its
                         // pairs
                         const double share =
-                            heat ? -(slope[j] * rho_ip + 0.5 * phip) * recip * weight : 0.5 * fpair;
+                            heat ? -(slope[j] * rho_ip + 0.5 * phip) * recip : 0.5 * fpair;
                         for (int a = 0; a < 3; ++a) {
                             for (int b = 0; b < 3; ++b) {
                                 w[3 * a + b] += del[a] * del[b] * share;
                             }
                         }
                     }
-                    pair_energy += 0.5 * phi * weight;
+                    pair_energy += 0.5 * phi;
                 }
                 energies[i] += pair_energy;
                 for (int a = 0; a < 3; ++a) {
@@ -207,21 +208,21 @@ void eam_densities_once(const EamPotential& potential, std::int64_t centers,
     for (std::int64_t i = 0; i < centers; ++i) {
         const int si = species[i];
         double rho_i = 0.0;  // the density its pairs give i, added once
-        // a copy, not read again after each density stored, which might be it
-        const double xi[3] = {positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]};
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double r[3];
-            const double r2 = neighbor::pair_vector(xi, positions + 3 * j, shifts + 3 * p, matrix, r);
-            // every pair, weighted 0 beyond the cutoff (pair.cpp, cut_term)
-            const double weight = static_cast<double>(r2 < cutoff2);
+            const double r2 =
+                neighbor::pair_vector(positions + 3 * i, positions + 3 * j, shifts + 3 * p, matrix, r);
+            if (!(r2 < cutoff2)) {
+                continue;
+            }
             const int sj = species[j];
             const double distance = std::sqrt(r2);
             const Spline& takes = potential.density_of(sj, si);
             const Spline& gives = potential.density_of(si, sj);
-            const double to_i = takes.value(distance) * weight;
+            const double to_i = takes.value(distance);
             rho_i += to_i;
-            rho[j] += &gives == &takes ? to_i : gives.value(distance) * weight;
+            rho[j] += &gives == &takes ? to_i : gives.value(distance);
         }
         rho[i] += rho_i;
     }
@@ -253,14 +254,15 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
         double fi[3] = {0.0, 0.0, 0.0}, ei = 0.0;
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         const double slope_i = slope[i];
-        const double xi[3] = {positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]};
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double v[3];
-            neighbor::pair_vector(xi, positions + 3 * j, shifts + 3 * p, matrix, v);
+            neighbor::pair_vector(positions + 3 * i, positions + 3 * j, shifts + 3 * p, matrix, v);
             const double del[3] = {-v[0], -v[1], -v[2]};  // x_i - x_j
             const double r2 = del[0] * del[0] + del[1] * del[1] + del[2] * del[2];
-            const double weight = static_cast<double>(r2 < cutoff2);  // as above
+            if (!(r2 < cutoff2)) {
+                continue;
+            }
             const int sj = species[j];
             const double r = std::sqrt(r2);
             double rho_i, rho_ip, rho_j, rho_jp, z2, z2p;
@@ -277,20 +279,20 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
             const double phi = z2 * recip;
             const double phip = z2p * recip - phi * recip;
             const double psip = slope_i * rho_jp + slope[j] * rho_ip + phip;
-            const double fpair = -psip * recip * weight;
+            const double fpair = -psip * recip;
             for (int a = 0; a < 3; ++a) {
                 fi[a] += del[a] * fpair;
                 forces[3 * j + a] -= del[a] * fpair;
             }
-            ei += 0.5 * phi * weight;
-            energies[j] += 0.5 * phi * weight;
+            ei += 0.5 * phi;
+            energies[j] += 0.5 * phi;
             if (virials != nullptr) {
                 // as the two rows of the pair give them: halves of the pair
                 // force, or the shares of the heat flux of each end
                 const double to_i =
-                    heat ? -(slope[j] * rho_ip + 0.5 * phip) * recip * weight : 0.5 * fpair;
+                    heat ? -(slope[j] * rho_ip + 0.5 * phip) * recip : 0.5 * fpair;
                 const double to_j =
-                    heat ? -(slope_i * rho_jp + 0.5 * phip) * recip * weight : 0.5 * fpair;
+                    heat ? -(slope_i * rho_jp + 0.5 * phip) * recip : 0.5 * fpair;
                 for (int a = 0; a < 3; ++a) {
                     for (int b = 0; b < 3; ++b) {
                         const double dd = del[a] * del[b];

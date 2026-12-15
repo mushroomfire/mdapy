@@ -316,12 +316,29 @@ def test_the_targets_reached_and_their_field(monkeypatch, tmp_path):
     np.testing.assert_allclose(dft.last["constraint_radii"], [1.1, 1.1], rtol=1e-12)
     assert labels.info["dft"]["constraint_radii"] == {"Fe": pytest.approx(1.1)}
     assert labels.info["dft"]["arguments"]["moment_radius"] == 1.1
-    # its energy holds that of the constraint: no forces on the moments
-    assert list(labels.per_atom) == ["magmoms"]
     assert dft.last["constraint_steps"] == 1
     off = dft.last["magnetic_moments"] - np.array([1.8, 2.4])
     assert (np.abs(off) > 1e-3).all()
     np.testing.assert_allclose(dft.last["constraint_fields"], 2 * 2.0 * off, rtol=1e-3)
+    # its label is that of the moments it reaches: the energy without the
+    # constraint's, the forces on atoms and moments as with the same moments
+    # held exactly
+    frame = labels.attach(system)
+    np.testing.assert_array_equal(frame["magmoms"], dft.last["magnetic_moments"])
+    np.testing.assert_array_equal(frame["mforces"], dft.last["constraint_fields"])
+    assert dft.last["constraint_energy"] > 1e-4
+    assert frame.info["energy"] == labels.energy - dft.last["constraint_energy"]
+    exact = DFT(1000.0, **options, magmoms=dft.last["magnetic_moments"],
+                constrain_moments=True, constraint_strength=2.0, moment_radius=1.1)  # fmt: skip
+    same = exact.compute(system)
+    print(f"penalty less exact: energy {frame.info['energy'] - same.energy:.1e} eV, forces "
+          f"{np.abs(labels.forces - same.forces).max():.1e} eV/A, on the moments "
+          f"{np.abs(frame['mforces'] - exact.last['constraint_fields']).max():.1e} eV/muB")  # fmt: skip
+    assert frame.info["energy"] == pytest.approx(same.energy, abs=2e-4)
+    np.testing.assert_allclose(labels.forces, same.forces, atol=2e-3)
+    np.testing.assert_allclose(
+        frame["mforces"], exact.last["constraint_fields"], atol=2e-3
+    )
     with pytest.raises(InvalidParameter, match="give magmoms"):
         DFT(1000.0, **options, constrain_moments=True).compute(system)
     with pytest.raises(InvalidParameter, match="constrain_moments must be"):

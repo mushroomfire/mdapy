@@ -444,14 +444,16 @@ class DFT(Calculator):
     ``compute(...).attach(system)`` writes what is of each atom into columns
     and what is of the cell into ``info``. The columns: ``forces``; with
     ``magmoms`` the moments of ``last["magnetic_moments"]`` as ``magmoms``,
-    and with ``constrain_moments`` True or ``"exact"`` the force on each,
+    and with ``constrain_moments`` the force on each,
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
     ``energy``, ``virial``, ``fermi``, where computed ``magnetization``,
     ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
-    the parameters.
+    the parameters. With ``constrain_moments="penalty"`` its ``energy`` is
+    that of the result less ``constraint_energy``, the one ``magmoms`` and
+    ``mforces`` belong to.
 
     The energy is the free energy of the smearing, VASP's TOTEN. The virial
     is the derivative at a fixed set of plane waves: it lacks the Pulay
@@ -1375,11 +1377,9 @@ class DFT(Calculator):
                 r, cell, fractional, kinds, pseudos, ecutrho
             )
         if "magnetic_moments" in self.last:
-            # the moments, and where they are held the force on each. The
-            # penalty alone leaves its energy in that of the result, whose
-            # derivative by the moments its fields are not
+            # the moments, and where they are held the force on each
             per_atom = dict(per_atom or {}, magmoms=self.last["magnetic_moments"])
-            if self.constrain_moments and self.constrain_moments != "penalty":
+            if self.constrain_moments:
                 per_atom["mforces"] = self.last["constraint_fields"]
         # what is of the cell and not of an atom goes with each label too; the
         # steps and the memory, which are of the run, stay in last
@@ -1387,6 +1387,11 @@ class DFT(Calculator):
         info.update(
             {name: self.last[name] for name in _OF_THE_CELL if name in self.last}
         )
+        if self.constrain_moments == "penalty":
+            # minus mforces is the derivative by the moments of the energy
+            # without that of the penalty; forces and virial are those of both,
+            # at fixed targets and at fixed moments
+            info["energy"] = energy - self.last["constraint_energy"]
         if lost:
             warnings.warn(
                 f"the magnetic moments are gone: {magnetic} atoms started with moments "

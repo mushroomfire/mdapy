@@ -89,15 +89,24 @@ frame["mforces"]  # eV per Bohr magneton
 frame.info["dft"]["constraint_radii"]  # {"Fe": 1.2}, in Å
 ```
 
-- `True` and `"exact"` give both columns. The energy is that of the held state, and
-  `mforces` minus its derivative by `magmoms`.
-- `"penalty"` gives `magmoms` alone: its energy holds that of the constraint, whose
-  derivative by the moments `last["constraint_fields"]` is not.
+- The `energy` of the frame is that of the held state, `mforces` minus its derivative by
+  `magmoms`, and `forces` minus its derivative by the positions at these moments.
+- `"penalty"` gives both columns too, at the moments its field reaches, in one
+  self-consistent field. The `energy` of the frame is then that of the result less
+  `constraint_energy`.
 - Without `constrain_moments`, a computation with spin gives `magmoms` alone, the moments
   of spheres of `moment_radius` with a sharp edge.
 
 The moments depend on the radius of the spheres, and the default one on the distances in
 each cell: give one `moment_radius` for every label of a set.
+
+Compute every label of a set with collinear spins, or every one with noncollinear ones that
+are not all parallel. With PBE and the other functionals of the gradient, moments that all
+start parallel take the sign of **m** along them, and tilted ones its size
+([Noncollinear magnetism](noncollinear.md#noncollinear-magnetism)), and the energy is not
+continuous between the two: parallel moments of bcc iron lie 4 meV per atom below the same
+two moments 0.1° apart. In a set of tilted moments, then, turn one moment of each parallel
+cell by 0.1°.
 
 ## Relaxing the moments of a field that does not converge
 

@@ -13816,7 +13816,9 @@
   moments of the atoms, <code>magmoms</code> (Bohr magnetons), with <code>constrain_moments</code> the force on
   each, −∂E/∂<strong>m</strong>, <code>mforces</code> (eV per Bohr magneton), the volumes of Bader's basins,
   <code>bader_volume</code>, and in <code>info</code> the Fermi level and, where computed, the dipole and the
-  energies of the constraint, of U and of the exact exchange. See
+  energies of the constraint, of U and of the exact exchange. With
+  <code>constrain_moments="penalty"</code> the energy it writes is that without the constraint's, the
+  one the moments and the forces on them belong to. See
   <a href="../../dft/dft/#the-results-in-the-system">The results in the system</a> and
   <a href="../../dft/constraints/#labels-of-the-moments">Labels of the moments</a>.</li>
 <li><code>System.with_columns</code> takes the results of <code>ElectronicStructure.bader</code>, <code>populations</code> and

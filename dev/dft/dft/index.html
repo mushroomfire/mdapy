@@ -13422,7 +13422,7 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td><code>mforces</code></td>
 <td>float64; noncollinear (3,) float64</td>
 <td>eV per Bohr magneton</td>
-<td>with <code>constrain_moments</code> <code>True</code> or <code>"exact"</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
+<td>with <code>constrain_moments</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
 </tr>
 <tr>
 <td><code>hirshfeld_charge</code>, <code>hirshfeld_moment</code></td>
@@ -13450,7 +13450,7 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <tr>
 <td><code>energy</code></td>
 <td>eV</td>
-<td>always</td>
+<td>always; with <code>constrain_moments="penalty"</code> less <code>constraint_energy</code></td>
 </tr>
 <tr>
 <td><code>virial</code></td>

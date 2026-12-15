@@ -12650,15 +12650,23 @@ model of both the atoms and their moments:</p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"constraint_radii"</span><span class="p">]</span>  <span class="c1"># {"Fe": 1.2}, in Å</span>
 </code></pre></div>
 <ul>
-<li><code>True</code> and <code>"exact"</code> give both columns. The energy is that of the held state, and
-  <code>mforces</code> minus its derivative by <code>magmoms</code>.</li>
-<li><code>"penalty"</code> gives <code>magmoms</code> alone: its energy holds that of the constraint, whose
-  derivative by the moments <code>last["constraint_fields"]</code> is not.</li>
+<li>The <code>energy</code> of the frame is that of the held state, <code>mforces</code> minus its derivative by
+  <code>magmoms</code>, and <code>forces</code> minus its derivative by the positions at these moments.</li>
+<li><code>"penalty"</code> gives both columns too, at the moments its field reaches, in one
+  self-consistent field. The <code>energy</code> of the frame is then that of the result less
+  <code>constraint_energy</code>.</li>
 <li>Without <code>constrain_moments</code>, a computation with spin gives <code>magmoms</code> alone, the moments
   of spheres of <code>moment_radius</code> with a sharp edge.</li>
 </ul>
 <p>The moments depend on the radius of the spheres, and the default one on the distances in
 each cell: give one <code>moment_radius</code> for every label of a set.</p>
+<p>Compute every label of a set with collinear spins, or every one with noncollinear ones that
+are not all parallel. With PBE and the other functionals of the gradient, moments that all
+start parallel take the sign of <strong>m</strong> along them, and tilted ones its size
+(<a href="../noncollinear/#noncollinear-magnetism">Noncollinear magnetism</a>), and the energy is not
+continuous between the two: parallel moments of bcc iron lie 4 meV per atom below the same
+two moments 0.1° apart. In a set of tilted moments, then, turn one moment of each parallel
+cell by 0.1°.</p>
 <h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
 <p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
 energy hardly changes as the moments of some atoms turn or shrink, and the

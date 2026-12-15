@@ -42,6 +42,11 @@
 - Molecular dynamics on many processes copies the rows of the ghosts with fewer passes over
   memory: a step of Lennard-Jones on four processes takes about 5 % less time, with the
   same numbers to the last bit.
+- `thermal_phonons` with a potential on the GPU takes by default a supercell thicker than
+  twice the cutoff and the skin of 1 Å, which the dynamics on the GPU needs: the supercell
+  twice the cutoff thick that it took could be too thin, and the run then failed (a MIRAP
+  model of aluminium with a cutoff of 6 Å in its primitive cell: 3 × 3 × 3 cubic cells,
+  12.2 Å, where 4 × 4 × 4 are needed).
 - The neighbor search takes about a quarter less time for long cutoffs, and so does the
   list of molecular dynamics on many processes, whose pairs stay the same and in the same
   order.

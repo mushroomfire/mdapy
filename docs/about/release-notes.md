@@ -39,6 +39,9 @@
   pairs lie beyond the cutoff follows no order a processor can predict once the atoms have
   moved, and the skips cost it more than the terms. A step of Lennard-Jones and of EAM on
   four processes takes about a fifth less time, with the same numbers to the last bit.
+- Molecular dynamics on many processes copies the rows of the ghosts with fewer passes over
+  memory: a step of Lennard-Jones on four processes takes about 5 % less time, with the
+  same numbers to the last bit.
 - `thermal_phonons` with a potential on the GPU takes by default a supercell thicker than
   twice the cutoff and the skin of 1 Å, which the dynamics on the GPU needs: the supercell
   twice the cutoff thick that it took could be too thin, and the run then failed (a MIRAP

@@ -79,6 +79,7 @@ class Overlay(Calculator):
         )
         self._heat_flux = all(p._heat_flux for p in parts)
         self._takes_wider_lists = all(p._takes_wider_lists for p in parts)
+        self._translation_invariant = all(p._translation_invariant for p in parts)
         # on many processes, the parts of each process added, when every
         # calculator splits and they share their elements, so their species
         self._split = (

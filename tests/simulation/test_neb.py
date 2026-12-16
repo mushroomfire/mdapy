@@ -5,10 +5,12 @@
 
 """The nudged elastic band: the saddle point of an analytic surface, the
 symmetry of a vacancy hop, the curvatures at its saddle, ASE's band on the
-same potential, and its options and errors; with the boxes changing, the
+same potential, shifts of whole images and forces alike on all atoms, which
+change no band, and its options and errors; with the boxes changing, the
 saddle of the path of Bain against a scan and its curvatures, the limit of a
 fixed box, turned boxes, and a vacancy hop under pressure."""
 
+import dataclasses
 import io
 import time
 from functools import cache
@@ -19,7 +21,7 @@ import pytest
 
 from mdapy import units
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM
+from mdapy.calculators import EAM, Overlay, Springs
 from mdapy.calculators._base import Calculator, CalculatorResult
 from mdapy.core.box import Box
 from mdapy.core.system import System
@@ -211,29 +213,65 @@ def test_the_saddle_of_a_vacancy_hop_has_one_negative_curvature():
 
 def test_ase_finds_the_same_band():
     ase_neb = pytest.importorskip("ase.mep").NEB
+    from ase.constraints import FixAtoms
     from ase.optimize import FIRE
 
     from mdapy.interop import to_ase, to_ase_calculator
 
     initial, final = vacancy_hop()
     eam = EAM.zhou(["Cu"])
-    ours = neb(
-        initial, final, eam, images=3, spring=1.0, max_force=1e-5, max_steps=5000
+    box = initial.box
+    x = initial["positions"]
+    hop = int(
+        np.argmax(np.linalg.norm(box.minimum_image(final["positions"] - x), axis=1))
     )
-    band = [to_ase(initial)] + [to_ase(initial) for _ in range(3)] + [to_ase(final)]
-    for image in band:
-        image.calc = to_ase_calculator(eam)
-    theirs = ase_neb(band, k=1.0, climb=True, method="improvedtangent")
-    theirs.interpolate(mic=True)
-    assert FIRE(theirs, logfile=None).run(fmax=1e-5, steps=20000)
-    energies = np.array([image.get_potential_energy() for image in band])
+    far = int(np.argmax(np.linalg.norm(box.minimum_image(x - x[hop]), axis=1)))
+
+    def theirs(last, held):
+        band = [to_ase(initial)] + [to_ase(initial) for _ in range(3)] + [to_ase(last)]
+        for image in band:
+            image.calc = to_ase_calculator(eam)
+            if held:
+                image.set_constraint(FixAtoms([far]))
+        ase = ase_neb(band, k=1.0, climb=True, method="improvedtangent")
+        ase.interpolate(mic=True, apply_constraint=False)
+        assert FIRE(ase, logfile=None).run(fmax=1e-6, steps=20000)
+        energies = np.array([image.get_potential_energy() for image in band])
+        return energies, [image.get_positions() for image in band]
+
+    def steps(images, positions):
+        # each from ours to theirs, to the nearest image across the box
+        return [
+            box.minimum_image(p - i["positions"]) for i, p in zip(images, positions)
+        ]
+
+    # ASE counts the shifts of whole images: with an atom held at its place
+    # in the initial state, which makes them cost energy, the bands are the
+    # same image by image
+    movable = np.ones((len(initial), 3), dtype=bool)
+    movable[far] = False
+    y = final["positions"].copy()
+    y[far] = x[far]
+    pinned = minimize(
+        final.with_columns(positions=y, movable=movable), eam, max_force=1e-6
+    ).system
+    ours = neb(
+        initial.with_columns(movable=movable), pinned, eam, images=3, spring=1.0,
+        max_force=1e-6, max_steps=5000,
+    )  # fmt: skip
+    energies, positions = theirs(pinned, held=True)
     np.testing.assert_allclose(ours.energies, energies, atol=1e-5)
     assert ours.barrier == pytest.approx(energies.max() - energies[0], abs=1e-8)
-    cell = band[0].cell.array
-    for image, mine in zip(band, ours.images):
-        d = (image.get_positions() - mine["positions"]) @ np.linalg.inv(cell)
-        d = (d - np.round(d)) @ cell
-        assert np.abs(d).max() < 1e-4
+    assert max(np.abs(d).max() for d in steps(ours.images, positions)) < 1e-4
+    # all atoms free: the same saddle, but for a shift of the whole image
+    ours = neb(
+        initial, final, eam, images=3, spring=1.0, max_force=1e-6, max_steps=5000
+    )
+    energies, positions = theirs(final, held=False)
+    assert ours.highest == int(np.argmax(energies)) == 2
+    assert ours.barrier == pytest.approx(energies.max() - energies[0], abs=1e-8)
+    d = steps(ours.images, positions)[2]
+    assert np.abs(d - d.mean(axis=0)).max() < 1e-4
 
 
 def test_the_band_backwards_is_the_band_reversed():
@@ -338,6 +376,74 @@ def test_the_final_state_across_the_periodic_boundary():
     np.testing.assert_allclose(b.distances, a.distances, atol=1e-10)
 
 
+@pytest.mark.parametrize("cell", [None, "axes"])
+def test_shifts_of_whole_images_change_no_band(cell):
+    # a shift of all the atoms of an image changes no energy and no force:
+    # images given shifted, each its own way, and a final state shifted give
+    # the band of the states as they are
+    if cell is None:
+        initial, final = vacancy_hop()
+        calculator, boxes = EAM.zhou(["Cu"]), {}
+        options = {"max_force": 1e-4}
+    else:
+        initial, final = bain(10.0)[:2]
+        calculator, boxes = EAM.zhou(["W"]), {"cell": cell, "pressure": 10.0}
+        options = {"max_force": 1e-6, "max_stress": 1e-6, "max_steps": 5000}
+    done = neb(initial, final, calculator, images=3, **boxes, **options)
+    start = neb(initial, final, calculator, images=3, max_steps=0, **boxes)
+    shifts = ([0.3, 0.2, 0.1], [-0.2, 0.4, 0.0], [0.1, -0.1, 0.5])
+    shifted = [
+        image.with_columns(positions=image["positions"] + shift)
+        for image, shift in zip(start.images[1:-1], shifts)
+    ]
+    moved = final.with_columns(positions=final["positions"] + [0.4, -0.3, 0.2])
+    for band in (
+        neb(initial, final, calculator, images=shifted, **boxes, **options),
+        neb(initial, moved, calculator, images=3, **boxes, **options),
+    ):
+        assert band.converged and band.barrier == pytest.approx(done.barrier, abs=1e-8)
+        np.testing.assert_allclose(band.energies, done.energies, rtol=0, atol=1e-8)
+        np.testing.assert_allclose(band.distances, done.distances, rtol=0, atol=1e-8)
+
+
+class Pushed(Calculator):
+    """Zhou's EAM of Cu with the same force added on every atom, which no
+    energy gives, as rounding may add."""
+
+    cutoff = EAM.zhou(["Cu"]).cutoff
+    elements = ("Cu",)
+    implemented = frozenset({"energy", "forces"})
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        result = EAM.zhou(["Cu"]).compute(system, ("energy", "forces"))
+        forces = result.forces + [0.01, -0.02, 0.005]
+        return CalculatorResult(energy=result.energy, forces=forces)
+
+
+def test_a_force_on_all_atoms_alike_moves_no_band():
+    initial, final = vacancy_hop()
+    plain = neb(initial, final, EAM.zhou(["Cu"]), images=3, max_force=1e-4)
+    pushed = neb(initial, final, Pushed(), images=3, max_force=1e-4)
+    assert pushed.converged and pushed.steps == plain.steps
+    np.testing.assert_allclose(pushed.energies, plain.energies, rtol=0, atol=1e-10)
+    for a, b in zip(pushed.images, plain.images):
+        np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-10)
+
+
+def test_atoms_tied_to_places_keep_the_shifts_of_their_images():
+    # springs tie each atom to its site: a shift of all the atoms costs
+    # energy, and the band counts it
+    initial, _ = vacancy_hop()
+    final = initial.with_columns(positions=initial["positions"] + [0.3, 0.0, 0.0])
+    springs = Springs(initial["positions"], 1.0)
+    length = 0.3 * np.sqrt(len(initial))
+    for calculator in (springs, Overlay([EAM.zhou(["Cu"]), springs])):
+        result = neb(initial, final, calculator, images=3, max_steps=0)
+        np.testing.assert_allclose(
+            result.distances, np.linspace(0.0, length, 5), rtol=0, atol=1e-12
+        )
+
+
 @pytest.mark.parametrize("interpolation", ["linear", "idpp"])
 def test_atoms_held_still(interpolation):
     initial, final = vacancy_hop()
@@ -429,6 +535,10 @@ def test_profile_passes_through_the_images():
     assert distances[0] == 0.0 and distances[-1] == pytest.approx(result.distances[-1])
     np.testing.assert_allclose(energies[[0, -1]], result.energies[[0, -1]], atol=1e-12)
     np.testing.assert_allclose(energies.max(), result.energies.max(), atol=1e-3)
+    # a result made without the slopes takes them from its images, along the
+    # steps of their atoms with the shifts of the whole images in them
+    made = dataclasses.replace(result, _slopes=None)
+    np.testing.assert_allclose(made.profile(201)[1], energies, rtol=0, atol=1e-3)
     for points in (1, 2.5, True):
         with pytest.raises(InvalidParameter, match="points"):
             result.profile(points)

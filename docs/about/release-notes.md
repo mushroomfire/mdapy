@@ -14,6 +14,11 @@
   calculations had left. Now and then it gave NaN, mostly in single precision after
   calculations in double precision, and sometimes wrong eigenvalues. MDAPY's own kernels,
   the default, were not affected.
+- `mdapy.simulation.neb`: a shift of a whole image, which changes no energy, no longer
+  counts in the band, as by Melander et al. (2015): images given shifted, a final state
+  shifted as a whole, or forces that do not sum to zero give the band of the states as
+  they are. Unless atoms are held, `NEBResult.distances` leaves out the mean step of the
+  atoms of each image. See [The band](../simulation/neb.md#the-band).
 
 ## 2.3.0rc3
 

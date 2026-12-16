@@ -88,7 +88,7 @@ It returns an `NEBResult`:
 |---|---|---|
 | `images` | tuple of `System` | the band, the two states first and last, each with the `forces` of the calculator as a column and its `energy` in `info`; with `cell`, each in its own box, with its `virial` in `info` |
 | `energies` | (M,) float64 | energy of each image in eV; with `cell`, the enthalpy |
-| `distances` | (M,) float64 | distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up; with `cell`, the strain of the box counts as three atoms more |
+| `distances` | (M,) float64 | distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up, unless atoms are held without the mean step of the atoms of each image (see [The band](#the-band)); with `cell`, the strain of the box counts as three atoms more |
 | `barrier` | float64 | highest energy of the band less that of the initial state, in eV |
 | `highest` | int32 | index of the image of highest energy; with `climb`, on the saddle point |
 | `converged` | bool | whether no force of the band exceeds `max_force`, and with `cell` no stress `max_stress` |
@@ -113,6 +113,21 @@ bunches. The climbing image feels no springs and the force of the potential
 along the band reversed: it goes up along the band and down across it, to the
 saddle point, where every force vanishes. Without `climb` the highest image
 sits below the saddle, between images, and `profile` comes closer to it.
+
+A shift of all the atoms of an image together changes neither its energy nor
+its forces, yet the springs would count it as a step: images given shifted, or
+a final state shifted as a whole, would pull the band off its path, and forces
+that do not sum to zero, as rounding leaves them, would carry the images away.
+Unless atoms are held, the band measures its steps, its tangents and its
+`distances` without the mean step of the atoms of each image, and takes the
+mean force on them out of the forces of the band, as
+[Melander et al. (2015)](../reference/references.md#melander2015) take out
+translations. A calculator that ties atoms to places, as `Springs` does, alone
+or in an `Overlay`, keeps the shifts. Any other is taken to depend only on
+where the atoms are relative to each other: for interactions that tie atoms to
+places otherwise, as a LAMMPS calculator with `fix spring/self`, a wall or an
+electric field, an ASE calculator with an external field, or a calculator of
+one's own, hold an atom (`movable`) to keep the shifts counted.
 
 The band starts on the straight line between the states. Where atoms turn,
 as a molecule or a group on a surface does, the straight line brings them too
@@ -262,4 +277,4 @@ for states with neither masses nor elements; and
 when an energy or a force is not finite.
 
 !!! quote "Please cite"
-    [Henkelman et al. (2000)](../reference/references.md#henkelman2000a), [Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b), with `interpolation="idpp"` [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014), and with `cell` [Sheppard et al. (2012)](../reference/references.md#sheppard2012).
+    [Henkelman et al. (2000)](../reference/references.md#henkelman2000a), [Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b), with `interpolation="idpp"` [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014), with `cell` [Sheppard et al. (2012)](../reference/references.md#sheppard2012), and for the shifts of whole images [Melander et al. (2015)](../reference/references.md#melander2015).

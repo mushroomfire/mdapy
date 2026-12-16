@@ -41,6 +41,7 @@ class Springs(Calculator):
     implemented = frozenset({"energy", "atomic_energies", "forces"})
     cutoff = 0.0
     elements = None
+    _translation_invariant = False
 
     def __init__(self, sites: Any, constants: Any):
         sites = np.array(sites, dtype=float)

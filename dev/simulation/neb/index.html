@@ -12807,7 +12807,7 @@ with Zhou's EAM.</em></p>
 <tr>
 <td><code>distances</code></td>
 <td>(M,) float64</td>
-<td>distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up; with <code>cell</code>, the strain of the box counts as three atoms more</td>
+<td>distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up, unless atoms are held without the mean step of the atoms of each image (see <a href="#the-band">The band</a>); with <code>cell</code>, the strain of the box counts as three atoms more</td>
 </tr>
 <tr>
 <td><code>barrier</code></td>
@@ -12856,6 +12856,20 @@ bunches. The climbing image feels no springs and the force of the potential
 along the band reversed: it goes up along the band and down across it, to the
 saddle point, where every force vanishes. Without <code>climb</code> the highest image
 sits below the saddle, between images, and <code>profile</code> comes closer to it.</p>
+<p>A shift of all the atoms of an image together changes neither its energy nor
+its forces, yet the springs would count it as a step: images given shifted, or
+a final state shifted as a whole, would pull the band off its path, and forces
+that do not sum to zero, as rounding leaves them, would carry the images away.
+Unless atoms are held, the band measures its steps, its tangents and its
+<code>distances</code> without the mean step of the atoms of each image, and takes the
+mean force on them out of the forces of the band, as
+<a href="../../reference/references/#melander2015">Melander et al. (2015)</a> take out
+translations. A calculator that ties atoms to places, as <code>Springs</code> does, alone
+or in an <code>Overlay</code>, keeps the shifts. Any other is taken to depend only on
+where the atoms are relative to each other: for interactions that tie atoms to
+places otherwise, as a LAMMPS calculator with <code>fix spring/self</code>, a wall or an
+electric field, an ASE calculator with an external field, or a calculator of
+one's own, hold an atom (<code>movable</code>) to keep the shifts counted.</p>
 <p>The band starts on the straight line between the states. Where atoms turn,
 as a molecule or a group on a surface does, the straight line brings them too
 close; <code>interpolation="idpp"</code> first relaxes it on the image dependent pair
@@ -12985,7 +12999,7 @@ for states with neither masses nor elements; and
 when an energy or a force is not finite.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>, <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>, with <code>interpolation="idpp"</code> <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>, and with <code>cell</code> <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>.</p>
+<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>, <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>, with <code>interpolation="idpp"</code> <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>, with <code>cell</code> <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>, and for the shifts of whole images <a href="../../reference/references/#melander2015">Melander et al. (2015)</a>.</p>
 </div>
 
 

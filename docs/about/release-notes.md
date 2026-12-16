@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The `MemoryError` of the DFT when the GPU runs out of memory also gives the memory of
+  the device: what is free once the run has stopped, what the DFT of the process keeps,
+  and what other processes and libraries take. It gave only what the bands take at most,
+  which misled where several calculations shared one GPU and their bands were small.
 - `mdapy.simulation.neb(cell=None, pressure=0.0, max_stress=1e-2)`: the boxes of the
   images change too, as in `minimize`, and the band finds the path of least enthalpy at a
   pressure, as of a phase transition, by the generalized solid-state band of Sheppard et

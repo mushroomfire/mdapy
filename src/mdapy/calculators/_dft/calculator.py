@@ -1487,8 +1487,9 @@ class DFT(Calculator):
         return columns
 
     def __out_of_memory(self, cell, mesh, kinds, pseudos, moments) -> str:
-        """What the bands of a configuration take on the GPU, for the message
-        of a run that ran out of its memory."""
+        """What the bands of a configuration take on the GPU, and what the
+        device holds besides, for the message of a run that ran out of its
+        memory."""
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         electrons = float(sum(pseudos[k].valence for k in kinds))
@@ -1500,13 +1501,32 @@ class DFT(Calculator):
         columns = 2 * bands if spinors else bands
         points = int(np.prod(mesh))
         gib = points * spins * columns * waves * 16 / 2**30
-        return (
+        message = (
             "the GPU ran out of memory: it holds the bands of every k-point and spin, "
             f"here up to {points} k-points x {spins} spins x {columns} bands of about "
             f"{waves:.0f} plane waves, {gib:.1f} GiB at most (time reversal and the "
             "symmetry of the crystal take fewer k-points), besides the projectors and "
-            "the eigensolver; a larger kspacing, a lower encut, or several GPUs sharing "
-            "the k-points (comm) bring it down"
+            "the eigensolver"
+        )
+        # the failed run gave its memory back to the device, so what is not free
+        # is held by the arrays the DFT of this process keeps (a restart state, other
+        # calculators) or outside it: other processes on the GPU, other libraries
+        # and the context of this process
+        try:
+            device = loader.module().memory()
+        except Exception:  # the device cannot tell; the bands alone then
+            device = None
+        if device is not None:
+            total, free, held = (device[k] / 2**30 for k in ("total", "free", "in_use"))
+            message += (
+                f"; of the {total:.1f} GiB of the device, {free:.1f} GiB are free now "
+                f"that the run has stopped, the DFT of this process keeps {held:.1f} "
+                f"GiB, and {max(total - free - held, 0.0):.1f} GiB are taken by other "
+                "processes on the GPU, other libraries and the context of this process"
+            )
+        return message + (
+            "; a larger kspacing, a lower encut, several GPUs sharing the k-points "
+            "(comm) or fewer calculations sharing the GPU bring it down"
         )
 
     def _fixed_density(self, system: System) -> dict[str, Any]:

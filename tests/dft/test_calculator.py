@@ -250,8 +250,8 @@ def test_a_field_that_ran_away(folder, monkeypatch):
 
 
 def test_out_of_the_memory_of_the_gpu(folder, monkeypatch):
-    """A run whose bands do not fit the GPU says what they take and what
-    brings it down."""
+    """A run that does not fit the GPU says what its bands take, what the
+    device holds besides, and what brings it down."""
 
     def full(*args, **options):
         raise MemoryError("std::bad_alloc")
@@ -271,6 +271,34 @@ def test_out_of_the_memory_of_the_gpu(folder, monkeypatch):
         with pytest.raises(MemoryError, match="the GPU ran out of memory") as caught:
             calculator(folder, **options).compute(silicon())
         assert counts in str(caught.value) and "(comm)" in str(caught.value)
+    # the memory of the device, as cudaMemGetInfo and the pool give it
+    total = _dft.memory()["total"] / 2**30
+    with pytest.raises(MemoryError, match=f"of the {total:.1f} GiB of the device"):
+        calculator(folder).compute(silicon())
+    gib = 2**30
+    monkeypatch.setattr(
+        _dft, "memory", lambda: {"total": 80 * gib, "free": gib // 2, "in_use": gib}
+    )
+    with pytest.raises(MemoryError) as caught:
+        calculator(folder).compute(silicon())
+    assert (
+        "of the 80.0 GiB of the device, 0.5 GiB are free now that the run has "
+        "stopped, the DFT of this process keeps 1.0 GiB, and 78.5 GiB are taken by "
+        "other processes"
+    ) in str(caught.value)
+    assert str(caught.value).endswith(
+        "fewer calculations sharing the GPU bring it down"
+    )
+
+    # a device that cannot tell leaves the bands and what brings them down
+    def silent():
+        raise RuntimeError("cudaMemGetInfo failed")
+
+    monkeypatch.setattr(_dft, "memory", silent)
+    with pytest.raises(MemoryError) as caught:
+        calculator(folder).compute(silicon())
+    assert "of the device" not in str(caught.value)
+    assert "8 bands" in str(caught.value) and "(comm)" in str(caught.value)
 
 
 def test_errors(folder, tmp_path):

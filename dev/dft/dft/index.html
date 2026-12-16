@@ -13532,7 +13532,7 @@ as they were. The <a href="../charges/#bader-charges-of-a-ground-state">Bader ch
 <tr>
 <td></td>
 <td><code>MemoryError</code></td>
-<td>the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, and what brings it down: a larger <code>kspacing</code>, a lower <code>encut</code>, or several GPUs sharing the k-points through <code>comm</code></td>
+<td>the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, the memory of the device that is free once the run has stopped and what other processes on the GPU take, and what brings it down: a larger <code>kspacing</code>, a lower <code>encut</code>, several GPUs sharing the k-points through <code>comm</code>, or fewer calculations sharing the GPU</td>
 </tr>
 <tr>
 <td></td>

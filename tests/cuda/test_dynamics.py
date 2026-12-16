@@ -151,7 +151,7 @@ def test_nep_runs_as_on_the_processor(tmp_path):
     from calculators.nep_files import write_nep
 
     path = write_nep(tmp_path / "nep.txt", zbl="universal")
-    system = crystal(repeat=4)
+    system = crystal(repeat=3)
     options = {"ensemble": "nvt", "temperature": 600}
     x, tx = run(system, NEP(path, device="cuda", precision="double"), 100, **options)
     y, ty = run(system, NEP(path), 100, **options)
@@ -169,7 +169,7 @@ def test_mirap_runs_as_on_the_processor():
     from calculators.test_mirap import FILES
 
     path = FILES / "experts.txt"
-    system = build_crystal("fcc", 3.56, elements="Cr", repeat=(4, 4, 4))
+    system = build_crystal("fcc", 3.56, elements="Cr", repeat=(3, 3, 3))
     kinds = np.random.default_rng(0).choice(["Cr", "Ni"], len(system))
     system = system.with_columns(element=list(kinds))
     options = {"ensemble": "nvt", "temperature": 600}

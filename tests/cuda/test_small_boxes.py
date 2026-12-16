@@ -12,7 +12,6 @@ import numpy as np
 import pytest
 
 import mdapy
-from cuda.test_calculators import ALL, MIRAP_MIXED, compare
 from mdapy.build import build_crystal
 from mdapy.calculators import (
     ADP,
@@ -43,6 +42,9 @@ try:
     cuda.device_name()
 except RuntimeError:
     pytest.skip("no CUDA device", allow_module_level=True)
+
+# after the skips: without a device that module skips itself half imported
+from cuda.test_calculators import ALL, MIRAP_MIXED, compare  # noqa: E402
 
 MIRAP_FILES = Path(__file__).parents[1] / "calculators" / "mirap_files"
 

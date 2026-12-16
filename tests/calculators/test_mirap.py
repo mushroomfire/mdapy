@@ -307,9 +307,8 @@ def test_on_the_gpu_stand_in(monkeypatch):
     gpu, cpu = MIRAP(path, device="cuda", precision="double"), MIRAP(path)
     assert gpu._on_device.potential is None  # until it sees a system
     wanted = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
-    # boxes thicker than twice the cutoff and the skin, as the GPU's list needs
-    trio = crystal(["Cr", "Co", "Ni"], repeat=4)
-    pair = crystal(["Cr", "Ni"], repeat=4, seed=1)
+    trio = crystal(["Cr", "Co", "Ni"])
+    pair = crystal(["Cr", "Ni"], seed=1)
     built = []
     for system in (trio, pair, trio, trio):
         a, b = gpu.compute(system, wanted), cpu.compute(system, wanted)

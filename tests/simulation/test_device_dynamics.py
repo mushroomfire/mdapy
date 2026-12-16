@@ -19,7 +19,7 @@ def gpu(monkeypatch):
     monkeypatch.setattr(_gpu, "cuda", stand_in)
 
 
-def crystal(repeat=4, tilt=0.0):
+def crystal(repeat=3, tilt=0.0):
     system = build_crystal("fcc", 3.6, elements="Cu", repeat=(repeat,) * 3)
     matrix = system.box.matrix.copy()
     matrix[1, 0] += tilt * matrix[0, 0]

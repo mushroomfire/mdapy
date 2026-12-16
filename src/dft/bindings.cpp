@@ -982,6 +982,85 @@ NB_MODULE(_dft, m) {
         nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"),
         nb::arg("core") = nb::none(), nb::arg("threshold") = 1e-10, nb::arg("kernels") = "mdapy");
 
+    // the same of a noncollinear density rho (4, n1, n2, n3), (n, mx, my,
+    // mz), Potentials::compute_noncollinear with the axis (3 values or None)
+    // and terms: (V, Bx, By, Bz), the energies and the part of GGA in dE_xc /
+    // d epsilon (xx yy zz yz xz xy)
+    m.def(
+        "potentials_noncollinear",
+        [](Matrix a, double cutoff, const std::string& name, Spins rho, nb::object core, nb::object axis, int terms,
+           double threshold) {
+            if (rho.shape(0) != 4) throw std::invalid_argument("rho is (4, n1, n2, n3)");
+            const Int3 g{static_cast<int>(rho.shape(1)), static_cast<int>(rho.shape(2)),
+                         static_cast<int>(rho.shape(3))};
+            mdapy::dft::Potentials pot(lattice_of(a), g, cutoff, functional_of(name), 2, threshold, nullptr,
+                                       mdapy::dft::Kernels::Mdapy);
+            if (!core.is_none()) pot.set_core(nb::cast<Grid3>(core).data());
+            std::array<double, 3> u{};
+            if (!axis.is_none()) u = nb::cast<std::array<double, 3>>(axis);
+            DeviceArray<double> r, hxc(rho.size());
+            r.upload(rho.data(), rho.size());
+            const auto e = pot.compute_noncollinear(r.data(), hxc.data(), axis.is_none() ? nullptr : u.data(), terms);
+            double* out = nullptr;
+            auto result = new_array<double>(
+                {4, static_cast<std::size_t>(g[0]), static_cast<std::size_t>(g[1]), static_cast<std::size_t>(g[2])},
+                out);
+            hxc.download(out, hxc.size());
+            const auto strain = pot.gga_strain();
+            return nb::make_tuple(result, nb::make_tuple(e.hartree, e.xc, e.hxc_density),
+                                  std::vector<double>(strain.begin(), strain.end()));
+        },
+        nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("core") = nb::none(),
+        nb::arg("axis") = nb::none(), nb::arg("terms") = -1, nb::arg("threshold") = 1e-10);
+
+    // the pairs of directions of the multi-collinear average of an order,
+    // (pairs, 4) rows (ex, ey, ez, w)
+    m.def("multicollinear_directions", [](int order) {
+        const std::vector<double> d = mdapy::dft::multicollinear_directions(order);
+        return array_of(d, {d.size() / 4, 4});
+    });
+
+    // the multi-collinear GGA at points (evaluate_noncollinear_gga): rho (4,
+    // n) of (n, mx, my, mz), the core (n) or None, the gradients of N (3, n)
+    // and of m (9, n, d_j m_k at 3 k + j), the directions of that order: the
+    // energy per volume (n), dE/dn (n), dE/dm (3, n), dE/d grad N (3, n) and
+    // dE/d grad m (9, n)
+    m.def(
+        "noncollinear_gga",
+        [](const std::string& name, Rows rho, nb::object core, Rows grad_n, Rows grad_m, int order,
+           double threshold) {
+            const std::size_t n = rho.shape(1);
+            if (rho.shape(0) != 4 || grad_n.shape(0) != 3 || grad_n.shape(1) != n || grad_m.shape(0) != 9 ||
+                grad_m.shape(1) != n)
+                throw std::invalid_argument("rho is (4, n), grad_n (3, n) and grad_m (9, n)");
+            const std::vector<double> directions = mdapy::dft::multicollinear_directions(order);
+            DeviceArray<double> r, c, gn, gm, d, out(17 * n);
+            r.upload(rho.data(), 4 * n);
+            gn.upload(grad_n.data(), 3 * n);
+            gm.upload(grad_m.data(), 9 * n);
+            d.upload(directions.data(), directions.size());
+            if (!core.is_none()) {
+                const auto values = nb::cast<nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(core);
+                if (values.shape(0) != n) throw std::invalid_argument("the core is (n)");
+                c.upload(values.data(), n);
+            }
+            double* o = out.data();
+            mdapy::dft::evaluate_noncollinear_gga(functional_of(name), n, r.data(), core.is_none() ? nullptr : c.data(),
+                                                  gn.data(), gm.data(), d.data(),
+                                                  static_cast<int>(directions.size() / 4), threshold, o, o + n,
+                                                  o + 2 * n, o + 5 * n, o + 8 * n);
+            std::vector<double> host(17 * n);
+            out.download(host.data(), host.size());
+            auto part = [&](std::size_t offset, std::size_t rows) {
+                const std::vector<double> values(host.begin() + static_cast<std::ptrdiff_t>(offset * n),
+                                                 host.begin() + static_cast<std::ptrdiff_t>((offset + rows) * n));
+                return rows == 1 ? array_of(values, {n}) : array_of(values, {rows, n});
+            };
+            return nb::make_tuple(part(0, 1), part(1, 1), part(2, 3), part(5, 3), part(8, 9));
+        },
+        nb::arg("functional"), nb::arg("rho"), nb::arg("core").none(), nb::arg("grad_n"), nb::arg("grad_m"),
+        nb::arg("order") = mdapy::dft::kMulticollinearOrder, nb::arg("threshold") = 1e-10);
+
     // the change of V_H + V_xc of each spin by a change drho (spins, n1, n2,
     // n3) of the densities rho, Potentials::respond
     m.def(
@@ -1184,7 +1263,8 @@ NB_MODULE(_dft, m) {
                 in.start_tau.assign(tau.data(), tau.data() + tau.size());
             }
             if (!spin_axis.is_none()) {
-                // noncollinear: the axis of the sign of |m| in GGA
+                // noncollinear: the axis of the smooth signed size of m in GGA
+                // with spin-orbit coupling
                 in.spin_axis = nb::cast<std::array<double, 3>>(spin_axis);
             }
             if (!band_axis.is_none()) in.band_axis = nb::cast<std::array<double, 3>>(band_axis);
@@ -1712,7 +1792,10 @@ NB_MODULE(_dft, m) {
             for (const auto& v : d) flat.insert(flat.end(), v.begin(), v.end());
             return nb::make_tuple(energies, array_of(flat, {d.size(), d.empty() ? 0 : d[0].size()}));
         })
-        .def("set_axis", [](mdapy::dft::OneCenter& x, std::array<double, 3> axis) { x.set_axis(axis.data()); });
+        .def(
+            "set_axis",
+            [](mdapy::dft::OneCenter& x, std::array<double, 3> axis, int terms) { x.set_axis(axis.data(), terms); },
+            nb::arg("axis"), nb::arg("terms") = -1);
 
     // the augmentation charges of ultrasoft species on the sphere of the
     // density, for the tests: the cell, the cutoff and grid of the density, the

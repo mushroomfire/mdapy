@@ -33,9 +33,18 @@ the energy does not depend on the direction of the magnetization as a whole, onl
 angles between its parts: moments that all start parallel to one direction give the energy,
 the forces, the stress and the levels of the collinear computation, the magnetization along
 that direction. Exchange and correlation take the densities of spin up and down along the
-local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does; with PBE, |**m**| takes the
-sign of **m** along the first moments when they all start parallel (Quantum ESPRESSO's
-`lsign`), so that a magnetization that changes sign keeps the collinear energy. The first
+local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does, except for the gradient
+correction of exchange of PBE and PBEsol where |**m**| is small against n: there it is that
+of the multi-collinear approach ([Pu et al. 2023](../reference/references.md#pu2023)), the
+collinear correction of the magnetization along each direction of the sphere, averaged over
+the directions. It is the collinear one wherever **m** is collinear, of either sign, and
+smooth where **m** vanishes and turns, as in the interstitial of iron: moments turned
+slightly from parallel change the energy at second order in the angle, and moments at angles
+converge as with LDA. Quantum ESPRESSO's gradients of (n ± |**m**|)/2 have a kink there, so
+with PBE and moments that are not parallel the two codes differ. Where |**m**| is above half
+of n, as in the vacuum around magnetic atoms, the average over the directions converges
+slowly while (n ± |**m**|)/2 have no kink: the correction is theirs there, and the two are
+weighted smoothly between 0.3 and 0.5 of n. The first
 bands start up and down along that direction (along z otherwise), the first moments are held
 as for collinear spins. A state the field reaches only by turning moments, as two moments
 started at an angle that is not a stationary one, converges slowly: the angle relaxes over
@@ -57,8 +66,8 @@ ESPRESSO does: the occupations of the projectors come in four parts, of the char
 the three components of the magnetization, each with its augmentation charges, and the
 strengths of the projectors on each spinor block hold the integrals of V and of **B** over
 those charges. The one-center terms of PAW take LDA of (n ± |**m**|)/2 on the directions
-of the quadrature and, with PBE, the gradient correction of the spin densities expanded
-again in harmonics, as Quantum ESPRESSO's. Not DFT+U, for now;
+of the quadrature and, with PBE, the multi-collinear gradient correction of n and **m**
+expanded again in harmonics. Not DFT+U, for now;
 `precision="mixed"` solves their first steps in single precision as it does collinear
 bands. `hirshfeld` and `bader` give magnetized spinors vector moments, (N, 3), and `start`
 takes their density of four functions. The
@@ -123,5 +132,5 @@ of the angle between **m** and the direction: within 2e-5 of the sign for angles
 changes by 1e-4 μB from 12 to 16 times the cutoff of the bands on the grid, where with the
 sign it changes by 0.02 μB. Against `pw.x`, whose field keeps changing, the energy of
 magnetic anisotropy is within 1 %, and the moment is 0.01 to 0.04 μB smaller. LDA does not
-take the sign, and without spin-orbit coupling the magnetization stays along the moments,
-where the two agree.
+take the sign, and without spin-orbit coupling PBE takes the multi-collinear correction
+above instead.

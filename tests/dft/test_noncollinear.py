@@ -280,6 +280,28 @@ def breathing(cell):
     return u / np.linalg.norm(u, axis=1)[:, None]
 
 
+@pytest.mark.parametrize("cutoff", [20.0, 25.0])
+def test_the_triangle_converges_in_pbe(cutoff):
+    # the gradient correction of exchange of the multi-collinear approach is
+    # smooth where m vanishes between the atoms: the field of PBE converges
+    # as tightly as that of LDA, the moments at 120 degrees. The gradients of
+    # (n +- |m|) / 2 have a kink there, at which pw.x stalls (5e-8 Ry after
+    # 67 steps at 20 hartree)
+    pp = read_upf(espresso.pseudo("Cr_std.upf"))
+    cell, x, m = triangle()
+    x = x + 0.05 * breathing(cell) @ np.linalg.inv(cell)
+    k, w = kmesh(2)
+    r = scf.run(cell, x, [0, 0, 0], [pp], cutoff, kpoints=k, weights=w, smearing="gaussian", sigma=0.02,
+                magmoms=m, functional="pbe_pw", beta=0.3, max_iterations=100, **TIGHT)  # fmt: skip
+    moments = _moments(r, cell, x)
+    angles = [np.degrees(np.arccos(moments[i] @ moments[j] / np.linalg.norm(moments[i]) / np.linalg.norm(moments[j])))
+              for i, j in ((0, 1), (1, 2), (2, 0))]  # fmt: skip
+    print(f"\nCr3 at 120 in PBE, {cutoff} hartree: {len(r['energies'])} steps, angles {np.array(angles)}, "
+          f"|M| {np.linalg.norm(moments, axis=1)}")  # fmt: skip
+    assert r["converged"]
+    assert angles == pytest.approx([120.0] * 3, abs=0.1)
+
+
 def test_stress_against_differences():
     # strained as the breathing triangle keeps its 120-degree state
     pp = read_upf(espresso.pseudo("Cr_std.upf"))

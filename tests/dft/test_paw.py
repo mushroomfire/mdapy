@@ -310,7 +310,8 @@ TILT = np.array([np.sin(0.7) * np.cos(0.5), np.sin(0.7) * np.sin(0.5), np.cos(0.
 def test_spinors_along_an_axis_are_collinear(name):
     """The occupations of up and down as n and a magnetization along a tilted
     axis: the energy of the collinear terms, the strengths of n their mean and
-    those of m along the axis half their difference."""
+    those of m along the axis half their difference; with PBE through the
+    multi-collinear gradient correction."""
     _dft = gpu.device()
     pp = dataset("Fe")
     data = paw.onecenter(pp, name.startswith("pbe"))
@@ -322,7 +323,6 @@ def test_spinors_along_an_axis_are_collinear(name):
     collinear = _dft.OneCenter([data], [0], [width], 2, name)
     e2, d2 = collinear.compute(np.ascontiguousarray(two))
     spinors = _dft.OneCenter([data], [0], [width], 4, name)
-    spinors.set_axis(TILT)
     e4, d4 = spinors.compute(np.ascontiguousarray(four))
     print(f"\n{name}: E {e4['total'] - e2['total']:.1e} of {e2['total']:.3f}, "
           f"D {np.abs(d4[0] - 0.5 * (d2[0] + d2[1])).max():.1e} and "
@@ -339,9 +339,8 @@ def test_spinors_along_an_axis_are_collinear(name):
 @pytest.mark.parametrize("name", ["lda_pw", "pbe_pw"])
 def test_spinor_strengths_against_differences(name):
     """A magnetization that turns over the sphere of the atom: the strengths
-    of n, mx, my and mz the derivatives of the energy, the up and down of the
-    gradient correction expanded again in the harmonics as Quantum ESPRESSO
-    does."""
+    of n, mx, my and mz the derivatives of the energy, n and m of the
+    multi-collinear gradient correction expanded again in the harmonics."""
     _dft = gpu.device()
     pp = dataset("Fe")
     data = paw.onecenter(pp, name.startswith("pbe"))
@@ -353,7 +352,6 @@ def test_spinor_strengths_against_differences(name):
         [n] + [0.12 * c * n + 0.03 * rng.normal(size=n.shape) for c in TILT]
     )
     spinors = _dft.OneCenter([data], [0], [width], 4, name)
-    spinors.set_axis(TILT)
     _, d = spinors.compute(np.ascontiguousarray(four))
     h = 1e-5
     worst = 0.0

@@ -1209,8 +1209,9 @@ def _parallel_axis(spins, magmoms):
 
 
 def _spin_axis(spins, magmoms, functional):
-    """The axis of the sign of |m| in the gradients of GGA (QE's ux and
-    lsign, set for gradient functionals alone); None otherwise."""
+    """The axis of the smooth signed size of m in the gradients of GGA with
+    spin-orbit coupling, the direction of moments that all start parallel
+    (set for gradient functionals alone); None otherwise."""
     if not functional.startswith("pbe"):
         return None
     return _parallel_axis(spins, magmoms)

@@ -336,13 +336,12 @@ __global__ void strengths_kernel(std::size_t total, int pairs, int l2, int radia
 
 // Of noncollinear spins, at each point (a, x, r): from n4[(a, c, x, r)] (r^2
 // times n, mx, my, mz) the LDA densities (n + core +- |m|) / 2, sigma zero;
-// the sign s of m along the axis as QE's compute_rho_spin_lm takes it (the
-// sign of a zero dot product too), 1 where |m| < 1e-12; with ud, r^2 (n +-
-// s |m|) / 2 of the valence, (a, 2, x, r), for the gradient correction, or
-// with terms >= 0 r^2 (n +- g) / 2, xc::smooth_signed_size
+// with ud (spin-orbit coupling, terms >= 0), r^2 (n +- g) / 2 of the valence,
+// (a, 2, x, r), g = xc::smooth_signed_size about u, for the gradient
+// correction
 __global__ void noncollinear_points_kernel(std::size_t total, int mesh, int nx, const double* r, const double* core,
                                            const double* n4, double u0, double u1, double u2, int terms,
-                                           double* rho, double* sigma, double* sign, double* ud) {
+                                           double* rho, double* sigma, double* ud) {
     const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (p >= total) return;
     const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
@@ -353,17 +352,9 @@ __global__ void noncollinear_points_kernel(std::size_t total, int mesh, int nx, 
     rho[2 * p] = 0.5 * (c[0] + core[k] + mag);
     rho[2 * p + 1] = 0.5 * (c[0] + core[k] - mag);
     sigma[3 * p] = sigma[3 * p + 1] = sigma[3 * p + 2] = 0.0;
-    double s = 1.0;
-    if (mag >= 1e-12) {
-        const double dot = __dadd_rn(__dadd_rn(__dmul_rn(c[1] / mag, u0), __dmul_rn(c[2] / mag, u1)),
-                                     __dmul_rn(c[3] / mag, u2));
-        s = ::copysign(1.0, dot);
-    }
-    sign[p] = s;
     if (ud != nullptr) {
         double dg[3];
-        const double along =
-            terms >= 0 ? xc::smooth_signed_size(c[1], c[2], c[3], u0, u1, u2, terms, 1e-12, dg) : s * mag;
+        const double along = xc::smooth_signed_size(c[1], c[2], c[3], u0, u1, u2, terms, 1e-12, dg);
         ud[((a * 2) * nx + x) * m + k] = 0.5 * (c[0] + along) * r2;
         ud[((a * 2 + 1) * nx + x) * m + k] = 0.5 * (c[0] - along) * r2;
     }
@@ -396,30 +387,71 @@ __global__ void correction_kernel(std::size_t total, const double* f_lda, const 
     v[2 * p + 1] -= v_lda[2 * p + 1];
 }
 
-// the potentials of up and down of the gradient correction on the
-// directions, vout[(a, 2, x, r)], to V and s (v_up - v_down) / 2 along m,
-// v4[(a, c, x, r)], as QE's compute_pot_nonc; with terms >= 0 (v_up -
-// v_down) / 2 along dg/dm
+// the potentials of up and down of the gradient correction of spin-orbit
+// coupling on the directions, vout[(a, 2, x, r)], to V and (v_up - v_down) /
+// 2 along dg/dm, v4[(a, c, x, r)], as QE's compute_pot_nonc of g
 __global__ void noncollinear_correction_kernel(std::size_t total, int mesh, int nx, const double* r,
-                                               const double* n4, const double* sign, const double* vout, int terms,
-                                               double u0, double u1, double u2, double* v4) {
+                                               const double* n4, const double* vout, int terms, double u0, double u1,
+                                               double u2, double* v4) {
     const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (p >= total) return;
     const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
     const double r2 = r[k] * r[k];
     double c[4];
     for (int j = 1; j < 4; ++j) c[j] = n4[((a * 4 + j) * nx + x) * m + k] / r2;
-    const double mag = ::sqrt(c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
     const double up = vout[((a * 2) * nx + x) * m + k], down = vout[((a * 2 + 1) * nx + x) * m + k];
     v4[((a * 4) * nx + x) * m + k] = 0.5 * (up + down);
-    if (terms >= 0) {
-        double dg[3];
-        xc::smooth_signed_size(c[1], c[2], c[3], u0, u1, u2, terms, 1e-12, dg);
-        for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = 0.5 * (up - down) * dg[j - 1];
-        return;
+    double dg[3];
+    xc::smooth_signed_size(c[1], c[2], c[3], u0, u1, u2, terms, 1e-12, dg);
+    for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = 0.5 * (up - down) * dg[j - 1];
+}
+
+// Of the multi-collinear gradient correction, at each point p = (a, x, r):
+// from fields[(a, c, x, r)] (N = n + core, mx, my, mz) and their gradients
+// (radial, phi and theta parts of each), the inputs of
+// evaluate_noncollinear_gga, rho (4, points) and the gradients of N (3,
+// points) and of m (9, points, d_j m_k at 3 k + j)
+__global__ void multicollinear_points_kernel(std::size_t total, int mesh, int nx, const double* r,
+                                             const double* fields, Gradient g, double* rho, double* grads) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    for (std::size_t c = 0; c < 4; ++c) {
+        const std::size_t row = ((a * 4 + c) * nx + x) * m;
+        rho[c * total + p] = fields[row + k];
+        double v[3];
+        gradient_at(g, row, static_cast<int>(k), r[k], v);
+        for (std::size_t j = 0; j < 3; ++j) grads[(3 * c + j) * total + p] = v[j];
     }
-    const double b = mag > 1e-12 ? 0.5 * (up - down) * sign[p] / mag : 0.0;
-    for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = b * c[j];
+}
+
+// the derivatives by N and m to v4[(a, c, x, r)], and the fluxes, (radial,
+// phi, theta) of each field, to h[(a, c, j, x, r)] times r^2, the theta part
+// over sin(theta), as flux_kernel's of the sets (a, c)
+__global__ void multicollinear_potentials_kernel(std::size_t total, int mesh, int nx, const double* r,
+                                                 const double* sin_theta, const double* vn, const double* vm,
+                                                 const double* fluxes, double* v4, double* h) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    const double r2 = r[k] * r[k];
+    for (std::size_t c = 0; c < 4; ++c) {
+        v4[((a * 4 + c) * nx + x) * m + k] = c == 0 ? vn[p] : vm[(c - 1) * total + p];
+        for (std::size_t j = 0; j < 3; ++j) {
+            double value = fluxes[(3 * c + j) * total + p] * r2;
+            if (j == 2) value /= sin_theta[x];
+            h[(((a * 4 + c) * 3 + j) * nx + x) * m + k] = value;
+        }
+    }
+}
+
+// fields[(a, c, x, r)] = raw / r^2, with the core in N (c = 0)
+__global__ void multicollinear_fields_kernel(std::size_t total, int mesh, int nx, const double* r,
+                                             const double* core, double* fields) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = i % m, c = (i / m / nx) % 4;
+    fields[i] = fields[i] / (r[k] * r[k]) + (c == 0 ? core[k] : 0.0);
 }
 
 // the LDA part of a functional, of the same correlation
@@ -547,8 +579,11 @@ double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::v
         const std::vector<int> atoms(all.begin() + part_of(rank), all.begin() + part_of(rank + 1));
         const std::size_t m = static_cast<std::size_t>(sp.mesh), nx = static_cast<std::size_t>(sp.nx),
                           s = static_cast<std::size_t>(spins_);
-        const std::size_t per_atom = m * (static_cast<std::size_t>(sp.l2) * (3 * s + 2) + nx * (8 * s + 11) +
-                                          3 * s * static_cast<std::size_t>(sp.lh));
+        std::size_t per_atom = m * (static_cast<std::size_t>(sp.l2) * (3 * s + 2) + nx * (8 * s + 11) +
+                                    3 * s * static_cast<std::size_t>(sp.lh));
+        if (spins_ == 4 && gga_ && terms_ < 0)  // the multi-collinear gradient correction
+            per_atom = std::max(per_atom, m * (28 * static_cast<std::size_t>(sp.l2) + 92 * nx +
+                                               12 * static_cast<std::size_t>(sp.lh)));
         const std::size_t size = std::max<std::size_t>(1, kBudget / per_atom);
         for (std::size_t first = 0; first < atoms.size(); first += size) {
             const std::vector<int> part(atoms.begin() + static_cast<std::ptrdiff_t>(first),
@@ -726,7 +761,6 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
     n4_.reserve(rad4);
     rho_xc_.reserve(2 * points);
     sigma_.reserve(3 * points);
-    sign_.reserve(points);
     f_.reserve(points);
     v_.reserve(2 * points);
     vs_.reserve(3 * points);
@@ -735,7 +769,24 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
     v_lm_.reserve(lm4);
     integral_.reserve(c4 * static_cast<std::size_t>(l2 * Q));
     d_.reserve(c4 * p_);
-    if (gga_) {
+    if (gga_ && terms_ < 0) {  // the multi-collinear gradient correction
+        if (pairs_ == 0) {
+            const std::vector<double> dirs = multicollinear_directions(kMulticollinearOrder);
+            directions_.upload(dirs.data(), dirs.size());
+            pairs_ = static_cast<int>(dirs.size() / 4);
+        }
+        fields_lm_.reserve(lm4);
+        n_rad_.reserve(rad4);
+        gr_.reserve(rad4);
+        gp_.reserve(rad4);
+        gt_.reserve(rad4);
+        mc_.reserve(32 * points);
+        vout_lm_.reserve(lm4);
+        h_.reserve(3 * rad4);
+        hlm_.reserve(3 * c4 * static_cast<std::size_t>(lh) * m);
+        div_.reserve(rad4);
+        div_lm_.reserve(lm4);
+    } else if (gga_) {
         ud_.reserve(rad2);
         ud_lm_.reserve(lm2);
         n_rad_.reserve(rad2);
@@ -810,8 +861,8 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
         }
         noncollinear_points_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), core, n4_.data(),
                                                                 axis_[0], axis_[1], axis_[2], terms_, rho_xc_.data(),
-                                                                sigma_.data(), sign_.data(),
-                                                                gga_ ? ud_.data() : nullptr);
+                                                                sigma_.data(),
+                                                                gga_ && terms_ >= 0 ? ud_.data() : nullptr);
         launched("the one-center points of noncollinear XC");
         evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(), true,
                     true);
@@ -832,7 +883,60 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
                  b4);
         };
         if (small) add_small_field(0.0);
-        if (gga_) {
+        if (gga_ && terms_ < 0) {
+            // the multi-collinear gradient correction: n and m again in
+            // harmonics (with the small components), on the directions, and
+            // their gradients
+            gemm(true, M, l2, nx, n4_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, fields_lm_.data(), M,
+                 lm_stride, b4);
+            gemm(false, M, nx, l2, fields_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, n_rad_.data(), M,
+                 rad_stride, b4);
+            multicollinear_fields_kernel<<<blocks(rad4), kThreads>>>(rad4, M, nx, dev.r.data(), core, n_rad_.data());
+            launched("the one-center fields of the gradient correction");
+            radial_kernel<<<blocks(rad4), kThreads>>>(rad4, M, dev.r.data(), n_rad_.data(), gr_.data());
+            launched("the radial gradients");
+            gemm(false, M, nx, l2, fields_lm_.data(), M, lm_stride, dev.dylmp.data(), lh, 0.0, gp_.data(), M,
+                 rad_stride, b4);
+            gemm(false, M, nx, l2, fields_lm_.data(), M, lm_stride, dev.dylmt.data(), lh, 0.0, gt_.data(), M,
+                 rad_stride, b4);
+            Gradient g{gr_.data(), gp_.data(), gt_.data()};
+            double* rho = mc_.data();             // 4 x points
+            double* grads = rho + 4 * points;     // 12
+            double* vn = grads + 12 * points;     // 1
+            double* vm = vn + points;             // 3
+            double* fluxes = vm + 3 * points;     // 12
+            multicollinear_points_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), n_rad_.data(), g,
+                                                                      rho, grads);
+            launched("the one-center points of the gradient correction");
+            evaluate_noncollinear_gga(functional_, points, rho, nullptr, grads, grads + 3 * points,
+                                      directions_.data(), pairs_, threshold_, f_.data(), vn, vm, fluxes,
+                                      fluxes + 3 * points, false);
+            add_exc(e_xc);
+            // its potentials in harmonics, less the divergences of the fluxes
+            multicollinear_potentials_kernel<<<blocks(points), kThreads>>>(
+                points, M, nx, dev.r.data(), dev.sin_theta.data(), vn, vm, fluxes, v4_rad_.data(), h_.data());
+            launched("the one-center potentials of the gradient correction");
+            gemm(true, M, l2, nx, v4_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, vout_lm_.data(), M,
+                 lm_stride, b4);
+            gemm(true, M, lh, nx, h_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, hlm_.data(), M, hl_stride,
+                 3 * b4);
+            gemm(false, M, nx, lh, hlm_.data() + hl_stride, M, 3 * hl_stride, dev.dylmp.data(), lh, 0.0, div_.data(),
+                 M, rad_stride, b4);
+            gemm(false, M, nx, lh, hlm_.data() + 2 * hl_stride, M, 3 * hl_stride, dev.angular.data(), lh, 1.0,
+                 div_.data(), M, rad_stride, b4);
+            gemm(true, M, l2, nx, div_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, div_lm_.data(), M, lm_stride,
+                 b4);
+            divergence_kernel<<<blocks(lm4), kThreads>>>(lm4, M, l2, lh, dev.r.data(), hlm_.data(), div_lm_.data(),
+                                                        vout_lm_.data());
+            launched("the one-center divergence of GGA");
+            // on the directions again (the field of the small components),
+            // added
+            gemm(false, M, nx, l2, vout_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, v4_rad_.data(), M,
+                 rad_stride, b4);
+            gemm(true, M, l2, nx, v4_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 1.0, v_lm_.data(), M,
+                 lm_stride, b4);
+            if (small) add_small_field(1.0);
+        } else if (gga_) {
             // up and down again in harmonics, their gradients
             gemm(true, M, l2, nx, ud_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, ud_lm_.data(), M, lm_stride,
                  b2);
@@ -881,7 +985,7 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
             gemm(false, M, nx, l2, vout_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, vout_rad_.data(), M,
                  rad_stride, b2);
             noncollinear_correction_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), n4_.data(),
-                                                                        sign_.data(), vout_rad_.data(), terms_,
+                                                                        vout_rad_.data(), terms_,
                                                                         axis_[0], axis_[1], axis_[2], v4_rad_.data());
             launched("the one-center noncollinear gradient correction");
             gemm(true, M, l2, nx, v4_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 1.0, v_lm_.data(), M,

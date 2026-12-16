@@ -26,12 +26,13 @@
 // Quantum ESPRESSO's nspin_mag = 4), the Hartree term of n alone, the core
 // with n; LDA of (n +- |m|) / 2 on the directions, its potential V and
 // B = (v_up - v_down) / 2 along m (none, nor energy, where |m| <= 1e-12);
-// the gradient correction of GGA, as QE's PAW_gcxc_potential, of the up and
-// down densities (n +- s |m|) / 2 expanded again in the harmonics of the
-// density, s the sign of m along the axis (set_axis; 1 without), its
-// potentials of up and down taken to V and s (v_up - v_down) / 2 along m;
-// or, with spin-orbit coupling, of (n +- g) / 2, g = xc::smooth_signed_size,
-// the field (v_up - v_down) / 2 along dg/dm.
+// the gradient correction of GGA that of the multi-collinear approach
+// (evaluate_noncollinear_gga), of n and m expanded again in the harmonics of
+// the density, its potentials dE/dn - div dE/d(grad N) and dE/dm_k - div
+// dE/d(grad m_k) as the grid's (Potentials::compute_noncollinear); or, with
+// spin-orbit coupling (set_axis), as QE's PAW_gcxc_potential of the up and
+// down densities (n +- g) / 2 expanded again in those harmonics, g =
+// xc::smooth_signed_size, the field (v_up - v_down) / 2 along dg/dm.
 
 #pragma once
 
@@ -92,12 +93,10 @@ public:
     // make the whole.
     double compute(const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,
                    OneCenterEnergies* parts = nullptr, int rank = 0, int ranks = 1);
-    // of noncollinear spins, the axis of the sign of |m| in the gradient
-    // correction (QE's ux of GGA, the first moment of the atoms, parallel to
-    // the others or not), null or zero for none; with terms >= 0 (spin-orbit
-    // coupling and moments that all start parallel) the gradient correction
-    // takes (n +- g) / 2 and its field along dg/dm instead, g the smooth
-    // signed size of xc::smooth_signed_size about the axis
+    // of noncollinear spins with spin-orbit coupling, the axis u and terms >=
+    // 0: the gradient correction of (n +- g) / 2 and its field along dg/dm,
+    // g the smooth signed size of xc::smooth_signed_size about u; null or
+    // terms < 0 (the default) for the multi-collinear gradient correction
     void set_axis(const double* axis, int terms = -1);
 
 private:
@@ -128,10 +127,15 @@ private:
     std::vector<Device> device_;
     DeviceArray<double> bec_, cq_, rho_lm_, vh_, scratch_, eh_, n_rad_, gr_, gp_, gt_, rho_xc_, sigma_, f_, v_,
         vs_, exc_, v_rad_, v_lm_, h_, hlm_, div_, div_lm_, integral_, d_;
-    // of noncollinear spins: the four densities on the directions, the sign
-    // of |m| of each point, up and down on the directions and in harmonics,
-    // the LDA part of the gradient correction, the potentials of up and down
-    DeviceArray<double> n4_, sign_, ud_, ud_lm_, f_lda_, v_lda_, vs_lda_, vout_lm_, vout_rad_, v4_rad_;
+    // of noncollinear spins: the four densities on the directions; of
+    // spin-orbit coupling up and down on the directions and in harmonics, the
+    // LDA part of the gradient correction, the potentials of up and down
+    DeviceArray<double> n4_, ud_, ud_lm_, f_lda_, v_lda_, vs_lda_, vout_lm_, vout_rad_, v4_rad_;
+    // of the multi-collinear gradient correction (without spin-orbit
+    // coupling): the pairs of directions, n and m in harmonics, and per point
+    // the inputs and outputs of evaluate_noncollinear_gga
+    DeviceArray<double> directions_, fields_lm_, mc_;
+    int pairs_ = 0;
     // of the small components: their densities in harmonics and on the
     // directions, and G of their strengths on the directions and in harmonics
     DeviceArray<double> small_lm_, small4_, g4_, g_lm_;

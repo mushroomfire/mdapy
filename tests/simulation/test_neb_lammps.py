@@ -27,9 +27,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def lammps_neb(tmp_path, initial, final, potential, images, more=""):
+def lammps_neb(tmp_path, initial, final, potential, images, held=None):
     """The energies and the positions of LAMMPS's band, with the climbing
-    image in its second stage."""
+    image in its second stage; the atom of index held kept still."""
+    tmp_path.mkdir(exist_ok=True)
+    hold = (
+        f"group held id {held + 1}\nfix hold held setforce 0.0 0.0 0.0\n"
+        if held is not None
+        else ""
+    )
     mdapy.io.write(tmp_path / "initial.data", initial, elements=["Cu"])
     x = final["positions"]
     lines = [str(len(final))] + [
@@ -46,11 +52,11 @@ boundary p p p
 read_data initial.data
 pair_style eam/alloy
 pair_coeff * * {potential} Cu
-fix band all neb 1.0 {more}
+{hold}fix band all neb 1.0
 min_style fire
 timestep 0.001
 thermo 100
-neb 0.0 1.0e-7 50000 50000 100 final final.txt
+neb 0.0 1.0e-9 50000 50000 100 final final.txt
 variable u uloop {replicas}
 write_data out.$u.data
 print "ENERGY $(pe:%.12f)"
@@ -91,19 +97,52 @@ def test_a_vacancy_hop_as_lammps(tmp_path):
     )  # fmt: skip
     ids = np.arange(1, len(initial.system) + 1)
     initial, final = (r.system.with_columns(id=ids) for r in (initial, final))
-    energies, positions = lammps_neb(tmp_path, initial, final, potential, 3)
-    ours = neb(
-        initial, final, eam, images=3, spring=1.0, max_force=1e-7, max_steps=50000
+    box = initial.box
+    x = initial["positions"]
+    far = int(np.argmax(np.linalg.norm(box.minimum_image(x - x[hop - 1]), axis=1)))
+
+    def steps(images, positions):
+        # each from ours to theirs, to the nearest image across the box
+        return [
+            box.minimum_image(p - i["positions"]) for i, p in zip(images, positions)
+        ]
+
+    # LAMMPS counts the shifts of whole images: with an atom held at its
+    # place in the initial state, which makes them cost energy, the bands are
+    # the same image by image
+    movable = np.ones((len(initial), 3), dtype=bool)
+    movable[far] = False
+    y = final["positions"].copy()
+    y[far] = x[far]
+    pinned = minimize(
+        final.with_columns(positions=y, movable=movable), eam, max_force=1e-8,
+        max_steps=10000,
+    ).system.drop("movable")  # fmt: skip
+    energies, positions = lammps_neb(
+        tmp_path / "held", initial, pinned, potential, 3, held=far
     )
+    ours = neb(
+        initial.with_columns(movable=movable), pinned, eam, images=3, spring=1.0,
+        max_force=1e-9, max_steps=50000,
+    )  # fmt: skip
     assert ours.converged
-    # the saddle and the states to rounding; the other images sit along the
-    # band within what the force left by the springs, 1e-7 eV/Å, moves them
-    np.testing.assert_allclose(ours.energies, energies, rtol=0, atol=1e-7)
+    # the saddle and the states to rounding; the other images within what
+    # the forces left, 1e-9 eV/Å, move them: all the atoms together against
+    # the one held, a soft shift, by 1e-7 Å
+    np.testing.assert_allclose(ours.energies, energies, rtol=0, atol=2e-7)
     top = ours.highest
     assert ours.energies[[0, top, -1]] == pytest.approx(
         energies[[0, top, -1]], abs=1e-9
     )
     assert ours.barrier == pytest.approx(energies.max() - energies[0], abs=1e-9)
-    for image, theirs in zip(ours.images, positions):
-        step = initial.box.minimum_image(image["positions"] - theirs)
+    for step in steps(ours.images, positions):
         np.testing.assert_allclose(step, 0.0, atol=1e-5)
+    # all atoms free: the same saddle, but for a shift of the whole image
+    energies, positions = lammps_neb(tmp_path / "free", initial, final, potential, 3)
+    ours = neb(
+        initial, final, eam, images=3, spring=1.0, max_force=1e-9, max_steps=50000
+    )
+    assert ours.converged and ours.highest == int(np.argmax(energies)) == 2
+    assert ours.energies[[0, 2, -1]] == pytest.approx(energies[[0, 2, -1]], abs=1e-9)
+    step = steps(ours.images, positions)[2]
+    np.testing.assert_allclose(step - step.mean(axis=0), 0.0, atol=1e-5)

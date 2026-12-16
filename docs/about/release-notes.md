@@ -24,6 +24,11 @@
   at 120 degrees converge with PBE as with LDA. Labels of noncollinear moments made with
   PBE before should be computed again; collinear ones and those of LDA, and spin-orbit
   coupling, are unchanged.
+- `mdapy.simulation.neb`: a shift of a whole image, which changes no energy, no longer
+  counts in the band, as by Melander et al. (2015): images given shifted, a final state
+  shifted as a whole, or forces that do not sum to zero give the band of the states as
+  they are. Unless atoms are held, `NEBResult.distances` leaves out the mean step of the
+  atoms of each image. See [The band](../simulation/neb.md#the-band).
 
 ## 2.3.0rc3
 

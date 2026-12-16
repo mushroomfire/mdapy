@@ -196,6 +196,10 @@ class Calculator(ABC):
     # cutoff of each pair, so that the dynamics can give it the list with its
     # skin as it is between two builds, the pairs in the same order
     _takes_wider_lists: bool = False
+    # whether the energy depends only on where the atoms are relative to each
+    # other, not changing when all move together, as of every interaction of
+    # atoms with each other; not of atoms tied to places
+    _translation_invariant: bool = True
 
     @abstractmethod
     def compute(

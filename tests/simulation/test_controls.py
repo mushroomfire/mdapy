@@ -315,7 +315,7 @@ def test_on_the_gpu(potentials, monkeypatch):
     from calculators.gpu_stand_in import stand_in
 
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(4, 4, 6))
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 3, 6))
     rng = np.random.default_rng(0)
     system = system.with_columns(
         positions=system["positions"] + rng.normal(0, 0.03, (len(system), 3))

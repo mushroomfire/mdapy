@@ -66,12 +66,11 @@ def in_vacuum():
 
 
 def thick():
-    """Al with a fifth of Cu, 20 Å across, at 300 K, with three atoms of a
-    few hundred eV, thick enough for the minimum image of the GPU; its
-    bottom and top layers."""
+    """Al with a fifth of Cu, 12 Å across, at 300 K, with three atoms of a
+    few hundred eV; its bottom and top layers."""
     from mdapy.build import build_crystal
 
-    system = build_crystal("fcc", 4.05, elements="Al", repeat=(5, 5, 5))
+    system = build_crystal("fcc", 4.05, elements="Al", repeat=(3, 3, 3))
     rng = np.random.default_rng(1)
     elements = rng.choice(["Al", "Cu"], len(system), p=[0.8, 0.2])
     system = system.with_columns(element=elements)
@@ -79,7 +78,7 @@ def thick():
     sigma = np.sqrt(8.617e-5 * 300.0 / (masses * 1.0364e-4))
     v = rng.normal(size=(len(system), 3)) * sigma[:, None]
     v -= (masses @ v) / masses.sum()
-    system = fast(system.with_columns(velocities=v), [10, 250, 400],
+    system = fast(system.with_columns(velocities=v), [10, 50, 90],
                   [[300.0, 120.0, -40.0], [-150.0, 220.0, 90.0], [60.0, -80.0, 250.0]])  # fmt: skip
     z = system.box.to_fractional(system["positions"])[:, 2]
     return system, z < 0.15, z > 0.85

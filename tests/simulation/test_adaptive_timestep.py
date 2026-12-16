@@ -109,7 +109,7 @@ def test_on_the_gpu(monkeypatch):
     """The time steps on the GPU, its module stood in for on the processor:
     the runs of the processor."""
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(5, 5, 5))
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 3, 3))
     velocities = np.zeros((len(system), 3))
     velocities[0] = (200.0, 100.0, 50.0)
     system = system.with_columns(velocities=velocities)

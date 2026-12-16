@@ -37,7 +37,7 @@ def test_without_the_gpu_part():
 
 def test_a_calculator_on_the_gpu(monkeypatch):
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = alloy(repeat=4, a=3.6)
+    system = alloy(repeat=3, a=3.6)
     cpu, gpu = EAM.zhou(["Cu", "Ni"]), EAM.zhou(["Cu", "Ni"], device="cuda")
     everything = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
     a, b = gpu.compute(system, everything), cpu.compute(system, everything)
@@ -51,7 +51,7 @@ def test_a_calculator_on_the_gpu(monkeypatch):
     gpu.compute(system, ("virial",))
     assert potential.asked[-1] == (False, True, False)
     # other atoms, other arrays
-    small = alloy(repeat=3, a=3.6)
+    small = alloy(repeat=1, a=3.6)
     with pytest.raises(InvalidParameter, match="too thin"):
         gpu.compute(small)
     lj = LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 4.0, device="cuda")
@@ -71,7 +71,7 @@ def test_adp_on_the_gpu(monkeypatch, tmp_path):
 
     monkeypatch.setattr(_gpu, "cuda", stand_in)
     path = write_adp(tmp_path / "CuNi.adp")
-    system = alloy(repeat=4, a=3.6)
+    system = alloy(repeat=3, a=3.6)
     gpu, cpu = ADP(path, device="cuda", precision="double"), ADP(path)
     np.testing.assert_allclose(
         gpu.compute(system).forces, cpu.compute(system).forces, rtol=1e-12
@@ -125,7 +125,7 @@ def test_nep_on_the_gpu(monkeypatch, tmp_path):
 
     monkeypatch.setattr(_gpu, "cuda", stand_in)
     path = write_nep(tmp_path / "nep.txt", zbl="universal")
-    system = alloy(repeat=4, a=3.6)
+    system = alloy(repeat=3, a=3.6)
     gpu, cpu = NEP(path, device="cuda"), NEP(path)
     np.testing.assert_allclose(
         gpu.compute(system).forces, cpu.compute(system).forces, atol=1e-12

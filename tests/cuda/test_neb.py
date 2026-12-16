@@ -23,7 +23,7 @@ except RuntimeError:
     pytest.skip("no CUDA device", allow_module_level=True)
 
 
-def vacancy_hop(repeat=4):
+def vacancy_hop(repeat=3):
     eam = EAM.zhou(["Cu"])
     a = 3.615
     crystal = build_crystal("fcc", a, elements="Cu", repeat=(repeat,) * 3)

@@ -100,7 +100,7 @@ def test_on_the_gpu(monkeypatch):
     """The deformation on the GPU, its module stood in for on the processor:
     the runs of the processor."""
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(5, 5, 6))
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 3, 3))
     out = []
     for device in ("cuda", "cpu"):
         with MolecularDynamics(

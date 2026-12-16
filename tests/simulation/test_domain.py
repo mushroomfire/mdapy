@@ -294,9 +294,8 @@ def test_a_split_run_is_the_run_of_one_process(monkeypatch, case):
         same(split, alone)
 
 
-# the GPU takes boxes thicker than twice the cutoff and the skin along each
-# periodic direction, and an overlay of the same elements
-ON_GPUS = [c for c in CASES if c not in ("small", "thin", "overlay whole")]
+# the GPU takes an overlay of the same elements
+ON_GPUS = [c for c in CASES if c != "overlay whole"]
 
 
 @pytest.mark.parametrize("case", ON_GPUS)

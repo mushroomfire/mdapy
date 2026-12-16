@@ -246,7 +246,7 @@ def test_on_the_gpu_stood_in(monkeypatch, ensemble):
     from mdapy.build import build_crystal
     from mdapy.calculators import EAM
 
-    crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(5, 5, 5))
+    crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(3, 3, 3))
     import io
 
     out, stream = [], io.StringIO()

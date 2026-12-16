@@ -206,7 +206,7 @@ def test_on_the_gpu_stand_in(tmp_path, monkeypatch):
     monkeypatch.setattr(_gpu, "cuda", stand_in)
     system = jittered("diamond", 5.3, ("Si", "Ge"))
     path = write_sw(tmp_path / "a.sw", ("Si", "Ge"))
-    alloy = jittered("fcc", 3.6, ("Cu", "Ni"), repeat=4)
+    alloy = jittered("fcc", 3.6, ("Cu", "Ni"))
     for make, atoms in (
         (lambda **o: StillingerWeber(path, **o), system),
         (lambda **o: EAM.zhou(["Cu", "Ni"], **o), alloy),

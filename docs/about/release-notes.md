@@ -19,6 +19,14 @@
   shifted as a whole, or forces that do not sum to zero give the band of the states as
   they are. Unless atoms are held, `NEBResult.distances` leaves out the mean step of the
   atoms of each image. See [The band](../simulation/neb.md#the-band).
+- Potentials on the GPU take boxes thinner than twice their cutoff and the skin of 1 Å
+  along periodic directions, down to a hair thicker than the cutoff and the skin: their
+  neighbor list holds a pair through each image of the box within the cutoff, as the list
+  of the processor does. Small cells of crystals raised an error before, such as 3 × 3 × 3
+  cubic cells of copper (10.8 Å) under the EAM of Zhou (cutoff 5.7 Å). Boxes thicker than
+  twice the cutoff and the skin give the same numbers as before. `thermal_phonons` with a
+  potential on the GPU takes by default the supercell of the processor, at least twice
+  the cutoff thick.
 
 ## 2.3.0rc3
 

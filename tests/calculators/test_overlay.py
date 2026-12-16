@@ -104,7 +104,7 @@ def test_a_calculator_given_the_pairs_within_its_cutoff():
 
 def test_on_the_gpu_stood_in(monkeypatch):
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = squeezed(seed=3, repeat=6)
+    system = squeezed(seed=3)
     cpu = Overlay(parts()).compute(system, PROPERTIES)
     gpu = Overlay(parts("cuda", "double"))
     assert gpu._on_device is not None and gpu.device == "cuda"

@@ -213,7 +213,13 @@ def test_meam(tmp_path, precision, case):
     parameters = None if lines is None else write_parameters(tmp_path / "x.meam", lines)
     cpu = MEAM(library, names, parameters)
     gpu = MEAM(library, names, parameters, device="cuda", precision=precision)
-    repeat = int(np.ceil((2 * (cpu.cutoff + 1.0) + 1.0) / a)) + 1
+    # the fewest cells thicker than the cutoff and the skin of the GPU's list
+    repeat = 1
+    while (
+        meam_crystal(structure, a, cpu.elements, repeat=repeat).box.thickness.min()
+        <= cpu.cutoff + 1.0
+    ):
+        repeat += 1
     system = meam_crystal(
         structure, a, cpu.elements, repeat=repeat, jitter=0.15, seed=3
     )
@@ -619,8 +625,8 @@ def test_mirap(precision, name):
 
 def test_errors():
     gpu = EAM.zhou(["Cu"], device="cuda")
-    thin = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 6, 6))
-    with pytest.raises(InvalidParameter, match="thicker than twice the cutoff"):
+    thin = build_crystal("fcc", 3.6, elements="Cu", repeat=(1, 6, 6))
+    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
         gpu.compute(thin)
     crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(6, 6, 6))
     result = gpu.compute(crystal, ("forces",))

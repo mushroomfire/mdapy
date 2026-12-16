@@ -12809,9 +12809,11 @@ run on the processor, which costs nothing beside them. A potential on the GPU ru
 every ensemble, <code>"nve"</code>, <code>"nvt"</code>,
 <code>"npt"</code> and <code>"nph"</code>, with every barostat and both thermostats, as
 <a href="../ensembles/#how-mdapy-integrates">MDAPY's own dynamics</a> does on the
-processor. Along every periodic direction the box must be thicker than twice the
-cutoff of the potential and the skin, 1 Å, at every step, also as a barostat changes
-it; smaller boxes and small systems are for the processor. A <code>movable</code> column holds
+processor. Along every periodic direction the box must be thicker than the cutoff of
+the potential and the skin, 1 Å, at every step, also as a barostat changes it; where it
+is thinner than twice those, an atom meets another through each image of the box
+within the cutoff, as on the processor. Thinner boxes are for the processor. A
+<code>movable</code> column holds
 atoms along the directions where it is False, and the <a href="../controls/">controls</a> of a run
 hold, move, push and bathe groups of atoms, as on the processor.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

@@ -247,8 +247,9 @@ public:
     // Builds the list if it was never built, the number of atoms changed, or
     // the atoms and the box moved more than half the skin allows since it
     // was; true if it built. Throws std::invalid_argument for a box that is
-    // not thicker than twice the cutoff and the skin along a periodic
-    // direction, where the minimum image would miss pairs.
+    // not thicker than the cutoff and the skin along a periodic direction,
+    // where an atom would reach an image of itself. Where it is thinner than
+    // twice those, a pair can be in the list through several images.
     // Building wraps the atoms into the box along its periodic directions.
     bool update(Atoms& atoms, const Box& box);
     // The two halves of update, for processes that build together: whether

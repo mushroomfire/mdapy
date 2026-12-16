@@ -430,8 +430,10 @@ class Neighbors:
         thick = np.abs(np.linalg.det(h)) / np.linalg.norm(
             np.cross(h[[1, 2, 0]], h[[2, 0, 1]]), axis=1
         )
-        if (np.array(pbc) & (thick <= 2 * (self.cutoff + self.skin))).any():
-            raise ValueError("the box is too thin: thicker than twice the cutoff")
+        if (np.array(pbc) & (thick <= self.cutoff + self.skin)).any():
+            raise ValueError(
+                "the box is too thin: thicker than the cutoff and the skin"
+            )
         self.built = atoms.x.copy()
 
 

@@ -299,8 +299,8 @@ def test_held_atoms_stay(precision):
 
 def test_errors():
     gpu = EAM.zhou(["Cu", "Ni"], device="cuda")
-    with pytest.raises(InvalidParameter, match="thicker than twice the cutoff"):
-        run(crystal(repeat=3), gpu, 10)
+    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
+        run(crystal(repeat=1), gpu, 10)
     # two atoms on one site
     lj = LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 5.0, device="cuda")
     system = crystal()
@@ -1006,9 +1006,9 @@ def test_overlay_as_on_the_processor():
     )
 
 
-def test_the_default_supercell_of_thermal_phonons_fits_the_gpu():
-    # a cube of 3 a, 10.8 Å, is twice the cutoff thick but not twice the
-    # cutoff and the skin, which the dynamics on the GPU needs: a cube of 4 a
+def test_the_default_supercell_of_thermal_phonons_on_the_gpu():
+    # that of the processor, a cube of 3 a, 10.8 Å: twice the cutoff thick,
+    # thinner than twice the cutoff and the skin of the dynamics' list
     from mdapy.properties.phonons import primitive_cell, thermal_phonons
 
     potential = LennardJones({"Cu": (0.4, 2.3)}, 5.0, device="cuda")
@@ -1017,5 +1017,5 @@ def test_the_default_supercell_of_thermal_phonons_fits_the_gpu():
                              equilibration=0.1, production=0.4, num_frames=8)  # fmt: skip
     s = np.asarray(result.supercell) @ cell.box.matrix
     areas = np.linalg.norm(np.cross(s[[1, 2, 0]], s[[2, 0, 1]]), axis=1)
-    assert np.min(abs(np.linalg.det(s)) / areas) > 2 * (5.0 + 1.0)
-    assert round(abs(np.linalg.det(result.supercell))) == 256
+    assert 2 * 5.0 < np.min(abs(np.linalg.det(s)) / areas) < 2 * (5.0 + 1.0)
+    assert round(abs(np.linalg.det(result.supercell))) == 108

@@ -128,16 +128,21 @@ __global__ void bounds(std::int64_t n, const std::int32_t* keys, std::int32_t* b
 }
 
 // The cells around a cell along a direction: offsets from low to high,
-// wrapped when periodic, else those inside.
+// wrapped when periodic, else those inside; thin, the periodic directions
+// along which the box is not thicker than twice the reach.
 struct Around {
-    int low[3], high[3], wrap[3];
+    int low[3], high[3], wrap[3], thin[3];
 };
 
 // Shifts: at least 3 cells along every periodic direction, so that the
 // cells around an atom are distinct and the box each lies through is that
 // of the wrap of its index: x_j - x_i + s h, s of the cell, for every atom of
 // it. Otherwise the shortest image of each pair from its fractional
-// coordinates.
+// coordinates, and along a periodic direction where the box is not thicker
+// than twice the reach every image within it: the atoms are in the box, at
+// most one box apart, and a box thicker than the reach has none farther, so
+// the images one box before and after the pair and the pair itself, each a
+// pair of the list of its own, with the code of its image.
 // With shifts the pairs are found in single precision, x and the box h in
 // float, within the reach and a margin larger than their rounding: a list
 // with a few pairs more, never fewer. Without, in double precision.
@@ -188,39 +193,50 @@ __global__ void list(std::int64_t n, const double4a* x, const float4* xf, Device
                 for (int range = 0; range < ranges; ++range)
                 for (int j = begin[cell + range * total]; j < end[cell + range * total]; ++j) {
                     if (j == i) continue;
-                    int code = cell_code;
-                    bool within_reach;
-                    if (Shifts) {
-                        const float4 fj = xf[j];
-                        const float r0 = fj.x - fi.x + image[0], r1 = fj.y - fi.y + image[1],
-                                    r2 = fj.z - fi.z + image[2];
-                        within_reach = r0 * r0 + r1 * r1 + r2 * r2 < reach2f;
-                    } else {
-                        const double4a xj = x[j];
-                        double r[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
-                        // the shortest image: atoms in the box along the periodic
-                        // directions are at most one box apart
-                        const double d[3] = {r[0], r[1], r[2]};
-                        code = 13;
-                        int stride = 1;
-                        for (int k = 0; k < 3; ++k, stride *= 3) {
-                            if (!box.pbc[k]) continue;
-                            const double s = d[0] * box.inverse[k] + d[1] * box.inverse[3 + k] +
-                                             d[2] * box.inverse[6 + k];
-                            const int shift = -static_cast<int>(rint(s));
-                            if (shift != 0) {
-                                for (int c = 0; c < 3; ++c) r[c] += shift * box.h[3 * k + c];
-                                code += shift * stride;
-                            }
-                        }
-                        within_reach = r[0] * r[0] + r[1] * r[1] + r[2] * r[2] < reach2;
-                    }
-                    if (within_reach) {
+                    auto add = [&](int code) {
                         if (m < most) {
                             rows[i * most + m] = static_cast<std::int32_t>(
                                 static_cast<std::uint32_t>(j) | (static_cast<std::uint32_t>(code) << kIndexBits));
                         }
                         ++m;
+                    };
+                    if (Shifts) {
+                        const float4 fj = xf[j];
+                        const float r0 = fj.x - fi.x + image[0], r1 = fj.y - fi.y + image[1],
+                                    r2 = fj.z - fi.z + image[2];
+                        if (r0 * r0 + r1 * r1 + r2 * r2 < reach2f) add(cell_code);
+                    } else {
+                        const double4a xj = x[j];
+                        const double d[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
+                        // the shifts of the box along each direction: none where it
+                        // is not periodic, the shortest image where it is thick, each
+                        // of -1, 0 and 1 where it is thin
+                        int first[3] = {0, 0, 0}, last[3] = {0, 0, 0};
+                        for (int k = 0; k < 3; ++k) {
+                            if (!box.pbc[k]) continue;
+                            if (around.thin[k]) {
+                                first[k] = -1;
+                                last[k] = 1;
+                            } else {
+                                const double s = d[0] * box.inverse[k] + d[1] * box.inverse[3 + k] +
+                                                 d[2] * box.inverse[6 + k];
+                                first[k] = last[k] = -static_cast<int>(rint(s));
+                            }
+                        }
+                        for (int s2 = first[2]; s2 <= last[2]; ++s2)
+                        for (int s1 = first[1]; s1 <= last[1]; ++s1)
+                        for (int s0 = first[0]; s0 <= last[0]; ++s0) {
+                            double r[3] = {d[0], d[1], d[2]};
+                            const int shift[3] = {s0, s1, s2};
+                            for (int k = 0; k < 3; ++k) {
+                                if (shift[k] != 0) {
+                                    for (int c = 0; c < 3; ++c) r[c] += shift[k] * box.h[3 * k + c];
+                                }
+                            }
+                            if (r[0] * r[0] + r[1] * r[1] + r[2] * r[2] < reach2) {
+                                add((s0 + 1) + 3 * (s1 + 1) + 9 * (s2 + 1));
+                            }
+                        }
                     }
                 }
             }
@@ -403,15 +419,16 @@ int Neighbors::most() const { return impl_->most; }
 
 namespace {
 
-// The thickness of a periodic box must hold the minimum image of each pair.
+// A periodic box must be thicker than the reach, so that an atom never
+// reaches an image of itself and a pair at most its nearest three images.
 void check_thickness(const Box& box, double reach, double thick[3]) {
     thickness(box, thick);
     for (int k = 0; k < 3; ++k) {
-        if (box.pbc[k] && !(thick[k] > 2.0 * reach)) {
+        if (box.pbc[k] && !(thick[k] > reach)) {
             throw std::invalid_argument(
                 "the box is " + std::to_string(thick[k]) + " A thick along its vector " +
-                std::to_string(k + 1) + ": on the GPU it must be thicker than twice the cutoff "
-                "and the skin, " + std::to_string(2.0 * reach) +
+                std::to_string(k + 1) + ": on the GPU it must be thicker than the cutoff "
+                "and the skin, " + std::to_string(reach) +
                 " A, along each periodic direction; compute smaller boxes on the processor");
         }
     }
@@ -509,10 +526,12 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
             around.wrap[k] = 1;
             around.low[k] = cells[k] >= 3 ? -1 : 0;
             around.high[k] = cells[k] >= 2 ? 1 : 0;
+            around.thin[k] = thick[k] > 2.0 * reach ? 0 : 1;
         } else {
             around.wrap[k] = 0;
             around.low[k] = -1;
             around.high[k] = 1;
+            around.thin[k] = 0;
         }
     }
     const auto size = static_cast<std::size_t>(n);

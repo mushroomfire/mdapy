@@ -208,17 +208,17 @@ def test_errors(potentials, monkeypatch):  # noqa: F811
                 md.run(1, controls=Switch(None))
     monkeypatch.setattr(_gpu, "cuda", stand_in)
     gpu = EAM.zhou(["Al", "Cu"], device="cuda")
-    with MolecularDynamics(big(), gpu) as md:
+    with MolecularDynamics(alloy(), gpu) as md:
         with pytest.raises(InvalidParameter, match="compute on the GPU too"):
             md.run(1, controls=Switch(UhlenbeckFord(UF, 6.0)))
         md.run(2)  # usable after the refusal
 
 
-def big():
-    """A crystal thick enough for the GPU."""
+def alloy():
+    """A crystal of Cu with a fifth of Al, 10.8 Å across."""
     from mdapy.build import build_crystal
 
-    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(5, 5, 5))
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 3, 3))
     rng = np.random.default_rng(0)
     return system.with_columns(
         positions=system["positions"] + rng.normal(0, 0.05, (len(system), 3)),
@@ -231,7 +231,7 @@ def test_on_the_gpu(monkeypatch, target):
     """A Switch on the GPU, its module stood in for on the processor: the runs
     of the processor, the difference of the energies too."""
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system = big()
+    system = alloy()
     out = []
     for device in ("cuda", "cpu"):
         if target == "ufm":  # one kind of atom: species other than those of EAM
@@ -256,7 +256,7 @@ def test_on_the_gpu(monkeypatch, target):
 
 def test_the_kept_momentum_on_the_gpu(monkeypatch):
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    with MolecularDynamics(big(), EAM.zhou(["Al", "Cu"], device="cuda")) as md:
+    with MolecularDynamics(alloy(), EAM.zhou(["Al", "Cu"], device="cuda")) as md:
         md.velocities(300.0, seed=1)
         md.run(
             100,

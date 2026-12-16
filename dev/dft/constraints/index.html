@@ -12660,13 +12660,10 @@ model of both the atoms and their moments:</p>
 </ul>
 <p>The moments depend on the radius of the spheres, and the default one on the distances in
 each cell: give one <code>moment_radius</code> for every label of a set.</p>
-<p>Compute every label of a set with collinear spins, or every one with noncollinear ones that
-are not all parallel. With PBE and the other functionals of the gradient, moments that all
-start parallel take the sign of <strong>m</strong> along them, and tilted ones its size
-(<a href="../noncollinear/#noncollinear-magnetism">Noncollinear magnetism</a>), and the energy is not
-continuous between the two: parallel moments of bcc iron lie 4 meV per atom below the same
-two moments 0.1° apart. In a set of tilted moments, then, turn one moment of each parallel
-cell by 0.1°.</p>
+<p>Labels of collinear and of noncollinear spins belong in one set: parallel noncollinear
+moments give the collinear energy, and with PBE the energy turns from it smoothly as the
+moments tilt, at second order in the angle
+(<a href="../noncollinear/#noncollinear-magnetism">Noncollinear magnetism</a>).</p>
 <h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
 <p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
 energy hardly changes as the moments of some atoms turn or shrink, and the

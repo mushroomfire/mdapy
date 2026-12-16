@@ -335,6 +335,35 @@ def test_the_eigenpairs_agree(dtype, spectrum, n, host):
         assert np.abs(v.conj().T @ v - np.eye(n)).max() < 20 * limit
 
 
+def fill_the_pool_with_nan():
+    """Memory of the pool of the GPU that held NaN: products of columns of NaN
+    from 2 KB to 64 MB, freed back to it."""
+    for p in range(8, 24, 2):
+        for t in (np.float64, np.complex128):
+            nan = np.full((1 << p, 1), np.nan, dtype=t, order="F")
+            _dft.product(nan, np.ones((1, 1), dtype=t, order="F"), kernels="vendor")
+
+
+@pytest.mark.parametrize("dtype", TYPES)
+@pytest.mark.parametrize("n", [2, 33, 65])
+def test_the_eigenpairs_of_the_vendor_on_used_memory(dtype, n):
+    """The library of the vendor with its work in memory that held NaN:
+    heevd of hipSOLVER reads part of its work before it writes it, which gave
+    NaN or wrong eigenvalues when the work had not been zeroed."""
+    rng = np.random.default_rng(n)
+    single = dtype in (np.float32, np.complex64)
+    limit = 2e-5 if single else 1e-12
+    a = hermitian(rng, n, dtype, SPECTRA["graded"](n))
+    wide = np.complex128 if np.issubdtype(dtype, np.complexfloating) else np.float64
+    exact = np.linalg.eigvalsh(a.astype(wide))
+    scale = max(np.abs(exact).max(), 1.0)
+    fill_the_pool_with_nan()
+    w, v = _dft.eigh(a, kernels="vendor")
+    assert np.abs(w - exact).max() < limit * scale
+    v = v.astype(wide)
+    assert np.abs(a.astype(wide) @ v - v * w).max() < 20 * limit * scale
+
+
 @pytest.mark.parametrize("dtype, n", [(np.complex128, 1100), (np.float64, 1600)])
 def test_the_eigenpairs_of_large_matrices(dtype, n):
     """What MDAPY takes for the large matrices on a GPU of full double

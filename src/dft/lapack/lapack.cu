@@ -136,9 +136,13 @@ void vendor_eigh(cusolverDnHandle_t h, T* a, int n, R* w, DeviceArray<Complex>& 
                  std::vector<double>& values) {
     int lwork = 0;
     check_solver(V::size(h, n, a, w, &lwork), "the size of the work of heevd");
-    check_solver(V::solve(h, n, a, w, room<T>(work, static_cast<std::size_t>(std::max(lwork, 1))), lwork,
-                          info_device.data()),
-                 "heevd");
+    const std::size_t count = static_cast<std::size_t>(std::max(lwork, 1));
+    T* space = room<T>(work, count);
+    // heevd of hipSOLVER (ROCm 6) reads part of its work before it writes it, so what earlier calls left in that
+    // memory of the pool gave now and then NaN or wrong eigenvalues (double precision read as single, mostly). The
+    // work starts zeroed, for every vendor.
+    check_cuda(cudaMemsetAsync(space, 0, count * sizeof(T), cudaStreamPerThread), "cudaMemsetAsync");
+    check_solver(V::solve(h, n, a, w, space, lwork, info_device.data()), "heevd");
     int info = 0;
     info_device.download(&info, 1);
     if (info != 0)

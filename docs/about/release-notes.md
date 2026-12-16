@@ -8,6 +8,12 @@
   al. (2012); the final state may be in a turned box. `NEBResult.max_stress` gives the
   largest stress of the band on a box. See
   [Changing boxes](../simulation/neb.md#changing-boxes).
+- The DFT on AMD GPUs gives the right eigenvalues of the subspace with the library of the
+  vendor, `kernels="vendor"`, which now zeroes its work before it calls hipSOLVER. That
+  library reads part of the work before writing it, and the work held what earlier
+  calculations had left. Now and then it gave NaN, mostly in single precision after
+  calculations in double precision, and sometimes wrong eigenvalues. MDAPY's own kernels,
+  the default, were not affected.
 - `mdapy.simulation.neb`: a shift of a whole image, which changes no energy, no longer
   counts in the band, as by Melander et al. (2015): images given shifted, a final state
   shifted as a whole, or forces that do not sum to zero give the band of the states as

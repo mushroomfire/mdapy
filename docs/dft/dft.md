@@ -229,7 +229,7 @@ as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), t
 | `compute` | `InvalidParameter` | a box that is not periodic along a, b and c; an element without a pseudopotential; a moment for each atom of the wrong number |
 | | `ValueError` | a Hubbard orbital that is not in the file |
 | | `MissingProperty` | no `element` column |
-| | `MemoryError` | the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, and what brings it down: a larger `kspacing`, a lower `encut`, or several GPUs sharing the k-points through `comm` |
+| | `MemoryError` | the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, the memory of the device that is free once the run has stopped and what other processes on the GPU take, and what brings it down: a larger `kspacing`, a lower `encut`, several GPUs sharing the k-points through `comm`, or fewer calculations sharing the GPU |
 | | [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) | the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them) |
 
 ## Sections that moved

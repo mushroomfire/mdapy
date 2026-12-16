@@ -599,6 +599,12 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
 { #meija2016 }
 
+**Melander, Laasonen and Jónsson (2015).** M. Melander, K. Laasonen and H. Jónsson,
+Removing external degrees of freedom from transition-state search methods using
+quaternions, *J. Chem. Theory Comput.* **11**, 1055 (2015).
+[doi:10.1021/ct501155k](https://doi.org/10.1021/ct501155k)
+{ #melander2015 }
+
 **Mermin (1965).** N. D. Mermin, Thermal properties of the inhomogeneous electron gas,
 *Phys. Rev.* **137**, A1441 (1965).
 [doi:10.1103/PhysRev.137.A1441](https://doi.org/10.1103/PhysRev.137.A1441)

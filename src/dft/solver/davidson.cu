@@ -483,7 +483,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
         std::min<std::size_t>(max_iterations == 1 ? count : std::max(largest_basis, 2 * count), total));
     const std::size_t n = static_cast<std::size_t>(rows), bands = static_cast<std::size_t>(count);
     // with an overlap, the projections <beta|basis> carry the metric of S and
-    // the nonlocal parts of H and S; without, H is applied as it is
+    // the nonlocal parts of H and S: hbasis holds the local part L basis alone,
+    // basis^H H basis = basis^H L basis + pb^H D pb, and the residuals take
+    // beta (D - e q) of the projections of the Ritz vectors in one product of
+    // the projectors; without, H is applied as it is
     const bool general = h.has_overlap() && h.projections() > 0;
     Hamiltonian* metric = general ? &h : nullptr;
     const int np = general ? h.projections() : 0;
@@ -523,8 +526,8 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                 h.project_part(w, m, pw);
             }
             pipelined_local(h, w, hw, n, plane, total, components, columns);
-            if (!general)
-                sum(pw, static_cast<std::size_t>(h.projections()), columns, static_cast<std::size_t>(h.projections()));
+            if (general) return;
+            sum(pw, static_cast<std::size_t>(h.projections()), columns, static_cast<std::size_t>(h.projections()));
             h.add_nonlocal_part(pw, m, hw);
             return;
         }
@@ -542,12 +545,10 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                 h.apply_local(whole_.data(), hwhole_.data(), static_cast<int>(own));
                 group_->to_rows(hwhole_.data(), plane, static_cast<int>(these), hw + n * c, static_cast<int>(components));
             }
-            Complex* pw = projection(pb, static_cast<std::size_t>(first));
-            if (!general) {
-                pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projections()) * columns, 1));
-                pw = pscratch_.data();
-                project(h, w, m, pw);
-            }
+            if (general) return;
+            pscratch_.reserve(std::max<std::size_t>(static_cast<std::size_t>(h.projections()) * columns, 1));
+            Complex* pw = pscratch_.data();
+            project(h, w, m, pw);
             h.add_nonlocal_part(pw, m, hw);
             return;
         }
@@ -556,7 +557,6 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             return;
         }
         h.apply_local(w, hw, m);
-        h.add_nonlocal(projection(pb, static_cast<std::size_t>(first)), m, hw);
     };
     copy(basis_.data(), psi, n * bands);  // of a band group, the rows of this process
     if (general) project(h, basis_.data(), count, pb);
@@ -602,11 +602,23 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             gamma_inner(blas_, n, basis_.data(), first + columns, hbasis_.data() + n * static_cast<std::size_t>(first),
                         columns, block, most, 0.0, zero_);
             sum(block, height, width, ld);
+            if (general) {  // + pb^T D pw, the same on every process of a band group
+                pscratch_.reserve(std::max<std::size_t>(p * width, 1));
+                h.nonlocal_strengths(projection(pb, static_cast<std::size_t>(first)), columns, pscratch_.data());
+                dgemm(blas_, Op::T, Op::N, first + columns, columns, np, 1.0, real(pb), np, real(pscratch_.data()), np,
+                      1.0, block, most);
+            }
             return;
         }
         Complex* block = hsub_.data() + ld * static_cast<std::size_t>(first);
         blas_.gemm(Op::C, Op::N, first + columns, columns, rows, kOne, basis_.data(), rows, hbasis_.data() + n * static_cast<std::size_t>(first), rows, kZero, block, most);
         sum(block, height, width, ld);
+        if (general) {  // + pb^H D pw, the same on every process of a band group
+            pscratch_.reserve(std::max<std::size_t>(p * width, 1));
+            h.nonlocal_strengths(projection(pb, static_cast<std::size_t>(first)), columns, pscratch_.data());
+            blas_.gemm(Op::C, Op::N, first + columns, columns, np, kOne, pb, np, pscratch_.data(), np, kOne, block,
+                       most);
+        }
     };
     grow(0, nbase);
     Complex* x = vectors_.data();
@@ -639,10 +651,6 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             if (general) {
                 dgemm(blas_, Op::N, Op::N, np, m, nbase, 1.0, real(pb), np, yr, nbase, 0.0, real(px), np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                if (shared_)
-                    h.add_overlap_part(px, m, sx);
-                else
-                    h.add_overlap(px, m, sx);
             }
         } else {
             const Complex* y = subspace_.data();
@@ -659,17 +667,20 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
             if (general) {
                 blas_.gemm(Op::N, Op::N, np, m, nbase, kOne, pb, np, y, nbase, kZero, px, np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                if (shared_)
-                    h.add_overlap_part(px, m, sx);
-                else
-                    h.add_overlap(px, m, sx);
             }
         }
         std::vector<double> e(static_cast<std::size_t>(m));
         for (int i = 0; i < m; ++i) e[static_cast<std::size_t>(i)] = lambda[static_cast<std::size_t>(which[static_cast<std::size_t>(i)])];
         energies_.assign(e.data(), e.size());
+        // (L - e) X, then + beta (D - e q) P of X
         residual_kernel<<<blocks(n * m), kThreads>>>(n, m, sx, hx, energies_.data(), residual_.data());
         check_cuda(cudaGetLastError(), "the residuals");
+        if (general) {
+            if (shared_)
+                h.add_shifted_nonlocal_part(px, m, energies_.data(), residual_.data());
+            else
+                h.add_shifted_nonlocal(px, m, energies_.data(), residual_.data());
+        }
         sums_.reserve(bands);
         if (gamma_)
             gamma_dots(n, m, residual_.data(), residual_.data(), sums_.data(), zero_);

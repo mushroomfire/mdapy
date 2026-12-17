@@ -402,6 +402,7 @@ nav:
           - Multiscale shock technique: simulation/msst.md
       - Radiation damage:
           - Electronic stopping: simulation/electronic-stopping.md
+          - Two-temperature model: simulation/two-temperature.md
       - Quantum nuclei:
           - Path integrals: simulation/pimd.md
       - Paths and barriers:

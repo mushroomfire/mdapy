@@ -248,6 +248,12 @@ stability of nickel oxide: An LSDA+U study, *Phys. Rev. B* **57**, 1505 (1998).
 [doi:10.1103/PhysRevB.57.1505](https://doi.org/10.1103/PhysRevB.57.1505)
 { #dudarev1998 }
 
+**Duffy and Rutherford (2007).** D. M. Duffy and A. M. Rutherford, Including the
+effects of electronic stopping and electron–ion interactions in radiation damage
+simulations, *J. Phys.: Condens. Matter* **19**, 016207 (2007).
+[doi:10.1088/0953-8984/19/1/016207](https://doi.org/10.1088/0953-8984/19/1/016207)
+{ #duffy2007 }
+
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
@@ -451,6 +457,12 @@ Molecular dynamics study of melting and freezing of small Lennard-Jones
 clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 [doi:10.1021/j100303a014](https://doi.org/10.1021/j100303a014)
 { #honeycutt1987 }
+
+**Ivanov and Zhigilei (2003).** D. S. Ivanov and L. V. Zhigilei, Combined
+atomistic-continuum modeling of short-pulse laser melting and disintegration of metal
+films, *Phys. Rev. B* **68**, 064114 (2003).
+[doi:10.1103/PhysRevB.68.064114](https://doi.org/10.1103/PhysRevB.68.064114)
+{ #ivanov2003 }
 
 **Jones (1924).** J. E. Jones, On the determination of molecular fields. II.
 From the equation of state of a gas, *Proc. R. Soc. Lond. A* **106**, 463 (1924).

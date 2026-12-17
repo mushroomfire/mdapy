@@ -80,4 +80,10 @@ struct Atoms::Impl {
     const Real4<Real>* positions();
 };
 
+// The values (n,) of the first n atoms summed by the cells of grid, of the
+// positions of the atoms, into out (cells,) on the host: in fixed point of
+// 2^-32, so that the sums do not depend on the order of the additions.
+void sum_by_cells(const Atoms::Impl& atoms, std::int64_t n, const ElectronGrid& grid,
+                  const double* values, double* out);
+
 }  // namespace mdapy::cuda

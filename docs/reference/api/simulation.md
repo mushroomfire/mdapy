@@ -43,3 +43,5 @@
 ::: mdapy.simulation.controls.Indenter
 
 ::: mdapy.simulation.controls.ElectronicStopping
+
+::: mdapy.simulation.controls.TwoTemperature

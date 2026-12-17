@@ -38,11 +38,13 @@ from mdapy.simulation.controls import (
     AdaptiveTimestep,
     AddForce,
     Deform,
+    ElectronicStopping,
     Hold,
     Indenter,
     Langevin,
     Move,
     Switch,
+    TwoTemperature,
     Wall,
 )
 
@@ -139,6 +141,17 @@ def cases():
             eam,
             {"ensemble": "nvt", "temperature": 300, "thermostat": "langevin", "seed": 2,
              "controls": [Switch(springs, name="switch")]},
+        ),
+        # every atom slowed into the cell of its electrons, hot above, cold below
+        "two temperature": (
+            crystal,
+            eam,
+            {"controls": [ElectronicStopping({"Cu": (np.geomspace(1e-3, 100.0, 20),
+                                                     np.geomspace(1e-3, 0.5, 20))},
+                                             min_energy=0.0, min_neighbors=0),
+                          TwoTemperature((3, 3, 4), 3e4, 100.0, 5e17, mask=middle | top,
+                                         temperature=np.where(np.indices((3, 3, 4))[2] >= 2,
+                                                              3000.0, 600.0), seed=7)]},
         ),
         "hnemd": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),

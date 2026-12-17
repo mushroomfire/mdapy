@@ -7,8 +7,8 @@
 ``iterate`` of ``mdapy.simulation.MolecularDynamics`` through ``controls``:
 what is done to groups of atoms, each a boolean mask over the atoms of the
 system, to the box, the time step or the potential while the run lasts, and
-the walls and indenters that push the atoms, and the electronic stopping
-of fast atoms.
+the walls and indenters that push the atoms, the electronic stopping of
+fast atoms, and the electrons of a two-temperature model.
 
 >>> from mdapy.simulation.controls import Deform, Hold
 """
@@ -23,6 +23,7 @@ from mdapy.simulation._controls import (
     Langevin,
     Move,
     Switch,
+    TwoTemperature,
     Wall,
 )
 
@@ -36,5 +37,6 @@ __all__ = [
     "Langevin",
     "Move",
     "Switch",
+    "TwoTemperature",
     "Wall",
 ]

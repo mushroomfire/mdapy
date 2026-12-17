@@ -24,6 +24,7 @@ namespace {
 // thermostat and of the baths, as in simulation/_integrator.py.
 constexpr std::uint64_t kThermostatStream = 0;
 constexpr std::uint64_t kBathStream = 1;
+constexpr std::uint64_t kElectronStream = 4;  // of a two-temperature model
 
 // The index of the atom at each place by which it draws its noise: its index
 // among all the atoms when they are set, under MPI, else in the caller's
@@ -431,6 +432,59 @@ __global__ void bath_kernel(std::int64_t n, int bit, const std::int32_t* groups,
     for (int c = 0; c < 3; ++c) {
         before += u[c] * u[c];
         u[c] = c1 * u[c] + c2 * sigma * g[c];
+        after += u[c] * u[c];
+    }
+    out[i] = 0.5 * mass * (after - before);
+}
+
+// The flat index of the cell of the electrons of a position, periodic.
+__device__ inline std::int64_t cell_of(const ElectronGrid& g, const double4a& x) {
+    const double p[3] = {x.x, x.y, x.z};
+    std::int64_t index = 0;
+    for (int d = 0; d < 3; ++d) {
+        auto c = static_cast<std::int64_t>(floor((p[d] - g.lo[d]) / g.step[d])) % g.cells[d];
+        if (c < 0) c += g.cells[d];
+        index = index * g.cells[d] + c;
+    }
+    return index;
+}
+
+// The fixed point of the sums by cells: 2^32 units of a value.
+constexpr double kCellScale = 4294967296.0;
+
+// Each value added to the sum of the cell of its atom, in fixed point: the
+// integers add in any order to the same sum.
+__global__ void cell_sum_kernel(std::int64_t n, ElectronGrid g, const double4a* x,
+                                const double* values, unsigned long long* sums) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double value = values[i];
+    if (value == 0.0) return;
+    const auto units = static_cast<long long>(llrint(value * kCellScale));
+    atomicAdd(&sums[cell_of(g, x[i])], static_cast<unsigned long long>(units));
+}
+
+// The atoms of group bit (every atom for -1) coupled to the electrons of their
+// cells: the change of m |v|^2 / 2 of each atom in out, zero for the others.
+__global__ void electron_bath_kernel(std::int64_t n, int bit, const std::int32_t* groups,
+                                     double c1, double c2, const double* kt, ElectronGrid g,
+                                     const double4a* x, std::uint64_t seed,
+                                     std::uint64_t counter, Indices original, Rotation t,
+                                     const std::int32_t* movable, const double* m, double* v,
+                                     double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    out[i] = 0.0;
+    if (bit >= 0 && ((groups[i] >> bit) & 1) == 0) return;
+    double r[3];
+    random::normal3(seed, kElectronStream, caller_index(i, original), counter, r);
+    if (movable != nullptr && movable[i] != 7) project(t, movable[i], r);
+    const double mass = m[i], sigma = sqrt(kt[cell_of(g, x[i])] / mass);
+    double* u = v + 3 * i;
+    double before = 0.0, after = 0.0;
+    for (int c = 0; c < 3; ++c) {
+        before += u[c] * u[c];
+        u[c] = c1 * u[c] + c2 * sigma * r[c];
         after += u[c] * u[c];
     }
     out[i] = 0.5 * mass * (after - before);
@@ -878,6 +932,47 @@ double Atoms::bath(int bit, double c1, double c2, double kt, std::uint64_t seed,
     double out = 0.0;
     sum_columns(a.scratch.data(), 1, m, &out);
     return out;
+}
+
+void sum_by_cells(const Atoms::Impl& a, std::int64_t n, const ElectronGrid& grid,
+                  const double* values, double* out) {
+    const std::size_t count =
+        static_cast<std::size_t>(grid.cells[0]) * grid.cells[1] * grid.cells[2];
+    Buffer<unsigned long long> sums(count);
+    sums.zero();
+    if (n > 0) {
+        cell_sum_kernel<<<blocks(n), kBlock>>>(n, grid, a.x.data(), values, sums.data());
+        MDAPY_LAUNCHED();
+    }
+    std::vector<unsigned long long> host(count);
+    sums.download(host.data(), count);
+    for (std::size_t c = 0; c < count; ++c) {
+        out[c] = static_cast<double>(static_cast<long long>(host[c])) / kCellScale;
+    }
+}
+
+void Atoms::electron_bath(int bit, double c1, double c2, const double* kt,
+                          const ElectronGrid& grid, std::uint64_t seed, std::uint64_t counter,
+                          double* out) {
+    Impl& a = *impl_;
+    const std::int64_t m = a.active();
+    if (bit >= 0 && a.groups.size() != static_cast<std::size_t>(a.n)) {
+        throw std::logic_error("the atoms have no groups");
+    }
+    const std::size_t count =
+        static_cast<std::size_t>(grid.cells[0]) * grid.cells[1] * grid.cells[2];
+    Buffer<double> temperatures;
+    temperatures.upload(kt, count);
+    a.scratch.resize(static_cast<std::size_t>(6 * a.n));
+    if (m > 0) {
+        electron_bath_kernel<<<blocks(m), kBlock>>>(
+            m, bit, bit >= 0 ? a.groups.data() : nullptr, c1, c2, temperatures.data(), grid,
+            a.x.data(), seed, counter, original_of(a), rotation_of(a),
+            moves_freely(a) ? nullptr : a.movable.data(), a.masses.data(),
+            a.velocities.data(), a.scratch.data());
+        MDAPY_LAUNCHED();
+    }
+    sum_by_cells(a, m, grid, a.scratch.data(), out);
 }
 
 void Atoms::kinetic(double* tensor) const {

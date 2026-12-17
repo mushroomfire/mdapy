@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
+  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
+  less time on a V100, with the same steps and energies.
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

@@ -72,8 +72,32 @@ time reversal brings back, leave only the wave vectors of the electrons that the
 relate, and only the atoms that they do not relate are displaced, each in its three
 directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
 atom instead of two. The perturbations are solved together where the memory of the GPU
-holds them. For now the response takes norm-conserving pseudopotentials and LDA or GGA
-functionals without spin, a box periodic in every direction and one process.
+holds them.
+
+A magnetic crystal takes its collinear spins, the `magmoms` of the calculator as numbers:
+each spin responds in its own potential, both to the change of the whole density and
+of the magnetization, and the Fermi level of a metal is one for the two. Of the
+operations of the crystal those that take every atom to an atom of the same first
+moment are used, so that an antiferromagnet keeps the lower symmetry of its moments:
+
+<!-- skip-test -->
+```python
+iron = primitive_cell(build_crystal("bcc", 2.87, elements="Fe"))
+dft = DFT(
+    1200.0,
+    kpoints=(12, 12, 12),
+    smearing="marzari-vanderbilt",
+    sigma=0.2,
+    magmoms={"Fe": 3.0},
+    tolerance=1e-9,
+)
+vibrations = electronic_structure(iron, dft).phonons(4)
+```
+
+For now the response takes norm-conserving pseudopotentials and LDA or GGA functionals,
+without spin or with collinear spins, a box periodic in every direction and one
+process; spinors (noncollinear `magmoms` or `spin_orbit`) and constrained moments are
+refused.
 
 <a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does

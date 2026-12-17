@@ -15,7 +15,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
-from mdapy.analysis._symmetry import _symmetry
+from mdapy.analysis._symmetry import _Operations, _symmetry
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.mesh import TriangleMesh
@@ -35,6 +35,24 @@ from mdapy.properties._phonons import (
     _tetrahedron_density,
     primitive_cell,
 )
+
+
+def _keeping_moments(operations: _Operations, moments: np.ndarray) -> _Operations:
+    """The operations of a crystal that take every atom to an atom of the
+    same first moment, (N,) float64 in Bohr magnetons: those of a crystal
+    with collinear spins. The others, such as those that take each moment
+    to its opposite, are left out."""
+    kept = np.array(
+        [np.allclose(moments[image], moments, atol=1e-8) for image in operations.atoms]
+    )
+    return _Operations(
+        operations.rotations[kept],
+        operations.translations[kept],
+        operations.cartesian[kept],
+        operations.atoms[kept],
+        operations.shifts[kept],
+    )
+
 
 # the largest distance in 1/Å (with 2 pi) between neighbours of the default
 # mesh of the density of states along each reciprocal lattice vector
@@ -1171,16 +1189,17 @@ class ElectronicStructure:
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
             symmetry True without spglib, or with the settings the response
-            does not take yet (spin, spinors, ultrasoft or PAW
-            pseudopotentials, r2SCAN, HSE06, the dipole correction, several
-            processes).
+            does not take yet (spinors, constrained moments, ultrasoft or
+            PAW pseudopotentials, r2SCAN, HSE06, the dipole correction,
+            several processes).
         CalculationFailed
             If a band or the response does not converge.
         """
         fixed = self.__fixed
-        if self.spinors or self.spins != 1:
+        if self.spinors:
             raise InvalidParameter(
-                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+                "phonons by perturbation theory take no spinors (noncollinear "
+                "magmoms or spin_orbit) yet"
             )
         if not self.system.box.pbc.all():
             raise InvalidParameter(
@@ -1195,6 +1214,10 @@ class ElectronicStructure:
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
         operations = _symmetry(self.system, symmetry)
+        if operations is not None and self.spins == 2:
+            # the operations that take every atom to one of the same first moment
+            moments = np.asarray(fixed["moments"], dtype=float)
+            operations = _keeping_moments(operations, moments)
         rotations, cartesian, atoms = (
             (np.eye(3, dtype=int)[None], np.eye(3)[None], np.arange(len(fractions))[None])
             if operations is None

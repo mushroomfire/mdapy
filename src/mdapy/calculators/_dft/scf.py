@@ -508,7 +508,7 @@ def run(
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual and phonon_converged; without spin
-    and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
+    or with collinear spins (magmoms (N,)), and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -691,10 +691,11 @@ def run(
             )
         symmetry, gamma = False, False
     if phonon is not None:  # the response to displacements, of the whole mesh
-        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
+        refused = {"spinors": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
                    "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
-                   "dipole": dipole is not None, "comm": comm is not None}  # fmt: skip
+                   "dipole": dipole is not None, "comm": comm is not None,
+                   "constraint": constraint is not None}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "phonon takes none of "

@@ -801,11 +801,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
     if (options.phonon &&
-        (ns != 1 || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
+        (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
+         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty()))
         throw std::invalid_argument("the response to displacements takes norm-conserving pseudopotentials without "
-                                    "spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of Gamma, a "
-                                    "band group, pools, symmetry or the dipole correction, for now");
+                                    "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
+                                    "Gamma, a band group, pools, symmetry, the dipole correction or constrained "
+                                    "moments, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -2665,8 +2666,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.dielectric_converged = r.converged;
     }
     if (options.phonon) {
-        DeviceArray<double> rho_last(points);  // the density of the potential of the last bands
-        pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        DeviceArray<double> rho_last(spins * points);  // the density of each spin of the potential of the last bands
+        if (ns == 2) {
+            to_spins_kernel<<<blocks(ng), kThreads>>>(ng, last_in_d.data(), components.data());
+            check_cuda(cudaGetLastError(), "the spins of the density");
+            pot.from_sphere(components.data(), rho_last.data(), 2);
+        } else {
+            pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        }
         const bool at_gamma = options.phonon_q[0] == 0.0 && options.phonon_q[1] == 0.0 && options.phonon_q[2] == 0.0;
         std::unique_ptr<Hamiltonian> hk;
         if (!at_gamma)

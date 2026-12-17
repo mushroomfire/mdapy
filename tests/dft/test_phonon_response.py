@@ -8,7 +8,9 @@ density-functional perturbation theory: the dynamical matrices against
 Quantum ESPRESSO's ph.x 7.6 run live on the same cell, pseudopotentials,
 cutoff, mesh and smearing, at Gamma and off it, of silicon off its sites
 (LDA and PBE, with the core charge), of aluminium with each smearing (the
-shift of the Fermi level at Gamma) and of polar SiC; against central
+shift of the Fermi level at Gamma), of polar SiC and, with two spins, of
+iron, of nickel and of an antiferromagnetic insulator; two spins without
+moments against none; against central
 differences of MDAPY's own forces with a wave frozen in a supercell;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
@@ -28,6 +30,9 @@ if _dft.device_count() == 0:
 
 BOHR = 0.529177210903
 FCC = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+BCC = 0.5 * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype=float)
+# the first moments of the magnetic crystals, Bohr magnetons an atom
+MOMENTS = {"fe": [3.0], "fe2": [3.0, 3.0], "ni": [1.0], "h2": [1.0, -1.0]}
 
 
 def crystal(name):
@@ -40,6 +45,16 @@ def crystal(name):
     if name == "sic":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]])
         return 4.36 / BOHR * FCC, positions, ["Si", "C"], 14.0, 8
+    if name == "fe":  # bcc iron, with its 3s and 3p electrons
+        return 2.87 / BOHR * BCC, np.zeros((1, 3)), ["Fe"], 18.0, 16
+    if name == "fe2":  # two atoms of it in the cube, one off its site
+        positions = np.array([[0.0, 0.0, 0.0], [0.52, 0.47, 0.51]])
+        return 2.87 / BOHR * np.eye(3), positions, ["Fe", "Fe"], 18.0, 30
+    if name == "h2":  # hydrogen on the sites of rock salt, far apart, one off its site
+        positions = np.array([[0.0, 0.0, 0.0], [0.52, 0.47, 0.51]])
+        return 5.0 / BOHR * FCC, positions, ["H", "H"], 15.0, 4
+    if name == "ni":  # fcc nickel
+        return 3.52 / BOHR * FCC, np.zeros((1, 3)), ["Ni"], 18.0, 16
     # two atoms of aluminium in a tetragonal cell
     cell = 4.05 / BOHR * np.array([[0.5, 0.5, 0.0], [-0.5, 0.5, 0.0], [0.0, 0.0, 1.0]])
     positions = np.array([[0.0, 0.0, 0.0], [0.52, 0.47, 0.51]])
@@ -57,10 +72,11 @@ def mesh(n, q=(0.0, 0.0, 0.0)):
 
 
 def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
-             shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11):  # fmt: skip
+             shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11, magmoms=None):  # fmt: skip
     """MDAPY's dynamical matrix (hartree / bohr^2) of a test crystal at q on
     the mesh of n a side, the atoms moved together by shift and the crystal
-    turned by the matrix turn, and what ph.x takes for the same."""
+    turned by the matrix turn, with two spins from the first moments magmoms,
+    and what ph.x takes for the same."""
     cell, positions, symbols, cutoff, bands = crystal(name)
     positions = positions + np.asarray(shift)
     if turn is not None:
@@ -71,6 +87,8 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     kinds = [species.index(s) for s in symbols]
     k, w, kk, ww = mesh(n, q)
     common = dict(bands=bands, stress=False, functional=functional, smearing=smearing, sigma=sigma)  # fmt: skip
+    if magmoms is not None:
+        common["magmoms"] = magmoms
     ground = scf.run(cell, positions, kinds, pps, cutoff, kgrid=(n, n, n), symmetry=False,
                      energy_tolerance=1e-12, density_tolerance=1e-14, **common)  # fmt: skip
     assert ground["converged"]
@@ -83,14 +101,15 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
     assert r["phonon_residual"] < tolerance
     reference = dict(cell=cell, positions=positions, symbols=symbols, files=files, cutoff=cutoff,
-                     kpoints=k, weights=w, smearing=smearing, sigma=sigma,
+                     kpoints=k, weights=w, smearing=smearing, sigma=sigma, magmoms=magmoms,
                      extra=f"nbnd = {bands}" + (", input_dft = 'sla+pw'" if functional == "lda_pw" else ""))  # fmt: skip
     return r, reference
 
 
-def ph(reference, q):
+def ph(reference, q, **settings):
     """ph.x's dynamical matrix at q, hartree / bohr^2."""
-    qe = espresso.run(**reference, conv_thr=1e-14, threads=8, phonon="tr2_ph = 1e-17", phonon_q=q)  # fmt: skip
+    qe = espresso.run(**reference, conv_thr=1e-14, threads=8, phonon="tr2_ph = 1e-17", phonon_q=q,
+                      **settings)  # fmt: skip
     return qe["dynamical"]
 
 
@@ -150,6 +169,66 @@ def test_silicon_carbide_against_ph(q):
         assert 1e-6 < np.abs(d.imag).max() < 5e-5
         d = d.real
     np.testing.assert_allclose(d, ph(reference, q), atol=2e-6)
+
+
+@pytest.mark.parametrize(
+    "name, functional, q",
+    [("si", "pbe_pw", (0.25, -0.5, 0.125)), ("si", "lda_pw", (0.0, 0.0, 0.0)),
+     ("al", "pbe_pw", (0.0, 0.0, 0.0)), ("al", "pbe_pw", (0.25, 0.0, -0.125))],
+)  # fmt: skip
+def test_two_spins_without_moments(name, functional, q):
+    """Two spins that hold the same electrons: the matrix without spin, of an
+    insulator and of a metal, whose Fermi level shifts at Gamma for both."""
+    settings = {} if name == "si" else dict(n=3, smearing="marzari-vanderbilt", sigma=0.02)  # fmt: skip
+    one = response(name, q, functional=functional, **settings)[0]["dynamical"]
+    two = response(name, q, functional=functional, magmoms=[0.0, 0.0], **settings)[0]["dynamical"]  # fmt: skip
+    np.testing.assert_allclose(two, one, atol=2e-8)
+
+
+@pytest.mark.parametrize(
+    "name, n, smearing, functional, q",
+    [("fe2", 2, "marzari-vanderbilt", "pbe_pw", (0.0, 0.0, 0.0)),
+     ("fe", 3, "methfessel-paxton", "lda_pw", (1 / 3, 0.0, -1 / 3)),
+     ("ni", 3, "fermi-dirac", "lda_pw", (1 / 3, 0.0, -1 / 3))],
+)  # fmt: skip
+def test_magnetic_metals_against_ph(name, n, smearing, functional, q):
+    """Two spins with a moment, each in its own potential: two atoms of bcc
+    iron off their sites at Gamma, where the Fermi level of both spins
+    shifts, with PBE and the core charge; one atom of iron and of fcc nickel
+    at a general wave vector with LDA. (With PBE the kernels of the
+    gradients of the two programs part, 1e-6 elsewhere; for one atom of
+    nickel, whose moment is soft, that grows to 2e-3 of 0.6 at this wave
+    vector, where the phonons of MDAPY stay those of its displaced atoms.)"""
+    sigma = 0.01 if smearing == "fermi-dirac" else 0.02
+    r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
+                            magmoms=MOMENTS[name])  # fmt: skip
+    assert abs(r["magnetization"]) > 0.3 * len(MOMENTS[name])
+    d = r["dynamical"]
+    assert np.abs(d - d.conj().T).max() < 2e-8
+    expected = ph(reference, q, beta=0.3, maxstep=300)
+    assert np.abs(expected).max() > 0.05
+    np.testing.assert_allclose(d, expected, atol=3e-6)
+    if name == "fe2":
+        # a translation of the crystal costs nothing but what the grid of
+        # exchange and correlation leaves at this cutoff, as for ph.x
+        sums = [np.abs(m.reshape(2, 3, 2, 3).sum(axis=2)).max() for m in (d, expected)]
+        assert sums[0] < 5e-3 and abs(sums[0] - sums[1]) < 1e-5
+
+
+@pytest.mark.parametrize("q", [(0.0, 0.0, 0.0), (1 / 3, 0.0, 1 / 3)])
+def test_an_antiferromagnetic_insulator_against_ph(q):
+    """Two spins with opposite moments and a gap: hydrogen far apart, one
+    electron of each spin on its own atom. With full and empty bands, the
+    same with a smearing far narrower than the gap, and ph.x with that."""
+    r, _ = response("h2", q, n=3, magmoms=MOMENTS["h2"])
+    assert abs(r["magnetization"]) < 1e-8 and r["absolute_magnetization"] > 1.0
+    smeared, reference = response("h2", q, n=3, smearing="gaussian", sigma=0.005, magmoms=MOMENTS["h2"])  # fmt: skip
+    d = r["dynamical"]
+    np.testing.assert_allclose(d, smeared["dynamical"], atol=1e-10)
+    expected = ph(reference, q)
+    assert np.abs(expected).max() > 0.01
+    # PBE: the kernels of the gradients of the two programs part (3e-7 with LDA)
+    np.testing.assert_allclose(d, expected, atol=3e-6)
 
 
 def test_silicon_against_a_frozen_wave():
@@ -218,8 +297,9 @@ def test_what_it_refuses():
     pps = [read_upf(espresso.pseudo("Si_std.upf"))]
     k, w, kk, ww = mesh(2, (0.5, 0.0, 0.0))
     phonon = {"q": (0.5, 0.0, 0.0)}
-    with pytest.raises(ValueError, match="phonon takes none of spin"):
-        scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww, magmoms=[1.0, 0.0],
+    with pytest.raises(ValueError, match="phonon takes none of spinors"):
+        scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww,
+                magmoms=[[1.0, 0.0, 0.0], [0.0, 0.0, 0.0]],
                 smearing="gaussian", sigma=0.01, phonon=phonon)  # fmt: skip
     with pytest.raises(ValueError, match="phonon takes none of symmetry, gamma"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww, symmetry=True,

@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Phonons by perturbation theory ([`ElectronicStructure.phonons`](../dft/dfpt.md)) take
+  collinear spins: magnetic crystals such as iron and nickel, each spin in its own
+  potential, with the operations of the crystal that keep the moments of the atoms.
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

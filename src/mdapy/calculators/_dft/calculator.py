@@ -1888,17 +1888,23 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
-            dipole correction or several processes.
+            With spinors (noncollinear moments or spin-orbit coupling),
+            constrained moments, ultrasoft or PAW pseudopotentials, r2SCAN,
+            HSE06, the dipole correction or several processes.
         CalculationFailed
             If a band or the response does not converge.
         """
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
-        if ground["spins"] != 1:
+        if ground["spins"] == 4:
             raise InvalidParameter(
-                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+                "phonons by perturbation theory take no spinors (noncollinear "
+                "magmoms or spin_orbit) yet"
+            )
+        if self.constrain_moments:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no constrained moments yet"
             )
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)

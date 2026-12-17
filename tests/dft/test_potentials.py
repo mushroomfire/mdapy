@@ -243,3 +243,87 @@ def test_the_response_at_a_wave_vector(functional, with_core):
         left, right = np.vdot(first, two), np.vdot(second, one)
     assert left == pytest.approx(np.conj(right), rel=1e-8)
     assert abs(left.imag) > 1e-3 * abs(left)
+
+
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe"])
+@pytest.mark.parametrize("with_core", [False, True])
+def test_the_response_at_a_wave_vector_with_spin(functional, with_core):
+    """Potentials::respond_q of two spins: of two equal spins the response
+    without spin, on both; of a polarized density at q = 0 that of respond on
+    the real and on the imaginary part; at half a reciprocal vector the real
+    change it is in the cell doubled; its kernel Hermitian over both spins,
+    with the change of the core that of exchange and correlation alone on
+    the changes with half of it each. Weak waves of the first Miller
+    indices, as without spin."""
+    a = cell()
+    grid = _dft.fft_grid(a, CUTOFF)
+
+    def low(seed, amplitude):
+        return waves(grid, seed, amplitude, modes=6, reach=1)
+
+    def complex_low(seed, amplitude):
+        return low(seed, amplitude) + 1j * low(seed + 1, amplitude)
+
+    core = 0.02 * (1.0 + low(9, 0.03)) if with_core else None
+    moved = complex_low(50, 5e-6) if with_core else None
+    q = [0.3, -0.2, 0.45]
+    # two equal spins
+    rho = 0.05 * (1.0 + low(1, 0.03))
+    first = complex_low(30, 0.05 * rho.mean())
+    one, xc_one = _dft.potential_response_q(
+        a, CUTOFF, functional, rho, q, first, core, moved
+    )
+    halves = np.stack([0.5 * rho, 0.5 * rho])
+    two, xc_two = _dft.potential_response_q_spins(
+        a, CUTOFF, functional, halves, q, np.stack([0.5 * first, 0.5 * first]), core, moved
+    )  # fmt: skip
+    for s in range(2):
+        np.testing.assert_allclose(two[s], one, atol=1e-7 * np.abs(one).max())
+        np.testing.assert_allclose(xc_two[s], xc_one, atol=1e-7 * np.abs(xc_one).max())
+    # a polarized density
+    rho = np.stack([0.03 * (1.0 + low(1, 0.03)), 0.02 * (1.0 + low(2, 0.03))])
+    first = np.stack([complex_low(30, 1e-3), complex_low(32, 1e-3)])
+    second = np.stack([complex_low(40, 1e-3), complex_low(42, 1e-3)])
+    zero = [0.0, 0.0, 0.0]
+    change, _ = _dft.potential_response_q_spins(
+        a, CUTOFF, functional, rho, zero, first, core
+    )
+    for part, values in ((change.real, first.real), (change.imag, first.imag)):
+        expected = _dft.potential_response(
+            a, CUTOFF, functional, rho, np.ascontiguousarray(values), core
+        )
+        np.testing.assert_allclose(part, expected, atol=1e-7 * np.abs(expected).max())
+    # q = b1 / 2: periodic in the cell doubled along the first vector
+    half = [0.5, 0.0, 0.0]
+    change, _ = _dft.potential_response_q_spins(
+        a, CUTOFF, functional, rho, half, first, core
+    )
+    doubled = a * np.array([[2.0], [1.0], [1.0]])
+    big = (2 * grid[0], grid[1], grid[2])
+    turn = np.exp(1j * np.pi * np.arange(big[0]) / grid[0])[:, None, None]
+
+    def twice(values):
+        return np.concatenate([values, values], axis=-3)
+
+    expected = _dft.potential_response(
+        doubled, CUTOFF, functional, twice(rho),
+        np.ascontiguousarray((turn * twice(first)).real),
+        None if core is None else twice(core),
+    )  # fmt: skip
+    np.testing.assert_allclose(
+        (turn * twice(change)).real, expected, atol=2e-6 * np.abs(expected).max()
+    )
+    # the kernel is Hermitian
+    one, xc_one = _dft.potential_response_q_spins(
+        a, CUTOFF, functional, rho, q, first, core, moved
+    )
+    two, xc_two = _dft.potential_response_q_spins(
+        a, CUTOFF, functional, rho, q, second, core, moved
+    )
+    if with_core:
+        left = np.vdot(first + 0.5 * moved, xc_two)
+        right = np.vdot(second + 0.5 * moved, xc_one)
+    else:
+        left, right = np.vdot(first, two), np.vdot(second, one)
+    assert left == pytest.approx(np.conj(right), rel=1e-7)
+    assert abs(left.imag) > 1e-3 * abs(left)

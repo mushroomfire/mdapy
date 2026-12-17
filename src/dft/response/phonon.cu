@@ -143,7 +143,10 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     if (!in.h || !in.hk || !in.pot || !in.psi) throw std::invalid_argument("the response to displacements needs its parts");
     Hamiltonian& h = *in.h;
     Potentials& pot = *in.pot;
-    if (pot.spins() != 1) throw std::invalid_argument("the response to displacements is without spin, for now");
+    // one spin or two: the bands, eigenvalues and occupations of each spin in
+    // turn, every state of a spin holding f_max electrons at most
+    const std::size_t spins = static_cast<std::size_t>(pot.spins());
+    const double f_max = 2.0 / static_cast<double>(spins);
     const bool at_gamma = in.q[0] == 0.0 && in.q[1] == 0.0 && in.q[2] == 0.0;
     Hamiltonian& hk = at_gamma ? h : *in.hk;
     if (!at_gamma && in.hk == in.h) throw std::invalid_argument("a second Hamiltonian for the bands of k");
@@ -167,8 +170,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                     sym.sources.size() != ops * atoms || sym.phases.size() != 2 * ops * atoms))
         throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
     const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
-    if (nk == 0 || (!at_gamma && all != 2 * nk) || in.weights.size() < nk || in.psi->size() != all ||
-        in.eigenvalues.size() != all * bands)
+    if (nk == 0 || (!at_gamma && all != 2 * nk) || in.weights.size() < nk || in.psi->size() != spins * all ||
+        in.eigenvalues.size() != spins * all * bands)
         throw std::invalid_argument("the bands and eigenvalues of every k and k+q, and the weights of the k");
     const std::size_t species = in.local_factors.size() / std::max<std::size_t>(ng, 1);
     const bool has_core = !in.core_factors.empty();
@@ -186,16 +189,20 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
 
     // the potential of the bands, and the state of the kernel of exchange and
     // correlation at the density
-    DeviceArray<double> hxc(points), veff(points);
+    DeviceArray<double> hxc(spins * points), veff(spins * points);
     pot.compute(in.density, hxc.data());
-    add_real_kernel<<<blocks(points), kThreads>>>(points, in.local, hxc.data(), veff.data());
+    for (std::size_t s = 0; s < spins; ++s)
+        add_real_kernel<<<blocks(points), kThreads>>>(points, in.local, hxc.data() + s * points,
+                                                      veff.data() + s * points);
     launched("the effective potential");
     h.set_potential(veff.data());
 
     // the bands that hold electrons at each k-point, their occupations f and
     // the smeared delta at the Fermi level over sigma
     const bool smeared = in.smearing != Smearing::Fixed && in.sigma > 0.0;
-    std::vector<int> held(all, 0);
+    // (spins, k-points) with the k + q: the index of a spin and a k-point
+    auto state = [&](std::size_t s, std::size_t k) { return s * all + k; };
+    std::vector<int> held(spins * all, 0);
     double low = in.eigenvalues[0], high = low;
     for (double e : in.eigenvalues) low = std::min(low, e);
     if (smeared) {
@@ -208,36 +215,41 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             reach = 2.0 * std::log(0.5 * (fac + std::sqrt(fac * fac - 4.0)));
         }
         high = in.fermi + reach * in.sigma;
-        for (std::size_t k = 0; k < all; ++k) {
+        for (std::size_t k = 0; k < spins * all; ++k) {
             for (std::size_t b = 0; b < bands; ++b)
                 if (in.eigenvalues[k * bands + b] < high) held[k] = static_cast<int>(b) + 1;
             if (held[k] == in.bands || held[k] > tight)
                 throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
         }
     } else {
-        if (in.occupations.size() != all * bands) throw std::invalid_argument("the occupations of every k-point");
-        int full = 0;
-        for (std::size_t b = 0; b < bands; ++b)
-            if (in.occupations[b] > 0.5) ++full;
-        if (full == 0) throw std::invalid_argument("the response to displacements needs full bands");
-        if (full > tight) throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
-        for (std::size_t k = 0; k < all; ++k) {
-            // the weights of the k + q are zero: their occupations those of the bands in order
-            for (std::size_t b = 0; b < bands && k < nk; ++b)
-                if (std::abs(in.occupations[k * bands + b] - (static_cast<int>(b) < full ? 1.0 : 0.0)) > 1e-8)
-                    throw std::invalid_argument(
-                        "fixed occupations with every band full or empty at every k-point, or a smearing");
-            held[k] = full;
-            high = std::max(high, in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)]);
+        if (in.occupations.size() != spins * all * bands)
+            throw std::invalid_argument("the occupations of every k-point");
+        for (std::size_t s = 0; s < spins; ++s) {
+            int full = 0;  // of this spin
+            for (std::size_t b = 0; b < bands; ++b)
+                if (in.occupations[state(s, 0) * bands + b] > 0.5) ++full;
+            if (full == 0) throw std::invalid_argument("the response to displacements needs full bands");
+            if (full > tight)
+                throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
+            for (std::size_t k = 0; k < all; ++k) {
+                const std::size_t row = state(s, k) * bands;
+                // the weights of the k + q are zero: their occupations those of the bands in order
+                for (std::size_t b = 0; b < bands && k < nk; ++b)
+                    if (std::abs(in.occupations[row + b] - (static_cast<int>(b) < full ? 1.0 : 0.0)) > 1e-8)
+                        throw std::invalid_argument(
+                            "fixed occupations with every band full or empty at every k-point, or a smearing");
+                held[state(s, k)] = full;
+                high = std::max(high, in.eigenvalues[row + static_cast<std::size_t>(full - 1)]);
+            }
+            // the equations of the bands of k at k + q need the empty bands there
+            // above the full ones of k
+            if (static_cast<std::size_t>(full) < bands)
+                for (std::size_t k = 0; k < nk; ++k)
+                    if (in.eigenvalues[state(s, partner(k)) * bands + static_cast<std::size_t>(full)] <=
+                        in.eigenvalues[state(s, k) * bands + static_cast<std::size_t>(full - 1)])
+                        throw std::invalid_argument("fixed occupations need the empty bands of k + q above the full "
+                                                    "bands of k: a metal takes a smearing");
         }
-        // the equations of the bands of k at k + q need the empty bands there
-        // above the full ones of k
-        if (static_cast<std::size_t>(full) < bands)
-            for (std::size_t k = 0; k < nk; ++k)
-                if (in.eigenvalues[partner(k) * bands + static_cast<std::size_t>(full)] <=
-                    in.eigenvalues[k * bands + static_cast<std::size_t>(full - 1)])
-                    throw std::invalid_argument("fixed occupations need the empty bands of k + q above the full "
-                                                "bands of k: a metal takes a smearing");
     }
     auto occupation = [&](std::size_t k, std::size_t b) {
         if (!smeared) return static_cast<int>(b) < held[k] ? 1.0 : 0.0;
@@ -323,37 +335,42 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     // with a smearing at q = 0, the local density of states at the Fermi
     // level and its integral, of both spins
     const bool shift = smeared && at_gamma;
-    std::vector<double> ldos;
+    std::vector<double> ldos;  // (spins, points)
     double dos = 0.0;
     std::vector<double> wv;
     if (shift) {
-        DeviceArray<double> ldos_d(points);
+        DeviceArray<double> ldos_d(spins * points);
         ldos_d.zero();
-        for (std::size_t k = 0; k < nk; ++k) {
-            h.set_k(in.kpoints[k]);
-            wv.assign(static_cast<std::size_t>(held[k]), 0.0);
-            for (std::size_t b = 0; b < wv.size(); ++b) {
-                wv[b] = 2.0 * in.weights[k] * delta(k, b);
-                dos += wv[b];
+        for (std::size_t s = 0; s < spins; ++s)
+            for (std::size_t k = 0; k < nk; ++k) {
+                const std::size_t sk = state(s, k);
+                h.set_k(in.kpoints[k]);
+                wv.assign(static_cast<std::size_t>(held[sk]), 0.0);
+                for (std::size_t b = 0; b < wv.size(); ++b) {
+                    wv[b] = f_max * in.weights[k] * delta(sk, b);
+                    dos += wv[b];
+                }
+                h.add_density((*in.psi)[sk].data(), held[sk], wv.data(), ldos_d.data() + s * points);
             }
-            h.add_density((*in.psi)[k].data(), held[k], wv.data(), ldos_d.data());
-        }
-        ldos.resize(points);
-        ldos_d.download(ldos.data(), points);
+        ldos.resize(spins * points);
+        ldos_d.download(ldos.data(), spins * points);
         if (ops > 0) {  // of the irreducible k-points: made whole
             std::vector<Complex> field(points);
-            for (std::size_t i = 0; i < points; ++i) field[i] = make_cuDoubleComplex(ldos[i], 0.0);
             DeviceArray<Complex> field_d;
-            field_d.upload(field.data(), points);
-            symmetrize(field_d.data(), 1);
-            field_d.download(field.data(), points);
-            for (std::size_t i = 0; i < points; ++i) ldos[i] = field[i].x;
+            for (std::size_t s = 0; s < spins; ++s) {
+                for (std::size_t i = 0; i < points; ++i) field[i] = make_cuDoubleComplex(ldos[s * points + i], 0.0);
+                field_d.upload(field.data(), points);
+                symmetrize(field_d.data(), 1);
+                field_d.download(field.data(), points);
+                for (std::size_t i = 0; i < points; ++i) ldos[s * points + i] = field[i].x;
+            }
         }
     }
 
-    // of the k-point set in hk and of k + q in h: out (plane waves of k+q,
-    // count held) = (dV_loc^p + dV_nl^p) psi of the count perturbations of
-    // list, whose changes of V_loc are potentials (count, points)
+    // of the spin and k-point k (state) set in hk, and of k + q in h: out
+    // (plane waves of k+q, count held) = (dV_loc^p + dV_nl^p) psi of the count
+    // perturbations of list, whose changes of V_loc are potentials (count,
+    // points)
     const int np = h.projectors();
     DeviceArray<Complex> proj_d, scratch, shifted, masked_d;
     std::vector<Complex> proj, masked;
@@ -421,8 +438,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         h.add_nonlocal(masked_d.data(), static_cast<int>(count * v), out);
     };
 
-    // the kinetic energies of the bands of k, for the preconditioner
-    std::vector<std::vector<double>> kinetic(nk);
+    // the kinetic energies of the bands of each spin and k, for the preconditioner
+    std::vector<std::vector<double>> kinetic(spins * nk);
     // and the plane waves of each k + q, the most of them and the most bands
     // of a k + q that hold electrons
     std::vector<std::size_t> waves(nk);
@@ -430,13 +447,16 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     int most_held = 0;
     for (std::size_t k = 0; k < nk; ++k) {
         hk.set_k(in.kpoints[k]);
-        kinetic_energies(hk, (*in.psi)[k].data(), held[k], kinetic[k]);
         h.set_k(in.kpoints[partner(k)]);
         waves[k] = h.plane_waves();
         most_waves = std::max(most_waves, waves[k]);
-        most_held = std::max(most_held, held[partner(k)]);
-        heaviest = std::max(heaviest, waves[k] * static_cast<std::size_t>(held[k]) *
-                                          static_cast<std::size_t>(h.projectors() + held[partner(k)]));
+        for (std::size_t s = 0; s < spins; ++s) {
+            const std::size_t sk = state(s, k), skq = state(s, partner(k));
+            kinetic_energies(hk, (*in.psi)[sk].data(), held[sk], kinetic[s * nk + k]);
+            most_held = std::max(most_held, held[skq]);
+            heaviest = std::max(heaviest, waves[k] * static_cast<std::size_t>(held[sk]) *
+                                              static_cast<std::size_t>(h.projectors() + held[skq]));
+        }
     }
 
     // The Hartree potential of an error of the bands grows as 4 pi / |q + G|^2:
@@ -459,7 +479,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     std::vector<std::size_t> every(modes);
     for (std::size_t p = 0; p < modes; ++p) every[p] = p;
     DeviceArray<Complex> dv_batch, dcore_batch;
-    std::vector<DeviceArray<Complex>> dvbare(nk), dpsi(nk);
+    std::vector<DeviceArray<Complex>> dvbare(spins * nk), dpsi(spins * nk);  // of each spin and k
     DeviceArray<Complex> rhs, overlaps, product;
     DeviceArray<double> factors_d;
     std::vector<Complex> host;
@@ -525,17 +545,23 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         for (std::size_t k = 0; k < nk; ++k) {
             hk.set_k(in.kpoints[k]);
             h.set_k(in.kpoints[partner(k)]);
-            const std::size_t size = h.plane_waves() * count * static_cast<std::size_t>(held[k]);
-            dvbare[k].resize(size);
-            bare(k, list, count, dv_batch.data(), dvbare[k].data());
-            dpsi[k].resize(size);
-            dpsi[k].zero();
+            for (std::size_t s = 0; s < spins; ++s) {
+                const std::size_t u = s * nk + k;
+                const std::size_t size = h.plane_waves() * count * static_cast<std::size_t>(held[state(s, k)]);
+                dvbare[u].resize(size);
+                bare(state(s, k), list, count, dv_batch.data(), dvbare[u].data());
+                dpsi[u].resize(size);
+                dpsi[u].zero();
+            }
         }
-        // the potential of each perturbation, mixed with those of its set
-        std::vector<std::vector<double>> v_in(count, std::vector<double>(2 * points, 0.0));
-        std::vector<std::vector<double>> v_out(count, std::vector<double>(2 * points));
+        // the potential of each perturbation, of each spin in turn, mixed
+        // with those of its set; on the device the fields of spin s and
+        // perturbation p at (s count + p) points
+        const std::size_t span = 2 * points;  // doubles of a field
+        std::vector<std::vector<double>> v_in(count, std::vector<double>(spins * span, 0.0));
+        std::vector<std::vector<double>> v_out(count, std::vector<double>(spins * span));
         std::vector<double> joined_in, joined_out;
-        DeviceArray<Complex> dv(field), dn(field), dv_out(field);
+        DeviceArray<Complex> dv(spins * field), dn(spins * field), dv_out(spins * field);
         std::vector<Complex> shifts_fermi(count, zero);
         dv.zero();
         std::vector<Anderson> mixers(count, Anderson(options.mixing, options.history));
@@ -544,6 +570,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         // projectors and bands) do not fill the GPU, as many k-points as 256
         // MB of the vectors of the conjugate gradients hold
         struct Together {
+            std::size_t spin = 0;
             std::size_t first = 0, last = 0;  // its k-points
             std::unique_ptr<SternheimerBatch> solver;
             DeviceArray<Complex> b, x;
@@ -554,168 +581,182 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             nk > 1 && (options.together > 1 || (options.together < 0 && heaviest * count <= kSmallProblem));
         if (grouped) {
             const std::size_t room = std::max<std::size_t>(1, (std::size_t{256} << 20) / (96 * most_waves));
-            for (std::size_t k = 0; k < nk;) {
-                Together group;
-                group.first = k;
-                std::size_t columns = 0;
-                const std::size_t limit = options.together > 1 ? static_cast<std::size_t>(options.together) : nk;
-                while (k < nk && (k == group.first || (k - group.first < limit &&
-                                                       columns + count * static_cast<std::size_t>(held[k]) <= room))) {
-                    group.offsets.push_back(columns);
-                    columns += count * static_cast<std::size_t>(held[k]);
-                    ++k;
-                }
-                group.last = k;
-                group.solver = std::make_unique<SternheimerBatch>(h, most_waves, static_cast<int>(k - group.first),
-                                                                   most_held);
-                for (std::size_t i = group.first; i < group.last; ++i) {
-                    h.set_k(in.kpoints[partner(i)]);
-                    const std::size_t v = static_cast<std::size_t>(held[i]);
-                    shifts.resize(count * v);
-                    scales.resize(count * v);
-                    for (std::size_t j = 0; j < count * v; ++j) {
-                        shifts[j] = -in.eigenvalues[i * bands + j % v];
-                        scales[j] = 1.35 * kinetic[i][j % v];
+            for (std::size_t s = 0; s < spins; ++s)
+                for (std::size_t k = 0; k < nk;) {
+                    Together group;
+                    group.spin = s;
+                    group.first = k;
+                    std::size_t columns = 0;
+                    const std::size_t limit = options.together > 1 ? static_cast<std::size_t>(options.together) : nk;
+                    while (k < nk &&
+                           (k == group.first || (k - group.first < limit &&
+                                                 columns + count * static_cast<std::size_t>(held[state(s, k)]) <= room))) {
+                        group.offsets.push_back(columns);
+                        columns += count * static_cast<std::size_t>(held[state(s, k)]);
+                        ++k;
                     }
-                    group.solver->add((*in.psi)[partner(i)].data(), held[partner(i)], shifts, scales);
+                    group.last = k;
+                    group.solver = std::make_unique<SternheimerBatch>(h, most_waves, static_cast<int>(k - group.first),
+                                                                       most_held);
+                    for (std::size_t i = group.first; i < group.last; ++i) {
+                        h.set_k(in.kpoints[partner(i)]);
+                        const std::size_t si = state(s, i), siq = state(s, partner(i));
+                        const std::size_t v = static_cast<std::size_t>(held[si]);
+                        shifts.resize(count * v);
+                        scales.resize(count * v);
+                        for (std::size_t j = 0; j < count * v; ++j) {
+                            shifts[j] = -in.eigenvalues[si * bands + j % v];
+                            scales[j] = 1.35 * kinetic[s * nk + i][j % v];
+                        }
+                        group.solver->add((*in.psi)[siq].data(), held[siq], shifts, scales);
+                    }
+                    group.b.resize(most_waves * columns);
+                    group.x.resize(most_waves * columns);
+                    group.x.zero();
+                    groups.push_back(std::move(group));
                 }
-                group.b.resize(most_waves * columns);
-                group.x.resize(most_waves * columns);
-                group.x.zero();
-                groups.push_back(std::move(group));
-            }
         }
-        std::vector<std::size_t> group_of(nk, 0);
+        std::vector<std::size_t> group_of(spins * nk, 0);
         for (std::size_t g = 0; g < groups.size(); ++g)
-            for (std::size_t k = groups[g].first; k < groups[g].last; ++k) group_of[k] = g;
+            for (std::size_t k = groups[g].first; k < groups[g].last; ++k) group_of[groups[g].spin * nk + k] = g;
         MDAPY_SPAN_NEXT(stages, "phonon_steps");
         double threshold = 1e-2, residual = 0.0;
         bool converged = false;
         int iteration = 1;
         for (; iteration <= options.max_iterations; ++iteration) {
             dn.zero();
-            // one k-point after the other (phase 0); or the right sides of
-            // all (1), their equations together, and their densities (2)
-            for (int phase = grouped ? 1 : 0; phase <= (grouped ? 2 : 0); ++phase) {
-                if (phase == 2) {
-                    MDAPY_SPAN("phonon_solve");
-                    for (Together& group : groups) {
-                        const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
-                        result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+            for (std::size_t s = 0; s < spins; ++s) {
+                if (spins > 1) h.set_potential(veff.data() + s * points);
+                // one k-point after the other (phase 0); or the right sides of
+                // all (1), their equations together, and their densities (2)
+                for (int phase = grouped ? 1 : 0; phase <= (grouped ? 2 : 0); ++phase) {
+                    if (phase == 2) {
+                        MDAPY_SPAN("phonon_solve");
+                        for (Together& group : groups) {
+                            if (group.spin != s) continue;
+                            const auto stats = group.solver->solve(group.b.data(), group.x.data(), alpha, threshold, 2000);
+                            result.solver_iterations += stats.iterations * static_cast<int>(group.last - group.first);
+                        }
                     }
-                }
-                for (std::size_t k = 0; k < nk; ++k) {
-                    MDAPY_SPANS(parts);
-                    MDAPY_SPAN_NEXT(parts, "phonon_set_k");
-                    const std::size_t kq = partner(k);
-                    hk.set_k(in.kpoints[k]);
-                    h.set_k(in.kpoints[kq]);
-                    const int nv = held[k], nvq = held[kq];
-                    const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv), columns = count * v,
-                                      size = nq * columns;
-                    const Complex* psi = (*in.psi)[k].data();
-                    const Complex* psi_q = (*in.psi)[kq].data();
-                    const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
-                    Together* group = grouped ? &groups[group_of[k]] : nullptr;
-                    const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
-                    if (phase != 2) {
-                        // (dV^p + dV_Hxc^p) psi
-                        MDAPY_SPAN_NEXT(parts, "phonon_rhs");
-                        rhs.reserve(size);
-                        check_cuda(cudaMemcpy(rhs.data(), dvbare[k].data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice),
-                                   "cudaMemcpy");
-                        if (iteration > 1) h.add_potentials_from(hk, psi, nv, dv.data(), periods, rhs.data());
-                        if (smeared) {
-                            // -(f_v - sum_m b_vm |psi_m><psi_m|) of every converged band m of k + q
-                            const int nb = tight;
-                            const std::size_t most = static_cast<std::size_t>(nb);
-                            overlaps.reserve(most * columns);
-                            blas.gemm(Op::C, Op::N, nb, cols, nn, one, psi_q, nn, rhs.data(), nn, zero, overlaps.data(), nb);
-                            host.resize(most * columns);
-                            overlaps.download(host.data(), host.size());
-                            factors.resize(columns);
-                            for (std::size_t b = 0; b < v; ++b) {
-                                const double e = in.eigenvalues[k * bands + b], f = occupation(k, b), d0 = delta(k, b);
-                                for (std::size_t m = 0; m < most; ++m) {
-                                    const double em = in.eigenvalues[kq * bands + m], fm = occupation(kq, m), de = em - e;
-                                    const double theta = 0.5 * std::erfc(-de / in.sigma);
-                                    double w = f * (1.0 - theta) + fm * theta;
-                                    if (static_cast<int>(m) < nvq)
-                                        w += std::abs(de) > 1e-5 ? alpha * theta * (fm - f) / de : -alpha * theta * d0;
-                                    for (std::size_t p = 0; p < count; ++p) {
-                                        Complex& x = host[(p * v + b) * most + m];
-                                        x = make_cuDoubleComplex(w * x.x, w * x.y);
+                    for (std::size_t k = 0; k < nk; ++k) {
+                        MDAPY_SPANS(parts);
+                        MDAPY_SPAN_NEXT(parts, "phonon_set_k");
+                        const std::size_t sk = state(s, k), kq = state(s, partner(k)), u = s * nk + k;
+                        hk.set_k(in.kpoints[k]);
+                        h.set_k(in.kpoints[partner(k)]);
+                        const int nv = held[sk], nvq = held[kq];
+                        const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv), columns = count * v,
+                                          size = nq * columns;
+                        const Complex* psi = (*in.psi)[sk].data();
+                        const Complex* psi_q = (*in.psi)[kq].data();
+                        const int nn = static_cast<int>(nq), cols = static_cast<int>(columns);
+                        Together* group = grouped ? &groups[group_of[u]] : nullptr;
+                        const std::size_t place = grouped ? group->offsets[k - group->first] * most_waves : 0;
+                        if (phase != 2) {
+                            // (dV^p + dV_Hxc^p) psi
+                            MDAPY_SPAN_NEXT(parts, "phonon_rhs");
+                            rhs.reserve(size);
+                            check_cuda(cudaMemcpy(rhs.data(), dvbare[u].data(), size * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                                       "cudaMemcpy");
+                            if (iteration > 1)
+                                h.add_potentials_from(hk, psi, nv, dv.data() + s * field, periods, rhs.data());
+                            if (smeared) {
+                                // -(f_v - sum_m b_vm |psi_m><psi_m|) of every converged band m of k + q
+                                const int nb = tight;
+                                const std::size_t most = static_cast<std::size_t>(nb);
+                                overlaps.reserve(most * columns);
+                                blas.gemm(Op::C, Op::N, nb, cols, nn, one, psi_q, nn, rhs.data(), nn, zero, overlaps.data(), nb);
+                                host.resize(most * columns);
+                                overlaps.download(host.data(), host.size());
+                                factors.resize(columns);
+                                for (std::size_t b = 0; b < v; ++b) {
+                                    const double e = in.eigenvalues[sk * bands + b], f = occupation(sk, b), d0 = delta(sk, b);
+                                    for (std::size_t m = 0; m < most; ++m) {
+                                        const double em = in.eigenvalues[kq * bands + m], fm = occupation(kq, m), de = em - e;
+                                        const double theta = 0.5 * std::erfc(-de / in.sigma);
+                                        double w = f * (1.0 - theta) + fm * theta;
+                                        if (static_cast<int>(m) < nvq)
+                                            w += std::abs(de) > 1e-5 ? alpha * theta * (fm - f) / de : -alpha * theta * d0;
+                                        for (std::size_t p = 0; p < count; ++p) {
+                                            Complex& x = host[(p * v + b) * most + m];
+                                            x = make_cuDoubleComplex(w * x.x, w * x.y);
+                                        }
                                     }
+                                    for (std::size_t p = 0; p < count; ++p) factors[p * v + b] = -f;
                                 }
-                                for (std::size_t p = 0; p < count; ++p) factors[p * v + b] = -f;
+                                overlaps.assign(host.data(), host.size());
+                                factors_d.assign(factors.data(), factors.size());
+                                scale_columns<<<blocks(size), kThreads>>>(nq, cols, factors_d.data(), rhs.data());
+                                launched("the occupations of the perturbed bands");
+                                blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
+                            } else {
+                                project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
+                                blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
                             }
-                            overlaps.assign(host.data(), host.size());
-                            factors_d.assign(factors.data(), factors.size());
-                            scale_columns<<<blocks(size), kThreads>>>(nq, cols, factors_d.data(), rhs.data());
-                            launched("the occupations of the perturbed bands");
-                            blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
+                        }
+                        if (phase == 0) {
+                            MDAPY_SPAN_NEXT(parts, "phonon_solve");
+                            shifts.resize(columns);
+                            scales.resize(columns);
+                            for (std::size_t j = 0; j < columns; ++j) {
+                                shifts[j] = -in.eigenvalues[sk * bands + j % v];
+                                scales[j] = 1.35 * kinetic[u][j % v];
+                            }
+                            const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
+                                                                 dpsi[u].data(), cols, alpha, threshold, 2000);
+                            result.solver_iterations += stats.iterations;
+                        } else if (phase == 1) {
+                            pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
+                            continue;
                         } else {
-                            project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
-                            blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
+                            unpad_columns(group->x.data() + place, most_waves, cols, dpsi[u].data(), nq);
                         }
+                        MDAPY_SPAN_NEXT(parts, "phonon_density");
+                        wv.assign(v, 2.0 * f_max * in.weights[k]);
+                        h.add_transition_densities(hk, psi, dpsi[u].data(), nv, periods, wv.data(), dn.data() + s * field);
                     }
-                    if (phase == 0) {
-                        MDAPY_SPAN_NEXT(parts, "phonon_solve");
-                        shifts.resize(columns);
-                        scales.resize(columns);
-                        for (std::size_t j = 0; j < columns; ++j) {
-                            shifts[j] = -in.eigenvalues[k * bands + j % v];
-                            scales[j] = 1.35 * kinetic[k][j % v];
-                        }
-                        const auto stats = solve_sternheimer(h, blas, psi_q, nvq, shifts, scales, rhs.data(),
-                                                             dpsi[k].data(), cols, alpha, threshold, 2000);
-                        result.solver_iterations += stats.iterations;
-                    } else if (phase == 1) {
-                        pad_columns(rhs.data(), nq, cols, group->b.data() + place, most_waves);
-                        continue;
-                    } else {
-                        unpad_columns(group->x.data() + place, most_waves, cols, dpsi[k].data(), nq);
-                    }
-                    MDAPY_SPAN_NEXT(parts, "phonon_density");
-                    wv.assign(v, 4.0 * in.weights[k]);
-                    h.add_transition_densities(hk, psi, dpsi[k].data(), nv, periods, wv.data(), dn.data());
                 }
             }
-            if (ops > 0) symmetrize(dn.data(), count);
-            if (shift) {  // the shift of the Fermi level that keeps the electrons
-                host.resize(field);
-                dn.download(host.data(), field);
+            if (spins > 1) h.set_potential(veff.data());
+            if (ops > 0)
+                for (std::size_t s = 0; s < spins; ++s) symmetrize(dn.data() + s * field, count);
+            if (shift) {  // the shift of the Fermi level that keeps the electrons, one for both spins
+                host.resize(spins * field);
+                dn.download(host.data(), spins * field);
                 for (std::size_t p = 0; p < count; ++p) {
                     Complex mean = zero;
-                    for (std::size_t i = 0; i < points; ++i) {
-                        mean.x += host[p * points + i].x;
-                        mean.y += host[p * points + i].y;
-                    }
+                    for (std::size_t s = 0; s < spins; ++s)
+                        for (std::size_t i = 0; i < points; ++i) {
+                            mean.x += host[(s * count + p) * points + i].x;
+                            mean.y += host[(s * count + p) * points + i].y;
+                        }
                     const double scale = std::abs(dos) > 1e-18 ? -volume / (static_cast<double>(points) * dos) : 0.0;
-                    const Complex s = make_cuDoubleComplex(scale * mean.x, scale * mean.y);
-                    shifts_fermi[p] = s;
-                    for (std::size_t i = 0; i < points; ++i) {
-                        host[p * points + i].x += s.x * ldos[i];
-                        host[p * points + i].y += s.y * ldos[i];
-                    }
+                    const Complex level = make_cuDoubleComplex(scale * mean.x, scale * mean.y);
+                    shifts_fermi[p] = level;
+                    for (std::size_t s = 0; s < spins; ++s)
+                        for (std::size_t i = 0; i < points; ++i) {
+                            host[(s * count + p) * points + i].x += level.x * ldos[s * points + i];
+                            host[(s * count + p) * points + i].y += level.y * ldos[s * points + i];
+                        }
                 }
-                dn.upload(host.data(), field);
+                dn.upload(host.data(), spins * field);
             }
             {
                 MDAPY_SPAN("phonon_respond");
                 for (std::size_t p = 0; p < count; ++p)
                     pot.respond_q(in.density, q, dn.data() + p * points,
                                   has_core ? dcore_batch.data() + p * points : nullptr, dv_out.data() + p * points,
-                                  nullptr, true);
+                                  nullptr, true, field);
             }
             MDAPY_SPAN("phonon_mix");
             // the largest residual of a perturbation, the root mean square
             // of the change of its potential on the grid
             residual = 0.0;
             for (std::size_t p = 0; p < count; ++p) {
-                check_cuda(cudaMemcpy(v_out[p].data(), dv_out.data() + p * points, points * sizeof(Complex),
-                                      cudaMemcpyDeviceToHost),
-                           "cudaMemcpy from the GPU");
+                for (std::size_t s = 0; s < spins; ++s)
+                    check_cuda(cudaMemcpy(v_out[p].data() + s * span, dv_out.data() + (s * count + p) * points,
+                                          points * sizeof(Complex), cudaMemcpyDeviceToHost),
+                               "cudaMemcpy from the GPU");
                 double squares = 0.0;
                 for (std::size_t i = 0; i < v_out[p].size(); ++i)
                     squares += (v_out[p][i] - v_in[p][i]) * (v_out[p][i] - v_in[p][i]);
@@ -735,11 +776,12 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                 for (std::size_t p = first_of; p < count; ++p)
                     if (set_of[p] == first_of) {
                         std::copy(next.begin() + static_cast<std::ptrdiff_t>(at),
-                                  next.begin() + static_cast<std::ptrdiff_t>(at + 2 * points), v_in[p].begin());
-                        at += 2 * points;
-                        check_cuda(cudaMemcpy(dv.data() + p * points, v_in[p].data(), points * sizeof(Complex),
-                                              cudaMemcpyHostToDevice),
-                                   "cudaMemcpy to the GPU");
+                                  next.begin() + static_cast<std::ptrdiff_t>(at + spins * span), v_in[p].begin());
+                        at += spins * span;
+                        for (std::size_t s = 0; s < spins; ++s)
+                            check_cuda(cudaMemcpy(dv.data() + (s * count + p) * points, v_in[p].data() + s * span,
+                                                  points * sizeof(Complex), cudaMemcpyHostToDevice),
+                                       "cudaMemcpy to the GPU");
                     }
             }
             if (first == 0) result.residuals.push_back(residual);
@@ -756,44 +798,49 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         result.converged = result.converged && converged;
         MDAPY_SPAN_NEXT(stages, "phonon_rows");
         // the core charge: int conj(K_xc[dn^p + dn_c^p]) dn_c^p'
+        // (half the core charge with each spin)
         if (has_core) {
             for (std::size_t p = 0; p < count; ++p)
                 pot.respond_q(in.density, q, dn.data() + p * points, dcore_batch.data() + p * points,
-                              dv_out.data() + p * points, dv.data() + p * points, true);
+                              dv_out.data() + p * points, dv.data() + p * points, true, field);
             product.reserve(count * modes);
-            blas.gemm(Op::C, Op::N, periods, static_cast<int>(modes), static_cast<int>(points), one, dv.data(),
-                      static_cast<int>(points), dcore.data(), static_cast<int>(points), zero, product.data(), periods);
             host.resize(count * modes);
-            product.download(host.data(), host.size());
-            const double dvol = volume / static_cast<double>(points);
-            for (std::size_t p = 0; p < count; ++p)
-                for (std::size_t c = 0; c < modes; ++c) {
-                    matrix[list[p] * modes + c].x += dvol * host[c * count + p].x;
-                    matrix[list[p] * modes + c].y += dvol * host[c * count + p].y;
-                }
+            const double dvol = volume / static_cast<double>(points) / static_cast<double>(spins);
+            for (std::size_t s = 0; s < spins; ++s) {
+                blas.gemm(Op::C, Op::N, periods, static_cast<int>(modes), static_cast<int>(points), one,
+                          dv.data() + s * field, static_cast<int>(points), dcore.data(), static_cast<int>(points), zero,
+                          product.data(), periods);
+                product.download(host.data(), host.size());
+                for (std::size_t p = 0; p < count; ++p)
+                    for (std::size_t c = 0; c < modes; ++c) {
+                        matrix[list[p] * modes + c].x += dvol * host[c * count + p].x;
+                        matrix[list[p] * modes + c].y += dvol * host[c * count + p].y;
+                    }
+            }
         }
         // the changes of the bands with the bare perturbations of every p'
-        for (std::size_t k = 0; k < nk; ++k) {
+        for (std::size_t unit = 0; unit < spins * nk; ++unit) {
+            const std::size_t k = unit % nk, sk = state(unit / nk, k);
             hk.set_k(in.kpoints[k]);
             h.set_k(in.kpoints[partner(k)]);
-            const int nv = held[k];
+            const int nv = held[sk];
             const std::size_t nq = h.plane_waves(), v = static_cast<std::size_t>(nv);
             if (shift)  // the bands follow the Fermi level
                 for (std::size_t p = 0; p < count; ++p)
                     for (std::size_t b = 0; b < v; ++b) {
-                        const double half = 0.5 * delta(k, b);
+                        const double half = 0.5 * delta(sk, b);
                         axpy_complex<<<blocks(nq), kThreads>>>(
                             nq, make_cuDoubleComplex(half * shifts_fermi[p].x, half * shifts_fermi[p].y),
-                            (*in.psi)[k].data() + b * nq, dpsi[k].data() + (p * v + b) * nq);
+                            (*in.psi)[sk].data() + b * nq, dpsi[unit].data() + (p * v + b) * nq);
                         launched("the shift of the Fermi level");
                     }
             rhs.reserve(nq * batch * v);
             for (std::size_t other = 0; other < modes; other += batch) {
                 const std::size_t width = std::min(batch, modes - other);
-                bare(k, every.data() + other, width, dvloc.data() + other * points, rhs.data());
+                bare(sk, every.data() + other, width, dvloc.data() + other * points, rhs.data());
                 product.reserve(count * v * width * v);
                 blas.gemm(Op::C, Op::N, static_cast<int>(count * v), static_cast<int>(width * v), static_cast<int>(nq),
-                          one, dpsi[k].data(), static_cast<int>(nq), rhs.data(), static_cast<int>(nq), zero,
+                          one, dpsi[unit].data(), static_cast<int>(nq), rhs.data(), static_cast<int>(nq), zero,
                           product.data(), static_cast<int>(count * v));
                 host.resize(count * v * width * v);
                 product.download(host.data(), host.size());
@@ -805,8 +852,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                             sum.x += x.x;
                             sum.y += x.y;
                         }
-                        matrix[list[p] * modes + other + c].x += 4.0 * in.weights[k] * sum.x;
-                        matrix[list[p] * modes + other + c].y += 4.0 * in.weights[k] * sum.y;
+                        matrix[list[p] * modes + other + c].x += 2.0 * f_max * in.weights[k] * sum.x;
+                        matrix[list[p] * modes + other + c].y += 2.0 * f_max * in.weights[k] * sum.y;
                     }
             }
         }
@@ -819,12 +866,17 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     // and at V_xc, of each atom: -Omega sum_G G_a G_b Re[f_s(G) exp(-i G.tau)
     // conj(x(G))]
     {
-        DeviceArray<Complex> rho_g(ng), hxc_g(ng);
-        pot.to_sphere(in.density, rho_g.data(), 1);
-        pot.to_sphere(hxc.data(), hxc_g.data(), 1);
-        std::vector<Complex> rho(ng), vxc(ng);
-        rho_g.download(rho.data(), ng);
-        hxc_g.download(vxc.data(), ng);
+        DeviceArray<Complex> rho_g(spins * ng), hxc_g(spins * ng);
+        pot.to_sphere(in.density, rho_g.data(), static_cast<int>(spins));
+        pot.to_sphere(hxc.data(), hxc_g.data(), static_cast<int>(spins));
+        std::vector<Complex> rho(spins * ng), vxc(spins * ng);
+        rho_g.download(rho.data(), spins * ng);
+        hxc_g.download(vxc.data(), spins * ng);
+        if (spins == 2)  // the whole density, and the mean of the potentials of the spins
+            for (std::size_t i = 0; i < ng; ++i) {
+                rho[i] = make_cuDoubleComplex(rho[i].x + rho[ng + i].x, rho[i].y + rho[ng + i].y);
+                vxc[i] = make_cuDoubleComplex(0.5 * (vxc[i].x + vxc[ng + i].x), 0.5 * (vxc[i].y + vxc[ng + i].y));
+            }
         std::vector<Vec3> g(ng);
         for (std::size_t i = 0; i < ng; ++i) {
             g[i] = in.lattice.cartesian(Vec3{0.0, 0.0, 0.0}, sphere.miller[i]);
@@ -861,11 +913,12 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         const std::size_t rows = static_cast<std::size_t>(np);
         DeviceArray<Complex> twice;
         std::vector<Complex> dp;
-        for (std::size_t k = 0; k < nk; ++k) {
+        for (std::size_t unit = 0; unit < spins * nk; ++unit) {
+            const std::size_t k = unit % nk, sk = state(unit / nk, k);
             hk.set_k(in.kpoints[k]);
-            const int nv = held[k];
+            const int nv = held[sk];
             const std::size_t n = hk.plane_waves(), v = static_cast<std::size_t>(nv), block = rows * v;
-            const Complex* psi = (*in.psi)[k].data();
+            const Complex* psi = (*in.psi)[sk].data();
             // <beta|psi>, <beta|K_d psi>, <beta|K_a K_b psi>, then D <beta|psi>, D <beta|K_d psi>
             proj_d.reserve(14 * block);
             scratch.reserve(n * v);
@@ -890,7 +943,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                     const std::size_t x = static_cast<std::size_t>(pairs[c][0]), y = static_cast<std::size_t>(pairs[c][1]);
                     double sum = 0.0;
                     for (std::size_t b = 0; b < v; ++b) {
-                        const double w = 2.0 * in.weights[k] * occupation(k, b);
+                        const double w = f_max * in.weights[k] * occupation(sk, b);
                         for (int j = of[2 * a]; j < of[2 * a] + of[2 * a + 1]; ++j) {
                             const std::size_t e = b * rows + static_cast<std::size_t>(j);
                             const Complex px = p0[(1 + x) * block + e], dy = d0[(1 + y) * block + e],

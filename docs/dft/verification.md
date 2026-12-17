@@ -450,6 +450,35 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   (`tr2_ph = 1e-17`), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
   1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ to 1e-6 of 0.37, the differences of
   the crystals off their sites above.
+- **Phonons by perturbation theory with collinear spins.** Two spins that hold the same
+  electrons give the matrix without spin, for silicon and for aluminium with a
+  smearing, with LDA and PBE, at Γ and off it, within 2e-8 hartree/bohr² (1e-12 for
+  aluminium at Γ). Against `ph.x` (`nspin = 2`, without symmetry, `tr2_ph = 1e-17`),
+  whose moments and Fermi levels are MDAPY's to 1e-6 μB and 3e-8 hartree: an
+  antiferromagnetic insulator, hydrogen on the sites of rock salt with a = 5 Å and one
+  atom off its site, to 3e-7 of 0.016 with LDA and to 1.5e-6 of 0.012 with PBE, at Γ
+  and at a general wave vector, and the same with full and empty bands as with a
+  smearing far narrower than its gap, to 1e-12; two atoms of bcc iron off their sites
+  with PBE and a moment of 4.0 μB, at Γ, where the Fermi level of both spins shifts, to
+  1.8e-6 of 0.55, the sum rule of a translation missed alike by both programs; one atom
+  of iron and of fcc nickel at a general wave vector with LDA to 4e-7 of 0.31 and
+  1.2e-6 of 0.67. With PBE and one atom on its site of symmetry the two programs part,
+  by 5e-5 of 0.31 for iron and by 2e-3 of 0.6 for nickel at that wave vector. At Γ the
+  matrix of a crystal of one atom is the second derivative of the energy as the atom
+  moves against the grid, which needs no perturbation theory: for nickel at 18 hartree
+  −0.01034 hartree/bohr² by differences of MDAPY's energies and −0.01031 by its
+  perturbation theory, the same along the three axes, where `ph.x` gives −0.0116,
+  −0.0113 and −0.0116 with 2.4e-4 between two axes; with LDA 0.000511 from all three.
+  Through `phonons`, at the cutoff the pseudopotentials need (45 hartree), bcc iron and
+  fcc nickel with PBE on 2 × 2 × 2 cells against atoms displaced in that supercell with
+  the same moments: the frequencies to 1e-3 THz of 9.5 at displacements of 0.01 Å, and
+  to 1e-4 THz once the displaced atoms are extrapolated to no displacement; nickel on
+  3 × 3 × 3 cells at 35 hartree to 3e-3 THz of 6.1, and to 1e-3 extrapolated. Below
+  that cutoff the zone boundary lacks plane waves as above, far more for these
+  elements: at 25 hartree the H point of iron parts from the displaced atoms by
+  0.5 THz. With the operations that keep the moments, two atoms of iron with unlike
+  first moments keep 48 of the 96 operations, and the matrix is that of the whole mesh
+  to 2e-11.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

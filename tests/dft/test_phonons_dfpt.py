@@ -34,6 +34,7 @@ from mdapy.calculators._dft import calculator as settings
 from mdapy.calculators._dft import scf
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _dynamical
+from mdapy.properties._electronic import _keeping_moments
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import Phonons, phonons
 
@@ -125,6 +126,57 @@ def test_aluminium_against_displacements():
     np.testing.assert_allclose(ours, theirs, atol=0.02)
 
 
+def test_iron_against_displacements():
+    """Two spins: bcc iron with its moment, against the atoms displaced in
+    the supercell with the same moments and wave vectors of the electrons.
+    At the cutoff its pseudopotential needs: below it the changes of the
+    density on the zone boundary lack plane waves that the supercell keeps
+    (0.5 THz at H at 25 hartree)."""
+    cell = 2.87 * 0.5 * np.array([[-1.0, 1.0, 1.0], [1.0, -1.0, 1.0], [1.0, 1.0, -1.0]])
+    system = mdapy.System(np.zeros((1, 3)), mdapy.Box(cell), elements=["Fe"])
+    settings = dict(smearing="marzari-vanderbilt", sigma=0.3, magmoms={"Fe": 3.0})
+    dft = calculator(["Fe"], 45.0, (6, 6, 6), **settings)
+    structure = electronic_structure(system, dft)
+    assert structure.spins == 2 and 2.0 < dft.last["magnetization"] < 2.6
+    found = structure.phonons(2)
+    displaced = phonons(
+        system, calculator(["Fe"], 45.0, (3, 3, 3), **settings), supercell=2, displacement=0.01
+    )  # fmt: skip
+    ours, theirs = found.frequencies(COMMENSURATE), displaced.frequencies(COMMENSURATE)
+    assert 8.5 < ours[3, 0] < 10.5  # THz, at H
+    np.testing.assert_allclose(ours, theirs, atol=5e-3)
+    np.testing.assert_allclose(ours[0], 0.0, atol=1e-4)
+
+
+def test_operations_that_keep_the_moments(tight):
+    """Two atoms of iron in the cube with unlike first moments: the operations
+    that take one to the other are left out, and with the others the matrix
+    is that of the whole mesh."""
+    system = mdapy.System(
+        2.87 * np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.5]]), mdapy.Box(2.87 * np.eye(3)),
+        elements=["Fe", "Fe"],
+    )  # fmt: skip
+    dft = calculator(["Fe"], 18.0, (3, 3, 3), smearing="marzari-vanderbilt", sigma=0.4,
+                     magmoms=[3.0, 2.0])  # fmt: skip
+    fixed = dft._fixed_density(system)
+    assert fixed["spins"] == 2
+    every = _symmetry(system, True)
+    kept = _keeping_moments(every, np.asarray(fixed["moments"], dtype=float))
+    assert len(every.rotations) == 96 and len(kept.rotations) == 48
+    assert (kept.atoms == np.arange(2)).all()
+    same = _keeping_moments(every, np.array([3.0, 3.0]))
+    assert len(same.rotations) == 96
+    counts = np.asarray(fixed["mesh"])
+    for q, apart in [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9)]:  # fmt: skip
+        q = np.array(q)
+        found, runs = with_operations(dft, fixed, system, counts, q, operations=kept)
+        expected, broken = whole_mesh(dft, fixed, system, counts, q, operations=kept)
+        assert np.abs(expected).max() > 0.02
+        np.testing.assert_allclose(found, expected, atol=apart, err_msg=f"{q}")
+        # no operation left takes one atom to the other: both are displaced
+        assert broken < 1e-8 and [moved for moved, _ in runs] == [[0, 1]]
+
+
 def test_the_longitudinal_mode_of_a_polar_crystal():
     """SiC: at Gamma the response holds no field, and the three optical modes
     are one; with the dielectric response of the same bands the longitudinal
@@ -207,15 +259,20 @@ def test_the_wave_vectors_and_the_failures(silicon, monkeypatch):
             m.setattr(scf, "run", failing(**result))
             with pytest.raises(kind, match=words):
                 structure.phonons(2)
-    # with spin, and in a box that is not periodic
-    magnetic = calculator(["Si"], 8.0, (2, 2, 2), smearing="gaussian", sigma=0.1, magmoms=[1.0, 0.0])  # fmt: skip
+    # with spinors or constrained moments, and in a box that is not periodic
+    magnetic = calculator(["Si"], 8.0, (2, 2, 2), smearing="gaussian", sigma=0.1,
+                          magmoms=[[0.0, 0.0, 1.0], [0.0, 0.0, 0.0]])  # fmt: skip
     with warnings.catch_warnings():  # the moments of silicon are gone
         warnings.simplefilter("ignore")
-        spins = electronic_structure(system, magnetic)
-    with pytest.raises(InvalidParameter, match="no spin"):
-        spins.phonons(2)
-    with pytest.raises(InvalidParameter, match="no spin"):
-        dft._dynamical({"spins": 2}, np.array([2, 2, 2]), np.zeros(3))
+        spinors = electronic_structure(system, magnetic)
+    with pytest.raises(InvalidParameter, match="no spinors"):
+        spinors.phonons(2)
+    with pytest.raises(InvalidParameter, match="no spinors"):
+        dft._dynamical({"spins": 4}, np.array([2, 2, 2]), np.zeros(3))
+    held = calculator(["Si"], 8.0, (2, 2, 2), smearing="gaussian", sigma=0.1,
+                      magmoms=[1.0, 0.0], constrain_moments=True)  # fmt: skip
+    with pytest.raises(InvalidParameter, match="no constrained moments"):
+        held._dynamical({"spins": 2}, np.array([2, 2, 2]), np.zeros(3))
     sheet = mdapy.System(system["positions"], mdapy.Box(system.box.matrix, pbc=(True, True, False)),
                          elements=["Si", "Si"])  # fmt: skip
     with monkeypatch.context() as m:
@@ -290,10 +347,11 @@ def at_wave_vector(q, fractions, operations, parts):
     return 0.5 * (out + out.conj().T)
 
 
-def with_operations(dft, fixed, system, counts, q, **arguments):
+def with_operations(dft, fixed, system, counts, q, operations=None, **arguments):
     """The dynamical matrix at q (hartree/bohr²) found with the operations
-    that keep q, the atoms displaced in each run and its operations."""
-    operations = _symmetry(system, True)
+    that keep q (of those of the crystal, or of the ones given), the atoms
+    displaced in each run and its operations."""
+    operations = _symmetry(system, True) if operations is None else operations
     group, reversals = _dynamical.small_group(q, counts, operations.rotations)
     parts, runs = [], []
     for moved, keeping in _dynamical.unrelated_atoms(operations.atoms[group]):
@@ -310,13 +368,14 @@ def with_operations(dft, fixed, system, counts, q, **arguments):
     return at_wave_vector(q, fractions, operations, parts) / ATOMIC, runs
 
 
-def whole_mesh(dft, fixed, system, counts, q):
+def whole_mesh(dft, fixed, system, counts, q, operations=None):
     """The same from every wave vector of the mesh and every atom, made
     symmetric afterwards, and how far it was from symmetric."""
+    operations = _symmetry(system, True) if operations is None else operations
     raw = dft._dynamical(fixed, counts, q)
     fractions = np.asarray(fixed["positions"], dtype=float)
     everyone = [(raw, np.arange(len(fractions)))]
-    found = at_wave_vector(q, fractions, _symmetry(system, True), everyone)
+    found = at_wave_vector(q, fractions, operations, everyone)
     return found / ATOMIC, np.abs(raw - found).max() / ATOMIC
 
 

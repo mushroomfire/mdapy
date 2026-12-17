@@ -330,6 +330,80 @@ __global__ void move_inputs(std::size_t points, int direction, double sign, cons
     for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + (direction == 1 ? moved : 0.0);
 }
 
+// With two spins, the inputs moved along one of the five: direction 0 or 1 the
+// density of that spin by sign h, h = 1e-5 of it; 2, 3 or 4 sigma uu, ud or
+// dd by h = 1e-5 of the larger of sigma uu and dd and of n^(8/3), downwards
+// by no more than half of what sigma uu, dd and that of the whole density,
+// uu + 2 ud + dd, leave (at zero the functionals drop their gradient
+// corrections, and vs jumps), and not at all where the whole density is
+// that flat already (sigma <= 2e-12); steps is half the distance between
+// the two sides
+__global__ void move_spin_inputs(std::size_t points, int direction, double sign, const double* rho,
+                                 const double* sigma, double* steps, double* rho_out, double* sigma_out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    double up = 0.0, down = 0.0;
+    if (direction < 2) {
+        up = down = 1e-5 * ::fabs(rho[2 * i + direction]);
+    } else {
+        const double uu = sigma[3 * i], ud = sigma[3 * i + 1], dd = sigma[3 * i + 2], whole = uu + 2.0 * ud + dd;
+        const double n = ::fabs(rho[2 * i]) + ::fabs(rho[2 * i + 1]);
+        const double room = direction == 3 ? 0.5 * whole : ::fmin(direction == 2 ? uu : dd, whole);
+        if (whole > 2e-12 && room > 0.0) {
+            up = 1e-5 * (::fmax(uu, dd) + ::pow(n, 8.0 / 3.0));
+            down = ::fmin(up, 0.5 * room);
+        }
+    }
+    steps[i] = 0.5 * (up + down);
+    const double moved = sign > 0.0 ? up : -down;
+    for (int s = 0; s < 2; ++s) rho_out[2 * i + s] = rho[2 * i + s] + (direction == s ? moved : 0.0);
+    for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + (direction == 2 + c ? moved : 0.0);
+}
+
+// With two spins: dv (2 a point) and dvs (3) of the changes drho (2 a point)
+// and dsigma (3) by the derivatives by, of each of the five inputs in turn
+// (5 points values each: v, 2 a point, then vs, 3 a point); the first two
+// alone without gradients
+__global__ void linear_spin_change(std::size_t points, int inputs, const double* by, const double* drho,
+                                   const double* dsigma, double* dv, double* dvs) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double change[5] = {drho[2 * i], drho[2 * i + 1], dsigma[3 * i], dsigma[3 * i + 1], dsigma[3 * i + 2]};
+    double v[2] = {0.0, 0.0}, vs[3] = {0.0, 0.0, 0.0};
+    for (int d = 0; d < inputs; ++d) {
+        const double* of = by + static_cast<std::size_t>(d) * 5 * points;
+        for (int s = 0; s < 2; ++s) v[s] += of[2 * i + s] * change[d];
+        for (int c = 0; c < 3; ++c) vs[c] += of[2 * points + 3 * i + c] * change[d];
+    }
+    for (int s = 0; s < 2; ++s) dv[2 * i + s] = v[s];
+    for (int c = 0; c < 3; ++c) dvs[3 * i + c] = vs[c];
+}
+
+// With two spins, the real (part 0) or imaginary (1) part of the changes of
+// the two densities, total (2, points), and of their gradients (spin,
+// component, point; null without): drho (2 a point) and dgrads likewise
+__global__ void spin_part_changes(std::size_t points, int part, const Complex* total, const Complex* grads,
+                                  double* drho, double* dgrads) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    for (int s = 0; s < 2; ++s) {
+        const Complex t = total[static_cast<std::size_t>(s) * points + i];
+        drho[2 * i + s] = part == 0 ? t.x : t.y;
+    }
+    if (grads == nullptr) return;
+    for (int j = 0; j < 6; ++j) {
+        const Complex c = grads[static_cast<std::size_t>(j) * points + i];
+        dgrads[static_cast<std::size_t>(j) * points + i] = part == 0 ? c.x : c.y;
+    }
+}
+
+// out = a + s b of complex values, b null for none
+__global__ void complex_axpy(std::size_t n, const Complex* a, double s, const Complex* b, Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n) return;
+    out[i] = b == nullptr ? a[i] : make_cuDoubleComplex(a[i].x + s * b[i].x, a[i].y + s * b[i].y);
+}
+
 // Without spin: dv (2 a point) and dvs (3) of the change drho of each spin
 // density and dsigma of each sigma, by the derivatives by_rho and by_sigma
 // (each v then vs: 2 points values, then 3 points; by_sigma null without
@@ -1121,9 +1195,12 @@ void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
 }
 
 void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore,
-                           Complex* dhxc, Complex* dxc, bool prepared) {
+                           Complex* dhxc, Complex* dxc, bool prepared, std::size_t stride) {
     if (xc::meta(functional_)) throw std::invalid_argument("the response of a meta-GGA is not yet");
-    if (spins_ != 1) throw std::invalid_argument("the response at a wave vector is without spin, for now");
+    if (spins_ == 2) {
+        respond_q_spins(rho, q, drho, dcore, dhxc, dxc, prepared, stride);
+        return;
+    }
     const std::size_t points = fft_.points(), n = sphere_.size();
     if (!prepared) {  // the state at rho: its densities, gradients, sigma, v and vs
         DeviceArray<double> base(points);
@@ -1240,6 +1317,144 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
     fft_.to_real(boxes_.data(), 1);
     complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data(), dhxc);
     launched("the change of the potential");
+}
+
+void Potentials::respond_q_spins(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore,
+                                 Complex* dhxc, Complex* dxc, bool prepared, std::size_t stride) {
+    const std::size_t points = fft_.points(), n = sphere_.size();
+    if (stride == 0) stride = points;
+    if (!prepared) {  // the state at rho: its densities, gradients, sigma, v and vs
+        DeviceArray<double> base(2 * points);
+        compute(rho, base.data());
+    }
+    const double scale = 1.0 / static_cast<double>(points);
+    // V_H of the change of the density of the electrons of both spins
+    boxes_.reserve(6 * points);
+    complex_sum<<<blocks(points), kThreads>>>(points, drho, drho + stride, boxes_.data());
+    launched("the change of the whole density");
+    fft_.to_reciprocal(boxes_.data(), 1);
+    q_g_.reserve(8 * n);
+    Complex* components = q_g_.data();
+    gather(boxes_.data(), points, box_.data(), n, 1, scale, components);
+    vh_.reserve(n);
+    hartree_q_kernel<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(), components, vh_.data());
+    launched("the Hartree potential of a wave vector");
+    // the change exchange and correlation see of each spin, with half the core's
+    q_total_.reserve(2 * points);
+    for (std::size_t s = 0; s < 2; ++s)
+        complex_axpy<<<blocks(points), kThreads>>>(points, drho + s * stride, 0.5, dcore,
+                                                   q_total_.data() + s * points);
+    launched("the changes of the densities with the core");
+    const bool gga = xc::gradient(functional_);
+    dsigma_.resize(3 * points);
+    dsigma_.zero();
+    if (gga) {  // (grad + iq) of the periodic parts
+        check_cuda(cudaMemcpy(boxes_.data(), q_total_.data(), 2 * points * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                   "cudaMemcpy");
+        fft_.to_reciprocal(boxes_.data(), 2);
+        gather(boxes_.data(), points, box_.data(), n, 2, scale, components);
+        for (std::size_t s = 0; s < 2; ++s)
+            for (int j = 0; j < 3; ++j)
+                times_iqg<<<blocks(n), kThreads>>>(n, j, q[static_cast<std::size_t>(j)], g_.data(),
+                                                   components + s * n,
+                                                   components + (2 + 3 * s + static_cast<std::size_t>(j)) * n);
+        launched("the gradients of a change");
+        q_grads_.reserve(6 * points);
+        scatter(components + 2 * n, n, box_.data(), nullptr, 6, q_grads_.data(), points);
+        fft_.to_real(q_grads_.data(), 6);
+        dgrads_.resize(6 * points);
+        q_flux_.reserve(6 * points);
+    }
+    drho_.resize(2 * points);
+    q_v_.reserve(2 * points);
+    const int inputs = gga ? 5 : 2;
+    if (!kernel_ready_) {
+        // the derivatives of v and vs by each density and each sigma at rho,
+        // central differences along each alone: the change of the potential
+        // is then linear in that of the densities, whatever its phase
+        steps_.resize(points);
+        shifted_.resize(2 * points);
+        shifted_sigma_.resize(3 * points);
+        plus_v_.resize(2 * points);
+        plus_vs_.resize(3 * points);
+        minus_v_.resize(2 * points);
+        minus_vs_.resize(3 * points);
+        by_spin_.resize(25 * points);
+        DeviceArray<double> energy(points);
+        for (int direction = 0; direction < inputs; ++direction) {
+            double* out = by_spin_.data() + static_cast<std::size_t>(direction) * 5 * points;
+            for (int side = 0; side < 2; ++side) {
+                move_spin_inputs<<<blocks(points), kThreads>>>(points, direction, side == 0 ? 1.0 : -1.0, rho_.data(),
+                                                               sigma_.data(), steps_.data(), shifted_.data(),
+                                                               shifted_sigma_.data());
+                launched("the inputs moved");
+                evaluate_xc(functional_, points, shifted_.data(), shifted_sigma_.data(), threshold_, energy.data(),
+                            side == 0 ? plus_v_.data() : minus_v_.data(),
+                            side == 0 ? plus_vs_.data() : minus_vs_.data(), true);
+            }
+            central_change<<<blocks(2 * points), kThreads>>>(points, 2, plus_v_.data(), minus_v_.data(),
+                                                             steps_.data(), out);
+            central_change<<<blocks(3 * points), kThreads>>>(points, 3, plus_vs_.data(), minus_vs_.data(),
+                                                             steps_.data(), out + 2 * points);
+            launched("the derivatives of v and vs");
+        }
+        kernel_ready_ = true;
+    }
+    DeviceArray<double>& dv = q_dv_;
+    DeviceArray<double>& dvs = q_dvs_;
+    dv.resize(2 * points);
+    dvs.resize(3 * points);
+    for (int part = 0; part < 2; ++part) {
+        spin_part_changes<<<blocks(points), kThreads>>>(points, part, q_total_.data(),
+                                                        gga ? q_grads_.data() : nullptr, drho_.data(),
+                                                        gga ? dgrads_.data() : nullptr);
+        launched("a part of the changes");
+        if (gga) {
+            sigma_change<<<blocks(points), kThreads>>>(points, grads_.data(), dgrads_.data(), dsigma_.data());
+            launched("the change of sigma");
+        }
+        linear_spin_change<<<blocks(points), kThreads>>>(points, inputs, by_spin_.data(), drho_.data(),
+                                                         dsigma_.data(), dv.data(), dvs.data());
+        launched("the changes of v and vs");
+        for (int s = 0; s < 2; ++s) {
+            set_part<<<blocks(points), kThreads>>>(points, part, 2, s, dv.data(),
+                                                   q_v_.data() + static_cast<std::size_t>(s) * points);
+            if (gga) {
+                flux_.reserve(3 * points);
+                flux_change<<<blocks(points), kThreads>>>(points, s, grads_.data(), dgrads_.data(), vs_.data(),
+                                                          dvs.data(), flux_.data());
+                set_part<<<blocks(3 * points), kThreads>>>(3 * points, part, 0, 0, flux_.data(),
+                                                           q_flux_.data() + static_cast<std::size_t>(3 * s) * points);
+            }
+            launched("the change of the flux");
+        }
+    }
+    // the part of exchange and correlation of each spin: dv - (grad + iq) . dh
+    Complex* xc_g = components;  // the components of -div dh
+    if (gga) {
+        fft_.to_reciprocal(q_flux_.data(), 6);
+        gather(q_flux_.data(), points, box_.data(), n, 6, scale, components + n);
+    }
+    for (std::size_t s = 0; s < 2; ++s) {
+        check_cuda(cudaMemset(xc_g, 0, n * sizeof(Complex)), "cudaMemset");
+        if (gga) {
+            subtract_divergence_q<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(),
+                                                           components + (1 + 3 * s) * n, xc_g);
+            launched("the divergence of the change");
+        }
+        if (dxc != nullptr) {
+            scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+            fft_.to_real(boxes_.data(), 1);
+            complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data() + s * points,
+                                                      dxc + s * stride);
+            launched("the change of the potential of exchange and correlation");
+        }
+        add_components<<<blocks(n), kThreads>>>(n, xc_g, vh_.data(), xc_g);
+        scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+        fft_.to_real(boxes_.data(), 1);
+        complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data() + s * points, dhxc + s * stride);
+        launched("the change of the potential");
+    }
 }
 
 double Potentials::integral(const double* a, const double* b, int count) {

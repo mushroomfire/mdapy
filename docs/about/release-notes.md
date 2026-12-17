@@ -1,6 +1,11 @@
 # Release notes
 
-## Unreleased
+## 2.3.0rc4
+
+The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient
+correction of the multi-collinear approach and is smooth in the angles of the moments, the
+vendor's eigensolver on AMD GPUs no longer gives NaN now and then, potentials on the GPU take
+small boxes, and the nudged elastic band lets the boxes of the images change.
 
 - The `MemoryError` of the DFT when the GPU runs out of memory also gives the memory of
   the device: what is free once the run has stopped, what the DFT of the process keeps,
@@ -47,6 +52,11 @@
   twice the cutoff and the skin give the same numbers as before. `thermal_phonons` with a
   potential on the GPU takes by default the supercell of the processor, at least twice
   the cutoff thick.
+- The Uhlenbeck-Ford model computes 1 - exp(-r²/σ²) by `expm1`, so its energy and forces
+  stay finite as two atoms meet. In single and mixed precision on the GPU they were
+  infinite below about 2e-4 Å: the free energy of a liquid, whose ideal gas lets atoms pass
+  through each other, could stop now and then with "the energy or the forces are not
+  finite".
 
 ## 2.3.0rc3
 
@@ -55,11 +65,6 @@ pictures and the analyses take colors of MDAPY's own, MEAM on the processor and 
 run faster, and `attach` writes the whole result of a DFT, the moments and the forces on them
 among it, into the system.
 
-- The Uhlenbeck-Ford model computes 1 - exp(-r²/σ²) by `expm1`, so its energy and forces
-  stay finite as two atoms meet. In single and mixed precision on the GPU they were
-  infinite below about 2e-4 Å: the free energy of a liquid, whose ideal gas lets atoms pass
-  through each other, could stop now and then with "the energy or the forces are not
-  finite".
 - The DFT warns when spglib is not installed and the mesh has more than one k-point: it
   then computes every k-point of the mesh without the symmetry of the crystal, which can
   take many times longer (6 to 11 times as many k-points for L1₀ FePt with spin-orbit

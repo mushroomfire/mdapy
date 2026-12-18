@@ -14,6 +14,7 @@ process, or raises.
 import numpy as np
 from mpi4py import MPI
 
+from mdapy import Box
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.simulation import _domain, minimize
@@ -27,13 +28,21 @@ rng = np.random.default_rng(0)
 shaken = crystal.with_columns(
     positions=crystal["positions"] + rng.normal(0, 0.08, (len(crystal), 3))
 )
+# a film in a box twice as thick: the faces of the bricks move to share it
+matrix = shaken.box.matrix.copy()
+matrix[2, 2] *= 2.0
+film = shaken.with_box(Box(matrix))
 eam = EAM.zhou(["Cu"])
-for options in ({}, {"cell": "full", "pressure": 1.0}):
-    shared = minimize(shaken, eam, max_force=1e-4, max_steps=400, **options)
+for system, options in (
+    (shaken, {}),
+    (shaken, {"cell": "full", "pressure": 1.0}),
+    (film, {}),
+):
+    shared = minimize(system, eam, max_force=1e-4, max_steps=400, **options)
     if rank == 0:
         _domain.world = lambda: None
         try:
-            alone = minimize(shaken, eam, max_force=1e-4, max_steps=400, **options)
+            alone = minimize(system, eam, max_force=1e-4, max_steps=400, **options)
         finally:
             _domain.world = world
         assert shared.steps == alone.steps and shared.converged == alone.converged

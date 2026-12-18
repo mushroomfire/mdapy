@@ -30,7 +30,7 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.simulation._device import _NOT_FINITE, DeviceAtoms
-from mdapy.simulation._domain import Bricks, _reach
+from mdapy.simulation._domain import _UNEVEN, Bricks, _reach
 
 
 def _gpu_aware(comm: Any) -> bool:
@@ -118,12 +118,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         given: the device wraps them at the first build and counts the boxes
         it moves them by."""
         bricks = self._bricks
-        s = bricks.fractional(x)
-        whole = np.where(bricks.pbc, np.floor(s), 0.0)
-        brick = np.clip(
-            np.floor((s - whole) * bricks.counts), 0, bricks.counts - 1
-        ).astype(np.int64)
-        mine = np.flatnonzero((brick == bricks.at).all(axis=1))
+        mine = np.flatnonzero((bricks.bricks_of(x)[0] == bricks.at).all(axis=1))
         bricks.local = len(mine)
         self._local = len(mine)
         self._sub_ids = mine.astype(np.int64)  # this process's atoms among all
@@ -291,42 +286,52 @@ class DomainDeviceAtoms(DeviceAtoms):
         self._built = False
 
     def __build(self) -> None:
-        """On the device: the ghosts dropped, the atoms wrapped into the box
-        along its periodic directions, moved brick to brick along x, y and z
-        with all they carry, then the ghosts of the bricks around found and
-        added; what the controls of the run set given again, and the neighbor
-        list built."""
+        """On the device: the ghosts dropped, the faces of the bricks moved
+        when the atoms crowd into some, the atoms wrapped into the box along
+        its periodic directions, moved brick to brick along x, y and z with
+        all they carry, then the ghosts of the bricks around found and added;
+        what the controls of the run set given again, and the neighbor list
+        built."""
         bricks, atoms, exchange = self._bricks, self._atoms, self._exchange
         # the origin of the fractional coordinates of the bricks
         h, lo = np.ascontiguousarray(bricks.h), np.ascontiguousarray(bricks.origin)
         atoms.settle()
         atoms.truncate(self._local)  # the atoms of the process come first
+        far = bricks.imbalance(self._local) > _UNEVEN
+        if far:
+            bricks.balance(atoms.positions()[: self._local])
         atoms.wrap(h, lo, tuple(bool(p) for p in bricks.pbc))
         exchange.clear()
         for d in range(3):
             if bricks.counts[d] == 1:
                 continue
-            down, up, step = exchange.leaving(atoms, d, h, lo, int(bricks.counts[d]),
-                                              int(bricks.at[d]), bool(bricks.pbc[d]))  # fmt: skip
-            # every process raises together, or the others would wait for ever:
-            # 3 for a position gone wrong, else how many bricks an atom moved
-            worst = bricks.maximum(3.0 if step == 127 else float(step))
-            if worst >= 3.0:
-                raise CalculationFailed(_NOT_FINITE)
-            if worst > 1.0:
-                raise InvalidParameter(
-                    "an atom moved farther than a brick between two builds of the "
-                    "neighbor lists: the time step may be too long"
-                )
-            # the atoms that step down and up, both at once
-            peers = [bricks.neighbors_along(d, side) for side in (-1, 1)]
-            came = self.__counts([down, up], peers)
-            bricks.swap_all([
-                (exchange.pack_leaving(atoms, side), destination,
-                 exchange.receive_arriving(side, came[side]), source)
-                for side, (destination, source) in enumerate(peers)
-            ])  # fmt: skip
-            exchange.migrate(atoms)
+            cuts = np.ascontiguousarray(bricks.cuts[d], dtype=np.float64)
+            while True:
+                down, up, step = exchange.leaving(atoms, d, h, lo, cuts, int(bricks.at[d]),
+                                                  bool(bricks.pbc[d]))  # fmt: skip
+                # every process raises together, or the others would wait for
+                # ever: 1000 for a position gone wrong, else how many bricks an
+                # atom moves
+                worst = bricks.maximum(1000.0 if step == 127 else float(step))
+                if worst >= 1000.0:
+                    raise CalculationFailed(_NOT_FINITE)
+                if worst > 1.0 and not far:
+                    raise InvalidParameter(
+                        "an atom moved farther than a brick between two builds of "
+                        "the neighbor lists: the time step may be too long"
+                    )
+                # the atoms that step a brick down and up, both at once
+                peers = [bricks.neighbors_along(d, side) for side in (-1, 1)]
+                came = self.__counts([down, up], peers)
+                bricks.swap_all([
+                    (exchange.pack_leaving(atoms, side), destination,
+                     exchange.receive_arriving(side, came[side]), source)
+                    for side, (destination, source) in enumerate(peers)
+                ])  # fmt: skip
+                exchange.migrate(atoms)
+                # after the faces moved, as many bricks as it takes
+                if worst <= 1.0:
+                    break
         owned = atoms.size
         self.__borders(h, lo)
         self._sub_ids = None  # fetched when needed
@@ -363,8 +368,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         the bricks are thinner than the reach, those that came the hop before
         from the other side, passed on."""
         bricks, atoms, exchange = self._bricks, self._atoms, self._exchange
-        lower = bricks.at / bricks.counts
-        upper = (bricks.at + 1) / bricks.counts
+        lower, upper = bricks.lower, bricks.upper
         self._messages, self._groups = [], []
         for d in range(3):
             if bricks.counts[d] == 1:
@@ -414,10 +418,8 @@ class DomainDeviceAtoms(DeviceAtoms):
         bricks = self._bricks
         h, lo = np.array(bricks.h), np.array(bricks.lo)
         cut = bricks.counts > 1
-        low = np.where(cut, bricks.at / bricks.counts - bricks.fraction - 1e-8, 0.0)
-        high = np.where(
-            cut, (bricks.at + 1) / bricks.counts + bricks.fraction + 1e-8, 1.0
-        )
+        low = np.where(cut, bricks.lower - bricks.fraction - 1e-8, 0.0)
+        high = np.where(cut, bricks.upper + bricks.fraction + 1e-8, 1.0)
         matrix = np.ascontiguousarray(h * (high - low)[:, None])
         origin = np.ascontiguousarray(lo + low @ h)
         return matrix, origin, tuple(bool(p) for p in bricks.pbc & ~cut)

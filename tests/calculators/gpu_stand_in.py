@@ -140,11 +140,11 @@ class Atoms:
     def truncate(self, count):
         self._keep(np.arange(count))
 
-    def _steps(self, d, h, lo, counts, at, periodic):
+    def _steps(self, d, h, lo, cuts, at, periodic):
         s = self._fractions(d, h, lo, 0, self.size)
-        with np.errstate(invalid="ignore"):
-            brick = np.clip(np.floor(np.nan_to_num(s, nan=0.0) * counts), 0, counts - 1)
-        step = brick.astype(np.int64) - at
+        counts = len(cuts) - 1
+        brick = np.searchsorted(cuts, np.nan_to_num(s, nan=0.0), side="right") - 1
+        step = np.clip(brick, 0, counts - 1).astype(np.int64) - at
         if periodic:
             half = counts // 2
             step = (step + half) % counts - half
@@ -468,10 +468,12 @@ class Exchange:
 
     # -- a build -----------------------------------------------------------
 
-    def leaving(self, atoms, d, h, lo, counts, at, periodic):
-        step = self.__step = atoms._steps(d, h, lo, counts, at, periodic)
+    def leaving(self, atoms, d, h, lo, cuts, at, periodic):
+        step = atoms._steps(d, h, lo, cuts, at, periodic)
         worst = 127 if (step == 127).any() else int(np.abs(step).max(initial=0))
-        return int((step == -1).sum()), int((step == 1).sum()), worst
+        # a brick towards their own on each pass
+        self.__step = np.where(step == 127, step, np.sign(step)).astype(np.int8)
+        return int((step < 0).sum()), int(((step > 0) & (step != 127)).sum()), worst
 
     def pack_leaving(self, atoms, side):
         return atoms._pack(np.flatnonzero(self.__step == 2 * side - 1))

@@ -52,11 +52,14 @@ def copper(repeat=7, tilt=0.0, pbc=(True, True, True)):
 # -- the bricks ---------------------------------------------------------------
 
 
-def bricks_hold_every_atom(comm, h, pbc, reach, seed=7):
+def bricks_hold_every_atom(comm, h, pbc, reach, seed=7, crowded=False):
+    """crowded: the atoms denser towards the origin, the faces of the bricks
+    moved to share them evenly, and the atoms taken there across many
+    bricks."""
     n = 600
     rng = np.random.default_rng(seed)
     lo = np.array([-1.0, 2.0, 0.5])
-    x = lo + rng.random((n, 3)) @ h
+    x = lo + (rng.random((n, 3)) ** (2 if crowded else 1)) @ h
     ids = np.arange(n, dtype=np.int64)
     bricks = _domain.Bricks(comm, h, lo, pbc, reach)
     s = bricks.fractional(x)
@@ -64,8 +67,21 @@ def bricks_hold_every_atom(comm, h, pbc, reach, seed=7):
     mine = (brick == bricks.at).all(axis=1)
     fields = {"positions": x[mine], "image": np.zeros((mine.sum(), 3), np.int64),
               "id": ids[mine]}  # fmt: skip
+    if crowded:
+        bricks.balance(fields["positions"])
+        fields = bricks.migrate(fields, far=True)
+        np.testing.assert_array_equal(bricks.bricks_of(fields["positions"])[0],
+                                      np.tile(bricks.at, (len(fields["id"]), 1)))  # fmt: skip
+        # the slabs between the faces along each vector cut hold as many
+        held = np.array(comm.allgather(len(fields["id"]))).reshape(bricks.counts[::-1])
+        for d in range(3):
+            if bricks.counts[d] > 1:
+                slabs = held.sum(axis=tuple(a for a in range(3) if a != 2 - d))
+                assert slabs.max() - slabs.min() <= 2, slabs
+        assert bricks.imbalance(len(fields["id"])) < 2.0
     # every atom moved a little, some across the faces of the bricks and the box
-    width = (1.0 / np.linalg.norm(np.linalg.inv(h), axis=0)) / bricks.counts
+    thick = 1.0 / np.linalg.norm(np.linalg.inv(h), axis=0)
+    width = thick * np.array([np.diff(c).min() for c in bricks.cuts])
     step = rng.normal(0, 0.15, (n, 3)) * min(width.min() / 4, 1.0)
     fields["positions"] = fields["positions"] + step[fields["id"]]
     fields = bricks.migrate(fields)
@@ -77,7 +93,7 @@ def bricks_hold_every_atom(comm, h, pbc, reach, seed=7):
     # the ghosts: every image within the reach of the brick
     xg, ig = bricks.borders(fields["positions"], fields["id"])
     local = bricks.local
-    lower, upper = bricks.at / bricks.counts, (bricks.at + 1) / bricks.counts
+    lower, upper = bricks.lower, bricks.upper
     allx = np.concatenate(comm.allgather(fields["positions"]))
     alli = np.concatenate(comm.allgather(fields["id"]))
     closed = np.asarray(pbc)
@@ -134,12 +150,30 @@ BOXES = {
 
 @pytest.mark.parametrize("box", list(BOXES))
 @pytest.mark.parametrize("size", [1, 2, 3, 4, 6, 8])
-def test_the_bricks_hold_every_atom_and_its_ghosts(monkeypatch, box, size):
+@pytest.mark.parametrize("crowded", [False, True])
+def test_the_bricks_hold_every_atom_and_its_ghosts(monkeypatch, box, size, crowded):
     h, pbc, reach = BOXES[box]
     processes.run(
-        size, lambda rank: bricks_hold_every_atom(processes.world(), h, pbc, reach),
+        size,
+        lambda rank: bricks_hold_every_atom(processes.world(), h, pbc, reach,
+                                            crowded=crowded),
         monkeypatch,
     )  # fmt: skip
+
+
+def test_no_brick_is_thinner_than_a_tenth_of_an_even_one(monkeypatch):
+    def task(rank):
+        bricks = _domain.Bricks(processes.world(), np.diag([40.0, 10.0, 10.0]),
+                                np.zeros(3), (True, True, True), 2.0)  # fmt: skip
+        # all the atoms in one plane, then crowded near the origin
+        for s in (np.full(400, 0.5), np.random.default_rng(rank).random(400) ** 6):
+            cuts = _domain._even_cuts(bricks.total, s, 4)
+            assert cuts[0] == 0.0 and cuts[-1] == 1.0
+            assert np.diff(cuts).min() >= 0.1 / 4 - 1e-15
+        return cuts
+
+    first, second = processes.run(2, task, monkeypatch)
+    np.testing.assert_array_equal(first, second)
 
 
 def test_the_bricks_of_a_crystal_hold_as_many_atoms():
@@ -194,6 +228,11 @@ def cases(device="cpu"):
     matrix[2, 2] -= 3.0
     outside = open_z.with_box(mdapy.Box(matrix, pbc=(True, True, False)))
     half = crystal.box.matrix[0, 0] / 2
+    # a film in a box twice as thick: half the bricks empty until their faces
+    # move to share the atoms
+    matrix = crystal.box.matrix.copy()
+    matrix[2, 2] *= 2.0
+    film = crystal.with_box(mdapy.Box(matrix))
     out = {
         "nve": (crystal, eam, {}, 4),
         # bricks thinner than the reach of the ghosts
@@ -247,6 +286,9 @@ def cases(device="cpu"):
         "overlay": (crystal, Overlay([eam, ZBL(["Cu"], 1.0, 2.0, **gpu)]), {}, 4),
         "overlay of pairs": (copper(5), Overlay([lj, ZBL(["Cu"], 1.0, 2.0, **gpu)]), {},
                              8),
+        "film": (film, eam, {"ensemble": "nvt", "temperature": 300}, 4),
+        "film tri": (film, eam, {"ensemble": "npt", "temperature": 300,
+                                 "pressure": 0.0, "barostat": "tri"}, 8),
         "stopping lj": (copper(5), lj, {"controls": [ElectronicStopping(
             {"Cu": (np.geomspace(0.01, 10.0, 20), np.geomspace(0.1, 3.0, 20))},
             min_energy=0.02)]}, 8),
@@ -292,6 +334,31 @@ def test_a_split_run_is_the_run_of_one_process(monkeypatch, case):
     for split in processes.run(size, lambda rank: run(crystal, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_the_faces_move_to_share_the_atoms_of_a_film(monkeypatch, device):
+    if device == "cuda":
+        monkeypatch.setattr(_gpu, "cuda", stand_in)
+    film, potential, options, size = cases(device)["film"]
+    even = []
+    balance = _domain.Bricks.balance
+
+    def spy(self, x):
+        balance(self, x)
+        # the atoms of all the processes in each brick between the new faces
+        b = self.bricks_of(x)[0]
+        size = self.comm.Get_size()
+        rank = b[:, 0] + self.counts[0] * (b[:, 1] + self.counts[1] * b[:, 2])
+        held = self.total(np.bincount(rank, minlength=size).astype(float))
+        even.append(held.max() * size / held.sum())
+
+    monkeypatch.setattr(_domain.Bricks, "balance", spy)
+    processes.run(size, lambda rank: run(film, potential, options), monkeypatch)
+    # once, at the first build, on each process; then the atoms stay shared,
+    # the 14 lattice planes of the film as evenly as they go into 4 bricks
+    assert _domain.grid(size, film.box.matrix, np.ones(3, bool)) == (1, 1, 4)
+    assert len(even) == size and max(even) == pytest.approx(4 / 3.5)
 
 
 # the GPU takes an overlay of the same elements
@@ -944,6 +1011,7 @@ def minimizations(tmp_path):
                               seed=3), meam, {}, 2),
         "small": (shaken(copper(3)), eam, {"cell": "isotropic"}, 8),
         "surface": (shaken(copper(pbc=(True, True, False))), eam, {}, 4),
+        "film": (shaken(CASES["film"][0]), eam, {}, 4),
         # the experts of the composition of all the atoms, and a message layer;
         # far from their minima: the restarts of FIRE, where the power changes
         # sign, turn the rounding into other steps after a hundred
@@ -955,8 +1023,8 @@ def minimizations(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "mirap",
-             "mirap message"]
+    "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "film",
+             "mirap", "mirap message"]
 )  # fmt: skip
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
     """Every process takes the steps of FIRE over every atom, the forces
@@ -985,6 +1053,30 @@ def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
                                    atol=1e-9)  # fmt: skip
     logs = [log for _, log in results]
     assert "energy minimization" in logs[0] and not any(logs[1:])
+
+
+def test_the_faces_of_a_minimization_move_to_share_the_atoms(monkeypatch, tmp_path):
+    from mdapy.simulation import minimize
+
+    system, potential, _, size = minimizations(tmp_path)["film"]
+    cuts = []
+    even = _domain._even_cuts
+
+    def spy(total, s, count):
+        cuts.append(even(total, s, count))
+        return cuts[-1]
+
+    monkeypatch.setattr(_domain, "_even_cuts", spy)
+    processes.run(size, lambda rank: minimize(system, potential, max_steps=3),
+                  monkeypatch)  # fmt: skip
+    # the film in the lower half of the box along z, of 4 bricks
+    z = (
+        np.asarray(system["positions"])[:, 2] - system.box.origin[2]
+    ) / system.box.matrix[2, 2]
+    assert len(cuts) >= size
+    for faces in cuts:
+        held = np.histogram(z, bins=faces)[0]
+        assert held.max() - held.min() <= len(z) / 14 + 1, held
 
 
 def test_a_minimization_in_lammps_on_many_processes(monkeypatch):

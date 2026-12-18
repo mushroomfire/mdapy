@@ -45,6 +45,14 @@ from mdapy.simulation._integrator import _counted, _HostAtoms
 # above it, however their coordinates round, and the bricks of a crystal hold
 # as many atoms each.
 _TIE = 1e-9
+# The bricks move their faces when the process of the most atoms holds this
+# many times their mean, at a build of the neighbor lists, as LAMMPS's fix
+# balance with its threshold.
+_UNEVEN = 1.1
+# The bins of the histograms by which the faces are found: of the box, then of
+# the bin of each face; and the thinnest brick, a part of an even one.
+_BINS = 1024
+_THINNEST = 0.1
 
 
 def grid(processes: int, h: np.ndarray, pbc: np.ndarray) -> tuple[int, int, int]:
@@ -104,6 +112,9 @@ class Bricks:
             ]
         )
         self.reach = float(reach)
+        # the faces of the bricks along each box vector, fractions of it from
+        # 0 to 1: even, until balance moves them
+        self.cuts = [np.linspace(0.0, 1.0, int(c) + 1) for c in self.counts]
         self.set_box(h, lo)
         self.local = 0  # the atoms this process owns, at the start of the arrays
         self.__sends: list = []
@@ -138,9 +149,58 @@ class Bricks:
                 f"than the reach of the ghosts, {self.reach:.3f} Å: do not cut it "
                 f"into bricks along that vector, with fewer processes"
             )
-        self.hops = np.maximum(np.ceil(self.fraction * self.counts - 1e-12), 1).astype(
-            int
-        )
+        self.__set_hops()
+
+    def __set_hops(self) -> None:
+        # the hops that carry the ghosts across the thinnest brick of each
+        # direction
+        thinnest = np.array([np.diff(c).min() for c in self.cuts])
+        self.hops = np.maximum(np.ceil(self.fraction / thinnest - 1e-12), 1).astype(int)
+
+    @property
+    def lower(self) -> np.ndarray:
+        """(3,) the faces of this brick below, fractions of the box vectors."""
+        return np.array([self.cuts[d][self.at[d]] for d in range(3)])
+
+    @property
+    def upper(self) -> np.ndarray:
+        """(3,) the faces of this brick above, fractions of the box vectors."""
+        return np.array([self.cuts[d][self.at[d] + 1] for d in range(3)])
+
+    def brick_of(self, s: np.ndarray, d: int) -> np.ndarray:
+        """(n,) int64 the brick along box vector d of fractional coordinates
+        s (n,), those outside the box in the end bricks."""
+        brick = np.searchsorted(self.cuts[d], s, side="right") - 1
+        return np.clip(brick, 0, self.counts[d] - 1).astype(np.int64)
+
+    def bricks_of(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """(n, 3) int64 the brick of positions x along each box vector, and
+        (n, 3) the boxes to take off them along periodic directions to wrap
+        them into it."""
+        s = self.fractional(x)
+        whole = np.where(self.pbc, np.floor(s), 0.0)
+        s = s - whole
+        brick = np.stack([self.brick_of(s[:, d], d) for d in range(3)], axis=1)
+        return brick, whole
+
+    def imbalance(self, local: int) -> float:
+        """The most atoms of a process over the mean, of local atoms here."""
+        total = self.total(np.array([float(local)]))[0]
+        if total == 0:
+            return 1.0
+        return self.maximum(local) * self.comm.Get_size() / total
+
+    def balance(self, x: np.ndarray) -> None:
+        """The faces of the bricks moved along each box vector cut into
+        bricks, so that the slabs between them hold as many of the atoms of
+        all the processes, of positions x here, as LAMMPS's balance shift
+        moves them; the ghosts are found again at the next borders."""
+        s = self.fractional(x)
+        s = np.where(self.pbc, s - np.floor(s), np.clip(s, 0.0, 1.0))
+        for d in range(3):
+            if self.counts[d] > 1:
+                self.cuts[d] = _even_cuts(self.total, s[:, d], int(self.counts[d]))
+        self.__set_hops()
 
     def fractional(self, x: np.ndarray) -> np.ndarray:
         """The fractional coordinates by which the atoms go to the bricks,
@@ -152,12 +212,15 @@ class Bricks:
         """Where fractional measures from: lo moved by the tie."""
         return self.lo - _TIE * self.h.sum(axis=0)
 
-    def migrate(self, fields: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    def migrate(
+        self, fields: dict[str, np.ndarray], far: bool = False
+    ) -> dict[str, np.ndarray]:
         """The local atoms after each went to the process of its brick:
         wrapped into the box along periodic directions (``image`` counts
         the boxes), then passed brick to brick along x, y and z. fields holds
         (n, ...) arrays of the local atoms: ``positions`` and ``image``
-        among them."""
+        among them. far, after the faces moved: as many bricks as it takes,
+        else at most one."""
         fields = {k: np.ascontiguousarray(v) for k, v in fields.items()}
         s = self.fractional(fields["positions"])
         whole = np.where(self.pbc, np.floor(s), 0.0)
@@ -168,30 +231,36 @@ class Bricks:
         for d in range(3):
             if self.counts[d] == 1:
                 continue
-            s = self.fractional(fields["positions"])
-            brick = np.floor(s[:, d] * self.counts[d]).astype(np.int64)
-            brick = np.clip(brick, 0, self.counts[d] - 1)
-            step = brick - self.at[d]
-            if self.pbc[d]:
-                # the nearer way round, the next brick across the boundary
-                half = self.counts[d] // 2
-                step = (step + half) % self.counts[d] - half
-            if self.maximum(int(np.abs(step).max(initial=0))) > 1:
-                raise InvalidParameter(
-                    "an atom moved farther than a brick between two builds of "
-                    "the neighbor lists: the time step may be too long"
-                )
-            keep = step == 0
-            received = []
-            for side in (-1, 1):
-                destination, source = self.__neighbors(d, side)
-                sent = {k: v[step == side] for k, v in fields.items()}
-                got = _exchange_fields(self.comm, sent, destination, source)
-                received.append(got)
-            fields = {
-                k: np.concatenate([v[keep]] + [r[k] for r in received])
-                for k, v in fields.items()
-            }
+            while True:
+                s = self.fractional(fields["positions"])
+                step = self.brick_of(s[:, d], d) - self.at[d]
+                if self.pbc[d]:
+                    # the nearer way round, the next brick across the boundary
+                    half = self.counts[d] // 2
+                    step = (step + half) % self.counts[d] - half
+                farthest = self.maximum(int(np.abs(step).max(initial=0)))
+                if farthest == 0:
+                    break
+                if farthest > 1 and not far:
+                    raise InvalidParameter(
+                        "an atom moved farther than a brick between two builds of "
+                        "the neighbor lists: the time step may be too long"
+                    )
+                # a brick on each pass towards its own
+                step = np.sign(step)
+                keep = step == 0
+                received = []
+                for side in (-1, 1):
+                    destination, source = self.__neighbors(d, side)
+                    sent = {k: v[step == side] for k, v in fields.items()}
+                    got = _exchange_fields(self.comm, sent, destination, source)
+                    received.append(got)
+                fields = {
+                    k: np.concatenate([v[keep]] + [r[k] for r in received])
+                    for k, v in fields.items()
+                }
+                if not far:
+                    break
         self.local = len(fields["positions"])
         return fields
 
@@ -220,8 +289,7 @@ class Bricks:
         comm = self.comm
         x, idx = np.ascontiguousarray(positions), np.ascontiguousarray(ids)
         self.__sends = []
-        lower = self.at / self.counts
-        upper = (self.at + 1) / self.counts
+        lower, upper = self.lower, self.upper
         for d in range(3):
             # along a box vector of one brick the box itself is periodic
             if self.counts[d] == 1:
@@ -382,6 +450,52 @@ class Bricks:
         out = np.empty(1)
         self.comm.Allreduce(np.array([float(value)]), out, op=self.__max)
         return float(out[0])
+
+
+def _even_cuts(total: Any, s: np.ndarray, count: int) -> np.ndarray:
+    """(count + 1,) the faces along a box vector between which the atoms of
+    all the processes, of fractional coordinates s in [0, 1] here, are as
+    many: from their histogram summed over the processes by total, then
+    that of the bin of each face, and a straight line inside its finer bin;
+    no brick thinner than _THINNEST of an even one."""
+    edges = np.linspace(0.0, 1.0, _BINS + 1)
+    held = total(np.histogram(s, bins=edges)[0].astype(np.float64))
+    below = np.concatenate([[0.0], np.cumsum(held)])
+    if below[-1] == 0:
+        return np.linspace(0.0, 1.0, count + 1)
+    targets = below[-1] * np.arange(1, count) / count
+    bins = np.clip(np.searchsorted(below, targets, side="left") - 1, 0, _BINS - 1)
+    fine = np.zeros((count - 1, _BINS))
+    for j, b in enumerate(bins):
+        finer = np.linspace(edges[b], edges[b + 1], _BINS + 1)
+        fine[j] = np.histogram(s, bins=finer)[0]
+    fine = total(fine)
+    cuts = np.empty(count + 1)
+    cuts[0], cuts[-1] = 0.0, 1.0
+    width = 1.0 / _BINS**2
+    for j, b in enumerate(bins):
+        need = targets[j] - below[b]
+        under = np.concatenate([[0.0], np.cumsum(fine[j])])
+        k = int(np.clip(np.searchsorted(under, need, side="left"), 1, _BINS))
+        step = under[k] - under[k - 1]
+        part = 0.0 if step == 0 else (need - under[k - 1]) / step
+        cuts[j + 1] = edges[b] + (k - 1 + min(max(part, 0.0), 1.0)) * width
+    least = _THINNEST / count
+    for j in range(1, count):
+        cuts[j] = max(cuts[j], cuts[j - 1] + least)
+    for j in range(count - 1, 0, -1):
+        cuts[j] = min(cuts[j], cuts[j + 1] - least)
+    return cuts
+
+
+def _bricks_between(cuts: list, s: np.ndarray) -> np.ndarray:
+    """(n, 3) int64 the brick of fractional coordinates s (n, 3) between the
+    faces cuts along each box vector, those outside the box in the end
+    bricks."""
+    return np.stack([
+        np.clip(np.searchsorted(c, s[:, d], side="right") - 1, 0, len(c) - 2)
+        for d, c in enumerate(cuts)
+    ], axis=1).astype(np.int64)  # fmt: skip
 
 
 def _buffer(values: Any) -> Any:
@@ -712,11 +826,7 @@ class DomainAtoms(_HostAtoms):
         """This process's atoms of arrays of all the atoms."""
         bricks = self.__bricks
         self._count = len(x)
-        s = bricks.fractional(x)
-        whole = np.where(bricks.pbc, np.floor(s), 0.0)
-        brick = np.clip(
-            np.floor((s - whole) * bricks.counts), 0, bricks.counts - 1
-        ).astype(np.int64)
+        brick, whole = bricks.bricks_of(x)
         mine = np.flatnonzero((brick == bricks.at).all(axis=1))
         self._x = x[mine] - whole[mine] @ bricks.h
         self._v = np.array(v[mine], dtype=float)
@@ -829,9 +939,14 @@ class DomainAtoms(_HostAtoms):
         """The atoms moved to their bricks and the ghosts found; the rows of
         the table of all the atoms, fixed in a run, taken for both."""
         bricks = self.__bricks
+        # the faces moved when the atoms crowd into some bricks
+        far = bricks.imbalance(len(self._x)) > _UNEVEN
+        if far:
+            bricks.balance(self._x)
         fields = bricks.migrate(
             {"positions": self._x, "velocities": self._v, "image": self.__image,
-             "id": self._ids}
+             "id": self._ids},
+            far=far,
         )  # fmt: skip
         self._x, self._v = fields["positions"], fields["velocities"]
         self.__image = fields["image"]
@@ -883,11 +998,9 @@ class DomainAtoms(_HostAtoms):
         bricks = self.__bricks
         s = bricks.fractional(x)
         closed = bricks.pbc
-        lower = np.where(~closed & (bricks.at == 0), -np.inf, bricks.at / bricks.counts)
+        lower = np.where(~closed & (bricks.at == 0), -np.inf, bricks.lower)
         upper = np.where(
-            ~closed & (bricks.at == bricks.counts - 1),
-            np.inf,
-            (bricks.at + 1) / bricks.counts,
+            ~closed & (bricks.at == bricks.counts - 1), np.inf, bricks.upper
         )
         out = np.maximum(np.maximum(lower - s, s - upper), 0.0)
         thick = 1.0 / np.linalg.norm(bricks.inverse, axis=0)
@@ -1138,9 +1251,24 @@ class SharedForces:
         s = (x - lo) @ inverse + _TIE
         whole = np.where(pbc, np.floor(s), 0.0)
         s -= whole
-        brick = np.clip(np.floor(s * counts), 0, counts - 1).astype(np.int64)
-        lower = np.where(~pbc & (at == 0), -np.inf, at / counts)
-        upper = np.where(~pbc & (at == counts - 1), np.inf, (at + 1) / counts)
+        # the faces moved when the atoms crowd into some bricks, the same on
+        # every process, which has them all
+        cuts = [np.linspace(0.0, 1.0, c + 1) for c in counts]
+        brick = _bricks_between(cuts, s)
+        held = np.bincount(
+            (brick[:, 0] * counts[1] + brick[:, 1]) * counts[2] + brick[:, 2],
+            minlength=int(counts.prod()),
+        )
+        if held.max() * counts.prod() > _UNEVEN * len(x):
+            for d in np.flatnonzero(split):
+                cuts[d] = _even_cuts(
+                    lambda v: v, np.clip(s[:, d], 0.0, 1.0), int(counts[d])
+                )
+            brick = _bricks_between(cuts, s)
+        low = np.array([cuts[d][at[d]] for d in range(3)])
+        high = np.array([cuts[d][at[d] + 1] for d in range(3)])
+        lower = np.where(~pbc & (at == 0), -np.inf, low)
+        upper = np.where(~pbc & (at == counts - 1), np.inf, high)
         mine = np.flatnonzero((brick == at).all(axis=1))
         # the atoms and their images across the periodic vectors cut into
         # bricks, within the reach of the brick

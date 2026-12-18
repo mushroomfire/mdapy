@@ -94,8 +94,14 @@ def cases():
     sige = silicon.with_columns(element=list(kinds))
     sw = StillingerWeber(write_sw(files / "SiGe.sw", ("Si", "Ge")))
     tersoff = Tersoff(write_tersoff(files / "SiGe.tersoff", ("Si", "Ge")))
+    # a film in a box twice as thick: the faces of the bricks move to share it
+    matrix = crystal.box.matrix.copy()
+    matrix[2, 2] *= 2.0
+    film = crystal.with_box(mdapy.Box(matrix))
     return {
         "nve": (crystal, eam, {}),
+        "film": (film, eam, {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
+                             "barostat": "aniso"}),
         "lj": (crystal, lj, {}),
         "sw": (sige, sw, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
         "tersoff": (sige, tersoff, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),

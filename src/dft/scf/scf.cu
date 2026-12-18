@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <complex>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -706,7 +707,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     };
     auto update_strengths = [&](const DeviceArray<double>& v) {
         if (!ultrasoft) {
-            if (hubbard) std::fill(strengths.begin(), strengths.end(), bare);
+            // of spinors D0 for n alone, which with spin-orbit the
+            // Hamiltonian adds itself
+            if (hubbard)
+                for (std::size_t s = 0; s < sets; ++s)
+                    strengths[s] = nc && (s > 0 || h.spin_orbit()) ? std::vector<double>(bare.size(), 0.0) : bare;
             return;
         }
         for (std::size_t s = 0; s < sets; ++s) {
@@ -728,10 +733,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
     };
+    // DFT+U of spinors: W = U (1/2 - N) of each Hubbard atom on its orbitals
+    // of both spins, added to D on spinors
+    std::vector<SpinorBlock> hubbard_spinors;
     // the strengths of the bands of spin s into a Hamiltonian; of spinors all four
     auto set_strengths_of = [&](Hamiltonian& hh, std::size_t s) {
         if (nc)
-            hh.set_spinor_strengths(strengths);
+            hh.set_spinor_strengths(strengths, hubbard_spinors);
         else
             hh.set_strengths(strengths[s]);
     };
@@ -750,7 +758,114 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                               static_cast<std::size_t>(j - i);
         return occ[pair_offsets[b.atom] + k] * (x == y ? 1.0 : 0.5) / channels;
     };
-    auto hubbard_of = [&](const std::vector<std::vector<double>>& occ, bool add, double* vn) {
+    // Of spinors the occupations of the orbitals are complex: becsum holds
+    // the real parts of (n, x, y, z), and the imaginary parts of the pairs x
+    // < y of each block, twice as becsum holds the real ones, come apart, (n,
+    // x, y, z) of each block in turn; those of the input are mixed along with
+    // becsum_in
+    std::vector<std::size_t> imaginary_offsets;
+    std::size_t imaginary_size = 0;
+    for (const auto& b : hubbard_blocks) {
+        imaginary_offsets.push_back(imaginary_size);
+        const std::size_t d = static_cast<std::size_t>(2 * b.l + 1);
+        if (nc) imaginary_size += 4 * d * (d - 1) / 2;
+    }
+    std::vector<double> imaginary_in(imaginary_size, 0.0), imaginary_out(imaginary_size, 0.0);
+    if (nc && hubbard) h.set_becsum_imaginary(true);
+    // where pair (x, y) of the orbital of block b is among the pairs of becsum
+    auto pair_index = [&](const HubbardBlock& b, int x, int y) {
+        const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[b.atom].species)]);
+        const int i = b.first + std::min(x, y), j = b.first + std::max(x, y);
+        return pair_offsets[b.atom] + static_cast<std::size_t>(i) * static_cast<std::size_t>(w) -
+               static_cast<std::size_t>(i) * static_cast<std::size_t>(i - 1) / 2 + static_cast<std::size_t>(j - i);
+    };
+    // of block `index` the Hermitian (n, x, y, z), (4, d, d) row by row, of
+    // n_xy = sum_s <phi_x s|rho|phi_y s> and m_xy = sum_ss' <phi_x s|rho|phi_y s'> sigma_s's
+    auto spinor_parts = [&](const std::vector<std::vector<double>>& occ, const std::vector<double>& imaginary,
+                            std::size_t index) {
+        const HubbardBlock& b = hubbard_blocks[index];
+        const int d = 2 * b.l + 1;
+        const std::size_t dd = static_cast<std::size_t>(d * d);
+        std::vector<std::complex<double>> parts(4 * dd);
+        for (std::size_t c = 0; c < 4; ++c) {
+            std::size_t k = imaginary_offsets[index] + c * static_cast<std::size_t>(d * (d - 1) / 2);
+            for (int x = 0; x < d; ++x) {
+                parts[c * dd + static_cast<std::size_t>(x * d + x)] = occ[c][pair_index(b, x, x)];
+                for (int y = x + 1; y < d; ++y, ++k) {
+                    const std::complex<double> v(0.5 * occ[c][pair_index(b, x, y)], 0.5 * imaginary[k]);
+                    parts[c * dd + static_cast<std::size_t>(x * d + y)] = v;
+                    parts[c * dd + static_cast<std::size_t>(y * d + x)] = std::conj(v);
+                }
+            }
+        }
+        return parts;
+    };
+    // and back, into becsum and the imaginary parts
+    auto set_spinor_parts = [&](const std::vector<std::complex<double>>& parts, std::vector<std::vector<double>>& occ,
+                                std::vector<double>& imaginary, std::size_t index) {
+        const HubbardBlock& b = hubbard_blocks[index];
+        const int d = 2 * b.l + 1;
+        const std::size_t dd = static_cast<std::size_t>(d * d);
+        for (std::size_t c = 0; c < 4; ++c) {
+            std::size_t k = imaginary_offsets[index] + c * static_cast<std::size_t>(d * (d - 1) / 2);
+            for (int x = 0; x < d; ++x) {
+                occ[c][pair_index(b, x, x)] = parts[c * dd + static_cast<std::size_t>(x * d + x)].real();
+                for (int y = x + 1; y < d; ++y, ++k) {
+                    const std::complex<double> v = parts[c * dd + static_cast<std::size_t>(x * d + y)];
+                    occ[c][pair_index(b, x, y)] = 2.0 * v.real();
+                    imaginary[k] = 2.0 * v.imag();
+                }
+            }
+        }
+    };
+    // N (2d, 2d) row by row, rows and columns (spin, function) at spin d +
+    // function: N^{ss'}_xy = <phi_x s|rho|phi_y s'>, (n + sigma . m) / 2
+    auto spinor_matrix = [&](const std::vector<std::vector<double>>& occ, const std::vector<double>& imaginary,
+                             std::size_t index) {
+        const int d = 2 * hubbard_blocks[index].l + 1;
+        const std::size_t dd = static_cast<std::size_t>(d * d), two = static_cast<std::size_t>(2 * d);
+        const auto p = spinor_parts(occ, imaginary, index);
+        const std::complex<double> i(0.0, 1.0);
+        std::vector<std::complex<double>> big(4 * dd);
+        for (int x = 0; x < d; ++x)
+            for (int y = 0; y < d; ++y) {
+                const std::size_t e = static_cast<std::size_t>(x * d + y), r = static_cast<std::size_t>(x),
+                                  c = static_cast<std::size_t>(y), dz = static_cast<std::size_t>(d);
+                const std::complex<double> n = p[e], mx = p[dd + e], my = p[2 * dd + e], mz = p[3 * dd + e];
+                big[r * two + c] = 0.5 * (n + mz);
+                big[(dz + r) * two + dz + c] = 0.5 * (n - mz);
+                big[r * two + dz + c] = 0.5 * (mx - i * my);
+                big[(dz + r) * two + c] = 0.5 * (mx + i * my);
+            }
+        return big;
+    };
+    // of spinors E_U = (U/2) Tr[N - N N], with add W = U (1/2 - N) on D,
+    // vn = sum Tr[W N]
+    auto spinor_hubbard_of = [&](const std::vector<std::vector<double>>& occ, const std::vector<double>& imaginary,
+                                 bool add, double* vn) {
+        double energy = 0.0, sum_vn = 0.0;
+        if (add) hubbard_spinors.clear();
+        for (std::size_t index = 0; index < hubbard_blocks.size(); ++index) {
+            const HubbardBlock& b = hubbard_blocks[index];
+            const std::size_t two = static_cast<std::size_t>(2 * (2 * b.l + 1));
+            const auto big = spinor_matrix(occ, imaginary, index);
+            SpinorBlock block{static_cast<int>(b.atom), b.first, 2 * b.l + 1, std::vector<Complex>(two * two)};
+            for (std::size_t r = 0; r < two; ++r)
+                for (std::size_t c = 0; c < two; ++c) {
+                    const std::complex<double> n = big[r * two + c], w = b.u * ((r == c ? 0.5 : 0.0) - n);
+                    energy += 0.5 * b.u * ((r == c ? n.real() : 0.0) - std::norm(n));  // N Hermitian: N_rc N_cr = |N_rc|^2
+                    sum_vn += (w * big[c * two + r]).real();
+                    block.values[c * two + r] = make_cuDoubleComplex(w.real(), w.imag());
+                }
+            if (add) hubbard_spinors.push_back(std::move(block));
+        }
+        if (vn != nullptr) *vn = sum_vn;
+        return energy;
+    };
+    // of spinors imaginary holds the imaginary parts of occ
+    auto hubbard_of = [&](const std::vector<std::vector<double>>& occ, const std::vector<double>& imaginary, bool add,
+                          double* vn) {
+        if (nc) return spinor_hubbard_of(occ, imaginary, add, vn);
         double energy = 0.0, sum_vn = 0.0;
         for (const auto& b : hubbard_blocks) {
             const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[b.atom].species)]);
@@ -769,9 +884,22 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (vn != nullptr) *vn = sum_vn;
         return energy;
     };
-    // sum Tr[v(a) n(b)], v of the occupations a on the occupations b
-    auto hubbard_cross = [&](const std::vector<std::vector<double>>& a, const std::vector<std::vector<double>>& b_) {
+    // sum Tr[v(a) n(b)], v of the occupations a on the occupations b; of
+    // spinors ia and ib their imaginary parts
+    auto hubbard_cross = [&](const std::vector<std::vector<double>>& a, const std::vector<double>& ia,
+                             const std::vector<std::vector<double>>& b_, const std::vector<double>& ib) {
         double r = 0.0;
+        if (nc) {
+            for (std::size_t index = 0; index < hubbard_blocks.size(); ++index) {
+                const double u = hubbard_blocks[index].u;
+                const std::size_t two = static_cast<std::size_t>(2 * (2 * hubbard_blocks[index].l + 1));
+                const auto na = spinor_matrix(a, ia, index), nb_ = spinor_matrix(b_, ib, index);
+                for (std::size_t row = 0; row < two; ++row)
+                    for (std::size_t c = 0; c < two; ++c)
+                        r += (u * ((row == c ? 0.5 : 0.0) - na[row * two + c]) * nb_[c * two + row]).real();
+            }
+            return r;
+        }
         for (const auto& b : hubbard_blocks)
             for (std::size_t s = 0; s < spins; ++s)
                 for (int x = 0; x < 2 * b.l + 1; ++x)
@@ -781,8 +909,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         return r;
     };
     // sum (U/2) |n_out - n_in|^2, the part of the occupations in the accuracy
-    auto hubbard_residual = [&](const std::vector<std::vector<double>>& in, const std::vector<std::vector<double>>& out) {
+    auto hubbard_residual = [&](const std::vector<std::vector<double>>& in, const std::vector<double>& iin,
+                                const std::vector<std::vector<double>>& out, const std::vector<double>& iout) {
         double r = 0.0;
+        if (nc) {
+            for (std::size_t index = 0; index < hubbard_blocks.size(); ++index) {
+                const auto a = spinor_matrix(in, iin, index), b_ = spinor_matrix(out, iout, index);
+                for (std::size_t e = 0; e < a.size(); ++e) r += 0.5 * hubbard_blocks[index].u * std::norm(b_[e] - a[e]);
+            }
+            return r;
+        }
         for (const auto& b : hubbard_blocks)
             for (std::size_t s = 0; s < spins; ++s)
                 for (int x = 0; x < 2 * b.l + 1; ++x)
@@ -794,6 +930,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     };
     // the symmetry of the crystal, on the density and the occupations
     Symmetrizer symmetrizer(input.symmetry, pot.sphere().miller);
+    // of spinors the occupations of the orbitals made symmetric, complex, in place
+    auto spinor_symmetric = [&](std::vector<std::vector<double>>& occ, std::vector<double>& imaginary) {
+        if (!symmetrizer.active() || hubbard_blocks.empty()) return;
+        std::vector<std::vector<std::complex<double>>> blocks(input.atoms.size());
+        std::vector<int> ell(input.atoms.size(), -1);
+        for (std::size_t index = 0; index < hubbard_blocks.size(); ++index) {
+            blocks[hubbard_blocks[index].atom] = spinor_parts(occ, imaginary, index);
+            ell[hubbard_blocks[index].atom] = hubbard_blocks[index].l;
+        }
+        symmetrizer.spinor_matrices(blocks, ell);
+        for (std::size_t index = 0; index < hubbard_blocks.size(); ++index)
+            set_spinor_parts(blocks[hubbard_blocks[index].atom], occ, imaginary, index);
+    };
     if (options.dielectric &&
         (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0))
@@ -1237,10 +1386,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         check_cuda(cudaGetLastError(), "the first kinetic energy density");
     }
     if (mixes_occupations) {
-        becsum_in = restart && state->becsum.size() == sets ? state->becsum : input.becsum;
+        const bool from_state = restart && state->becsum.size() == sets;
+        becsum_in = from_state ? state->becsum : input.becsum;
         if (becsum_in.size() != sets) throw std::invalid_argument("the first occupations of each spin");
         for (const auto& b : becsum_in)
             if (b.size() != pair_offsets.back()) throw std::invalid_argument("the first occupations of each atom");
+        // of spinors the imaginary parts of the orbitals' with them, zero on a cold start
+        if (from_state && state->hubbard_imaginary.size() == imaginary_size) imaginary_in = state->hubbard_imaginary;
     }
     ScfResult result;
     result.restarted = restart;
@@ -1499,7 +1651,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             for (std::size_t s = 0; s < sets; ++s)
                 for (std::size_t i = 0; i < becsum_in[s].size(); ++i) paw_energy -= onecenter[s][i] * becsum_in[s][i];
         }
-        if (hubbard) result.hubbard = hubbard_of(becsum_in, true, &hubbard_vn);
+        if (hubbard) result.hubbard = hubbard_of(becsum_in, imaginary_in, true, &hubbard_vn);
         result.times.potentials += clock.lap();
         copy_device(last_in_d, in_d.data(), in_d.size());
         // the bands
@@ -1668,7 +1820,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (meta) tau_out.zero();
         if (ultrasoft || hubbard) {
             for (auto& b : becsum) b.assign(pair_offsets.back(), 0.0);
-            for (auto& b : becsum_d) b.resize((nc ? 4 : 1) * pair_offsets.back());
+            for (auto& b : becsum_d) b.resize((nc ? (hubbard ? 8 : 4) : 1) * pair_offsets.back());
         }
         double band = 0.0, ace = 0.0;  // of a hybrid, sum f <psi|V_x|psi> / f_max of the operator of the run
         if (ultrasoft || hubbard)  // the occupations of the projectors gathered on the device
@@ -1751,11 +1903,22 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (meta) group.sum(tau_out.data(), spins * points);
         }
         if ((ultrasoft || hubbard) && nc) {  // n, x, y, z of spinors in one
-            std::vector<double> all(4 * pair_offsets.back());
+            const std::size_t pairs = pair_offsets.back();
+            std::vector<double> all(becsum_d[0].size());
             becsum_d[0].download(all.data(), all.size());
             for (std::size_t c = 0; c < 4; ++c)
-                std::copy(all.begin() + static_cast<std::ptrdiff_t>(c * pair_offsets.back()),
-                          all.begin() + static_cast<std::ptrdiff_t>((c + 1) * pair_offsets.back()), becsum[c].begin());
+                std::copy(all.begin() + static_cast<std::ptrdiff_t>(c * pairs),
+                          all.begin() + static_cast<std::ptrdiff_t>((c + 1) * pairs), becsum[c].begin());
+            // with DFT+U the imaginary parts of the orbitals' after them
+            for (std::size_t index = 0; index < hubbard_blocks.size(); ++index) {
+                const HubbardBlock& b = hubbard_blocks[index];
+                const int d = 2 * b.l + 1;
+                for (std::size_t c = 0; c < 4; ++c) {
+                    std::size_t k = imaginary_offsets[index] + c * static_cast<std::size_t>(d * (d - 1) / 2);
+                    for (int x = 0; x < d; ++x)
+                        for (int y = x + 1; y < d; ++y, ++k) imaginary_out[k] = all[(4 + c) * pairs + pair_index(b, x, y)];
+                }
+            }
         } else if (ultrasoft || hubbard) {
             for (std::size_t s = 0; s < spins; ++s) becsum_d[s].download(becsum[s].data(), becsum[s].size());
         }
@@ -1777,6 +1940,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             if (ultrasoft || hubbard)
                 for (auto& b : becsum) sum(b.data(), b.size());
+            if (!imaginary_out.empty()) sum(imaginary_out.data(), imaginary_out.size());
         }
         if (nc && !options.magnetization) {  // held at zero: the charge alone
             double* target = two_grids ? rho_s.data() : rho_out.data();
@@ -1786,21 +1950,23 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (hubbard) {
             // the occupations of the orbitals, symmetric; on a cold start the
             // first output ones are taken as input, as Quantum ESPRESSO does
-            for (std::size_t s = 0; s < spins; ++s)
-                if (!ultrasoft) symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
+            // (of spinors complex, the imaginary parts with them)
+            if (nc)
+                spinor_symmetric(becsum, imaginary_out);
+            else
+                for (std::size_t s = 0; s < spins; ++s)
+                    if (!ultrasoft) symmetrizer.occupations(becsum[s], pair_offsets, atom_angular);
             if (iteration == 1 && !restart) {
-                hubbard_vn = hubbard_cross(becsum_in, becsum);  // the strengths of the bands on what comes in
-                for (const auto& b : hubbard_blocks) {
-                    const int w = width_of(input.species[static_cast<std::size_t>(input.atoms[b.atom].species)]);
-                    for (int x = b.first; x < b.first + 2 * b.l + 1; ++x)
-                        for (int y = x; y < b.first + 2 * b.l + 1; ++y) {
-                            const std::size_t k = pair_offsets[b.atom] + static_cast<std::size_t>(x) * w -
-                                                  static_cast<std::size_t>(x) * static_cast<std::size_t>(x - 1) / 2 +
-                                                  static_cast<std::size_t>(y - x);
-                            for (std::size_t s = 0; s < spins; ++s) becsum_in[s][k] = becsum[s][k];
+                // the strengths of the bands on what comes in
+                hubbard_vn = hubbard_cross(becsum_in, imaginary_in, becsum, imaginary_out);
+                for (const auto& b : hubbard_blocks)
+                    for (int x = 0; x < 2 * b.l + 1; ++x)
+                        for (int y = x; y < 2 * b.l + 1; ++y) {
+                            const std::size_t k = pair_index(b, x, y);
+                            for (std::size_t s = 0; s < sets; ++s) becsum_in[s][k] = becsum[s][k];
                         }
-                }
-                result.hubbard = hubbard_of(becsum_in, false, nullptr);
+                imaginary_in = imaginary_out;
+                result.hubbard = hubbard_of(becsum_in, imaginary_in, false, nullptr);
             }
             hubbard_energy = result.hubbard - hubbard_vn;
         }
@@ -1865,7 +2031,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         result.times.density += clock.lap();
         const double accuracy =
-            mixer.residual_energy(in_d.data(), out_d.data()) + (hubbard ? hubbard_residual(becsum_in, becsum) : 0.0);
+            mixer.residual_energy(in_d.data(), out_d.data()) +
+            (hubbard ? hubbard_residual(becsum_in, imaginary_in, becsum, imaginary_out) : 0.0);
         if (!std::isfinite(energy) || !std::isfinite(accuracy))
             throw std::runtime_error("the energy or the density is not finite");
         step.energy = energy;
@@ -1974,8 +2141,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 step_along_kernel<<<blocks(in_d.size()), kThreads>>>(in_d.size(), taken_in_d.data(), trial,
                                                                     delta_d.data(), in_d.data());
                 check_cuda(cudaGetLastError(), "a trial of adaptive damping");
-                if (mixes_occupations)
-                    for (std::size_t s = 0; s < spins; ++s)
+                if (mixes_occupations)  // of spinors n, x, y, z
+                    for (std::size_t s = 0; s < sets; ++s)
                         for (std::size_t i = 0; i < becsum_in[s].size(); ++i)
                             becsum_in[s][i] = taken_becsum[s][i] + trial * delta_becsum[s][i];
                 density_in();
@@ -2202,8 +2369,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // the next input density, and with PAW the occupations of (total,
         // magnetization) along
         if (mixes_occupations) {
-            const std::size_t n = pair_offsets.back();
-            std::vector<double> x(sets * n), x_out(sets * n);
+            // of spinors with DFT+U the imaginary parts of the orbitals' after them
+            const std::size_t n = pair_offsets.back(), extra = imaginary_in.size();
+            std::vector<double> x(sets * n + extra), x_out(sets * n + extra);
+            std::copy(imaginary_in.begin(), imaginary_in.end(), x.begin() + static_cast<std::ptrdiff_t>(sets * n));
+            std::copy(imaginary_out.begin(), imaginary_out.end(), x_out.begin() + static_cast<std::ptrdiff_t>(sets * n));
             for (std::size_t i = 0; i < n; ++i) {
                 if (nc) {  // n and the magnetization as they are
                     for (std::size_t c = 0; c < 4; ++c) {
@@ -2220,7 +2390,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     x_out[i] = becsum[0][i];
                 }
             }
+            if (holding)  // the imaginary parts of the magnetization of the orbitals held too
+                for (std::size_t index = 0; index < hubbard_blocks.size() && extra > 0; ++index) {
+                    const std::size_t d = static_cast<std::size_t>(2 * hubbard_blocks[index].l + 1), m = d * (d - 1) / 2;
+                    const std::size_t from = sets * n + imaginary_offsets[index] + m;
+                    std::copy(x.begin() + static_cast<std::ptrdiff_t>(from),
+                              x.begin() + static_cast<std::ptrdiff_t>(from + 3 * m),
+                              x_out.begin() + static_cast<std::ptrdiff_t>(from));
+                }
             mixer.mix(in_d.data(), out_d.data(), in_d.data(), &x, &x_out);
+            std::copy(x.begin() + static_cast<std::ptrdiff_t>(sets * n), x.end(), imaginary_in.begin());
             for (std::size_t i = 0; i < n; ++i) {
                 if (nc) {
                     for (std::size_t c = 0; c < 4; ++c) becsum_in[c][i] = x[c * n + i];
@@ -2473,7 +2652,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // the strengths of the energy of Kohn and Sham of rho_out, and the
             // augmentation moving with the strain in V of rho_out
             update_strengths(hxc_out);
-            if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
+            if (hubbard) hubbard_of(becsum, imaginary_out, true, nullptr);  // v of the output occupations
             if (paw) {
                 // the one-center strengths of the output occupations
                 std::vector<std::vector<double>> d(sets);
@@ -2577,9 +2756,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
         state->past = std::move(past);
         state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
+        state->hubbard_imaginary = imaginary_out;
     }
     result.onecenter = e1;
     if (mixes_occupations) result.becsum = becsum;
+    result.hubbard_imaginary = imaginary_out;
     result.density.resize(parts * points);
     rho_out.download(result.density.data(), result.density.size());
     if (meta || options.kinetic) {

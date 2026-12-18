@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from . import augmentation, loader, paw, radial
+from . import augmentation, loader, paw, radial, realspace
 from . import constraint as constraints
 from . import dipole as dipoles
 from . import ewald as ewalds
@@ -400,6 +400,7 @@ def run(
     hold_steps: int = 12,
     dipole=None,
     constraint=None,
+    real_space: bool = False,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -569,7 +570,11 @@ def run(
     constraint_fields (of the output density) and constraint_radii. Of
     noncollinear spins the targets, multipliers, moments and fields are
     vectors (N, 3), the fields added to the magnetic potential B. With
-    functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
+    real_space, H applies the projectors of norm-conserving species in real
+    space (realspace.py: filtered for the grid of the bands, within 1.5 times
+    their cutoff of each atom; complex bands of one component, without U, a
+    meta-GGA or exact exchange); forces and stress stay in reciprocal space.
+    With functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
     mesh of kgrid and offset, the exchange of each k-point with every other of
     the whole mesh at k - k' + G (with symmetry on the irreducible k-points,
     the bands of the others their images, exchange_mesh, _exchange_mesh), with
@@ -953,6 +958,41 @@ def run(
             int(phonon.get("together", -1)),
         )  # fmt: skip
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
+    real_space_arguments = None
+    if real_space:
+        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "noncollinear spin": spins == 4, "gamma": bool(gamma), "hubbard": hubbard is not None,
+                   "r2scan": functional == "r2scan", "hse": exchange_occupations is not None,
+                   "a band group": group is not None}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                "real_space takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+        # the bands up to |k+G| = sqrt(2 cutoff), and 2 % more for a basis
+        # cell; the aliases of the grid of the bands from q_stop on
+        q_pass = 1.02 * math.sqrt(2.0 * cutoff)
+        q_stop = realspace.alias_reach(cell, smooth_grid) - q_pass
+        if q_stop < 2.5 * q_pass:
+            raise ValueError(
+                "the grid of the bands is too coarse for projectors in real space"
+            )
+        kinds_rs = []
+        for pp in pseudos:
+            if not pp.projectors:
+                kinds_rs.append(None)
+                continue
+            coefficients, radius, pass_error, stop_error = realspace.filtered(
+                pp, q_pass, q_stop
+            )
+            if max(pass_error, stop_error) > 1e-6:
+                raise ValueError(
+                    f"the projectors of {pp.element} filtered to "
+                    f"{max(pass_error, stop_error):.1e} only"
+                )
+            kinds_rs.append((coefficients, realspace.DELTA, radius))
+        real_space_arguments = (q_pass, kinds_rs)
     try:
         result = _dft.scf(
             cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
@@ -990,6 +1030,7 @@ def run(
                     else spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
         magnetization=magnetized,
         phonon=phonon_arguments,
+        real_space=real_space_arguments,
         )  # fmt: skip
     finally:
         for c in split:

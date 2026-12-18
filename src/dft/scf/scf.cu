@@ -900,6 +900,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     Davidson davidson(input.kernels);
     davidson.set_group(&group);
     h.set_group(&group);
+    if (input.real_space_pass > 0.0) h.set_real_space(true, input.real_space_pass);
     // of a band group, the bands whose density (and local density of states)
     // this process adds, the others those of the rest
     const std::size_t share_first = group.first(static_cast<std::size_t>(nb));
@@ -1426,6 +1427,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                                        input.atoms, basis, input.kernels));
             if (ultrasoft) workers.back()->h.set_overlaps(overlaps);
             if (!hubbard_columns.empty()) workers.back()->h.set_hubbard_columns(hubbard_columns, hubbard_column_atoms);
+            if (input.real_space_pass > 0.0) workers.back()->h.set_real_space(true, input.real_space_pass);
             workers.back()->becsum.resize(spins);
             workers.back()->limits.resize(bands);
             workers.back()->w.resize(bands);

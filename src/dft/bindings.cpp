@@ -159,6 +159,30 @@ std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list 
     return kinds;
 }
 
+// the projectors in real space of real_space, (pass, of each species None or
+// (coefficients (P, points), step, radius)), into the species; returns pass,
+// 0 for None
+double real_space_of(nb::object real_space, std::vector<mdapy::dft::SpeciesProjectors>& species) {
+    if (real_space.is_none()) return 0.0;
+    nb::tuple t = nb::cast<nb::tuple>(real_space);
+    if (nb::len(t) != 2) throw std::invalid_argument("real_space is (pass, tables of every species)");
+    nb::list kinds = nb::cast<nb::list>(t[1]);
+    if (nb::len(kinds) != species.size()) throw std::invalid_argument("real_space of every species");
+    for (std::size_t kind = 0; kind < species.size(); ++kind) {
+        if (kinds[kind].is_none()) continue;
+        nb::tuple spec = nb::cast<nb::tuple>(kinds[kind]);
+        auto c = nb::cast<Rows>(spec[0]);
+        auto& sp = species[kind];
+        if (c.shape(0) != sp.angular.size())
+            throw std::invalid_argument("the tables in real space of every projector function");
+        sp.real_tables.assign(c.data(), c.data() + c.size());
+        sp.real_points = static_cast<int>(c.shape(1));
+        sp.real_step = nb::cast<double>(spec[1]);
+        sp.real_radius = nb::cast<double>(spec[2]);
+    }
+    return nb::cast<double>(t[0]);
+}
+
 using Coefficients1 = nb::ndarray<const std::complex<double>, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
 mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
@@ -830,17 +854,21 @@ NB_MODULE(_dft, m) {
         .def("__init__",
              [](mdapy::dft::Hamiltonian* self, Matrix a, std::array<int, 3> grid, double cutoff,
                 nb::list tables, nb::list angular, nb::list dij, double dq, Rows positions,
-                Kinds species, bool gamma, const std::string& kernels, bool spinor, nb::object spin_orbit) {
-                 new (self) mdapy::dft::Hamiltonian(lattice_of(a), grid_of(grid), cutoff,
-                                                    species_of(tables, angular, dij, dq, nb::none(), spin_orbit),
+                Kinds species, bool gamma, const std::string& kernels, bool spinor, nb::object spin_orbit,
+                nb::object real_space) {
+                 auto kinds = species_of(tables, angular, dij, dq, nb::none(), spin_orbit);
+                 const double pass = real_space_of(real_space, kinds);
+                 new (self) mdapy::dft::Hamiltonian(lattice_of(a), grid_of(grid), cutoff, std::move(kinds),
                                                     atoms_of(positions, species), nullptr,
                                                     mdapy::dft::kernels_of(kernels));
                  self->set_gamma(gamma);
                  self->set_spinor(spinor);
+                 if (pass > 0.0) self->set_real_space(true, pass);
              },
              nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("tables"), nb::arg("angular"), nb::arg("dij"),
              nb::arg("dq"), nb::arg("positions"), nb::arg("species"), nb::arg("gamma") = false,
-             nb::arg("kernels") = "mdapy", nb::arg("spinor") = false, nb::arg("spin_orbit").none() = nb::none())
+             nb::arg("kernels") = "mdapy", nb::arg("spinor") = false, nb::arg("spin_orbit").none() = nb::none(),
+             nb::arg("real_space").none() = nb::none())
         .def_prop_ro("spinor", &mdapy::dft::Hamiltonian::spinor)
         .def_prop_ro("rows", &mdapy::dft::Hamiltonian::rows)
         // the four functions V, Bx, By, Bz of spinors, (4, n1, n2, n3)
@@ -1225,7 +1253,7 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon) {
+           nb::object phonon, nb::object real_space) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1376,6 +1404,7 @@ NB_MODULE(_dft, m) {
             in.cutoff = cutoff;
             in.density_cutoff = density_cutoff;
             in.species = species_of(tables, angular, dij, dq, orbitals, spin_orbit);
+            in.real_space_pass = real_space_of(real_space, in.species);
             in.atoms = atoms_of(positions, species);
             if (kpoints.shape(1) != 3 || weights.shape(0) != kpoints.shape(0))
                 throw std::invalid_argument("k-points (K, 3) and weights (K,)");
@@ -1755,7 +1784,7 @@ NB_MODULE(_dft, m) {
         nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
-        nb::arg("phonon").none() = nb::none());
+        nb::arg("phonon").none() = nb::none(), nb::arg("real_space").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

@@ -1269,6 +1269,7 @@ void Hamiltonian::set_k(const Vec3& k) {
     reciprocal_ = rc;
     k_ = k;
     k_set_ = true;
+    if (real_space_) real_space_phases();
 }
 
 void Hamiltonian::atomic(Complex* out) const {
@@ -2924,6 +2925,10 @@ void Hamiltonian::add_shifted(const Complex* p, int count, const double* energie
 }
 
 void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
+    if (real_space_) {
+        apply_real_space(psi, hpsi, count);
+        return;
+    }
     apply_local(psi, hpsi, count);
     if (projectors_ == 0 || sphere_.size() == 0 || count == 0) return;
     // the projectors: P = beta^H psi, H psi += beta D P

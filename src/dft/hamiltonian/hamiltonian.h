@@ -58,6 +58,14 @@ struct SpeciesProjectors {
     // between projectors; empty for the identity. The augmentation, its
     // strengths and the overlaps act through it.
     std::vector<double> spin_angle;
+    // the projectors in real space (Hamiltonian::set_real_space): of each
+    // projector function the coefficients of a uniform cubic B-spline of its
+    // radial part filtered for the grid (mdapy.calculators._dft.realspace),
+    // knots every real_step bohr, coefficient j at j + 1 from j = -1 on; it
+    // vanishes from real_radius on; empty for none
+    std::vector<double> real_tables;  // (projectors, real_points)
+    int real_points = 0;
+    double real_step = 0.0, real_radius = 0.0;
 };
 
 struct Atom {
@@ -225,6 +233,18 @@ public:
 
     // H on count bands, column-major (plane waves, count), on the device.
     void apply(const Complex* psi, Complex* hpsi, int count);
+    // The projectors of apply in real space: of each atom the points of the
+    // grid of the bands within SpeciesProjectors::real_radius of it (and of
+    // its images), the projectors there those of real_tables, so that H psi
+    // takes the projections and adds beta D P on the boxes of the local
+    // potential, without the products with beta of reciprocal space; for bands
+    // of |k+G| up to pass (1/bohr), for which the tables were filtered (set_k
+    // refuses a sphere beyond). Of whole complex bands of one component, of
+    // norm-conserving species, without Hubbard orbitals, a meta-GGA or exact
+    // exchange; the rest (forces, strain, the projections of project) stays
+    // in reciprocal space, and so does the single precision of apply.
+    void set_real_space(bool on, double pass = 0.0);
+    bool real_space() const noexcept { return real_space_; }
     // dH_k/dk_d of count whole complex bands of one component into out
     // (overwritten), d a Cartesian direction: (k+G)_d psi and the derivative
     // of the projectors at a fixed phase, sum_ij (dbeta_i D_ij <beta_j| +
@@ -530,6 +550,32 @@ private:
     DeviceArray<cuComplex> beta_f_, dmatrix_f_, qmatrix_f_, boxes_f_, projections_f_, scaled_f_;
     DeviceArray<cuComplex> spin_orbit_f_;    // spin_orbit_ in single precision
     DeviceArray<cuComplex> spin_overlap_f_;  // spin_overlap_ likewise
+
+    // the projectors in real space (set_real_space): the points of the
+    // spheres of the atoms, atom after atom, each its index in the box and its
+    // grid indices unwrapped (for the phase of k), and the projectors of its
+    // atom there, (points, width) of each atom one after another; the chunks
+    // of the points (at most kRealChunk, of one atom each); of each point of
+    // the box the points of the spheres on it (CSR); the phases exp(i k.r) of
+    // the k-point; the work of the sums of the chunks and of the expansion
+    bool real_space_ = false;
+    double real_pass_ = 0.0;
+    std::size_t real_entries_ = 0;
+    std::vector<std::int64_t> real_first_host_;  // of each atom, atoms + 1
+    DeviceArray<int> real_point_, real_unwrapped_, real_inverse_first_, real_inverse_;
+    DeviceArray<std::int64_t> real_first_, real_value_first_;
+    DeviceArray<double> real_values_;
+    // of each chunk its atom, first point, points and where its sums start (in
+    // widths of its atom times the bands); of each atom its first chunk (atoms
+    // + 1); of each projector column its atom
+    DeviceArray<int> chunk_atom_, chunk_first_, chunk_count_, atom_chunks_, column_atom_;
+    DeviceArray<std::int64_t> chunk_offset_;
+    std::int64_t real_partials_ = 0;
+    int chunks_ = 0;
+    DeviceArray<Complex> real_phase_, real_partial_, real_work_;
+    void make_real_space();       // the spheres and their projectors
+    void real_space_phases();     // of the k-point
+    void apply_real_space(const Complex* psi, Complex* hpsi, int count);
 };
 
 }  // namespace mdapy::dft

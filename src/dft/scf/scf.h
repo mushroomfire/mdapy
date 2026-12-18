@@ -71,6 +71,10 @@ struct ScfInput {
     double cutoff = 0.0;         // of the bands, hartree
     double density_cutoff = 0.0;  // of the density, hartree
     std::vector<SpeciesProjectors> species;
+    // the projectors of H in real space (Hamiltonian::set_real_space), of
+    // bands up to this |k+G| (1/bohr), the species with their real_tables; 0
+    // for reciprocal space
+    double real_space_pass = 0.0;
     std::vector<Atom> atoms;
     std::vector<Vec3> kpoints;  // fractions of the reciprocal vectors
     std::vector<double> weights;  // adding up to one

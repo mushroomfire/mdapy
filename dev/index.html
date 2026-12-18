@@ -12522,7 +12522,8 @@
 structures, computes their energies and forces with <strong>classical potentials,
 machine-learned potentials or its own plane-wave DFT</strong>, runs <strong>molecular dynamics on
 processors and GPUs</strong>, computes the <strong>properties of materials</strong>, and <strong>analyzes and
-draws</strong> the results. <strong>NumPy and polars are its only requirements.</strong></p>
+draws</strong> the results. <strong>It requires only NumPy, polars, matplotlib, spglib and
+seekpath.</strong></p>
 <div class="admonition note">
 <p class="admonition-title">MDAPY 2.0 is a complete rewrite</p>
 <p>It is not compatible with MDAPY 1.x. <a href="getting-started/from-1x/">From MDAPY 1.x</a>
@@ -12702,8 +12703,9 @@ Its results are those of Quantum ESPRESSO on the same input, feature by feature
   diagrams (<a href="properties/">Properties</a>); potentials from EAM to MIRAP; training sets
   of <a href="mlip/">machine-learned potentials</a>. Each is one call, and nearly every
   property runs with any calculator.</li>
-<li><strong>Light.</strong> <a href="https://numpy.org">NumPy</a> and <a href="https://pola.rs">polars</a> are its only
-  requirements; packages such as <a href="https://matplotlib.org">matplotlib</a> or
+<li><strong>Light.</strong> It requires only <a href="https://numpy.org">NumPy</a>, <a href="https://pola.rs">polars</a>,
+  <a href="https://matplotlib.org">matplotlib</a>, <a href="https://spglib.readthedocs.io">spglib</a> and
+  <a href="https://seekpath.readthedocs.io">seekpath</a>; packages such as
   <a href="https://wiki.fysik.dtu.dk/ase/">ASE</a> are optional, and it carries no third-party code.</li>
 <li><strong>Robust.</strong> Tests cover more than 99 % of the code and compare each feature with analytic
   results and mature software, on Linux, macOS and Windows; results are the same for any

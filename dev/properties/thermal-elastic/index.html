@@ -12678,7 +12678,7 @@ a cubic polynomial through those cells.</p>
 <td>bool or <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>compute one of each set of strains that the operations make from each other, and use symmetry in the phonons; with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code>, <code>False</code>, or by default whenever spglib is installed</td>
+<td>compute one of each set of strains that the operations make from each other, and use symmetry in the phonons; with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
 </tr>
 </tbody>
 </table>
@@ -12730,8 +12730,8 @@ give the speed of sound and the stability of the crystal under it.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>thermal_elastic_constants</code> raises <code>InvalidParameter</code> for an unknown method,
 a strain that is not positive, a result without cells, a relaxation that
-does not converge within <code>max_steps</code>, imaginary frequencies in a strained
-cell, and <code>symmetry=True</code> without spglib. With the quasi-harmonic method it
+does not converge within <code>max_steps</code>, and imaginary frequencies in a strained
+cell. With the quasi-harmonic method it
 also raises it, before the phonons of the strained cells, where a pair of
 atoms crosses the cutoff of the calculator between the strained cells and the
 free energy jumps there by more than 2 % of its change over the strain,

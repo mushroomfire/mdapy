@@ -13394,8 +13394,8 @@ every direction, nearest a square across the plane for a sheet.</p>
             <td>
               <div class="doc-md-description">
                 <p>Move only the atoms and along the directions that the symmetry of
-the cell, found by spglib, does not relate to others: True, False,
-or by default whenever spglib is installed.</p>
+the cell, found by spglib, does not relate to others. Default None,
+which means True.</p>
               </div>
             </td>
             <td>
@@ -13938,8 +13938,8 @@ lattice vectors of the cell.</p>
             <td>
               <div class="doc-md-description">
                 <p>Average the velocities over the rotations of the crystal, found
-by spglib, that keep each wave vector: True, False, or by default
-whenever spglib is installed.</p>
+by spglib, that keep each wave vector. Default None, which means
+True.</p>
               </div>
             </td>
             <td>
@@ -13990,8 +13990,7 @@ modes below 1e-4 THz.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For wave vectors that are not three numbers each, or symmetry
-True without spglib.</p>
+                <p>For wave vectors that are not three numbers each.</p>
               </div>
             </td>
           </tr>
@@ -14253,29 +14252,6 @@ are ascending at each wave vector. Default False.</p>
               <div class="doc-md-description">
                 <p>The wave vectors, their distances along the path, the
 frequencies and the labels of the special points.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code><span title="ImportError">ImportError</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>For path "auto" without seekpath.</p>
               </div>
             </td>
           </tr>
@@ -15414,8 +15390,8 @@ default second order only.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Use the symmetry of the cell, found by spglib, in the fit: True,
-False, or by default whenever spglib is installed.</p>
+                <p>Use the symmetry of the cell, found by spglib, in the fit. Default
+None, which means True.</p>
               </div>
             </td>
             <td>
@@ -15476,8 +15452,8 @@ the relative error of the forces.</p>
 atoms or no frames, a frame is not a supercell of the cell with
 forces, its atoms one at each atom of the supercell, a cutoff is not
 positive or too long for the supercell, the frames do not determine
-every free parameter, the fit or the third order force constants are
-too large for memory, or symmetry is True without spglib.</p>
+every free parameter, or the fit or the third order force constants
+are too large for memory.</p>
               </div>
             </td>
           </tr>
@@ -15629,8 +15605,8 @@ each pattern by plus and minus. Default "finite".</p>
             <td>
               <div class="doc-md-description">
                 <p>For "finite", move only the atoms and along the directions that the
-symmetry of the cell, found by spglib, does not relate to others:
-True, False, or by default whenever spglib is installed.</p>
+symmetry of the cell, found by spglib, does not relate to others.
+Default None, which means True.</p>
               </div>
             </td>
             <td>
@@ -15683,8 +15659,7 @@ of the supercell in the order of the cell.</p>
                 <p>If the box is neither periodic nor that of a sheet, there are no
 atoms, the supercell is not positive integers or a matrix of them
 with a positive determinant, the method is unknown, the displacement
-is not positive, count is not a positive integer, or symmetry is
-True without spglib.</p>
+is not positive, or count is not a positive integer.</p>
               </div>
             </td>
           </tr>

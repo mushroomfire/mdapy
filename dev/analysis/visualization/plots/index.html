@@ -12602,7 +12602,7 @@ and plots the results of MDAPY: parity plots of energies and forces, radial
 distribution functions, structure factors, bond angles, mean squared
 displacements, stacking fault energies, counts of structures, phonon
 band structures and densities of states, the moduli of a crystal along every
-direction, and two columns of the atoms against each other. It needs matplotlib.</p>
+direction, and two columns of the atoms against each other.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
@@ -12768,8 +12768,7 @@ or with one for parameters of one shell. <code>elastic_surface</code> and <code>
 raise it for another <code>quantity</code>, a shear modulus or Poisson ratio without <code>extreme</code> or
 another quantity with one, and <code>points</code> below 3; <code>elastic_surface</code> for a colormap that
 matplotlib does not know or axes not in 3D, and <code>elastic_section</code> for a <code>normal</code> of
-another shape, zero or not finite.
-Without matplotlib the plots raise <code>ImportError</code>.</p>
+another shape, zero or not finite.</p>
 
 
 

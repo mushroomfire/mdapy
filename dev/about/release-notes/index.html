@@ -13825,6 +13825,15 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>MDAPY requires matplotlib 3.10.7, spglib 2.5 and seekpath 2.2 or newer, besides NumPy
+  and polars, so that <code>pip install mdapy</code> gives every feature on the processor. The
+  symmetry of the crystal is therefore always used by default: the DFT, phonons and
+  elastic constants no longer fall back, without spglib, to every k-point or every
+  displacement. The three load only when first used, so <code>import mdapy</code> takes no longer.
+  The extras <code>full</code>, <code>plot</code> and <code>symmetry</code>, which installed them, are gone; a command
+  that names them still installs MDAPY.</li>
+<li>A picture with a legend no longer fails with matplotlib 3.10 for some heights, such as
+  460 pixels, where matplotlib drew the legend a pixel shorter than the picture.</li>
 <li>The response of a gradient-corrected functional (the phonons by perturbation theory and
   the <a href="../../dft/dielectric/">dielectric response</a>) keeps the gradient correction at the
   points of the grid where the gradient of the density vanishes, the points of high

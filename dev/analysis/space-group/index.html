@@ -12625,8 +12625,6 @@ symmetry operations, and the atoms they make equivalent. The same
 operations let <a href="../../properties/phonons/">phonons</a> and
 <a href="../../properties/elastic-constants/">elastic constants</a> skip the
 displacements and strains that symmetry relates to others.</p>
-<!-- needs: spglib -->
-
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpaceGroup</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -12636,8 +12634,6 @@ displacements and strains that symmetry relates to others.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rotations</span><span class="p">)</span>  <span class="c1"># 48 operations</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">equivalent</span>  <span class="c1"># the Au corner on its own, the three Cu face centers together</span>
 </code></pre></div>
-<p>spglib is an optional dependency: <code>pip install spglib</code>, or the extra
-<code>symmetry</code> of MDAPY.</p>
 <h2 id="the-point-group">The point group<a class="headerlink" href="#the-point-group" title="Permanent link">&para;</a></h2>
 <p>The rotations of the operations, without their translations, form the point group of
 the crystal: the rotations about axes, mirrors, the inversion and their products that
@@ -12827,8 +12823,8 @@ are not translations of the supercell: a cubic cell of fcc has 192, four
 times the 48 of its primitive cell.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>The constructor raises <code>InvalidParameter</code> for a tolerance that is not
-positive; <code>compute</code> raises it for a box that is not periodic, a system
-without atoms or of more than 2000, and without spglib.</p>
+positive; <code>compute</code> raises it for a box that is not periodic and a system
+without atoms or of more than 2000.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The space group is the group of the rotations, reflections and translations
 that map the crystal onto itself, each atom onto an atom of its kind.

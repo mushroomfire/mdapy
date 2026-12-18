@@ -12559,8 +12559,6 @@
   
 
 
-<!-- needs: spglib -->
-
 <h1 id="thermal-conductivity-from-phonons">Thermal conductivity from phonons<a class="headerlink" href="#thermal-conductivity-from-phonons" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)</code>
 gives the lattice thermal conductivity of a crystal in the relaxation-time approximation:
@@ -12652,7 +12650,7 @@ Debye temperature, and the lifetimes of the modes of the irreducible wave vector
 <td>bool or <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>compute the irreducible wave vectors only and average the group velocities with the rotations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code>, <code>False</code>, or by default whenever spglib is installed</td>
+<td>compute the irreducible wave vectors only and average the group velocities with the rotations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
 </tr>
 <tr>
 <td><code>progress</code></td>
@@ -12772,8 +12770,8 @@ irreducible wave vectors of the mesh.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>thermal_conductivity</code> raises <code>InvalidParameter</code> for force constants without third
 order, a box that is not periodic in every direction, an atom with neither element nor
-mass, a temperature that is not positive, a mesh that is not positive integers, a
-<code>sigma</code> that is not positive, and <code>symmetry=True</code> without spglib.</p>
+mass, a temperature that is not positive, a mesh that is not positive integers, and a
+<code>sigma</code> that is not positive.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>A mode <span class="arithmatex">\(\lambda = (\mathbf q, s)\)</span>, of the branch <span class="arithmatex">\(s\)</span> at the wave vector <span class="arithmatex">\(\mathbf q\)</span>, of
 angular frequency <span class="arithmatex">\(\omega_\lambda\)</span>, scatters with two others, <span class="arithmatex">\(\lambda' = (\mathbf q', s')\)</span>

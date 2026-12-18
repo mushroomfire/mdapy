@@ -12603,8 +12603,6 @@
   
 
 
-<!-- needs: spglib -->
-
 <h1 id="force-constants">Force constants<a class="headerlink" href="#force-constants" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code>
 fits the second order force constants of a crystal, and the third order ones, to the
@@ -12703,7 +12701,7 @@ OUTCAR files, whose atoms VASP holds in the order of the POSCAR, grouped by elem
 <td>bool or <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>fit with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code>, <code>False</code>, or by default whenever spglib is installed</td>
+<td>fit with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
 </tr>
 </tbody>
 </table>
@@ -12984,7 +12982,6 @@ be converted first.</p>
 <li>a cutoff or a <code>cutoff_third</code> that is not positive, or longer than half the shortest
   vector of the supercell less 1e-3 Å, the longest it can be, which the message gives;</li>
 <li>third order force constants of over 2 GB;</li>
-<li><code>symmetry=True</code> without spglib;</li>
 <li>a fit too large for memory, over 2 GB, as a crystal of little symmetry with many atoms
   in its cell in a large supercell: <a href="../phonons/"><code>phonons</code></a> finds its force constants by
   finite differences instead.</li>

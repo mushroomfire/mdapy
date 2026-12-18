@@ -12646,7 +12646,7 @@ minimum of the energy can have imaginary frequencies.</p>
 <td>bool or <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code>, <code>False</code>, or by default whenever spglib is installed</td>
+<td>move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
 </tr>
 </tbody>
 </table>
@@ -12812,12 +12812,11 @@ itself, which makes those of such modes keep the symmetry of the crystal. Modes 
 <li><code>"auto"</code>: the standard path of the crystal from its symmetry, any crystal
   in any orientation, by
   <a href="https://seekpath.readthedocs.io">seekpath</a>
-  (<a href="../../reference/references/#hinuma2017">Hinuma et al. (2017)</a>), which
-  must be installed (<code>pip install seekpath</code>); its special points are
-  turned into wave vectors of the cell;</li>
+  (<a href="../../reference/references/#hinuma2017">Hinuma et al. (2017)</a>); its
+  special points are turned into wave vectors of the cell;</li>
 <li><code>"sc"</code>, <code>"fcc"</code>, <code>"bcc"</code> or <code>"hexagonal"</code>: the standard path of that
   lattice, that of <a href="../../reference/references/#setyawan2010">Setyawan and Curtarolo (2010)</a>
-  for sc, bcc and hexagonal and that of seekpath for fcc, without seekpath, for a cell with the axes of its conventional cell along
+  for sc, bcc and hexagonal and that of seekpath for fcc, for a cell with the axes of its conventional cell along
   x, y and z, or with a along x and c along z, as <code>build_crystal</code> makes
   them;</li>
 <li>the sections of a path by hand, each a list of labeled wave vectors
@@ -13009,15 +13008,14 @@ so B = 0.53 Å².</p>
 <p><code>phonons</code> raises <code>InvalidParameter</code> for a box that is not periodic in every
 direction or has no atoms, an atom with neither element nor mass, a
 calculator that does not compute forces, a supercell that is not positive
-integers or a matrix of integers with a positive determinant, a
-displacement that is not positive, and <code>symmetry=True</code> without spglib;
+integers or a matrix of integers with a positive determinant, and a
+displacement that is not positive;
 <code>primitive_cell</code> for a box that is not
 periodic. <code>frequencies</code>, <code>modes</code>, <code>group_velocities</code> and <code>gruneisen</code> raise it for wave vectors that
 are not three numbers each, <code>gruneisen</code> for phonons of other atoms or of volumes that are
-not smaller and larger, and <code>group_velocities</code> for <code>symmetry=True</code> without spglib; <code>band_structure</code> for an unknown lattice, a cell that
+not smaller and larger; <code>band_structure</code> for an unknown lattice, a cell that
 is not that lattice in the standard orientation, a section of fewer than
-two wave vectors, or fewer than two points, and <code>ImportError</code> for <code>"auto"</code>
-without seekpath; <code>dos</code>, <code>thermal</code> and <code>thermal_displacements</code> for a mesh or a <code>sigma</code> that is not
+two wave vectors, or fewer than two points; <code>dos</code>, <code>thermal</code> and <code>thermal_displacements</code> for a mesh or a <code>sigma</code> that is not
 positive, and <code>thermal</code> and <code>thermal_displacements</code> for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. <code>with_dielectric</code> raises <code>InvalidParameter</code> for a

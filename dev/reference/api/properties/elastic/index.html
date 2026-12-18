@@ -13079,7 +13079,7 @@ but no less than 1e-3 of max_force. Default 1e-4.</p>
               <div class="doc-md-description">
                 <p>Take the stress under a strain that a symmetry operation of the
 crystal, found by spglib, makes from another one as the image of its
-stress: True, False, or by default whenever spglib is installed.</p>
+stress. Default None, which means True.</p>
               </div>
             </td>
             <td>
@@ -13140,8 +13140,8 @@ constants in N/m.</p>
             <td>
               <div class="doc-md-description">
                 <p>If the box is neither periodic nor that of a sheet, the strain is not
-positive, the calculator has no virial, a relaxation does not
-converge, or symmetry is True without spglib.</p>
+positive, the calculator has no virial, or a relaxation does not
+converge.</p>
               </div>
             </td>
           </tr>
@@ -14212,8 +14212,8 @@ installed.</p>
                 <p>For an unknown method, a strain that is not positive, a result
 without cells, a relaxation that does not converge, a pair of atoms
 that reaches the cutoff of the calculator between the strained cells
-of the quasi-harmonic method, imaginary frequencies in a strained
-cell, or symmetry True without spglib.</p>
+of the quasi-harmonic method, or imaginary frequencies in a strained
+cell.</p>
               </div>
             </td>
           </tr>

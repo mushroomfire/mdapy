@@ -13798,16 +13798,6 @@ the special points.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="ImportError">ImportError</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>For path "auto" without seekpath.</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
                   <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
             </td>
             <td>
@@ -13979,16 +13969,6 @@ level and the labels of the special points.</p>
         </tr>
       </thead>
       <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code><span title="ImportError">ImportError</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>For path "auto" without seekpath.</p>
-              </div>
-            </td>
-          </tr>
           <tr class="doc-section-item">
             <td>
                   <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
@@ -14614,8 +14594,8 @@ mesh of the self-consistent field.</p>
                 <p>Use the symmetry of the crystal, found by spglib, and time
 reversal: the dynamical matrices only at the wave vectors they do
 not relate to others, each from the wave vectors of the electrons
-and the atoms that the operations keeping it do not relate. True,
-False, or by default whenever spglib is installed.</p>
+and the atoms that the operations keeping it do not relate.
+Default None, which means True.</p>
               </div>
             </td>
             <td>
@@ -14669,10 +14649,9 @@ non-analytic correction with <code>with_dielectric</code>.</p>
               <div class="doc-md-description">
                 <p>For a supercell or mesh that is not positive integers, a box
 that is not periodic in every direction, an atom without a mass,
-symmetry True without spglib, or with the settings the response
-does not take yet (spin, spinors, ultrasoft or PAW
-pseudopotentials, r2SCAN, HSE06, the dipole correction, several
-processes).</p>
+or with the settings the response does not take yet (spin,
+spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
+dipole correction, several processes).</p>
               </div>
             </td>
           </tr>

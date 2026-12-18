@@ -12961,7 +12961,7 @@ generated from them.</p>
 <tbody>
 <tr>
 <td><code>dev</code></td>
-<td>pytest, pytest-cov, pytest-xdist, coverage, ruff, matplotlib, ASE, spglib</td>
+<td>pytest, pytest-cov, pytest-xdist, coverage, ruff, ASE</td>
 <td>running the tests and the linter</td>
 </tr>
 <tr>
@@ -13019,12 +13019,12 @@ changing C++ code.</p>
 on the processor, which they never do otherwise. CI has no GPU on Linux and Windows, so it
 runs the tests of pictures once more this way there, for the code and the shaders of Vulkan
 and Direct3D 12. A real GPU remains the only check of its drivers and ray tracing units.</p>
-<p>NumPy and polars are what MDAPY stands on. CI tests them at both ends: one job with
-Python 3.11 and the lowest versions <code>pyproject.toml</code> accepts, the others with the newest.
-Every week the tests also run with the newest releases and with what comes next, the
-nightly wheels of NumPy and the pre-releases of polars, so that a change of theirs that
-breaks MDAPY, or warns of one, shows before it reaches users. A new lower bound in
-<code>pyproject.toml</code> is the version the lowest job installs.</p>
+<p>CI tests the packages MDAPY requires at both ends: one job with Python 3.11 and the
+lowest versions <code>pyproject.toml</code> accepts, the others with the newest. NumPy and polars
+are what MDAPY stands on: every week the tests also run with their newest releases and
+with what comes next, the nightly wheels of NumPy and the pre-releases of polars, so
+that a change of theirs that breaks MDAPY, or warns of one, shows before it reaches
+users. A new lower bound in <code>pyproject.toml</code> is the version the lowest job installs.</p>
 <p>Files from elsewhere are often damaged. <code>tests/io/test_damaged_files.py</code> damages a
 sample of every format at random, from a fixed seed, and requires an error of MDAPY for
 each, never another exception. Below it, <code>tests/fuzz/</code> holds two
@@ -13034,14 +13034,14 @@ bit and come back unchanged when written, and so do tables. CI runs each for a m
 the command to build them is at the top of each file, and a longer run by hand is
 worthwhile after a change to <code>src/cpp/io/text.cpp</code>.</p>
 <h3 id="what-a-complete-run-needs">What a complete run needs<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
-<p><code>pip install -e ".[dev]"</code> gives everything a plain <code>pytest</code> needs: the test
-tools, <a href="https://matplotlib.org">matplotlib</a>, <a href="https://ase-lib.org">ASE</a> and
-<a href="https://spglib.readthedocs.io">spglib</a>. A test that needs more is skipped
-where it is missing, so a plain run passes on any machine; <code>pytest -rs</code> lists
-the skipped tests and why. A complete run needs the following.</p>
+<p><code>pip install -e ".[dev]"</code> gives everything a plain <code>pytest</code> needs: MDAPY with
+the packages it requires, the test tools and <a href="https://ase-lib.org">ASE</a>. A test
+that needs more is skipped where it is missing, so a plain run passes on any
+machine; <code>pytest -rs</code> lists the skipped tests and why. A complete run needs the
+following.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.18.0<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">seekpath</span><span class="o">==</span><span class="m">2</span>.2.2<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>torch<span class="w"> </span>torchnep<span class="w"> </span><span class="nv">pymirap</span><span class="o">==</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">dftd3</span><span class="o">==</span><span class="m">1</span>.7.0
 </code></pre></div>
 <table>
@@ -13067,10 +13067,6 @@ the skipped tests and why. A complete run needs the following.</p>
 <tr>
 <td><a href="https://phonopy.github.io/phono3py">phono3py</a></td>
 <td>the thermal conductivity, against phono3py; installed with phonopy and symfc, as a newer phono3py upgrades them</td>
-</tr>
-<tr>
-<td><a href="https://seekpath.readthedocs.io">seekpath</a></td>
-<td>band paths from the symmetry</td>
 </tr>
 <tr>
 <td><a href="https://singroup.github.io/dscribe">DScribe</a></td>

@@ -148,9 +148,24 @@ def box_arguments(box: Box) -> tuple[np.ndarray, np.ndarray, tuple[bool, bool, b
     )
 
 
+def copies_for(box: Box, reach: float) -> tuple[int, int, int]:
+    """The copies of the box along each vector that make it thicker than
+    reach along every periodic direction, 1 where it already is."""
+    thickness = box.thickness
+    return tuple(  # type: ignore[return-value]
+        int(np.floor(reach / thickness[k])) + 1
+        if box.pbc[k] and thickness[k] <= reach
+        else 1
+        for k in range(3)
+    )
+
+
 class OnDevice:
     """A potential of mdapy._cuda, and the atoms and the neighbor list of its
-    last computation, used again while the number of atoms stays."""
+    last computation, used again while the number of atoms stays. A box
+    thinner than the cutoff and the skin along a periodic direction is
+    computed as the supercell of the fewest copies thicker than them, its
+    results folded back onto the atoms of the box."""
 
     def __init__(self, potential: Any, cutoff: float):
         self.potential = potential
@@ -166,14 +181,29 @@ class OnDevice:
         heat flux, of the potential's compute_heat."""
         module = cuda()
         positions = np.ascontiguousarray(system["positions"], dtype=np.float64)
+        species = np.ascontiguousarray(species, dtype=np.int32)
         h, lo, pbc = box_arguments(system.box)
-        n = len(system)
+        copies = copies_for(system.box, self.cutoff + SKIN)
+        count = copies[0] * copies[1] * copies[2]
+        if count > 1:  # the copies one after the other, the box first
+            shifts = np.indices(copies).reshape(3, -1).T @ h
+            positions = (shifts[:, None, :] + positions[None, :, :]).reshape(-1, 3)
+            species = np.tile(species, count)
+            h = np.ascontiguousarray(h * np.array(copies, dtype=np.float64)[:, None])
+
+        def folded(values: np.ndarray) -> np.ndarray:
+            """The mean of the copies of each atom of the box."""
+            if count == 1:
+                return values
+            return values.reshape(count, -1, *values.shape[1:]).mean(axis=0)
+
+        n = len(positions)
         with self.__lock:
             if self.__atoms is None or self.__atoms.size != n:
                 self.__atoms = module.Atoms(n)
                 self.__neighbors = module.Neighbors(self.cutoff, SKIN)
             atoms, neighbors = self.__atoms, self.__neighbors
-            atoms.set_species(np.ascontiguousarray(species, dtype=np.int32))
+            atoms.set_species(species)
             atoms.set_positions(positions)
             try:
                 neighbors.update(atoms, h, lo, pbc)
@@ -189,13 +219,15 @@ class OnDevice:
                     atoms, neighbors, h, lo, pbc, energy, virial, atomic
                 )
             result = CalculatorResult(
-                energy=atoms.total_energy() if "energy" in wanted else None,
-                atomic_energies=atoms.energies()
+                energy=atoms.total_energy() / count if "energy" in wanted else None,
+                atomic_energies=folded(atoms.energies())
                 if "atomic_energies" in wanted
                 else None,
-                forces=atoms.forces() if "forces" in wanted else None,
-                virial=atoms.total_virial() if "virial" in wanted else None,
-                atomic_virials=atoms.virials() if "atomic_virials" in wanted else None,
+                forces=folded(atoms.forces()) if "forces" in wanted else None,
+                virial=atoms.total_virial() / count if "virial" in wanted else None,
+                atomic_virials=folded(atoms.virials())
+                if "atomic_virials" in wanted
+                else None,
                 volume=system.box.volume,
             )
             # (the copies have waited for the device)

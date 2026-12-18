@@ -4005,6 +4005,8 @@
       
         
       
+        
+      
     
     
     
@@ -4065,6 +4067,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4191,6 +4221,8 @@
       
         
       
+        
+      
     
     
     
@@ -4251,6 +4283,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4983,6 +5043,8 @@
       
         
       
+        
+      
     
     
     
@@ -5099,6 +5161,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7213,6 +7303,8 @@
       
         
       
+        
+      
     
     
     
@@ -7357,6 +7449,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -11338,6 +11458,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.cohp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cohp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.populations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11615,6 +11746,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.CrystalOrbitalPopulations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CrystalOrbitalPopulations
+      
+    </span>
+  </a>
   
 </li>
       
@@ -12943,6 +13085,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.cohp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cohp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.populations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13220,6 +13373,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.CrystalOrbitalPopulations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CrystalOrbitalPopulations
+      
+    </span>
+  </a>
   
 </li>
       
@@ -14156,6 +14320,200 @@ sigma or bands that are not positive.</p>
             <td>
               <div class="doc-md-description">
                 <p>If a band does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.cohp" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">cohp</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.cohp" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">cohp</span><span class="p">(</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The crystal orbital Hamilton and overlap populations (COHP and
+COOP) of the pairs of atoms closer than a cutoff, on the
+pseudo-orbitals of the atoms made orthonormal as Löwdin did.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest distance of a pair in Å.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of
+a mesh through Γ. Default the fewest that leave at most
+0.15 1/Å between neighbours along each and make a supercell of
+the cell thicker than four times the cutoff.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energies in eV relative to the Fermi level at which to give
+the populations. Default as <code>dos</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in eV of a Gaussian for each state of the curves; by
+default the linear tetrahedron method. The integrals take the
+tetrahedra always.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bands</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of bands solved at each wave vector, more than the
+number of pseudo-orbital functions of the cell; the states below
+the lowest energy of the last band over the mesh are taken.
+Default four times the number of functions.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CrystalOrbitalPopulations
+
+
+  
+      dataclass
+   (mdapy.properties._bonding.CrystalOrbitalPopulations)" href="#mdapy.properties.electronic.CrystalOrbitalPopulations">CrystalOrbitalPopulations</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energies, the pairs and their distances, the COHP and COOP
+of each pair and their integrals up to the Fermi level, the
+spilling of the occupied states, the completeness of the bands, the
+Fermi level and the mesh.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For bands of spinors, a cutoff, sigma or bands that are not
+positive, fewer bands than functions, no pair within the cutoff,
+or a mesh that is not one or three positive integers, or whose
+supercell is not thicker than twice the cutoff.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge, or the bands do not hold every
+pseudo-orbital.</p>
               </div>
             </td>
           </tr>
@@ -16454,6 +16812,211 @@ moment, <code>lowdin_moment</code>, its channels together.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.CrystalOrbitalPopulations" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">CrystalOrbitalPopulations</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.CrystalOrbitalPopulations" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CrystalOrbitalPopulations</span><span class="p">(</span><span class="n">energies</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">cohp</span><span class="p">,</span> <span class="n">coop</span><span class="p">,</span> <span class="n">icohp</span><span class="p">,</span> <span class="n">icoop</span><span class="p">,</span> <span class="n">spilling</span><span class="p">,</span> <span class="n">completeness</span><span class="p">,</span> <span class="n">fermi</span><span class="p">,</span> <span class="n">mesh</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The crystal orbital Hamilton and overlap populations (COHP and COOP)
+of pairs of atoms.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F,) float64 energies in eV relative to <code>fermi</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.pairs">pairs</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 5) int32 of each pair the first atom, the second atom and the
+cell (three integers along the box vectors) of the image of the
+second atom, each pair of atoms once.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.distances">distances</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P,) float64 the distance of each pair in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.cohp">cohp</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, P, F) float64 the COHP of each pair at the energies, in eV per
+eV, negative where the states bond the two atoms and positive where
+they are antibonding; S = 2 with collinear spin, up then down, else
+1 with both spins together.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.coop">coop</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, P, F) float64 the COOP of each pair at the energies, electrons
+per eV, positive where the states bond.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.icohp">icohp</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, P) float64 the COHP of each pair integrated up to the Fermi
+level by the linear tetrahedron method, in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.icoop">icoop</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, P) float64 the COOP of each pair integrated up to the Fermi
+level by the linear tetrahedron method, in electrons.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.spilling">spilling</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The part of the occupied states outside the pseudo-orbitals, from 0.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.completeness">completeness</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The smallest over the mesh of the part of a combination of the
+pseudo-orbitals that the bands hold: near 1 when the bands are
+enough, smaller when some pseudo-orbital reaches above them.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.fermi">fermi</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Fermi level of the self-consistent field in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.CrystalOrbitalPopulations.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 number of wave vectors along each reciprocal lattice
+vector.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 

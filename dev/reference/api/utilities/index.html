@@ -4005,6 +4005,8 @@
       
         
       
+        
+      
     
     
     
@@ -4065,6 +4067,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4191,6 +4221,8 @@
       
         
       
+        
+      
     
     
     
@@ -4251,6 +4283,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4983,6 +5043,8 @@
       
         
       
+        
+      
     
     
     
@@ -5099,6 +5161,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7213,6 +7303,8 @@
       
         
       
+        
+      
     
     
     
@@ -7357,6 +7449,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12118,6 +12238,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.elements.electron_form_factors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        electron_form_factors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.elements.neutron_scattering_lengths" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13574,6 +13705,17 @@
     <span class="md-ellipsis">
       
         xray_form_factors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.elements.electron_form_factors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        electron_form_factors
       
     </span>
   </a>
@@ -15380,6 +15522,123 @@ range of the fits).</p>
               <div class="doc-md-description">
                 <p>(N, M) float64, the form factor of each of the N elements at each of
 the M wave numbers, in electrons; (N,) for one wave number.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If an element is unknown or beyond Cf, or a wave number is negative,
+beyond the range or not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.elements.electron_form_factors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">electron_form_factors</span>
+
+
+<a href="#mdapy.elements.electron_form_factors" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">electron_form_factors</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Elastic scattering factors of neutral atoms for electrons (Peng et al.
+1996, International Tables for Crystallography Vol. C, Table 4.3.2.2).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>iterable of str or int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Chemical symbols or atomic numbers, from H to Cf (1-98).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>float64 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Wave numbers in 1/Å, q = 4π sin(θ)/λ, from 0 to 4π × 2 = 25.13 (the
+range of the fits).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, M) float64, the factor of each of the N elements at each of the M
+wave numbers, in Å; (N,) for one wave number.</p>
               </div>
             </td>
           </tr>

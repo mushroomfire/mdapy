@@ -4005,6 +4005,8 @@
       
         
       
+        
+      
     
     
     
@@ -4065,6 +4067,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4191,6 +4221,8 @@
       
         
       
+        
+      
     
     
     
@@ -4251,6 +4283,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4983,6 +5043,8 @@
       
         
       
+        
+      
     
     
     
@@ -5099,6 +5161,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7213,6 +7303,8 @@
       
         
       
+        
+      
     
     
     
@@ -7357,6 +7449,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -13024,7 +13144,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>controls</td>
-<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, and <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
+<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, and <code>TwoTemperature</code>, the electrons of a two-temperature model, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
 </tr>
 <tr>
 <td>wall</td>
@@ -13037,6 +13157,10 @@ the top of the page finds any name.</p>
 <tr>
 <td>electronic stopping</td>
 <td>of <code>ElectronicStopping</code>: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/</td>
+</tr>
+<tr>
+<td>two-temperature model</td>
+<td>of <code>TwoTemperature</code>: the electrons of a metal with a temperature of their own on a grid of cells over the box, which conduct heat between the cells and exchange it with the atoms of each cell, at the rate G (T_e − T) per volume by a Langevin bath at the temperature of the cell, as LAMMPS's <code>fix ttm</code>; <code>electron_temperature</code> is their mean temperature, <code>electron_energy</code> their energy, and <code>md.electron_temperatures</code> the grid</td>
 </tr>
 <tr>
 <td>beads, ring polymer</td>
@@ -13192,6 +13316,14 @@ the top of the page finds any name.</p>
 <tr>
 <td>projected density of states, Löwdin populations</td>
 <td>the states projected on the pseudo-orbitals of the atoms made orthonormal as Löwdin did: the density of states of each atom and pseudo-orbital (<code>ProjectedDOS</code>), and the electrons and moments of each in the self-consistent field (<code>OrbitalPopulations</code>); the spilling is the part of the states outside them</td>
+</tr>
+<tr>
+<td>COHP, COOP, ICOHP, ICOOP</td>
+<td>the crystal orbital Hamilton and overlap populations of a pair of atoms: the energy (eV per eV) and the overlap (electrons per eV) of the states shared out to the pair, on the pseudo-orbitals of the atoms made orthonormal, negative COHP and positive COOP where the states bond; ICOHP and ICOOP their integrals up to the Fermi level, eV and electrons (<code>CrystalOrbitalPopulations</code>, from <code>ElectronicStructure.cohp</code>)</td>
+</tr>
+<tr>
+<td>completeness of the bands</td>
+<td>of <code>ElectronicStructure.cohp</code>: the least part, over the wave vectors, of a combination of the pseudo-orbitals that the bands taken hold; near 1 when they are enough</td>
 </tr>
 <tr>
 <td><code>VolumetricField</code></td>
@@ -13698,6 +13830,22 @@ the top of the page finds any name.</p>
 <tr>
 <td>powder diffraction</td>
 <td>the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; <code>PowderDiffraction</code></td>
+</tr>
+<tr>
+<td>electron diffraction, SAED</td>
+<td>selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; <code>ElectronDiffraction</code></td>
+</tr>
+<tr>
+<td>Ewald sphere</td>
+<td>the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ</td>
+</tr>
+<tr>
+<td>zone axis</td>
+<td>the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell</td>
+</tr>
+<tr>
+<td>scattering factor of electrons</td>
+<td>how strongly an atom scatters electrons at a wave number, in Å, falling with q faster than its form factor for X-rays; <code>electron_form_factors</code></td>
 </tr>
 </tbody>
 </table>

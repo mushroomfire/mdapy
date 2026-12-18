@@ -4003,6 +4003,8 @@
       
         
       
+        
+      
     
     
     
@@ -4063,6 +4065,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4189,6 +4219,8 @@
       
         
       
+        
+      
     
     
     
@@ -4249,6 +4281,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -5160,6 +5220,8 @@
       
         
       
+        
+      
     
     
     
@@ -5279,6 +5341,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7396,6 +7486,8 @@
       
         
       
+        
+      
     
     
     
@@ -7540,6 +7632,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12767,7 +12887,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    bader=False, basis_correction=False, constrain_moments=False, relax_moments=False,
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    constraint_strength=1.0, dipole_correction=None, precision="double",
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    kernels="mdapy", comm=None, log=None, start=None)
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 </code></pre></div>
 <h3 id="the-basis-and-the-sampling">The basis and the sampling<a class="headerlink" href="#the-basis-and-the-sampling" title="Permanent link">&para;</a></h3>
 <table>
@@ -13067,6 +13187,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>"mdapy"</code></td>
 <td><code>"mdapy"</code>, <code>"vendor"</code></td>
 <td>whose kernels run on the GPU: MDAPY's own, or the libraries of the vendor; the results agree to rounding (<a href="../gpus/#precision-and-kernels">precision and kernels</a>)</td>
+</tr>
+<tr>
+<td><code>bands_on_host</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>keep the bands of every k-point in the memory of the host, each copied to the GPU while it is solved: for many k-points whose bands do not fit on the GPU; the same results, at the cost of the copies; not with <code>"hse"</code> or band groups (<a href="../gpus/#bands-on-the-host">bands on the host</a>)</td>
 </tr>
 <tr>
 <td><code>comm</code></td>
@@ -13370,7 +13497,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>hubbard_occupations</code></td>
 <td>list of (S, 2l + 1, 2l + 1) float64</td>
 <td></td>
-<td>the occupations of the orbitals of each atom with U, a spin channel each</td>
+<td>the occupations of the orbitals of each atom with U, a spin channel each; of noncollinear spins (2, 2, 2l + 1, 2l + 1) complex128, the blocks of each pair of spins</td>
 </tr>
 </tbody>
 </table>

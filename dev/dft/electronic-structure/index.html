@@ -4003,6 +4003,8 @@
       
         
       
+        
+      
     
     
     
@@ -4063,6 +4065,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4189,6 +4219,8 @@
       
         
       
+        
+      
     
     
     
@@ -4249,6 +4281,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4997,6 +5057,8 @@
       
         
       
+        
+      
     
     
     
@@ -5185,6 +5247,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7302,6 +7392,8 @@
       
         
       
+        
+      
     
     
     
@@ -7446,6 +7538,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12745,6 +12865,11 @@ occupied level.</p>
 <td>the electrons of the pseudo-orbitals of the atoms, and with spin their moments (<a href="../projections/">page</a>)</td>
 </tr>
 <tr>
+<td><code>cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)</code></td>
+<td><code>CrystalOrbitalPopulations</code></td>
+<td>the COHP and COOP of the pairs of atoms closer than <code>cutoff</code> Å and their integrals (<a href="../bonding/">page</a>)</td>
+</tr>
+<tr>
 <td><code>unfold(primitive, path, *, points=51, bands=None)</code></td>
 <td><code>UnfoldedBandStructure</code></td>
 <td>the bands of a supercell unfolded onto a path of a primitive cell (<a href="../unfolding/">page</a>)</td>
@@ -12799,7 +12924,7 @@ reach 20 kT above the chemical potential after six tries. <code>magnetization</c
 <code>InvalidParameter</code> for a field without magnetization, a <code>direction</code> of collinear spins
 and a <code>direction</code> of zero length; <code>elf</code> for magnetized spinors, for now;
 <code>projected_dos</code> raises what <code>dos</code> raises, and it and <code>populations</code> <code>CalculationFailed</code>
-when a band does not converge. <code>unfold</code> raises <code>InvalidParameter</code> for a box that is not
+when a band does not converge; <code>cohp</code> raises what its <a href="../bonding/#errors">page</a> lists. <code>unfold</code> raises <code>InvalidParameter</code> for a box that is not
 a supercell of the primitive cell and what <code>band_structure</code> raises; <code>spectral</code> raises
 <code>InvalidParameter</code> for a <code>sigma</code> that is not positive.
 <code>work_function</code> raises <code>InvalidParameter</code> for an axis that is not 0, 1, 2, x, y or z, or

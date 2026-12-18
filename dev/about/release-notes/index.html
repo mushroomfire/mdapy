@@ -4003,6 +4003,8 @@
       
         
       
+        
+      
     
     
     
@@ -4063,6 +4065,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4189,6 +4219,8 @@
       
         
       
+        
+      
     
     
     
@@ -4249,6 +4281,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4981,6 +5041,8 @@
       
         
       
+        
+      
     
     
     
@@ -5097,6 +5159,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7211,6 +7301,8 @@
       
         
       
+        
+      
     
     
     
@@ -7355,6 +7447,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12275,6 +12395,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#230" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13130,6 +13261,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#230" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13823,6 +13965,71 @@
 
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
+<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<ul>
+<li>DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
+  orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
+  noncollinear DFT+U; <code>last["hubbard_occupations"]</code> gives each atom (2, 2, 2l + 1, 2l + 1)
+  complex128. With spin-orbit coupling it takes norm-conserving pseudopotentials, the
+  orbital of a fully relativistic one the mean of j = l ± 1/2. See
+  <a href="../../dft/functionals/#dftu">DFT+U</a>.</li>
+<li>Pulay's mixing of noncollinear spins keeps the last 16 steps instead of 8: 59
+  noncollinear fields of iron (thermal frames of a training set) converged in
+  0.69 of the steps, none in more, and one that did not converge in 150 steps converged in</li>
+<li>Collinear fields keep 8.</li>
+<li>HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
+  carried from the field of PBE into that of HSE06. See <a href="../../dft/functionals/#the-hse06-hybrid">the HSE06
+  hybrid</a>.</li>
+<li>The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
+  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
+  less time on a V100, with the same steps and energies.</li>
+<li><code>DFT(bands_on_host=True)</code> keeps the bands of every k-point and spin in the memory of the
+  host and copies those of each to the GPU while they are solved or added up, so that the
+  GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
+  as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
+  run out of memory of the GPU. The results are those of the bands on the GPU to the last
+  bit, at a cost of 1-2 % of the time on a V100. See
+  <a href="../../dft/gpus/#bands-on-the-host">Bands on the host</a>.</li>
+<li><code>ElectronicStructure.cohp(cutoff)</code>: the crystal orbital Hamilton and overlap populations
+  (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
+  Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
+  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
+  ultrasoft and PAW pseudopotentials. See <a href="../../dft/bonding/">Bonds, COHP and COOP</a>.</li>
+<li><code>mdapy.simulation.controls.TwoTemperature</code>: the two-temperature model, electrons with a
+  temperature of their own on a grid of cells, which conduct heat between the cells and
+  heat or cool the atoms of each, as LAMMPS's <code>fix ttm</code>, with a heat capacity and a
+  conductivity that may change with the temperature; the energy the atoms lose to an
+  <code>ElectronicStopping</code> goes to the electrons of their cell. On the processor, on many
+  processes, on the GPU, and in LAMMPS as <code>fix ttm</code>. <code>thermo</code> records
+  <code>electron_temperature</code> and <code>electron_energy</code>, and <code>md.electron_temperatures</code> gives the
+  grid. See <a href="../../simulation/two-temperature/">Two-temperature model</a>.</li>
+<li><code>mdapy.analysis.ElectronDiffraction(zone_axis, voltage, k_max, thickness)</code>: the selected
+  area electron diffraction pattern of a periodic box of any shape: an
+  <code>ElectronDiffractionResult</code> of the reciprocal lattice vectors of the box on the Ewald
+  sphere of the beam, with their kinematic intensities and their coordinates on the plane
+  of the pattern, as LAMMPS's <code>compute saed</code> gives them for orthogonal boxes; and <code>mdapy.elements.electron_form_factors(elements, q)</code>, the
+  scattering factors of the elements for electrons of Peng et al. (1996). See
+  <a href="../../analysis/electron-diffraction/">Electron diffraction</a>.</li>
+<li><code>compute</code> of a potential on the GPU takes boxes thinner than its cutoff and the skin of
+  1 Å along periodic directions, down to a cell of one atom: it computes the supercell of
+  the fewest copies thicker than them and gives each atom the mean of its copies, the
+  energy and the virial over the copies. It raised <code>InvalidParameter</code>; the molecular
+  dynamics on the GPU still needs boxes thicker than them. See
+  <a href="../../simulation/gpu/">On the GPU</a>.</li>
+<li>Molecular dynamics and minimization on many processes share the atoms when they crowd
+  into some bricks of the box, as a film in a box with vacuum or a cluster: the faces of
+  the bricks move along each box vector cut into bricks so that the slabs between them
+  hold as many atoms, at a build of the neighbor lists where the process of the most
+  atoms holds more than 1.1 times their mean, on the processor and with a GPU each. A
+  film filling half the box on 4 processes cut along its normal left two of them idle
+  before. See
+  <a href="../../simulation/processes/#how-the-box-is-split">How the box is split</a>.</li>
+<li><code>mdapy.simulation.dimer</code> and <code>DimerResult</code>: a saddle point of the energy from one state,
+  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
+  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
+  of a way out of it, its energy, the direction of lowest curvature and the curvature.
+  See <a href="../../simulation/dimer/">Saddle points from one state</a>.</li>
+</ul>
 <h2 id="230">2.3.0<a class="headerlink" href="#230" title="Permanent link">&para;</a></h2>
 <p>MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,
 <code>mdapy.calculators.DFT</code>, with norm-conserving, ultrasoft and PAW pseudopotentials, LDA,

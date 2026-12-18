@@ -97,6 +97,10 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/analysis/entropy/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -258,6 +262,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/dft/bands/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/dft/bonding/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -789,6 +797,10 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/dimer/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/simulation/electronic-stopping/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -854,6 +866,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/simulation/transition-rates/</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/simulation/two-temperature/</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>

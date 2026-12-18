@@ -4003,6 +4003,8 @@
       
         
       
+        
+      
     
     
     
@@ -4063,6 +4065,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simulation/two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4189,6 +4219,8 @@
       
         
       
+        
+      
     
     
     
@@ -4249,6 +4281,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simulation/dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -4995,6 +5055,8 @@
       
         
       
+        
+      
     
     
     
@@ -5114,6 +5176,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7231,6 +7321,8 @@
       
         
       
+        
+      
     
     
     
@@ -7375,6 +7467,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12541,9 +12661,9 @@ flowchart TB
     G -- "compute" --&gt; C["&lt;b&gt;a calculator&lt;/b&gt;"]
     C --&gt; CL["minimization · molecular dynamics · NEB&lt;br/&gt;phonons · elastic constants&lt;br/&gt;equations of state&lt;br/&gt;labels of training sets"]
     G -- "electronic_structure" --&gt; E["&lt;b&gt;ElectronicStructure&lt;/b&gt;"]
-    E --&gt; EL["&lt;b&gt;energies&lt;/b&gt;: bands · DOS · projected DOS&lt;br/&gt;unfolded bands · electrons at a temperature&lt;br/&gt;&lt;b&gt;fields&lt;/b&gt;: density · magnetization&lt;br/&gt;potential · ELF · work function&lt;br/&gt;&lt;b&gt;atoms&lt;/b&gt;: Bader · populations&lt;br/&gt;&lt;b&gt;responses&lt;/b&gt;: dielectric tensor · phonons&lt;br/&gt;magnetic anisotropy"]</code></pre>
+    E --&gt; EL["&lt;b&gt;energies&lt;/b&gt;: bands · DOS · projected DOS&lt;br/&gt;unfolded bands · electrons at a temperature&lt;br/&gt;&lt;b&gt;fields&lt;/b&gt;: density · magnetization&lt;br/&gt;potential · ELF · work function&lt;br/&gt;&lt;b&gt;atoms&lt;/b&gt;: Bader · populations · COHP of bonds&lt;br/&gt;&lt;b&gt;responses&lt;/b&gt;: dielectric tensor · phonons&lt;br/&gt;magnetic anisotropy"]</code></pre>
 <p>The pages: <a href="bands/">bands and densities of states</a>,
-<a href="projections/">projected densities of states</a>, <a href="unfolding/">unfolded bands</a>,
+<a href="projections/">projected densities of states</a>, <a href="bonding/">bonds</a>, <a href="unfolding/">unfolded bands</a>,
 <a href="fields/">fields on the grid</a>, <a href="charges/">charges and moments of the atoms</a>,
 <a href="dielectric/">dielectric response</a>, <a href="dfpt/">phonons by perturbation theory</a>,
 <a href="magnetic-anisotropy/">magnetic anisotropy</a>; the <a href="electronic-structure/">electronic structure</a>
@@ -12652,6 +12772,11 @@ gives the whole interface.</p>
 <td>densities of states and populations of the orbitals of the atoms</td>
 <td><code>projected_dos</code>, <code>populations</code></td>
 <td><a href="projections/">Projected densities of states</a></td>
+</tr>
+<tr>
+<td>the bonds of pairs of atoms: COHP, COOP and their integrals</td>
+<td><code>cohp</code></td>
+<td><a href="bonding/">Bonds, COHP and COOP</a></td>
 </tr>
 <tr>
 <td>the bands of a supercell unfolded onto a primitive cell</td>

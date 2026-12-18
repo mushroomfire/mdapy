@@ -4155,6 +4155,8 @@
       
         
       
+        
+      
     
     
     
@@ -4218,6 +4220,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4347,6 +4377,8 @@
       
         
       
+        
+      
     
     
     
@@ -4410,6 +4442,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -5142,6 +5202,8 @@
       
         
       
+        
+      
     
     
     
@@ -5258,6 +5320,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7372,6 +7462,8 @@
       
         
       
+        
+      
     
     
     
@@ -7516,6 +7608,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12777,6 +12897,17 @@ has room for, as long as it is thicker than the cutoff and the skin along each
 vector it is cut along. The atoms go to the processes of their bricks, and the
 ghosts are found again, when the box changes or an atom has moved half the
 skin; in between, the ghosts move with their atoms.</p>
+<p>Where the atoms crowd into some bricks, as a film in a box with vacuum, a cluster
+or a crystal behind a shock, the faces of the bricks move to share them, as
+LAMMPS's <code>balance</code> with its <code>shift</code> style moves them, by itself where LAMMPS needs
+<code>fix balance</code>. At a build of the neighbor lists where the process of the most atoms
+holds more than 1.1 times their mean, the faces along each box vector cut into
+bricks move so that the slabs between them hold as many atoms, none thinner than a
+tenth of an even slab, and the atoms go to the processes of their new bricks. A film
+of copper in a box twice its thickness, cut into 4 bricks along its normal, leaves
+two processes with nothing until its faces move; after, each holds 3 or 4 of its 14
+lattice planes. The faces stay where they are while the atoms remain shared, and
+move with the box as it changes.</p>
 <p>A process of one thread computes each pair of atoms of EAM, ADP and the pair
 potentials once among all the processes, as LAMMPS with <code>newton on</code>: a pair of two of its atoms once, a pair of
 one of its atoms and a ghost on the process of one of the two, half the pairs
@@ -12802,7 +12933,8 @@ splits it itself. <a href="../neb/#on-many-processes"><code>neb</code></a> share
 processes, with any calculator.</p>
 <p><a href="../minimize/">Energy minimization</a> shares the forces in the same way: every process
 keeps every atom and takes the same steps, and computes the forces of the atoms of its
-brick with the ghosts it finds among them.</p>
+brick with the ghosts it finds among them, the faces of the bricks moved to share
+the atoms as in the dynamics.</p>
 <h2 id="with-a-gpu-each">With a GPU each<a class="headerlink" href="#with-a-gpu-each" title="Permanent link">&para;</a></h2>
 <p>With a potential of <code>device="cuda"</code>, each process keeps its atoms and their ghosts
 on a GPU, and the steps of the dynamics run there, as on <a href="../gpu/">one GPU</a>. At each
@@ -12810,7 +12942,7 @@ step only the positions of the atoms that other processes keep as ghosts go out,
 and the few sums that the thermostats and the barostat need. Between two builds of
 the neighbor list nothing else leaves the GPUs. A build, when an atom of any process
 has moved half the skin or the box has changed, moves the atoms to the processes of
-their bricks and finds the ghosts again.</p>
+their bricks, whose faces move as on the processor, and finds the ghosts again.</p>
 <p>The pair potentials, EAM, Stillinger-Weber, Tersoff and NEP take ghosts within their
 cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding functions
 of the atoms to their ghosts at each step, between its densities and its forces.

@@ -4111,6 +4111,8 @@
       
         
       
+        
+      
     
     
     
@@ -4174,6 +4176,34 @@
     
   
     Electronic stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../two-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Two-temperature model
   
 
     
@@ -4303,6 +4333,8 @@
       
         
       
+        
+      
     
     
     
@@ -4366,6 +4398,34 @@
     
   
     Minimum energy paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saddle points from one state
   
 
     
@@ -5098,6 +5158,8 @@
       
         
       
+        
+      
     
     
     
@@ -5214,6 +5276,34 @@
     
   
     Projected densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/bonding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bonds, COHP and COOP
   
 
     
@@ -7328,6 +7418,8 @@
       
         
       
+        
+      
     
     
     
@@ -7472,6 +7564,34 @@
     
   
     Powder diffraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron diffraction
   
 
     
@@ -12585,7 +12705,9 @@ whole run: a <a href="../deformation/"><code>Deform</code></a> deforms the box, 
 <a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a> sets the time step, a
 <a href="../switching/"><code>Switch</code></a> turns the potential into another, a <a href="../walls/"><code>Wall</code></a> or
 an <a href="../indentation/"><code>Indenter</code></a> pushes the atoms that reach it, and an
-<a href="../electronic-stopping/"><code>ElectronicStopping</code></a> slows the fast atoms. All of them act in
+<a href="../electronic-stopping/"><code>ElectronicStopping</code></a> slows the fast atoms, and a
+<a href="../two-temperature/"><code>TwoTemperature</code></a> gives the electrons a temperature of their own
+that heats and cools the atoms. All of them act in
 MDAPY, on the processor and on the <a href="../gpu/">GPU</a>; all but the <code>Switch</code> act in LAMMPS
 too. They live in their own module, beside <code>MolecularDynamics</code>:
 <code>from mdapy.simulation.controls import Hold, Move</code>.</p>
@@ -12691,6 +12813,10 @@ the force at one step, which the vibrations of the atoms shake.</em></p>
 <tr>
 <td><code>ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)</code></td>
 <td>the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see <a href="../electronic-stopping/">Electronic stopping</a></td>
+</tr>
+<tr>
+<td><code>TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, mask=None, seed=None)</code></td>
+<td>the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see <a href="../two-temperature/">Two-temperature model</a></td>
 </tr>
 </tbody>
 </table>
@@ -12812,7 +12938,7 @@ control acts in a step.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>run</code> and <code>iterate</code> raise <code>InvalidParameter</code> for a control that is not a
 <code>Hold</code>, <code>Move</code>, <code>AddForce</code>, <code>Langevin</code>, <code>Deform</code>, <code>AdaptiveTimestep</code>, <code>Switch</code>, <code>Wall</code>,
-<code>Indenter</code> or <code>ElectronicStopping</code>, a group of another number of atoms,
+<code>Indenter</code>, <code>ElectronicStopping</code> or <code>TwoTemperature</code>, a group of another number of atoms,
 an atom both held and moved, moved by two controls, moved and in a bath, or
 in two baths, two controls of one name, held or moved atoms with a barostat or a <code>Deform</code>,
 a bath with the thermostat of <code>"nvt"</code> or <code>"npt"</code>, on the GPU more than 31

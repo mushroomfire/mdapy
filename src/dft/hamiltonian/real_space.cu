@@ -85,7 +85,9 @@ __global__ void real_project_kernel(const int* chunk_atom, const int* chunk_firs
     const int atom = chunk_atom[c], start = chunk_first[c], size = chunk_count[c];
     const int width = blocks[2 * atom + 1];
     double* v = shared;  // (kRealChunk, width)
-    Complex* u = reinterpret_cast<Complex*>(shared + kRealChunk * width);  // (count, kRealChunk)
+    // (count, kRealChunk + 1): a row longer than the chunk, so that the threads
+    // of a warp at different bands read different banks
+    Complex* u = reinterpret_cast<Complex*>(shared + kRealChunk * width);
     const std::int64_t base = value_first[atom] + (static_cast<std::int64_t>(start) - first[atom]) * width;
     for (int t = threadIdx.x; t < size * width; t += blockDim.x) v[t] = values[base + t];
     for (int t = threadIdx.x; t < count * kRealChunk; t += blockDim.x) {
@@ -97,7 +99,7 @@ __global__ void real_project_kernel(const int* chunk_atom, const int* chunk_firs
             const Complex p = phase[e];
             x = make_cuDoubleComplex(p.x * y.x - p.y * y.y, p.x * y.y + p.y * y.x);
         }
-        u[t] = x;
+        u[b * (kRealChunk + 1) + s] = x;
     }
     __syncthreads();
     Complex* out = partial + chunk_offset[c] * count;
@@ -106,7 +108,7 @@ __global__ void real_project_kernel(const int* chunk_atom, const int* chunk_firs
         double re = 0.0, im = 0.0;
         for (int s = 0; s < size; ++s) {
             const double w = v[s * width + i];
-            const Complex x = u[b * kRealChunk + s];
+            const Complex x = u[b * (kRealChunk + 1) + s];
             re += w * x.x;
             im += w * x.y;
         }
@@ -143,10 +145,12 @@ __global__ void real_expand_kernel(const int* chunk_atom, const int* chunk_first
     const int c = blockIdx.x;
     const int atom = chunk_atom[c], start = chunk_first[c], size = chunk_count[c];
     const int width = blocks[2 * atom + 1], column = blocks[2 * atom];
-    double* v = shared;  // (kRealChunk, width)
+    // (width, kRealChunk): the points of a projector together, read by
+    // consecutive threads
+    double* v = shared;
     Complex* d = reinterpret_cast<Complex*>(shared + kRealChunk * width);  // (count, width)
     const std::int64_t base = value_first[atom] + (static_cast<std::int64_t>(start) - first[atom]) * width;
-    for (int t = threadIdx.x; t < size * width; t += blockDim.x) v[t] = values[base + t];
+    for (int t = threadIdx.x; t < size * width; t += blockDim.x) v[(t % width) * kRealChunk + t / width] = values[base + t];
     for (int t = threadIdx.x; t < count * width; t += blockDim.x) {
         const int b = t / width, i = t % width;
         d[t] = dp[static_cast<std::size_t>(column + i) + static_cast<std::size_t>(projectors) * b];
@@ -156,7 +160,7 @@ __global__ void real_expand_kernel(const int* chunk_atom, const int* chunk_first
         const int b = t / size, s = t % size;
         double re = 0.0, im = 0.0;
         for (int i = 0; i < width; ++i) {
-            const double w = v[s * width + i];
+            const double w = v[i * kRealChunk + s];
             const Complex x = d[b * width + i];
             re += w * x.x;
             im += w * x.y;
@@ -190,6 +194,7 @@ __global__ void real_scatter_kernel(std::size_t points, int count, const double*
 }  // namespace
 
 void Hamiltonian::set_real_space(bool on, double pass) {
+    MDAPY_SPAN("set_real_space");
     if (!on) {
         real_space_ = false;
         return;
@@ -341,8 +346,13 @@ void Hamiltonian::apply_real_space(const Complex* psi, Complex* hpsi, int count)
     // the bands of a pass of the chunks: kRealBands, fewer when the work of
     // the expansion would pass 256 MB
     const std::size_t budget = (std::size_t{256} << 20) / (std::max<std::size_t>(real_entries_, 1) * sizeof(Complex));
-    const int pass = static_cast<int>(std::max<std::size_t>(1, std::min<std::size_t>({static_cast<std::size_t>(kRealBands),
-                                                                                       static_cast<std::size_t>(step), budget})));
+    int widest = 0;
+    for (std::size_t a = 0; 2 * a < blocks_.size(); ++a) widest = std::max(widest, blocks_[2 * a + 1]);
+    // and as many as the 48 KB of shared memory of a block of the projections hold
+    const std::size_t room = (std::size_t{48} << 10) - sizeof(double) * kRealChunk * static_cast<std::size_t>(widest);
+    const std::size_t fit = room / (sizeof(Complex) * (kRealChunk + 1));
+    const int pass = static_cast<int>(std::max<std::size_t>(
+        1, std::min<std::size_t>({static_cast<std::size_t>(kRealBands), static_cast<std::size_t>(step), budget, fit})));
     const std::size_t np = static_cast<std::size_t>(projectors_);
     if (np > 0 && real_entries_ > 0) {
         real_work_.reserve(real_entries_ * static_cast<std::size_t>(pass));
@@ -350,10 +360,10 @@ void Hamiltonian::apply_real_space(const Complex* psi, Complex* hpsi, int count)
         projections_.reserve(np * static_cast<std::size_t>(pass));
         scaled_.reserve(np * static_cast<std::size_t>(pass));
     }
-    int widest = 0;
-    for (std::size_t a = 0; 2 * a < blocks_.size(); ++a) widest = std::max(widest, blocks_[2 * a + 1]);
     const double root = std::sqrt(lattice_.volume);
     for (int first = 0; first < count; first += step) {
+        MDAPY_SPANS(parts);
+        MDAPY_SPAN_NEXT(parts, "to_real");
         const int m = std::min(step, count - first);
         const std::size_t offset = n * static_cast<std::size_t>(first);
         scatter_window(psi + offset, n, box_.data(), nullptr, m, boxes_.data(), fft_.grid(), window);
@@ -362,8 +372,9 @@ void Hamiltonian::apply_real_space(const Complex* psi, Complex* hpsi, int count)
             const int mb = std::min(pass, m - b0);
             Complex* bx = boxes_.data() + points * static_cast<std::size_t>(b0);
             if (np > 0 && real_entries_ > 0) {
+                MDAPY_SPAN_NEXT(parts, "project");
                 const std::size_t project_shared = sizeof(double) * kRealChunk * static_cast<std::size_t>(widest) +
-                                                   sizeof(Complex) * kRealChunk * static_cast<std::size_t>(mb);
+                                                   sizeof(Complex) * (kRealChunk + 1) * static_cast<std::size_t>(mb);
                 real_project_kernel<<<static_cast<unsigned>(chunks_), kRealThreads, project_shared>>>(
                     chunk_atom_.data(), chunk_first_.data(), chunk_count_.data(), chunk_offset_.data(),
                     real_first_.data(), real_value_first_.data(), blocks_device_.data(), real_point_.data(),
@@ -374,6 +385,7 @@ void Hamiltonian::apply_real_space(const Complex* psi, Complex* hpsi, int count)
                     chunk_offset_.data(), root / static_cast<double>(points), real_partial_.data(), projections_.data());
                 check_cuda(cudaGetLastError(), "the sums of the projections in real space");
                 strengths_times(projections_.data(), mb, scaled_.data());
+                MDAPY_SPAN_NEXT(parts, "expand");
                 const std::size_t expand_shared = sizeof(double) * kRealChunk * static_cast<std::size_t>(widest) +
                                                   sizeof(Complex) * static_cast<std::size_t>(mb) * static_cast<std::size_t>(widest);
                 real_expand_kernel<<<static_cast<unsigned>(chunks_), kRealThreads, expand_shared>>>(
@@ -382,11 +394,13 @@ void Hamiltonian::apply_real_space(const Complex* psi, Complex* hpsi, int count)
                     scaled_.data(), projectors_, mb, root, real_entries_, real_work_.data());
                 check_cuda(cudaGetLastError(), "the nonlocal part in real space");
             }
+            MDAPY_SPAN_NEXT(parts, "scatter");
             real_scatter_kernel<<<real_blocks(points * static_cast<std::size_t>(mb)), kRealThreads>>>(
                 points, mb, potential_.data(), real_inverse_first_.data(), real_inverse_.data(), real_entries_,
                 real_work_.data(), bx);
             check_cuda(cudaGetLastError(), "the local potential and the projectors in real space");
         }
+        MDAPY_SPAN_NEXT(parts, "to_reciprocal");
         fft_.to_reciprocal(boxes_.data(), m, window);
         gather_add(boxes_.data(), points, box_.data(), n, m, 1.0 / static_cast<double>(points), hpsi + offset);
     }

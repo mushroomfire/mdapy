@@ -801,12 +801,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
     if (options.phonon &&
-        (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty()))
-        throw std::invalid_argument("the response to displacements takes norm-conserving pseudopotentials without "
-                                    "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
-                                    "Gamma, a band group, pools, symmetry, the dipole correction or constrained "
-                                    "moments, for now");
+        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || input.ranks > 1 ||
+         symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
+         (ultrasoft && options.phonon_symmetry.operations > 0)))
+        throw std::invalid_argument("the response to displacements takes norm-conserving or ultrasoft "
+                                    "pseudopotentials without noncollinear spin, DFT+U, a meta-GGA, a hybrid, the "
+                                    "real bands of Gamma, a band group, pools, symmetry, the dipole correction or "
+                                    "constrained moments, and ultrasoft ones the whole mesh, for now");
     std::vector<std::vector<int>> atom_angular;
     for (const Atom& atom : input.atoms) atom_angular.push_back(input.species[static_cast<std::size_t>(atom.species)].angular);
     // PAW: the input occupations, mixed, and the one-center strengths of them,
@@ -2683,6 +2684,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.h = &h;
         response.hk = at_gamma ? &h : hk.get();
         response.pot = &pot;
+        response.smooth = pot_s.get();
         response.lattice = input.lattice;
         response.atoms = input.atoms;
         response.q = options.phonon_q;
@@ -2704,6 +2706,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        if (ultrasoft) {
+            response.augmentation = &augmented;
+            response.pair_offsets = pair_offsets;
+            response.bare = bare;
+            response.overlaps = overlaps;
+            if (hk) hk->set_overlaps(overlaps);
+        }
+        if (paw) {  // the one-center strengths the bands were solved with
+            response.one_center = one;
+            response.one_center_strengths = onecenter;
+        }
         PhononOptions settings;
         settings.tolerance = options.phonon_tolerance;
         settings.batch = options.phonon_batch;

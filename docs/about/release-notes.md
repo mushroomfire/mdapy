@@ -5,6 +5,10 @@
 - Phonons by perturbation theory ([`ElectronicStructure.phonons`](../dft/dfpt.md)) take
   collinear spins: magnetic crystals such as iron and nickel, each spin in its own
   potential, with the operations of the crystal that keep the moments of the atoms.
+- Phonons by perturbation theory take ultrasoft pseudopotentials and PAW datasets,
+  with or without collinear spins, and any cutoff of the density (`ecutrho`), the bands
+  then on their smooth grid. With them the symmetry of the crystal reduces the wave
+  vectors of the phonons, each still on the whole mesh of the electrons, for now.
 - The response of a gradient-corrected functional (the phonons by perturbation theory and
   the [dielectric response](../dft/dielectric.md)) keeps the gradient correction at the
   points of the grid where the gradient of the density vanishes, the points of high

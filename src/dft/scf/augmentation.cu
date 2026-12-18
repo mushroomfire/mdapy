@@ -102,15 +102,21 @@ __global__ void strain_weight_kernel(std::size_t first, std::size_t count, const
     }
 }
 
-// E[j atoms + i] = exp(-2 pi i m_j . tau_i)
+// a wave vector, fractions of the reciprocal vectors
+struct Wave {
+    double q[3];
+};
+
+// E[j atoms + i] = exp(-2 pi i (m_j + q) . tau_i)
 __global__ void phase_kernel(std::size_t first, std::size_t count, int atoms, const int* miller, const double* tau,
-                             Complex* out) {
+                             Wave wave, Complex* out) {
     const std::size_t idx = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (idx >= count * atoms) return;
     const std::size_t j = idx / atoms;
     const int i = static_cast<int>(idx % atoms);
     const int* m = miller + 3 * (first + j);
-    const double phase = -kTwoPi * (m[0] * tau[3 * i] + m[1] * tau[3 * i + 1] + m[2] * tau[3 * i + 2]);
+    const double phase = -kTwoPi * ((m[0] + wave.q[0]) * tau[3 * i] + (m[1] + wave.q[1]) * tau[3 * i + 1] +
+                                    (m[2] + wave.q[2]) * tau[3 * i + 2]);
     double s, c;
     sincos(phase, &s, &c);
     out[idx] = make_cuDoubleComplex(c, s);
@@ -140,6 +146,41 @@ __global__ void weight_kernel(std::size_t first, std::size_t count, int pairs, c
     w[idx] = make_cuDoubleComplex(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y);
 }
 
+// rho[first + j] += -i G_d sum_pair q[j pairs + pair] t[j pairs + pair]
+__global__ void contract_gradient_kernel(std::size_t first, std::size_t count, int pairs, int d, const double* g,
+                                         const Complex* q, const Complex* t, Complex* rho) {
+    const std::size_t j = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (j >= count) return;
+    double re = 0.0, im = 0.0;
+    for (int p = 0; p < pairs; ++p) {
+        const Complex a = q[j * pairs + p], b = t[j * pairs + p];
+        re += a.x * b.x - a.y * b.y;
+        im += a.x * b.y + a.y * b.x;
+    }
+    const double gd = g[3 * (first + j) + d];
+    rho[first + j].x += gd * im;
+    rho[first + j].y -= gd * re;
+}
+
+// w[j pairs + pair] = q[j pairs + pair] conj(v[first + j]) times -i G_a and
+// -i G_b for the directions that are not negative
+__global__ void derivative_weight_kernel(std::size_t first, std::size_t count, int pairs, int a, int b,
+                                         const double* g, const Complex* q, const Complex* v, Complex* w) {
+    const std::size_t idx = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (idx >= count * pairs) return;
+    const std::size_t j = first + idx / pairs;
+    const Complex x = q[idx], y = v[j];
+    double re = x.x * y.x + x.y * y.y, im = x.y * y.x - x.x * y.y;
+    for (int pass = 0; pass < 2; ++pass) {
+        const int d = pass == 0 ? a : b;
+        if (d < 0) continue;
+        const double gd = g[3 * j + d], r = gd * im, i = -gd * re;  // times -i G_d
+        re = r;
+        im = i;
+    }
+    w[idx] = make_cuDoubleComplex(re, im);
+}
+
 // w[j pairs + pair] = q[j pairs + pair] conj(v[first + j]) i G_d
 __global__ void force_weight_kernel(std::size_t first, std::size_t count, int pairs, int d, const double* g,
                                     const Complex* q, const Complex* v, Complex* w) {
@@ -155,8 +196,9 @@ __global__ void force_weight_kernel(std::size_t first, std::size_t count, int pa
 
 Augmentation::Augmentation(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>& atoms,
                            std::vector<SpeciesAugmentation> species, Kernels kernels,
-                           const std::vector<std::size_t>& starts, std::size_t total)
+                           const std::vector<std::size_t>& starts, std::size_t total, const Vec3& wave)
     : lattice_(lattice), n_(sphere.size()), atoms_(atoms), species_(std::move(species)), blas_(kernels) {
+    for (std::size_t d = 0; d < 3; ++d) wave_[d] = wave[d];
     members_.resize(species_.size());
     offsets_.resize(species_.size());
     if (!starts.empty() && starts.size() != atoms_.size())
@@ -183,7 +225,7 @@ Augmentation::Augmentation(const Lattice& lattice, const Sphere& sphere, const s
             miller[3 * i + d] = sphere.miller[i][static_cast<std::size_t>(d)];
             double x = 0.0;
             for (int j = 0; j < 3; ++j)
-                x += sphere.miller[i][static_cast<std::size_t>(j)] *
+                x += (sphere.miller[i][static_cast<std::size_t>(j)] + wave_[j]) *
                      lattice.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
             g[3 * i + d] = x;
         }
@@ -227,7 +269,8 @@ void Augmentation::block_q(int species, std::size_t first, std::size_t count, Co
 void Augmentation::block_phases(int species, std::size_t first, std::size_t count, Complex* out) {
     const int na = static_cast<int>(members_[static_cast<std::size_t>(species)].size());
     phase_kernel<<<blocks(count * na), kThreads>>>(first, count, na, miller_.data(),
-                                                   device_[static_cast<std::size_t>(species)].tau.data(), out);
+                                                   device_[static_cast<std::size_t>(species)].tau.data(),
+                                                   Wave{{wave_[0], wave_[1], wave_[2]}}, out);
     check_cuda(cudaGetLastError(), "the phases of the atoms");
 }
 
@@ -288,6 +331,73 @@ void Augmentation::add_density(const std::vector<double>& becsum, Complex* rho, 
             check_cuda(cudaGetLastError(), "the augmented density");
         }
     }
+}
+
+void Augmentation::add_density(const std::vector<Complex>& x, Complex* rho, int d) {
+    if (x.size() < total_) throw std::invalid_argument("fewer values than the pairs of the atoms");
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    for (std::size_t s = 0; s < species_.size(); ++s) {
+        const int pairs = species_[s].pairs();
+        const int na = static_cast<int>(members_[s].size());
+        if (pairs <= 0 || na == 0) continue;
+        std::vector<Complex> b(static_cast<std::size_t>(pairs) * na);
+        for (int i = 0; i < na; ++i)
+            for (int p = 0; p < pairs; ++p)
+                b[static_cast<std::size_t>(i) * pairs + p] =
+                    x[offsets_[s][static_cast<std::size_t>(i)] + static_cast<std::size_t>(p)];
+        DeviceArray<Complex> bd;
+        bd.upload(b.data(), b.size());
+        const std::size_t step = std::max<std::size_t>(1, (std::size_t{256} << 20) / (48 * static_cast<std::size_t>(pairs + na)));
+        for (std::size_t first = 0; first < n_; first += step) {
+            const std::size_t count = std::min(step, n_ - first);
+            q_.reserve(count * pairs);
+            phases_.reserve(count * na);
+            work_.reserve(count * pairs);
+            block_q(static_cast<int>(s), first, count, q_.data());
+            block_phases(static_cast<int>(s), first, count, phases_.data());
+            blas_.gemm(Op::N, Op::N, pairs, static_cast<int>(count), na, one, bd.data(), pairs, phases_.data(), na, zero, work_.data(), pairs);
+            if (d < 0)
+                contract_kernel<<<blocks(count), kThreads>>>(first, count, pairs, q_.data(), work_.data(), rho);
+            else
+                contract_gradient_kernel<<<blocks(count), kThreads>>>(first, count, pairs, d, g_.data(), q_.data(),
+                                                                      work_.data(), rho);
+            check_cuda(cudaGetLastError(), "the change of the augmented density");
+        }
+    }
+}
+
+std::vector<Complex> Augmentation::integrals(const Complex* v, int a, int b) {
+    std::vector<Complex> out(total_, make_cuDoubleComplex(0.0, 0.0));
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    for (std::size_t s = 0; s < species_.size(); ++s) {
+        const int pairs = species_[s].pairs();
+        const int na = static_cast<int>(members_[s].size());
+        if (pairs <= 0 || na == 0) continue;
+        values_.reserve(static_cast<std::size_t>(pairs) * na);
+        check_cuda(cudaMemset(values_.data(), 0, static_cast<std::size_t>(pairs) * na * sizeof(Complex)), "cudaMemset");
+        const std::size_t step = std::max<std::size_t>(1, (std::size_t{256} << 20) / (48 * static_cast<std::size_t>(pairs + na)));
+        for (std::size_t first = 0; first < n_; first += step) {
+            const std::size_t count = std::min(step, n_ - first);
+            q_.reserve(count * pairs);
+            phases_.reserve(count * na);
+            work_.reserve(count * pairs);
+            block_q(static_cast<int>(s), first, count, q_.data());
+            block_phases(static_cast<int>(s), first, count, phases_.data());
+            derivative_weight_kernel<<<blocks(count * pairs), kThreads>>>(first, count, pairs, a, b, g_.data(),
+                                                                         q_.data(), v, work_.data());
+            check_cuda(cudaGetLastError(), "the weights of the augmentation");
+            blas_.gemm(Op::N, Op::T, pairs, na, static_cast<int>(count), one, work_.data(), pairs, phases_.data(), na, one, values_.data(), pairs);
+        }
+        std::vector<Complex> host(static_cast<std::size_t>(pairs) * na);
+        values_.download(host.data(), host.size());
+        for (int i = 0; i < na; ++i)
+            for (int p = 0; p < pairs; ++p) {
+                const Complex c = host[static_cast<std::size_t>(i) * pairs + p];
+                out[offsets_[s][static_cast<std::size_t>(i)] + static_cast<std::size_t>(p)] =
+                    make_cuDoubleComplex(lattice_.volume * c.x, lattice_.volume * c.y);
+            }
+    }
+    return out;
 }
 
 std::vector<double> Augmentation::strengths(const Complex* v, int rank, int ranks) {

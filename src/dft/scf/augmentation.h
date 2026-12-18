@@ -16,6 +16,11 @@
 // becsum with 2 Re conj(<beta_a|psi>) <beta_b|psi> off the diagonal. The work
 // goes by species and in blocks of G, the structure factors through GEMMs; Q is
 // never kept for each atom.
+// With a wave vector q (fractions of the reciprocal vectors), everything is
+// taken at q + G instead, Q_ab(q + G) exp(-i (q + G).tau_I), for the periodic
+// parts of functions exp(iq.r) times a periodic one: the changes of the
+// augmentation as the atoms move with that wave vector, and its integrals
+// with the changes of the potential (dft/response/phonon.h).
 
 #pragma once
 
@@ -53,7 +58,7 @@ public:
     // augmentation one after another
     Augmentation(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>& atoms,
                  std::vector<SpeciesAugmentation> species, Kernels kernels = Kernels::Mdapy,
-                 const std::vector<std::size_t>& starts = {}, std::size_t total = 0);
+                 const std::vector<std::size_t>& starts = {}, std::size_t total = 0, const Vec3& wave = Vec3{});
     ~Augmentation();
     Augmentation(const Augmentation&) = delete;
     Augmentation& operator=(const Augmentation&) = delete;
@@ -82,6 +87,17 @@ public:
     // Q_ab(G) of one species at an atom at the origin, (pairs, n), on the host;
     // for the tests
     std::vector<Complex> components(int species);
+    // rho(G) on the sphere, on the device, += sum_I sum_ab x^I_ab Q_ab(q + G)
+    // exp(-i (q + G).tau_I) of complex x, for each atom its pairs as becsum,
+    // on the host; times -i (q + G)_d with a Cartesian direction d >= 0, the
+    // derivative by the position of the atom
+    void add_density(const std::vector<Complex>& x, Complex* rho, int d = -1);
+    // Omega sum_G conj(v(G)) Q_ab(q + G) exp(-i (q + G).tau_I) of v(G) on the
+    // device, complex, for each atom its pairs, on the host: the conjugate of
+    // the integral of the function exp(iq.r) v(r) with Q_ab of the atom; with
+    // a, and b, >= 0 times -i (q + G)_a, and -i (q + G)_b, the derivatives by
+    // the position of the atom
+    std::vector<Complex> integrals(const Complex* v, int a = -1, int b = -1);
 
 private:
     // the first G of the part of rank of ranks
@@ -98,7 +114,8 @@ private:
     std::size_t total_ = 0;                          // the entries of becsum
     bool any_ = false;
     Blas blas_;
-    DeviceArray<double> g_;  // (n, 3) Cartesian G
+    double wave_[3] = {0.0, 0.0, 0.0};
+    DeviceArray<double> g_;  // (n, 3) Cartesian G, with the wave vector q + G
     DeviceArray<int> miller_;
     struct Device {
         DeviceArray<int> pair_start, term_lm, term_l, term_table;

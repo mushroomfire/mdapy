@@ -11,7 +11,9 @@ cutoff, mesh and smearing, at Gamma and off it, of silicon off its sites
 shift of the Fermi level at Gamma), of polar SiC and, with two spins, of
 iron, of nickel and of an antiferromagnetic insulator; two spins without
 moments against none; one atom on its site against the second difference of
-MDAPY's own energy; against central
+MDAPY's own energy; with ultrasoft pseudopotentials, of silicon and of
+aluminium on one grid and with the bands on a smooth one, and of iron with
+two spins against the energy; against central
 differences of MDAPY's own forces with a wave frozen in a supercell;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
@@ -34,6 +36,10 @@ FCC = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
 BCC = 0.5 * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype=float)
 # the first moments of the magnetic crystals, Bohr magnetons an atom
 MOMENTS = {"fe": [3.0], "fe2": [3.0, 3.0], "ni": [1.0], "h2": [1.0, -1.0]}
+# the ultrasoft pseudopotentials of pslibrary 1.0.0 and the cutoffs (hartree) of their crystals
+ULTRASOFT = {"Si": "pslibrary/Si.pbe-n-rrkjus_psl.1.0.0.UPF", "Al": "pslibrary/Al.pbe-n-rrkjus_psl.1.0.0.UPF",
+             "Fe": "pslibrary/Fe.pbe-spn-rrkjus_psl.1.0.0.UPF"}  # fmt: skip
+ULTRASOFT_CUTOFF = {"si": 12.5, "al": 12.5, "fe": 20.0}
 
 
 def crystal(name):
@@ -73,21 +79,32 @@ def mesh(n, q=(0.0, 0.0, 0.0)):
 
 
 def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
-             shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11, magmoms=None):  # fmt: skip
+             shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11, magmoms=None,
+             ultrasoft=False, density=4.0):  # fmt: skip
     """MDAPY's dynamical matrix (hartree / bohr^2) of a test crystal at q on
     the mesh of n a side, the atoms moved together by shift and the crystal
     turned by the matrix turn, with two spins from the first moments magmoms,
-    and what ph.x takes for the same."""
+    and what ph.x takes for the same; with ultrasoft the pseudopotentials of
+    pslibrary (its PAW datasets with "paw") at their cutoff, the cutoff of the density density times that
+    of the bands (above 4 the bands on a smooth grid of their own)."""
     cell, positions, symbols, cutoff, bands = crystal(name)
     positions = positions + np.asarray(shift)
     if turn is not None:
         cell = cell @ np.asarray(turn).T
     species = list(dict.fromkeys(symbols))
-    files = {s: espresso.pseudo(f"{s}_std.upf") for s in species}
+    files = {s: f"{s}_std.upf" for s in species}
+    if ultrasoft:  # "paw" for the PAW datasets of the same library
+        files = {s: ULTRASOFT[s] for s in species}
+    if ultrasoft == "paw":
+        files = {s: f.replace("rrkjus", "kjpaw") for s, f in files.items()}
+    files = {s: espresso.pseudo(f) for s, f in files.items()}
+    if ultrasoft:
+        cutoff = ULTRASOFT_CUTOFF[name]
     pps = [read_upf(files[s]) for s in species]
     kinds = [species.index(s) for s in symbols]
     k, w, kk, ww = mesh(n, q)
-    common = dict(bands=bands, stress=False, functional=functional, smearing=smearing, sigma=sigma)  # fmt: skip
+    common = dict(bands=bands, stress=False, functional=functional, smearing=smearing, sigma=sigma,
+                  density_cutoff=density * cutoff)  # fmt: skip
     if magmoms is not None:
         common["magmoms"] = magmoms
     ground = scf.run(cell, positions, kinds, pps, cutoff, kgrid=(n, n, n), symmetry=False,
@@ -95,15 +112,16 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     assert ground["converged"]
     # a few bands more than the response takes, which need not converge
     r = scf.run(cell, positions, kinds, pps, cutoff, kpoints=kk, weights=ww, max_iterations=1,
-                davidson_iterations=300, start_density=ground["density"], first_tolerance=1e-11,
-                first_held=bands,
+                davidson_iterations=300, start_density=ground["density"],
+                start_becsum=ground.get("becsum"), first_tolerance=1e-11, first_held=bands,
                 phonon={"q": q, "tolerance": tolerance, "batch": batch},
                 **{**common, "bands": bands + 4})  # fmt: skip
     assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
     assert r["phonon_residual"] < tolerance
     reference = dict(cell=cell, positions=positions, symbols=symbols, files=files, cutoff=cutoff,
                      kpoints=k, weights=w, smearing=smearing, sigma=sigma, magmoms=magmoms,
-                     extra=f"nbnd = {bands}" + (", input_dft = 'sla+pw'" if functional == "lda_pw" else ""))  # fmt: skip
+                     extra=f"nbnd = {bands}, ecutrho = {2 * density * cutoff}"
+                     + (", input_dft = 'sla+pw'" if functional == "lda_pw" else ""))  # fmt: skip
     return r, reference
 
 
@@ -271,6 +289,74 @@ def test_one_atom_on_its_site_against_the_energy(name, functional, smearing, mag
     np.testing.assert_allclose(d, expected * np.eye(3), atol=1.5e-6)
 
 
+@pytest.mark.parametrize(
+    "name, n, functional, smearing, q, density",
+    [("si", 2, "pbe_pw", "fixed", (0.0, 0.0, 0.0), 4.0),
+     ("si", 2, "lda_pw", "fixed", (0.25, -0.5, 0.125), 4.0),
+     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 8.0),
+     ("al", 3, "pbe_pw", "marzari-vanderbilt", (0.0, 0.0, 0.0), 6.0),
+     ("al", 3, "pbe_pw", "fermi-dirac", (0.25, 0.0, -0.125), 4.0),
+     ("al", 3, "pbe_pw", "methfessel-paxton", (1 / 3, 0.0, -1 / 3), 4.0)],
+)  # fmt: skip
+def test_ultrasoft_against_ph(name, n, functional, smearing, q, density):
+    """Ultrasoft pseudopotentials: the overlap in the equations of the
+    changed bands and the part of them that keeps the bands orthonormal, the
+    augmentation of the changed density at q + G and its change with the
+    bands fixed, the change of the strengths of the projectors with the
+    potential; an insulator and a metal (at Gamma the local density of states
+    with its augmentation), at wave vectors that the mesh holds and that it
+    does not (where the two orders of a pair of bands of k and k + q are
+    taken as ph.x takes them), on one grid and with the bands on a smooth
+    grid of their own."""
+    sigma = 0.0 if smearing == "fixed" else 0.01 if smearing == "fermi-dirac" else 0.02
+    r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
+                            ultrasoft=True, density=density)  # fmt: skip
+    d = r["dynamical"]
+    assert np.abs(d - d.conj().T).max() < 1e-8
+    expected = ph(reference, q)
+    assert np.abs(expected).max() > 0.02
+    np.testing.assert_allclose(d, expected, atol=3e-6)
+
+
+def test_a_smooth_grid_of_the_bands_against_ph():
+    """Norm-conserving with the density on a finer grid than the bands: the
+    changes of the potential reach the bands through the smooth sphere, and
+    the changed density of the bands the dense grid."""
+    q = (0.25, -0.5, 0.125)
+    r, reference = response("si", q, density=6.0)
+    assert tuple(r["smooth_grid"]) != tuple(r["grid"])
+    expected = ph(reference, q)
+    np.testing.assert_allclose(r["dynamical"], expected, atol=3e-6)
+
+
+def test_ultrasoft_iron_against_the_energy():
+    """Ultrasoft with two spins, the strengths of the projectors of each
+    spin from its own potential: one atom of ferromagnetic iron on its site
+    at Gamma, against the second difference of MDAPY's own energy as the atom
+    moves against the grid (which the augmentation charges make three times
+    stiffer than with the norm-conserving pseudopotential)."""
+    cell, positions, symbols, _, bands = crystal("fe")
+    cutoff = ULTRASOFT_CUTOFF["fe"]
+    pps = [read_upf(espresso.pseudo(ULTRASOFT["Fe"]))]
+
+    def energy(h):
+        moved = positions + np.array([h, 0.0, 0.0]) @ np.linalg.inv(cell)
+        ground = scf.run(cell, moved, [0], pps, cutoff, density_cutoff=4 * cutoff, kgrid=(3, 3, 3),
+                         symmetry=False, energy_tolerance=1e-12, density_tolerance=1e-14, bands=bands,
+                         stress=False, functional="pbe_pw", smearing="marzari-vanderbilt", sigma=0.02,
+                         magmoms=MOMENTS["fe"])  # fmt: skip
+        assert ground["converged"]
+        return ground["energy"]
+
+    zero = energy(0.0)
+    near, far = ((energy(h) + energy(-h) - 2 * zero) / h**2 for h in (0.0025, 0.005))
+    expected = near + (near - far) / 3
+    r, _ = response("fe", (0.0, 0.0, 0.0), n=3, smearing="marzari-vanderbilt", sigma=0.02,
+                    magmoms=MOMENTS["fe"], ultrasoft=True)  # fmt: skip
+    assert abs(r["magnetization"]) > 1.0 and abs(expected) > 5e-3
+    np.testing.assert_allclose(r["dynamical"], expected * np.eye(3), atol=1e-6)
+
+
 def test_silicon_against_a_frozen_wave():
     """Against MDAPY's own forces: the atoms of one kind displaced by
     cos(q.R) in the supercell of 2 x 2 x 1 cells that holds q = (1/2, 1/2, 0),
@@ -357,3 +443,9 @@ def test_what_it_refuses():
     with pytest.raises(RuntimeError, match="more bands"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww, bands=4,
                 smearing="gaussian", sigma=0.05, max_iterations=1, phonon=phonon)  # fmt: skip
+    # ultrasoft pseudopotentials with operations
+    soft = [read_upf(espresso.pseudo(ULTRASOFT["Si"]))]
+    one = (np.eye(3, dtype=int)[None], np.zeros((1, 3)), np.zeros(1, dtype=bool))
+    with pytest.raises(ValueError, match="operations with ultrasoft pseudopotentials"):
+        scf.run(cell, positions, [0, 0], soft, cutoff, kpoints=kk, weights=ww,
+                phonon={**phonon, "operations": one})  # fmt: skip

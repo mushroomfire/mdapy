@@ -490,6 +490,31 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   0.5 THz. With the operations that keep the moments, two atoms of iron with unlike
   first moments keep 48 of the 96 operations, and the matrix is that of the whole mesh
   to 2e-11.
+- **Phonons by perturbation theory with ultrasoft pseudopotentials.** The files of
+  pslibrary 1.0.0 (`rrkjus`), the dynamical matrix in hartree/bohr². At Γ against
+  MDAPY's own forces and energies of displaced atoms, extrapolated to no displacement:
+  silicon off its sites with LDA to 1e-8 (forces) and 3e-9 (energies), with PBE to
+  2e-7 and 1e-7, aluminium with a Marzari-Vanderbilt smearing to 2e-7 and 1e-7, bcc
+  iron with PBE and spin to 5e-8 on its diagonal. Against `ph.x` without symmetry
+  (`tr2_ph = 1e-17`), the density on the grid of the bands (`ecutrho` 4 times
+  `ecutwfc`): silicon at a general wave vector to 8e-7 of 0.14 with PBE and 4e-7 with
+  LDA, aluminium with three kinds of smearing at Γ and at general wave vectors to 3e-7
+  of 0.09. With the density to 8 times the cutoff of the bands, which then live on
+  their smooth grid: silicon to 1.4e-6 at a general wave vector and 1.1e-6 at Γ,
+  aluminium (6 times) to 3e-7, and bcc iron with PBE and spin at q = (⅓, 0, −⅓) to
+  6e-7 of 0.115. On a mesh that does not hold k + q for each of its k the matrix
+  depends on how the occupations of the two ends are combined; MDAPY takes the
+  combination of `ph.x` (silicon at (¼, −½, ⅛) on 2 × 2 × 2 to 1.4e-6, aluminium at X
+  on 3 × 3 × 3 to 6e-6), and on a mesh that holds them the choices give the same. At a
+  zone boundary (2q a vector of the reciprocal lattice) the matrix is real; the sums
+  over the sphere of plane waves at q + G leave a small imaginary part with gradient
+  corrections (1e-4 for silicon at X at 12.5 hartree, 4e-6 at 30), which time
+  reversal takes away when `phonons` completes the mesh, as `ph.x` does. The matrix of q = (½, 0, 0) against that of Γ of
+  the doubled cell, each on its own sphere of plane waves: 7e-4 at 12.5 hartree and
+  8e-6 (LDA) to 2.5e-5 (PBE) at 30, where norm-conserving silicon gives 2e-7; the
+  difference is the truncation of the augmentation charges and goes with the cutoff.
+  Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
+  the supercell: the frequencies to 0.03 THz of 15 at 12.5 hartree.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

@@ -58,11 +58,13 @@
 #pragma once
 
 #include <array>
+#include <functional>
 #include <vector>
 
 #include "dft/core/device.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
+#include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/potentials.h"
 
@@ -107,6 +109,9 @@ struct PhononResult {
     // times its k-points
     int solver_iterations = 0;
     bool converged = false;
+    // PAW: the largest difference between the two orders of the second
+    // derivative of the one-center energy by the occupations, hartree
+    double one_center_asymmetry = 0.0;
 };
 
 // The operations of PhononInput::symmetry on the changes of the density.
@@ -158,6 +163,26 @@ struct PhononInput {
     // the atoms displaced, in rising order; all when empty. The rows of the
     // others in PhononResult::dynamical are zero
     std::vector<int> solve;
+    // With the bands on a smooth grid of their own (that of h and hk), the
+    // potentials of that grid, whose sphere is the start of the sphere of
+    // pot: the potentials reach the bands through it, and the densities of
+    // the bands the dense grid; null with one grid
+    Potentials* smooth = nullptr;
+    // Ultrasoft: the augmentation of each species (no pairs for a
+    // norm-conserving one), where the packed pairs of each atom start (atoms +
+    // 1 values, the last their number), and the blocks (width, width) of the
+    // bare strengths D0 and of the overlaps q of the atoms in turn; null
+    // without. The strengths of the bands, D0 + int V_eff Q, are made here.
+    const std::vector<SpeciesAugmentation>* augmentation = nullptr;
+    std::vector<std::size_t> pair_offsets;
+    std::vector<double> bare, overlaps;
+    // PAW: the one-center energy and strengths D^1 - D~^1 (each spin, the
+    // packed pairs of all atoms) of the occupations of the pairs (likewise),
+    // and those strengths of the occupations of the bands given; null and
+    // empty without. Their change with the occupations, by differences of
+    // the callable, joins the change of the potential.
+    std::function<double(const std::vector<std::vector<double>>&, std::vector<std::vector<double>>&)> one_center;
+    std::vector<std::vector<double>> one_center_strengths;
     PhononSymmetry symmetry;
 };
 

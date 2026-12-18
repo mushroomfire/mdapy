@@ -94,10 +94,13 @@ dft = DFT(
 vibrations = electronic_structure(iron, dft).phonons(4)
 ```
 
-For now the response takes norm-conserving pseudopotentials and LDA or GGA functionals,
-without spin or with collinear spins, a box periodic in every direction and one
-process; spinors (noncollinear `magmoms` or `spin_orbit`) and constrained moments are
-refused.
+For now the response takes norm-conserving and ultrasoft pseudopotentials and PAW
+datasets, LDA or GGA functionals, without spin or with collinear spins, a box periodic
+in every direction and one process; spinors (noncollinear `magmoms` or `spin_orbit`)
+and constrained moments are refused. With ultrasoft pseudopotentials and PAW datasets
+`symmetry` reduces the wave vectors of the phonons alone: the dynamical matrix of each
+still comes from the whole mesh of the electrons and every atom, which costs more and
+gives the same.
 
 <a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does

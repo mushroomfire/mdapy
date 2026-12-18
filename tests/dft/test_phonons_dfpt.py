@@ -126,6 +126,35 @@ def test_aluminium_against_displacements():
     np.testing.assert_allclose(ours, theirs, atol=0.02)
 
 
+@pytest.mark.parametrize("kind", ["rrkjus", "kjpaw"])
+def test_ultrasoft_and_paw_silicon_against_displacements(kind):
+    """Ultrasoft pseudopotentials and PAW datasets through phonons: the
+    density to 8 times the cutoff of the bands (the default with them), the
+    bands on their smooth grid, the wave vectors that the operations of the
+    crystal do not relate, each on the whole mesh, against the atoms
+    displaced in the supercell. The two part by the plane waves of the
+    augmentation that the sphere at q + G holds and that of the supercell
+    does not: with the ultrasoft one 0.03 THz and 0.016 eV/Å² at 12.5
+    hartree, 0.004 and 0.002 at 25."""
+    system = crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"])
+    files = {"Si": espresso.pseudo(f"pslibrary/Si.pbe-n-{kind}_psl.1.0.0.UPF")}
+
+    def dft(kpoints):
+        return DFT(25 * HARTREE, kpoints=kpoints, pseudopotentials=files, tolerance=1e-10, smearing="fixed")  # fmt: skip
+
+    structure = electronic_structure(system, dft((4, 4, 4)))
+    found = structure.phonons(2)
+    displaced = phonons(system, dft((2, 2, 2)), supercell=2, displacement=0.01)
+    ours, theirs = found.frequencies(COMMENSURATE), displaced.frequencies(COMMENSURATE)
+    assert 14.0 < ours[0, -1] < 17.0  # the optical modes at Gamma, THz
+    np.testing.assert_allclose(ours, theirs, atol=0.01)
+    np.testing.assert_allclose(ours[0, :3], 0.0, atol=1e-4)
+    np.testing.assert_allclose(found.force_constants, displaced.force_constants, atol=5e-3)  # fmt: skip
+    # the operations pick the wave vectors alone: the same without them
+    plain = structure.phonons(2, symmetry=False)
+    np.testing.assert_allclose(found.force_constants, plain.force_constants, atol=1e-5)  # fmt: skip
+
+
 def test_iron_against_displacements():
     """Two spins: bcc iron with its moment, against the atoms displaced in
     the supercell with the same moments and wave vectors of the electrons.

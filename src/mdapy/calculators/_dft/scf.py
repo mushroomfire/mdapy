@@ -508,7 +508,8 @@ def run(
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual and phonon_converged; without spin
-    or with collinear spins (magmoms (N,)), and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
+    or with collinear spins (magmoms (N,)), and with what dielectric takes,
+    ultrasoft pseudopotentials and PAW datasets (without operations) and a second grid too. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -692,7 +693,8 @@ def run(
         symmetry, gamma = False, False
     if phonon is not None:  # the response to displacements, of the whole mesh
         refused = {"spinors": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                   "operations with ultrasoft pseudopotentials": phonon.get("operations")
+                   is not None and any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
                    "dipole": dipole is not None, "comm": comm is not None,
                    "constraint": constraint is not None}  # fmt: skip
@@ -875,8 +877,14 @@ def run(
     ultrasoft = any(pp.ultrasoft for pp in pseudos)
     augmented = None
     if ultrasoft:
+        # with phonon the augmentation at q + G too
+        reach = 0.0
+        if phonon is not None:
+            reach = float(np.linalg.norm(
+                np.asarray(phonon["q"], dtype=float).reshape(3) @ (2 * math.pi * np.linalg.inv(cell).T)
+            ))  # fmt: skip
         augmented = [
-            augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1, volume)
+            augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
             else None
             for pp in pseudos

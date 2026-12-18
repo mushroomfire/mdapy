@@ -1172,8 +1172,9 @@ class ElectronicStructure:
             Use the symmetry of the crystal, found by spglib, and time
             reversal: the dynamical matrices only at the wave vectors they do
             not relate to others, each from the wave vectors of the electrons
-            and the atoms that the operations keeping it do not relate. True,
-            False, or by default whenever spglib is installed.
+            and the atoms that the operations keeping it do not relate (with
+            ultrasoft pseudopotentials or PAW datasets from all of them).
+            True, False, or by default whenever spglib is installed.
 
         Returns
         -------
@@ -1189,9 +1190,8 @@ class ElectronicStructure:
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
             symmetry True without spglib, or with the settings the response
-            does not take yet (spinors, constrained moments, ultrasoft or
-            PAW pseudopotentials, r2SCAN, HSE06, the dipole correction,
-            several processes).
+            does not take yet (spinors, constrained moments,
+            r2SCAN, HSE06, the dipole correction).
         CalculationFailed
             If a band or the response does not converge.
         """
@@ -1214,6 +1214,9 @@ class ElectronicStructure:
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
         operations = _symmetry(self.system, symmetry)
+        # with ultrasoft pseudopotentials or PAW datasets the operations give the
+        # irreducible wave vectors alone: each matrix whole, on the whole mesh, for now
+        whole = any(pp.ultrasoft for pp in fixed["pseudos"])
         if operations is not None and self.spins == 2:
             # the operations that take every atom to one of the same first moment
             moments = np.asarray(fixed["moments"], dtype=float)
@@ -1224,32 +1227,49 @@ class ElectronicStructure:
             else (operations.rotations, operations.cartesian, operations.atoms)
         )  # fmt: skip
         points = _dynamical.mesh_points(repeats)
-        known = {}
-        for index in _dynamical.irreducible(repeats, rotations):
-            q = points[index] - np.rint(points[index])
-            if operations is None:
-                known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+        # of several processes each takes the wave vectors of its turn, on its GPU
+        comm = self.__calculator.comm
+        size, rank = (1, 0) if comm is None else (comm.Get_size(), comm.Get_rank())
+        known, failure = {}, None
+        for place, index in enumerate(_dynamical.irreducible(repeats, rotations)):
+            if place % size != rank:
                 continue
-            # the operations that keep q, and the grid of the density: the
-            # displacements of the atoms they do not relate, on the wave
-            # vectors of the electrons they do not
-            group, reversals = _dynamical.small_group(
-                q, counts, rotations, operations.translations, fixed["grid"]
-            )
-            known[int(index)] = [
-                (
-                    self.__calculator._dynamical(
-                        fixed, counts, q, atoms=moved,
-                        operations=(
-                            rotations[group[keeping]],
-                            operations.translations[group[keeping]],
-                            reversals[keeping],
-                        ),
-                    ),
-                    moved,
+            q = points[index] - np.rint(points[index])
+            try:
+                if operations is None or whole:
+                    known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+                    continue
+                # the operations that keep q, and the grid of the density: the
+                # displacements of the atoms they do not relate, on the wave
+                # vectors of the electrons they do not
+                group, reversals = _dynamical.small_group(
+                    q, counts, rotations, operations.translations, fixed["grid"]
                 )
-                for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
-            ]  # fmt: skip
+                known[int(index)] = [
+                    (
+                        self.__calculator._dynamical(
+                            fixed, counts, q, atoms=moved,
+                            operations=(
+                                rotations[group[keeping]],
+                                operations.translations[group[keeping]],
+                                reversals[keeping],
+                            ),
+                        ),
+                        moved,
+                    )
+                    for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
+                ]  # fmt: skip
+            except (CalculationFailed, InvalidParameter) as error:
+                if size == 1:
+                    raise
+                failure = f"{type(error).__name__}: {error}"
+                break
+        if size > 1:  # the failure of any process fails them all
+            failure = next((f for f in comm.allgather(failure) if f), None)
+            if failure is not None:
+                kind, _, message = failure.partition(": ")
+                raise (InvalidParameter if kind == "InvalidParameter" else CalculationFailed)(message)  # fmt: skip
+            known = {i: m for part in comm.allgather(known) for i, m in part.items()}
         matrices = _dynamical.complete(
             repeats, fractions, rotations, cartesian, atoms, known
         )

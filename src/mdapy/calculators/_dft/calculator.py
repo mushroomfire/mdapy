@@ -273,8 +273,7 @@ class DFT(Calculator):
         irreducible k-points alone and make the density, the forces and the
         stress symmetric; with vectors of the moments or spin-orbit coupling,
         that of the magnetic group, whose operations keep each moment or
-        reverse it together with time. Default None: when spglib is installed,
-        and without it a warning over a mesh of more than one k-point.
+        reverse it together with time. Default None, which means True.
     moment_radius : float64, optional
         With spin, the radius in Å of the spheres within which the magnetic
         moment of each atom is integrated. Default none: half the shortest
@@ -788,9 +787,7 @@ class DFT(Calculator):
             "bands": int(setup["bands"]),
             "seed": self.seed,
             "restart": self.restart,
-            "symmetry": symmetries.available()
-            if self.symmetry is None
-            else bool(self.symmetry),
+            "symmetry": symmetries.wanted(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
             "bader": self.bader,

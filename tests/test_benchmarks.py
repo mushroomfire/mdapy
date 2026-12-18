@@ -53,7 +53,6 @@ def test_differences_are_reported():
 
 
 def test_run_table_and_plot(tmp_path, capsys):
-    pytest.importorskip("matplotlib")
     results = tmp_path / "results.json"
     options = ["--sizes", "300", "2000", "--repeat", "2", "--threads", "2"]
     comparison.main(["run", "rdf", "csp", *options, "--output", str(results)])

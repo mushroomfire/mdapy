@@ -176,7 +176,7 @@ the top of the page finds any name.
 | wave vector `q` | in units of the reciprocal lattice vectors of the cell: `(h, k, l)` is h **b**1 + k **b**2 + l **b**3, with **a**i · **b**j = 2π δij |
 | `mesh` | number of wave vectors along each reciprocal lattice vector, of a mesh through Γ |
 | `equivalent` | for each atom, the first atom that symmetry makes it equivalent to |
-| `symmetry` | whether phonons and elastic constants use the symmetry of the crystal, found by spglib: `True`, `False`, or `None`, whenever spglib is installed |
+| `symmetry` | whether phonons and elastic constants use the symmetry of the crystal, found by spglib: `True` or `False`; `None`, the default, means `True` |
 | `gibbs_energy` | Gibbs energy per atom (eV), with the static energy, the free energy of the vibrations and the pressure times the volume |
 | `free_energy` | Helmholtz free energy (eV); of the vibrations in `ThermalProperties`, with the zero-point energy |
 | mode Grüneisen parameter | −(V/ω) dω/dV of a mode, from `Phonons.gruneisen` |

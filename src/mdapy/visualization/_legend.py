@@ -23,12 +23,11 @@ _FONTS = {
 
 
 def _matplotlib() -> tuple[Any, Any, Any]:
-    try:
-        from matplotlib import rc_context
-        from matplotlib.backends.backend_agg import FigureCanvasAgg
-        from matplotlib.figure import Figure
-    except ImportError:
-        raise ImportError("a legend needs matplotlib: pip install matplotlib") from None
+    # loaded when used, so importing MDAPY stays quick
+    from matplotlib import rc_context
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
     return rc_context, FigureCanvasAgg, Figure
 
 

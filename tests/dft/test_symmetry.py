@@ -10,19 +10,15 @@ made symmetric, and the operations as the GPU takes them; with the GPU, runs
 with symmetry against runs on the whole mesh without, and against pw.x 7.6
 using its own symmetry on the same irreducible k-points."""
 
-import sys
-import warnings
-
 import numpy as np
 import pytest
+import spglib
 
 from mdapy.calculators._dft import angular, paw, scf, symmetry
 from mdapy.calculators._dft.upf import read_upf
 
 from dft import espresso, gpu, paw_reference
 from dft.test_paw import dataset
-
-spglib = pytest.importorskip("spglib")
 
 BOHR = 0.529177210903
 KBAR = 294210.1
@@ -124,33 +120,20 @@ def test_rotations_of_the_harmonics():
         )
 
 
-def test_available(monkeypatch):
-    assert symmetry.available()
-    monkeypatch.setitem(sys.modules, "spglib", None)
-    assert not symmetry.available()
-
-
-def test_wanted(monkeypatch):
-    """The operations as symmetry says, by default whenever spglib is
-    installed; without it a default over a mesh of more than one k-point
-    warns, and nothing else does."""
-    assert symmetry.wanted(None, 8) and symmetry.wanted(True, 8)
-    assert not symmetry.wanted(False, 8)
-    monkeypatch.setitem(sys.modules, "spglib", None)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        assert not symmetry.wanted(None, 1) and not symmetry.wanted(False, 8)
-        assert symmetry.wanted(True, 8)
-    with pytest.warns(UserWarning, match="every k-point of the mesh"):
-        assert not symmetry.wanted(None, 8)
+def test_wanted():
+    """The operations as symmetry says, by default used."""
+    assert symmetry.wanted(None) and symmetry.wanted(True)
+    assert not symmetry.wanted(False)
 
 
 @pytest.mark.parametrize("old_handling", [True, False])
 def test_the_identity_alone(monkeypatch, old_handling):
     """For a cell taken without symmetry, and where spglib finds none (two
     atoms on one point, which it refuses): it gives None or raises, as its
-    setting says, which phonopy changes when it is imported."""
-    monkeypatch.setattr(spglib.error, "OLD_ERROR_HANDLING", old_handling)
+    setting of spglib 2.7 and later says, which phonopy changes when it is
+    imported."""
+    if hasattr(spglib, "error"):
+        monkeypatch.setattr(spglib.error, "OLD_ERROR_HANDLING", old_handling)
     ops = symmetry.identity(3)
     assert len(ops) == 1 and ops.rotations.dtype == np.int32
     np.testing.assert_array_equal(ops.rotations[0], np.eye(3))
@@ -413,27 +396,6 @@ def test_with_and_without_symmetry(name):
         assert a["magnetization"] == pytest.approx(b["magnetization"], abs=1e-6)
     if name == "Si shifted":
         assert np.abs(b["forces"]).max() > 1e-2
-
-
-def test_without_spglib(monkeypatch):
-    """By default without spglib: the whole mesh, as with symmetry=False, and
-    a warning that says so."""
-    gpu.device()
-    cell, positions, options = CASES["Si diamond"]
-    pp = ultrasoft_or_nc("Si diamond")
-    monkeypatch.setitem(sys.modules, "spglib", None)
-    with pytest.warns(UserWarning, match="spglib is not installed"):
-        found = scf.run(cell, positions, [0, 0], [pp], 12.0, stress=False, **options)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        plain = scf.run(
-            cell, positions, [0, 0], [pp], 12.0, stress=False, symmetry=False, **options
-        )
-    assert found["operations"] == plain["operations"] == 1
-    assert (
-        len(found["kpoints"]) == len(plain["kpoints"]) == 14
-    )  # 27 with k and -k as one
-    assert found["energy"] == pytest.approx(plain["energy"], abs=1e-12)
 
 
 @pytest.mark.parametrize("name", ["Si PAW diamond", "Fe PAW bcc"])

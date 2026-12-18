@@ -11,7 +11,13 @@ requires-python = ">=3.11"
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Yongchao Wu", email = "934313174@qq.com" }]
-dependencies = ["numpy>=2.3.1", "polars>=2"]
+dependencies = [
+    "numpy>=2.3.1",
+    "polars>=2",
+    "matplotlib>=3.10.7",
+    "spglib>=2.5",
+    "seekpath>=2.2",
+]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
@@ -26,12 +32,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# what MDAPY's own features use beyond NumPy and polars; plot and symmetry are kept
-# for the install commands written before full
-full = ["matplotlib>=3.8", "spglib>=2.5", "seekpath>=2.1"]
-plot = ["matplotlib>=3.8"]
+# full, plot and symmetry named what MDAPY now requires itself; they stay, empty,
+# for the install commands written before
+full = []
+plot = []
 ase = ["ase>=3.22"]
-symmetry = ["spglib>=2.5", "seekpath>=2.1"]
+symmetry = []
 freud = ["freud-analysis>=3"]
 pymatgen = ["pymatgen-core>=2026.2.24"]
 # the GPU part, the package mdapy-cuda12 at the version of MDAPY (cuda12/); for
@@ -60,9 +66,7 @@ dev = [
     "pytest-xdist>=3",
     "coverage>=7.10",
     "ruff>=0.6",
-    "matplotlib>=3.8",
     "ase>=3.22",
-    "spglib>=2.5",
 ]
 docs = [
     "mkdocs>=1.6,<2",

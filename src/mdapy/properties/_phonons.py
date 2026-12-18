@@ -1228,8 +1228,8 @@ class Phonons:
             lattice vectors of the cell.
         symmetry : bool, optional
             Average the velocities over the rotations of the crystal, found
-            by spglib, that keep each wave vector: True, False, or by default
-            whenever spglib is installed.
+            by spglib, that keep each wave vector. Default None, which means
+            True.
 
         Returns
         -------
@@ -1241,8 +1241,7 @@ class Phonons:
         Raises
         ------
         InvalidParameter
-            For wave vectors that are not three numbers each, or symmetry
-            True without spglib.
+            For wave vectors that are not three numbers each.
         """
         q, single = self.__wave_vectors(q)
         cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
@@ -1415,11 +1414,6 @@ class Phonons:
         BandStructure
             The wave vectors, their distances along the path, the
             frequencies and the labels of the special points.
-
-        Raises
-        ------
-        ImportError
-            For path "auto" without seekpath.
         """
         if path == "auto":
             cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
@@ -1839,8 +1833,8 @@ def phonons(
         Displacement of the atoms in Å. Default 0.01.
     symmetry : bool, optional
         Move only the atoms and along the directions that the symmetry of
-        the cell, found by spglib, does not relate to others: True, False,
-        or by default whenever spglib is installed.
+        the cell, found by spglib, does not relate to others. Default None,
+        which means True.
 
     Returns
     -------

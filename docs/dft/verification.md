@@ -591,7 +591,6 @@ reference data of the paper and the pseudopotentials of PseudoDojo with their hi
 runs the volumes of each structure and compares them:
 
 ```bash
-pip install spglib  # the symmetry of the crystals
 python benchmarks/dft_verification.py prepare verification
 python benchmarks/dft_verification.py run verification Fe BCC Fe FCC Fe SC Fe Diamond --hint normal
 python benchmarks/dft_verification.py run verification Fe XO Fe X2O3 --hint normal  # oxides

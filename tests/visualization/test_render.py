@@ -1472,7 +1472,6 @@ LEGEND = dict(width=240, height=180)
 def test_a_legend_has_a_column_of_its_own(tmp_path):
     """The legend never covers the atoms: the scene is framed beside it,
     in the width the column leaves."""
-    pytest.importorskip("matplotlib")
     from mdapy.visualization._legend import _legend_width
 
     system = _legend_system()
@@ -1496,7 +1495,6 @@ def test_a_legend_has_a_column_of_its_own(tmp_path):
 
 
 def test_a_legend_wider_than_the_picture():
-    pytest.importorskip("matplotlib")
     system = _legend_system()
     picture = render(system, legend={"a long name " * 4: "red"}, width=60, height=60)
     assert picture.shape == (60, 60, 4)
@@ -1505,7 +1503,6 @@ def test_a_legend_wider_than_the_picture():
 
 
 def test_a_legend_on_a_transparent_background():
-    pytest.importorskip("matplotlib")
     from mdapy.visualization._legend import _legend_width
 
     system = _legend_system()
@@ -1517,7 +1514,6 @@ def test_a_legend_on_a_transparent_background():
 
 
 def test_a_legend_names_what_is_shown(monkeypatch):
-    pytest.importorskip("matplotlib")
     system = _legend_system()
     mixed = system.with_columns(element=(["Cu", "Ni"] * len(system))[: len(system)])
     cna = CommonNeighborAnalysis().compute(system)
@@ -1590,7 +1586,6 @@ def test_a_legend_of_colors_it_cannot_explain(color):
 
 
 def test_a_legend_on_a_dark_background():
-    pytest.importorskip("matplotlib")
     system = _legend_system()
     light = render(system, legend="Cu", **LEGEND)
     dark = render(system, legend="Cu", background="black", **LEGEND)
@@ -1598,11 +1593,9 @@ def test_a_legend_on_a_dark_background():
     assert dark[:12, :60, :3].max() > 200 and light[:12, :60, :3].min() < 100
 
 
-def test_no_legend_is_the_default_and_needs_no_matplotlib(monkeypatch):
+def test_no_legend_is_the_default_and_loads_no_matplotlib(monkeypatch):
     system = _legend_system()
     monkeypatch.setitem(sys.modules, "matplotlib", None)
     monkeypatch.setitem(sys.modules, "matplotlib.figure", None)
     monkeypatch.setitem(sys.modules, "matplotlib.backends.backend_agg", None)
     assert render(system, **LEGEND).shape == (180, 240, 4)
-    with pytest.raises(ImportError, match="a legend needs matplotlib"):
-        render(system, legend=True, **LEGEND)

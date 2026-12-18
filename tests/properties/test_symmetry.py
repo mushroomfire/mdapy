@@ -6,23 +6,18 @@
 """Phonons and elastic constants with the symmetry of the crystal: the same
 results from fewer computations."""
 
-import sys
-
 import numpy as np
 import pytest
 
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM
-from mdapy.errors import InvalidParameter
 from mdapy.properties.elastic import elastic_constants, thermal_elastic_constants
 from mdapy.properties.phonons import phonons, primitive_cell
 from mdapy.properties.thermodynamics import quasi_harmonic
 from mdapy.simulation import minimize
 
 from calculators.eam_files import write_setfl
-
-pytest.importorskip("spglib")
 
 
 class Counting:
@@ -109,17 +104,14 @@ def test_hcp_differences_shrink_with_the_displacement(potential, crystals):
     assert differences[1] < differences[0] / 15
 
 
-def test_by_default_whenever_spglib_is_installed(potential, crystals, monkeypatch):
+def test_symmetry_is_the_default(potential, crystals):
     cell = crystals["fcc primitive"][0]
     counting = Counting(potential)
     phonons(cell, counting, supercell=3)
     assert counting.calls == 1
-    monkeypatch.setitem(sys.modules, "spglib", None)
     counting.calls = 0
-    phonons(cell, counting, supercell=3)
+    phonons(cell, counting, supercell=3, symmetry=False)
     assert counting.calls == 6
-    with pytest.raises(InvalidParameter, match="pip install spglib"):
-        phonons(cell, potential, supercell=3, symmetry=True)
 
 
 def test_elastic_constants_from_fewer_strains(potential, crystals):

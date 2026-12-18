@@ -77,7 +77,6 @@ def bands(structure):
 
 @pytest.fixture(scope="module")
 def diamond(folder):
-    pytest.importorskip("spglib")
     system = mdapy.System(
         np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]) @ CELL, mdapy.Box(CELL),
         elements=["Si", "Si"],
@@ -133,7 +132,6 @@ def test_the_path_is_that_of_the_phonons(structure, bands):
 
 
 def test_auto_path(structure):
-    pytest.importorskip("seekpath")
     auto = structure.band_structure("auto", points=2, bands=6)
     assert auto.labels[0][1] == "Γ" and auto.energies.shape[::2] == (1, 6)
 

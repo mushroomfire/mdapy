@@ -33,7 +33,8 @@ MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
 structures, computes their energies and forces with **classical potentials,
 machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
 processors and on NVIDIA and AMD GPUs**, computes the **properties of materials**, and
-**analyzes and draws** the results. **NumPy and polars are its only requirements.**
+**analyzes and draws** the results. **It requires only NumPy, polars, matplotlib, spglib
+and seekpath.**
 
 <table>
 <tr>
@@ -61,7 +62,8 @@ processors and on NVIDIA and AMD GPUs**, computes the **properties of materials*
   conductivity, free energies, melting points and phase diagrams; potentials from EAM to
   MIRAP; training sets of machine-learned potentials. Each is one call, and nearly every
   property runs with any calculator.
-- **Light.** NumPy and polars are its only requirements; it carries no third-party code.
+- **Light.** It requires only NumPy, polars, matplotlib, spglib and seekpath, and carries
+  no third-party code.
 - **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
   results and mature software, and run on Linux, macOS and Windows.
 - **Fast.** The heavy parts run in C++ on a parallel engine of its own, and molecular

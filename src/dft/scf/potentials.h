@@ -173,6 +173,9 @@ private:
     // potential, the dipole correction and the constraint alone, E_xc 0)
     PotentialEnergies compute_parts(const double* rho, double* hxc, const double* tau, double* vtau, bool xc);
     // respond_q of two spins
+    // vs_limit_ of the state compute left: vs, and where the density is flat
+    // (the functionals drop their gradient corrections there) its limit
+    void limit_vs();
     void respond_q_spins(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
                          Complex* dxc, bool prepared, std::size_t stride);
     // the exchange and correlation of the multi-collinear GGA added to hxc
@@ -211,7 +214,7 @@ private:
     DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
     // of two spins: the same by each of n_up, n_dn, s_uu, s_ud and s_dd, one
     // after the other (5 points values each)
-    DeviceArray<double> by_spin_;
+    DeviceArray<double> by_spin_, vs_limit_;
     bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)

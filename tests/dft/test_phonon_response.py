@@ -10,7 +10,8 @@ cutoff, mesh and smearing, at Gamma and off it, of silicon off its sites
 (LDA and PBE, with the core charge), of aluminium with each smearing (the
 shift of the Fermi level at Gamma), of polar SiC and, with two spins, of
 iron, of nickel and of an antiferromagnetic insulator; two spins without
-moments against none; against central
+moments against none; one atom on its site against the second difference of
+MDAPY's own energy; against central
 differences of MDAPY's own forces with a wave frozen in a supercell;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
@@ -196,9 +197,10 @@ def test_magnetic_metals_against_ph(name, n, smearing, functional, q):
     iron off their sites at Gamma, where the Fermi level of both spins
     shifts, with PBE and the core charge; one atom of iron and of fcc nickel
     at a general wave vector with LDA. (With PBE the kernels of the
-    gradients of the two programs part, 1e-6 elsewhere; for one atom of
-    nickel, whose moment is soft, that grows to 2e-3 of 0.6 at this wave
-    vector, where the phonons of MDAPY stay those of its displaced atoms.)"""
+    gradients of the two programs part, by 1e-6 to 3e-6 for atoms off their
+    sites; for one atom on its site, where the gradient of the density
+    vanishes at grid points, by 3e-5 for iron and 2e-3 of 0.6 for nickel at
+    this wave vector: test_one_atom_on_its_site_against_the_energy.)"""
     sigma = 0.01 if smearing == "fermi-dirac" else 0.02
     r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
                             magmoms=MOMENTS[name])  # fmt: skip
@@ -207,7 +209,7 @@ def test_magnetic_metals_against_ph(name, n, smearing, functional, q):
     assert np.abs(d - d.conj().T).max() < 2e-8
     expected = ph(reference, q, beta=0.3, maxstep=300)
     assert np.abs(expected).max() > 0.05
-    np.testing.assert_allclose(d, expected, atol=3e-6)
+    np.testing.assert_allclose(d, expected, atol=5e-6 if name == "fe2" else 3e-6)
     if name == "fe2":
         # a translation of the crystal costs nothing but what the grid of
         # exchange and correlation leaves at this cutoff, as for ph.x
@@ -229,6 +231,44 @@ def test_an_antiferromagnetic_insulator_against_ph(q):
     assert np.abs(expected).max() > 0.01
     # PBE: the kernels of the gradients of the two programs part (3e-7 with LDA)
     np.testing.assert_allclose(d, expected, atol=3e-6)
+
+
+@pytest.mark.parametrize(
+    "name, functional, smearing, magnetic",
+    [("fe", "pbe_pw", "marzari-vanderbilt", True),
+     ("ni", "pbe_pw", "gaussian", True),
+     ("fe", "pbesol", "marzari-vanderbilt", True),
+     ("fe", "pbesol", "marzari-vanderbilt", False)],
+)  # fmt: skip
+def test_one_atom_on_its_site_against_the_energy(name, functional, smearing, magnetic):
+    """A crystal of one atom on its site of symmetry at Gamma: its matrix is
+    what the grid of exchange and correlation leaves of a translation, the
+    second derivative of the energy as the atom moves against the grid,
+    here from two displacements extrapolated. The gradient of the density
+    vanishes at grid points of high symmetry, where the functionals drop
+    their gradient corrections and the kernel must not (PBE without
+    polarization does not tell: its two corrections cancel there)."""
+    cell, positions, symbols, cutoff, bands = crystal(name)
+    pps = [read_upf(espresso.pseudo(f"{symbols[0]}_std.upf"))]
+    moments = MOMENTS[name] if magnetic else None
+    extra = {} if moments is None else {"magmoms": moments}
+
+    def energy(h):
+        moved = positions + np.array([h, 0.0, 0.0]) @ np.linalg.inv(cell)
+        ground = scf.run(cell, moved, [0], pps, cutoff, kgrid=(3, 3, 3), symmetry=False,
+                         energy_tolerance=1e-13, density_tolerance=1e-15, bands=bands, stress=False,
+                         functional=functional, smearing=smearing, sigma=0.02, **extra)  # fmt: skip
+        assert ground["converged"]
+        return ground["energy"]
+
+    zero = energy(0.0)
+    near, far = ((energy(h) + energy(-h) - 2 * zero) / h**2 for h in (0.0025, 0.005))
+    expected = near + (near - far) / 3
+    r, _ = response(name, (0.0, 0.0, 0.0), n=3, functional=functional, smearing=smearing,
+                    sigma=0.02, magmoms=moments)  # fmt: skip
+    d = r["dynamical"]
+    assert abs(expected) > 1e-3
+    np.testing.assert_allclose(d, expected * np.eye(3), atol=1.5e-6)
 
 
 def test_silicon_against_a_frozen_wave():

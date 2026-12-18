@@ -460,15 +460,26 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   and at a general wave vector, and the same with full and empty bands as with a
   smearing far narrower than its gap, to 1e-12; two atoms of bcc iron off their sites
   with PBE and a moment of 4.0 μB, at Γ, where the Fermi level of both spins shifts, to
-  1.8e-6 of 0.55, the sum rule of a translation missed alike by both programs; one atom
+  3e-6 of 0.55, the sum rule of a translation missed alike by both programs; one atom
   of iron and of fcc nickel at a general wave vector with LDA to 4e-7 of 0.31 and
   1.2e-6 of 0.67. With PBE and one atom on its site of symmetry the two programs part,
-  by 5e-5 of 0.31 for iron and by 2e-3 of 0.6 for nickel at that wave vector. At Γ the
-  matrix of a crystal of one atom is the second derivative of the energy as the atom
-  moves against the grid, which needs no perturbation theory: for nickel at 18 hartree
-  −0.01034 hartree/bohr² by differences of MDAPY's energies and −0.01031 by its
-  perturbation theory, the same along the three axes, where `ph.x` gives −0.0116,
-  −0.0113 and −0.0116 with 2.4e-4 between two axes; with LDA 0.000511 from all three.
+  by 3e-5 of 0.31 for iron and by 2e-3 of 0.6 for nickel at that wave vector, and by
+  2e-2 of 1.0 for iron at H. There the gradient of the density vanishes at grid points
+  of high symmetry, where the functionals drop their gradient corrections; the change
+  of the potential still needs them, through the gradient of the change of the density,
+  and MDAPY takes their limit of no gradient. (Without polarization the two corrections
+  of PBE, of exchange and of correlation, cancel in that limit; with a polarization, or
+  with PBEsol, they do not.) What decides is the energy: at Γ the matrix of a crystal
+  of one atom is the second derivative of the energy as the atom moves against the
+  grid, which needs no perturbation theory. From MDAPY's energies at two displacements,
+  extrapolated, and from its perturbation theory, at 18 hartree, in hartree/bohr²:
+  iron with PBE and spin 0.0065079 and 0.0065080; nickel −0.0103443 and −0.0103443
+  (where `ph.x` gives −0.0116, −0.0113 and −0.0116 with 2.4e-4 between two axes, and
+  0.0264, 0.0260 and 0.0260 for iron); iron with PBEsol 0.0015321 and 0.0015323 with
+  spin, 0.0013013 and 0.0013010 without; iron and nickel with PBE without spin to 5e-8
+  and 2e-7; nickel with LDA and spin to 2e-8. Two atoms of iron off their sites with
+  PBE and spin, the diagonal of the matrix at Γ against the same second differences:
+  1.5e-6 of 0.55 for the atom on a point of the grid, 4e-7 for the other.
   Through `phonons`, at the cutoff the pseudopotentials need (45 hartree), bcc iron and
   fcc nickel with PBE on 2 × 2 × 2 cells against atoms displaced in that supercell with
   the same moments: the frequencies to 1e-3 THz of 9.5 at displacements of 0.01 Å, and

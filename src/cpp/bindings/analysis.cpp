@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <complex>
 #include <cstdint>
+#include <cstdlib>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -844,6 +845,46 @@ nb::tuple wave_densities(Positions3 positions, Matrix3 matrix, Types type, int t
                           nb::ndarray<nb::numpy, double>(kept_im->data(), 2, two, im_owner));
 }
 
+using Indices3 = nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+
+nb::tuple wave_densities_at(Positions3 positions, Matrix3 matrix, Types type, int types,
+                            Indices3 hkl, nb::handle progress, const CancelToken* cancel) {
+    const auto n = static_cast<std::int64_t>(positions.shape(0));
+    if (type.shape(0) != positions.shape(0) || types < 1) {
+        throw std::invalid_argument("invalid arguments to the wave densities");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (type.data()[i] < 0 || type.data()[i] >= types) {
+            throw std::invalid_argument("a type is outside the range");
+        }
+    }
+    const auto count = static_cast<std::int64_t>(hkl.shape(0));
+    for (std::int64_t i = 0; i < 3 * count; ++i) {
+        // indices whose tables of phases fit in memory
+        if (std::abs(static_cast<std::int64_t>(hkl.data()[i])) > 1000000) {
+            throw std::invalid_argument("an index of a wave vector is too large");
+        }
+    }
+    std::vector<double> rho_re, rho_im;
+    run_released(
+        [&](const Control& control) {
+            analysis::wave_densities_at(positions.data(), n, matrix.data(), type.data(), nullptr,
+                                        types, hkl.data(), count, rho_re, rho_im, 0, control);
+        },
+        progress, cancel);
+    auto own = [](std::vector<double>&& values) {
+        auto* kept = new std::vector<double>(std::move(values));
+        return std::make_pair(kept, nb::capsule(kept, [](void* p) noexcept {
+                                  delete static_cast<std::vector<double>*>(p);
+                              }));
+    };
+    auto [kept_re, re_owner] = own(std::move(rho_re));
+    auto [kept_im, im_owner] = own(std::move(rho_im));
+    const std::size_t two[2] = {static_cast<std::size_t>(count), static_cast<std::size_t>(types)};
+    return nb::make_tuple(nb::ndarray<nb::numpy, double>(kept_re->data(), 2, two, re_owner),
+                          nb::ndarray<nb::numpy, double>(kept_im->data(), 2, two, im_owner));
+}
+
 using Int3 = nb::ndarray<const std::int64_t, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 
 // The grid of the spreading of a non-uniform Fourier transform, grid[0] x
@@ -1246,6 +1287,9 @@ void bind_analysis(nb::module_& m) {
           nb::arg("cancel").none() = nullptr);
     m.def("wave_densities", &wave_densities, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("q_max"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
+    m.def("wave_densities_at", &wave_densities_at, nb::arg("positions"), nb::arg("matrix"),
+          nb::arg("type"), nb::arg("types"), nb::arg("hkl"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
     m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
           nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),

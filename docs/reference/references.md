@@ -191,6 +191,12 @@ parameters in the LDA+U method, *Phys. Rev. B* **71**, 035105 (2005).
 [doi:10.1103/PhysRevB.71.035105](https://doi.org/10.1103/PhysRevB.71.035105)
 { #cococcioni2005 }
 
+**Coleman, Spearot and Capolungo (2013).** S. P. Coleman, D. E. Spearot and
+L. Capolungo, Virtual diffraction analysis of Ni [010] symmetric tilt grain
+boundaries, *Modelling Simul. Mater. Sci. Eng.* **21**, 055020 (2013).
+[doi:10.1088/0965-0393/21/5/055020](https://doi.org/10.1088/0965-0393/21/5/055020)
+{ #coleman2013 }
+
 **Cordero et al. (2008).** B. Cordero, V. Gómez, A. E. Platero-Prats, M. Revés,
 J. Echeverría, E. Cremades, F. Barragán and S. Alvarez, Covalent radii
 revisited, *Dalton Trans.*, 2832 (2008).
@@ -748,6 +754,12 @@ reference system in fluid-phase free-energy calculations, *J. Chem. Phys.* **145
 194101 (2016).
 [doi:10.1063/1.4967775](https://doi.org/10.1063/1.4967775)
 { #paulaleite2016 }
+
+**Peng et al. (1996).** L.-M. Peng, G. Ren, S. L. Dudarev and M. J. Whelan,
+Robust parameterization of elastic and absorptive electron atomic scattering
+factors, *Acta Cryst.* **A52**, 257 (1996).
+[doi:10.1107/S0108767395014371](https://doi.org/10.1107/S0108767395014371)
+{ #peng1996 }
 
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*

@@ -52,6 +52,12 @@
 
 ::: mdapy.analysis.PowderDiffractionResult
 
+## Electron diffraction
+
+::: mdapy.analysis.ElectronDiffraction
+
+::: mdapy.analysis.ElectronDiffractionResult
+
 ## Spatial correlation
 
 ::: mdapy.analysis.SpatialCorrelation

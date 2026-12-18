@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The self-consistent field of r2SCAN: against Quantum ESPRESSO's pw.x built
-with libxc (MDAPY_PW_LIBXC names it), silicon without spin and iron with spin
-in sheared cells, the energy, forces, stress, eigenvalues and magnetization;
+with libxc 7 (MDAPY_PW_LIBXC names it; checked with libxc 7.1.2, while a pw.x of
+libxc 6.2.2 puts the stress of iron 3e-6 Ha/bohr^3 off), silicon without spin
+and iron with spin in sheared cells, the energy, forces, stress, eigenvalues and magnetization;
 the strain derivative and the forces against central differences of the energy
 at a fixed basis (the forces before their mean is taken out: the grid makes
 r2SCAN feel where the atoms are against it, more than PBE); the real bands of

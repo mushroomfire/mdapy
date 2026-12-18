@@ -561,7 +561,7 @@ def render(
         are (False, default).
     legend : bool, str or mapping, optional
         A legend in a column of its own at the left of the picture, the scene
-        framed in the rest, which needs matplotlib. True gives the names
+        framed in the rest, drawn by matplotlib. True gives the names
         of the structures or elements of the atoms shown with their colors, or
         a bar with the values and the colormap of a column or of (N,) values.
         A string does the same with this title, as for values that have no

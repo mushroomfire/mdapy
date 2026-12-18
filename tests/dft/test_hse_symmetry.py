@@ -31,7 +31,6 @@ def silicon():
 
 def test_the_images_of_the_mesh():
     """Each wave vector of the mesh is s R^T k + G0 of its irreducible k."""
-    pytest.importorskip("spglib")
     full = np.stack(np.meshgrid(*[np.arange(3) / 3] * 3, indexing="ij"), -1).reshape(
         -1, 3
     )

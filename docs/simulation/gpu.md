@@ -95,7 +95,11 @@ build it from source: see [Installation](../getting-started/installation.md#on-a
 `compute` of a potential on the GPU copies the atoms there, builds a
 [neighbor list](../structures/neighbor.md) of its own, with a skin of 1 Å that the
 next system of as many atoms uses again while it fits, and copies the results back;
-a neighbor list given to it is not used. Every potential of MDAPY has `device` and
+a neighbor list given to it is not used. A box thinner than the cutoff and the skin
+along a periodic direction, down to a cell of one atom, is computed as the supercell of
+the fewest copies of it that are thicker, and each atom of the box gets the mean of its
+copies: its energy and the virial are those of the supercell over the number of
+copies. Every potential of MDAPY has `device` and
 `precision`; `DFT` runs on the GPU always, and `VASP`, `LAMMPS` and ASE calculators on
 their own.
 
@@ -131,7 +135,8 @@ every ensemble, `"nve"`, `"nvt"`,
 processor. Along every periodic direction the box must be thicker than the cutoff of
 the potential and the skin, 1 Å, at every step, also as a barostat changes it; where it
 is thinner than twice those, an atom meets another through each image of the box
-within the cutoff, as on the processor. Thinner boxes are for the processor. A
+within the cutoff, as on the processor. Thinner boxes run on the processor, or
+[replicated](../structures/build/transform.md) first. A
 `movable` column holds
 atoms along the directions where it is False, and the [controls](controls.md) of a run
 hold, move, push and bathe groups of atoms, as on the processor.
@@ -140,8 +145,8 @@ hold, move, push and bathe groups of atoms, as on the processor.
 
 A potential with `device="cuda"` raises `InvalidParameter` when MDAPY was built
 without its GPU part, when there is no GPU, for a `device` or a `precision` not in
-the tables above, and for `"mixed"` on the processor; `compute` and
-`MolecularDynamics` raise it for a box too thin along a periodic direction. The dynamics raises `CalculationFailed`
+the tables above, and for `"mixed"` on the processor; `MolecularDynamics` raises it
+for a box too thin along a periodic direction. The dynamics raises `CalculationFailed`
 when the positions, the energy or the forces stop being finite.
 
 See also: [Molecular dynamics on the GPU](../performance/gpu.md), how fast it is.

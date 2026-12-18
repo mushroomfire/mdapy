@@ -167,6 +167,9 @@ private:
     // compute, with the exchange and correlation or without it (the Hartree
     // potential, the dipole correction and the constraint alone, E_xc 0)
     PotentialEnergies compute_parts(const double* rho, double* hxc, const double* tau, double* vtau, bool xc);
+    // vs_limit_ of the state compute left: vs, and where the density is flat
+    // (the functionals drop their gradient corrections there) its limit
+    void limit_vs();
     // the exchange and correlation of the multi-collinear GGA added to hxc
     // (V, B) of rho, its energy and int V n + B . m into out
     void multicollinear(const double* rho, double* hxc, PotentialEnergies& out);
@@ -201,6 +204,7 @@ private:
     // of respond_q, at the density of the last compute: the derivatives of v
     // (2 a point) and vs (3 a point after them) by the density and by sigma
     DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
+    DeviceArray<double> vs_limit_;  // vs, and its limit where the density is flat
     bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)

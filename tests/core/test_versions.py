@@ -129,9 +129,10 @@ def test_ffmpeg_on_the_path_is_found(monkeypatch):
     assert report()["FFmpeg"] == "found"
 
 
-def test_mdapy_needs_nothing_optional_until_it_is_used():
-    """All subpackages load with every optional package blocked, and a plot says
-    what it needs only when it is called."""
+def test_mdapy_loads_other_packages_only_when_used():
+    """All subpackages load with every package but numpy and polars blocked,
+    the required matplotlib, spglib and seekpath too, which take time to
+    import."""
     code = """
 import sys
 BLOCKED = {
@@ -144,12 +145,6 @@ import mdapy
 from mdapy.visualization import plot
 loaded = {name for name, module in sys.modules.items() if module is not None}
 assert not BLOCKED & {name.split(".")[0] for name in loaded}
-try:
-    plot.figure("single")
-except ImportError as error:
-    assert "matplotlib" in str(error)
-else:
-    raise SystemExit("a plot did not ask for matplotlib")
 """
     subprocess.run([sys.executable, "-c", code], check=True, capture_output=True)
 

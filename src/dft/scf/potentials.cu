@@ -283,12 +283,31 @@ __global__ void sigma_change(std::size_t points, const double* grads, const doub
     dsigma[3 * i + 2] = dd;
 }
 
+// Whether the density n is flat where the functionals drop a gradient
+// correction: with two spins where sigma uu or dd <= 1e-20 or that of the
+// whole density, uu + 2 ud + dd, <= 2e-12 (twice the threshold); without spin
+// where that of the whole density <= 1e-10. Only where that threshold is
+// below 1e-3 n^(8/3), the scale of sigma: not in a vacuum, where a small
+// sigma is no flat density. whole tells whether the whole density is flat
+__device__ inline bool flat_point(bool polarized, double n, double uu, double ud, double dd, bool* whole) {
+    *whole = false;
+    if ((polarized ? 1e-12 : 1e-10) > 1e-3 * ::pow(n, 8.0 / 3.0)) return false;
+    *whole = uu + 2.0 * ud + dd <= (polarized ? 2e-12 : 1e-10);
+    return *whole || (polarized && (uu <= 1e-20 || dd <= 1e-20));
+}
+
 // the step of each point, 1e-4 of the smallest ratio of an input to its
-// change (1 where nothing changes), and the inputs moved by sign times it
-__global__ void shift_inputs(std::size_t points, const double* rho, const double* sigma, const double* drho,
-                             const double* dsigma, double sign, double* steps, double* rho_out, double* sigma_out) {
+// change (1 where nothing changes), and the inputs moved by sign times it;
+// sigma stays where the density is flat (flat_point: it and its change may
+// be zero but for the rounding, and their ratio nothing)
+__global__ void shift_inputs(std::size_t points, bool polarized, const double* rho, const double* sigma,
+                             const double* drho, const double* dsigma, double sign, double* steps, double* rho_out,
+                             double* sigma_out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= points) return;
+    bool whole = false;
+    const bool flat = flat_point(polarized, ::fabs(rho[2 * i]) + ::fabs(rho[2 * i + 1]), sigma[3 * i],
+                                 sigma[3 * i + 1], sigma[3 * i + 2], &whole);
     double ratio = 1e300;
     for (int s = 0; s < 2; ++s) {
         const double d = ::fabs(drho[2 * i + s]);
@@ -296,21 +315,23 @@ __global__ void shift_inputs(std::size_t points, const double* rho, const double
     }
     // sigma_ud may change sign: its scale that of the two others
     const double scale = ::sqrt(::fabs(sigma[3 * i]) * ::fabs(sigma[3 * i + 2]));
-    for (int c = 0; c < 3; ++c) {
+    for (int c = 0; c < 3 && !flat; ++c) {
         const double d = ::fabs(dsigma[3 * i + c]);
         if (d > 0.0) ratio = ::fmin(ratio, (c == 1 ? scale + ::fabs(sigma[3 * i + 1]) : ::fabs(sigma[3 * i + c])) / d);
     }
     const double t = ratio < 1e299 ? 1e-4 * ratio : 1.0;
     steps[i] = t;
     for (int s = 0; s < 2; ++s) rho_out[2 * i + s] = rho[2 * i + s] + sign * t * drho[2 * i + s];
-    for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + sign * t * dsigma[3 * i + c];
+    for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + (flat ? 0.0 : sign * t * dsigma[3 * i + c]);
 }
 
 // Without spin, the inputs moved for the derivatives of v and vs by the
 // density (direction 0: each spin density by sign h, h = 1e-5 of it) or by
 // sigma (direction 1: each of its three by h = 1e-5 of sigma and of n^(8/3),
-// its scale where the gradient vanishes; downwards as far as sigma lets it);
-// steps is half the distance between the two sides
+// its scale where the gradient is small, and no more than half of what sigma
+// of the whole density leaves above 1e-10, below which the functionals drop
+// their gradient corrections and vs jumps; not at all where it is <= 2e-10);
+// the same step to both sides; steps is half the distance between them
 __global__ void move_inputs(std::size_t points, int direction, double sign, const double* rho, const double* sigma,
                             double* steps, double* rho_out, double* sigma_out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -320,14 +341,45 @@ __global__ void move_inputs(std::size_t points, int direction, double sign, cons
     if (direction == 0) {
         up = down = 1e-5 * least;
     } else {
-        const double lowest = ::fmin(sigma[3 * i], ::fmin(sigma[3 * i + 1], sigma[3 * i + 2]));
-        up = 1e-5 * (::sqrt(::fabs(sigma[3 * i]) * ::fabs(sigma[3 * i + 2])) + ::pow(least, 8.0 / 3.0));
-        down = ::fmin(up, ::fmax(lowest, 0.0));
+        const double whole = sigma[3 * i] + 2.0 * sigma[3 * i + 1] + sigma[3 * i + 2];
+        if (whole > 2e-10) {
+            const double scale = ::sqrt(::fabs(sigma[3 * i]) * ::fabs(sigma[3 * i + 2])) + ::pow(least, 8.0 / 3.0);
+            up = down = ::fmin(1e-5 * scale, 0.125 * (whole - 1e-10));
+        }
     }
     steps[i] = 0.5 * (up + down);
     const double moved = sign > 0.0 ? up : -down;
     for (int s = 0; s < 2; ++s) rho_out[2 * i + s] = rho[2 * i + s] + (direction == 0 ? moved : 0.0);
     for (int c = 0; c < 3; ++c) sigma_out[3 * i + c] = sigma[3 * i + c] + (direction == 1 ? moved : 0.0);
+}
+
+// sigma lifted where the functionals drop a gradient correction
+// (flat_point): uu and dd to no less than factor times 1e-5 n^(8/3) and the
+// threshold of the whole density, ud that of parallel gradients where the
+// whole density is flat; flat 1 at those points, else 0
+__global__ void lift_flat_sigma(std::size_t points, bool polarized, double factor, const double* rho,
+                                const double* sigma, double* flat, double* sigma_out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double uu = sigma[3 * i], ud = sigma[3 * i + 1], dd = sigma[3 * i + 2];
+    bool whole = false;
+    const double n = ::fabs(rho[2 * i]) + ::fabs(rho[2 * i + 1]);
+    const bool lifted = flat_point(polarized, n, uu, ud, dd, &whole);
+    const double least = factor * ::fmax(1e-5 * ::pow(n, 8.0 / 3.0), polarized ? 1e-12 : 1e-10);
+    const double a = lifted ? ::fmax(uu, least) : uu, b = lifted ? ::fmax(dd, least) : dd;
+    flat[i] = lifted ? 1.0 : 0.0;
+    sigma_out[3 * i] = a;
+    sigma_out[3 * i + 1] = whole ? ::sqrt(a * b) : ud;
+    sigma_out[3 * i + 2] = b;
+}
+
+// out = 2 once - twice where flat, the values at sigma lifted once and twice
+// as far taken to no sigma, else vs (3 a point)
+__global__ void choose_flat(std::size_t points, const double* flat, const double* vs, const double* once,
+                            const double* twice, double* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= 3 * points) return;
+    out[i] = flat[i / 3] > 0.0 ? 2.0 * once[i] - twice[i] : vs[i];
 }
 
 // Without spin: dv (2 a point) and dvs (3) of the change drho of each spin
@@ -1026,6 +1078,32 @@ PotentialEnergies Potentials::compute_parts(const double* rho, double* hxc, cons
     return out;
 }
 
+// The potential does not feel a gradient correction dropped where the
+// gradient vanishes; its change does, through the gradient of the change of
+// the density. So vs there is its limit of no gradient, from two sigma
+// lifted off zero (the limits of exchange and correlation nearly cancel for
+// PBE without polarization, which one sigma alone would leave open)
+void Potentials::limit_vs() {
+    const std::size_t points = fft_.points();
+    steps_.resize(points);
+    shifted_sigma_.resize(3 * points);
+    plus_v_.resize(2 * points);
+    plus_vs_.resize(3 * points);
+    minus_vs_.resize(3 * points);
+    vs_limit_.resize(3 * points);
+    DeviceArray<double> energy(points);
+    for (int side = 0; side < 2; ++side) {
+        lift_flat_sigma<<<blocks(points), kThreads>>>(points, spins_ == 2, side == 0 ? 1.0 : 2.0, rho_.data(),
+                                                      sigma_.data(), steps_.data(), shifted_sigma_.data());
+        launched("sigma lifted where the density is flat");
+        evaluate_xc(functional_, points, rho_.data(), shifted_sigma_.data(), threshold_, energy.data(),
+                    plus_v_.data(), side == 0 ? plus_vs_.data() : minus_vs_.data(), spins_ == 2);
+    }
+    choose_flat<<<blocks(3 * points), kThreads>>>(points, steps_.data(), vs_.data(), plus_vs_.data(),
+                                                  minus_vs_.data(), vs_limit_.data());
+    launched("vs where the density is flat");
+}
+
 void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
     if (xc::meta(functional_)) throw std::invalid_argument("the response of a meta-GGA is not yet");
     const std::size_t points = fft_.points(), n = sphere_.size();
@@ -1084,8 +1162,9 @@ void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
     DeviceArray<double> energy(points);
     for (int side = 0; side < 2; ++side) {
         const double sign = side == 0 ? 1.0 : -1.0;
-        shift_inputs<<<blocks(points), kThreads>>>(points, rho_.data(), sigma_.data(), drho_.data(), dsigma_.data(),
-                                                   sign, steps_.data(), shifted_.data(), shifted_sigma_.data());
+        shift_inputs<<<blocks(points), kThreads>>>(points, spins_ == 2, rho_.data(), sigma_.data(), drho_.data(),
+                                                   dsigma_.data(), sign, steps_.data(), shifted_.data(),
+                                                   shifted_sigma_.data());
         launched("the inputs moved");
         evaluate_xc(functional_, points, shifted_.data(), shifted_sigma_.data(), threshold_, energy.data(),
                     side == 0 ? plus_v_.data() : minus_v_.data(), side == 0 ? plus_vs_.data() : minus_vs_.data(),
@@ -1097,14 +1176,15 @@ void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
     central_change<<<blocks(3 * points), kThreads>>>(points, 3, plus_vs_.data(), minus_vs_.data(), steps_.data(),
                                                      dvs.data());
     launched("the changes of v and vs");
+    if (gga) limit_vs();
     // the change of the potential of each spin
     double* divergence = work_.data() + points;
     for (int s = 0; s < spins_; ++s) {
         const double* div_ptr = nullptr;
         if (gga) {
             flux_.reserve(3 * points);
-            flux_change<<<blocks(points), kThreads>>>(points, s, grads_.data(), dgrads_.data(), vs_.data(), dvs.data(),
-                                                      flux_.data());
+            flux_change<<<blocks(points), kThreads>>>(points, s, grads_.data(), dgrads_.data(), vs_limit_.data(),
+                                                      dvs.data(), flux_.data());
             launched("the change of the flux");
             flux_g_.reserve(3 * n);
             div_.reserve(n);
@@ -1194,6 +1274,7 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
                                                              steps_.data(), out.data() + 2 * points);
             launched("the derivatives of v and vs");
         }
+        if (gga) limit_vs();
         kernel_ready_ = true;
     }
     DeviceArray<double>& dv = q_dv_;
@@ -1214,8 +1295,8 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
         launched("the changes of v and vs");
         if (gga) {
             flux_.reserve(3 * points);
-            flux_change<<<blocks(points), kThreads>>>(points, 0, grads_.data(), dgrads_.data(), vs_.data(), dvs.data(),
-                                                      flux_.data());
+            flux_change<<<blocks(points), kThreads>>>(points, 0, grads_.data(), dgrads_.data(), vs_limit_.data(),
+                                                      dvs.data(), flux_.data());
             set_part<<<blocks(3 * points), kThreads>>>(3 * points, part, 0, 0, flux_.data(), q_flux_.data());
             launched("the change of the flux");
         }

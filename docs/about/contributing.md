@@ -156,7 +156,7 @@ generated from them.
 
 | Extra | Installs | For |
 |---|---|---|
-| `dev` | pytest, pytest-cov, pytest-xdist, coverage, ruff, matplotlib, ASE, spglib | running the tests and the linter |
+| `dev` | pytest, pytest-cov, pytest-xdist, coverage, ruff, ASE | running the tests and the linter |
 | `docs` | MkDocs Material, mkdocstrings | building this site |
 
 An editable install rebuilds nothing on import; rerun the install after
@@ -211,12 +211,12 @@ on the processor, which they never do otherwise. CI has no GPU on Linux and Wind
 runs the tests of pictures once more this way there, for the code and the shaders of Vulkan
 and Direct3D 12. A real GPU remains the only check of its drivers and ray tracing units.
 
-NumPy and polars are what MDAPY stands on. CI tests them at both ends: one job with
-Python 3.11 and the lowest versions `pyproject.toml` accepts, the others with the newest.
-Every week the tests also run with the newest releases and with what comes next, the
-nightly wheels of NumPy and the pre-releases of polars, so that a change of theirs that
-breaks MDAPY, or warns of one, shows before it reaches users. A new lower bound in
-`pyproject.toml` is the version the lowest job installs.
+CI tests the packages MDAPY requires at both ends: one job with Python 3.11 and the
+lowest versions `pyproject.toml` accepts, the others with the newest. NumPy and polars
+are what MDAPY stands on: every week the tests also run with their newest releases and
+with what comes next, the nightly wheels of NumPy and the pre-releases of polars, so
+that a change of theirs that breaks MDAPY, or warns of one, shows before it reaches
+users. A new lower bound in `pyproject.toml` is the version the lowest job installs.
 
 Files from elsewhere are often damaged. `tests/io/test_damaged_files.py` damages a
 sample of every format at random, from a fixed seed, and requires an error of MDAPY for
@@ -229,16 +229,16 @@ worthwhile after a change to `src/cpp/io/text.cpp`.
 
 ### What a complete run needs
 
-`pip install -e ".[dev]"` gives everything a plain `pytest` needs: the test
-tools, [matplotlib](https://matplotlib.org), [ASE](https://ase-lib.org) and
-[spglib](https://spglib.readthedocs.io). A test that needs more is skipped
-where it is missing, so a plain run passes on any machine; `pytest -rs` lists
-the skipped tests and why. A complete run needs the following.
+`pip install -e ".[dev]"` gives everything a plain `pytest` needs: MDAPY with
+the packages it requires, the test tools and [ASE](https://ase-lib.org). A test
+that needs more is skipped where it is missing, so a plain run passes on any
+machine; `pytest -rs` lists the skipped tests and why. A complete run needs the
+following.
 
 ```bash
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
-    symfc==1.7.3 seekpath==2.2.2 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
+    symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
     torch torchnep pymirap==1.0.0 dftd3==1.7.0
 ```
 
@@ -248,7 +248,6 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | [freud](https://freud.readthedocs.io) | analyses and conversions, against freud |
 | [phonopy](https://phonopy.github.io/phonopy) | phonons and their files, against phonopy; its dependency symfc for fitted force constants, against symfc |
 | [phono3py](https://phonopy.github.io/phono3py) | the thermal conductivity, against phono3py; installed with phonopy and symfc, as a newer phono3py upgrades them |
-| [seekpath](https://seekpath.readthedocs.io) | band paths from the symmetry |
 | [DScribe](https://singroup.github.io/dscribe) | SOAP descriptors, against DScribe |
 | [QUESTS](https://github.com/dskoda/quests) | its descriptor, entropy and information gain, against QUESTS |
 | [pymatgen](https://pymatgen.org) | conversions to and from it |

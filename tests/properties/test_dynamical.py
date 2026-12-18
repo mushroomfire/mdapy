@@ -26,8 +26,6 @@ from mdapy.properties.phonons import phonons, primitive_cell
 
 from calculators.eam_files import write_setfl
 
-pytest.importorskip("spglib")
-
 
 @pytest.fixture(scope="module")
 def potential(tmp_path_factory):

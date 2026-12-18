@@ -366,7 +366,7 @@ def quasi_harmonic(
         Largest number of steps of each relaxation. Default 5000.
     symmetry : bool, optional
         Use the symmetry of the cells in the phonons, as in
-        ``phonons``. Default whenever spglib is installed.
+        ``phonons``. Default None, which means True.
     electrons : bool, optional
         Also the electrons excited across the Fermi level, at the density of
         states of each relaxed cell, as ``ElectronicStructure.thermal``

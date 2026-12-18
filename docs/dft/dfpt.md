@@ -45,7 +45,7 @@ with plot.style():
 |---|---|---|
 | `supercell` | — | repeats of the cell along its vectors, one count or three: the dynamical matrices are found at the wave vectors (i/n₁, j/n₂, k/n₃), and the force constants are those of this supercell |
 | `mesh` | that of the self-consistent field | wave vectors of the electrons along each reciprocal lattice vector, one count or three, on a mesh through Γ |
-| `symmetry` | whenever spglib is installed | use the symmetry of the crystal and time reversal: the dynamical matrices only at the wave vectors they do not relate to others, and each of them from the wave vectors of the electrons and the atoms that the operations keeping it do not relate |
+| `symmetry` | `True` | use the symmetry of the crystal and time reversal: the dynamical matrices only at the wave vectors they do not relate to others, and each of them from the wave vectors of the electrons and the atoms that the operations keeping it do not relate |
 
 The result is a [`Phonons`](../properties/phonons.md#results), as displaced atoms give it: its force
 constants are made symmetric in the two atoms and sum to zero over the atoms, so that

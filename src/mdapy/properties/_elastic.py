@@ -424,7 +424,7 @@ def elastic_constants(
     symmetry : bool, optional
         Take the stress under a strain that a symmetry operation of the
         crystal, found by spglib, makes from another one as the image of its
-        stress: True, False, or by default whenever spglib is installed.
+        stress. Default None, which means True.
 
     Returns
     -------
@@ -436,8 +436,8 @@ def elastic_constants(
     ------
     InvalidParameter
         If the box is neither periodic nor that of a sheet, the strain is not
-        positive, the calculator has no virial, a relaxation does not
-        converge, or symmetry is True without spglib.
+        positive, the calculator has no virial, or a relaxation does not
+        converge.
     """
     sheet = _is_sheet(system.box, "elastic constants")
     if not strain > 0:

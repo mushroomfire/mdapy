@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <utility>
 
 #include "core/parallel.h"
@@ -130,16 +131,15 @@ void count_neighbors(const double* positions, std::int64_t n, const double* matr
         control);
 }
 
-void wave_densities(const double* positions, std::int64_t n, const double* matrix,
-                    const std::int32_t* type, const double* weight, int types, double q_max,
-                    std::vector<double>& lengths, std::vector<double>& rho_re,
-                    std::vector<double>& rho_im, std::int64_t block, const Control& control) {
-    constexpr double kTwoPi = 6.283185307179586476925;
-    const double* m = matrix;
-    // reciprocal vectors b_i, rows of 2 pi (H^-1)^T
+namespace {
+
+constexpr double kTwoPi = 6.283185307179586476925;
+
+// the reciprocal vectors b_i of the rows of matrix, rows of 2 pi (H^-1)^T,
+// and the determinant of H
+double reciprocal_rows(const double* m, double (&b)[3][3]) {
     const double det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) +
                        m[2] * (m[3] * m[7] - m[4] * m[6]);
-    double b[3][3];
     for (int i = 0; i < 3; ++i) {
         const double* u = m + 3 * ((i + 1) % 3);
         const double* w = m + 3 * ((i + 2) % 3);
@@ -147,8 +147,20 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
         b[i][1] = kTwoPi * (u[2] * w[0] - u[0] * w[2]) / det;
         b[i][2] = kTwoPi * (u[0] * w[1] - u[1] * w[0]) / det;
     }
-    // the vectors of a half sphere, 16 bytes each, and the indices that reach
-    // them: at most 1e8, 1.6 GB, which already cost hours of sums over atoms
+    return det;
+}
+
+}  // namespace
+
+void wave_densities(const double* positions, std::int64_t n, const double* matrix,
+                    const std::int32_t* type, const double* weight, int types, double q_max,
+                    std::vector<double>& lengths, std::vector<double>& rho_re,
+                    std::vector<double>& rho_im, std::int64_t block, const Control& control) {
+    const double* m = matrix;
+    double b[3][3];
+    const double det = reciprocal_rows(m, b);
+    // the vectors of a half sphere, 12 bytes each, and the indices that reach
+    // them: at most 1e8, 1.2 GB, which already cost hours of sums over atoms
     constexpr double kMostVectors = 1e8;
     const char* const too_many =
         "q_max gives too many wave vectors in this box: use a smaller q_max or the method debye";
@@ -166,10 +178,7 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
         reach[i] = static_cast<int>(indices);
     }
     // the vectors of the half space: h > 0, or h = 0 and k > 0, or h = k = 0, l > 0
-    struct Vector {
-        int h, k, l;
-    };
-    std::vector<Vector> found;
+    std::vector<std::int32_t> found;
     lengths.clear();
     for (int h = 0; h <= reach[0]; ++h) {
         for (int k = (h == 0 ? 0 : -reach[1]); k <= reach[1]; ++k) {
@@ -180,10 +189,28 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
                 }
                 const double length = std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
                 if (length <= q_max) {
-                    found.push_back({h, k, l});
+                    found.insert(found.end(), {h, k, l});
                     lengths.push_back(length);
                 }
             }
+        }
+    }
+    wave_densities_at(positions, n, matrix, type, weight, types, found.data(),
+                      static_cast<std::int64_t>(lengths.size()), rho_re, rho_im, block, control);
+}
+
+void wave_densities_at(const double* positions, std::int64_t n, const double* matrix,
+                       const std::int32_t* type, const double* weight, int types,
+                       const std::int32_t* hkl, std::int64_t count,
+                       std::vector<double>& rho_re, std::vector<double>& rho_im,
+                       std::int64_t block, const Control& control) {
+    double b[3][3];
+    reciprocal_rows(matrix, b);
+    // the largest index along each direction
+    int reach[3] = {0, 0, 0};
+    for (std::int64_t v = 0; v < count; ++v) {
+        for (int d = 0; d < 3; ++d) {
+            reach[d] = std::max(reach[d], std::abs(hkl[3 * v + d]));
         }
     }
     // rho_t(q) for every vector and type, summed over blocks of atoms whose
@@ -193,7 +220,6 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
     // so that a vector reads them in sequence; the complex products are written
     // out, as std::complex calls a library function for each.
     const int width[3] = {2 * reach[0] + 1, 2 * reach[1] + 1, 2 * reach[2] + 1};
-    const auto count = static_cast<std::int64_t>(found.size());
     const std::int64_t row = width[0] + width[1] + width[2];
     if (block <= 0) {
         block = std::max<std::int64_t>(1, std::min<std::int64_t>(n, (std::int64_t{1} << 18) / row));
@@ -253,13 +279,13 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
             count, 0,
             [&](std::int64_t begin, std::int64_t end) {
                 for (std::int64_t v = begin; v < end; ++v) {
-                    const Vector& q = found[static_cast<std::size_t>(v)];
-                    const double* r0 = &re[0][static_cast<std::size_t>((q.h + reach[0]) * size)];
-                    const double* i0 = &im[0][static_cast<std::size_t>((q.h + reach[0]) * size)];
-                    const double* r1 = &re[1][static_cast<std::size_t>((q.k + reach[1]) * size)];
-                    const double* i1 = &im[1][static_cast<std::size_t>((q.k + reach[1]) * size)];
-                    const double* r2 = &re[2][static_cast<std::size_t>((q.l + reach[2]) * size)];
-                    const double* i2 = &im[2][static_cast<std::size_t>((q.l + reach[2]) * size)];
+                    const std::int32_t* q = hkl + 3 * v;
+                    const double* r0 = &re[0][static_cast<std::size_t>((q[0] + reach[0]) * size)];
+                    const double* i0 = &im[0][static_cast<std::size_t>((q[0] + reach[0]) * size)];
+                    const double* r1 = &re[1][static_cast<std::size_t>((q[1] + reach[1]) * size)];
+                    const double* i1 = &im[1][static_cast<std::size_t>((q[1] + reach[1]) * size)];
+                    const double* r2 = &re[2][static_cast<std::size_t>((q[2] + reach[2]) * size)];
+                    const double* i2 = &im[2][static_cast<std::size_t>((q[2] + reach[2]) * size)];
                     for (std::size_t run = 0; run + 1 < runs.size(); ++run) {
                         // four partial sums, which the processor can add at once
                         double sr[4] = {0.0, 0.0, 0.0, 0.0}, si[4] = {0.0, 0.0, 0.0, 0.0};

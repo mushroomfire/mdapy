@@ -33,6 +33,7 @@ __all__ = [
     "vdw_radii",
     "element_from_mass",
     "xray_form_factors",
+    "electron_form_factors",
     "neutron_scattering_lengths",
 ]
 
@@ -768,6 +769,56 @@ def xray_form_factors(elements: Iterable[str] | Iterable[int], q: Any) -> np.nda
     s2 = np.atleast_1d(s) ** 2
     f = np.einsum("nk,nkm->nm", a, np.exp(-b[:, :, None] * s2[None, None, :]))
     f += c[:, None]
+    return f[:, 0] if q.ndim == 0 else f
+
+
+# sin(theta)/lambda up to which the electron scattering factors hold, in 1/Å
+_ELECTRON_S_MAX = 2.0
+
+
+def electron_form_factors(
+    elements: Iterable[str] | Iterable[int], q: Any
+) -> np.ndarray:
+    """Elastic scattering factors of neutral atoms for electrons (Peng et al.
+    1996, International Tables for Crystallography Vol. C, Table 4.3.2.2).
+
+    Parameters
+    ----------
+    elements : iterable of str or int32
+        Chemical symbols or atomic numbers, from H to Cf (1-98).
+    q : float64 or array_like
+        Wave numbers in 1/Å, q = 4π sin(θ)/λ, from 0 to 4π × 2 = 25.13 (the
+        range of the fits).
+
+    Returns
+    -------
+    numpy.ndarray
+        (N, M) float64, the factor of each of the N elements at each of the M
+        wave numbers, in Å; (N,) for one wave number.
+
+    Raises
+    ------
+    InvalidParameter
+        If an element is unknown or beyond Cf, or a wave number is negative,
+        beyond the range or not finite.
+    """
+    from mdapy._scattering_tables import ELECTRON
+
+    z = _numbers(elements)
+    if z.size and (z.min() < 1 or z.max() >= len(ELECTRON)):
+        bad = int(z[(z < 1) | (z >= len(ELECTRON))][0])
+        name = repr(SYMBOLS[bad]) if 0 <= bad < len(SYMBOLS) else bad
+        raise InvalidParameter(f"no electron scattering factor for element {name}")
+    q = np.asarray(q, dtype=np.float64)
+    s = q / (4.0 * np.pi)
+    if not np.isfinite(q).all() or (q < 0).any() or (s > _ELECTRON_S_MAX + 1e-12).any():
+        raise InvalidParameter(
+            f"wave numbers must be from 0 to {4 * np.pi * _ELECTRON_S_MAX:.2f} 1/Å"
+        )
+    table = np.array([ELECTRON[k] for k in z], dtype=np.float64).reshape(-1, 10)
+    a, b = table[:, :5], table[:, 5:]
+    s2 = np.atleast_1d(s) ** 2
+    f = np.einsum("nk,nkm->nm", a, np.exp(-b[:, :, None] * s2[None, None, :]))
     return f[:, 0] if q.ndim == 0 else f
 
 

@@ -1,5 +1,3 @@
-<!-- needs: spglib -->
-
 # Thermal conductivity from phonons
 
 `mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)`
@@ -62,7 +60,7 @@ Debye temperature, and the lifetimes of the modes of the irreducible wave vector
 | `temperatures` | float64 or (T,) float64 | | K | the temperatures, positive |
 | `mesh` | int32 or (3,) int32 | | | the number of wave vectors along each reciprocal lattice vector, of a mesh through Γ |
 | `sigma` | float64 or `None` | `None` | THz | the width of a Gaussian that stands for the conservation of energy in each scattering; by default the linear tetrahedron method |
-| `symmetry` | bool or `None` | `None` | | compute the irreducible wave vectors only and average the group velocities with the rotations of the crystal, found by [spglib](../analysis/space-group.md): `True`, `False`, or by default whenever spglib is installed |
+| `symmetry` | bool or `None` | `None` | | compute the irreducible wave vectors only and average the group velocities with the rotations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the pieces of the scattering computed, those of each irreducible wave vector in turn |
 | `cancel` | `CancelToken` | `None` | | stops the calculation between pieces, which raises `Cancelled` |
 
@@ -122,8 +120,8 @@ Every attribute is read-only.
 
 `thermal_conductivity` raises `InvalidParameter` for force constants without third
 order, a box that is not periodic in every direction, an atom with neither element nor
-mass, a temperature that is not positive, a mesh that is not positive integers, a
-`sigma` that is not positive, and `symmetry=True` without spglib.
+mass, a temperature that is not positive, a mesh that is not positive integers, and a
+`sigma` that is not positive.
 
 ## Definition
 

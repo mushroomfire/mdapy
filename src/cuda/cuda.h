@@ -69,6 +69,16 @@ struct Box {
     bool pbc[3];
 };
 
+// The grid of the electrons of a two-temperature model over an orthogonal
+// periodic box (simulation/_electrons.py): its corner, the edges of a cell and
+// the cells along each axis; an atom is in the cell floor((x - lo) / step),
+// periodic.
+struct ElectronGrid {
+    double lo[3];
+    double step[3];
+    int cells[3];
+};
+
 // The atoms on the device: positions, species, forces, and the energies and
 // virials of the last computation.
 class Atoms {
@@ -171,6 +181,15 @@ public:
     // change of the sum of m |v|^2 / 2 of its atoms.
     double bath(int bit, double c1, double c2, double kt, std::uint64_t seed,
                 std::uint64_t counter);
+    // The atoms of group bit (every atom for -1) coupled to the electrons of
+    // grid: v = c1 v + c2 sqrt(kt / m) g in the directions that move freely,
+    // kt (cells,) that of the cell of each atom, g Gaussian of a seed and a
+    // counter; out (cells,) the change of m |v|^2 / 2 of the atoms of each
+    // cell, summed in fixed point so that the sums do not depend on the order
+    // of the additions.
+    void electron_bath(int bit, double c1, double c2, const double* kt,
+                       const ElectronGrid& grid, std::uint64_t seed, std::uint64_t counter,
+                       double* out);
 
     // A Switch (simulation/_controls.py): the forces kept, then those of
     // another interaction computed, then f = (1 - weight) kept + weight f;
@@ -291,9 +310,11 @@ public:
     // m v^2 mvv2e / 2 of least and of the first energy or more, and with
     // needed neighbors or more closer than cutoff in the list, which must be
     // up to date, slowed by -S v / |v|, S of its species at its energy; out
-    // (2,): the sum of S |v| and the number of them beyond the last energy.
+    // (2,): the sum of S |v| and the number of them beyond the last energy;
+    // with a grid, cells (its cells,) the sum of S |v| of the atoms of each.
     void apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double least, int needed,
-               double cutoff, int bit, double mvv2e, double* out) const;
+               double cutoff, int bit, double mvv2e, double* out,
+               const ElectronGrid* grid = nullptr, double* cells = nullptr) const;
 
     struct Impl;
 
@@ -329,11 +350,13 @@ public:
     // -- a build: messages added from 0 after clear ----------------------
     void clear();
     int messages() const;
-    // The brick of each atom along vector d, counts of them, as a step from
-    // at, the nearer way round when periodic: {the atoms that step down, up,
-    // the largest step}, 127 for a position that is not finite.
+    // The brick of each atom along vector d, between the faces cuts
+    // (counts + 1, fractions of it), as a step from at, the nearer way round
+    // when periodic: {the atoms that step one brick down, up, the largest
+    // step}, 127 for a position that is not finite.
     std::array<std::int64_t, 3> leaving(const Atoms& atoms, int d, const double* h,
-                                        const double* lo, int counts, int at, bool periodic);
+                                        const double* lo, const double* cuts, int counts,
+                                        int at, bool periodic);
     // What the atoms that step down (side 0) or up (1) carry, row_bytes each;
     // the memory for count atoms that come from the brick the other way.
     View pack_leaving(const Atoms& atoms, int side);

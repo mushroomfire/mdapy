@@ -728,6 +728,152 @@ class ElectronicStopping:
         )
 
 
+def _property(value: Any, name: str, unit: str, positive: bool) -> Any:
+    """A coefficient of the electrons: a number, or (temperatures, values) a
+    table of two or more ascending positive temperatures."""
+    least = "positive" if positive else "not negative"
+    if isinstance(value, str):
+        raise InvalidParameter(
+            f"{name} must be a number in {unit} or (temperatures, values)"
+        )
+    if np.ndim(value) == 0:
+        number = float(value)
+        if not (np.isfinite(number) and (number > 0 if positive else number >= 0)):
+            raise InvalidParameter(f"{name} must be {least}, in {unit}, not {value!r}")
+        return number
+    try:
+        temperatures, values = (np.array(a, dtype=float) for a in value)
+    except (TypeError, ValueError):
+        raise InvalidParameter(
+            f"{name} must be a number in {unit} or (temperatures, values)"
+        ) from None
+    if (
+        temperatures.ndim != 1
+        or temperatures.shape != values.shape
+        or len(temperatures) < 2
+        or not (np.isfinite(temperatures).all() and np.isfinite(values).all())
+        or not (np.diff(temperatures) > 0).all()
+        or temperatures[0] <= 0
+        or not ((values > 0).all() if positive else (values >= 0).all())
+    ):
+        raise InvalidParameter(
+            f"the table of {name} needs two or more positive ascending temperatures "
+            f"and as many values that are {least}"
+        )
+    temperatures.flags.writeable = values.flags.writeable = False
+    return temperatures, values
+
+
+class TwoTemperature:
+    """The electrons of a metal as a second system for a run, the
+    two-temperature model of LAMMPS's fix ttm: their temperature on a grid of
+    cells over the box, heat that diffuses between the cells, and heat that
+    each cell exchanges with the atoms in it, which feel friction and random
+    forces of its temperature. With an ElectronicStopping in the same run,
+    the energy each atom loses to it goes to the electrons of its cell.
+    ``thermo`` records ``electron_temperature``, the mean over the cells in
+    K, and ``electron_energy``, the energy of the electrons in eV;
+    ``MolecularDynamics.electron_temperatures`` holds the grid.
+
+    Parameters
+    ----------
+    cells : (int32, int32, int32)
+        The cells along the three vectors of the box.
+    heat_capacity : float64 or (numpy.ndarray, numpy.ndarray)
+        The heat capacity of the electrons per volume in J/(m³ K),
+        positive; or (temperatures, values), (M,) float64 each: positive
+        ascending temperatures in K and the heat capacity at each, linear in
+        between and the first or the last value beyond them.
+    conductivity : float64 or (numpy.ndarray, numpy.ndarray)
+        The thermal conductivity of the electrons in W/(m K), not negative;
+        or a table of it, as heat_capacity.
+    coupling : float64
+        The electron–phonon coupling in W/(m³ K), positive: the heat that
+        goes from the electrons to the atoms per volume, time and degree of
+        difference between their temperatures.
+    temperature : float64 or numpy.ndarray, optional
+        The temperature of the electrons at the start in K, positive: one
+        value, or (nx, ny, nz) float64, one for each cell. Default None, the
+        grid the last run left.
+    mask : numpy.ndarray, optional
+        (N,) bool, the atoms coupled to the electrons. Default every atom.
+    seed : int32, optional
+        Seed of the random forces, positive; unpredictable when None.
+    """
+
+    def __init__(
+        self,
+        cells: Any,
+        heat_capacity: Any,
+        conductivity: Any,
+        coupling: float,
+        *,
+        temperature: Any = None,
+        mask: Any = None,
+        seed: int | None = None,
+    ):
+        counts = np.asarray(cells)
+        if (
+            counts.shape != (3,)
+            or counts.dtype.kind not in "iu"
+            or not (counts >= 1).all()
+        ):
+            raise InvalidParameter(
+                f"cells must be three positive integers, not {cells!r}"
+            )
+        self.cells = tuple(int(c) for c in counts)
+        self.heat_capacity = _property(heat_capacity, "heat_capacity", "J/(m³ K)", True)
+        self.conductivity = _property(conductivity, "conductivity", "W/(m K)", False)
+        if not (np.isfinite(coupling) and coupling > 0):
+            raise InvalidParameter(
+                f"coupling must be positive, in W/(m³ K), not {coupling!r}"
+            )
+        self.coupling = float(coupling)
+        if temperature is not None:
+            values = np.array(temperature, dtype=float)
+            if values.ndim == 0:
+                values = np.full(self.cells, float(values))
+            if (
+                values.shape != self.cells
+                or not np.isfinite(values).all()
+                or not (values > 0).all()
+            ):
+                raise InvalidParameter(
+                    f"temperature must be positive, one value or one for each of the "
+                    f"{self.cells} cells"
+                )
+            values.flags.writeable = False
+            temperature = values
+        self.temperature = temperature
+        self.mask = None if mask is None else _mask(mask)
+        if seed is not None and (
+            isinstance(seed, bool) or int(seed) != seed or seed < 1
+        ):
+            raise InvalidParameter(f"seed must be a positive integer, not {seed!r}")
+        self.seed = None if seed is None else int(seed)
+
+    @property
+    def tables(self) -> bool:
+        """Whether a coefficient changes with the temperature."""
+        return not (
+            isinstance(self.heat_capacity, float)
+            and isinstance(self.conductivity, float)
+        )
+
+    def __repr__(self) -> str:
+        def shown(value: Any) -> str:
+            if isinstance(value, float):
+                return repr(value)
+            return f"table of {len(value[0])}"
+
+        atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
+        return (
+            f"TwoTemperature({self.cells}, heat_capacity={shown(self.heat_capacity)}, "
+            f"conductivity={shown(self.conductivity)}, coupling={self.coupling!r}, "
+            f"{atoms}, seed={self.seed!r})"
+        )
+
+
 class _HeatField:
     """The driving field of homogeneous nonequilibrium molecular dynamics
     (HNEMD) for a run: each atom pushed by the field through its virial, the
@@ -756,6 +902,7 @@ CONTROLS = (
     Wall,
     Indenter,
     ElectronicStopping,
+    TwoTemperature,
     _HeatField,
 )
 
@@ -773,6 +920,7 @@ def checked(controls: Any, n: int) -> tuple:
     held = np.zeros(n, dtype=bool)
     bathed = np.zeros(n, dtype=bool)
     deforms = adaptive = switches = fields = stopping = 0
+    electrons: TwoTemperature | None = None
     walls: set = set()
     moving_walls = False
     indenters = moving_indenters = 0
@@ -780,9 +928,18 @@ def checked(controls: Any, n: int) -> tuple:
         if not isinstance(control, CONTROLS):
             raise InvalidParameter(
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
-                "AdaptiveTimestep, Switch, Wall, Indenter or ElectronicStopping, "
-                f"not {control!r}"
+                "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping or "
+                f"TwoTemperature, not {control!r}"
             )
+        if isinstance(control, TwoTemperature):
+            if electrons is not None:
+                raise InvalidParameter("a run takes one TwoTemperature")
+            electrons = control
+            if control.mask is not None and len(control.mask) != n:
+                raise InvalidParameter(
+                    f"a group must have one value for each of the {n} atoms"
+                )
+            continue
         if isinstance(control, Deform):
             if deforms:
                 raise InvalidParameter("a run takes one Deform")
@@ -860,6 +1017,21 @@ def checked(controls: Any, n: int) -> tuple:
             names.add(name)
     if (moved & bathed).any():
         raise InvalidParameter("an atom moved by a control is in a Langevin bath")
+    if electrons is not None:
+        coupled = np.ones(n, dtype=bool) if electrons.mask is None else electrons.mask
+        if (coupled & bathed).any():
+            raise InvalidParameter(
+                "an atom coupled to the electrons is in a Langevin bath"
+            )
+        if (coupled & moved).any():
+            raise InvalidParameter(
+                "an atom moved by a control is coupled to the electrons"
+            )
+        if deforms:
+            raise InvalidParameter(
+                "a TwoTemperature with a Deform is not supported: the grid of the "
+                "electrons needs a box that does not change"
+            )
     if deforms and (moved.any() or held.any()):
         raise InvalidParameter(
             "a deformed box with held or moved atoms is not supported"

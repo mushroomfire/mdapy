@@ -48,7 +48,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
     bader=False, basis_correction=False, constrain_moments=False, relax_moments=False,
     constraint_strength=1.0, dipole_correction=None, precision="double",
-    kernels="mdapy", comm=None, log=None, start=None)
+    kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 ```
 
 ### The basis and the sampling
@@ -63,7 +63,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons |
-| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; by default when spglib is installed, and without it a warning over a mesh of more than one k-point, as every k-point of the mesh is then computed |
+| `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; the default `None` means `True` |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([the Pulay stress](convergence.md#the-pulay-stress)) |
 
 ### The functional, the spins and the corrections
@@ -108,6 +108,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `gpu` | int32 | `None` | | the GPU of this process, by its index among those it sees; by default the first |
 | `precision` | str | `"double"` | `"double"`, `"mixed"`, `"auto"` | `"mixed"` runs the first steps in single precision, for GPUs of little double precision; `"auto"` chooses by the GPU ([precision and kernels](gpus.md#precision-and-kernels)) |
 | `kernels` | str | `"mdapy"` | `"mdapy"`, `"vendor"` | whose kernels run on the GPU: MDAPY's own, or the libraries of the vendor; the results agree to rounding ([precision and kernels](gpus.md#precision-and-kernels)) |
+| `bands_on_host` | bool | `False` | | keep the bands of every k-point in the memory of the host, each copied to the GPU while it is solved: for many k-points whose bands do not fit on the GPU; the same results, at the cost of the copies; not with `"hse"` or band groups ([bands on the host](gpus.md#bands-on-the-host)) |
 | `comm` | mpi4py communicator | `None` | | processes that compute each configuration together, one GPU each, sharing its k-points and spins, and where they are more than those, the plane waves of the bands of each ([many GPUs](gpus.md#many-gpus)); every process calls `compute` with the same system and gets the whole result; without `gpu` each takes the GPU of its rank on its machine |
 | `log` | path or stream | `None` | | where every step of the self-consistent field of each computation is written, with the parameters it took ([the log and the parameters of each computation](logs.md#the-log-and-the-parameters-of-each-computation)) |
 

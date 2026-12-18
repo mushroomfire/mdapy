@@ -68,8 +68,13 @@ miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
 mirap = MIRAP(miraps / "experts.txt", device="cuda", precision="double")
 messages = MIRAP(miraps / "two_messages.txt", device="cuda", precision="double")
 crconi = mixed(("Cr", "Co", "Ni"), p=[0.5, 0.3, 0.2], structure=("fcc", 3.56, 9))
+# a film in a box twice as thick: the faces of the bricks move to share it
+matrix = crystal.box.matrix.copy()
+matrix[2, 2] *= 2.0
+film = crystal.with_box(mdapy.Box(matrix))
 CASES = {
     "nve": (crystal, eam, {}),
+    "film": (film, eam, {"ensemble": "nvt", "temperature": 300}),
     "npt": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0}),
     "langevin": (crystal, eam, {"ensemble": "nvt", "temperature": 400,
                                 "thermostat": "langevin", "seed": 5,

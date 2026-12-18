@@ -136,7 +136,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
                 for (int b = 0; b < 3; ++b) h.add_potential(psi, rhs.data() + b * block, nv, at(dv, b, s));
                 project_empty(blas, psi, n, nv, rhs.data(), columns);
                 combine(size, rhs.data(), 1.0, x[s * nk + k].data(), rhs.data());
-                blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
+                blas.scal(2 * size, -1.0, reinterpret_cast<double*>(rhs.data()));
                 const auto stats = solve_sternheimer(h, blas, psi, nv, levels(s, k), band_of, rhs.data(),
                                                      dpsi[s * nk + k].data(), columns, alpha, threshold, 2000);
                 result.solver_iterations += stats.iterations;

@@ -290,7 +290,6 @@ def test_connected_branches_cross():
     [("fcc", 3.6, "fcc"), ("bcc", 3.0, "bcc"), ("hcp", 3.0, "hexagonal")],
 )
 def test_automatic_paths(structure, a, lattice):
-    pytest.importorskip("seekpath")
     cell = primitive_cell(build_crystal(structure, a, elements="Ar"))
     springs = Harmonic(k=0.5, r0=2.9)
     result = phonons(cell, springs, supercell=3)
@@ -311,15 +310,6 @@ def test_automatic_paths(structure, a, lattice):
     again = phonons(turned, springs, supercell=3).band_structure("auto", points=5)
     np.testing.assert_allclose(again.distances, auto.distances, atol=1e-9)
     np.testing.assert_allclose(again.frequencies, auto.frequencies, atol=1e-4)
-
-
-def test_automatic_path_needs_seekpath(monkeypatch):
-    import sys
-
-    monkeypatch.setitem(sys.modules, "seekpath", None)
-    cell, springs = springs_fcc()
-    with pytest.raises(ImportError, match="seekpath"):
-        phonons(primitive_cell(cell), springs, supercell=2).band_structure("auto")
 
 
 def test_rotated_cell_has_no_standard_path():

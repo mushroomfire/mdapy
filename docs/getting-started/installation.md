@@ -5,9 +5,8 @@ depends on what it is used for, from the core alone to every feature on a GPU:
 
 | Level | What | Install |
 |---|---|---|
-| Core | NumPy 2.3.1 or newer and polars 2, all that most of MDAPY needs | `pip install mdapy` |
-| Every feature | the core, with matplotlib, spglib and seekpath | `pip install "mdapy[full]"` |
-| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[full,cuda12]"`, `pip install "mdapy[full,cuda12-vendor]"`, on AMD GPUs `pip install "mdapy[full,rocm6]"` |
+| Core | NumPy, polars, matplotlib, spglib and seekpath: every feature on the processor | `pip install mdapy` |
+| On a GPU | the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them | `pip install "mdapy[cuda12]"`, `pip install "mdapy[cuda12-vendor]"`, on AMD GPUs `pip install "mdapy[rocm6]"` |
 | Exchange with other programs | ASE, OVITO, freud, pymatgen, LAMMPS, which their users have | as needed |
 | Special tools | FFmpeg for movies, mpi4py for several processes | as needed |
 | Building | a C++ compiler and CMake; the CUDA toolkit or ROCm for the GPU part | only when building from source |
@@ -25,22 +24,17 @@ ones officially supported. On others, such as macOS on an Intel processor, MDAPY
 from source should work as well, but no package is built for them and no test runs on
 them.
 
-## Every feature
+pip installs with MDAPY the five packages it requires:
 
-```bash
-pip install "mdapy[full]"
-```
+| Package | Version | For |
+|---|---|---|
+| NumPy | 2.3.1 or newer | the arrays of every result |
+| polars | 2 or newer | the table of the atoms of a `System` |
+| matplotlib | 3.10.7 or newer | the [plots](../analysis/visualization/plots.md) and the legends of [pictures](../analysis/visualization/rendering.md) |
+| spglib | 2.5 or newer | the [space group](../analysis/space-group.md); phonons and elastic constants from fewer computations; the k-points of the [DFT](../dft/dft.md) reduced by symmetry |
+| seekpath | 2.2 or newer | `band_structure("auto")`, the standard path of any crystal |
 
-adds the three packages MDAPY's own features use beyond the core. Without them the rest
-works, and these parts raise an error that names the package to install.
-
-| Package | For |
-|---|---|
-| matplotlib | the plots of [`mdapy.visualization.plot`](../analysis/visualization/plots.md) |
-| spglib | the [space group](../analysis/space-group.md); phonons and elastic constants from fewer computations; the k-points of the [DFT](../dft/dft.md) reduced by symmetry |
-| seekpath | `band_structure("auto")`, the standard path of any crystal; it installs spglib too |
-
-The extras `plot` and `symmetry` of earlier versions still work.
+Each is loaded when it is first used, so `import mdapy` stays quick.
 
 ## On a GPU
 
@@ -128,7 +122,9 @@ python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names it a
 It is built for Linux on x86-64 and the Instinct MI200 and MI300 series (gfx90a and
 gfx942), and holds the potentials, the molecular dynamics and the plane-wave DFT. It
 takes the HIP runtime of the ROCm 6 on the machine, as `module load rocm` gives it on a
-cluster.
+cluster. Unlike on NVIDIA GPUs, `DFT(kernels="vendor")` needs no extra: it loads
+hipBLAS, hipFFT and hipSOLVER of that same ROCm when first asked for, from
+`LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`.
 
 For other GPUs, or from a changed source, the package is built on the machine in a
 clone of MDAPY's repository, for the GPUs that `CMAKE_HIP_ARCHITECTURES` names (here the
@@ -140,9 +136,7 @@ pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 ```
 
 The build needs CMake 3.21 or newer, the clang of ROCm (`HIPCXX`), hipCUB, rocPRIM and
-rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The DFT runs on MDAPY's kernels; with
-`kernels="vendor"` it loads hipBLAS, hipFFT and hipSOLVER of that ROCm when first asked
-for, from `LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`. The device keeps its
+rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The device keeps its
 name: `device="cuda"` is the GPU, whoever made it. It is tested on the Instinct MI250X
 with ROCm 6.3.4.
 
@@ -165,7 +159,7 @@ Exchanging data with other programs needs them, and whoever exchanges has them:
 | OVITO | `pip install ovito` | [`to_ovito`, `from_ovito`](../structures/interop/ovito.md) |
 | LAMMPS | its Python module, built with LAMMPS | the [LAMMPS calculator](../simulation/potentials/lammps.md), [molecular dynamics](../simulation/running.md) and [elastic constants from molecular dynamics](../properties/md-elastic.md) |
 
-Extras combine, as `pip install "mdapy[full,ase]"`. OVITO's package from PyPI warns in a
+Extras combine, as `pip install "mdapy[ase,pymatgen]"`. OVITO's package from PyPI warns in a
 conda environment, where conda's own is preferred, so it is not an extra; nor is LAMMPS,
 whose Python module comes with a build of LAMMPS with the packages of styles each user
 needs.
@@ -229,7 +223,7 @@ environment, get a compiler and NumPy that run on the old system first, and `pip
 MDAPY alone:
 
 ```bash
-conda install -c conda-forge compilers numpy polars
+conda install -c conda-forge compilers numpy polars matplotlib spglib seekpath
 pip install mdapy
 ```
 

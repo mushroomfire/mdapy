@@ -3,8 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Plot templates for figures of journals, and plots of the results of mdapy.
-Needs matplotlib."""
+"""Plot templates for figures of journals, and plots of the results of mdapy,
+with matplotlib."""
 
 import weakref
 from collections.abc import Iterator, Mapping, Sequence
@@ -82,10 +82,8 @@ STYLE: dict[str, Any] = {
 
 
 def _pyplot() -> Any:
-    try:
-        import matplotlib.pyplot as plt
-    except ImportError:  # pragma: no cover - matplotlib is a test dependency
-        raise ImportError("plots need matplotlib: pip install matplotlib") from None
+    import matplotlib.pyplot as plt  # loaded when used, so importing MDAPY stays quick
+
     return plt
 
 

@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased
+
+- `compute` of a potential on the GPU takes boxes thinner than its cutoff and the skin of
+  1 Å along periodic directions, down to a cell of one atom: it computes the supercell of
+  the fewest copies thicker than them and gives each atom the mean of its copies, the
+  energy and the virial over the copies. It raised `InvalidParameter`; the molecular
+  dynamics on the GPU still needs boxes thicker than them. See
+  [On the GPU](../simulation/gpu.md).
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

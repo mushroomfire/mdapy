@@ -2,7 +2,8 @@
 directions, down to just thicker than them: the list holds each pair once
 through every image within its reach, as the list of the processor does, and
 every potential gives what it gives on the processor, atom by atom, in a box
-thin along one vector and thick along another; the dynamics too. Skipped
+thin along one vector and thick along another; the dynamics too. Thinner
+boxes, down to one atom, computed as the supercell of their copies. Skipped
 without the GPU part of MDAPY or a device."""
 
 from collections import Counter
@@ -27,7 +28,6 @@ from mdapy.calculators import (
     UhlenbeckFord,
     _gpu,
 )
-from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.simulation import MolecularDynamics
 
@@ -159,19 +159,50 @@ def test_the_list_of_boxes_just_thicker_than_the_reach():
     assert expected(rod, 2.5) == listed(rod, 2.5)[0]
 
 
-def test_boxes_as_thin_as_the_reach_are_refused():
+def primitive(structure, a, elements, repeat, seed=0, jitter=0.1):
+    """The primitive cell of fcc or diamond repeated, its atoms shaken and of
+    random elements: a triclinic box a / sqrt(3) thick per cell."""
+    vectors = 0.5 * a * np.array([[0.0, 1.0, 1.0], [1.0, 0.0, 1.0], [1.0, 1.0, 0.0]])
+    basis = [[0.0, 0.0, 0.0]] + ([[0.25, 0.25, 0.25]] if structure == "diamond" else [])
+    cells = np.indices(repeat).reshape(3, -1).T
+    fractions = (cells[:, None, :] + np.array(basis)[None]).reshape(-1, 3)
+    rng = np.random.default_rng(seed)
+    system = mdapy.System(
+        fractions @ vectors + rng.normal(0, jitter, (len(fractions), 3)),
+        mdapy.Box(np.array(repeat, dtype=float)[:, None] * vectors),
+    )
+    return system.with_columns(element=list(rng.choice(list(elements), len(system))))
+
+
+def test_one_atom():
+    """One atom of copper in its primitive cell, 2.08 A thick against a
+    reach of 6.7 A, four copies along each vector: the processor, and the
+    energy and the virial per atom of a large crystal; and a box thin only
+    along a direction that is not periodic is not copied."""
     gpu = EAM.zhou(["Cu"], device="cuda", precision="double")
-    reach = reach_of(gpu)
-    thin = build_crystal("fcc", 3.3, elements="Cu", repeat=(2, 3, 3))
-    assert thin.box.thickness[0] <= reach < thin.box.thickness[1]
-    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
-        gpu.compute(thin)
-    # not along a direction that is not periodic
-    slab = thin.with_box(mdapy.Box(thin.box.matrix, pbc=(False, True, True)))
+    cpu = EAM.zhou(["Cu"])
+    one = primitive("fcc", 3.6, ("Cu",), (1, 1, 1), jitter=0.0)
+    assert _gpu.copies_for(one.box, reach_of(gpu)) == (4, 4, 4)
+    x, z = gpu.compute(one, ALL), cpu.compute(one, ALL)
+    assert x.energy == pytest.approx(z.energy, rel=1e-12)
+    for name in ("atomic_energies", "virial", "atomic_virials"):
+        np.testing.assert_allclose(
+            getattr(x, name), getattr(z, name), rtol=1e-11, atol=1e-12, err_msg=name
+        )
+    crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(4, 4, 4))
+    y = gpu.compute(crystal, ALL)
+    assert x.energy == pytest.approx(y.energy / len(crystal), rel=1e-12)
+    # zero by symmetry
+    np.testing.assert_allclose(x.forces, 0.0, atol=1e-12)
     np.testing.assert_allclose(
-        gpu.compute(slab, ("forces",)).forces,
-        EAM.zhou(["Cu"]).compute(slab).forces,
-        atol=1e-12,
+        x.virial, np.asarray(y.virial) / len(crystal), rtol=0, atol=1e-12
+    )
+    thin = build_crystal("fcc", 3.3, elements="Cu", repeat=(2, 3, 3))
+    slab = thin.with_box(mdapy.Box(thin.box.matrix, pbc=(False, True, True)))
+    assert thin.box.thickness[0] <= reach_of(gpu) < thin.box.thickness[1]
+    assert _gpu.copies_for(slab.box, reach_of(gpu)) == (1, 1, 1)
+    np.testing.assert_allclose(
+        gpu.compute(slab, ("forces",)).forces, cpu.compute(slab).forces, atol=1e-12
     )
 
 
@@ -299,6 +330,32 @@ def test_each_potential_in_a_thin_box(tmp_path, precision, case):
                 continue
             heat = cpu._heat_flux if case.startswith("mirap") else case in HEAT
             compare(gpu, cpu, system, precision, heat)
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("case", CASES + [f"mirap {name}" for name in MIRAPS])
+def test_each_potential_in_a_box_thinner_than_its_reach(tmp_path, precision, case):
+    """The primitive cell repeated 1, 2 and 3 times along its vectors,
+    thinner than the cutoff and the skin along the first: the supercell of
+    its copies folded back, atom by atom the processor; MIRAP in mixed
+    precision to its promise."""
+    pairs, (structure, a, elements) = potentials(case, tmp_path, precision)
+    for gpu, cpu in pairs:
+        system = primitive(structure, a, elements, (1, 2, 3))
+        assert _gpu.copies_for(system.box, reach_of(gpu))[0] > 1
+        if case.startswith("mirap") and precision == "mixed":
+            x, y = gpu.compute(system, ALL), cpu.compute(system, ALL)
+            for key, tolerance in MIRAP_MIXED.items():
+                np.testing.assert_allclose(
+                    getattr(x, key),
+                    getattr(y, key),
+                    rtol=0,
+                    atol=tolerance,
+                    err_msg=key,
+                )
+            continue
+        heat = cpu._heat_flux if case.startswith("mirap") else case in HEAT
+        compare(gpu, cpu, system, precision, heat)
 
 
 def test_a_box_of_one_cell_along_a_vector():

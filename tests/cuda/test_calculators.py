@@ -625,9 +625,6 @@ def test_mirap(precision, name):
 
 def test_errors():
     gpu = EAM.zhou(["Cu"], device="cuda")
-    thin = build_crystal("fcc", 3.6, elements="Cu", repeat=(1, 6, 6))
-    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
-        gpu.compute(thin)
     crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(6, 6, 6))
     result = gpu.compute(crystal, ("forces",))
     assert (

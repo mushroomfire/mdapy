@@ -59,6 +59,11 @@
   film filling half the box on 4 processes cut along its normal left two of them idle
   before. See
   [How the box is split](../simulation/processes.md#how-the-box-is-split).
+- `mdapy.simulation.dimer` and `DimerResult`: a saddle point of the energy from one state,
+  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
+  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
+  of a way out of it, its energy, the direction of lowest curvature and the curvature.
+  See [Saddle points from one state](../simulation/dimer.md).
 
 ## 2.3.0
 

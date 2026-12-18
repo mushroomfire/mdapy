@@ -407,6 +407,7 @@ nav:
           - Path integrals: simulation/pimd.md
       - Paths and barriers:
           - Minimum energy paths: simulation/neb.md
+          - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
   - DFT:
       - dft/index.md

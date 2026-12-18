@@ -428,6 +428,12 @@ dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 1803
 [doi:10.1103/PhysRevB.84.180301](https://doi.org/10.1103/PhysRevB.84.180301)
 { #hellman2011 }
 
+**Henkelman and Jónsson (1999).** G. Henkelman and H. Jónsson, A dimer method
+for finding saddle points on high dimensional potential surfaces using only
+first derivatives, *J. Chem. Phys.* **111**, 7010 (1999).
+[doi:10.1063/1.480097](https://doi.org/10.1063/1.480097)
+{ #henkelman1999 }
+
 **Henkelman et al. (2000).** G. Henkelman, B. P. Uberuaga and H. Jónsson, A
 climbing image nudged elastic band method for finding saddle points and minimum
 energy paths, *J. Chem. Phys.* **113**, 9901 (2000).
@@ -445,6 +451,13 @@ preconditioning for self-consistent field iterations in density functional theor
 *J. Phys.: Condens. Matter* **33**, 085503 (2021).
 [doi:10.1088/1361-648X/abcbdb](https://doi.org/10.1088/1361-648X/abcbdb)
 { #herbst2021 }
+
+**Heyden et al. (2005).** A. Heyden, A. T. Bell and F. J. Keil, Efficient
+methods for finding transition states in chemical reactions: comparison of
+improved dimer method and partitioned rational function optimization method,
+*J. Chem. Phys.* **123**, 224101 (2005).
+[doi:10.1063/1.2104507](https://doi.org/10.1063/1.2104507)
+{ #heyden2005 }
 
 **Himanen et al. (2020).** L. Himanen, M. O. J. Jäger, E. V. Morooka,
 F. Federici Canova, Y. S. Ranawat, D. Z. Gao, P. Rinke and A. S. Foster,

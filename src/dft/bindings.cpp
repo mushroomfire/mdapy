@@ -1225,7 +1225,7 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon) {
+           nb::object phonon, bool bands_on_host) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1514,6 +1514,7 @@ NB_MODULE(_dft, m) {
             opt.mixing.conditioning = conditioning;
             opt.output_energies = output_energies;
             opt.kinetic = kinetic;
+            opt.bands_on_host = bands_on_host;
             opt.exchange_each_step = exchange_each_step;
             opt.dielectric = dielectric;
             opt.magnetization = magnetization;
@@ -1755,7 +1756,7 @@ NB_MODULE(_dft, m) {
         nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
-        nb::arg("phonon").none() = nb::none());
+        nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each
@@ -1868,11 +1869,11 @@ NB_MODULE(_dft, m) {
                 if (spin < 0 || spin >= (spinors ? 1 : s.spins) || k >= s.kpoints.size())
                     throw std::invalid_argument("no bands of this spin and k-point");
                 if (s.gamma) throw std::invalid_argument("the real bands of Gamma are not given");
-                const auto& psi = s.psi[static_cast<std::size_t>(spin) * s.kpoints.size() + k];
+                const std::size_t row = static_cast<std::size_t>(spin) * s.kpoints.size() + k;
                 const auto& miller = s.millers[k];
                 const std::size_t n = miller.size(), nb = static_cast<std::size_t>(s.bands),
                                   parts = spinors ? 2 : 1;
-                if (psi.size() != parts * n * nb)
+                if (s.psi.size(row) != parts * n * nb)
                     throw std::invalid_argument("the bands of this k-point are another pool's");
                 int* rows = nullptr;
                 auto indices = new_array<int>({n, 3}, rows);
@@ -1881,11 +1882,11 @@ NB_MODULE(_dft, m) {
                 std::complex<double>* c = nullptr;
                 if (spinors) {
                     auto coefficients = new_array<std::complex<double>>({nb, parts, n}, c);
-                    psi.download(reinterpret_cast<Complex*>(c), psi.size());
+                    s.psi.download(row, reinterpret_cast<Complex*>(c));
                     return nb::make_tuple(indices, coefficients);
                 }
                 auto coefficients = new_array<std::complex<double>>({nb, n}, c);
-                psi.download(reinterpret_cast<Complex*>(c), psi.size());
+                s.psi.download(row, reinterpret_cast<Complex*>(c));
                 return nb::make_tuple(indices, coefficients);
             },
             nb::arg("spin"), nb::arg("k"));

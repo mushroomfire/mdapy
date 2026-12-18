@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased
+
+- `DFT(bands_on_host=True)` keeps the bands of every k-point and spin in the memory of the
+  host and copies those of each to the GPU while they are solved or added up, so that the
+  GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
+  as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
+  run out of memory of the GPU. The results are those of the bands on the GPU to the last
+  bit. See [Bands on the host](../dft/gpus.md#bands-on-the-host).
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

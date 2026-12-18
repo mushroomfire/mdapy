@@ -383,6 +383,7 @@ def run(
     dielectric: bool = False,
     dielectric_tolerance: float = 1e-10,
     phonon=None,
+    bands_on_host: bool = False,
     spin_orbit: bool = False,
     start_tau=None,
     exchange_occupations=None,
@@ -508,7 +509,10 @@ def run(
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual and phonon_converged; without spin
-    and with what dielectric takes. preconditioner, of the residual of the total density: "kerker"
+    and with what dielectric takes. bands_on_host: the bands of every spin
+    and k-point kept in pinned memory of the host, each copied to the GPU
+    while it is solved or added up, for runs whose bands do not fit on the
+    GPU; not with a hybrid, band groups, dielectric or phonon. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -990,6 +994,7 @@ def run(
                     else spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
         magnetization=magnetized,
         phonon=phonon_arguments,
+        bands_on_host=bool(bands_on_host),
         )  # fmt: skip
     finally:
         for c in split:

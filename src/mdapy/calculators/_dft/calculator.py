@@ -51,6 +51,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
+    "bands_on_host",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -362,6 +363,13 @@ class DFT(Calculator):
         ``pip install "mdapy[cuda12-vendor]"`` installs; hipFFT, hipBLAS and
         hipSOLVER on AMD GPUs). The results agree to rounding. Default
         ``"mdapy"``.
+    bands_on_host : bool, optional
+        Keep the bands of every spin and k-point in the memory of the host,
+        each copied to the GPU while it is solved or added up: for runs of
+        many k-points whose bands do not all fit on the GPU (small cells
+        with noncollinear spins on dense meshes, several processes on one
+        GPU), at the cost of these copies at each step. Not with ``"hse"``
+        or band groups. Default ``False``.
     comm : mpi4py communicator, optional
         Processes that compute each configuration together, one GPU each,
         sharing its k-points and spins, and where they are more than those,
@@ -507,6 +515,7 @@ class DFT(Calculator):
         dipole_correction: int | str | None = None,
         precision: str = "double",
         kernels: str = "mdapy",
+        bands_on_host: bool = False,
         comm: Any = None,
         log: Any = None,
         start: str | os.PathLike | None = None,
@@ -626,6 +635,9 @@ class DFT(Calculator):
         if kernels not in ("mdapy", "vendor"):
             raise InvalidParameter("kernels must be 'mdapy' or 'vendor'")
         self.kernels = kernels
+        if bands_on_host and functional == "hse":
+            raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
+        self.bands_on_host = bool(bands_on_host)
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -801,6 +813,7 @@ class DFT(Calculator):
             "constraint_strength": self.constraint_strength,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
+            "bands_on_host": self.bands_on_host,
         }
         internal = {}
         for name, p in inspect.signature(scf.run).parameters.items():
@@ -1007,7 +1020,7 @@ class DFT(Calculator):
                      for e, (label, u) in self.hubbard.items() if e in species} or None,
             stress=stress, state=self.__restart_state(),
             symmetry=self.symmetry, comm=self.comm, precision=self.precision,
-            kernels=self.kernels,
+            kernels=self.kernels, bands_on_host=self.bands_on_host,
         )  # fmt: skip
         if self.dipole_correction is not None:
             start, width, gap = dipoles.region(
@@ -2187,6 +2200,7 @@ class DFT(Calculator):
                     magmoms=np.outer(moments, u), spin_orbit=True, stress=False,
                     symmetry=self.symmetry, start_density=start, first_tolerance=_BAND_TOLERANCE,
                     dipole=ground["dipole"], comm=self.comm, precision="double", kernels=self.kernels,
+                    bands_on_host=self.bands_on_host,
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None

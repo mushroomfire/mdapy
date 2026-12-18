@@ -176,6 +176,31 @@ pool, of the whole process, the configurations of its threads together, and `dev
 in use on the GPU, by the CUDA context, the libraries and other processes too. See
 [the measurements](../performance/dft.md#memory).
 
+### Bands on the host
+
+Small cells of many k-points hold most of their memory in the bands, all the more with
+spinors, whose bands are twice as long and twice as many: a cell of 16 atoms with
+noncollinear moments and 726 k-points takes 18.5 GiB of bands, and four such
+calculations side by side do not fit one GPU. With `bands_on_host=True` the bands of every
+k-point and spin stay in the memory of the host, in pages pinned for the copies, and those
+of each are copied to the GPU while they are solved, added to the density or used for the
+forces and the stress, and back once solved: the GPU holds the bands of one k-point at a
+time (of each host thread that solves k-points), the host all of them.
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+dft = DFT(encut=600, kspacing=0.1, magmoms=moments, bands_on_host=True)
+```
+
+The results are those of the bands on the GPU to the last bit. The copies cost time at
+each step, little where the host and the GPU share a fast link (NVLink-C2C of a GH200)
+and more over PCIe. The bands of a run stay on the host for the next run that starts from
+them (`restart`). A hybrid (`"hse"`) and band groups (more processes than k-points and
+spins) need every band on the GPU and do not take it; the responses (`dielectric`, phonons
+by perturbation theory) solve their own field with the bands on the GPU.
+
 ## The electronic structure on several GPUs
 
 With a `DFT` of a communicator of several processes, started by

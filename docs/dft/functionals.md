@@ -100,7 +100,8 @@ result = dft.compute(system, ("energy", "forces", "virial"))
 
 The functional is libxc's `MGGA_X_R2SCAN` and `MGGA_C_R2SCAN`, written again for the GPU:
 the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
-from the bands at each step and is mixed with the density, as Quantum ESPRESSO mixes it;
+from the bands at each step and is mixed with the density, its residual in the least
+squares of Pulay's mixing, as Quantum ESPRESSO mixes it;
 the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
 τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
 the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
@@ -111,8 +112,10 @@ energy a little, and the forces then sum to a small net force, which is taken ou
 any functional (`last["net_force"]`; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
 700 eV). A larger `ecutrho` makes the grid finer.
 
-For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
-precision (`precision` is then double), and none of DFT+U or adaptive damping. The
+For now r2SCAN takes norm-conserving pseudopotentials and collinear spins or none. DFT+U,
+adaptive damping and mixed precision take it as they take PBE: τ is mixed along with the
+occupations of DFT+U, and the steps in single precision apply −½ ∇·(V<sub>τ</sub> ∇ψ) in
+single precision too. The
 [electronic structure](electronic-structure.md) takes it too: its bands come
 at the density and the kinetic energy density of the field.
 

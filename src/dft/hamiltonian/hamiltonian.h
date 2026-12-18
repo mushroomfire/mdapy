@@ -385,6 +385,8 @@ private:
     int batch() const noexcept;  // bands per batch of FFTs
     // hpsi += F[V F^-1[psi]] of a potential V on the grid, of count bands
     void apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential);
+    // likewise in single precision
+    void apply_potential(const cuComplex* psi, cuComplex* hpsi, int count, const float* potential);
     // of a band group, bytes of doubles on the device summed over it in place
     void sum_parts(void* device, std::size_t bytes) const;
     // of the exchange: W (count doubles on the device) of the share of each
@@ -535,6 +537,8 @@ private:
     DeviceArray<cuComplex> beta_f_, dmatrix_f_, qmatrix_f_, boxes_f_, projections_f_, scaled_f_;
     DeviceArray<cuComplex> spin_orbit_f_;    // spin_orbit_ in single precision
     DeviceArray<cuComplex> spin_overlap_f_;  // spin_overlap_ likewise
+    DeviceArray<float> tau_potential_f_;     // of a meta-GGA, tau_potential_ likewise
+    DeviceArray<cuComplex> gradients_f_;     // and the gradients of the bands
 };
 
 }  // namespace mdapy::dft

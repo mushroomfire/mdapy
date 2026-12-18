@@ -12,6 +12,13 @@
   noncollinear fields of iron (thermal frames of a training set) converged in
   0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
   69. Collinear fields keep 8.
+- r2SCAN takes DFT+U, adaptive damping and mixed precision: the kinetic energy density is
+  mixed along with the occupations of the orbitals, enters the model of the adaptive
+  damping with its potential, and the steps in single precision apply its term of the
+  Hamiltonian in single precision. Its residual now joins the least squares of Pulay's
+  mixing once the moments are no longer held: a sheared cell of two iron atoms converged
+  in 25 steps with adaptive damping, and not in 100 before. See [the r2SCAN
+  meta-GGA](../dft/functionals.md#the-r2scan-meta-gga).
 
 ## 2.3.0rc4
 

@@ -25,6 +25,22 @@
   --md-accent-bg-color: #1c1a1b;
   --md-typeset-a-color: #e8e6e1;
 }
+/* Flowcharts (mermaid) in the same ink and grays: no accent color in a diagram */
+:root > * {
+  --md-mermaid-font-family: var(--md-text-font-family), sans-serif;
+  --md-mermaid-edge-color: #5f5b5a;
+  --md-mermaid-node-bg-color: #f3f2f0;
+  --md-mermaid-node-fg-color: #1c1a1b;
+  --md-mermaid-label-bg-color: #ffffff;
+  --md-mermaid-label-fg-color: #1c1a1b;
+}
+[data-md-color-scheme="slate"] {
+  --md-mermaid-edge-color: #a9a7a3;
+  --md-mermaid-node-bg-color: #2a2c30;
+  --md-mermaid-node-fg-color: #f2f0ec;
+  --md-mermaid-label-bg-color: #1b1b1d;
+  --md-mermaid-label-fg-color: #f2f0ec;
+}
 .md-header {
   box-shadow: 0 1px 0 var(--md-default-fg-color--lightest);
 }
@@ -55,161 +71,6 @@
   text-align: center;
 }
 
-/* The map of the home page: the main line, a big arrow in ink of four steps,
-   and the features each step branches out into, above and below it, joined
-   to it by stems; each box a link to its pages. On a phone the line runs
-   down, each step over its features. */
-.md-typeset .mainline {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 1.2em 0 1.6em;
-}
-.md-typeset .ml-stage {
-  display: contents;
-}
-.md-typeset .ml-stage:nth-child(1) > * { grid-column: 1; }
-.md-typeset .ml-stage:nth-child(2) > * { grid-column: 2; }
-.md-typeset .ml-stage:nth-child(3) > * { grid-column: 3; }
-.md-typeset .ml-stage:nth-child(4) > * { grid-column: 4; }
-.md-typeset .ml-up,
-.md-typeset .ml-down {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0 0.25rem;
-}
-.md-typeset .ml-up {
-  grid-row: 1;
-  justify-content: flex-end;
-}
-.md-typeset .ml-down {
-  grid-row: 3;
-}
-.md-typeset .ml-up > p,
-.md-typeset .ml-down > p {
-  display: flex;
-  margin: 0;
-}
-/* the stems from the branches to the line */
-.md-typeset .ml-up::after,
-.md-typeset .ml-down::before {
-  content: "";
-  align-self: center;
-  width: 2px;
-  height: 0.55rem;
-  background: var(--md-default-fg-color--lighter);
-}
-.md-typeset a.ml-chip {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 0.3rem;
-  background: var(--md-code-bg-color);
-  color: var(--md-typeset-a-color);
-  text-decoration: none;
-  line-height: 1.25;
-  transition: border-color 125ms, color 125ms;
-}
-.md-typeset a.ml-chip b {
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-.md-typeset a.ml-chip span {
-  font-size: 0.58rem;
-  color: var(--md-default-fg-color--light);
-}
-.md-typeset a.ml-chip:hover,
-.md-typeset a.ml-chip:focus-visible {
-  border-color: var(--md-default-fg-color--light);
-}
-.md-typeset a.ml-chip:hover b,
-.md-typeset a.ml-chip:focus-visible b {
-  color: var(--md-accent-fg-color);
-}
-/* the main line: chevrons in ink, each step's point in the next one's notch,
-   the last one the head of the arrow */
-.md-typeset .ml-stage > p:has(a.ml-node) {
-  grid-row: 2;
-  display: flex;
-  margin: 0;
-}
-.md-typeset a.ml-node {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.3rem;
-  padding: 0 1rem;
-  background: var(--md-primary-bg-color);
-  color: var(--md-primary-fg-color);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0 100%, 0.8rem 50%);
-}
-.md-typeset .ml-stage:nth-child(1) a.ml-node {
-  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0 100%);
-}
-.md-typeset .ml-stage:not(:nth-child(1)) > p:has(a.ml-node) {
-  margin-left: -0.62rem;
-}
-.md-typeset a.ml-node:hover,
-.md-typeset a.ml-node:focus-visible {
-  text-decoration: underline;
-}
-.md-typeset p.ml-caption {
-  grid-column: 1 / -1;
-  margin: 0.6rem 0 0;
-  text-align: center;
-  font-size: 0.64rem;
-  color: var(--md-default-fg-color--light);
-}
-@media screen and (max-width: 37.5em) {
-  .md-typeset .mainline {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.45rem;
-  }
-  .md-typeset .ml-stage {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.3rem;
-  }
-  .md-typeset .ml-stage > * {
-    grid-column: auto;
-  }
-  .md-typeset .ml-stage:nth-child(n) > p:has(a.ml-node) {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    order: -1;
-    margin-left: 0;
-  }
-  .md-typeset .ml-up,
-  .md-typeset .ml-down {
-    display: contents;
-  }
-  .md-typeset .ml-up::after,
-  .md-typeset .ml-down::before {
-    display: none;
-  }
-  .md-typeset .ml-stage:nth-child(n) a.ml-node {
-    min-height: 2rem;
-    clip-path: none;
-    border-radius: 0.3rem;
-  }
-  .md-typeset .ml-stage + .ml-stage::before {
-    content: "↓";
-    order: -2;
-    grid-column: 1 / -1;
-    justify-self: center;
-    color: var(--md-default-fg-color--lighter);
-    line-height: 1;
-  }
-}
-
 /* The banner over a version other than the latest release: neutral, as the rest. */
 .md-banner--warning {
   background-color: var(--md-primary-fg-color--dark);
@@ -231,4 +92,122 @@
 }
 .md-typeset p.runs-on strong {
   color: var(--md-default-fg-color);
+}
+
+/* pictures in grid cards, such as the gallery of examples: one height */
+.md-typeset .grid.cards img:not(.twemoji) {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+}
+
+/* names in the first column of a table, such as parameters and keys, on one line */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* The map of the parts on the home page: four layers, from the structure to the
+   results, the simulation in ink at the centre; every box a link. */
+.md-typeset .mdapy-map {
+  margin: 1.4em 0 1.6em;
+  font-size: 0.7rem;
+}
+.md-typeset .mdapy-map .map-layer {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  align-items: center;
+  column-gap: 0.9rem;
+}
+.md-typeset .mdapy-map .map-layer > p {
+  margin: 0;
+}
+.md-typeset .mdapy-map .map-layer > p:last-child {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+.md-typeset .mdapy-map .map-tag {
+  display: block;
+  text-align: right;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map a.map-box {
+  flex: 1 1 0;
+  display: block;
+  padding: 0.55em 0.85em;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.45rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: border-color 125ms;
+}
+.md-typeset .mdapy-map a.map-box:hover {
+  border-color: var(--md-accent-fg-color);
+}
+.md-typeset .mdapy-map a.map-box small {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map a.map-box.map-bridge {
+  border-style: dashed;
+  background: transparent;
+}
+.md-typeset .mdapy-map a.map-box.map-core {
+  padding: 0.8em 1em;
+  border-color: transparent;
+  background: var(--md-default-fg-color);
+  color: var(--md-default-bg-color);
+  font-size: 0.78rem;
+}
+.md-typeset .mdapy-map a.map-box.map-core small {
+  color: var(--md-default-bg-color--light);
+}
+.md-typeset .mdapy-map .map-link {
+  align-self: center;
+  font-size: 0.56rem;
+  white-space: nowrap;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .mdapy-map .map-link::after {
+  content: " →";
+}
+.md-typeset .mdapy-map .map-down {
+  margin-left: 6.5rem;
+  padding: 0.3em 0;
+  text-align: center;
+  font-size: 0.58rem;
+  color: var(--md-default-fg-color--light);
+}
+/* on a phone the layers stack, their names above them */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .mdapy-map .map-layer {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+  .md-typeset .mdapy-map .map-tag {
+    text-align: left;
+  }
+  .md-typeset .mdapy-map .map-layer > p:last-child {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .md-typeset .mdapy-map .map-link {
+    text-align: center;
+  }
+  .md-typeset .mdapy-map .map-link::after {
+    content: " ↓";
+  }
+  .md-typeset .mdapy-map .map-down {
+    margin-left: 0;
+  }
 }

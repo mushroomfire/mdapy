@@ -6,13 +6,13 @@
 """The self-consistent field of r2SCAN: against Quantum ESPRESSO's pw.x built
 with libxc 7 (MDAPY_PW_LIBXC names it; checked with libxc 7.1.2, while a pw.x of
 libxc 6.2.2 puts the stress of iron 3e-6 Ha/bohr^3 off), silicon without spin
-and iron with spin in sheared cells, the energy, forces, stress, eigenvalues and magnetization;
-the strain derivative and the forces against central differences of the energy
-at a fixed basis (the forces before their mean is taken out: the grid makes
-r2SCAN feel where the atoms are against it, more than PBE); the real bands of
-Gamma and the symmetry of a crystal against the plain path; DFT+U on iron
-against pw.x and central differences, U = 0 the plain run; adaptive damping and
-mixed precision against the plain run; and what it refuses."""
+and iron with spin in sheared cells, the energy, forces, stress, eigenvalues and
+magnetization; the strain derivative and the forces against central differences
+of the energy at a fixed basis (the forces before their mean is taken out: the
+grid makes r2SCAN feel where the atoms are against it, more than PBE); the real
+bands of Gamma and the symmetry of a crystal against the plain path; DFT+U on
+iron against pw.x and central differences, U = 0 the plain run; adaptive damping
+and mixed precision against the plain run; and what it refuses."""
 
 import numpy as np
 import pytest

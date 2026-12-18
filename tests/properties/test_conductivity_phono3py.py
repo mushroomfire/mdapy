@@ -31,7 +31,6 @@ from mdapy.simulation import minimize
 from calculators.eam_files import write_setfl
 
 phono3py = pytest.importorskip("phono3py")
-pytest.importorskip("spglib")
 
 CRYSTALS = {
     "fcc primitive cell": ("fcc", 3.29, "Cu", 4, True, (9, 9, 9)),

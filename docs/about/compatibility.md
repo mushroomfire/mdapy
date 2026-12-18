@@ -55,13 +55,14 @@ changed, and on an addition or a move the release notes do not name.
 - A result changes only when it was wrong. The release notes name every result that a
   fix changes.
 
-## Python, NumPy and polars
+## Python and the packages MDAPY requires
 
 Each release supports a version of Python for at least three years after it came out.
-The lowest versions of Python, NumPy and polars that MDAPY accepts rise only in a minor
-release, and the release notes say so. Every change is tested with the lowest and the
-newest versions it accepts, and every week with what NumPy and polars are about to
-release (see [Contributing](contributing.md#tests)).
+The lowest versions of Python and of the packages MDAPY requires (NumPy, polars,
+matplotlib, spglib and seekpath) rise only in a minor release, and the release notes say
+so. Every change is tested with the lowest and the newest versions it accepts, and every
+week with what NumPy and polars are about to release (see
+[Contributing](contributing.md#tests)).
 
 ## MDAPY 1.x
 

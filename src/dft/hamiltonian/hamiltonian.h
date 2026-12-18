@@ -65,6 +65,15 @@ struct Atom {
     int species;
 };
 
+// Of spinors, a block added to D on spinors after the rest (DFT+U of
+// noncollinear spin): of atom `atom` the rows first .. first + size - 1 of its
+// projector columns on each spin, (2 size, 2 size) complex by columns, rows
+// and columns (spin, row) at spin size + row.
+struct SpinorBlock {
+    int atom = 0, first = 0, size = 0;
+    std::vector<Complex> values;
+};
+
 namespace detail {
 // a column of the projectors: where its table starts, l, m and its atom
 struct ProjectorColumn {
@@ -281,6 +290,14 @@ public:
     void project_part(const Complex* psi, int count, Complex* p);
     void add_nonlocal_part(const Complex* p, int count, Complex* hpsi);
     void add_overlap_part(const Complex* p, int count, Complex* spsi);
+    // Of count bands' projections p (projections(), count; real at Gamma) on
+    // the device: dp = D p, as add_nonlocal applies D; out += beta (D - e_b q)
+    // p_b, e (count, on the device) one value for each band, the nonlocal part
+    // of (H - e S) psi in one product of the projectors (whole columns, or the
+    // rows of this process of a band group).
+    void nonlocal_strengths(const Complex* p, int count, Complex* dp);
+    void add_shifted_nonlocal(const Complex* p, int count, const double* energies, Complex* out);
+    void add_shifted_nonlocal_part(const Complex* p, int count, const double* energies, Complex* out);
     // The same in single precision, for the bands of the single-precision
     // steps: the potential, the projectors and their strengths and overlaps
     // those set, rounded when they change. With the real bands of Gamma, real
@@ -292,6 +309,8 @@ public:
     void add_nonlocal(const cuComplex* p, int count, cuComplex* hpsi);
     void add_overlap(const cuComplex* p, int count, cuComplex* spsi);
     void overlap_projections(const cuComplex* p, int count, cuComplex* out);
+    void nonlocal_strengths(const cuComplex* p, int count, cuComplex* dp);
+    void add_shifted_nonlocal(const cuComplex* p, int count, const float* energies, cuComplex* out);
     // The strengths D and the overlaps q of the projectors of each atom, in the
     // order of the atoms a block (width, width) row by row, width its
     // projector functions; they replace those of the species.
@@ -301,8 +320,10 @@ public:
     // B_a Q, the nonlocal part of H on spinors then D^{ss'} = D_n + sigma .
     // (D_x, D_y, D_z); with spin-orbit int V Q alone for n, without D0, and
     // D on spinors D0 (spin_orbit) + F M F, M = D_n + sigma . (D_x, D_y, D_z),
-    // as Quantum ESPRESSO's newd_so.
-    void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
+    // as Quantum ESPRESSO's newd_so. The blocks of added go onto D on spinors
+    // last, as they are.
+    void set_spinor_strengths(const std::vector<std::vector<double>>& blocks,
+                              const std::vector<SpinorBlock>& added = {});
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
     // DFT+U with an overlap: the projector columns (of every atom, in order)
@@ -315,8 +336,13 @@ public:
     // Re conj(<beta_a|psi_n>) <beta_b|psi_n>, twice off the diagonal
     void add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum);
     // the same into becsum on the device; becsum_size() pairs, of spinors
-    // four times as many: the pairs of n, then of x, y and z
+    // four times as many: the pairs of n, then of x, y and z; with
+    // set_becsum_imaginary eight times, the imaginary parts of the four after
+    // them, Im sum_n w_n c_ab of each pair a < b (twice, as the real parts),
+    // c_ab of n the sum over the spins of <beta_a|psi^s> conj(<beta_b|psi^s>)
+    // and of x, y, z that of psi^+ sigma psi alike
     void add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum);
+    void set_becsum_imaginary(bool on) noexcept { becsum_imaginary_ = on; }
     std::size_t becsum_size() const;
     // The diagonal of S on the device, 1 without an overlap.
     void overlap_diagonal(double* out) const;
@@ -367,6 +393,8 @@ private:
     }
     mutable DeviceArray<double> diagonal_partial_;  // (atoms, plane waves): the share of each atom
     int batch() const noexcept;  // bands per batch of FFTs
+    // add_shifted_nonlocal on the first rows of beta held
+    void add_shifted(const Complex* p, int count, const double* energies, Complex* out, std::size_t rows);
     // hpsi += F[V F^-1[psi]] of a potential V on the grid, of count bands
     void apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential);
     // of a band group, bytes of doubles on the device summed over it in place
@@ -460,6 +488,7 @@ private:
     void hubbard_forces(const Complex* psi, int count, const double* weights, const void* p, const void* dp,
                         std::vector<double>& forces);
     bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
+    bool becsum_imaginary_ = false;  // of spinors, the imaginary parts of the occupations too
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays

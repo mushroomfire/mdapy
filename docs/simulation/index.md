@@ -3,8 +3,9 @@
 This part moves atoms. [Energy minimization](minimize.md) relaxes a structure to the
 nearest minimum of the energy, [molecular dynamics](running.md) follows the atoms in
 time at a temperature and a pressure, under load, in a shock or in a cascade, and the
-[nudged elastic band](neb.md) finds the path and the barrier between two minima. All
-three take any [calculator](potentials/calculators.md): a potential of MDAPY, a
+[nudged elastic band](neb.md) finds the path and the barrier between two minima, the
+[dimer method](dimer.md) a saddle point from one. All of them take any
+[calculator](potentials/calculators.md): a potential of MDAPY, a
 machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 
 The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
@@ -35,7 +36,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]
@@ -110,10 +111,12 @@ included, and take their steps in MDAPY.
 | follow the matter behind a steady shock | [`ensemble="msst"`](msst.md) | ✓ | ✓ | ✓ |
 | **Radiation damage** | | | | |
 | slow fast atoms by the friction of the electrons | [`ElectronicStopping`](electronic-stopping.md) | ✓ | ✓ | ✓ |
+| give the electrons a temperature of their own, heated by a laser or a cascade | [`TwoTemperature`](two-temperature.md) | ✓ | ✓ | ✓ |
 | **Quantum nuclei** | | | | |
 | treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
 | **Paths and barriers** | | | | |
 | find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
+| find a saddle point from one state, without the final one | [`dimer`](dimer.md) | ✓ | forces | — |
 | turn a barrier and the vibrations into the rate of an event | [`vineyard_rate`](transition-rates.md) | ✓ | | |
 
 [Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU

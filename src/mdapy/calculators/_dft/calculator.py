@@ -51,6 +51,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
+    "bands_on_host",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -273,8 +274,7 @@ class DFT(Calculator):
         irreducible k-points alone and make the density, the forces and the
         stress symmetric; with vectors of the moments or spin-orbit coupling,
         that of the magnetic group, whose operations keep each moment or
-        reverse it together with time. Default None: when spglib is installed,
-        and without it a warning over a mesh of more than one k-point.
+        reverse it together with time. Default None, which means True.
     moment_radius : float64, optional
         With spin, the radius in Å of the spheres within which the magnetic
         moment of each atom is integrated. Default none: half the shortest
@@ -362,6 +362,13 @@ class DFT(Calculator):
         ``pip install "mdapy[cuda12-vendor]"`` installs; hipFFT, hipBLAS and
         hipSOLVER on AMD GPUs). The results agree to rounding. Default
         ``"mdapy"``.
+    bands_on_host : bool, optional
+        Keep the bands of every spin and k-point in the memory of the host,
+        each copied to the GPU while it is solved or added up: for runs of
+        many k-points whose bands do not all fit on the GPU (small cells
+        with noncollinear spins on dense meshes, several processes on one
+        GPU), at the cost of these copies at each step. Not with ``"hse"``
+        or band groups. Default ``False``.
     comm : mpi4py communicator, optional
         Processes that compute each configuration together, one GPU each,
         sharing its k-points and spins, and where they are more than those,
@@ -507,6 +514,7 @@ class DFT(Calculator):
         dipole_correction: int | str | None = None,
         precision: str = "double",
         kernels: str = "mdapy",
+        bands_on_host: bool = False,
         comm: Any = None,
         log: Any = None,
         start: str | os.PathLike | None = None,
@@ -626,6 +634,9 @@ class DFT(Calculator):
         if kernels not in ("mdapy", "vendor"):
             raise InvalidParameter("kernels must be 'mdapy' or 'vendor'")
         self.kernels = kernels
+        if bands_on_host and functional == "hse":
+            raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
+        self.bands_on_host = bool(bands_on_host)
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -788,9 +799,7 @@ class DFT(Calculator):
             "bands": int(setup["bands"]),
             "seed": self.seed,
             "restart": self.restart,
-            "symmetry": symmetries.available()
-            if self.symmetry is None
-            else bool(self.symmetry),
+            "symmetry": symmetries.wanted(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
             "bader": self.bader,
@@ -801,6 +810,7 @@ class DFT(Calculator):
             "constraint_strength": self.constraint_strength,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
+            "bands_on_host": self.bands_on_host,
         }
         internal = {}
         for name, p in inspect.signature(scf.run).parameters.items():
@@ -811,6 +821,8 @@ class DFT(Calculator):
             ):
                 continue
             value = options.get(name, p.default)
+            if name == "history":  # 0 for that of the spins: the one taken
+                value = int(setup["history"])
             if isinstance(value, tuple):
                 value = list(value)
             elif name in SCF_UNITS:
@@ -969,19 +981,12 @@ class DFT(Calculator):
         fractional = system.box.to_fractional(system["positions"]) % 1.0
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
-        if self.spin_orbit or (moments is not None and moments.ndim == 2):
-            refused = ["hubbard"] if self.hubbard else []
-            if refused:
-                raise InvalidParameter(
-                    (
-                        "spin_orbit takes"
-                        if self.spin_orbit
-                        else "noncollinear magmoms take"
-                    )
-                    + " none of "
-                    + ", ".join(refused)
-                    + " yet"
-                )
+        # with spin-orbit coupling, S of an overlap mixes the spins of the
+        # Hubbard orbitals
+        if self.spin_orbit and self.hubbard and any(pp.ultrasoft for pp in pseudos):
+            raise InvalidParameter(
+                "spin_orbit takes hubbard with norm-conserving pseudopotentials only, for now"
+            )
         mixing = self.mixing
         if mixing is None:
             mixing = 0.7 if moments is None else 0.4
@@ -1007,7 +1012,7 @@ class DFT(Calculator):
                      for e, (label, u) in self.hubbard.items() if e in species} or None,
             stress=stress, state=self.__restart_state(),
             symmetry=self.symmetry, comm=self.comm, precision=self.precision,
-            kernels=self.kernels,
+            kernels=self.kernels, bands_on_host=self.bands_on_host,
         )  # fmt: skip
         if self.dipole_correction is not None:
             start, width, gap = dipoles.region(
@@ -2193,6 +2198,7 @@ class DFT(Calculator):
                     magmoms=np.outer(moments, u), spin_orbit=True, stress=False,
                     symmetry=self.symmetry, start_density=start, first_tolerance=_BAND_TOLERANCE,
                     dipole=ground["dipole"], comm=self.comm, precision="double", kernels=self.kernels,
+                    bands_on_host=self.bands_on_host,
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None

@@ -7,8 +7,6 @@ operations let [phonons](../properties/phonons.md) and
 [elastic constants](../properties/elastic-constants.md) skip the
 displacements and strains that symmetry relates to others.
 
-<!-- needs: spglib -->
-
 ```python
 from mdapy.analysis import SpaceGroup
 from mdapy.build import build_crystal
@@ -19,9 +17,6 @@ result.number, result.symbol  # 221, 'Pm-3m'
 len(result.rotations)  # 48 operations
 result.equivalent  # the Au corner on its own, the three Cu face centers together
 ```
-
-spglib is an optional dependency: `pip install spglib`, or the extra
-`symmetry` of MDAPY.
 
 ## The point group
 
@@ -188,8 +183,8 @@ times the 48 of its primitive cell.
 ## Errors
 
 The constructor raises `InvalidParameter` for a tolerance that is not
-positive; `compute` raises it for a box that is not periodic, a system
-without atoms or of more than 2000, and without spglib.
+positive; `compute` raises it for a box that is not periodic and a system
+without atoms or of more than 2000.
 
 ## Definition
 

@@ -1,5 +1,3 @@
-<!-- needs: spglib -->
-
 # Force constants
 
 `mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)`
@@ -70,7 +68,7 @@ dft.write("FORCE_CONSTANTS")  # for phonopy
 | `frames` | sequence of `System` | | | supercells of the cell with atoms displaced, each with a `forces` column in eV/Å, its atoms in any order |
 | `cutoff` | float64 or `None` | `None` | Å | fit only the force constants of pairs no farther apart than this, at most half the shortest vector of the supercell less 1e-3 Å; by default those of every pair of the supercell |
 | `cutoff_third` | float64 or `None` | `None` | Å | fit the third order force constants too, of three atoms each no farther than this from the others, with the same limit; by default second order only |
-| `symmetry` | bool or `None` | `None` | | fit with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True`, `False`, or by default whenever spglib is installed |
+| `symmetry` | bool or `None` | `None` | | fit with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
 
 `displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)`
 makes the supercells:
@@ -236,7 +234,6 @@ be converted first.
 - a cutoff or a `cutoff_third` that is not positive, or longer than half the shortest
   vector of the supercell less 1e-3 Å, the longest it can be, which the message gives;
 - third order force constants of over 2 GB;
-- `symmetry=True` without spglib;
 - a fit too large for memory, over 2 GB, as a crystal of little symmetry with many atoms
   in its cell in a large supercell: [`phonons`](phonons.md) finds its force constants by
   finite differences instead.

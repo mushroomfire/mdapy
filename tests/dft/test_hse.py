@@ -8,8 +8,9 @@ cell, pseudopotential, cutoff and FFT grid (input_dft = 'hse', one q-point,
 without the extrapolation and the regularization of q = 0, so that both take
 pi / omega^2 there), silicon of eight atoms moved off their sites: the energy
 of HSE06 over that of PBE, the occupied levels and the forces; the outer loop
-ends with the exact exchange of the last bands that of the field; and what it
-refuses."""
+ends with the exact exchange of the last bands that of the field; triplet O2
+with U on the 2p of oxygen and with its moments held, against pw.x likewise;
+and what it refuses."""
 
 import numpy as np
 import pytest
@@ -24,6 +25,7 @@ if _dft.device_count() == 0:
     pytest.skip("no GPU", allow_module_level=True)
 
 BOHR = 0.529177210903
+EV = 1 / 27.211386245988  # hartree
 EXACT = (
     "nqx1 = 1, nqx2 = 1, nqx3 = 1, x_gamma_extrapolation = .false., "
     "exxdiv_treatment = 'none'"
@@ -183,6 +185,92 @@ def test_oxygen_with_spin_against_pw():
         shift(hse, qe_hse)[occupied], shift(pbe, qe_pbe)[occupied], atol=1e-5
     )
     np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=2e-6)
+
+
+def oxygen(mdapy=None, pw=None):
+    """Triplet O2 in a box at Gamma: HSE06 and PBE of MDAPY and of pw.x, with
+    the options of MDAPY and of pw.x given."""
+    cell = np.diag([11.0, 9.0, 9.5])
+    positions = np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]])
+    file = espresso.pseudo("O_std.upf")
+    pp = read_upf(file)
+    options = dict(gamma=True, stress=False, symmetry=False, energy_tolerance=1e-10, density_tolerance=1e-13,
+                   smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0])  # fmt: skip
+    options.update(mdapy or {})
+    hse = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="hse", **options)
+    pbe = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="pbe_pw", **options)
+    run = dict(conv_thr=1e-12, magmoms=[1.0, 1.0], beta=0.3, threads=8)
+    run.update(pw or {})
+    args = (
+        cell,
+        positions,
+        ["O", "O"],
+        {"O": file},
+        40.0,
+        [[0.0, 0.0, 0.0]],
+        [1.0],
+        "gaussian",
+        0.005,
+    )
+    words = run.pop("extra", "")
+    qe_hse = espresso.run(*args, extra="input_dft = 'hse', " + EXACT + words, **run)
+    qe_pbe = espresso.run(*args, extra=words.lstrip(", "), **run)
+    return hse, pbe, qe_hse, qe_pbe
+
+
+def test_oxygen_with_u_against_pw():
+    """U = 3 eV on the 2p of oxygen: the occupations of the field of PBE carried
+    into that of HSE06, what HSE06 adds to PBE+U, the Hubbard energy of PBE+U,
+    the forces and the moment."""
+    u = 3.0 * EV
+    hse, pbe, qe_hse, qe_pbe = oxygen(
+        mdapy=dict(hubbard={0: ("2P", u)}), pw=dict(hubbard={"O": ("2p", u)})
+    )
+    assert hse["converged"] and hse["hubbard_energy"] > 0.0
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+    )
+    # pw.x prints no Hubbard energy in a hybrid run: that of PBE+U
+    assert pbe["hubbard_energy"] == pytest.approx(qe_pbe["hubbard_energy"], abs=1e-7)
+    assert hse["magnetization"] == pytest.approx(qe_hse["magnetization"], abs=1e-6)
+    np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=2e-6)
+
+
+def test_oxygen_with_its_moments_held_against_pw():
+    """The moment of each atom held near 0.6 Bohr magnetons, as pw.x's
+    constrained_magnetization = 'atomic' holds it: the moments, the energy of
+    the constraint and what HSE06 adds to the Kohn-Sham energy of PBE."""
+    target, strength = 0.6, 0.5  # Bohr magnetons, Ry
+    hse, pbe, qe_hse, qe_pbe = oxygen(
+        mdapy=dict(
+            constraint=dict(
+                targets=[target, target], strength=strength / 2, shape="linear"
+            )
+        ),
+        pw=dict(
+            magmoms=[target, target],
+            extra=f', constrained_magnetization = "atomic", lambda = {strength}',
+        ),
+    )
+    assert hse["converged"] and pbe["converged"]
+
+    def held(qe):
+        lines = [x for x in qe["text"].splitlines() if "magn=" in x and "constr=" in x]
+        moments = [float(x.split("magn=")[1].split()[0]) for x in lines[-2:]]
+        energy = [x for x in qe["text"].splitlines() if "constraint energy (Ry)" in x][
+            -1
+        ]
+        return np.array(moments), float(energy.split()[-1]) / 2
+
+    for ours, theirs in ((hse, qe_hse), (pbe, qe_pbe)):
+        moments, energy = held(theirs)
+        np.testing.assert_allclose(ours["constraint_moments"], moments, atol=1e-4)
+        assert ours["constraint_energy"] == pytest.approx(energy, abs=1e-6)
+    # pw.x's total energy leaves out that of the constraint
+    added = (hse["energy"] - hse["constraint_energy"]) - (
+        pbe["energy"] - pbe["constraint_energy"]
+    )
+    assert added == pytest.approx(qe_hse["energy"] - qe_pbe["energy"], abs=1e-7)
 
 
 def test_the_loop_when_fields_do_not_converge(monkeypatch):
@@ -346,9 +434,6 @@ def test_what_hse_refuses():
     with pytest.raises(ValueError, match="hse takes none of adaptive_damping"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
                 adaptive_damping=True)  # fmt: skip
-    with pytest.raises(ValueError, match="hse takes none of hubbard"):
-        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
-                hubbard={0: ("3P", 0.1)})  # fmt: skip
 
 
 def test_the_calculator():

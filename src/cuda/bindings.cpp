@@ -28,6 +28,7 @@ namespace {
 
 using mdapy::cuda::Atoms;
 using mdapy::cuda::Box;
+using mdapy::cuda::ElectronGrid;
 using mdapy::cuda::Neighbors;
 using mdapy::cuda::Potential;
 using mdapy::cuda::Precision;
@@ -60,6 +61,21 @@ Box make_box(Matrix h, Vector lo, std::array<bool, 3> pbc) {
         box.pbc[k] = pbc[static_cast<std::size_t>(k)];
     }
     return box;
+}
+
+// The grid of the electrons of a two-temperature model.
+ElectronGrid electron_grid(Vector lo, Vector step, std::array<int, 3> cells) {
+    ElectronGrid g{};
+    for (int d = 0; d < 3; ++d) {
+        const auto k = static_cast<std::size_t>(d);
+        if (cells[k] < 1 || !(step.data()[d] > 0.0)) {
+            throw std::invalid_argument("a grid of positive cells and steps");
+        }
+        g.lo[d] = lo.data()[d];
+        g.step[d] = step.data()[d];
+        g.cells[d] = cells[k];
+    }
+    return g;
 }
 
 // Memory of the device that MPI reads or writes, not owned.
@@ -360,6 +376,21 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def("kinetic_free", &Atoms::kinetic_free)
         .def("bath", &Atoms::bath, nb::arg("bit"), nb::arg("c1"), nb::arg("c2"), nb::arg("kt"),
              nb::arg("seed"), nb::arg("counter"))
+        .def(
+            "electron_bath",
+            [](Atoms& a, int bit, double c1, double c2, Flat kt, Vector lo, Vector step,
+               std::array<int, 3> cells, std::uint64_t seed, std::uint64_t counter) {
+                const ElectronGrid grid = electron_grid(lo, step, cells);
+                if (kt.shape(0) != static_cast<std::size_t>(cells[0]) * cells[1] * cells[2]) {
+                    throw std::invalid_argument("a kt for each cell");
+                }
+                double* data;
+                nb::object out = new_array({kt.shape(0)}, data);
+                a.electron_bath(bit, c1, c2, kt.data(), grid, seed, counter, data);
+                return out;
+            },
+            nb::arg("bit"), nb::arg("c1"), nb::arg("c2"), nb::arg("kt"), nb::arg("lo"),
+            nb::arg("step"), nb::arg("cells"), nb::arg("seed"), nb::arg("counter"))
         .def("kinetic",
              [](const Atoms& a) {
                  double* data;
@@ -459,12 +490,17 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def("received", &Exchange::received, nb::arg("k"))
         .def(
             "leaving",
-            [](Exchange& e, const Atoms& a, int d, Matrix h, Vector lo, int counts, int at,
+            [](Exchange& e, const Atoms& a, int d, Matrix h, Vector lo, Flat cuts, int at,
                bool periodic) {
-                const auto out = e.leaving(a, d, h.data(), lo.data(), counts, at, periodic);
+                if (cuts.shape(0) < 2) {
+                    throw std::invalid_argument("the faces of at least one brick");
+                }
+                const int counts = static_cast<int>(cuts.shape(0)) - 1;
+                const auto out =
+                    e.leaving(a, d, h.data(), lo.data(), cuts.data(), counts, at, periodic);
                 return nb::make_tuple(out[0], out[1], out[2]);
             },
-            nb::arg("atoms"), nb::arg("d"), nb::arg("h"), nb::arg("lo"), nb::arg("counts"),
+            nb::arg("atoms"), nb::arg("d"), nb::arg("h"), nb::arg("lo"), nb::arg("cuts"),
             nb::arg("at"), nb::arg("periodic"))
         .def(
             "pack_leaving",
@@ -570,16 +606,28 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "apply",
             [](const mdapy::cuda::Stopping& s, Atoms& a, Neighbors& l, Matrix h, Vector lo,
                std::array<bool, 3> pbc, double least, int needed, double cutoff, int bit,
-               double mvv2e) {
+               double mvv2e, nb::object electrons) {
                 const Box box = make_box(h, lo, pbc);
                 double* data;
                 nb::object out = new_array({2}, data);
-                s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data);
-                return out;
+                if (electrons.is_none()) {
+                    s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data);
+                    return out;
+                }
+                // (lo, step, cells) of the grid of the electrons: the losses of each cell too
+                auto spec = nb::cast<nb::tuple>(electrons);
+                const auto cells = nb::cast<std::array<int, 3>>(spec[2]);
+                const ElectronGrid grid = electron_grid(nb::cast<Vector>(spec[0]),
+                                                        nb::cast<Vector>(spec[1]), cells);
+                double* per;
+                nb::object losses = new_array(
+                    {static_cast<std::size_t>(cells[0]) * cells[1] * cells[2]}, per);
+                s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data, &grid, per);
+                return nb::object(nb::make_tuple(out, losses));
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
             nb::arg("least"), nb::arg("needed"), nb::arg("cutoff"), nb::arg("bit"),
-            nb::arg("mvv2e"));
+            nb::arg("mvv2e"), nb::arg("electrons").none() = nb::none());
 
     nb::class_<Potential>(m, "Potential")
         .def_prop_ro("cutoff", &Potential::cutoff)

@@ -402,10 +402,12 @@ nav:
           - Multiscale shock technique: simulation/msst.md
       - Radiation damage:
           - Electronic stopping: simulation/electronic-stopping.md
+          - Two-temperature model: simulation/two-temperature.md
       - Quantum nuclei:
           - Path integrals: simulation/pimd.md
       - Paths and barriers:
           - Minimum energy paths: simulation/neb.md
+          - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
   - DFT:
       - dft/index.md
@@ -429,6 +431,7 @@ nav:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
           - Projected densities of states: dft/projections.md
+          - Bonds, COHP and COOP: dft/bonding.md
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md
@@ -493,6 +496,7 @@ nav:
           - Total scattering: analysis/total-scattering.md
           - Diffuse scattering: analysis/diffuse-scattering.md
           - Powder diffraction: analysis/powder-diffraction.md
+          - Electron diffraction: analysis/electron-diffraction.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md

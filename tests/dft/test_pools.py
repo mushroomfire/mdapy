@@ -221,8 +221,8 @@ def run(case, comm=None):
 def electronic(comm=None):
     """The electronic structure of silicon carbide through the calculator:
     the dielectric response, energies, a band structure, densities of states
-    with and without projections, the populations, unfolded bands and the
-    phonons by perturbation theory."""
+    with and without projections, the populations, unfolded bands, the
+    phonons by perturbation theory and the populations of the bonds."""
     import mdapy
     from mdapy.calculators import DFT
     from mdapy.properties.electronic import electronic_structure
@@ -251,6 +251,7 @@ def electronic(comm=None):
         "populations": structure.populations().populations.tolist(),
         "unfolded": unfolded.weights.tolist(),
         "phonons": structure.phonons(2).force_constants.tolist(),
+        "cohp": structure.cohp(2.0, 3, sigma=0.2).cohp.tolist(),
     }
 
 

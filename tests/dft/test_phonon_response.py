@@ -45,10 +45,12 @@ ULTRASOFT_CUTOFF = {"si": 12.5, "al": 12.5, "fe": 20.0}
 def crystal(name):
     """The cell (rows, bohr), the fractional positions, the symbols, the
     cutoff (hartree) and the bands of a test crystal, its atoms off their
-    sites of symmetry."""
+    sites of symmetry but that of iron."""
     if name == "si":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.24, 0.255]])
         return 5.43 / BOHR * FCC, positions, ["Si", "Si"], 10.0, 8
+    if name == "fe":  # bcc iron on its site, with its 3s and 3p electrons
+        return 2.87 / BOHR * BCC, np.zeros((1, 3)), ["Fe"], 18.0, 16
     if name == "sic":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]])
         return 4.36 / BOHR * FCC, positions, ["Si", "C"], 14.0, 8

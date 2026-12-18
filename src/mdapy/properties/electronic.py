@@ -7,13 +7,15 @@
 through the Brillouin zone, the density of states, and the densities and
 potentials on the grid, the response to an electric field, the error of
 the energy from the mesh of wave vectors, and the energy of magnetic
-anisotropy by the force theorem.
+anisotropy by the force theorem, and the crystal orbital Hamilton and
+overlap populations of pairs of atoms.
 
 >>> from mdapy.properties.electronic import electronic_structure
 """
 
 from mdapy.properties._electronic import (
     BaderResult,
+    CrystalOrbitalPopulations,
     DielectricResponse,
     ElectronicBandStructure,
     ElectronicDOS,
@@ -30,6 +32,7 @@ from mdapy.properties._electronic import (
 
 __all__ = [
     "BaderResult",
+    "CrystalOrbitalPopulations",
     "DielectricResponse",
     "ElectronicBandStructure",
     "ElectronicDOS",

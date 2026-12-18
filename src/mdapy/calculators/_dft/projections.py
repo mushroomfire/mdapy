@@ -88,7 +88,8 @@ def amplitudes(
     fractions: np.ndarray,
     kinds,
     pseudos,
-) -> np.ndarray:
+    overlap: bool = False,
+) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
     """The projections of the bands of a k-point.
 
     Parameters
@@ -108,12 +109,15 @@ def amplitudes(
         Species of each atom.
     pseudos : sequence of Pseudopotential
         Of each species.
+    overlap : bool, optional
+        Whether to return the overlap of the functions too. Default False.
 
     Returns
     -------
-    numpy.ndarray
+    numpy.ndarray or tuple of numpy.ndarray
         (B, F) complex128 <phi~_f|S|psi_b> of each band on each function of
-        ``labels``.
+        ``labels``; with overlap, and (F, F) complex128 <phi_f|S|phi_g> of
+        the functions before they were made orthonormal.
 
     Raises
     ------
@@ -162,21 +166,22 @@ def amplitudes(
             blocks.append(block)
     phi = np.concatenate(phi)
     if spinors:  # both components
-        overlap = np.einsum("fsn,gsn->fg", np.conj(phi), phi)
+        gram = np.einsum("fsn,gsn->fg", np.conj(phi), phi)
         product = np.einsum("fsn,bsn->fb", np.conj(phi), psi)
     else:
-        overlap = np.conj(phi) @ phi.T
+        gram = np.conj(phi) @ phi.T
         product = np.conj(phi) @ psi.T
     # S on each component of spinors alike
     parts = [(phi[:, c], psi[:, c]) for c in range(2)] if spinors else [(phi, psi)]
     for b, block in zip(beta, blocks):
         for f, x in parts:
             left = np.conj(f) @ b.T
-            overlap += left @ block @ (np.conj(b) @ f.T)
+            gram += left @ block @ (np.conj(b) @ f.T)
             product += left @ block @ (np.conj(b) @ x.T)
-    values, vectors = np.linalg.eigh(overlap)
+    values, vectors = np.linalg.eigh(gram)
     inverse_root = (vectors / np.sqrt(values)) @ np.conj(vectors).T
-    return (inverse_root @ product).T
+    projected = (inverse_root @ product).T
+    return (projected, gram) if overlap else projected
 
 
 def weights(

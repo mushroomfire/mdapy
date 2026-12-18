@@ -56,6 +56,8 @@ from mdapy.analysis._polyhedra import (
 )
 from mdapy.analysis._rings import RingResult, RingStatistics
 from mdapy.analysis._scattering import (
+    ElectronDiffraction,
+    ElectronDiffractionResult,
     PowderDiffraction,
     PowderDiffractionResult,
     TotalScattering,
@@ -146,6 +148,8 @@ __all__ = [
     "DiffuseScatteringResult",
     "PowderDiffraction",
     "PowderDiffractionResult",
+    "ElectronDiffraction",
+    "ElectronDiffractionResult",
     "SurfaceMesh",
     "SurfaceMeshResult",
     "SurfaceRegions",

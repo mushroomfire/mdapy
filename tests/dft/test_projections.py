@@ -48,10 +48,10 @@ def plane_waves(cutoff=12.0):
     return m[0.5 * np.square(q).sum(1) < cutoff]
 
 
-def loewdin_bands(pp, miller):
+def loewdin_bands(pp, miller, gram=False):
     """The pseudo-orbitals of the two atoms made orthonormal (with the
     overlap of the species) as rows of coefficients, built as projections
-    builds them."""
+    builds them; with gram, and their overlap before."""
     reciprocal = 2 * math.pi * np.linalg.inv(CELL).T
     shifted = miller + KPOINT
     q = shifted @ reciprocal
@@ -83,7 +83,7 @@ def loewdin_bands(pp, miller):
             overlap += (np.conj(phi) @ b.T) @ block @ (np.conj(b) @ phi.T)
     values, vectors = np.linalg.eigh(overlap)
     inverse_root = (vectors / np.sqrt(values)) @ np.conj(vectors).T
-    return inverse_root.T @ phi
+    return (inverse_root.T @ phi, overlap) if gram else inverse_root.T @ phi
 
 
 @pytest.mark.parametrize("name", ["Al.pz-vbc.UPF", "Al.pbe-n-rrkjus_psl.1.0.0.UPF"])
@@ -99,6 +99,17 @@ def test_the_loewdin_functions_project_on_themselves(name):
     assert weights.shape == (functions, functions)
     np.testing.assert_allclose(weights, np.eye(functions), atol=1e-10)
     np.testing.assert_allclose(totals, 1.0, atol=1e-10)
+    # with the overlap of the functions, which the populations of overlap take
+    _, overlap = loewdin_bands(pp, miller, gram=True)
+    amplitudes, gram = projections.amplitudes(
+        bands, miller, KPOINT, CELL, FRACTIONS, [0, 0], [pp], overlap=True
+    )
+    np.testing.assert_allclose(gram, overlap, atol=1e-12)
+    np.testing.assert_allclose(
+        amplitudes,
+        projections.amplitudes(bands, miller, KPOINT, CELL, FRACTIONS, [0, 0], [pp]),
+        atol=1e-14,
+    )
 
 
 def test_a_state_outside_the_orbitals_projects_on_none():
@@ -167,10 +178,11 @@ def test_a_species_without_orbitals_and_the_stars():
     assert projections._functions(np.zeros((0, 10)), [], q, np.ones(5)).shape == (0, 5)
     # each k-point of a mesh is +-R^T of the first of its star, by the
     # operation and the sign given
+    import spglib
+
     from mdapy.calculators._dft import symmetry
     from mdapy.properties._phonons import _mesh
 
-    spglib = pytest.importorskip("spglib")
     del spglib
     ops = symmetry.operations(CELL, FRACTIONS, [0, 0])
     k = _mesh([4, 4, 4])
@@ -450,7 +462,6 @@ def test_the_symmetry_unfolds_the_projections():
     from mdapy.calculators import DFT
     from mdapy.properties.electronic import electronic_structure
 
-    pytest.importorskip("spglib")
     espresso.pseudo("C_std.upf")
     sic = build_crystal("wurtzite", 3.08, c=5.04, elements=["Si", "C"])
     found = {}

@@ -222,6 +222,40 @@ def radial_parts(cell, positions, kinds, pseudos, miller, magmoms=None):
     return local, core, atom, moment
 
 
+def _orbital_pair(pseudo, found):
+    """Whether the orbitals found are those of j = l - 1/2 and l + 1/2 of one
+    l of a fully relativistic pseudopotential."""
+    if len(found) != 2:
+        return False
+    a, b = (pseudo.orbitals[i] for i in found)
+    if a.angular != b.angular or a.total_angular is None or b.total_angular is None:
+        return False
+    return sorted([a.total_angular, b.total_angular]) == [
+        a.angular - 0.5,
+        a.angular + 0.5,
+    ]
+
+
+def _with_orbital(matrix, size, identity):
+    """matrix (2 w, 2 w) of the projector columns of a species on spinors,
+    rows and columns (spin, column), with size columns of its Hubbard orbital
+    before those of each spin: the identity there, or zero."""
+    width = matrix.shape[0] // 2
+    grown = width + size
+    out = np.zeros((2 * grown, 2 * grown), dtype=complex)
+    for s in range(2):
+        for t in range(2):
+            out[
+                s * grown + size : (s + 1) * grown, t * grown + size : (t + 1) * grown
+            ] = matrix[s * width : (s + 1) * width, t * width : (t + 1) * width]
+    if identity:
+        for s in range(2):
+            out[s * grown : s * grown + size, s * grown : s * grown + size] = np.eye(
+                size
+            )
+    return out
+
+
 def _hubbard_blocks(kinds, angular, hubbard_of):
     """Of each atom where its packed pairs start, its width, and for a
     Hubbard atom where its orbital starts among its functions and its l."""
@@ -256,19 +290,25 @@ def _hubbard_start(kinds, angular, hubbard_of, electrons, spins, magmoms):
         if first < 0:
             continue
         total, d = electrons[s], 2 * ell + 1
-        moment = (
-            0.0 if magmoms is None else magmoms[i] if spins == 4 else float(magmoms[i])
-        )
+        # of spinors (n, x, y, z), the majority along the moment
+        moment = np.zeros(3) if magmoms is None else np.atleast_1d(magmoms[i])
+        size = float(np.linalg.norm(moment))
         for m in range(first, first + d):
             k = start + _pair(width, m, m)
             if spins == 1:
                 becsum[0, k] = total / d
-            elif moment == 0.0:
-                becsum[:, k] = total / 2 / d
+            elif size == 0.0:
+                becsum[0, k] = total / d if spins == 4 else total / 2 / d
+                if spins == 2:
+                    becsum[1, k] = total / 2 / d
             else:
-                major, minor = (0, 1) if moment > 0 else (1, 0)
-                becsum[major, k] = min(1.0, total / d)
-                becsum[minor, k] = max(0.0, (total - d) / d)
+                major, minor = min(1.0, total / d), max(0.0, (total - d) / d)
+                if spins == 4:
+                    becsum[0, k] = major + minor
+                    becsum[1:, k] = (major - minor) * moment / size
+                else:
+                    up, down = (major, minor) if moment[0] > 0 else (minor, major)
+                    becsum[0, k], becsum[1, k] = up, down
     return becsum
 
 
@@ -291,20 +331,35 @@ def _with_projector_pairs(full, pairs, kinds, angular, hubbard_of):
     return out
 
 
-def _hubbard_occupations(becsum, kinds, angular, hubbard_of, spins):
-    """n (spins, 2l + 1, 2l + 1) of each Hubbard atom, a spin channel each."""
+def _hubbard_occupations(becsum, kinds, angular, hubbard_of, spins, imaginary=None):
+    """n (spins, 2l + 1, 2l + 1) of each Hubbard atom, a spin channel each;
+    of spinors (spins 4) n (2, 2, 2l + 1, 2l + 1) complex, n[s, t, x, y] =
+    <phi_x s|rho|phi_y t>, of becsum (n, x, y, z) and the imaginary parts of
+    the pairs x < y of each orbital (n, x, y, z in turn, twice as becsum)."""
     rows, _ = _hubbard_blocks(kinds, angular, hubbard_of)
-    out = []
+    out, at = [], 0
     for start, width, first, ell in rows:
         if first < 0:
             continue
         d = 2 * ell + 1
-        n = np.zeros((spins, d, d))
+        n = np.zeros((spins, d, d), dtype=complex if spins == 4 else float)
         for x in range(d):
             for y in range(d):
                 k = start + _pair(width, first + x, first + y)
                 n[:, x, y] = becsum[:, k] * (1.0 if x == y else 0.5)
-        out.append(n / (2.0 if spins == 1 else 1.0))
+        if spins != 4:
+            out.append(n / (2.0 if spins == 1 else 1.0))
+            continue
+        upper = np.triu_indices(d, 1)
+        for c in range(4):
+            count = d * (d - 1) // 2
+            part = 0.5 * np.asarray(imaginary[at : at + count])
+            n[c][upper] += 1j * part
+            n[c][upper[1], upper[0]] -= 1j * part
+            at += count
+        total, mx, my, mz = n
+        out.append(0.5 * np.array([[total + mz, mx - 1j * my],
+                                   [mx + 1j * my, total - mz]]))  # fmt: skip
     return out
 
 
@@ -349,7 +404,7 @@ def run(
     beta: float = 0.7,
     kerker: float = 0.8,
     minimum: float = 0.0,
-    history: int = 8,
+    history: int = 0,
     metric_weight: float = 20.0,
     energy_tolerance: float = 1e-8,
     density_tolerance: float = 1e-10,
@@ -383,6 +438,7 @@ def run(
     dielectric: bool = False,
     dielectric_tolerance: float = 1e-10,
     phonon=None,
+    bands_on_host: bool = False,
     spin_orbit: bool = False,
     start_tau=None,
     exchange_occupations=None,
@@ -434,11 +490,11 @@ def run(
     occupations of all atoms (spins, pairs). With atomic_start the first
     bands are those of the pseudo-orbitals of the free atoms in the first
     potential (random ones fill up to the bands), else random. With symmetry
-    (by default when spglib is installed, never with basis_cell) the
-    operations of the crystal reduce the k-points and make the density, the
-    occupations of the projectors, the forces and the stress symmetric; the
-    result holds their number as operations. With gamma (by default when the
-    only k-point is Gamma) the bands are real, on half the plane waves; the
+    (by default, never with basis_cell) the operations of the crystal reduce
+    the k-points and make the density, the occupations of the projectors,
+    the forces and the stress symmetric; the result holds their number as
+    operations. With gamma (by default when the only k-point is Gamma) the
+    bands are real, on half the plane waves; the
     result says which as gamma. With comm, an mpi4py communicator of several
     processes (each on its own GPU, chosen before), the pairs of spin and
     k-point are shared among them as pools, every process taking part with
@@ -459,14 +515,16 @@ def run(
     result's becsum, replaces the first ones of PAW or DFT+U; with
     first_held only the first first_held bands of each k-point, those
     that may hold electrons; the others to the loose tolerance of empty bands.
-    conditioning bounds the condition number of the residual differences
-    that Pulay's mixing combines: directions of smaller singular values are
-    dropped. With output_energies the result holds output_energies, the
+    history, the steps Pulay's mixing keeps: 0 for 16 with noncollinear
+    spins (59 noncollinear frames of iron converged in 0.69 of the steps of
+    8, none in more) and 8 otherwise. conditioning bounds the condition
+    number of the residual differences that Pulay's mixing combines:
+    directions of smaller singular values are dropped. With output_energies the result holds output_energies, the
     Kohn-Sham free energy of the output density and occupations of each step
     (variational, where energies are the Harris-Foulkes functional of the
     inputs; NaN with DFT+U). With adaptive_damping each step is a trial,
-    taken back and tried closer when neither its output energy nor its
-    residual is below those of the step it came from (Herbst and Levitt,
+    taken back and tried closer, at most five times, when neither its output
+    energy nor its residual is below those of the step it came from (Herbst and Levitt,
     J. Comput. Phys. 459, 111127 (2022)), and the shares of the mixing
     adapt: the result holds output_energies, accepted (1 for the steps
     taken) and dampings (the factor on each step of the mixing); not with
@@ -509,7 +567,11 @@ def run(
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual and phonon_converged; without spin
     or with collinear spins (magmoms (N,)), and with what dielectric takes,
-    ultrasoft pseudopotentials and PAW datasets (without operations) and a second grid too. preconditioner, of the residual of the total density: "kerker"
+    ultrasoft pseudopotentials and PAW datasets (without operations) and a
+    second grid too. bands_on_host: the bands of every spin
+    and k-point kept in pinned memory of the host, each copied to the GPU
+    while it is solved or added up, for runs whose bands do not fit on the
+    GPU; not with a hybrid, band groups, dielectric or phonon. preconditioner, of the residual of the total density: "kerker"
     (with kerker) or "ldos", from the local density of states at the Fermi
     level of each step (Herbst and Levitt, J. Phys.: Condens. Matter 33,
     085503 (2021)), for cells of metal and vacuum or insulator. kpoints (K, 3),
@@ -536,7 +598,7 @@ def run(
     holds it as kernels. on_start(setup), before the loop, gets a
     dict of what the run takes: grid, smooth_grid, density_cutoff (hartree),
     bands, kpoints (their number), operations, gamma, spins, electrons,
-    kernels and mixed (the precision); on_step(step, energy, accuracy,
+    kernels, mixed (the precision) and history; on_step(step, energy, accuracy,
     magnetization, absolute_magnetization, fermi, davidson, single, accepted,
     held), after each step, its number from 1 and its values in hartree, as
     the result's histories (a log of the run). With spin the result holds
@@ -587,7 +649,6 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "hubbard": hubbard is not None, "constraint": constraint is not None,
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
                    "spin_orbit": spin_orbit}  # fmt: skip
@@ -650,6 +711,10 @@ def run(
         ):
             raise ValueError("a moment for every atom, at most its valence")
         spins = 4 if noncollinear else 2
+    if history == 0:
+        history = 16 if spins == 4 else 8
+    if history < 1:
+        raise ValueError("history must be positive, or 0 for that of the spins")
     if functional == "r2scan":  # the meta-GGA, of the kinetic energy densities
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "noncollinear spin": spins == 4, "hubbard": hubbard is not None,
@@ -661,8 +726,11 @@ def run(
                 + " yet"
             )
     if spins == 4:
-        refused = {"hubbard": hubbard is not None, "adaptive_damping": adaptive_damping,
-                   "gamma": bool(gamma)}  # fmt: skip
+        # DFT+U with spin-orbit coupling of norm-conserving species only: with
+        # an overlap S phi mixes the spins there
+        refused = {"gamma": bool(gamma),
+                   "hubbard with spin_orbit and ultrasoft or PAW pseudopotentials": hubbard is not None
+                   and spin_orbit and any(pp.ultrasoft for pp in pseudos)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "noncollinear spin takes none of "
@@ -706,8 +774,7 @@ def run(
             )
         symmetry, gamma = False, False
     ops = None
-    points = 1 if kpoints is not None else math.prod(kgrid)
-    if basis_cell is None and symmetries.wanted(symmetry, points):
+    if basis_cell is None and symmetries.wanted(symmetry):
         # of noncollinear moments the magnetic group
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
@@ -785,17 +852,30 @@ def run(
                 for i, o in enumerate(pp.orbitals)
                 if o.label.lower() == str(label).lower()
             ]
-            if len(found) != 1:
-                labels = [o.label for o in pp.orbitals]
+            labels = [o.label for o in pp.orbitals]
+            if len(found) != 1 and not _orbital_pair(pp, found):
                 raise ValueError(f"no single pseudo-orbital {label} among {labels}")
-            table = radial.orbital_table(pp, qmax, volume)[found[0]]
+            table = radial.orbital_table(pp, qmax, volume)
+            if len(found) == 1:
+                table = table[found[0]]
+            else:
+                # of a fully relativistic species the orbitals of j = l - 1/2
+                # and l + 1/2, as one of both spins: (l + 1) chi_{l+1/2} + l
+                # chi_{l-1/2} over 2l + 1, as Quantum ESPRESSO's atomic_wfc_so_mag
+                ell = pp.orbitals[found[0]].angular
+                table = sum(
+                    table[i]
+                    * (ell + 1 if pp.orbitals[i].total_angular > ell else ell)
+                    / (2 * ell + 1)
+                    for i in found
+                )
             tables[s] = np.ascontiguousarray(np.vstack([table, tables[s]]))
             angular[s] = [pp.orbitals[found[0]].angular] + angular[s]
             grown = np.zeros((len(angular[s]), len(angular[s])))
             grown[1:, 1:] = dij[s]
             dij[s] = grown
             hubbard_of[s] = (0, float(u))
-            hubbard_electrons[s] = float(pp.orbitals[found[0]].occupation)
+            hubbard_electrons[s] = float(sum(pp.orbitals[i].occupation for i in found))
     charges = np.array([pseudos[s].valence for s in kinds])
     dipole_arguments = {}
     if dipole is not None:
@@ -927,6 +1007,7 @@ def run(
             "bands": bands, "kpoints": len(kpoints),
             "operations": 1 if ops is None else len(ops), "gamma": bool(gamma),
             "spins": spins, "electrons": electrons, "kernels": kernels, "mixed": mixed,
+            "history": history,
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
@@ -961,6 +1042,24 @@ def run(
             ),
             int(phonon.get("together", -1)),
         )  # fmt: skip
+    spin_orbit_arrays = None
+    if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one
+        spin_orbit_arrays = []
+        for s, pp in enumerate(pseudos):
+            # the rows of a Hubbard orbital first: D0 zero there, F the identity
+            size = 0
+            if hubbard_of is not None and hubbard_of[s][0] >= 0:
+                size = 2 * angular[s][0] + 1
+            strengths = spin_orbit_strengths(pp)
+            if size:
+                strengths = _with_orbital(strengths, size, False)
+            if pp.spin_orbit:
+                angles = spin_angles(pp)
+                spin_orbit_arrays.append(
+                    (strengths, _with_orbital(angles, size, True) if size else angles)
+                )
+            else:
+                spin_orbit_arrays.append(strengths)
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:
         result = _dft.scf(
@@ -994,19 +1093,19 @@ def run(
         exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
-        # D on spinors of each species, with F of a fully relativistic one
-        spin_orbit=[(spin_orbit_strengths(pp), spin_angles(pp)) if pp.spin_orbit
-                    else spin_orbit_strengths(pp) for pp in pseudos] if spin_orbit else None,
+        spin_orbit=spin_orbit_arrays,
         magnetization=magnetized,
         phonon=phonon_arguments,
+        bands_on_host=bool(bands_on_host),
         )  # fmt: skip
     finally:
         for c in split:
             c.Free()
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
-            result["becsum"], kinds, angular, hubbard_of, spins
-        )
+            result["becsum"], kinds, angular, hubbard_of, spins,
+            result.pop("hubbard_imaginary", None),
+        )  # fmt: skip
     else:  # the occupations of PAW come with it
         result.pop("hubbard_energy", None)
     if (
@@ -1106,7 +1205,7 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     (K, 3)), and owner_index, the index in full of the first of its star;
     None without symmetry."""
     if arguments["basis_cell"] is not None or not symmetries.wanted(
-        arguments["symmetry"], len(full)
+        arguments["symmetry"]
     ):
         return None
     magmoms = arguments["magmoms"]

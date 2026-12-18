@@ -191,8 +191,8 @@ def thermal_elastic_constants(
         For an unknown method, a strain that is not positive, a result
         without cells, a relaxation that does not converge, a pair of atoms
         that reaches the cutoff of the calculator between the strained cells
-        of the quasi-harmonic method, imaginary frequencies in a strained
-        cell, or symmetry True without spglib.
+        of the quasi-harmonic method, or imaginary frequencies in a strained
+        cell.
     """
     if method not in _METHODS:
         raise InvalidParameter(f"method must be one of {_METHODS}, not {method!r}")

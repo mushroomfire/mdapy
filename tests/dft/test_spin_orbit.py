@@ -197,17 +197,14 @@ def test_what_spin_orbit_refuses():
             smearing="gaussian",
             sigma=0.01,
         )
-    with pytest.raises(
-        ValueError, match="noncollinear spin takes none of adaptive_damping"
-    ):
-        scf.run(cell, positions, [0, 0], [pp], 12.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.01,
-                spin_orbit=True, adaptive_damping=True)  # fmt: skip
+    with pytest.raises(ValueError, match="noncollinear spin takes none of gamma"):
+        scf.run(cell, positions, [0, 0], [pp], 12.0, kgrid=(1, 1, 1), smearing="gaussian", sigma=0.01,
+                spin_orbit=True, gamma=True)  # fmt: skip
 
 
 def test_the_calculator():
     import mdapy
     from mdapy.calculators import DFT
-    from mdapy.errors import InvalidParameter
 
     cell, positions, *_ = gold()
     system = mdapy.System(
@@ -223,6 +220,8 @@ def test_the_calculator():
     )
     result = dft.compute(system, ("energy", "forces"))
     assert np.isfinite(result.energy) and np.allclose(dft.last["magnetization"], 0.0)
-    with pytest.raises(InvalidParameter, match="spin_orbit takes none of hubbard"):
-        DFT(12 * 27.211386245988, kpoints=(2, 2, 1), pseudopotentials=files, spin_orbit=True,
-            hubbard={"Au": ("5D", 1.0)}).compute(system)  # fmt: skip
+    # with DFT+U (tests/dft/test_hubbard_noncollinear.py)
+    plus_u = DFT(12 * 27.211386245988, kpoints=(2, 2, 1), pseudopotentials=files, spin_orbit=True,
+                 symmetry=False, hubbard={"Au": ("5D", 1.0)})  # fmt: skip
+    assert np.isfinite(plus_u.compute(system).energy)
+    assert plus_u.last["hubbard_energy"] > 0

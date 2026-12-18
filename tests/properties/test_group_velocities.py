@@ -8,8 +8,6 @@ form, finite differences of the frequencies, and the symmetry of the
 crystal. phonopy on the same force constants is in
 test_force_constants_phonopy.py."""
 
-import sys
-
 import numpy as np
 import pytest
 
@@ -65,7 +63,6 @@ def test_finite_differences_of_the_frequencies(structure, a):
 def test_the_symmetry_of_the_crystal():
     """Γ: no velocity. A wave vector along z of hcp: the velocities along z,
     each degenerate pair of modes the same. A sheet: in its plane."""
-    pytest.importorskip("spglib")
     cell = build_crystal("hcp", 2.55, elements="Ar")
     result = phonons(cell, Harmonic(k=0.7, r0=2.55), supercell=(4, 4, 3))
     np.testing.assert_array_equal(result.group_velocities([0, 0, 0]), 0)
@@ -92,11 +89,8 @@ def test_the_symmetry_of_the_crystal():
     assert np.abs(velocities[..., :2]).max() > 1
 
 
-def test_errors(monkeypatch):
+def test_errors():
     cell = build_crystal("sc", 2.5, elements="Ar")
     result = phonons(cell, Harmonic(k=1.0, r0=2.5), symmetry=False)
     with pytest.raises(InvalidParameter, match="wave vector"):
         result.group_velocities([0.1, 0.2])
-    monkeypatch.setitem(sys.modules, "spglib", None)
-    with pytest.raises(InvalidParameter, match="spglib"):
-        result.group_velocities([0.1, 0.2, 0.3], symmetry=True)

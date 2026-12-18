@@ -371,8 +371,8 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
             h.apply(w, hw, m);
             return;
         }
+        // with an overlap the local part alone, as the double-precision solver
         h.apply_local(w, hw, m);
-        h.add_nonlocal(projection(pb, static_cast<std::size_t>(first)), m, hw);
     };
     to_single<<<blocks(n * bands), kThreads>>>(n * bands, psi, basis_.data());
     check_cuda(cudaGetLastError(), "the bands in single precision");
@@ -387,14 +387,24 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
     const std::size_t ld = static_cast<std::size_t>(most);
     hsub_.reserve(ld * ld);
     auto grow = [&](int first, int columns) {
+        if (general) {
+            dp_.reserve(std::max<std::size_t>(p * static_cast<std::size_t>(columns), 1));
+            h.nonlocal_strengths(projection(pb, static_cast<std::size_t>(first)), columns, dp_.data());
+        }
         if (gamma_) {
+            float* block = real(hsub_.data()) + ld * static_cast<std::size_t>(first);
             gamma_inner(blas_, n, basis_.data(), first + columns, hbasis_.data() + n * static_cast<std::size_t>(first),
-                        columns, real(hsub_.data()) + ld * static_cast<std::size_t>(first), most);
+                        columns, block, most);
+            if (general)  // + pb^T D pw
+                sgemm(blas_, Op::T, Op::N, first + columns, columns, np, 1.0f, real(pb), np, real(dp_.data()), np,
+                      1.0f, block, most);
             return;
         }
+        cuComplex* block = hsub_.data() + ld * static_cast<std::size_t>(first);
         gemm(blas_, Op::C, Op::N, first + columns, columns, rows, kOne, basis_.data(), rows,
-             hbasis_.data() + n * static_cast<std::size_t>(first), rows, kZero,
-             hsub_.data() + ld * static_cast<std::size_t>(first), most);
+             hbasis_.data() + n * static_cast<std::size_t>(first), rows, kZero, block, most);
+        if (general)  // + pb^H D pw
+            gemm(blas_, Op::C, Op::N, first + columns, columns, np, kOne, pb, np, dp_.data(), np, kOne, block, most);
     };
     grow(0, nbase);
     cuComplex* x = vectors_.data();
@@ -423,7 +433,6 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
             if (general) {
                 sgemm(blas_, Op::N, Op::N, np, m, nbase, 1.0f, real(pb), np, yr, nbase, 0.0f, real(px), np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                h.add_overlap(px, m, sx);
             }
         } else {
             const cuComplex* y = subspace_.data();
@@ -441,15 +450,16 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
             if (general) {
                 gemm(blas_, Op::N, Op::N, np, m, nbase, kOne, pb, np, y, nbase, kZero, px, np);
                 if (all) copy(x, sx, n * static_cast<std::size_t>(m));
-                h.add_overlap(px, m, sx);
             }
         }
         std::vector<float> e(static_cast<std::size_t>(m));
         for (int i = 0; i < m; ++i)
             e[static_cast<std::size_t>(i)] = static_cast<float>(lambda[static_cast<std::size_t>(which[static_cast<std::size_t>(i)])]);
         energies_.assign(e.data(), e.size());
+        // (L - e) X, then + beta (D - e q) P of X
         residual_kernel<<<blocks(n * m), kThreads>>>(n, m, sx, hx, energies_.data(), residual_.data());
         check_cuda(cudaGetLastError(), "the residuals");
+        if (general) h.add_shifted_nonlocal(px, m, energies_.data(), residual_.data());
         sums_.reserve(bands);
         if (gamma_)
             gamma_dots(n, m, residual_.data(), residual_.data(), sums_.data());

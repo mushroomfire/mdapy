@@ -1232,7 +1232,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                           one, rhs.data(), nn);
                             } else {
                                 project_empty(blas, psi_q, nq, nvq, rhs.data(), cols, us ? spsi.data() : nullptr);
-                                blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
+                                blas.scal(2 * size, -1.0, reinterpret_cast<double*>(rhs.data()));
                             }
                         }
                         if (phase == 0) {

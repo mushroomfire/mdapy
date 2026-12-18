@@ -27,11 +27,13 @@ FFmpeg               not found
 
 numpy                2.5.4 (accelerate)
 polars               2.0.0
+matplotlib           3.11.2
+spglib               2.8.0
+seekpath             2.2.2
 
 ase                  3.29.0
 freud-analysis       3.6.1
 lammps               2026.9.30
-matplotlib           3.11.2
 mdapy-cuda12         not installed
 mdapy-rocm6          not installed
 nvidia-cublas-cu12   not installed
@@ -39,8 +41,6 @@ nvidia-cufft-cu12    not installed
 nvidia-cusolver-cu12 not installed
 ovito                3.18.0
 pymatgen-core        2026.10.16
-seekpath             2.2.2
-spglib               not installed
 ```
 
 ## Parameters
@@ -67,7 +67,7 @@ with open("report.txt", "w") as report:
 | GPU | The one that traces pictures and how, or `none found` ([Pictures on the GPU](../getting-started/installation.md#pictures-on-the-gpu)). |
 | FFmpeg | Whether [movies](../analysis/visualization/movies.md) can be written. |
 | numpy | Its version and, in brackets, the linear algebra library as numpy names it. On conda-forge that is only `blas`, whichever library conda installed. |
-| numpy, polars | What MDAPY requires. |
+| numpy to seekpath | What MDAPY requires. |
 | The packages below them | What the code of MDAPY uses when they are installed, each for a feature of its own. |
 
 The versions of the packages are read from their installed files, so nothing is

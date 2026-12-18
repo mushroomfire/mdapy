@@ -9,6 +9,97 @@
   with or without collinear spins, and any cutoff of the density (`ecutrho`), the bands
   then on their smooth grid. With them the symmetry of the crystal reduces the wave
   vectors of the phonons, each still on the whole mesh of the electrons, for now.
+- DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
+  orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
+  noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)
+  complex128. With spin-orbit coupling it takes norm-conserving pseudopotentials, the
+  orbital of a fully relativistic one the mean of j = l ± 1/2. See
+  [DFT+U](../dft/functionals.md#dftu).
+- Pulay's mixing of noncollinear spins keeps the last 16 steps instead of 8: 59
+  noncollinear fields of iron (thermal frames of a training set) converged in
+  0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
+  69. Collinear fields keep 8.
+- HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
+  carried from the field of PBE into that of HSE06. See [the HSE06
+  hybrid](../dft/functionals.md#the-hse06-hybrid).
+- The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
+  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
+  less time on a V100, with the same steps and energies.
+- `DFT(bands_on_host=True)` keeps the bands of every k-point and spin in the memory of the
+  host and copies those of each to the GPU while they are solved or added up, so that the
+  GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
+  as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
+  run out of memory of the GPU. The results are those of the bands on the GPU to the last
+  bit, at a cost of 1-2 % of the time on a V100. See
+  [Bands on the host](../dft/gpus.md#bands-on-the-host).
+- `ElectronicStructure.cohp(cutoff)`: the crystal orbital Hamilton and overlap populations
+  (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
+  Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
+  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
+  ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
+- `mdapy.simulation.controls.TwoTemperature`: the two-temperature model, electrons with a
+  temperature of their own on a grid of cells, which conduct heat between the cells and
+  heat or cool the atoms of each, as LAMMPS's `fix ttm`, with a heat capacity and a
+  conductivity that may change with the temperature; the energy the atoms lose to an
+  `ElectronicStopping` goes to the electrons of their cell. On the processor, on many
+  processes, on the GPU, and in LAMMPS as `fix ttm`. `thermo` records
+  `electron_temperature` and `electron_energy`, and `md.electron_temperatures` gives the
+  grid. See [Two-temperature model](../simulation/two-temperature.md).
+- `mdapy.analysis.ElectronDiffraction(zone_axis, voltage, k_max, thickness)`: the selected
+  area electron diffraction pattern of a periodic box of any shape: an
+  `ElectronDiffractionResult` of the reciprocal lattice vectors of the box on the Ewald
+  sphere of the beam, with their kinematic intensities and their coordinates on the plane
+  of the pattern, as LAMMPS's `compute saed` gives them for orthogonal boxes; and `mdapy.elements.electron_form_factors(elements, q)`, the
+  scattering factors of the elements for electrons of Peng et al. (1996). See
+  [Electron diffraction](../analysis/electron-diffraction.md).
+- `compute` of a potential on the GPU takes boxes thinner than its cutoff and the skin of
+  1 Å along periodic directions, down to a cell of one atom: it computes the supercell of
+  the fewest copies thicker than them and gives each atom the mean of its copies, the
+  energy and the virial over the copies. It raised `InvalidParameter`; the molecular
+  dynamics on the GPU still needs boxes thicker than them. See
+  [On the GPU](../simulation/gpu.md).
+- Molecular dynamics and minimization on many processes share the atoms when they crowd
+  into some bricks of the box, as a film in a box with vacuum or a cluster: the faces of
+  the bricks move along each box vector cut into bricks so that the slabs between them
+  hold as many atoms, at a build of the neighbor lists where the process of the most
+  atoms holds more than 1.1 times their mean, on the processor and with a GPU each. A
+  film filling half the box on 4 processes cut along its normal left two of them idle
+  before. See
+  [How the box is split](../simulation/processes.md#how-the-box-is-split).
+- `mdapy.simulation.dimer` and `DimerResult`: a saddle point of the energy from one state,
+  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
+  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
+  of a way out of it, its energy, the direction of lowest curvature and the curvature.
+  See [Saddle points from one state](../simulation/dimer.md).
+
+## 2.3.0
+
+MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,
+`mdapy.calculators.DFT`, with norm-conserving, ultrasoft and PAW pseudopotentials, LDA,
+PBE, PBEsol, r2SCAN and HSE06, DFT+U, collinear and noncollinear magnetism with spin-orbit
+coupling and constrained or relaxed moments, the electronic structure of a field (bands,
+densities of states, charges, dielectric response, phonons by perturbation theory,
+magnetic anisotropy), and its k-points and bands shared by several GPUs; MIRAP, the
+machine-learned potential of [mirap](https://github.com/mushroomfire/mirap), as a
+calculator on the processor and on GPUs; molecular dynamics on many processes with MPI,
+path integrals of quantum nuclei and restart files; electronic stopping, ZBL, DFT-D3 and
+`Overlay` for radiation damage and dispersion; total scattering, powder diffraction and
+analyses of chemical order; the rates, elastic dipoles and activation volumes of
+defects; colors of MDAPY's own for structures; and the GPU part for AMD GPUs and for
+Windows. What 2.3 holds is in the notes of 2.3.0a1 to 2.3.0rc4 below. Code written for
+2.2 keeps working, and the API of 2.3.0 holds in every later 2.x release. MDAPY now
+requires matplotlib, spglib and seekpath as well, and runs of Langevin dynamics and baths
+with a seed draw other numbers than in 2.2. Since 2.3.0rc4:
+
+- MDAPY requires matplotlib 3.10.7, spglib 2.5 and seekpath 2.2 or newer, besides NumPy
+  and polars, so that `pip install mdapy` gives every feature on the processor. The
+  symmetry of the crystal is therefore always used by default: the DFT, phonons and
+  elastic constants no longer fall back, without spglib, to every k-point or every
+  displacement. The three load only when first used, so `import mdapy` takes no longer.
+  The extras `full`, `plot` and `symmetry`, which installed them, are gone; a command
+  that names them still installs MDAPY.
+- A picture with a legend no longer fails with matplotlib 3.10 for some heights, such as
+  460 pixels, where matplotlib drew the legend a pixel shorter than the picture.
 - The response of a gradient-corrected functional (the phonons by perturbation theory and
   the [dielectric response](../dft/dielectric.md)) keeps the gradient correction at the
   points of the grid where the gradient of the density vanishes, the points of high
@@ -18,6 +109,11 @@
   with PBEsol, the dynamical matrix of bcc iron at Γ was off by 5e-3 hartree/bohr² before
   the acoustic sum rule (now 2e-7 from the second difference of the energy), and the
   frequencies of silicon by 2e-4 THz.
+- The dielectric tensors, Born charges and phonons of the DFT on large cells: the response
+  negated its right-hand sides with a length of 32 bits, which wrapped above 2^30 complex
+  numbers at a k-point (the plane waves times the occupied bands times the perturbations
+  solved together) and left them unnegated or partly negated, so that the response was
+  wrong without an error. The scaling of the DFT now takes lengths of 64 bits.
 
 ## 2.3.0rc4
 

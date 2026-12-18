@@ -119,6 +119,7 @@ __device__ __forceinline__ Cx<R> quotient(Cx<R> a, Cx<R> b) {
 
 constexpr int kBlock = 64;     // threads of a block of a triangular solve
 constexpr int kThreads = 256;  // of the small routines
+constexpr std::size_t kPiece = std::size_t{1} << 30;  // the most a vendor's routine of an int count takes at once
 
 // What a thread and a block of a product hold: each thread MM x MN values of
 // the result in registers, the block of SideM x SideN threads TM x TN = (SideM
@@ -551,7 +552,7 @@ __global__ void copy_kernel(int n, const S* __restrict__ x, long long incx, S* _
 }
 
 template <class S>
-__global__ void scal_kernel(int n, const S alpha, S* x) {
+__global__ void scal_kernel(long long n, const S alpha, S* x) {
     const long long i = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
     if (i < n) x[i] = product(alpha, x[i]);
 }
@@ -644,8 +645,8 @@ void launch_copy(int n, const S* x, int incx, S* y, int incy) {
 }
 
 template <class S>
-void launch_scal(int n, S alpha, S* x) {
-    if (n < 1) return;
+void launch_scal(std::size_t n, S alpha, S* x) {
+    if (n == 0) return;
     scal_kernel<S><<<blocks(n, kThreads), kThreads>>>(n, alpha, x);
     check_cuda(cudaGetLastError(), "a scaling");
 }
@@ -1136,11 +1137,16 @@ MDAPY_COPY(float, cublasScopy)
 #undef MDAPY_COPY
 
 #define MDAPY_REAL(T, SCAL, GER)                                                                                   \
-    void Blas::scal(int n, T alpha, T* x) {                                                                        \
-        if (kernels_ == Kernels::Mdapy)                                                                            \
+    void Blas::scal(std::size_t n, T alpha, T* x) {                                                                \
+        if (kernels_ == Kernels::Mdapy) {                                                                          \
             launch_scal(n, alpha, x);                                                                              \
-        else if (n > 0)                                                                                            \
-            check_blas(SCAL(vendor(), n, &alpha, x, 1), "scal");                                                    \
+            return;                                                                                                \
+        }                                                                                                          \
+        /* the vendor's count is an int: pieces of at most 2^30 */                                                 \
+        for (std::size_t done = 0; done < n; done += kPiece) {                                                     \
+            const int count = static_cast<int>(std::min(kPiece, n - done));                                        \
+            check_blas(SCAL(vendor(), count, &alpha, x + done, 1), "scal");                                         \
+        }                                                                                                          \
     }                                                                                                              \
     void Blas::ger(int m, int n, T alpha, const T* x, int incx, const T* y, int incy, T* a, int lda) {             \
         if (kernels_ == Kernels::Mdapy)                                                                            \

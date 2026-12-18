@@ -60,6 +60,7 @@ struct Exchange::Impl {
     Buffer<std::int32_t> stay;  // the rows that stay in the brick
     std::int64_t stayed = 0;
     Buffer<std::int8_t> step;
+    Buffer<double> cuts;  // the faces of the bricks along the vector of a step
     Buffer<int> found;  // what the selections found, and the largest step
     Buffer<unsigned char> temp;
     Buffer<std::int32_t> place;

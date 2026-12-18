@@ -31,8 +31,6 @@ from mdapy.simulation import minimize
 
 from calculators.eam_files import write_setfl
 
-pytest.importorskip("spglib")
-
 
 @pytest.fixture(scope="module")
 def copper(tmp_path_factory):

@@ -268,7 +268,7 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     assert arguments["precision"] == "double"
     assert arguments["functional"] == "pbe_pw" and isinstance(arguments["bands"], int)
     assert record["pseudopotentials"]["Al"]["file"] == "Al_std.upf"
-    assert record["internal"]["history"] == 8
+    assert record["internal"]["history"] == 8  # 16 with noncollinear spins
     assert record["internal"]["first_tolerance"] == 0.0
     assert record["internal"]["metric_weight"] == 20.0
     assert "on_step" not in record["internal"] and "kgrid" not in record["internal"]

@@ -155,6 +155,19 @@ forces and of the stress that U makes agrees with differences of the energy to 3
 energy agrees to 1e-8 hartree (nickel 2e-11), as without U, the Hubbard energy to 1e-8
 hartree and the traces of the occupations to the five decimals `pw.x` prints.
 
+With DFT+U on spinors, against `pw.x` with `noncolin`: antiferromagnetic NiO of four
+displaced atoms with its moments along a skew axis (LDA, U = 6 eV on the 3d of nickel)
+agrees in the energy to 1e-8 hartree, in the Hubbard energy to 2e-7 hartree, in the
+magnetization to 2e-6 Bohr magneton and in the forces to 1e-6 hartree/bohr. Two atoms of
+iron with spin-orbit coupling (the fully relativistic PseudoDojo, U = 3 eV on the 3d),
+magnetized along z and along x, agree in the energy to 1e-8 hartree, in the Hubbard
+energy to 2e-7 hartree, in the forces to 2e-7 hartree/bohr, in the magnetization along
+the axis to 2e-5 Bohr magneton, and in the energy of magnetic anisotropy, E(x) − E(z),
+to 5e-9 hartree. The magnetization of `pw.x` leans off the axis by up to 4e-4 Bohr
+magneton, its direction soft at its threshold of 1e-10 Ry; MDAPY's stays on it to 1e-6,
+as the mirror normal to the axis holds it. The Hubbard energy is not stationary, and
+agrees to the first order in the density of `pw.x`.
+
 With the dipole correction, against `pw.x` with `tefield` and `dipfield` on the same jump
 of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water molecule
 upright in a box (norm-conserving) agrees in the energy to 3e-9 hartree, in the forces to
@@ -422,7 +435,14 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   those of atoms displaced in that supercell, with the same wave vectors of the
   electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
   frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
-  1e-4 THz.
+  1e-4 THz. One atom of bcc iron on its site at Γ, without spin, whose matrix is what the
+  grid of exchange and correlation leaves of a translation: against the second
+  differences of the energy at displacements of 0.0025 and 0.005 bohr, extrapolated, to
+  2.3e-7 hartree/bohr² of 1.3e-3 with PBEsol. The gradient of the density vanishes at
+  points of high symmetry of the grid, where the functionals drop the gradient
+  correction and the change of the potential takes its limit; without that limit the
+  matrix was 5e-3 off with PBEsol (with PBE and no spin the corrections of exchange and
+  correlation cancel there).
 - **Phonons by perturbation theory with symmetry.** The dynamical matrix of a wave
   vector from the wave vectors of the electrons and the atoms that its operations do
   not relate, against that of the whole mesh with every atom displaced, made symmetric
@@ -649,7 +669,6 @@ reference data of the paper and the pseudopotentials of PseudoDojo with their hi
 runs the volumes of each structure and compares them:
 
 ```bash
-pip install spglib  # the symmetry of the crystals
 python benchmarks/dft_verification.py prepare verification
 python benchmarks/dft_verification.py run verification Fe BCC Fe FCC Fe SC Fe Diamond --hint normal
 python benchmarks/dft_verification.py run verification Fe XO Fe X2O3 --hint normal  # oxides

@@ -50,6 +50,7 @@
 #include "dft/lattice/lattice.h"
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
+#include "dft/scf/band_store.h"
 #include "dft/scf/mixer.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/paw.h"
@@ -211,6 +212,12 @@ struct ScfOptions {
     // GPU, each its own Hamiltonian and solver: 0 for as many as small cells
     // with many k-points use (up to 8), 1 for none
     int kpoint_threads = 0;
+    // the bands of every spin and k-point kept in pinned memory of the host,
+    // each copied to the GPU while it is solved or used (BandStore), so that
+    // the GPU holds those of one k-point a thread: for many k-points whose
+    // bands do not fit beside the rest. Not of band groups, hybrids, nor
+    // with the dielectric response or phonons
+    bool bands_on_host = false;
     // the residual norm of the bands of the first step, hartree: 0 for 1e-2,
     // or 1e-4 from the bands of the last run (a non-self-consistent pass at
     // the potential of a given density takes it tight)
@@ -370,6 +377,11 @@ struct ScfResult {
     double constraint_energy = 0.0;
     std::vector<double> constraint_moments, constraint_fields;
     std::vector<std::vector<double>> becsum;  // the last output occupations of each spin, with augmentation or DFT+U
+    // of spinors with DFT+U, the imaginary parts of the last output
+    // occupations of the orbitals, whose real parts becsum holds: of the pairs
+    // x < y of the functions of each orbital, of (n, x, y, z) in turn, twice
+    // their element as becsum holds them, the Hubbard atoms in order
+    std::vector<double> hubbard_imaginary;
     std::vector<ScfStep> steps;
     ScfTimes times;
 };
@@ -397,7 +409,7 @@ struct ScfState {
     int rank = 0, ranks = 1;  // the bands kept are those of this pool
     std::vector<Vec3> kpoints;
     std::vector<std::vector<Int3>> millers;  // of each k-point
-    std::vector<DeviceArray<Complex>> psi;   // (s, k) at s nk + k
+    BandStore psi;                           // (s, k) at s nk + k
     // the output density less the free atoms (total, magnetization) of the
     // last runs, newest first, each on its sphere of Miller indices, with the
     // atoms' positions (fractions) of its run
@@ -409,6 +421,7 @@ struct ScfState {
     std::vector<Past> past;
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
+    std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts
 };
 
 // The coefficients (alpha, beta) of the extrapolation d(t+1) = d(t) + alpha

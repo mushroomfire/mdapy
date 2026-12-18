@@ -346,4 +346,73 @@ void Symmetrizer::magnetic_occupations(std::vector<std::vector<double>>& becsum,
         }
 }
 
+void Symmetrizer::spinor_matrices(std::vector<std::vector<std::complex<double>>>& blocks,
+                                  const std::vector<int>& ell) const {
+    if (!active()) return;
+    if (input_.axial.empty()) throw std::invalid_argument("the symmetry has no matrices of the magnetization");
+    const std::size_t atoms = ell.size();
+    if (blocks.size() != atoms) throw std::invalid_argument("a block of occupations of each atom");
+    for (std::size_t a = 0; a < atoms; ++a) {
+        const std::size_t d = ell[a] < 0 ? 0 : static_cast<std::size_t>(2 * ell[a] + 1);
+        if (ell[a] > input_.lmax) throw std::invalid_argument("orbitals above the l of the symmetry");
+        if (blocks[a].size() != 4 * d * d) throw std::invalid_argument("the occupations of a shell: (4, d, d)");
+    }
+    std::vector<std::size_t> start(static_cast<std::size_t>(input_.lmax) + 2, 0);
+    for (int l = 0; l <= input_.lmax; ++l)
+        start[static_cast<std::size_t>(l) + 1] = start[static_cast<std::size_t>(l)] +
+                                                 static_cast<std::size_t>((2 * l + 1) * (2 * l + 1));
+    std::vector<std::vector<std::complex<double>>> sum(atoms);
+    for (std::size_t a = 0; a < atoms; ++a) sum[a].assign(blocks[a].size(), 0.0);
+    std::vector<std::complex<double>> t, rotated;
+    for (std::size_t k = 0; k < static_cast<std::size_t>(operations_); ++k) {
+        const auto& h = input_.harmonics[k];
+        const auto& axial = input_.axial[k];  // tau det(C) C^T, row by row
+        // tau, -1 of an operation joined with time reversal: the determinant
+        // of tau det(C) C^T
+        const double det = axial[0] * (axial[4] * axial[8] - axial[5] * axial[7]) -
+                           axial[1] * (axial[3] * axial[8] - axial[5] * axial[6]) +
+                           axial[2] * (axial[3] * axial[7] - axial[4] * axial[6]);
+        const bool reversed = det < 0.0;
+        for (std::size_t i = 0; i < atoms; ++i) {
+            if (ell[i] < 0) continue;
+            const std::size_t j = static_cast<std::size_t>(input_.atoms[k][i]);
+            if (ell[j] != ell[i]) throw std::invalid_argument("an operation takes an atom to one of another kind");
+            const int d = 2 * ell[i] + 1;
+            const std::size_t dd = static_cast<std::size_t>(d) * static_cast<std::size_t>(d);
+            const double* m = h.data() + start[static_cast<std::size_t>(ell[i])];  // M (d, d) row by row
+            rotated.assign(4 * dd, 0.0);
+            for (std::size_t c = 0; c < 4; ++c) {
+                // M X M^T, X the block or its conjugate
+                const std::complex<double>* x = blocks[i].data() + c * dd;
+                t.assign(dd, 0.0);
+                for (int p = 0; p < d; ++p)
+                    for (int q = 0; q < d; ++q) {
+                        std::complex<double> s = 0.0;
+                        for (int r = 0; r < d; ++r) {
+                            const std::complex<double> v = x[static_cast<std::size_t>(r * d + q)];
+                            s += m[p * d + r] * (reversed ? std::conj(v) : v);
+                        }
+                        t[static_cast<std::size_t>(p * d + q)] = s;
+                    }
+                for (int p = 0; p < d; ++p)
+                    for (int q = 0; q < d; ++q) {
+                        std::complex<double> s = 0.0;
+                        for (int r = 0; r < d; ++r) s += t[static_cast<std::size_t>(p * d + r)] * m[q * d + r];
+                        rotated[c * dd + static_cast<std::size_t>(p * d + q)] = s;
+                    }
+            }
+            // n as a scalar, (x, y, z) as an axial vector: A_ab = (A^-1)_ba
+            for (std::size_t e = 0; e < dd; ++e) sum[j][e] += rotated[e];
+            for (std::size_t a = 0; a < 3; ++a)
+                for (std::size_t b = 0; b < 3; ++b) {
+                    const double factor = axial[3 * b + a];
+                    if (factor == 0.0) continue;
+                    for (std::size_t e = 0; e < dd; ++e) sum[j][(1 + a) * dd + e] += factor * rotated[(1 + b) * dd + e];
+                }
+        }
+    }
+    for (std::size_t a = 0; a < atoms; ++a)
+        for (std::size_t e = 0; e < blocks[a].size(); ++e) blocks[a][e] = sum[a][e] / static_cast<double>(operations_);
+}
+
 }  // namespace mdapy::dft

@@ -24,7 +24,7 @@ from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
 from mdapy.elements import SYMBOLS, atomic_masses
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
-from mdapy.simulation import _controls, _domain, _restart
+from mdapy.simulation import _controls, _domain, _electrons, _restart
 from mdapy.simulation._integrator import _Native
 from mdapy.simulation._log import _apart, _Log, _machine
 from mdapy.simulation._pimd import _RingPolymer
@@ -213,6 +213,12 @@ class _Lammps:
         self.__elements = tuple(potential.elements)  # of each type
         self.__numbers = numbers  # the element of each atom, as SYMBOLS has them
         self.__stopping: str | None = None  # the fix of an ElectronicStopping
+        # of a TwoTemperature: its fix, heat capacity (eV/(Å³ K)), the folder of
+        # its files and the step its grid is written at; the grid of the last
+        self.__ttm: tuple | None = None
+        self.__electron_grid: np.ndarray | None = None
+        self.__electron_start: Any = None
+        self.__run_steps = 0
         self.__cmdargs = tuple(potential.cmdargs or ())
         # what the dynamics changes, or leaves out of date, is left out
         moving = (
@@ -399,6 +405,12 @@ create_box {len(potential.elements)} box
             row[f"{name}_energy"] = -float(lmp.extract_fix(fix, 0, 0))
         if self.__stopping is not None:  # the energy the electrons took in the run
             row["electronic_loss"] = float(lmp.extract_fix(self.__stopping, 0, 0))
+        if self.__ttm is not None:  # the energy of the electrons, of fix ttm
+            fix, capacity, _, _ = self.__ttm
+            energy = float(lmp.extract_fix(fix, 0, 1, 0))
+            volume = float(lmp.get_thermo("vol"))
+            row["electron_temperature"] = energy / (capacity * volume)
+            row["electron_energy"] = energy
         for name, fix in self.__indented:  # the vector and the scalar of fix indent
             row[f"{name}_force"] = [
                 float(lmp.extract_fix(fix, 0, 1, k)) for k in range(3)
@@ -495,6 +507,8 @@ create_box {len(potential.elements)} box
                 # the barostat's mass from the temperature of the thermostat
                 fix += f" ptemp {run['temperatures'][0]!r}"
         self.__fixes, self.__computes, self.__groups = [], [], []
+        self.__run_steps = int(run["steps"])
+        self.__electron_start = run.get("electron_start")
         group, extra = self.__set_controls(
             run["controls"], ensemble in ("npt", "nph", "nphug")
         )
@@ -537,7 +551,31 @@ create_box {len(potential.elements)} box
             f"pre no post no"
         )
 
+    @property
+    def electron_temperatures(self) -> np.ndarray | None:
+        return self.__electron_grid
+
+    def __read_electrons(self) -> None:
+        """The grid fix ttm wrote at the last step of its run, which a run
+        that stopped before it leaves unknown; its folder removed."""
+        _, _, folder, last = self.__ttm
+        path = os.path.join(folder, f"electrons.{last}")
+        grid = None
+        if os.path.exists(path):
+            rows = np.loadtxt(path, comments="#", ndmin=2)
+            index = rows[:, :3].astype(int) - 1
+            grid = np.zeros(tuple(index.max(axis=0) + 1))
+            grid[index[:, 0], index[:, 1], index[:, 2]] = rows[:, 3]
+        self.__electron_grid = grid
+        for name in os.listdir(folder):
+            os.remove(os.path.join(folder, name))
+        os.rmdir(folder)
+        self.__ttm = None
+
     def finish(self) -> None:
+        ortho = self.__ttm is not None
+        if ortho:
+            self.__read_electrons()
         if self.__holder:
             for fix in self.__fixes:
                 self.command(f"unfix {fix}")
@@ -547,6 +585,9 @@ create_box {len(potential.elements)} box
                 self.command(f"group {group} delete")
             for variable in self.__variables:
                 self.command(f"variable {variable} delete")
+            if ortho:
+                # back to the box every other run may tilt
+                self.command("change_box all triclinic")
         self.__fixes, self.__computes, self.__groups = [], [], []
         self.__variables = []
         self.__indented = ()
@@ -593,6 +634,69 @@ create_box {len(potential.elements)} box
             )
         self.__fixes.append(name)
         self.__stopping = name
+
+    def __two_temperature(self, name: str, control: Any) -> None:
+        """Fix ttm on the coupled atoms, its friction gamma_p the mass of
+        each times the rate MDAPY's electrons relax them at; the grid
+        written at the last step of the run."""
+        if control.tables:
+            raise InvalidParameter(
+                "a heat capacity or conductivity that changes with the temperature "
+                "needs MDAPY's own dynamics, with a calculator other than LAMMPS"
+            )
+        lmp = self.lammps
+        lo, hi, xy, yz, xz, periodicity, _ = lmp.extract_box()
+        if not all(periodicity) or self.__swapped or (xy, yz, xz) != (0.0, 0.0, 0.0):
+            raise InvalidParameter(
+                "a TwoTemperature needs an orthogonal box periodic in every direction"
+            )
+        mask = control.mask
+        coupled = self.__numbers if mask is None else self.__numbers[mask]
+        if not len(coupled):
+            raise InvalidParameter("a TwoTemperature needs atoms coupled to it")
+        masses = np.unique(atomic_masses(coupled))
+        if len(masses) > 1:
+            raise InvalidParameter(
+                "in LAMMPS a TwoTemperature couples atoms of one mass: fix ttm gives "
+                "every atom the same friction"
+            )
+        volume = float(np.prod(np.subtract(hi, lo)))
+        rate = (
+            control.coupling * _electrons.COUPLING
+            / (3.0 * len(coupled) / volume * units.BOLTZMANN)
+        )  # fmt: skip
+        capacity = control.heat_capacity * _electrons.HEAT_CAPACITY
+        kappa = control.conductivity * _electrons.CONDUCTIVITY
+        start = control.temperature
+        if start is None:
+            start = self.__electron_start
+        if start is None or np.shape(start) != control.cells:
+            raise InvalidParameter(
+                "the first TwoTemperature needs the temperature of the electrons"
+                if start is None
+                else f"the electrons of the last run are on {np.shape(start)} cells, "
+                f"not {control.cells}: give temperature"
+            )
+        seed = control.seed
+        if seed is None:
+            seed = int(np.random.default_rng().integers(1, 900_000_000))
+        folder = tempfile.mkdtemp(prefix="mdapy_ttm_")
+        initial = os.path.join(folder, "initial.txt")
+        with open(initial, "w") as out:
+            for (i, j, k), t in np.ndenumerate(np.asarray(start, dtype=float)):
+                out.write(f"{i + 1} {j + 1} {k + 1} {float(t)!r}\n")
+        last = self.step + self.__run_steps
+        group = "all" if mask is None else self.__group(name, mask)
+        nx, ny, nz = control.cells
+        # fix ttm refuses a triclinic box, even one with no tilt
+        self.command("change_box all ortho")
+        self.command(
+            f"fix {name} {group} ttm {int(seed)} {capacity!r} 1.0 {kappa!r} "
+            f"{float(masses[0]) * rate!r} 0.0 0.0 {nx} {ny} {nz} infile {initial} "
+            f"outfile {max(last, 1)} {os.path.join(folder, 'electrons')}"
+        )
+        self.__fixes.append(name)
+        self.__ttm = (name, capacity, folder, last)
 
     def __indenter(self, name: str, indenter: Any, aligned: bool) -> None:
         """A virtual indenter as fix indent, its moving coordinates variables
@@ -718,6 +822,13 @@ create_box {len(potential.elements)} box
         self.__stopping = None
         if not controls:
             return "all", None
+        if any(isinstance(c, _controls.TwoTemperature) for c in controls) and any(
+            isinstance(c, _controls.ElectronicStopping) for c in controls
+        ):
+            raise InvalidParameter(
+                "a TwoTemperature that takes the energy of an ElectronicStopping needs "
+                "MDAPY's own dynamics, with a calculator other than LAMMPS"
+            )
         if len(controls) > 24:
             raise InvalidParameter("LAMMPS takes at most 24 controls in a run")
         n = self.__n
@@ -740,8 +851,9 @@ create_box {len(potential.elements)} box
         # along some directions must come after every force, as MDAPY holds them
         # last, whatever the order of the controls
         numbered = list(enumerate(controls))
-        added = [(k, c) for k, c in numbered if isinstance(c, _controls.AddForce)]
-        others = [(k, c) for k, c in numbered if not isinstance(c, _controls.AddForce)]
+        forcing = (_controls.AddForce, _controls.TwoTemperature)
+        added = [(k, c) for k, c in numbered if isinstance(c, forcing)]
+        others = [(k, c) for k, c in numbered if not isinstance(c, forcing)]
         for k, control in added + others:
             name = f"mdapy_c{k}"
             if isinstance(control, _controls.Indenter):
@@ -797,6 +909,8 @@ create_box {len(potential.elements)} box
                 self.__wall(name, control, aligned)
             elif isinstance(control, _controls.ElectronicStopping):
                 self.__electron_stopping(name, control)
+            elif isinstance(control, _controls.TwoTemperature):
+                self.__two_temperature(name, control)
             elif isinstance(control, _controls._HeatField):
                 raise InvalidParameter(
                     "HNEMD needs MDAPY's own dynamics, with a calculator other than "
@@ -1071,6 +1185,15 @@ class MolecularDynamics:
         if isinstance(engine, _RingPolymer):
             return tuple(engine.bead_systems())
         return (engine.system,)
+
+    @property
+    def electron_temperatures(self) -> np.ndarray | None:
+        """(nx, ny, nz) float64, the temperature in K of the electrons of
+        each cell of the last ``TwoTemperature``, at its last step; None
+        before one, or in LAMMPS after a run that stopped early."""
+        self.__open()
+        grid = getattr(self.__engine, "electron_temperatures", None)
+        return None if grid is None else np.array(grid, dtype=float)
 
     @property
     def thermo(self) -> pl.DataFrame:
@@ -1413,7 +1536,8 @@ class MolecularDynamics:
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; held or moved atoms not
             with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt". Default none.
+            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
+            none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional
@@ -1561,7 +1685,8 @@ class MolecularDynamics:
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; held or moved atoms not
             with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt". Default none.
+            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
+            none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional
@@ -1654,6 +1779,14 @@ class MolecularDynamics:
     ) -> dict[str, Any]:
         """The checked options of a run."""
         checked = _controls.checked(controls, self.__n)
+        electrons = next(
+            (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
+        )
+        if electrons is not None and ensemble != "nve":
+            raise InvalidParameter(
+                "a TwoTemperature takes the place of the thermostat and needs a box "
+                'that does not change: use it with "nve"'
+            )
         if ensemble in ("nvt", "npt", "nphug") and any(
             isinstance(c, _controls.Langevin) for c in checked
         ):
@@ -1781,6 +1914,11 @@ class MolecularDynamics:
             *(value for key, value in spec.items() if key != "controls"),
             *checked,
         )
+        if electrons is not None and electrons.temperature is None:
+            # the grid the last run left, kept with the run for a restart
+            spec["electron_start"] = getattr(
+                self.__engine, "electron_temperatures", None
+            )
         return spec
 
     def __steps(

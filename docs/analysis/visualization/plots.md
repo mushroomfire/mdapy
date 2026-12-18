@@ -5,7 +5,7 @@ and plots the results of MDAPY: parity plots of energies and forces, radial
 distribution functions, structure factors, bond angles, mean squared
 displacements, stacking fault energies, counts of structures, phonon
 band structures and densities of states, the moduli of a crystal along every
-direction, and two columns of the atoms against each other. It needs matplotlib.
+direction, and two columns of the atoms against each other.
 
 ```python
 import numpy as np
@@ -122,4 +122,3 @@ raise it for another `quantity`, a shear modulus or Poisson ratio without `extre
 another quantity with one, and `points` below 3; `elastic_surface` for a colormap that
 matplotlib does not know or axes not in 3D, and `elastic_section` for a `normal` of
 another shape, zero or not finite.
-Without matplotlib the plots raise `ImportError`.

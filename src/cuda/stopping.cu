@@ -108,7 +108,8 @@ Stopping::Stopping(const double* energies, int count, const double* values, int 
 Stopping::~Stopping() = default;
 
 void Stopping::apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double least,
-                     int needed, double cutoff, int bit, double mvv2e, double* out) const {
+                     int needed, double cutoff, int bit, double mvv2e, double* out,
+                     const ElectronGrid* grid, double* cells) const {
     Atoms::Impl& a = atoms.impl();
     Neighbors::Impl& l = neighbors.impl();
     if (bit >= 0 && a.groups.size() != static_cast<std::size_t>(a.n)) {
@@ -127,6 +128,7 @@ void Stopping::apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double 
         a.scratch.data());
     MDAPY_LAUNCHED();
     sum_columns(a.scratch.data(), 2, m, out);
+    if (grid != nullptr) sum_by_cells(a, m, *grid, a.scratch.data(), cells);
 }
 
 }  // namespace mdapy::cuda

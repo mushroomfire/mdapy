@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- `mdapy.simulation.dimer` and `DimerResult`: a saddle point of the energy from one state,
+  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
+  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
+  of a way out of it, its energy, the direction of lowest curvature and the curvature.
+  See [Saddle points from one state](../simulation/dimer.md).
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

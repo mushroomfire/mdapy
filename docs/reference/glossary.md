@@ -258,6 +258,10 @@ the top of the page finds any name.
 | Laue units | the diffuse intensity over the variance of the weights of the atoms, 1 on average for atoms of random kinds on the sites |
 | reduced pair distribution function | G(r) = 4πρr[g(r) − 1], the Fourier transform of q[S(q) − 1], as total scattering experiments report it |
 | powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; `PowderDiffraction` |
+| electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
+| Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
+| zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |
+| scattering factor of electrons | how strongly an atom scatters electrons at a wave number, in Å, falling with q faster than its form factor for X-rays; `electron_form_factors` |
 
 ## Pictures
 

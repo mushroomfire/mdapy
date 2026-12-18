@@ -1,5 +1,15 @@
 # Release notes
 
+## Unreleased
+
+- `mdapy.analysis.ElectronDiffraction(zone_axis, voltage, k_max, thickness)`: the selected
+  area electron diffraction pattern of a periodic box of any shape: an
+  `ElectronDiffractionResult` of the reciprocal lattice vectors of the box on the Ewald
+  sphere of the beam, with their kinematic intensities and their coordinates on the plane
+  of the pattern, as LAMMPS's `compute saed` gives them for orthogonal boxes; and `mdapy.elements.electron_form_factors(elements, q)`, the
+  scattering factors of the elements for electrons of Peng et al. (1996). See
+  [Electron diffraction](../analysis/electron-diffraction.md).
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

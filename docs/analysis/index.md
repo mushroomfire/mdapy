@@ -32,7 +32,7 @@ The groups are those of the navigation.
 | what is the volume and the shape of each atom's cell? | [Voronoi analysis](voronoi.md) |
 | what rings does a network form? | [ring statistics](rings.md) |
 | **Scattering and diffraction** | |
-| what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md) |
+| what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md), [electron diffraction](electron-diffraction.md) |
 | **Defects and deformation** | |
 | where are the dislocations and what are their Burgers vectors? | [dislocation analysis](dislocations.md) |
 | where are the vacancies and interstitials? | [Wigner–Seitz analysis](wigner-seitz.md) |

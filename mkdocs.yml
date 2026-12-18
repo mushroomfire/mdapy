@@ -493,6 +493,7 @@ nav:
           - Total scattering: analysis/total-scattering.md
           - Diffuse scattering: analysis/diffuse-scattering.md
           - Powder diffraction: analysis/powder-diffraction.md
+          - Electron diffraction: analysis/electron-diffraction.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md

@@ -1,5 +1,18 @@
 # Release notes
 
+## Unreleased
+
+- DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
+  orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
+  noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)
+  complex128. With spin-orbit coupling it takes norm-conserving pseudopotentials, the
+  orbital of a fully relativistic one the mean of j = l ± 1/2. See
+  [DFT+U](../dft/functionals.md#dftu).
+- Pulay's mixing of noncollinear spins keeps the last 16 steps instead of 8: 59
+  noncollinear fields of iron (thermal frames of a training set) converged in
+  0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
+  69. Collinear fields keep 8.
+
 ## 2.3.0
 
 MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,

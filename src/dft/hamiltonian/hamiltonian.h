@@ -65,6 +65,15 @@ struct Atom {
     int species;
 };
 
+// Of spinors, a block added to D on spinors after the rest (DFT+U of
+// noncollinear spin): of atom `atom` the rows first .. first + size - 1 of its
+// projector columns on each spin, (2 size, 2 size) complex by columns, rows
+// and columns (spin, row) at spin size + row.
+struct SpinorBlock {
+    int atom = 0, first = 0, size = 0;
+    std::vector<Complex> values;
+};
+
 namespace detail {
 // a column of the projectors: where its table starts, l, m and its atom
 struct ProjectorColumn {
@@ -301,8 +310,10 @@ public:
     // B_a Q, the nonlocal part of H on spinors then D^{ss'} = D_n + sigma .
     // (D_x, D_y, D_z); with spin-orbit int V Q alone for n, without D0, and
     // D on spinors D0 (spin_orbit) + F M F, M = D_n + sigma . (D_x, D_y, D_z),
-    // as Quantum ESPRESSO's newd_so.
-    void set_spinor_strengths(const std::vector<std::vector<double>>& blocks);
+    // as Quantum ESPRESSO's newd_so. The blocks of added go onto D on spinors
+    // last, as they are.
+    void set_spinor_strengths(const std::vector<std::vector<double>>& blocks,
+                              const std::vector<SpinorBlock>& added = {});
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
     // DFT+U with an overlap: the projector columns (of every atom, in order)
@@ -315,8 +326,13 @@ public:
     // Re conj(<beta_a|psi_n>) <beta_b|psi_n>, twice off the diagonal
     void add_becsum(const Complex* psi, int count, const double* weights, std::vector<double>& becsum);
     // the same into becsum on the device; becsum_size() pairs, of spinors
-    // four times as many: the pairs of n, then of x, y and z
+    // four times as many: the pairs of n, then of x, y and z; with
+    // set_becsum_imaginary eight times, the imaginary parts of the four after
+    // them, Im sum_n w_n c_ab of each pair a < b (twice, as the real parts),
+    // c_ab of n the sum over the spins of <beta_a|psi^s> conj(<beta_b|psi^s>)
+    // and of x, y, z that of psi^+ sigma psi alike
     void add_becsum_device(const Complex* psi, int count, const double* weights, double* becsum);
+    void set_becsum_imaginary(bool on) noexcept { becsum_imaginary_ = on; }
     std::size_t becsum_size() const;
     // The diagonal of S on the device, 1 without an overlap.
     void overlap_diagonal(double* out) const;
@@ -460,6 +476,7 @@ private:
     void hubbard_forces(const Complex* psi, int count, const double* weights, const void* p, const void* dp,
                         std::vector<double>& forces);
     bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
+    bool becsum_imaginary_ = false;  // of spinors, the imaginary parts of the occupations too
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays

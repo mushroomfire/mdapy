@@ -370,6 +370,11 @@ struct ScfResult {
     double constraint_energy = 0.0;
     std::vector<double> constraint_moments, constraint_fields;
     std::vector<std::vector<double>> becsum;  // the last output occupations of each spin, with augmentation or DFT+U
+    // of spinors with DFT+U, the imaginary parts of the last output
+    // occupations of the orbitals, whose real parts becsum holds: of the pairs
+    // x < y of the functions of each orbital, of (n, x, y, z) in turn, twice
+    // their element as becsum holds them, the Hubbard atoms in order
+    std::vector<double> hubbard_imaginary;
     std::vector<ScfStep> steps;
     ScfTimes times;
 };
@@ -409,6 +414,7 @@ struct ScfState {
     std::vector<Past> past;
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
+    std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts
 };
 
 // The coefficients (alpha, beta) of the extrapolation d(t+1) = d(t) + alpha

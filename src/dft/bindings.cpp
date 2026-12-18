@@ -1738,6 +1738,8 @@ NB_MODULE(_dft, m) {
                 out["hubbard_energy"] = r.hubbard;
                 out["becsum"] = array_of(flat, {r.becsum.size(), r.becsum[0].size()});
             }
+            if (!r.hubbard_imaginary.empty())
+                out["hubbard_imaginary"] = array_of(r.hubbard_imaginary, {r.hubbard_imaginary.size()});
             if (r.has_strain) {
                 const auto& e = r.strain;  // xx yy zz yz xz xy
                 out["strain_derivative"] =

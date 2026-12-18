@@ -165,7 +165,7 @@ The keys of `last`:
 | `dipole` | float64 | e·Å | the dipole of the cell across the vacuum, the ions positive |
 | **With `hubbard`** | | | ([DFT+U](functionals.md#dftu)) |
 | `hubbard_energy` | float64 | eV | the energy of U |
-| `hubbard_occupations` | list of (S, 2l + 1, 2l + 1) float64 | | the occupations of the orbitals of each atom with U, a spin channel each |
+| `hubbard_occupations` | list of (S, 2l + 1, 2l + 1) float64 | | the occupations of the orbitals of each atom with U, a spin channel each; of noncollinear spins (2, 2, 2l + 1, 2l + 1) complex128, the blocks of each pair of spins |
 
 The system must be periodic along a, b and c and have an `element` column. The
 energy is the free energy of the smearing, VASP's TOTEN. `provenance` holds

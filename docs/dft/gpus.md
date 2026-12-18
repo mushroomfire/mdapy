@@ -179,27 +179,29 @@ in use on the GPU, by the CUDA context, the libraries and other processes too. S
 ### Bands on the host
 
 Small cells of many k-points hold most of their memory in the bands, all the more with
-spinors, whose bands are twice as long and twice as many: a cell of 16 atoms with
-noncollinear moments and 726 k-points takes 18.5 GiB of bands, and four such
-calculations side by side do not fit one GPU. With `bands_on_host=True` the bands of every
-k-point and spin stay in the memory of the host, in pages pinned for the copies, and those
-of each are copied to the GPU while they are solved, added to the density or used for the
-forces and the stress, and back once solved: the GPU holds the bands of one k-point at a
-time (of each host thread that solves k-points), the host all of them.
+spinors, whose bands are twice as long and twice as many. With `bands_on_host=True` the
+bands of every k-point and spin stay in the memory of the host, in pages pinned for the
+copies, and those of each are copied to the GPU while they are solved, added to the
+density or used for the forces and the stress, and back once solved: the GPU holds the
+bands of one k-point at a time (of each host thread that solves k-points), the host all of
+them.
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
 
-dft = DFT(encut=600, kspacing=0.1, magmoms=moments, bands_on_host=True)
+dft = DFT(816, kpoints=(10, 10, 10), magmoms=[[0.0, 0.0, 2.5]], spin_orbit=True,
+          symmetry=False, functional="lda_pw", pseudopotentials="pd-fr", bands_on_host=True)  # fmt: skip
 ```
 
-The results are those of the bands on the GPU to the last bit. The copies cost time at
-each step, little where the host and the GPU share a fast link (NVLink-C2C of a GH200)
-and more over PCIe. The bands of a run stay on the host for the next run that starts from
-them (`restart`). A hybrid (`"hse"`) and band groups (more processes than k-points and
-spins) need every band on the GPU and do not take it; the responses (`dielectric`, phonons
-by perturbation theory) solve their own field with the bands on the GPU.
+The results are those of the bands on the GPU to the last bit. Iron with spin-orbit
+coupling at 30 Ha on a mesh of 10 x 10 x 10 k-points without symmetry holds 459 MiB of
+bands: the GPU held 490 MiB at most with the bands on it, 32 MiB with the bands on the
+host, and the steps took 2 % longer (1 % on 6 x 6 x 6 k-points) on a V100 joined to its
+host by PCIe 3. The bands of a run stay on the host for the next run that starts from them
+(`restart`). A hybrid (`"hse"`) and band groups (more processes than k-points and spins)
+need every band on the GPU and do not take it; the responses (`dielectric`, phonons by
+perturbation theory) solve their own field with the bands on the GPU.
 
 ## The electronic structure on several GPUs
 

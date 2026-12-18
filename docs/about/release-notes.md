@@ -7,7 +7,8 @@
   GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
   as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
   run out of memory of the GPU. The results are those of the bands on the GPU to the last
-  bit. See [Bands on the host](../dft/gpus.md#bands-on-the-host).
+  bit, at a cost of 1-2 % of the time on a V100. See
+  [Bands on the host](../dft/gpus.md#bands-on-the-host).
 
 ## 2.3.0rc4
 

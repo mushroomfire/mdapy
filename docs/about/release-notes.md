@@ -30,6 +30,14 @@
   Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
   orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
   ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
+- `mdapy.simulation.controls.TwoTemperature`: the two-temperature model, electrons with a
+  temperature of their own on a grid of cells, which conduct heat between the cells and
+  heat or cool the atoms of each, as LAMMPS's `fix ttm`, with a heat capacity and a
+  conductivity that may change with the temperature; the energy the atoms lose to an
+  `ElectronicStopping` goes to the electrons of their cell. On the processor, on many
+  processes, on the GPU, and in LAMMPS as `fix ttm`. `thermo` records
+  `electron_temperature` and `electron_energy`, and `md.electron_temperatures` gives the
+  grid. See [Two-temperature model](../simulation/two-temperature.md).
 
 ## 2.3.0
 

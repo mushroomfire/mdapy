@@ -980,6 +980,57 @@ def test_electronic_stopping_as_on_the_processor(precision):
             md.run(5, controls=[short])
 
 
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+def test_two_temperature_as_on_the_processor(precision):
+    """Copper-nickel heated in its upper half by hot electrons on a grid, a
+    few fast atoms slowed into their cells, on the GPU: in double precision
+    the run of the processor to the rounding, the grid to the fixed point of
+    the device's sums; in mixed precision the grid of the processor to the
+    rounding of the forces."""
+    from mdapy.simulation.controls import ElectronicStopping, TwoTemperature
+
+    system = crystal(8)
+    v = np.zeros((len(system), 3))
+    v[[40, 900, 1500]] = [
+        [250.0, 90.0, -40.0],
+        [-120.0, 180.0, 70.0],
+        [50.0, -60.0, 220.0],
+    ]
+    system = system.with_columns(velocities=v)
+    energies = np.geomspace(1.0, 3000.0, 50)
+    stopping = ElectronicStopping(
+        {"Cu": (energies, 0.15 * np.sqrt(energies)),
+         "Ni": (energies, 0.12 * np.sqrt(energies))},
+        min_energy=10.0,
+    )  # fmt: skip
+    upper = system["positions"][:, 2] > system.box.matrix[2, 2] / 2
+    hot = np.where(np.indices((2, 2, 2))[2] >= 1, 3000.0, 600.0)
+    electrons = TwoTemperature((2, 2, 2), 3e5, 100.0, 5e17, temperature=hot,
+                               mask=upper, seed=11)  # fmt: skip
+    out = []
+    for potential in (
+        EAM.zhou(["Cu", "Ni"], device="cuda", precision=precision),
+        EAM.zhou(["Cu", "Ni"]),
+    ):
+        with MolecularDynamics(system, potential, timestep=0.0005) as md:
+            md.run(200, thermo=50, controls=[stopping, electrons])
+            out.append((md.system, md.thermo, md.electron_temperatures))
+    (a, ta, ga), (b, tb, gb) = out
+    assert tb["electronic_loss"][-1] > 1.0 and np.ptp(gb) < 0.1 * np.ptp(hot)
+    if precision == "double":
+        np.testing.assert_allclose(ga, gb, rtol=1e-9)
+        for name in ("electron_energy", "electronic_loss", "total_energy"):
+            np.testing.assert_allclose(
+                ta[name].to_numpy(), tb[name].to_numpy(), rtol=1e-9
+            )
+        d = (a["positions"] - b["positions"]) @ np.linalg.inv(a.box.matrix)
+        d = (d - np.round(d)) @ a.box.matrix
+        assert np.abs(d).max() < 1e-7
+        np.testing.assert_allclose(a["velocities"], b["velocities"], rtol=0, atol=1e-6)
+    else:
+        np.testing.assert_allclose(ga, gb, rtol=1e-4)
+
+
 def test_overlay_as_on_the_processor():
     """EAM and ZBL added together on the GPU in a knock-on run: in double
     precision the run of the processor."""

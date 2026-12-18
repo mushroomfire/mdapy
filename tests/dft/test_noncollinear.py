@@ -51,8 +51,11 @@ def test_tilted_moments_are_collinear(functional):
     pp = read_upf(espresso.pseudo("Fe_std.upf"))
     cell, x = iron_pair()
     k, w = kmesh(2)
+    # tighter than TIGHT: the strain derivatives of the two fields apart by
+    # 1.4e-6 at it, 5e-8 at this
     o = dict(kinds=[0, 0], pseudos=[pp], cutoff=18.0, kpoints=k, weights=w, smearing="gaussian", sigma=0.02,
-             functional=functional, beta=0.3, **TIGHT)  # fmt: skip
+             functional=functional, beta=0.3, **{**TIGHT, "energy_tolerance": 1e-13,
+             "density_tolerance": 1e-14})  # fmt: skip
     col = scf.run(cell, x, magmoms=[2.5, 2.5], **o)
     tilted = scf.run(cell, x, magmoms=[2.5 * AXIS, 2.5 * AXIS], **o)
     assert col["converged"] and tilted["converged"]
@@ -173,12 +176,6 @@ def test_the_calculator_with_vectors():
     assert last["provenance"]["spins"] == 4 and not last["moments_lost"]
     # a number among vectors is along z; one vector per atom
     DFT(600.0, **options, magmoms=[moment]).compute(iron)
-    with pytest.raises(
-        InvalidParameter, match="noncollinear magmoms take none of hubbard"
-    ):
-        DFT(
-            600.0, **options, magmoms={"Fe": moment}, hubbard={"Fe": ("3D", 2.0)}
-        ).compute(iron)
     with pytest.raises(InvalidParameter, match="a number or a 3-vector"):
         DFT(600.0, **options, magmoms={"Fe": (1.0, 2.0)}).compute(iron)
 
@@ -186,13 +183,61 @@ def test_the_calculator_with_vectors():
 def test_what_noncollinear_spin_refuses():
     pp = read_upf(espresso.pseudo("Fe_std.upf"))
     cell, x = iron_pair()
-    with pytest.raises(
-        ValueError, match="noncollinear spin takes none of adaptive_damping"
-    ):
-        scf.run(cell, x, [0, 0], [pp], 15.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02,
-                magmoms=[[0.0, 0.0, 2.0], [0.0, 2.0, 0.0]], adaptive_damping=True)  # fmt: skip
+    with pytest.raises(ValueError, match="noncollinear spin takes none of gamma"):
+        scf.run(cell, x, [0, 0], [pp], 15.0, kgrid=(1, 1, 1), smearing="gaussian", sigma=0.02,
+                magmoms=[[0.0, 0.0, 2.0], [0.0, 2.0, 0.0]], gamma=True)  # fmt: skip
     # no axis of the sign of |m| without moments
     assert scf._parallel_axis(4, np.zeros((2, 3))) is None
+
+
+@pytest.mark.parametrize("kind", ["norm-conserving", "paw"])
+def test_adaptive_damping_reaches_the_ground_state(kind):
+    """Spinors of the triangle of chromium, its moments turning from atom to
+    atom, and of two atoms of PAW iron of pslibrary along a skew axis, whose
+    occupations come along with the density: adaptive damping ends where the
+    fixed damping does, every step taken after fewer than five trials lower in
+    energy or in residual than the one it came from."""
+    if kind == "paw":
+        pp = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+        cell, x = np.eye(3) * 2.87 / BOHR, np.array([[0.0, 0.0, 0.0], [0.51, 0.5, 0.5]])
+        k, w = kmesh(2)
+        args = (cell, x, [0, 0], [pp], 15.0)
+        common = dict(
+            magmoms=[2.5 * AXIS, 2.5 * AXIS], density_cutoff=120.0, functional="pbe_pw"
+        )
+    else:
+        pp = read_upf(espresso.pseudo("Cr_std.upf"))
+        cell, x, m = triangle()
+        k, w = kmesh(2)
+        args = (cell, x, [0, 0, 0], [pp], 25.0)
+        common = dict(magmoms=m, functional="lda_pw")
+    common.update(
+        kpoints=k,
+        weights=w,
+        smearing="gaussian",
+        sigma=0.02,
+        beta=0.3,
+        max_iterations=250,
+        **TIGHT,
+    )
+    fixed = scf.run(*args, **common)
+    adaptive = scf.run(*args, adaptive_damping=True, **common)
+    assert fixed["converged"] and adaptive["converged"]
+    print(f"\n{kind}: E {adaptive['energy'] - fixed['energy']:.1e}, steps {len(fixed['energies'])} and "
+          f"{len(adaptive['energies'])}, taken {int(np.sum(adaptive['accepted']))}")  # fmt: skip
+    assert adaptive["energy"] == pytest.approx(fixed["energy"], abs=1e-8)
+    # the absolute magnetization: the net one of the triangle, near zero, moves
+    # along the soft modes of the angles where both stop
+    assert adaptive["absolute_magnetization"] == pytest.approx(
+        fixed["absolute_magnetization"], abs=1e-5
+    )
+    taken = np.flatnonzero(adaptive["accepted"])
+    out, acc = np.asarray(adaptive["output_energies"]), np.asarray(adaptive["accuracy"])
+    for before, after in zip(taken[:-1], taken[1:]):
+        # the sixth trial of a step is taken whatever it gives
+        if after - before > 5:
+            continue
+        assert out[after] < out[before] or acc[after] < acc[before], (before, after)
 
 
 def test_the_triangle_against_pw():

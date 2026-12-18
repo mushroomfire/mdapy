@@ -808,6 +808,8 @@ class DFT(Calculator):
             ):
                 continue
             value = options.get(name, p.default)
+            if name == "history":  # 0 for that of the spins: the one taken
+                value = int(setup["history"])
             if isinstance(value, tuple):
                 value = list(value)
             elif name in SCF_UNITS:
@@ -966,19 +968,12 @@ class DFT(Calculator):
         fractional = system.box.to_fractional(system["positions"]) % 1.0
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
-        if self.spin_orbit or (moments is not None and moments.ndim == 2):
-            refused = ["hubbard"] if self.hubbard else []
-            if refused:
-                raise InvalidParameter(
-                    (
-                        "spin_orbit takes"
-                        if self.spin_orbit
-                        else "noncollinear magmoms take"
-                    )
-                    + " none of "
-                    + ", ".join(refused)
-                    + " yet"
-                )
+        # with spin-orbit coupling, S of an overlap mixes the spins of the
+        # Hubbard orbitals
+        if self.spin_orbit and self.hubbard and any(pp.ultrasoft for pp in pseudos):
+            raise InvalidParameter(
+                "spin_orbit takes hubbard with norm-conserving pseudopotentials only, for now"
+            )
         mixing = self.mixing
         if mixing is None:
             mixing = 0.7 if moments is None else 0.4

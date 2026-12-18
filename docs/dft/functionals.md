@@ -70,6 +70,18 @@ pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
 stress then include the change of S φ with the projectors of the atoms
 around.
 
+With [noncollinear spins](noncollinear.md) the occupations are those of the orbital on both
+spins, a complex Hermitian matrix N of 2(2l + 1) rows, and E_U = (U/2) Tr[N − N N], as
+Quantum ESPRESSO's noncollinear DFT+U: without spin-orbit coupling the energy does not
+depend on the axis of the moments. With spin-orbit coupling N holds the orbital moment in
+its imaginary parts, and the orbital of a fully relativistic pseudopotential is the mean
+of those of j = l − 1/2 and l + 1/2, ((l + 1) χ<sub>l+1/2</sub> + l χ<sub>l−1/2</sub>) /
+(2l + 1), on both spins, as Quantum ESPRESSO takes it for a magnetized atom;
+`last["hubbard_occupations"]` then gives each atom N as (2, 2, 2l + 1, 2l + 1) complex128,
+N[s, t] the block of spins s and t. For now spin-orbit coupling takes DFT+U with
+norm-conserving pseudopotentials only, as the overlap S of an ultrasoft one would turn the
+spins of S φ.
+
 ## The r2SCAN meta-GGA
 
 `functional="r2scan"` takes the meta-GGA r2SCAN of
@@ -176,7 +188,8 @@ each process that of its part of them, each holding every occupied band whole.
   neutral (a file that holds the density of an ion, such as GBRV's Ni with 16 of its 18
   electrons, gets the missing ones in its most diffuse s pseudo-orbital) and mixed
   by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
-  preconditioner. A run that does not converge raises. With `restart`, a run
+  preconditioner, from the last 8 steps (16 with noncollinear spins, whose moments
+  turn slowly together). A run that does not converge raises. With `restart`, a run
   starts from the bands of the last, plane wave by plane wave, and from its
   density with the free atoms moved from where they were to where they are
   (`restart=True`, Quantum ESPRESSO's `pot_extrapolation='atomic'`); with

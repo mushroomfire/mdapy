@@ -18,6 +18,7 @@
 #pragma once
 
 #include <array>
+#include <complex>
 #include <vector>
 
 #include "dft/core/device.h"
@@ -59,6 +60,13 @@ public:
     // strengths packed alike
     void magnetic_occupations(std::vector<std::vector<double>>& becsum, const std::vector<std::size_t>& offsets,
                               const std::vector<std::vector<int>>& angular, bool doubled = true) const;
+    // of spinors, the occupations of one shell of each atom i of ell[i] >= 0:
+    // the complex Hermitian matrices (n, x, y, z) of its 2 ell + 1 functions,
+    // (4, d, d) row by row in blocks[i], made symmetric as n by occupations
+    // and (x, y, z) by magnetic_occupations, those of an operation joined
+    // with time reversal taken conjugate; the operations take each such atom
+    // to one of the same ell
+    void spinor_matrices(std::vector<std::vector<std::complex<double>>>& blocks, const std::vector<int>& ell) const;
 
 private:
     int operations_ = 1;

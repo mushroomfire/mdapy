@@ -45,13 +45,8 @@ MORE_MODULES = (
     "mdapy.visualization.plot",
 )
 #: What may change within a major release, as it only changes how a picture
-#: looks: docs/about/compatibility.md. Those of 2.3 go when its snapshot is here.
-LOOKS = {
-    "mdapy.visualization.Scene.render: default of style",
-    "mdapy.visualization.render: default of mesh_color",
-    "mdapy.visualization.render: default of vector_color",
-    "mdapy.visualization.style_settings: positional parameter style",
-}
+#: looks: docs/about/compatibility.md. Each goes when the snapshot of its release is here.
+LOOKS: set[str] = set()
 
 
 def modules() -> list[str]:

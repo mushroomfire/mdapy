@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- `ElectronicStructure.cohp(cutoff)`: the crystal orbital Hamilton and overlap populations
+  (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
+  Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
+  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
+  ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

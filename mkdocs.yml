@@ -429,6 +429,7 @@ nav:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
           - Projected densities of states: dft/projections.md
+          - Bonds, COHP and COOP: dft/bonding.md
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md

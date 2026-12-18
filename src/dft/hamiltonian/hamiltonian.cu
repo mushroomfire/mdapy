@@ -2888,6 +2888,85 @@ void Hamiltonian::add_overlap_part(const Complex* p, int count, Complex* spsi) {
                   spsi, row_blocks());
 }
 
+namespace {
+// dp -= e qp of columns of projections (np, columns), e one value for each
+// band of `per` columns
+__global__ void shift_kernel(std::size_t np, std::size_t columns, int per, const double* e, const Complex* qp,
+                             Complex* dp) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= np * columns) return;
+    const double ev = e[(i / np) / static_cast<std::size_t>(per)];
+    dp[i] = make_cuDoubleComplex(dp[i].x - ev * qp[i].x, dp[i].y - ev * qp[i].y);
+}
+
+__global__ void shift_real_kernel(std::size_t np, std::size_t columns, const double* e, const double* qp, double* dp) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= np * columns) return;
+    dp[i] -= e[i / np] * qp[i];
+}
+}  // namespace
+
+void Hamiltonian::nonlocal_strengths(const Complex* p, int count, Complex* dp) {
+    MDAPY_SPAN("nonlocal_strengths");
+    if (projectors_ == 0 || count == 0) return;
+    if (spinor_ && spin_blocks_) {
+        spinor_block_times(projectors_, count, row_blocks(), spin_orbit_.data(), p, dp);
+        return;
+    }
+    const int columns = spinor_ ? 2 * count : count;  // D alike on both components
+    if (gamma_) {
+        block_times(projectors_, columns, row_blocks(), dreal_.data(), real(p), real(dp));
+        return;
+    }
+    block_times(projectors_, columns, row_blocks(), dmatrix_.data(), p, dp);
+}
+
+void Hamiltonian::add_shifted_nonlocal(const Complex* p, int count, const double* energies, Complex* out) {
+    if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
+    add_shifted(p, count, energies, out, sphere_.size());
+}
+
+void Hamiltonian::add_shifted_nonlocal_part(const Complex* p, int count, const double* energies, Complex* out) {
+    add_shifted(p, count, energies, out, part_rows());
+}
+
+void Hamiltonian::add_shifted(const Complex* p, int count, const double* energies, Complex* out, std::size_t rows) {
+    MDAPY_SPAN("add_shifted_nonlocal");
+    if (projectors_ == 0 || count == 0 || rows == 0) return;
+    const std::size_t np = static_cast<std::size_t>(projectors_);
+    const std::size_t columns = (spinor_ ? 2 : 1) * static_cast<std::size_t>(count);
+    const int c = static_cast<int>(columns), r = static_cast<int>(rows);
+    scaled_.reserve(2 * np * columns);
+    Complex* dp = scaled_.data();
+    Complex* qp = dp + np * columns;
+    if (gamma_) {
+        double* d = real(dp);
+        double* q = d + np * columns;
+        block_times(projectors_, c, row_blocks(), dreal_.data(), real(p), d);
+        if (has_overlap_) {
+            block_times(projectors_, c, row_blocks(), qreal_.data(), real(p), q);
+            shift_real_kernel<<<blocks(np * columns), kThreads>>>(np, columns, energies, q, d);
+            check_cuda(cudaGetLastError(), "D - e q on the projections");
+        }
+        gamma_combine(blas_, rows, beta_.data(), projectors_, d, projectors_, c, 1.0, 1.0, out);
+        return;
+    }
+    if (spinor_ && spin_blocks_)
+        spinor_block_times(projectors_, count, row_blocks(), spin_orbit_.data(), p, dp);
+    else
+        block_times(projectors_, c, row_blocks(), dmatrix_.data(), p, dp);
+    if (has_overlap_) {
+        if (spinor_ && spin_overlaps_)
+            spinor_block_times(projectors_, count, row_blocks(), spin_overlap_.data(), p, qp);
+        else
+            block_times(projectors_, c, row_blocks(), qmatrix_.data(), p, qp);
+        shift_kernel<<<blocks(np * columns), kThreads>>>(np, columns, spinor_ ? 2 : 1, energies, qp, dp);
+        check_cuda(cudaGetLastError(), "D - e q on the projections");
+    }
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    blas_.gemm(Op::N, Op::N, r, c, projectors_, one, beta_.data(), r, dp, projectors_, one, out, r);
+}
+
 void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
     apply_local(psi, hpsi, count);
     if (projectors_ == 0 || sphere_.size() == 0 || count == 0) return;
@@ -3229,6 +3308,78 @@ void Hamiltonian::overlap_projections(const cuComplex* p, int count, cuComplex* 
         return;
     }
     block_times(projectors_, count, row_blocks(), qmatrix_f_.data(), p, out);
+}
+
+namespace {
+// the same of single precision
+__global__ void shift_single_kernel(std::size_t np, std::size_t columns, int per, const float* e,
+                                    const cuComplex* qp, cuComplex* dp) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= np * columns) return;
+    const float ev = e[(i / np) / static_cast<std::size_t>(per)];
+    dp[i] = make_cuComplex(dp[i].x - ev * qp[i].x, dp[i].y - ev * qp[i].y);
+}
+
+__global__ void shift_single_real_kernel(std::size_t np, std::size_t columns, const float* e, const float* qp,
+                                         float* dp) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= np * columns) return;
+    dp[i] -= e[i / np] * qp[i];
+}
+}  // namespace
+
+void Hamiltonian::nonlocal_strengths(const cuComplex* p, int count, cuComplex* dp) {
+    MDAPY_SPAN("nonlocal_strengths");
+    if (projectors_ == 0 || count == 0) return;
+    single();
+    if (spinor_ && spin_blocks_) {
+        spinor_block_times(projectors_, count, row_blocks(), spin_orbit_f_.data(), p, dp);
+        return;
+    }
+    const int columns = spinor_ ? 2 * count : count;
+    if (gamma_) {
+        block_times(projectors_, columns, row_blocks(), dreal_f_.data(), real(p), real(dp));
+        return;
+    }
+    block_times(projectors_, columns, row_blocks(), dmatrix_f_.data(), p, dp);
+}
+
+void Hamiltonian::add_shifted_nonlocal(const cuComplex* p, int count, const float* energies, cuComplex* out) {
+    MDAPY_SPAN("add_shifted_nonlocal");
+    if (projectors_ == 0 || count == 0 || sphere_.size() == 0) return;
+    single();
+    const std::size_t np = static_cast<std::size_t>(projectors_);
+    const std::size_t columns = (spinor_ ? 2 : 1) * static_cast<std::size_t>(count);
+    const int c = static_cast<int>(columns), r = static_cast<int>(sphere_.size());
+    scaled_f_.reserve(2 * np * columns);
+    cuComplex* dp = scaled_f_.data();
+    cuComplex* qp = dp + np * columns;
+    if (gamma_) {
+        float* d = real(dp);
+        float* q = d + np * columns;
+        block_times(projectors_, c, row_blocks(), dreal_f_.data(), real(p), d);
+        if (has_overlap_) {
+            block_times(projectors_, c, row_blocks(), qreal_f_.data(), real(p), q);
+            shift_single_real_kernel<<<blocks(np * columns), kThreads>>>(np, columns, energies, q, d);
+            check_cuda(cudaGetLastError(), "D - e q on the projections");
+        }
+        gamma_combine(blas_, sphere_.size(), beta_f_.data(), projectors_, d, projectors_, c, 1.0f, 1.0f, out);
+        return;
+    }
+    if (spinor_ && spin_blocks_)
+        spinor_block_times(projectors_, count, row_blocks(), spin_orbit_f_.data(), p, dp);
+    else
+        block_times(projectors_, c, row_blocks(), dmatrix_f_.data(), p, dp);
+    if (has_overlap_) {
+        if (spinor_ && spin_overlaps_)
+            spinor_block_times(projectors_, count, row_blocks(), spin_overlap_f_.data(), p, qp);
+        else
+            block_times(projectors_, c, row_blocks(), qmatrix_f_.data(), p, qp);
+        shift_single_kernel<<<blocks(np * columns), kThreads>>>(np, columns, spinor_ ? 2 : 1, energies, qp, dp);
+        check_cuda(cudaGetLastError(), "D - e q on the projections");
+    }
+    const cuComplex one = make_cuComplex(1.0f, 0.0f);
+    blas_.gemm(Op::N, Op::N, r, c, projectors_, one, beta_f_.data(), r, dp, projectors_, one, out, r);
 }
 
 void Hamiltonian::apply(const cuComplex* psi, cuComplex* hpsi, int count) {

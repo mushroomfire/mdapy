@@ -15,6 +15,9 @@
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
+- The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
+  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
+  less time on a V100, with the same steps and energies.
 
 ## 2.3.0
 

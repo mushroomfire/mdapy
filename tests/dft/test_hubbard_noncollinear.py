@@ -14,8 +14,8 @@ and U = 3 eV on the 3d, magnetized along z and along x, against pw.x (the
 energy, the Hubbard energy, the forces, the stress and the energy of
 magnetic anisotropy), whose occupations have imaginary parts (the orbital
 moment); the symmetry of the crystal, whose magnetic operations with time
-reversal take them conjugate; the ultrasoft nickel of pslibrary on spinors
-as collinear; what it refuses."""
+reversal take them conjugate; the ultrasoft nickel and the PAW iron of
+pslibrary on spinors as collinear; what it refuses."""
 
 import os
 
@@ -233,24 +233,36 @@ def test_symmetry_changes_nothing():
     assert np.abs(runs[0]["hubbard_occupations"][0].imag).max() > 1e-3
 
 
-def test_ultrasoft_spinors_as_collinear():
-    """fcc nickel of the ultrasoft dataset of pslibrary (test_hubbard_ultrasoft;
-    cells of several atoms of it run away at the default mixing), the Hubbard
-    orbitals S phi, along the skew axis as collinear."""
-    pp = read_upf(espresso.pseudo("pslibrary/Ni.pbe-spn-rrkjus_psl.1.0.0.UPF"))
-    h = 3.52 / 2 / BOHR
-    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
-    options = dict(kgrid=(4, 4, 4), smearing="gaussian", sigma=0.01, density_cutoff=200.0,
-                   hubbard={0: ("3D", 4.0 * EV)}, functional="pbe_pw", stress=True, symmetry=False, **TIGHT)  # fmt: skip
+# fcc nickel of the ultrasoft dataset of pslibrary (test_hubbard_ultrasoft;
+# cells of several atoms of it run away at the default mixing) and bcc iron of
+# its PAW dataset: file, fcc or bcc, lattice constant (Å), moment, cutoff and
+# density cutoff (hartree), U (eV)
+AUGMENTED = {
+    "Ni US": ("pslibrary/Ni.pbe-spn-rrkjus_psl.1.0.0.UPF", "fcc", 3.52, 0.7, 25.0, 200.0, 4.0),
+    "Fe PAW": ("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "bcc", 2.87, 2.5, 15.0, 120.0, 3.0),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", list(AUGMENTED))
+def test_augmented_spinors_as_collinear(case):
+    """The Hubbard orbitals S phi of ultrasoft and PAW pseudopotentials, along
+    the skew axis as collinear."""
+    file, lattice, a, moment, cutoff, density_cutoff, u = AUGMENTED[case]
+    pp = read_upf(espresso.pseudo(file))
+    h = a / 2 / BOHR
+    fcc = [[0, h, h], [h, 0, h], [h, h, 0]]
+    cell = np.array(fcc if lattice == "fcc" else [[-h, h, h], [h, -h, h], [h, h, -h]])
+    options = dict(kgrid=(4, 4, 4), smearing="gaussian", sigma=0.01, density_cutoff=density_cutoff,
+                   hubbard={0: ("3D", u * EV)}, functional="pbe_pw", stress=True, symmetry=False, **TIGHT)  # fmt: skip
     collinear, spinors = (
-        scf.run(cell, np.zeros((1, 3)), [0], [pp], 25.0, magmoms=m, **options)
-        for m in ([0.7], [0.7 * SKEW])
+        scf.run(cell, np.zeros((1, 3)), [0], [pp], cutoff, magmoms=m, **options)
+        for m in ([moment], [moment * SKEW])
     )
-    print(f"\nNi US converged {collinear['converged']} and {spinors['converged']}, last changes "
+    print(f"\n{case} converged {collinear['converged']} and {spinors['converged']}, last changes "
           f"{np.abs(np.diff(collinear['energies'][-3:])).max():.1e} and "
           f"{np.abs(np.diff(spinors['energies'][-3:])).max():.1e}")  # fmt: skip
     assert collinear["converged"] and spinors["converged"]
-    print(f"Ni US along the skew axis: E {spinors['energy'] - collinear['energy']:.1e}, E_U "
+    print(f"{case} along the skew axis: E {spinors['energy'] - collinear['energy']:.1e}, E_U "
           f"{spinors['hubbard_energy'] - collinear['hubbard_energy']:.1e}, strain "
           f"{np.abs(spinors['strain_derivative'] - collinear['strain_derivative']).max():.1e}, steps "
           f"{len(collinear['energies'])} and {len(spinors['energies'])}")  # fmt: skip

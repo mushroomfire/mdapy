@@ -139,6 +139,18 @@ vector it is cut along. The atoms go to the processes of their bricks, and the
 ghosts are found again, when the box changes or an atom has moved half the
 skin; in between, the ghosts move with their atoms.
 
+Where the atoms crowd into some bricks, as a film in a box with vacuum, a cluster
+or a crystal behind a shock, the faces of the bricks move to share them, as
+LAMMPS's `balance` with its `shift` style moves them, by itself where LAMMPS needs
+`fix balance`. At a build of the neighbor lists where the process of the most atoms
+holds more than 1.1 times their mean, the faces along each box vector cut into
+bricks move so that the slabs between them hold as many atoms, none thinner than a
+tenth of an even slab, and the atoms go to the processes of their new bricks. A film
+of copper in a box twice its thickness, cut into 4 bricks along its normal, leaves
+two processes with nothing until its faces move; after, each holds 3 or 4 of its 14
+lattice planes. The faces stay where they are while the atoms remain shared, and
+move with the box as it changes.
+
 A process of one thread computes each pair of atoms of EAM, ADP and the pair
 potentials once among all the processes, as LAMMPS with `newton on`: a pair of two of its atoms once, a pair of
 one of its atoms and a ghost on the process of one of the two, half the pairs
@@ -167,7 +179,8 @@ processes, with any calculator.
 
 [Energy minimization](minimize.md) shares the forces in the same way: every process
 keeps every atom and takes the same steps, and computes the forces of the atoms of its
-brick with the ghosts it finds among them.
+brick with the ghosts it finds among them, the faces of the bricks moved to share
+the atoms as in the dynamics.
 
 ## With a GPU each
 
@@ -177,7 +190,7 @@ step only the positions of the atoms that other processes keep as ghosts go out,
 and the few sums that the thermostats and the barostat need. Between two builds of
 the neighbor list nothing else leaves the GPUs. A build, when an atom of any process
 has moved half the skin or the box has changed, moves the atoms to the processes of
-their bricks and finds the ghosts again.
+their bricks, whose faces move as on the processor, and finds the ghosts again.
 
 The pair potentials, EAM, Stillinger-Weber, Tersoff and NEP take ghosts within their
 cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding functions

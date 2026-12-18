@@ -75,6 +75,12 @@ class DeviceAtoms:
         self._stopping: Any = None
         self._stopping_mask: np.ndarray | None = None
         self.electronic_power = 0.0
+        # the electrons of a two-temperature model, as set_electrons takes them,
+        # the bit of the group of the coupled atoms (-1 for all), and the losses
+        # of each cell to the stopping at the last computation (eV/ps)
+        self.electrons: Any = None
+        self._electron_bit = -1
+        self.electronic_cells: np.ndarray | None = None
         self.sums: list = []
         self._cutoff, self._skin = on.cutoff, skin
         self._neighbors = self._module.Neighbors(on.cutoff, skin)
@@ -249,10 +255,15 @@ class DeviceAtoms:
             self.indented.append((float(out[0]), np.asarray(out[1:], dtype=float)))
         if self._stopping is not None:
             least, needed, cutoff, bit, last = self._stopping
-            power, beyond = self._stopper.apply(
-                self._atoms, self._neighbors, *sub, least, needed, cutoff, bit, _MVV2E
-            )
-            power, beyond = self._total(np.array([power, beyond], dtype=float))
+            grid = None if self.electrons is None else self.electrons[1:]
+            out = self._stopper.apply(
+                self._atoms, self._neighbors, *sub, least, needed, cutoff, bit, _MVV2E,
+                grid,
+            )  # fmt: skip
+            if grid is not None:
+                out, cells = out
+                self.electronic_cells = np.asarray(self._total(cells), dtype=float)
+            power, beyond = self._total(np.array(out, dtype=float))
             if beyond:
                 raise CalculationFailed(
                     "an atom is faster than the stopping table reaches: its kinetic "
@@ -500,10 +511,19 @@ class DeviceAtoms:
 
     def _set_groups(self) -> None:
         """The bits of the groups of the controls on the device, and after
-        them that of the atoms an electronic stopping may slow."""
+        them that of the atoms an electronic stopping may slow and that of
+        the atoms coupled to electrons."""
         masks = list(self._masks)
         if self._stopping is not None and self._stopping[3] >= 0:
             masks.append(self._stopping_mask)
+        self._electron_bit = -1
+        if self.electrons is not None and self.electrons[0] is not None:
+            if len(masks) > 30:
+                raise InvalidParameter(
+                    "the GPU takes at most 31 groups moved, bathed, stopped or coupled"
+                )
+            self._electron_bit = len(masks)
+            masks.append(self.electrons[0])
         if masks:
             bits = np.zeros(len(masks[0]), dtype=np.int32)
             for k, mask in enumerate(masks):
@@ -555,6 +575,29 @@ class DeviceAtoms:
 
     def twice_kinetic_free(self) -> float:
         return float(self._total(self._atoms.kinetic_free())) * _MVV2E
+
+    def set_electrons(self, spec: Any) -> None:
+        """The atoms coupled to the electrons of a two-temperature model and
+        its grid, as _HostAtoms.set_electrons takes them, or None."""
+        had = self.electrons is not None
+        self.electrons = spec
+        self.electronic_cells = None
+        if spec is not None or had:
+            self._set_groups()
+
+    def electron_bath(
+        self, c1: float, c2: float, kt: np.ndarray, seed: int, draws: int
+    ) -> np.ndarray:
+        """Half a step of the coupling to the electrons, as
+        _HostAtoms.electron_bath: the kinetic energy the atoms of each cell
+        gained, in eV."""
+        _, lo, step, cells = self.electrons
+        gained = self._atoms.electron_bath(
+            self._electron_bit, c1, c2, np.ascontiguousarray(kt, dtype=np.float64),
+            np.ascontiguousarray(lo, dtype=np.float64),
+            np.ascontiguousarray(step, dtype=np.float64), tuple(cells), seed, draws,
+        )  # fmt: skip
+        return np.asarray(self._total(gained), dtype=float) * _MVV2E
 
     def bath(self, k: int, c1: float, c2: float, kt: float) -> float:
         """Bath k for half a step: the kinetic energy it added, in eV."""

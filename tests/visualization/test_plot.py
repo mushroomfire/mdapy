@@ -5,6 +5,7 @@
 
 from types import SimpleNamespace
 
+import matplotlib
 import numpy as np
 import pytest
 
@@ -22,7 +23,6 @@ from mdapy.identify import CommonNeighborAnalysis
 from mdapy.properties.defects import StackingFaultResult
 from mdapy.properties.thermodynamics import pressure_temperature_diagram
 
-matplotlib = pytest.importorskip("matplotlib")
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 

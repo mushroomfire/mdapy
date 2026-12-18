@@ -68,7 +68,8 @@ the three components of the magnetization, each with its augmentation charges, a
 strengths of the projectors on each spinor block hold the integrals of V and of **B** over
 those charges. The one-center terms of PAW take LDA of (n ± |**m**|)/2 on the directions
 of the quadrature and, with PBE, the multi-collinear gradient correction of n and **m**
-expanded again in harmonics. Not DFT+U, for now;
+expanded again in harmonics. [DFT+U](functionals.md#dftu) takes the occupations of the
+orbitals on both spins, with spin-orbit coupling too;
 `precision="mixed"` solves their first steps in single precision as it does collinear
 bands. `hirshfeld` and `bader` give magnetized spinors vector moments, (N, 3), and `start`
 takes their density of four functions. The

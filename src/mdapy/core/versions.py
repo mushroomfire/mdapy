@@ -17,13 +17,13 @@ import numpy as np
 from mdapy import __version__, _core
 from mdapy.core.threads import get_num_threads
 
-# what the code of MDAPY uses when installed, by the names pip knows them under;
-# numpy and polars are required
+# what MDAPY requires besides numpy, and what its code uses when installed, by
+# the names pip knows them under
+_REQUIRED = ("polars", "matplotlib", "spglib", "seekpath")
 _OPTIONAL = (
     "ase",
     "freud-analysis",
     "lammps",
-    "matplotlib",
     "mdapy-cuda12",
     "mdapy-rocm6",
     "nvidia-cublas-cu12",
@@ -31,8 +31,6 @@ _OPTIONAL = (
     "nvidia-cusolver-cu12",
     "ovito",
     "pymatgen-core",
-    "seekpath",
-    "spglib",
 )
 # the column of the names: the longest, nvidia-cusolver-cu12, and a space
 _WIDTH = 21
@@ -112,7 +110,7 @@ def show_versions(file: TextIO | None = None) -> None:
         ),
         (
             ("numpy", f"{np.__version__} ({blas})"),
-            ("polars", _installed("polars")),
+            *((package, _installed(package)) for package in _REQUIRED),
         ),
         tuple((package, _installed(package)) for package in _OPTIONAL),
     )

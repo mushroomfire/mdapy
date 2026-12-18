@@ -11,7 +11,9 @@ whole run: a [`Deform`](deformation.md) deforms the box, an
 [`AdaptiveTimestep`](adaptive-timestep.md) sets the time step, a
 [`Switch`](switching.md) turns the potential into another, a [`Wall`](walls.md) or
 an [`Indenter`](indentation.md) pushes the atoms that reach it, and an
-[`ElectronicStopping`](electronic-stopping.md) slows the fast atoms. All of them act in
+[`ElectronicStopping`](electronic-stopping.md) slows the fast atoms, and a
+[`TwoTemperature`](two-temperature.md) gives the electrons a temperature of their own
+that heats and cools the atoms. All of them act in
 MDAPY, on the processor and on the [GPU](gpu.md); all but the `Switch` act in LAMMPS
 too. They live in their own module, beside `MolecularDynamics`:
 `from mdapy.simulation.controls import Hold, Move`.
@@ -92,6 +94,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | a flat wall that reflects the atoms, still or moving as a piston: see [Walls](walls.md) |
 | `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | a virtual indenter that pushes the atoms out of a sphere, a cylinder or the region beyond a plane, the force on it recorded: see [Indentation](indentation.md) |
 | `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see [Electronic stopping](electronic-stopping.md) |
+| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -155,7 +158,7 @@ control acts in a step.
 
 `run` and `iterate` raise `InvalidParameter` for a control that is not a
 `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`,
-`Indenter` or `ElectronicStopping`, a group of another number of atoms,
+`Indenter`, `ElectronicStopping` or `TwoTemperature`, a group of another number of atoms,
 an atom both held and moved, moved by two controls, moved and in a bath, or
 in two baths, two controls of one name, held or moved atoms with a barostat or a `Deform`,
 a bath with the thermostat of `"nvt"` or `"npt"`, on the GPU more than 31

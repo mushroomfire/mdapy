@@ -137,6 +137,7 @@ occupied level.
 | `elf()` | `VolumetricField` | the electron localization function, from 0 to 1 ([page](fields.md)) |
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms ([page](projections.md)) |
 | `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments ([page](projections.md)) |
+| `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | the COHP and COOP of the pairs of atoms closer than `cutoff` Å and their integrals ([page](bonding.md)) |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell ([page](unfolding.md)) |
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom ([page](charges.md#bader-charges-of-a-ground-state)) |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
@@ -165,7 +166,7 @@ reach 20 kT above the chemical potential after six tries. `magnetization` raises
 `InvalidParameter` for a field without magnetization, a `direction` of collinear spins
 and a `direction` of zero length; `elf` for magnetized spinors, for now;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
-when a band does not converge. `unfold` raises `InvalidParameter` for a box that is not
+when a band does not converge; `cohp` raises what its [page](bonding.md#errors) lists. `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
 `InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
@@ -175,7 +176,7 @@ the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
 r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
 empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
 supercell or a mesh that is not one or three positive integers, a box that is not
-periodic in every direction, an atom without a mass, `symmetry=True` without spglib and
+periodic in every direction, an atom without a mass, and
 with what the response does not take yet (spin, spinors, ultrasoft or PAW
 pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and for a
 metal with `smearing="fixed"`, and `CalculationFailed` when a band or the response

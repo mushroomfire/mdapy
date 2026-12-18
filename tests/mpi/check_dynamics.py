@@ -38,11 +38,13 @@ from mdapy.simulation.controls import (
     AdaptiveTimestep,
     AddForce,
     Deform,
+    ElectronicStopping,
     Hold,
     Indenter,
     Langevin,
     Move,
     Switch,
+    TwoTemperature,
     Wall,
 )
 
@@ -94,8 +96,14 @@ def cases():
     sige = silicon.with_columns(element=list(kinds))
     sw = StillingerWeber(write_sw(files / "SiGe.sw", ("Si", "Ge")))
     tersoff = Tersoff(write_tersoff(files / "SiGe.tersoff", ("Si", "Ge")))
+    # a film in a box twice as thick: the faces of the bricks move to share it
+    matrix = crystal.box.matrix.copy()
+    matrix[2, 2] *= 2.0
+    film = crystal.with_box(mdapy.Box(matrix))
     return {
         "nve": (crystal, eam, {}),
+        "film": (film, eam, {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
+                             "barostat": "aniso"}),
         "lj": (crystal, lj, {}),
         "sw": (sige, sw, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
         "tersoff": (sige, tersoff, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
@@ -139,6 +147,17 @@ def cases():
             eam,
             {"ensemble": "nvt", "temperature": 300, "thermostat": "langevin", "seed": 2,
              "controls": [Switch(springs, name="switch")]},
+        ),
+        # every atom slowed into the cell of its electrons, hot above, cold below
+        "two temperature": (
+            crystal,
+            eam,
+            {"controls": [ElectronicStopping({"Cu": (np.geomspace(1e-3, 100.0, 20),
+                                                     np.geomspace(1e-3, 0.5, 20))},
+                                             min_energy=0.0, min_neighbors=0),
+                          TwoTemperature((3, 3, 4), 3e4, 100.0, 5e17, mask=middle | top,
+                                         temperature=np.where(np.indices((3, 3, 4))[2] >= 2,
+                                                              3000.0, 600.0), seed=7)]},
         ),
         "hnemd": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),

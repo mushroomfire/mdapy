@@ -14,6 +14,12 @@
 
 ::: mdapy.simulation.NEBResult
 
+## Saddle points from one state
+
+::: mdapy.simulation.dimer
+
+::: mdapy.simulation.DimerResult
+
 ## Molecular dynamics
 
 ::: mdapy.simulation.MolecularDynamics
@@ -43,3 +49,5 @@
 ::: mdapy.simulation.controls.Indenter
 
 ::: mdapy.simulation.controls.ElectronicStopping
+
+::: mdapy.simulation.controls.TwoTemperature

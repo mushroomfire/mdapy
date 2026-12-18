@@ -42,13 +42,13 @@ jobs:
       - run: ruff format --check .
 
   test:
-    name: pytest — ${{ matrix.os }}, py${{ matrix.python }}${{ matrix.lowest && ', lowest NumPy and polars' || '' }}
+    name: pytest — ${{ matrix.os }}, py${{ matrix.python }}${{ matrix.lowest && ', lowest versions' || '' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          # the oldest of everything: the lowest Python, NumPy and polars that mdapy
+          # the oldest of everything: the lowest Python and dependencies that mdapy
           # accepts, so that its lower bounds are tested; the others take the newest
           - { os: ubuntu-latest, python: "3.11", werror: "ON", lowest: true }
           - { os: ubuntu-latest, python: "3.14", werror: "ON" }
@@ -68,7 +68,7 @@ jobs:
         if: runner.os == 'Linux'
         run: .github/ubuntu-dns.sh && sudo apt-get update -q && sudo apt-get install -y -q libvulkan-dev
       # the lower bounds of the dependencies in pyproject.toml, as exact versions
-      - name: Lowest NumPy and polars
+      - name: Lowest versions
         if: matrix.lowest
         shell: bash
         run: |
@@ -80,7 +80,7 @@ jobs:
         run: pip install ".[dev]" -Ccmake.define.MDAPY_WERROR=${{ matrix.werror }}
       - name: Versions
         shell: bash
-        run: python -c "import numpy, polars; print('NumPy', numpy.__version__, 'polars', polars.__version__)"
+        run: python -c "import numpy, polars, matplotlib, spglib, seekpath; print(*(f'{m.__name__} {m.__version__}' for m in (numpy, polars, matplotlib, spglib, seekpath)), sep=', ')"
       # the public pseudopotentials of the tests of the DFT, downloaded once
       - uses: actions/cache@v4
         with:
@@ -293,8 +293,8 @@ jobs:
       - run: pip install dftd3==1.7.0
       # phonopy for the comparisons of phonons, phono3py for those of the
       # thermal conductivity (pinned together: a newer phono3py upgrades
-      # phonopy), seekpath for the paths
-      - run: pip install phonopy==4.8.6 phono3py==4.8.2 symfc==1.7.3 seekpath==2.2.2
+      # phonopy)
+      - run: pip install phonopy==4.8.6 phono3py==4.8.2 symfc==1.7.3
       # DScribe for the comparisons of SOAP, at its reference version
       - run: pip install dscribe==2.1.2
       # QUESTS for the comparisons of its descriptor and entropy, at its

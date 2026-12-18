@@ -86,7 +86,6 @@ def test_the_moduli_of_an_anisotropic_sheet():
 def test_symmetry_and_relaxation_change_nothing_here(springs):
     system = triangular(repeat=(4, 4))
     plain = elastic_constants(system, springs, relax=False, symmetry=False)
-    pytest.importorskip("spglib")
     known = elastic_constants(system, springs, relax=False, symmetry=True)
     relaxed = elastic_constants(system, springs, relax=True, symmetry=False)
     np.testing.assert_allclose(known.constants, plain.constants, atol=1e-8)
@@ -218,7 +217,6 @@ def test_atoms_far_apart_in_a_sheet(springs):
 
 
 def test_the_symmetry_of_a_sheet_gives_the_same_phonons(springs):
-    pytest.importorskip("spglib")
     system = carbon(triangular())
     plain = phonons(system, springs, supercell=4, symmetry=False)
     known = phonons(system, springs, supercell=4, symmetry=True)
@@ -231,7 +229,6 @@ def test_band_paths_stay_in_the_plane(springs):
     bands = result.band_structure("hexagonal", points=5)
     assert [label for _, label in bands.labels] == ["Γ", "M", "K", "Γ"]
     assert np.abs(bands.q[:, 2]).max() < 1e-9
-    pytest.importorskip("seekpath")
     auto = result.band_structure("auto", points=5)
     assert [label for _, label in auto.labels] == ["Γ", "M", "K", "Γ"]
     assert np.abs(auto.q[:, 2]).max() < 1e-9

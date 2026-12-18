@@ -85,7 +85,7 @@ default nine volumes it is good to about 1 %.
 | `max_force` | float64 | 1e-6 | eV/Å | convergence of the relaxation at each volume |
 | `max_stress` | float64 | 1e-4 | GPa | convergence of the relaxation of the box |
 | `max_steps` | int32 | 5000 | | largest number of steps of each relaxation |
-| `symmetry` | bool or `None` | `None` | | use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), in the phonons, as in [`phonons`](phonons.md): `True`, `False`, or by default whenever spglib is installed |
+| `symmetry` | bool or `None` | `None` | | use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), in the phonons, as in [`phonons`](phonons.md): `True` or `False`; the default `None` means `True` |
 | `electrons` | bool | `False` | | also the electrons excited across the Fermi level at each volume, from the density of states of each relaxed cell ([below](#electrons)); needs the calculator [`DFT`](../dft/dft.md) |
 
 ## Results

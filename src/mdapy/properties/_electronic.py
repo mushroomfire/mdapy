@@ -22,7 +22,8 @@ from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.properties import _dynamical, _paths
+from mdapy.properties import _bonding, _dynamical, _paths
+from mdapy.properties._bonding import CrystalOrbitalPopulations
 from mdapy.properties._phonons import (
     Phonons,
     _kinds,
@@ -64,6 +65,10 @@ _DOS_STEP = 2e-3
 # reach far enough above the Fermi level, at most this many times
 _MORE_BANDS = 1.5
 _BAND_TRIES = 6
+# the bands of the populations of pairs per pseudo-orbital function: their
+# nearest-neighbour integrals of silicon and diamond within 0.3 % of those of
+# twice as many, those of iron and copper within 1 % at 1.5
+_BANDS_PER_FUNCTION = 4
 
 
 @dataclass(frozen=True)
@@ -669,8 +674,6 @@ class ElectronicStructure:
 
         Raises
         ------
-        ImportError
-            For path "auto" without seekpath.
         InvalidParameter
             For a path that is none of these, fewer than 2 points, or bands
             that are not positive.
@@ -817,8 +820,6 @@ class ElectronicStructure:
 
         Raises
         ------
-        ImportError
-            For path "auto" without seekpath.
         InvalidParameter
             For a box that is not a supercell of the primitive cell, a path as
             ``band_structure`` refuses it, fewer than 2 points or bands that
@@ -965,6 +966,217 @@ class ElectronicStructure:
             projected=projected * self.__occupancy,
             channels=tuple(channels),
             spilling=spilling,
+            fermi=self.fermi,
+            mesh=counts.astype(np.int32),
+        )
+
+    def cohp(
+        self,
+        cutoff: float,
+        mesh: int | ArrayLike | None = None,
+        *,
+        energies: ArrayLike | None = None,
+        sigma: float | None = None,
+        bands: int | None = None,
+    ) -> CrystalOrbitalPopulations:
+        """The crystal orbital Hamilton and overlap populations (COHP and
+        COOP) of the pairs of atoms closer than a cutoff, on the
+        pseudo-orbitals of the atoms made orthonormal as Löwdin did.
+
+        Parameters
+        ----------
+        cutoff : float64
+            The largest distance of a pair in Å.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of
+            a mesh through Γ. Default the fewest that leave at most
+            0.15 1/Å between neighbours along each and make a supercell of
+            the cell thicker than four times the cutoff.
+        energies : array_like of float64, optional
+            The energies in eV relative to the Fermi level at which to give
+            the populations. Default as ``dos``.
+        sigma : float64, optional
+            Width in eV of a Gaussian for each state of the curves; by
+            default the linear tetrahedron method. The integrals take the
+            tetrahedra always.
+        bands : int32, optional
+            Number of bands solved at each wave vector, more than the
+            number of pseudo-orbital functions of the cell; the states below
+            the lowest energy of the last band over the mesh are taken.
+            Default four times the number of functions.
+
+        Returns
+        -------
+        CrystalOrbitalPopulations
+            The energies, the pairs and their distances, the COHP and COOP
+            of each pair and their integrals up to the Fermi level, the
+            spilling of the occupied states, the completeness of the bands, the
+            Fermi level and the mesh.
+
+        Raises
+        ------
+        InvalidParameter
+            For bands of spinors, a cutoff, sigma or bands that are not
+            positive, fewer bands than functions, no pair within the cutoff,
+            or a mesh that is not one or three positive integers, or whose
+            supercell is not thicker than twice the cutoff.
+        CalculationFailed
+            If a band does not converge, or the bands do not hold every
+            pseudo-orbital.
+        """
+        from mdapy.calculators._dft import projections
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        if self.spinors:
+            raise InvalidParameter("cohp takes no spinors")
+        if not cutoff > 0:
+            raise InvalidParameter(f"cutoff must be positive, not {cutoff!r}")
+        if sigma is not None and not sigma > 0:
+            raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        fixed = self.__fixed
+        kinds, pseudos = fixed["kinds"], fixed["pseudos"]
+        labels = projections.labels(kinds, pseudos)
+        functions = len(labels)
+        count = _BANDS_PER_FUNCTION * functions if bands is None else int(bands)
+        if count <= functions:
+            raise InvalidParameter(
+                f"bands must be more than the {functions} functions of the "
+                f"pseudo-orbitals, not {bands!r}"
+            )
+        reciprocal = fixed["reciprocal"]
+        thickness = self.system.box.thickness
+        if mesh is None:
+            lengths = np.linalg.norm(reciprocal, axis=1)
+            counts = np.maximum.reduce([
+                np.ones(3, dtype=int),
+                np.ceil(lengths / _SPACING - 1e-9).astype(int),
+                np.floor(4 * cutoff / thickness).astype(int) + 1,
+            ])  # fmt: skip
+        else:
+            counts = _repeat(mesh, "mesh")
+            if not (counts * thickness > 2 * cutoff).all():
+                raise InvalidParameter(
+                    f"the mesh {counts.tolist()} makes a supercell thinner than "
+                    f"twice the cutoff, {2 * cutoff:g} Å: its pairs and their images "
+                    "would mix"
+                )
+        pairs, distances = _bonding._pairs(self.system, cutoff)
+        if not len(pairs):
+            raise InvalidParameter(f"no pair of atoms is closer than {cutoff:g} Å")
+        # the cells of the pairs between the atoms as the field placed them
+        moved = np.round(
+            self.system.box.to_fractional(self.system["positions"]) - fixed["positions"]
+        ).astype(int)
+        shifted = pairs[:, 2:] + moved[pairs[:, 1]] - moved[pairs[:, 0]]
+        inner = np.concatenate([pairs[:, :2], shifted], axis=1)
+        cells = np.unique(shifted, axis=0)
+        rows = [
+            np.array([f for f, (a, *_) in enumerate(labels) if a == atom])
+            for atom in range(len(kinds))
+        ]
+        k = _mesh(counts)
+        # time reversal alone: the bands of -k are those of k conjugated
+        identity = np.eye(3, dtype=np.int32)[None]
+        owner, _, sign = symmetries.star_operations(k, identity, True)
+        first, where = np.unique(owner, return_inverse=True)
+        solved = k[first]
+        shape = (self.spins, len(solved), count, functions)
+        amplitudes = np.zeros(shape, dtype=complex)
+        overlaps = np.zeros((self.spins, len(solved), functions, functions), complex)
+
+        def on_pass(start: int, state) -> None:
+            for j in range(start, len(solved)):
+                for s in range(self.spins):
+                    try:
+                        miller, psi = state.bands(s, j - start)
+                    except ValueError:  # the k-points of the next pass
+                        return
+                    amplitudes[s, j], overlaps[s, j] = projections.amplitudes(
+                        psi[:count], miller, solved[j], fixed["cell"], fixed["positions"],
+                        kinds, pseudos, overlap=True,
+                    )  # fmt: skip
+
+        e = (
+            self.__calculator._bands(
+                fixed, solved, count, on_pass=on_pass, shared=(amplitudes, overlaps)
+            )
+            - self.fermi
+        )
+        reversed_ = (sign < 0)[:, None, None]
+        e = e[:, where]
+        # the states below the lowest top of the bands, the same at every
+        # wave vector, so that no degenerate set is cut in two
+        top = e[..., -1].min()
+        kept = (e < top - 1e-6)[..., None]
+        cohp_parts = np.zeros((self.spins, len(k), count, len(pairs)))
+        coop_parts = np.zeros_like(cohp_parts)
+        totals = np.zeros((self.spins, len(k), count))
+        least = 1.0
+        for s in range(self.spins):
+            a = np.where(reversed_, np.conj(amplitudes[s, where]), amplitudes[s, where])
+            o = np.where(reversed_, np.conj(overlaps[s, where]), overlaps[s, where])
+            totals[s] = (np.abs(a) ** 2).sum(axis=2)
+            a = a * kept[s]
+            u = np.zeros_like(a)
+            for j in range(len(k)):
+                u[j], smallest = _bonding._orthonormal(a[j])
+                least = min(least, smallest)
+            h = _bonding._in_cells(_bonding._hamiltonians(u, e[s]), k, cells)
+            cohp_parts[s] = _bonding._pair_weights(u, k, inner, cells, h, rows)
+            # the coefficients of the pseudo-orbitals, C = O^-1/2 U
+            values, vectors = np.linalg.eigh(o)
+            roots = np.einsum(
+                "kfg,kg,khg->kfh", vectors, 1 / np.sqrt(values), np.conj(vectors)
+            )
+            c = np.einsum("kfg,kbg->kbf", roots, u)
+            coop_parts[s] = _bonding._pair_weights(
+                c, k, inner, cells, _bonding._in_cells(o, k, cells), rows
+            )
+        cohp_parts = _degenerate_mean(e, cohp_parts)
+        coop_parts = _degenerate_mean(e, coop_parts)
+        if energies is None:
+            margin = 0.5 + (0.0 if sigma is None else 3 * sigma)
+            grid = np.linspace(e.min() - margin, top, _ENERGIES)
+        else:
+            grid = np.asarray(energies, dtype=float).reshape(-1)
+        both = (cohp_parts, coop_parts)
+        if sigma is None:
+            curves = [_tetrahedron_sum(e, counts, reciprocal, grid, p) for p in both]
+        else:
+            equal = np.full(len(k), 1 / len(k))
+            curves = [_gaussian_sum(e, equal, grid, float(sigma), p) for p in both]
+        # up to the Fermi level by the tetrahedra whatever the curves: a
+        # Gaussian would count half of the states at the top of the valence
+        # bands where the occupations are fixed
+        tetrahedra = _tetrahedra(counts, reciprocal)
+        integrals = [_bonding._tetrahedron_integral(e, tetrahedra, p) for p in both]
+        if fixed["symmetric"]:
+            # the pairs that the operations of the field carry onto each other
+            # share their mean, which the tetrahedra of a metal, cut along one
+            # diagonal, and a mesh of unequal counts would set apart
+            ops = self.__operations()
+            classes = _bonding._classes(
+                inner, fixed["positions"], ops.rotations, ops.translations, ops.atoms
+            )
+            curves = [_bonding._class_mean(c, classes) for c in curves]
+            integrals = [_bonding._class_mean(i, classes) for i in integrals]
+        # the spilling of the occupied states, the part of them that the
+        # pseudo-orbitals miss
+        held, filled = (
+            _bonding._tetrahedron_integral(e, tetrahedra, p[..., None]).sum()
+            for p in (totals, np.ones_like(totals))
+        )
+        occupancy = self.__occupancy
+        return CrystalOrbitalPopulations(
+            energies=grid,
+            pairs=pairs.astype(np.int32),
+            distances=distances,
+            cohp=curves[0] * occupancy,
+            coop=curves[1] * occupancy,
+            icohp=integrals[0] * occupancy,
+            icoop=integrals[1] * occupancy,
+            spilling=float(1.0 - held / filled),
+            completeness=least,
             fermi=self.fermi,
             mesh=counts.astype(np.int32),
         )
@@ -1154,8 +1366,8 @@ class ElectronicStructure:
             Use the symmetry of the crystal, found by spglib, and time
             reversal: the dynamical matrices only at the wave vectors they do
             not relate to others, each from the wave vectors of the electrons
-            and the atoms that the operations keeping it do not relate. True,
-            False, or by default whenever spglib is installed.
+            and the atoms that the operations keeping it do not relate.
+            Default None, which means True.
 
         Returns
         -------
@@ -1170,10 +1382,9 @@ class ElectronicStructure:
         InvalidParameter
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
-            symmetry True without spglib, or with the settings the response
-            does not take yet (spin, spinors, ultrasoft or PAW
-            pseudopotentials, r2SCAN, HSE06, the dipole correction, several
-            processes).
+            or with the settings the response does not take yet (spin,
+            spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
+            dipole correction, several processes).
         CalculationFailed
             If a band or the response does not converge.
         """

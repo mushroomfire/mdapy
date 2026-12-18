@@ -190,8 +190,8 @@ def thermal_conductivity(
         averaged over modes of one frequency.
     symmetry : bool, optional
         Compute the irreducible wave vectors only, and average the group
-        velocities, with the rotations of the crystal found by spglib: True,
-        False, or by default whenever spglib is installed.
+        velocities, with the rotations of the crystal found by spglib.
+        Default None, which means True.
     progress : callable, optional
         Called as ``progress(done, total)`` with the pieces of the scattering
         computed, those of each irreducible wave vector in turn.
@@ -211,8 +211,8 @@ def thermal_conductivity(
     InvalidParameter
         If the force constants have no third order, the box is not periodic
         in every direction, an atom has no mass, a temperature is not
-        positive, the mesh is not positive integers, sigma is not positive,
-        or symmetry is True without spglib.
+        positive, the mesh is not positive integers, or sigma is not
+        positive.
     Cancelled
         If cancelled.
     """

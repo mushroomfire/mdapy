@@ -50,10 +50,16 @@ def test_a_calculator_on_the_gpu(monkeypatch):
     assert potential.asked[-2:] == [(True, True, True), (False, False, False)]
     gpu.compute(system, ("virial",))
     assert potential.asked[-1] == (False, True, False)
-    # other atoms, other arrays
+    # other atoms, other arrays; a box thinner than the cutoff and the skin,
+    # the supercell of its copies folded back
     small = alloy(repeat=1, a=3.6)
-    with pytest.raises(InvalidParameter, match="too thin"):
-        gpu.compute(small)
+    assert min(_gpu.copies_for(small.box, gpu.cutoff + _gpu.SKIN)) > 1
+    a, b = gpu.compute(small, everything), cpu.compute(small, everything)
+    for name in everything:
+        y = np.asarray(getattr(b, name))
+        np.testing.assert_allclose(
+            getattr(a, name), y, rtol=0, atol=1e-12 * np.abs(y).max(), err_msg=name
+        )
     lj = LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 4.0, device="cuda")
     np.testing.assert_allclose(
         lj.compute(system).forces,

@@ -5,12 +5,15 @@
 
 """The total scattering of X-rays and neutrons: the sum over the wave vectors
 of the box in NumPy, the number functions when every element weighs the
-same, and the transform of an analytic structure factor."""
+same, and the transform of an analytic structure factor. Powder and electron
+diffraction: the sums over the vectors in NumPy, the reflections of perfect
+crystals, invariances."""
 
 import numpy as np
 import pytest
 
 from mdapy.analysis import (
+    ElectronDiffraction,
     PowderDiffraction,
     RadialDistributionFunction,
     StructureFactor,
@@ -20,7 +23,11 @@ from mdapy.analysis import (
 from mdapy.build import build_crystal, random_alloy
 from mdapy.core.box import Box
 from mdapy.core.system import System
-from mdapy.elements import neutron_scattering_lengths, xray_form_factors
+from mdapy.elements import (
+    electron_form_factors,
+    neutron_scattering_lengths,
+    xray_form_factors,
+)
 from mdapy.errors import InvalidParameter, MissingProperty
 
 
@@ -296,3 +303,142 @@ def test_powder_errors():
     flat = system.with_box(Box(system.box.matrix, pbc=(True, True, False)))
     with pytest.raises(InvalidParameter, match="periodic"):
         PowderDiffraction().compute(flat)
+
+
+def electron_brute_force(system, pattern):
+    """The indices and intensities of the vectors of the box on the shell of
+    the Ewald sphere, from every vector within k_max, in NumPy."""
+    matrix = system.box.matrix
+    reciprocal = np.linalg.inv(matrix).T
+    reach = np.ceil(pattern.k_max * np.linalg.norm(matrix, axis=1)).astype(int)
+    hkl = np.stack(
+        np.meshgrid(*(np.arange(-n, n + 1) for n in reach), indexing="ij"), -1
+    ).reshape(-1, 3)
+    k = hkl @ reciprocal
+    radius = 1 / pattern.wavelength
+    zone = np.array(pattern.zone_axis) / np.linalg.norm(pattern.zone_axis)
+    r2 = np.sum((k - radius * zone) ** 2, axis=1)
+    half = pattern.thickness / 2
+    on = (np.sum(k * k, axis=1) < pattern.k_max**2) & (r2 > (radius - half) ** 2)
+    on &= r2 < (radius + half) ** 2
+    hkl, k = hkl[on], k[on]
+    symbols = system["element"]
+    amplitude = 0
+    for e in sorted(set(symbols.tolist())):
+        f = electron_form_factors([e], 2 * np.pi * np.linalg.norm(k, axis=1))[0]
+        phases = np.exp(2j * np.pi * k @ system["positions"][symbols == e].T)
+        amplitude = amplitude + f * phases.sum(axis=1)
+    return hkl, np.abs(amplitude) ** 2 / len(system)
+
+
+def sorted_pattern(hkl, intensity):
+    order = np.lexsort(hkl.T[::-1])
+    return hkl[order], intensity[order]
+
+
+@pytest.mark.parametrize("zone", [(0, 0, 1), (1, 1, 0), (0.3, -0.5, 0.8)])
+def test_the_electron_pattern_by_brute_force(zone):
+    system = alloy(repeat=3)
+    matrix = system.box.matrix.copy()
+    matrix[1, 0] += 2.0
+    matrix[2] += (1.5, -1.0, 0.0)
+    fractional = system["positions"] @ np.linalg.inv(system.box.matrix)
+    triclinic = System(
+        positions=fractional @ matrix, box=matrix, elements=system["element"]
+    )
+    pattern = ElectronDiffraction(zone, voltage=200, k_max=1.7, thickness=0.02)
+    result = pattern.compute(triclinic)
+    hkl, intensity = sorted_pattern(result.hkl, result.intensity)
+    hkl_b, intensity_b = sorted_pattern(*electron_brute_force(triclinic, pattern))
+    assert len(hkl) > 200
+    np.testing.assert_array_equal(hkl, hkl_b)
+    np.testing.assert_allclose(intensity, intensity_b, rtol=1e-11, atol=1e-13)
+    np.testing.assert_allclose(result.k, result.hkl @ np.linalg.inv(matrix).T)
+    np.testing.assert_allclose(result.plane, result.k @ result.axes.T)
+    np.testing.assert_allclose(result.axes @ result.axes.T, np.eye(2), atol=1e-15)
+    np.testing.assert_allclose(result.axes @ result.zone_axis, 0, atol=1e-15)
+    assert result.hkl.dtype == np.int32
+
+
+def test_the_spots_of_copper():
+    """Along [001] of fcc copper only the reflections with h and k even and l
+    zero lie on the sphere, each with all atoms in phase: N f(s)² per atom."""
+    a, n = 3.615, 4
+    copper = build_crystal("fcc", a, elements="Cu", repeat=(n, n, n))
+    result = ElectronDiffraction((0, 0, 1), thickness=0.08).compute(copper)
+    hkl = result.hkl / n  # of the cubic cell
+    allowed = (
+        (np.abs(hkl - np.round(hkl)).max(axis=1) < 1e-12)
+        & (hkl[:, 2] == 0)
+        & (np.round(hkl[:, 0]) % 2 == 0)
+        & (np.round(hkl[:, 1]) % 2 == 0)
+    )
+    # the origin, 200, 220, 400, 420, 440 and 600, as far as 1.7 1/Å
+    assert allowed.sum() == 1 + 4 + 4 + 4 + 8 + 4 + 4
+    s = np.linalg.norm(result.k[allowed], axis=1) / 2
+    expected = len(copper) * electron_form_factors(["Cu"], 4 * np.pi * s)[0] ** 2
+    np.testing.assert_allclose(result.intensity[allowed], expected, rtol=1e-12)
+    assert result.intensity[~allowed].max() < 1e-20 * result.intensity.max()
+    # the sphere bends away from the plane of 600 within a thinner shell
+    thin = ElectronDiffraction((0, 0, 1), thickness=0.01).compute(copper)
+    assert np.linalg.norm(thin.k[thin.intensity > 1], axis=1).max() < 0.6
+
+
+def test_the_electron_pattern_turns_and_moves_with_the_system():
+    system = alloy(repeat=3)
+    rng = np.random.default_rng(3)
+    turn, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+    zone = np.array([0.2, 0.5, 1.0])
+    moved = System(
+        positions=(system["positions"] + (0.3, -1.2, 2.0)) @ turn.T,
+        box=system.box.matrix @ turn.T,
+        elements=system["element"],
+    )
+    one = ElectronDiffraction(zone, thickness=0.03).compute(system)
+    two = ElectronDiffraction(turn @ zone, thickness=0.03).compute(moved)
+    np.testing.assert_array_equal(one.hkl, two.hkl)
+    np.testing.assert_allclose(two.intensity, one.intensity, rtol=1e-10, atol=1e-12)
+    np.testing.assert_allclose(two.plane, one.plane, atol=1e-12)
+    np.testing.assert_allclose(two.k, one.k @ turn.T, atol=1e-12)
+
+
+def test_the_shell_and_the_wavelength():
+    system = alloy(repeat=3)
+    thin = ElectronDiffraction((1, 1, 1), thickness=0.01).compute(system)
+    thick = ElectronDiffraction((1, 1, 1), thickness=0.03).compute(system)
+    inner = {tuple(v) for v in thin.hkl}
+    assert inner < {tuple(v) for v in thick.hkl}
+    # the relativistic wavelength, 12.2643 / sqrt(V (1 + 0.97848e-6 V)) Å
+    for kv in (100.0, 200.0, 300.0):
+        volts = kv * 1e3
+        expected = 12.2643 / np.sqrt(volts * (1 + 0.97848e-6 * volts))
+        assert ElectronDiffraction(voltage=kv).wavelength == pytest.approx(
+            expected, rel=1e-5
+        )
+    # along the first box vector, the axes take the second
+    along = ElectronDiffraction(system.box.matrix[0]).compute(system)
+    np.testing.assert_allclose(
+        along.axes[0], system.box.matrix[1] / np.linalg.norm(system.box.matrix[1])
+    )
+
+
+def test_electron_errors():
+    system = alloy()
+    for bad in (
+        {"zone_axis": (0, 0, 0)},
+        {"zone_axis": (0, 1)},
+        {"zone_axis": (0, np.nan, 1)},
+        {"voltage": 0.0},
+        {"k_max": 0.0},
+        {"k_max": 4.5},
+        {"thickness": 0.0},
+    ):
+        with pytest.raises(InvalidParameter):
+            ElectronDiffraction(**bad)
+    with pytest.raises(MissingProperty, match="element"):
+        ElectronDiffraction().compute(
+            System(table=system.table.drop("element"), box=system.box)
+        )
+    flat = system.with_box(Box(system.box.matrix, pbc=(True, True, False)))
+    with pytest.raises(InvalidParameter, match="periodic"):
+        ElectronDiffraction().compute(flat)

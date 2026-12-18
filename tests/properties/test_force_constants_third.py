@@ -27,7 +27,6 @@ from mdapy.properties.phonons import (
 
 # the fits use the symmetry of the crystals, found by spglib, which the
 # development install has
-pytest.importorskip("spglib")
 
 D, ALPHA, R0, REACH = 0.4, 1.6, 2.45, 3.0  # eV, 1/Å, Å, Å
 

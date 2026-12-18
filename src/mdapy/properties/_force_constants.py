@@ -412,8 +412,8 @@ def displaced_supercells(
         Seed of the random directions. Default None, a new one each time.
     symmetry : bool, optional
         For "finite", move only the atoms and along the directions that the
-        symmetry of the cell, found by spglib, does not relate to others:
-        True, False, or by default whenever spglib is installed.
+        symmetry of the cell, found by spglib, does not relate to others.
+        Default None, which means True.
 
     Returns
     -------
@@ -427,8 +427,7 @@ def displaced_supercells(
         If the box is neither periodic nor that of a sheet, there are no
         atoms, the supercell is not positive integers or a matrix of them
         with a positive determinant, the method is unknown, the displacement
-        is not positive, count is not a positive integer, or symmetry is
-        True without spglib.
+        is not positive, or count is not a positive integer.
     """
     matrix = _matrix(cell, supercell)
     if not displacement > 0:
@@ -978,8 +977,8 @@ def force_constants(
         crystal; they need random displacements, by plus and minus. By
         default second order only.
     symmetry : bool, optional
-        Use the symmetry of the cell, found by spglib, in the fit: True,
-        False, or by default whenever spglib is installed.
+        Use the symmetry of the cell, found by spglib, in the fit. Default
+        None, which means True.
 
     Returns
     -------
@@ -996,8 +995,8 @@ def force_constants(
         atoms or no frames, a frame is not a supercell of the cell with
         forces, its atoms one at each atom of the supercell, a cutoff is not
         positive or too long for the supercell, the frames do not determine
-        every free parameter, the fit or the third order force constants are
-        too large for memory, or symmetry is True without spglib.
+        every free parameter, or the fit or the third order force constants
+        are too large for memory.
     """
     frames = list(frames)
     if len(cell) == 0:

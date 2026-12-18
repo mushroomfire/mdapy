@@ -191,6 +191,12 @@ parameters in the LDA+U method, *Phys. Rev. B* **71**, 035105 (2005).
 [doi:10.1103/PhysRevB.71.035105](https://doi.org/10.1103/PhysRevB.71.035105)
 { #cococcioni2005 }
 
+**Coleman, Spearot and Capolungo (2013).** S. P. Coleman, D. E. Spearot and
+L. Capolungo, Virtual diffraction analysis of Ni [010] symmetric tilt grain
+boundaries, *Modelling Simul. Mater. Sci. Eng.* **21**, 055020 (2013).
+[doi:10.1088/0965-0393/21/5/055020](https://doi.org/10.1088/0965-0393/21/5/055020)
+{ #coleman2013 }
+
 **Cordero et al. (2008).** B. Cordero, V. Gómez, A. E. Platero-Prats, M. Revés,
 J. Echeverría, E. Cremades, F. Barragán and S. Alvarez, Covalent radii
 revisited, *Dalton Trans.*, 2832 (2008).
@@ -236,17 +242,35 @@ density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
 [doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
 { #degironcoli1995 }
 
+**Deringer et al. (2011).** V. L. Deringer, A. L. Tchougréeff and R. Dronskowski,
+Crystal orbital Hamilton population (COHP) analysis as projected from plane-wave basis
+sets, *J. Phys. Chem. A* **115**, 5461 (2011).
+[doi:10.1021/jp202489s](https://doi.org/10.1021/jp202489s)
+{ #deringer2011 }
+
 **Deringer and Csányi (2017).** V. L. Deringer and G. Csányi, Machine learning
 based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 (2017).
 [doi:10.1103/PhysRevB.95.094203](https://doi.org/10.1103/PhysRevB.95.094203)
 { #deringer2017 }
 
+**Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
+Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
+solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
+[doi:10.1021/j100135a014](https://doi.org/10.1021/j100135a014)
+{ #dronskowski1993 }
+
 **Dudarev et al. (1998).** S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J.
 Humphreys and A. P. Sutton, Electron-energy-loss spectra and the structural
 stability of nickel oxide: An LSDA+U study, *Phys. Rev. B* **57**, 1505 (1998).
 [doi:10.1103/PhysRevB.57.1505](https://doi.org/10.1103/PhysRevB.57.1505)
 { #dudarev1998 }
+
+**Duffy and Rutherford (2007).** D. M. Duffy and A. M. Rutherford, Including the
+effects of electronic stopping and electron–ion interactions in radiation damage
+simulations, *J. Phys.: Condens. Matter* **19**, 016207 (2007).
+[doi:10.1088/0953-8984/19/1/016207](https://doi.org/10.1088/0953-8984/19/1/016207)
+{ #duffy2007 }
 
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
@@ -404,6 +428,12 @@ dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 1803
 [doi:10.1103/PhysRevB.84.180301](https://doi.org/10.1103/PhysRevB.84.180301)
 { #hellman2011 }
 
+**Henkelman and Jónsson (1999).** G. Henkelman and H. Jónsson, A dimer method
+for finding saddle points on high dimensional potential surfaces using only
+first derivatives, *J. Chem. Phys.* **111**, 7010 (1999).
+[doi:10.1063/1.480097](https://doi.org/10.1063/1.480097)
+{ #henkelman1999 }
+
 **Henkelman et al. (2000).** G. Henkelman, B. P. Uberuaga and H. Jónsson, A
 climbing image nudged elastic band method for finding saddle points and minimum
 energy paths, *J. Chem. Phys.* **113**, 9901 (2000).
@@ -421,6 +451,13 @@ preconditioning for self-consistent field iterations in density functional theor
 *J. Phys.: Condens. Matter* **33**, 085503 (2021).
 [doi:10.1088/1361-648X/abcbdb](https://doi.org/10.1088/1361-648X/abcbdb)
 { #herbst2021 }
+
+**Heyden et al. (2005).** A. Heyden, A. T. Bell and F. J. Keil, Efficient
+methods for finding transition states in chemical reactions: comparison of
+improved dimer method and partitioned rational function optimization method,
+*J. Chem. Phys.* **123**, 224101 (2005).
+[doi:10.1063/1.2104507](https://doi.org/10.1063/1.2104507)
+{ #heyden2005 }
 
 **Himanen et al. (2020).** L. Himanen, M. O. J. Jäger, E. V. Morooka,
 F. Federici Canova, Y. S. Ranawat, D. Z. Gao, P. Rinke and A. S. Foster,
@@ -451,6 +488,18 @@ Molecular dynamics study of melting and freezing of small Lennard-Jones
 clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 [doi:10.1021/j100303a014](https://doi.org/10.1021/j100303a014)
 { #honeycutt1987 }
+
+**Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
+trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
+*J. Am. Chem. Soc.* **105**, 3528 (1983).
+[doi:10.1021/ja00349a027](https://doi.org/10.1021/ja00349a027)
+{ #hughbanks1983 }
+
+**Ivanov and Zhigilei (2003).** D. S. Ivanov and L. V. Zhigilei, Combined
+atomistic-continuum modeling of short-pulse laser melting and disintegration of metal
+films, *Phys. Rev. B* **68**, 064114 (2003).
+[doi:10.1103/PhysRevB.68.064114](https://doi.org/10.1103/PhysRevB.68.064114)
+{ #ivanov2003 }
 
 **Jones (1924).** J. E. Jones, On the determination of molecular fields. II.
 From the equation of state of a gas, *Proc. R. Soc. Lond. A* **106**, 463 (1924).
@@ -573,7 +622,20 @@ radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (19
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
 { #lorch1969 }
 
-**Maras et al. (2016). E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
+**Löwdin (1950).** P.-O. Löwdin, On the non-orthogonality problem connected with the
+use of atomic wave functions in the theory of molecules and crystals,
+*J. Chem. Phys.* **18**, 365 (1950).
+[doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
+{ #lowdin1950 }
+
+**Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
+R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
+application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
+(2013).
+[doi:10.1002/jcc.23424](https://doi.org/10.1002/jcc.23424)
+{ #maintz2013 }
+
+**Maras et al. (2016).** E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
 and H. Jónsson, Global transition path search for dislocation formation in Ge
 on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).
 [doi:10.1016/j.cpc.2016.04.001](https://doi.org/10.1016/j.cpc.2016.04.001)
@@ -706,6 +768,12 @@ reference system in fluid-phase free-energy calculations, *J. Chem. Phys.* **145
 [doi:10.1063/1.4967775](https://doi.org/10.1063/1.4967775)
 { #paulaleite2016 }
 
+**Peng et al. (1996).** L.-M. Peng, G. Ren, S. L. Dudarev and M. J. Whelan,
+Robust parameterization of elastic and absorptive electron atomic scattering
+factors, *Acta Cryst.* **A52**, 257 (1996).
+[doi:10.1107/S0108767395014371](https://doi.org/10.1107/S0108767395014371)
+{ #peng1996 }
+
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*
 **45**, 13244 (1992).
@@ -782,6 +850,12 @@ A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
+
+**Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
+Projection of plane-wave calculations into atomic orbitals,
+*Solid State Commun.* **95**, 685 (1995).
+[doi:10.1016/0038-1098(95)00341-X](https://doi.org/10.1016/0038-1098(95)00341-X)
+{ #sanchezportal1995 }
 
 **Savin et al. (1992).** A. Savin, O. Jepsen, J. Flad, O. K. Andersen, H. Preuss and
 H. G. von Schnering, Electron localization in solid-state structures of the elements:

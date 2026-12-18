@@ -52,7 +52,7 @@ and the density of states beside it.*
 | `calculator` | `Calculator` | | | computes the forces |
 | `supercell` | int32, (3,) int32 or (3, 3) int32 | | | repeats of the cell along its vectors, or the integer matrix whose rows times the vectors of the cell are the vectors of the supercell; by default the supercell nearest a cube that is at least twice the cutoff of the calculator thick in every direction |
 | `displacement` | float64 | 0.01 | Å | the displacement $\Delta$ of the atoms |
-| `symmetry` | bool or `None` | `None` | | move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True`, `False`, or by default whenever spglib is installed |
+| `symmetry` | bool or `None` | `None` | | move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
 
 The calculator computes the forces on the supercell six times for each
 atom of the cell, so the primitive cell is the cheapest: one atom of fcc
@@ -168,12 +168,11 @@ result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
 - `"auto"`: the standard path of the crystal from its symmetry, any crystal
   in any orientation, by
   [seekpath](https://seekpath.readthedocs.io)
-  ([Hinuma et al. (2017)](../reference/references.md#hinuma2017)), which
-  must be installed (`pip install seekpath`); its special points are
-  turned into wave vectors of the cell;
+  ([Hinuma et al. (2017)](../reference/references.md#hinuma2017)); its
+  special points are turned into wave vectors of the cell;
 - `"sc"`, `"fcc"`, `"bcc"` or `"hexagonal"`: the standard path of that
   lattice, that of [Setyawan and Curtarolo (2010)](../reference/references.md#setyawan2010)
-  for sc, bcc and hexagonal and that of seekpath for fcc, without seekpath, for a cell with the axes of its conventional cell along
+  for sc, bcc and hexagonal and that of seekpath for fcc, for a cell with the axes of its conventional cell along
   x, y and z, or with a along x and c along z, as `build_crystal` makes
   them;
 - the sections of a path by hand, each a list of labeled wave vectors
@@ -296,15 +295,14 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 `phonons` raises `InvalidParameter` for a box that is not periodic in every
 direction or has no atoms, an atom with neither element nor mass, a
 calculator that does not compute forces, a supercell that is not positive
-integers or a matrix of integers with a positive determinant, a
-displacement that is not positive, and `symmetry=True` without spglib;
+integers or a matrix of integers with a positive determinant, and a
+displacement that is not positive;
 `primitive_cell` for a box that is not
 periodic. `frequencies`, `modes`, `group_velocities` and `gruneisen` raise it for wave vectors that
 are not three numbers each, `gruneisen` for phonons of other atoms or of volumes that are
-not smaller and larger, and `group_velocities` for `symmetry=True` without spglib; `band_structure` for an unknown lattice, a cell that
+not smaller and larger; `band_structure` for an unknown lattice, a cell that
 is not that lattice in the standard orientation, a section of fewer than
-two wave vectors, or fewer than two points, and `ImportError` for `"auto"`
-without seekpath; `dos`, `thermal` and `thermal_displacements` for a mesh or a `sigma` that is not
+two wave vectors, or fewer than two points; `dos`, `thermal` and `thermal_displacements` for a mesh or a `sigma` that is not
 positive, and `thermal` and `thermal_displacements` for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. `with_dielectric` raises `InvalidParameter` for a

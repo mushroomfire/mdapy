@@ -82,10 +82,11 @@ the top of the page finds any name.
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |
-| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, and `ElectronicStopping`, the friction of the electrons on the fast atoms, given by `controls` of `run` or `iterate` |
+| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, and `TwoTemperature`, the electrons of a two-temperature model, given by `controls` of `run` or `iterate` |
 | wall | of `Wall`: a plane across an axis that reflects the atoms that pass it, each put back by as far as it passed with its velocity across the plane turned to 2u − v, u that of the wall; a still wall is a momentum mirror, a moving one a piston |
 | piston, momentum mirror | a wall that moves into a crystal and drives a shock wave into it, and a still wall that a crystal moving towards it hits, the same shock seen from the piston |
 | electronic stopping | of `ElectronicStopping`: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/|v| on the atoms of a kinetic energy E above a threshold, S_e the stopping power in eV/Å, from a table of each element as LAMMPS's `fix electron/stopping`; `electronic_loss` is the energy the electrons took |
+| two-temperature model | of `TwoTemperature`: the electrons of a metal with a temperature of their own on a grid of cells over the box, which conduct heat between the cells and exchange it with the atoms of each cell, at the rate G (T_e − T) per volume by a Langevin bath at the temperature of the cell, as LAMMPS's `fix ttm`; `electron_temperature` is their mean temperature, `electron_energy` their energy, and `md.electron_temperatures` the grid |
 | beads, ring polymer | of path-integral molecular dynamics: each atom a ring of P beads joined by springs of frequency P k_B T/ħ, each feeling the whole potential, whose averages are those of quantum nuclei as P grows; `beads` of `MolecularDynamics` |
 | centroid | the mean place of the beads of an atom; `md.system` gives the centroids |
 | BZP barostat | the Langevin barostat of Bussi, Zykova-Timan and Parrinello: the rate of the box, of a mass set by `barostat_damping`, pushed by the pressure and damped with noise; with beads it scales the centroids and the box by the centroid-virial pressure, as LAMMPS's `fix pimd/langevin` with `barostat BZP` |
@@ -127,6 +128,8 @@ the top of the page finds any name.
 | unfolded band structure | the bands of a supercell, of an alloy or a crystal with a defect, carried back onto a path through the Brillouin zone of a primitive cell, each state with its spectral weight there, the part of it with the translational symmetry of the primitive cell at that wave vector, from 0 to 1: `UnfoldedBandStructure`, from `ElectronicStructure.unfold` |
 | Bader charges | the valence density shared among the atoms by the surfaces of zero flux of its gradient, the basin of each maximum, on the grid of the DFT by the weight method of Yu and Trinkle: the charge, the volume and with spin the moment of each atom (`BaderResult`, from `ElectronicStructure.bader`, and `DFT(bader=True)`) |
 | projected density of states, Löwdin populations | the states projected on the pseudo-orbitals of the atoms made orthonormal as Löwdin did: the density of states of each atom and pseudo-orbital (`ProjectedDOS`), and the electrons and moments of each in the self-consistent field (`OrbitalPopulations`); the spilling is the part of the states outside them |
+| COHP, COOP, ICOHP, ICOOP | the crystal orbital Hamilton and overlap populations of a pair of atoms: the energy (eV per eV) and the overlap (electrons per eV) of the states shared out to the pair, on the pseudo-orbitals of the atoms made orthonormal, negative COHP and positive COOP where the states bond; ICOHP and ICOOP their integrals up to the Fermi level, eV and electrons (`CrystalOrbitalPopulations`, from `ElectronicStructure.cohp`) |
+| completeness of the bands | of `ElectronicStructure.cohp`: the least part, over the wave vectors, of a combination of the pseudo-orbitals that the bands taken hold; near 1 when they are enough |
 | `VolumetricField` | a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an `ElectronicStructure`: `values` at the points origin + (i/n1) **a** + (j/n2) **b** + (k/n3) **c**, with its `integral`, `isosurface` and `planar_average` |
 | planar average | of a `VolumetricField`, its mean over each plane of the grid that two box vectors span, along the third: the profile of the potential or the density across a slab |
 | dipole correction | of `DFT(dipole_correction=...)`, for a slab or a molecule with vacuum along a cell vector: a sawtooth potential along it that cancels the field of the dipoles of the periodic images in the vacuum, its jump in the middle of the vacuum, as Quantum ESPRESSO's `dipfield`; its energy, forces and stress are added, and `last["dipole"]` holds the dipole across the vacuum |
@@ -176,7 +179,7 @@ the top of the page finds any name.
 | wave vector `q` | in units of the reciprocal lattice vectors of the cell: `(h, k, l)` is h **b**1 + k **b**2 + l **b**3, with **a**i · **b**j = 2π δij |
 | `mesh` | number of wave vectors along each reciprocal lattice vector, of a mesh through Γ |
 | `equivalent` | for each atom, the first atom that symmetry makes it equivalent to |
-| `symmetry` | whether phonons and elastic constants use the symmetry of the crystal, found by spglib: `True`, `False`, or `None`, whenever spglib is installed |
+| `symmetry` | whether phonons and elastic constants use the symmetry of the crystal, found by spglib: `True` or `False`; `None`, the default, means `True` |
 | `gibbs_energy` | Gibbs energy per atom (eV), with the static energy, the free energy of the vibrations and the pressure times the volume |
 | `free_energy` | Helmholtz free energy (eV); of the vibrations in `ThermalProperties`, with the zero-point energy |
 | mode Grüneisen parameter | −(V/ω) dω/dV of a mode, from `Phonons.gruneisen` |
@@ -258,6 +261,10 @@ the top of the page finds any name.
 | Laue units | the diffuse intensity over the variance of the weights of the atoms, 1 on average for atoms of random kinds on the sites |
 | reduced pair distribution function | G(r) = 4πρr[g(r) − 1], the Fourier transform of q[S(q) − 1], as total scattering experiments report it |
 | powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; `PowderDiffraction` |
+| electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
+| Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
+| zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |
+| scattering factor of electrons | how strongly an atom scatters electrons at a wave number, in Å, falling with q faster than its form factor for X-rays; `electron_form_factors` |
 
 ## Pictures
 

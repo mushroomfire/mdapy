@@ -150,6 +150,11 @@ long-range dispersion correction, *Phys. Rev. B* **94**, 115144 (2016).
 [doi:10.1103/PhysRevB.94.115144](https://doi.org/10.1103/PhysRevB.94.115144)
 { #brandenburg2016 }
 
+**Braunstein and Caves (1994).** S. L. Braunstein and C. M. Caves, Statistical
+distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (1994).
+[doi:10.1103/PhysRevLett.72.3439](https://doi.org/10.1103/PhysRevLett.72.3439)
+{ #braunstein1994 }
+
 **Bulatov and Cai (2006).** V. Bulatov and W. Cai, *Computer Simulations of
 Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)

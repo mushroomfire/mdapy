@@ -1570,51 +1570,65 @@ class ElectronicStructure:
         Weizsäcker) and tau_TF = (3/10) (3 pi^2)^(2/3) n^(5/3) that of the
         uniform gas (Thomas and Fermi), in hartree atomic units; with spin, the
         sums of tau_W and tau_TF of each spin, tau_TF of a spin (3/10) (6
-        pi^2)^(2/3) n_s^(5/3). The small 5e-6 is Quantum ESPRESSO's, of whose
-        pp.x (plot_num 8) this is the field; zero where a density is not
-        positive.
+        pi^2)^(2/3) n_s^(5/3). Of magnetized spinors the spins are those along
+        the magnetization m at each point, (n +- |m|) / 2, and tau_W the least
+        kinetic energy density of spinors of the density and magnetization
+        and their gradients there (_spinor_weizsaecker), the collinear one
+        where m keeps its direction. The small 5e-6 is Quantum ESPRESSO's, of
+        whose pp.x (plot_num 8) this is the field without spinors; zero where
+        a density is not positive.
 
         Returns
         -------
         VolumetricField
             Values from 0 to 1 on the grid of the density: near 1 where the
             electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.
-
-        Raises
-        ------
-        InvalidParameter
-            For magnetized spinors.
         """
         from mdapy.calculators._dft import loader
 
         fixed = self.__fixed
         cell = np.asarray(fixed["cell"], dtype=float)
         grid = tuple(fixed["grid"])
-        if self.__magnetized:
-            raise InvalidParameter("the ELF of magnetized spinors is not yet")
         rho = np.asarray(fixed["density"])
-        spins = rho if self.spins == 2 else self.__total(rho)[None]
         total_tau = self.__total(fixed["kinetic_density"])
-        # the gradients of each spin density from its components on the sphere
+        # the gradients of densities from their components on the sphere
         miller, _, _, _ = loader.module().sphere(
             cell, [0.0, 0.0, 0.0], fixed["density_cutoff"], grid
         )
         index = tuple(np.mod(miller, grid).T)
         g = miller @ (2 * math.pi * np.linalg.inv(cell).T)
-        positive = np.all(spins > 1e-30, axis=0)
-        weizsaecker = np.zeros(grid)
-        uniform = np.zeros(grid)
-        factor = 0.3 * (3 * math.pi**2 * (2 if self.spins == 2 else 1)) ** (2 / 3)
-        for n in spins:
-            components = np.fft.fftn(n)[index]
-            square = np.zeros(grid)
+
+        def gradient(field: np.ndarray) -> np.ndarray:
+            components = np.fft.fftn(field)[index]
+            out = np.empty((3, *grid))
             for d in range(3):
                 box = np.zeros(grid, dtype=complex)
                 box[index] = 1j * g[:, d] * components
-                square += np.fft.ifftn(box).real ** 2
-            safe = np.where(positive, n, 1.0)
-            weizsaecker += np.where(positive, square / (8 * safe), 0.0)
-            uniform += factor * np.where(positive, safe, 0.0) ** (5 / 3)
+                out[d] = np.fft.ifftn(box).real
+            return out
+
+        if self.__magnetized:
+            magnetization = rho[1:4]
+            weizsaecker, up, down = _spinor_weizsaecker(
+                rho[0],
+                gradient(rho[0]),
+                magnetization,
+                np.stack([gradient(c) for c in magnetization]),
+            )
+            spins = np.stack([up, down])
+            positive = np.all(spins > 1e-30, axis=0)
+        else:
+            spins = rho if self.spins == 2 else self.__total(rho)[None]
+            positive = np.all(spins > 1e-30, axis=0)
+            weizsaecker = np.zeros(grid)
+            for n in spins:
+                safe = np.where(positive, n, 1.0)
+                square = (gradient(n) ** 2).sum(axis=0)
+                weizsaecker += np.where(positive, square / (8 * safe), 0.0)
+        uniform = np.zeros(grid)
+        factor = 0.3 * (3 * math.pi**2 * (2 if len(spins) == 2 else 1)) ** (2 / 3)
+        for n in spins:
+            uniform += factor * np.where(positive, n, 0.0) ** (5 / 3)
         chi = (total_tau - weizsaecker + 5e-6) / np.where(positive, uniform, 1.0)
         return self.__field(np.where(positive, 1.0 / (1.0 + chi**2), 0.0), "")
 
@@ -1937,6 +1951,39 @@ class _Short(Exception):
 def _occupation(x: np.ndarray) -> np.ndarray:
     """1 / (e^x + 1) of any x."""
     return 0.5 * (1.0 - np.tanh(0.5 * x))
+
+
+def _spinor_weizsaecker(
+    n: np.ndarray, grad_n: np.ndarray, m: np.ndarray, grad_m: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The least kinetic energy density of spinor orbitals whose spin density
+    matrix (n + m . sigma) / 2 and its gradient are those given at each point,
+    the von Weizsäcker term of spinors: sum over the two spins along m, n+- =
+    (n +- |m|) / 2, of |grad n+-|^2 / (8 n+-), and (sum_a |grad m_a|^2 -
+    |grad |m||^2) / (8 n) of the turning of m, zero where m keeps its
+    direction; grad |m| = (m . grad m) / |m|, zero where m is. n (...), grad_n
+    (3, ...), m (3, ...), grad_m (3, 3, ...) of the component of m first, in
+    hartree atomic units. Returns it and n+, n-; zero where a density is not
+    positive."""
+    size = np.sqrt((m**2).sum(axis=0))
+    nonzero = size > 0.0
+    grad_size = np.where(
+        nonzero,
+        np.einsum("a...,ai...->i...", m, grad_m) / np.where(nonzero, size, 1.0),
+        0.0,
+    )
+    out = np.zeros(np.shape(n))
+    halves = []
+    for sign in (1.0, -1.0):
+        part = 0.5 * (n + sign * size)
+        square = (0.25 * (grad_n + sign * grad_size) ** 2).sum(axis=0)
+        positive = part > 1e-30
+        out += np.where(positive, square / (8 * np.where(positive, part, 1.0)), 0.0)
+        halves.append(part)
+    turning = (grad_m**2).sum(axis=(0, 1)) - (grad_size**2).sum(axis=0)
+    positive = n > 1e-30
+    out += np.where(positive, turning / (8 * np.where(positive, n, 1.0)), 0.0)
+    return out, halves[0], halves[1]
 
 
 def _thermal(

@@ -15,16 +15,6 @@ from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 
 
-def _spglib():
-    try:
-        import spglib
-    except ImportError:
-        raise InvalidParameter(
-            "the symmetry of crystals needs spglib: pip install spglib"
-        ) from None
-    return spglib
-
-
 def _kinds(system: System) -> np.ndarray:
     """(N,) an integer for each kind of atom: by element, else by type."""
     table = system.table
@@ -51,7 +41,8 @@ def _dataset(system: System, tolerance: float):
     """The symmetry dataset of spglib for a periodic crystal."""
     box = system.box
     cell = (box.matrix, box.to_fractional(system["positions"]), _kinds(system))
-    spglib = _spglib()
+    import spglib  # loaded when used, so importing MDAPY stays quick
+
     # it gives None or raises, as a setting of its own says, which phonopy changes
     try:
         dataset = spglib.get_symmetry_dataset(cell, symprec=tolerance)
@@ -91,15 +82,8 @@ _TOLERANCE = 1e-5
 
 
 def _wanted(symmetry: bool | None) -> bool:
-    """Whether to use symmetry: when asked for (True), or by default (None)
-    when spglib is installed."""
-    if symmetry is not None:
-        return bool(symmetry)
-    try:
-        import spglib  # noqa: F401
-    except ImportError:
-        return False
-    return True
+    """Whether to use symmetry: when asked for (True), or by default (None)."""
+    return True if symmetry is None else bool(symmetry)
 
 
 def _symmetry(system: System, symmetry: bool | None) -> _Operations | None:
@@ -203,8 +187,8 @@ class SpaceGroup:
         Raises
         ------
         InvalidParameter
-            If the box is not periodic, there are no atoms or more than
-            2000, or spglib is not installed.
+            If the box is not periodic, or there are no atoms or more than
+            2000.
         """
         if not system.box.pbc.all() or len(system) == 0:
             raise InvalidParameter(

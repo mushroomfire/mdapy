@@ -111,10 +111,8 @@ def auto_path(cell: System, kinds: np.ndarray) -> list[list[tuple[str, np.ndarra
     """The sections of the standard path of a crystal by its symmetry, from
     seekpath, its points in units of the reciprocal lattice vectors of the
     cell; kinds, an integer for each atom, the same for atoms of one kind."""
-    try:
-        import seekpath
-    except ImportError:
-        raise ImportError('path="auto" needs seekpath: pip install seekpath') from None
+    import seekpath  # loaded when used, so importing MDAPY stays quick
+
     found = seekpath.get_path(
         (
             cell.box.matrix,

@@ -31,7 +31,6 @@ from calculators.test_testing import Harmonic
 
 # most fits use the symmetry of the crystals, found by spglib, which the
 # development install has
-pytest.importorskip("spglib")
 
 # the crystal, its supercell, the free parameters that symfc counts, the
 # supercells of finite displacements, as the page of phonons says, and

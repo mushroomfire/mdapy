@@ -669,8 +669,6 @@ class ElectronicStructure:
 
         Raises
         ------
-        ImportError
-            For path "auto" without seekpath.
         InvalidParameter
             For a path that is none of these, fewer than 2 points, or bands
             that are not positive.
@@ -817,8 +815,6 @@ class ElectronicStructure:
 
         Raises
         ------
-        ImportError
-            For path "auto" without seekpath.
         InvalidParameter
             For a box that is not a supercell of the primitive cell, a path as
             ``band_structure`` refuses it, fewer than 2 points or bands that
@@ -1154,8 +1150,8 @@ class ElectronicStructure:
             Use the symmetry of the crystal, found by spglib, and time
             reversal: the dynamical matrices only at the wave vectors they do
             not relate to others, each from the wave vectors of the electrons
-            and the atoms that the operations keeping it do not relate. True,
-            False, or by default whenever spglib is installed.
+            and the atoms that the operations keeping it do not relate.
+            Default None, which means True.
 
         Returns
         -------
@@ -1170,10 +1166,9 @@ class ElectronicStructure:
         InvalidParameter
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
-            symmetry True without spglib, or with the settings the response
-            does not take yet (spin, spinors, ultrasoft or PAW
-            pseudopotentials, r2SCAN, HSE06, the dipole correction, several
-            processes).
+            or with the settings the response does not take yet (spin,
+            spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
+            dipole correction, several processes).
         CalculationFailed
             If a band or the response does not converge.
         """

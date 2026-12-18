@@ -29,7 +29,6 @@ from calculators.eam_files import write_setfl
 
 # the fits use the symmetry of the crystals, found by spglib, which the
 # development install has
-pytest.importorskip("spglib")
 
 K, R0 = 0.9, 2.4  # eV/Å² and Å: springs in tension
 

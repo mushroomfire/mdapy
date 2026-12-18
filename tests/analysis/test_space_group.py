@@ -3,17 +3,15 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-import sys
 
 import numpy as np
 import pytest
+import spglib
 
 import mdapy
 from mdapy.analysis import SpaceGroup
 from mdapy.build import build_crystal
 from mdapy.errors import InvalidParameter
-
-spglib = pytest.importorskip("spglib")
 
 CRYSTALS = {
     "fcc": ("fcc", 3.6, "Cu", 225, "Fm-3m"),
@@ -96,7 +94,7 @@ def test_kinds_of_atoms_and_tolerance():
     assert SpaceGroup(tolerance=1e-2).compute(shifted).symbol == "Pm-3m"
 
 
-def test_errors(monkeypatch):
+def test_errors():
     cell = build_crystal("fcc", 3.6, elements="Cu")
     with pytest.raises(InvalidParameter, match="tolerance must be positive"):
         SpaceGroup(tolerance=0)
@@ -107,16 +105,14 @@ def test_errors(monkeypatch):
         SpaceGroup().compute(large)
     below = build_crystal("fcc", 3.6, elements="Cu", repeat=(7, 7, 7))  # 1372 atoms
     assert SpaceGroup().compute(below).symbol == "Fm-3m"
-    monkeypatch.setitem(sys.modules, "spglib", None)
-    with pytest.raises(InvalidParameter, match="pip install spglib"):
-        SpaceGroup().compute(cell)
     assert repr(SpaceGroup()) == "SpaceGroup(tolerance=1e-05)"
 
 
 @pytest.mark.parametrize("old_handling", [True, False])
 def test_atoms_that_overlap(monkeypatch, old_handling):
-    # spglib gives None or raises, as this setting says
-    monkeypatch.setattr(spglib.error, "OLD_ERROR_HANDLING", old_handling)
+    # spglib gives None or raises, as this setting of spglib 2.7 and later says
+    if hasattr(spglib, "error"):
+        monkeypatch.setattr(spglib.error, "OLD_ERROR_HANDLING", old_handling)
     positions = [[1.0, 1, 1], [1.0, 1, 1]]
     system = mdapy.System(positions, mdapy.Box(10.0), elements="Cu")
     with pytest.raises(InvalidParameter, match="no symmetry"):

@@ -4,7 +4,8 @@ MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
 structures, computes their energies and forces with **classical potentials,
 machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
 processors and GPUs**, computes the **properties of materials**, and **analyzes and
-draws** the results. **NumPy and polars are its only requirements.**
+draws** the results. **It requires only NumPy, polars, matplotlib, spglib and
+seekpath.**
 
 !!! note "MDAPY 2.0 is a complete rewrite"
     It is not compatible with MDAPY 1.x. [From MDAPY 1.x](getting-started/from-1x.md)
@@ -222,8 +223,9 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
   diagrams ([Properties](properties/index.md)); potentials from EAM to MIRAP; training sets
   of [machine-learned potentials](mlip/index.md). Each is one call, and nearly every
   property runs with any calculator.
-- **Light.** [NumPy](https://numpy.org) and [polars](https://pola.rs) are its only
-  requirements; packages such as [matplotlib](https://matplotlib.org) or
+- **Light.** It requires only [NumPy](https://numpy.org), [polars](https://pola.rs),
+  [matplotlib](https://matplotlib.org), [spglib](https://spglib.readthedocs.io) and
+  [seekpath](https://seekpath.readthedocs.io); packages such as
   [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and it carries no third-party code.
 - **Robust.** Tests cover more than 99 % of the code and compare each feature with analytic
   results and mature software, on Linux, macOS and Windows; results are the same for any

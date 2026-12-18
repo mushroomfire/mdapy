@@ -434,11 +434,11 @@ def run(
     occupations of all atoms (spins, pairs). With atomic_start the first
     bands are those of the pseudo-orbitals of the free atoms in the first
     potential (random ones fill up to the bands), else random. With symmetry
-    (by default when spglib is installed, never with basis_cell) the
-    operations of the crystal reduce the k-points and make the density, the
-    occupations of the projectors, the forces and the stress symmetric; the
-    result holds their number as operations. With gamma (by default when the
-    only k-point is Gamma) the bands are real, on half the plane waves; the
+    (by default, never with basis_cell) the operations of the crystal reduce
+    the k-points and make the density, the occupations of the projectors,
+    the forces and the stress symmetric; the result holds their number as
+    operations. With gamma (by default when the only k-point is Gamma) the
+    bands are real, on half the plane waves; the
     result says which as gamma. With comm, an mpi4py communicator of several
     processes (each on its own GPU, chosen before), the pairs of spin and
     k-point are shared among them as pools, every process taking part with
@@ -703,8 +703,7 @@ def run(
             )
         symmetry, gamma = False, False
     ops = None
-    points = 1 if kpoints is not None else math.prod(kgrid)
-    if basis_cell is None and symmetries.wanted(symmetry, points):
+    if basis_cell is None and symmetries.wanted(symmetry):
         # of noncollinear moments the magnetic group
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
@@ -1097,7 +1096,7 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     (K, 3)), and owner_index, the index in full of the first of its star;
     None without symmetry."""
     if arguments["basis_cell"] is not None or not symmetries.wanted(
-        arguments["symmetry"], len(full)
+        arguments["symmetry"]
     ):
         return None
     magmoms = arguments["magmoms"]

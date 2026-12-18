@@ -167,10 +167,11 @@ def test_a_species_without_orbitals_and_the_stars():
     assert projections._functions(np.zeros((0, 10)), [], q, np.ones(5)).shape == (0, 5)
     # each k-point of a mesh is +-R^T of the first of its star, by the
     # operation and the sign given
+    import spglib
+
     from mdapy.calculators._dft import symmetry
     from mdapy.properties._phonons import _mesh
 
-    spglib = pytest.importorskip("spglib")
     del spglib
     ops = symmetry.operations(CELL, FRACTIONS, [0, 0])
     k = _mesh([4, 4, 4])
@@ -450,7 +451,6 @@ def test_the_symmetry_unfolds_the_projections():
     from mdapy.calculators import DFT
     from mdapy.properties.electronic import electronic_structure
 
-    pytest.importorskip("spglib")
     espresso.pseudo("C_std.upf")
     sic = build_crystal("wurtzite", 3.08, c=5.04, elements=["Si", "C"])
     found = {}

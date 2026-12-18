@@ -426,6 +426,25 @@ NB_MODULE(_dft, m) {
     bind_blas<float, float>(m);
     bind_blas<std::complex<double>, Complex>(m);
     bind_blas<std::complex<float>, cuComplex>(m);
+    // count doubles of the GPU, each of the bytes 0x3F, scaled by alpha
+    // (Blas::scal): their values at the indices `at` (count may pass 2^31)
+    m.def(
+        "scale_at",
+        [](std::size_t count, double alpha, const std::string& kernels, const std::vector<std::size_t>& at) {
+            for (const std::size_t i : at)
+                if (i >= count) throw std::out_of_range("an index beyond the array");
+            DeviceArray<double> x(count);
+            mdapy::dft::check_cuda(cudaMemset(x.data(), 0x3F, count * sizeof(double)), "cudaMemset");
+            mdapy::dft::Blas blas(mdapy::dft::kernels_of(kernels));
+            blas.scal(count, alpha, x.data());
+            std::vector<double> out(at.size());
+            for (std::size_t i = 0; i < at.size(); ++i)
+                mdapy::dft::check_cuda(
+                    cudaMemcpy(&out[i], x.data() + at[i], sizeof(double), cudaMemcpyDeviceToHost),
+                    "cudaMemcpy from the GPU");
+            return out;
+        },
+        nb::arg("count"), nb::arg("alpha"), nb::arg("kernels"), nb::arg("at"));
     // (major, minor) of the compute capability of the current device
     m.def("device_capability", [] {
         int device = 0, major = 0, minor = 0;

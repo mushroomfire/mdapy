@@ -83,9 +83,9 @@ public:
     void copy(int n, const double* x, int incx, double* y, int incy);
     void copy(int n, const float* x, int incx, float* y, int incy);
 
-    // x[i] = alpha x[i], i < n.
-    void scal(int n, double alpha, double* x);
-    void scal(int n, float alpha, float* x);
+    // x[i] = alpha x[i], i < n; n may pass 2^31.
+    void scal(std::size_t n, double alpha, double* x);
+    void scal(std::size_t n, float alpha, float* x);
 
     // a[i, j] += alpha x[i incx] y[j incy]: a is (m, n).
     void ger(int m, int n, double alpha, const double* x, int incx, const double* y, int incy, double* a, int lda);

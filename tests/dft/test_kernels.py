@@ -335,6 +335,22 @@ def test_the_eigenpairs_agree(dtype, spectrum, n, host):
         assert np.abs(v.conj().T @ v - np.eye(n)).max() < 20 * limit
 
 
+@pytest.mark.parametrize("kernels", KERNELS)
+@pytest.mark.parametrize("count", [1000, (1 << 31) + 3])
+def test_the_scaling_of_long_arrays(kernels, count):
+    """A scaling of more than 2^31 doubles, as the right-hand sides of the
+    response take on large cells: every value scaled, the last ones too (the
+    vendor's routine, of an int count, in pieces of 2^30)."""
+    memory = _dft.memory()
+    if memory["free"] + memory["reserved"] - memory["in_use"] < 8 * count + (1 << 30):
+        pytest.skip("too little memory on the GPU")
+    value = np.frombuffer(b"\x3f" * 8, dtype=np.float64)[0]
+    marks = (0, 1, count // 2, (1 << 30) - 1, 1 << 30, (1 << 31) - 1, 1 << 31)
+    at = sorted({i for i in marks if i < count} | {count - 1})
+    out = _dft.scale_at(count, -2.0, kernels, at)
+    assert np.array_equal(out, np.full(len(at), -2.0 * value))
+
+
 def fill_the_pool_with_nan():
     """Memory of the pool of the GPU that held NaN: products of columns of NaN
     from 2 KB to 64 MB, freed back to it."""

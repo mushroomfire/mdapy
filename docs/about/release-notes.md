@@ -9,6 +9,8 @@
   displacement. The three load only when first used, so `import mdapy` takes no longer.
   The extras `full`, `plot` and `symmetry`, which installed them, are gone; a command
   that names them still installs MDAPY.
+- A picture with a legend no longer fails with matplotlib 3.10 for some heights, such as
+  460 pixels, where matplotlib drew the legend a pixel shorter than the picture.
 - The response of a gradient-corrected functional (the phonons by perturbation theory and
   the [dielectric response](../dft/dielectric.md)) keeps the gradient correction at the
   points of the grid where the gradient of the density vanishes, the points of high

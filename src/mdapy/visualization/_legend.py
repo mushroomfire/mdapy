@@ -41,7 +41,9 @@ def _drawn(figure_size: tuple[int, int], draw: Any) -> np.ndarray:
     rc_context, FigureCanvasAgg, Figure = _matplotlib()
     height, width = figure_size
     with rc_context(_FONTS):
-        figure = Figure(figsize=(width / 100, height / 100), dpi=100)
+        # a hair larger, 1e-7 pixels: matplotlib 3.10 truncates the size in
+        # pixels, and 4.6 inches at 100 dpi are 459.99999999999994 of them
+        figure = Figure(figsize=(width / 100 + 1e-9, height / 100 + 1e-9), dpi=100)
         canvas = FigureCanvasAgg(figure)
         figure.patch.set_alpha(0.0)
         axes = figure.add_axes((0.0, 0.0, 1.0, 1.0))

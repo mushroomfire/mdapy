@@ -1585,6 +1585,14 @@ def test_a_legend_of_colors_it_cannot_explain(color):
         render(_legend_system(), color=color, legend=True, **LEGEND)
 
 
+@pytest.mark.parametrize("height", [57, 115, 460])
+def test_a_legend_fits_pictures_of_any_size(height):
+    # sizes whose inches times 100 dpi fall just below the pixels, which
+    # matplotlib 3.10 truncates: 4.6 * 100 = 459.99999999999994
+    image = render(_legend_system(), legend=True, width=200, height=height)
+    assert image.shape == (height, 200, 4)
+
+
 def test_a_legend_on_a_dark_background():
     system = _legend_system()
     light = render(system, legend="Cu", **LEGEND)

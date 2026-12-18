@@ -154,7 +154,9 @@ irreducible k-points alone, and the exchange takes the bands of each other k' of
 as the images of those of its irreducible one: rotated and moved on the grid by the
 operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3 solves 4 of
 the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
-with `symmetry=False`, every k-point of the mesh is solved. There are no ultrasoft or PAW
+with `symmetry=False`, every k-point of the mesh is solved. DFT+U and the
+[constraint of the moments](constraints.md) take HSE06 as they take PBE, the occupations of
+the orbitals carried from the field of PBE to the next. There are no ultrasoft or PAW
 pseudopotentials, noncollinear spins or spin-orbit coupling yet. With `comm` the pairs of
 spin and k-point are shared among pools as for PBE ([many GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

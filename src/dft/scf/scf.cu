@@ -1264,9 +1264,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the last run occupied them, compressed and fixed through the run
     if (hybrid) {
         if (nc) throw std::invalid_argument("a hybrid functional takes bands of one component, for now");
-        if (ultrasoft || hubbard || options.adaptive_damping)
-            throw std::invalid_argument("a hybrid functional takes norm-conserving pseudopotentials, no DFT+U and "
-                                        "no adaptive damping yet");
+        if (ultrasoft || options.adaptive_damping)
+            throw std::invalid_argument("a hybrid functional takes norm-conserving pseudopotentials and no adaptive "
+                                        "damping yet");
         if (!restart || input.exchange_occupations.size() != spins * nk * bands)
             throw std::invalid_argument("a hybrid run starts from the bands and occupations of a run before it");
         build_exchange(input.exchange_occupations.data(), nullptr);

@@ -12,6 +12,9 @@
   noncollinear fields of iron (thermal frames of a training set) converged in
   0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
   69. Collinear fields keep 8.
+- HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
+  carried from the field of PBE into that of HSE06. See [the HSE06
+  hybrid](../dft/functionals.md#the-hse06-hybrid).
 
 ## 2.3.0
 

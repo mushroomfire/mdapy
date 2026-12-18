@@ -190,17 +190,33 @@ class Bricks:
             return 1.0
         return self.maximum(local) * self.comm.Get_size() / total
 
-    def balance(self, x: np.ndarray) -> None:
+    def balance(self, x: np.ndarray, everyone: bool = False) -> None:
         """The faces of the bricks moved along each box vector cut into
         bricks, so that the slabs between them hold as many of the atoms of
-        all the processes, of positions x here, as LAMMPS's balance shift
+        all the processes, of positions x here (with everyone, those of all
+        the atoms, the same on every process), as LAMMPS's balance shift
         moves them; the ghosts are found again at the next borders."""
         s = self.fractional(x)
         s = np.where(self.pbc, s - np.floor(s), np.clip(s, 0.0, 1.0))
+        total = (lambda v: v) if everyone else self.total
         for d in range(3):
             if self.counts[d] > 1:
-                self.cuts[d] = _even_cuts(self.total, s[:, d], int(self.counts[d]))
+                self.cuts[d] = _even_cuts(total, s[:, d], int(self.counts[d]))
         self.__set_hops()
+
+    def start(self, x: np.ndarray) -> None:
+        """The faces of the bricks for positions x of all the atoms, the same
+        on every process: even, or moved as balance moves them where even
+        bricks would hold the atoms unevenly, as of a film in a box twice as
+        thick, whose processes above it would start without atoms."""
+        self.cuts = [np.linspace(0.0, 1.0, int(c) + 1) for c in self.counts]
+        self.__set_hops()
+        brick = self.bricks_of(x)[0]
+        c = self.counts
+        held = np.bincount(brick[:, 0] + c[0] * (brick[:, 1] + c[1] * brick[:, 2]),
+                           minlength=int(c.prod()))  # fmt: skip
+        if held.max(initial=0) * c.prod() > _UNEVEN * len(x):
+            self.balance(x, everyone=True)
 
     def fractional(self, x: np.ndarray) -> np.ndarray:
         """The fractional coordinates by which the atoms go to the bricks,
@@ -826,6 +842,7 @@ class DomainAtoms(_HostAtoms):
         """This process's atoms of arrays of all the atoms."""
         bricks = self.__bricks
         self._count = len(x)
+        bricks.start(x)
         brick, whole = bricks.bricks_of(x)
         mine = np.flatnonzero((brick == bricks.at).all(axis=1))
         self._x = x[mine] - whole[mine] @ bricks.h

@@ -344,8 +344,8 @@ def test_the_faces_move_to_share_the_atoms_of_a_film(monkeypatch, device):
     even = []
     balance = _domain.Bricks.balance
 
-    def spy(self, x):
-        balance(self, x)
+    def spy(self, x, everyone=False):
+        balance(self, x, everyone)
         # the atoms of all the processes in each brick between the new faces
         b = self.bricks_of(x)[0]
         size = self.comm.Get_size()
@@ -355,10 +355,12 @@ def test_the_faces_move_to_share_the_atoms_of_a_film(monkeypatch, device):
 
     monkeypatch.setattr(_domain.Bricks, "balance", spy)
     processes.run(size, lambda rank: run(film, potential, options), monkeypatch)
-    # once, at the first build, on each process; then the atoms stay shared,
-    # the 14 lattice planes of the film as evenly as they go into 4 bricks
+    # at the start, where even bricks would leave the processes above the
+    # film without atoms, then at the builds that find them still uneven,
+    # as LAMMPS's fix balance: the 14 lattice planes of the film always as
+    # evenly as they go into 4 bricks
     assert _domain.grid(size, film.box.matrix, np.ones(3, bool)) == (1, 1, 4)
-    assert len(even) == size and max(even) == pytest.approx(4 / 3.5)
+    assert len(even) >= size and even == pytest.approx([4 / 3.5] * len(even))
 
 
 # the GPU takes an overlay of the same elements

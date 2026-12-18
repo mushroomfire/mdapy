@@ -118,6 +118,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         given: the device wraps them at the first build and counts the boxes
         it moves them by."""
         bricks = self._bricks
+        bricks.start(x)
         mine = np.flatnonzero((bricks.bricks_of(x)[0] == bricks.at).all(axis=1))
         bricks.local = len(mine)
         self._local = len(mine)

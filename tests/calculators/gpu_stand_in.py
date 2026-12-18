@@ -29,6 +29,8 @@ class Atoms:
     """The atoms, as mdapy._cuda.Atoms holds them, in NumPy arrays."""
 
     def __init__(self, n):
+        if n <= 0:
+            raise ValueError("the GPU needs atoms")
         self.size = n
         self.species = self.x = self.v = self.masses = self.result = None
         self.m = n  # the atoms of the process, the first

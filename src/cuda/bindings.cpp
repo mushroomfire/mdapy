@@ -490,12 +490,17 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def("received", &Exchange::received, nb::arg("k"))
         .def(
             "leaving",
-            [](Exchange& e, const Atoms& a, int d, Matrix h, Vector lo, int counts, int at,
+            [](Exchange& e, const Atoms& a, int d, Matrix h, Vector lo, Flat cuts, int at,
                bool periodic) {
-                const auto out = e.leaving(a, d, h.data(), lo.data(), counts, at, periodic);
+                if (cuts.shape(0) < 2) {
+                    throw std::invalid_argument("the faces of at least one brick");
+                }
+                const int counts = static_cast<int>(cuts.shape(0)) - 1;
+                const auto out =
+                    e.leaving(a, d, h.data(), lo.data(), cuts.data(), counts, at, periodic);
                 return nb::make_tuple(out[0], out[1], out[2]);
             },
-            nb::arg("atoms"), nb::arg("d"), nb::arg("h"), nb::arg("lo"), nb::arg("counts"),
+            nb::arg("atoms"), nb::arg("d"), nb::arg("h"), nb::arg("lo"), nb::arg("cuts"),
             nb::arg("at"), nb::arg("periodic"))
         .def(
             "pack_leaving",

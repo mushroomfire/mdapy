@@ -51,6 +51,14 @@
   energy and the virial over the copies. It raised `InvalidParameter`; the molecular
   dynamics on the GPU still needs boxes thicker than them. See
   [On the GPU](../simulation/gpu.md).
+- Molecular dynamics and minimization on many processes share the atoms when they crowd
+  into some bricks of the box, as a film in a box with vacuum or a cluster: the faces of
+  the bricks move along each box vector cut into bricks so that the slabs between them
+  hold as many atoms, at a build of the neighbor lists where the process of the most
+  atoms holds more than 1.1 times their mean, on the processor and with a GPU each. A
+  film filling half the box on 4 processes cut along its normal left two of them idle
+  before. See
+  [How the box is split](../simulation/processes.md#how-the-box-is-split).
 
 ## 2.3.0
 

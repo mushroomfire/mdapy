@@ -103,11 +103,13 @@ void check_carried(const Atoms::Impl& a) {
     }
 }
 
-// The brick each atom is in along a vector, counts of them, as a step from
-// at, the nearer way round along a periodic one; 127 for a position gone
-// wrong. worst: the largest step, in size.
+// The brick each atom is in along a vector, between the faces cuts
+// (counts + 1), those outside the box in the end bricks, as a step from at,
+// the nearer way round along a periodic one: its sign, the brick it goes to
+// first, or 127 for a position gone wrong. worst: the largest step, in size.
 __global__ void steps_kernel(std::int64_t count, const double4a* x, double3 lo, double3 column,
-                             int counts, int at, int periodic, std::int8_t* out, int* worst) {
+                             const double* cuts, int counts, int at, int periodic,
+                             std::int8_t* out, int* worst) {
     const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (k >= count) return;
     const double4a p = x[k];
@@ -117,16 +119,25 @@ __global__ void steps_kernel(std::int64_t count, const double4a* x, double3 lo, 
         atomicMax(worst, 127);
         return;
     }
-    const double b = floor(s * counts);
-    int brick = b < 0.0 ? 0 : (b > counts - 1 ? counts - 1 : static_cast<int>(b));
-    int step = brick - at;
+    // the first of the inner faces above s, as numpy's searchsorted right
+    int low = 1, high = counts;
+    while (low < high) {
+        const int middle = (low + high) / 2;
+        if (cuts[middle] <= s) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    int step = low - 1 - at;
     if (periodic) {
         const int half = counts / 2;
         step = ((step + half) % counts + counts) % counts - half;
     }
-    step = step < -100 ? -100 : (step > 100 ? 100 : step);
-    out[k] = static_cast<std::int8_t>(step);
-    if (step != 0) atomicMax(worst, step < 0 ? -step : step);
+    out[k] = static_cast<std::int8_t>(step > 0 ? 1 : (step < 0 ? -1 : 0));
+    // at most 100, below the 127 of a position gone wrong
+    const int size = step < 0 ? -step : step;
+    if (size != 0) atomicMax(worst, size > 100 ? 100 : size);
 }
 
 struct StepIs {
@@ -269,8 +280,8 @@ void Atoms::get_ids(std::int64_t* out) const {
 }
 
 std::array<std::int64_t, 3> Exchange::leaving(const Atoms& atoms, int d, const double* h,
-                                              const double* lo, int counts, int at,
-                                              bool periodic) {
+                                              const double* lo, const double* cuts, int counts,
+                                              int at, bool periodic) {
     Impl& e = *impl_;
     const Atoms::Impl& a = atoms.impl();
     if (d < 0 || d > 2 || counts < 1 || at < 0 || at >= counts) {
@@ -281,9 +292,12 @@ std::array<std::int64_t, 3> Exchange::leaving(const Atoms& atoms, int d, const d
     e.found.zero();
     if (n > 0) {
         e.step.resize(static_cast<std::size_t>(n));
+        e.cuts.resize(static_cast<std::size_t>(counts) + 1);
+        e.cuts.upload(cuts, static_cast<std::size_t>(counts) + 1);
         steps_kernel<<<blocks(n), kBlock>>>(n, a.x.data(), make_double3(lo[0], lo[1], lo[2]),
-                                            column_of(h, d), counts, at, periodic ? 1 : 0,
-                                            e.step.data(), e.found.data() + 3);
+                                            column_of(h, d), e.cuts.data(), counts, at,
+                                            periodic ? 1 : 0, e.step.data(),
+                                            e.found.data() + 3);
         MDAPY_LAUNCHED();
     }
     select(e, 0, n, StepIs{e.step.data(), -1}, e.sides[0].chosen, e.found.data());

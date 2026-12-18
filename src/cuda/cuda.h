@@ -350,11 +350,13 @@ public:
     // -- a build: messages added from 0 after clear ----------------------
     void clear();
     int messages() const;
-    // The brick of each atom along vector d, counts of them, as a step from
-    // at, the nearer way round when periodic: {the atoms that step down, up,
-    // the largest step}, 127 for a position that is not finite.
+    // The brick of each atom along vector d, between the faces cuts
+    // (counts + 1, fractions of it), as a step from at, the nearer way round
+    // when periodic: {the atoms that step one brick down, up, the largest
+    // step}, 127 for a position that is not finite.
     std::array<std::int64_t, 3> leaving(const Atoms& atoms, int d, const double* h,
-                                        const double* lo, int counts, int at, bool periodic);
+                                        const double* lo, const double* cuts, int counts,
+                                        int at, bool periodic);
     // What the atoms that step down (side 0) or up (1) carry, row_bytes each;
     // the memory for count atoms that come from the brick the other way.
     View pack_leaving(const Atoms& atoms, int side);

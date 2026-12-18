@@ -422,7 +422,14 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   those of atoms displaced in that supercell, with the same wave vectors of the
   electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
   frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
-  1e-4 THz.
+  1e-4 THz. One atom of bcc iron on its site at Γ, without spin, whose matrix is what the
+  grid of exchange and correlation leaves of a translation: against the second
+  differences of the energy at displacements of 0.0025 and 0.005 bohr, extrapolated, to
+  2.3e-7 hartree/bohr² of 1.3e-3 with PBEsol. The gradient of the density vanishes at
+  points of high symmetry of the grid, where the functionals drop the gradient
+  correction and the change of the potential takes its limit; without that limit the
+  matrix was 5e-3 off with PBEsol (with PBE and no spin the corrections of exchange and
+  correlation cancel there).
 - **Phonons by perturbation theory with symmetry.** The dynamical matrix of a wave
   vector from the wave vectors of the electrons and the atoms that its operations do
   not relate, against that of the whole mesh with every atom displaced, made symmetric

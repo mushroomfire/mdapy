@@ -243,3 +243,50 @@ def test_the_response_at_a_wave_vector(functional, with_core):
         left, right = np.vdot(first, two), np.vdot(second, one)
     assert left == pytest.approx(np.conj(right), rel=1e-8)
     assert abs(left.imag) > 1e-3 * abs(left)
+
+
+@pytest.mark.parametrize(
+    "functional, spins", [("pbe", 2), ("pbesol", 1), ("pbesol", 2)]
+)
+def test_the_response_where_the_density_is_flat(functional, spins):
+    """Potentials::respond, and respond_q without spin, where the gradient of the density
+    vanishes, as at the points of high symmetry of a crystal: the functionals
+    drop their gradient corrections there, which the potential does not feel
+    and its change does. (Without spin those of the exchange and of the
+    correlation of PBE cancel there, those of PBEsol do not.) Densities even
+    in every coordinate, flat at the origin and at the halves of the cell;
+    the change of the potential against the differences of the potential
+    itself at two steps, extrapolated, large enough to lift the gradients
+    above the thresholds."""
+    a = cell()
+    grid = _dft.fft_grid(a, CUTOFF)
+    j = np.stack(np.meshgrid(*(np.arange(n) / n for n in grid), indexing="ij"), axis=-1)
+
+    def even(seed):
+        rng = np.random.default_rng(seed)
+        values = np.zeros(tuple(grid))
+        for m in rng.integers(-1, 2, (6, 3)):
+            values += rng.uniform(0.01, 0.05) * np.cos(2 * math.pi * (j @ m))
+        return values
+
+    rho = np.stack([0.03 * (1.0 + even(1)), 0.012 * (1.0 + even(2))][:spins])
+    change = np.stack([waves(grid, 30 + 2 * s, 1e-3, modes=6, reach=1) for s in range(spins)])  # fmt: skip
+
+    def difference(step):
+        plus = _dft.potentials(a, CUTOFF, functional, rho + step * change)[0]
+        minus = _dft.potentials(a, CUTOFF, functional, rho - step * change)[0]
+        return (plus - minus) / (2 * step)
+
+    near, far = difference(0.2), difference(0.4)
+    expected = near + (near - far) / 3
+    scale = np.abs(expected).max()
+    if spins == 1:
+        found = _dft.potential_response_q(
+            a, CUTOFF, functional, rho[0], [0.0, 0.0, 0.0], change[0].astype(complex)
+        )[0][None]
+        assert np.abs(found.imag).max() < 1e-12
+        np.testing.assert_allclose(found.real, expected, atol=1e-5 * scale)
+    along = _dft.potential_response(a, CUTOFF, functional, rho, change)
+    np.testing.assert_allclose(along, expected, atol=1e-5 * scale)
+    # the differences at a step that leaves the corrections dropped miss it
+    assert np.abs(difference(1e-4) - expected).max() > 1e-4 * scale

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The response of a gradient-corrected functional (the phonons by perturbation theory and
+  the [dielectric response](../dft/dielectric.md)) keeps the gradient correction at the
+  points of the grid where the gradient of the density vanishes, the points of high
+  symmetry of a crystal with its atoms on their sites. The functionals drop the correction
+  there, which the potential does not feel but its change does. With PBE and no spin the
+  two corrections, of exchange and of correlation, cancel there, and nothing changes;
+  with PBEsol, the dynamical matrix of bcc iron at Γ was off by 5e-3 hartree/bohr² before
+  the acoustic sum rule (now 2e-7 from the second difference of the energy), and the
+  frequencies of silicon by 2e-4 THz.
 - The dielectric tensors, Born charges and phonons of the DFT on large cells: the response
   negated its right-hand sides with a length of 32 bits, which wrapped above 2^30 complex
   numbers at a k-point (the plane waves times the occupied bands times the perturbations

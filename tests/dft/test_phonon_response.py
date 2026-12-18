@@ -8,7 +8,8 @@ density-functional perturbation theory: the dynamical matrices against
 Quantum ESPRESSO's ph.x 7.6 run live on the same cell, pseudopotentials,
 cutoff, mesh and smearing, at Gamma and off it, of silicon off its sites
 (LDA and PBE, with the core charge), of aluminium with each smearing (the
-shift of the Fermi level at Gamma) and of polar SiC; against central
+shift of the Fermi level at Gamma) and of polar SiC; one atom on its site
+against the second difference of MDAPY's own energy; against central
 differences of MDAPY's own forces with a wave frozen in a supercell;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
@@ -28,15 +29,18 @@ if _dft.device_count() == 0:
 
 BOHR = 0.529177210903
 FCC = 0.5 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+BCC = 0.5 * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype=float)
 
 
 def crystal(name):
     """The cell (rows, bohr), the fractional positions, the symbols, the
     cutoff (hartree) and the bands of a test crystal, its atoms off their
-    sites of symmetry."""
+    sites of symmetry but that of iron."""
     if name == "si":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.24, 0.255]])
         return 5.43 / BOHR * FCC, positions, ["Si", "Si"], 10.0, 8
+    if name == "fe":  # bcc iron on its site, with its 3s and 3p electrons
+        return 2.87 / BOHR * BCC, np.zeros((1, 3)), ["Fe"], 18.0, 16
     if name == "sic":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]])
         return 4.36 / BOHR * FCC, positions, ["Si", "C"], 14.0, 8
@@ -150,6 +154,38 @@ def test_silicon_carbide_against_ph(q):
         assert 1e-6 < np.abs(d.imag).max() < 5e-5
         d = d.real
     np.testing.assert_allclose(d, ph(reference, q), atol=2e-6)
+
+
+@pytest.mark.parametrize("functional", ["pbe_pw", "pbesol"])
+def test_one_atom_on_its_site_against_the_energy(functional):
+    """A crystal of one atom on its site of symmetry at Gamma: its matrix is
+    what the grid of exchange and correlation leaves of a translation, the
+    second derivative of the energy as the atom moves against the grid,
+    here from two displacements extrapolated. The gradient of the density
+    vanishes at grid points of high symmetry, where the functionals drop
+    their gradient corrections and the kernel must not (PBE without
+    polarization does not tell: its two corrections cancel there). bcc iron
+    without spin."""
+    cell, positions, symbols, cutoff, bands = crystal("fe")
+    pps = [read_upf(espresso.pseudo(f"{symbols[0]}_std.upf"))]
+    smearing = "marzari-vanderbilt"
+
+    def energy(h):
+        moved = positions + np.array([h, 0.0, 0.0]) @ np.linalg.inv(cell)
+        ground = scf.run(cell, moved, [0], pps, cutoff, kgrid=(3, 3, 3), symmetry=False,
+                         energy_tolerance=1e-13, density_tolerance=1e-15, bands=bands, stress=False,
+                         functional=functional, smearing=smearing, sigma=0.02)  # fmt: skip
+        assert ground["converged"]
+        return ground["energy"]
+
+    zero = energy(0.0)
+    near, far = ((energy(h) + energy(-h) - 2 * zero) / h**2 for h in (0.0025, 0.005))
+    expected = near + (near - far) / 3
+    r, _ = response("fe", (0.0, 0.0, 0.0), n=3, functional=functional, smearing=smearing,
+                    sigma=0.02)  # fmt: skip
+    d = r["dynamical"]
+    assert abs(expected) > 1e-3
+    np.testing.assert_allclose(d, expected * np.eye(3), atol=1.5e-6)
 
 
 def test_silicon_against_a_frozen_wave():

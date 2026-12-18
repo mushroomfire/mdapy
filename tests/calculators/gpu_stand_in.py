@@ -406,6 +406,31 @@ class Atoms:
         v[mask] = c1 * v[mask] + c2 * np.sqrt(kt / m)[:, None] * g[mask]
         return 0.5 * float(np.einsum("i,ij,ij->", m, v[mask], v[mask]) - before)
 
+    def electron_bath(self, bit, c1, c2, kt, lo, step, cells, seed, counter):
+        n = self.m
+        v = self.v[:n]
+        mask = np.ones(n, dtype=bool) if bit < 0 else (self.groups[:n] >> bit) & 1 == 1
+        g = np.zeros_like(v)
+        g[mask] = _core.core.normals(self.index[:n][mask], seed, 4, counter)
+        g = self.__restricted(g)
+        m = self.masses[:n][mask]
+        cell = _cells(self.x[:n][mask], lo, step, cells)
+        before = np.einsum("ij,ij->i", v[mask], v[mask])
+        v[mask] = c1 * v[mask] + c2 * np.sqrt(kt[cell] / m)[:, None] * g[mask]
+        gained = 0.5 * m * (np.einsum("ij,ij->i", v[mask], v[mask]) - before)
+        return np.bincount(cell, weights=_fixed(gained), minlength=int(np.prod(cells)))
+
+
+def _cells(x, lo, step, cells):
+    """The flat index of the cell of each position, as the device's."""
+    s = np.floor((x - lo) / step).astype(np.int64) % np.array(cells)
+    return (s[:, 0] * cells[1] + s[:, 1]) * cells[2] + s[:, 2]
+
+
+def _fixed(values):
+    """Values rounded to the fixed point of the device's sums, 2^-32."""
+    return np.round(np.asarray(values) * 2.0**32) / 2.0**32
+
 
 class Neighbors:
     def __init__(self, cutoff, skin):
@@ -581,8 +606,10 @@ class Stopping:
     def __init__(self, energies, values):
         self.energies, self.values = np.array(energies), np.array(values)
 
-    def apply(self, atoms, neighbors, h, lo, pbc, least, needed, cutoff, bit, mvv2e):
+    def apply(self, atoms, neighbors, h, lo, pbc, least, needed, cutoff, bit, mvv2e,
+              electrons=None):  # fmt: skip
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
+        losses = None if electrons is None else np.zeros(int(np.prod(electrons[2])))
         nl = NeighborList.build(system, cutoff)
         energies, forces, virials = atoms.result
         forces = np.array(forces)
@@ -604,7 +631,13 @@ class Stopping:
             speed = float(np.sqrt(v @ v))
             forces[i] -= drag * v / speed
             power += drag * speed
+            if losses is not None:
+                losses[_cells(atoms.x[i : i + 1], *electrons)[0]] += _fixed(
+                    drag * speed
+                )
         atoms.result = (energies, forces, virials)
+        if losses is not None:
+            return np.array([power, beyond]), losses
         return np.array([power, beyond])
 
 

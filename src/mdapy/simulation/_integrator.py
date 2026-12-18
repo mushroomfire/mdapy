@@ -32,7 +32,7 @@ from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
-from mdapy.simulation import _controls, _device
+from mdapy.simulation import _controls, _device, _electrons
 from mdapy.simulation._log import _on_gpu
 
 _KB = units.BOLTZMANN
@@ -287,6 +287,7 @@ _native = _core.core
 # the streams of the counter-based noise (core/philox.h), the same on the GPU
 _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
+_ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
 
 
 def _fused(*arrays: np.ndarray) -> bool:
@@ -379,6 +380,11 @@ class _HostAtoms:
         # energy the atoms lose to it in a unit of time at the last computation
         self.stopping: Any = None
         self.electronic_power = 0.0
+        # the electrons of a two-temperature model: (mask or None, lo, step,
+        # cells) of its grid, and the energy each cell took from the stopping
+        # in a unit of time at the last computation (flat, eV/ps)
+        self.electrons: Any = None
+        self.electronic_cells: np.ndarray | None = None
 
     # the rows of this process's atoms in arrays of all the atoms: all of them
     _rows: Any = slice(None)
@@ -542,8 +548,10 @@ class _HostAtoms:
             indented.append(np.concatenate([[energy_on], on]))
         stopped = []
         if self.stopping is not None:
-            forces, power, beyond = self.__stopped(forces)
+            forces, power, beyond, cells = self.__stopped(forces)
             stopped.append(np.array([power, beyond]))
+            if self.electrons is not None:
+                stopped.append(cells)
         # what sums over the processes, in one sum: the energies, the forces
         # that are not finite, the virials, the forces on the watched groups,
         # the energies of the indenters and their forces, and the power of the
@@ -574,6 +582,8 @@ class _HostAtoms:
                     "of the table"
                 )
             self.electronic_power = float(totals[at])
+            if self.electrons is not None:
+                self.electronic_cells = totals[at + 2 :]
         if self._target is not False:
             # (1 - λ) times the potential plus λ times the target, the target
             # giving no virial where it computes none; the energies of the two
@@ -597,12 +607,19 @@ class _HostAtoms:
         self.stopping = spec
         self.electronic_power = 0.0
 
-    def __stopped(self, forces: np.ndarray) -> tuple[np.ndarray, float, float]:
+    def __stopped(
+        self, forces: np.ndarray
+    ) -> tuple[np.ndarray, float, float, np.ndarray | None]:
         """The forces with the friction of the electrons on the atoms fast
         enough, as LAMMPS's fix electron/stopping; the energy they lose in a
-        unit of time, and how many are too fast for the table."""
+        unit of time, how many are too fast for the table, and with the
+        electrons of a two-temperature model, the energy in a unit of time
+        that goes to each cell."""
         energies, values, kinds, least, needed, mask, cutoff = self.stopping
         rows, v = self._rows, self._v
+        cells = None
+        if self.electrons is not None:
+            cells = np.zeros(int(np.prod(self.electrons[3])))
         e = 0.5 * _MVV2E * self._masses * np.einsum("ij,ij->i", v, v)
         fast = e >= max(least, energies[0])
         if mask is not None:
@@ -611,7 +628,7 @@ class _HostAtoms:
         if needed > 0 and len(which):
             which = which[self._neighbor_counts(which, cutoff) >= needed]
         if not len(which):
-            return forces, 0.0, 0.0
+            return forces, 0.0, 0.0, cells
         e = e[which]
         beyond = float((e > energies[-1]).sum())
         # linear between the energies about it, as the bisection of LAMMPS
@@ -625,7 +642,55 @@ class _HostAtoms:
         speed = np.sqrt(np.einsum("ij,ij->i", v[which], v[which]))
         forces = np.array(forces, dtype=float)
         forces[which] -= (drag / speed)[:, None] * v[which]
-        return forces, float((drag * speed).sum()), beyond
+        if cells is not None:
+            cells += np.bincount(
+                self.__cells(self._x[which]), weights=drag * speed, minlength=len(cells)
+            )
+        return forces, float((drag * speed).sum()), beyond, cells
+
+    def __cells(self, x: np.ndarray) -> np.ndarray:
+        """The flat index of the cell of the electrons of each position."""
+        _, lo, step, cells = self.electrons
+        s = np.floor((x - lo) / step).astype(np.int64) % np.array(cells)
+        return (s[:, 0] * cells[1] + s[:, 1]) * cells[2] + s[:, 2]
+
+    def set_electrons(self, spec: Any) -> None:
+        """The atoms coupled to the electrons of a two-temperature model and
+        its grid, (mask or None for all, lo, step, cells) in the frame, or
+        None."""
+        self.electrons = spec
+        self.electronic_cells = None
+
+    def electron_bath(
+        self, c1: float, c2: float, kt: np.ndarray, seed: int, draws: int
+    ) -> np.ndarray:
+        """v = c1 v + c2 sqrt(kt / m) g on the coupled atoms, kt that of the
+        cell of each (flat), g Gaussian of the seed and the draws in the
+        directions they move freely; the kinetic energy the atoms of each
+        cell gained, in eV."""
+        mask, _, _, cells = self.electrons
+        rows = self._rows
+        which = np.arange(len(self._x)) if mask is None else np.flatnonzero(mask[rows])
+        masses = self._masses[which]
+        before = self._v[which]
+        noise = np.zeros_like(self._v)
+        noise[which] = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
+        noise = self._restrict(noise, rows)[which]
+        cell = self.__cells(self._x[which])
+        after = c1 * before + c2 * np.sqrt(kt[cell] / masses)[:, None] * noise
+        self._v[which] = after
+        gained = (
+            0.5
+            * _MVV2E
+            * masses
+            * (
+                np.einsum("ij,ij->i", after, after)
+                - np.einsum("ij,ij->i", before, before)
+            )
+        )
+        return self._total(
+            np.bincount(cell, weights=gained, minlength=int(np.prod(cells)))
+        )
 
     def __switched(
         self, table: pl.DataFrame, box: Box, forces: np.ndarray
@@ -905,6 +970,13 @@ class _Native:
         self.__heat: list = []  # the heat each gave since the run began, eV
         self.__stopping: Any = None  # the ElectronicStopping of the run
         self.__electronic_loss = 0.0  # the energy it took since the run began, eV
+        # the electrons of a TwoTemperature, kept after its run for the next;
+        # whether the run couples the atoms to them, and the seed and draws of
+        # their noise
+        self.__electrons: _electrons.Electrons | None = None
+        self.__exchanging = False
+        self.__electron_seed = 0
+        self.__electron_draws = 0
         self.timestep = float(timestep)
         self.__step = 0
         self.__time = 0.0
@@ -1125,7 +1197,7 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record()  # fmt: skip
 
     def __field_record(self) -> dict[str, Any]:
         """The potential part of the heat flux times the volume of a run of
@@ -1223,6 +1295,66 @@ class _Native:
             return {}
         return {"electronic_loss": float(self.__electronic_loss)}
 
+    def __electron_record(self) -> dict[str, float]:
+        if not self.__exchanging:
+            return {}
+        electrons = self.__electrons
+        return {
+            "electron_temperature": float(electrons.temperatures.mean()),
+            "electron_energy": electrons.energy(),
+        }
+
+    @property
+    def electron_temperatures(self) -> np.ndarray | None:
+        """(nx, ny, nz) the temperatures of the electrons of the last
+        TwoTemperature in K, or None."""
+        if self.__electrons is None:
+            return None
+        return self.__electrons.temperatures
+
+    def __set_electrons(self, control: Any, start: Any) -> None:
+        """The electrons of a run, their grid from the temperature of the
+        control or start, the grid of the last run."""
+        self.__exchanging = False
+        self.__atoms.set_electrons(None)
+        if control is None:
+            return
+        if not self.__frame_pbc.all():
+            raise InvalidParameter(
+                "a TwoTemperature needs a box periodic in every direction"
+            )
+        h = self.__h
+        if self.__swapped or np.abs(h - np.diag(np.diag(h))).max() > 0.0:
+            raise InvalidParameter(
+                "a TwoTemperature needs an orthogonal box, its vectors along x, y and z"
+            )
+        mask = control.mask
+        coupled = self.__n if mask is None else int(mask.sum())
+        self.__electrons = _electrons.Electrons(
+            control, h, self.__lo, coupled,
+            start if start is not None else self.electron_temperatures,
+        )  # fmt: skip
+        e = self.__electrons
+        self.__atoms.set_electrons((mask, e.lo.copy(), e.step.copy(), e.cells))
+        seed = control.seed
+        self.__electron_seed = self.__atoms._agreed(
+            secrets.randbits(63) if seed is None else int(seed) % (1 << 63)
+        )
+        self.__electron_draws = 0
+        self.__exchanging = True
+
+    def __exchange(self) -> None:
+        """Half a step of the coupling of the atoms to the electrons of their
+        cells, the heat they gain taken from the cells."""
+        e = self.__electrons
+        c1, c2 = _electrons.mean_rate(e.rate, self.__dt)
+        kt = _KB * _FTM2V * e.temperatures.ravel()
+        gained = self.__atoms.electron_bath(
+            c1, c2, kt, self.__electron_seed, self.__electron_draws
+        )
+        self.__electron_draws += 1
+        e.take(gained)
+
     def __indenter_record(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         for indenter, (energy, on) in zip(self.__indenters, self.__atoms.indented):
@@ -1317,6 +1449,8 @@ class _Native:
             self.__virial = virial
         if self.__stopping is not None:
             self.__electronic_loss += self.__atoms.electronic_power * self.__dt
+            if self.__exchanging:  # the loss of each atom to the electrons of its cell
+                self.__electrons.take(-self.__atoms.electronic_cells * self.__dt)
         self.__computed = True
 
     # -- a run ---------------------------------------------------------------------
@@ -1381,6 +1515,11 @@ class _Native:
         self.__set_stopping(
             next((c for c in controls if isinstance(c, _controls.ElectronicStopping)),
                  None)
+        )  # fmt: skip
+        self.__set_electrons(
+            next((c for c in controls if isinstance(c, _controls.TwoTemperature)),
+                 None),
+            run.get("electron_start"),
         )  # fmt: skip
         self.__adaptive = next(
             (c for c in controls if isinstance(c, _controls.AdaptiveTimestep)), None
@@ -1736,6 +1875,7 @@ class _Native:
                     _controls.Wall,
                     _controls.Indenter,
                     _controls.ElectronicStopping,
+                    _controls.TwoTemperature,
                     _controls._HeatField,
                 ),
             ):
@@ -1804,6 +1944,9 @@ class _Native:
         if self.__stopping is not None:
             self.__atoms.set_stopping(None)
             self.__stopping = None
+        if self.__exchanging:  # the grid kept for the next run
+            self.__atoms.set_electrons(None)
+            self.__exchanging = False
         if self.__controlled:
             self.__reset_controls()
 
@@ -1838,6 +1981,8 @@ class _Native:
             self.__ornstein_uhlenbeck(step)
         if self.__baths:
             self.__bathe(step)
+        if self.__exchanging:
+            self.__exchange()
         if self.__pstat:
             self.__nhc_press()
         if self.__nh:
@@ -1880,6 +2025,9 @@ class _Native:
             self.__ornstein_uhlenbeck(step)
         if self.__baths:
             self.__bathe(step)
+        if self.__exchanging:  # then the heat of the electrons, as fix ttm
+            self.__exchange()
+            self.__electrons.diffuse(dt)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1
         self.__time = self.__atime + (step - self.__atimestep) * dt

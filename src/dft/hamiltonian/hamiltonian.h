@@ -290,6 +290,14 @@ public:
     void project_part(const Complex* psi, int count, Complex* p);
     void add_nonlocal_part(const Complex* p, int count, Complex* hpsi);
     void add_overlap_part(const Complex* p, int count, Complex* spsi);
+    // Of count bands' projections p (projections(), count; real at Gamma) on
+    // the device: dp = D p, as add_nonlocal applies D; out += beta (D - e_b q)
+    // p_b, e (count, on the device) one value for each band, the nonlocal part
+    // of (H - e S) psi in one product of the projectors (whole columns, or the
+    // rows of this process of a band group).
+    void nonlocal_strengths(const Complex* p, int count, Complex* dp);
+    void add_shifted_nonlocal(const Complex* p, int count, const double* energies, Complex* out);
+    void add_shifted_nonlocal_part(const Complex* p, int count, const double* energies, Complex* out);
     // The same in single precision, for the bands of the single-precision
     // steps: the potential, the projectors and their strengths and overlaps
     // those set, rounded when they change. With the real bands of Gamma, real
@@ -301,6 +309,8 @@ public:
     void add_nonlocal(const cuComplex* p, int count, cuComplex* hpsi);
     void add_overlap(const cuComplex* p, int count, cuComplex* spsi);
     void overlap_projections(const cuComplex* p, int count, cuComplex* out);
+    void nonlocal_strengths(const cuComplex* p, int count, cuComplex* dp);
+    void add_shifted_nonlocal(const cuComplex* p, int count, const float* energies, cuComplex* out);
     // The strengths D and the overlaps q of the projectors of each atom, in the
     // order of the atoms a block (width, width) row by row, width its
     // projector functions; they replace those of the species.
@@ -383,6 +393,8 @@ private:
     }
     mutable DeviceArray<double> diagonal_partial_;  // (atoms, plane waves): the share of each atom
     int batch() const noexcept;  // bands per batch of FFTs
+    // add_shifted_nonlocal on the first rows of beta held
+    void add_shifted(const Complex* p, int count, const double* energies, Complex* out, std::size_t rows);
     // hpsi += F[V F^-1[psi]] of a potential V on the grid, of count bands
     void apply_potential(const Complex* psi, Complex* hpsi, int count, const double* potential);
     // of a band group, bytes of doubles on the device summed over it in place

@@ -59,7 +59,7 @@ private:
     bool gamma_ = false;  // real bands of Gamma
     int projectors_ = 0;
     DeviceArray<cuComplex> basis_, hbasis_, pbasis_, pvectors_, vectors_, residual_, subspace_, hsub_, overlap_,
-        chol_, work_, qp_, picked_, diagonal_r_;
+        chol_, work_, qp_, picked_, diagonal_r_, dp_;
     DeviceArray<float> diagonal_, overlap_diagonal_, scale_, energies_;
     DeviceArray<double> sums_;
     DeviceArray<int> index_;

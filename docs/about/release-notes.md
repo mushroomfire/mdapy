@@ -1,6 +1,23 @@
 # Release notes
 
-## Unreleased
+## 2.3.0
+
+MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,
+`mdapy.calculators.DFT`, with norm-conserving, ultrasoft and PAW pseudopotentials, LDA,
+PBE, PBEsol, r2SCAN and HSE06, DFT+U, collinear and noncollinear magnetism with spin-orbit
+coupling and constrained or relaxed moments, the electronic structure of a field (bands,
+densities of states, charges, dielectric response, phonons by perturbation theory,
+magnetic anisotropy), and its k-points and bands shared by several GPUs; MIRAP, the
+machine-learned potential of [mirap](https://github.com/mushroomfire/mirap), as a
+calculator on the processor and on GPUs; molecular dynamics on many processes with MPI,
+path integrals of quantum nuclei and restart files; electronic stopping, ZBL, DFT-D3 and
+`Overlay` for radiation damage and dispersion; total scattering, powder diffraction and
+analyses of chemical order; the rates, elastic dipoles and activation volumes of
+defects; colors of MDAPY's own for structures; and the GPU part for AMD GPUs and for
+Windows. What 2.3 holds is in the notes of 2.3.0a1 to 2.3.0rc4 below. Code written for
+2.2 keeps working, and the API of 2.3.0 holds in every later 2.x release. MDAPY now
+requires matplotlib, spglib and seekpath as well, and runs of Langevin dynamics and baths
+with a seed draw other numbers than in 2.2. Since 2.3.0rc4:
 
 - MDAPY requires matplotlib 3.10.7, spglib 2.5 and seekpath 2.2 or newer, besides NumPy
   and polars, so that `pip install mdapy` gives every feature on the processor. The

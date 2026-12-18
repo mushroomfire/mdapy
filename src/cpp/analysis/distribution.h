@@ -62,6 +62,18 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
                     std::vector<double>& rho_im, std::int64_t block = 0,
                     const Control& control = {});
 
+// The density of each type at the given reciprocal lattice vectors q = h b1 +
+// k b2 + l b3 of a periodic box, hkl (count x 3) their indices: rho_re and
+// rho_im (count x types), rho_t the sum of w exp(i q . r) over the atoms of
+// type t, w the weight of each atom (1 for all without weight). matrix: rows
+// a1, a2, a3. The atoms are taken in blocks of block atoms (0: as many as fit
+// 256 MB of tables).
+void wave_densities_at(const double* positions, std::int64_t n, const double* matrix,
+                       const std::int32_t* type, const double* weight, int types,
+                       const std::int32_t* hkl, std::int64_t count,
+                       std::vector<double>& rho_re, std::vector<double>& rho_im,
+                       std::int64_t block = 0, const Control& control = {});
+
 // Static structure factor of a periodic box at every reciprocal lattice
 // vector q = h b1 + k b2 + l b3 with 0 < |q| <= q_max, one of each pair +q,
 // -q: sums over bins of equal width of Re(rho_a(q) rho_b(q)*) for the types a,

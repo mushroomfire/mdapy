@@ -170,6 +170,42 @@ def test_xray_form_factors_out_of_range(q):
         elements.xray_form_factors(["Cu"], q)
 
 
+def test_electron_form_factors_as_mott_bethe():
+    """The scattering factor of electrons follows from the form factor of
+    X-rays by the Mott-Bethe formula, f_e = (Z - f_x) / (8π² a0 s²): the fits
+    of Peng et al. and of Waasmaier and Kirfel agree with it to within 4 %
+    for s from 0.25 to 1 1/Å, hydrogen to within 16 %."""
+    bohr = 0.529177210544
+    s = np.linspace(0.25, 1.0, 40)
+    z = np.arange(1, 99)
+    electron = elements.electron_form_factors(z, 4 * np.pi * s)
+    assert electron.shape == (98, 40)
+    for k, number in enumerate(z):
+        xray = elements.xray_form_factors([number], 4 * np.pi * s)[0]
+        mott = (number - xray) / (8 * np.pi**2 * bohr * s**2)
+        rtol = 0.16 if number == 1 else 0.04
+        np.testing.assert_allclose(electron[k], mott, rtol=rtol, err_msg=str(number))
+    q = np.linspace(0.0, 4 * np.pi * 2, 50)
+    curves = elements.electron_form_factors(z, q)
+    assert (np.diff(curves, axis=1) < 1e-9).all()  # falling with q
+    assert elements.electron_form_factors(["Cu"], 0.0).shape == (1,)
+    np.testing.assert_array_equal(
+        elements.electron_form_factors(["Cu", "W"], q), curves[[28, 73]]
+    )
+
+
+@pytest.mark.parametrize("bad", [["Es"], [0], ["X"], [99]])
+def test_electron_form_factors_of_unknown_elements(bad):
+    with pytest.raises(InvalidParameter, match="no electron scattering factor"):
+        elements.electron_form_factors(bad, 1.0)
+
+
+@pytest.mark.parametrize("q", [-0.1, 26.0, np.nan, [1.0, np.inf]])
+def test_electron_form_factors_out_of_range(q):
+    with pytest.raises(InvalidParameter, match="wave numbers must be from 0 to 25.13"):
+        elements.electron_form_factors(["Cu"], q)
+
+
 def test_neutron_scattering_lengths():
     lengths = elements.neutron_scattering_lengths(
         ["H", "H", "O", "Ni", "V", "Au"], [None, 2, None, 62, None, None]

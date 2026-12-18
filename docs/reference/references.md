@@ -236,11 +236,23 @@ density-functional perturbation theory, *Phys. Rev. B* **51**, 6773 (1995).
 [doi:10.1103/PhysRevB.51.6773](https://doi.org/10.1103/PhysRevB.51.6773)
 { #degironcoli1995 }
 
+**Deringer et al. (2011).** V. L. Deringer, A. L. Tchougréeff and R. Dronskowski,
+Crystal orbital Hamilton population (COHP) analysis as projected from plane-wave basis
+sets, *J. Phys. Chem. A* **115**, 5461 (2011).
+[doi:10.1021/jp202489s](https://doi.org/10.1021/jp202489s)
+{ #deringer2011 }
+
 **Deringer and Csányi (2017).** V. L. Deringer and G. Csányi, Machine learning
 based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 (2017).
 [doi:10.1103/PhysRevB.95.094203](https://doi.org/10.1103/PhysRevB.95.094203)
 { #deringer2017 }
+
+**Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
+Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
+solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
+[doi:10.1021/j100135a014](https://doi.org/10.1021/j100135a014)
+{ #dronskowski1993 }
 
 **Dudarev et al. (1998).** S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J.
 Humphreys and A. P. Sutton, Electron-energy-loss spectra and the structural
@@ -452,6 +464,12 @@ clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 [doi:10.1021/j100303a014](https://doi.org/10.1021/j100303a014)
 { #honeycutt1987 }
 
+**Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
+trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
+*J. Am. Chem. Soc.* **105**, 3528 (1983).
+[doi:10.1021/ja00349a027](https://doi.org/10.1021/ja00349a027)
+{ #hughbanks1983 }
+
 **Jones (1924).** J. E. Jones, On the determination of molecular fields. II.
 From the equation of state of a gas, *Proc. R. Soc. Lond. A* **106**, 463 (1924).
 [doi:10.1098/rspa.1924.0082](https://doi.org/10.1098/rspa.1924.0082)
@@ -573,7 +591,20 @@ radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (19
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
 { #lorch1969 }
 
-**Maras et al. (2016). E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
+**Löwdin (1950).** P.-O. Löwdin, On the non-orthogonality problem connected with the
+use of atomic wave functions in the theory of molecules and crystals,
+*J. Chem. Phys.* **18**, 365 (1950).
+[doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
+{ #lowdin1950 }
+
+**Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
+R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
+application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
+(2013).
+[doi:10.1002/jcc.23424](https://doi.org/10.1002/jcc.23424)
+{ #maintz2013 }
+
+**Maras et al. (2016).** E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
 and H. Jónsson, Global transition path search for dislocation formation in Ge
 on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).
 [doi:10.1016/j.cpc.2016.04.001](https://doi.org/10.1016/j.cpc.2016.04.001)
@@ -782,6 +813,12 @@ A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
+
+**Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
+Projection of plane-wave calculations into atomic orbitals,
+*Solid State Commun.* **95**, 685 (1995).
+[doi:10.1016/0038-1098(95)00341-X](https://doi.org/10.1016/0038-1098(95)00341-X)
+{ #sanchezportal1995 }
 
 **Savin et al. (1992).** A. Savin, O. Jepsen, J. Flad, O. K. Andersen, H. Preuss and
 H. G. von Schnering, Electron localization in solid-state structures of the elements:

@@ -34,9 +34,7 @@ pip installs with MDAPY the five packages it requires:
 | spglib | 2.5 or newer | the [space group](../analysis/space-group.md); phonons and elastic constants from fewer computations; the k-points of the [DFT](../dft/dft.md) reduced by symmetry |
 | seekpath | 2.2 or newer | `band_structure("auto")`, the standard path of any crystal |
 
-Each is loaded when it is first used, so `import mdapy` stays quick. The extras `full`,
-`plot` and `symmetry` of earlier versions, which installed the last three, still work
-and add nothing.
+Each is loaded when it is first used, so `import mdapy` stays quick.
 
 ## On a GPU
 
@@ -124,7 +122,9 @@ python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names it a
 It is built for Linux on x86-64 and the Instinct MI200 and MI300 series (gfx90a and
 gfx942), and holds the potentials, the molecular dynamics and the plane-wave DFT. It
 takes the HIP runtime of the ROCm 6 on the machine, as `module load rocm` gives it on a
-cluster.
+cluster. Unlike on NVIDIA GPUs, `DFT(kernels="vendor")` needs no extra: it loads
+hipBLAS, hipFFT and hipSOLVER of that same ROCm when first asked for, from
+`LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`.
 
 For other GPUs, or from a changed source, the package is built on the machine in a
 clone of MDAPY's repository, for the GPUs that `CMAKE_HIP_ARCHITECTURES` names (here the
@@ -136,9 +136,7 @@ pip install ./mdapy/rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a
 ```
 
 The build needs CMake 3.21 or newer, the clang of ROCm (`HIPCXX`), hipCUB, rocPRIM and
-rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The DFT runs on MDAPY's kernels; with
-`kernels="vendor"` it loads hipBLAS, hipFFT and hipSOLVER of that ROCm when first asked
-for, from `LD_LIBRARY_PATH`, `$ROCM_PATH/lib` or `/opt/rocm/lib`. The device keeps its
+rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The device keeps its
 name: `device="cuda"` is the GPU, whoever made it. It is tested on the Instinct MI250X
 with ROCm 6.3.4.
 

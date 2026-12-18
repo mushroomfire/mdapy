@@ -32,12 +32,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# full, plot and symmetry named what MDAPY now requires itself; they stay, empty,
-# for the install commands written before
-full = []
-plot = []
 ase = ["ase>=3.22"]
-symmetry = []
 freud = ["freud-analysis>=3"]
 pymatgen = ["pymatgen-core>=2026.2.24"]
 # the GPU part, the package mdapy-cuda12 at the version of MDAPY (cuda12/); for

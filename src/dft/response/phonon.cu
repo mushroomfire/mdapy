@@ -656,7 +656,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                             blas.gemm(Op::N, Op::N, nn, cols, nb, one, psi_q, nn, overlaps.data(), nb, one, rhs.data(), nn);
                         } else {
                             project_empty(blas, psi_q, nq, nvq, rhs.data(), cols);
-                            blas.scal(static_cast<int>(2 * size), -1.0, reinterpret_cast<double*>(rhs.data()));
+                            blas.scal(2 * size, -1.0, reinterpret_cast<double*>(rhs.data()));
                         }
                     }
                     if (phase == 0) {

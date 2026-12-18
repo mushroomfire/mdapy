@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- The dielectric tensors, Born charges and phonons of the DFT on large cells: the response
+  negated its right-hand sides with a length of 32 bits, which wrapped above 2^30 complex
+  numbers at a k-point (the plane waves times the occupied bands times the perturbations
+  solved together) and left them unnegated or partly negated, so that the response was
+  wrong without an error. The scaling of the DFT now takes lengths of 64 bits.
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

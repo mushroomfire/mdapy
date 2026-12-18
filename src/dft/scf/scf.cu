@@ -1086,7 +1086,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     held[b] = (mesh.any() ? share : input.weights[k]) * occupations[(s * nk + k) * bands + b];
                 const Complex* of_k = mine(s, k) ? whole_bands(s * nk + k) : nullptr;
                 if (!mine(s, k)) {
-                    none.resize(h.plane_waves() * bands);
+                    none.resize(h.rows() * bands);
                     none.zero();
                     of_k = none.data();
                 }
@@ -1114,7 +1114,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the exact exchange of the bands the run starts from, as
     // the last run occupied them, compressed and fixed through the run
     if (hybrid) {
-        if (nc) throw std::invalid_argument("a hybrid functional takes bands of one component, for now");
+        if (nc && (input.gamma || group.shared()))
+            throw std::invalid_argument("a hybrid functional takes spinors on k-points, without a band group, for now");
         if (ultrasoft || options.adaptive_damping)
             throw std::invalid_argument("a hybrid functional takes norm-conserving pseudopotentials and no adaptive "
                                         "damping yet");

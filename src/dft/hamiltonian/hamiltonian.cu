@@ -743,6 +743,32 @@ __global__ void exchange_sum_complex(std::size_t points, int count, const Comple
     acc[r].x -= re;
     acc[r].y -= im;
 }
+// of spinors, each box two components (up, then down): out_j = sum_s conj(a_js) b_s scale of count boxes a
+__global__ void pair_spinor_kernel(std::size_t points, int count, const Complex* a, const Complex* b, double scale,
+                                   Complex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points * count) return;
+    const std::size_t j = i / points, r = i % points;
+    const Complex x = a[2 * j * points + r], y = b[r], u = a[(2 * j + 1) * points + r], v = b[points + r];
+    out[i] = make_cuDoubleComplex(scale * (x.x * y.x + x.y * y.y + u.x * v.x + u.y * v.y),
+                                  scale * (x.x * y.y - x.y * y.x + u.x * v.y - u.y * v.x));
+}
+// of spinors, acc_s -= sum_j w_j a_js v_j of count boxes a of two components and v of one
+__global__ void exchange_sum_spinor(std::size_t points, int count, const Complex* a, const Complex* v, const double* w,
+                                    Complex* acc) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= 2 * points) return;
+    const std::size_t s = i / points, r = i % points;
+    double re = 0.0, im = 0.0;
+    for (int j = 0; j < count; ++j) {
+        const Complex x = a[(2 * static_cast<std::size_t>(j) + s) * points + r],
+                      y = v[static_cast<std::size_t>(j) * points + r];
+        re += w[j] * (x.x * y.x - x.y * y.y);
+        im += w[j] * (x.x * y.y + x.y * y.x);
+    }
+    acc[i].x -= re;
+    acc[i].y -= im;
+}
 // partial sums of each block of sum_j w_j |s_j(q+G)|^2 dv/d|q+G|^2 (q+G)_a (q+G)_b (xx yy zz yz xz xy)
 __global__ void exchange_strain_q_kernel(std::size_t points, int count, KernelFrame f, const Complex* spectra,
                                          const double* w, double* partial) {
@@ -2072,6 +2098,18 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
     MDAPY_SPAN("apply_local");
     const std::size_t n = sphere_.size(), points = fft_.points();
     if (n == 0 || count == 0) return;
+    // of complex bands of rows rows each: -fraction xi (xi^H psi)
+    auto add_exchange = [&](std::size_t rows) {
+        exchange_work_.reserve(2 * static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
+        Complex* work = reinterpret_cast<Complex*>(exchange_work_.data());
+        const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0),
+                      minus = make_cuDoubleComplex(-exchange_fraction_, 0.0);
+        const int nn = static_cast<int>(rows);
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero, work,
+                   exchange_count_);
+        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi_.data(), nn, work, exchange_count_, one,
+                   hpsi, nn);
+    };
     if (spinor_) {  // 2 count columns of n, up and down in turn
         if (potential_.size() != 4 * points) throw std::logic_error("no potential set");
         kinetic_kernel<<<blocks(2 * n * count), kThreads>>>(n, 2 * count, kinetic_.data(), psi, hpsi);
@@ -2090,6 +2128,7 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
             gather_add(boxes_.data(), points, box_.data(), n, 2 * m, 1.0 / static_cast<double>(points),
                        hpsi + offset);
         }
+        if (exchange_count_ > 0) add_exchange(2 * n);  // the bands of one process, as set_exchange_k
         return;
     }
     if (potential_.size() != points) throw std::logic_error("no potential set");
@@ -2121,16 +2160,8 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
                     exchange_count_);
         gamma_combine(blas_, n, exchange_xi_.data(), exchange_count_, exchange_work_.data(), exchange_count_, count,
                       -exchange_fraction_, 1.0, hpsi);
-    } else if (exchange_count_ > 0) {  // complex bands: -fraction xi (xi^H psi)
-        exchange_work_.reserve(2 * static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
-        Complex* work = reinterpret_cast<Complex*>(exchange_work_.data());
-        const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0),
-                      minus = make_cuDoubleComplex(-exchange_fraction_, 0.0);
-        const int nn = static_cast<int>(n);
-        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero, work,
-                   exchange_count_);
-        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi_.data(), nn, work, exchange_count_, one,
-                   hpsi, nn);
+    } else if (exchange_count_ > 0) {
+        add_exchange(n);
     }
     if (gamma_) gamma_clean(n, count, hpsi);
 }
@@ -2144,6 +2175,7 @@ void Hamiltonian::use_exchange(int spin) {
     check_cuda(cudaMemcpy(exchange_xi_.data(), spin_xi_[s].data(), spin_xi_[s].size() * sizeof(Complex),
                           cudaMemcpyDeviceToDevice),
                "cudaMemcpy");
+    single_stale_ = true;  // xi rounded again
 }
 
 double Hamiltonian::set_exchange(const Complex* psi, int count, const double* weights, double fraction,
@@ -2310,24 +2342,29 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
 }
 
 void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set) {
-    if (gamma_ || spinor_) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (gamma_) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (spinor_ && split()) throw std::logic_error("the exchange of spinors on one process");
     const std::size_t n = sphere_.size(), points = fft_.points();
-    if (set.points != 0 && set.points != points) throw std::invalid_argument("bands of one grid");
+    const int parts = spinor_ ? 2 : 1;
+    if ((set.points != 0 && set.points != points) || (!set.weights.empty() && set.components != parts))
+        throw std::invalid_argument("bands of one grid and of as many components");
     set.points = points;
+    set.components = parts;
     Vec3 kc{};
     for (int d = 0; d < 3; ++d)
         for (int j = 0; j < 3; ++j)
             kc[static_cast<std::size_t>(d)] += k_[static_cast<std::size_t>(j)] *
                                                lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
     const int window = fft_.window_of(window_);
-    std::vector<Complex> box(points);
-    boxes_.reserve(points);
+    const std::size_t size = static_cast<std::size_t>(parts) * points;
+    std::vector<Complex> box(size);
+    boxes_.reserve(size);
     for (int b = 0; b < count; ++b) {
         if (!(weights[b] > 0.0)) continue;
-        scatter_window(psi + n * static_cast<std::size_t>(b), n, box_.data(), nullptr, 1, boxes_.data(), fft_.grid(),
-                       window);
-        fft_.to_real(boxes_.data(), 1, window);
-        boxes_.download(box.data(), points);
+        scatter_window(psi + static_cast<std::size_t>(parts) * n * static_cast<std::size_t>(b), n, box_.data(), nullptr,
+                       parts, boxes_.data(), fft_.grid(), window);
+        fft_.to_real(boxes_.data(), parts, window);
+        boxes_.download(box.data(), size);
         set.host.insert(set.host.end(), box.begin(), box.end());
         set.kpoints.push_back(kc);
         set.weights.push_back(weights[b]);
@@ -2338,11 +2375,14 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                                    double fraction, double screening, double density_cutoff, int slot,
                                    std::array<double, 6>* strain) {
     MDAPY_SPAN("set_exchange_k");
-    if (gamma_ || spinor_) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (gamma_) throw std::logic_error("the exchange on k-points of whole complex bands");
+    if (spinor_ && split()) throw std::logic_error("the exchange of spinors on one process");
+    // of spinors each band 2 n rows, and 2 boxes in real space, up then down
+    const std::size_t parts = spinor_ ? 2 : 1;
     const std::size_t n = sphere_.size(), points = fft_.points(), h = set.weights.size(),
-                      c = static_cast<std::size_t>(count);
-    if (h > 0 && (set.points != points || set.bands.size() != h * points))
-        throw std::invalid_argument("the bands of the exchange on the grid of these, finished");
+                      c = static_cast<std::size_t>(count), box = parts * points;
+    if (h > 0 && (set.points != points || set.components != static_cast<int>(parts) || set.bands.size() != h * box))
+        throw std::invalid_argument("the bands of the exchange on the grid of these, of as many components, finished");
     reserve_slot(slot);
     exchange_count_ = 0;
     if (count == 0) return 0.0;
@@ -2362,11 +2402,11 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                                                lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
     // the bands here in real space
     const int window = fft_.window_of(window_);
-    DeviceArray<Complex> real_bands(c * points);
+    DeviceArray<Complex> real_bands(c * box);
     for (int b = 0; b < count; ++b) {
-        scatter_window(psi + n * static_cast<std::size_t>(b), n, box_.data(), nullptr, 1,
-                       real_bands.data() + points * static_cast<std::size_t>(b), fft_.grid(), window);
-        fft_.to_real(real_bands.data() + points * static_cast<std::size_t>(b), 1, window);
+        scatter_window(psi + parts * n * static_cast<std::size_t>(b), n, box_.data(), nullptr, static_cast<int>(parts),
+                       real_bands.data() + box * static_cast<std::size_t>(b), fft_.grid(), window);
+        fft_.to_real(real_bands.data() + box * static_cast<std::size_t>(b), static_cast<int>(parts), window);
     }
     // the runs of the bands of the set at one k-point
     std::vector<std::size_t> starts;
@@ -2377,7 +2417,8 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     starts.push_back(h);
     DeviceArray<double> w_d;
     w_d.assign(set.weights.data(), h);
-    DeviceArray<Complex> wx(n * c), pairs, acc(points);
+    const std::size_t rows = parts * n;
+    DeviceArray<Complex> wx(rows * c), pairs, acc(box);
     wx.zero();
     const std::size_t pstep = std::max<std::size_t>(1, std::min<std::size_t>(h, static_cast<std::size_t>(batch())));
     pairs.reserve(points * pstep);
@@ -2391,15 +2432,20 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     std::array<double, 6> own{};
     for (int i = lo; i < hi; ++i) {
         acc.zero();
-        const Complex* bi = real_bands.data() + static_cast<std::size_t>(i) * points;
+        const Complex* bi = real_bands.data() + static_cast<std::size_t>(i) * box;
         for (std::size_t r = 0; r + 1 < starts.size(); ++r) {
             for (int d = 0; d < 3; ++d)
                 frame.q[d] = kc[static_cast<std::size_t>(d)] - set.kpoints[starts[r]][static_cast<std::size_t>(d)];
             for (std::size_t first = starts[r]; first < starts[r + 1]; first += pstep) {
                 const int m = static_cast<int>(std::min(pstep, starts[r + 1] - first));
                 const std::size_t size = points * static_cast<std::size_t>(m);
-                pair_complex_kernel<<<blocks(size), kThreads>>>(points, m, set.bands.data() + first * points, bi,
-                                                                inverse_volume, pairs.data());
+                // the pair densities, of spinors summed over both components
+                if (spinor_)
+                    pair_spinor_kernel<<<blocks(size), kThreads>>>(points, m, set.bands.data() + first * box, bi,
+                                                                   inverse_volume, pairs.data());
+                else
+                    pair_complex_kernel<<<blocks(size), kThreads>>>(points, m, set.bands.data() + first * points, bi,
+                                                                    inverse_volume, pairs.data());
                 fft_.to_reciprocal(pairs.data(), m, -1);
                 if (strain != nullptr && weights[i] > 0.0) {
                     exchange_strain_q_kernel<<<strain_grid, kThreads>>>(points, m, frame, pairs.data(),
@@ -2413,18 +2459,23 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                 }
                 kernel_q_kernel<<<blocks(size), kThreads>>>(points, m, frame, per_point, pairs.data());
                 fft_.to_real(pairs.data(), m, -1);
-                exchange_sum_complex<<<blocks(points), kThreads>>>(points, m, set.bands.data() + first * points,
+                if (spinor_)
+                    exchange_sum_spinor<<<blocks(box), kThreads>>>(points, m, set.bands.data() + first * box,
                                                                    pairs.data(), w_d.data() + first, acc.data());
+                else
+                    exchange_sum_complex<<<blocks(points), kThreads>>>(points, m, set.bands.data() + first * points,
+                                                                       pairs.data(), w_d.data() + first, acc.data());
                 check_cuda(cudaGetLastError(), "the exact exchange");
             }
         }
-        fft_.to_reciprocal(acc.data(), 1, window);
-        gather_add(acc.data(), points, box_.data(), n, 1, per_point, wx.data() + n * static_cast<std::size_t>(i));
+        fft_.to_reciprocal(acc.data(), static_cast<int>(parts), window);
+        gather_add(acc.data(), points, box_.data(), n, static_cast<int>(parts), per_point,
+                   wx.data() + rows * static_cast<std::size_t>(i));
     }
-    gather_shares(reinterpret_cast<double*>(wx.data()), 2 * n * c, own, strain);
+    gather_shares(reinterpret_cast<double*>(wx.data()), 2 * rows * c, own, strain);
     // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
-    const int nn = static_cast<int>(n);
+    const int nn = static_cast<int>(rows);
     DeviceArray<Complex> m_d(c * c);
     blas_.gemm(Op::C, Op::N, count, count, nn, one, psi, nn, wx.data(), nn, zero, m_d.data(), count);
     std::vector<Complex> a(c * c);
@@ -2466,10 +2517,10 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     DeviceArray<Complex> r_d;
     r_d.assign(r.data(), r.size());
     const std::size_t s_ = static_cast<std::size_t>(slot);
-    spin_xi_[s_].resize(n * c);
+    spin_xi_[s_].resize(rows * c);
     blas_.gemm(Op::N, Op::N, nn, count, count, one, wx.data(), nn, r_d.data(), count, zero, spin_xi_[s_].data(), nn);
     spin_count_[s_] = count;
-    share_exchange(reinterpret_cast<double*>(spin_xi_[s_].data()), 2 * n * c, expectation);
+    share_exchange(reinterpret_cast<double*>(spin_xi_[s_].data()), 2 * rows * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(slot);
     return expectation;
@@ -2477,8 +2528,10 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
 
 double Hamiltonian::exchange_expectation(const Complex* psi, int count, const double* weights) {
     if (exchange_count_ == 0 || count == 0) return 0.0;
-    // of a band group, the rows of this process of xi and of the bands
-    const std::size_t whole = sphere_.size(), n = part_rows(), first = part_first();
+    if (spinor_ && split()) throw std::logic_error("the exchange of spinors on one process");
+    // of a band group, the rows of this process of xi and of the bands; of
+    // spinors the 2 n rows of both components
+    const std::size_t whole = rows(), n = spinor_ ? whole : part_rows(), first = spinor_ ? 0 : part_first();
     const std::size_t products = static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count);
     exchange_work_.reserve(products);
     if (!gamma_) {  // complex bands: -sum_b w_b |xi^H psi_b|^2
@@ -3014,6 +3067,11 @@ void Hamiltonian::single() {
             round_real_kernel<<<blocks(packed), kThreads>>>(packed, qreal_.data(), qreal_f_.data());
         }
     }
+    if (exchange_count_ > 0) {  // the compressed exact exchange in use
+        exchange_xi_f_.resize(exchange_xi_.size());
+        round_complex_kernel<<<blocks(exchange_xi_.size()), kThreads>>>(exchange_xi_.size(), exchange_xi_.data(),
+                                                                        exchange_xi_f_.data());
+    }
     check_cuda(cudaGetLastError(), "the single-precision Hamiltonian");
     single_stale_ = false;
 }
@@ -3022,6 +3080,31 @@ void Hamiltonian::apply_local(const cuComplex* psi, cuComplex* hpsi, int count) 
     MDAPY_SPAN("apply_local");
     const std::size_t n = sphere_.size(), points = fft_.points();
     if (n == 0 || count == 0) return;
+    // the exact exchange as in double precision, of xi rounded: -fraction xi
+    // (xi^T psi) of real bands, -fraction xi (xi^H psi) of complex ones of
+    // rows rows
+    auto add_exchange = [&](std::size_t rows) {
+        if (exchange_count_ == 0) return;
+        const std::size_t products = static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count);
+        const float fraction = static_cast<float>(exchange_fraction_);
+        if (gamma_) {
+            exchange_work_f_.reserve(products);
+            gamma_inner(blas_, rows, exchange_xi_f_.data(), exchange_count_, psi, count, exchange_work_f_.data(),
+                        exchange_count_);
+            gamma_combine(blas_, rows, exchange_xi_f_.data(), exchange_count_, exchange_work_f_.data(), exchange_count_,
+                          count, -fraction, 1.0f, hpsi);
+            return;
+        }
+        exchange_work_f_.reserve(2 * products);
+        cuComplex* work = reinterpret_cast<cuComplex*>(exchange_work_f_.data());
+        const cuComplex one = make_cuComplex(1.0f, 0.0f), zero = make_cuComplex(0.0f, 0.0f),
+                        minus = make_cuComplex(-fraction, 0.0f);
+        const int nn = static_cast<int>(rows);
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_f_.data(), nn, psi, nn, zero, work,
+                   exchange_count_);
+        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi_f_.data(), nn, work, exchange_count_,
+                   one, hpsi, nn);
+    };
     if (spinor_) {  // 2 count columns of n, up and down in turn, as in double precision
         if (potential_.size() != 4 * points) throw std::logic_error("no potential set");
         single();
@@ -3043,6 +3126,7 @@ void Hamiltonian::apply_local(const cuComplex* psi, cuComplex* hpsi, int count) 
             gather_add(boxes_f_.data(), points, box_.data(), n, 2 * m, 1.0f / static_cast<float>(points),
                        hpsi + offset);
         }
+        add_exchange(2 * n);
         return;
     }
     if (potential_.size() != points) throw std::logic_error("no potential set");
@@ -3067,6 +3151,7 @@ void Hamiltonian::apply_local(const cuComplex* psi, cuComplex* hpsi, int count) 
             fft_.to_reciprocal(values_f_.data(), boxes_f_.data(), m, window);
             gather_add(boxes_f_.data(), spectrum, box_.data(), n, m, 1.0f / static_cast<float>(points), hpsi + offset);
         }
+        add_exchange(n);
         gamma_clean(n, count, hpsi);
         return;
     }
@@ -3079,6 +3164,7 @@ void Hamiltonian::apply_local(const cuComplex* psi, cuComplex* hpsi, int count) 
         fft_.to_reciprocal(boxes_f_.data(), m, window, potential_f_.data());  // V psi on the way
         gather_add(boxes_f_.data(), points, box_.data(), n, m, 1.0f / static_cast<float>(points), hpsi + offset);
     }
+    add_exchange(n);
 }
 
 void Hamiltonian::project(const cuComplex* psi, int count, cuComplex* p) {

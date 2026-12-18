@@ -144,8 +144,14 @@ operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3
 the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
 with `symmetry=False`, every k-point of the mesh is solved. DFT+U and the
 [constraint of the moments](constraints.md) take HSE06 as they take PBE, the occupations of
-the orbitals carried from the field of PBE to the next. There are no ultrasoft or PAW
-pseudopotentials, noncollinear spins or spin-orbit coupling yet. With `comm` the pairs of
+the orbitals carried from the field of PBE to the next. Noncollinear spins and spin-orbit
+coupling take it on a mesh of k-points: each band is a spinor, and two bands exchange
+through the product of their spinors summed over both components. Without spin-orbit
+coupling the spinors of moments along any axis give the energy, the forces and the stress
+of collinear spins. Spinors solve every k-point of the mesh, as time reversal and the
+operations of the crystal turn the two components into each other, and they take no band
+group. The first steps in single precision (`precision="mixed"`) hold the exact exchange
+too, in single precision. There are no ultrasoft or PAW pseudopotentials yet. With `comm` the pairs of
 spin and k-point are shared among pools as for PBE ([many GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and
 the processes of a band group, as for a large cell at Γ, share the exchange of the bands,

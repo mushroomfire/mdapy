@@ -34,7 +34,8 @@ angles between its parts: moments that all start parallel to one direction give 
 the forces, the stress and the levels of the collinear computation, the magnetization along
 that direction. Exchange and correlation take the densities of spin up and down along the
 local magnetization, (n ± |**m**|)/2, as Quantum ESPRESSO does, except for the gradient
-correction of exchange of PBE and PBEsol where |**m**| is small against n: there it is that
+correction of exchange of PBE, PBEsol and HSE06 (with HSE06 less a quarter of the
+short-range exchange of each spin) where |**m**| is small against n: there it is that
 of the multi-collinear approach ([Pu et al. 2023](../reference/references.md#pu2023)), the
 collinear correction of the magnetization along each direction of the sphere, averaged over
 the directions. It is the collinear one wherever **m** is collinear, of either sign, and

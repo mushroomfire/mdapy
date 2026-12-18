@@ -90,15 +90,16 @@ struct RowBlocks {
 }  // namespace detail
 
 // Of a hybrid on k-points: the held bands of the k-points, each u(r) on the
-// grid of the bands, the Cartesian k-point of each (1/bohr) and their
-// weights, of the k-point times the occupation; Hamiltonian::add_exchange_bands
-// fills it.
+// grid of the bands (of spinors both components, up then down), the
+// Cartesian k-point of each (1/bohr) and their weights, of the k-point times
+// the occupation; Hamiltonian::add_exchange_bands fills it.
 struct ExchangeBands {
     std::vector<Vec3> kpoints;      // of each band
     std::vector<double> weights;    // of each band
-    std::vector<Complex> host;      // (bands, points), gathered on the host
+    std::vector<Complex> host;      // (bands, components, points), gathered on the host
     DeviceArray<Complex> bands;     // the same on the device, after finish()
     std::size_t points = 0;
+    int components = 1;             // 2 of spinors
     void finish() { bands.assign(host.data(), host.size()); }
 };
 
@@ -204,23 +205,26 @@ public:
         exchange_count_ = 0;
         spin_count_.assign(spin_count_.size(), 0);
     }
-    // Of a hybrid on k-points (complex bands of one component): the bands of
+    // Of a hybrid on k-points (complex bands, spinors too): the bands of
     // positive weight among count whole bands psi of the k-point set last,
     // u(r) on the grid of the bands, appended to set with their weights.
     void add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set);
     // The exchange of the k-point set last as set_exchange, of the bands psi
     // with every band of set: for the pair of k and k', the kernel at k - k' +
     // G within the sphere of density_cutoff, pi / screening^2 where k - k' + G
-    // = 0; compressed as Lin's on psi, kept in slot (use_exchange). Returns
-    // sum_b w_b <psi_b|V_x|psi_b> of the weights given; strain as set_exchange,
-    // of these bands with those of set; of a band group as set_exchange.
+    // = 0; compressed as Lin's on psi, kept in slot (use_exchange). Of
+    // spinors the pair density of two bands sums both components, (V_x
+    // phi)_s = -sum_b w_b psi_bs (v * sum_s' conj(psi_bs') phi_s'), and xi
+    // has 2 n rows. Returns sum_b w_b <psi_b|V_x|psi_b> of the weights given;
+    // strain as set_exchange, of these bands with those of set; of a band
+    // group as set_exchange (not of spinors).
     double set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
                           double fraction, double screening, double density_cutoff, int slot,
                           std::array<double, 6>* strain = nullptr);
     bool hybrid() const noexcept { return exchange_count_ > 0; }
     // sum_b w_b <psi_b|V_x|psi_b> of count bands by the compressed operator,
     // without the fraction; of a band group, of the rows of this process of
-    // the bands, the products summed over the group
+    // the bands, the products summed over the group; of spinors, whole bands
     double exchange_expectation(const Complex* psi, int count, const double* weights);
 
     // H on count bands, column-major (plane waves, count), on the device.
@@ -468,6 +472,8 @@ private:
     // fraction, the screened kernel on the spectrum of real boxes and what
     // it was made for
     DeviceArray<Complex> exchange_xi_;  // that of the spin in use
+    DeviceArray<cuComplex> exchange_xi_f_;  // the same rounded, of the steps in single precision
+    DeviceArray<float> exchange_work_f_;
     int exchange_count_ = 0;
     std::vector<DeviceArray<Complex>> spin_xi_;  // of each slot: a spin, or a spin and a k-point
     std::vector<int> spin_count_;

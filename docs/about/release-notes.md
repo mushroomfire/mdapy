@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- The response of a gradient-corrected functional (the phonons by perturbation theory and
+  the [dielectric response](../dft/dielectric.md)) keeps the gradient correction at the
+  points of the grid where the gradient of the density vanishes, the points of high
+  symmetry of a crystal with its atoms on their sites. The functionals drop the correction
+  there, which the potential does not feel but its change does. With PBE and no spin the
+  two corrections, of exchange and of correlation, cancel there, and nothing changes;
+  with PBEsol, the dynamical matrix of bcc iron at Γ was off by 5e-3 hartree/bohr² before
+  the acoustic sum rule (now 2e-7 from the second difference of the energy), and the
+  frequencies of silicon by 2e-4 THz.
+
 ## 2.3.0rc4
 
 The fourth release candidate of MDAPY 2.3: the DFT of noncollinear spins takes the gradient

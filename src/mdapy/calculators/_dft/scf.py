@@ -586,7 +586,6 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "hubbard": hubbard is not None, "constraint": constraint is not None,
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
                    "spin_orbit": spin_orbit}  # fmt: skip

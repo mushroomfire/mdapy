@@ -11,6 +11,9 @@
   with PBEsol, the dynamical matrix of bcc iron at Γ was off by 5e-3 hartree/bohr² before
   the acoustic sum rule (now 2e-7 from the second difference of the energy), and the
   frequencies of silicon by 2e-4 THz.
+- HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
+  carried from the field of PBE into that of HSE06. See [the HSE06
+  hybrid](../dft/functionals.md#the-hse06-hybrid).
 
 ## 2.3.0rc4
 

@@ -186,8 +186,13 @@ def test_nickel_against_quantum_espresso():
     assert r["constraint_moments"][0] == pytest.approx(theirs_m, abs=1e-4)
     assert r["magnetization"] == pytest.approx(qe["magnetization"], abs=1e-5)
     assert r["constraint_energy"] == pytest.approx(theirs_ep, abs=1e-6)
-    # pw.x's total energy leaves out that of the constraint
-    assert ks + gamma == pytest.approx(qe["energy"], abs=1e-7)
+    # pw.x's total energy leaves out that of the constraint. The two parts
+    # are of first order in what is left of the fields, the moment known to
+    # about 1e-6 (on a V100-PCIe of Triton: E_KS 8.2e-7 below pw.x's, E_p
+    # 8.4e-7 above), their sum of second order
+    assert ks + gamma + r["constraint_energy"] == pytest.approx(
+        qe["energy"] + theirs_ep, abs=1e-7
+    )
     # the field from the moment and the energy
     off = r["constraint_moments"][0] - target
     assert r["constraint_fields"][0] == pytest.approx(2 * strength / 2 * off, rel=1e-3)

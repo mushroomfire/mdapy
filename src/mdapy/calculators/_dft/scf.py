@@ -663,9 +663,14 @@ def run(
     cutoff) + |q|)^2 / 2, on one grid; None or zeros for none."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
-        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+        soft = any(pp.ultrasoft for pp in pseudos)
+        refused = {"PAW pseudopotentials": any(pp.paw is not None for pp in pseudos),
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "ultrasoft pseudopotentials with spinors, spin_orbit, hubbard or real bands":
+                       soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
                    "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip
+        if soft:  # the exchange of ultrasoft bands takes complex ones, at Gamma too
+            arguments["gamma"] = False
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -1022,6 +1027,10 @@ def run(
             reach = float(np.linalg.norm(
                 np.asarray(phonon["q"], dtype=float).reshape(3) @ (2 * math.pi * np.linalg.inv(cell).T)
             ))  # fmt: skip
+        if functional == "hse":
+            # the pairs of bands at k - k' + G, k - k' within the reciprocal vectors
+            b = 2 * math.pi * np.linalg.inv(cell)
+            reach = float(np.linalg.norm(b, axis=0).sum())
         augmented = [
             augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
@@ -1322,7 +1331,9 @@ def _hybrid(arguments: dict) -> dict:
             list(arguments["kgrid"]), list(arguments["offset"]), False
         )
         full = np.asarray(full, dtype=float)
-        mesh = _exchange_mesh(arguments, full)
+        # of ultrasoft species, the projections of the images not made yet
+        soft = any(pp.ultrasoft for pp in arguments["pseudos"])
+        mesh = None if soft else _exchange_mesh(arguments, full)
         if mesh is None:
             arguments["kpoints"] = full
             arguments["weights"] = np.asarray(weights, dtype=float)

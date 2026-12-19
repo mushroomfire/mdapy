@@ -102,6 +102,45 @@ __global__ void strain_weight_kernel(std::size_t first, std::size_t count, const
     }
 }
 
+// out[j pairs + pair] = Omega dQ_ab(G)/d epsilon_ab at a fixed volume, as
+// strain_weight_kernel without the potential
+__global__ void strain_q_kernel(std::size_t count, const double* g, Terms t, int a, int b, double volume,
+                                Complex* out) {
+    const std::size_t j = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (j >= count) return;
+    using D = Dual<3>;
+    const double* gv = g + 3 * j;
+    const double modulus = ::sqrt(gv[0] * gv[0] + gv[1] * gv[1] + gv[2] * gv[2]);
+    if (modulus < 1e-12) {  // G = 0 does not move
+        for (int pair = 0; pair < t.pairs; ++pair) out[j * t.pairs + pair] = make_cuDoubleComplex(0.0, 0.0);
+        return;
+    }
+    const D x = D::input(gv[0], 0), y = D::input(gv[1], 1), z = D::input(gv[2], 2);
+    D harm[(kHarmonicsMax + 1) * (kHarmonicsMax + 1)];
+    real_harmonics(t.lmax, x, y, z, harm);
+    const D s = sqrt(x * x + y * y + z * z) / t.dq;
+    int i0 = static_cast<int>(floor(s.v));
+    if (i0 > t.points - 4) i0 = t.points - 4;
+    const D p = s - static_cast<double>(i0), u = 1.0 - p, w2 = 2.0 - p, w3 = 3.0 - p;
+    const D c0 = u * w2 * w3 / 6.0, c1 = p * w2 * w3 / 2.0, c2 = -1.0 * p * u * w3 / 2.0, c3 = p * u * w2 / 6.0;
+    for (int pair = 0; pair < t.pairs; ++pair) {
+        double re = 0.0, im = 0.0;
+        for (int k = t.pair_start[pair]; k < t.pair_start[pair + 1]; ++k) {
+            const double* table = t.tables + static_cast<std::size_t>(t.table[k]) * t.points + i0;
+            const D radial = c0 * table[0] + c1 * table[1] + c2 * table[2] + c3 * table[3];
+            const D value = t.coef[k] * radial * harm[t.lm[k]];
+            const double dvalue = -0.5 * (gv[b] * value.d[a] + gv[a] * value.d[b]);
+            switch (t.l[k] & 3) {
+                case 0: re += dvalue; break;
+                case 1: im -= dvalue; break;
+                case 2: re -= dvalue; break;
+                default: im += dvalue; break;
+            }
+        }
+        out[j * t.pairs + pair] = make_cuDoubleComplex(volume * re, volume * im);
+    }
+}
+
 // a wave vector, fractions of the reciprocal vectors
 struct Wave {
     double q[3];
@@ -218,19 +257,11 @@ Augmentation::Augmentation(const Lattice& lattice, const Sphere& sphere, const s
         }
     }
     total_ = starts.empty() ? offset : total;
-    std::vector<int> miller(3 * n_);
-    std::vector<double> g(3 * n_);
+    miller_host_.resize(3 * n_);
     for (std::size_t i = 0; i < n_; ++i)
-        for (int d = 0; d < 3; ++d) {
-            miller[3 * i + d] = sphere.miller[i][static_cast<std::size_t>(d)];
-            double x = 0.0;
-            for (int j = 0; j < 3; ++j)
-                x += (sphere.miller[i][static_cast<std::size_t>(j)] + wave_[j]) *
-                     lattice.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
-            g[3 * i + d] = x;
-        }
-    miller_.upload(miller.data(), miller.size());
-    g_.upload(g.data(), g.size());
+        for (int d = 0; d < 3; ++d) miller_host_[3 * i + d] = sphere.miller[i][static_cast<std::size_t>(d)];
+    miller_.upload(miller_host_.data(), miller_host_.size());
+    set_wave(wave);
     device_.resize(species_.size());
     for (std::size_t s = 0; s < species_.size(); ++s) {
         const auto& sp = species_[s];
@@ -256,6 +287,39 @@ Augmentation::Augmentation(const Lattice& lattice, const Sphere& sphere, const s
 }
 
 Augmentation::~Augmentation() = default;
+
+void Augmentation::set_wave(const Vec3& wave) {
+    for (std::size_t d = 0; d < 3; ++d) wave_[d] = wave[d];
+    std::vector<double> g(3 * n_);
+    for (std::size_t i = 0; i < n_; ++i)
+        for (std::size_t d = 0; d < 3; ++d) {
+            double x = 0.0;
+            for (std::size_t j = 0; j < 3; ++j) x += (miller_host_[3 * i + j] + wave_[j]) * lattice_.b[j][d];
+            g[3 * i + d] = x;
+        }
+    g_.upload(g.data(), g.size());
+}
+
+void Augmentation::tables(int species, Complex* q, Complex* phases) {
+    if (species_[static_cast<std::size_t>(species)].pairs() <= 0 || n_ == 0) return;
+    block_q(species, 0, n_, q);
+    block_phases(species, 0, n_, phases);
+}
+
+void Augmentation::strain_tables(int species, int a, int b, Complex* out) {
+    const auto& sp = species_[static_cast<std::size_t>(species)];
+    if (sp.pairs() <= 0 || n_ == 0) return;
+    const auto& d = device_[static_cast<std::size_t>(species)];
+    const Terms t{d.pair_start.data(), d.term_lm.data(), d.term_l.data(), d.term_table.data(),
+                  d.term_coef.data(), d.tables.data(), sp.points, sp.lmax, sp.pairs(), sp.dq};
+    strain_q_kernel<<<blocks(n_), kThreads>>>(n_, g_.data(), t, a, b, lattice_.volume, out);
+    check_cuda(cudaGetLastError(), "the strain of the augmentation charges");
+}
+
+double Augmentation::reach(int species) const {
+    const auto& sp = species_[static_cast<std::size_t>(species)];
+    return sp.dq * static_cast<double>(sp.points - 4);
+}
 
 void Augmentation::block_q(int species, std::size_t first, std::size_t count, Complex* out) {
     const auto& sp = species_[static_cast<std::size_t>(species)];

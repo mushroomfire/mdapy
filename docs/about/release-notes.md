@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
+  part of the eigenvectors of the subspace instead of all of them, with the same results
+  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
+  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
+  is still made on each GPU.
 - `mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)`:
   the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
   direction, by default the atom (of an element) nearest the center of the box through

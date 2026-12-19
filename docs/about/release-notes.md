@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
+  flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
+  waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
+  frame that turns with the spiral, with LDA, PBE and PBEsol, energy, forces and stress,
+  norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
+  stress of the supercell with its moments turned by hand, and q at the zone boundary those
+  of the collinear antiferromagnet. See [Spin spirals](../dft/spin-spirals.md).
 - `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the

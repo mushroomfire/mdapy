@@ -140,6 +140,12 @@ public:
     // of the functional moved from |g| to |m| point by point, its field along
     // m. The potentials of two spins only.
     PotentialEnergies compute_noncollinear(const double* rho, double* hxc, const double* axis, int terms = -1);
+    // Of a spin spiral of the Cartesian wave vector q (1/bohr), whose density
+    // and fields are those of the frame that turns with it about z: the
+    // gradients of m of the multi-collinear GGA taken covariant, D_j m = d_j m
+    // + q_j z x m, as the lab's turned into that frame, and B their adjoint.
+    // Zero q: none.
+    void set_spiral(const Vec3& q) noexcept { spiral_ = q; }
 
 
     // sum over count functions of int a b (of a when b is null), on the device,
@@ -204,6 +210,7 @@ private:
     DeviceArray<double> directions_, mc_;
     int pairs_ = 0;
     bool multicollinear_ = false;
+    Vec3 spiral_{};  // set_spiral
     DeviceArray<double> sum_, flux_;
     DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
         drho_;  // of respond

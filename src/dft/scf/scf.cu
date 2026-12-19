@@ -514,6 +514,22 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         h.set_gamma(true);
     }
     h.set_spinor(nc);
+    const bool spiral = options.spiral[0] != 0.0 || options.spiral[1] != 0.0 || options.spiral[2] != 0.0;
+    if (spiral) {
+        if (!nc) throw std::invalid_argument("a spin spiral of noncollinear spinors");
+        if (hybrid) throw std::invalid_argument("a spin spiral with a hybrid functional");
+        if (!input.hubbard_function.empty()) throw std::invalid_argument("a spin spiral with DFT+U");
+        if (options.mixed_precision) throw std::invalid_argument("a spin spiral in mixed precision");
+        if (meta) throw std::invalid_argument("a spin spiral with a meta-GGA");
+        if (input.symmetry.any()) throw std::invalid_argument("a spin spiral without the symmetry of the crystal");
+        if (options.phonon || options.dielectric) throw std::invalid_argument("the response of a spin spiral");
+        h.set_spiral(options.spiral);
+    }
+    // of a spiral its Cartesian wave vector, for the covariant gradients of GGA
+    Vec3 spiral_cartesian{};
+    if (spiral)
+        for (std::size_t d = 0; d < 3; ++d)
+            for (std::size_t i = 0; i < 3; ++i) spiral_cartesian[d] += options.spiral[i] * input.lattice.b[i][d];
     // the potentials of up and down; noncollinear along m (compute_noncollinear)
     const int pot_spins = nc ? 2 : ns;
     const double* axis = input.spin_axis[0] != 0.0 || input.spin_axis[1] != 0.0 || input.spin_axis[2] != 0.0
@@ -528,6 +544,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     const int terms = nc && axis != nullptr && h.spin_orbit() ? xc::kSmoothTerms : -1;
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
                    options.xc_threshold, basis, input.kernels);
+    pot.set_spiral(spiral_cartesian);
     if (input.dipole_axis >= 0)
         pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
     if (!input.constraint_targets.empty())
@@ -538,6 +555,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (two_grids) {
         pot_s = std::make_unique<Potentials>(input.lattice, smooth, 4.0 * input.cutoff, options.functional,
                                              pot_spins, options.xc_threshold, basis, input.kernels);
+        pot_s->set_spiral(spiral_cartesian);
         ng_s = pot_s->sphere().size();
         if (ng_s > pot.sphere().size()) throw std::invalid_argument("the dense grid is smaller than the smooth one");
         for (std::size_t g = 0; g < ng_s; ++g)
@@ -1111,6 +1129,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 match_kernel<<<blocks(n * columns), kThreads>>>(n, m, static_cast<int>(columns), where.data(),
                                                                 state->psi.open(s * nk + k, last), to);
                 check_cuda(cudaGetLastError(), "the bands of the last run");
+                if (!group.shared()) h.mask(to, nb);  // of a spiral, rows another sphere held
                 if (group.shared())
                     keep_rows(psi.device(s * nk + k), whole.data(), n, columns);
                 else
@@ -1148,6 +1167,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 Complex* to = psi.make(s * nk + k, start.size(), slot);
                 check_cuda(cudaMemcpy(to, start.data(), start.size() * sizeof(Complex), cudaMemcpyHostToDevice),
                            "cudaMemcpy of the first bands to the GPU");
+                h.mask(to, nb);
                 psi.keep(s * nk + k, slot);
             }
         }
@@ -1469,10 +1489,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 h.atomic(part.data());
                 group.gather(part.data(), half, static_cast<int>(a), orbitals.data());
             } else {
-                h.atomic(orbitals.data());
+                h.atomic(orbitals.data(), 0);  // of a spiral those of the spin up
             }
             std::vector<Complex> phi(half * a);
             orbitals.download(phi.data(), phi.size());
+            // of a spiral, those of the spin down at k + q/2
+            std::vector<Complex> phi_down;
+            if (spiral) {
+                h.atomic(orbitals.data(), 1);
+                phi_down.resize(half * a);
+                orbitals.download(phi_down.data(), phi_down.size());
+            }
             // without spin-orbit coupling a random part in each orbital, the
             // same of its spinors up and down, which stay along the axis of
             // their atom and so do not turn the magnetization. Without it only
@@ -1480,7 +1507,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // no orbital holds: three chromium atoms at 120 degrees, their
             // first bands solved to 1e-4 hartree, lost one below the Fermi
             // level
-            if (!h.spin_orbit()) randomize(phi, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
+            if (!h.spin_orbit()) {
+                randomize(phi, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
+                if (spiral) randomize(phi_down, (options.seed * 1000003ULL + row) ^ 0x9E3779B97F4A7C15ULL);
+            }
             // the axis of the atom of each orbital, in the order of h.atomic
             std::vector<std::array<double, 3>> axes;
             if (!input.atom_axes.empty())
@@ -1488,6 +1518,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     for (const int l : input.species[static_cast<std::size_t>(input.atoms[i].species)].orbital_angular)
                         for (int q = 0; q < 2 * l + 1; ++q) axes.push_back(input.atom_axes[i]);
             auto both = spinors(phi, half, static_cast<int>(a), m, input.band_axis, axes);
+            if (spiral) {  // the spin down of each spinor from the orbitals at k + q/2
+                const auto down = spinors(phi_down, half, static_cast<int>(a), m, input.band_axis, axes);
+                for (int b = 0; b < m; ++b)
+                    std::copy_n(down.begin() + static_cast<std::ptrdiff_t>((2 * static_cast<std::size_t>(b) + 1) * half),
+                                half, both.begin() + static_cast<std::ptrdiff_t>((2 * static_cast<std::size_t>(b) + 1) * half));
+            }
             // with spin-orbit coupling, the orbitals up and down along the axis
             // of the moments keep the symmetry of space and spin that the
             // coupling conserves where the axis is one of the crystal's (Gamma

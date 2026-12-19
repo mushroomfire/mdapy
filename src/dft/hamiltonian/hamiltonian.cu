@@ -291,6 +291,33 @@ __global__ void kinetic_single_kernel(std::size_t n, int count, const float* kin
     hpsi[i] = make_cuComplex(t * psi[i].x, t * psi[i].y);
 }
 
+// x (rows, count) times the mask of each row
+__global__ void mask_kernel(std::size_t rows, int count, const double* mask, Complex* x) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= rows * count) return;
+    const double m = mask[i % rows];
+    x[i] = make_cuDoubleComplex(m * x[i].x, m * x[i].y);
+}
+
+// Of a spin spiral, count spinors psi (2 n, count): their projections p (2 P,
+// count), those of the spin up on the projectors up, then those of the spin
+// down on the projectors down
+void spiral_project(Blas& blas, const Complex* up, const Complex* down, int n, int projectors, const Complex* psi,
+                    int count, Complex* p) {
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    blas.gemm(Op::C, Op::N, projectors, count, n, one, up, n, psi, 2 * n, zero, p, 2 * projectors);
+    blas.gemm(Op::C, Op::N, projectors, count, n, one, down, n, psi + n, 2 * n, zero, p + projectors,
+              2 * projectors);
+}
+
+// and out (2 n, count) += (up m_up, down m_down) of m (2 P, count)
+void spiral_combine(Blas& blas, const Complex* up, const Complex* down, int n, int projectors, const Complex* m,
+                    int count, Complex* out) {
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    blas.gemm(Op::N, Op::N, n, count, projectors, one, up, n, m, 2 * projectors, one, out, 2 * n);
+    blas.gemm(Op::N, Op::N, n, count, projectors, one, down, n, m + projectors, 2 * projectors, one, out + n, 2 * n);
+}
+
 __global__ void multiply_real_single_kernel(std::size_t points, int count, const float* potential, float* values) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= points * count) return;
@@ -1249,7 +1276,9 @@ void Hamiltonian::set_k(const Vec3& k) {
                 break;
             }
         if (known == nullptr) {
-            spheres_.emplace_back(k, make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, cutoff_, grid_, gamma_));
+            spheres_.emplace_back(k, spiral_ ? spiral_sphere(k)
+                                             : make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, cutoff_,
+                                                           grid_, gamma_));
             known = &spheres_.back().second;
         }
         sphere_ = *known;
@@ -1257,7 +1286,35 @@ void Hamiltonian::set_k(const Vec3& k) {
     const std::size_t n = sphere_.size();
     window_ = 0;
     for (const auto& m : sphere_.miller) window_ = std::max(window_, std::abs(m[0]));
-    kinetic_.assign(sphere_.kinetic.data(), n);
+    // of a spiral, the kinetic energy of each component, and the largest of
+    // the rows within the cutoff, which the tables must reach
+    double reached = n > 0 ? *std::max_element(sphere_.kinetic.begin(), sphere_.kinetic.end()) : 0.0;
+    if (spiral_) {
+        if (split()) throw std::invalid_argument("a spin spiral needs whole bands, not a band group");
+        std::vector<double> kinetic(2 * n), mask(2 * n), down(3 * n);
+        const Lattice& select = has_basis_ ? basis_ : lattice_;
+        reached = 0.0;
+        for (std::size_t c = 0; c < 2; ++c) {
+            const double sign = c == 0 ? -0.5 : 0.5;
+            const Vec3 kc{k[0] + sign * spiral_q_[0], k[1] + sign * spiral_q_[1], k[2] + sign * spiral_q_[2]};
+            for (std::size_t g = 0; g < n; ++g) {
+                const Vec3 x = lattice_.cartesian(kc, sphere_.miller[g]);
+                const Vec3 y = select.cartesian(kc, sphere_.miller[g]);
+                const double t = 0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+                const bool within = 0.5 * (y[0] * y[0] + y[1] * y[1] + y[2] * y[2]) <= cutoff_;
+                kinetic[c * n + g] = t;
+                mask[c * n + g] = within ? 1.0 : 0.0;
+                if (within) reached = std::max(reached, t);
+                if (c == 1)
+                    for (std::size_t d = 0; d < 3; ++d) down[3 * g + d] = x[d];
+            }
+        }
+        kinetic_.assign(kinetic.data(), 2 * n);
+        mask_.assign(mask.data(), 2 * n);
+        q_down_.assign(down.data(), down.size());
+    } else {
+        kinetic_.assign(sphere_.kinetic.data(), n);
+    }
     box_.assign(sphere_.box.data(), n);
     if (gamma_) partner_.assign(sphere_.partner.data(), n);
     if (split()) {  // the rows of this process of the plane waves
@@ -1278,6 +1335,14 @@ void Hamiltonian::set_k(const Vec3& k) {
                      lattice_.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
             q[3 * g + static_cast<std::size_t>(d)] = x;
         }
+    if (spiral_) {  // that of the spin up, k - q/2 + G
+        for (std::size_t g = 0; g < n; ++g) {
+            const Vec3 x = lattice_.cartesian(Vec3{k[0] - 0.5 * spiral_q_[0], k[1] - 0.5 * spiral_q_[1],
+                                                   k[2] - 0.5 * spiral_q_[2]},
+                                              sphere_.miller[g]);
+            for (std::size_t d = 0; d < 3; ++d) q[3 * g + d] = x[d];
+        }
+    }
     q_.assign(q.data(), q.size());
     std::vector<int> miller(3 * n);
     for (std::size_t g = 0; g < n; ++g)
@@ -1330,20 +1395,111 @@ void Hamiltonian::set_k(const Vec3& k) {
             throw std::invalid_argument("every species needs tables of the same steps and points");
     // the tables reach every |k+G| of the sphere
     const double reach = (rc.points - 4) * rc.dq;
-    if (!(std::sqrt(2.0 * *std::max_element(sphere_.kinetic.begin(), sphere_.kinetic.end())) <= reach))
+    if (!(std::sqrt(2.0 * reached) <= reach))
         throw std::invalid_argument("the tables of the projectors stop short of the sphere");
-    projector_kernel<<<blocks(held * columns.size()), kThreads>>>(held, static_cast<int>(columns.size()),
-                                                                  m.data() + 3 * part_first(), rc, cols.data(),
-                                                                  tables_.data(), beta_.data());
+    if (spiral_) {  // those of each component at its wave vectors, zero beyond its cutoff
+        Reciprocal up = rc, down = rc;
+        for (int i = 0; i < 3; ++i) {
+            up.k[i] = k[static_cast<std::size_t>(i)] - 0.5 * spiral_q_[static_cast<std::size_t>(i)];
+            down.k[i] = k[static_cast<std::size_t>(i)] + 0.5 * spiral_q_[static_cast<std::size_t>(i)];
+        }
+        beta_down_.reserve(n * static_cast<std::size_t>(projectors_));
+        const int nc = static_cast<int>(columns.size());
+        projector_kernel<<<blocks(n * columns.size()), kThreads>>>(n, nc, m.data(), up, cols.data(), tables_.data(),
+                                                                   beta_.data());
+        projector_kernel<<<blocks(n * columns.size()), kThreads>>>(n, nc, m.data(), down, cols.data(),
+                                                                   tables_.data(), beta_down_.data());
+        mask_kernel<<<blocks(n * columns.size()), kThreads>>>(n, nc, mask_.data(), beta_.data());
+        mask_kernel<<<blocks(n * columns.size()), kThreads>>>(n, nc, mask_.data() + n, beta_down_.data());
+    } else {
+        projector_kernel<<<blocks(held * columns.size()), kThreads>>>(held, static_cast<int>(columns.size()),
+                                                                      m.data() + 3 * part_first(), rc, cols.data(),
+                                                                      tables_.data(), beta_.data());
+    }
     check_cuda(cudaGetLastError(), "the projectors");
-    if (hubbard_overlap()) make_hubbard_overlap();
+    if (hubbard_overlap()) {
+        if (spiral_) throw std::invalid_argument("DFT+U is not of a spin spiral");
+        make_hubbard_overlap();
+    }
     reciprocal_ = rc;
     k_ = k;
     k_set_ = true;
 }
 
+Sphere Hamiltonian::spiral_sphere(const Vec3& k) const {
+    // the plane waves within the cutoff of k - q/2 or of k + q/2, of the cell
+    // that chooses them: those of the sphere of k widened by |q| / 2
+    const Lattice& select = has_basis_ ? basis_ : lattice_;
+    const Vec3 half = select.cartesian(Vec3{0.5 * spiral_q_[0], 0.5 * spiral_q_[1], 0.5 * spiral_q_[2]}, Int3{0, 0, 0});
+    const double reach = std::sqrt(2.0 * cutoff_) + std::sqrt(half[0] * half[0] + half[1] * half[1] + half[2] * half[2]);
+    const Sphere wide = make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, 0.5 * reach * reach, grid_, false);
+    Sphere s;
+    for (std::size_t g = 0; g < wide.size(); ++g) {
+        bool within = false;
+        for (const double sign : {-0.5, 0.5}) {
+            const Vec3 y = select.cartesian(
+                Vec3{k[0] + sign * spiral_q_[0], k[1] + sign * spiral_q_[1], k[2] + sign * spiral_q_[2]},
+                wide.miller[g]);
+            within = within || 0.5 * (y[0] * y[0] + y[1] * y[1] + y[2] * y[2]) <= cutoff_;
+        }
+        if (!within) continue;
+        s.miller.push_back(wide.miller[g]);
+        s.kinetic.push_back(wide.kinetic[g]);
+        s.box.push_back(wide.box[g]);
+    }
+    return s;
+}
+
+void Hamiltonian::set_spiral(const Vec3& q) {
+    const bool on = q[0] != 0.0 || q[1] != 0.0 || q[2] != 0.0;
+    if (on && !spinor_) throw std::invalid_argument("a spin spiral is of spinors");
+    if (on && (gamma_mode_ || has_spin_orbit_))
+        throw std::invalid_argument("a spin spiral is neither of Gamma alone nor with spin-orbit coupling");
+    if (on && (fixed_ || split())) throw std::invalid_argument("a spin spiral needs whole bands of each k-point");
+    if (on != spiral_ || q != spiral_q_) {  // the spheres kept are of another spiral
+        spheres_.clear();
+        k_set_ = false;
+        single_stale_ = true;
+    }
+    spiral_ = on;
+    spiral_q_ = on ? q : Vec3{};
+}
+
 void Hamiltonian::atomic(Complex* out) const {
     MDAPY_SPAN("atomic");
+    if (sphere_.size() == 0) return;
+    atomic_of(reciprocal_, *std::max_element(sphere_.kinetic.begin(), sphere_.kinetic.end()), out);
+}
+
+void Hamiltonian::atomic(Complex* out, int component) const {
+    MDAPY_SPAN("atomic");
+    if (!spiral_) {
+        atomic(out);
+        return;
+    }
+    if (component != 0 && component != 1) throw std::invalid_argument("component 0 (up) or 1 (down)");
+    const std::size_t n = sphere_.size();
+    if (atomic_ == 0 || n == 0) return;
+    Reciprocal rc = reciprocal_;
+    const double sign = component == 0 ? -0.5 : 0.5;
+    for (int i = 0; i < 3; ++i)
+        rc.k[i] = k_[static_cast<std::size_t>(i)] + sign * spiral_q_[static_cast<std::size_t>(i)];
+    // the tables reach the rows within the cutoff; those beyond are zeroed
+    std::vector<double> kinetic(n), mask(n);
+    const std::size_t at = static_cast<std::size_t>(component) * n;
+    check_cuda(cudaMemcpy(kinetic.data(), kinetic_.data() + at, n * sizeof(double), cudaMemcpyDeviceToHost),
+               "cudaMemcpy");
+    check_cuda(cudaMemcpy(mask.data(), mask_.data() + at, n * sizeof(double), cudaMemcpyDeviceToHost), "cudaMemcpy");
+    double reached = 0.0;
+    for (std::size_t g = 0; g < n; ++g)
+        if (mask[g] > 0.0) reached = std::max(reached, kinetic[g]);
+    atomic_of(rc, reached, out);
+    mask_kernel<<<blocks(n * static_cast<std::size_t>(atomic_)), kThreads>>>(
+        n, atomic_, mask_.data() + static_cast<std::size_t>(component) * n, out);
+    check_cuda(cudaGetLastError(), "the atomic orbitals of a component");
+}
+
+void Hamiltonian::atomic_of(const Reciprocal& rc, double kinetic, Complex* out) const {
     const std::size_t n = sphere_.size();
     if (atomic_ == 0 || n == 0) return;
     std::vector<Column> columns;
@@ -1362,14 +1518,14 @@ void Hamiltonian::atomic(Complex* out) const {
                                    l, mm, {a.position[0], a.position[1], a.position[2]}});
         }
     }
-    const double reach = (reciprocal_.points - 4) * reciprocal_.dq;
-    if (!(std::sqrt(2.0 * *std::max_element(sphere_.kinetic.begin(), sphere_.kinetic.end())) <= reach))
+    const double reach = (rc.points - 4) * rc.dq;
+    if (!(std::sqrt(2.0 * kinetic) <= reach))
         throw std::invalid_argument("the tables of the orbitals stop short of the sphere");
     DeviceArray<Column> cols;
     cols.assign(columns.data(), columns.size());
     const std::size_t rows = part_rows();  // of a band group, those of this process
     projector_kernel<<<blocks(rows * columns.size()), kThreads>>>(rows, static_cast<int>(columns.size()),
-                                                                 miller_.data() + 3 * part_first(), reciprocal_,
+                                                                 miller_.data() + 3 * part_first(), rc,
                                                                  cols.data(), orbital_tables_.data(), out);
     check_cuda(cudaGetLastError(), "the atomic orbitals");
 }
@@ -1487,8 +1643,59 @@ void Hamiltonian::add_exchange_strengths(int count, Complex* dp) {
     check_cuda(cudaGetLastError(), "the strengths of the exchange");
 }
 
+void Hamiltonian::mask(Complex* x, int count) const {
+    if (!spiral_ || count <= 0) return;
+    const std::size_t rows = 2 * sphere_.size();
+    mask_kernel<<<blocks(rows * static_cast<std::size_t>(count)), kThreads>>>(rows, count, mask_.data(), x);
+    check_cuda(cudaGetLastError(), "the rows of a spiral beyond the cutoff");
+}
+
+template <class F>
+void Hamiltonian::each_component(const Complex* psi, int count, F&& f) {
+    const std::size_t n = sphere_.size();
+    DeviceArray<Complex> part(n * static_cast<std::size_t>(count));
+    const Reciprocal saved = reciprocal_;
+    for (int c = 0; c < 2; ++c) {
+        if (n > 0 && count > 0)
+            check_cuda(cudaMemcpy2D(part.data(), n * sizeof(Complex), psi + static_cast<std::size_t>(c) * n,
+                                    2 * n * sizeof(Complex), n * sizeof(Complex), static_cast<std::size_t>(count),
+                                    cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy2D");
+        // the members of the component, and back
+        auto swap = [&] {
+            if (c == 1) {
+                std::swap(beta_, beta_down_);
+                std::swap(q_, q_down_);
+            }
+        };
+        swap();
+        for (int i = 0; i < 3; ++i)
+            reciprocal_.k[i] = k_[static_cast<std::size_t>(i)] +
+                               (c == 0 ? -0.5 : 0.5) * spiral_q_[static_cast<std::size_t>(i)];
+        spinor_ = false;
+        try {
+            f(static_cast<const Complex*>(part.data()));
+        } catch (...) {
+            spinor_ = true;
+            reciprocal_ = saved;
+            swap();
+            throw;
+        }
+        spinor_ = true;
+        reciprocal_ = saved;
+        swap();
+    }
+}
+
 void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* weights, std::vector<double>& forces,
                                   const double* eigenvalues) {
+    if (spiral_ && spinor_) {  // D and S alike on both spins: the sum of the components, each as a band
+        if (spin_blocks_ || spin_overlaps_) throw std::logic_error("the forces of a spin spiral of ultrasoft spinors");
+        each_component(psi, count, [&](const Complex* part) {
+            nonlocal_forces(part, count, weights, forces, eigenvalues);
+        });
+        return;
+    }
     if (spinor_) {  // each component as a band, D on spinors on pairs; S alike on both
         const AsColumns columns(spinor_, component_columns_, count, weights, eigenvalues);
         nonlocal_forces(psi, 2 * count, columns.weights.data(), forces, columns.e());
@@ -1579,6 +1786,13 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
 
 void Hamiltonian::strain_derivative(const Complex* psi, int count, const double* weights,
                                     std::array<double, 6>& out, const double* eigenvalues) {
+    if (spiral_ && spinor_) {  // as the forces, at a fixed q in fractions of the reciprocal vectors
+        if (spin_blocks_ || spin_overlaps_) throw std::logic_error("the stress of a spin spiral of ultrasoft spinors");
+        each_component(psi, count, [&](const Complex* part) {
+            strain_derivative(part, count, weights, out, eigenvalues);
+        });
+        return;
+    }
     if (spinor_) {  // each component as a band, D on spinors on pairs; S alike on both
         const AsColumns columns(spinor_, component_columns_, count, weights, eigenvalues);
         strain_derivative(psi, 2 * count, columns.weights.data(), out, columns.e());
@@ -1748,6 +1962,7 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
 
 void Hamiltonian::set_hubbard_columns(const std::vector<int>& columns, const std::vector<int>& atoms) {
     if (columns.size() != atoms.size()) throw std::invalid_argument("the atom of each Hubbard column");
+    if (spiral_ && !columns.empty()) throw std::logic_error("Hubbard U on a spin spiral");
     for (std::size_t c = 0; c < columns.size(); ++c)
         if (columns[c] < 0 || columns[c] >= projectors_ || atoms[c] < 0 ||
             atoms[c] >= static_cast<int>(atoms_.size()))
@@ -1893,7 +2108,13 @@ void Hamiltonian::diagonal(double* out) const {
     const std::size_t n = sphere_.size();
     if (n == 0) return;
     if (potential_.size() != (spinor_ ? 4 : 1) * fft_.points()) throw std::logic_error("no potential set");
-    diagonal_of(kinetic_.data(), mean_potential_, dmatrix_.data(), out);
+    if (spiral_ && spinor_) {  // each component of its kinetic energy and projectors
+        diagonal_of(kinetic_.data(), mean_potential_, dmatrix_.data(), out, beta_.data());
+        diagonal_of(kinetic_.data() + n, mean_potential_, dmatrix_.data(), out + n, beta_down_.data());
+        check_cuda(cudaGetLastError(), "the diagonal of H");
+        return;
+    }
+    diagonal_of(kinetic_.data(), mean_potential_, dmatrix_.data(), out, beta_.data());
     check_cuda(cudaGetLastError(), "the diagonal of H");
     // of spinors the same on both components, the mean of V; of a band group
     // those of the rows of this process
@@ -1910,13 +2131,20 @@ void Hamiltonian::overlap_diagonal(double* out) const {
         check_cuda(cudaMemcpy(out, ones.data(), ones.size() * sizeof(double), cudaMemcpyHostToDevice), "cudaMemcpy");
         return;
     }
-    diagonal_of(nullptr, 1.0, qmatrix_.data(), out);
+    if (spiral_ && spinor_) {
+        diagonal_of(nullptr, 1.0, qmatrix_.data(), out, beta_.data());
+        diagonal_of(nullptr, 1.0, qmatrix_.data(), out + n, beta_down_.data());
+        check_cuda(cudaGetLastError(), "the diagonal of S");
+        return;
+    }
+    diagonal_of(nullptr, 1.0, qmatrix_.data(), out, beta_.data());
     check_cuda(cudaGetLastError(), "the diagonal of S");
     const std::size_t part = part_rows();
     if (spinor_) check_cuda(cudaMemcpy(out + part, out, part * sizeof(double), cudaMemcpyDeviceToDevice), "cudaMemcpy");
 }
 
-void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const {
+void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex* d, double* out,
+                              const Complex* beta) const {
     // of a band group, the rows of this process
     const std::size_t n = part_rows();
     if (n == 0) return;
@@ -1925,7 +2153,7 @@ void Hamiltonian::diagonal_of(const double* kinetic, double mean, const Complex*
     if (atoms > 0 && projectors_ > 0) {
         diagonal_partial_.reserve(n * static_cast<std::size_t>(atoms));
         diagonal_atoms_kernel<<<dim3(blocks(n), static_cast<unsigned>(atoms)), kThreads>>>(
-            n, blocks_device_.data(), row_offset_.data(), beta_.data(), d, diagonal_partial_.data());
+            n, blocks_device_.data(), row_offset_.data(), beta, d, diagonal_partial_.data());
         check_cuda(cudaGetLastError(), "the projectors of the diagonal");
     }
     // with a meta-GGA, 1/2 |k+G|^2 times the mean of V_tau more
@@ -1952,7 +2180,7 @@ void Hamiltonian::apply_overlap(const Complex* psi, Complex* spsi, int count) {
     if (spinor_) count *= 2;  // S alike on both components, or on spinors
     const std::size_t np = static_cast<std::size_t>(projectors_);
     projections_.reserve(np * static_cast<std::size_t>(count));
-    if (spinor_ && spin_overlaps_) {
+    if (spinor_ && (spiral_ || spin_overlaps_)) {
         project(psi, count / 2, projections_.data());
         add_overlap(projections_.data(), count / 2, spsi);
         return;
@@ -2161,8 +2389,11 @@ void Hamiltonian::add_becsum_device(const Complex* psi, int count, const double*
         // the projections of each component, (P, 2m) as (2 P, m): a band's
         // up then down
         DeviceArray<Complex> pc(2 * np * m);
-        blas_.gemm(Op::C, Op::N, projectors_, 2 * count, nn, one, beta_.data(), nn, psi, nn, zero, pc.data(),
-                   projectors_);
+        if (spiral_)
+            spiral_project(blas_, beta_.data(), beta_down_.data(), nn, projectors_, psi, count, pc.data());
+        else
+            blas_.gemm(Op::C, Op::N, projectors_, 2 * count, nn, one, beta_.data(), nn, psi, nn, zero, pc.data(),
+                       projectors_);
         DeviceArray<Complex> fp(has_spin_orbit_ ? 2 * np * m : 0);
         if (has_spin_orbit_)  // the occupations of F P, as add_becsum_so
             spinor_block_times(projectors_, count, row_blocks(), spin_angle_.data(), pc.data(), fp.data());
@@ -2198,7 +2429,10 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
     };
     if (spinor_) {  // 2 count columns of n, up and down in turn
         if (potential_.size() != 4 * points) throw std::logic_error("no potential set");
-        kinetic_kernel<<<blocks(2 * n * count), kThreads>>>(n, 2 * count, kinetic_.data(), psi, hpsi);
+        if (spiral_)  // the kinetic energy of each component, (2 n, count)
+            kinetic_kernel<<<blocks(2 * n * count), kThreads>>>(2 * n, count, kinetic_.data(), psi, hpsi);
+        else
+            kinetic_kernel<<<blocks(2 * n * count), kThreads>>>(n, 2 * count, kinetic_.data(), psi, hpsi);
         check_cuda(cudaGetLastError(), "the kinetic energy");
         const int step = std::max(1, std::min(batch() / 2, count));
         boxes_.reserve(2 * points * static_cast<std::size_t>(step));
@@ -2213,6 +2447,10 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
             fft_.to_reciprocal(boxes_.data(), 2 * m, window);
             gather_add(boxes_.data(), points, box_.data(), n, 2 * m, 1.0 / static_cast<double>(points),
                        hpsi + offset);
+        }
+        if (spiral_) {  // of each component the rows within its cutoff alone
+            mask_kernel<<<blocks(2 * n * count), kThreads>>>(2 * n, count, mask_.data(), hpsi);
+            check_cuda(cudaGetLastError(), "the rows of a spiral");
         }
         if (exchange_count_ > 0) add_exchange(2 * n);  // the bands of one process, as set_exchange_k
         return;
@@ -2502,6 +2740,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                                    double fraction, double screening, double density_cutoff, int slot,
                                    std::array<double, 6>* strain, ExchangeAugmentation* augmentation) {
     MDAPY_SPAN("set_exchange_k");
+    if (spiral_) throw std::logic_error("the exchange of a spin spiral");
     if (gamma_) throw std::logic_error("the exchange on k-points of whole complex bands");
     if (spinor_ && split()) throw std::logic_error("the exchange of spinors on one process");
     if (augmentation != nullptr) {
@@ -2872,6 +3111,12 @@ void Hamiltonian::meta_strain(const Complex* psi, int count, const double* weigh
 void Hamiltonian::project(const Complex* psi, int count, Complex* p) {
     if (split()) throw std::logic_error("whole bands, with the plane waves split over a band group");
     MDAPY_SPAN("project");
+    if (spiral_ && spinor_) {
+        if (projectors_ == 0 || count == 0) return;
+        spiral_project(blas_, beta_.data(), beta_down_.data(), static_cast<int>(sphere_.size()), projectors_, psi,
+                       count, p);
+        return;
+    }
     if (spinor_) count *= 2;  // each component a column
     if (projectors_ == 0 || count == 0) return;
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
@@ -2916,8 +3161,19 @@ void Hamiltonian::add_nonlocal(const Complex* p, int count, Complex* hpsi) {
         const Complex one = make_cuDoubleComplex(1.0, 0.0);
         const int nn = static_cast<int>(sphere_.size());
         spinor_block_times(projectors_, count, row_blocks(), spin_orbit_.data(), p, scaled_.data());
+        if (spiral_ && spinor_) {
+            spiral_combine(blas_, beta_.data(), beta_down_.data(), nn, projectors_, scaled_.data(), count, hpsi);
+            return;
+        }
         blas_.gemm(Op::N, Op::N, nn, 2 * count, projectors_, one, beta_.data(), nn, scaled_.data(), projectors_, one,
                    hpsi, nn);
+        return;
+    }
+    if (spiral_ && spinor_) {  // D alike on both components, each on its projectors
+        scaled_.reserve(2 * static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count));
+        block_times(projectors_, 2 * count, row_blocks(), dmatrix_.data(), p, scaled_.data());
+        spiral_combine(blas_, beta_.data(), beta_down_.data(), static_cast<int>(sphere_.size()), projectors_,
+                       scaled_.data(), count, hpsi);
         return;
     }
     if (spinor_) count *= 2;  // D alike on both components
@@ -2939,8 +3195,19 @@ void Hamiltonian::add_overlap(const Complex* p, int count, Complex* spsi) {
         const Complex one = make_cuDoubleComplex(1.0, 0.0);
         const int nn = static_cast<int>(sphere_.size());
         spinor_block_times(projectors_, count, row_blocks(), spin_overlap_.data(), p, scaled_.data());
+        if (spiral_ && spinor_) {
+            spiral_combine(blas_, beta_.data(), beta_down_.data(), nn, projectors_, scaled_.data(), count, spsi);
+            return;
+        }
         blas_.gemm(Op::N, Op::N, nn, 2 * count, projectors_, one, beta_.data(), nn, scaled_.data(), projectors_, one,
                    spsi, nn);
+        return;
+    }
+    if (spiral_ && spinor_) {  // q alike on both components, each on its projectors
+        scaled_.reserve(2 * static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count));
+        block_times(projectors_, 2 * count, row_blocks(), qmatrix_.data(), p, scaled_.data());
+        spiral_combine(blas_, beta_.data(), beta_down_.data(), static_cast<int>(sphere_.size()), projectors_,
+                       scaled_.data(), count, spsi);
         return;
     }
     if (spinor_) count *= 2;
@@ -2974,6 +3241,8 @@ void Hamiltonian::overlap_projections(const Complex* p, int count, Complex* out)
 }
 
 void Hamiltonian::set_group(const BandGroup* group) {
+    if (spiral_ && group != nullptr && group->shared())
+        throw std::invalid_argument("a spin spiral needs whole bands, not a band group");
     group_ = group;
     k_set_ = false;  // the projectors of the next k-point are those of the rows
     part_first_ = part_rows_ = 0;
@@ -3130,6 +3399,10 @@ void Hamiltonian::add_shifted(const Complex* p, int count, const double* energie
         shift_kernel<<<blocks(np * columns), kThreads>>>(np, columns, spinor_ ? 2 : 1, energies, qp, dp);
         check_cuda(cudaGetLastError(), "D - e q on the projections");
     }
+    if (spiral_ && spinor_) {
+        spiral_combine(blas_, beta_.data(), beta_down_.data(), r, projectors_, dp, count, out);
+        return;
+    }
     const Complex one = make_cuDoubleComplex(1.0, 0.0);
     blas_.gemm(Op::N, Op::N, r, c, projectors_, one, beta_.data(), r, dp, projectors_, one, out, r);
 }
@@ -3265,6 +3538,7 @@ void Hamiltonian::add_potential(const Complex* psi, Complex* out, int count, con
 
 
 void Hamiltonian::single() {
+    if (spiral_) throw std::logic_error("a spin spiral is of double precision");
     if (!single_stale_) return;
     const std::size_t n = sphere_.size(), points = fft_.points(), np = static_cast<std::size_t>(projectors_);
     kinetic_f_.resize(n);

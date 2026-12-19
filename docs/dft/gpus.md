@@ -211,7 +211,10 @@ With a `DFT` of a communicator of several processes, started by
 wave vectors (`energies`, `band_structure`, `dos`, `projected_dos`, `populations`,
 `unfold`, `thermal`) are shared among the processes, one GPU each, each solving a block of
 the wave vectors, and `dielectric` shares the wave vectors of its mesh (and the spins) as
-the pools of the field do; every process gets the whole result. The fields of the density
+the pools of the field do; `phonons` shares the wave vectors of the phonons that the
+symmetry does not relate, each process finding the dynamical matrices of its turn on its
+GPU, so that more processes than those wave vectors gain nothing; every process gets the
+whole result. The fields of the density
 (`density`, `magnetization`, `kinetic_energy_density`, `elf`, `electrostatic_potential`,
 `bader`, `work_function`) are computed on every process.
 

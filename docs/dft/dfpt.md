@@ -72,8 +72,43 @@ time reversal brings back, leave only the wave vectors of the electrons that the
 relate, and only the atoms that they do not relate are displaced, each in its three
 directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
 atom instead of two. The perturbations are solved together where the memory of the GPU
-holds them. For now the response takes norm-conserving pseudopotentials and LDA or GGA
-functionals without spin, a box periodic in every direction and one process.
+holds them.
+
+A magnetic crystal takes its collinear spins, the `magmoms` of the calculator as numbers:
+each spin responds in its own potential, both to the change of the whole density and
+of the magnetization, and the Fermi level of a metal is one for the two. Of the
+operations of the crystal those that take every atom to an atom of the same first
+moment are used, so that an antiferromagnet keeps the lower symmetry of its moments:
+
+<!-- skip-test -->
+```python
+iron = primitive_cell(build_crystal("bcc", 2.87, elements="Fe"))
+dft = DFT(
+    1200.0,
+    kpoints=(12, 12, 12),
+    smearing="marzari-vanderbilt",
+    sigma=0.2,
+    magmoms={"Fe": 3.0},
+    tolerance=1e-9,
+)
+vibrations = electronic_structure(iron, dft).phonons(4)
+```
+
+With ultrasoft pseudopotentials and PAW datasets the density takes its own cutoff
+(`ecutrho` of the calculator) and the bands respond on their smooth grid; `symmetry`
+then reduces the wave vectors of the phonons alone: the dynamical matrix of each still
+comes from the whole mesh of the electrons and every atom, which costs more and gives
+the same.
+
+With a calculator of several processes (`comm`, started by `mpirun`, a GPU each) the
+wave vectors of the phonons that the symmetry does not relate are shared among them:
+each process finds the dynamical matrices of its turn, and every process gets the same
+`Phonons`. See [The electronic structure on several GPUs](gpus.md#the-electronic-structure-on-several-gpus).
+
+For now the response takes norm-conserving and ultrasoft pseudopotentials and PAW
+datasets, LDA or GGA functionals, without spin or with collinear spins, and a box
+periodic in every direction; spinors (noncollinear `magmoms` or `spin_orbit`),
+constrained moments, r2SCAN, HSE06 and the dipole correction are refused.
 
 <a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does
@@ -179,7 +214,25 @@ symmetric. Instead of its irreducible representations, the atoms that the group 
 not relate are displaced, each with the operations that keep it, so that the three
 displacements of an atom go into one another; the rows of $D$ of these atoms are then
 carried to those of the others like the matrices between wave vectors. The potentials
-of the displacements that the operations mix are mixed as one vector. The force constants of the supercell of $N_q$ cells are
+of the displacements that the operations mix are mixed as one vector.
+
+With collinear spins each spin has its bands, its $\Delta n^p_\sigma$ and its
+$\Delta V^p_{\mathrm{Hxc},\sigma}$: the Hartree potential of the two changes together and
+the change of the exchange-correlation potential of each spin by both, with half the
+change of the core charge in each; the factor 4 above is 2 for each spin, and at
+$\mathbf q = 0$ one shift of the Fermi level keeps the electrons of the two.
+
+With ultrasoft pseudopotentials the bands are orthonormal with the overlap $S$, and the
+response follows [Dal Corso (2001)](../reference/references.md#dalcorso2001): $S$ stands
+beside $\varepsilon$ and in the projectors of the equations above, the changed bands keep
+the bands orthonormal as $S$ moves with the atom, the change of the density takes the
+augmentation charges of the changed bands and those that move with the atom, and the
+strengths of the projectors change with $\Delta V^p_\mathrm{Hxc}$. With PAW datasets
+([Dal Corso, 2010b](../reference/references.md#dalcorso2010b)) the one-center strengths
+change too, linearly with the occupations of the pairs of projectors, by the derivatives
+of the one-center strengths of the field, central differences along each occupation.
+
+The force constants of the supercell of $N_q$ cells are
 
 $$
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.

@@ -1149,6 +1149,49 @@ NB_MODULE(_dft, m) {
         nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("q"), nb::arg("drho"),
         nb::arg("core") = nb::none(), nb::arg("dcore") = nb::none(), nb::arg("threshold") = 1e-10);
 
+    // the same of the densities rho (2, n1, n2, n3) of two spins: drho (2, n1,
+    // n2, n3) complex the change of each, half of dcore with each; the whole
+    // change of the potential of each spin and that of exchange and
+    // correlation alone, each (2, n1, n2, n3)
+    m.def(
+        "potential_response_q_spins",
+        [](Matrix a, double cutoff, const std::string& name, Spins rho, std::array<double, 3> q,
+           nb::ndarray<const std::complex<double>, nb::ndim<4>, nb::c_contig, nb::device::cpu> drho, nb::object core,
+           nb::object dcore, double threshold) {
+            const Int3 g{static_cast<int>(rho.shape(1)), static_cast<int>(rho.shape(2)),
+                         static_cast<int>(rho.shape(3))};
+            if (rho.shape(0) != 2 || drho.size() != rho.size())
+                throw std::invalid_argument("rho of two spins, and drho shaped as rho");
+            const std::size_t points = rho.size() / 2;
+            const mdapy::dft::Lattice lattice = lattice_of(a);
+            mdapy::dft::Potentials pot(lattice, g, cutoff, functional_of(name), 2, threshold, nullptr,
+                                       mdapy::dft::Kernels::Mdapy);
+            if (!core.is_none()) pot.set_core(nb::cast<Grid3>(core).data());
+            DeviceArray<double> r;
+            DeviceArray<Complex> d, c, out(rho.size()), xc(rho.size());
+            r.upload(rho.data(), rho.size());
+            d.upload(as_device(drho.data()), drho.size());
+            if (!dcore.is_none()) {
+                const auto given =
+                    nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu>>(dcore);
+                if (given.size() != points) throw std::invalid_argument("dcore is shaped as the grid");
+                c.upload(as_device(given.data()), given.size());
+            }
+            pot.respond_q(r.data(), lattice.cartesian(q, Int3{0, 0, 0}), d.data(), dcore.is_none() ? nullptr : c.data(),
+                          out.data(), xc.data());
+            const std::initializer_list<std::size_t> dims = {2, static_cast<std::size_t>(g[0]),
+                                                             static_cast<std::size_t>(g[1]),
+                                                             static_cast<std::size_t>(g[2])};
+            std::complex<double>* host = nullptr;
+            auto whole = new_array<std::complex<double>>(dims, host);
+            out.download(reinterpret_cast<Complex*>(host), out.size());
+            auto part = new_array<std::complex<double>>(dims, host);
+            xc.download(reinterpret_cast<Complex*>(host), xc.size());
+            return nb::make_tuple(whole, part);
+        },
+        nb::arg("a"), nb::arg("cutoff"), nb::arg("functional"), nb::arg("rho"), nb::arg("q"), nb::arg("drho"),
+        nb::arg("core") = nb::none(), nb::arg("dcore") = nb::none(), nb::arg("threshold") = 1e-10);
+
     // the lowest eigenpairs of a Hamiltonian by block Davidson from the guess
     // psi (bands, rows: 2 n of spinors): eigenvalues, eigenvectors (bands, rows),
     // iterations, converged bands and the largest residual norm; with single,
@@ -1707,6 +1750,7 @@ NB_MODULE(_dft, m) {
                 out["phonon_residual"] = r.phonon_residual;
                 out["phonon_residuals"] = array_of(r.phonon_residuals, {r.phonon_residuals.size()});
                 out["phonon_converged"] = r.phonon_converged;
+                out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;
             }
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});

@@ -956,11 +956,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
     if (options.phonon &&
-        (ns != 1 || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         input.ranks > 1 || symmetrizer.active() || input.dipole_axis >= 0))
-        throw std::invalid_argument("the response to displacements takes norm-conserving pseudopotentials without "
-                                    "spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of Gamma, a "
-                                    "band group, pools, symmetry or the dipole correction, for now");
+        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || input.ranks > 1 ||
+         symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
+         (ultrasoft && options.phonon_symmetry.operations > 0)))
+        throw std::invalid_argument("the response to displacements takes norm-conserving or ultrasoft "
+                                    "pseudopotentials without noncollinear spin, DFT+U, a meta-GGA, a hybrid, the "
+                                    "real bands of Gamma, a band group, pools, symmetry, the dipole correction or "
+                                    "constrained moments, and ultrasoft ones the whole mesh, for now");
     if (options.bands_on_host && (hybrid || input.group_size > 1 || options.dielectric || options.phonon))
         throw std::invalid_argument("the bands kept on the host take no hybrid, band group, dielectric response or "
                                     "response to displacements, for now");
@@ -2963,8 +2965,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.dielectric_converged = r.converged;
     }
     if (options.phonon) {
-        DeviceArray<double> rho_last(points);  // the density of the potential of the last bands
-        pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        DeviceArray<double> rho_last(spins * points);  // the density of each spin of the potential of the last bands
+        if (ns == 2) {
+            to_spins_kernel<<<blocks(ng), kThreads>>>(ng, last_in_d.data(), components.data());
+            check_cuda(cudaGetLastError(), "the spins of the density");
+            pot.from_sphere(components.data(), rho_last.data(), 2);
+        } else {
+            pot.from_sphere(last_in_d.data(), rho_last.data(), 1);
+        }
         const bool at_gamma = options.phonon_q[0] == 0.0 && options.phonon_q[1] == 0.0 && options.phonon_q[2] == 0.0;
         std::unique_ptr<Hamiltonian> hk;
         if (!at_gamma)
@@ -2974,6 +2982,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.h = &h;
         response.hk = at_gamma ? &h : hk.get();
         response.pot = &pot;
+        response.smooth = pot_s.get();
         response.lattice = input.lattice;
         response.atoms = input.atoms;
         response.q = options.phonon_q;
@@ -2995,6 +3004,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        if (ultrasoft) {
+            response.augmentation = &augmented;
+            response.pair_offsets = pair_offsets;
+            response.bare = bare;
+            response.overlaps = overlaps;
+            if (hk) hk->set_overlaps(overlaps);
+        }
+        if (paw) {  // the one-center strengths the bands were solved with
+            response.one_center = one;
+            response.one_center_strengths = onecenter;
+        }
         PhononOptions settings;
         settings.tolerance = options.phonon_tolerance;
         settings.batch = options.phonon_batch;
@@ -3009,6 +3029,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.phonon_residual = r.residual;
         result.phonon_residuals = r.residuals;
         result.phonon_converged = r.converged;
+        result.phonon_one_center_asymmetry = r.one_center_asymmetry;
     }
     if (nc) {
         const double dv = input.lattice.volume / static_cast<double>(points);

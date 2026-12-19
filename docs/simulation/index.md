@@ -91,6 +91,7 @@ included, and take their steps in MDAPY.
 | hold the temperature with friction and noise | [`thermostat="langevin"`](ensembles.md#thermostats) | ✓ | ✓ | ✓ |
 | let the box change in every direction, along each axis, in a plane or along one axis | [`barostat`](ensembles.md#barostats) | ✓ | ✓ | ✓ |
 | start at a temperature, or give part of the atoms one | [`velocities`, `thermal_velocities`](running.md#starting-velocities) | ✓ | ✓ | ✓ |
+| give one atom the energy of a knock-on atom, the start of a cascade | [`set_pka`](running.md#a-knock-on-atom) | ✓ | ✓ | ✓ |
 | record the state, write a log, keep or stream the atoms | [`thermo`, `log`, `save_every`, `iterate`](records.md) | ✓ | ✓ | ✓ |
 | go on after a crash from a restart file | [`restart`, `load`, `resume`](restart.md) | ✓ | ✓ | — |
 | **Where it runs** | | | | |

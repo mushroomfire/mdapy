@@ -15,7 +15,7 @@ from mdapy.simulation._dimer import DimerResult, dimer
 from mdapy.simulation._dynamics import MolecularDynamics
 from mdapy.simulation._minimize import MinimizeResult, minimize
 from mdapy.simulation._neb import NEBResult, neb
-from mdapy.simulation._velocities import thermal_velocities
+from mdapy.simulation._velocities import set_pka, thermal_velocities
 
 __all__ = [
     "DimerResult",
@@ -25,6 +25,7 @@ __all__ = [
     "dimer",
     "minimize",
     "neb",
+    "set_pka",
     "thermal_velocities",
 ]
 

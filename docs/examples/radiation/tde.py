@@ -26,12 +26,10 @@ import urllib.request
 
 import numpy as np
 
-from mdapy import units
 from mdapy.analysis import WignerSeitz
 from mdapy.build import build_crystal
 from mdapy.calculators import NEP
-from mdapy.elements import atomic_masses
-from mdapy.simulation import MolecularDynamics
+from mdapy.simulation import MolecularDynamics, set_pka
 from mdapy.simulation.controls import AdaptiveTimestep, Langevin
 
 URL = ("https://raw.githubusercontent.com/Jonsnow-willow/GPUMD-Wizard/main/tutorials/"
@@ -74,18 +72,16 @@ border = ~((inside > a) & (inside < L - a)).all(axis=1)
 center = warm.box.origin + warm.box.matrix.sum(axis=0) / 2
 middle = np.argsort(np.linalg.norm(warm["positions"] - center, axis=1))[:400]
 middle = middle[names[middle] == element]
-mass = atomic_masses([element])[0]
 
 
 def stays(energy, atom, direction, trial):
     """Whether a recoil of energy eV leaves a Frenkel pair after 6 ps."""
-    v = warm["velocities"].copy()
-    v[atom] = np.sqrt(2 * energy / (mass * units.AMU_A2_PER_PS2_TO_EV)) * direction
     controls = [
         AdaptiveTimestep(0.015),
         Langevin(border, 300.0, damping=0.1, seed=trial),
     ]
-    with MolecularDynamics(warm.with_columns(velocities=v), gpu, timestep=0.001) as md:
+    shot = set_pka(warm, energy, direction, index=atom)
+    with MolecularDynamics(shot, gpu, timestep=0.001) as md:
         for frame in md.iterate(
             10_000_000, ensemble="nve", save_every=500, controls=controls
         ):

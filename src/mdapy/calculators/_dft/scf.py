@@ -827,12 +827,14 @@ def run(
             ops = None
     # the grids fit the fractional translations of the operations, as QE's
     factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
-    # of a spiral the grid holds the products of the bands without aliasing
-    # into the sphere of the density: its reach plus theirs
+    # of a spiral the grid holds the sphere of the density and the products of
+    # the bands without aliasing into it: its reach plus theirs
     reach = (
         density_cutoff
         if products is None
-        else 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
+        else max(
+            density_cutoff, 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
+        )
     )
     grid = tuple(_dft.fft_grid(cell, reach, factors)) if grid is None else tuple(grid)
     if smooth_grid is None and spiral is not None:

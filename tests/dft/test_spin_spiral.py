@@ -469,6 +469,12 @@ def test_the_calculator_with_a_spiral():
     assert np.linalg.norm(m[0]) == pytest.approx(np.linalg.norm(m[1]), abs=1e-4)
     assert np.abs(result.forces).max() < 1e-4
     assert dft.last["parameters"]["arguments"]["spin_spiral"] == list(q)
+    # a density cutoff above that of the spiral: the grid holds its sphere, and
+    # the cores cut on it move the energy by 0.01 eV
+    wide = DFT(500.0, **options, ecutrho=2500.0, magmoms=moments, spin_spiral=q)
+    energy = wide.compute(iron).energy
+    print(f"\necutrho 2500 eV - default: {energy - result.energy:.2e} eV")
+    assert energy == pytest.approx(result.energy, abs=0.02)
     with pytest.raises(InvalidParameter, match="not computed"):
         dft._fixed_density(iron)
     with pytest.raises(InvalidParameter, match="as vectors"):

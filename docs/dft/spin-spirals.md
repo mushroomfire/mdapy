@@ -29,8 +29,9 @@ for value in xi:
     # each moment turned by 2π q · x of its atom: a flat spiral along z
     angle = 2 * np.pi * fractional @ q
     moments = 2.2 * np.column_stack([np.cos(angle), np.sin(angle), np.zeros(2)])
-    dft = DFT(800.0, kpoints=(14, 14, 14), smearing="marzari-vanderbilt", sigma=0.1,
-              magmoms=moments, spin_spiral=q, symmetry=False)  # fmt: skip
+    # one density cutoff for all: that of the largest q
+    dft = DFT(800.0, ecutrho=4000.0, kpoints=(14, 14, 14), smearing="marzari-vanderbilt",
+              sigma=0.1, magmoms=moments, spin_spiral=q, symmetry=False)  # fmt: skip
     energies.append(dft.compute(iron).energy / 2)  # eV per atom
     print(value, energies[-1], dft.last["magnetic_moments"])
 
@@ -77,9 +78,11 @@ cell without a spiral; `ecutrho` sets another.
 
 The k-points are those of the whole mesh, without symmetry: no operation of the crystal
 keeps a spiral in general, and time reversal turns its moments over. `symmetry=True`
-raises. Energies of different **q** compare best on the same mesh; the differences of
-spirals are milli-electronvolts per atom, and they need meshes as dense as those of a
-magnetic anisotropy.
+raises. Energies of different **q** compare best on the same mesh and the same density
+cutoff, that of the largest **q** given to all as `ecutrho`: the default grows with |**q**|,
+and the cores of the pseudopotentials, cut on different spheres, would shift the spirals
+against each other. The differences of spirals are milli-electronvolts per atom, and
+they need meshes as dense as those of a magnetic anisotropy.
 
 Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
 vectors. Spin-orbit coupling turns with the lattice, not with the spiral, so that the

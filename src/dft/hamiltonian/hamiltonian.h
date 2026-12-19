@@ -193,6 +193,25 @@ public:
     // precision too.
     void set_spinor(bool on);
     bool spinor() const noexcept { return spinor_; }
+    // A spin spiral of wave vector q (fractions of the reciprocal vectors), by
+    // the generalized Bloch theorem, of spinors without spin-orbit: from the
+    // next set_k on, the spin up of each band is on the plane waves k - q/2 +
+    // G and the spin down on k + q/2 + G, each within the cutoff, both on one
+    // set of Miller indices, the union of the two spheres, whose rows beyond
+    // the cutoff of a component are held at zero; the projectors of each
+    // component at its own wave vectors. The fields on the grid are those of
+    // the frame that turns with the spiral, in which they are periodic. Zero
+    // q: none. Not with Gamma, a band group, a meta-GGA, a hybrid, DFT+U or
+    // single precision.
+    void set_spiral(const Vec3& q);
+    bool spiral() const noexcept { return spiral_; }
+    const Vec3& spiral_vector() const noexcept { return spiral_q_; }
+    // Of a spiral, 2 n values on the device, 1 on the rows of each component
+    // within the cutoff and 0 beyond.
+    const DeviceArray<double>& spiral_mask() const noexcept { return mask_; }
+    // Of a spiral, the rows of count spinors x (2 n, count) on the device
+    // beyond the cutoff of their component set to zero; nothing otherwise.
+    void mask(Complex* x, int count) const;
     // Spinors with spin-orbit: some species gave SpeciesProjectors::spin_orbit,
     // and their projections of a band, up and down (2 projectors()), take D on
     // both spins together, (2 projectors(), 2 projectors()) block diagonal by
@@ -442,10 +461,14 @@ public:
     // band group, the rows of this process, (part_rows(), atomic_functions()).
     int atomic_functions() const noexcept { return atomic_; }
     void atomic(Complex* out) const;
+    // Of a spiral, the pseudo-orbitals as atomic() at the wave vectors of the
+    // spin up (component 0, k - q/2) or down (1, k + q/2), zero on the rows
+    // beyond the cutoff of the component; without a spiral atomic(out).
+    void atomic(Complex* out, int component) const;
 
 private:
     // kinetic + mean + sum_ij d_ij Re(b_i conj(b_j)) of each plane wave, kinetic optional, d packed
-    void diagonal_of(const double* kinetic, double mean, const Complex* d, double* out) const;
+    void diagonal_of(const double* kinetic, double mean, const Complex* d, double* out, const Complex* beta) const;
     // the sizes of the spectra of the real boxes of the bands: n1, n2, n3 / 2 + 1
     Int3 spectrum_grid() const noexcept {
         const Int3& g = fft_.grid();
@@ -550,6 +573,26 @@ private:
     void hubbard_forces(const Complex* psi, int count, const double* weights, const void* p, const void* dp,
                         std::vector<double>& forces);
     bool gamma_mode_ = false, gamma_ = false, spinor_ = false;
+    // of a spin spiral: its wave vector (fractions), the projectors of the spin
+    // down (those of the spin up in beta_), and the mask of the rows of each
+    // component within the cutoff (2 n). The operations on bands take the
+    // spiral where spiral_ && spinor_: each_component turns spinor_ off to
+    // take a component as a band of one spin
+    bool spiral_ = false;
+    Vec3 spiral_q_{};
+    DeviceArray<Complex> beta_down_;
+    DeviceArray<double> mask_;
+    DeviceArray<double> q_down_;  // of a spiral, the Cartesian k + q/2 + G of the spin down (n, 3)
+    // of a spiral: the union of the spheres of k - q/2 and k + q/2
+    Sphere spiral_sphere(const Vec3& k) const;
+    // of a spiral: f(part) on each component of count spinors psi, part its
+    // rows (n, count), with beta_, q_ and reciprocal_ those of the component
+    // and spinor_ off, as a collinear band
+    template <class F>
+    void each_component(const Complex* psi, int count, F&& f);
+    // the pseudo-orbitals at the wave vectors of rc into out, |k+G| of the
+    // rows used at most sqrt(2 kinetic)
+    void atomic_of(const detail::ReciprocalCell& rc, double kinetic, Complex* out) const;
     bool becsum_imaginary_ = false;  // of spinors, the imaginary parts of the occupations too
     DeviceArray<std::int64_t> partner_;  // of the half sphere, for the real transforms
     DeviceArray<double> values_;         // real boxes

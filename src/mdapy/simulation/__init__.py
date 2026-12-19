@@ -13,16 +13,26 @@ from typing import Any
 from mdapy._moved import forward
 from mdapy.simulation._dimer import DimerResult, dimer
 from mdapy.simulation._dynamics import MolecularDynamics
+from mdapy.simulation._kmc import (
+    EventCatalog,
+    KineticMonteCarloResult,
+    find_events,
+    kinetic_monte_carlo,
+)
 from mdapy.simulation._minimize import MinimizeResult, minimize
 from mdapy.simulation._neb import NEBResult, neb
 from mdapy.simulation._velocities import thermal_velocities
 
 __all__ = [
     "DimerResult",
+    "EventCatalog",
+    "KineticMonteCarloResult",
     "MinimizeResult",
     "MolecularDynamics",
     "NEBResult",
     "dimer",
+    "find_events",
+    "kinetic_monte_carlo",
     "minimize",
     "neb",
     "thermal_velocities",

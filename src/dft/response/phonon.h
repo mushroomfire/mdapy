@@ -7,9 +7,17 @@
 // vector q, and the part of the electrons in the dynamical matrix at q, by
 // density-functional perturbation theory (Baroni, de Gironcoli, Dal Corso and
 // Giannozzi, Rev. Mod. Phys. 73, 515 (2001); with a smearing, de Gironcoli,
-// Phys. Rev. B 51, 6773 (1995)), as Quantum ESPRESSO's ph.x: without spin,
-// norm-conserving pseudopotentials, the complex bands of every k-point of a
-// mesh and of every k+q on one process, in hartree atomic units.
+// Phys. Rev. B 51, 6773 (1995)), as Quantum ESPRESSO's ph.x: without spin or
+// with collinear spins, norm-conserving pseudopotentials, the complex bands of
+// every k-point of a mesh and of every k+q on one process, in hartree atomic
+// units. What follows is written without spin, two electrons a band; with two
+// spins the bands of each spin s respond in its own potential, one electron a
+// band (every 4 below a 2 summed over the spins, every 2 of the second
+// derivatives a 1),
+//   dV_Hxc,s = V_H[dn_up + dn_dn] + sum_s' K_xc,ss'[dn_s' + dn_c / 2],
+// the core term sum_s int conj(dV_xc,s) dn_c / 2, the second derivatives with
+// the whole density and the mean of V_xc of the spins, and one shift of the
+// Fermi level, -int (dn_up + dn_dn) / N(E_F), for both.
 // The atom I of the cell at R moves by u_Ia exp(iq.R) along a. Of each of
 // these 3 N perturbations p = (I, a), with periodic parts on the grid:
 //   dV_loc^p(G) = -i (q+G)_a V_s(|q+G|) exp(-i (q+G).tau_I), the core charge
@@ -50,18 +58,22 @@
 #pragma once
 
 #include <array>
+#include <functional>
 #include <vector>
 
 #include "dft/core/device.h"
 #include "dft/hamiltonian/hamiltonian.h"
 #include "dft/lattice/lattice.h"
+#include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/potentials.h"
 
 namespace mdapy::dft {
 
 struct PhononOptions {
-    double tolerance = 1e-10;  // of the root mean square of dV_out - dV_in on the grid, hartree
+    // of the root mean square of dV_out - dV_in on the grid, hartree (of two
+    // spins the root of the sum of the mean squares of both)
+    double tolerance = 1e-10;
     int max_iterations = 100;
     double mixing = 0.7;  // the share of the residual
     int history = 8;      // of Anderson's mixing
@@ -97,6 +109,9 @@ struct PhononResult {
     // times its k-points
     int solver_iterations = 0;
     bool converged = false;
+    // PAW: the largest difference between the two orders of the second
+    // derivative of the one-center energy by the occupations, hartree
+    double one_center_asymmetry = 0.0;
 };
 
 // The operations of PhononInput::symmetry on the changes of the density.
@@ -126,19 +141,20 @@ struct PhononInput {
     std::vector<Atom> atoms;
     Vec3 q{};  // fractions of the reciprocal vectors
     // the bands of each k-point, (plane waves, bands): the K k-points of the
-    // mesh and, unless q is zero, after them each k + q
+    // mesh and, unless q is zero, after them each k + q; with two spins those
+    // of spin up at every k-point, then those of spin down
     std::vector<DeviceArray<Complex>>* psi = nullptr;
     std::vector<Vec3> kpoints;        // K, or 2 K with the k + q
     std::vector<double> weights;      // of the K k-points, summing to 1
-    std::vector<double> eigenvalues;  // (k-points, bands)
+    std::vector<double> eigenvalues;  // (spins, k-points, bands)
     int bands = 0;
     // the lowest bands converged as far as the response needs them: those that
     // hold electrons must be among them; 0 for all
     int tight = 0;
     Smearing smearing = Smearing::Fixed;
     double sigma = 0.0, fermi = 0.0;
-    std::vector<double> occupations;  // (k-points, bands), of fixed occupations
-    const double* density = nullptr;  // that of H on the grid, on the device
+    std::vector<double> occupations;  // (spins, k-points, bands), of fixed occupations
+    const double* density = nullptr;  // that of H on the grid, of each spin, on the device
     const double* local = nullptr;    // V_loc on the grid, on the device
     // the form factors of each species on the sphere of the density,
     // (species, n): of V_loc and of the core charge (empty without) at |G|,
@@ -147,6 +163,26 @@ struct PhononInput {
     // the atoms displaced, in rising order; all when empty. The rows of the
     // others in PhononResult::dynamical are zero
     std::vector<int> solve;
+    // With the bands on a smooth grid of their own (that of h and hk), the
+    // potentials of that grid, whose sphere is the start of the sphere of
+    // pot: the potentials reach the bands through it, and the densities of
+    // the bands the dense grid; null with one grid
+    Potentials* smooth = nullptr;
+    // Ultrasoft: the augmentation of each species (no pairs for a
+    // norm-conserving one), where the packed pairs of each atom start (atoms +
+    // 1 values, the last their number), and the blocks (width, width) of the
+    // bare strengths D0 and of the overlaps q of the atoms in turn; null
+    // without. The strengths of the bands, D0 + int V_eff Q, are made here.
+    const std::vector<SpeciesAugmentation>* augmentation = nullptr;
+    std::vector<std::size_t> pair_offsets;
+    std::vector<double> bare, overlaps;
+    // PAW: the one-center energy and strengths D^1 - D~^1 (each spin, the
+    // packed pairs of all atoms) of the occupations of the pairs (likewise),
+    // and those strengths of the occupations of the bands given; null and
+    // empty without. Their change with the occupations, by differences of
+    // the callable, joins the change of the potential.
+    std::function<double(const std::vector<std::vector<double>>&, std::vector<std::vector<double>>&)> one_center;
+    std::vector<std::vector<double>> one_center_strengths;
     PhononSymmetry symmetry;
 };
 

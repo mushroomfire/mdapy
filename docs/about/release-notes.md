@@ -7,6 +7,16 @@
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
   of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
   is still made on each GPU.
+- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
+  Carlo. Dimer searches from random pushes near chosen centres find the events out of a
+  state, each joined to the state and a product, until the events found reach the
+  confidence of EON; the walk draws one relevant event by its rate in harmonic transition
+  state theory, with a fixed prefactor, and advances the time by the residence time of the
+  state, reusing the events of states visited again. They return an `EventCatalog` and a
+  `KineticMonteCarloResult`. Checked against the saddle points of
+  the surface of Müller and Brown, the twelve equal hops of a vacancy in copper and the
+  nudged elastic band, and the distributions of the draws. See
+  [Kinetic Monte Carlo](../simulation/kinetic-monte-carlo.md).
 - `mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)`:
   the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
   direction, by default the atom (of an element) nearest the center of the box through
@@ -20,6 +30,18 @@
   density of spinors there, so that the ELF is that of collinear spins where the
   magnetization keeps its direction. See
   [Densities and potentials on the grid](../dft/fields.md#definition).
+- Phonons by perturbation theory ([`ElectronicStructure.phonons`](../dft/dfpt.md)) take
+  collinear spins: magnetic crystals such as iron and nickel, each spin in its own
+  potential, with the operations of the crystal that keep the moments of the atoms.
+- Phonons by perturbation theory take ultrasoft pseudopotentials and PAW datasets,
+  with or without collinear spins, and any cutoff of the density (`ecutrho`), the bands
+  then on their smooth grid. With them the symmetry of the crystal reduces the wave
+  vectors of the phonons, each still on the whole mesh of the electrons, for now.
+- Phonons by perturbation theory run on several processes (a `DFT` with `comm`, started
+  by `mpirun`, a GPU each): the wave vectors of the phonons that the symmetry does not
+  relate are shared among the processes, and every process gets the same `Phonons`. It
+  raised `InvalidParameter`. See
+  [The electronic structure on several GPUs](../dft/gpus.md#the-electronic-structure-on-several-gpus).
 - `Phonons.with_dielectric` of a sheet: the non-analytic correction of a polar sheet in
   vacuum, screened by itself, whose longitudinal optical modes rise above the transverse
   ones linearly from Γ instead of splitting there, as Quantum ESPRESSO's `matdyn.x` with

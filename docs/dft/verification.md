@@ -470,6 +470,109 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   (`tr2_ph = 1e-17`), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
   1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ to 1e-6 of 0.37, the differences of
   the crystals off their sites above.
+- **Phonons by perturbation theory with collinear spins.** Two spins that hold the same
+  electrons give the matrix without spin, for silicon and for aluminium with a
+  smearing, with LDA and PBE, at Γ and off it, within 2e-8 hartree/bohr² (1e-12 for
+  aluminium at Γ). Against `ph.x` (`nspin = 2`, without symmetry, `tr2_ph = 1e-17`),
+  whose moments and Fermi levels are MDAPY's to 1e-6 μB and 3e-8 hartree: an
+  antiferromagnetic insulator, hydrogen on the sites of rock salt with a = 5 Å and one
+  atom off its site, to 3e-7 of 0.016 with LDA and to 1.5e-6 of 0.012 with PBE, at Γ
+  and at a general wave vector, and the same with full and empty bands as with a
+  smearing far narrower than its gap, to 1e-12; two atoms of bcc iron off their sites
+  with PBE and a moment of 4.0 μB, at Γ, where the Fermi level of both spins shifts, to
+  3e-6 of 0.55, the sum rule of a translation missed alike by both programs; one atom
+  of iron and of fcc nickel at a general wave vector with LDA to 4e-7 of 0.31 and
+  1.2e-6 of 0.67. With PBE and one atom on its site of symmetry the two programs part,
+  by 3e-5 of 0.31 for iron and by 2e-3 of 0.6 for nickel at that wave vector, and by
+  2e-2 of 1.0 for iron at H. There the gradient of the density vanishes at grid points
+  of high symmetry, where the functionals drop their gradient corrections; the change
+  of the potential still needs them, through the gradient of the change of the density,
+  and MDAPY takes their limit of no gradient. (Without polarization the two corrections
+  of PBE, of exchange and of correlation, cancel in that limit; with a polarization, or
+  with PBEsol, they do not.) What decides is the energy: at Γ the matrix of a crystal
+  of one atom is the second derivative of the energy as the atom moves against the
+  grid, which needs no perturbation theory. From MDAPY's energies at two displacements,
+  extrapolated, and from its perturbation theory, at 18 hartree, in hartree/bohr²:
+  iron with PBE and spin 0.0065079 and 0.0065080; nickel −0.0103443 and −0.0103443
+  (where `ph.x` gives −0.0116, −0.0113 and −0.0116 with 2.4e-4 between two axes, and
+  0.0264, 0.0260 and 0.0260 for iron); iron with PBEsol 0.0015321 and 0.0015323 with
+  spin, 0.0013013 and 0.0013010 without; iron and nickel with PBE without spin to 5e-8
+  and 2e-7; nickel with LDA and spin to 2e-8. Two atoms of iron off their sites with
+  PBE and spin, the diagonal of the matrix at Γ against the same second differences:
+  1.5e-6 of 0.55 for the atom on a point of the grid, 4e-7 for the other.
+  Through `phonons`, at the cutoff the pseudopotentials need (45 hartree), bcc iron and
+  fcc nickel with PBE on 2 × 2 × 2 cells against atoms displaced in that supercell with
+  the same moments: the frequencies to 1e-3 THz of 9.5 at displacements of 0.01 Å, and
+  to 1e-4 THz once the displaced atoms are extrapolated to no displacement; nickel on
+  3 × 3 × 3 cells at 35 hartree to 3e-3 THz of 6.1, and to 1e-3 extrapolated. Below
+  that cutoff the zone boundary lacks plane waves as above, far more for these
+  elements: at 25 hartree the H point of iron parts from the displaced atoms by
+  0.5 THz. With the operations that keep the moments, two atoms of iron with unlike
+  first moments keep 48 of the 96 operations, and the matrix is that of the whole mesh
+  to 2e-11.
+- **Phonons by perturbation theory with ultrasoft pseudopotentials.** The files of
+  pslibrary 1.0.0 (`rrkjus`), the dynamical matrix in hartree/bohr². At Γ against
+  MDAPY's own forces and energies of displaced atoms, extrapolated to no displacement:
+  silicon off its sites with LDA to 1e-8 (forces) and 3e-9 (energies), with PBE to
+  2e-7 and 1e-7, aluminium with a Marzari-Vanderbilt smearing to 2e-7 and 1e-7, bcc
+  iron with PBE and spin to 5e-8 on its diagonal. Against `ph.x` without symmetry
+  (`tr2_ph = 1e-17`), the density on the grid of the bands (`ecutrho` 4 times
+  `ecutwfc`): silicon at a general wave vector to 8e-7 of 0.14 with PBE and 4e-7 with
+  LDA, aluminium with three kinds of smearing at Γ and at general wave vectors to 3e-7
+  of 0.09. With the density to 8 times the cutoff of the bands, which then live on
+  their smooth grid: silicon to 1.4e-6 at a general wave vector and 1.1e-6 at Γ,
+  aluminium (6 times) to 3e-7, and bcc iron with PBE and spin at q = (⅓, 0, −⅓) to
+  6e-7 of 0.115. On a mesh that does not hold k + q for each of its k the matrix
+  depends on how the occupations of the two ends are combined; MDAPY takes the
+  combination of `ph.x` (silicon at (¼, −½, ⅛) on 2 × 2 × 2 to 1.4e-6, aluminium at X
+  on 3 × 3 × 3 to 6e-6), and on a mesh that holds them the choices give the same. At a
+  zone boundary (2q a vector of the reciprocal lattice) the matrix is real; the sums
+  over the sphere of plane waves at q + G leave a small imaginary part with gradient
+  corrections (1e-4 for silicon at X at 12.5 hartree, 4e-6 at 30), which time
+  reversal takes away when `phonons` completes the mesh, as `ph.x` does. The matrix of q = (½, 0, 0) against that of Γ of
+  the doubled cell, each on its own sphere of plane waves: 7e-4 at 12.5 hartree and
+  8e-6 (LDA) to 2.5e-5 (PBE) at 30, where norm-conserving silicon gives 2e-7; the
+  difference is the truncation of the augmentation charges and goes with the cutoff.
+  Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
+  the supercell: the frequencies to 0.03 THz of 15 and the force constants to 0.016 eV/Å²
+  of 13.9 at 12.5 hartree, to 0.004 THz and 0.002 eV/Å² at 25, and with the symmetry of
+  the crystal as without it to 3e-7 eV/Å².
+- **Phonons by perturbation theory with PAW datasets.** The datasets of pslibrary 1.0.0
+  (`kjpaw`), the dynamical matrix in hartree/bohr². At Γ against MDAPY's own forces and
+  energies of displaced atoms, extrapolated to no displacement: silicon off its sites
+  with LDA to 1e-8 (energies), with PBE to 2e-7 (forces) and 7e-7 (energies), aluminium
+  with a Marzari-Vanderbilt smearing to 2e-7 and 6e-7; one atom of bcc iron on its site
+  with PBE and no spin to 1e-7 and 7e-7 of 0.028, with LDA and spin to 5e-7 and 2e-7
+  of 0.0052. Against `ph.x` without symmetry (`tr2_ph = 1e-17`): silicon at Γ with LDA
+  to 1e-7 of 0.18 and at a general wave vector with PBE to 1.2e-6 of 0.16, the same
+  with the density to 8 times the cutoff of the bands; aluminium with a smearing to
+  2e-7 of 0.046; one atom of iron with spin at q = (⅓, 0, −⅓) to 1.8e-6 of 0.086 with
+  LDA and to 2.6e-6 of 0.105 with PBE. The one-center strengths change with the
+  occupations of the pairs of projectors by a matrix that is the second derivative of
+  the one-center energy, so symmetric; from the differences of the strengths it is
+  symmetric to 2e-9 for silicon with LDA, 5e-7 with PBE, 3e-6 for iron with PBE and
+  3e-5 for iron with PBE and spin, the same at steps of 1e-3 and 1e-4, and MDAPY takes
+  its symmetric part. What is left is the gradient correction of the one-center terms,
+  whose potential, the divergence of a flux taken in harmonics on directions about the
+  z axis, is not the derivative of their energy to the last digit. With spin it shows:
+  the pseudo-density of the minority spin of this dataset of iron is negative near the
+  nucleus, the gradient correction of that spin ends on a surface inside the sphere,
+  and the forces along x and y are then not the slope of the energy. For one atom of
+  iron with PBE and spin at Γ the second difference of the energy is 0.0039168 along x,
+  y and z; the slope of the force is 0.0038879 along x and y and 0.0039173 along z; and
+  the matrix by perturbation theory is 0.0038873, 0.0038873 and 0.0039168 on its
+  diagonal: that of the forces, within 6e-7 along each axis, as displaced atoms give
+  it. (Without spin the three axes agree to 3e-7, and with the ultrasoft pseudopotential
+  and spin the matrix is the second difference of the energy to 5e-8.) Two atoms of
+  iron off their sites with PBE and spin: the column of an atom at Γ against the slope
+  of the forces to 1e-6 of 0.11. What the density of the field lacks enters the matrix
+  to first order, and with the augmentation charges of such a dataset strongly: for
+  these two atoms without a moment at 20 hartree a density within 4e-8 electrons/bohr³
+  of the converged one leaves 1.2e-5 on the diagonal of the matrix, and one within
+  5e-10 leaves 2e-7, against the forces and the energies alike.
+  Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
+  the supercell at 25 hartree: the frequencies to 0.01 THz and the force constants to
+  0.005 eV/Å².
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

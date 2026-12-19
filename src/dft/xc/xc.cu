@@ -202,7 +202,8 @@ __global__ void MDAPY_BOUNDS(kXcThreads)
             vd += e.d[1];
             flux = e.d[2];
         }
-        x = xc::noncollinear_exchange(n, m, gn, gm, xc::exchange_mu(functional), directions, pairs);
+        x = xc::noncollinear_exchange(n, m, gn, gm, xc::exchange_mu(functional), xc::hybrid(functional), directions,
+                                      pairs);
     }
     // up and down along m to n and m: (vu + vd) / 2 and (vu - vd) / 2 m / |m|
     const double along = mag > 1e-20 ? 0.5 * (vu - vd) / mag : 0.0;
@@ -255,8 +256,8 @@ void evaluate_noncollinear_gga(Functional functional, std::size_t count, const d
                                const double* grad_n, const double* grad_m, const double* directions, int pairs,
                                double threshold, double* f, double* vn, double* vm, double* hn, double* hm,
                                bool lda) {
-    if (!xc::gradient(functional) || xc::meta(functional) || xc::hybrid(functional))
-        throw std::invalid_argument("the multi-collinear gradient correction takes PBE and PBEsol");
+    if (!xc::gradient(functional) || xc::meta(functional))
+        throw std::invalid_argument("the multi-collinear gradient correction takes PBE, PBEsol and HSE06");
     if (count == 0) return;
     const unsigned threads = kXcThreads;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);

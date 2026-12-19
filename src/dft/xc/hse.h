@@ -9,8 +9,8 @@
 // erfc(omega r) / r, in the analytic form with the erfc approximated, as
 // Quantum ESPRESSO's pbexsr and wpbe_analy_erfc_approx_grad compute it (the
 // same constants, branches and exponential integral), written once for a
-// scalar type so that Dual numbers give its derivatives, in hartree atomic
-// units.
+// scalar type so that Dual numbers give its derivatives and Hyper numbers its
+// second ones, in hartree atomic units.
 
 #pragma once
 
@@ -50,22 +50,39 @@ template <int N>
 MDAPY_HD Dual<N> exponential_integral(const Dual<N>& x) {
     return chain(x, exponential_integral(x.v), -std::exp(-x.v) / x.v);
 }
+// E1' = -exp(-x) / x, E1'' = exp(-x) / x (1 + 1 / x)
+template <int N>
+MDAPY_HD Hyper<N> exponential_integral(const Hyper<N>& x) {
+    const double e = std::exp(-x.v) / x.v;
+    return chain(x, exponential_integral(x.v), -e, e * (1.0 + 1.0 / x.v));
+}
 
 MDAPY_HD double erf_of(double x) { return std::erf(x); }
 template <int N>
 MDAPY_HD Dual<N> erf_of(const Dual<N>& x) {
     return chain(x, std::erf(x.v), 1.1283791670955125739 * std::exp(-x.v * x.v));
 }
+template <int N>
+MDAPY_HD Hyper<N> erf_of(const Hyper<N>& x) {
+    const double slope = 1.1283791670955125739 * std::exp(-x.v * x.v);
+    return chain(x, std::erf(x.v), slope, -2.0 * x.v * slope);
+}
 MDAPY_HD double erfc_of(double x) { return std::erfc(x); }
 template <int N>
 MDAPY_HD Dual<N> erfc_of(const Dual<N>& x) {
     return chain(x, std::erfc(x.v), -1.1283791670955125739 * std::exp(-x.v * x.v));
 }
+template <int N>
+MDAPY_HD Hyper<N> erfc_of(const Hyper<N>& x) {
+    const double slope = -1.1283791670955125739 * std::exp(-x.v * x.v);
+    return chain(x, std::erfc(x.v), slope, -2.0 * x.v * slope);
+}
 
 // The enhancement factor F_x(rho, s) of the short-range exchange of the
-// screening omega
+// screening omega, of s2 = s^2 > 0: s alone enters only as s^5 = s^4 s and
+// beyond 0.08, so that the second derivatives by s2 hold where s is small
 template <class T>
-MDAPY_HD T enhancement(const T& rho, const T& s, double omega) {
+MDAPY_HD T enhancement(const T& rho, const T& s2, double omega) {
     using std::cbrt;
     using std::exp;
     using std::log;
@@ -86,7 +103,7 @@ MDAPY_HD T enhancement(const T& rho, const T& s, double omega) {
     const T xkf = cbrt(3.0 * pi * pi * rho);
     const T w = omega / xkf;
     const T w2 = w * w, w3 = w2 * w, w4 = w2 * w2, w5 = w3 * w2, w6 = w5 * w, w7 = w6 * w, w8 = w7 * w;
-    const T s2 = s * s, s4 = s2 * s2, s5 = s4 * s, s6 = s5 * s;
+    const T s = sqrt(s2), s4 = s2 * s2, s5 = s4 * s, s6 = s4 * s2;
     const T H = (Ha1 * s2 + Ha2 * s4) / (1.0 + Ha3 * s4 + Ha4 * s5 + Ha5 * s6);
     const T F = Fc1 * H + Fc2;
     if (value_of(w) > wcutoff) eb1 = 2.0;
@@ -170,9 +187,11 @@ MDAPY_HD T short_range_exchange(const T& rho, const T& grho, double omega) {
     const T rr = 1.0 / (rho * rs);
     const T ex = ax / rr;
     const T s2 = grho * rr * rr * us * us;
-    T s = sqrt(s2);
-    if (value_of(s) > 8.3) s = 8.572844 - 18.796223 / s2;
-    return ex * enhancement(rho, s, omega);
+    if (value_of(s2) > 8.3 * 8.3) {
+        const T s = 8.572844 - 18.796223 / s2;
+        return ex * enhancement(rho, s * s, omega);
+    }
+    return ex * enhancement(rho, s2, omega);
 }
 
 }  // namespace mdapy::dft::xc::hse

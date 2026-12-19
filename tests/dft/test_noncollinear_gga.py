@@ -5,15 +5,17 @@
 
 """The GGA of noncollinear spins: the gradient correction of exchange averaged
 over the directions of the sphere (multi-collinear) where zeta = |m| / N is
-below 0.3, that of the densities along m above 0.5, the two weighted between.
-At points, in each of the three: the quadrature against Gauss-Legendre of
-NumPy; collinear moments, of either sign, give the collinear functional and
-its derivatives; the derivatives against central differences, at a node of m
-too; a rotation of the spins changes nothing but the directions of dE/dm. On
-the grid, zeta reaching all three: the potentials the derivatives of the
-energy, densities whose m changes sign; collinear m(r) = s(r) u, s of both
-signs, the energy and the potentials of two spins; a rotation of the spins;
-the part of GGA in dE/d epsilon against differences of strained cells."""
+below 0.3, that of the densities along m above 0.5, the two weighted between; of
+HSE06 that of PBE less a quarter of its short-range exchange of each spin,
+within the wider tolerances of hse_factor. At points, in each of the three: the
+quadrature against Gauss-Legendre of NumPy; collinear moments, of either sign,
+give the collinear functional and its derivatives; the derivatives against
+central differences, at a node of m and of small gradients too; a rotation of
+the spins changes nothing but the directions of dE/dm. On the grid, zeta
+reaching all three: the potentials the derivatives of the energy, densities
+whose m changes sign; collinear m(r) = s(r) u, s of both signs, the energy and
+the potentials of two spins; a rotation of the spins; the part of GGA in dE/d
+epsilon against differences of strained cells."""
 
 import math
 
@@ -35,6 +37,19 @@ REGIONS = {
     "switch": (0.3, 0.5),
     "collinear": (0.5, 0.97),
 }
+
+
+def hse_factor(functional, factor):
+    """How much wider the tolerances of HSE06 are. The short-range exchange
+    of Quantum ESPRESSO (pbexsr), which MDAPY follows, takes a Taylor series
+    of EG below s = 0.08 that parts from the full form by 2.3e-7 there: the
+    directions of the multi-collinear average that cross it part HSE06 of
+    noncollinear spins from that of collinear ones by ~1e-9 in the energy and
+    ~1e-6 in the potentials of the gradients (measured: 1.1e-9 and 1.3e-6,
+    nothing where zeta > 0.5), and finite differences across it by the jump
+    over the step. The wider tolerances still hold every term of the form to
+    O(1e-5), far below what a wrong term gives."""
+    return factor if functional == "hse" else 1.0
 
 
 def rotation(seed):
@@ -87,7 +102,7 @@ def test_the_directions_are_gauss_legendre():
 
 
 @pytest.mark.parametrize("region", REGIONS)
-@pytest.mark.parametrize("functional", ["pbe", "pbe_pw", "pbesol"])
+@pytest.mark.parametrize("functional", ["pbe", "pbe_pw", "pbesol", "hse"])
 @pytest.mark.parametrize("with_core", [False, True])
 def test_collinear_moments_give_the_collinear_functional(region, functional, with_core):
     count = 400
@@ -108,28 +123,35 @@ def test_collinear_moments_give_the_collinear_functional(region, functional, wit
     f2, v2, vs2 = _dft.xc(functional, spins, sigma)
     hu = 2 * vs2[:, 0] * gu + vs2[:, 1] * gd
     hd = 2 * vs2[:, 2] * gd + vs2[:, 1] * gu
-    np.testing.assert_allclose(f, f2, rtol=1e-12, atol=1e-16)
-    np.testing.assert_allclose(vn, 0.5 * (v2[:, 0] + v2[:, 1]), rtol=1e-11, atol=1e-14)
+    k = hse_factor(functional, 1e4)
+    kh = hse_factor(functional, 1e6)  # the potentials of the gradients
+    np.testing.assert_allclose(f, f2, rtol=1e-12 * k, atol=1e-16 * k)
     np.testing.assert_allclose(
-        vm, u[:, None] * 0.5 * (v2[:, 0] - v2[:, 1]), rtol=1e-10, atol=1e-13
+        vn, 0.5 * (v2[:, 0] + v2[:, 1]), rtol=1e-11 * k, atol=1e-14 * k
     )
-    np.testing.assert_allclose(hn, 0.5 * (hu + hd), rtol=1e-11, atol=1e-14)
+    np.testing.assert_allclose(
+        vm, u[:, None] * 0.5 * (v2[:, 0] - v2[:, 1]), rtol=1e-10 * k, atol=1e-13 * k
+    )
+    np.testing.assert_allclose(hn, 0.5 * (hu + hd), rtol=1e-11 * kh, atol=1e-14 * kh)
     np.testing.assert_allclose(
         hm.reshape(3, 3, count),
         u[:, None, None] * 0.5 * (hu - hd)[None],
-        rtol=1e-10,
-        atol=1e-13,
+        rtol=1e-10 * kh / 10,
+        atol=1e-13 * kh / 10,
     )
 
 
-@pytest.mark.parametrize("region", ["node", *REGIONS])
-def test_the_derivatives_against_differences(region):
+@pytest.mark.parametrize("region", ["node", "flat", *REGIONS])
+@pytest.mark.parametrize("functional", ["pbe", "hse"])
+def test_the_derivatives_against_differences(region, functional):
     count = 24
-    rho, core, gn, gm = points(count, 3, REGIONS.get(region, (0.0, 0.0)), core=True)
+    rho, core, gn, gm = points(count, 3, REGIONS.get(region, (0.0, 0.3)), core=True)
     if region == "node":  # m zero, its gradient not: the walls between moments
         rho[1:] = 0.0
+    if region == "flat":  # small gradients, s near 1e-3: the second derivatives by s^2
+        gn, gm = 1e-3 * gn, 1e-3 * gm
     inputs = [rho[:1], rho[1:], gn, gm]  # n, m, grad N, grad m
-    analytic = evaluate(rho, core, gn, gm)[1:]  # vn, vm, hn, hm
+    analytic = evaluate(rho, core, gn, gm, functional)[1:]  # vn, vm, hn, hm
     for which, values in enumerate(inputs):
         for row in range(len(values)):
             step = 1e-4 * np.maximum(np.abs(values[row]), 1e-2 * rho[0])
@@ -138,31 +160,40 @@ def test_the_derivatives_against_differences(region):
                 moved = [x.copy() for x in inputs]
                 moved[which][row] += k * step
                 energies.append(
-                    evaluate(np.vstack(moved[:2]), core, moved[2], moved[3])[0]
+                    evaluate(
+                        np.vstack(moved[:2]), core, moved[2], moved[3], functional
+                    )[0]
                 )
             p1, m1, p2, m2 = energies
             numeric = (8 * (p1 - m1) - (p2 - m2)) / (12 * step)
             expected = analytic[which].reshape(-1, count)[row]
-            np.testing.assert_allclose(numeric, expected, rtol=1e-7, atol=1e-10)
+            # flat: the rounding of the energies over the small steps,
+            # eps |f| / step ~ 2e-10
+            atol = 1e-9 if region == "flat" else 1e-10
+            k = hse_factor(functional, 100.0)
+            np.testing.assert_allclose(numeric, expected, rtol=1e-7 * k, atol=atol * k)
 
 
-def test_a_rotation_of_the_spins():
+@pytest.mark.parametrize("functional", ["pbe", "hse"])
+def test_a_rotation_of_the_spins(functional):
     count = 200
     rho, core, gn, gm = points(count, 4, (0.0, 0.97), core=True)
     r = rotation(5)
     turned = np.vstack([rho[:1], r @ rho[1:]])
     gm_turned = np.einsum("kl,ljn->kjn", r, gm.reshape(3, 3, count)).reshape(9, count)
-    f, vn, vm, hn, hm = evaluate(rho, core, gn, gm)
-    f2, vn2, vm2, hn2, hm2 = evaluate(turned, core, gn, gm_turned)
-    np.testing.assert_allclose(f2, f, rtol=1e-13, atol=1e-17)
-    np.testing.assert_allclose(vn2, vn, rtol=1e-12, atol=1e-15)
-    np.testing.assert_allclose(hn2, hn, rtol=1e-12, atol=1e-15)
-    np.testing.assert_allclose(vm2, r @ vm, rtol=1e-11, atol=1e-14)
+    f, vn, vm, hn, hm = evaluate(rho, core, gn, gm, functional)
+    f2, vn2, vm2, hn2, hm2 = evaluate(turned, core, gn, gm_turned, functional)
+    k = hse_factor(functional, 1e4)
+    kh = hse_factor(functional, 1e6)  # the potentials of the gradients
+    np.testing.assert_allclose(f2, f, rtol=1e-13 * k, atol=1e-17 * k)
+    np.testing.assert_allclose(vn2, vn, rtol=1e-12 * k, atol=1e-15 * k)
+    np.testing.assert_allclose(hn2, hn, rtol=1e-12 * kh, atol=1e-15 * kh)
+    np.testing.assert_allclose(vm2, r @ vm, rtol=1e-11 * k, atol=1e-14 * k)
     np.testing.assert_allclose(
         hm2.reshape(3, 3, count),
         np.einsum("kl,ljn->kjn", r, hm.reshape(3, 3, count)),
-        rtol=1e-11,
-        atol=1e-14,
+        rtol=1e-11 * kh / 10,
+        atol=1e-14 * kh / 10,
     )
 
 
@@ -216,7 +247,10 @@ def zeta(rho, core=None):
 
 @pytest.mark.parametrize("polarization", [0.25, 0.7])
 @pytest.mark.parametrize("with_core", [False, True])
-def test_the_potentials_are_the_derivatives_of_the_energy(polarization, with_core):
+@pytest.mark.parametrize("functional", ["pbe", "hse"])
+def test_the_potentials_are_the_derivatives_of_the_energy(
+    polarization, with_core, functional
+):
     a = cell()
     grid = _dft.fft_grid(a, CUTOFF)
     rho = noncollinear(grid, 10, polarization=polarization)
@@ -226,20 +260,22 @@ def test_the_potentials_are_the_derivatives_of_the_energy(polarization, with_cor
     core = 0.02 * (1.0 + waves(grid, 9, 0.3)) if with_core else None
     # the switch and the collinear correction too
     assert zeta(rho, core).max() > (0.45 if polarization > 0.5 else 0.0)
-    hxc, _, _ = run(a, rho, core)
+    hxc, _, _ = run(a, rho, core, functional)
     dv = abs(np.linalg.det(a)) / np.prod(grid)
     for c in range(4):
         delta = np.zeros_like(rho)
         delta[c] = waves(grid, 20 + c, 0.05 * rho[0].mean())
         eps = 1e-3
         plus, minus = (
-            run(a, rho + eps * delta, core)[1],
-            run(a, rho - eps * delta, core)[1],
+            run(a, rho + eps * delta, core, functional)[1],
+            run(a, rho - eps * delta, core, functional)[1],
         )
         numeric = (plus[0] + plus[1] - minus[0] - minus[1]) / (2 * eps)
         analytic = dv * (hxc[c] * delta[c]).sum()
         assert abs(analytic) > 1e-7  # a change the energy feels
-        assert numeric == pytest.approx(analytic, rel=1e-6, abs=5e-12)
+        # HSE06: points of the grid crossing s = 0.08 (measured 1.2e-6)
+        k = hse_factor(functional, 10.0)
+        assert numeric == pytest.approx(analytic, rel=1e-6 * k, abs=5e-12 * k)
 
 
 @pytest.mark.parametrize("polarization", [0.25, 0.9])

@@ -758,7 +758,16 @@ class _Dipoles:
     r_j)), less its sum over j at q = 0 on the diagonal, times e^2 4 pi /
     (4 pi eps0 Omega): phonopy's default method "gonze" (with_full_terms
     False). Cartesian wave vectors here are without 2 pi, in 1/Å; the term
-    of K = 0 is that of the direction given, d d / (d eps d), or zero."""
+    of K = 0 is that of the direction given, d d / (d eps d), or zero.
+
+    Of a sheet (sheet True, the third vector of the cell along z, its
+    height), that of a sheet of area A as Quantum ESPRESSO's matdyn.x with
+    loto_2d (Sohier et al. 2017): G in the plane, in a circle, K = q + G in
+    the plane, Z_i.K K.Z_j / (|K| eps_2D(K)) exp(-|K|^2 / 4 Lambda^2) with
+    eps_2D(K) = 1 + 2 pi K.r.K / |K| (K without 2 pi), r = (eps - 1) c / 2
+    of the in-plane block of the dielectric tensor of the periodic cell of
+    height c, times e^2 4 pi^2 / (4 pi eps0 A); the term of K = 0 is zero,
+    without a splitting at Γ."""
 
     def __init__(
         self,
@@ -766,20 +775,36 @@ class _Dipoles:
         fractional: np.ndarray,
         born: np.ndarray,
         epsilon: np.ndarray,
+        sheet: bool = False,
     ):
         self.born = born
         self.epsilon = epsilon
+        self.sheet = sheet
         self.reciprocal = np.linalg.inv(cell).T  # rows, without 2 pi
-        volume = abs(np.linalg.det(cell))
-        self.factor = _NAC_FACTOR * 4 * np.pi / volume
-        cutoff = (3 * _NAC_G_POINTS / (4 * np.pi) / volume) ** (1 / 3)
-        self.Lambda = np.sqrt(
-            -(cutoff**2) * np.trace(epsilon) / 3 / 4 / np.log(_NAC_EXP_CUTOFF)
-        )
-        reach = int(np.ceil(cutoff * np.linalg.norm(cell, axis=1).max())) + 1
-        grid = np.stack(
-            np.meshgrid(*[np.arange(-reach, reach + 1)] * 3, indexing="ij"), -1
-        )
+        if sheet:
+            area = abs(np.linalg.det(cell[:2, :2]))
+            self.factor = _NAC_FACTOR * 4 * np.pi**2 / area
+            # the screening length of the sheet, Å
+            self.screening = np.zeros((3, 3))
+            self.screening[:2, :2] = 0.5 * cell[2, 2] * (epsilon[:2, :2] - np.eye(2))
+            cutoff = np.sqrt(_NAC_G_POINTS / (np.pi * area))
+            self.Lambda = np.sqrt(-(cutoff**2) / 4 / np.log(_NAC_EXP_CUTOFF))
+            reach = int(np.ceil(cutoff * np.linalg.norm(cell[:2], axis=1).max())) + 1
+            grid = np.stack(
+                np.meshgrid(*[np.arange(-reach, reach + 1)] * 2, [0], indexing="ij"),
+                -1,
+            )
+        else:
+            volume = abs(np.linalg.det(cell))
+            self.factor = _NAC_FACTOR * 4 * np.pi / volume
+            cutoff = (3 * _NAC_G_POINTS / (4 * np.pi) / volume) ** (1 / 3)
+            self.Lambda = np.sqrt(
+                -(cutoff**2) * np.trace(epsilon) / 3 / 4 / np.log(_NAC_EXP_CUTOFF)
+            )
+            reach = int(np.ceil(cutoff * np.linalg.norm(cell, axis=1).max())) + 1
+            grid = np.stack(
+                np.meshgrid(*[np.arange(-reach, reach + 1)] * 3, indexing="ij"), -1
+            )
         g = grid.reshape(-1, 3) @ self.reciprocal
         self.g = g[(g**2).sum(axis=1) < cutoff**2]
         along = 2 * np.pi * (self.g @ (fractional @ cell).T)
@@ -788,18 +813,37 @@ class _Dipoles:
         self.drift = 0.5 * (total + total.conj().transpose(0, 2, 1))  # (n, 3, 3)
 
     def __parts(self, q_cart: np.ndarray, direction: np.ndarray | None):
-        """K K g(K) of each G and its K, and which K are zero."""
+        """K K g(K) of each G and its K, the derivatives of g by K (G, 3),
+        and which K are zero."""
         k = self.g + q_cart
-        s = np.einsum("ga,ab,gb->g", k, self.epsilon, k)
-        zero = np.linalg.norm(k, axis=1) < _NAC_GAMMA
+        if self.sheet:  # nothing along the height of a sheet
+            k[:, 2] = 0.0
+        size = np.linalg.norm(k, axis=1)
+        zero = size < _NAC_GAMMA
         g = np.zeros(len(k))
-        g[~zero] = np.exp(-s[~zero] / (4 * self.Lambda**2)) / s[~zero]
+        slope = np.zeros((len(k), 3))
+        if self.sheet:
+            # g = exp(-|K|^2 / 4 L^2) / u, u = |K| + 2 pi K.r.K
+            u = size + 2 * np.pi * np.einsum("ga,ab,gb->g", k, self.screening, k)
+            g[~zero] = np.exp(-(size[~zero] ** 2) / (4 * self.Lambda**2)) / u[~zero]
+            slope[~zero] = g[~zero, None] * (
+                -k[~zero] / (2 * self.Lambda**2)
+                - (k[~zero] / size[~zero, None] + 4 * np.pi * k[~zero] @ self.screening)
+                / u[~zero, None]
+            )
+        else:
+            # g = exp(-s / 4 L^2) / s, s = K eps K, d s / d K = 2 eps K
+            s = np.einsum("ga,ab,gb->g", k, self.epsilon, k)
+            g[~zero] = np.exp(-s[~zero] / (4 * self.Lambda**2)) / s[~zero]
+            slope[~zero] = (-g[~zero] * (1 / (4 * self.Lambda**2) + 1 / s[~zero]))[
+                :, None
+            ] * (2 * k[~zero] @ self.epsilon)
         kk = k[:, :, None] * k[:, None, :] * g[:, None, None]
-        if direction is not None and zero.any():
+        if direction is not None and zero.any() and not self.sheet:
             kk[zero] = np.outer(direction, direction) / (
                 direction @ self.epsilon @ direction
             )
-        return k, s, g, zero, kk
+        return k, slope, g, zero, kk
 
     def __sum(self, q_cart: np.ndarray, direction: np.ndarray | None) -> np.ndarray:
         kk = self.__parts(q_cart, direction)[4]
@@ -823,20 +867,17 @@ class _Dipoles:
         """(3, 3n, 3n) its derivatives by the Cartesian wave vector with 2 pi,
         eV Å/(Å² amu); away from K = 0."""
         n = len(masses)
-        k, s, g, zero, _ = self.__parts(q @ self.reciprocal, None)
-        # d g / d s = -g (1 / (4 Lambda^2) + 1 / s), d s / d K_c = 2 (eps K)_c
-        dg = np.zeros(len(k))
-        dg[~zero] = -g[~zero] * (1 / (4 * self.Lambda**2) + 1 / s[~zero])
-        epsk = 2 * k @ self.epsilon
+        k, slope, g, zero, _ = self.__parts(q @ self.reciprocal, None)
         out = np.zeros((3, 3 * n, 3 * n), dtype=complex)
         eye = np.eye(3)
-        for c in range(3):
+        # a sheet: nothing changes along its height
+        for c in range(2 if self.sheet else 3):
             # d (K_m K_n g) / d K_c
             dkk = (
                 eye[:, c][None, :, None] * k[:, None, :]
                 + k[:, :, None] * eye[:, c][None, None, :]
             ) * g[:, None, None]
-            dkk += k[:, :, None] * k[:, None, :] * (dg * epsk[:, c])[:, None, None]
+            dkk += k[:, :, None] * k[:, None, :] * slope[:, c, None, None]
             dkk[zero] = 0.0
             dd = np.einsum(
                 "imk,gmn,jnl,gij->ikjl", self.born, dkk, self.born, self.phase
@@ -982,14 +1023,14 @@ class Phonons:
                 raise InvalidParameter(
                     f"epsilon is (3, 3) and born_charges ({n}, 3, 3)"
                 )
-            if self.__sheet:
-                raise InvalidParameter(
-                    "the non-analytic correction of a sheet is not yet"
-                )
             _read_only(epsilon, born)
             self.epsilon, self.born_charges = epsilon, born
             self.__dipoles = _Dipoles(
-                matrix, cell["positions"] @ np.linalg.inv(matrix), born, epsilon
+                matrix,
+                cell["positions"] @ np.linalg.inv(matrix),
+                born,
+                epsilon,
+                sheet=self.__sheet,
             )
             commensurate = _commensurate(matrix, self.supercell)
             short = np.zeros_like(force_constants)
@@ -1029,17 +1070,23 @@ class Phonons:
         the long-range dipole-dipole forces of the Born effective charges
         screened by the dielectric tensor, which split the longitudinal from
         the transverse optical modes near Γ, as phonopy's default (Gonze and
-        Lee).
+        Lee). Of a sheet, those of a sheet screened by itself alone, which
+        split them by an amount that grows from zero at Γ, as Quantum
+        ESPRESSO's matdyn.x with loto_2d (Sohier et al.).
 
         Parameters
         ----------
         epsilon : array_like of float64
             (3, 3) the high-frequency dielectric tensor, such as
-            ``DielectricResponse.epsilon``.
+            ``DielectricResponse.epsilon``; of a sheet, that of the sheet in
+            a box periodic in every direction whose third vector is that of
+            the box of the sheet, of which the components in the plane
+            count.
         born_charges : array_like of float64
             (n, 3, 3) the Born effective charge of each atom of the cell, in
             its order, in e, the field along the rows, such as
-            ``DielectricResponse.born_charges``.
+            ``DielectricResponse.born_charges``; of a sheet, those of the
+            field in the plane count.
 
         Returns
         -------
@@ -1049,7 +1096,7 @@ class Phonons:
         Raises
         ------
         InvalidParameter
-            For tensors of other shapes, or of a sheet.
+            For tensors of other shapes.
         """
         return Phonons(self.cell, self.supercell, self.force_constants, self.__masses, self.__reference,
                        dielectric=(np.asarray(epsilon), np.asarray(born_charges)))  # fmt: skip

@@ -60,9 +60,11 @@ def _run(
         pytest.skip("no dos.x")
     with tempfile.TemporaryDirectory() as work:
         Path(work, "pw.in").write_text(text)
+        # an hour: HSE06 of spinors (test_hse) took more than half of one on
+        # the 16 cores of ws beside three other workers of pytest
         out = subprocess.run(
             [exe, "-in", "pw.in"], cwd=work, capture_output=True, text=True,
-            env={**os.environ, "OMP_NUM_THREADS": str(threads)}, check=True, timeout=1800,
+            env={**os.environ, "OMP_NUM_THREADS": str(threads)}, check=True, timeout=3600,
         ).stdout  # fmt: skip
         if "convergence has been achieved" not in out:
             raise RuntimeError("pw.x did not converge:\n" + out[-3000:])

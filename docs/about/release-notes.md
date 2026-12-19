@@ -20,6 +20,14 @@
   relate are shared among the processes, and every process gets the same `Phonons`. It
   raised `InvalidParameter`. See
   [The electronic structure on several GPUs](../dft/gpus.md#the-electronic-structure-on-several-gpus).
+- `Phonons.with_dielectric` of a sheet: the non-analytic correction of a polar sheet in
+  vacuum, screened by itself, whose longitudinal optical modes rise above the transverse
+  ones linearly from Γ instead of splitting there, as Quantum ESPRESSO's `matdyn.x` with
+  `loto_2d` (Sohier et al. 2017), from the dielectric tensor of the sheet in a periodic
+  box of its height. Against the exact sheet of springs and point dipoles, summed over the
+  lattice by Ewald's method, the frequencies between the wave vectors of a 6 × 6 supercell
+  are right to 1.5e-3 THz of 50, against 1.3 THz without. See
+  [Phonons](../properties/phonons.md#results).
 - DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
   orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
   noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)
@@ -40,6 +48,12 @@
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
+  is a spinor and two bands exchange through the product of their spinors summed over
+  both components, the PBE part the multi-collinear one of noncollinear spins. Spinors
+  solve every k-point of the mesh and take no band group. The first steps in single
+  precision (`precision="mixed"`) hold the exact exchange too, in single precision. See
+  [the HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
 - The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
   nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
   less time on a V100, with the same steps and energies.

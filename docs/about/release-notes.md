@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
+  part of the eigenvectors of the subspace instead of all of them, with the same results
+  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
+  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
+  is still made on each GPU.
 - `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

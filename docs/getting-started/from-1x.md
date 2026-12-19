@@ -247,8 +247,10 @@ which takes the cells and frames of any number of crystals, from any calculator 
 DFT, and returns a `BondStiffness` that gives the force constants of any structure (see
 [Bond stiffness](../properties/bond-stiffness.md)).
 
-**`set_pka`** is a few lines of NumPy, in the example of
-[a collision cascade](../examples/radiation-cascade.md#the-knock-on-atom) to copy.
+**`System.set_pka(energy, direction, index, element, factor)`** is
+`mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)`, which
+returns a new system; the velocities are in Å/ps, so `factor` is gone (see
+[A knock-on atom](../simulation/running.md#a-knock-on-atom)).
 
 **Threads**: `MDAPY_NUM_THREADS` sets the number of threads as in 1.x, and
 `mp.set_num_threads(n)` changes it while running (see

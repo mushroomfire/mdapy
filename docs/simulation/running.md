@@ -201,6 +201,40 @@ It returns the (N, 3) float64 velocities in Å/ps: Gaussian, scaled so that
 their kinetic energy is that of the temperature over 3n − 3 directions of
 the n atoms of `mask`, or over those a `movable` column frees.
 
+### A knock-on atom
+
+`set_pka` starts a collision cascade: it gives one atom, the primary
+knock-on atom, a kinetic energy along a direction, by default the atom
+nearest the center of the box, and leaves the velocities of the others as
+they are. A tantalum atom of 5 keV along [1 3 5] in a warm crystal of
+tantalum and tungsten:
+
+```python
+import numpy as np
+
+from mdapy.build import build_crystal
+from mdapy.simulation import set_pka, thermal_velocities
+
+crystal = build_crystal("bcc", 3.2, elements="W", repeat=(10, 10, 10))
+kinds = np.resize(np.array(["Ta", "W"]), len(crystal))
+crystal = crystal.with_columns(element=kinds)
+warm = crystal.with_columns(velocities=thermal_velocities(crystal, 300.0, seed=1))
+shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
+```
+
+| Parameter of `set_pka` | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `system` | `System` | | | the atoms, with a `mass` or an `element` column |
+| `energy` | float64 | | eV | the kinetic energy of the atom, positive |
+| `direction` | (3,) float64 | | | the direction of its velocity, of any length but zero |
+| `index` | int32 | the atom nearest the center | | the atom |
+| `element` | str | any | | without `index`, the atom of this element nearest the center |
+
+The center is that of the box, and the distances to it are taken through
+the periodic directions. It returns the system with a `velocities` column
+in Å/ps, zero for the other atoms if the system had none. The example
+[Radiation damage](../examples/radiation-cascade.md) runs cascades from it.
+
 ## Results
 
 | Attribute | Type | Meaning |
@@ -222,6 +256,8 @@ The columns of `thermo`, and those that ensembles and controls add, are in
 | | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
 | `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |
 | `thermal_velocities` | `MissingProperty` | a system without masses or elements |
+| `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
+| | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
 | `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
 | | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
 | | | a barostat the box cannot take: `"aniso"` or `"tri"` in a box that is not periodic, `"xy"` in one not periodic along its first two vectors, `"x"`, `"y"` or `"z"` in one not periodic along that axis or not in the form of LAMMPS |

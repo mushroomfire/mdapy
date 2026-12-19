@@ -194,6 +194,11 @@ def test_tilted_iron_is_the_collinear_field_turned(irons):
         plain.kinetic_energy_density().values,
         atol=1e-5,
     )
+    # the ELF of the spins along the magnetization, that of collinear spins
+    # where it keeps its direction
+    elf = turned.elf().values
+    assert np.count_nonzero(elf) > 0.9 * elf.size
+    np.testing.assert_allclose(elf, plain.elf().values, atol=1e-5)
     m = turned.magnetization()
     np.testing.assert_allclose(m.values, plain.magnetization().values, atol=5e-6)
     along_z = turned.magnetization([0.0, 0.0, 2.0])
@@ -250,8 +255,6 @@ def test_tilted_iron_against_projwfc(irons):
 
 def test_what_spinors_refuse(irons, gold):
     turned, plain, _, _ = irons
-    with pytest.raises(InvalidParameter, match="the ELF of magnetized spinors"):
-        turned.elf()
     with pytest.raises(InvalidParameter, match="takes no spinors"):
         turned.dielectric(2)
     with pytest.raises(InvalidParameter, match="no direction to choose"):

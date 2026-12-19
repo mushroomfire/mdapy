@@ -11577,6 +11577,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.set_pka" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_pka
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -13472,6 +13483,17 @@
     <span class="md-ellipsis">
       
         thermal_velocities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.set_pka" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_pka
       
     </span>
   </a>
@@ -17475,6 +17497,185 @@ that is not one bool for each atom.</p>
             <td>
               <div class="doc-md-description">
                 <p>If the system has neither a <code>mass</code> nor an <code>element</code> column.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.set_pka" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_pka</span>
+
+
+<a href="#mdapy.simulation.set_pka" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">set_pka</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The system with a primary knock-on atom: one atom given a kinetic
+energy along a direction, the start of a collision cascade. The other
+atoms keep their velocities (none if the system has none).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with a <code>mass</code> or an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energy</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Kinetic energy of the atom in eV, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64, the direction of its velocity, of any length but zero.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>index</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atom. Default the atom nearest the center of the box, through
+its periodic directions.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Without <code>index</code>, the atom of this element nearest the center of
+the box. Default any element.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The system whose <code>velocities</code> column, (N, 3) float64 in Å/ps,
+holds the atom's velocity.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an energy that is not positive, a direction that is not three
+finite numbers of nonzero length, an index outside the atoms, both
+<code>index</code> and <code>element</code>, or an element that no atom is.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has neither a <code>mass</code> nor an <code>element</code> column, or
+<code>element</code> is given to a system without an <code>element</code> column.</p>
               </div>
             </td>
           </tr>

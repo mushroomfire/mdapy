@@ -13325,8 +13325,10 @@ and <code>BondStiffness(system, calculator, ...)</code> is <code>mdapy.propertie
 which takes the cells and frames of any number of crystals, from any calculator or from
 DFT, and returns a <code>BondStiffness</code> that gives the force constants of any structure (see
 <a href="../../properties/bond-stiffness/">Bond stiffness</a>).</p>
-<p><strong><code>set_pka</code></strong> is a few lines of NumPy, in the example of
-<a href="../../examples/radiation-cascade/#the-knock-on-atom">a collision cascade</a> to copy.</p>
+<p><strong><code>System.set_pka(energy, direction, index, element, factor)</code></strong> is
+<code>mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)</code>, which
+returns a new system; the velocities are in Å/ps, so <code>factor</code> is gone (see
+<a href="../../simulation/running/#a-knock-on-atom">A knock-on atom</a>).</p>
 <p><strong>Threads</strong>: <code>MDAPY_NUM_THREADS</code> sets the number of threads as in 1.x, and
 <code>mp.set_num_threads(n)</code> changes it while running (see
 <a href="../../structures/parallelism/">Parallelism</a>).</p>

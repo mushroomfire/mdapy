@@ -13180,7 +13180,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>primary knock-on atom, PKA</td>
-<td>the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal</td>
+<td>the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; <code>set_pka</code> gives one atom its energy</td>
 </tr>
 <tr>
 <td>indenter</td>
@@ -14754,7 +14754,7 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <li><strong>Conversion</strong> to other packages lives in <code>mdapy.interop</code>, as <code>to_*</code> and
   <code>from_*</code> functions.</li>
 <li><strong>Running a simulation</strong> lives in <code>mdapy.simulation</code>: <code>MolecularDynamics</code>,
-  <code>minimize</code>, <code>thermal_velocities</code>, and the controls of a run in
+  <code>minimize</code>, <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
   <code>mdapy.simulation.controls</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>

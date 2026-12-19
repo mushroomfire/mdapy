@@ -3399,6 +3399,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Starting velocities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-knock-on-atom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A knock-on atom
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12738,6 +12755,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Starting velocities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-knock-on-atom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A knock-on atom
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13174,6 +13208,75 @@ at 1 km/s, 10 Å/ps,</p>
 <p>It returns the (N, 3) float64 velocities in Å/ps: Gaussian, scaled so that
 their kinetic energy is that of the temperature over 3n − 3 directions of
 the n atoms of <code>mask</code>, or over those a <code>movable</code> column frees.</p>
+<h3 id="a-knock-on-atom">A knock-on atom<a class="headerlink" href="#a-knock-on-atom" title="Permanent link">&para;</a></h3>
+<p><code>set_pka</code> starts a collision cascade: it gives one atom, the primary
+knock-on atom, a kinetic energy along a direction, by default the atom
+nearest the center of the box, and leaves the velocities of the others as
+they are. A tantalum atom of 5 keV along [1 3 5] in a warm crystal of
+tantalum and tungsten:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_pka</span><span class="p">,</span> <span class="n">thermal_velocities</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">kinds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"Ta"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">]),</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">kinds</span><span class="p">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">warm</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">velocities</span><span class="o">=</span><span class="n">thermal_velocities</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">shot</span> <span class="o">=</span> <span class="n">set_pka</span><span class="p">(</span><span class="n">warm</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">element</span><span class="o">=</span><span class="s2">"Ta"</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Parameter of <code>set_pka</code></th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system</code></td>
+<td><code>System</code></td>
+<td></td>
+<td></td>
+<td>the atoms, with a <code>mass</code> or an <code>element</code> column</td>
+</tr>
+<tr>
+<td><code>energy</code></td>
+<td>float64</td>
+<td></td>
+<td>eV</td>
+<td>the kinetic energy of the atom, positive</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>(3,) float64</td>
+<td></td>
+<td></td>
+<td>the direction of its velocity, of any length but zero</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>int32</td>
+<td>the atom nearest the center</td>
+<td></td>
+<td>the atom</td>
+</tr>
+<tr>
+<td><code>element</code></td>
+<td>str</td>
+<td>any</td>
+<td></td>
+<td>without <code>index</code>, the atom of this element nearest the center</td>
+</tr>
+</tbody>
+</table>
+<p>The center is that of the box, and the distances to it are taken through
+the periodic directions. It returns the system with a <code>velocities</code> column
+in Å/ps, zero for the other atoms if the system had none. The example
+<a href="../../examples/radiation-cascade/">Radiation damage</a> runs cascades from it.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -13242,6 +13345,16 @@ the n atoms of <code>mask</code>, or over those a <code>movable</code> column fr
 <td><code>thermal_velocities</code></td>
 <td><code>MissingProperty</code></td>
 <td>a system without masses or elements</td>
+</tr>
+<tr>
+<td><code>set_pka</code></td>
+<td><code>InvalidParameter</code></td>
+<td>an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both <code>index</code> and <code>element</code>; an element no atom is</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MissingProperty</code></td>
+<td>a system without masses or elements; <code>element</code> for a system without elements</td>
 </tr>
 <tr>
 <td><code>run</code>, <code>iterate</code></td>

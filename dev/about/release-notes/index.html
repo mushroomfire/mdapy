@@ -13967,6 +13967,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)</code>:
+  the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
+  direction, by default the atom (of an element) nearest the center of the box through
+  its periodic directions, the start of a collision cascade, as <code>System.set_pka</code> of 1.x.
+  The example <a href="../../examples/radiation-cascade/">Radiation damage in tungsten and
+  MoNbTaVW</a> uses it. See
+  <a href="../../simulation/running/#a-knock-on-atom">A knock-on atom</a>.</li>
 <li><code>ElectronicStructure.elf()</code> of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

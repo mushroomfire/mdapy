@@ -34,6 +34,8 @@
 
 #include "dft/core/portable.h"
 
+#include <cstdint>
+#include <functional>
 #include <vector>
 
 #include "dft/blas/blas.h"
@@ -61,6 +63,24 @@ public:
     void eigh(cuComplex* a, int n, std::vector<double>& values, int count = -1);
     void eigh(double* a, int n, std::vector<double>& values, int count = -1);
     void eigh(float* a, int n, std::vector<double>& values, int count = -1);
+
+    // A part of the count eigenvectors that one rank of a group makes: the
+    // columns [first, first + columns). agree, called on every rank with the
+    // same number where the ranks found the same tridiagonal matrix and the
+    // same roots of its last merge, returns whether every rank called it with
+    // the same (a collective of the group).
+    struct Part {
+        int first = 0, columns = 0;
+        std::function<bool(std::uint64_t)> agree;
+    };
+    // As eigh with count, but where MDAPY's kernels take the matrix on the GPU
+    // and the ranks agree, of the first count columns of a only those of part
+    // are made and the others are zero: returns true then, false when it made
+    // all count columns (the eigenvalues are all made either way).
+    bool eigh(Complex* a, int n, std::vector<double>& values, int count, const Part& part);
+    bool eigh(cuComplex* a, int n, std::vector<double>& values, int count, const Part& part);
+    bool eigh(double* a, int n, std::vector<double>& values, int count, const Part& part);
+    bool eigh(float* a, int n, std::vector<double>& values, int count, const Part& part);
 
     // The upper triangle of a (n, n) replaced by r, a = r^H r; the lower one is
     // not read, and holds nothing of use on return. Returns 0, or j when the
@@ -103,11 +123,11 @@ public:
 private:
     cusolverDnHandle_t vendor();
     template <class T>
-    void own_eigh(T* a, int n, std::vector<double>& values, int wanted);
+    bool own_eigh(T* a, int n, std::vector<double>& values, int wanted, const Part* part);
     template <class T>
     int own_potrf(T* a, int n);
     template <class T>
-    void device_eigh(T* a, int n, std::vector<double>& values, int wanted);
+    bool device_eigh(T* a, int n, std::vector<double>& values, int wanted, const Part* part);
     template <class T>
     int device_potrf(T* a, int n);
     bool full_double();

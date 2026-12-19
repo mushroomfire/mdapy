@@ -20,6 +20,7 @@ functional, where what remains is the error of the pseudopotentials.
 | the same with SSSP 1.3, 256 structures | the paper's Quantum ESPRESSO, and `pw.x` 7.6 where they differ | 248 within ν 0.01 | [With SSSP](#with-sssp) |
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
+| spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 
 ## Its own derivatives
 
@@ -1444,3 +1445,31 @@ random starts too, the moments of chromium of random sign:
 !!! quote "Please cite"
     The protocol and the all-electron data: [Bosoni et al. (2024)](../reference/references.md#bosoni2024);
     the pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018).
+
+## Spin spirals
+
+A [spin spiral](spin-spirals.md) of a wave vector **q** that is a fraction 1/M of a
+reciprocal lattice vector describes the same crystal as the supercell M times as long
+with its moments turned by hand, which MDAPY computes without a spiral. The tests run
+both on the same grid and density cutoff, norm-conserving iron (PseudoDojo), and
+check, each time they run:
+
+| Spiral | Against | Agreement |
+|---|---|---|
+| its Hamiltonian at several k | the dense matrix of NumPy | 1e-10 hartree |
+| its bands, **q** = **b**₃/2 and **b**₃/3 | those of the supercell, unfolded | 1e-9 hartree |
+| moments along z, one atom | plain spinors on the mesh moved by **q**/2 | energy 1e-14 hartree, dE/dε 2e-9 |
+| flat, **q** = **b**₃/3, two atoms of iron, one off its site; LDA and PBE | the supercell three times as long | energy 2e-12 hartree per cell; forces 1e-7 hartree/bohr and dE/dε 2e-7 at the tolerances of the test, 5e-9 and 3e-9 converged further |
+| flat, **q** = **b**₃/2, one atom | the collinear antiferromagnet of the cell twice as long | energy 6e-14 hartree, dE/dε 5e-9 |
+| flat, **q** = 0.137 **b**₃, two atoms, PBE | central differences of its own energy | forces 7e-8 hartree/bohr, dE/dε 1.1e-7 |
+| the same | the spiral of −**q** with its moments mirrored | energy 2e-13 hartree, forces 1e-14 hartree/bohr, dE/dε 1e-13 |
+
+The energy of a spiral and of its supercell agree to the last digits once the supercell
+takes the density cutoff of the spiral, about (√(8 E<sub>cut</sub>) + |**q**|)²/2,
+instead of its own 4 E<sub>cut</sub>: the cores of the pseudopotentials, cut on the
+smaller sphere, differ by 8e-5 hartree. The forces and the stress are of first order in
+what the field lacks of convergence, and the moments of a supercell turn slowly towards
+the spiral: at an energy tolerance of 1e-12 hartree they differ by 1e-7, at 1e-14, in
+four times the steps of the supercell, by 5e-9. Of PBE the gradients of the
+magnetization in the frame that turns are those of the crystal turned into it, and the
+energy of the spiral is that of its supercell to 1e-13 hartree.

@@ -77,11 +77,13 @@ def test_against_pw(crystal):
     assert hse["energy"] - pbe["energy"] == pytest.approx(
         qe_hse["energy"] - qe_pbe["energy"], abs=1e-9
     )
-    # the occupied levels: pw.x converges the empty ones loosely (1e-5)
-    mine = np.asarray(hse["eigenvalues"])
-    theirs = np.asarray(qe_hse["eigenvalues"])[..., : mine.shape[-1]]
-    occupied = np.asarray(hse["occupations"]) > 1e-3
-    np.testing.assert_allclose(mine[occupied], theirs[occupied], atol=1e-7)
+    # the occupied levels, of the bands both have (pw.x takes the occupied
+    # ones alone for an insulator; it converges the empty ones loosely, 1e-5)
+    theirs = np.asarray(qe_hse["eigenvalues"])
+    width = min(np.asarray(hse["eigenvalues"]).shape[-1], theirs.shape[-1])
+    mine = np.asarray(hse["eigenvalues"])[..., :width]
+    occupied = np.asarray(hse["occupations"])[..., :width] > 1e-3
+    np.testing.assert_allclose(mine[occupied], theirs[..., :width][occupied], atol=1e-7)
 
 
 def test_silicon_dimer_with_spin_against_pw():

@@ -13967,6 +13967,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.elf()</code> of magnetized spinors, with noncollinear spins or a moment
+  with spin-orbit coupling: the two spins along the magnetization at each point, and a von
+  Weizsäcker term that adds the turning of the magnetization, the least kinetic energy
+  density of spinors there, so that the ELF is that of collinear spins where the
+  magnetization keeps its direction. See
+  <a href="../../dft/fields/#definition">Densities and potentials on the grid</a>.</li>
 <li>DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
   orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
   noncollinear DFT+U; <code>last["hubbard_occupations"]</code> gives each atom (2, 2, 2l + 1, 2l + 1)

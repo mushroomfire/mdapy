@@ -15345,9 +15345,13 @@ the bands, tau_W = |grad n|^2 / (8 n) that of a single orbital (von
 Weizsäcker) and tau_TF = (3/10) (3 pi^2)^(2/3) n^(5/3) that of the
 uniform gas (Thomas and Fermi), in hartree atomic units; with spin, the
 sums of tau_W and tau_TF of each spin, tau_TF of a spin (3/10) (6
-pi^2)^(2/3) n_s^(5/3). The small 5e-6 is Quantum ESPRESSO's, of whose
-pp.x (plot_num 8) this is the field; zero where a density is not
-positive.</p>
+pi^2)^(2/3) n_s^(5/3). Of magnetized spinors the spins are those along
+the magnetization m at each point, (n +- |m|) / 2, and tau_W the least
+kinetic energy density of spinors of the density and magnetization
+and their gradients there (_spinor_weizsaecker), the collinear one
+where m keeps its direction. The small 5e-6 is Quantum ESPRESSO's, of
+whose pp.x (plot_num 8) this is the field without spinors; zero where
+a density is not positive.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -15372,29 +15376,6 @@ positive.</p>
               <div class="doc-md-description">
                 <p>Values from 0 to 1 on the grid of the density: near 1 where the
 electrons pair, as in bonds and lone pairs, 1/2 in the uniform gas.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>For magnetized spinors.</p>
               </div>
             </td>
           </tr>

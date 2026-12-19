@@ -12755,6 +12755,22 @@ gas (Thomas and Fermi's), <span class="arithmatex">\(\frac{3}{10}(3\pi^2)^{2/3} 
 constant is Quantum ESPRESSO's, which keeps the function near zero where the density
 vanishes; it is zero where a density is not positive. The gradients come from the
 Fourier components of the density on its sphere.</p>
+<p>Of magnetized spinors, with noncollinear spins or a moment with spin-orbit coupling, the
+spins are those along the magnetization <span class="arithmatex">\(\mathbf m\)</span> at each point,
+<span class="arithmatex">\(n_\pm = (n \pm |\mathbf m|)/2\)</span>, and the von Weizsäcker term is the least kinetic energy
+density that spinor orbitals of the density and magnetization there and their gradients
+can have,</p>
+<div class="arithmatex">\[
+\tau_W = \sum_\pm \frac{|\nabla n_\pm|^2}{8 n_\pm}
++ \frac{\sum_a |\nabla m_a|^2 - |\nabla|\mathbf m||^2}{8 n},
+\]</div>
+<p>an eighth of the quantum Fisher information of the spin density matrix
+<span class="arithmatex">\((n + \mathbf m\cdot\boldsymbol\sigma)/2\)</span>
+(<a href="../../reference/references/#braunstein1994">Braunstein and Caves 1994</a>), as
+<span class="arithmatex">\(|\nabla n|^2/(8n)\)</span> is an eighth of the classical one. Its last term, of the turning of
+<span class="arithmatex">\(\mathbf m\)</span>, vanishes where <span class="arithmatex">\(\mathbf m\)</span> keeps its direction: there the ELF is that of
+collinear spins along it, which a rotation of all the spins does not change. It never
+exceeds <span class="arithmatex">\(\tau\)</span>: of one spinor orbital <span class="arithmatex">\(\tau - \tau_W\)</span> is the energy of its current alone.</p>
 
 
 

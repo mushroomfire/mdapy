@@ -454,10 +454,11 @@ def test_the_blocks_of_two_processes():
         failing._bands(ground, k)
 
 
-def test_the_phonons_of_two_processes():
+def test_the_phonons_of_two_processes(monkeypatch):
     """Phonons by perturbation theory of process 0 of two: the wave vectors
     of its turn alone, and the failure of the other failing it too, with the
-    kind of its error."""
+    kind of its error, as its own failure does once the other has heard of
+    it."""
     import mdapy
     from mdapy.calculators import DFT
     from mdapy.errors import CalculationFailed, InvalidParameter
@@ -478,3 +479,11 @@ def test_the_phonons_of_two_processes():
         dft.comm = Partner(f"{kind.__name__}: of the other")
         with pytest.raises(kind, match="of the other"):
             structure.phonons(1, symmetry=False)
+
+    def failing(*args, **kwargs):
+        raise CalculationFailed("of this one")
+
+    dft.comm = Partner()
+    monkeypatch.setattr(dft, "_dynamical", failing)
+    with pytest.raises(CalculationFailed, match="of this one"):
+        structure.phonons(1, symmetry=False)

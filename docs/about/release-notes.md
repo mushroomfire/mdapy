@@ -9,6 +9,11 @@
   with or without collinear spins, and any cutoff of the density (`ecutrho`), the bands
   then on their smooth grid. With them the symmetry of the crystal reduces the wave
   vectors of the phonons, each still on the whole mesh of the electrons, for now.
+- Phonons by perturbation theory run on several processes (a `DFT` with `comm`, started
+  by `mpirun`, a GPU each): the wave vectors of the phonons that the symmetry does not
+  relate are shared among the processes, and every process gets the same `Phonons`. It
+  raised `InvalidParameter`. See
+  [The electronic structure on several GPUs](../dft/gpus.md#the-electronic-structure-on-several-gpus).
 - DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
   orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
   noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)

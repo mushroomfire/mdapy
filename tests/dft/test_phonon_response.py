@@ -13,8 +13,10 @@ iron, of nickel and of an antiferromagnetic insulator; two spins without
 moments against none; one atom on its site against the second difference of
 MDAPY's own energy; with ultrasoft pseudopotentials, of silicon and of
 aluminium on one grid and with the bands on a smooth one, and of iron with
-two spins against the energy; against central
-differences of MDAPY's own forces with a wave frozen in a supercell;
+two spins against the energy; with PAW datasets, of silicon, of aluminium
+and of iron with two spins, and of iron with a gradient correction against
+MDAPY's own forces; against central differences of MDAPY's own forces with
+a wave frozen in a supercell;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
 refuses."""
@@ -87,8 +89,9 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     the mesh of n a side, the atoms moved together by shift and the crystal
     turned by the matrix turn, with two spins from the first moments magmoms,
     and what ph.x takes for the same; with ultrasoft the pseudopotentials of
-    pslibrary (its PAW datasets with "paw") at their cutoff, the cutoff of the density density times that
-    of the bands (above 4 the bands on a smooth grid of their own)."""
+    pslibrary (its PAW datasets with "paw") at their cutoff, the cutoff of
+    the density density times that of the bands (above 4 the bands on a
+    smooth grid of their own)."""
     cell, positions, symbols, cutoff, bands = crystal(name)
     positions = positions + np.asarray(shift)
     if turn is not None:
@@ -357,6 +360,74 @@ def test_ultrasoft_iron_against_the_energy():
                     magmoms=MOMENTS["fe"], ultrasoft=True)  # fmt: skip
     assert abs(r["magnetization"]) > 1.0 and abs(expected) > 5e-3
     np.testing.assert_allclose(r["dynamical"], expected * np.eye(3), atol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "name, n, functional, smearing, q, density, magnetic",
+    [("si", 2, "lda_pw", "fixed", (0.0, 0.0, 0.0), 4.0, False),
+     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 4.0, False),
+     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 8.0, False),
+     ("al", 3, "pbe_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 4.0, False),
+     ("fe", 3, "lda_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 4.0, True)],
+)  # fmt: skip
+def test_paw_against_ph(name, n, functional, smearing, q, density, magnetic):
+    """PAW datasets: what ultrasoft pseudopotentials take, the one-center
+    strengths in those of the projectors, and their change with the
+    occupations of the pairs of projectors, which change with the bands,
+    with the projectors of the atom moved and with the Fermi level; an
+    insulator and a metal, on one grid and with the bands on a smooth one,
+    and one atom of iron with two spins and LDA."""
+    sigma = 0.0 if smearing == "fixed" else 0.02
+    moments = MOMENTS[name] if magnetic else None
+    r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
+                            ultrasoft="paw", density=density, magmoms=moments)  # fmt: skip
+    d = r["dynamical"]
+    assert np.abs(d - d.conj().T).max() < 1e-8
+    expected = ph(reference, q, **({"beta": 0.3, "maxstep": 300} if magnetic else {}))
+    assert np.abs(expected).max() > 0.02
+    np.testing.assert_allclose(d, expected, atol=3e-6)
+
+
+def test_paw_iron_against_its_forces():
+    """PAW with two spins and a gradient correction: one atom of
+    ferromagnetic iron on its site at Gamma, against the central differences
+    of MDAPY's own force on it (with the mean that the field takes off) as
+    it moves against the grid, along x and along z. The forces decide here,
+    not the energy: the one-center terms of a gradient correction are
+    integrated over directions about the z axis, and where the pseudo-density
+    of the minority spin of this dataset passes through zero near the nucleus
+    the gradient correction ends on a surface that those directions resolve
+    poorly, so that the forces along x and y are not the slope of the energy
+    to the last digit (along z they are): the second difference of the
+    energy is 0.0039168 along the three axes, the slope of the forces that
+    along z and 0.0038879 along x and y, and the matrix follows the forces
+    (ultrasoft iron, and PAW iron without spin or with LDA, are cubic to
+    3e-7)."""
+    cell, positions, symbols, _, bands = crystal("fe")
+    cutoff = ULTRASOFT_CUTOFF["fe"]
+    pps = [read_upf(espresso.pseudo(ULTRASOFT["Fe"].replace("rrkjus", "kjpaw")))]
+
+    def force(h, axis):
+        moved = positions + h * np.eye(3)[axis] @ np.linalg.inv(cell)
+        ground = scf.run(cell, moved, [0], pps, cutoff, density_cutoff=4 * cutoff, kgrid=(3, 3, 3),
+                         symmetry=False, energy_tolerance=1e-12, density_tolerance=1e-14, bands=bands,
+                         stress=False, functional="pbe_pw", smearing="marzari-vanderbilt", sigma=0.02,
+                         magmoms=MOMENTS["fe"])  # fmt: skip
+        assert ground["converged"]
+        return (np.asarray(ground["forces"]) + np.asarray(ground["net_force"]))[0, axis]
+
+    r, _ = response("fe", (0.0, 0.0, 0.0), n=3, smearing="marzari-vanderbilt", sigma=0.02,
+                    magmoms=MOMENTS["fe"], ultrasoft="paw")  # fmt: skip
+    d = r["dynamical"]
+    assert abs(r["magnetization"]) > 1.0
+    assert np.abs(d - np.diag(np.diag(d))).max() < 1e-8
+    for axis in (0, 2):
+        near, far = (
+            -(force(h, axis) - force(-h, axis)) / (2 * h) for h in (0.0025, 0.005)
+        )
+        expected = near + (near - far) / 3
+        assert abs(expected) > 2e-3
+        assert d[axis, axis].real == pytest.approx(expected, abs=2e-6)
 
 
 def test_silicon_against_a_frozen_wave():

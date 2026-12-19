@@ -128,19 +128,26 @@ def test_stress_against_differences():
         density_tolerance=1e-13,
         functional="hse",
     )
-    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, stress=True, **options)
-    step, fd = 5e-5, np.zeros((3, 3))
+    # the strain derivative is of first order in what is left of the field,
+    # the energies of the differences of second: a field ended at 1e-11 after
+    # 92 steps on a V100 gave it to 2.4e-7, one at 1e-13 to 4e-8
+    exact = {**options, "energy_tolerance": 1e-13}
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, stress=True, **exact)
+    assert r["converged"]
+    # five points of a step of 5e-4: the energies settle to ~1e-11, which a
+    # central difference of 5e-5 turned into 2e-7
+    step, fd = 5e-4, np.zeros((3, 3))
     for a, b in [(0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (0, 2)]:
         e = np.zeros((3, 3))
         e[a, b] += 0.5 * step
         e[b, a] += 0.5 * step
-        energies = [
+        p1, m1, p2, m2 = (
             scf.run(cell @ (np.eye(3) + s * e), positions, [0] * 8, [pp], 10.0, grid=r["grid"], basis_cell=cell,
                     stress=False, **options)["energy"]
-            for s in (1, -1)
-        ]  # fmt: skip
-        fd[a, b] = fd[b, a] = (energies[0] - energies[1]) / (2 * step)
-    np.testing.assert_allclose(r["strain_derivative"], fd, atol=2e-7)
+            for s in (1, -1, 2, -2)
+        )  # fmt: skip
+        fd[a, b] = fd[b, a] = (8 * (p1 - m1) - (p2 - m2)) / (12 * step)
+    np.testing.assert_allclose(r["strain_derivative"], fd, atol=1e-7)
 
 
 def test_oxygen_with_spin_against_pw():
@@ -425,15 +432,20 @@ def test_spinors_are_two_spins():
         r = scf.run(cell, positions, [0, 0], [pp], 30.0, magmoms=np.outer([1.0, 1.0], axis), **options)  # fmt: skip
         assert r["converged"] and len(r["kpoints"]) == 2
         assert r["energy"] == pytest.approx(collinear["energy"], abs=1e-9)
+        # the PBE part of spinors is the multi-collinear average, which
+        # crosses the change of form of Quantum ESPRESSO's short-range
+        # exchange at s = 0.08 (see test_noncollinear_gga.hse_factor): the
+        # exchange 2e-7, the forces 4e-7, the strain derivative 4e-6 from
+        # collinear spins at any tolerance of the field (PBE: 3e-9, 1e-8)
         assert r["exchange_energy"] == pytest.approx(
-            collinear["exchange_energy"], abs=1e-9
+            collinear["exchange_energy"], abs=1e-6
         )
         np.testing.assert_allclose(
             r["magnetization"], collinear["magnetization"] * np.asarray(axis), atol=1e-7
         )
-        np.testing.assert_allclose(r["forces"], collinear["forces"], atol=1e-7)
+        np.testing.assert_allclose(r["forces"], collinear["forces"], atol=2e-6)
         np.testing.assert_allclose(
-            r["strain_derivative"], collinear["strain_derivative"], atol=1e-8
+            r["strain_derivative"], collinear["strain_derivative"], atol=2e-5
         )
 
 
@@ -450,7 +462,8 @@ def test_spin_orbit_against_pw():
     positions = np.array([[0.0, 0.0, 0.0], [0.01, -0.02, 0.51]])
     file = espresso.pseudo("pd-fr/Au-sp_r.upf")
     pp = read_upf(file)
-    options = dict(kgrid=(2, 2, 1), symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13,
+    # the energy of 290 hartree settles to 3e-10 from step to step
+    options = dict(kgrid=(2, 2, 1), symmetry=False, energy_tolerance=1e-9, density_tolerance=1e-13,
                    smearing="gaussian", sigma=0.01, spin_orbit=True, beta=0.3)  # fmt: skip
     hse = scf.run(cell, positions, [0, 0], [pp], 20.0, functional="hse", stress=True, **options)  # fmt: skip
     pbe = scf.run(cell, positions, [0, 0], [pp], 20.0, functional="pbe_pw", stress=False, **options)  # fmt: skip
@@ -471,7 +484,13 @@ def test_spin_orbit_against_pw():
         0.01,
     )
     run = dict(conv_thr=1e-12, threads=16, beta=0.3, maxstep=200)
-    qe_hse = espresso.run(*args, extra=f"input_dft = 'hse', {q}, {soc}", **run)
+    # pw.x has no stress of the exact exchange of spinors (exx_stress2)
+    qe_hse = espresso.run(
+        *args,
+        extra=f"input_dft = 'hse', {q}, {soc}",
+        control="tstress = .false.",
+        **run,
+    )
     qe_pbe = espresso.run(*args, extra=soc, **run)
     assert hse["energy"] - pbe["energy"] == pytest.approx(
         qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
@@ -481,16 +500,17 @@ def test_spin_orbit_against_pw():
     theirs = np.asarray(qe_hse["eigenvalues"]).reshape(4, -1)[:, :20]
     shift = (mine - theirs).mean()  # the mean of the potential, as for PBE
     np.testing.assert_allclose(mine - theirs, shift, atol=1e-6)
-    step = 5e-5
+    # five points of a step of 1e-3: 1.5e-7 of the noise of the energies
+    step = 1e-3
     strain = np.zeros((3, 3))
     strain[0, 1] = strain[1, 0] = 0.5 * step
-    energies = [
+    p1, m1, p2, m2 = (
         scf.run(cell @ (np.eye(3) + s * strain), positions, [0, 0], [pp], 20.0, grid=hse["grid"], basis_cell=cell,
                 functional="hse", stress=False, **options)["energy"]
-        for s in (1, -1)
-    ]  # fmt: skip
-    assert (energies[0] - energies[1]) / (2 * step) == pytest.approx(
-        hse["strain_derivative"][0, 1], abs=1e-7
+        for s in (1, -1, 2, -2)
+    )  # fmt: skip
+    assert (8 * (p1 - m1) - (p2 - m2)) / (12 * step) == pytest.approx(
+        hse["strain_derivative"][0, 1], abs=1e-6
     )
 
 
@@ -531,9 +551,14 @@ def test_mixed_precision_reaches_the_ground_state_of_double(case):
     assert 0 < single.sum() < len(single) and single[-1] == 0
     assert mixed["energy"] == pytest.approx(double["energy"], abs=1e-9)
     np.testing.assert_allclose(mixed["forces"], double["forces"], atol=2e-6)
-    last = np.asarray(mixed["energies"])[single == 1][-1]
-    print(case, "last single step off by", last - mixed["energies"][-1])
-    assert last == pytest.approx(mixed["energies"][-1], abs=1e-5)
+    # the last step in single precision as near the end as that step of
+    # double: spinors leave single precision after the first step of the
+    # field, 2e-4 hartree from its end in either precision
+    k = np.flatnonzero(single == 1)[-1]
+    last = mixed["energies"][k] - mixed["energies"][-1]
+    same = double["energies"][k] - double["energies"][-1]
+    print(case, "last single step off by", last, "the same step of double", same)
+    assert abs(last) <= max(1e-5, 2 * abs(same))
 
 
 def test_what_hse_refuses():

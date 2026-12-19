@@ -34,7 +34,7 @@ def test_the_images_of_the_mesh():
     full = np.stack(np.meshgrid(*[np.arange(3) / 3] * 3, indexing="ij"), -1).reshape(
         -1, 3
     )
-    arguments = dict(symmetry=True, basis_cell=None, magmoms=None, cell=silicon(),
+    arguments = dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=silicon(),
                      positions=DIAMOND, kinds=[0, 0])  # fmt: skip
     mesh = scf._exchange_mesh(arguments, full)
     first = np.unique(mesh["owner_index"])
@@ -46,6 +46,11 @@ def test_the_images_of_the_mesh():
     # each irreducible k-point is its own image by the identity
     assert (mesh["sign"][first] == 1).all() and not mesh["shift"][first].any()
     assert scf._exchange_mesh(dict(arguments, symmetry=False), full) is None
+    # spinors take the whole mesh: their images are not those of bands of one component
+    assert scf._exchange_mesh(dict(arguments, spin_orbit=True), full) is None
+    assert (
+        scf._exchange_mesh(dict(arguments, magmoms=[[0.0, 0.0, 1.0]] * 2), full) is None
+    )
 
 
 def with_and_without(*args, **options):
@@ -75,7 +80,7 @@ def test_silicon():
     )
     # the levels of every k-point of the mesh: those of its irreducible one
     full = np.asarray(b["kpoints"])
-    mesh = scf._exchange_mesh(dict(symmetry=True, basis_cell=None, magmoms=None, cell=silicon(),
+    mesh = scf._exchange_mesh(dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=silicon(),
                                    positions=DIAMOND, kinds=[0, 0]), full)  # fmt: skip
     ours = np.asarray(a["eigenvalues"]).reshape(len(a["kpoints"]), -1)[mesh["owner"]]
     whole = np.asarray(b["eigenvalues"]).reshape(len(full), -1)

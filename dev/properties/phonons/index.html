@@ -12914,7 +12914,19 @@ gives the transverse ones and the longitudinal acoustic ones of the force consta
 with it those approached from that direction; a band structure takes the direction of
 each of its lines, so that Γ between two lines can show two sets. The group velocities
 take the derivative of the correction too. The charges must add up to zero over the
-cell (the acoustic sum rule), the atoms in the order of the cell; a sheet is refused.</p>
+cell (the acoustic sum rule), the atoms in the order of the cell.</p>
+<p>Of a <a href="../sheets/">sheet</a> the dipoles are those of a sheet in vacuum, which screens them
+by itself alone: the longitudinal optical modes rise above the transverse ones linearly
+with |<strong>q</strong>| from Γ, where the two meet whatever the direction, as Quantum ESPRESSO's
+<code>matdyn.x</code> with <code>loto_2d</code> gives them
+(<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>). <code>epsilon</code> is then the
+dielectric tensor of the sheet in a box periodic in every direction with the vectors of
+the box of the sheet, as a DFT calculation of that periodic box gives it: its components
+in the plane, less 1, times half the height of the box, are the screening length of the
+sheet, which does not depend on the height. Of it and of the charges only what belongs
+to fields in the plane counts. The supercell's forces hold the sheets above and below
+less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
+them small.</p>
 <p><strong>Group velocities.</strong> The velocity of a mode is the derivative of its angular
 frequency with respect to the wave vector, from the derivative of the dynamical
 matrix. Modes of the same frequency, within 1e-4 THz, share a space in which any basis
@@ -13139,7 +13151,7 @@ two wave vectors, or fewer than two points; <code>dos</code>, <code>thermal</cod
 positive, and <code>thermal</code> and <code>thermal_displacements</code> for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. <code>with_dielectric</code> raises <code>InvalidParameter</code> for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3), and for a sheet.</p>
+tensor that is not (3, 3) or charges that are not (n, 3, 3).</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The force constants are central differences of the forces
 <span class="arithmatex">\(\mathbf F\)</span> on the atoms <span class="arithmatex">\(j\)</span> of the supercell when atom <span class="arithmatex">\(a\)</span> of the first
@@ -13230,6 +13242,20 @@ Gaussian 1e-10 at its surface; the term of <strong>K</strong> = 0 is
 of the direction <span class="arithmatex">\(\hat{\mathbf d}\)</span> of approach, or zero without one. The force constants
 lose <span class="arithmatex">\(C\)</span> at the wave vectors of the supercell, each in the first Brillouin zone
 (phonopy's choice among equivalent points on its boundary), before the Fourier sum.</p>
+<p>Of a sheet of area <span class="arithmatex">\(A\)</span> the term is that of a sheet in vacuum screened by itself
+(<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>),</p>
+<div class="arithmatex">\[
+C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
+\frac{(\mathbf K \cdot Z_i)(\mathbf K \cdot Z_j)^{\mathsf T}}
+{|\mathbf K| + 2\pi\,\mathbf K\cdot r\,\mathbf K}
+e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j)}
+- \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
+\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
+\]</div>
+<p>with <span class="arithmatex">\(\mathbf G\)</span> and <span class="arithmatex">\(\mathbf K\)</span> in the plane, in a circle that holds about 300 of the
+vectors, <span class="arithmatex">\(\varepsilon_\parallel\)</span> the components in the plane of the dielectric tensor of
+the periodic box of height <span class="arithmatex">\(c\)</span> and <span class="arithmatex">\(r\)</span> the screening length of the sheet. The term of
+<strong>K</strong> = 0 is zero, so that Γ has no direction.</p>
 
 
 

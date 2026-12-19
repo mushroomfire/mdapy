@@ -13718,7 +13718,9 @@ field along the rows and the force along the columns.</p>
 the long-range dipole-dipole forces of the Born effective charges
 screened by the dielectric tensor, which split the longitudinal from
 the transverse optical modes near Γ, as phonopy's default (Gonze and
-Lee).</p>
+Lee). Of a sheet, those of a sheet screened by itself alone, which
+split them by an amount that grows from zero at Γ, as Quantum
+ESPRESSO's matdyn.x with loto_2d (Sohier et al.).</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -13742,7 +13744,10 @@ Lee).</p>
             <td>
               <div class="doc-md-description">
                 <p>(3, 3) the high-frequency dielectric tensor, such as
-<code>DielectricResponse.epsilon</code>.</p>
+<code>DielectricResponse.epsilon</code>; of a sheet, that of the sheet in
+a box periodic in every direction whose third vector is that of
+the box of the sheet, of which the components in the plane
+count.</p>
               </div>
             </td>
             <td>
@@ -13760,7 +13765,8 @@ Lee).</p>
               <div class="doc-md-description">
                 <p>(n, 3, 3) the Born effective charge of each atom of the cell, in
 its order, in e, the field along the rows, such as
-<code>DielectricResponse.born_charges</code>.</p>
+<code>DielectricResponse.born_charges</code>; of a sheet, those of the
+field in the plane count.</p>
               </div>
             </td>
             <td>
@@ -13809,7 +13815,7 @@ its order, in e, the field along the rows, such as
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For tensors of other shapes, or of a sheet.</p>
+                <p>For tensors of other shapes.</p>
               </div>
             </td>
           </tr>

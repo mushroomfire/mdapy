@@ -13078,7 +13078,10 @@ perturbation theory) solve their own field with the bands on the GPU.</p>
 wave vectors (<code>energies</code>, <code>band_structure</code>, <code>dos</code>, <code>projected_dos</code>, <code>populations</code>,
 <code>unfold</code>, <code>thermal</code>) are shared among the processes, one GPU each, each solving a block of
 the wave vectors, and <code>dielectric</code> shares the wave vectors of its mesh (and the spins) as
-the pools of the field do; every process gets the whole result. The fields of the density
+the pools of the field do; <code>phonons</code> shares the wave vectors of the phonons that the
+symmetry does not relate, each process finding the dynamical matrices of its turn on its
+GPU, so that more processes than those wave vectors gain nothing; every process gets the
+whole result. The fields of the density
 (<code>density</code>, <code>magnetization</code>, <code>kinetic_energy_density</code>, <code>elf</code>, <code>electrostatic_potential</code>,
 <code>bader</code>, <code>work_function</code>) are computed on every process.</p>
 <!-- skip-test -->

@@ -14020,6 +14020,18 @@
   density of spinors there, so that the ELF is that of collinear spins where the
   magnetization keeps its direction. See
   <a href="../../dft/fields/#definition">Densities and potentials on the grid</a>.</li>
+<li>Phonons by perturbation theory (<a href="../../dft/dfpt/"><code>ElectronicStructure.phonons</code></a>) take
+  collinear spins: magnetic crystals such as iron and nickel, each spin in its own
+  potential, with the operations of the crystal that keep the moments of the atoms.</li>
+<li>Phonons by perturbation theory take ultrasoft pseudopotentials and PAW datasets,
+  with or without collinear spins, and any cutoff of the density (<code>ecutrho</code>), the bands
+  then on their smooth grid. With them the symmetry of the crystal reduces the wave
+  vectors of the phonons, each still on the whole mesh of the electrons, for now.</li>
+<li>Phonons by perturbation theory run on several processes (a <code>DFT</code> with <code>comm</code>, started
+  by <code>mpirun</code>, a GPU each): the wave vectors of the phonons that the symmetry does not
+  relate are shared among the processes, and every process gets the same <code>Phonons</code>. It
+  raised <code>InvalidParameter</code>. See
+  <a href="../../dft/gpus/#the-electronic-structure-on-several-gpus">The electronic structure on several GPUs</a>.</li>
 <li><code>Phonons.with_dielectric</code> of a sheet: the non-analytic correction of a polar sheet in
   vacuum, screened by itself, whose longitudinal optical modes rise above the transverse
   ones linearly from Γ instead of splitting there, as Quantum ESPRESSO's <code>matdyn.x</code> with

@@ -8,6 +8,14 @@
   density of spinors there, so that the ELF is that of collinear spins where the
   magnetization keeps its direction. See
   [Densities and potentials on the grid](../dft/fields.md#definition).
+- `Phonons.with_dielectric` of a sheet: the non-analytic correction of a polar sheet in
+  vacuum, screened by itself, whose longitudinal optical modes rise above the transverse
+  ones linearly from Γ instead of splitting there, as Quantum ESPRESSO's `matdyn.x` with
+  `loto_2d` (Sohier et al. 2017), from the dielectric tensor of the sheet in a periodic
+  box of its height. Against the exact sheet of springs and point dipoles, summed over the
+  lattice by Ewald's method, the frequencies between the wave vectors of a 6 × 6 supercell
+  are right to 1.5e-3 THz of 50, against 1.3 THz without. See
+  [Phonons](../properties/phonons.md#results).
 - DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
   orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
   noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)

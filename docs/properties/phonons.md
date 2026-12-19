@@ -146,7 +146,20 @@ gives the transverse ones and the longitudinal acoustic ones of the force consta
 with it those approached from that direction; a band structure takes the direction of
 each of its lines, so that Γ between two lines can show two sets. The group velocities
 take the derivative of the correction too. The charges must add up to zero over the
-cell (the acoustic sum rule), the atoms in the order of the cell; a sheet is refused.
+cell (the acoustic sum rule), the atoms in the order of the cell.
+
+Of a [sheet](sheets.md) the dipoles are those of a sheet in vacuum, which screens them
+by itself alone: the longitudinal optical modes rise above the transverse ones linearly
+with |**q**| from Γ, where the two meet whatever the direction, as Quantum ESPRESSO's
+`matdyn.x` with `loto_2d` gives them
+([Sohier et al. 2017](../reference/references.md#sohier2017)). `epsilon` is then the
+dielectric tensor of the sheet in a box periodic in every direction with the vectors of
+the box of the sheet, as a DFT calculation of that periodic box gives it: its components
+in the plane, less 1, times half the height of the box, are the screening length of the
+sheet, which does not depend on the height. Of it and of the charges only what belongs
+to fields in the plane counts. The supercell's forces hold the sheets above and below
+less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
+them small.
 
 **Group velocities.** The velocity of a mode is the derivative of its angular
 frequency with respect to the wave vector, from the derivative of the dynamical
@@ -306,7 +319,7 @@ two wave vectors, or fewer than two points; `dos`, `thermal` and `thermal_displa
 positive, and `thermal` and `thermal_displacements` for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. `with_dielectric` raises `InvalidParameter` for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3), and for a sheet.
+tensor that is not (3, 3) or charges that are not (n, 3, 3).
 
 ## Definition
 
@@ -418,3 +431,20 @@ $\hat{\mathbf d}\hat{\mathbf d}^{\mathsf T}/\hat{\mathbf d}\cdot\varepsilon\hat{
 of the direction $\hat{\mathbf d}$ of approach, or zero without one. The force constants
 lose $C$ at the wave vectors of the supercell, each in the first Brillouin zone
 (phonopy's choice among equivalent points on its boundary), before the Fourier sum.
+
+Of a sheet of area $A$ the term is that of a sheet in vacuum screened by itself
+([Sohier et al. 2017](../reference/references.md#sohier2017)),
+
+$$
+C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
+\frac{(\mathbf K \cdot Z_i)(\mathbf K \cdot Z_j)^{\mathsf T}}
+{|\mathbf K| + 2\pi\,\mathbf K\cdot r\,\mathbf K}
+e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j)}
+- \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
+\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
+$$
+
+with $\mathbf G$ and $\mathbf K$ in the plane, in a circle that holds about 300 of the
+vectors, $\varepsilon_\parallel$ the components in the plane of the dielectric tensor of
+the periodic box of height $c$ and $r$ the screening length of the sheet. The term of
+**K** = 0 is zero, so that Γ has no direction.

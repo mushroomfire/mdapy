@@ -424,6 +424,7 @@ nav:
           - Magnetic states and first moments: dft/magnetism.md
           - Constrained moments: dft/constraints.md
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
+          - Spin spirals: dft/spin-spirals.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md

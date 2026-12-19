@@ -1750,6 +1750,7 @@ NB_MODULE(_dft, m) {
                 out["phonon_residual"] = r.phonon_residual;
                 out["phonon_residuals"] = array_of(r.phonon_residuals, {r.phonon_residuals.size()});
                 out["phonon_converged"] = r.phonon_converged;
+                out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;
             }
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});

@@ -2934,6 +2934,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.phonon_residual = r.residual;
         result.phonon_residuals = r.residuals;
         result.phonon_converged = r.converged;
+        result.phonon_one_center_asymmetry = r.one_center_asymmetry;
     }
     if (nc) {
         const double dv = input.lattice.volume / static_cast<double>(points);

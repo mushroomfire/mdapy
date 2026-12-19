@@ -890,7 +890,11 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                     weight * d[s][in.pair_offsets[i] + e];
                     }
                 }
-        // the second derivative of an energy: symmetric
+        // the second derivative of an energy, so symmetric but for what the
+        // gradient correction of the one-center terms leaves (its potential
+        // is not the derivative of its energy to the last digit: 5e-7 for
+        // silicon, 3e-5 for iron with spin): its symmetric part, with which
+        // the matrix is the Hermitian part of the derivative of the forces
         for (std::size_t i = 0; i < atoms; ++i) {
             const std::size_t n = spins * (in.pair_offsets[i + 1] - in.pair_offsets[i]);
             for (std::size_t a = 0; a < n; ++a)

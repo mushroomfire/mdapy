@@ -383,6 +383,13 @@ def test_paw_against_ph(name, n, functional, smearing, q, density, magnetic):
                             ultrasoft="paw", density=density, magmoms=moments)  # fmt: skip
     d = r["dynamical"]
     assert np.abs(d - d.conj().T).max() < 1e-8
+    # the second derivative of the one-center energy: symmetric, with a
+    # gradient correction but for what the divergence of its flux leaves
+    assert (
+        0.0
+        < r["phonon_one_center_asymmetry"]
+        < (1e-6 if functional == "lda_pw" else 5e-6)
+    )
     expected = ph(reference, q, **({"beta": 0.3, "maxstep": 300} if magnetic else {}))
     assert np.abs(expected).max() > 0.02
     np.testing.assert_allclose(d, expected, atol=3e-6)
@@ -420,6 +427,7 @@ def test_paw_iron_against_its_forces():
                     magmoms=MOMENTS["fe"], ultrasoft="paw")  # fmt: skip
     d = r["dynamical"]
     assert abs(r["magnetization"]) > 1.0
+    assert 1e-5 < r["phonon_one_center_asymmetry"] < 1e-4
     assert np.abs(d - np.diag(np.diag(d))).max() < 1e-8
     for axis in (0, 2):
         near, far = (

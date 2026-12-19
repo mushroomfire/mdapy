@@ -565,7 +565,9 @@ def run(
     result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
-    phonon_iterations, phonon_residual and phonon_converged; without spin
+    phonon_iterations, phonon_residual, phonon_converged and, of PAW,
+    phonon_one_center_asymmetry (how far the change of the one-center
+    strengths with the occupations is from symmetric); without spin
     or with collinear spins (magmoms (N,)), and with what dielectric takes,
     ultrasoft pseudopotentials and PAW datasets (without operations) and a
     second grid too. bands_on_host: the bands of every spin

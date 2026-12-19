@@ -633,8 +633,8 @@ def run(
     functional "hse", the hybrid HSE06, at Gamma (gamma, real bands) or on the
     mesh of kgrid and offset, the exchange of each k-point with every other of
     the whole mesh at k - k' + G (with symmetry on the irreducible k-points,
-    the bands of the others their images, exchange_mesh, _exchange_mesh), with
-    spin or without: a field of
+    the bands of the others their images, exchange_mesh, _exchange_mesh; of
+    spinors the whole mesh), with spin or without, of spinors too: a field of
     PBE first, then a field from its
     bands (exchange_occupations, their occupations, and a state) whose exact
     exchange is made again from the bands of each step (exchange_each_step;
@@ -647,9 +647,7 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
-                   "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
-                   "spin_orbit": spin_orbit}  # fmt: skip
+                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric)}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -1192,12 +1190,16 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     its index among them), the operation x -> R x + t and the sign s with q =
     s R^T k + G0 (rotation (K, 9), translation (K, 3), sign (K,), shift G0
     (K, 3)), and owner_index, the index in full of the first of its star;
-    None without symmetry."""
-    if arguments["basis_cell"] is not None or not symmetries.wanted(
-        arguments["symmetry"]
+    None without symmetry, and of spinors (noncollinear spin or spin-orbit
+    coupling), whose images are not those of bands of one component."""
+    magmoms = arguments["magmoms"]
+    spinors = arguments["spin_orbit"] or (magmoms is not None and np.ndim(magmoms) == 2)
+    if (
+        arguments["basis_cell"] is not None
+        or spinors
+        or not symmetries.wanted(arguments["symmetry"])
     ):
         return None
-    magmoms = arguments["magmoms"]
     ops = symmetries.operations(
         np.asarray(arguments["cell"], dtype=float),
         np.asarray(arguments["positions"], dtype=float),

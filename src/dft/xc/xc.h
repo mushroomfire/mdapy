@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "dft/xc/dual.h"
+#include "dft/xc/hse.h"
 
 namespace mdapy::dft {
 
@@ -187,6 +188,18 @@ MDAPY_HD T exchange_gradient(const T& n, const T& s, double mu) {
     return pbe_exchange_spin(n, s, mu) - slater_spin(n);
 }
 
+// The gradient part of the exchange of one spin of density rho and |grad
+// rho|^2 gamma: exchange_gradient, of a hybrid less a quarter of the
+// short-range exchange of 2 rho and 4 gamma by spin scaling where rho is
+// above 1e-10, as xc_kernel takes each spin
+template <class T>
+MDAPY_HD T spin_exchange(const T& rho, const T& gamma, double mu, bool hybrid) {
+    T x = exchange_gradient(rho, gamma, mu);
+    if (hybrid && value_of(rho) > 1e-10)
+        x = x - 0.5 * kHseFraction * hse::short_range_exchange(2.0 * rho, 4.0 * gamma, kHseScreening);
+    return x;
+}
+
 template <class T>
 MDAPY_HD T correlation_gradient(Functional functional, const T& n, const T& zeta, const T& grad2) {
     using std::cbrt;
@@ -239,7 +252,7 @@ MDAPY_HD double smooth_signed_size(double x, double y, double z, double ux, doub
 // at one point: the average over the directions e of the sphere of E(m . e)
 // + s dE/ds + grad s . dE/d(grad s) at s = m . e, where E(s) = X((N + s) / 2,
 // |grad N + grad s|^2 / 4) + X((N - s) / 2, |grad N - grad s|^2 / 4) is the
-// collinear one of X = exchange_gradient of each spin, N = n + core. It is
+// collinear one of X = spin_exchange of each spin, N = n + core. It is
 // E(sign |m|) wherever m is collinear, its sign changes included, and smooth
 // in m elsewhere, with no direction of m and so no 1 / |m|; the gradients of
 // the spins along m, grad |m|, give an energy with a cusp in the angle
@@ -259,8 +272,8 @@ struct Multicollinear {
 // U = X + s X_rho / 2 + (grad s . g) X_gamma of one spin of a direction, rho =
 // (N + s) / 2, g = (grad N + grad s) / 2, gamma = |g|^2, and its derivatives
 // by N, s, grad N and grad s; false (and nothing) below the thresholds
-MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const double gs[3], double mu, double& u,
-                                  double& du_n, double& du_s, double hu_n[3], double hu_s[3]) {
+MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const double gs[3], double mu, bool hybrid,
+                                  double& u, double& du_n, double& du_s, double hu_n[3], double hu_s[3]) {
     const double rho = 0.5 * (n + s);
     double g[3], gamma = 0.0, q = 0.0;
     for (int j = 0; j < 3; ++j) {
@@ -270,7 +283,7 @@ MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const 
     }
     if (!(n > 1e-10 && rho > 0.0 && gamma > 1e-20)) return false;
     using H2 = Hyper<2>;
-    const H2 x = exchange_gradient(H2::input(rho, 0), H2::input(gamma, 1), mu);
+    const H2 x = spin_exchange(H2::input(rho, 0), H2::input(gamma, 1), mu, hybrid);
     const double xr = x.d[0], xg = x.d[1], xrr = x.h[0], xrg = x.h[1], xgg = x.h[3];
     u = x.v + 0.5 * s * xr + q * xg;
     const double common = xg + 0.5 * s * xrg + q * xgg;
@@ -286,7 +299,7 @@ MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const 
 // The pairs of directions are count rows (ex, ey, ez, w) of directions
 // (multicollinear_directions).
 MDAPY_HD Multicollinear multicollinear_exchange(double n, const double m[3], const double gn[3], const double gm[9],
-                                                double mu, const double* directions, int count) {
+                                                double mu, bool hybrid, const double* directions, int count) {
     Multicollinear out;
     for (int p = 0; p < count; ++p) {
         const double* e = directions + 4 * p;
@@ -302,7 +315,7 @@ MDAPY_HD Multicollinear multicollinear_exchange(double n, const double m[3], con
         for (int side = 0; side < 2; ++side) {
             double u, du_n, du_s, hu_n[3], hu_s[3];
             const double sign = side == 0 ? 1.0 : -1.0;
-            if (!multicollinear_spin(n, sign * s, gn, side == 0 ? gs : minus, mu, u, du_n, du_s, hu_n, hu_s))
+            if (!multicollinear_spin(n, sign * s, gn, side == 0 ? gs : minus, mu, hybrid, u, du_n, du_s, hu_n, hu_s))
                 continue;
             out.energy += w * u;
             out.dn += w * du_n;
@@ -336,12 +349,12 @@ constexpr double kMulticollinearBelow = 0.3, kCollinearAbove = 0.5;
 // functional wherever m is collinear. Outputs as multicollinear_exchange's, zero where
 // N is not above 1e-10.
 MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const double gn[3], const double gm[9],
-                                              double mu, const double* directions, int count) {
+                                              double mu, bool hybrid, const double* directions, int count) {
     Multicollinear out;
     if (!(n > 1e-10)) return out;
     const double mm = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], u = mm / (n * n);
     constexpr double lo = kMulticollinearBelow * kMulticollinearBelow, hi = kCollinearAbove * kCollinearAbove;
-    if (u <= lo) return multicollinear_exchange(n, m, gn, gm, mu, directions, count);
+    if (u <= lo) return multicollinear_exchange(n, m, gn, gm, mu, hybrid, directions, count);
     // the weight of the multi-collinear part and its derivative by u
     double w = 0.0, dw = 0.0;
     if (u < hi) {
@@ -366,7 +379,7 @@ MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const
         }
         if (!(rho > 1e-10 && gamma > 1e-20)) continue;
         using D2 = Dual<2>;
-        const D2 x = exchange_gradient(D2::input(rho, 0), D2::input(gamma, 1), mu);
+        const D2 x = spin_exchange(D2::input(rho, 0), D2::input(gamma, 1), mu, hybrid);
         c += x.v;
         c_n += 0.5 * x.d[0];
         c_a += 0.5 * sign * x.d[0];
@@ -389,7 +402,7 @@ MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const
         for (int j = 0; j < 3; ++j) out.hm[3 * k + j] = v * unit[k] * c_b[j];
     }
     if (w > 0.0) {
-        const Multicollinear mc = multicollinear_exchange(n, m, gn, gm, mu, directions, count);
+        const Multicollinear mc = multicollinear_exchange(n, m, gn, gm, mu, hybrid, directions, count);
         // and the weight's derivatives, by u = m . m / N^2
         const double difference = dw * (mc.energy - c);
         out.energy += w * mc.energy;

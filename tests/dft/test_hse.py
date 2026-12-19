@@ -10,7 +10,8 @@ pi / omega^2 there), silicon of eight atoms moved off their sites: the energy
 of HSE06 over that of PBE, the occupied levels and the forces; the outer loop
 ends with the exact exchange of the last bands that of the field; triplet O2
 with U on the 2p of oxygen and with its moments held, against pw.x likewise;
-and what it refuses."""
+spinors: those of two collinear spins without spin-orbit coupling, and gold
+with it against pw.x; and what it refuses."""
 
 import numpy as np
 import pytest
@@ -127,19 +128,26 @@ def test_stress_against_differences():
         density_tolerance=1e-13,
         functional="hse",
     )
-    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, stress=True, **options)
-    step, fd = 5e-5, np.zeros((3, 3))
+    # the strain derivative is of first order in what is left of the field,
+    # the energies of the differences of second: a field ended at 1e-11 after
+    # 92 steps on a V100 gave it to 2.4e-7, one at 1e-13 to 4e-8
+    exact = {**options, "energy_tolerance": 1e-13}
+    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, stress=True, **exact)
+    assert r["converged"]
+    # five points of a step of 5e-4: the energies settle to ~1e-11, which a
+    # central difference of 5e-5 turned into 2e-7
+    step, fd = 5e-4, np.zeros((3, 3))
     for a, b in [(0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (0, 2)]:
         e = np.zeros((3, 3))
         e[a, b] += 0.5 * step
         e[b, a] += 0.5 * step
-        energies = [
+        p1, m1, p2, m2 = (
             scf.run(cell @ (np.eye(3) + s * e), positions, [0] * 8, [pp], 10.0, grid=r["grid"], basis_cell=cell,
                     stress=False, **options)["energy"]
-            for s in (1, -1)
-        ]  # fmt: skip
-        fd[a, b] = fd[b, a] = (energies[0] - energies[1]) / (2 * step)
-    np.testing.assert_allclose(r["strain_derivative"], fd, atol=2e-7)
+            for s in (1, -1, 2, -2)
+        )  # fmt: skip
+        fd[a, b] = fd[b, a] = (8 * (p1 - m1) - (p2 - m2)) / (12 * step)
+    np.testing.assert_allclose(r["strain_derivative"], fd, atol=1e-7)
 
 
 def test_oxygen_with_spin_against_pw():
@@ -407,15 +415,155 @@ def test_kpoints_with_spin_against_a_supercell():
     )
 
 
+def test_spinors_are_two_spins():
+    """Spinors without spin-orbit coupling: the crystal of triplet O2 on 2 x
+    1 x 1 with its moments along z and along a slanted axis, each band of two
+    components exchanging through both with every band of every k', is that
+    of collinear spins: the energy, its exact exchange, the forces, the
+    strain derivative and the magnetization."""
+    cell = np.diag([6.5, 7.0, 7.5])
+    positions = np.array([[0.2, 0.5, 0.5], [0.2 + 2.28 / 6.5, 0.52, 0.49]])
+    pp = read_upf(espresso.pseudo("O_std.upf"))
+    options = dict(kgrid=(2, 1, 1), stress=True, symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-14,
+                   smearing="gaussian", sigma=0.005, functional="hse")  # fmt: skip
+    collinear = scf.run(cell, positions, [0, 0], [pp], 30.0, magmoms=[1.0, 1.0], **options)  # fmt: skip
+    assert collinear["converged"] and collinear["magnetization"] > 1.0
+    for axis in ([0.0, 0.0, 1.0], [1 / 3, 2 / 3, 2 / 3]):
+        r = scf.run(cell, positions, [0, 0], [pp], 30.0, magmoms=np.outer([1.0, 1.0], axis), **options)  # fmt: skip
+        assert r["converged"] and len(r["kpoints"]) == 2
+        assert r["energy"] == pytest.approx(collinear["energy"], abs=1e-9)
+        # the PBE part of spinors is the multi-collinear average, which
+        # crosses the change of form of Quantum ESPRESSO's short-range
+        # exchange at s = 0.08 (see test_noncollinear_gga.hse_factor): the
+        # exchange 2e-7, the forces 4e-7, the strain derivative 4e-6 from
+        # collinear spins at any tolerance of the field (PBE: 3e-9, 1e-8)
+        assert r["exchange_energy"] == pytest.approx(
+            collinear["exchange_energy"], abs=1e-6
+        )
+        np.testing.assert_allclose(
+            r["magnetization"], collinear["magnetization"] * np.asarray(axis), atol=1e-7
+        )
+        np.testing.assert_allclose(r["forces"], collinear["forces"], atol=2e-6)
+        np.testing.assert_allclose(
+            r["strain_derivative"], collinear["strain_derivative"], atol=2e-5
+        )
+
+
+def test_spin_orbit_against_pw():
+    """Spin-orbit coupling: two atoms of gold in a sheared cell, one off its
+    site (a fully relativistic pseudopotential, bands of spinors), on 2 x 2 x
+    1 against pw.x with noncolin, lspinorb and nqx 2 x 2 x 1: what HSE06 adds
+    to PBE, the forces and the levels; the strain derivative against
+    differences of the energy."""
+    a = 4.08 / BOHR
+    shear = np.array([[1.0, 0.02, 0.0], [0.0, 1.0, -0.01], [0.0, 0.0, 1.0]])
+    fcc = 0.5 * a * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float) @ shear
+    cell = np.vstack([fcc[0], fcc[1], 2 * fcc[2]])
+    positions = np.array([[0.0, 0.0, 0.0], [0.01, -0.02, 0.51]])
+    file = espresso.pseudo("pd-fr/Au-sp_r.upf")
+    pp = read_upf(file)
+    # the energy of 290 hartree settles to 3e-10 from step to step
+    options = dict(kgrid=(2, 2, 1), symmetry=False, energy_tolerance=1e-9, density_tolerance=1e-13,
+                   smearing="gaussian", sigma=0.01, spin_orbit=True, beta=0.3)  # fmt: skip
+    hse = scf.run(cell, positions, [0, 0], [pp], 20.0, functional="hse", stress=True, **options)  # fmt: skip
+    pbe = scf.run(cell, positions, [0, 0], [pp], 20.0, functional="pbe_pw", stress=False, **options)  # fmt: skip
+    assert hse["converged"] and len(hse["kpoints"]) == 4  # the whole mesh
+    full, weights = gpu.module().monkhorst_pack([2, 2, 1], [0, 0, 0], False)
+    full, weights = np.asarray(full), np.asarray(weights)
+    soc = "noncolin = .true., lspinorb = .true."
+    q = "nqx1 = 2, nqx2 = 2, nqx3 = 1, x_gamma_extrapolation = .false., exxdiv_treatment = 'none'"
+    args = (
+        cell,
+        positions,
+        ["Au"] * 2,
+        {"Au": file},
+        20.0,
+        full,
+        weights,
+        "gaussian",
+        0.01,
+    )
+    run = dict(conv_thr=1e-12, threads=16, beta=0.3, maxstep=200)
+    # pw.x has no stress of the exact exchange of spinors (exx_stress2)
+    qe_hse = espresso.run(
+        *args,
+        extra=f"input_dft = 'hse', {q}, {soc}",
+        control="tstress = .false.",
+        **run,
+    )
+    qe_pbe = espresso.run(*args, extra=soc, **run)
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+    )
+    np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=1e-6)
+    mine = np.asarray(hse["eigenvalues"]).reshape(4, -1)[:, :20]
+    theirs = np.asarray(qe_hse["eigenvalues"]).reshape(4, -1)[:, :20]
+    shift = (mine - theirs).mean()  # the mean of the potential, as for PBE
+    np.testing.assert_allclose(mine - theirs, shift, atol=1e-6)
+    # five points of a step of 1e-3: 1.5e-7 of the noise of the energies
+    step = 1e-3
+    strain = np.zeros((3, 3))
+    strain[0, 1] = strain[1, 0] = 0.5 * step
+    p1, m1, p2, m2 = (
+        scf.run(cell @ (np.eye(3) + s * strain), positions, [0, 0], [pp], 20.0, grid=hse["grid"], basis_cell=cell,
+                functional="hse", stress=False, **options)["energy"]
+        for s in (1, -1, 2, -2)
+    )  # fmt: skip
+    assert (8 * (p1 - m1) - (p2 - m2)) / (12 * step) == pytest.approx(
+        hse["strain_derivative"][0, 1], abs=1e-6
+    )
+
+
+def mixed_case(case):
+    """The arguments of a run of each kind of bands: real ones of silicon at
+    Gamma, complex ones of silicon on 2 x 2 x 2, spinors of the crystal of
+    triplet O2 on 2 x 1 x 1 with its moments along a slanted axis."""
+    options = dict(symmetry=False, energy_tolerance=1e-10, density_tolerance=1e-13, functional="hse")  # fmt: skip
+    if case == "gamma":
+        cell, positions = silicon()
+        pp = read_upf(espresso.pseudo("Si_std.upf"))
+        return (cell, positions, [0] * 8, [pp], 10.0), dict(options, gamma=True)
+    if case == "kpoints":
+        bohr = 5.431 / BOHR
+        cell = 0.5 * bohr * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+        positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.24, 0.255]])
+        pp = read_upf(espresso.pseudo("Si_std.upf"))
+        return (cell, positions, [0, 0], [pp], 10.0), dict(options, kgrid=(2, 2, 2))
+    cell = np.diag([6.5, 7.0, 7.5])
+    positions = np.array([[0.2, 0.5, 0.5], [0.2 + 2.28 / 6.5, 0.52, 0.49]])
+    pp = read_upf(espresso.pseudo("O_std.upf"))
+    magmoms = np.outer([1.0, 1.0], [1 / 3, 2 / 3, 2 / 3])
+    return (cell, positions, [0, 0], [pp], 30.0), dict(
+        options, kgrid=(2, 1, 1), smearing="gaussian", sigma=0.005, magmoms=magmoms
+    )
+
+
+@pytest.mark.parametrize("case", ["gamma", "kpoints", "spinors"])
+def test_mixed_precision_reaches_the_ground_state_of_double(case):
+    """The first steps in single precision, the exact exchange of the bands
+    in single precision too, the last in double: the energy and the forces of
+    double, and the last step in single precision already near them."""
+    args, options = mixed_case(case)
+    double = scf.run(*args, precision="double", **options)
+    mixed = scf.run(*args, precision="mixed", **options)
+    assert double["converged"] and mixed["converged"]
+    single = np.asarray(mixed["single"])
+    assert 0 < single.sum() < len(single) and single[-1] == 0
+    assert mixed["energy"] == pytest.approx(double["energy"], abs=1e-9)
+    np.testing.assert_allclose(mixed["forces"], double["forces"], atol=2e-6)
+    # the last step in single precision as near the end as that step of
+    # double: spinors leave single precision after the first step of the
+    # field, 2e-4 hartree from its end in either precision
+    k = np.flatnonzero(single == 1)[-1]
+    last = mixed["energies"][k] - mixed["energies"][-1]
+    same = double["energies"][k] - double["energies"][-1]
+    print(case, "last single step off by", last, "the same step of double", same)
+    assert abs(last) <= max(1e-5, 2 * abs(same))
+
+
 def test_what_hse_refuses():
     cell, positions = silicon()
     pp = read_upf(espresso.pseudo("Si_std.upf"))
-    with pytest.raises(ValueError, match="hse takes none of noncollinear spin"):
-        scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
-                symmetry=False, magmoms=np.tile([0.0, 0.0, 1.0], (8, 1)))  # fmt: skip
-    with pytest.raises(ValueError, match="hse takes none of spin_orbit"):
-        scf.run(cell, positions, [0] * 8, [pp], 8.0, kgrid=(2, 1, 1), functional="hse", stress=False,
-                symmetry=False, spin_orbit=True)  # fmt: skip
     with pytest.raises(ValueError, match="starts from the bands"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", stress=False, symmetry=False,
                 exchange_occupations=np.ones(16))  # fmt: skip

@@ -4223,6 +4223,8 @@
       
         
       
+        
+      
     
     
     
@@ -4339,6 +4341,34 @@
     
   
     Rates from transition state theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/kinetic-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo
   
 
     
@@ -11373,6 +11403,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#kinetic-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kinetic Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Kinetic Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.find_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        find_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.EventCatalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EventCatalog
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.kinetic_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kinetic_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.KineticMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KineticMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13273,6 +13364,67 @@
     <span class="md-ellipsis">
       
         DimerResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kinetic-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kinetic Monte Carlo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Kinetic Monte Carlo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.find_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        find_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.EventCatalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EventCatalog
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.kinetic_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kinetic_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.KineticMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KineticMonteCarloResult
       
     </span>
   </a>
@@ -15447,6 +15599,1209 @@ is negative.</p>
               <div class="doc-md-description">
                 <p>Number of energies and forces computed, of the middle and the far
 image of the dimer.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="kinetic-monte-carlo">Kinetic Monte Carlo<a class="headerlink" href="#kinetic-monte-carlo" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.find_events" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">find_events</span>
+
+
+<a href="#mdapy.simulation.find_events" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">find_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Finds the thermally activated events out of a state, each with its
+saddle point, product and rate: dimer searches from random displacements
+of the atoms near a randomly chosen centre, until the events found reach
+a confidence.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The state, relaxed here to a minimum of the energy first; a <code>mass</code>
+or an <code>element</code> column; a <code>movable</code> column, (N, 3) bool, keeps
+each atom still along the directions where it is False.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Computes energies and forces.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature of the rates and of the window, in K.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>confidence</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches stop once the relevant events found and the searches
+that found them reach this confidence: the expected fraction of the
+relevant events found, weighted by how often a search finds each.
+Default 0.99.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>centers</code>
+            </td>
+            <td>
+                  <code>ndarray or <span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool mask of the atoms a search may centre on, or a function of
+the relaxed state that gives it. Default None: every atom free to
+move.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>radius</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Atoms within this distance of the centre are displaced, in Å.
+Default 4.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>4.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>magnitude</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Standard deviation of the random displacement of each of their
+coordinates, in Å. Default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>window</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Events with barriers more than this many kT above the lowest are not
+relevant. Default 20.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>20.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_barrier</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Saddle points more than this above the state are dropped, in eV.
+Default 20.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>20.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_searches</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest number of searches. Default 1000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>prefactor</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Attempt frequency of every event, in THz. Default 10.0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Two configurations are the same when no atom is farther than this
+from its place in the other, in Å. Default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>barrier_difference</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Two saddle points are of the same event when their energies differ
+by less than this, in eV, and they are the same configuration.
+Default 0.01.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.01</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_force</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Convergence of the dimer: the largest force on an atom, in eV/Å; the
+state and the products are relaxed to a tenth of it. Default 0.01.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.01</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_steps</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest number of steps of each dimer search and minimization.
+Default 1000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1000</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_step</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest displacement of an atom along x, y or z in one step of the
+dimer, in Å. Default 0.2.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.2</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random centres and displacements. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes a row for each search to this file, which it overwrites, or
+to this stream. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="EventCatalog
+
+
+  
+      dataclass
+   (mdapy.simulation._kmc.EventCatalog)" href="#mdapy.simulation.EventCatalog">EventCatalog</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The relaxed state and its events, with their saddle points, products
+and rates.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a mask of another shape, centers with no atom
+free to move, or a calculator that does not compute energies and
+forces.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>MissingProperty</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has neither masses nor elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the state does not relax within <code>max_steps</code>, or an energy or a
+force is not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.EventCatalog" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">EventCatalog</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.EventCatalog" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">EventCatalog</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">saddles</span><span class="p">,</span> <span class="n">products</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">searches</span><span class="p">,</span> <span class="n">outcomes</span><span class="p">,</span> <span class="n">computations</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>find_events</code>: the events out of one state.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The state: the minimum of the energy that the searches started from,
+with <code>energy</code> in <code>info</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.energy">energy</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Its energy in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K of the rates and of the window.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.events">events</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One row per event found, by rising barrier: <code>barrier</code> and
+<code>reverse_barrier</code> (float64, eV, from the state and from the product
+to the saddle point), <code>rate</code> (float64, 1/ps), <code>count</code> (int32,
+searches that found it) and <code>relevant</code> (bool, whether its barrier
+lies within the window above the lowest, the events that count in the
+confidence and that kinetic Monte Carlo draws from).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.saddles">saddles</span></code></td>
+            <td>
+                  <code>tuple of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The saddle point of each event, in the order of <code>events</code>, with
+<code>energy</code> in <code>info</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.products">products</span></code></td>
+            <td>
+                  <code>tuple of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The state that each event leads to, a minimum of the energy, in the
+order of <code>events</code>, with <code>energy</code> in <code>info</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.confidence">confidence</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Confidence reached: the expected fraction of the relevant events
+found, weighted by how often a search finds each.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.searches">searches</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of searches made.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.outcomes">outcomes</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of searches of each outcome, by name: <code>"new event"</code>,
+<code>"known event"</code>, <code>"not converged"</code> (the dimer found no saddle
+point), <code>"barrier out of range"</code> (below 0 or above
+<code>max_barrier</code>) and <code>"not connected"</code> (the saddle point does not
+lead back to the state on one side and elsewhere on the other).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.EventCatalog.computations">computations</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of energies and forces computed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.kinetic_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">kinetic_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.kinetic_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">kinetic_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">magnitude</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_barrier</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">max_searches</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">prefactor</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barrier_difference</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">max_step</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Runs adaptive kinetic Monte Carlo: at each step the events out of the
+state are found as <code>find_events</code> finds them, or taken from the first
+visit, one of the relevant events is drawn by its rate, and the time
+advances by a random residence time of the state.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The first state, relaxed here to a minimum of the energy; a <code>mass</code>
+or an <code>element</code> column; a <code>movable</code> column, (N, 3) bool, keeps
+each atom still along the directions where it is False.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Computes energies and forces.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>steps</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of events to make.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>confidence</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>radius</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>magnitude</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>window</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_barrier</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_searches</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>prefactor</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>distance</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>barrier_difference</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_force</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_steps</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_step</code>
+            </td>
+            <td>
+                  <code>optional</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The searches of each new state, as in <code>find_events</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.99</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>centers</code>
+            </td>
+            <td>
+                  <code>ndarray or <span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool mask of the atoms a search may centre on, the same in every
+state, or a function of each relaxed state that gives it. Default
+None: every atom free to move.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the searches and of the draws of events and times. Default
+0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes a row for each step to this file, which it overwrites, or to
+this stream: the time, the energy, the barrier crossed, the state and
+the states known. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="KineticMonteCarloResult
+
+
+  
+      dataclass
+   (mdapy.simulation._kmc.KineticMonteCarloResult)" href="#mdapy.simulation.KineticMonteCarloResult">KineticMonteCarloResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The states visited, their times and energies, the events crossed and
+the catalog of events of each distinct state.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a mask of another shape, centers with no atom
+free to move, or a calculator that does not compute energies and
+forces.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>MissingProperty</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has neither masses nor elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a state has no event within <code>max_searches</code> searches, the first
+state does not relax within <code>max_steps</code>, or an energy or a force is
+not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.KineticMonteCarloResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">KineticMonteCarloResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.KineticMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">KineticMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="n">catalogs</span><span class="p">,</span> <span class="n">computations</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>kinetic_monte_carlo</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The last state, with <code>energy</code> in <code>info</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.times">times</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps + 1,) float64 time of each state from the first, in ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps + 1,) float64 energy of each state in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.barriers">barriers</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps,) float64 barrier of the event of each step in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.events">events</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps,) int32 row of the event of each step in the <code>events</code> of the
+catalog of the state it left.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.states">states</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(steps + 1,) int32 index of each state in <code>catalogs</code>: a state
+visited again keeps its index.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.catalogs">catalogs</span></code></td>
+            <td>
+                  <code>tuple of EventCatalog</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The events of each distinct state visited, in the order of the first
+visits; <code>catalogs[i].system</code> is state i.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.KineticMonteCarloResult.computations">computations</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of energies and forces computed.</p>
               </div>
             </td>
           </tr>

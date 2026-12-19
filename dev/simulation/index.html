@@ -4253,6 +4253,8 @@
       
         
       
+        
+      
     
     
     
@@ -4372,6 +4374,34 @@
     
   
     Rates from transition state theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="kinetic-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo
   
 
     
@@ -12628,7 +12658,9 @@
 nearest minimum of the energy, <a href="running/">molecular dynamics</a> follows the atoms in
 time at a temperature and a pressure, under load, in a shock or in a cascade, and the
 <a href="neb/">nudged elastic band</a> finds the path and the barrier between two minima, the
-<a href="dimer/">dimer method</a> a saddle point from one. All of them take any
+<a href="dimer/">dimer method</a> a saddle point from one, and
+<a href="kinetic-monte-carlo/">kinetic Monte Carlo</a> walks from event to event over times far
+beyond molecular dynamics. All of them take any
 <a href="potentials/calculators/">calculator</a>: a potential of MDAPY, a
 machine-learned model, the <a href="../dft/">plane-wave DFT</a> or LAMMPS.</p>
 <p>The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
@@ -12960,6 +12992,13 @@ included, and take their steps in MDAPY.</p>
 <td style="text-align: center;">✓</td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>find the events out of a state, and walk from event to event over long times</td>
+<td><a href="kinetic-monte-carlo/"><code>find_events</code>, <code>kinetic_monte_carlo</code></a></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">forces</td>
+<td style="text-align: center;">—</td>
 </tr>
 </tbody>
 </table>

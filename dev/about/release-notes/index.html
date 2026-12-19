@@ -4221,6 +4221,8 @@
       
         
       
+        
+      
     
     
     
@@ -4337,6 +4339,34 @@
     
   
     Rates from transition state theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/kinetic-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kinetic Monte Carlo
   
 
     
@@ -13967,6 +13997,16 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>find_events</code> and <code>kinetic_monte_carlo</code> in <code>mdapy.simulation</code>: adaptive kinetic Monte
+  Carlo. Dimer searches from random pushes near chosen centres find the events out of a
+  state, each joined to the state and a product, until the events found reach the
+  confidence of EON; the walk draws one relevant event by its rate in harmonic transition
+  state theory, with a fixed prefactor, and advances the time by the residence time of the
+  state, reusing the events of states visited again. They return an <code>EventCatalog</code> and a
+  <code>KineticMonteCarloResult</code>. Checked against the saddle points of
+  the surface of Müller and Brown, the twelve equal hops of a vacancy in copper and the
+  nudged elastic band, and the distributions of the draws. See
+  <a href="../../simulation/kinetic-monte-carlo/">Kinetic Monte Carlo</a>.</li>
 <li><code>mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)</code>:
   the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
   direction, by default the atom (of an element) nearest the center of the box through

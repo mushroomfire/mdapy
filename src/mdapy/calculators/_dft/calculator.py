@@ -217,11 +217,10 @@ class DFT(Calculator):
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
-        norm-conserving pseudopotentials of another functional, collinear
-        spins and double precision) or ``"hse"`` (the hybrid HSE06, at Γ or
-        on a mesh of k-points, the irreducible ones with symmetry; of
-        spinors, every k-point of the mesh). Default
-        that of the pseudopotentials as
+        norm-conserving pseudopotentials of another functional and collinear
+        spins) or ``"hse"`` (the hybrid HSE06, at Γ or on a mesh of
+        k-points, the irreducible ones with symmetry; of spinors, every
+        k-point of the mesh). Default that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
     tolerance : float64, optional

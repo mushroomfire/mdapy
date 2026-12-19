@@ -595,6 +595,15 @@ __global__ void times_iq_kernel(std::size_t n, int count, int d, const double* q
     out[i] = make_cuDoubleComplex(-x * psi[i].y, x * psi[i].x);
 }
 
+// likewise in single precision
+__global__ void times_iq_single_kernel(std::size_t n, int count, int d, const double* q, const cuComplex* psi,
+                                       cuComplex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * count) return;
+    const float x = static_cast<float>(q[3 * (i % n) + static_cast<std::size_t>(d)]);
+    out[i] = make_cuComplex(-x * psi[i].y, x * psi[i].x);
+}
+
 // out (n, m) = the columns cols of a (n, .)
 __global__ void gather_columns_kernel(std::size_t n, int m, const int* cols, const Complex* a, Complex* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -893,6 +902,16 @@ __global__ void add_iq_kernel(std::size_t n, int count, int d, const double* q, 
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= n * count) return;
     const double x = scale * q[3 * (i % n) + static_cast<std::size_t>(d)];
+    out[i].x -= x * in[i].y;
+    out[i].y += x * in[i].x;
+}
+
+// likewise in single precision
+__global__ void add_iq_single_kernel(std::size_t n, int count, int d, const double* q, float scale,
+                                     const cuComplex* in, cuComplex* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= n * count) return;
+    const float x = scale * static_cast<float>(q[3 * (i % n) + static_cast<std::size_t>(d)]);
     out[i].x -= x * in[i].y;
     out[i].y += x * in[i].x;
 }
@@ -3160,6 +3179,10 @@ void Hamiltonian::single() {
     potential_f_.resize(functions);
     if (potential_.size() == functions)
         round_real_kernel<<<blocks(functions), kThreads>>>(functions, potential_.data(), potential_f_.data());
+    if (meta_ && tau_potential_.size() == points) {
+        tau_potential_f_.resize(points);
+        round_real_kernel<<<blocks(points), kThreads>>>(points, tau_potential_.data(), tau_potential_f_.data());
+    }
     const std::size_t packed = packed_;  // D and q, packed
     if (spinor_ && spin_blocks_ && packed > 0 && spin_orbit_.size() == 4 * packed) {
         spin_orbit_f_.resize(4 * packed);
@@ -3256,38 +3279,58 @@ void Hamiltonian::apply_local(const cuComplex* psi, cuComplex* hpsi, int count) 
     single();
     kinetic_single_kernel<<<blocks(n * count), kThreads>>>(n, count, kinetic_f_.data(), psi, hpsi);
     check_cuda(cudaGetLastError(), "the kinetic energy");
+    apply_potential(psi, hpsi, count, potential_f_.data());
+    add_exchange(n);
+    if (meta_) {  // -1/2 div(V_tau grad psi), as in double precision
+        const int step = std::min(2 * batch(), count);
+        gradients_f_.reserve(2 * n * static_cast<std::size_t>(step));
+        cuComplex* in = gradients_f_.data();
+        cuComplex* out = gradients_f_.data() + n * static_cast<std::size_t>(step);
+        for (int first = 0; first < count; first += step) {
+            const int m = std::min(step, count - first);
+            const std::size_t offset = n * static_cast<std::size_t>(first), size = n * static_cast<std::size_t>(m);
+            for (int d = 0; d < 3; ++d) {
+                times_iq_single_kernel<<<blocks(size), kThreads>>>(n, m, d, q_.data(), psi + offset, in);
+                check_cuda(cudaMemsetAsync(out, 0, size * sizeof(cuComplex), cudaStreamPerThread),
+                           "cudaMemsetAsync");
+                apply_potential(in, out, m, tau_potential_f_.data());
+                add_iq_single_kernel<<<blocks(size), kThreads>>>(n, m, d, q_.data(), -0.5f, out, hpsi + offset);
+                check_cuda(cudaGetLastError(), "the meta-GGA term");
+            }
+        }
+    }
+    if (gamma_) gamma_clean(n, count, hpsi);
+}
+
+void Hamiltonian::apply_potential(const cuComplex* psi, cuComplex* hpsi, int count, const float* potential) {
+    const std::size_t n = sphere_.size(), points = fft_.points();
     // boxes of half the size of those of double precision, twice the bands
     const int step = std::min(2 * batch(), count);
     boxes_f_.reserve(points * static_cast<std::size_t>(step));
+    const int window = fft_.window_of(window_);
     if (gamma_) {  // real transforms of real bands
         const std::size_t spectrum = fft_.spectrum();
-        const int window = fft_.window_of(window_);
         values_f_.reserve(points * static_cast<std::size_t>(step));
         for (int first = 0; first < count; first += step) {
             const int m = std::min(step, count - first);
             const std::size_t offset = n * static_cast<std::size_t>(first);
             scatter_window(psi + offset, n, box_.data(), partner_.data(), m, boxes_f_.data(), spectrum_grid(), window);
             fft_.to_real(boxes_f_.data(), values_f_.data(), m, window);
-            multiply_real_single_kernel<<<blocks(points * m), kThreads>>>(points, m, potential_f_.data(),
-                                                                         values_f_.data());
+            multiply_real_single_kernel<<<blocks(points * m), kThreads>>>(points, m, potential, values_f_.data());
             check_cuda(cudaGetLastError(), "the local potential");
             fft_.to_reciprocal(values_f_.data(), boxes_f_.data(), m, window);
             gather_add(boxes_f_.data(), spectrum, box_.data(), n, m, 1.0f / static_cast<float>(points), hpsi + offset);
         }
-        add_exchange(n);
-        gamma_clean(n, count, hpsi);
         return;
     }
-    const int window = fft_.window_of(window_);
     for (int first = 0; first < count; first += step) {
         const int m = std::min(step, count - first);
         const std::size_t offset = n * static_cast<std::size_t>(first);
         scatter_window(psi + offset, n, box_.data(), nullptr, m, boxes_f_.data(), fft_.grid(), window);
         fft_.to_real(boxes_f_.data(), m, window);
-        fft_.to_reciprocal(boxes_f_.data(), m, window, potential_f_.data());  // V psi on the way
+        fft_.to_reciprocal(boxes_f_.data(), m, window, potential);  // V psi on the way
         gather_add(boxes_f_.data(), points, box_.data(), n, m, 1.0f / static_cast<float>(points), hpsi + offset);
     }
-    add_exchange(n);
 }
 
 void Hamiltonian::project(const cuComplex* psi, int count, cuComplex* p) {

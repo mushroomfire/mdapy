@@ -219,6 +219,11 @@ energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
 [doi:10.1103/PhysRevB.41.11919](https://doi.org/10.1103/PhysRevB.41.11919)
 { #daalderop1990 }
 
+**Dal Corso (2001).** A. Dal Corso, Density-functional perturbation theory with
+ultrasoft pseudopotentials, *Phys. Rev. B* **64**, 235118 (2001).
+[doi:10.1103/PhysRevB.64.235118](https://doi.org/10.1103/PhysRevB.64.235118)
+{ #dalcorso2001 }
+
 **Dal Corso and Mosca Conte (2005).** A. Dal Corso and A. Mosca Conte, Spin-orbit
 coupling with ultrasoft pseudopotentials: Application to Au and Pt, *Phys. Rev. B*
 **71**, 115106 (2005).
@@ -229,6 +234,11 @@ coupling with ultrasoft pseudopotentials: Application to Au and Pt, *Phys. Rev. 
 relativistic spin-density functional theory, *Phys. Rev. B* **82**, 075116 (2010).
 [doi:10.1103/PhysRevB.82.075116](https://doi.org/10.1103/PhysRevB.82.075116)
 { #dalcorso2010 }
+
+**Dal Corso (2010b).** A. Dal Corso, Density functional perturbation theory within the
+projector augmented wave method, *Phys. Rev. B* **81**, 075123 (2010).
+[doi:10.1103/PhysRevB.81.075123](https://doi.org/10.1103/PhysRevB.81.075123)
+{ #dalcorso2010b }
 
 **Davidson (1975).** E. R. Davidson, The iterative calculation of a few of the
 lowest eigenvalues and corresponding eigenvectors of large real-symmetric

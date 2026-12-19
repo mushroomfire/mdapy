@@ -29,7 +29,9 @@ struct SternheimerStats {
 };
 
 // P_c b = b - psi (psi^H b) of count columns in place, psi (n, occupied)
-void project_empty(Blas& blas, const Complex* psi, std::size_t n, int occupied, Complex* b, int count);
+// with an overlap, spsi = S psi: b - S psi (psi^H b)
+void project_empty(Blas& blas, const Complex* psi, std::size_t n, int occupied, Complex* b, int count,
+                   const Complex* spsi = nullptr);
 
 // x = a + s b of n values
 void combine(std::size_t n, const Complex* a, double s, const Complex* b, Complex* x);
@@ -43,11 +45,13 @@ void kinetic_energies(Hamiltonian& h, const Complex* psi, int count, std::vector
 // The same equations with the shift -e_j and the scale of the preconditioner
 // (1.35 times a kinetic energy) of each column given: of a perturbation of
 // wave vector q, psi the bands of k+q that P_v projects on and e_j the
-// eigenvalues of the bands of k.
+// eigenvalues of the bands of k. With an overlap S of h (ultrasoft), spsi =
+// S psi on the device: (H - e_j S + alpha S P_v S) x_j = b_j, b_j with no
+// part along the S psi.
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& shifts, const std::vector<double>& scales,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,
-                                   int max_iterations);
+                                   int max_iterations, const Complex* spsi = nullptr);
 
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& eigenvalues, const std::vector<int>& band_of,

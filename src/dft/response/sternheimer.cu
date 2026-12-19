@@ -184,14 +184,16 @@ void dots(std::size_t n, int count, const double* w, const Complex* a, const Com
 
 }  // namespace
 
-void project_empty(Blas& blas, const Complex* psi, std::size_t n, int occupied, Complex* b, int count) {
+void project_empty(Blas& blas, const Complex* psi, std::size_t n, int occupied, Complex* b, int count,
+                   const Complex* spsi) {
     if (occupied == 0 || count == 0 || n == 0) return;
     DeviceArray<Complex> t(static_cast<std::size_t>(occupied) * static_cast<std::size_t>(count));
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0),
                   minus = make_cuDoubleComplex(-1.0, 0.0);
     const int nn = static_cast<int>(n);
     blas.gemm(Op::C, Op::N, occupied, count, nn, one, psi, nn, b, nn, zero, t.data(), occupied);
-    blas.gemm(Op::N, Op::N, nn, count, occupied, minus, psi, nn, t.data(), occupied, one, b, nn);
+    blas.gemm(Op::N, Op::N, nn, count, occupied, minus, spsi != nullptr ? spsi : psi, nn, t.data(), occupied, one, b,
+              nn);
 }
 
 void combine(std::size_t n, const Complex* a, double s, const Complex* b, Complex* x) {
@@ -399,7 +401,7 @@ SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* ps
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& shift, const std::vector<double>& scale,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,
-                                   int max_iterations) {
+                                   int max_iterations, const Complex* spsi) {
     SternheimerStats stats;
     const std::size_t n = h.plane_waves(), size = n * static_cast<std::size_t>(count);
     if (count == 0 || n == 0) return stats;
@@ -413,14 +415,18 @@ SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* ps
                   a_pv = make_cuDoubleComplex(alpha, 0.0);
     const int nn = static_cast<int>(n);
     const unsigned few = static_cast<unsigned>((count + kThreads - 1) / kThreads);
-    // out = (H - e_j + alpha P_v) y
+    if ((spsi != nullptr) != h.has_overlap()) throw std::invalid_argument("S psi with an overlap, and only then");
+    DeviceArray<Complex> sy(spsi != nullptr ? size : 0);
+    // out = (H - e_j + alpha P_v) y; with an overlap (H - e_j S + alpha S P_v S) y
     auto apply = [&](const Complex* y, Complex* out) {
         h.apply(y, out, count);
-        axpy_columns<<<blocks(size), kThreads>>>(n, count, shift_d.data(), y, out);
+        if (spsi != nullptr) h.apply_overlap(y, sy.data(), count);
+        axpy_columns<<<blocks(size), kThreads>>>(n, count, shift_d.data(), spsi != nullptr ? sy.data() : y, out);
         check_cuda(cudaGetLastError(), "the shifted Hamiltonian");
         if (occupied > 0) {
-            blas.gemm(Op::C, Op::N, occupied, count, nn, one, psi, nn, y, nn, zero, t.data(), occupied);
-            blas.gemm(Op::N, Op::N, nn, count, occupied, a_pv, psi, nn, t.data(), occupied, one, out, nn);
+            const Complex* left = spsi != nullptr ? spsi : psi;
+            blas.gemm(Op::C, Op::N, occupied, count, nn, one, left, nn, y, nn, zero, t.data(), occupied);
+            blas.gemm(Op::N, Op::N, nn, count, occupied, a_pv, left, nn, t.data(), occupied, one, out, nn);
         }
     };
     // the sums of the columns on the device: one block a column

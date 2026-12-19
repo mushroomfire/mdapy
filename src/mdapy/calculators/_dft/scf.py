@@ -565,8 +565,12 @@ def run(
     result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
-    phonon_iterations, phonon_residual and phonon_converged; without spin
-    and with what dielectric takes. bands_on_host: the bands of every spin
+    phonon_iterations, phonon_residual, phonon_converged and, of PAW,
+    phonon_one_center_asymmetry (how far the change of the one-center
+    strengths with the occupations is from symmetric); without spin
+    or with collinear spins (magmoms (N,)), and with what dielectric takes,
+    ultrasoft pseudopotentials and PAW datasets (without operations) and a
+    second grid too. bands_on_host: the bands of every spin
     and k-point kept in pinned memory of the host, each copied to the GPU
     while it is solved or added up, for runs whose bands do not fit on the
     GPU; not with a hybrid, band groups, dielectric or phonon. preconditioner, of the residual of the total density: "kerker"
@@ -755,10 +759,12 @@ def run(
             )
         symmetry, gamma = False, False
     if phonon is not None:  # the response to displacements, of the whole mesh
-        refused = {"spin": spins != 1, "symmetry": bool(symmetry), "gamma": bool(gamma),
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+        refused = {"spinors": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
+                   "operations with ultrasoft pseudopotentials": phonon.get("operations")
+                   is not None and any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
-                   "dipole": dipole is not None, "comm": comm is not None}  # fmt: skip
+                   "dipole": dipole is not None, "comm": comm is not None,
+                   "constraint": constraint is not None}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "phonon takes none of "
@@ -950,8 +956,14 @@ def run(
     ultrasoft = any(pp.ultrasoft for pp in pseudos)
     augmented = None
     if ultrasoft:
+        # with phonon the augmentation at q + G too
+        reach = 0.0
+        if phonon is not None:
+            reach = float(np.linalg.norm(
+                np.asarray(phonon["q"], dtype=float).reshape(3) @ (2 * math.pi * np.linalg.inv(cell).T)
+            ))  # fmt: skip
         augmented = [
-            augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1, volume)
+            augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
             else None
             for pp in pseudos

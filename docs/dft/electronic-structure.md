@@ -177,8 +177,8 @@ r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whos
 empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
 supercell or a mesh that is not one or three positive integers, a box that is not
 periodic in every direction, an atom without a mass, and
-with what the response does not take yet (spin, spinors, ultrasoft or PAW
-pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and for a
+with what the response does not take yet (spinors, constrained moments, r2SCAN,
+HSE06, the dipole correction) and for a
 metal with `smearing="fixed"`, and `CalculationFailed` when a band or the response
 does not converge. `mesh_error` raises `InvalidParameter` for a
 `fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or

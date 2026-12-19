@@ -117,8 +117,13 @@ public:
     // differences along each alone, found once for a density and kept; into
     // dhxc, and the part of exchange and correlation alone into dxc when
     // given. With prepared, the state of compute is already that of rho.
+    // With two spins rho is that of each (2 points), drho, dhxc and dxc those
+    // of spin up and, stride values after it (points when 0), of spin down,
+    // and half of dcore goes to each: V_H of the sum of both, and the
+    // derivatives of (v_up, v_dn) and of dE/d sigma (uu, ud, dd) by each of
+    // the densities and of the three sigma alone.
     void respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
-                   Complex* dxc = nullptr, bool prepared = false);
+                   Complex* dxc = nullptr, bool prepared = false, std::size_t stride = 0);
 
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
     // into hxc (V, Bx, By, Bz). Of LDA as Quantum ESPRESSO with nspin = 4:
@@ -167,9 +172,12 @@ private:
     // compute, with the exchange and correlation or without it (the Hartree
     // potential, the dipole correction and the constraint alone, E_xc 0)
     PotentialEnergies compute_parts(const double* rho, double* hxc, const double* tau, double* vtau, bool xc);
+    // respond_q of two spins
     // vs_limit_ of the state compute left: vs, and where the density is flat
     // (the functionals drop their gradient corrections there) its limit
     void limit_vs();
+    void respond_q_spins(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
+                         Complex* dxc, bool prepared, std::size_t stride);
     // the exchange and correlation of the multi-collinear GGA added to hxc
     // (V, B) of rho, its energy and int V n + B . m into out
     void multicollinear(const double* rho, double* hxc, PotentialEnergies& out);
@@ -204,7 +212,9 @@ private:
     // of respond_q, at the density of the last compute: the derivatives of v
     // (2 a point) and vs (3 a point after them) by the density and by sigma
     DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
-    DeviceArray<double> vs_limit_;  // vs, and its limit where the density is flat
+    // of two spins: the same by each of n_up, n_dn, s_uu, s_ud and s_dd, one
+    // after the other (5 points values each)
+    DeviceArray<double> by_spin_, vs_limit_;
     bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)

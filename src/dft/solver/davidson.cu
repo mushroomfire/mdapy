@@ -9,6 +9,7 @@
 #include "dft/hamiltonian/gamma.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <initializer_list>
 #include <new>
@@ -21,6 +22,11 @@ namespace {
 
 constexpr int kThreads = 256;
 constexpr double kDependent = 1e-10;  // overlap eigenvalue of a dropped direction
+// the smallest subspace whose eigenvectors the ranks of a band group make in
+// parts (set_eigh_parts: negative for this)
+constexpr int kPartsFrom = 384;
+std::atomic<int> parts_from{-1};
+std::atomic<long long> parts_made{0};  // the Rayleigh-Ritz made in parts, of the process
 
 unsigned blocks(std::size_t work) { return static_cast<unsigned>((work + kThreads - 1) / kThreads); }
 
@@ -143,6 +149,10 @@ __global__ void gather_real_columns(std::size_t rows, int count, const int* inde
 
 }  // namespace
 
+void set_eigh_parts(int smallest) { parts_from.store(smallest, std::memory_order_relaxed); }
+
+long long eigh_parts_made() { return parts_made.load(std::memory_order_relaxed); }
+
 Davidson::Davidson(Kernels kernels) : blas_(kernels), lapack_(kernels) {}
 
 Davidson::~Davidson() {
@@ -227,6 +237,36 @@ void Davidson::release() {
 void Davidson::eigh(Complex* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }
 
 void Davidson::eigh_real(double* a, int n, int count) { lapack_.eigh(a, n, eigenvalues_, count); }
+
+void Davidson::ritz(int n, int count) {
+    const int smallest = parts_from.load(std::memory_order_relaxed);
+    bool parted = false;
+    if (shared_ && n >= (smallest >= 0 ? smallest : kPartsFrom)) {
+        const int size = group_->size(), rank = group_->rank();
+        Lapack::Part part;
+        part.first = static_cast<int>(group_->first(static_cast<std::size_t>(count), rank));
+        part.columns = static_cast<int>(group_->rows(static_cast<std::size_t>(count), rank));
+        part.agree = [this, size, rank](std::uint64_t hash) {
+            std::vector<double> all(static_cast<std::size_t>(size), 0.0);
+            all[static_cast<std::size_t>(rank)] = static_cast<double>(hash >> 12);  // 52 bits, exact
+            group_->sum_host(all.data(), all.size());
+            return std::all_of(all.begin(), all.end(), [&](double x) { return x == all[0]; });
+        };
+        parted = gamma_ ? lapack_.eigh(real(subspace_.data()), n, eigenvalues_, count, part)
+                        : lapack_.eigh(subspace_.data(), n, eigenvalues_, count, part);
+    } else if (gamma_) {
+        eigh_real(real(subspace_.data()), n, count);
+    } else {
+        eigh(subspace_.data(), n, count);
+    }
+    if (!shared_) return;
+    if (parted) parts_made.fetch_add(1, std::memory_order_relaxed);
+    if (parted)  // the parts of every rank, zeros elsewhere: their sum is exact
+        sum(subspace_.data(), static_cast<std::size_t>(n), static_cast<std::size_t>(count), static_cast<std::size_t>(n));
+    else  // the eigenvectors of rank 0
+        share(subspace_.data(), static_cast<std::size_t>(n) * static_cast<std::size_t>(count));
+    group_->share_host(eigenvalues_.data(), eigenvalues_.size());
+}
 
 Complex* Davidson::projection(Complex* p, std::size_t c) const {
     const std::size_t offset = static_cast<std::size_t>(projectors_) * c;
@@ -725,14 +765,7 @@ DavidsonResult Davidson::solve(Hamiltonian& h, Complex* psi, int count, std::vec
                                 ld * element, static_cast<std::size_t>(nbase) * element,
                                 static_cast<std::size_t>(nbase), cudaMemcpyDeviceToDevice),
                    "cudaMemcpy2D");
-        if (gamma_)
-            eigh_real(real(subspace_.data()), nbase, count);
-        else
-            eigh(subspace_.data(), nbase, count);
-        if (shared_) {  // the eigenpairs of rank 0
-            share(subspace_.data(), static_cast<std::size_t>(nbase) * bands);
-            group_->share_host(eigenvalues_.data(), eigenvalues_.size());
-        }
+        ritz(nbase, count);
         lambda = eigenvalues_;
         open.clear();
         for (int b = 0; b < count; ++b)

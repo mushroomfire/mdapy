@@ -460,8 +460,12 @@ void Mixer::mix(const cuDoubleComplex* in, const cuDoubleComplex* out, cuDoubleC
             for (int j = 0; j <= i; ++j)
                 a[static_cast<std::size_t>(i * m + j)] = a[static_cast<std::size_t>(j * m + i)] =
                     products_[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)];
-        if (along && options_.along_weight > 0.0) {  // the residuals that come along, in the least squares
+        const bool weighted = along && !along_weights_.empty();
+        if (along && (weighted || options_.along_weight > 0.0)) {  // the residuals that come along, in the least squares
+            if (weighted && along_weights_.size() != xr.size())
+                throw std::invalid_argument("a weight for each component that comes along");
             const double w = options_.along_weight;
+            const std::vector<double>& wj = along_weights_;
             std::vector<std::vector<double>> d(static_cast<std::size_t>(m), std::vector<double>(xr.size()));
             for (int i = 0; i < m; ++i) {
                 const auto& r0 = extra_residuals_[static_cast<std::size_t>(i)];
@@ -471,14 +475,21 @@ void Mixer::mix(const cuDoubleComplex* in, const cuDoubleComplex* out, cuDoubleC
             for (int i = 0; i < m; ++i) {
                 const auto& di = d[static_cast<std::size_t>(i)];
                 double bi = 0.0;
-                for (std::size_t j = 0; j < xr.size(); ++j) bi += di[j] * xr[j];
-                b[static_cast<std::size_t>(i)] += w * bi;
+                if (weighted)
+                    for (std::size_t j = 0; j < xr.size(); ++j) bi += wj[j] * di[j] * xr[j];
+                else
+                    for (std::size_t j = 0; j < xr.size(); ++j) bi += di[j] * xr[j];
+                b[static_cast<std::size_t>(i)] += weighted ? bi : w * bi;
                 for (int k = 0; k <= i; ++k) {
                     const auto& dk = d[static_cast<std::size_t>(k)];
                     double s = 0.0;
-                    for (std::size_t j = 0; j < xr.size(); ++j) s += di[j] * dk[j];
-                    a[static_cast<std::size_t>(i * m + k)] += w * s;
-                    if (k != i) a[static_cast<std::size_t>(k * m + i)] += w * s;
+                    if (weighted)
+                        for (std::size_t j = 0; j < xr.size(); ++j) s += wj[j] * di[j] * dk[j];
+                    else
+                        for (std::size_t j = 0; j < xr.size(); ++j) s += di[j] * dk[j];
+                    const double added = weighted ? s : w * s;
+                    a[static_cast<std::size_t>(i * m + k)] += added;
+                    if (k != i) a[static_cast<std::size_t>(k * m + i)] += added;
                 }
             }
         }

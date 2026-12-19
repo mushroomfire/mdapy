@@ -715,8 +715,7 @@ def run(
         raise ValueError("history must be positive, or 0 for that of the spins")
     if functional == "r2scan":  # the meta-GGA, of the kinetic energy densities
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "noncollinear spin": spins == 4, "hubbard": hubbard is not None,
-                   "adaptive_damping": adaptive_damping}  # fmt: skip
+                   "noncollinear spin": spins == 4}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "r2scan takes none of "

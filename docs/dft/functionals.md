@@ -168,7 +168,14 @@ PBE part of spinors averages over directions, and the short-range exchange switc
 form inside that average. Spinors solve every k-point of the mesh, as time reversal and
 the operations of the crystal turn the two components into each other, and they take no
 band group. The first steps in single precision (`precision="mixed"`) hold the exact
-exchange too, in single precision. There are no ultrasoft or PAW pseudopotentials yet.
+exchange too, in single precision. Ultrasoft pseudopotentials take HSE06 with spin or
+without: the product of two bands gains the augmentation charges of their projections,
+on the sphere of four times the cutoff of the bands centred on **G** = 0 (the `ecutfock`
+that Quantum ESPRESSO sets for them), and the exchange of each band adds strengths to its
+projectors, which the forces and the stress take along with the augmentation moving with
+the atoms. Silicon agrees with Quantum ESPRESSO to 1e-9 hartree. They solve
+complex bands, at Γ too, on every k-point of the mesh, without spinors, DFT+U or band
+groups for now; PAW datasets do not take HSE06 yet.
 With `comm` the pairs of spin and k-point are shared among pools as for PBE ([many
 GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

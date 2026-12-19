@@ -65,6 +65,15 @@
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 takes ultrasoft pseudopotentials, with spin or without, at Γ and on a mesh of
+  k-points: the product of two bands gains the augmentation charges of their projections,
+  on the sphere of four times the cutoff of the bands as Quantum ESPRESSO (whose
+  `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
+  strengths to its projectors. What it adds to PBE agrees with `pw.x` to 1e-9 hartree;
+  the forces and the stress take the augmentation moving with the atoms and changing in a
+  strain. It solves complex bands on the whole mesh, without spinors, DFT+U or band groups
+  for now; PAW datasets follow. See [the HSE06
+  hybrid](../dft/functionals.md#the-hse06-hybrid).
 - HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
   is a spinor and two bands exchange through the product of their spinors summed over
   both components, the PBE part the multi-collinear one of noncollinear spins. Spinors

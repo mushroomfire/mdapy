@@ -711,6 +711,14 @@ __global__ void exchange_sum_kernel(std::size_t points, int count, const double*
     acc[r] -= sum;
 }
 
+// y += a x of size complex values
+__global__ void add_scaled_kernel(std::size_t size, double a, const Complex* x, Complex* y) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= size) return;
+    y[i].x += a * x[i].x;
+    y[i].y += a * x[i].y;
+}
+
 // of exact exchange on k-points: out_j = conj(a_j) b scale of count complex boxes a and one b
 __global__ void pair_complex_kernel(std::size_t points, int count, const Complex* a, const Complex* b, double scale,
                                     Complex* out) {
@@ -725,6 +733,7 @@ struct KernelFrame {
     double q[3];  // Cartesian
     int n[3];
     double screening, cutoff;  // the kinetic energy of the sphere, |q + G|^2 / 2 <= cutoff
+    const unsigned char* mask;  // else the points of the sphere, 1 (ExchangeAugmentation::mask)
 };
 // the kernel at q + G of point at, its slope dv/d|q+G|^2 and q + G
 __device__ double screened_kernel(const KernelFrame& f, std::size_t at, double* slope, double* qg) {
@@ -739,7 +748,7 @@ __device__ double screened_kernel(const KernelFrame& f, std::size_t at, double* 
         g2 += qg[d] * qg[d];
     }
     *slope = 0.0;
-    if (0.5 * g2 > f.cutoff) return 0.0;
+    if (f.mask != nullptr ? f.mask[at] == 0 : 0.5 * g2 > f.cutoff) return 0.0;
     const double w4 = 4.0 * f.screening * f.screening, pi = 3.14159265358979323846;
     if (g2 < 1e-12) return pi / (f.screening * f.screening);
     const double e = ::exp(-g2 / w4);
@@ -1466,6 +1475,18 @@ struct AsColumns {
 };
 }  // namespace
 
+void Hamiltonian::add_exchange_strengths(int count, Complex* dp) {
+    // of a hybrid with augmentation, the strengths of its exchange on these
+    // bands, those of the slot in use: H holds -fraction beta d
+    if (exchange_count_ == 0 || exchange_slot_ < 0) return;
+    const auto& d = slot_strengths_[static_cast<std::size_t>(exchange_slot_)];
+    const std::size_t size = static_cast<std::size_t>(projectors_) * static_cast<std::size_t>(count);
+    if (d.size() == 0) return;
+    if (d.size() != size) throw std::invalid_argument("the forces and stress of the bands whose exchange was made");
+    add_scaled_kernel<<<blocks(size), kThreads>>>(size, -exchange_fraction_, d.data(), dp);
+    check_cuda(cudaGetLastError(), "the strengths of the exchange");
+}
+
 void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* weights, std::vector<double>& forces,
                                   const double* eigenvalues) {
     if (spinor_) {  // each component as a band, D on spinors on pairs; S alike on both
@@ -1535,6 +1556,7 @@ void Hamiltonian::nonlocal_forces(const Complex* psi, int count, const double* w
         shift_kernel<<<blocks(np * m), kThreads>>>(projectors_, count, e.data(), qpp.data(), dp.data());
         check_cuda(cudaGetLastError(), "D - e q");
     }
+    add_exchange_strengths(count, dp.data());
     std::vector<double> sums(np);
     for (int d = 0; d < 3; ++d) {
         times_q_kernel<<<blocks(n * m), kThreads>>>(n, count, d, q, psi, qpsi.data());
@@ -1669,6 +1691,7 @@ void Hamiltonian::strain_derivative(const Complex* psi, int count, const double*
         shift_kernel<<<blocks(np * m), kThreads>>>(projectors_, count, e.data(), qpp.data(), dp.data());
         check_cuda(cudaGetLastError(), "D - e q");
     }
+    add_exchange_strengths(count, dp.data());
     const Reciprocal rc = reciprocal_;
     const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
     std::vector<double> values(np);
@@ -2232,6 +2255,7 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
 void Hamiltonian::use_exchange(int spin) {
     reserve_slot(spin);
     const std::size_t s = static_cast<std::size_t>(spin);
+    exchange_slot_ = spin;
     exchange_count_ = spin_count_[s];
     if (exchange_count_ == 0) return;
     exchange_xi_.resize(spin_xi_[s].size());
@@ -2422,6 +2446,21 @@ void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double
     const std::size_t size = static_cast<std::size_t>(parts) * points;
     std::vector<Complex> box(size);
     boxes_.reserve(size);
+    // of augmentation the projections of the bands too
+    const std::size_t np = static_cast<std::size_t>(projectors_);
+    std::vector<Complex> projected;
+    if (set.augmented) {
+        if (spinor_) throw std::logic_error("the augmentation of the exchange of collinear bands");
+        if (!set.weights.empty() && set.projectors != projectors_)
+            throw std::invalid_argument("bands of as many projectors");
+        set.projectors = projectors_;
+        if (np > 0 && count > 0) {
+            DeviceArray<Complex> p(np * static_cast<std::size_t>(count));
+            project(psi, count, p.data());
+            projected.resize(p.size());
+            p.download(projected.data(), projected.size());
+        }
+    }
     for (int b = 0; b < count; ++b) {
         if (!(weights[b] > 0.0)) continue;
         scatter_window(psi + static_cast<std::size_t>(parts) * n * static_cast<std::size_t>(b), n, box_.data(), nullptr,
@@ -2431,15 +2470,23 @@ void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double
         set.host.insert(set.host.end(), box.begin(), box.end());
         set.kpoints.push_back(kc);
         set.weights.push_back(weights[b]);
+        if (set.augmented && np > 0)
+            set.projections.insert(set.projections.end(), projected.begin() + static_cast<std::ptrdiff_t>(np * b),
+                                   projected.begin() + static_cast<std::ptrdiff_t>(np * (b + 1)));
     }
 }
 
 double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
                                    double fraction, double screening, double density_cutoff, int slot,
-                                   std::array<double, 6>* strain) {
+                                   std::array<double, 6>* strain, ExchangeAugmentation* augmentation) {
     MDAPY_SPAN("set_exchange_k");
     if (gamma_) throw std::logic_error("the exchange on k-points of whole complex bands");
     if (spinor_ && split()) throw std::logic_error("the exchange of spinors on one process");
+    if (augmentation != nullptr) {
+        if (spinor_ || split()) throw std::logic_error("the augmentation of the exchange of collinear bands on one process");
+        if (!set.augmented || (!set.weights.empty() && set.projectors != projectors_))
+            throw std::invalid_argument("the projections of the held bands, of as many projectors");
+    }
     // of spinors each band 2 n rows, and 2 boxes in real space, up then down
     const std::size_t parts = spinor_ ? 2 : 1;
     const std::size_t n = sphere_.size(), points = fft_.points(), h = set.weights.size(),
@@ -2458,6 +2505,17 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     }
     frame.screening = screening;
     frame.cutoff = density_cutoff;
+    // of augmentation: the projections of the bands here, the strengths d of
+    // each band, the kernel on the sphere of the augmentation
+    const std::size_t np = augmentation != nullptr ? static_cast<std::size_t>(projectors_) : 0;
+    DeviceArray<Complex> projected(np * c), strengths(np * c);
+    if (augmentation != nullptr) {
+        frame.mask = augmentation->mask();
+        if (np > 0) {
+            project(psi, count, projected.data());
+            strengths.zero();
+        }
+    }
     Vec3 kc{};
     for (int d = 0; d < 3; ++d)
         for (int j = 0; j < 3; ++j)
@@ -2499,6 +2557,9 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
         for (std::size_t r = 0; r + 1 < starts.size(); ++r) {
             for (int d = 0; d < 3; ++d)
                 frame.q[d] = kc[static_cast<std::size_t>(d)] - set.kpoints[starts[r]][static_cast<std::size_t>(d)];
+            if (np > 0)
+                augmentation->begin(Vec3{frame.q[0], frame.q[1], frame.q[2]},
+                                    projected.data() + np * static_cast<std::size_t>(i));
             for (std::size_t first = starts[r]; first < starts[r + 1]; first += pstep) {
                 const int m = static_cast<int>(std::min(pstep, starts[r + 1] - first));
                 const std::size_t size = points * static_cast<std::size_t>(m);
@@ -2510,6 +2571,8 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                     pair_complex_kernel<<<blocks(size), kThreads>>>(points, m, set.bands.data() + first * points, bi,
                                                                     inverse_volume, pairs.data());
                 fft_.to_reciprocal(pairs.data(), m, -1);
+                if (np > 0)  // the pairs hold points times the pair densities
+                    augmentation->add(set.conjugated.data() + first * np, m, static_cast<double>(points), pairs.data());
                 if (strain != nullptr && weights[i] > 0.0) {
                     exchange_strain_q_kernel<<<strain_grid, kThreads>>>(points, m, frame, pairs.data(),
                                                                         w_d.data() + first, strain_partial.data());
@@ -2521,6 +2584,7 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                             own[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
                 }
                 kernel_q_kernel<<<blocks(size), kThreads>>>(points, m, frame, per_point, pairs.data());
+                if (np > 0) augmentation->collect(pairs.data(), set.weighted.data() + first * np, m);
                 fft_.to_real(pairs.data(), m, -1);
                 if (spinor_)
                     exchange_sum_spinor<<<blocks(box), kThreads>>>(points, m, set.bands.data() + first * box,
@@ -2530,11 +2594,20 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
                                                                        pairs.data(), w_d.data() + first, acc.data());
                 check_cuda(cudaGetLastError(), "the exact exchange");
             }
+            if (np > 0)
+                augmentation->finish(strengths.data() + np * static_cast<std::size_t>(i), weights[i],
+                                     strain != nullptr && weights[i] > 0.0 ? &own : nullptr);
         }
         fft_.to_reciprocal(acc.data(), static_cast<int>(parts), window);
         gather_add(acc.data(), points, box_.data(), n, static_cast<int>(parts), per_point,
                    wx.data() + rows * static_cast<std::size_t>(i));
     }
+    if (np > 0) {  // W -= beta d
+        const Complex minus = make_cuDoubleComplex(-1.0, 0.0), plus = make_cuDoubleComplex(1.0, 0.0);
+        blas_.gemm(Op::N, Op::N, static_cast<int>(n), count, projectors_, minus, beta_.data(), static_cast<int>(n),
+                   strengths.data(), projectors_, plus, wx.data(), static_cast<int>(rows));
+    }
+    slot_strengths_[static_cast<std::size_t>(slot)] = std::move(strengths);  // for the forces
     gather_shares(reinterpret_cast<double*>(wx.data()), 2 * rows * c, own, strain);
     // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);

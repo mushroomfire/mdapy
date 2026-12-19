@@ -177,7 +177,7 @@ augmentation moving with the atoms. Inside the spheres of PAW atoms the exchange
 valence is that of the all-electron partial waves less the pseudo ones, with the bare
 Coulomb interaction as in Quantum ESPRESSO, and the one-center terms take the semilocal
 part of HSE06. Silicon and aluminium agree with Quantum ESPRESSO to 1e-12 hartree in what
-HSE06 adds to PBE. With symmetry they solve the irreducible k-points, the projections of
+HSE06 adds to PBE, and a triplet Si₂ molecule with spin to 2e-8 hartree. With symmetry they solve the irreducible k-points, the projections of
 the image of each band made at its own wave vector. They solve complex bands, at Γ too,
 without spinors, DFT+U or band groups for now. The semilocal part of HSE06 depends on the
 grid of the density more than PBE does, in Quantum ESPRESSO alike (silicon moves by

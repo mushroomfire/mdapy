@@ -80,7 +80,8 @@
   strengths to its projectors. Inside the spheres of PAW atoms the exchange is that of the
   all-electron partial waves less the pseudo ones, with the bare Coulomb interaction as
   Quantum ESPRESSO, and the one-center terms take the semilocal part of HSE06. What it
-  adds to PBE agrees with `pw.x` to 1e-12 hartree; the forces and the stress take the
+  adds to PBE agrees with `pw.x` to 1e-12 hartree without spin and to 2e-8 hartree for a
+  triplet Si₂ molecule with spin; the forces and the stress take the
   augmentation moving with the atoms and changing in a strain. With symmetry it solves the
   irreducible k-points, the projections of the image of each band made at its own wave
   vector. It solves complex bands, without spinors, DFT+U or band groups for now. See [the

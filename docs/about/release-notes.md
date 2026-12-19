@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
+  with spin-orbit coupling: the two spins along the magnetization at each point, and a von
+  Weizsäcker term that adds the turning of the magnetization, the least kinetic energy
+  density of spinors there, so that the ELF is that of collinear spins where the
+  magnetization keeps its direction. See
+  [Densities and potentials on the grid](../dft/fields.md#definition).
 - `Phonons.with_dielectric` of a sheet: the non-analytic correction of a polar sheet in
   vacuum, screened by itself, whose longitudinal optical modes rise above the transverse
   ones linearly from Γ instead of splitting there, as Quantum ESPRESSO's `matdyn.x` with
@@ -20,6 +26,13 @@
   noncollinear fields of iron (thermal frames of a training set) converged in
   0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
   69. Collinear fields keep 8.
+- r2SCAN takes DFT+U, adaptive damping and mixed precision: the kinetic energy density is
+  mixed along with the occupations of the orbitals, enters the model of the adaptive
+  damping with its potential, and the steps in single precision apply its term of the
+  Hamiltonian in single precision. Its residual now joins the least squares of Pulay's
+  mixing once the moments are no longer held: a sheared cell of two iron atoms converged
+  in 25 steps with adaptive damping, and not in 100 before. See [the r2SCAN
+  meta-GGA](../dft/functionals.md#the-r2scan-meta-gga).
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).

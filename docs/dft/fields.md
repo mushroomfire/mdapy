@@ -102,3 +102,22 @@ gas (Thomas and Fermi's), $\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}$ without spin. The
 constant is Quantum ESPRESSO's, which keeps the function near zero where the density
 vanishes; it is zero where a density is not positive. The gradients come from the
 Fourier components of the density on its sphere.
+
+Of magnetized spinors, with noncollinear spins or a moment with spin-orbit coupling, the
+spins are those along the magnetization $\mathbf m$ at each point,
+$n_\pm = (n \pm |\mathbf m|)/2$, and the von Weizsäcker term is the least kinetic energy
+density that spinor orbitals of the density and magnetization there and their gradients
+can have,
+
+$$
+\tau_W = \sum_\pm \frac{|\nabla n_\pm|^2}{8 n_\pm}
++ \frac{\sum_a |\nabla m_a|^2 - |\nabla|\mathbf m||^2}{8 n},
+$$
+
+an eighth of the quantum Fisher information of the spin density matrix
+$(n + \mathbf m\cdot\boldsymbol\sigma)/2$
+([Braunstein and Caves 1994](../reference/references.md#braunstein1994)), as
+$|\nabla n|^2/(8n)$ is an eighth of the classical one. Its last term, of the turning of
+$\mathbf m$, vanishes where $\mathbf m$ keeps its direction: there the ELF is that of
+collinear spins along it, which a rotation of all the spins does not change. It never
+exceeds $\tau$: of one spinor orbital $\tau - \tau_W$ is the energy of its current alone.

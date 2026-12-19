@@ -21,7 +21,8 @@
 // Real components outside the metric can come along, as Quantum ESPRESSO
 // mixes the occupations of the projectors of PAW: the same g_i, and the share
 // beta of their residual, magnetic_beta in the second of two channels; with
-// along_weight their residuals join the least squares of the g_i.
+// along_weight (or a weight for each, set_along_weights) their residuals join
+// the least squares of the g_i.
 //
 // The densities, the differences of the steps kept and the work stay on the
 // GPU; only the small least-squares problem of the g_i and the components that
@@ -84,6 +85,9 @@ public:
     // a factor on the shares of the residuals (beta, magnetic_beta and the
     // preconditioner), 1 at the start: the damping of adaptive damping
     void set_scale(double factor);
+    // a weight for each component that comes along in the least squares, in
+    // the place of along_weight for all; empty: along_weight again
+    void set_along_weights(std::vector<double> weights) { along_weights_ = std::move(weights); }
     double scale() const noexcept { return scale_; }
     // P^-1 on the residual of the total density (its sphere, G = 0 first and
     // zero, on the host), in place, in the place of Kerker's; none for
@@ -100,6 +104,7 @@ private:
     MixingOptions options_;
     std::size_t n_;
     double scale_ = 1.0;
+    std::vector<double> along_weights_;
     std::function<void(std::vector<cuDoubleComplex>&)> preconditioner_;
     DeviceArray<double> g2_device_, metric_, precondition_;
     // the input and the residual of the last step, the residual of this one,

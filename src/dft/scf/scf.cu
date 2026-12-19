@@ -111,6 +111,12 @@ __global__ void step_along_kernel(std::size_t n, const Complex* a, double f, con
     if (i < n) out[i] = make_cuDoubleComplex(a[i].x + f * b[i].x, a[i].y + f * b[i].y);
 }
 
+// out = a + f b of real values
+__global__ void step_along_kernel(std::size_t n, const double* a, double f, const double* b, double* out) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i < n) out[i] = a[i] + f * b[i];
+}
+
 // seconds between laps, the GPU finished
 struct Clock {
     std::chrono::steady_clock::time_point last = std::chrono::steady_clock::now();
@@ -1306,6 +1312,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (adaptive && !hubbard_blocks.empty()) throw std::invalid_argument("adaptive damping without DFT+U");
     const bool outputs = options.output_energies || adaptive;
     DeviceArray<double> taken_out, taken_hxc, taken_hxc_out, d_out, d_v, d_vo, d_r;
+    // of a meta-GGA the same of tau and V_tau, and the input tau taken and its step
+    DeviceArray<double> vtau_output, taken_tau_in, taken_tau_out, taken_vtau, taken_vtau_out, delta_tau;
     // the local density of states of the preconditioner (on the grid of the
     // density, and on the smooth one), and the work of its operator
     DeviceArray<double> ldos_r, ldos_s, ldos_v, ldos_out;
@@ -1385,9 +1393,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a meta-GGA, the kinetic energy density of each spin, in and out, the
     // input mixed along with the density as Quantum ESPRESSO mixes it, and
     // V_tau of the input; Thomas and Fermi's first
-    if (meta && (nc || ultrasoft || hubbard || adaptive || two_grids))
-        throw std::invalid_argument("a meta-GGA takes norm-conserving pseudopotentials, collinear spins, no "
-                                    "DFT+U and no adaptive damping yet");
+    if (meta && (nc || ultrasoft || two_grids))
+        throw std::invalid_argument("a meta-GGA takes only norm-conserving pseudopotentials, collinear spins and "
+                                    "one grid");
     DeviceArray<double> tau_in(meta ? spins * points : 0), tau_out(meta ? spins * points : 0),
         vtau(meta ? spins * points : 0);
     if (meta && !input.start_tau.empty()) {
@@ -1521,7 +1529,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // an RTX A2000: 27 iterations a solve instead of 2 to 3, and bands too
     // low); left when the residual of the density is below its tolerance,
     // has not halved in three steps, or after half the steps allowed
-    bool single_phase = options.mixed_precision && !group.shared() && !meta;
+    bool single_phase = options.mixed_precision && !group.shared();
     std::unique_ptr<DavidsonSingle> single_solver;  // made at its first use
     const double single_floor = 2.4e-7 * std::max(2.0 * input.cutoff, 1.0);
     std::vector<double> single_accuracies;
@@ -2067,7 +2075,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             step.output_energy = std::numeric_limits<double>::quiet_NaN();
             if (!hubbard) {
                 hxc_output.resize(parts * points);
-                DeviceArray<double> vtau_output(meta ? spins * points : 0);
+                vtau_output.resize(meta ? spins * points : 0);
                 const PotentialEnergies e_o =
                     nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis, terms)
                        : pot.compute(rho_out.data(), hxc_output.data(), meta ? tau_out.data() : nullptr,
@@ -2145,8 +2153,20 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             difference_kernel<<<blocks(n), kThreads>>>(n, taken_hxc_out.data(), taken_hxc.data(), d_r.data());
             check_cuda(cudaGetLastError(), "the differences of a step");
             const int c = static_cast<int>(parts);
-            const double a = pot.integral(d_out.data(), d_r.data(), c);
-            const double b = pot.integral(d_out.data(), d_v.data(), c) - pot.integral(d_out.data(), d_vo.data(), c);
+            double a = pot.integral(d_out.data(), d_r.data(), c);
+            double b = pot.integral(d_out.data(), d_v.data(), c) - pot.integral(d_out.data(), d_vo.data(), c);
+            if (meta) {  // tau and V_tau alike
+                const std::size_t m = spins * points;  // of collinear spins that of the density
+                if (m != n) throw std::logic_error("tau of as many components as the density");
+                difference_kernel<<<blocks(m), kThreads>>>(m, tau_out.data(), taken_tau_out.data(), d_out.data());
+                difference_kernel<<<blocks(m), kThreads>>>(m, vtau.data(), taken_vtau.data(), d_v.data());
+                difference_kernel<<<blocks(m), kThreads>>>(m, vtau_output.data(), taken_vtau_out.data(), d_vo.data());
+                difference_kernel<<<blocks(m), kThreads>>>(m, taken_vtau_out.data(), taken_vtau.data(), d_r.data());
+                check_cuda(cudaGetLastError(), "the differences of tau of a step");
+                const int t = static_cast<int>(spins);
+                a += pot.integral(d_out.data(), d_r.data(), t);
+                b += pot.integral(d_out.data(), d_v.data(), t) - pot.integral(d_out.data(), d_vo.data(), t);
+            }
             const double change = step.output_energy - taken_energy;
             const double ratio = std::abs(change - (a - 0.5 * b)) / std::max(std::abs(change), 1e-300);
             const bool good = ratio < 0.1 && b < 0.0;
@@ -2164,6 +2184,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (input.on_step) input.on_step(result.steps.back(), iteration);
                 step_along_kernel<<<blocks(in_d.size()), kThreads>>>(in_d.size(), taken_in_d.data(), trial,
                                                                     delta_d.data(), in_d.data());
+                if (meta)
+                    step_along_kernel<<<blocks(tau_in.size()), kThreads>>>(tau_in.size(), taken_tau_in.data(), trial,
+                                                                          delta_tau.data(), tau_in.data());
                 check_cuda(cudaGetLastError(), "a trial of adaptive damping");
                 if (mixes_occupations)  // of spinors n, x, y, z
                     for (std::size_t s = 0; s < sets; ++s)
@@ -2380,6 +2403,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             copy_device(taken_hxc_out, hxc_output, n);
             copy_device(taken_in_d, in_d.data(), in_d.size());
             taken_becsum = becsum_in;
+            if (meta) {
+                const std::size_t m = spins * points;
+                copy_device(taken_tau_in, tau_in, m);
+                copy_device(taken_tau_out, tau_out, m);
+                copy_device(taken_vtau, vtau, m);
+                copy_device(taken_vtau_out, vtau_output, m);
+            }
             taken_energy = step.output_energy;
             taken_accuracy = accuracy;
             any_taken = true;
@@ -2390,12 +2420,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             check_cuda(cudaMemcpy(out_d.data() + ng, in_d.data() + ng, (parts - 1) * ng * sizeof(Complex),
                                   cudaMemcpyDeviceToDevice),
                        "cudaMemcpy");
-        // the next input density, and with PAW the occupations of (total,
-        // magnetization) along
+        // the next input density, and along it the occupations of the
+        // projectors (PAW, DFT+U) of (total, magnetization) and a meta-GGA's
+        // tau, (total, up - down) with spin on the grid; both together by
+        // channel, the occupations of each before its tau
+        const std::size_t occupied = mixes_occupations ? pair_offsets.back() : 0, extra = imaginary_in.size();
+        std::vector<double> x, x_out, ti, to;
         if (mixes_occupations) {
             // of spinors with DFT+U the imaginary parts of the orbitals' after them
-            const std::size_t n = pair_offsets.back(), extra = imaginary_in.size();
-            std::vector<double> x(sets * n + extra), x_out(sets * n + extra);
+            const std::size_t n = occupied;
+            x.assign(sets * n + extra, 0.0);
+            x_out.assign(sets * n + extra, 0.0);
             std::copy(imaginary_in.begin(), imaginary_in.end(), x.begin() + static_cast<std::ptrdiff_t>(sets * n));
             std::copy(imaginary_out.begin(), imaginary_out.end(), x_out.begin() + static_cast<std::ptrdiff_t>(sets * n));
             for (std::size_t i = 0; i < n; ++i) {
@@ -2422,7 +2457,75 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                               x.begin() + static_cast<std::ptrdiff_t>(from + 3 * m),
                               x_out.begin() + static_cast<std::ptrdiff_t>(from));
                 }
+        }
+        if (meta) {
+            ti.resize(spins * points);
+            to.resize(spins * points);
+            tau_in.download(ti.data(), ti.size());
+            tau_out.download(to.data(), to.size());
+            if (spins == 2)
+                for (std::size_t i = 0; i < points; ++i) {
+                    const double a = ti[i], b = ti[points + i], c = to[i], d = to[points + i];
+                    ti[i] = a + b;
+                    ti[points + i] = a - b;
+                    to[i] = c + d;
+                    to[points + i] = c - d;
+                }
+        }
+        // tau joins the least squares of Pulay's mixing, as Quantum ESPRESSO
+        // puts it in its metric (tauk_ddot), at a tenth of the weight of the
+        // density per point, so that the tau extrapolated follows the density:
+        // left out, the mixing of r2SCAN in a sheared cell of two iron atoms
+        // wandered at a residual of 2e-2 for twenty steps, and adaptive
+        // damping did not converge in 100 (with it 25 steps, and bcc iron,
+        // nickel, silicon and a slab of sixteen aluminium atoms as many give or
+        // take one). Not while the moments are held: its magnetization would
+        // steer the least squares that the hold keeps from the magnetization
+        // (39 steps instead of 29 in that cell)
+        constexpr double kTauWeight = 0.1;
+        const double tau_weight = meta && !holding ? kTauWeight / static_cast<double>(points) : 0.0;
+        if (mixes_occupations && meta) {
+            // a meta-GGA takes collinear spins: no imaginary parts, a channel a spin
+            if (nc || extra > 0 || sets != spins) throw std::logic_error("the occupations and tau of collinear spins");
+            const std::size_t width = occupied + points;
+            std::vector<double> y(spins * width), y_out(spins * width);
+            for (std::size_t c = 0; c < spins; ++c) {
+                const auto at = static_cast<std::ptrdiff_t>(c * width), occupations = static_cast<std::ptrdiff_t>(c * occupied),
+                           grid = static_cast<std::ptrdiff_t>(c * points);
+                std::copy(x.begin() + occupations, x.begin() + occupations + static_cast<std::ptrdiff_t>(occupied), y.begin() + at);
+                std::copy(x_out.begin() + occupations, x_out.begin() + occupations + static_cast<std::ptrdiff_t>(occupied),
+                          y_out.begin() + at);
+                std::copy(ti.begin() + grid, ti.begin() + grid + static_cast<std::ptrdiff_t>(points),
+                          y.begin() + at + static_cast<std::ptrdiff_t>(occupied));
+                std::copy(to.begin() + grid, to.begin() + grid + static_cast<std::ptrdiff_t>(points),
+                          y_out.begin() + at + static_cast<std::ptrdiff_t>(occupied));
+            }
+            std::vector<double> weights;  // the occupations outside the least squares, as alone
+            if (tau_weight > 0.0) {
+                weights.assign(spins * width, 0.0);
+                for (std::size_t c = 0; c < spins; ++c)
+                    std::fill(weights.begin() + static_cast<std::ptrdiff_t>(c * width + occupied),
+                              weights.begin() + static_cast<std::ptrdiff_t>((c + 1) * width), tau_weight);
+            }
+            mixer.set_along_weights(std::move(weights));
+            mixer.mix(in_d.data(), out_d.data(), in_d.data(), &y, &y_out);
+            for (std::size_t c = 0; c < spins; ++c) {
+                const auto at = static_cast<std::ptrdiff_t>(c * width);
+                std::copy(y.begin() + at, y.begin() + at + static_cast<std::ptrdiff_t>(occupied),
+                          x.begin() + static_cast<std::ptrdiff_t>(c * occupied));
+                std::copy(y.begin() + at + static_cast<std::ptrdiff_t>(occupied), y.begin() + at + static_cast<std::ptrdiff_t>(width),
+                          ti.begin() + static_cast<std::ptrdiff_t>(c * points));
+            }
+        } else if (mixes_occupations) {
             mixer.mix(in_d.data(), out_d.data(), in_d.data(), &x, &x_out);
+        } else if (meta) {
+            mixer.set_along_weights(tau_weight > 0.0 ? std::vector<double>(ti.size(), tau_weight) : std::vector<double>{});
+            mixer.mix(in_d.data(), out_d.data(), in_d.data(), &ti, &to);
+        } else {
+            mixer.mix(in_d.data(), out_d.data(), in_d.data());
+        }
+        if (mixes_occupations) {
+            const std::size_t n = occupied;
             std::copy(x.begin() + static_cast<std::ptrdiff_t>(sets * n), x.end(), imaginary_in.begin());
             for (std::size_t i = 0; i < n; ++i) {
                 if (nc) {
@@ -2434,20 +2537,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     becsum_in[0][i] = x[i];
                 }
             }
-        } else if (meta) {
-            // tau along, (total, up - down) with spin, on the grid
-            std::vector<double> ti(spins * points), to(spins * points);
-            tau_in.download(ti.data(), ti.size());
-            tau_out.download(to.data(), to.size());
-            if (spins == 2)
-                for (std::size_t i = 0; i < points; ++i) {
-                    const double a = ti[i], b = ti[points + i], c = to[i], d = to[points + i];
-                    ti[i] = a + b;
-                    ti[points + i] = a - b;
-                    to[i] = c + d;
-                    to[points + i] = c - d;
-                }
-            mixer.mix(in_d.data(), out_d.data(), in_d.data(), &ti, &to);
+        }
+        if (meta) {
             if (spins == 2)
                 for (std::size_t i = 0; i < points; ++i) {
                     const double a = ti[i], b = ti[points + i];
@@ -2455,13 +2546,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     ti[points + i] = 0.5 * (a - b);
                 }
             tau_in.upload(ti.data(), ti.size());
-        } else {
-            mixer.mix(in_d.data(), out_d.data(), in_d.data());
         }
         if (adaptive) {  // the step of the mixing, of which the trials take a share
             delta_d.resize(in_d.size());
             step_along_kernel<<<blocks(in_d.size()), kThreads>>>(in_d.size(), in_d.data(), -1.0, taken_in_d.data(),
                                                                 delta_d.data());
+            if (meta) {
+                delta_tau.resize(tau_in.size());
+                difference_kernel<<<blocks(tau_in.size()), kThreads>>>(tau_in.size(), tau_in.data(), taken_tau_in.data(),
+                                                                      delta_tau.data());
+            }
             check_cuda(cudaGetLastError(), "the step of adaptive damping");
             delta_becsum = becsum_in;
             for (std::size_t s = 0; s < delta_becsum.size(); ++s)

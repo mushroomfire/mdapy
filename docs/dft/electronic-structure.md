@@ -164,7 +164,7 @@ converge, on every process of a communicator. `thermal` raises `InvalidParameter
 `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. `magnetization` raises
 `InvalidParameter` for a field without magnetization, a `direction` of collinear spins
-and a `direction` of zero length; `elf` for magnetized spinors, for now;
+and a `direction` of zero length;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
 when a band does not converge; `cohp` raises what its [page](bonding.md#errors) lists. `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises

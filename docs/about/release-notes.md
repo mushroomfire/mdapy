@@ -71,8 +71,9 @@
   `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
   strengths to its projectors. What it adds to PBE agrees with `pw.x` to 1e-9 hartree;
   the forces and the stress take the augmentation moving with the atoms and changing in a
-  strain. It solves complex bands on the whole mesh, without spinors, DFT+U or band groups
-  for now; PAW datasets follow. See [the HSE06
+  strain. With symmetry it solves the irreducible k-points, the projections of the image of
+  each band made at its own wave vector. It solves complex bands, without spinors, DFT+U or
+  band groups for now; PAW datasets follow. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
 - HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
   is a spinor and two bands exchange through the product of their spinors summed over

@@ -2476,6 +2476,28 @@ void Hamiltonian::add_exchange_bands(const Complex* psi, int count, const double
     }
 }
 
+void Hamiltonian::add_grid_projections(const Complex* grid_bands, int count, std::vector<Complex>& projections) {
+    if (gamma_ || spinor_ || split())
+        throw std::logic_error("the projections of collinear complex bands on the grid, on one process");
+    const std::size_t n = sphere_.size(), points = fft_.points(), np = static_cast<std::size_t>(projectors_),
+                      c = static_cast<std::size_t>(count);
+    if (np == 0 || count == 0) return;
+    // each band to the plane waves of this k-point: the transform of u(r),
+    // whose coefficients lie on the sphere of k as the bands are its images
+    const int window = fft_.window_of(window_);
+    DeviceArray<Complex> psi(n * c), boxes(points), p(np * c);
+    psi.zero();
+    for (std::size_t b = 0; b < c; ++b) {
+        boxes.assign(grid_bands + b * points, points);
+        fft_.to_reciprocal(boxes.data(), 1, window);
+        gather_add(boxes.data(), points, box_.data(), n, 1, 1.0 / static_cast<double>(points), psi.data() + n * b);
+    }
+    project(psi.data(), count, p.data());
+    const std::size_t before = projections.size();
+    projections.resize(before + np * c);
+    p.download(projections.data() + before, np * c);
+}
+
 double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
                                    double fraction, double screening, double density_cutoff, int slot,
                                    std::array<double, 6>* strain, ExchangeAugmentation* augmentation) {

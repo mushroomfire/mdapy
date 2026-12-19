@@ -128,3 +128,54 @@ def test_what_it_refuses():
     ):
         with pytest.raises(ValueError, match="ultrasoft pseudopotentials with spinors"):
             scf.run(cell, positions, [0, 0], [pp], 10.0, functional="hse", **given)
+
+
+def with_and_without(*args, **options):
+    # on the grids of the symmetric run: with symmetry the density's may be
+    # larger, and the short-range PBE exchange of HSE06 moves with it by 1e-4
+    # hartree in pw.x as here (silicon on 30 and 32 points a side)
+    a = scf.run(*args, functional="hse", symmetry=True, **options)
+    grids = dict(grid=a["grid"], smooth_grid=a["smooth_grid"])
+    b = scf.run(*args, functional="hse", symmetry=False, **grids, **options)
+    assert a["converged"] and b["converged"]
+    assert a["operations"] > 1 and b["operations"] == 1
+    assert len(a["kpoints"]) < len(b["kpoints"])
+    return a, b
+
+
+def test_silicon_symmetry_against_the_whole_mesh():
+    """The irreducible k-points, the bands of every other wave vector of the
+    mesh the images of theirs and the projections of each image made at its
+    own wave vector, against the whole mesh solved: diamond silicon, whose
+    operations hold fractional translations, the energy, the levels and the
+    strain derivative; with an atom moved along [111] (C3v), the forces."""
+    h = 5.431 / 2 / BOHR
+    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
+    pp = read_upf(espresso.pseudo(SILICON))
+    diamond = np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]])
+    options = dict(kgrid=(3, 3, 3), energy_tolerance=1e-12, density_tolerance=1e-14,
+                   density_cutoff=8 * 10.0)  # fmt: skip
+    a, b = with_and_without(cell, diamond, [0, 0], [pp], 10.0, stress=True, **options)
+    print(f"\nSi: {a['operations']} operations, {len(a['kpoints'])} of {len(b['kpoints'])} k-points, "
+          f"E {a['energy'] - b['energy']:.1e} Ha, exchange {a['exchange_energy'] - b['exchange_energy']:.1e}, "
+          f"strain derivative {np.abs(a['strain_derivative'] - b['strain_derivative']).max():.1e}")  # fmt: skip
+    assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
+    assert a["exchange_energy"] == pytest.approx(b["exchange_energy"], abs=1e-9)
+    np.testing.assert_allclose(
+        a["strain_derivative"], b["strain_derivative"], atol=1e-8
+    )
+    full = np.asarray(b["kpoints"])
+    mesh = scf._exchange_mesh(dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=cell,
+                                   positions=diamond, kinds=[0, 0]), full)  # fmt: skip
+    ours = np.asarray(a["eigenvalues"]).reshape(len(a["kpoints"]), -1)[mesh["owner"]]
+    whole = np.asarray(b["eigenvalues"]).reshape(len(full), -1)
+    np.testing.assert_allclose(ours[:, :4], whole[:, :4], atol=1e-8)
+    moved = diamond + [0.01, 0.01, 0.01]
+    moved[0] = 0.0
+    a, b = with_and_without(cell, moved, [0, 0], [pp], 10.0, stress=False, **options)
+    print(f"\nSi moved: {a['operations']} operations, {len(a['kpoints'])} of {len(b['kpoints'])} "
+          f"k-points, E {a['energy'] - b['energy']:.1e} Ha, forces "
+          f"{np.abs(a['forces'] - b['forces']).max():.1e} of {np.abs(b['forces']).max():.1e}")  # fmt: skip
+    assert np.abs(b["forces"]).max() > 1e-3
+    assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
+    np.testing.assert_allclose(a["forces"], b["forces"], atol=1e-8)

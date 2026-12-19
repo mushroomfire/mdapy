@@ -1267,9 +1267,7 @@ def _hybrid(arguments: dict) -> dict:
             list(arguments["kgrid"]), list(arguments["offset"]), False
         )
         full = np.asarray(full, dtype=float)
-        # of ultrasoft species, the projections of the images not made yet
-        soft = any(pp.ultrasoft for pp in arguments["pseudos"])
-        mesh = None if soft else _exchange_mesh(arguments, full)
+        mesh = _exchange_mesh(arguments, full)
         if mesh is None:
             arguments["kpoints"] = full
             arguments["weights"] = np.asarray(weights, dtype=float)

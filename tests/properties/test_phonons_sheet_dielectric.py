@@ -191,12 +191,15 @@ def test_against_the_exact_sheet(phonons):
 
 def test_no_splitting_at_gamma(phonons):
     plain, polar = phonons
+    # the optical modes those of the plain sheet; the acoustic ones zero, to
+    # the square root of the rounding of the eigenvalues (1e-6 THz, which
+    # differs from build to build)
     at = plain.frequencies([0.0, 0.0, 0.0])
     for direction in (None, [1.0, 0.0, 0.0], [0.3, 0.8, 0.0]):
-        np.testing.assert_allclose(
-            polar.frequencies([0.0, 0.0, 0.0], direction=direction), at, atol=1e-6
-        )
-    assert np.abs(at[:3]).max() < 1e-5  # the acoustic modes
+        polar_at = polar.frequencies([0.0, 0.0, 0.0], direction=direction)
+        np.testing.assert_allclose(polar_at[3:], at[3:], atol=1e-6)
+        assert np.abs(polar_at[:3]).max() < 1e-5
+    assert np.abs(at[:3]).max() < 1e-5
 
 
 @pytest.mark.parametrize("length", [0.0, LENGTH])

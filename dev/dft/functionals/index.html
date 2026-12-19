@@ -12830,7 +12830,8 @@ energies of formation, and magnets better than PBE, at a few times its cost:</p>
 </code></pre></div>
 <p>The functional is libxc's <code>MGGA_X_R2SCAN</code> and <code>MGGA_C_R2SCAN</code>, written again for the GPU:
 the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
-from the bands at each step and is mixed with the density, as Quantum ESPRESSO mixes it;
+from the bands at each step and is mixed with the density, its residual in the least
+squares of Pulay's mixing, as Quantum ESPRESSO mixes it;
 the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
 τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
 the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
@@ -12839,8 +12840,10 @@ taken, as Quantum ESPRESSO and VASP commonly take them.</p>
 energy a little, and the forces then sum to a small net force, which is taken out as for
 any functional (<code>last["net_force"]</code>; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
 700 eV). A larger <code>ecutrho</code> makes the grid finer.</p>
-<p>For now r2SCAN takes norm-conserving pseudopotentials, collinear spins or none and double
-precision (<code>precision</code> is then double), and none of DFT+U or adaptive damping. The
+<p>For now r2SCAN takes norm-conserving pseudopotentials and collinear spins or none. DFT+U,
+adaptive damping and mixed precision take it as they take PBE: τ is mixed along with the
+occupations of DFT+U, and the steps in single precision apply −½ ∇·(V<sub>τ</sub> ∇ψ) in
+single precision too. The
 <a href="../electronic-structure/">electronic structure</a> takes it too: its bands come
 at the density and the kinetic energy density of the field.</p>
 <h2 id="the-hse06-hybrid">The HSE06 hybrid<a class="headerlink" href="#the-hse06-hybrid" title="Permanent link">&para;</a></h2>

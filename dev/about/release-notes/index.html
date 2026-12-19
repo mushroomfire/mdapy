@@ -4761,6 +4761,8 @@
       
         
       
+        
+      
     
     
     
@@ -4877,6 +4879,34 @@
     
   
     Noncollinear magnetism and spin-orbit coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/spin-spirals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin spirals
   
 
     
@@ -13997,6 +14027,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>DFT(spin_spiral=q)</code>: spin spirals of any wave vector by the generalized Bloch theorem,
+  flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
+  waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
+  frame that turns with the spiral, with LDA, PBE and PBEsol, energy, forces and stress,
+  norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
+  stress of the supercell with its moments turned by hand, and q at the zone boundary those
+  of the collinear antiferromagnet. See <a href="../../dft/spin-spirals/">Spin spirals</a>.</li>
 <li><code>find_events</code> and <code>kinetic_monte_carlo</code> in <code>mdapy.simulation</code>: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the

@@ -4769,6 +4769,8 @@
       
         
       
+        
+      
     
     
     
@@ -4888,6 +4890,34 @@
     
   
     Noncollinear magnetism and spin-orbit coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spin-spirals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin spirals
   
 
     
@@ -5632,6 +5662,17 @@
     <span class="md-ellipsis">
       
         Moments that compete
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spin-spirals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spin spirals
       
     </span>
   </a>
@@ -12911,6 +12952,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#spin-spirals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spin spirals
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12998,6 +13050,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>the states found by 140 runs of every mixing</td>
 <td>a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found</td>
 <td><a href="#moments-that-compete">Moments that compete</a></td>
+</tr>
+<tr>
+<td>spin spirals: energy, forces, stress, LDA and PBE</td>
+<td>the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one</td>
+<td>energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests</td>
+<td><a href="#spin-spirals">Spin spirals</a></td>
 </tr>
 </tbody>
 </table>
@@ -20653,6 +20711,67 @@ random starts too, the moments of chromium of random sign:</p>
 <p>The protocol and the all-electron data: <a href="../../reference/references/#bosoni2024">Bosoni et al. (2024)</a>;
 the pseudopotentials: <a href="../../reference/references/#vansetten2018">van Setten et al. (2018)</a>.</p>
 </div>
+<h2 id="spin-spirals">Spin spirals<a class="headerlink" href="#spin-spirals" title="Permanent link">&para;</a></h2>
+<p>A <a href="../spin-spirals/">spin spiral</a> of a wave vector <strong>q</strong> that is a fraction 1/M of a
+reciprocal lattice vector describes the same crystal as the supercell M times as long
+with its moments turned by hand, which MDAPY computes without a spiral. The tests run
+both on the same grid and density cutoff, norm-conserving iron (PseudoDojo), and
+check, each time they run:</p>
+<table>
+<thead>
+<tr>
+<th>Spiral</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>its Hamiltonian at several k</td>
+<td>the dense matrix of NumPy</td>
+<td>1e-10 hartree</td>
+</tr>
+<tr>
+<td>its bands, <strong>q</strong> = <strong>b</strong>₃/2 and <strong>b</strong>₃/3</td>
+<td>those of the supercell, unfolded</td>
+<td>1e-9 hartree</td>
+</tr>
+<tr>
+<td>moments along z, one atom</td>
+<td>plain spinors on the mesh moved by <strong>q</strong>/2</td>
+<td>energy 1e-14 hartree, dE/dε 2e-9</td>
+</tr>
+<tr>
+<td>flat, <strong>q</strong> = <strong>b</strong>₃/3, two atoms of iron, one off its site; LDA and PBE</td>
+<td>the supercell three times as long</td>
+<td>energy 2e-12 hartree per cell; forces 1e-7 hartree/bohr and dE/dε 2e-7 at the tolerances of the test, 5e-9 and 3e-9 converged further</td>
+</tr>
+<tr>
+<td>flat, <strong>q</strong> = <strong>b</strong>₃/2, one atom</td>
+<td>the collinear antiferromagnet of the cell twice as long</td>
+<td>energy 6e-14 hartree, dE/dε 5e-9</td>
+</tr>
+<tr>
+<td>flat, <strong>q</strong> = 0.137 <strong>b</strong>₃, two atoms, PBE</td>
+<td>central differences of its own energy</td>
+<td>forces 7e-8 hartree/bohr, dE/dε 1.1e-7</td>
+</tr>
+<tr>
+<td>the same</td>
+<td>the spiral of −<strong>q</strong> with its moments mirrored</td>
+<td>energy 2e-13 hartree, forces 1e-14 hartree/bohr, dE/dε 1e-13</td>
+</tr>
+</tbody>
+</table>
+<p>The energy of a spiral and of its supercell agree to the last digits once the supercell
+takes the density cutoff of the spiral, about (√(8 E<sub>cut</sub>) + |<strong>q</strong>|)²/2,
+instead of its own 4 E<sub>cut</sub>: the cores of the pseudopotentials, cut on the
+smaller sphere, differ by 8e-5 hartree. The forces and the stress are of first order in
+what the field lacks of convergence, and the moments of a supercell turn slowly towards
+the spiral: at an energy tolerance of 1e-12 hartree they differ by 1e-7, at 1e-14, in
+four times the steps of the supercell, by 5e-9. Of PBE the gradients of the
+magnetization in the frame that turns are those of the crystal turned into it, and the
+energy of the spiral is that of its supercell to 1e-13 hartree.</p>
 
 
 

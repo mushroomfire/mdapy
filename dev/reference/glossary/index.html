@@ -4763,6 +4763,8 @@
       
         
       
+        
+      
     
     
     
@@ -4879,6 +4881,34 @@
     
   
     Noncollinear magnetism and spin-orbit coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/spin-spirals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin spirals
   
 
     
@@ -13444,6 +13474,10 @@ the top of the page finds any name.</p>
 <td>of a fully relativistic pseudopotential, the projectors of j = l + 1/2 and l − 1/2 of each l made one, weighted by 2j + 1, as Quantum ESPRESSO's <code>average_pp</code>: what <code>DFT</code> takes of such files without <code>spin_orbit</code></td>
 </tr>
 <tr>
+<td>spin spiral, generalized Bloch theorem</td>
+<td>moments that turn by 2π <strong>q</strong> · <strong>R</strong> about z from the cell at the origin to the cell at <strong>R</strong>, flat or in a cone; without spin-orbit coupling its spinors take the spin up on the plane waves <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> and the spin down on <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>, so that the spiral of any <strong>q</strong> is computed in the cell of its atoms, the density and the fields in the frame that turns with it; <code>DFT(spin_spiral=q)</code>. See <a href="../../dft/spin-spirals/">Spin spirals</a></td>
+</tr>
+<tr>
 <td>small components</td>
 <td>of a fully relativistic PAW dataset, the small components of its all-electron partial waves (<code>PP_AEWFC_REL</code>): with <code>spin_orbit</code>, their density adds to the one-center charge and turns its magnetization, as in Quantum ESPRESSO. See <a href="../../dft/noncollinear/#spin-orbit-coupling">Noncollinear magnetism</a></td>
 </tr>
@@ -14392,6 +14426,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>spin-orbit coupling of DFT, on spinors with fully relativistic pseudopotentials</td>
 <td><code>spin_orbit</code>, bool</td>
 <td><code>lspinorb</code>, <code>LSORBIT</code>, <code>soc</code></td>
+</tr>
+<tr>
+<td>wave vector of a spin spiral of DFT, fractions of the reciprocal lattice vectors</td>
+<td><code>spin_spiral</code>, (3,) float64</td>
+<td><code>LSPIRAL</code>, <code>QSPIRAL</code>, <code>qss</code></td>
 </tr>
 <tr>
 <td>preconditioner of the mixing of the density of DFT: Kerker's, or of the local density of states at the Fermi level</td>

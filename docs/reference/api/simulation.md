@@ -36,6 +36,8 @@
 
 ::: mdapy.simulation.thermal_velocities
 
+::: mdapy.simulation.set_pka
+
 ## Controls
 
 `from mdapy.simulation.controls import ...`

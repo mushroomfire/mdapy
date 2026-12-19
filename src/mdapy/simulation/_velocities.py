@@ -4,7 +4,8 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Velocities of a temperature for the atoms of a system, the start of a
-molecular dynamics run."""
+molecular dynamics run, and a primary knock-on atom, the start of a
+collision cascade."""
 
 from typing import Any
 
@@ -93,3 +94,95 @@ def thermal_velocities(
     if temperature == 0.0 or not now > 0.0:
         return np.zeros((n, 3))
     return v * np.sqrt(temperature / now)
+
+
+def set_pka(
+    system: System,
+    energy: float,
+    direction: Any,
+    *,
+    index: int | None = None,
+    element: str | None = None,
+) -> System:
+    """The system with a primary knock-on atom: one atom given a kinetic
+    energy along a direction, the start of a collision cascade. The other
+    atoms keep their velocities (none if the system has none).
+
+    Parameters
+    ----------
+    system : System
+        The atoms, with a ``mass`` or an ``element`` column.
+    energy : float64
+        Kinetic energy of the atom in eV, positive.
+    direction : array_like
+        (3,) float64, the direction of its velocity, of any length but zero.
+    index : int32, optional
+        The atom. Default the atom nearest the center of the box, through
+        its periodic directions.
+    element : str, optional
+        Without ``index``, the atom of this element nearest the center of
+        the box. Default any element.
+
+    Returns
+    -------
+    System
+        The system whose ``velocities`` column, (N, 3) float64 in Å/ps,
+        holds the atom's velocity.
+
+    Raises
+    ------
+    InvalidParameter
+        For an energy that is not positive, a direction that is not three
+        finite numbers of nonzero length, an index outside the atoms, both
+        ``index`` and ``element``, or an element that no atom is.
+    MissingProperty
+        If the system has neither a ``mass`` nor an ``element`` column, or
+        ``element`` is given to a system without an ``element`` column.
+    """
+    if not (np.isfinite(energy) and energy > 0):
+        raise InvalidParameter(f"energy must be positive, not {energy!r}")
+    unit = np.asarray(direction, dtype=float)
+    if unit.shape != (3,) or not np.isfinite(unit).all() or not np.any(unit):
+        raise InvalidParameter("direction must be three finite numbers, not all zero")
+    unit = unit / np.linalg.norm(unit)
+    table = system.table
+    n = len(system)
+    if index is not None and element is not None:
+        raise InvalidParameter("give index or element, not both")
+    if index is not None:
+        if (
+            isinstance(index, bool)
+            or not isinstance(index, (int, np.integer))
+            or not 0 <= index < n
+        ):
+            raise InvalidParameter(
+                f"index must be an atom, 0 to {n - 1}, not {index!r}"
+            )
+        atom = int(index)
+    else:
+        candidates = np.arange(n)
+        if element is not None:
+            if "element" not in table.columns:
+                raise MissingProperty("element needs an element column")
+            names = table["element"].cast(str).to_numpy()
+            candidates = candidates[names == element]
+            if candidates.size == 0:
+                raise InvalidParameter(f"no atom is {element!r}")
+        box = system.box
+        offset = box.to_fractional(system["positions"][candidates]) - 0.5
+        offset[:, box.pbc] -= np.round(offset[:, box.pbc])
+        atom = int(candidates[np.argmin(np.linalg.norm(offset @ box.matrix, axis=1))])
+    if "mass" in table.columns:
+        mass = float(table["mass"][atom])
+    elif "element" in table.columns:
+        mass = float(atomic_masses([str(table["element"].cast(str)[atom])])[0])
+    else:
+        raise MissingProperty(
+            "a knock-on atom needs its mass: a mass or an element column"
+        )
+    if "velocities" in table.columns:
+        v = np.array(system["velocities"], dtype=float)
+    else:
+        v = np.zeros((n, 3))
+    v[atom] = np.sqrt(2 * energy / (mass * units.AMU_A2_PER_PS2_TO_EV)) * unit
+    return system.with_columns(velocities=v)

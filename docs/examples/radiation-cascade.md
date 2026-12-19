@@ -58,23 +58,14 @@ warm, a = relaxed((12, 13, 14))  # 4368 atoms
 
 ## The knock-on atom
 
-A few lines give one atom an energy along a direction, and pick an atom of an element
-near the center of the box:
+[`set_pka`](../simulation/running.md#a-knock-on-atom) gives one atom a kinetic energy
+along a direction: the atom of an `index`, or else the atom nearest the center of the
+box, of an `element` if one is given. The thresholds below take their PKA at random among
+the atoms of an element near the center, which a few lines pick:
 
 <!-- skip-test -->
 ```python
-from mdapy import units
-from mdapy.elements import atomic_masses
-
-
-def knock_on(system, energy, direction, atom):
-    """The system with one atom given a kinetic energy in eV along a direction."""
-    mass = atomic_masses([system["element"][atom]])[0]
-    unit = np.asarray(direction, dtype=float) / np.linalg.norm(direction)
-    speed = np.sqrt(2 * energy / (mass * units.AMU_A2_PER_PS2_TO_EV))  # Å/ps
-    velocities = system["velocities"].copy()
-    velocities[atom] = speed * unit
-    return system.with_columns(velocities=velocities)
+from mdapy.simulation import set_pka
 
 
 def central(system, element, count=400):
@@ -124,7 +115,7 @@ def stays(energy, atom, direction, seed):
         AdaptiveTimestep(0.015),
         Langevin(border, 300.0, damping=0.1, seed=seed),
     ]
-    shot = knock_on(warm, energy, direction, atom)
+    shot = set_pka(warm, energy, direction, index=atom)
     with MolecularDynamics(shot, gpu, timestep=0.001) as md:
         for frame in md.iterate(
             10_000_000, ensemble="nve", save_every=500, controls=controls
@@ -314,8 +305,9 @@ The protocol of Liu et al., for 1, 2, 5, 10, 20 and 30 keV, and 50 keV in tungst
 
 <!-- skip-test -->
 ```python
+from mdapy import units
 from mdapy.analysis import ClusterAnalysis
-from mdapy.elements import atomic_numbers
+from mdapy.elements import atomic_masses, atomic_numbers
 from mdapy.simulation.controls import ElectronicStopping
 
 
@@ -341,8 +333,7 @@ def stopping(system, elements, energy):
 big, a = relaxed((50, 50, 50))  # 250 000 atoms
 perfect = build_crystal("bcc", a, elements="W", repeat=(50, 50, 50))
 sites = WignerSeitz(perfect.with_columns(element=np.asarray(big["element"])))
-pka = int(central(big, "Ta", 200)[0])  # a PKA of tantalum, 5 keV along [1 3 5]
-shot = knock_on(big, 5000.0, (1, 3, 5), pka)
+shot = set_pka(big, 5000.0, (1, 3, 5), element="Ta")  # tantalum, 5 keV along [1 3 5]
 L = shot.box.lengths
 inside = shot.box.to_fractional(shot["positions"]) * L
 core = ((inside > 3 * a) & (inside < L - 3 * a)).all(axis=1)

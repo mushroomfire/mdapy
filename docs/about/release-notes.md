@@ -7,6 +7,13 @@
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
   of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
   is still made on each GPU.
+- `mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)`:
+  the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
+  direction, by default the atom (of an element) nearest the center of the box through
+  its periodic directions, the start of a collision cascade, as `System.set_pka` of 1.x.
+  The example [Radiation damage in tungsten and
+  MoNbTaVW](../examples/radiation-cascade.md) uses it. See
+  [A knock-on atom](../simulation/running.md#a-knock-on-atom).
 - `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

@@ -34,7 +34,7 @@ from mdapy.analysis import ClusterAnalysis, WignerSeitz
 from mdapy.build import build_crystal
 from mdapy.calculators import NEP
 from mdapy.elements import atomic_masses, atomic_numbers
-from mdapy.simulation import MolecularDynamics
+from mdapy.simulation import MolecularDynamics, set_pka
 from mdapy.simulation.controls import AdaptiveTimestep, ElectronicStopping, Langevin
 
 URL = ("https://raw.githubusercontent.com/Jonsnow-willow/GPUMD-Wizard/main/tutorials/"
@@ -80,25 +80,14 @@ else:
 a = (warm.box.volume / size**3) ** (1 / 3)  # the mean lattice constant
 reference = build_crystal("bcc", a, elements="W", repeat=(size, size, size))
 reference = reference.with_columns(element=np.asarray(warm["element"]))
-# the PKA: an atom near the middle, a <135> direction of the run
+# the PKA: the atom (of the element of the run) nearest the middle, a <135> direction
 names = np.asarray(warm["element"])
-center = warm.box.origin + warm.box.matrix.sum(axis=0) / 2
-near = np.argsort(np.linalg.norm(warm["positions"] - center, axis=1))[:200]
-if material != "W":
-    near = near[names[near] == elements[run % len(elements)]]
-pka = int(near[0])
+kind = "W" if material == "W" else elements[run % len(elements)]
 orders = list(itertools.permutations((1, 3, 5)))
 signs = list(itertools.product((1, -1), repeat=3))
 direction = np.array(orders[run % 6], dtype=float) * np.array(signs[(run // 6) % 8])
 direction /= np.linalg.norm(direction)
-mass = (
-    warm["mass"][pka]
-    if "mass" in warm.table.columns
-    else atomic_masses([names[pka]])[0]
-)
-v = warm["velocities"].copy()
-v[pka] = np.sqrt(2 * energy / (mass * units.AMU_A2_PER_PS2_TO_EV)) * direction
-shot = warm.with_columns(velocities=v)
+shot = set_pka(warm, energy, direction, element=kind)
 # Lindhard and Scharff of each element in the target, by Bragg's rule
 e2, bohr_radius, bohr_speed = 14.399645, 0.529177, 21876.9
 density = len(shot) / shot.box.volume
@@ -152,7 +141,7 @@ def cluster_sizes(points, cutoff):
 
 result = {
     "material": material, "energy": energy, "run": run, "atoms": len(crystal), "lattice": a,
-    "pka_element": str(names[pka]), "direction": direction.tolist(), "electronic_loss": loss,
+    "pka_element": kind, "direction": direction.tolist(), "electronic_loss": loss,
     "damage_energy": energy - loss, "pairs": pairs, "times": times, "final": int(ws.vacancy_count),
     "peak": max(pairs), "vacancy_clusters": cluster_sizes(vacancies, 1.2 * a),
     "interstitial_clusters": cluster_sizes(interstitials, 1.55 * a), "seconds": time.time() - start,

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
+  flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
+  waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
+  frame that turns with the spiral, with LDA, PBE and PBEsol, energy, forces and stress,
+  norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
+  stress of the supercell with its moments turned by hand, and q at the zone boundary those
+  of the collinear antiferromagnet. See [Spin spirals](../dft/spin-spirals.md).
 - `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

@@ -764,6 +764,37 @@ __global__ void add_xc_kernel(std::size_t points, const double* v, const double*
     density[r] = (first ? 0.0 : density[r]) + x * rho[r];
 }
 
+// of a spin spiral, the gradients of m (d_j m_k at 3 + 3 k + j of grads)
+// made covariant: (D_j m)_x = d_j m_x - q_j m_y, (D_j m)_y = d_j m_y + q_j m_x
+__global__ void covariant_kernel(std::size_t points, double qx, double qy, double qz, const double* rho,
+                                 double* grads) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double q[3] = {qx, qy, qz}, mx = rho[points + i], my = rho[2 * points + i];
+    for (int j = 0; j < 3; ++j) {
+        grads[static_cast<std::size_t>(3 + j) * points + i] -= q[j] * my;
+        grads[static_cast<std::size_t>(6 + j) * points + i] += q[j] * mx;
+    }
+}
+
+// and the part of B of the q in D: B_x += sum_j q_j h_y,j, B_y -= sum_j q_j
+// h_x,j with h the fluxes in the order of the gradients; int B . m of it
+// added to density
+__global__ void covariant_field_kernel(std::size_t points, double qx, double qy, double qz, const double* fluxes,
+                                       const double* rho, double* hxc, double* density) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i >= points) return;
+    const double q[3] = {qx, qy, qz};
+    double bx = 0.0, by = 0.0;
+    for (int j = 0; j < 3; ++j) {
+        bx += q[j] * fluxes[static_cast<std::size_t>(6 + j) * points + i];
+        by -= q[j] * fluxes[static_cast<std::size_t>(3 + j) * points + i];
+    }
+    hxc[points + i] += bx;
+    hxc[2 * points + i] += by;
+    density[i] += bx * rho[points + i] + by * rho[2 * points + i];
+}
+
 }  // namespace
 
 void Potentials::multicollinear(const double* rho, double* hxc, PotentialEnergies& out) {
@@ -797,6 +828,11 @@ void Potentials::multicollinear(const double* rho, double* hxc, PotentialEnergie
             from_sphere(comp, grads + (3 * c + static_cast<std::size_t>(j)) * points, 1);
         }
     }
+    const bool spiral = spiral_[0] != 0.0 || spiral_[1] != 0.0 || spiral_[2] != 0.0;
+    if (spiral) {
+        covariant_kernel<<<blocks(points), kThreads>>>(points, spiral_[0], spiral_[1], spiral_[2], rho, grads);
+        launched("the covariant gradients of m");
+    }
     evaluate_noncollinear_gga(functional_, points, rho, core, grads, grads + 3 * points, directions_.data(), pairs_,
                               threshold_, f, vn, vm, fluxes, fluxes + 3 * points);
     DeviceArray<double>& sum = sum_;
@@ -815,6 +851,11 @@ void Potentials::multicollinear(const double* rho, double* hxc, PotentialEnergie
         add_xc_kernel<<<blocks(points), kThreads>>>(points, c == 0 ? vn : vm + (c - 1) * points, divergence,
                                                     rho + c * points, c == 0, hxc + c * points, density);
         launched("the potential of the multi-collinear GGA");
+    }
+    if (spiral) {
+        covariant_field_kernel<<<blocks(points), kThreads>>>(points, spiral_[0], spiral_[1], spiral_[2], fluxes, rho,
+                                                             hxc, density);
+        launched("the field of the covariant gradients");
     }
     dot_kernel<<<blocks(points), kThreads>>>(points, density, nullptr, sum.data());
     launched("int V n + B . m");

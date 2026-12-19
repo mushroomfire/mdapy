@@ -456,6 +456,7 @@ def run(
     hold_steps: int = 12,
     dipole=None,
     constraint=None,
+    spin_spiral=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -643,11 +644,24 @@ def run(
     bands of the last, until that of the last bands differs from the one the
     field held by less than energy_tolerance;
     the result then holds exchange_energy (hartree) and hybrid_steps, the
-    energy that of the last bands with their own exact exchange."""
+    energy that of the last bands with their own exact exchange. spin_spiral,
+    three fractions of the reciprocal vectors q, a spin spiral of that wave
+    vector by the generalized Bloch theorem, of magmoms vectors (those of
+    the atoms of the cell given; the cell at R turns them by 2 pi q . R about
+    z), norm-conserving, without spin-orbit coupling, symmetry, DFT+U,
+    r2scan, hse, the response, the constraint or mixed precision: the spin up
+    of each band on the plane waves k - q/2 + G and the spin down on k + q/2
+    + G, each within the cutoff; the density (n, mx, my, mz) and the fields
+    those of the frame that turns with the spiral, the moments of atom I
+    there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
+    0, mz), as the transverse parts cancel over the crystal; the density
+    cutoff by default the reach of the products of the bands, (sqrt(8
+    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric)}  # fmt: skip
+                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -656,6 +670,11 @@ def run(
             )
         if exchange_occupations is None:
             return _hybrid(arguments)
+    spiral = None
+    if spin_spiral is not None:
+        spiral = np.asarray(spin_spiral, dtype=float).reshape(3)
+        if not spiral.any():
+            spiral = None
     if preconditioner not in ("kerker", "ldos"):
         raise ValueError("preconditioner must be 'kerker' or 'ldos'")
     if precision not in ("double", "mixed", "auto"):
@@ -668,9 +687,18 @@ def run(
     cell = np.ascontiguousarray(cell, dtype=float)
     positions = np.ascontiguousarray(positions, dtype=float)
     kinds = np.ascontiguousarray(kinds, dtype=np.int32)
+    # of a spiral the reach of the products of the bands in the frame that
+    # turns with it: the components of m there are those of the lab at G - q
+    # and G + q
+    products = None
+    if spiral is not None:
+        wave = float(np.linalg.norm(spiral @ (2 * math.pi * np.linalg.inv(cell).T)))
+        products = math.sqrt(8.0 * cutoff) + wave
     if density_cutoff is None:
         # ultrasoft augmentation charges need more of the density
         density_cutoff = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
+        if products is not None:
+            density_cutoff = max(density_cutoff, 0.5 * products**2)
     volume = abs(np.linalg.det(cell))
     electrons = float(sum(pseudos[s].valence for s in kinds))
     relativistic = [pseudos[s].spin_orbit for s in sorted(set(kinds))]
@@ -720,6 +748,10 @@ def run(
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
+    if spiral is not None and spins != 4:
+        raise ValueError(
+            "spin_spiral takes the moments of the atoms as vectors (magmoms (N, 3))"
+        )
     if spins == 4:
         # DFT+U with spin-orbit coupling of norm-conserving species only: with
         # an overlap S phi mixes the spins there
@@ -734,6 +766,27 @@ def run(
             )
         if default_bands:
             bands = 2 * bands  # each holds one electron
+        if spiral is not None:
+            refused = {"spin_orbit": bool(spin_orbit),
+                       "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+                       "symmetry": bool(symmetry), "hubbard": hubbard is not None,
+                       "r2scan": functional == "r2scan", "dielectric": bool(dielectric),
+                       "phonon": phonon is not None, "constraint": constraint is not None,
+                       "mixed precision": precision == "mixed"}  # fmt: skip
+            if any(refused.values()):
+                raise ValueError(
+                    "spin_spiral takes none of "
+                    + ", ".join(k for k, v in refused.items() if v)
+                    + " yet"
+                )
+            symmetry, precision = False, "double"
+            # the moments in the frame that turns with the spiral: that of
+            # atom I turned back by 2 pi q . x_I about z
+            angle = 2 * math.pi * (positions @ spiral)
+            c, s = np.cos(angle), np.sin(angle)
+            magmoms = np.column_stack([
+                c * magmoms[:, 0] + s * magmoms[:, 1], c * magmoms[:, 1] - s * magmoms[:, 0], magmoms[:, 2]
+            ])  # fmt: skip
         if first_tolerance == 0.0:
             # the bands of every step tight, as no step is looser than the
             # first: loose ones break the symmetry of the first moments, whose
@@ -774,11 +827,16 @@ def run(
             ops = None
     # the grids fit the fractional translations of the operations, as QE's
     factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
-    grid = (
-        tuple(_dft.fft_grid(cell, density_cutoff, factors))
-        if grid is None
-        else tuple(grid)
+    # of a spiral the grid holds the products of the bands without aliasing
+    # into the sphere of the density: its reach plus theirs
+    reach = (
+        density_cutoff
+        if products is None
+        else 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
     )
+    grid = tuple(_dft.fft_grid(cell, reach, factors)) if grid is None else tuple(grid)
+    if smooth_grid is None and spiral is not None:
+        smooth_grid = grid
     if smooth_grid is None:
         smooth_grid = (
             grid
@@ -1084,6 +1142,7 @@ def run(
         magnetization=magnetized,
         phonon=phonon_arguments,
         bands_on_host=bool(bands_on_host),
+        spiral=None if spiral is None else [float(x) for x in spiral],
         )  # fmt: skip
     finally:
         for c in split:
@@ -1121,6 +1180,9 @@ def run(
             if key in result:
                 result[key] = result[key][0]
         result["magnetization"] = result.pop("moment")
+        if spiral is not None:  # of the crystal, the transverse parts cancel
+            result["magnetization"] = np.array([0.0, 0.0, result["magnetization"][2]])
+            result["spin_spiral"] = spiral
         if mesh is not None:
             result["mesh"] = mesh
     # the forces with those of the ions, less their mean: the net force of a

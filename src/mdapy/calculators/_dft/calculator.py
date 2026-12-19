@@ -213,6 +213,18 @@ class DFT(Calculator):
         act through their scalar-relativistic average, as Quantum ESPRESSO's
         average_pp takes them; ultrasoft and PAW ones then take their
         scalar-relativistic files. Not with DFT+U. Default False.
+    spin_spiral : sequence of float64, optional
+        The wave vector q of a spin spiral, three fractions of the reciprocal
+        lattice vectors of the cell, by the generalized Bloch theorem: the
+        moments of the atoms of the cell are ``magmoms``, vectors, and those
+        of the cell at R are turned by 2π q · R about z, the cone angle of
+        each its angle with z. The bands are spinors, the spin up on the
+        plane waves k - q/2 + G and the spin down on k + q/2 + G, so that a
+        spiral of any q costs the cell alone. Norm-conserving
+        pseudopotentials, without spin-orbit coupling, DFT+U, ``"r2scan"``,
+        ``"hse"``, symmetry, ``constrain_moments`` or ``relax_moments``; the
+        electronic structure, phonons and the dielectric response of a
+        spiral are not computed. Default None.
     functional : str, optional
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
@@ -492,6 +504,7 @@ class DFT(Calculator):
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
         spin_orbit: bool = False,
+        spin_spiral: Sequence[float] | None = None,
         functional: str | None = None,
         tolerance: float = 1e-6,
         max_iterations: int = 100,
@@ -586,6 +599,15 @@ class DFT(Calculator):
                 )
             self.hubbard[str(element)] = (value[0], float(value[1]))
         self.spin_orbit = bool(spin_orbit)
+        self.spin_spiral = None
+        if spin_spiral is not None:
+            wave = np.asarray(spin_spiral, dtype=float)
+            if wave.shape != (3,) or not np.isfinite(wave).all():
+                raise InvalidParameter(
+                    "spin_spiral is three numbers, fractions of the reciprocal lattice vectors"
+                )
+            if wave.any():
+                self.spin_spiral = tuple(float(x) for x in wave)
         self.functional = functional
         self.tolerance = float(tolerance)
         self.symmetry = symmetry
@@ -637,6 +659,17 @@ class DFT(Calculator):
         if bands_on_host and functional == "hse":
             raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
         self.bands_on_host = bool(bands_on_host)
+        if self.spin_spiral is not None:
+            refused = {"spin_orbit": self.spin_orbit, "hubbard": bool(self.hubbard),
+                       "r2scan or hse": functional in ("r2scan", "hse"), "symmetry=True": symmetry is True,
+                       "constrain_moments": bool(constrain_moments), "relax_moments": relax_moments,
+                       "precision='mixed'": precision == "mixed"}  # fmt: skip
+            if any(refused.values()):
+                raise InvalidParameter(
+                    "spin_spiral takes none of "
+                    + ", ".join(k for k, v in refused.items() if v)
+                    + " yet"
+                )
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -811,6 +844,7 @@ class DFT(Calculator):
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
             "bands_on_host": self.bands_on_host,
+            "spin_spiral": None if self.spin_spiral is None else list(self.spin_spiral),
         }
         internal = {}
         for name, p in inspect.signature(scf.run).parameters.items():
@@ -987,6 +1021,10 @@ class DFT(Calculator):
             raise InvalidParameter(
                 "spin_orbit takes hubbard with norm-conserving pseudopotentials only, for now"
             )
+        if self.spin_spiral is not None and any(pp.ultrasoft for pp in pseudos):
+            raise InvalidParameter(
+                "spin_spiral takes norm-conserving pseudopotentials only, for now"
+            )
         mixing = self.mixing
         if mixing is None:
             mixing = 0.7 if moments is None else 0.4
@@ -999,6 +1037,15 @@ class DFT(Calculator):
         if ecutrho is None:
             # ultrasoft augmentation charges need more of the density
             ecutrho = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * self.encut
+            if self.spin_spiral is not None:
+                # the reach of the products of the bands in the frame that
+                # turns with the spiral (scf.run)
+                wave = np.linalg.norm(
+                    np.asarray(self.spin_spiral)
+                    @ (2 * np.pi * np.linalg.inv(cell / BOHR).T)
+                )
+                reach = np.sqrt(8.0 * self.encut / HARTREE) + wave
+                ecutrho = max(ecutrho, 0.5 * reach**2 * HARTREE)
         options = dict(
             density_cutoff=ecutrho / HARTREE,
             kgrid=mesh, smearing=self.smearing, sigma=self.sigma / HARTREE,
@@ -1028,6 +1075,12 @@ class DFT(Calculator):
             options["kinetic"] = True
         if self.spin_orbit:
             options["spin_orbit"] = True
+        if self.spin_spiral is not None:
+            if moments is None or moments.ndim != 2:
+                raise InvalidParameter(
+                    "spin_spiral takes the moments of the atoms as vectors: give magmoms of 3-vectors"
+                )
+            options["spin_spiral"] = self.spin_spiral
         if self.constrain_moments:
             if moments is None:
                 raise InvalidParameter(
@@ -1325,7 +1378,18 @@ class DFT(Calculator):
                 ],
                 axis=1,
             )
+            if self.spin_spiral is not None:
+                # those of the frame that turns with the spiral turned to the
+                # one that turns with it about each atom: of atom I by 2 pi q . x_I
+                angle = 2 * np.pi * (fractional @ np.asarray(self.spin_spiral))
+                m = self.last["magnetic_moments"]
+                c, s = np.cos(angle), np.sin(angle)
+                self.last["magnetic_moments"] = np.column_stack(
+                    [c * m[:, 0] - s * m[:, 1], s * m[:, 0] + c * m[:, 1], m[:, 2]]
+                )
             self.last["moment_radius"] = float(radius)
+        if self.spin_spiral is not None:
+            self.last["spin_spiral"] = np.asarray(self.spin_spiral, dtype=float)
         if r["spins"] == 2:
             self.last["magnetization"] = float(r["magnetization"])
             self.last["absolute_magnetization"] = float(r["absolute_magnetization"])
@@ -1534,6 +1598,13 @@ class DFT(Calculator):
             "(comm) or fewer calculations sharing the GPU bring it down"
         )
 
+    def __no_spiral(self) -> None:
+        """InvalidParameter for what a spin spiral does not compute."""
+        if self.spin_spiral is not None:
+            raise InvalidParameter(
+                "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
+            )
+
     def _fixed_density(self, system: System) -> dict[str, Any]:
         """The self-consistent state of a system, for the bands at its
         density.
@@ -1555,6 +1626,7 @@ class DFT(Calculator):
             whether the field used operations of the crystal besides the
             identity.
         """
+        self.__no_spiral()
         self.__kinetic = True
         try:
             self.compute(system)
@@ -1676,6 +1748,7 @@ class DFT(Calculator):
             species only, r2SCAN, HSE06, DFT+U, the dipole correction or a fold below
             2.
         """
+        self.__no_spiral()
         from mdapy.calculators._dft import kref, scf
 
         if ground["spins"] == 4:
@@ -1800,6 +1873,7 @@ class DFT(Calculator):
         CalculationFailed
             If a band or the response does not converge, or for a metal.
         """
+        self.__no_spiral()
         from mdapy.calculators._dft import scf
 
         occupied = math.ceil(
@@ -1898,6 +1972,7 @@ class DFT(Calculator):
         CalculationFailed
             If a band or the response does not converge.
         """
+        self.__no_spiral()
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
@@ -2143,6 +2218,7 @@ class DFT(Calculator):
         CalculationFailed
             If a band does not converge.
         """
+        self.__no_spiral()
         from mdapy.calculators._dft import scf
 
         if ground["spins"] != 2:

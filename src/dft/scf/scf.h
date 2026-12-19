@@ -277,6 +277,11 @@ struct ScfOptions {
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism
     bool magnetization = true;
+    // of noncollinear spinors without spin-orbit: the wave vector of a spin
+    // spiral (fractions of the reciprocal vectors, Hamiltonian::set_spiral),
+    // whose densities and fields are those of the frame that turns with it;
+    // zero for none
+    Vec3 spiral{};
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;

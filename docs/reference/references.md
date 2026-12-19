@@ -862,6 +862,12 @@ Projection of plane-wave calculations into atomic orbitals,
 [doi:10.1016/0038-1098(95)00341-X](https://doi.org/10.1016/0038-1098(95)00341-X)
 { #sanchezportal1995 }
 
+**Sandratskii (1991).** L. M. Sandratskii, Symmetry analysis of electronic states for
+crystals with spiral magnetic order. I. General properties, *J. Phys.: Condens. Matter*
+**3**, 8565 (1991).
+[doi:10.1088/0953-8984/3/44/004](https://doi.org/10.1088/0953-8984/3/44/004)
+{ #sandratskii1991 }
+
 **Savin et al. (1992).** A. Savin, O. Jepsen, J. Flad, O. K. Andersen, H. Preuss and
 H. G. von Schnering, Electron localization in solid-state structures of the elements:
 the diamond structure, *Angew. Chem. Int. Ed. Engl.* **31**, 187 (1992).

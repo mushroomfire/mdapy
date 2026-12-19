@@ -129,6 +129,12 @@ A. Hollocou, Hierarchical graph clustering using node pair sampling,
 Crystal Lattices* (Oxford University Press, Oxford, 1954).
 { #born1954 }
 
+**Bortz et al. (1975).** A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
+algorithm for Monte Carlo simulation of Ising spin systems, *J. Comput. Phys.* **17**,
+10 (1975).
+[doi:10.1016/0021-9991(75)90060-1](https://doi.org/10.1016/0021-9991(75)90060-1)
+{ #bortz1975 }
+
 **Bosoni et al. (2024).** E. Bosoni et al., How to verify the precision of
 density-functional-theory implementations via reproducible and universal
 workflows, *Nat. Rev. Phys.* **6**, 45 (2024).
@@ -184,6 +190,13 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 *J. Chem. Phys.* **133**, 124104 (2010).
 [doi:10.1063/1.3489925](https://doi.org/10.1063/1.3489925)
 { #ceriotti2010 }
+
+**Chill et al. (2014).** S. T. Chill, M. Welborn, R. Terrell, L. Zhang,
+J.-C. Berthet, A. Pedersen, H. Jónsson and G. Henkelman, EON: software for long time
+simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**, 055002
+(2014).
+[doi:10.1088/0965-0393/22/5/055002](https://doi.org/10.1088/0965-0393/22/5/055002)
+{ #chill2014 }
 
 **Clouet et al. (2018).** E. Clouet, C. Varvenne and T. Jourdan, Elastic modeling of
 point-defects and their interaction, *Comput. Mater. Sci.* **147**, 49 (2018).
@@ -450,6 +463,12 @@ estimate in the nudged elastic band method for finding minimum energy paths and
 saddle points, *J. Chem. Phys.* **113**, 9978 (2000).
 [doi:10.1063/1.1323224](https://doi.org/10.1063/1.1323224)
 { #henkelman2000b }
+
+**Henkelman and Jónsson (2001).** G. Henkelman and H. Jónsson, Long time scale
+kinetic Monte Carlo simulations without lattice approximation and without recrossings,
+*J. Chem. Phys.* **115**, 9657 (2001).
+[doi:10.1063/1.1415500](https://doi.org/10.1063/1.1415500)
+{ #henkelman2001 }
 
 **Herbst and Levitt (2021).** M. F. Herbst and A. Levitt, Black-box inhomogeneous
 preconditioning for self-consistent field iterations in density functional theory,

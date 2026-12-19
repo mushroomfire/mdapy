@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
+  Carlo. Dimer searches from random pushes near chosen centres find the events out of a
+  state, each joined to the state and a product, until the events found reach the
+  confidence of EON; the walk draws one relevant event by its rate in harmonic transition
+  state theory, with a fixed prefactor, and advances the time by the residence time of the
+  state, reusing the events of states visited again. They return an `EventCatalog` and a
+  `KineticMonteCarloResult`. Checked against the saddle points of
+  the surface of Müller and Brown, the twelve equal hops of a vacancy in copper and the
+  nudged elastic band, and the distributions of the draws. See
+  [Kinetic Monte Carlo](../simulation/kinetic-monte-carlo.md).
 - `mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)`:
   the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
   direction, by default the atom (of an element) nearest the center of the box through

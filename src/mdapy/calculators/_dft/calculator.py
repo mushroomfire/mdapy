@@ -1924,7 +1924,8 @@ class DFT(Calculator):
         """The dynamical matrix at a wave vector by density-functional
         perturbation theory: the response of the bands of a mesh through Γ,
         in the potential of a self-consistent density, to the displacements
-        of the atoms.
+        of the atoms. By this process alone: of several, each takes wave
+        vectors of its own (``ElectronicStructure.phonons``).
 
         Parameters
         ----------
@@ -1967,8 +1968,8 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
-            dipole correction or several processes.
+            With spinors (noncollinear moments or spin-orbit coupling),
+            constrained moments, r2SCAN, HSE06 or the dipole correction.
         CalculationFailed
             If a band or the response does not converge.
         """
@@ -1976,9 +1977,14 @@ class DFT(Calculator):
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
-        if ground["spins"] != 1:
+        if ground["spins"] == 4:
             raise InvalidParameter(
-                "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
+                "phonons by perturbation theory take no spinors (noncollinear "
+                "magmoms or spin_orbit) yet"
+            )
+        if self.constrain_moments:
+            raise InvalidParameter(
+                "phonons by perturbation theory take no constrained moments yet"
             )
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)
@@ -2025,17 +2031,17 @@ class DFT(Calculator):
                 r = scf.run(
                     ground["cell"], ground["positions"], ground["kinds"],
                     ground["pseudos"], self.encut / HARTREE,
-                    density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                    density_cutoff=ground["density_cutoff"],
                     kpoints=mesh, weights=weights, smearing=self.smearing,
                     sigma=self.sigma / HARTREE, bands=needed + max(4, math.ceil(0.1 * needed)),
                     grid=ground["grid"],
                     smooth_grid=ground["smooth_grid"], max_iterations=1,
                     davidson_iterations=300, seed=self.seed, functional=self.functional,
                     stress=False, symmetry=False, gamma=False,
-                    start_density=ground["density"], first_tolerance=_PHONON_BANDS,
+                    start_density=ground["density"], start_becsum=ground.get("becsum"),
+                    first_tolerance=_PHONON_BANDS,
                     first_held=needed, dipole=ground["dipole"], magmoms=ground["moments"],
-                    spin_orbit=ground["spin_orbit"], comm=self.comm,
-                    phonon=phonon,
+                    spin_orbit=ground["spin_orbit"], phonon=phonon,
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None

@@ -364,6 +364,8 @@ struct ScfResult {
     double phonon_residual = 0.0;
     std::vector<double> phonon_residuals;  // of each step of the first batch
     bool phonon_converged = false;
+    // PAW: how far the change of the one-center strengths with the occupations is from symmetric
+    double phonon_one_center_asymmetry = 0.0;
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

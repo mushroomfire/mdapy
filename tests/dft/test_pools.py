@@ -221,8 +221,8 @@ def run(case, comm=None):
 def electronic(comm=None):
     """The electronic structure of silicon carbide through the calculator:
     the dielectric response, energies, a band structure, densities of states
-    with and without projections, the populations, unfolded bands and the
-    populations of the bonds."""
+    with and without projections, the populations, unfolded bands, the
+    phonons by perturbation theory and the populations of the bonds."""
     import mdapy
     from mdapy.calculators import DFT
     from mdapy.properties.electronic import electronic_structure
@@ -250,6 +250,7 @@ def electronic(comm=None):
         "projected": projected.projected.tolist(),
         "populations": structure.populations().populations.tolist(),
         "unfolded": unfolded.weights.tolist(),
+        "phonons": structure.phonons(2).force_constants.tolist(),
         "cohp": structure.cohp(2.0, 3, sigma=0.2).cohp.tolist(),
     }
 
@@ -369,7 +370,8 @@ def test_the_electronic_structure(tmp_path):
     dielectric response over three pools of the eight wave vectors of its
     mesh; the bands at other wave vectors, energies, a band structure,
     densities of states, projections, populations and unfolding, each
-    process a block of them (of five wave vectors, 1, 2 and 2)."""
+    process a block of them (of five wave vectors, 1, 2 and 2); the phonons
+    by perturbation theory, each process the wave vectors of its turn."""
     mpirun = shutil.which("mpirun")
     if mpirun is None:
         pytest.skip("no mpirun")
@@ -385,7 +387,7 @@ def test_the_electronic_structure(tmp_path):
     for key in one:
         # the states themselves, solved in other passes from other starts, to
         # the tolerance of the bands: their projections to 1e-7
-        loose = key in ("projected", "populations", "unfolded")
+        loose = key in ("projected", "populations", "unfolded", "phonons")
         np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
 
 
@@ -450,3 +452,38 @@ def test_the_blocks_of_two_processes():
     )
     with pytest.raises(CalculationFailed, match="k-points 2 to 3"):
         failing._bands(ground, k)
+
+
+def test_the_phonons_of_two_processes(monkeypatch):
+    """Phonons by perturbation theory of process 0 of two: the wave vectors
+    of its turn alone, and the failure of the other failing it too, with the
+    kind of its error, as its own failure does once the other has heard of
+    it."""
+    import mdapy
+    from mdapy.calculators import DFT
+    from mdapy.errors import CalculationFailed, InvalidParameter
+    from mdapy.properties.electronic import electronic_structure
+
+    cell = 0.5 * 5.43 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype=float)
+    system = mdapy.System(np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]) @ cell,
+                          mdapy.Box(cell), elements=["Si", "Si"])  # fmt: skip
+    options = dict(kpoints=(2, 2, 2), smearing="fixed", gpu=0,
+                   pseudopotentials={"Si": espresso.pseudo("Si_std.upf")})  # fmt: skip
+    dft = DFT(10 * 27.211386245988, **options)
+    structure = electronic_structure(system, dft)
+    whole = structure.phonons(1, symmetry=False).force_constants
+    # one wave vector, the turn of this process; the other sends the same
+    dft.comm = Partner()
+    np.testing.assert_allclose(structure.phonons(1, symmetry=False).force_constants, whole, atol=1e-9)  # fmt: skip
+    for kind in (CalculationFailed, InvalidParameter):
+        dft.comm = Partner(f"{kind.__name__}: of the other")
+        with pytest.raises(kind, match="of the other"):
+            structure.phonons(1, symmetry=False)
+
+    def failing(*args, **kwargs):
+        raise CalculationFailed("of this one")
+
+    dft.comm = Partner()
+    monkeypatch.setattr(dft, "_dynamical", failing)
+    with pytest.raises(CalculationFailed, match="of this one"):
+        structure.phonons(1, symmetry=False)

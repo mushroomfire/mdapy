@@ -4,7 +4,9 @@ This part moves atoms. [Energy minimization](minimize.md) relaxes a structure to
 nearest minimum of the energy, [molecular dynamics](running.md) follows the atoms in
 time at a temperature and a pressure, under load, in a shock or in a cascade, and the
 [nudged elastic band](neb.md) finds the path and the barrier between two minima, the
-[dimer method](dimer.md) a saddle point from one. All of them take any
+[dimer method](dimer.md) a saddle point from one, and
+[kinetic Monte Carlo](kinetic-monte-carlo.md) walks from event to event over times far
+beyond molecular dynamics. All of them take any
 [calculator](potentials/calculators.md): a potential of MDAPY, a
 machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 
@@ -91,6 +93,7 @@ included, and take their steps in MDAPY.
 | hold the temperature with friction and noise | [`thermostat="langevin"`](ensembles.md#thermostats) | ✓ | ✓ | ✓ |
 | let the box change in every direction, along each axis, in a plane or along one axis | [`barostat`](ensembles.md#barostats) | ✓ | ✓ | ✓ |
 | start at a temperature, or give part of the atoms one | [`velocities`, `thermal_velocities`](running.md#starting-velocities) | ✓ | ✓ | ✓ |
+| give one atom the energy of a knock-on atom, the start of a cascade | [`set_pka`](running.md#a-knock-on-atom) | ✓ | ✓ | ✓ |
 | record the state, write a log, keep or stream the atoms | [`thermo`, `log`, `save_every`, `iterate`](records.md) | ✓ | ✓ | ✓ |
 | go on after a crash from a restart file | [`restart`, `load`, `resume`](restart.md) | ✓ | ✓ | — |
 | **Where it runs** | | | | |
@@ -118,6 +121,7 @@ included, and take their steps in MDAPY.
 | find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
 | find a saddle point from one state, without the final one | [`dimer`](dimer.md) | ✓ | forces | — |
 | turn a barrier and the vibrations into the rate of an event | [`vineyard_rate`](transition-rates.md) | ✓ | | |
+| find the events out of a state, and walk from event to event over long times | [`find_events`, `kinetic_monte_carlo`](kinetic-monte-carlo.md) | ✓ | forces | — |
 
 [Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU
 part of MDAPY: see [Installation](../getting-started/installation.md).

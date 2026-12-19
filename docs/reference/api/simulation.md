@@ -20,11 +20,23 @@
 
 ::: mdapy.simulation.DimerResult
 
+## Kinetic Monte Carlo
+
+::: mdapy.simulation.find_events
+
+::: mdapy.simulation.EventCatalog
+
+::: mdapy.simulation.kinetic_monte_carlo
+
+::: mdapy.simulation.KineticMonteCarloResult
+
 ## Molecular dynamics
 
 ::: mdapy.simulation.MolecularDynamics
 
 ::: mdapy.simulation.thermal_velocities
+
+::: mdapy.simulation.set_pka
 
 ## Controls
 

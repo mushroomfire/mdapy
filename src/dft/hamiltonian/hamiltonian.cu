@@ -2624,7 +2624,8 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
         gather_add(acc.data(), points, box_.data(), n, static_cast<int>(parts), per_point,
                    wx.data() + rows * static_cast<std::size_t>(i));
     }
-    if (np > 0) {  // W -= beta d
+    if (np > 0) {  // W -= beta d, d with the strengths that the pairs do not make
+        augmentation->add_fixed(projected.data(), count, weights, strengths.data());
         const Complex minus = make_cuDoubleComplex(-1.0, 0.0), plus = make_cuDoubleComplex(1.0, 0.0);
         blas_.gemm(Op::N, Op::N, static_cast<int>(n), count, projectors_, minus, beta_.data(), static_cast<int>(n),
                    strengths.data(), projectors_, plus, wx.data(), static_cast<int>(rows));

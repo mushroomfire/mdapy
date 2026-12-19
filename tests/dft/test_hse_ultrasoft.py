@@ -119,14 +119,24 @@ def test_what_it_refuses():
     cell, positions = silicon()
     pp = read_upf(espresso.pseudo(SILICON))
     paw = read_upf(espresso.pseudo("pslibrary/Al.pbe-n-kjpaw_psl.1.0.0.UPF"))
-    with pytest.raises(ValueError, match="hse takes none of PAW pseudopotentials"):
-        scf.run(np.eye(3) * 7.6, np.zeros((1, 3)), [0], [paw], 12.0, functional="hse")
+    with pytest.raises(ValueError, match="PAW pseudopotentials with spinors"):
+        scf.run(
+            np.eye(3) * 7.6,
+            np.zeros((1, 3)),
+            [0],
+            [paw],
+            12.0,
+            functional="hse",
+            gamma=True,
+        )
     for given in (
         dict(gamma=True),
         dict(magmoms=[[0.0, 0.0, 1.0]] * 2),
         dict(hubbard={0: (0, 0.1)}),
     ):
-        with pytest.raises(ValueError, match="ultrasoft pseudopotentials with spinors"):
+        with pytest.raises(
+            ValueError, match="ultrasoft or PAW pseudopotentials with spinors"
+        ):
             scf.run(cell, positions, [0, 0], [pp], 10.0, functional="hse", **given)
 
 

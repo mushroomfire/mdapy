@@ -210,6 +210,7 @@ mdapy::dft::SpeciesOneCenter paw_of(nb::handle item) {
     sp.pair = nb::cast<std::vector<int>>(d["pair"]);
     sp.ae_core = doubles_of(d["ae_core"]);
     sp.ps_core = doubles_of(d["ps_core"]);
+    if (d.contains("fock")) sp.fock = doubles_of(d["fock"]);  // of a hybrid functional
     if (d.contains("small")) {  // of a fully relativistic dataset
         sp.small = doubles_of(d["small"]);
         sp.phi = doubles_of(d["phi"]);

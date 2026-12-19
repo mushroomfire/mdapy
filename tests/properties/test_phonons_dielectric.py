@@ -197,12 +197,3 @@ def test_what_is_refused():
         mine.with_dielectric(np.eye(3), np.zeros((3, 3, 3)))
     with pytest.raises(InvalidParameter, match="epsilon"):
         mine.with_dielectric(np.eye(2), np.zeros((2, 3, 3)))
-    plane = np.array(
-        [[2.5, 0.0, 0.0], [-1.25, 2.5 * np.sqrt(3) / 2, 0.0], [0.0, 0.0, 10.0]]
-    )
-    sheet = System(
-        [[0.0, 0.0, 5.0]], Box(plane, pbc=(True, True, False)), elements=["B"]
-    )
-    flat = Phonons(sheet, np.diag([2, 2, 1]), np.zeros((1, 4, 3, 3)), np.array([10.81]))
-    with pytest.raises(InvalidParameter, match="of a sheet"):
-        flat.with_dielectric(np.eye(3), np.zeros((1, 3, 3)))

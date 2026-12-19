@@ -911,6 +911,12 @@ Phys.* **140**, 214106 (2014).
 [doi:10.1063/1.4878664](https://doi.org/10.1063/1.4878664)
 { #smidstrup2014 }
 
+**Sohier et al. (2017).** T. Sohier, M. Gibertini, M. Calandra, F. Mauri and N.
+Marzari, Breakdown of optical phonons' splitting in two-dimensional materials,
+*Nano Lett.* **17**, 3758 (2017).
+[doi:10.1021/acs.nanolett.7b01090](https://doi.org/10.1021/acs.nanolett.7b01090)
+{ #sohier2017 }
+
 **Song et al. (2024).** K. Song et al., General-purpose machine-learned
 potential for 16 elemental metals and their alloys, *Nat. Commun.* **15**,
 10208 (2024).

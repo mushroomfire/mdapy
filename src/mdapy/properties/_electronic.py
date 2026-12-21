@@ -8,8 +8,10 @@ along a path through the Brillouin zone and the density of states, at the
 density of the self-consistent field."""
 
 import math
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -24,6 +26,14 @@ from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _bonding, _dynamical, _paths
 from mdapy.properties._bonding import CrystalOrbitalPopulations
+from mdapy.properties._hot_electrons import (
+    HotElectrons,
+    _cold_fermi,
+    _coupling,
+    _coupling_si,
+    _occupation,
+    _Short,
+)
 from mdapy.properties._phonons import (
     Phonons,
     _kinds,
@@ -1949,27 +1959,11 @@ class ElectronicStructure:
         temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
         if temperatures.ndim != 1 or not (temperatures >= 0).all():
             raise InvalidParameter("temperatures must not be negative")
-        reach = _REACH * units.BOLTZMANN * float(temperatures.max(initial=0.0))
-        bands = self.bands
-        for _ in range(_BAND_TRIES):
-            counts, e, where = self.__on_mesh(mesh, bands, _THERMAL_SPACING)
-            # from below the deepest states the temperatures reach to the
-            # lowest energy of the highest band, above which states are missing
-            low = max(-reach - 1.0, float(e.min()) - 0.5)
-            grid = _DOS_STEP * np.arange(
-                np.floor(low / _DOS_STEP), np.floor(e[..., -1].min() / _DOS_STEP) + 1
-            )
-            dos = self.__dos(counts, e, where, grid, None)
-            try:
-                values = _thermal(dos.energies, dos.dos.sum(axis=0), temperatures)
-                break
-            except _Short:
-                bands = math.ceil(_MORE_BANDS * bands)
-        else:
-            raise CalculationFailed(
-                f"{bands} bands do not reach {_REACH:g} kT above the chemical "
-                f"potential at {temperatures.max():g} K"
-            )
+        values = self._excitations(
+            float(temperatures.max(initial=0.0)),
+            mesh,
+            lambda energies, density: _thermal(energies, density, temperatures),
+        )
         n = len(self.system)
         energy, entropy, capacity, potential = values
         return ElectronicThermalProperties(
@@ -1981,19 +1975,71 @@ class ElectronicStructure:
             chemical_potential=potential,
         )
 
+    def _excitations(
+        self, temperature: float, mesh: int | ArrayLike | None, kernel: Any
+    ) -> Any:
+        """What a kernel makes of the density of states by the linear
+        tetrahedron method on the mesh of ``thermal``, with more bands while
+        it finds them too few.
+
+        Parameters
+        ----------
+        temperature : float64
+            The highest temperature in K: the density reaches from the
+            deepest states it excites to the top of the bands.
+        mesh : int32 or array_like or None
+            As in ``thermal``.
+        kernel : callable
+            Called with the energies (F,) float64 in eV relative to the
+            Fermi level, ascending, and the density of states (F,) float64 of
+            both spins in states per eV of the cell; it raises ``_Short``
+            where the density ends too low.
+
+        Returns
+        -------
+        object
+            What the kernel returns.
+
+        Raises
+        ------
+        CalculationFailed
+            If a band does not converge, or the kernel still raises
+            ``_Short`` with the most bands.
+        """
+        from mdapy.calculators._dft.calculator import _FREE_STATES
+
+        reach = _REACH * units.BOLTZMANN * temperature
+        bands = self.bands
+        for _ in range(_BAND_TRIES):
+            counts, e, where = self.__on_mesh(mesh, bands, _THERMAL_SPACING)
+            # from below the deepest states the temperatures reach to the
+            # lowest energy of the highest band, above which states are missing
+            low = max(-reach - 1.0, float(e.min()) - 0.5)
+            grid = _DOS_STEP * np.arange(
+                np.floor(low / _DOS_STEP), np.floor(e[..., -1].min() / _DOS_STEP) + 1
+            )
+            dos = self.__dos(counts, e, where, grid, None)
+            try:
+                return kernel(dos.energies, dos.dos.sum(axis=0))
+            except _Short:
+                # half as many more, or those of free electrons up to the
+                # reach, counted from the highest band down, and a tenth
+                states = _FREE_STATES * self.system.box.volume
+                states *= 2.0 if self.spinors else 1.0
+                depth = (bands / states) ** (2.0 / 3.0)
+                missing = max(reach - float(e[..., -1].min()), 0.0)
+                bands = max(
+                    math.ceil(_MORE_BANDS * bands),
+                    math.ceil(1.1 * states * (depth + missing) ** 1.5),
+                )
+        raise CalculationFailed(
+            f"{bands} bands do not reach {_REACH:g} kT above the chemical "
+            f"potential at {temperature:g} K"
+        )
+
 
 # eV: bands of a k-point closer than this are one degenerate set
 _DEGENERATE = 1e-5
-
-
-class _Short(Exception):
-    """The density of states ends below the energies that a temperature
-    needs."""
-
-
-def _occupation(x: np.ndarray) -> np.ndarray:
-    """1 / (e^x + 1) of any x."""
-    return 0.5 * (1.0 - np.tanh(0.5 * x))
 
 
 def _spinor_weizsaecker(
@@ -2259,3 +2305,259 @@ def electronic_structure(system: System, calculator: Calculator) -> ElectronicSt
         If the self-consistent field does not converge.
     """
     return ElectronicStructure(system, calculator)
+
+
+# hot_electrons: the methods; the least temperature in K of the
+# self-consistent one, below which the Fermi-Dirac occupations need meshes
+# far denser than a field takes; the relative step of the temperature of the
+# central differences of its heat capacity; and k_B T in eV below which the
+# levels of one k-point are too few to be a density of states
+_HOT_METHODS = ("self-consistent", "fixed-dos")
+_HOT_LEAST = 1000.0
+_HOT_STEP = 0.02
+_HOT_GAMMA = 0.2
+_HOT_PROPERTIES = ("energy", "forces", "virial")
+
+
+def _hot_field(calculator: Any, system: System) -> dict[str, Any]:
+    """A field of the DFT calculator with its stress: the free energy F and
+    T S in eV of the cell, the Fermi level in eV, the pressure in GPa, the
+    magnetization in Bohr magnetons (of spinors its length) or None, and the
+    bands."""
+    result = calculator.compute(system, _HOT_PROPERTIES)
+    last = calculator.last
+    moment = last.get("magnetization")
+    return {
+        "free": float(result.energy),
+        "heat": -float(last["entropy"]),
+        "fermi": float(last["fermi"]),
+        "pressure": float(np.trace(result.virial))
+        / (3.0 * system.box.volume)
+        * units.EV_PER_A3_TO_GPA,
+        "moment": None if moment is None else float(np.linalg.norm(moment)),
+        "bands": int(last["bands"]),
+    }
+
+
+def hot_electrons(
+    system: System,
+    dft: Calculator,
+    temperatures: ArrayLike,
+    *,
+    method: str = "self-consistent",
+    coupling_moment: float | None = None,
+    mesh: int | ArrayLike | None = None,
+) -> HotElectrons:
+    """The electrons of a crystal at temperatures of their own, its atoms
+    fixed: their free energy, energy, entropy, heat capacity, chemical
+    potential and pressure, and the electron-phonon coupling, for the
+    two-temperature model.
+
+    Parameters
+    ----------
+    system : System
+        Periodic along a, b and c, with an ``element`` column.
+    dft : Calculator
+        The calculator ``DFT`` of the ground state, without an
+        ``electron_temperature``.
+    temperatures : array_like of float64
+        The temperatures of the electrons in K, positive; with
+        ``"self-consistent"`` from 1000 K to 113 769 K.
+    method : str, optional
+        ``"self-consistent"``: a self-consistent field with Fermi-Dirac
+        occupations at each temperature, and two more beside it for the heat
+        capacity. ``"fixed-dos"``: the density of states of the ground state
+        at every temperature. Default ``"self-consistent"``.
+    coupling_moment : float64, optional
+        The second moment of the electron-phonon spectral function, λ⟨ω²⟩
+        times ħ², in meV², positive: with it the coupling is computed.
+        Default None.
+    mesh : int32 or array_like, optional
+        Number of wave vectors along each reciprocal lattice vector of the
+        mesh of the densities of states, as in ``ElectronicStructure.thermal``.
+        Default the fewest that leave at most 0.05 1/Å between neighbours
+        along each.
+
+    Returns
+    -------
+    HotElectrons
+        Per atom at each temperature, and with ``"self-consistent"`` the
+        same at the density of states of the ground state as ``fixed_dos``.
+
+    Warns
+    -----
+    UserWarning
+        With ``"self-consistent"``, for a field of one k-point below 2321 K
+        (k_B T of 0.2 eV), whose levels are too few there.
+
+    Raises
+    ------
+    InvalidParameter
+        For another calculator or one with an ``electron_temperature``, a
+        method that is not one of the two, temperatures that are not
+        positive or, with ``"self-consistent"``, below 1000 K or above
+        113 769 K, a
+        ``coupling_moment`` that is not positive, or one with fixed
+        occupations or a density of states that is zero at the Fermi level,
+        or a system
+        or a mesh the electronic structure does not take.
+    CalculationFailed
+        If a self-consistent field or a band does not converge, or the bands
+        do not reach far enough above the chemical potential.
+    """
+    from mdapy.calculators._dft.calculator import DFT
+
+    if not isinstance(dft, DFT):
+        raise InvalidParameter(f"hot_electrons needs the calculator DFT, not {dft!r}")
+    if dft.electron_temperature is not None:
+        raise InvalidParameter(
+            "dft is the calculator of the ground state: without electron_temperature"
+        )
+    if method not in _HOT_METHODS:
+        raise InvalidParameter(
+            f"method must be one of {list(_HOT_METHODS)}, not {method!r}"
+        )
+    temperatures = np.atleast_1d(np.array(temperatures, dtype=float))
+    if (
+        temperatures.ndim != 1
+        or not len(temperatures)
+        or not (np.isfinite(temperatures).all() and (temperatures > 0).all())
+    ):
+        raise InvalidParameter("temperatures must be positive")
+    if coupling_moment is not None and not (
+        np.ndim(coupling_moment) == 0
+        and np.isfinite(coupling_moment)
+        and coupling_moment > 0
+    ):
+        raise InvalidParameter(
+            f"coupling_moment must be positive, in meV², not {coupling_moment!r}"
+        )
+    if coupling_moment is not None and dft.smearing == "fixed":
+        raise InvalidParameter(
+            "the coupling is that of a metal, with states at its Fermi level: not "
+            "with smearing='fixed'"
+        )
+    consistent = method == "self-consistent"
+    if consistent and temperatures.min() < _HOT_LEAST:
+        raise InvalidParameter(
+            f"the self-consistent method starts at {_HOT_LEAST:g} K, where the "
+            "Fermi-Dirac occupations no longer need a mesh far denser than that of "
+            "the field: method='fixed-dos' is the one for lower temperatures"
+        )
+    if consistent:
+        from mdapy.calculators._dft.calculator import _HOT_MOST, _electron_sigma
+
+        most = _HOT_MOST / units.BOLTZMANN / (1.0 + _HOT_STEP)
+        if temperatures.max() > most:
+            raise InvalidParameter(
+                f"the self-consistent method reaches {math.floor(most)} K, whose fields "
+                f"{_HOT_STEP:.0%} above it are at k_B T of {_HOT_MOST:g} eV, not "
+                f"{temperatures.max():g} K"
+            )
+        for t in temperatures:
+            _electron_sigma(float(t))  # the warning above 5 eV
+    n, volume = len(system), float(system.box.volume)
+    structure = ElectronicStructure(system, dft)
+    cold = _hot_field(dft, system) if consistent else None
+
+    def at_fixed_dos(energies: np.ndarray, density: np.ndarray) -> tuple:
+        values = _thermal(energies, density, temperatures)
+        if coupling_moment is None:
+            return values, None
+        return values, _coupling(energies, density, temperatures, values[3], 0.0)
+
+    values, integral = structure._excitations(
+        float(temperatures.max()), mesh, at_fixed_dos
+    )
+    energy, entropy, capacity, potential = values
+    fixed = HotElectrons(
+        method="fixed-dos",
+        temperatures=temperatures.copy(),
+        free_energy=(energy - temperatures * entropy) / n,
+        energy=energy / n,
+        entropy=entropy / n,
+        heat_capacity=capacity / n,
+        chemical_potential=potential,
+        volume=volume / n,
+        coupling=None
+        if integral is None
+        else _coupling_si(integral, coupling_moment, volume),
+    )
+    if not consistent:
+        return fixed
+    # the energy of the ground state without its smearing: the mean of its
+    # energy and its free energy, which differ by T S
+    zero = cold["free"] + 0.5 * cold["heat"]
+    rows = []
+    with warnings.catch_warnings():
+        # not for the fields 2 % above; and moments that the heat takes are
+        # a result here, ``magnetization``, not a field gone wrong
+        warnings.filterwarnings("ignore", message="an electron temperature of .* above")
+        warnings.filterwarnings("ignore", message="the magnetic moments are gone")
+        for t in temperatures:
+            kt = units.BOLTZMANN * float(t)
+            # the hottest of the three first: its bands hold the other two
+            above, below = t * (1.0 + _HOT_STEP), t * (1.0 - _HOT_STEP)
+            work = dft._heated(above)
+            up = _hot_field(work, system)
+            work._reheat(t, up["bands"])
+            at = _hot_field(work, system)
+            if int(np.prod(work.last["kpoints"])) == 1 and kt < _HOT_GAMMA:
+                warnings.warn(
+                    f"one k-point at {t:g} K: its levels are further apart than k_B T, "
+                    "and the heat capacity is that of a few levels, not of a density "
+                    "of states",
+                    stacklevel=2,
+                )
+            at["coupling"] = math.nan
+            if coupling_moment is not None:
+                # the density of states of this field, its energies from its
+                # chemical potential, and the Fermi level it has at zero temperature
+
+                def at_this_field(energies: np.ndarray, density: np.ndarray) -> float:
+                    fermi = _cold_fermi(energies, density, kt)
+                    return float(
+                        _coupling(energies, density, np.array([t]), np.zeros(1), fermi)[
+                            0
+                        ]
+                    )
+
+                # a calculator that starts cold: the kinetic energy density that
+                # the electronic structure asks for does not start from a state
+                field = dft._heated(t)
+                field.restart, field.bands = False, up["bands"]
+                integral = ElectronicStructure(system, field)._excitations(
+                    float(t), mesh, at_this_field
+                )
+                at["coupling"] = float(_coupling_si(integral, coupling_moment, volume))
+            work._reheat(below, up["bands"])
+            down = _hot_field(work, system)
+            energies = (up["free"] + up["heat"], down["free"] + down["heat"])
+            entropies = (up["heat"] / above, down["heat"] / below)
+            width = 2.0 * _HOT_STEP * t
+            at["capacity"] = (energies[0] - energies[1]) / width
+            from_entropy = t * (entropies[0] - entropies[1]) / width
+            at["consistency"] = abs(at["capacity"] - from_entropy) / abs(at["capacity"])
+            rows.append(at)
+
+    def column(name: str) -> np.ndarray:
+        return np.array([row[name] for row in rows], dtype=float)
+
+    free, heat = column("free"), column("heat")
+    return HotElectrons(
+        method="self-consistent",
+        temperatures=temperatures.copy(),
+        free_energy=(free - zero) / n,
+        energy=(free + heat - zero) / n,
+        entropy=heat / temperatures / n,
+        heat_capacity=column("capacity") / n,
+        chemical_potential=column("fermi") - cold["fermi"],
+        volume=volume / n,
+        pressure=column("pressure"),
+        electronic_pressure=column("pressure") - cold["pressure"],
+        coupling=None if coupling_moment is None else column("coupling"),
+        consistency=column("consistency"),
+        magnetization=None if rows[0]["moment"] is None else column("moment"),
+        bands=np.array([row["bands"] for row in rows], dtype=np.int32),
+        fixed_dos=fixed,
+    )

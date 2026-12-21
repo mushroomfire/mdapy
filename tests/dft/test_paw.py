@@ -240,12 +240,16 @@ def test_hartree_of_gaussians():
     np.testing.assert_allclose(v0, math.pi**1.5 * erf(r) / r, rtol=1e-7)
 
 
-@pytest.mark.parametrize("element", ["Al", "Fe"])
-def test_the_fock_kernel(element):
+@pytest.mark.parametrize("element", ["X", "Fe"])
+def test_the_fock_kernel(tmp_path, element):
     """The one-center Fock kernel of HSE06: its potentials of many rows are
     those of the reference one by one, it is symmetric, and half of b K b is
-    the one-center Hartree energy, AE less PS, of occupations b."""
-    pp = dataset(element)
+    the one-center Hartree energy, AE less PS, of occupations b. X is the
+    small dataset of upf_files, Fe pslibrary's up to l = 4."""
+    if element == "X":
+        pp = read_upf(upf_files.write(tmp_path / "X.upf", "PAW"))
+    else:
+        pp = read_upf(public.path("Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
     data = paw.onecenter(pp, True)
     r, dx = data["r"], data["dx"]
     for ell in range(data["lmax_rho"] + 1):

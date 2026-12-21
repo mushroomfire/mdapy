@@ -11,8 +11,8 @@ change follows.
    has its label: `bug`, `feature request`, `performance`, `documentation` or `question`.
 2. Open a pull request against `master` and fill in its template: the issue it closes, how
    the results were checked and the checklist.
-3. A pull request is merged when CI passes on Linux, macOS and Windows and it meets the rules
-   of this page.
+3. A pull request is merged when CI passes on every platform ([What CI runs](#what-ci-runs))
+   and it meets the rules of this page.
 
 By submitting a pull request you agree that your contribution is licensed under the
 [Mozilla Public License 2.0](https://github.com/mushroomfire/mdapy/blob/master/LICENSE), the
@@ -226,6 +226,18 @@ files: any text is read or refused without a fault, numbers agree with `strtod` 
 bit and come back unchanged when written, and so do tables. CI runs each for a minute;
 the command to build them is at the top of each file, and a longer run by hand is
 worthwhile after a change to `src/cpp/io/text.cpp`.
+
+### What CI runs
+
+CI runs one of two sets. Pull requests from branches of the repository and pushes to
+master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13
+and the tests on macOS with Python 3.13, each in parts side by side; the runs under MPI;
+the builds of the GPU parts; ThreadSanitizer and the fuzzers. Pull requests from forks,
+changes of the build (`CMakeLists.txt`, `cmake/`, `pyproject.toml`, `cuda12/`, `rocm6/`)
+or of the workflows, pull requests labelled `full-ci`, runs by hand and every night on
+master run the whole matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15,
+Linux on ARM, Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for
+Windows. A release builds and tests its wheels on every platform.
 
 ### What a complete run needs
 

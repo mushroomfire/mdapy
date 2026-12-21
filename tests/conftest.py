@@ -4,6 +4,7 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 import importlib.util
+import json
 import os
 import re
 
@@ -40,6 +41,26 @@ def pytest_pyfunc_call(pyfuncitem):
         if package is None:
             raise
         pytest.skip(f"LAMMPS without the {package} package")
+
+
+def pytest_collection_modifyitems(config, items):
+    """With MDAPY_TEST_PART=k/n, only the k-th of n parts of about the same
+    time (tests/parts.py), as CI runs them side by side."""
+    part = os.environ.get("MDAPY_TEST_PART")
+    if not part:
+        return
+    from parts import DURATIONS, part_of
+
+    k, n = (int(word) for word in part.split("/"))
+    if not 1 <= k <= n:
+        raise pytest.UsageError(f"MDAPY_TEST_PART={part}: k/n with 1 <= k <= n")
+    seconds = json.loads(DURATIONS.read_text(encoding="utf-8"))
+    parts = part_of([item.nodeid for item in items], seconds, n)
+    kept = [item for item in items if parts[item.nodeid] == k - 1]
+    config.hook.pytest_deselected(
+        items=[item for item in items if parts[item.nodeid] != k - 1]
+    )
+    items[:] = kept
 
 
 @pytest.fixture(autouse=True)

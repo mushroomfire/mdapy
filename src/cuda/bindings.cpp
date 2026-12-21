@@ -223,6 +223,23 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                  a.get_velocities(data);
                  return out;
              })
+        .def(
+            "set_spins",
+            [](Atoms& a, Positions directions, Flat sizes, Flat rates) {
+                const auto n = static_cast<std::size_t>(a.size());
+                if (directions.shape(0) != n || sizes.shape(0) != n || rates.shape(0) != n) {
+                    throw std::invalid_argument("one magnetic moment per atom");
+                }
+                a.set_spins(directions.data(), sizes.data(), rates.data());
+            },
+            nb::arg("directions"), nb::arg("sizes"), nb::arg("rates"))
+        .def("spins",
+             [](const Atoms& a) {
+                 double* data;
+                 nb::object out = new_array({static_cast<std::size_t>(a.size()), 3}, data);
+                 a.get_spins(data);
+                 return out;
+             })
         .def("kick", &Atoms::kick, nb::arg("c"))
         .def("drift", &Atoms::drift, nb::arg("dt"))
         .def("kick_drift", &Atoms::kick_drift, nb::arg("c"), nb::arg("dt"))
@@ -677,6 +694,59 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             p.check();
         });
 
+    using mdapy::cuda::SpinModel;
+    nb::class_<SpinModel, Potential>(m, "SpinModel")
+        .def(
+            "set_order",
+            [](SpinModel& p, const Atoms& a, const Neighbors& l, Ids order, Ids starts,
+               Ids colors) {
+                if (static_cast<std::int64_t>(order.shape(0)) != a.size() ||
+                    starts.shape(0) < 2 || colors.shape(0) < 2) {
+                    throw std::invalid_argument("the order of a sweep needs every atom and a cell");
+                }
+                p.set_order(a, l, order.data(), starts.data(),
+                            static_cast<std::int64_t>(starts.shape(0)) - 1, colors.data(),
+                            static_cast<int>(colors.shape(0)) - 1);
+            },
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("order"), nb::arg("starts"),
+            nb::arg("colors"))
+        .def(
+            "sweep",
+            [](SpinModel& p, Atoms& a, Neighbors& l, Matrix h, Vector lo,
+               std::array<bool, 3> pbc, double step, bool backward, bool cayley, int iterations,
+               double damping, double kt, std::uint64_t seed, std::uint64_t draw) {
+                const Box box = make_box(h, lo, pbc);
+                nb::gil_scoped_release release;
+                p.sweep(a, l, box, step, backward, cayley, iterations, damping, kt, seed, draw);
+            },
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
+            nb::arg("step"), nb::arg("backward"), nb::arg("cayley"), nb::arg("iterations"),
+            nb::arg("damping"), nb::arg("kt"), nb::arg("seed"), nb::arg("draw"));
+    m.def(
+        "make_spin",
+        [](double a, double b, double d, Flat distances, Flat couplings, double cutoff,
+           double offset, double anisotropy, Vector axis, Vector field) {
+            if (distances.shape(0) != couplings.shape(0)) {
+                throw std::invalid_argument("one J per shell");
+            }
+            mdapy::cuda::SpinParameters p;
+            p.a = a;
+            p.b = b;
+            p.d = d;
+            p.distances.assign(distances.data(), distances.data() + distances.shape(0));
+            p.couplings.assign(couplings.data(), couplings.data() + couplings.shape(0));
+            p.cutoff = cutoff;
+            p.offset = offset;
+            p.anisotropy = anisotropy;
+            for (int k = 0; k < 3; ++k) {
+                p.axis[k] = axis.data()[k];
+                p.field[k] = field.data()[k];
+            }
+            return mdapy::cuda::make_spin(p);
+        },
+        nb::arg("a"), nb::arg("b"), nb::arg("d"), nb::arg("distances"), nb::arg("couplings"),
+        nb::arg("cutoff"), nb::arg("offset"), nb::arg("anisotropy"), nb::arg("axis"),
+        nb::arg("field"));
     m.def(
         "make_eam",
         [](Table embedding, Table density, Table pair, double drho, double dr, double cutoff,

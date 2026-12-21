@@ -133,6 +133,12 @@ public:
     // The forces of the last step, as a restart kept them, (n, 3).
     void set_forces(const double* forces);
     void get_velocities(double* velocities) const;
+    // The magnetic moments of a SpinHamiltonian: their directions (n, 3),
+    // unit vectors or zero for none, their sizes (n,) in Bohr magnetons and
+    // the rates (n,) in rad/(ps eV) at which a pull turns each
+    // (calculators/spin.h), which the sweeps of a SpinModel turn.
+    void set_spins(const double* directions, const double* sizes, const double* rates);
+    void get_spins(double* directions) const;        // (n, 3)
     void kick(double c);                            // v += c f / m
     void drift(double dt);                          // x += dt v
     void kick_drift(double c, double dt);           // kick(c), then drift(dt)
@@ -460,6 +466,44 @@ public:
     // stop at. Reads the device, so called where the host waits anyway.
     virtual void check() {}
 };
+
+// The energy of the magnetic moments of the atoms (calculators/_spin.py): the
+// exchange of the pairs within the cutoff, J of the Bethe-Slater curve
+// 4 a x (1 - b x) exp(-x), x = (r / d)², or, with distances, that of the shell
+// whose distance is nearest (no forces); less offset times J; an easy axis;
+// the field on a moment of one Bohr magneton in eV.
+struct SpinParameters {
+    double a = 0.0, b = 0.0, d = 1.0;
+    std::vector<double> distances, couplings;  // of shells, ascending; empty for the curve
+    double cutoff = 0.0;
+    double offset = 0.0;
+    double anisotropy = 0.0;
+    double axis[3] = {0.0, 0.0, 1.0};
+    double field[3] = {0.0, 0.0, 0.0};
+};
+
+// Its potential, of the moments the atoms hold (Atoms::set_spins), and the
+// sweeps of their dynamics.
+class SpinModel : public Potential {
+public:
+    // The order of a sweep since the last build of the list: the atoms
+    // (n,), in the caller's order, cell after cell, cell c from starts[c] to
+    // starts[c + 1], starts (cells + 1,); the cells of color q from colors[q]
+    // to colors[q + 1], colors (count + 1,). No moment of a cell may feel one
+    // of another cell of its color. Given again after every build.
+    virtual void set_order(const Atoms& atoms, const Neighbors& neighbors,
+                           const std::int64_t* order, const std::int64_t* starts,
+                           std::int64_t cells, const std::int64_t* colors, int count) = 0;
+    // Turns every moment once for the time h in ps (spin_sweep of
+    // calculators/spin.h): the colors one after the other, the cells of a
+    // color together, the atoms of a cell in their order; backward in the
+    // opposite order. With damping and kt in eV above 0, the random fields
+    // of a bath, of the seed and the number of the draw.
+    virtual void sweep(Atoms& atoms, Neighbors& neighbors, const Box& box, double h,
+                       bool backward, bool cayley, int iterations, double damping, double kt,
+                       std::uint64_t seed, std::uint64_t draw) = 0;
+};
+std::unique_ptr<SpinModel> make_spin(const SpinParameters& parameters);
 
 // Potentials added together: each computes in turn, its forces, energies
 // and virials added to those of the ones before; the parts must outlive it.

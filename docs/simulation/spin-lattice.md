@@ -1,6 +1,6 @@
 # Spin-lattice dynamics
 
-<p class="runs-on" markdown>**Runs on** the processor, in one process</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) with the potential of the atoms there · in one process · not in LAMMPS</p>
 
 With a `SpinHamiltonian` in its potential, [molecular dynamics](running.md) moves the
 magnetic moments of the atoms together with the atoms. Each moment precesses about the
@@ -77,7 +77,7 @@ start aligned at 0 K, and the atoms reach the temperature of their baths.*
 ## Parameters
 
 `SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1),
-field=(0, 0, 0))` of `mdapy.calculators`, a calculator: alone it is the energy of moments
+field=(0, 0, 0), device="cpu", precision=None)` of `mdapy.calculators`, a calculator: alone it is the energy of moments
 on atoms, and `Overlay([potential, spins])` adds it to the potential of the atoms.
 
 | Name | Type | Default | Unit | Meaning |
@@ -88,6 +88,8 @@ on atoms, and `Overlay([potential, spins])` adds it to the potential of the atom
 | `anisotropy` | float64 | `0.0` | eV | K of an easy axis, the energy −K (e·n)² of each atom; negative for an easy plane |
 | `axis` | (3,) float64 | `(0, 0, 1)` | | the axis n, of any length |
 | `field` | (3,) float64 | `(0, 0, 0)` | T | the magnetic field B |
+| `device` | str | `"cpu"` | | `"cuda"`: molecular dynamics turns the moments on the [GPU](gpu.md), with the potentials of an `Overlay` that are there; `compute` itself always runs on the processor |
+| `precision` | str | `None` | | as for the other calculators on the GPU, of which an `Overlay` takes the same; the moments are computed in double precision with either |
 
 `SpinLangevin(temperature, damping, *, seed=None)` of `mdapy.simulation.controls`, given
 to `run` or `iterate` by `controls`, one in a run.
@@ -133,6 +135,14 @@ Bohr magneton, the field that turns the moment.
   the others as they are at that moment, as LAMMPS's `fix nve/spin`
   [(Tranchida et al. 2018)](../reference/references.md#tranchida2018). The thermostats,
   barostats and controls of the atoms act as without moments.
+- On the GPU the moments turn cell by cell: the box is cut into cells wider than the
+  cutoff and the skin of the neighbor list, of eight colors, the cells of a color are
+  swept together and the colors one after the other, the atoms of a cell in their order;
+  the order is found again whenever the neighbor list is built. It is another order of
+  the same sweep, with the same accuracy and the same kept quantities, so that a run on
+  the GPU and a run on the processor follow the same dynamics but not the same
+  trajectory, and neither does a run on the GPU continued from a restart, whose first
+  step builds the list anew.
 - Each turn keeps the size of the moment and, with atoms that do not move, the energy.
   With atoms that move, the total energy of the atoms and the moments is kept to the
   second order of the time step. The sum of the moments, which the exchange alone keeps,

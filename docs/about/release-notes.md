@@ -11,7 +11,9 @@
   `thermo` records `magnetization`, `magnetic_energy` and `spin_temperature`. A moment
   of m Bohr magnetons precesses at the rate of its field, g μ<sub>B</sub> B / ħ, and the
   pull of an easy axis is taken at the middle of each turn, which keeps the energy. On the
-  processor. The runs are those of LAMMPS step by step where the two agree in their
+  processor, and on the GPU with `device="cuda"`, where the moments turn cell by cell in
+  a checkerboard of eight colors, the same sweep in another order: checked against the
+  processor turning the moments in that order, to rounding. The runs are those of LAMMPS step by step where the two agree in their
   equations (moments of 2 μ<sub>B</sub>, no easy axis or damping at the start of a turn);
   checked too against the Larmor precession, the damped motion of a moment, the frequency
   of a spin wave, the Langevin function and the conservation of the energy. See

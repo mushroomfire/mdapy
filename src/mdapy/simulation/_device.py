@@ -98,6 +98,7 @@ class DeviceAtoms:
         self.parts = (math.nan, math.nan)
         self._field: np.ndarray | None = None  # of HNEMD, in the frame
         self._convective, self._kick = False, 0.0  # as on the processor
+        self._spin_built: Any = None  # the build the order of the sweeps is of
         self._atoms: Any = None
         self._new_atoms(x, v)
 
@@ -399,6 +400,56 @@ class DeviceAtoms:
         if self._convective:
             flux = flux + np.asarray(self._atoms.energy_flux(_MVV2E), dtype=float)
         return self._total(flux)
+
+    # -- the magnetic moments of a SpinHamiltonian -----------------------------
+
+    def set_spins(self, spins: Any) -> None:
+        """The moments (simulation/_spins.py) onto the device."""
+        self._atoms.set_spins(
+            np.ascontiguousarray(self._rows_of(spins.directions)),
+            np.ascontiguousarray(self._rows_of(spins.sizes)),
+            np.ascontiguousarray(self._rows_of(spins.rates)),
+        )
+        self._spin_built = None
+
+    def spin_directions(self) -> np.ndarray:
+        """(N, 3) the directions of the moments as they are on the device."""
+        return self._atoms.spins()
+
+    def spin_half(self, spins: Any, model: Any, box: Box, dt: float, kt: float) -> None:
+        """Half a time step of the moments on the device, as Spins.half on
+        the processor: the sweeps go by the checkerboard of the cells, its
+        order found again whenever the neighbor list was built."""
+        from mdapy.simulation import _spins
+
+        h, lo, pbc = _gpu.box_arguments(box)
+        self._h = h
+        sub = self._update(box, h, lo, pbc)
+        device = model._on_device.potential
+        built = (id(self._neighbors), self._neighbors.builds)
+        if built != self._spin_built:
+            device.set_order(
+                self._atoms,
+                self._neighbors,
+                *_spins.checkerboard(
+                    self._atoms.positions(), h, lo, pbc, model.cutoff + self._skin
+                ),
+            )
+            self._spin_built = built
+        for backward in (False, True):
+            seed, draw = spins.draw(kt)
+            device.sweep(
+                self._atoms, self._neighbors, *sub, 0.25 * dt, backward, _spins.CAYLEY,
+                _spins.PASSES, spins.damping, kt, seed, draw,
+            )  # fmt: skip
+
+    def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
+        """The terms of the moments of the table at the places of the atoms
+        now, on the processor, for what is recorded of them."""
+        current = System(table=table.with_columns(
+            pl.Series("positions", self._atoms.positions(), dtype=pl.Array(pl.Float64, 3))
+        ), box=box)  # fmt: skip
+        return model._spin_terms(current, None)
 
     def kick(self, c: float) -> None:
         self._atoms.kick(c)

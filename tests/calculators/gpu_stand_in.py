@@ -10,7 +10,8 @@ import types
 
 import numpy as np
 
-from mdapy import _core
+from mdapy import _core, units
+from mdapy.calculators import SpinHamiltonian
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.neighbor import NeighborList
@@ -62,6 +63,13 @@ class Atoms:
 
     def set_velocities(self, velocities):
         self.v = np.array(velocities)
+
+    def set_spins(self, directions, sizes, rates):
+        self.spin = np.array(directions)
+        self.spin_sizes, self.spin_rates = np.array(sizes), np.array(rates)
+
+    def spins(self):
+        return self.spin.copy()
 
     def positions(self):
         return self.x.copy()
@@ -438,8 +446,21 @@ class Neighbors:
     def __init__(self, cutoff, skin):
         self.cutoff, self.skin = cutoff, skin
         self.built = None  # the positions of the last build
+        # the builds the device would have made: when the atoms moved half
+        # the skin since the last, or the box changed
+        self.builds = 0
+        self.__counted = None
 
     def update(self, atoms, h, lo, pbc):
+        last = self.__counted
+        if (
+            last is None
+            or len(last[0]) != atoms.size
+            or not np.array_equal(last[1], h)
+            or 2.0 * np.sqrt(((atoms.x - last[0]) ** 2).sum(axis=1).max()) > self.skin
+        ):
+            self.builds += 1
+            self.__counted = (atoms.x.copy(), np.array(h))
         self.build(atoms, h, lo, pbc)
         return True
 
@@ -772,6 +793,74 @@ class OwnPairs(Potential):
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
 
 
+class SpinModel:
+    """The magnetic moments of the stand-in: the SpinHamiltonian of the
+    processor on the moments the atoms hold, and the sweeps of the processor
+    in the order given."""
+
+    thin, reverse, gathered, stages, forwarded_bytes, species = (
+        False,
+        False,
+        False,
+        1,
+        0,
+        1,
+    )
+
+    def __init__(self, a, b, d, distances, couplings, cutoff, offset, anisotropy, axis,
+                 field):  # fmt: skip
+        exchange = (distances, couplings) if len(distances) else (a, b, d)
+        self.model = SpinHamiltonian(
+            exchange, cutoff, offset=bool(offset), anisotropy=anisotropy, axis=axis,
+            field=np.asarray(field) / units.BOHR_MAGNETON,
+        )  # fmt: skip
+        self.cutoff = cutoff
+        self.order = self.built = None
+
+    def __system(self, atoms, h, lo, pbc):
+        system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
+        return system.with_columns(magmoms=atoms.spin * atoms.spin_sizes[:, None])
+
+    def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
+        out = self.model.compute(
+            self.__system(atoms, h, lo, pbc), ("energy", "forces", "virial")
+        )
+        # the totals with the first atom: the processor does not share them out
+        energies, virials = np.zeros(atoms.size), np.zeros((atoms.size, 3, 3))
+        energies[0], virials[0] = out.energy, out.virial
+        atoms.result = (energies, out.forces, virials)
+
+    def compute_heat(self, atoms, neighbors, h, lo, pbc):
+        self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+
+    def check(self):
+        pass
+
+    def set_order(self, atoms, neighbors, order, starts, colors):
+        if sorted(order) != list(range(atoms.size)) or starts[-1] != atoms.size:
+            raise ValueError("the order of a sweep does not hold every atom once")
+        self.order, self.built = np.array(order), neighbors.builds
+
+    def sweep(self, atoms, neighbors, h, lo, pbc, step, backward, cayley, iterations,
+              damping, kt, seed, draw):  # fmt: skip
+        if self.built != neighbors.builds:
+            raise RuntimeError(
+                "the order of the sweep is not that of the neighbor list"
+            )
+        t = self.model._spin_terms(self.__system(atoms, h, lo, pbc), None)
+        noise = None
+        if damping > 0.0 and kt > 0.0:
+            width = np.sqrt(
+                2.0 * damping * (1.0 + damping * damping) * kt * atoms.spin_rates / step
+            )
+            noise = width[:, None] * _core.core.normals(atoms.index, seed, 5, draw)
+        _core.calculators.spin_sweep(
+            atoms.spin, self.order[::-1].copy() if backward else self.order, t.offsets,
+            t.j, t.couplings, atoms.spin_rates, t.fields, t.anisotropy, t.axis, step,
+            cayley, iterations, damping, noise,
+        )  # fmt: skip
+
+
 class Overlay:
     """Potentials of the stand-in added together, as the device's."""
 
@@ -883,7 +972,7 @@ def stand_in(found=True):
         make_d3=make_d3,
         make_adp=make_adp, make_stillinger_weber=make_stillinger_weber,
         make_tersoff=make_tersoff, make_meam=make_meam, make_nep=make_nep,
-        make_mirap=make_mirap,
+        make_mirap=make_mirap, make_spin=SpinModel,
         device_name=device_name, device_properties=device_properties,
         NotFinite=NotFinite, device_count=lambda: 1, use_device=lambda device: None,
     )  # fmt: skip

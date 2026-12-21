@@ -33,6 +33,7 @@
 #include "calculators/nep.h"
 #include "calculators/once.h"
 #include "calculators/pair.h"
+#include "calculators/spin.h"
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
 #include "neighbor/frames.h"
@@ -155,6 +156,39 @@ nb::object reverse_pairs(Offsets offsets, Neighbors neighbors, Shifts shifts) {
         },
         nb::none(), nullptr);
     return result;
+}
+
+// One sweep of the directions of the magnetic moments, in place.
+void spin_sweep(nb::ndarray<double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu> spins,
+                Offsets order, Offsets offsets, Neighbors neighbors, Flat couplings, Flat rates,
+                Positions fields, double anisotropy, Flat axis, double h, bool cayley,
+                int iterations, double damping, std::optional<Positions> noise) {
+    const auto n = static_cast<std::int64_t>(spins.shape(0));
+    const auto pairs = static_cast<std::int64_t>(neighbors.shape(0));
+    if (offsets.shape(0) != static_cast<std::size_t>(n) + 1 || offsets.data()[0] != 0 ||
+        offsets.data()[n] != pairs || couplings.shape(0) != neighbors.shape(0) ||
+        !within(neighbors.data(), pairs, n) || rates.shape(0) != spins.shape(0) ||
+        fields.shape(0) != spins.shape(0) || axis.shape(0) != 3 ||
+        (noise && noise->shape(0) != spins.shape(0))) {
+        throw std::invalid_argument("the terms of the moments do not fit the atoms");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (offsets.data()[i + 1] < offsets.data()[i]) {
+            throw std::invalid_argument("the terms of the moments do not fit the atoms");
+        }
+    }
+    for (std::size_t k = 0; k < order.shape(0); ++k) {
+        if (order.data()[k] < 0 || order.data()[k] >= n) {
+            throw std::invalid_argument("the order of the sweep names atoms that are not there");
+        }
+    }
+    const calculators::SpinTerms terms{n, offsets.data(), neighbors.data(), couplings.data(),
+                                       rates.data(), fields.data(), anisotropy,
+                                       {axis.data()[0], axis.data()[1], axis.data()[2]}};
+    const double* drawn = noise ? noise->data() : nullptr;
+    nb::gil_scoped_release release;
+    calculators::spin_sweep(terms, order.data(), static_cast<std::int64_t>(order.shape(0)), h,
+                            cayley, iterations, damping, drawn, spins.data());
 }
 
 // The number of centres among the atoms, the first of them.
@@ -1157,6 +1191,11 @@ void bind_calculators(nb::module_& m) {
     m.def("make_tersoff", &make_tersoff, nb::arg("elements"), nb::arg("rows"));
     m.def("reverse_pairs", &reverse_pairs, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"));
+    m.def("spin_sweep", &spin_sweep, nb::arg("spins").noconvert(), nb::arg("order"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("couplings"), nb::arg("rates"),
+          nb::arg("fields"), nb::arg("anisotropy"), nb::arg("axis"), nb::arg("h"),
+          nb::arg("cayley"), nb::arg("iterations"), nb::arg("damping"),
+          nb::arg("noise").none() = nb::none());
     m.def("build_once", &build_once, nb::arg("positions"), nb::arg("matrix"), nb::arg("origin"),
           nb::arg("pbc"), nb::arg("cutoff"), nb::arg("centers"), nb::arg("ids"),
           nb::arg("full"));

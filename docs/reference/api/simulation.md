@@ -63,3 +63,5 @@
 ::: mdapy.simulation.controls.ElectronicStopping
 
 ::: mdapy.simulation.controls.TwoTemperature
+
+::: mdapy.simulation.controls.SpinLangevin

@@ -403,6 +403,8 @@ nav:
       - Radiation damage:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
+      - Magnetism:
+          - Spin-lattice dynamics: simulation/spin-lattice.md
       - Quantum nuclei:
           - Path integrals: simulation/pimd.md
       - Paths and barriers:

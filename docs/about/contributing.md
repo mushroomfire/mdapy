@@ -266,7 +266,7 @@ cmake -S lammps/cmake -B lammps-build -D CMAKE_BUILD_TYPE=Release \
     -D BUILD_SHARED_LIBS=on -D BUILD_MPI=no -D BUILD_OMP=no \
     -D PKG_MANYBODY=on -D PKG_MEAM=on -D PKG_MOLECULE=on -D PKG_EXTRA-COMPUTE=on \
     -D PKG_EXTRA-FIX=on -D PKG_EXTRA-PAIR=on -D PKG_SHOCK=on -D PKG_DIFFRACTION=on \
-    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on \
+    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on -D PKG_SPIN=on \
     -D PKG_KOKKOS=on -D Kokkos_ENABLE_SERIAL=on -D Kokkos_ENABLE_THREADS=on \
     -D Python_EXECUTABLE="$(which python)"
 cmake --build lammps-build -j 4
@@ -282,6 +282,7 @@ pip install lammps-build/lammps-*.whl
 | `EXTRA-COMPUTE` | bond angles, the entropy fingerprint and Ackland-Jones |
 | `EXTRA-FIX`, `EXTRA-PAIR` | free energies of solids and liquids |
 | `SHOCK` | walls that move as pistons, the Hugoniostat and the multiscale shock technique |
+| `SPIN` | the dynamics of magnetic moments |
 | `VORONOI` | the Voronoi analysis |
 | `DIFFRACTION` | powder diffraction, against `compute xrd` |
 | `PHONON` | dynamical matrices |

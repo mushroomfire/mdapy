@@ -161,6 +161,11 @@ distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (19
 [doi:10.1103/PhysRevLett.72.3439](https://doi.org/10.1103/PhysRevLett.72.3439)
 { #braunstein1994 }
 
+**Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
+*Phys. Rev.* **130**, 1677 (1963).
+[doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
+{ #brown1963 }
+
 **Bulatov and Cai (2006).** V. Bulatov and W. Cai, *Computer Simulations of
 Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)
@@ -662,6 +667,12 @@ use of atomic wave functions in the theory of molecules and crystals,
 [doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
 { #lowdin1950 }
 
+**Ma, Woo and Dudarev (2008).** P.-W. Ma, C. H. Woo and S. L. Dudarev, Large-scale
+simulation of the spin-lattice dynamics in ferromagnetic iron,
+*Phys. Rev. B* **78**, 024434 (2008).
+[doi:10.1103/PhysRevB.78.024434](https://doi.org/10.1103/PhysRevB.78.024434)
+{ #ma2008 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -785,9 +796,20 @@ Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. D
 [doi:10.1016/0029-5493(75)90035-7](https://doi.org/10.1016/0029-5493(75)90035-7)
 { #norgett1975 }
 
+**Nurdin and Schotte (2000).** W. B. Nurdin and K.-D. Schotte, Dynamical temperature
+for spin systems, *Phys. Rev. E* **61**, 3579 (2000).
+[doi:10.1103/PhysRevE.61.3579](https://doi.org/10.1103/PhysRevE.61.3579)
+{ #nurdin2000 }
+
 **Nye (1985).** J. F. Nye, *Physical Properties of Crystals: Their Representation by
 Tensors and Matrices* (Oxford University Press, Oxford, 1985).
 { #nye1985 }
+
+**Omelyan, Mryglod and Folk (2001).** I. P. Omelyan, I. M. Mryglod and R. Folk,
+Algorithm for molecular dynamics simulations of spin liquids,
+*Phys. Rev. Lett.* **86**, 898 (2001).
+[doi:10.1103/PhysRevLett.86.898](https://doi.org/10.1103/PhysRevLett.86.898)
+{ #omelyan2001 }
 
 **Panzarino and Rupert (2014).** J. F. Panzarino and T. J. Rupert,
 Tracking microstructure of crystalline materials: a post-processing
@@ -1054,6 +1076,12 @@ simulation tool for particle-based materials modeling at the atomic, meso,
 and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 [doi:10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171)
 { #thompson2022 }
+
+**Tranchida et al. (2018).** J. Tranchida, S. J. Plimpton, P. Thibaudeau and
+A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spin
+dynamics and molecular dynamics, *J. Comput. Phys.* **372**, 406 (2018).
+[doi:10.1016/j.jcp.2018.06.042](https://doi.org/10.1016/j.jcp.2018.06.042)
+{ #tranchida2018 }
 
 **Tsuzuki et al. (2007).** H. Tsuzuki, P. S. Branicio and J. P. Rino,
 Structural characterization of deformed crystals by analysis of common atomic

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Spin-lattice dynamics: `mdapy.calculators.SpinHamiltonian`, the energy of magnetic
+  moments of fixed sizes (the exchange of pairs as a curve of their distance or as shells
+  of neighbors, an easy axis and a magnetic field, with forces, virial and the field
+  `mforces` on the moments), added to a potential with `Overlay`, makes the moments of the
+  column `magmoms` precess in `MolecularDynamics` while the atoms move, in the splitting
+  of LAMMPS's `fix nve/spin`; `mdapy.simulation.controls.SpinLangevin` is their bath.
+  `thermo` records `magnetization`, `magnetic_energy` and `spin_temperature`. A moment
+  of m Bohr magnetons precesses at the rate of its field, g μ<sub>B</sub> B / ħ, and the
+  pull of an easy axis is taken at the middle of each turn, which keeps the energy. On the
+  processor. The runs are those of LAMMPS step by step where the two agree in their
+  equations (moments of 2 μ<sub>B</sub>, no easy axis or damping at the start of a turn);
+  checked too against the Larmor precession, the damped motion of a moment, the frequency
+  of a spin wave, the Langevin function and the conservation of the energy. See
+  [Spin-lattice dynamics](../simulation/spin-lattice.md). `mdapy.units.BOHR_MAGNETON` is
+  new.
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead

@@ -874,6 +874,54 @@ class TwoTemperature:
         )
 
 
+class SpinLangevin:
+    """A bath for the magnetic moments for a run: the damping of Gilbert,
+    which turns each moment toward the field it feels, and random fields
+    that keep the moments at a temperature. The moments are those of a
+    ``mdapy.calculators.SpinHamiltonian``. At 0 K the bath only damps, and
+    the moments settle into a state of low energy.
+
+    Parameters
+    ----------
+    temperature : float64 or (float64, float64)
+        Its temperature in K, not negative, or its values at the start and
+        the end of the run.
+    damping : float64
+        The damping of Gilbert, a number without unit, positive: 0.01 to
+        0.1 for the moments of metals.
+    seed : int32, optional
+        Seed of its random fields, positive; unpredictable when None.
+    """
+
+    def __init__(self, temperature: Any, damping: float, *, seed: int | None = None):
+        values = np.atleast_1d(np.asarray(temperature, dtype=float))
+        if values.size == 1:
+            values = np.repeat(values, 2)
+        if (
+            values.shape != (2,)
+            or not (values >= 0).all()
+            or not np.isfinite(values).all()
+        ):
+            raise InvalidParameter(
+                "temperature must not be negative, or (start, stop), not "
+                f"{temperature!r}"
+            )
+        self.temperature = (float(values[0]), float(values[1]))
+        if not (np.ndim(damping) == 0 and np.isfinite(damping) and damping > 0):
+            raise InvalidParameter(f"damping must be positive, not {damping!r}")
+        self.damping = float(damping)
+        if seed is not None and (
+            isinstance(seed, bool) or int(seed) != seed or seed < 1
+        ):
+            raise InvalidParameter(f"seed must be a positive integer, not {seed!r}")
+        self.seed = None if seed is None else int(seed)
+
+    def __repr__(self) -> str:
+        first, last = self.temperature
+        heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
+        return f"SpinLangevin({heat}, damping={self.damping!r}, seed={self.seed!r})"
+
+
 class _HeatField:
     """The driving field of homogeneous nonequilibrium molecular dynamics
     (HNEMD) for a run: each atom pushed by the field through its virial, the
@@ -903,6 +951,7 @@ CONTROLS = (
     Indenter,
     ElectronicStopping,
     TwoTemperature,
+    SpinLangevin,
     _HeatField,
 )
 
@@ -919,7 +968,7 @@ def checked(controls: Any, n: int) -> tuple:
     moved = np.zeros(n, dtype=bool)
     held = np.zeros(n, dtype=bool)
     bathed = np.zeros(n, dtype=bool)
-    deforms = adaptive = switches = fields = stopping = 0
+    deforms = adaptive = switches = fields = stopping = spin_baths = 0
     electrons: TwoTemperature | None = None
     walls: set = set()
     moving_walls = False
@@ -928,9 +977,14 @@ def checked(controls: Any, n: int) -> tuple:
         if not isinstance(control, CONTROLS):
             raise InvalidParameter(
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
-                "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping or "
-                f"TwoTemperature, not {control!r}"
+                "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping, "
+                f"TwoTemperature or SpinLangevin, not {control!r}"
             )
+        if isinstance(control, SpinLangevin):
+            if spin_baths:
+                raise InvalidParameter("a run takes one SpinLangevin")
+            spin_baths += 1
+            continue
         if isinstance(control, TwoTemperature):
             if electrons is not None:
                 raise InvalidParameter("a run takes one TwoTemperature")
@@ -1035,6 +1089,10 @@ def checked(controls: Any, n: int) -> tuple:
     if deforms and (moved.any() or held.any()):
         raise InvalidParameter(
             "a deformed box with held or moved atoms is not supported"
+        )
+    if spin_baths and (switches or fields):
+        raise InvalidParameter(
+            "a SpinLangevin with a Switch or a heat field is not supported"
         )
     if fields and (switches or deforms or moved.any()):
         raise InvalidParameter(

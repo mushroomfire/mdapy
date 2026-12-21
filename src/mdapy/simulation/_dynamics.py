@@ -24,7 +24,7 @@ from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
 from mdapy.elements import SYMBOLS, atomic_masses
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
-from mdapy.simulation import _controls, _domain, _electrons, _restart
+from mdapy.simulation import _controls, _domain, _electrons, _restart, _spins
 from mdapy.simulation._integrator import _Native
 from mdapy.simulation._log import _apart, _Log, _machine
 from mdapy.simulation._pimd import _RingPolymer
@@ -921,6 +921,11 @@ create_box {len(potential.elements)} box
                     "a Switch needs MDAPY's own dynamics, with a calculator other "
                     "than LAMMPS"
                 )
+            elif isinstance(control, _controls.SpinLangevin):
+                raise InvalidParameter(
+                    "a SpinLangevin needs MDAPY's own dynamics, with a "
+                    "SpinHamiltonian in its potential"
+                )
             elif isinstance(control, _controls.AdaptiveTimestep):
                 low = (
                     "NULL"
@@ -1080,6 +1085,10 @@ class MolecularDynamics:
                 system, potential, timestep, comm
             )
         elif beads > 1:
+            if _spins.model_of(potential) is not None:
+                raise InvalidParameter(
+                    "path-integral dynamics does not move magnetic moments"
+                )
             self.__engine = _RingPolymer(
                 system, potential, timestep, int(beads), shared
             )
@@ -1203,7 +1212,9 @@ class MolecularDynamics:
         positive under tension), ``<name>_force``, (3,) eV/Å, for each named
         group a ``Move`` moved, and ``<name>_energy`` (eV), the heat each
         named ``Langevin`` bath gave since its run began, null in the other
-        runs."""
+        runs; with a ``SpinHamiltonian`` in the potential, magnetization
+        ((3,) Bohr magnetons, the mean magnetic moment of the atoms that
+        have one), magnetic_energy (eV) and spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,

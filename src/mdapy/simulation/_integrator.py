@@ -662,10 +662,10 @@ class _HostAtoms:
         self.electronic_cells = None
 
     def electron_bath(
-        self, c1: float, c2: float, kt: np.ndarray, seed: int, draws: int
+        self, c1: np.ndarray, c2: np.ndarray, kt: np.ndarray, seed: int, draws: int
     ) -> np.ndarray:
-        """v = c1 v + c2 sqrt(kt / m) g on the coupled atoms, kt that of the
-        cell of each (flat), g Gaussian of the seed and the draws in the
+        """v = c1 v + c2 sqrt(kt / m) g on the coupled atoms, c1, c2 and kt
+        those of the cell of each (flat), g Gaussian of the seed and the draws in the
         directions they move freely; the kinetic energy the atoms of each
         cell gained, in eV."""
         mask, _, _, cells = self.electrons
@@ -677,7 +677,10 @@ class _HostAtoms:
         noise[which] = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
         noise = self._restrict(noise, rows)[which]
         cell = self.__cells(self._x[which])
-        after = c1 * before + c2 * np.sqrt(kt[cell] / masses)[:, None] * noise
+        after = (
+            c1[cell][:, None] * before
+            + (c2[cell] * np.sqrt(kt[cell] / masses))[:, None] * noise
+        )
         self._v[which] = after
         gained = (
             0.5
@@ -974,6 +977,7 @@ class _Native:
         # whether the run couples the atoms to them, and the seed and draws of
         # their noise
         self.__electrons: _electrons.Electrons | None = None
+        self.__electron_rates: Any = None  # c1 and c2 of the cells in this step
         self.__exchanging = False
         self.__electron_seed = 0
         self.__electron_draws = 0
@@ -1343,11 +1347,14 @@ class _Native:
         self.__electron_draws = 0
         self.__exchanging = True
 
-    def __exchange(self) -> None:
+    def __exchange(self, start: bool) -> None:
         """Half a step of the coupling of the atoms to the electrons of their
-        cells, the heat they gain taken from the cells."""
+        cells, the heat they gain taken from the cells; the rate of each cell
+        that of its temperature at the start of the step, for both halves."""
         e = self.__electrons
-        c1, c2 = _electrons.mean_rate(e.rate, self.__dt)
+        if start:
+            self.__electron_rates = _electrons.mean_rate(e.rates(), self.__dt)
+        c1, c2 = self.__electron_rates
         kt = _KB * _FTM2V * e.temperatures.ravel()
         gained = self.__atoms.electron_bath(
             c1, c2, kt, self.__electron_seed, self.__electron_draws
@@ -1982,7 +1989,7 @@ class _Native:
         if self.__baths:
             self.__bathe(step)
         if self.__exchanging:
-            self.__exchange()
+            self.__exchange(True)
         if self.__pstat:
             self.__nhc_press()
         if self.__nh:
@@ -2026,7 +2033,7 @@ class _Native:
         if self.__baths:
             self.__bathe(step)
         if self.__exchanging:  # then the heat of the electrons, as fix ttm
-            self.__exchange()
+            self.__exchange(False)
             self.__electrons.diffuse(dt)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1

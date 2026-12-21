@@ -641,8 +641,8 @@ create_box {len(potential.elements)} box
         written at the last step of the run."""
         if control.tables:
             raise InvalidParameter(
-                "a heat capacity or conductivity that changes with the temperature "
-                "needs MDAPY's own dynamics, with a calculator other than LAMMPS"
+                "a heat capacity, conductivity or coupling that changes with the "
+                "temperature needs MDAPY's own dynamics, with a calculator other than LAMMPS"
             )
         lmp = self.lammps
         lo, hi, xy, yz, xz, periodicity, _ = lmp.extract_box()

@@ -19,6 +19,13 @@
   of a spin wave, the Langevin function and the conservation of the energy. See
   [Spin-lattice dynamics](../simulation/spin-lattice.md). `mdapy.units.BOHR_MAGNETON` is
   new.
+- `TwoTemperature(coupling=(temperatures, values))`: the coupling of the electrons and
+  the atoms of the [two-temperature model](../simulation/two-temperature.md) may change
+  with the temperature of the electrons, as the heat capacity and the conductivity do:
+  the atoms of each cell relax at the rate of the coupling at the temperature of its
+  electrons at the start of the step. On the processor, on many processes and on the
+  GPU; a table whose values are all the same gives the run of the number bit for bit,
+  and the atoms and the electrons keep their energy together as before.
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead

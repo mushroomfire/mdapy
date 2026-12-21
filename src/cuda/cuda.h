@@ -189,11 +189,11 @@ public:
                 std::uint64_t counter);
     // The atoms of group bit (every atom for -1) coupled to the electrons of
     // grid: v = c1 v + c2 sqrt(kt / m) g in the directions that move freely,
-    // kt (cells,) that of the cell of each atom, g Gaussian of a seed and a
-    // counter; out (cells,) the change of m |v|^2 / 2 of the atoms of each
+    // c1, c2 and kt (cells,) those of the cell of each atom, g Gaussian of a
+    // seed and a counter; out (cells,) the change of m |v|^2 / 2 of the atoms of each
     // cell, summed in fixed point so that the sums do not depend on the order
     // of the additions.
-    void electron_bath(int bit, double c1, double c2, const double* kt,
+    void electron_bath(int bit, const double* c1, const double* c2, const double* kt,
                        const ElectronGrid& grid, std::uint64_t seed, std::uint64_t counter,
                        double* out);
 

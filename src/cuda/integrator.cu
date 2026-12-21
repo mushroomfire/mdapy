@@ -8,6 +8,7 @@
 // the variables of the thermostats and the barostat and calls these.
 
 
+#include <algorithm>
 #include <stdexcept>
 #include <vector>
 
@@ -465,9 +466,11 @@ __global__ void cell_sum_kernel(std::int64_t n, ElectronGrid g, const double4a* 
 }
 
 // The atoms of group bit (every atom for -1) coupled to the electrons of their
-// cells: the change of m |v|^2 / 2 of each atom in out, zero for the others.
+// cells, c1, c2 and kt those of the cell of each: the change of m |v|^2 / 2 of
+// each atom in out, zero for the others.
 __global__ void electron_bath_kernel(std::int64_t n, int bit, const std::int32_t* groups,
-                                     double c1, double c2, const double* kt, ElectronGrid g,
+                                     const double* c1, const double* c2, const double* kt,
+                                     ElectronGrid g,
                                      const double4a* x, std::uint64_t seed,
                                      std::uint64_t counter, Indices original, Rotation t,
                                      const std::int32_t* movable, const double* m, double* v,
@@ -479,12 +482,13 @@ __global__ void electron_bath_kernel(std::int64_t n, int bit, const std::int32_t
     double r[3];
     random::normal3(seed, kElectronStream, caller_index(i, original), counter, r);
     if (movable != nullptr && movable[i] != 7) project(t, movable[i], r);
-    const double mass = m[i], sigma = sqrt(kt[cell_of(g, x[i])] / mass);
+    const std::int64_t cell = cell_of(g, x[i]);
+    const double mass = m[i], keep = c1[cell], kick = c2[cell] * sqrt(kt[cell] / mass);
     double* u = v + 3 * i;
     double before = 0.0, after = 0.0;
     for (int c = 0; c < 3; ++c) {
         before += u[c] * u[c];
-        u[c] = c1 * u[c] + c2 * sigma * r[c];
+        u[c] = keep * u[c] + kick * r[c];
         after += u[c] * u[c];
     }
     out[i] = 0.5 * mass * (after - before);
@@ -971,7 +975,7 @@ void sum_by_cells(const Atoms::Impl& a, std::int64_t n, const ElectronGrid& grid
     }
 }
 
-void Atoms::electron_bath(int bit, double c1, double c2, const double* kt,
+void Atoms::electron_bath(int bit, const double* c1, const double* c2, const double* kt,
                           const ElectronGrid& grid, std::uint64_t seed, std::uint64_t counter,
                           double* out) {
     Impl& a = *impl_;
@@ -981,13 +985,18 @@ void Atoms::electron_bath(int bit, double c1, double c2, const double* kt,
     }
     const std::size_t count =
         static_cast<std::size_t>(grid.cells[0]) * grid.cells[1] * grid.cells[2];
-    Buffer<double> temperatures;
-    temperatures.upload(kt, count);
+    // c1, c2 and kt of the cells, one after the other
+    std::vector<double> host(3 * count);
+    std::copy(c1, c1 + count, host.begin());
+    std::copy(c2, c2 + count, host.begin() + static_cast<std::ptrdiff_t>(count));
+    std::copy(kt, kt + count, host.begin() + static_cast<std::ptrdiff_t>(2 * count));
+    Buffer<double> cells;
+    cells.upload(host.data(), host.size());
     a.scratch.resize(static_cast<std::size_t>(6 * a.n));
     if (m > 0) {
         electron_bath_kernel<<<blocks(m), kBlock>>>(
-            m, bit, bit >= 0 ? a.groups.data() : nullptr, c1, c2, temperatures.data(), grid,
-            a.x.data(), seed, counter, original_of(a), rotation_of(a),
+            m, bit, bit >= 0 ? a.groups.data() : nullptr, cells.data(), cells.data() + count,
+            cells.data() + 2 * count, grid, a.x.data(), seed, counter, original_of(a), rotation_of(a),
             moves_freely(a) ? nullptr : a.movable.data(), a.masses.data(),
             a.velocities.data(), a.scratch.data());
         MDAPY_LAUNCHED();

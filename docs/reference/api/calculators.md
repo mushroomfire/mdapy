@@ -34,6 +34,8 @@
 
 ::: mdapy.calculators.Springs
 
+::: mdapy.calculators.SpinHamiltonian
+
 ::: mdapy.calculators.MIRAP
 
 ::: mdapy.calculators.NEP

@@ -22,6 +22,7 @@ __all__ = [
     "ATOMIC_MASS_UNIT_SI",
     "BOLTZMANN",
     "PLANCK",
+    "BOHR_MAGNETON",
     "EV_PER_A3_TO_GPA",
     "GPA_TO_EV_PER_A3",
     "BAR_TO_GPA",
@@ -50,6 +51,9 @@ BOLTZMANN = BOLTZMANN_SI / ELEMENTARY_CHARGE
 """Boltzmann constant in eV/K."""
 PLANCK = PLANCK_SI / ELEMENTARY_CHARGE * 1e12
 """Planck constant in eV·ps: the energy in eV of a quantum of 1 THz."""
+
+BOHR_MAGNETON = 5.7883817982e-5
+"""Bohr magneton in eV/T (CODATA 2022)."""
 
 EV_PER_A3_TO_GPA = ELEMENTARY_CHARGE * 1e30 / 1e9
 """Stress: eV/Å³ to GPa."""

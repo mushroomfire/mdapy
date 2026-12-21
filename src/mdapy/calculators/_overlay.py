@@ -13,6 +13,7 @@ import numpy as np
 from mdapy.calculators import _gpu
 from mdapy.calculators._base import (
     HEAT_FLUX_TERMS,
+    MFORCES,
     PROPERTIES,
     Calculator,
     CalculatorResult,
@@ -47,7 +48,8 @@ class Overlay(Calculator):
         The elements of all of them, in the order they first come; None when
         one takes any element.
     implemented : frozenset of str
-        The properties every one of them computes.
+        The properties every one of them computes, and ``mforces`` when one
+        of them is magnetic.
     """
 
     def __init__(self, calculators: Sequence[Calculator]):
@@ -77,6 +79,9 @@ class Overlay(Calculator):
         self.implemented = frozenset.intersection(
             PROPERTIES, *(p.implemented for p in parts)
         )
+        # the field on the magnetic moments, of the parts that have moments
+        if any(MFORCES in p.implemented for p in parts):
+            self.implemented = self.implemented | {MFORCES}
         self._heat_flux = all(p._heat_flux for p in parts)
         self._takes_wider_lists = all(p._takes_wider_lists for p in parts)
         self._translation_invariant = all(p._translation_invariant for p in parts)
@@ -180,10 +185,15 @@ class Overlay(Calculator):
             neighbors = None
         results = [
             part.compute(
-                system, properties, neighbors=self.__neighbors(part, neighbors)
+                system,
+                properties
+                if MFORCES in part.implemented
+                else tuple(p for p in properties if p != MFORCES),
+                neighbors=self.__neighbors(part, neighbors),
             )
             for part in self.calculators
         ]
+        fields = [r.mforces for r in results if r.mforces is not None]
 
         def total(name: str) -> Any:
             values = [getattr(r, name) for r in results]
@@ -201,6 +211,7 @@ class Overlay(Calculator):
             virial=total("virial"),
             atomic_virials=total("atomic_virials"),
             volume=system.box.volume,
+            mforces=sum(fields[1:], fields[0]) if fields else None,
         )
 
     def __repr__(self) -> str:

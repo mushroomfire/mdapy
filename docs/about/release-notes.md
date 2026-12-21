@@ -29,6 +29,21 @@
   threads. A module of Morse's potential gives the results of
   `Morse` to rounding, and the models of mirap those of `MIRAP`. Install with
   `pip install mdapy[torch]`. See [Models of PyTorch](../simulation/potentials/torch.md).
+- Spin-lattice dynamics: `mdapy.calculators.SpinHamiltonian`, the energy of magnetic
+  moments of fixed sizes (the exchange of pairs as a curve of their distance or as shells
+  of neighbors, an easy axis and a magnetic field, with forces, virial and the field
+  `mforces` on the moments), added to a potential with `Overlay`, makes the moments of the
+  column `magmoms` precess in `MolecularDynamics` while the atoms move, in the splitting
+  of LAMMPS's `fix nve/spin`; `mdapy.simulation.controls.SpinLangevin` is their bath.
+  `thermo` records `magnetization`, `magnetic_energy` and `spin_temperature`. A moment
+  of m Bohr magnetons precesses at the rate of its field, g μ<sub>B</sub> B / ħ, and the
+  pull of an easy axis is taken at the middle of each turn, which keeps the energy. On the
+  processor. The runs are those of LAMMPS step by step where the two agree in their
+  equations (moments of 2 μ<sub>B</sub>, no easy axis or damping at the start of a turn);
+  checked too against the Larmor precession, the damped motion of a moment, the frequency
+  of a spin wave, the Langevin function and the conservation of the energy. See
+  [Spin-lattice dynamics](../simulation/spin-lattice.md). `mdapy.units.BOHR_MAGNETON` is
+  new.
 - `TwoTemperature(coupling=(temperatures, values))`: the coupling of the electrons and
   the atoms of the [two-temperature model](../simulation/two-temperature.md) may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:

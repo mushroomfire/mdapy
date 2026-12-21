@@ -634,6 +634,12 @@ target irradiated by short laser pulses, *Phys. Rev. B* **77**, 214108
 (2008). [doi:10.1103/PhysRevB.77.214108](https://doi.org/10.1103/PhysRevB.77.214108)
 { #lin2008 }
 
+**Lin et al. (2008b).** Z. Lin, L. V. Zhigilei and V. Celli, Electron-phonon coupling
+and electron heat capacity of metals under conditions of strong electron-phonon
+nonequilibrium, *Phys. Rev. B* **77**, 075133 (2008).
+[doi:10.1103/PhysRevB.77.075133](https://doi.org/10.1103/PhysRevB.77.075133)
+{ #lin2008b }
+
 **Lindemann (1910).** F. A. Lindemann, Über die Berechnung molekularer
 Eigenfrequenzen, *Phys. Z.* **11**, 609 (1910).
 { #lindemann1910 }

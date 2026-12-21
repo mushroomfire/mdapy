@@ -665,12 +665,11 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
-        refused = {"PAW pseudopotentials": any(pp.paw is not None for pp in pseudos),
-                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
-                   "ultrasoft pseudopotentials with spinors, spin_orbit, hubbard or real bands":
+        refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
                    "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip
-        if soft:  # the exchange of ultrasoft bands takes complex ones, at Gamma too
+        if soft:  # the exchange of augmented bands takes complex ones, at Gamma too
             arguments["gamma"] = False
         if any(refused.values()):
             raise ValueError(
@@ -1491,8 +1490,12 @@ def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):
     species, None for those without PAW."""
     widths = [sum(2 * p.angular + 1 for p in pseudos[s].projectors) for s in kinds]
     offsets = np.cumsum([0] + [w * (w + 1) // 2 for w in widths])
-    gga = functional.startswith("pbe")
+    gga = functional.startswith("pbe") or functional == "hse"
     data = [paw.onecenter(pp, gga) if pp.paw is not None else None for pp in pseudos]
+    if functional == "hse":  # the exact exchange inside the spheres
+        for d in data:
+            if d is not None:
+                d["fock"] = paw.fock_kernel(d)
     becsum = np.zeros((spins, offsets[-1]))
     for i in paw_atoms:
         moment = (

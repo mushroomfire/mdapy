@@ -161,6 +161,11 @@ public:
     // dQ_ab(q + G)/d epsilon b_i,Ib, the change of the charges in a strain
     // at fixed Miller indices
     virtual void finish(Complex* d, double weight, std::array<double, 6>* strain) = 0;
+    // d (projectors, count) += the strengths of the count bands of
+    // projections b (projectors, count) that the pairs do not make, PAW's
+    // one-center exchange, the bands of weights (count) on the host; none by
+    // default
+    virtual void add_fixed(const Complex* /*b*/, int /*count*/, const double* /*weights*/, Complex* /*d*/) {}
 };
 
 class Hamiltonian {

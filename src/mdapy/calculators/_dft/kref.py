@@ -173,7 +173,7 @@ def _onecenter(pseudos, kinds, becsum, spins, functional, kernels):
     from . import augmentation, paw
 
     _dft = loader.module()
-    gga = functional.startswith("pbe")
+    gga = functional.startswith("pbe") or functional == "hse"
     data = [paw.onecenter(pp, gga) for pp in pseudos]
     widths = [len(augmentation.functions(pseudos[k])) for k in kinds]
     becsum = np.ascontiguousarray(np.asarray(becsum, dtype=float).reshape(spins, -1))

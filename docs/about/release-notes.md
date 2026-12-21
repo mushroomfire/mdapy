@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+- [Hot electrons](../dft/hot-electrons.md): `DFT(electron_temperature=...)` computes a
+  crystal whose electrons have a temperature of their own, with Fermi-Dirac occupations
+  and as many bands as these need, its energy the free energy of the electrons, its
+  forces and virial their derivatives; `last` gains `entropy` and `bands`.
+  `hot_electrons` of `mdapy.properties.electronic` gives, as `HotElectrons`, the heat
+  capacity, entropy, chemical potential and pressure of the electrons at each
+  temperature, from a self-consistent field at each or from the density of states of
+  the ground state, and their coupling to the atoms from the density of states and a
+  given λ⟨ω²⟩; `table` hands the heat capacity and the coupling to `TwoTemperature`.
+- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
+  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
+  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
+  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
+  held atoms in a box of any orientation, more than 24 controls and restart files; the
+  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
+  LAMMPS engine refuses says how to get it. See
+  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+- `Torch(model)` in `mdapy.calculators`: machine-learned potentials written in PyTorch,
+  a model compiled ahead of time by AOTInductor into a `.pt2` package or a
+  `torch.nn.Module`, that gives the energies of the atoms and their gradient with the
+  vectors of the pairs. Energies, forces, virials and those of the atoms, in molecular
+  dynamics, minimization and on several processes, the model on the processor or on a
+  GPU of PyTorch with the steps on the processor; the pairs stay on the device between
+  builds of the neighbor list; on the processor PyTorch takes MDAPY's number of
+  threads. A module of Morse's potential gives the results of
+  `Morse` to rounding, and the models of mirap those of `MIRAP`. Install with
+  `pip install mdapy[torch]`. See [Models of PyTorch](../simulation/potentials/torch.md).
 - Spin-lattice dynamics: `mdapy.calculators.SpinHamiltonian`, the energy of magnetic
   moments of fixed sizes (the exchange of pairs as a curve of their distance or as shells
   of neighbors, an easy axis and a magnetic field, with forces, virial and the field
@@ -177,6 +204,12 @@
   less that of the constraint; the column `sphere_moment` gives the moments within the
   spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
   [What each label keeps](../dft/logs.md#what-each-label-keeps).
+- HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
+  atoms and centres of inversion on points of the grid, which it dropped there: diamond
+  silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by
+  as much as PBE (5e-8 apart). With spin-orbit coupling and moments that start parallel,
+  HSE06 takes the spin axis of PBE in its gradients, as Quantum ESPRESSO does: bcc iron
+  agrees with `pw.x` on what HSE06 adds to PBE to 4e-8 hartree.
 
 ## 2.3.0
 

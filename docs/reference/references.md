@@ -30,6 +30,11 @@ local crystal structure measures in experiment and simulation, *Phys. Rev. B*
 [doi:10.1103/PhysRevB.73.054104](https://doi.org/10.1103/PhysRevB.73.054104)
 { #ackland2006 }
 
+**Allen (1987).** P. B. Allen, Theory of thermal relaxation of electrons in metals,
+*Phys. Rev. Lett.* **59**, 1460 (1987).
+[doi:10.1103/PhysRevLett.59.1460](https://doi.org/10.1103/PhysRevLett.59.1460)
+{ #allen1987 }
+
 **Alvarez (2013).** S. Alvarez, A cartography of the van der Waals
 territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)
@@ -1170,17 +1175,34 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 New York, 1972).
 { #wallace1972 }
 
+**Wang et al. (1994).** X. Y. Wang, D. M. Riffe, Y.-S. Lee and M. C. Downer,
+Time-resolved electron-temperature measurement in a highly excited gold target using
+femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
+[doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
+{ #wang1994 }
+
 **Warren, Averbach and Roberts (1951).** B. E. Warren, B. L. Averbach and
 B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, *J. Appl. Phys.*
 **22**, 1493 (1951).
 [doi:10.1063/1.1699898](https://doi.org/10.1063/1.1699898)
 { #warren1951 }
 
+**Weinert and Davenport (1992).** M. Weinert and J. W. Davenport, Fractional
+occupations and density-functional energies and forces, *Phys. Rev. B* **45**, 13709
+(1992). [doi:10.1103/PhysRevB.45.13709](https://doi.org/10.1103/PhysRevB.45.13709)
+{ #weinert1992 }
+
 **Weinert et al. (1985).** M. Weinert, R. E. Watson and J. W. Davenport,
 Total-energy differences and eigenvalue sums, *Phys. Rev. B* **32**, 2115
 (1985).
 [doi:10.1103/PhysRevB.32.2115](https://doi.org/10.1103/PhysRevB.32.2115)
 { #weinert1985 }
+
+**Wentzcovitch et al. (1992).** R. M. Wentzcovitch, J. L. Martins and P. B. Allen,
+Energy versus free-energy conservation in first-principles molecular dynamics,
+*Phys. Rev. B* **45**, 11372 (1992).
+[doi:10.1103/PhysRevB.45.11372](https://doi.org/10.1103/PhysRevB.45.11372)
+{ #wentzcovitch1992 }
 
 **White and Bird (1994).** J. A. White and D. M. Bird, Implementation of
 gradient-corrected exchange-correlation potentials in Car-Parrinello

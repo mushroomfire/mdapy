@@ -132,7 +132,8 @@ Tersoff, MEAM and NEP. MIRAP computes the atoms of the process and
 the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
 layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
 models), and its experts merged for the composition of all the atoms, whatever the
-brick holds. Bricks thinner than the cutoff pass the
+brick holds; a [model of PyTorch](potentials/torch.md) as MIRAP, with ghosts within
+twice its reach. Bricks thinner than the cutoff pass the
 ghosts on, brick to brick, so that a box may be cut into as many bricks as it
 has room for, as long as it is thicker than the cutoff and the skin along each
 vector it is cut along. The atoms go to the processes of their bricks, and the
@@ -171,7 +172,8 @@ Every ensemble and every control that runs on the processor (see
 [MEAM](potentials/meam.md), [MIRAP](potentials/mirap.md), [NEP](potentials/nep.md),
 [Tersoff](potentials/tersoff.md),
 [Stillinger–Weber](potentials/stillinger-weber.md) and the
-[pair potentials](potentials/pair-potentials.md). Other calculators, as those
+[pair potentials](potentials/pair-potentials.md), and the
+[models of PyTorch](potentials/torch.md). Other calculators, as those
 of ASE or [VASP](potentials/vasp.md), run on one process; a
 [LAMMPS](potentials/lammps.md) potential runs the dynamics in LAMMPS, which
 splits it itself. [`neb`](neb.md#on-many-processes) shares its images among the

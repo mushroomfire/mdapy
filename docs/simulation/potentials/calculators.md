@@ -24,6 +24,7 @@ any kind goes wherever another does.
 | **Machine-learned** | | | | |
 | `MIRAP` | 89 elements with mirap's universal models, or any material a model was trained for | the model file of mirap | ✓ | [MIRAP](mirap.md) |
 | `NEP` | any material a model was trained for | `nep.txt` of GPUMD | ✓ | [NEP](nep.md) |
+| `Torch` | any model written in PyTorch | a `.pt2` package of AOTInductor, or a `torch.nn.Module` | of PyTorch | [Models of PyTorch](torch.md) |
 | `from_ase_calculator` | any model with an ASE calculator | the model's own | | [ASE calculators](ase-calculators.md) |
 | **First principles** | | | | |
 | `DFT` | the electrons of cells of up to a few hundred atoms | UPF pseudopotentials | only | [The DFT calculator](../../dft/dft.md) |

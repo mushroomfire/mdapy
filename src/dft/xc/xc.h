@@ -189,14 +189,20 @@ MDAPY_HD T exchange_gradient(const T& n, const T& s, double mu) {
 }
 
 // The gradient part of the exchange of one spin of density rho and |grad
-// rho|^2 gamma: exchange_gradient, of a hybrid less a quarter of the
-// short-range exchange of 2 rho and 4 gamma by spin scaling where rho is
-// above 1e-10, as xc_kernel takes each spin
+// rho|^2 gamma: exchange_gradient where gamma > 1e-20, of a hybrid less a
+// quarter of the short-range exchange of 2 rho and 4 gamma by spin scaling
+// where rho is above 1e-10, as xc_kernel takes each spin. That exchange does
+// not vanish with the gradient: below 1e-20 it is taken at gamma = 1e-20,
+// with no derivative by gamma (Quantum ESPRESSO drops it there with the
+// gradient correction, so a point of zero gradient, an atom or a centre of
+// inversion on the grid, loses it)
 template <class T>
 MDAPY_HD T spin_exchange(const T& rho, const T& gamma, double mu, bool hybrid) {
-    T x = exchange_gradient(rho, gamma, mu);
+    const bool steep = value_of(gamma) > 1e-20;
+    T x = steep ? exchange_gradient(rho, gamma, mu) : T(0.0);
     if (hybrid && value_of(rho) > 1e-10)
-        x = x - 0.5 * kHseFraction * hse::short_range_exchange(2.0 * rho, 4.0 * gamma, kHseScreening);
+        x = x - 0.5 * kHseFraction *
+                    hse::short_range_exchange(2.0 * rho, 4.0 * (steep ? gamma : T(1e-20)), kHseScreening);
     return x;
 }
 
@@ -262,7 +268,8 @@ MDAPY_HD double smooth_signed_size(double x, double y, double z, double ux, doub
 // and by grad m (9, [3 k + j] that by d_j m_k): the fluxes whose divergences
 // the potentials take. gm[3 k + j] = d_j m_k. Each spin of each direction
 // where N is above 1e-10, its density above zero and |its gradient|^2 above
-// 1e-20: no cut that depends on the direction where zeta = |m| / N is below
+// 1e-20 (of a hybrid at any gradient, spin_exchange's short-range exchange):
+// no cut that depends on the direction where zeta = |m| / N is below
 // the 0.5 of noncollinear_exchange, which takes it there.
 struct Multicollinear {
     double energy = 0.0, dn = 0.0, dm[3] = {0.0, 0.0, 0.0}, hn[3] = {0.0, 0.0, 0.0};
@@ -281,7 +288,7 @@ MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const 
         gamma += g[j] * g[j];
         q += gs[j] * g[j];
     }
-    if (!(n > 1e-10 && rho > 0.0 && gamma > 1e-20)) return false;
+    if (!(n > 1e-10 && rho > 0.0 && (gamma > 1e-20 || hybrid))) return false;
     using H2 = Hyper<2>;
     const H2 x = spin_exchange(H2::input(rho, 0), H2::input(gamma, 1), mu, hybrid);
     const double xr = x.d[0], xg = x.d[1], xrr = x.h[0], xrg = x.h[1], xgg = x.h[3];
@@ -377,7 +384,7 @@ MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const
             g[j] = 0.5 * (gn[j] + sign * b[j]);
             gamma += g[j] * g[j];
         }
-        if (!(rho > 1e-10 && gamma > 1e-20)) continue;
+        if (!(rho > 1e-10 && (gamma > 1e-20 || hybrid))) continue;
         using D2 = Dual<2>;
         const D2 x = spin_exchange(D2::input(rho, 0), D2::input(gamma, 1), mu, hybrid);
         c += x.v;
@@ -462,7 +469,10 @@ void evaluate_noncollinear_gga(Functional functional, std::size_t count, const d
 //     sigma, or by n without signed_gradient);
 //   - with spin, the exchange of each spin where n > 1e-10, n_s > 1e-10 and
 //     |grad n_s|^2 > 1e-20, and the correlation where n (not |n|) > 1e-6 and
-//     |grad n|^2 > 1e-12, with zeta within 1 - 1e-6.
+//     |grad n|^2 > 1e-12, with zeta within 1 - 1e-6;
+//   - unlike Quantum ESPRESSO, the short-range exchange of HSE06, which does
+//     not vanish with the gradient, also where the gradient is below those
+//     thresholds (taken at them, without spin where |n| > 1e-6).
 void evaluate_xc(Functional functional, std::size_t count, const double* rho, const double* sigma,
                  double threshold, double* f, double* v, double* vs, bool polarized = true,
                  bool signed_gradient = true);

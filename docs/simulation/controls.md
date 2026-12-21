@@ -2,6 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix setforce`, `move`, `addforce` and `langevin`</p>
 
+!!! tip "With a LAMMPS potential"
+    In LAMMPS, atoms held along some directions need a box whose
+    first vector is along x and second in the xy plane, and a run takes at most 24
+    controls. With a LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")` runs
+    them in MDAPY's dynamics, which has neither limit, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 A run of [molecular dynamics](running.md) can hold some atoms still, move
 others at a velocity, push others and keep others at a temperature: the
 controls of the run. Each acts on

@@ -8,9 +8,6 @@ dynamics, in MDAPY or in LAMMPS, with the controls of a run in ``mdapy.simulatio
 properties that these give, such as elastic constants or free energies, are in
 ``mdapy.properties``."""
 
-from typing import Any
-
-from mdapy._moved import forward
 from mdapy.simulation._dimer import DimerResult, dimer
 from mdapy.simulation._dynamics import MolecularDynamics
 from mdapy.simulation._kmc import (
@@ -38,8 +35,3 @@ __all__ = [
     "set_pka",
     "thermal_velocities",
 ]
-
-
-def __getattr__(name: str) -> Any:
-    # the names that moved to mdapy.properties in 2.2, until 2.4
-    return forward(__name__, name)

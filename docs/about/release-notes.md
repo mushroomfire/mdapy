@@ -2,15 +2,6 @@
 
 ## Unreleased
 
-- [Hot electrons](../dft/hot-electrons.md): `DFT(electron_temperature=...)` computes a
-  crystal whose electrons have a temperature of their own, with Fermi-Dirac occupations
-  and as many bands as these need, its energy the free energy of the electrons, its
-  forces and virial their derivatives; `last` gains `entropy` and `bands`.
-  `hot_electrons` of `mdapy.properties.electronic` gives, as `HotElectrons`, the heat
-  capacity, entropy, chemical potential and pressure of the electrons at each
-  temperature, from a self-consistent field at each or from the density of states of
-  the ground state, and their coupling to the atoms from the density of states and a
-  given λ⟨ω²⟩; `table` hands the heat capacity and the coupling to `TwoTemperature`.
 - [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
   and with any potential that gives the fields of the moments:
   `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
@@ -20,24 +11,28 @@
   calculator, then all together about the field at the middle of their turn; `thermo`
   gains `mean_moment`. On the processor and on the GPU. A `SpinLangevin` refused by the
   LAMMPS engine says how the run is had: `Overlay([LAMMPS(...), SpinHamiltonian(...)])`.
-- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
-  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
-  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
-  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
-  held atoms in a box of any orientation, more than 24 controls and restart files; the
-  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
-  LAMMPS engine refuses says how to get it. See
-  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
-- `Torch(model)` in `mdapy.calculators`: machine-learned potentials written in PyTorch,
-  a model compiled ahead of time by AOTInductor into a `.pt2` package or a
-  `torch.nn.Module`, that gives the energies of the atoms and their gradient with the
-  vectors of the pairs. Energies, forces, virials and those of the atoms, in molecular
-  dynamics, minimization and on several processes, the model on the processor or on a
-  GPU of PyTorch with the steps on the processor; the pairs stay on the device between
-  builds of the neighbor list; on the processor PyTorch takes MDAPY's number of
-  threads. A module of Morse's potential gives the results of
-  `Morse` to rounding, and the models of mirap those of `MIRAP`. Install with
-  `pip install mdapy[torch]`. See [Models of PyTorch](../simulation/potentials/torch.md).
+
+## 2.4.0a1
+
+The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a `SpinHamiltonian`
+turning in `MolecularDynamics` on the processor and on the GPU; the two-temperature
+model, with a coupling that follows the electrons, and the hot electrons of the DFT that
+give its heat capacity and coupling; adaptive kinetic Monte Carlo, the dimer method and
+knock-on atoms; machine-learned potentials of PyTorch; a LAMMPS calculator in MDAPY's own
+dynamics; in the DFT, spin spirals, HSE06 with ultrasoft and PAW pseudopotentials and
+with spin-orbit coupling, noncollinear DFT+U, phonons by perturbation theory of magnetic
+crystals, with ultrasoft and PAW pseudopotentials and on several GPUs, and COHP; electron
+diffraction and powder patterns from diffuse scattering. The old imports of the names
+that moved to `mdapy.properties` in 2.2 are gone, as their warnings said; nothing else of
+2.3 is taken away. Results that change: `PowderDiffraction` sums over the atoms by
+Fourier transforms, within its tolerance of 1e-6 (`method="direct"` keeps the sums of
+2.3); HSE06 with atoms or centres of inversion on points of the grid, where 2.3 dropped
+part of its exchange; and noncollinear and r2SCAN fields take other paths to the same
+convergence. `lorentz_polarization` of `PowderDiffraction` is deprecated. As a preview,
+details may still change before 2.4.0.
+
+### Molecular dynamics
+
 - Spin-lattice dynamics: `mdapy.calculators.SpinHamiltonian`, the energy of magnetic
   moments of fixed sizes (the exchange of pairs as a curve of their distance or as shells
   of neighbors, an easy axis and a magnetic field, with forces, virial and the field
@@ -51,10 +46,18 @@
   a checkerboard of eight colors, the same sweep in another order: checked against the
   processor turning the moments in that order, to rounding. The runs are those of LAMMPS
   step by step where the two agree in their equations (moments of 2 μ<sub>B</sub>, no
-  easy axis or damping at the start of a turn); checked too against the Larmor precession, the damped motion of a moment, the frequency
-  of a spin wave, the Langevin function and the conservation of the energy. See
+  easy axis or damping at the start of a turn); checked too against the Larmor
+  precession, the damped motion of a moment, the frequency of a spin wave, the Langevin function and the conservation of the energy. See
   [Spin-lattice dynamics](../simulation/spin-lattice.md). `mdapy.units.BOHR_MAGNETON` is
   new.
+- `mdapy.simulation.controls.TwoTemperature`: the two-temperature model, electrons with a
+  temperature of their own on a grid of cells, which conduct heat between the cells and
+  heat or cool the atoms of each, as LAMMPS's `fix ttm`, with a heat capacity and a
+  conductivity that may change with the temperature; the energy the atoms lose to an
+  `ElectronicStopping` goes to the electrons of their cell. On the processor, on many
+  processes, on the GPU, and in LAMMPS as `fix ttm`. `thermo` records
+  `electron_temperature` and `electron_energy`, and `md.electron_temperatures` gives the
+  grid. See [Two-temperature model](../simulation/two-temperature.md).
 - `TwoTemperature(coupling=(temperatures, values))`: the coupling of the electrons and
   the atoms of the [two-temperature model](../simulation/two-temperature.md) may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:
@@ -62,43 +65,14 @@
   electrons at the start of the step. On the processor, on many processes and on the
   GPU; a table whose values are all the same gives the run of the number bit for bit,
   and the atoms and the electrons keep their energy together as before.
-- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder()` averages
-  a cube around the origin into a `PowderProfile`, whose `pattern()` is that of
-  `PowderDiffraction` with its `diffuse` and `bragg` parts; `partials=True` keeps the
-  `amplitudes` of each element for `partial()` and `weighted()`, and the results record
-  `subtract_mean` and `laue`. See
-  [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
-- `anomalous={"Ta": (f1, f2)}` of `DiffuseScattering` and `PowderDiffraction`: the
-  anomalous terms f′ and f″ of X-rays near an absorption edge, complex form factors
-  f(q) + f′ + i f″, with which q and −q scatter differently; Laue units are then over
-  the mean of |f − ⟨f⟩|², and `symmetrize="cubic"` averages q and −q.
-  `DiffuseScatteringResult` also gives its `radiation`.
-- `PowderDiffraction(method="auto")` computes the sums over the atoms by a fast Fourier
-  transform for atoms on a grid of the box and by a non-uniform one within `tolerance`
-  (default 1e-6) otherwise, in boxes of any shape: 65,536 displaced atoms to |h| = 5.4
-  r.l.u. in 14 s and 1.4 GB instead of 242 s and 2.0 GB on 8 threads. `method="direct"`
-  keeps the sums at each wave vector of 2.3, to the last digit. The default `"auto"`
-  changes the patterns within the tolerance: each bin between the Bragg peaks within twice
-  `tolerance` of the diffuse level of the direct sums, which a test checks, in orthogonal
-  and triclinic boxes. Broadening spreads each bin over the Gaussian within the width
-  where it falls to 1e-16 of its peak instead of over all bins, the same to 1e-14.
-- `PowderDiffraction(lorentz=True, polarization="unpolarized")` set the Lorentz and the
-  polarization factors apart; `lorentz_polarization` is deprecated, warns with a
-  `DeprecationWarning`, refuses `lorentz` or `polarization` other than their defaults,
-  and goes in 3.0.
-
-- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
-  part of the eigenvectors of the subspace instead of all of them, with the same results
-  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
-  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
-  is still made on each GPU.
-- `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
-  flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
-  waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
-  frame that turns with the spiral, with LDA, PBE and PBEsol, energy, forces and stress,
-  norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
-  stress of the supercell with its moments turned by hand, and q at the zone boundary those
-  of the collinear antiferromagnet. See [Spin spirals](../dft/spin-spirals.md).
+- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
+  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
+  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
+  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
+  held atoms in a box of any orientation, more than 24 controls and restart files; the
+  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
+  LAMMPS engine refuses says how to get it. See
+  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 - `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the
@@ -109,6 +83,11 @@
   the surface of Müller and Brown, the twelve equal hops of a vacancy in copper and the
   nudged elastic band, and the distributions of the draws. See
   [Kinetic Monte Carlo](../simulation/kinetic-monte-carlo.md).
+- `mdapy.simulation.dimer` and `DimerResult`: a saddle point of the energy from one state,
+  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
+  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
+  of a way out of it, its energy, the direction of lowest curvature and the curvature.
+  See [Saddle points from one state](../simulation/dimer.md).
 - `mdapy.simulation.set_pka(system, energy, direction, *, index=None, element=None)`:
   the system with a primary knock-on atom, one atom given a kinetic energy in eV along a
   direction, by default the atom (of an element) nearest the center of the box through
@@ -116,6 +95,124 @@
   The example [Radiation damage in tungsten and
   MoNbTaVW](../examples/radiation-cascade.md) uses it. See
   [A knock-on atom](../simulation/running.md#a-knock-on-atom).
+- Molecular dynamics and minimization on many processes share the atoms when they crowd
+  into some bricks of the box, as a film in a box with vacuum or a cluster: the faces of
+  the bricks move along each box vector cut into bricks so that the slabs between them
+  hold as many atoms, at a build of the neighbor lists where the process of the most
+  atoms holds more than 1.1 times their mean, on the processor and with a GPU each. A
+  film filling half the box on 4 processes cut along its normal left two of them idle
+  before. See
+  [How the box is split](../simulation/processes.md#how-the-box-is-split).
+- `compute` of a potential on the GPU takes boxes thinner than its cutoff and the skin of
+  1 Å along periodic directions, down to a cell of one atom: it computes the supercell of
+  the fewest copies thicker than them and gives each atom the mean of its copies, the
+  energy and the virial over the copies. It raised `InvalidParameter`; the molecular
+  dynamics on the GPU still needs boxes thicker than them. See
+  [On the GPU](../simulation/gpu.md).
+
+### Potentials
+
+- `Torch(model)` in `mdapy.calculators`: machine-learned potentials written in PyTorch,
+  a model compiled ahead of time by AOTInductor into a `.pt2` package or a
+  `torch.nn.Module`, that gives the energies of the atoms and their gradient with the
+  vectors of the pairs. Energies, forces, virials and those of the atoms, in molecular
+  dynamics, minimization and on several processes, the model on the processor or on a
+  GPU of PyTorch with the steps on the processor; the pairs stay on the device between
+  builds of the neighbor list; on the processor PyTorch takes MDAPY's number of
+  threads. A module of Morse's potential gives the results of
+  `Morse` to rounding, and the models of mirap those of `MIRAP`. Install with
+  `pip install mdapy[torch]`. See [Models of PyTorch](../simulation/potentials/torch.md).
+
+### Density functional theory
+
+- [Hot electrons](../dft/hot-electrons.md): `DFT(electron_temperature=...)` computes a
+  crystal whose electrons have a temperature of their own, with Fermi-Dirac occupations
+  and as many bands as these need, its energy the free energy of the electrons, its
+  forces and virial their derivatives; `last` gains `entropy` and `bands`.
+  `hot_electrons` of `mdapy.properties.electronic` gives, as `HotElectrons`, the heat
+  capacity, entropy, chemical potential and pressure of the electrons at each
+  temperature, from a self-consistent field at each or from the density of states of
+  the ground state, and their coupling to the atoms from the density of states and a
+  given λ⟨ω²⟩; `table` hands the heat capacity and the coupling to `TwoTemperature`.
+- `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
+  flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
+  waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
+  frame that turns with the spiral, with LDA, PBE and PBEsol, energy, forces and stress,
+  norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
+  stress of the supercell with its moments turned by hand, and q at the zone boundary those
+  of the collinear antiferromagnet. See [Spin spirals](../dft/spin-spirals.md).
+- HSE06 takes ultrasoft pseudopotentials and PAW datasets, with spin or without, at Γ and
+  on a mesh of k-points: the product of two bands gains the augmentation charges of their
+  projections, on the sphere of four times the cutoff of the bands as Quantum ESPRESSO (whose
+  `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
+  strengths to its projectors. Inside the spheres of PAW atoms the exchange is that of the
+  all-electron partial waves less the pseudo ones, with the bare Coulomb interaction as
+  Quantum ESPRESSO, and the one-center terms take the semilocal part of HSE06. What it
+  adds to PBE agrees with `pw.x` to 1e-12 hartree without spin and to 2e-8 hartree for a
+  triplet Si₂ molecule with spin; the forces and the stress take the
+  augmentation moving with the atoms and changing in a strain. With symmetry it solves the
+  irreducible k-points, the projections of the image of each band made at its own wave
+  vector. It solves complex bands, without spinors, DFT+U or band groups for now. See [the
+  HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
+  is a spinor and two bands exchange through the product of their spinors summed over
+  both components, the PBE part the multi-collinear one of noncollinear spins. Spinors
+  solve every k-point of the mesh and take no band group. The first steps in single
+  precision (`precision="mixed"`) hold the exact exchange too, in single precision. See
+  [the HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
+  carried from the field of PBE into that of HSE06. See [the HSE06
+  hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
+  atoms and centres of inversion on points of the grid, which it dropped there: diamond
+  silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by
+  as much as PBE (5e-8 apart). With spin-orbit coupling and moments that start parallel,
+  HSE06 takes the spin axis of PBE in its gradients, as Quantum ESPRESSO does: bcc iron
+  agrees with `pw.x` on what HSE06 adds to PBE to 4e-8 hartree.
+- DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
+  orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
+  noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)
+  complex128. With spin-orbit coupling it takes norm-conserving pseudopotentials, the
+  orbital of a fully relativistic one the mean of j = l ± 1/2. See
+  [DFT+U](../dft/functionals.md#dftu).
+- r2SCAN takes DFT+U, adaptive damping and mixed precision: the kinetic energy density is
+  mixed along with the occupations of the orbitals, enters the model of the adaptive
+  damping with its potential, and the steps in single precision apply its term of the
+  Hamiltonian in single precision. Its residual now joins the least squares of Pulay's
+  mixing once the moments are no longer held: a sheared cell of two iron atoms converged
+  in 25 steps with adaptive damping, and not in 100 before. See [the r2SCAN
+  meta-GGA](../dft/functionals.md#the-r2scan-meta-gga).
+- Pulay's mixing of noncollinear spins keeps the last 16 steps instead of 8: 59
+  noncollinear fields of iron (thermal frames of a training set) converged in
+  0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
+  69. Collinear fields keep 8.
+- `DFT(bands_on_host=True)` keeps the bands of every k-point and spin in the memory of the
+  host and copies those of each to the GPU while they are solved or added up, so that the
+  GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
+  as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
+  run out of memory of the GPU. The results are those of the bands on the GPU to the last
+  bit, at a cost of 1-2 % of the time on a V100. See
+  [Bands on the host](../dft/gpus.md#bands-on-the-host).
+- The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
+  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
+  less time on a V100, with the same steps and energies.
+- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
+  part of the eigenvectors of the subspace instead of all of them, with the same results
+  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
+  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
+  is still made on each GPU.
+- The labels of the DFT say more of how they were computed: `info["dft"]` holds the
+  commit of the sources of MDAPY and of its GPU part, the form of the gradient correction
+  of noncollinear spins, the inner radii of the spheres of the constraint, the steps of the
+  field and its last residual, which spheres `magmoms` come from and whether the energy is
+  less that of the constraint; the column `sphere_moment` gives the moments within the
+  spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
+  [What each label keeps](../dft/logs.md#what-each-label-keeps).
+- `ElectronicStructure.cohp(cutoff)`: the crystal orbital Hamilton and overlap populations
+  (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
+  Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
+  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
+  ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
 - `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy
@@ -142,108 +239,49 @@
   lattice by Ewald's method, the frequencies between the wave vectors of a 6 × 6 supercell
   are right to 1.5e-3 THz of 50, against 1.3 THz without. See
   [Phonons](../properties/phonons.md#results).
-- DFT+U with noncollinear spins and with spin-orbit coupling: the occupations of the
-  orbitals on both spins, complex, and E_U = (U/2) Tr[N − N N], as Quantum ESPRESSO's
-  noncollinear DFT+U; `last["hubbard_occupations"]` gives each atom (2, 2, 2l + 1, 2l + 1)
-  complex128. With spin-orbit coupling it takes norm-conserving pseudopotentials, the
-  orbital of a fully relativistic one the mean of j = l ± 1/2. See
-  [DFT+U](../dft/functionals.md#dftu).
-- Pulay's mixing of noncollinear spins keeps the last 16 steps instead of 8: 59
-  noncollinear fields of iron (thermal frames of a training set) converged in
-  0.69 of the steps, none in more, and one that did not converge in 150 steps converged in
-  69. Collinear fields keep 8.
-- r2SCAN takes DFT+U, adaptive damping and mixed precision: the kinetic energy density is
-  mixed along with the occupations of the orbitals, enters the model of the adaptive
-  damping with its potential, and the steps in single precision apply its term of the
-  Hamiltonian in single precision. Its residual now joins the least squares of Pulay's
-  mixing once the moments are no longer held: a sheared cell of two iron atoms converged
-  in 25 steps with adaptive damping, and not in 100 before. See [the r2SCAN
-  meta-GGA](../dft/functionals.md#the-r2scan-meta-gga).
-- HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
-  carried from the field of PBE into that of HSE06. See [the HSE06
-  hybrid](../dft/functionals.md#the-hse06-hybrid).
-- HSE06 takes ultrasoft pseudopotentials and PAW datasets, with spin or without, at Γ and
-  on a mesh of k-points: the product of two bands gains the augmentation charges of their
-  projections,
-  on the sphere of four times the cutoff of the bands as Quantum ESPRESSO (whose
-  `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
-  strengths to its projectors. Inside the spheres of PAW atoms the exchange is that of the
-  all-electron partial waves less the pseudo ones, with the bare Coulomb interaction as
-  Quantum ESPRESSO, and the one-center terms take the semilocal part of HSE06. What it
-  adds to PBE agrees with `pw.x` to 1e-12 hartree without spin and to 2e-8 hartree for a
-  triplet Si₂ molecule with spin; the forces and the stress take the
-  augmentation moving with the atoms and changing in a strain. With symmetry it solves the
-  irreducible k-points, the projections of the image of each band made at its own wave
-  vector. It solves complex bands, without spinors, DFT+U or band groups for now. See [the
-  HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
-- HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
-  is a spinor and two bands exchange through the product of their spinors summed over
-  both components, the PBE part the multi-collinear one of noncollinear spins. Spinors
-  solve every k-point of the mesh and take no band group. The first steps in single
-  precision (`precision="mixed"`) hold the exact exchange too, in single precision. See
-  [the HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
-- The Davidson eigensolver of the DFT with ultrasoft and PAW pseudopotentials applies the
-  nonlocal parts of H and S in one product: SCF runs of 108 to 256 atoms take 9 to 18 %
-  less time on a V100, with the same steps and energies.
-- `DFT(bands_on_host=True)` keeps the bands of every k-point and spin in the memory of the
-  host and copies those of each to the GPU while they are solved or added up, so that the
-  GPU holds the bands of one k-point instead of all of them: small cells of many k-points,
-  as noncollinear cells on dense meshes or several such calculations on one GPU, no longer
-  run out of memory of the GPU. The results are those of the bands on the GPU to the last
-  bit, at a cost of 1-2 % of the time on a V100. See
-  [Bands on the host](../dft/gpus.md#bands-on-the-host).
-- `ElectronicStructure.cohp(cutoff)`: the crystal orbital Hamilton and overlap populations
-  (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
-  Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
-  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
-  ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
-- `mdapy.simulation.controls.TwoTemperature`: the two-temperature model, electrons with a
-  temperature of their own on a grid of cells, which conduct heat between the cells and
-  heat or cool the atoms of each, as LAMMPS's `fix ttm`, with a heat capacity and a
-  conductivity that may change with the temperature; the energy the atoms lose to an
-  `ElectronicStopping` goes to the electrons of their cell. On the processor, on many
-  processes, on the GPU, and in LAMMPS as `fix ttm`. `thermo` records
-  `electron_temperature` and `electron_energy`, and `md.electron_temperatures` gives the
-  grid. See [Two-temperature model](../simulation/two-temperature.md).
+
+### Analysis
+
 - `mdapy.analysis.ElectronDiffraction(zone_axis, voltage, k_max, thickness)`: the selected
   area electron diffraction pattern of a periodic box of any shape: an
   `ElectronDiffractionResult` of the reciprocal lattice vectors of the box on the Ewald
   sphere of the beam, with their kinematic intensities and their coordinates on the plane
-  of the pattern, as LAMMPS's `compute saed` gives them for orthogonal boxes; and `mdapy.elements.electron_form_factors(elements, q)`, the
-  scattering factors of the elements for electrons of Peng et al. (1996). See
+  of the pattern, as LAMMPS's `compute saed` gives them for orthogonal boxes; and
+  `mdapy.elements.electron_form_factors(elements, q)`, the scattering factors of the elements for electrons of Peng et al. (1996). See
   [Electron diffraction](../analysis/electron-diffraction.md).
-- `compute` of a potential on the GPU takes boxes thinner than its cutoff and the skin of
-  1 Å along periodic directions, down to a cell of one atom: it computes the supercell of
-  the fewest copies thicker than them and gives each atom the mean of its copies, the
-  energy and the virial over the copies. It raised `InvalidParameter`; the molecular
-  dynamics on the GPU still needs boxes thicker than them. See
-  [On the GPU](../simulation/gpu.md).
-- Molecular dynamics and minimization on many processes share the atoms when they crowd
-  into some bricks of the box, as a film in a box with vacuum or a cluster: the faces of
-  the bricks move along each box vector cut into bricks so that the slabs between them
-  hold as many atoms, at a build of the neighbor lists where the process of the most
-  atoms holds more than 1.1 times their mean, on the processor and with a GPU each. A
-  film filling half the box on 4 processes cut along its normal left two of them idle
-  before. See
-  [How the box is split](../simulation/processes.md#how-the-box-is-split).
-- `mdapy.simulation.dimer` and `DimerResult`: a saddle point of the energy from one state,
-  without the final one, by the dimer method of Henkelman and Jónsson (1999) with the
-  turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
-  of a way out of it, its energy, the direction of lowest curvature and the curvature.
-  See [Saddle points from one state](../simulation/dimer.md).
-- The labels of the DFT say more of how they were computed: `info["dft"]` holds the
-  commit of the sources of MDAPY and of its GPU part, the form of the gradient correction
-  of noncollinear spins, the inner radii of the spheres of the constraint, the steps of the
-  field and its last residual, which spheres `magmoms` come from and whether the energy is
-  less that of the constraint; the column `sphere_moment` gives the moments within the
-  spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
-  [What each label keeps](../dft/logs.md#what-each-label-keeps).
-- HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
-  atoms and centres of inversion on points of the grid, which it dropped there: diamond
-  silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by
-  as much as PBE (5e-8 apart). With spin-orbit coupling and moments that start parallel,
-  HSE06 takes the spin axis of PBE in its gradients, as Quantum ESPRESSO does: bcc iron
-  agrees with `pw.x` on what HSE06 adds to PBE to 4e-8 hartree.
+- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder()` averages
+  a cube around the origin into a `PowderProfile`, whose `pattern()` is that of
+  `PowderDiffraction` with its `diffuse` and `bragg` parts; `partials=True` keeps the
+  `amplitudes` of each element for `partial()` and `weighted()`, and the results record
+  `subtract_mean` and `laue`. See
+  [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
+- `anomalous={"Ta": (f1, f2)}` of `DiffuseScattering` and `PowderDiffraction`: the
+  anomalous terms f′ and f″ of X-rays near an absorption edge, complex form factors
+  f(q) + f′ + i f″, with which q and −q scatter differently; Laue units are then over
+  the mean of |f − ⟨f⟩|², and `symmetrize="cubic"` averages q and −q.
+  `DiffuseScatteringResult` also gives its `radiation`.
+- `PowderDiffraction(method="auto")` computes the sums over the atoms by a fast Fourier
+  transform for atoms on a grid of the box and by a non-uniform one within `tolerance`
+  (default 1e-6) otherwise, in boxes of any shape: 65,536 displaced atoms to |h| = 5.4
+  r.l.u. in 14 s and 1.4 GB instead of 242 s and 2.0 GB on 8 threads. `method="direct"`
+  keeps the sums at each wave vector of 2.3, to the last digit. The default `"auto"`
+  changes the patterns within the tolerance: each bin between the Bragg peaks within twice
+  `tolerance` of the diffuse level of the direct sums, which a test checks, in orthogonal
+  and triclinic boxes. Broadening spreads each bin over the Gaussian within the width
+  where it falls to 1e-16 of its peak instead of over all bins, the same to 1e-14.
+- `PowderDiffraction(lorentz=True, polarization="unpolarized")` set the Lorentz and the
+  polarization factors apart; `lorentz_polarization` is deprecated, warns with a
+  `DeprecationWarning`, refuses `lorentz` or `polarization` other than their defaults,
+  and goes in 3.0.
+
+### Removed
+
+- The old imports of the names that moved to `mdapy.properties` in 2.2, which warned in
+  2.2 and 2.3: the module `mdapy.lattice_dynamics`, and in `mdapy.simulation` the
+  properties such as `free_energy`, `melting_point`, `stacking_fault_energy` and
+  `vacancy_formation_energy` with their results. Import them from
+  `mdapy.properties.phonons`, `.elastic`, `.transport`, `.thermodynamics` and `.defects`,
+  where their warnings pointed. See [Compatibility](compatibility.md).
 
 ## 2.3.0
 

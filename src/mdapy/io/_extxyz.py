@@ -63,6 +63,7 @@ _READ_NAMES = {
     "born_charges": ("born_charges", "R", 9),
     "magmoms": ("magmoms", "R", (1, 3)),
     "mforces": ("mforces", "R", (1, 3)),
+    "sphere_moment": ("sphere_moment", "R", (1, 3)),
 }
 # Column -> property in the file, where the names differ.
 _WRITE_NAMES = {

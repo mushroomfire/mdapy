@@ -16,6 +16,14 @@ def test_version_is_pep440():
     assert re.fullmatch(r"\d+\.\d+\.\d+((a|b|rc)\d+)?(\.dev\d+)?", mdapy.__version__)
 
 
+def test_the_build_knows_its_commit():
+    # the hash of the sources it was built from, with -dirty for changes not
+    # committed, or unknown outside a git checkout (cmake/commit.cmake)
+    from mdapy import _core
+
+    assert re.fullmatch(r"[0-9a-f]{40}(-dirty)?|unknown", _core.commit)
+
+
 def test_public_names_exist():
     for name in mdapy.__all__:
         assert hasattr(mdapy, name), name

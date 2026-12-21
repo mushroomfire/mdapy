@@ -95,8 +95,19 @@ print(again.compute(frame).energy, frame.info["energy"])
 | `pseudopotentials` | of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential |
 | `internal` | the settings of the self-consistent field that `DFT` does not take, such as the steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest |
 | `environment` | the variables `MDAPY_DFT_*` that were set |
-| `constraint_radii` | with `constrain_moments`, the outer radius in Å of the spheres of each element, which the moments depend on |
+| `constraint_radii`, `constraint_inner_radii` | with `constrain_moments`, the outer and the inner radius in Å of the spheres of each element, between which their edge falls smoothly to zero; the moments depend on them |
 | `gpu`, `processes` | the GPU, and the processes of `comm` |
+| `commit` | the commit of the sources of MDAPY (`"mdapy"`) and of its GPU part (`"gpu"`), with `-dirty` when they had changes not committed, `"unknown"` when built outside a git checkout |
+| `noncollinear_gga` | with noncollinear spins and PBE, PBEsol or HSE06, the form of the gradient correction ([noncollinear spins](noncollinear.md)): `"multicollinear"` with the window of `|m|/n` between `below` and `above` and the `pairs` of directions, or with spin-orbit coupling and moments that start parallel `"axis"` with the `axis` |
+
+The result of a computation adds to `last["parameters"]`, in its `info["dft"]`:
+
+| Key | Meaning |
+|---|---|
+| `iterations` | the steps of the self-consistent field |
+| `accuracy` | the Hartree energy of the change of the density at the last step in eV, at most `tolerance` |
+| `moments` | with spin, `magmoms`: `"sphere"` when the moments are those within the spheres of `sphere_radius` (Å), `"constraint"` when they are those of the spheres of the constraint |
+| `energy_less_constraint` | with `constrain_moments`, whether `energy` is that of the result less `constraint_energy`, as with `"penalty"` |
 
 The record gives the same computation, not the same digits: another GPU, or other
 kernels, add in another order, and the results agree to the tolerance.

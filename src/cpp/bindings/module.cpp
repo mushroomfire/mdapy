@@ -14,10 +14,16 @@
 
 namespace nb = nanobind;
 
+#ifndef MDAPY_COMMIT
+#define MDAPY_COMMIT "unknown"
+#endif
+
 NB_MODULE(_core, m) {
     m.doc() = "Compiled kernels of mdapy (internal; use the Python API).";
     // 32, or 64 when built with MDAPY_INDEX64
     m.attr("index_bits") = 8 * sizeof(mdapy::index_t);
+    // the commit of the sources (cmake/commit.cmake)
+    m.attr("commit") = MDAPY_COMMIT;
 
     nb::register_exception_translator([](const std::exception_ptr& p, void*) {
         try {

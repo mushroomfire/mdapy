@@ -31,6 +31,7 @@ _OPTIONAL = (
     "nvidia-cusolver-cu12",
     "ovito",
     "pymatgen-core",
+    "torch",
 )
 # the column of the names: the longest, nvidia-cusolver-cu12, and a space
 _WIDTH = 21

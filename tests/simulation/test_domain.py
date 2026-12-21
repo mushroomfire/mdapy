@@ -612,6 +612,26 @@ def test_mirap_splits(monkeypatch, name, device):
         same(split, alone)
 
 
+@pytest.mark.parametrize("name", ["Smooth", "Message"])
+def test_models_of_torch_split(monkeypatch, name):
+    """A model of torch computes the atoms of each process and the ghosts
+    whole, as MIRAP: ghosts as far as the energy of an atom reaches, twice
+    the cutoff through the message layer of Message; the run of one
+    process."""
+    pytest.importorskip("torch")
+    from mdapy.calculators import Torch
+
+    from calculators import test_torch
+
+    potential = Torch(getattr(test_torch, name)())
+    system = layered_alloy((4, 4, 8))
+    options = {"ensemble": "npt", "temperature": 600, "pressure": 0.0}
+    alone = run(system, potential, options, steps=20)
+    for split in processes.run(3, lambda rank: run(system, potential, options, steps=20),
+                               monkeypatch):  # fmt: skip
+        same(split, alone)
+
+
 @pytest.mark.parametrize("name", ["MEAM", "Tersoff", "Stillinger-Weber"])
 def test_many_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, name):
     """On one thread a process computes each term of its atoms once, its

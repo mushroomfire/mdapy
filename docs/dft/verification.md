@@ -1473,3 +1473,50 @@ the spiral: at an energy tolerance of 1e-12 hartree they differ by 1e-7, at 1e-1
 four times the steps of the supercell, by 5e-9. Of PBE the gradients of the
 magnetization in the frame that turns are those of the crystal turned into it, and the
 energy of the spiral is that of its supercell to 1e-13 hartree.
+
+## Hot electrons
+
+[Electrons at a temperature of their own](hot-electrons.md) are checked in three
+parts: the integrals over a density of states against closed forms and against the
+tables of [Lin et al. (2008b)](../reference/references.md#lin2008b) on the densities of
+states that the authors distribute with them; the calculator against its own
+derivatives and identities; and the two together against the same tables. The tests
+download the files of the authors when they run and check, each time:
+
+| What | Against | Agreement |
+|---|---|---|
+| the heat capacity and the chemical potential of free electrons | Sommerfeld's expansion at 1000 and 3000 K; the classical gas with its first quantum correction at 10⁶ K | 2e-4 and 2e-3; 0.5 % and 1e-3 k<sub>B</sub>T |
+| the coupling integral of free electrons, of a flat density of states and of one with a step | their closed forms | 1e-5, 1e-8 and 1e-4 |
+| the coupling over that at 300 K, on the densities of states of the authors: aluminium, copper, nickel | their tables up to 25 000, 20 000 and 15 000 K | 0.5 % |
+| the heat capacity on the same | their tables, per volume: the volume of an atom they imply | constant within 1.5 %, the volume of the lattice constant within 0.5 % |
+| the force on an atom off its site, k<sub>B</sub>T of 2 and 5 eV, aluminium and silicon, LDA | central differences of the free energy | 2e-5 eV/Å of 0.36 eV/Å; 3e-6 eV/Å in silicon |
+| the pressure of the same, 16.476 and 77.445 GPa in aluminium, −0.649 and 21.742 GPa in silicon | central differences by a strain of 0.2 % with the same plane waves | 0.001 GPa |
+| four atoms of aluminium moving for 60 steps of 2 fs with their electrons at 2 eV | the free energy and the kinetic energy kept | within 1.8 meV, while −TS changes by 111 meV |
+| the free energy of an `electron_temperature` | that of `smearing="fermi-dirac"` with `sigma` of k<sub>B</sub>T and the same bands | 1e-7 eV |
+| the heat capacity of aluminium from the energies of the fields, 1 to 4.5 eV | that from their entropies | 5e-6 at 1 eV, 1e-4 at 4.5 eV |
+| the heat capacity and the pressure of aluminium at 2 eV with at most 1e-5 in the highest band, 12 bands | with at most 1e-7, 18 bands | 3e-5 and 3e-6 |
+| the self-consistent heat capacity of aluminium at 3000 and 6000 K | that of the density of states of the ground state | 2.8 % and 0.4 % |
+| the heat capacity of the density of states of MDAPY (PBE), aluminium and copper at 5000 to 20 000 K | the tables of the authors (VASP, PW91) | aluminium 1.6 %; copper 10 % at 5000 K, 1 % at 10 000 and 20 000 K |
+
+The coupling of the tables is given over its value at 300 K, which takes the density
+of states at the Fermi level itself. That of aluminium the authors distribute has 0.33
+states per eV there, in a dip 0.3 eV wide, and their coupling rises by 42 % from 300 K
+to 5000 K. The density of states of MDAPY has such a dip on a mesh of 16 wave vectors
+along each reciprocal lattice vector, where its coupling rises by 38 %; on meshes of
+24, 32 and 48 it has 0.38 to 0.39 states per eV and the coupling rises by 5 to 7 %.
+The tables of MDAPY and of the authors therefore differ at low temperatures by what a
+mesh leaves of the density of states at the Fermi level, and from 5000 K upward, where
+the occupations average over it, they agree: at 10 000 and 20 000 K the coupling of aluminium over
+that at 5000 K is 1.010 and 1.025, against 1.035 and 1.056 in the tables. The default mesh of `hot_electrons`
+is finer than any of these, 54 wave vectors for aluminium. Of copper the coupling rises
+steeply once the d band is reached, as exp(−Δ/k<sub>B</sub>T) of the depth Δ of its
+edge below the Fermi level, so that 0.1 eV of difference between two calculations of
+the bands is a quarter of the coupling at 5000 K: from 5000 to 10 000 K it rises 1.95 times in MDAPY
+and 2.52 times in the tables, from 10 000 to 20 000 K 1.12 and 1.22 times.
+
+Nickel loses its moment: 0.69 Bohr magnetons at 1500 K and none at 12 000 K, with the
+heat capacity from the energies and that from the entropies within 1e-4 at both. The calculator's forces and stress at an electron
+temperature are those of every smearing, checked with the rest of the calculator
+[against Quantum ESPRESSO](#the-calculator-against-quantum-espresso); what this
+section adds is that they remain the derivatives of the free energy with tens of bands
+partly filled.

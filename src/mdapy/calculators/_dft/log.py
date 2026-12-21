@@ -122,6 +122,11 @@ class Writer:
         else:
             self.__log.comment(f"{where}: tried back")
 
+    def note(self, text: str) -> None:
+        """A line about the computation among its rows."""
+        if self.__log is not None:
+            self.__log.comment(f"calculation {self.__number}: {text}")
+
     def end(self, summary: str) -> None:
         """The last line of a computation, and the file closed."""
         if self.__log is None:

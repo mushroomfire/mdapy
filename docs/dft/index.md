@@ -97,6 +97,7 @@ gives the whole interface.
 | **Electronic structure** | | |
 | the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |
 | band structures, densities of states, electrons at a temperature | `band_structure`, `dos`, `thermal` | [Bands and densities of states](bands.md) |
+| electrons far hotter than the atoms: their heat capacity, pressure and coupling to the atoms | `electron_temperature`, `hot_electrons` | [Hot electrons](hot-electrons.md) |
 | densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
 | the bonds of pairs of atoms: COHP, COOP and their integrals | `cohp` | [Bonds, COHP and COOP](bonding.md) |
 | the bands of a supercell unfolded onto a primitive cell | `unfold` | [Unfolded bands](unfolding.md) |

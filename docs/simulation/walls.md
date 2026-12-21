@@ -2,6 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix wall/reflect`, and `fix wall/piston` for a wall moving up from below along z</p>
 
+!!! tip "With a LAMMPS potential"
+    LAMMPS's walls need a box whose first vector is along x and
+    second in the xy plane, and LAMMPS moves a wall only up from the low side of z. With a
+    LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")` runs any wall in MDAPY's
+    dynamics, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 `Wall`, a [control](controls.md) of a run of [molecular dynamics](running.md), is a
 flat wall across an axis that reflects the atoms that reach it. A still wall is a
 momentum mirror that a moving crystal hits; a moving wall is a piston that drives a

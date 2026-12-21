@@ -3,9 +3,12 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Public pseudopotentials for the tests of the DFT on the processor: a few
-small files of the library of Quantum ESPRESSO and of GBRV, one of each kind
-that read_upf reads, downloaded once into the folder MDAPY_TEST_CACHE (default
+"""Public files for the tests: pseudopotentials for the tests of the DFT on
+the processor, a few small files of the library of Quantum ESPRESSO and of
+GBRV, one of each kind that read_upf reads; and the densities of states and
+the tables of the heat capacity and of the electron-phonon coupling of hot
+electrons that Lin, Zhigilei and Celli distribute with Phys. Rev. B 77,
+075133 (2008). Downloaded once into the folder MDAPY_TEST_CACHE (default
 ~/.cache/mdapy/tests) and checked by their SHA-256. A test skips where a file
 cannot be downloaded."""
 
@@ -20,6 +23,7 @@ import pytest
 
 _QE = "https://pseudopotentials.quantum-espresso.org/upf_files/"
 _GBRV = "https://www.physics.rutgers.edu/gbrv/"
+_LZC = "https://compmat.org/electron-phonon-coupling/"
 
 FILES = {
     # norm-conserving, UPF 2: von Barth and Car, LDA
@@ -47,6 +51,45 @@ FILES = {
         _GBRV,
         "f76b86ce60cde3d83dfcc8df79ba05478db573d158289f1b226919442d977d25",
     ),
+    # Lin, Zhigilei and Celli: G(T_e) in 1e17 W/(m3 K), C_e(T_e) in 1e5 J/(m3 K),
+    # both with T_e in 1e4 K, and the density of states they were made from,
+    # states/eV/atom with the energy from the Fermi level in eV
+    "G_Al.dat": (
+        _LZC,
+        "fbbca37ddc000b81bf4d7f037d1d2b489bc51e28064d14134dec8c2e7bd5e499",
+    ),
+    "Ce_Al.dat": (
+        _LZC,
+        "c318fe1c8a142717ad57ee594e2012816d45bd938ad0e461ccc2fd73f0c98630",
+    ),
+    "DOS-50K/DOS_Al.dat": (
+        _LZC,
+        "ff7e8154dd6644217603f68a578f174f1c5a07301bce496c5914af5b00050c62",
+    ),
+    "G_Cu.dat": (
+        _LZC,
+        "57f0befa34f9286072a9b3fdba2e8698a6ffe70f8a6e4c17ff932ec3948d9c1d",
+    ),
+    "Ce_Cu.dat": (
+        _LZC,
+        "5ac11e6ebebfc648055b096c46a2bc0b21766adcadace033a8c1cd65fc09093b",
+    ),
+    "DOS-50K/DOS_Cu.dat": (
+        _LZC,
+        "cbf970d534b0064d3d9b253808402e72885a6705e39d0741b1efb832aeb3dfe5",
+    ),
+    "G_Ni.dat": (
+        _LZC,
+        "ba197adbe6b6987df7a41b57c94f5681c51568b7f904d526572daf0c2ed5e45c",
+    ),
+    "Ce_Ni.dat": (
+        _LZC,
+        "cf79670c126d9b3b4af7c5aaebb653ebcfb9f0efa6a06a9118487a96d1c02f32",
+    ),
+    "DOS-50K/DOS_Ni.dat": (
+        _LZC,
+        "d5ffb7c93ebf0b3ea541acda197e9f68bef410070c9d87ca5097b7d097092f9a",
+    ),
 }
 
 
@@ -61,8 +104,9 @@ def path(name: str) -> Path:
     of the SHA-256 above."""
     site, digest = FILES[name]
     default = Path.home() / ".cache" / "mdapy" / "tests"
-    folder = Path(os.environ.get("MDAPY_TEST_CACHE") or default) / "pseudopotentials"
-    target = folder / name
+    kind = "hot-electrons" if site == _LZC else "pseudopotentials"
+    target = Path(os.environ.get("MDAPY_TEST_CACHE") or default) / kind / name
+    folder = target.parent
 
     def cached() -> bool:
         return target.is_file() and _digest(target.read_bytes()) == digest

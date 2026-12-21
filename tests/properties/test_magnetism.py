@@ -176,11 +176,28 @@ def test_stiffness_of_nearest_neighbours():
     a, j1, m = 2.87, 15.0, 2.2
     cell = _cell("bcc", a)
     out = _run(cell, (4, 4, 4), *_model(cell / a, {0.75: j1}), moment=m, stiffness=True)
-    np.testing.assert_allclose(
-        out["stiffness"], 4 * j1 * a**2 / m * np.eye(3), rtol=1e-5
-    )
+    d = 4 * j1 * a**2 / m
+    np.testing.assert_allclose(out["stiffness"], d * np.eye(3), rtol=1e-5, atol=1e-9)
     assert out["stiffness_error"] < 1e-3 * 4 * j1 * a**2 / m
     assert out["stiffness_error"] > 1e-5 * 4 * j1 * a**2 / m  # the fits do differ
+
+
+def test_stiffness_tensor_of_a_tetragonal_lattice():
+    """D = (2 / m) sum_R J(R) R R of neighbours along a and c with different
+    J, and of an oblique one that gives the tensor a part off its diagonal."""
+    m = 2.0
+    cell = np.diag([1.0, 1.0, 1.5])
+    vectors, j = _model(cell, {1.0: 3.0, 2.25: 5.0})
+    out = _run(cell, (4, 4, 4), vectors, j, moment=m, stiffness=True)
+    expected = np.diag([2 * 3.0, 2 * 3.0, 2 * 5.0 * 2.25]) * 2 / m
+    np.testing.assert_allclose(out["stiffness"], expected, rtol=1e-4, atol=1e-6)
+    oblique = np.array([[1.0, 0, 0], [0.3, 1.1, 0], [0, 0, 1.4]])
+    vectors, j = _model(oblique, {1.0: 3.0, 1.3: 2.0, 1.96: 1.0})
+    out = _run(oblique, (4, 4, 4), vectors, j, moment=m, stiffness=True)
+    r = vectors @ oblique
+    expected = 2 / m * np.einsum("v,va,vb->ab", j, r, r)
+    assert abs(expected[0, 1]) > 0.5
+    np.testing.assert_allclose(out["stiffness"], expected, rtol=1e-3, atol=1e-3)
 
 
 def test_stiffness_directions_follow_the_symmetry():

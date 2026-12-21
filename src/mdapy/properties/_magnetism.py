@@ -127,7 +127,8 @@ class Exchange(Result):
         spin wave of small q being q . D q; None without ``stiffness``.
     stiffness_error : float64 or None
         The largest change of D along a direction between fits of different
-        ranges and orders, meV Å².
+        ranges and orders, or what the tensor misses of D along a direction if
+        that is more, meV Å².
     curie_mean_field : float64
         The Curie temperature in the mean field approximation, K.
     curie_rpa : float64 or None
@@ -577,28 +578,24 @@ def _stiffness(
     magnons: np.ndarray,
     cartesian: np.ndarray,
 ) -> tuple[np.ndarray, float]:
-    """The stiffness tensor (3, 3) meV Å² from D along the fitted directions
-    and their images under the rotations, made symmetric under them, and
-    the largest change between fits."""
+    """The stiffness tensor (3, 3) meV Å², the symmetric tensor nearest in
+    least squares to D along the fitted directions and all their images under
+    the rotations, and its error: the largest change of D along a direction
+    between fits, or what the tensor misses of D along a direction if that
+    is more."""
     along, errors = zip(*(_directional(steps, w) for w in magnons))
-    candidates = np.array(
-        [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]], dtype=float
-    )
-    candidates /= np.linalg.norm(candidates, axis=1)[:, None]
-    values = np.empty(6)
-    for i, u in enumerate(candidates):
-        for d, v in zip(along, directions):
-            images = v @ np.transpose(cartesian, (0, 2, 1))
-            if np.abs(np.abs(images @ u) - 1.0).min() < 1e-6:
-                values[i] = d
-                break
-    xx, yy, zz, xy, yz, xz = values
-    tensor = np.diag([xx, yy, zz])
-    tensor[0, 1] = tensor[1, 0] = xy - (xx + yy) / 2
-    tensor[1, 2] = tensor[2, 1] = yz - (yy + zz) / 2
-    tensor[0, 2] = tensor[2, 0] = xz - (xx + zz) / 2
-    tensor = np.mean([c @ tensor @ c.T for c in cartesian], axis=0)
-    return tensor, float(max(errors))
+    pairs = ((0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (0, 2))
+    rows, values = [], []
+    for d, v in zip(along, directions):
+        for u in v @ np.transpose(cartesian, (0, 2, 1)):
+            rows.append([u[i] * u[j] * (1.0 if i == j else 2.0) for i, j in pairs])
+            values.append(d)
+    found = np.linalg.lstsq(np.array(rows), np.array(values), rcond=None)[0]
+    tensor = np.zeros((3, 3))
+    for (i, j), value in zip(pairs, found):
+        tensor[i, j] = tensor[j, i] = value
+    missed = max(abs(d - v @ tensor @ v) for d, v in zip(along, directions))
+    return tensor, float(max(*errors, missed))
 
 
 def _shells(

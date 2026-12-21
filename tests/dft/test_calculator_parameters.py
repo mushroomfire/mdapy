@@ -67,7 +67,14 @@ def without_gpu_part(monkeypatch):
      ({"basis_correction": None}, "basis_correction must be True, False or a number, not None"),
      ({"dipole_correction": True}, "dipole_correction is an axis, 0, 1, 2 or x, y, z, not True"),
      ({"dipole_correction": "w"}, "axis must be x, y, z or 0, 1, 2, not 'w'"),
-     ({"dipole_correction": 3}, "axis must be x, y, z or 0, 1, 2, not 3")],
+     ({"dipole_correction": 3}, "axis must be x, y, z or 0, 1, 2, not 3"),
+     ({"electron_temperature": 0.0}, "electron_temperature must be positive, in K, not 0.0"),
+     ({"electron_temperature": float("nan")}, "electron_temperature must be positive"),
+     ({"electron_temperature": True}, "electron_temperature must be positive"),
+     ({"electron_temperature": [1e4]}, "electron_temperature must be positive"),
+     ({"electron_temperature": 1.2e5}, "at most 116045 K, k_B T of 10 eV, not 120000 K"),
+     ({"electron_temperature": 1e4, "smearing": "methfessel-paxton"}, "leave smearing and sigma out"),
+     ({"electron_temperature": 1e4, "sigma": 0.2}, "leave smearing and sigma out")],
 )  # fmt: skip
 def test_what_is_refused(tmp_path, options, message):
     options = {"encut": 600.0, "pseudopotentials": tmp_path, **options}
@@ -104,8 +111,16 @@ def test_the_pseudopotentials(tmp_path, monkeypatch):
      {"preconditioner": "ldos", "restart": "second_order"}, {"restart": True, "symmetry": False},
      {"gpu": 0, "comm": Communicator()}, {"comm": Communicator(), "bands": 12, "seed": 3},
      {"basis_correction": True}, {"basis_correction": 0.01},
-     {"dipole_correction": "z"}, {"dipole_correction": 0}],
+     {"dipole_correction": "z"}, {"dipole_correction": 0},
+     {"electron_temperature": 20000.0}, {"electron_temperature": 300},
+     {"electron_temperature": 1e4, "smearing": "fermi-dirac", "sigma": 1e4 * 8.617333262e-5}],
 )  # fmt: skip
 def test_what_reaches_the_gpu_part(tmp_path, options):
     with pytest.raises(InvalidParameter, match=NO_GPU_PART):
         DFT(600.0, pseudopotentials=tmp_path, **options)
+
+
+def test_an_electron_temperature_above_5_ev_warns(tmp_path):
+    with pytest.warns(UserWarning, match="k_B T above 5 eV: the frozen cores"):
+        with pytest.raises(InvalidParameter, match=NO_GPU_PART):
+            DFT(600.0, pseudopotentials=tmp_path, electron_temperature=7e4)

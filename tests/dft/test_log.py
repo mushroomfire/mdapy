@@ -141,8 +141,10 @@ def test_a_stream_and_a_log_that_does_not_write():
     writer = logs.Writer(stream, HEADING)
     writer.start(1, "1 atoms, Si 1", {})
     steps(writer, [-100.0])
+    writer.note("12 bands from here")
     writer.end("converged in 1 steps, 0.10 s")
     assert stream.getvalue().startswith("# MDAPY ") and not stream.closed
+    assert "# calculation 1: 12 bands from here\n" in stream.getvalue()
     for quiet in (
         logs.Writer(None, []),
         logs.Writer(io.StringIO(), HEADING, active=False),
@@ -150,6 +152,7 @@ def test_a_stream_and_a_log_that_does_not_write():
         assert not quiet.on
         quiet.start(1, "1 atoms, Si 1", {})
         steps(quiet, [-100.0])
+        quiet.note("nothing")
         quiet.end("converged")
     # the end of a computation that never started writes nothing
     logs.Writer(stream, HEADING).end("stopped")

@@ -432,6 +432,7 @@ nav:
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
+          - Hot electrons: dft/hot-electrons.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
           - Unfolded bands: dft/unfolding.md

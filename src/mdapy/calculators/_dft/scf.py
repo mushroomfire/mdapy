@@ -601,7 +601,8 @@ def run(
     holds it as kernels. on_start(setup), before the loop, gets a
     dict of what the run takes: grid, smooth_grid, density_cutoff (hartree),
     bands, kpoints (their number), operations, gamma, spins, electrons,
-    kernels, mixed (the precision) and history; on_step(step, energy, accuracy,
+    kernels, mixed (the precision), history and spin_axis (with spin-orbit
+    coupling the axis of the gradients of GGA, else None); on_step(step, energy, accuracy,
     magnetization, absolute_magnetization, fermi, davidson, single, accepted,
     held), after each step, its number from 1 and its values in hartree, as
     the result's histories (a log of the run). With spin the result holds
@@ -1076,6 +1077,8 @@ def run(
             "operations": 1 if ops is None else len(ops), "gamma": bool(gamma),
             "spins": spins, "electrons": electrons, "kernels": kernels, "mixed": mixed,
             "history": history,
+            "spin_axis": _spin_axis(spins, magmoms, functional or functional_of(pseudos))
+            if spin_orbit else None,
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")

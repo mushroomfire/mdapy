@@ -111,3 +111,32 @@ def test_a_computation_of_spinors_started_from_its_ground_state(case, tmp_path):
           f"E {again.energy - first.energy:.1e} eV")  # fmt: skip
     assert again.energy == pytest.approx(first.energy, abs=1e-7)
     assert warm.last["iterations"] <= cold.last["iterations"] / 2
+
+
+def test_the_record_names_the_gradient_correction_of_spinors():
+    """Noncollinear PBE takes the multi-collinear gradient correction, with
+    spin-orbit coupling and moments that start parallel the signed size of m
+    about their axis; the record of each label says which, LDA nothing."""
+    gpu.device()
+    tilted = dict(
+        options(magmoms={"Fe": tuple(2.5 * AXIS)}), kpoints=(2, 2, 2), tolerance=1e-6
+    )
+    dft = DFT(15 * HARTREE, **dict(tilted, functional="pbe_pw"))
+    result = dft.compute(iron())
+    record = result.info["dft"]
+    constants = _dft.noncollinear_constants
+    assert record["noncollinear_gga"] == {
+        "form": "multicollinear", "below": 0.3, "above": 0.5, "pairs": constants["pairs"]
+    }  # fmt: skip
+    assert constants["pairs"] == 256
+    # the label of spinors keeps the moments of the spheres as vectors
+    assert result.attach(iron())["sphere_moment"].shape == (2, 3)
+    lda = DFT(15 * HARTREE, **tilted)
+    assert "noncollinear_gga" not in lda.compute(iron()).info["dft"]
+    relativistic = dict(tilted, functional="pbe_pw", spin_orbit=True,
+                        pseudopotentials={"Fe": espresso.pseudo("pd-fr/Fe-sp_r.upf")})  # fmt: skip
+    dft = DFT(15 * HARTREE, **relativistic)
+    record = dft.compute(iron()).info["dft"]
+    assert record["noncollinear_gga"]["form"] == "axis"
+    np.testing.assert_allclose(record["noncollinear_gga"]["axis"], AXIS, atol=1e-12)
+    assert record["noncollinear_gga"]["terms"] == constants["terms"]

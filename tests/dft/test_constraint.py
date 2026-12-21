@@ -307,6 +307,19 @@ def test_the_targets_reached_and_their_field(monkeypatch, tmp_path):
     assert record["constraint_radii"] == {
         "Fe": pytest.approx(dft.last["constraint_radii"][0], rel=1e-12)
     }
+    assert record["constraint_inner_radii"] == {
+        "Fe": pytest.approx(
+            dft.last["constraint_radii"][0] / constraint.OUTER, rel=1e-12
+        )
+    }
+    # magmoms are those of the smooth spheres of the constraint, and the
+    # moments of the spheres of moment_radius go beside them
+    assert record["moments"]["magmoms"] == "constraint"
+    assert record["energy_less_constraint"] is False
+    np.testing.assert_array_equal(frame["sphere_moment"], dft.last["sphere_moments"])
+    assert (
+        np.abs(dft.last["sphere_moments"] - dft.last["magnetic_moments"]).max() > 1e-3
+    )
     assert record["arguments"]["moment_radius"] is None
     again = DFT(pseudopotentials=options["pseudopotentials"], **record["arguments"])
     assert again.compute(frame).energy == pytest.approx(result.energy, abs=1e-6)
@@ -321,6 +334,7 @@ def test_the_targets_reached_and_their_field(monkeypatch, tmp_path):
     np.testing.assert_allclose(dft.last["constraint_radii"], [1.1, 1.1], rtol=1e-12)
     assert labels.info["dft"]["constraint_radii"] == {"Fe": pytest.approx(1.1)}
     assert labels.info["dft"]["arguments"]["moment_radius"] == 1.1
+    assert labels.info["dft"]["energy_less_constraint"] is True
     assert dft.last["constraint_steps"] == 1
     off = dft.last["magnetic_moments"] - np.array([1.8, 2.4])
     assert (np.abs(off) > 1e-3).all()

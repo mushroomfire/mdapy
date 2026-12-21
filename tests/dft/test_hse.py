@@ -514,6 +514,47 @@ def test_spin_orbit_against_pw():
     )
 
 
+@pytest.mark.parametrize("spin", ["none", "collinear", "noncollinear"])
+def test_moved_off_the_grid(spin):
+    """The short-range exchange of HSE06 does not vanish with the gradient,
+    so it stays where the gradient does, at the atoms and centres of
+    inversion of perfect diamond silicon on the points of a grid of 32 a
+    side: the crystal moved off them changes its energy by no more than PBE's
+    (the egg-box effect of the grid), without spin, with two spins and with
+    spinors (whose moments vanish)."""
+    cell = np.eye(3) * 5.431 / BOHR
+    perfect = np.array([[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0], [1, 1, 1], [1, 3, 3], [3, 1, 3],
+                        [3, 3, 1]]) / 4  # fmt: skip
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    options = dict(symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13, grid=(32, 32, 32))  # fmt: skip
+    if spin == "collinear":
+        options["magmoms"] = [0.2, -0.2] * 4
+    elif spin == "noncollinear":
+        options["magmoms"] = np.random.default_rng(1).normal(scale=0.2, size=(8, 3))
+    shift = np.array([0.37, 0.21, 0.13]) / 32
+    energy = {
+        (f, s): scf.run(
+            cell,
+            perfect + s * shift,
+            [0] * 8,
+            [pp],
+            10.0,
+            functional=f,
+            stress=False,
+            **options,
+        )["energy"]
+        for f in ("pbe_pw", "hse")
+        for s in (0, 1)
+    }
+    pbe = energy["pbe_pw", 1] - energy["pbe_pw", 0]
+    hse = energy["hse", 1] - energy["hse", 0]
+    print(f"\nSi moved ({spin}): PBE {pbe:.1e} Ha, HSE06 {hse:.1e} Ha")
+    # 5e-8 apart in each case, PBE moving by 4.7e-7; with the exchange dropped
+    # where the gradient vanishes, as Quantum ESPRESSO does, 9.4e-3 hartree
+    # without spin and 3.8e-6 with spinors
+    assert abs(hse - pbe) < 2e-7
+
+
 def mixed_case(case):
     """The arguments of a run of each kind of bands: real ones of silicon at
     Gamma, complex ones of silicon on 2 x 2 x 2, spinors of the crystal of

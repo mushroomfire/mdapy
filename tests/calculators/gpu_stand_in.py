@@ -418,7 +418,10 @@ class Atoms:
         m = self.masses[:n][mask]
         cell = _cells(self.x[:n][mask], lo, step, cells)
         before = np.einsum("ij,ij->i", v[mask], v[mask])
-        v[mask] = c1 * v[mask] + c2 * np.sqrt(kt[cell] / m)[:, None] * g[mask]
+        v[mask] = (
+            c1[cell][:, None] * v[mask]
+            + (c2[cell] * np.sqrt(kt[cell] / m))[:, None] * g[mask]
+        )
         gained = 0.5 * m * (np.einsum("ij,ij->i", v[mask], v[mask]) - before)
         return np.bincount(cell, weights=_fixed(gained), minlength=int(np.prod(cells)))
 

@@ -169,6 +169,11 @@ form inside that average. Spinors solve every k-point of the mesh, as time rever
 the operations of the crystal turn the two components into each other, and they take no
 band group. The first steps in single precision (`precision="mixed"`) hold the exact
 exchange too, in single precision. There are no ultrasoft or PAW pseudopotentials yet.
+The short-range exchange of PBE does not vanish where the gradient of the density does,
+at atoms and centres of inversion on points of the grid, and HSE06 keeps it there; Quantum
+ESPRESSO skips such points, as it does for the gradient correction of PBE, which vanishes
+there, so that its HSE06 energy depends on whether they lie on its grid (diamond silicon on
+32 points a side moves by 9.4e-3 hartree off them, against 4.7e-7 for PBE).
 With `comm` the pairs of spin and k-point are shared among pools as for PBE ([many
 GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

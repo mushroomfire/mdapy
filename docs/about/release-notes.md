@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
+  part of the eigenvectors of the subspace instead of all of them, with the same results
+  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
+  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
+  is still made on each GPU.
 - `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
   flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
   waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the

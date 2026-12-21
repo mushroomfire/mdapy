@@ -230,14 +230,19 @@ worthwhile after a change to `src/cpp/io/text.cpp`.
 ### What CI runs
 
 CI runs one of two sets. Pull requests from branches of the repository and pushes to
-master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13
-and the tests on macOS with Python 3.13, each in parts side by side; the runs under MPI;
-the builds of the GPU parts; ThreadSanitizer and the fuzzers. Pull requests from forks,
-changes of the build (`CMakeLists.txt`, `cmake/`, `pyproject.toml`, `cuda12/`, `rocm6/`)
-or of the workflows, pull requests labelled `full-ci`, runs by hand and every night on
-master run the whole matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15,
-Linux on ARM, Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for
-Windows. A release builds and tests its wheels on every platform.
+master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13,
+in four parts of about the same time side by side, whose data one job then combines and
+checks; the tests on macOS with Python 3.13 but the examples of the documentation, which
+the parts run; the runs under MPI; the builds of the GPU parts; ThreadSanitizer and the
+fuzzers. A part takes whole test files and the examples one by one, by the seconds of
+each in `tests/durations.json` (`MDAPY_TEST_PART=k/n` runs part k of n, as in
+`tests/parts.py`, which also refreshes the table from a junit report of a whole run; a
+new file counts 10 s until then). Pull requests from forks, changes of the build
+(`CMakeLists.txt`, `cmake/`, `pyproject.toml`, `cuda12/`, `rocm6/`) or of the workflows,
+pull requests labelled `full-ci`, runs by hand and every night on master run the whole
+matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15, Linux on ARM,
+Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for Windows. A
+release builds and tests its wheels on every platform.
 
 ### What a complete run needs
 

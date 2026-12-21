@@ -787,10 +787,11 @@ class TwoTemperature:
     conductivity : float64 or (numpy.ndarray, numpy.ndarray)
         The thermal conductivity of the electrons in W/(m K), not negative;
         or a table of it, as heat_capacity.
-    coupling : float64
+    coupling : float64 or (numpy.ndarray, numpy.ndarray)
         The electron–phonon coupling in W/(m³ K), positive: the heat that
         goes from the electrons to the atoms per volume, time and degree of
-        difference between their temperatures.
+        difference between their temperatures; or a table of it with the
+        temperature of the electrons, as heat_capacity.
     temperature : float64 or numpy.ndarray, optional
         The temperature of the electrons at the start in K, positive: one
         value, or (nx, ny, nz) float64, one for each cell. Default None, the
@@ -806,7 +807,7 @@ class TwoTemperature:
         cells: Any,
         heat_capacity: Any,
         conductivity: Any,
-        coupling: float,
+        coupling: Any,
         *,
         temperature: Any = None,
         mask: Any = None,
@@ -824,11 +825,7 @@ class TwoTemperature:
         self.cells = tuple(int(c) for c in counts)
         self.heat_capacity = _property(heat_capacity, "heat_capacity", "J/(m³ K)", True)
         self.conductivity = _property(conductivity, "conductivity", "W/(m K)", False)
-        if not (np.isfinite(coupling) and coupling > 0):
-            raise InvalidParameter(
-                f"coupling must be positive, in W/(m³ K), not {coupling!r}"
-            )
-        self.coupling = float(coupling)
+        self.coupling = _property(coupling, "coupling", "W/(m³ K)", True)
         if temperature is not None:
             values = np.array(temperature, dtype=float)
             if values.ndim == 0:
@@ -858,6 +855,7 @@ class TwoTemperature:
         return not (
             isinstance(self.heat_capacity, float)
             and isinstance(self.conductivity, float)
+            and isinstance(self.coupling, float)
         )
 
     def __repr__(self) -> str:
@@ -869,7 +867,7 @@ class TwoTemperature:
         atoms = "every atom" if self.mask is None else f"{int(self.mask.sum())} atoms"
         return (
             f"TwoTemperature({self.cells}, heat_capacity={shown(self.heat_capacity)}, "
-            f"conductivity={shown(self.conductivity)}, coupling={self.coupling!r}, "
+            f"conductivity={shown(self.conductivity)}, coupling={shown(self.coupling)}, "
             f"{atoms}, seed={self.seed!r})"
         )
 

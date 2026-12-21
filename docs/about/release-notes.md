@@ -8,7 +8,8 @@
   vectors of the pairs. Energies, forces, virials and those of the atoms, in molecular
   dynamics, minimization and on several processes, the model on the processor or on a
   GPU of PyTorch with the steps on the processor; the pairs stay on the device between
-  builds of the neighbor list. A module of Morse's potential gives the results of
+  builds of the neighbor list; on the processor PyTorch takes MDAPY's number of
+  threads. A module of Morse's potential gives the results of
   `Morse` to rounding, and the models of mirap those of `MIRAP`. Install with
   `pip install mdapy[torch]`. See [Models of PyTorch](../simulation/potentials/torch.md).
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a

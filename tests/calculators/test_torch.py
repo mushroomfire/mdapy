@@ -168,7 +168,11 @@ def package(tmp_path_factory):
         return torch._inductor.aoti_compile_and_package(
             program,
             package_path=str(path),
-            inductor_configs={"aot_inductor.metadata": metadata, "cpp.simdlen": 1},
+            inductor_configs={
+                "aot_inductor.metadata": metadata,
+                "cpp.simdlen": 1,
+                "cpp.dynamic_threads": True,
+            },
         )
 
 
@@ -370,6 +374,22 @@ def test_without_pytorch_or_a_gpu(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", without_torch)
     with pytest.raises(ImportError, match=r"pip install mdapy\[torch\]"):
         _torch._torch()
+
+
+def test_the_threads_of_pytorch_are_those_of_mdapy():
+    """On the processor PyTorch takes MDAPY's number of threads, when the
+    calculator is made and again at a computation after MDAPY's changes."""
+    before, own = mdapy.get_num_threads(), torch.get_num_threads()
+    try:
+        mdapy.set_num_threads(2)
+        potential = Torch(MorsePair())
+        assert torch.get_num_threads() == 2
+        mdapy.set_num_threads(1)
+        potential.compute(copper_nickel(2))
+        assert torch.get_num_threads() == 1
+    finally:
+        mdapy.set_num_threads(before)
+        torch.set_num_threads(own)
 
 
 def test_the_gpu_in_the_log(monkeypatch):

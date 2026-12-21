@@ -16,6 +16,7 @@ import numpy as np
 
 from mdapy.calculators._base import Calculator, CalculatorResult, _element_indices
 from mdapy.core.system import System
+from mdapy.core.threads import get_num_threads
 from mdapy.elements import SYMBOLS
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
@@ -159,6 +160,12 @@ class Torch(Calculator):
         # the pairs of the last neighbor list on the device, by thread: the
         # processes of the tests are threads that share the calculator
         self.__kept = threading.local()
+        self.__follow_threads(torch)
+
+    def __follow_threads(self, torch: Any) -> None:
+        """On the processor, PyTorch takes MDAPY's number of threads."""
+        if self.device == "cpu" and torch.get_num_threads() != get_num_threads():
+            torch.set_num_threads(get_num_threads())
 
     @staticmethod
     def __read(metadata: dict) -> tuple[tuple[str, ...], float, float, str]:
@@ -230,6 +237,7 @@ class Torch(Calculator):
         neighbors: NeighborList | None = None,
     ) -> CalculatorResult:
         torch = _torch()
+        self.__follow_threads(torch)
         wanted = self._check_properties(properties)
         types = _element_indices(system, self.elements, "Torch")
         neighbors = _given_or_built(system, self.cutoff, neighbors)

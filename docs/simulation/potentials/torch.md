@@ -1,3 +1,4 @@
+<!-- needs: torch -->
 # Models of PyTorch
 
 <p class="runs-on" markdown>**Runs on** the processor, on many processes · a GPU of PyTorch, the steps of the dynamics on the processor · LAMMPS has such models through `pair_style mliap` and the pair styles of each model</p>
@@ -73,11 +74,12 @@ after it are in float64.
 
 A module gives its elements, cutoff, reach and dtype as attributes of these names,
 or they are given to `Torch`. Its `forward` may compute the gradient with
-`torch.autograd.grad`:
+`torch.autograd.grad`; with its tensors on the device of `rij`, it runs on the
+processor and on the GPU alike:
 
-<!-- skip-test -->
 ```python
 import torch
+from mdapy.build import build_crystal
 from mdapy.calculators import Torch
 
 
@@ -89,12 +91,15 @@ class Pairs(torch.nn.Module):
         rij = rij.detach().requires_grad_(True)
         r = torch.linalg.vector_norm(rij, dim=1)
         phi = 0.4 * (1 - r / self.cutoff) ** 3 * torch.exp(-r)
-        energies = torch.zeros(len(types), dtype=rij.dtype).index_add(0, i, phi / 2)
+        energies = torch.zeros(len(types), dtype=rij.dtype, device=rij.device)
+        energies = energies.index_add(0, i, phi / 2)
         (gradient,) = torch.autograd.grad(energies.sum(), [rij])
         return energies.detach(), gradient
 
 
 potential = Torch(Pairs())
+copper = build_crystal("fcc", 3.615, elements="Cu", repeat=3)
+result = potential.compute(copper, ("energy", "forces"))
 ```
 
 ## Packages
@@ -115,11 +120,16 @@ from torch.export import Dim
 
 
 class Pairs(torch.nn.Module):
+    cutoff = 5.0
+
     def forward(self, rij, i, j, types):
         r = torch.linalg.vector_norm(rij, dim=1)
-        phi = torch.exp(-r)
-        energies = torch.zeros(types.shape[0], dtype=rij.dtype).index_add(0, i, phi / 2)
-        gradient = (-phi / (2 * r)).unsqueeze(1) * rij  # d(sum of energies)/d(rij)
+        s = 1 - r / self.cutoff  # the pairs come within the cutoff
+        phi = 0.4 * s**3 * torch.exp(-r)
+        dphi = -0.4 * s**2 * (3 / self.cutoff + s) * torch.exp(-r)
+        energies = torch.zeros(types.shape[0], dtype=rij.dtype, device=rij.device)
+        energies = energies.index_add(0, i, phi / 2)
+        gradient = (dphi / (2 * r)).unsqueeze(1) * rij  # d(sum of energies)/d(rij)
         return energies, gradient
 
 
@@ -137,9 +147,18 @@ program = torch.export.export(
 torch._inductor.aoti_compile_and_package(
     program,
     package_path="model.pt2",
-    inductor_configs={"aot_inductor.metadata": {"elements": "Cu", "cutoff": "5.0"}},
+    inductor_configs={
+        "aot_inductor.metadata": {"elements": "Cu", "cutoff": "5.0"},
+        "cpp.dynamic_threads": True,  # the threads of the run, not of the compiler
+    },
 )
 ```
+
+On the processor, PyTorch takes MDAPY's [number of threads](../../structures/parallelism.md#choosing-the-number-of-threads),
+when the calculator is made and at each computation after the number changes.
+The kernels of a package follow it if the package was compiled with
+`"cpp.dynamic_threads": True`; without it, PyTorch may fix in the package the
+number of threads of the machine that compiled it.
 
 A package compiled for `cuda` computes on the GPU of PyTorch; the neighbor list
 and the steps of the dynamics stay on the processor, and each step sends the

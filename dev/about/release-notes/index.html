@@ -14167,6 +14167,13 @@
   turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
   of a way out of it, its energy, the direction of lowest curvature and the curvature.
   See <a href="../../simulation/dimer/">Saddle points from one state</a>.</li>
+<li>The labels of the DFT say more of how they were computed: <code>info["dft"]</code> holds the
+  commit of the sources of MDAPY and of its GPU part, the form of the gradient correction
+  of noncollinear spins, the inner radii of the spheres of the constraint, the steps of the
+  field and its last residual, which spheres <code>magmoms</code> come from and whether the energy is
+  less that of the constraint; the column <code>sphere_moment</code> gives the moments within the
+  spheres of <code>moment_radius</code> also where the constraint gives <code>magmoms</code> from its own. See
+  <a href="../../dft/logs/#what-each-label-keeps">What each label keeps</a>.</li>
 </ul>
 <h2 id="230">2.3.0<a class="headerlink" href="#230" title="Permanent link">&para;</a></h2>
 <p>MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,

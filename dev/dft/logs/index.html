@@ -12899,7 +12899,7 @@ computes a label again from its record:</p>
 </tr>
 <tr>
 <td><code>arguments</code></td>
-<td>the arguments of <code>DFT</code> that give the same computation: those of the <a href="../dft/#parameters">parameters of <code>DFT</code></a> but <code>pseudopotentials</code>, <code>gpu</code>, <code>comm</code>, <code>log</code> and <code>start</code></td>
+<td>the arguments of <code>DFT</code> that give the same computation: those of the <a href="../dft/#parameters">parameters of <code>DFT</code></a> but <code>pseudopotentials</code>, <code>gpu</code>, <code>comm</code>, <code>log</code> and <code>start</code>; <code>kpoints</code> is the mesh itself, also where <code>kspacing</code> chose it, beside <code>smearing</code> and <code>sigma</code></td>
 </tr>
 <tr>
 <td><code>pseudopotentials</code></td>
@@ -12914,12 +12914,47 @@ computes a label again from its record:</p>
 <td>the variables <code>MDAPY_DFT_*</code> that were set</td>
 </tr>
 <tr>
-<td><code>constraint_radii</code></td>
-<td>with <code>constrain_moments</code>, the outer radius in Å of the spheres of each element, which the moments depend on</td>
+<td><code>constraint_radii</code>, <code>constraint_inner_radii</code></td>
+<td>with <code>constrain_moments</code>, the outer and the inner radius in Å of the spheres of each element, between which their edge falls smoothly to zero; the moments depend on them</td>
 </tr>
 <tr>
 <td><code>gpu</code>, <code>processes</code></td>
 <td>the GPU, and the processes of <code>comm</code></td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>the commit of the sources of MDAPY (<code>"mdapy"</code>) and of its GPU part (<code>"gpu"</code>), with <code>-dirty</code> when they had changes not committed, <code>"unknown"</code> when built outside a git checkout</td>
+</tr>
+<tr>
+<td><code>noncollinear_gga</code></td>
+<td>with noncollinear spins and PBE, PBEsol or HSE06, the form of the gradient correction (<a href="../noncollinear/">noncollinear spins</a>): <code>"multicollinear"</code> with the window of <code>|m|/n</code> between <code>below</code> and <code>above</code> and the <code>pairs</code> of directions, or with spin-orbit coupling and moments that start parallel <code>"axis"</code> with the <code>axis</code></td>
+</tr>
+</tbody>
+</table>
+<p>The result of a computation adds to <code>last["parameters"]</code>, in its <code>info["dft"]</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iterations</code></td>
+<td>the steps of the self-consistent field</td>
+</tr>
+<tr>
+<td><code>accuracy</code></td>
+<td>the Hartree energy of the change of the density at the last step in eV, at most <code>tolerance</code></td>
+</tr>
+<tr>
+<td><code>moments</code></td>
+<td>with spin, <code>magmoms</code>: <code>"sphere"</code> when the moments are those within the spheres of <code>sphere_radius</code> (Å), <code>"constraint"</code> when they are those of the spheres of the constraint</td>
+</tr>
+<tr>
+<td><code>energy_less_constraint</code></td>
+<td>with <code>constrain_moments</code>, whether <code>energy</code> is that of the result less <code>constraint_energy</code>, as with <code>"penalty"</code></td>
 </tr>
 </tbody>
 </table>

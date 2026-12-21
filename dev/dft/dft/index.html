@@ -13446,6 +13446,12 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>the radius used</td>
 </tr>
 <tr>
+<td><code>sphere_moments</code></td>
+<td>(N,) float64; noncollinear (N, 3) float64</td>
+<td>Bohr magneton</td>
+<td>the moments within the spheres of <code>moment_radius</code>, also with <code>constrain_moments</code>, whose <code>magnetic_moments</code> are those of its own spheres</td>
+</tr>
+<tr>
 <td><code>held_steps</code></td>
 <td>int32</td>
 <td></td>
@@ -13612,6 +13618,12 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td>with <code>constrain_moments</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
 </tr>
 <tr>
+<td><code>sphere_moment</code></td>
+<td>float64; noncollinear (3,) float64</td>
+<td>Bohr magneton</td>
+<td>with spin: <code>sphere_moments</code> of <code>last</code>, the same as <code>magmoms</code> without <code>constrain_moments</code></td>
+</tr>
+<tr>
 <td><code>hirshfeld_charge</code>, <code>hirshfeld_moment</code></td>
 <td>float64; the moments of spinors (3,) float64</td>
 <td>elementary charge, Bohr magneton</td>
@@ -13677,7 +13689,7 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <tr>
 <td><code>dft</code></td>
 <td></td>
-<td>always: <a href="../logs/#the-log-and-the-parameters-of-each-computation">every parameter of the computation</a></td>
+<td>always: <a href="../logs/#what-each-label-keeps">every parameter of the computation</a>, how its field ended and what its moments are</td>
 </tr>
 </tbody>
 </table>

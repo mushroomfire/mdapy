@@ -38,6 +38,8 @@
 
 ::: mdapy.calculators.NEP
 
+::: mdapy.calculators.Torch
+
 ## Interfaces
 
 ::: mdapy.calculators.LAMMPS

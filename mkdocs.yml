@@ -373,6 +373,7 @@ nav:
           - DFT-D3 dispersion: simulation/potentials/d3.md
           - MIRAP: simulation/potentials/mirap.md
           - NEP: simulation/potentials/nep.md
+          - Models of PyTorch: simulation/potentials/torch.md
           - The LAMMPS calculator: simulation/potentials/lammps.md
           - The VASP calculator: simulation/potentials/vasp.md
           - ASE calculators: simulation/potentials/ase-calculators.md

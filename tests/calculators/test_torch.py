@@ -1,0 +1,407 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""The Torch calculator: modules of pair potentials against MDAPY's own, a
+package compiled by AOTInductor against its module, models of mirap
+(pymirap) against MIRAP, and its derivatives and invariances."""
+
+import io
+import warnings
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+
+import mdapy  # noqa: E402
+from mdapy.build import build_crystal  # noqa: E402
+from mdapy.calculators import MIRAP, Morse, Torch  # noqa: E402
+from mdapy.calculators.testing import check_calculator  # noqa: E402
+from mdapy.errors import FileFormatError, InvalidParameter  # noqa: E402
+from mdapy.neighbor import NeighborList  # noqa: E402
+from mdapy.simulation import MolecularDynamics  # noqa: E402
+
+from .test_mirap import FILES, crystal, triclinic  # noqa: E402
+
+D0, ALPHA, R0, CUTOFF = 0.3429, 1.3588, 2.866, 5.0
+ALL = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
+
+
+class MorsePair(torch.nn.Module):
+    """Morse's pair potential shifted to zero at its cutoff, as
+    ``Morse(..., shift=True)``, its gradient written out: half of each pair
+    to each direction of the list."""
+
+    elements = ("Cu", "Ni")
+    cutoff = CUTOFF
+
+    def forward(self, rij, i, j, types):
+        r = torch.linalg.vector_norm(rij, dim=1)
+        x = torch.exp(-ALPHA * (r - R0))
+        end = float(np.exp(-ALPHA * (CUTOFF - R0)))
+        phi = D0 * (x * x - 2.0 * x) - D0 * (end * end - 2.0 * end)
+        slope = 2.0 * D0 * ALPHA * (x - x * x)
+        energies = torch.zeros(types.shape[0], dtype=rij.dtype, device=rij.device)
+        energies = energies.index_add(0, i, 0.5 * phi)
+        return energies, (0.5 * slope / r).unsqueeze(1) * rij
+
+
+class Smooth(torch.nn.Module):
+    """A pair potential that goes smoothly to zero at its cutoff, an energy
+    of each element, and the gradient by autograd."""
+
+    elements = ("Cr", "Co", "Ni")
+    cutoff = 4.5
+
+    def forward(self, rij, i, j, types):
+        rij = rij.detach().requires_grad_(True)
+        r = torch.linalg.vector_norm(rij, dim=1)
+        x = torch.exp(-ALPHA * (r - 2.5))
+        cut = (1.0 - (r / self.cutoff) ** 2) ** 3
+        phi = D0 * (x * x - 2.0 * x) * cut * (1.0 + 0.1 * types[j])
+        own = torch.tensor([-1.0, -2.0, -3.0], dtype=rij.dtype)[types]
+        energies = own.index_add(0, i, 0.5 * phi)
+        (gradient,) = torch.autograd.grad(energies.sum(), [rij])
+        return energies.detach(), gradient
+
+
+class Message(torch.nn.Module):
+    """Pairs weighted by a feature of the second atom from its own neighbors,
+    as a message layer, and a readout that is not linear in their sum: the
+    energy of an atom reaches twice the cutoff, and needs every pair of the
+    atom to be right."""
+
+    elements = ("Cr", "Co", "Ni")
+    cutoff = 4.0
+    reach = 8.0
+
+    def forward(self, rij, i, j, types):
+        rij = rij.detach().requires_grad_(True)
+        r = torch.linalg.vector_norm(rij, dim=1)
+        cut = (1.0 - (r / self.cutoff) ** 2) ** 3
+        n = types.shape[0]
+        count = torch.zeros(n, dtype=rij.dtype).index_add(0, i, cut)
+        feature = torch.tanh(0.1 * count) * (1.0 + 0.1 * types)
+        x = torch.exp(-ALPHA * (r - 2.5))
+        phi = D0 * (x * x - 2.0 * x) * cut * (1.0 + 0.2 * feature[j])
+        total = torch.zeros(n, dtype=rij.dtype).index_add(0, i, 0.5 * phi)
+        energies = total + 0.1 * total * total + 0.05 * feature
+        (gradient,) = torch.autograd.grad(energies.sum(), [rij])
+        return energies.detach(), gradient
+
+
+class Mirap(torch.nn.Module):
+    """A model of mirap as a module: every pair in both lists of the model,
+    whose envelopes vanish beyond their cutoffs."""
+
+    def __init__(self, path):
+        super().__init__()
+        from mirap.train import load_model
+
+        self.model = load_model(str(path), dtype=torch.float64).eval()
+        self.elements = tuple(self.model.cfg.type_names)
+        self.cutoff = max(self.model.rc_radial, self.model.rc_angular)
+        self.reach = self.cutoff + sum(layer.rc for layer in self.model.mp_stack)
+
+    def forward(self, rij, i, j, types):
+        rij = rij.detach().requires_grad_(True)
+        energies = self.model(rij, rij, i, j, i, j, types)
+        (gradient,) = torch.autograd.grad(energies.sum(), [rij])
+        return energies.detach(), gradient
+
+
+def copper_nickel(repeat=3, seed=0):
+    """An fcc crystal of copper and nickel, its atoms moved at random."""
+    rng = np.random.default_rng(seed)
+    base = build_crystal("fcc", 3.6, elements="Cu", repeat=repeat)
+    moved = base["positions"] + rng.normal(scale=0.08, size=(len(base), 3))
+    chosen = np.array(["Cu", "Ni"])[rng.integers(0, 2, len(base))]
+    return base.with_columns(positions=moved, element=chosen)
+
+
+def morse():
+    parameters = (D0, ALPHA, R0)
+    return Morse(
+        {"Cu": parameters, "Ni": parameters, ("Cu", "Ni"): parameters},
+        CUTOFF,
+        shift=True,
+    )
+
+
+def assert_same(a, b, atol=1e-10, names=ALL):
+    for name in names:
+        np.testing.assert_allclose(
+            getattr(a, name), getattr(b, name), rtol=0, atol=atol, err_msg=name
+        )
+
+
+@pytest.fixture(scope="module")
+def package(tmp_path_factory):
+    """MorsePair compiled by AOTInductor for the processor, with any number of
+    atoms and pairs."""
+    from torch.export import Dim
+
+    system = copper_nickel(2)
+    neighbors = NeighborList.build(system, CUTOFF)
+    args = (
+        torch.as_tensor(neighbors.vectors),
+        torch.as_tensor(neighbors.i.astype(np.int64)),
+        torch.as_tensor(neighbors.j.astype(np.int64)),
+        torch.zeros(len(system), dtype=torch.int64),
+    )
+    pairs, atoms = Dim("pairs", min=0), Dim("atoms", min=1)
+    path = tmp_path_factory.mktemp("torch") / "morse.pt2"
+    metadata = {"elements": "Cu Ni", "cutoff": str(CUTOFF), "dtype": "float64"}
+    with warnings.catch_warnings():
+        # of PyTorch's own modules, which the tests turn into errors
+        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.simplefilter("ignore", FutureWarning)
+        program = torch.export.export(
+            MorsePair(),
+            args,
+            dynamic_shapes=({0: pairs}, {0: pairs}, {0: pairs}, {0: atoms}),
+            strict=False,
+        )
+        return torch._inductor.aoti_compile_and_package(
+            program,
+            package_path=str(path),
+            inductor_configs={"aot_inductor.metadata": metadata, "cpp.simdlen": 1},
+        )
+
+
+def test_a_module_is_morse():
+    """The forces, energies and virials of the atoms and their sums from
+    the pairs of a module, those of MDAPY's Morse to rounding."""
+    potential = Torch(MorsePair())
+    for system in (copper_nickel(), copper_nickel(2, seed=1)):
+        assert_same(potential.compute(system, ALL), morse().compute(system, ALL))
+    assert potential.precision == "double" and potential.reach == CUTOFF
+    assert repr(potential).startswith("Torch(<module>, elements=('Cu', 'Ni')")
+
+
+@pytest.mark.parametrize("system", ["crystal", "slab", "triclinic"])
+def test_passes_the_calculator_checks(system):
+    systems = {
+        "crystal": crystal(["Cr", "Co", "Ni"]),
+        "slab": crystal(["Cr", "Co", "Ni"], seed=3, vacuum=12.0),
+        "triclinic": triclinic(["Cr", "Co", "Ni"], seed=4),
+    }
+    for model in (Smooth(), Message()):
+        check_calculator(Torch(model), systems[system])
+
+
+def test_a_package_is_its_module(package):
+    """A package of AOTInductor computes as its module, on the device it
+    was compiled for, with the elements and cutoff of its metadata."""
+    potential = Torch(package)
+    assert potential.elements == ("Cu", "Ni") and potential.cutoff == CUTOFF
+    assert potential.device == "cpu" and potential.dtype == "float64"
+    assert repr(potential).startswith(f"Torch({package!r}")
+    for system in (copper_nickel(), copper_nickel(2, seed=1)):
+        assert_same(potential.compute(system, ALL), morse().compute(system, ALL))
+    with pytest.raises(InvalidParameter, match="compiled for 'cpu', not 'cuda'"):
+        Torch(package, device="cuda")
+    # the metadata given instead
+    assert Torch(package, elements=["Ni", "Cu"]).elements == ("Ni", "Cu")
+
+
+def test_a_wider_list_and_atoms_that_move():
+    """A list with a skin gives the pairs within the cutoff; the dynamics's
+    list of the atoms moved, the same pairs, gives those of the atoms where
+    they are now; a list of another box, or sorted in place, its own."""
+    potential, reference = Torch(Smooth()), Torch(Smooth())
+    system = crystal(["Cr", "Co", "Ni"])
+    wide = NeighborList.build(system, Smooth.cutoff + 1.0)
+    assert_same(
+        potential.compute(system, ALL, neighbors=wide), reference.compute(system, ALL)
+    )
+    rng = np.random.default_rng(5)
+    moved = system.with_columns(
+        positions=system["positions"] + rng.normal(scale=0.1, size=(len(system), 3))
+    )
+    reused = wide._reuse(moved, Smooth.cutoff)
+    assert reused is not None and reused.j is wide.j
+    assert_same(
+        potential.compute(moved, ALL, neighbors=reused), reference.compute(moved, ALL)
+    )
+    wide._put_nearest_first(4)  # the pairs moved in place
+    assert_same(
+        potential.compute(system, ALL, neighbors=wide), reference.compute(system, ALL)
+    )
+    strained = mdapy.System(
+        system["positions"] * 1.01, mdapy.Box(system.box.matrix * 1.01)
+    ).with_columns(element=system["element"])
+    assert_same(potential.compute(strained, ALL), reference.compute(strained, ALL))
+
+
+def test_no_atoms_and_no_pairs():
+    potential = Torch(Smooth())
+    empty = mdapy.System(np.zeros((0, 3)), mdapy.Box(np.eye(3) * 10.0)).with_columns(
+        element=np.array([], dtype=str)
+    )
+    result = potential.compute(empty, ALL)
+    assert result.energy == 0.0 and result.forces.shape == (0, 3)
+    apart = mdapy.System(
+        np.array([[1.0, 1.0, 1.0], [9.0, 9.0, 9.0]]),
+        mdapy.Box(np.eye(3) * 20.0, pbc=(False, False, False)),
+    ).with_columns(element=np.array(["Co", "Ni"]))
+    result = potential.compute(apart, ALL)
+    assert result.energy == -5.0 and not result.forces.any()
+
+
+def test_a_model_in_single_precision():
+    """A model of float32 takes the vectors in float32, gives its results in
+    float64 and sums them in float64."""
+
+    class Single(Smooth):
+        dtype = "float32"
+
+        def forward(self, rij, i, j, types):
+            assert rij.dtype == torch.float32
+            rij = rij.double()
+            energies, gradient = super().forward(rij, i, j, types)
+            return energies.float(), gradient.float()
+
+    system = crystal(["Cr", "Co", "Ni"])
+    single, double = Torch(Single()), Torch(Smooth())
+    assert single.precision == "mixed" and single.dtype == "float32"
+    a, b = single.compute(system, ALL), double.compute(system, ALL)
+    assert a.forces.dtype == np.float64
+    assert_same(a, b, atol=1e-4)
+
+
+@pytest.mark.parametrize(
+    "name", ["plain", "per_type_cutoffs", "one_message", "two_messages"]
+)
+def test_mirap_through_torch_is_mirap(name):
+    """A model of mirap as a module computes what MIRAP computes from its
+    model file, message layers and all, in float64."""
+    pytest.importorskip("mirap")
+    potential, native = Torch(Mirap(FILES / f"{name}.pt")), MIRAP(FILES / f"{name}.txt")
+    assert potential.reach == pytest.approx(native.cutoff + native._message_reach)
+    for system in (crystal(["Cr", "Co", "Ni"]), triclinic(["Cr", "Co", "Ni"], seed=4)):
+        a, b = potential.compute(system, ALL), native.compute(system, ALL)
+        assert_same(a, b, atol=1e-8, names=("energy", "atomic_energies", "forces"))
+        assert_same(a, b, atol=1e-7, names=("virial",))
+
+
+@pytest.mark.parametrize("ensemble", ["nvt", "npt"])
+def test_the_dynamics_of_a_module_is_that_of_morse(ensemble):
+    """MDAPY's dynamics with a module takes its list with the skin, kept
+    between builds: the run of Morse."""
+    system = copper_nickel()
+    options = {"ensemble": ensemble, "temperature": 600}
+    if ensemble == "npt":
+        options["pressure"] = 0.0
+    runs = []
+    for potential in (Torch(MorsePair()), morse()):
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            md.velocities(600, seed=1)
+            md.run(60, thermo=20, **options)
+            runs.append((md.system, md.thermo))
+    (a, ta), (b, tb) = runs
+    np.testing.assert_allclose(a["positions"], b["positions"], rtol=0, atol=1e-9)
+    for column in ("potential_energy", "pressure"):
+        np.testing.assert_allclose(
+            ta[column].to_numpy(), tb[column].to_numpy(), rtol=0, atol=1e-8
+        )
+
+
+def test_errors(tmp_path, package):
+    class Bare(torch.nn.Module):
+        def forward(self, rij, i, j, types):  # pragma: no cover
+            return None
+
+    with pytest.raises(
+        InvalidParameter, match=r"does not give \['elements', 'cutoff'\]"
+    ):
+        Torch(Bare())
+    assert Torch(Bare(), elements=["Cu"], cutoff=3.0).cutoff == 3.0
+    for given, match in [
+        ({"elements": ["Cu", "Xx"]}, "distinct symbols"),
+        ({"elements": ["Cu", "Cu"]}, "distinct symbols"),
+        ({"elements": []}, "distinct symbols"),
+        ({"cutoff": "far"}, "must be numbers"),
+        ({"cutoff": -1.0}, "must be positive"),
+        ({"reach": 3.0}, "at least the cutoff"),
+        ({"dtype": "float16"}, "float32"),
+        ({"device": "tpu"}, 'device must be "cpu" or "cuda"'),
+    ]:
+        options = {"elements": ["Cu"], "cutoff": 4.0, **given}
+        with pytest.raises(InvalidParameter, match=match):
+            Torch(Bare(), **options)
+    with pytest.raises(InvalidParameter, match="path of a .pt2 package"):
+        Torch(object())
+    with pytest.raises(FileNotFoundError):
+        Torch(tmp_path / "missing.pt2")
+    (tmp_path / "junk.pt2").write_text("not a package")
+    with pytest.raises(FileFormatError, match="not a package of AOTInductor"):
+        Torch(tmp_path / "junk.pt2")
+    with pytest.raises(InvalidParameter, match=r"no parameters for \['Fe'\]"):
+        Torch(Smooth()).compute(crystal(["Fe"]))
+
+    class Wrong(Smooth):
+        def forward(self, rij, i, j, types):
+            energies, gradient = super().forward(rij, i, j, types)
+            return energies[:-1], gradient
+
+    with pytest.raises(InvalidParameter, match="energies of shape"):
+        Torch(Wrong()).compute(crystal(["Cr"]))
+
+
+def test_without_pytorch_or_a_gpu(monkeypatch):
+    import builtins
+
+    from mdapy.calculators import _torch
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(InvalidParameter, match="finds no GPU"):
+        Torch(Smooth(), device="cuda")
+    real = builtins.__import__
+
+    def without_torch(name, *args, **kwargs):
+        if name == "torch":
+            raise ImportError(name)
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", without_torch)
+    with pytest.raises(ImportError, match=r"pip install mdapy\[torch\]"):
+        _torch._torch()
+
+
+def test_the_gpu_in_the_log(monkeypatch):
+    """A model on the GPU names its GPU in the log, which PyTorch finds; the
+    steps of the dynamics run on the processor."""
+    from mdapy.simulation import _log
+
+    found = SimpleNamespace(
+        name="stand-in", total_memory=12 * 2**30, major=8, minor=6,
+        multi_processor_count=84,
+    )  # fmt: skip
+    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda device: found)
+    potential = Torch(Smooth())
+    potential.device = "cuda"  # computing on the processor all the same
+    heading = "stand-in, 12.0 GB, compute capability 8.6, 84 multiprocessors"
+    assert _log._on_gpu(potential) == heading
+    log = io.StringIO()
+    system = crystal(["Cr", "Co", "Ni"])
+    with MolecularDynamics(system, potential, timestep=0.002, log=log) as md:
+        md.run(2, thermo=1)
+    engine = next(line for line in log.getvalue().splitlines() if "# engine:" in line)
+    assert engine.startswith("# engine: MDAPY on the processor, ")
+    assert engine.endswith(
+        f"threads, the forces on the GPU, {heading}; double precision"
+    )
+
+
+def test_the_reach_among_processes():
+    """On many processes a model computes the atoms of each with the ghosts
+    whole, as MIRAP: ghosts within twice its reach, the neighbors of those
+    within the reach and the reach less the cutoff further."""
+    from mdapy.simulation._domain import _reach
+
+    assert _reach(Torch(Smooth())) == (9.0, 4.5)
+    assert _reach(Torch(Message())) == (16.0, 12.0)

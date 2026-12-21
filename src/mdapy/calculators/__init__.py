@@ -18,6 +18,7 @@ from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._pair import ZBL, LennardJones, Morse, UhlenbeckFord
 from mdapy.calculators._springs import Springs
 from mdapy.calculators._three_body import StillingerWeber, Tersoff
+from mdapy.calculators._torch import Torch
 from mdapy.calculators._vasp import VASP
 
 __all__ = [
@@ -37,6 +38,7 @@ __all__ = [
     "Springs",
     "StillingerWeber",
     "Tersoff",
+    "Torch",
     "UhlenbeckFord",
     "NEP",
     "VASP",

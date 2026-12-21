@@ -36,6 +36,9 @@ def _on_gpu(calculator: Any) -> str | None:
     for the heading of a log; None for one on the processor."""
     if getattr(calculator, "device", "cpu") != "cuda":
         return None
+    heading = getattr(calculator, "_gpu_heading", None)
+    if heading is not None:  # a GPU that MDAPY's own part does not know of
+        return heading()
     from mdapy.calculators import _gpu as gpu
 
     found = gpu.cuda().device_properties()

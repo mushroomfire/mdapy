@@ -455,7 +455,10 @@ class _HostAtoms:
         is for MDAPY's potentials, which pass over the pairs beyond their
         cutoffs, those closer than the cutoff for the others."""
         cutoff = float(calculator.cutoff)
-        if not 0.0 < cutoff < np.inf or getattr(calculator, "device", "cpu") == "cuda":
+        if (
+            not 0.0 < cutoff < np.inf
+            or getattr(calculator, "_on_device", None) is not None
+        ):
             return None  # none, or a list of its own on the GPU
         wider = getattr(calculator, "_takes_wider_lists", False)
 
@@ -1045,6 +1048,12 @@ class _Native:
         calculator = self.__calculator
         on = _on_gpu(calculator)
         if on is not None and self.__comm is None:
+            if getattr(calculator, "_on_device", None) is None:
+                # a model of torch on the GPU, the steps on the processor
+                return (
+                    f"MDAPY on the processor, {get_num_threads()} threads, the forces "
+                    f"on the GPU, {on}; {calculator.precision} precision"
+                )
             return f"MDAPY on the GPU, {on}; {calculator.precision} precision"
         threads = get_num_threads()
         if self.__comm is not None:

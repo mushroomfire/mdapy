@@ -465,6 +465,12 @@ __global__ void cell_sum_kernel(std::int64_t n, ElectronGrid g, const double4a* 
     atomicAdd(&sums[cell_of(g, x[i])], static_cast<unsigned long long>(units));
 }
 
+// One for each atom.
+__global__ void ones_kernel(std::int64_t n, double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) out[i] = 1.0;
+}
+
 // The atoms of group bit (every atom for -1) coupled to the electrons of their
 // cells, c1, c2 and kt those of the cell of each: the change of m |v|^2 / 2 of
 // each atom in out, zero for the others.
@@ -1001,6 +1007,18 @@ void Atoms::electron_bath(int bit, const double* c1, const double* c2, const dou
             a.velocities.data(), a.scratch.data());
         MDAPY_LAUNCHED();
     }
+    sum_by_cells(a, m, grid, a.scratch.data(), out);
+}
+
+void Atoms::cell_counts(const ElectronGrid& grid, double* out) const {
+    Impl& a = *impl_;
+    const std::int64_t m = a.active();
+    a.scratch.resize(static_cast<std::size_t>(6 * a.n));
+    if (m > 0) {
+        ones_kernel<<<blocks(m), kBlock>>>(m, a.scratch.data());
+        MDAPY_LAUNCHED();
+    }
+    // ones in fixed point: the counts are exact
     sum_by_cells(a, m, grid, a.scratch.data(), out);
 }
 

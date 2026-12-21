@@ -196,6 +196,9 @@ public:
     void electron_bath(int bit, const double* c1, const double* c2, const double* kt,
                        const ElectronGrid& grid, std::uint64_t seed, std::uint64_t counter,
                        double* out);
+    // The number of the atoms in each cell of grid, out (cells,): the cells
+    // with atoms hold the electrons.
+    void cell_counts(const ElectronGrid& grid, double* out) const;
 
     // A Switch (simulation/_controls.py): the forces kept, then those of
     // another interaction computed, then f = (1 - weight) kept + weight f;

@@ -636,6 +636,16 @@ class DeviceAtoms:
         if spec is not None or had:
             self._set_groups()
 
+    def electron_counts(self, grid: tuple | None = None) -> np.ndarray:
+        """(cells,) flat, the number of all the atoms in each cell of the
+        electrons, as _HostAtoms.electron_counts."""
+        lo, step, cells = self.electrons[1:] if grid is None else grid
+        counts = self._atoms.cell_counts(
+            np.ascontiguousarray(lo, dtype=np.float64),
+            np.ascontiguousarray(step, dtype=np.float64), tuple(cells),
+        )  # fmt: skip
+        return np.asarray(self._total(counts), dtype=float)
+
     def electron_bath(
         self, c1: np.ndarray, c2: np.ndarray, kt: np.ndarray, seed: int, draws: int
     ) -> np.ndarray:

@@ -661,9 +661,9 @@ class _HostAtoms:
             )
         return forces, float((drag * speed).sum()), beyond, cells
 
-    def __cells(self, x: np.ndarray) -> np.ndarray:
+    def __cells(self, x: np.ndarray, grid: tuple | None = None) -> np.ndarray:
         """The flat index of the cell of the electrons of each position."""
-        _, lo, step, cells = self.electrons
+        lo, step, cells = self.electrons[1:] if grid is None else grid
         s = np.floor((x - lo) / step).astype(np.int64) % np.array(cells)
         return (s[:, 0] * cells[1] + s[:, 1]) * cells[2] + s[:, 2]
 
@@ -673,6 +673,18 @@ class _HostAtoms:
         None."""
         self.electrons = spec
         self.electronic_cells = None
+
+    def electron_counts(self, grid: tuple | None = None) -> np.ndarray:
+        """(cells,) flat, the number of all the atoms in each cell of the
+        electrons, or of a grid (lo, step, cells) before they are set."""
+        if grid is None:
+            grid = self.electrons[1:]
+        _, _, cells = grid
+        return self._total(
+            np.bincount(
+                self.__cells(self._x, grid), minlength=int(np.prod(cells))
+            ).astype(float)
+        )
 
     def electron_bath(
         self, c1: np.ndarray, c2: np.ndarray, kt: np.ndarray, seed: int, draws: int
@@ -1445,14 +1457,14 @@ class _Native:
             return {}
         electrons = self.__electrons
         return {
-            "electron_temperature": float(electrons.temperatures.mean()),
+            "electron_temperature": electrons.mean(),
             "electron_energy": electrons.energy(),
         }
 
     @property
     def electron_temperatures(self) -> np.ndarray | None:
         """(nx, ny, nz) the temperatures of the electrons of the last
-        TwoTemperature in K, or None."""
+        TwoTemperature in K, NaN in the cells without electrons, or None."""
         if self.__electrons is None:
             return None
         return self.__electrons.temperatures
@@ -1475,9 +1487,15 @@ class _Native:
             )
         mask = control.mask
         coupled = self.__n if mask is None else int(mask.sum())
+        last = self.__electrons
+        lo = np.asarray(self.__lo, dtype=float)
+        step = np.diag(h).astype(float) / np.array(control.cells)
+        # the atoms of each cell now: the cells with atoms hold the electrons
+        counts = self.__atoms.electron_counts((lo, step, tuple(control.cells)))
         self.__electrons = _electrons.Electrons(
             control, h, self.__lo, coupled,
             start if start is not None else self.electron_temperatures,
+            counts, None if last is None else last.extent,
         )  # fmt: skip
         e = self.__electrons
         self.__atoms.set_electrons((mask, e.lo.copy(), e.step.copy(), e.cells))
@@ -1496,7 +1514,7 @@ class _Native:
         if start:
             self.__electron_rates = _electrons.mean_rate(e.rates(), self.__dt)
         c1, c2 = self.__electron_rates
-        kt = _KB * _FTM2V * e.temperatures.ravel()
+        kt = _KB * _FTM2V * e.felt()
         gained = self.__atoms.electron_bath(
             c1, c2, kt, self.__electron_seed, self.__electron_draws
         )
@@ -2195,6 +2213,8 @@ class _Native:
             self.__bathe(step)
         if self.__exchanging:  # then the heat of the electrons, as fix ttm
             self.__exchange(False)
+            # the cells that hold electrons, of the atoms where they are now
+            self.__electrons.switch(self.__atoms.electron_counts())
             self.__electrons.diffuse(dt)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1

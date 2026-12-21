@@ -1,0 +1,166 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""The dynamics of magnetic moments on the GPU against MDAPY's own on the
+processor with the moments turned in the same order, the same equations: the
+same trajectories to rounding in double precision; and what the dynamics
+keeps over builds of the neighbor list. Skipped without the GPU part of MDAPY
+or a device."""
+
+import numpy as np
+import pytest
+
+import mdapy.simulation._spins as spins_module
+from mdapy.build import build_crystal
+from mdapy.calculators import Morse, Overlay, SpinHamiltonian, _gpu
+from mdapy.simulation import MolecularDynamics
+from mdapy.simulation.controls import Hold, SpinLangevin
+
+cuda = _gpu.module()
+if cuda is None:
+    pytest.skip("no GPU part of MDAPY", allow_module_level=True)
+try:
+    cuda.device_name()
+except RuntimeError:
+    pytest.skip("no CUDA device", allow_module_level=True)
+
+A, B, D, CUTOFF = 0.01363, 0.2171, 1.841, 3.5
+SKIN = 1.0  # of the dynamics
+
+
+def iron(seed=0, repeat=8, tilt=0.6, spread=0.02, speed=1.0, bare=0.0):
+    """bcc iron with tilted moments, its planes between the faces of the
+    cells of the checkerboard, so that no atom changes cell in a short run;
+    a share bare of the atoms without a moment."""
+    rng = np.random.default_rng(seed)
+    crystal = build_crystal("bcc", 2.8665, elements="Fe", repeat=(repeat,) * 3)
+    n = len(crystal)
+    e = np.tile([0.0, 0.0, 1.0], (n, 1)) + tilt * rng.normal(size=(n, 3))
+    e /= np.linalg.norm(e, axis=1)[:, None]
+    e[rng.random(n) < bare] = 0.0
+    return crystal.with_columns(
+        magmoms=2.2 * e,
+        positions=crystal["positions"] + 2.8665 / 4 + spread * rng.normal(size=(n, 3)),
+        velocities=speed * rng.normal(size=(n, 3)),
+    )
+
+
+def potential(device, precision=None, **options):
+    if device == "cuda":
+        precision = precision or "double"
+    spin = SpinHamiltonian(
+        (A, B, D), CUTOFF, device=device, precision=precision, **options
+    )
+    morse = Morse(
+        {"Fe": (0.4174, 1.3885, 2.845)},
+        4.5,
+        shift=True,
+        device=device,
+        precision=precision,
+    )
+    return Overlay([morse, spin])
+
+
+def run(system, calculator, steps, thermo=None, **options):
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(steps, thermo=thermo or steps // 4, **options)
+        return md.system, md.thermo
+
+
+def same(a, b):
+    (sa, ta), (sb, tb) = a, b
+    np.testing.assert_allclose(sa.box.matrix, sb.box.matrix, atol=1e-10)
+    np.testing.assert_allclose(sa["positions"], sb["positions"], atol=1e-9)
+    np.testing.assert_allclose(sa["velocities"], sb["velocities"], atol=1e-8)
+    np.testing.assert_allclose(sa["magmoms"], sb["magmoms"], atol=1e-9)
+    for name in ("total_energy", "magnetic_energy", "spin_temperature"):
+        np.testing.assert_allclose(ta[name], tb[name], rtol=1e-8, atol=1e-8)
+    np.testing.assert_allclose(
+        np.stack(ta["magnetization"].to_numpy()),
+        np.stack(tb["magnetization"].to_numpy()),
+        atol=1e-9,
+    )
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"ensemble": "nve"},
+        {"ensemble": "nvt", "temperature": 300.0},
+        {"ensemble": "npt", "temperature": 300.0, "pressure": 1.0},
+        {"controls": [SpinLangevin((200.0, 400.0), 0.1, seed=4)]},
+    ],
+    ids=["nve", "nvt", "npt", "bath"],
+)
+def test_the_runs_of_the_processor(monkeypatch, options):
+    system = iron(bare=0.05)
+    terms = {"anisotropy": 2e-3, "axis": (1, 1, 0), "field": (0.0, 3.0, 10.0)}
+    on_gpu = run(system, potential("cuda", **terms), 40, **options)
+    plain = run(system, potential("cpu", **terms), 40, **options)
+    assert np.abs(plain[0]["magmoms"] - on_gpu[0]["magmoms"]).max() > 1e-7
+    monkeypatch.setattr(spins_module, "BOARD", CUTOFF + SKIN)
+    same(on_gpu, run(system, potential("cpu", **terms), 40, **options))
+    sizes = np.linalg.norm(on_gpu[0]["magmoms"], axis=1)
+    np.testing.assert_allclose(sizes[sizes > 0], 2.2, rtol=0, atol=1e-12)
+    assert (sizes == 0).sum() == (np.linalg.norm(system["magmoms"], axis=1) == 0).sum()
+
+
+def test_the_turn_of_lammps_on_the_device(monkeypatch):
+    # the Cayley transform with the rate at the start of a turn
+    monkeypatch.setattr(spins_module, "CAYLEY", True)
+    monkeypatch.setattr(spins_module, "PASSES", 0)
+    system = iron(seed=1)
+    terms = {"anisotropy": 2e-3, "field": (0.0, 3.0, 10.0)}
+    on_gpu = run(system, potential("cuda", **terms), 40)
+    monkeypatch.setattr(spins_module, "BOARD", CUTOFF + SKIN)
+    same(on_gpu, run(system, potential("cpu", **terms), 40))
+
+
+def test_held_atoms_with_the_exchange_of_shells(monkeypatch):
+    system = iron(spread=0.0, speed=0.0)
+    hold = Hold(np.ones(len(system), dtype=bool))
+    shells = ([2.4825, 2.8665], [0.02, 0.008])
+    options = {"controls": [hold, SpinLangevin(300.0, 0.2, seed=2)]}
+    on_gpu = run(system, SpinHamiltonian(shells, 3.0, device="cuda"), 40, **options)
+    monkeypatch.setattr(spins_module, "BOARD", 3.0 + SKIN)
+    same(on_gpu, run(system, SpinHamiltonian(shells, 3.0), 40, **options))
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+def test_the_energy_over_builds_of_the_list(precision):
+    # hot atoms, whose neighbor list is built again and again with a new
+    # order of the sweeps: the total energy stays, the moments keep their size
+    system = iron(seed=2, repeat=10, speed=6.0)
+    calculator = potential("cuda", precision, anisotropy=1e-3, field=(0, 0, 5.0))
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(600, thermo=20)
+        thermo, final = md.thermo, md.system
+    moved = np.abs(final["positions"] - system["positions"]).max()
+    assert moved > 0.5  # more than half the skin: the list was built again
+    energy = thermo["total_energy"].to_numpy()
+    kinetic = thermo["kinetic_energy"].to_numpy()
+    # (to what the step of the atoms keeps with the Morse potential alone)
+    assert np.abs(energy - energy[0]).max() < 4e-3 * kinetic.mean()
+    np.testing.assert_allclose(
+        np.linalg.norm(final["magmoms"], axis=1), 2.2, rtol=0, atol=1e-12
+    )
+    assert thermo["magnetic_energy"].to_numpy().std() > 1e-3  # the two exchange energy
+
+
+def test_the_moments_of_a_bath_on_the_device():
+    # moments apart in a field at a temperature: the Langevin function
+    crystal = build_crystal("sc", 5.0, elements="Fe", repeat=(12, 12, 12))
+    n = len(crystal)
+    system = crystal.with_columns(magmoms=np.tile([2.0, 0.0, 0.0], (n, 1)))
+    field, t = 60.0, 150.0
+    spin = SpinHamiltonian((0.0, 0.0, 1.0), 3.0, field=(0, 0, field), device="cuda")
+    with MolecularDynamics(system, spin, timestep=2e-3) as md:
+        hold = Hold(np.ones(n, dtype=bool))
+        md.run(3000, thermo=10, controls=[hold, SpinLangevin(t, 0.5, seed=3)])
+        m = np.stack(md.thermo["magnetization"].to_numpy())[100:, 2] / 2.0
+    from mdapy import units
+
+    x = 2.0 * units.BOHR_MAGNETON * field / (units.BOLTZMANN * t)
+    assert m.mean() == pytest.approx(1.0 / np.tanh(x) - 1.0 / x, abs=0.01)

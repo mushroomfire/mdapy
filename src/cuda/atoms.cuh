@@ -39,6 +39,11 @@ struct Atoms::Impl {
     Buffer<double> velocities;  // (n, 3)
     Buffer<double> masses;      // (n,)
     Buffer<double> scratch;     // 6 columns of n, for the kinetic tensor
+    // The magnetic moments, empty for none: directions (n, 3), sizes (n,) in
+    // Bohr magnetons, rates (n,) in rad/(ps eV).
+    Buffer<double> spins;
+    Buffer<double> spin_sizes;
+    Buffer<double> spin_rates;
     Buffer<int3> images;        // (n,), the boxes the wrapping moved each atom by
     // The directions in which each atom may move, bit a for axis a of the
     // system, whose vectors are rotation times those of the atoms; empty when

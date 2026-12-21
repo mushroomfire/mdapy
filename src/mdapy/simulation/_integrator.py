@@ -24,6 +24,7 @@ import numpy as np
 import polars as pl
 
 from mdapy import _core, units
+from mdapy.calculators import _gpu
 from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box, _det
@@ -1059,6 +1060,10 @@ class _Native:
             )  # fmt: skip
         else:
             self.__atoms = _HostAtoms(calculator, x, v, masses, self.__restrict)
+        # whether the moments are on the GPU with the atoms, and turn there
+        self.__spin_device = self.__spins is not None and on_gpu
+        if self.__spin_device:
+            self.__atoms.set_spins(self.__spins)
         self.__computed = False
         self.__pstat = False
         self.__energy = math.nan
@@ -1070,6 +1075,7 @@ class _Native:
         controls, and the atoms; not the calculator."""
         skip = ("_Native__calculator", "_Native__atoms", "_Native__comm",
                 "_Native__spin_model")  # fmt: skip
+        self.__spin_sync()
         return {
             "native": {k: v for k, v in vars(self).items() if k not in skip},
             "atoms": self.__atoms.state(),
@@ -1080,6 +1086,8 @@ class _Native:
         vars(self).update(state["native"])
         self.__atoms.restore(state["atoms"])
         self.__spin_fresh = False
+        if self.__spin_device:
+            self.__atoms.set_spins(self.__spins)
 
     def describe(self) -> str:
         """What runs the dynamics, for the log."""
@@ -1187,6 +1195,7 @@ class _Native:
             pl.Series("image", image.astype(np.int32), dtype=pl.Array(pl.Int32, 3)),
         )
         if self.__spins is not None:
+            self.__spin_sync()
             table = self.__with_moments(table)
         info = self.__info | {"timestep": self.__step, "time": self.__time}
         return System(table=table, box=box, info=info)
@@ -1256,9 +1265,20 @@ class _Native:
             pl.Series("magmoms", self.__spins.magmoms, dtype=pl.Array(pl.Float64, 3))
         )
 
+    def __spin_sync(self) -> None:
+        """The moments of the GPU, where they turn, copied back."""
+        if self.__spins is not None and self.__spin_device:
+            self.__spins.directions[:] = self.__atoms.spin_directions()
+
     def __spin_terms(self) -> None:
-        """The terms of the moments at the places of the atoms now."""
-        if not self.__spin_fresh:
+        """The terms of the moments at the places of the atoms now; of the
+        moments and the atoms of the GPU, for what is recorded of them."""
+        if self.__spin_device:
+            self.__spin_sync()
+            self.__spins.terms = self.__atoms.spin_terms(
+                self.__spin_model, self.__with_moments(self.__table), self.__box()
+            )
+        elif not self.__spin_fresh:
             self.__spins.terms = self.__atoms.spin_terms(
                 self.__spin_model, self.__table, self.__box()
             )
@@ -1270,6 +1290,19 @@ class _Native:
         if self.__spin_bath is not None:
             t0, t1 = self.__spin_bath.temperature
             kt = _KB * (t0 + self.__fraction(step) * (t1 - t0))
+        if self.__spin_device:
+            self.__atoms.spin_half(
+                self.__spins, self.__spin_model, self.__box(), self.__dt, kt
+            )
+            return
+        if _spins.BOARD is not None and not self.__spins.ordered:
+            self.__spins.set_order(
+                _spins.checkerboard(
+                    self.__atoms.positions,
+                    *_gpu.box_arguments(self.__box()),
+                    _spins.BOARD,
+                )[0]
+            )
         self.__spin_terms()
         self.__spins.half(self.__dt, kt)
 
@@ -1555,7 +1588,7 @@ class _Native:
         if self.__indenters:  # where they are at this step
             elapsed = (self.__step - self.__first) * self.__dt
             self.__atoms.indenter_at = tuple(c._at(elapsed) for c in self.__indenters)
-        if self.__spins is not None:
+        if self.__spins is not None and not self.__spin_device:
             self.__table = self.__with_moments(self.__table)
         energy, virial = self.__atoms.compute(
             self.__table, self.__box(), full, pressure

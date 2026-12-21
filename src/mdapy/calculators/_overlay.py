@@ -109,7 +109,7 @@ class Overlay(Calculator):
                 raise InvalidParameter(
                     'on the GPU an Overlay adds MDAPY\'s potentials with device="cuda"'
                 )
-            if len({p.elements for p in parts}) != 1:
+            if len({p.elements for p in self.__with_species()}) > 1:
                 raise InvalidParameter(
                     "on the GPU the potentials of an Overlay need the same elements "
                     "in the same order"
@@ -129,7 +129,11 @@ class Overlay(Calculator):
     def _species(self, system: System) -> np.ndarray:
         """On the GPU or split among processes, the species of the atoms,
         the same for every calculator."""
-        return self.calculators[0]._species(system)
+        return (self.__with_species() or self.calculators)[0]._species(system)
+
+    def __with_species(self) -> list[Calculator]:
+        """The calculators that tell the atoms apart by their species."""
+        return [p for p in self.calculators if not getattr(p, "_any_species", False)]
 
     def __split(
         self, atoms: tuple, properties: tuple, *rest: Any, **options: Any
@@ -176,7 +180,9 @@ class Overlay(Calculator):
     ) -> CalculatorResult:
         properties = tuple(properties)
         wanted = self._check_properties(properties)
-        if self.__gpu is not None:
+        # (magnetic moments are on the GPU in its dynamics alone: each part
+        # computes them here, a SpinHamiltonian on the processor)
+        if self.__gpu is not None and MFORCES not in self.implemented:
             heat = HEAT_FLUX_TERMS in properties
             return self.__gpu.compute(system, self._species(system), wanted, heat)
         if 0.0 < self.cutoff < np.inf:

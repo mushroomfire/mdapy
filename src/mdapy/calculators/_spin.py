@@ -25,6 +25,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from mdapy import units
+from mdapy.calculators import _gpu
 from mdapy.calculators._base import MFORCES, Calculator, CalculatorResult
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
@@ -136,6 +137,16 @@ class SpinHamiltonian(Calculator):
         The axis n of the anisotropy, any length. Default (0, 0, 1).
     field : (float64, float64, float64), optional
         The magnetic field B in tesla. Default none.
+    device : {"cpu", "cuda"}, optional
+        Where molecular dynamics computes it and turns the moments: on the
+        processor, or on an NVIDIA GPU, with the potentials of an
+        ``Overlay`` that are there. ``compute`` itself always runs on the
+        processor. Default "cpu".
+    precision : {"mixed", "double"}, optional
+        As for the other calculators on the GPU, of which an ``Overlay``
+        takes the same; the moments are computed in double precision with
+        either. Default "mixed" on the GPU, "double" on the processor, which
+        has no other.
 
     Attributes
     ----------
@@ -155,6 +166,8 @@ class SpinHamiltonian(Calculator):
     implemented = frozenset({"energy", "forces", "virial", MFORCES})
     elements = None
     _takes_wider_lists = True
+    # no species: on the GPU an Overlay takes those of its other potentials
+    _any_species = True
 
     def __init__(
         self,
@@ -165,7 +178,10 @@ class SpinHamiltonian(Calculator):
         anisotropy: float = 0.0,
         axis: Any = (0.0, 0.0, 1.0),
         field: Any = (0.0, 0.0, 0.0),
+        device: str = "cpu",
+        precision: str | None = None,
     ):
+        self.device, self.precision = _gpu.resolve(device, precision)
         if not (np.ndim(cutoff) == 0 and 0.0 < float(cutoff) < math.inf):
             raise InvalidParameter(f"cutoff must be positive, in Å, not {cutoff!r}")
         self.cutoff = float(cutoff)
@@ -222,6 +238,33 @@ class SpinHamiltonian(Calculator):
                 f"field must be three finite numbers, in tesla, not {field!r}"
             )
         self.__field = b.copy()
+        self.__gpu: _gpu.OnDevice | None = None
+        if self.device == "cuda":
+            none = np.zeros(0)
+            curve = self.__curve or (0.0, 0.0, 1.0)
+            shells = self.__shells or (none, none)
+            self.__gpu = _gpu.OnDevice(
+                _gpu.cuda().make_spin(
+                    *curve,
+                    np.ascontiguousarray(shells[0]),
+                    np.ascontiguousarray(shells[1]),
+                    self.cutoff,
+                    self.__offset,
+                    self.__anisotropy,
+                    self.__axis,
+                    MU_B * self.__field,
+                ),
+                self.cutoff,
+            )
+
+    @property
+    def _on_device(self) -> _gpu.OnDevice | None:
+        """The terms on the GPU, for the molecular dynamics there."""
+        return self.__gpu
+
+    def _species(self, system: System) -> np.ndarray:
+        """One kind of atom, whatever its element, (N,) int32."""
+        return np.zeros(len(system), dtype=np.int32)
 
     @property
     def rigid(self) -> bool:
@@ -328,5 +371,7 @@ class SpinHamiltonian(Calculator):
         return (
             f"SpinHamiltonian({exchange}, cutoff={self.cutoff!r}, "
             f"offset={bool(self.__offset)!r}, anisotropy={self.__anisotropy!r}, "
-            f"axis={self.__axis.tolist()!r}, field={self.__field.tolist()!r})"
+            f"axis={self.__axis.tolist()!r}, field={self.__field.tolist()!r}"
+            + ("" if self.device == "cpu" else f", device={self.device!r}")
+            + ")"
         )

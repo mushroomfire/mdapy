@@ -58,6 +58,49 @@ CAYLEY = False
 PASSES = 50
 # of the random fields (0 to 4 are those of the atoms, _integrator.py)
 _SPIN_STREAM = 5
+# on the processor the moments turn in the order of the atoms; with a
+# distance in Å here, in the order of the checkerboard of cells that wide, as
+# on the GPU with the cutoff of the moments and the skin, for the tests that
+# compare the two
+BOARD: float | None = None
+
+
+def checkerboard(
+    positions: np.ndarray, h: np.ndarray, lo: np.ndarray, pbc: Any, reach: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The order in which the GPU turns the moments: the box h (rows, origin
+    lo) cut into cells at least reach wide along each vector, an even number
+    of them along a periodic one, or one where the box is thinner than twice
+    the reach; each cell takes one of eight colors by whether its number
+    along each vector is odd, so that atoms of two cells of a color are
+    further apart than reach. The atoms (N,) int64 by color, then cell, then
+    index; where each cell that holds atoms starts among them, and a last
+    entry N; where each of the eight colors starts among those cells, (9,)."""
+    h = np.asarray(h, dtype=float)
+    volume = abs(float(np.linalg.det(h)))
+    counts = np.ones(3, dtype=np.int64)
+    for k in range(3):
+        normal = np.cross(h[(k + 1) % 3], h[(k + 2) % 3])
+        thick = volume / math.sqrt(float(normal @ normal))
+        if pbc[k]:
+            counts[k] = max(1, 2 * int(thick / (2.0 * reach)))
+        else:
+            counts[k] = max(1, int(thick / reach))
+    s = (np.asarray(positions, dtype=float) - lo) @ np.linalg.inv(h)
+    periodic = np.array([bool(q) for q in pbc])
+    s[:, periodic] -= np.floor(s[:, periodic])
+    # atoms beyond an open side belong to its last cell
+    at = np.clip(np.floor(s * counts).astype(np.int64), 0, counts - 1)
+    cells = int(counts.prod())
+    key = (at % 2) @ np.array([1, 2, 4]) * cells + (
+        at[:, 0] + counts[0] * (at[:, 1] + counts[1] * at[:, 2])
+    )
+    order = np.argsort(key, kind="stable").astype(np.int64)
+    key = key[order]
+    first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
+    starts = np.r_[first, len(order)].astype(np.int64)
+    colors = np.searchsorted(key[first] // cells, np.arange(9)).astype(np.int64)
+    return order, starts, colors
 
 
 def model_of(calculator: Any) -> SpinHamiltonian | None:
@@ -90,9 +133,9 @@ class Spins:
         self.rates[has] = G / (HBAR * m[has])
         self.count = int(has.sum())
         self.terms: _Terms | None = None
-        self.__forward = np.arange(len(m), dtype=np.int64)
-        self.__backward = self.__forward[::-1].copy()
-        self.__ids = self.__forward
+        self.__ids = np.arange(len(m), dtype=np.int64)
+        self.ordered = False
+        self.set_order(None)
         self.damping = 0.0
         self.__seed = 0
         self.__draws = 0
@@ -113,6 +156,21 @@ class Spins:
         self.__seed = int(seed)
         self.__draws = 0
 
+    def set_order(self, order: np.ndarray | None) -> None:
+        """The order in which a sweep turns the moments, (N,) int64; None
+        for that of the atoms."""
+        self.ordered = order is not None
+        self.__forward = self.__ids if order is None else np.ascontiguousarray(order)
+        self.__backward = self.__forward[::-1].copy()
+
+    def draw(self, kt: float) -> tuple[int, int]:
+        """The seed and the number of the random fields of the next sweep,
+        of a bath at kt in eV, which counts them."""
+        draw = self.__draws
+        if self.damping > 0.0 and kt > 0.0:
+            self.__draws += 1
+        return self.__seed, draw
+
     def half(self, dt: float, kt: float) -> None:
         """Half a time step dt of the moments: a sweep of a quarter, and one
         in the opposite order; kt of the bath in eV, 0 for none."""
@@ -121,14 +179,14 @@ class Spins:
         alpha = self.damping
         for order in (self.__forward, self.__backward):
             noise = None
+            seed, draw = self.draw(kt)
             if alpha > 0.0 and kt > 0.0:
                 width = np.sqrt(
                     2.0 * alpha * (1.0 + alpha * alpha) * kt * self.rates / h
                 )
                 noise = width[:, None] * _core.core.normals(
-                    self.__ids, self.__seed, _SPIN_STREAM, self.__draws
+                    self.__ids, seed, _SPIN_STREAM, draw
                 )
-                self.__draws += 1
             _core.calculators.spin_sweep(
                 self.directions, order, t.offsets, t.j, t.couplings, self.rates,
                 t.fields, t.anisotropy, t.axis, h, CAYLEY, PASSES, alpha, noise,

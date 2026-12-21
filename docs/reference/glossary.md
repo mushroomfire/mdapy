@@ -265,7 +265,14 @@ the top of the page finds any name.
 | reciprocal lattice units | r.l.u., the coordinates (h, k, l) of a wave vector q = 2π (h/a, k/a, l/a) of a cubic crystal of lattice constant a; Bragg peaks of a bcc crystal at h + k + l even, its B2 superstructure peaks at h + k + l odd, as H = (1 0 0) |
 | Laue units | the diffuse intensity over the variance of the weights of the atoms, 1 on average for atoms of random kinds on the sites |
 | reduced pair distribution function | G(r) = 4πρr[g(r) − 1], the Fourier transform of q[S(q) − 1], as total scattering experiments report it |
-| powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; `PowderDiffraction` |
+| powder diffraction | the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz and polarization factors; `PowderDiffraction` |
+| Lorentz factor | 1 / (sin²θ cos θ), how a powder spreads the intensity of each wave vector over its cone of 2θ; `lorentz` |
+| polarization factor | 1 + cos² 2θ, how an unpolarized beam of X-rays scatters at 2θ; `polarization="unpolarized"`, none for a beam polarized normal to the plane of scattering or for neutrons |
+| anomalous terms | f′ and f″, the change of the X-ray form factor of an element near its absorption edges, f(q) + f′ + i f″ in electrons at one energy, from tables such as those of Henke et al.; `anomalous` |
+| Friedel pair | a wave vector q and its opposite −q, which real weights scatter alike; anomalous terms make a crystal without a center of symmetry scatter them differently, the Bijvoet difference |
+| partial intensity | Re(A<sub>s</sub> A<sub>t</sub>\*) of the amplitudes of the atoms of elements s and t; any weights add them up, the intensity of q and −q; `DiffuseScatteringResult.partial` |
+| powder profile | the intensity of a cube of reciprocal space around the origin averaged over the directions: its mean on spherical shells between the Bragg peaks and its sum over each family of Bragg peaks of the same h² + k² + l²; `PowderProfile`, from `DiffuseScatteringResult.powder` |
+| non-uniform fast Fourier transform, NUFFT | the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; `method="nufft"` |
 | electron diffraction, SAED | selected area electron diffraction: the spots or rings that the electrons of a transmission electron microscope make on its screen, the reciprocal lattice vectors on the Ewald sphere; `ElectronDiffraction` |
 | Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
 | zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |

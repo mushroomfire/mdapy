@@ -456,6 +456,12 @@ dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 1803
 [doi:10.1103/PhysRevB.84.180301](https://doi.org/10.1103/PhysRevB.84.180301)
 { #hellman2011 }
 
+**Henke, Gullikson and Davis (1993).** B. L. Henke, E. M. Gullikson and J. C. Davis,
+X-ray interactions: photoabsorption, scattering, transmission, and reflection at
+E = 50–30,000 eV, Z = 1–92, *At. Data Nucl. Data Tables* **54**, 181 (1993).
+[doi:10.1006/adnd.1993.1013](https://doi.org/10.1006/adnd.1993.1013)
+{ #henke1993 }
+
 **Henkelman and Jónsson (1999).** G. Henkelman and H. Jónsson, A dimer method
 for finding saddle points on high dimensional potential surfaces using only
 first derivatives, *J. Chem. Phys.* **111**, 7010 (1999).

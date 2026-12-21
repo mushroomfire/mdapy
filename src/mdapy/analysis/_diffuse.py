@@ -9,71 +9,51 @@ cells."""
 
 import itertools
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike
 
-from mdapy import _core
 from mdapy.analysis._bonds import _elements
-from mdapy.analysis._scattering import RADIATIONS
+from mdapy.analysis._fourier import (
+    _ON_GRID,
+    _GridTransform,
+    _NonUniformTransform,
+    _Report,
+    _tile_count,
+)
+from mdapy.analysis._scattering import (
+    _GAUSSIAN_REACH,
+    _POLARIZATIONS,
+    RADIATIONS,
+    PowderDiffractionResult,
+    _anomalous_terms,
+    _finite,
+    _lorentz_polarization,
+)
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import neutron_scattering_lengths, xray_form_factors
-from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
+from mdapy.errors import InvalidParameter, MissingProperty
 
 # the symmetries the intensity can be averaged over
 _SYMMETRIES = ("cubic",)
 
-# atoms within this fraction of a step of the grid of half cells are on it
-_ON_GRID = 1e-9
 # a point given in reciprocal lattice units is on the grid of the box within
 # this fraction of a step
 _ON_MODE = 1e-6
 _AXES = ("h", "k", "l")
+# the planes of a cube reduced at once by the powder average, about 4
+# million points
+_SLAB = 2**22
 
 
-def _finite(x: object) -> bool:
-    """Whether x is a finite real number, not text or a bool."""
-    return (
-        isinstance(x, (int, float, np.integer, np.floating))
-        and not isinstance(x, bool)
-        and bool(np.isfinite(x))
-    )
-
-
-def _smooth(n: int) -> int:
-    """The smallest integer not below n with no prime factor above 5."""
-    while True:
-        k = n
-        for p in (2, 3, 5):
-            while k % p == 0:
-                k //= p
-        if k == 1:
-            return n
-        n += 1
-
-
-def _kernel(tolerance: float) -> tuple[int, float]:
-    """The width in points of the grid and the shape parameter of the
-    kernel of the non-uniform transform for a relative tolerance."""
-    width = max(2, math.ceil(-math.log10(tolerance / 10)))
-    beta = {2: 2.20, 3: 2.26, 4: 2.38}.get(width, 2.30) * width
-    return width, beta
-
-
-def _kernel_transform(
-    modes: np.ndarray, grid: int, width: int, beta: float
-) -> np.ndarray:
-    """The Fourier transform of the kernel at the modes of a grid, by
-    Gauss-Legendre quadrature over its support."""
-    x, w = np.polynomial.legendre.leggauss(4 * width + 16)
-    phi = np.exp(beta * (np.sqrt(1.0 - x * x) - 1.0)) * w * width / 2
-    z = x * width / 2
-    return np.cos(2 * np.pi * np.outer(modes, z) / grid) @ phi
+def _square(x: np.ndarray) -> np.ndarray:
+    """|x|², real or complex."""
+    return x.real**2 + x.imag**2 if np.iscomplexobj(x) else x**2
 
 
 def _signed_permutations():
@@ -144,6 +124,13 @@ class DiffuseScatteringResult(Result):
         are a fast Fourier transform of it, exact up to rounding;
         ``"nufft"`` otherwise, a non-uniform fast Fourier transform within
         its tolerance.
+    radiation : str or None
+        ``"xray"``, ``"neutron"``, or None for weights given for every
+        element.
+    amplitudes : dict of str to numpy.ndarray or None
+        (len(h), len(k), len(l)) complex128 sum of exp(i q . r_j) over the
+        atoms j of each element at each point, over the square root of the
+        number of atoms, with ``partials=True``; None otherwise.
     """
 
     h: np.ndarray
@@ -154,6 +141,8 @@ class DiffuseScatteringResult(Result):
     cells: np.ndarray
     a: np.ndarray
     method: str
+    radiation: str | None = None
+    amplitudes: dict[str, np.ndarray] | None = None
 
     def __offsets(self) -> tuple[np.ndarray, ...]:
         return tuple(x - c for x, c in zip((self.h, self.k, self.l), self.center))
@@ -318,6 +307,157 @@ class DiffuseScatteringResult(Result):
             keep = (cosine > limit * distance[..., None]).any(axis=-1) & (distance > 0)
         return middle, _mean_by_bin(self.intensity, which, keep, len(middle))
 
+    def partial(self, s: str, t: str) -> np.ndarray:
+        """The partial intensity of two elements, Re(A_s A_t*) at each point,
+        A the amplitudes; a radiation weighs them by Re(f_s f_t*), each pair
+        of different elements twice.
+
+        Parameters
+        ----------
+        s, t : str
+            The two elements, the same for the intensity of one.
+
+        Returns
+        -------
+        numpy.ndarray
+            (len(h), len(k), len(l)) float64 partial intensity per atom.
+
+        Raises
+        ------
+        InvalidParameter
+            Without amplitudes, computed with ``partials=False``, or for an
+            element not in the system.
+        """
+        a, b = (self.__amplitude(e) for e in (s, t))
+        return a.real * b.real + a.imag * b.imag
+
+    def powder(self, width: float | None = None) -> "PowderProfile":
+        """The powder average of the cube around the origin: the mean
+        intensity on spherical shells between the Bragg peaks, and the sum
+        of the intensity over each family of Bragg peaks, h, k and l whole
+        numbers of the same h² + k² + l², whose peaks all lie in the cube;
+        for each pair of elements too, with amplitudes.
+
+        Parameters
+        ----------
+        width : float64, optional
+            Width of the shells in reciprocal lattice units, as ``radial``.
+            Default one step of the grid.
+
+        Returns
+        -------
+        PowderProfile
+            The shells and the families of Bragg peaks.
+
+        Raises
+        ------
+        InvalidParameter
+            For a cube not around the origin, or a width as ``radial``.
+        """
+        if np.any(self.center != 0):
+            raise InvalidParameter(
+                "the powder average needs the cube around the origin, center "
+                f"(0, 0, 0), not {tuple(self.center)}"
+            )
+        width = self.__width(width)
+        reach = self.__reach()
+        which, middle = _bins(self.__offsets(), width, reach)
+        count = len(middle)
+        whole = [
+            np.rint(x * n).astype(np.int64) % n == 0
+            for x, n in zip((self.h, self.k, self.l), self.cells)
+        ]
+        on = whole[0][:, None, None] & whole[1][None, :, None] & whole[2][None, None, :]
+        # the points between the Bragg peaks in each shell, the rest in a
+        # last bin left out
+        which[on | (which < 0)] = count
+        counts = np.bincount(which.ravel(), minlength=count + 1)[:count]
+        # the Bragg peaks by h² + k² + l², of the families whose peaks all
+        # lie in the cube: as many as whole h, k and l give that sum
+        index = np.flatnonzero(on)
+        point = np.unravel_index(index, on.shape)
+        squared = sum(
+            np.rint(x[i]) ** 2 for x, i in zip((self.h, self.k, self.l), point)
+        ).astype(np.int64)
+        index, squared = index[squared > 0], squared[squared > 0]
+        families, family, multiplicity = np.unique(
+            squared, return_inverse=True, return_counts=True
+        )
+        whole = np.arange(
+            -math.isqrt(int(families.max(initial=0))),
+            1 + math.isqrt(int(families.max(initial=0))),
+        )
+        sums = (
+            (whole**2)[:, None, None]
+            + (whole**2)[None, :, None]
+            + (whole**2)[None, None, :]
+        )
+        complete = multiplicity == np.bincount(sums.ravel())[families]
+        kept = complete[family]
+        index, squared = index[kept], squared[kept]
+        families, family = np.unique(squared, return_inverse=True)
+        multiplicity = np.bincount(family, minlength=len(families))
+
+        def shells(values) -> np.ndarray:
+            """The mean on each shell of the values that values(i, j) gives
+            for planes i to j of the cube, a few planes at a time."""
+            sums = np.zeros(count + 1)
+            slab = max(1, _SLAB // (which.shape[1] * which.shape[2]))
+            for i in range(0, which.shape[0], slab):
+                j = min(i + slab, which.shape[0])
+                sums += np.bincount(
+                    which[i:j].ravel(), values(i, j).ravel(), minlength=count + 1
+                )
+            with np.errstate(invalid="ignore", divide="ignore"):
+                return np.where(counts > 0, sums[:count] / counts, np.nan)
+
+        diffuse = shells(lambda i, j: self.intensity[i:j])
+        bragg = np.bincount(
+            family, self.intensity.ravel()[index], minlength=len(families)
+        )
+        partial_diffuse = partial_bragg = None
+        if self.amplitudes is not None:
+            partial_diffuse, partial_bragg = {}, {}
+            names = list(self.amplitudes)
+            for x, s in enumerate(names):
+                for t in names[x:]:
+                    a, b = self.amplitudes[s], self.amplitudes[t]
+                    partial_diffuse[s, t] = shells(
+                        lambda i, j, a=a, b=b: (
+                            a[i:j].real * b[i:j].real + a[i:j].imag * b[i:j].imag
+                        )
+                    )
+                    pa, pb = a.ravel()[index], b.ravel()[index]
+                    partial_bragg[s, t] = np.bincount(
+                        family,
+                        pa.real * pb.real + pa.imag * pb.imag,
+                        minlength=len(families),
+                    )
+        return PowderProfile(
+            h=middle,
+            diffuse=diffuse,
+            counts=counts,
+            families=families,
+            multiplicity=multiplicity,
+            bragg=bragg,
+            cells=self.cells,
+            a=self.a,
+            radiation=self.radiation,
+            partial_diffuse=partial_diffuse,
+            partial_bragg=partial_bragg,
+        )
+
+    def __amplitude(self, element: str) -> np.ndarray:
+        if self.amplitudes is None:
+            raise InvalidParameter(
+                "the result holds no amplitudes: compute it with partials=True"
+            )
+        if element not in self.amplitudes:
+            raise InvalidParameter(
+                f"no element {element!r}: the system holds {tuple(self.amplitudes)}"
+            )
+        return self.amplitudes[element]
+
     def __width(self, width: float | None) -> float:
         if width is None:
             return 1.0 / float(self.cells.min())
@@ -326,6 +466,317 @@ class DiffuseScatteringResult(Result):
                 f"width must be a positive finite number, not {width!r}"
             )
         return float(width)
+
+
+@dataclass(frozen=True)
+class PowderProfile(Result):
+    """The powder average of the intensity in a cube of reciprocal space
+    around the origin: its mean on spherical shells between the Bragg
+    peaks, and its sum over each family of Bragg peaks.
+
+    Attributes
+    ----------
+    h : numpy.ndarray
+        (bins,) float64 middle of each shell, its distance |h| from the
+        origin in reciprocal lattice units.
+    diffuse : numpy.ndarray
+        (bins,) float64 mean intensity per atom of the points of each shell
+        that are not Bragg peaks, NaN in shells without such points.
+    counts : numpy.ndarray
+        (bins,) int64 number of those points.
+    families : numpy.ndarray
+        (F,) int64 h² + k² + l² of each family of Bragg peaks, h, k and l
+        whole numbers, increasing, of the families whose peaks all lie in
+        the cube.
+    multiplicity : numpy.ndarray
+        (F,) int64 number of the Bragg peaks of each family.
+    bragg : numpy.ndarray
+        (F,) float64 sum of the intensity per atom over the Bragg peaks of
+        each family.
+    cells : numpy.ndarray
+        (3,) int64 cubic cells of the box along x, y and z: a volume of one
+        r.l.u.³ holds their product of points.
+    a : numpy.ndarray
+        (3,) float64 lattice constant along x, y and z in Å.
+    radiation : str or None
+        ``"xray"``, ``"neutron"``, or None for weights given for every
+        element.
+    partial_diffuse : dict or None
+        (bins,) float64 the ``diffuse`` of the partial intensity of each pair
+        of elements ``(s, t)``, ``s`` not after ``t`` by atomic number, with
+        amplitudes; None otherwise.
+    partial_bragg : dict or None
+        (F,) float64 the ``bragg`` of the partial intensity of each pair.
+    """
+
+    h: np.ndarray
+    diffuse: np.ndarray
+    counts: np.ndarray
+    families: np.ndarray
+    multiplicity: np.ndarray
+    bragg: np.ndarray
+    cells: np.ndarray
+    a: np.ndarray
+    radiation: str | None = None
+    partial_diffuse: dict[tuple[str, str], np.ndarray] | None = None
+    partial_bragg: dict[tuple[str, str], np.ndarray] | None = None
+
+    def weighted(
+        self,
+        radiation: str | None = None,
+        *,
+        weights: Mapping[str, float] | None = None,
+        anomalous: Mapping[str, tuple[float, float]] | None = None,
+    ) -> "PowderProfile":
+        """The profile of another radiation from the partial profiles, the
+        intensity with the Bragg peaks of the average atom, each element
+        weighted at the middle of each shell and of each family.
+
+        Parameters
+        ----------
+        radiation : {"xray", "neutron"}, optional
+            X-rays, weighted by the form factors of neutral atoms, or
+            neutrons, by the coherent scattering lengths. Default None,
+            every element weighted by ``weights``.
+        weights : dict of str to float64, optional
+            Weights that replace those of the radiation for some elements,
+            or of all without a radiation.
+        anomalous : dict of str to tuple of float64, optional
+            The anomalous terms f' and f'' in electrons of some elements, as
+            ``DiffuseScattering`` takes them; X-rays only.
+
+        Returns
+        -------
+        PowderProfile
+            The profile of the radiation, with the same partial profiles.
+
+        Raises
+        ------
+        InvalidParameter
+            Without partial profiles, for an unknown radiation, a weight or
+            an anomalous term that is not a finite number, anomalous terms
+            of neutrons or of an element with a weight, or an element without
+            a weight.
+        """
+        if self.partial_diffuse is None or self.partial_bragg is None:
+            raise InvalidParameter(
+                "the profile holds no partial profiles: compute the diffuse "
+                "scattering with partials=True"
+            )
+        weights, terms = _checked_weights(radiation, weights, anomalous)
+        names = [s for s, t in self.partial_diffuse if s == t]
+        a = float(np.mean(self.a))
+
+        def factors(h: np.ndarray) -> dict[str, np.ndarray]:
+            q = 2 * np.pi * h / a
+            return {e: _factor(e, q, radiation, weights, terms) for e in names}
+
+        on_shells = factors(self.h)
+        on_peaks = factors(np.sqrt(self.families.astype(np.float64)))
+        diffuse = np.zeros(len(self.h))
+        bragg = np.zeros(len(self.families))
+        for (s, t), shell in self.partial_diffuse.items():
+            both = 1.0 if s == t else 2.0
+            diffuse += both * np.real(on_shells[s] * np.conj(on_shells[t])) * shell
+            bragg += (
+                both
+                * np.real(on_peaks[s] * np.conj(on_peaks[t]))
+                * self.partial_bragg[s, t]
+            )
+        return PowderProfile(
+            h=self.h,
+            diffuse=diffuse,
+            counts=self.counts,
+            families=self.families,
+            multiplicity=self.multiplicity,
+            bragg=bragg,
+            cells=self.cells,
+            a=self.a,
+            radiation=radiation,
+            partial_diffuse=self.partial_diffuse,
+            partial_bragg=self.partial_bragg,
+        )
+
+    def pattern(
+        self,
+        wavelength: float = 1.5406,
+        two_theta: tuple[float, float] = (10.0, 90.0),
+        bins: int = 1600,
+        *,
+        lattice_constant: float | None = None,
+        lorentz: bool = True,
+        polarization: str | None = "unpolarized",
+        broadening: float | None = None,
+    ) -> PowderDiffractionResult:
+        """The powder diffraction pattern of the profile, in the units of
+        ``PowderDiffraction``: each bin of 2θ the mean intensity of its
+        shell times the number of points of the box the shell holds on
+        average, and each family of Bragg peaks its sum at its angle.
+
+        Parameters
+        ----------
+        wavelength : float64, optional
+            Wavelength in Å. Default 1.5406, Cu Kα1.
+        two_theta : tuple of float64, optional
+            Range of 2θ in degrees, ``(low, high)``, within 0 to 180, whose
+            shells the profile holds. Default (10, 90).
+        bins : int32, optional
+            Number of bins of 2θ. Default 1600.
+        lattice_constant : float64, optional
+            The lattice constant in Å that sets the angles, |q| = 2π |h| / a,
+            as a measured one; the profile and its weights stay those of the
+            box. Default the mean of ``a``.
+        lorentz : bool, optional
+            Whether to multiply by the Lorentz factor of a powder. Default
+            True.
+        polarization : {"unpolarized", None}, optional
+            The polarization factor of X-rays, as ``PowderDiffraction``;
+            neutrons take none. Default "unpolarized".
+        broadening : float64, optional
+            Full width at half maximum of a Gaussian in degrees of 2θ, the
+            shape of each family of Bragg peaks at its angle; the shells,
+            already smooth, are left as they are. Default None: each family
+            in the bin of its angle.
+
+        Returns
+        -------
+        PowderDiffractionResult
+            The pattern, with its parts between and of the Bragg peaks.
+
+        Raises
+        ------
+        InvalidParameter
+            For a wavelength, number of bins, lattice constant or broadening
+            that is not positive, a range of 2θ outside 0 to 180 or not
+            increasing, an unknown polarization, or a range beyond the
+            shells of the profile.
+        """
+        if not (_finite(wavelength) and wavelength > 0):
+            raise InvalidParameter(f"wavelength must be positive, not {wavelength!r}")
+        low, high = (float(v) for v in two_theta)
+        if not 0.0 <= low < high <= 180.0:
+            raise InvalidParameter(
+                "two_theta must be increasing, within 0 to 180 degrees"
+            )
+        if not (isinstance(bins, (int, np.integer)) and bins >= 1):
+            raise InvalidParameter(f"bins must be at least 1, not {bins!r}")
+        if lattice_constant is not None and not (
+            _finite(lattice_constant) and lattice_constant > 0
+        ):
+            raise InvalidParameter(
+                f"lattice_constant must be positive, not {lattice_constant!r}"
+            )
+        if polarization not in _POLARIZATIONS:
+            raise InvalidParameter(
+                f"polarization must be one of {_POLARIZATIONS}, not {polarization!r}"
+            )
+        if broadening is not None and not (_finite(broadening) and broadening > 0):
+            raise InvalidParameter(f"broadening must be positive, not {broadening!r}")
+        a = float(np.mean(self.a)) if lattice_constant is None else lattice_constant
+        # the outer edge of the last shell, the first from 0
+        reach = float(self.h[-1] + self.h[0])
+        farthest = 2 * a * math.sin(math.radians(high) / 2) / wavelength
+        if farthest > reach + 1e-9:
+            raise InvalidParameter(
+                f"2θ = {high:g} degrees reaches |h| = {farthest:.4g} r.l.u., beyond "
+                f"the shells of the profile, {reach:.4g}: compute the diffuse "
+                "scattering with a larger half width"
+            )
+        edges = np.linspace(low, high, int(bins) + 1)
+        centers = 0.5 * (edges[1:] + edges[:-1])
+        step = edges[1] - edges[0]
+        # the shells between the Bragg peaks, at the middle of each bin
+        theta = np.radians(centers) / 2
+        h = 2 * a * np.sin(theta) / wavelength
+        # the mean of the shells, linear in 2θ between their middles
+        sine = self.h * wavelength / (2 * a)
+        full = (self.counts > 0) & (sine < 1)
+        middles = np.degrees(2 * np.arcsin(sine[full]))
+        mean = np.interp(centers, middles, self.diffuse[full])
+        # the points of the box in a bin on average, the density of points
+        # times the volume of its shell, 4π h² dh
+        points = (
+            float(np.prod(self.cells))
+            * 4 * np.pi * h**2
+            * (a / wavelength) * np.cos(theta) * np.radians(step)
+        )  # fmt: skip
+        factor = _lorentz_polarization(theta, lorentz, polarization, self.radiation)
+        diffuse = mean * points if factor is None else mean * points * factor
+        # the families of Bragg peaks at their angles
+        sine = np.sqrt(self.families.astype(np.float64)) * wavelength / (2 * a)
+        seen = sine < 1
+        peak_theta = np.arcsin(sine[seen])
+        peak = self.bragg[seen]
+        factor = _lorentz_polarization(
+            peak_theta, lorentz, polarization, self.radiation
+        )
+        if factor is not None:
+            peak = peak * factor
+        angle = np.degrees(2 * peak_theta)
+        if broadening is None:
+            which = np.searchsorted(edges, angle, side="right") - 1
+            inside = (which >= 0) & (which < len(centers))
+            bragg = np.bincount(which[inside], peak[inside], len(centers))
+        else:
+            sigma = broadening / (2 * math.sqrt(2 * math.log(2)))
+            bragg = np.zeros(len(centers))
+            for at, intensity in zip(angle, peak):
+                near = np.abs(centers - at) <= _GAUSSIAN_REACH * sigma
+                bragg[near] += (
+                    intensity
+                    * np.exp(-0.5 * ((centers[near] - at) / sigma) ** 2)
+                    / (sigma * math.sqrt(2 * math.pi))
+                    * step
+                )
+        return PowderDiffractionResult(
+            two_theta=centers,
+            intensity=diffuse + bragg,
+            wavelength=float(wavelength),
+            radiation=self.radiation,
+            diffuse=diffuse,
+            bragg=bragg,
+        )
+
+
+def _checked_weights(
+    radiation: str | None,
+    weights: Mapping[str, float] | None,
+    anomalous: Mapping[str, tuple[float, float]] | None,
+) -> tuple[dict[str, float], dict[str, complex]]:
+    """The weights and the anomalous terms of a radiation, checked."""
+    if radiation is not None and radiation not in RADIATIONS:
+        raise InvalidParameter(
+            f"radiation must be one of {RADIATIONS} or None, not {radiation!r}"
+        )
+    weights = dict(weights or {})
+    for element, weight in weights.items():
+        if not _finite(weight):
+            raise InvalidParameter(
+                f"the weight of {element!r} must be a finite number, not {weight!r}"
+            )
+    terms = _anomalous_terms(anomalous, radiation, weights)
+    return {e: float(w) for e, w in weights.items()}, terms
+
+
+def _factor(
+    element: str,
+    q: np.ndarray,
+    radiation: str | None,
+    weights: Mapping[str, float],
+    terms: Mapping[str, complex],
+) -> np.ndarray:
+    """The weight of an element at the wave numbers q in 1/Å: given, its
+    scattering length, or its form factor with its anomalous terms."""
+    if element in weights:
+        return np.full(q.shape, weights[element])
+    if radiation == "neutron":
+        return np.full(q.shape, float(neutron_scattering_lengths([element])[0]))
+    if radiation != "xray":
+        raise InvalidParameter(
+            f"no weight for {element}: give a radiation or a weight for it"
+        )
+    f = xray_form_factors([element], q.ravel())[0].reshape(q.shape)
+    return f + terms[element] if element in terms else f
 
 
 class DiffuseScattering:
@@ -373,10 +824,20 @@ class DiffuseScattering:
     symmetrize : {"cubic"}, optional
         Average the intensity at each point over its images by the 48
         rotations and reflections of a cube, which needs the same number of
-        cells along each axis. Default None.
+        cells along each axis; the images hold q and -q, so the average
+        leaves no difference between them. Default None.
     tolerance : float64, optional
         Relative tolerance of the non-uniform transform, from 1e-14 to 0.1.
         Default 1e-6.
+    anomalous : dict of str to tuple of float64, optional
+        The anomalous terms f' and f'' in electrons of some elements, which
+        their X-ray form factors take as f(q) + f' + i f'', so that q and
+        -q may scatter differently; X-rays only, for elements without a
+        weight.
+    partials : bool, optional
+        Whether the result keeps the amplitudes of each element, for the
+        partial intensities of pairs of elements and other weights of them.
+        Not with ``symmetrize``. Default False.
     """
 
     def __init__(
@@ -391,19 +852,12 @@ class DiffuseScattering:
         laue: bool = False,
         symmetrize: str | None = None,
         tolerance: float = 1e-6,
+        anomalous: Mapping[str, tuple[float, float]] | None = None,
+        partials: bool = False,
     ):
         if not (_finite(a) and a > 0):
             raise InvalidParameter(f"a must be a positive finite number, not {a!r}")
-        if radiation is not None and radiation not in RADIATIONS:
-            raise InvalidParameter(
-                f"radiation must be one of {RADIATIONS} or None, not {radiation!r}"
-            )
-        weights = dict(weights or {})
-        for element, weight in weights.items():
-            if not _finite(weight):
-                raise InvalidParameter(
-                    f"the weight of {element!r} must be a finite number, not {weight!r}"
-                )
+        weights, terms = _checked_weights(radiation, weights, anomalous)
         center = np.asarray(center, dtype=np.float64)
         if center.shape != (3,) or not np.isfinite(center).all():
             raise InvalidParameter("center must be three finite numbers")
@@ -419,15 +873,22 @@ class DiffuseScattering:
             raise InvalidParameter(
                 f"tolerance must be from 1e-14 to 0.1, not {tolerance!r}"
             )
+        if partials and symmetrize is not None:
+            raise InvalidParameter(
+                "partials keeps the amplitudes of the cube, which symmetrize "
+                "averages away: not both"
+            )
         self.a = float(a)
         self.radiation = radiation
-        self.weights = {e: float(w) for e, w in weights.items()}
+        self.weights = weights
         self.center = center
         self.half_width = float(half_width)
         self.subtract_mean = bool(subtract_mean)
         self.laue = bool(laue)
         self.symmetrize = symmetrize
         self.tolerance = float(tolerance)
+        self.anomalous = terms
+        self.partials = bool(partials)
 
     def compute(
         self,
@@ -510,19 +971,20 @@ class DiffuseScattering:
             ]
         else:
             images = [((0, 1, 2), (1, 1, 1), center)]
-        # the distinct centers up to sign: I(-q) = I(q) for real weights
+        # the distinct centers up to sign: the sums of one give the other
         centers: list[np.ndarray] = []
         for _, _, image in images:
             if not any((image == c).all() or (image == -c).all() for c in centers):
                 centers.append(image)
-        calls = len(centers) * (1 if len(constant) == len(elements) else len(elements))
+        one = len(constant) == len(elements) and not self.partials
+        calls = len(centers) * (1 if one else len(elements)) * _tile_count(reach)
         report = _Report(progress, calls if not on_grid else 0)
         token = _native_token(cancel)
         if on_grid:
-            transform = _GridTransform(steps, cells, cancel)
+            transform = _GridTransform(steps, tuple(2 * cells), cancel)
         else:
             transform = _NonUniformTransform(fractional, self.tolerance, report, token)
-        cubes = self.__intensities(
+        cubes, opposites, amplitudes = self.__intensities(
             transform, centers, reach, lengths, kind, fractions, constant, elements
         )
         if self.symmetrize == "cubic":
@@ -537,7 +999,7 @@ class DiffuseScattering:
                 cube = (
                     cubes[i]
                     if (image == centers[i]).all()
-                    else cubes[i][::-1, ::-1, ::-1]
+                    else opposites[i][::-1, ::-1, ::-1]
                 )
                 flips = tuple(axis for axis in range(3) if s[axis] < 0)
                 if flips:
@@ -560,19 +1022,26 @@ class DiffuseScattering:
             cells=cells,
             a=lengths / cells,
             method="fft" if on_grid else "nufft",
+            radiation=self.radiation,
+            amplitudes=amplitudes,
         )
 
     def __intensities(
         self, transform, centers, reach, lengths, kind, fractions, constant, elements
-    ) -> list[np.ndarray]:
-        """The intensity per atom in the cube around each center."""
-        if len(constant) == len(elements):
+    ) -> tuple[list[np.ndarray], list[np.ndarray], dict[str, np.ndarray] | None]:
+        """The intensity per atom in the cube around each center, and around
+        its opposite with the cube turned over, I(-c - e) at the index of e;
+        with partials, the amplitudes of each element around the center."""
+        atoms = len(kind)
+        kept = None
+        if len(constant) == len(elements) and not self.partials:
             weight = np.array([constant[t] for t in range(len(elements))])
             mean = float(fractions @ weight)
             variances = [float(fractions @ (weight - mean) ** 2)] * len(centers)
             self.__check_laue(variances, [float(fractions @ weight**2)])
             strength = weight[kind] - mean if self.subtract_mean else weight[kind]
-            amplitudes = transform(strength, centers, reach)
+            sums = transform(strength, centers, reach)
+            amplitudes = opposites = sums
         else:
             # the weight of each element at the length of each wave vector
             factors = []
@@ -586,28 +1055,41 @@ class DiffuseScattering:
                     sparse=True,
                 )
                 length = np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2)
+                # a weight that does not depend on q stays one number
                 factors.append(
                     [
-                        np.full(length.shape, constant[t])
+                        np.float64(constant[t])
                         if t in constant
-                        else xray_form_factors([e], length.ravel())[0].reshape(
-                            length.shape
-                        )
+                        else _factor(e, length, "xray", {}, self.anomalous)
                         for t, e in enumerate(elements)
                     ]
                 )
             means = [sum(c * f for c, f in zip(fractions, row)) for row in factors]
             variances = [
-                sum(c * (f - mean) ** 2 for c, f in zip(fractions, row))
+                sum(c * _square(f - mean) for c, f in zip(fractions, row))
                 for row, mean in zip(factors, means)
             ]
             self.__check_laue(
                 variances,
-                [sum(c * f * f for c, f in zip(fractions, row)) for row in factors],
+                [
+                    sum(c * _square(f) for c, f in zip(fractions, row))
+                    for row in factors
+                ],
             )
+            # the transforms sum exp(-i q.r), the amplitude is that of
+            # exp(i q.r): sum_t w_t T_t* at q, sum_t w_t T_t at -q, whose
+            # squares are the same for real weights
+            complex_weights = any(np.iscomplexobj(f) for f in factors[0])
             amplitudes = [
                 np.zeros(tuple(2 * reach + 1), np.complex128) for _ in centers
             ]
+            opposites = (
+                [np.zeros(tuple(2 * reach + 1), np.complex128) for _ in centers]
+                if complex_weights
+                else amplitudes
+            )
+            if self.partials:
+                kept = {}
             for t in range(len(elements)):
                 sums = transform((kind == t).astype(np.float64), centers, reach)
                 for i, part in enumerate(sums):
@@ -616,14 +1098,27 @@ class DiffuseScattering:
                         if self.subtract_mean
                         else factors[i][t]
                     )
-                    amplitudes[i] += weight * part
-        intensities = []
-        for amplitude, variance in zip(amplitudes, variances):
-            intensity = (amplitude.real**2 + amplitude.imag**2) / len(kind)
+                    if complex_weights:
+                        amplitudes[i] += np.conj(weight) * part
+                        opposites[i] += weight * part
+                    else:
+                        amplitudes[i] += weight * part
+                if kept is not None:
+                    kept[elements[t]] = np.conj(sums[0]) / math.sqrt(atoms)
+        intensities, turned = [], []
+        for amplitude, opposite, variance in zip(amplitudes, opposites, variances):
+            intensity = (amplitude.real**2 + amplitude.imag**2) / atoms
             if self.laue:
                 intensity /= variance
             intensities.append(intensity)
-        return intensities
+            if opposite is amplitude:
+                turned.append(intensity)
+            else:
+                other = (opposite.real**2 + opposite.imag**2) / atoms
+                if self.laue:
+                    other /= variance
+                turned.append(other)
+        return intensities, turned, kept
 
     def __check_laue(self, variances: list[Any], scales: list[Any]) -> None:
         """Refuses Laue units for weights that are all the same, whose
@@ -635,118 +1130,3 @@ class DiffuseScattering:
 
     def __repr__(self) -> str:
         return f"DiffuseScattering({self.a!r}, {self.radiation!r})"
-
-
-class _Report:
-    """Progress over several native calls as one, never decreasing."""
-
-    _SCALE = 1000
-
-    def __init__(self, progress: Callable[[int, int], Any] | None, calls: int):
-        self.progress = progress
-        self.calls = max(calls, 1)
-        self.done = 0
-
-    def part(self) -> Callable[[int, int], Any] | None:
-        """The callback of the next native call."""
-        if self.progress is None:
-            return None
-        first = self.done * self._SCALE
-        self.done += 1
-
-        def report(done: int, total: int) -> Any:
-            share = done * self._SCALE // total if total > 0 else self._SCALE
-            return self.progress(first + share, self.calls * self._SCALE)
-
-        return report
-
-    def finish(self) -> None:
-        if self.progress is not None:
-            self.progress(self.calls * self._SCALE, self.calls * self._SCALE)
-
-
-class _GridTransform:
-    """The sums over atoms on the grid of half cells, from a fast Fourier
-    transform of the grid: exact at every wave vector of the box."""
-
-    def __init__(self, steps: np.ndarray, cells: np.ndarray, cancel: Any):
-        self.cancel = cancel
-        self.shape = tuple(int(n) for n in 2 * cells)
-        site = np.rint(steps).astype(np.int64) % np.array(self.shape)
-        self.flat = np.ravel_multi_index(tuple(site.T), self.shape)
-
-    def __call__(
-        self, strength: np.ndarray, centers: list[np.ndarray], reach: np.ndarray
-    ) -> list[np.ndarray]:
-        if self.cancel is not None and self.cancel.cancelled:
-            raise Cancelled("the diffuse scattering was cancelled")
-        size = math.prod(self.shape)
-        grid = np.bincount(self.flat, strength, minlength=size).reshape(self.shape)
-        half = np.fft.rfftn(grid)
-        del grid
-        # the transform of a real grid: F(-k) is the conjugate of F(k), and
-        # the last axis holds the modes from 0 to half the grid
-        cubes = []
-        for center in centers:
-            index = [
-                (center[e] + np.arange(-m, m + 1)) % self.shape[e]
-                for e, m in enumerate(reach)
-            ]
-            direct = index[2] <= self.shape[2] // 2
-            mirror = [(-i) % n for i, n in zip(index, self.shape)]
-            cube = np.empty(tuple(len(i) for i in index), dtype=np.complex128)
-            cube[:, :, direct] = half[np.ix_(index[0], index[1], index[2][direct])]
-            cube[:, :, ~direct] = np.conj(
-                half[np.ix_(mirror[0], mirror[1], mirror[2][~direct])]
-            )
-            cubes.append(cube)
-        return cubes
-
-
-class _NonUniformTransform:
-    """The sums over atoms anywhere, from a type-1 non-uniform fast Fourier
-    transform shifted to the center of the cube: the strengths spread onto
-    a finer periodic grid by the exponential of semicircle kernel, a fast
-    Fourier transform of the grid, divided by the transform of the kernel."""
-
-    def __init__(
-        self, fractional: np.ndarray, tolerance: float, report: _Report, token: Any
-    ):
-        self.fractional = np.ascontiguousarray(fractional, dtype=np.float64)
-        self.width, self.beta = _kernel(tolerance)
-        self.report = report
-        self.token = token
-
-    def __call__(
-        self, strength: np.ndarray, centers: list[np.ndarray], reach: np.ndarray
-    ) -> list[np.ndarray]:
-        grid = np.array(
-            [_smooth(max(2 * (2 * int(m) + 1), 2 * (self.width + 1))) for m in reach],
-            dtype=np.int64,
-        )
-        offsets = [np.arange(-m, m + 1) for m in reach]
-        kernel = [
-            _kernel_transform(o, int(g), self.width, self.beta)
-            for o, g in zip(offsets, grid)
-        ]
-        strength = np.ascontiguousarray(strength, dtype=np.float64)
-        cubes = []
-        for center in centers:
-            values = _core.analysis.es_spread(
-                self.fractional,
-                strength,
-                np.ascontiguousarray(center, dtype=np.int64),
-                grid,
-                self.width,
-                self.beta,
-                self.report.part(),
-                self.token,
-            ).view(np.complex128)[..., 0]
-            np.fft.fftn(values, out=values)
-            cube = values[np.ix_(*(o % g for o, g in zip(offsets, grid)))]
-            del values
-            cube /= kernel[0][:, None, None]
-            cube /= kernel[1][None, :, None]
-            cube /= kernel[2][None, None, :]
-            cubes.append(cube)
-        return cubes

@@ -46,6 +46,8 @@
 
 ::: mdapy.analysis.DiffuseScatteringResult
 
+::: mdapy.analysis.PowderProfile
+
 ## Powder diffraction
 
 ::: mdapy.analysis.PowderDiffraction

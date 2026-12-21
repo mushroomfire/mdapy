@@ -9,6 +9,38 @@
   electrons at the start of the step. On the processor, on many processes and on the
   GPU; a table whose values are all the same gives the run of the number bit for bit,
   and the atoms and the electrons keep their energy together as before.
+- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder(width=None)`
+  averages a cube around the origin over the directions into a `PowderProfile`, the mean
+  intensity on spherical shells between the Bragg peaks and the sum over each family of
+  Bragg peaks of the same h² + k² + l², and `PowderProfile.pattern(wavelength, two_theta,
+  bins, *, lattice_constant, lorentz, polarization, broadening)` turns it into the
+  pattern of `PowderDiffraction`, a `PowderDiffractionResult` with its new parts `diffuse`
+  and `bragg`, the Bragg peaks as Gaussians at their exact angles and the angles from a
+  measured lattice constant if given. `DiffuseScattering(partials=True)` keeps the
+  `amplitudes` of each element in the result, whose `partial(s, t)` gives the partial
+  intensity of two elements, and `PowderProfile.weighted(radiation, *, weights,
+  anomalous)` the profile of any other radiation from them. The total of the pattern is
+  that of `PowderDiffraction` but for the count of wave vectors in each shell, 3e-5 for
+  27,648 atoms. See [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
+- `anomalous={"Ta": (f1, f2)}` of `DiffuseScattering` and `PowderDiffraction`: the
+  anomalous terms f′ and f″ of X-rays near an absorption edge, complex form factors
+  f(q) + f′ + i f″, with which q and −q scatter differently; Laue units are then over
+  the mean of |f − ⟨f⟩|², and `symmetrize="cubic"` averages q and −q.
+  `DiffuseScatteringResult` also gives its `radiation`.
+- `PowderDiffraction(method="auto")` computes the sums over the atoms by a fast Fourier
+  transform for atoms on a grid of the box and by a non-uniform one within `tolerance`
+  (default 1e-6) otherwise, in boxes of any shape: 65,536 displaced atoms to |h| = 5.4
+  r.l.u. in 14 s and 1.4 GB instead of 242 s and 2.0 GB on 8 threads. `method="direct"`
+  keeps the sums at each wave vector of 2.3, to the last digit. The default `"auto"`
+  changes the patterns within the tolerance: each bin between the Bragg peaks within twice
+  `tolerance` of the diffuse level of the direct sums, which a test checks, in orthogonal
+  and triclinic boxes. Broadening spreads each bin over
+  the Gaussian within the width where it falls to 1e-16 of its peak instead of over all
+  bins, the same to 1e-14.
+- `PowderDiffraction(lorentz=True, polarization="unpolarized")` set the Lorentz and the
+  polarization factors apart; `lorentz_polarization` is deprecated, warns with a
+  `DeprecationWarning`, and goes in 3.0.
+
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead

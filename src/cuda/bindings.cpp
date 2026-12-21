@@ -378,15 +378,16 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
              nb::arg("seed"), nb::arg("counter"))
         .def(
             "electron_bath",
-            [](Atoms& a, int bit, double c1, double c2, Flat kt, Vector lo, Vector step,
+            [](Atoms& a, int bit, Flat c1, Flat c2, Flat kt, Vector lo, Vector step,
                std::array<int, 3> cells, std::uint64_t seed, std::uint64_t counter) {
                 const ElectronGrid grid = electron_grid(lo, step, cells);
-                if (kt.shape(0) != static_cast<std::size_t>(cells[0]) * cells[1] * cells[2]) {
-                    throw std::invalid_argument("a kt for each cell");
+                const std::size_t count = static_cast<std::size_t>(cells[0]) * cells[1] * cells[2];
+                if (kt.shape(0) != count || c1.shape(0) != count || c2.shape(0) != count) {
+                    throw std::invalid_argument("a c1, a c2 and a kt for each cell");
                 }
                 double* data;
                 nb::object out = new_array({kt.shape(0)}, data);
-                a.electron_bath(bit, c1, c2, kt.data(), grid, seed, counter, data);
+                a.electron_bath(bit, c1.data(), c2.data(), kt.data(), grid, seed, counter, data);
                 return out;
             },
             nb::arg("bit"), nb::arg("c1"), nb::arg("c2"), nb::arg("kt"), nb::arg("lo"),

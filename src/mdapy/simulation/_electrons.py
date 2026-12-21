@@ -17,7 +17,6 @@ the electrons whatever the tables; for constant coefficients it is the
 update of fix ttm. The energy per volume of a temperature is the integral of
 the heat capacity from zero to it, as LAMMPS's fix ttm/cascade."""
 
-import math
 from typing import Any
 
 import numpy as np
@@ -109,8 +108,8 @@ class Electrons:
         if n < 1:
             raise InvalidParameter("a TwoTemperature needs atoms coupled to it")
         # every coupled atom relaxes at G / (3 n k_B), n their number density
-        density = n / float(np.prod(lengths))
-        self.rate = control.coupling * COUPLING / (3.0 * density * _KB)  # 1/ps
+        self.coupling = _Table(control.coupling, COUPLING)
+        self.density = n / float(np.prod(lengths))
         if control.temperature is not None:
             t = np.asarray(control.temperature, dtype=float)
         elif start is not None and np.shape(start) == self.cells:
@@ -130,6 +129,12 @@ class Electrons:
     def temperatures(self) -> np.ndarray:
         """(nx, ny, nz) the temperature of each cell in K."""
         return self.capacity.temperature(self.u)
+
+    def rates(self) -> np.ndarray:
+        """(cells,) flat, the rate in 1/ps at which the atoms of each cell
+        relax to its electrons, of the coupling at its temperature."""
+        g = self.coupling(self.temperatures.ravel())
+        return g / (3.0 * self.density * _KB)
 
     def energy(self) -> float:
         """Of all the electrons, in eV."""
@@ -195,7 +200,7 @@ class Electrons:
             )
 
 
-def mean_rate(rate: float, dt: float) -> tuple[float, float]:
-    """c1 = exp(-rate dt / 2) of half a step and sqrt(1 - c1^2)."""
-    c1 = math.exp(-0.5 * rate * dt)
-    return c1, math.sqrt(1.0 - c1 * c1)
+def mean_rate(rate: np.ndarray, dt: float) -> tuple[np.ndarray, np.ndarray]:
+    """c1 = exp(-rate dt / 2) of half a step and sqrt(1 - c1^2), of each rate."""
+    c1 = np.exp(-0.5 * np.asarray(rate, dtype=float) * dt)
+    return c1, np.sqrt(1.0 - c1 * c1)

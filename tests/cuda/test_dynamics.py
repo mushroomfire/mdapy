@@ -1031,6 +1031,62 @@ def test_two_temperature_as_on_the_processor(precision):
         np.testing.assert_allclose(ga, gb, rtol=1e-4)
 
 
+def test_two_temperature_with_a_table_of_the_coupling():
+    """A coupling that changes with the temperature of the electrons, on the
+    GPU: a flat table steps as its number bit for bit; with a coupling ten
+    times larger at 3000 K than at 300 K, cells from 500 to 4000 K and no
+    conduction, the run of the processor to the rounding, and the atoms and
+    the electrons keep their energy together."""
+    from mdapy.simulation.controls import TwoTemperature
+
+    system = crystal(8)
+    start = np.linspace(500.0, 4000.0, 8).reshape(2, 2, 2)
+    steep = ([300.0, 3000.0], [2e16, 2e17])
+
+    def run_with(coupling, device):
+        electrons = TwoTemperature((2, 2, 2), 3e5, 0.0, coupling, temperature=start,
+                                   seed=11)  # fmt: skip
+        potential = EAM.zhou(["Cu", "Ni"], device=device, precision="double")
+        with MolecularDynamics(system, potential, timestep=0.001) as md:
+            md.velocities(300, seed=1)
+            md.run(200, thermo=20, controls=[electrons])
+            return md.system, md.thermo, md.electron_temperatures
+
+    a, ta, ga = run_with(1e17, "cuda")
+    b, tb, gb = run_with(([200.0, 900.0, 6000.0], [1e17] * 3), "cuda")
+    np.testing.assert_array_equal(b["positions"], a["positions"])
+    np.testing.assert_array_equal(b["velocities"], a["velocities"])
+    np.testing.assert_array_equal(gb, ga)
+    np.testing.assert_array_equal(
+        tb["electron_energy"].to_numpy(), ta["electron_energy"].to_numpy()
+    )
+    a, ta, ga = run_with(steep, "cuda")
+    b, tb, gb = run_with(steep, "cpu")
+    assert np.ptp(gb) > 1000.0 and gb.mean() < start.mean() - 50.0
+    np.testing.assert_allclose(ga, gb, rtol=1e-9)
+    for name in ("electron_energy", "total_energy"):
+        np.testing.assert_allclose(ta[name].to_numpy(), tb[name].to_numpy(), rtol=1e-9)
+    d = (a["positions"] - b["positions"]) @ np.linalg.inv(a.box.matrix)
+    d = (d - np.round(d)) @ a.box.matrix
+    assert np.abs(d).max() < 1e-7
+    np.testing.assert_allclose(a["velocities"], b["velocities"], rtol=0, atol=1e-6)
+    # atoms that do not interact, whose energy changes by the electrons alone:
+    # the two together keep their energy to the fixed point of the sums
+    rng = np.random.default_rng(3)
+    sites = np.stack(np.meshgrid(*[np.arange(8)] * 3, indexing="ij"), -1).reshape(-1, 3)
+    gas = mdapy.System((sites + 0.5) * 10.0, mdapy.Box([80.0] * 3), elements="Ar")
+    gas = gas.with_columns(velocities=rng.normal(size=(512, 3)) * 2.5)
+    hot = np.array([400.0, 6000.0])[:, None, None] * np.ones((2, 2, 2))
+    electrons = TwoTemperature((2, 2, 2), 3e4, 0.0, steep, temperature=hot, seed=4)
+    argon = LennardJones({"Ar": (0.0, 3.405)}, 2.0, device="cuda")
+    with MolecularDynamics(gas, argon, timestep=0.002) as md:
+        md.run(200, controls=[electrons], thermo=10)
+        t = md.thermo
+    total = t["total_energy"].to_numpy() + t["electron_energy"].to_numpy()
+    assert t["kinetic_energy"][-1] > 2 * t["kinetic_energy"][0]
+    np.testing.assert_allclose(total, total[0], rtol=0, atol=1e-9)
+
+
 def test_overlay_as_on_the_processor():
     """EAM and ZBL added together on the GPU in a knock-on run: in double
     precision the run of the processor."""

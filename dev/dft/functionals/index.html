@@ -12951,15 +12951,20 @@ PBE part of spinors averages over directions, and the short-range exchange switc
 form inside that average. Spinors solve every k-point of the mesh, as time reversal and
 the operations of the crystal turn the two components into each other, and they take no
 band group. The first steps in single precision (<code>precision="mixed"</code>) hold the exact
-exchange too, in single precision. Ultrasoft pseudopotentials take HSE06 with spin or
-without: the product of two bands gains the augmentation charges of their projections,
-on the sphere of four times the cutoff of the bands centred on <strong>G</strong> = 0 (the <code>ecutfock</code>
-that Quantum ESPRESSO sets for them), and the exchange of each band adds strengths to its
-projectors, which the forces and the stress take along with the augmentation moving with
-the atoms. Silicon agrees with Quantum ESPRESSO to 1e-9 hartree. With symmetry they solve
-the irreducible k-points, the projections of the image of each band made at its own wave
-vector. They solve complex bands, at Γ too, without spinors, DFT+U or band groups for
-now; PAW datasets do not take HSE06 yet.
+exchange too, in single precision. Ultrasoft pseudopotentials and PAW datasets take HSE06
+with spin or without: the product of two bands gains the augmentation charges of their
+projections, on the sphere of four times the cutoff of the bands centred on <strong>G</strong> = 0 (the
+<code>ecutfock</code> that Quantum ESPRESSO sets for them), and the exchange of each band adds
+strengths to its projectors, which the forces and the stress take along with the
+augmentation moving with the atoms. Inside the spheres of PAW atoms the exchange of the
+valence is that of the all-electron partial waves less the pseudo ones, with the bare
+Coulomb interaction as in Quantum ESPRESSO, and the one-center terms take the semilocal
+part of HSE06. Silicon and aluminium agree with Quantum ESPRESSO to 1e-12 hartree in what
+HSE06 adds to PBE, and a triplet Si₂ molecule with spin to 2e-8 hartree. With symmetry they solve the irreducible k-points, the projections of
+the image of each band made at its own wave vector. They solve complex bands, at Γ too,
+without spinors, DFT+U or band groups for now. The semilocal part of HSE06 depends on the
+grid of the density more than PBE does, in Quantum ESPRESSO alike (silicon moves by
+1e-4 to 1e-3 hartree between 30 and 32 points a side): compare energies on the same grid.
 With <code>comm</code> the pairs of spin and k-point are shared among pools as for PBE (<a href="../gpus/#many-gpus">many
 GPUs</a>), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

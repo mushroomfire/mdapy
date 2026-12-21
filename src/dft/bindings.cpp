@@ -16,6 +16,10 @@
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
+#ifndef MDAPY_COMMIT
+#define MDAPY_COMMIT "unknown"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <complex>
@@ -211,6 +215,7 @@ mdapy::dft::SpeciesOneCenter paw_of(nb::handle item) {
     sp.pair = nb::cast<std::vector<int>>(d["pair"]);
     sp.ae_core = doubles_of(d["ae_core"]);
     sp.ps_core = doubles_of(d["ps_core"]);
+    if (d.contains("fock")) sp.fock = doubles_of(d["fock"]);  // of a hybrid functional
     if (d.contains("small")) {  // of a fully relativistic dataset
         sp.small = doubles_of(d["small"]);
         sp.phi = doubles_of(d["phi"]);
@@ -436,6 +441,21 @@ void bind_blas(nb::module_& m) {
 NB_MODULE(_dft, m) {
     // the runtime of the device this module was built with: "CUDA" or "HIP"
     m.attr("api") = MDAPY_GPU_API;
+    // the commit of the sources (cmake/commit.cmake)
+    m.attr("commit") = MDAPY_COMMIT;
+    // the gradient correction of noncollinear spins without spin-orbit
+    // coupling or an axis (xc::noncollinear_exchange): multi-collinear below
+    // zeta = |m| / N of "below", collinear along m above "above", on "pairs"
+    // pairs of directions; with an axis the smooth signed size of "terms"
+    {
+        nb::dict gga;
+        gga["below"] = mdapy::dft::xc::kMulticollinearBelow;
+        gga["above"] = mdapy::dft::xc::kCollinearAbove;
+        gga["pairs"] = static_cast<int>(
+            mdapy::dft::multicollinear_directions(mdapy::dft::kMulticollinearOrder).size() / 4);
+        gga["terms"] = mdapy::dft::xc::kSmoothTerms;
+        m.attr("noncollinear_constants") = gga;
+    }
     m.def("device_name", [] { return std::string(mdapy::dft::device_name()); });
     m.def("device_count", &mdapy::dft::device_count);
     // the libraries of the vendor, cuBLAS, cuFFT and cuSOLVER with CUDA,

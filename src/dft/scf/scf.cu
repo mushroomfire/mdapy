@@ -1241,6 +1241,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (int j = 0; j < 3; ++j)
                     qc[static_cast<std::size_t>(d)] += mesh.kpoints[q][static_cast<std::size_t>(j)] *
                                                        input.lattice.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+            const std::size_t at = set.weights.size();
             for (std::size_t e = first; e < end; ++e) {
                 const Complex* u = set.host.data() + e * points;
                 for (std::size_t p = 0; p < points; ++p) {
@@ -1252,6 +1253,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 set.kpoints.push_back(qc);
                 set.weights.push_back(set.weights[e]);
             }
+            // of augmentation the projections of the images, at their own
+            // wave vector
+            if (set.augmented && end > first) {
+                h.set_k(mesh.kpoints[q]);
+                h.add_grid_projections(set.host.data() + at * points, static_cast<int>(end - first), set.projections);
+            }
         }
     };
     // of ultrasoft species the augmentation of the pair densities, on the
@@ -1261,10 +1268,18 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     std::unique_ptr<PairAugmentation> pair_augmentation;
     // with forces, of augmentation, those of the pairs moving with the atoms
     // added up in pair_augmentation and the strengths of each slot kept
-    auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain, bool forces = false) {
-        if (ultrasoft && !input.gamma && pair_augmentation == nullptr)
+    // with inside, the part of its sum that PAW's one-center exchange makes,
+    // -inside, added up there: the volume of the cell does not scale it
+    auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain, bool forces = false,
+                              double* inside = nullptr) {
+        if (ultrasoft && !input.gamma && pair_augmentation == nullptr) {
             pair_augmentation = std::make_unique<PairAugmentation>(input.lattice, basis, smooth, exchange_cutoff,
                                                                    input.atoms, augmented, h.atom_blocks(), input.kernels);
+            // PAW: the exchange inside the spheres of the atoms
+            std::vector<std::vector<double>> fock(input.species.size());
+            for (std::size_t s = 0; s < input.paw.size() && s < fock.size(); ++s) fock[s] = input.paw[s].fock;
+            pair_augmentation->set_fock(std::move(fock));
+        }
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
             if (input.gamma) {
@@ -1298,6 +1313,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             sum(reinterpret_cast<double*>(set.host.data()), 2 * set.host.size());
             sum(reinterpret_cast<double*>(set.projections.data()), 2 * set.projections.size());
             set.finish();
+            if (pair_augmentation != nullptr) pair_augmentation->hold(set);
             for (std::size_t k = 0; k < nk; ++k) {
                 if (!mine(s, k)) continue;
                 h.set_k(input.kpoints[k]);
@@ -1309,6 +1325,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                           xc::kHseFraction, xc::kHseScreening, exchange_cutoff,
                                           exchange_slot(s, k), strain != nullptr ? &t : nullptr,
                                           pair_augmentation.get());
+                if (inside != nullptr && pair_augmentation != nullptr)
+                    *inside += input.weights[k] * pair_augmentation->fixed();
                 if (strain != nullptr)
                     for (int d = 0; d < 6; ++d)
                         (*strain)[static_cast<std::size_t>(d)] += input.weights[k] * t[static_cast<std::size_t>(d)];
@@ -1322,9 +1340,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (nc && (input.gamma || group.shared()))
             throw std::invalid_argument("a hybrid functional takes spinors on k-points, without a band group, for now");
         if (options.adaptive_damping) throw std::invalid_argument("a hybrid functional takes no adaptive damping yet");
-        if (ultrasoft && (input.gamma || nc || group.shared() || hubbard || mesh.any()))
+        if (ultrasoft && (input.gamma || nc || group.shared() || hubbard))
             throw std::invalid_argument("a hybrid functional with ultrasoft or PAW pseudopotentials takes collinear "
-                                        "complex bands on the whole mesh, without a band group or DFT+U, for now");
+                                        "complex bands, without a band group or DFT+U, for now");
         if (!restart || input.exchange_occupations.size() != spins * nk * bands)
             throw std::invalid_argument("a hybrid run starts from the bands and occupations of a run before it");
         build_exchange(input.exchange_occupations.data(), nullptr);
@@ -2889,8 +2907,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         if (hybrid) {
             // the exact exchange of the last bands: f_max (-delta E + T) times the fraction
+            // (-delta E of the plane waves alone: PAW's one-center exchange
+            // keeps its value as the volume changes)
             std::array<double, 6> t{};
-            const double sum = build_exchange(result.occupations.data(), &t);
+            double inside = 0.0;
+            const double sum = build_exchange(result.occupations.data(), &t, false, &inside) + inside;
             for (int d = 0; d < 6; ++d)
                 of_bands[static_cast<std::size_t>(d)] +=
                     xc::kHseFraction * f_max * (t[static_cast<std::size_t>(d)] - (d < 3 ? 0.5 * sum : 0.0));

@@ -167,3 +167,87 @@ def initial_becsum(pp, spins: int, moment=0.0) -> np.ndarray:
         return np.stack([diagonal] + [s * diagonal for s in share])
     share = moment / pp.valence
     return np.stack([0.5 * (1 + share) * diagonal, 0.5 * (1 - share) * diagonal])
+
+
+def _cubics(d: np.ndarray, r: np.ndarray) -> np.ndarray:
+    """(4, count) b0..b3 of the cubics through the four points (r, d[i]) of
+    each row d[i] of d (count, 4), from Newton's divided differences."""
+    d1 = [(d[:, i + 1] - d[:, i]) / (r[i + 1] - r[i]) for i in range(3)]
+    d2 = [(d1[i + 1] - d1[i]) / (r[i + 2] - r[i]) for i in range(2)]
+    b3 = (d2[1] - d2[0]) / (r[3] - r[0])
+    b2 = d2[0] - b3 * (r[0] + r[1] + r[2])
+    b1 = d1[0] - b2 * (r[1] + r[0]) - b3 * (r[0] ** 2 + r[1] ** 2 + r[0] * r[1])
+    b0 = d[:, 0] - r[0] * (b1 + r[0] * (b2 + r[0] * b3))
+    return np.array([b0, b1, b2, b3])
+
+
+def _hartree(ell: int, f: np.ndarray, r: np.ndarray, dx: float) -> np.ndarray:
+    """(count, M) the potentials of l of the rows of f (count, M), each 4 pi
+    r^2 n_l(r) / (2l + 1) on the logarithmic mesh r of step dx, by Numerov's
+    method as the one-center Hartree terms: y = sqrt(r) V, y'' - (l + 1/2)^2
+    y = -(2l + 1) f sqrt(r), a cubic series at the origin for l < 2."""
+    count, m = f.shape
+    k21, nst = 2 * ell + 1, 2 * ell + 2
+    sqr = np.sqrt(r)
+    c2 = c3 = np.zeros(count)
+    if nst - ell - 1 < 3:
+        e = np.zeros((6, count))
+        e[nst - ell - 2 : nst - ell + 2] = _cubics(
+            -k21 * f[:, :4] / r[:4] ** nst, r[:4]
+        )
+        c2, c3 = e[0] / (4 * ell + 6), e[1] / (6 * ell + 12)
+    ch = dx * dx / 12
+    xkh2 = ch * (ell + 0.5) ** 2
+    ei, di = 1.0 - xkh2, -(2.0 + 10.0 * xkh2)
+    s = (k21 * ch * sqr * f).T  # (M, count)
+    rhs = s[:-2] + 10.0 * s[1:-1] + s[2:]
+    diag = np.full(m - 2, -di)
+    fn = (sqr[m - 2] / sqr[m - 1]) ** k21
+    diag[0] -= ei * (sqr[0] / sqr[1]) ** k21
+    diag[-1] -= ei * fn
+    rhs[0] -= (
+        ei
+        * sqr[0] ** k21
+        * (c2 * (r[1] ** 2 - r[0] ** 2) + c3 * (r[1] ** 3 - r[0] ** 3))
+    )
+    # the symmetric tridiagonal system, off-diagonal -ei, by elimination
+    n, off = m - 2, -ei
+    c, x = np.empty(n), np.empty((n, count))
+    w = diag[0]
+    c[0], x[0] = off / w, rhs[0] / w
+    for i in range(1, n):
+        w = diag[i] - off * c[i - 1]
+        c[i] = off / w
+        x[i] = (rhs[i] - off * x[i - 1]) / w
+    for i in range(n - 2, -1, -1):
+        x[i] -= c[i] * x[i + 1]
+    y = np.empty((count, m))
+    y[:, 1:-1] = x.T
+    c0 = y[:, 1] / sqr[1] ** k21 - c2 * r[1] ** 2 - c3 * r[1] ** 3
+    y[:, 0] = sqr[0] ** k21 * (c0 + c2 * r[0] ** 2 + c3 * r[0] ** 3)
+    y[:, -1] = y[:, -2] * fn
+    return y / sqr
+
+
+def fock_kernel(data: dict) -> np.ndarray:
+    """(P, P) float64 the one-center Fock kernel of a PAW species, from the
+    data of onecenter: K_pq = sum_LM G_p(LM) G_q(LM) (R^L_AE - R^L_PS)(pair
+    p, pair q) over the pairs a <= b of its projector functions, R^L(a, b) =
+    int F_a V^L[F_b] dr over the whole mesh, V^L the potential of the bare
+    Coulomb kernel as Quantum ESPRESSO's PAW_fock_onecenter; made symmetric.
+    Half of b K b is the one-center Hartree energy, AE less PS, of the
+    occupations b (P,)."""
+    r, dx, w = data["r"], data["dx"], data["whole"]
+    coef, pair = data["coef"], np.asarray(data["pair"])
+    ells = np.array([math.isqrt(lm) for lm in range(data["l2"])])
+    k = np.zeros((len(pair), len(pair)))
+    for ell in range(data["lmax_rho"] + 1):
+        g = coef[:, ells == ell]  # (P, 2l + 1)
+        if not g.any():
+            continue
+        scale = 4 * math.pi / (2 * ell + 1)
+        parts = []
+        for f in (data["ae"], data["ps"][:, ell]):  # (Q, M)
+            parts.append((f * w) @ _hartree(ell, scale * f, r, dx).T)
+        k += (g @ g.T) * (parts[0] - parts[1])[np.ix_(pair, pair)]
+    return 0.5 * (k + k.T)

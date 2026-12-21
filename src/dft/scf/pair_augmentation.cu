@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <stdexcept>
 
 namespace mdapy::dft {
@@ -136,6 +137,8 @@ PairAugmentation::PairAugmentation(const Lattice& lattice, const Lattice* basis,
                                    const std::vector<int>& blocks, Kernels kernels)
     : lattice_(lattice), blas_(kernels) {
     if (blocks.size() != 2 * atoms.size()) throw std::invalid_argument("the projectors of every atom");
+    blocks_ = blocks;
+    for (const Atom& atom : atoms) kinds_.push_back(atom.species);
     const Sphere sphere = make_sphere(lattice, basis, Vec3{}, cutoff, grid, false);
     n_ = sphere.size();
     points_ = static_cast<std::size_t>(grid[0]) * static_cast<std::size_t>(grid[1]) * static_cast<std::size_t>(grid[2]);
@@ -313,6 +316,88 @@ std::vector<double> PairAugmentation::forces() {
         for (std::size_t d = 0; d < 3; ++d) out[3 * a + d] = f[d * atom_count_ + a];
     forces_.zero();
     return out;
+}
+
+void PairAugmentation::set_fock(std::vector<std::vector<double>> kernels) {
+    fock_ = std::move(kernels);
+    fock_any_ = false;
+    for (std::size_t i = 0; i < kinds_.size(); ++i) {
+        const auto s = static_cast<std::size_t>(kinds_[i]);
+        if (s >= fock_.size() || fock_[s].empty()) continue;
+        const auto w = static_cast<std::size_t>(blocks_[2 * i + 1]);
+        const std::size_t pairs = w * (w + 1) / 2;
+        if (fock_[s].size() != pairs * pairs)
+            throw std::invalid_argument("the one-center Fock kernel of an atom of other projectors");
+        fock_any_ = true;
+    }
+    if (fock_any_) {
+        const auto np = static_cast<std::size_t>(projectors_);
+        x_.resize(np * np);
+        x_.zero();
+    }
+}
+
+void PairAugmentation::hold(const ExchangeBands& set) {
+    if (!fock_any_) return;
+    const auto np = static_cast<std::size_t>(projectors_);
+    const std::size_t held = set.weights.size();
+    if (held > 0 && (set.projectors != projectors_ || set.projections.size() != held * np))
+        throw std::invalid_argument("the projections of every held band, of as many projectors");
+    using C = std::complex<double>;
+    std::vector<Complex> x(np * np, make_cuDoubleComplex(0.0, 0.0));
+    for (std::size_t i = 0; i < kinds_.size(); ++i) {
+        const auto s = static_cast<std::size_t>(kinds_[i]);
+        if (s >= fock_.size() || fock_[s].empty()) continue;
+        const auto first = static_cast<std::size_t>(blocks_[2 * i]), w = static_cast<std::size_t>(blocks_[2 * i + 1]);
+        const std::size_t pairs = w * (w + 1) / 2;
+        // rho_ac = sum_j w_j b_j,a conj(b_j,c)
+        std::vector<C> rho(w * w);
+        for (std::size_t j = 0; j < held; ++j) {
+            const Complex* b = set.projections.data() + j * np + first;
+            const double weight = set.weights[j];
+            for (std::size_t a = 0; a < w; ++a) {
+                const C ba(weight * b[a].x, weight * b[a].y);
+                for (std::size_t c = 0; c < w; ++c) rho[a * w + c] += ba * C(b[c].x, -b[c].y);
+            }
+        }
+        // the pairs a <= b of the functions in the order of the kernel
+        const auto packed = [w](std::size_t a, std::size_t b) {
+            if (a > b) std::swap(a, b);
+            return a * (2 * w - a + 1) / 2 + (b - a);
+        };
+        const double* k = fock_[s].data();
+        for (std::size_t b = 0; b < w; ++b)
+            for (std::size_t d = 0; d < w; ++d) {
+                C sum = 0.0;
+                for (std::size_t a = 0; a < w; ++a) {
+                    const std::size_t ab = packed(a, b) * pairs;
+                    for (std::size_t c = 0; c < w; ++c) sum += k[ab + packed(c, d)] * rho[a * w + c];
+                }
+                x[(first + b) + np * (first + d)] = make_cuDoubleComplex(sum.real(), sum.imag());
+            }
+    }
+    x_.upload(x.data(), x.size());
+}
+
+void PairAugmentation::add_fixed(const Complex* b, int count, const double* weights, Complex* d) {
+    fixed_ = 0.0;
+    if (!fock_any_ || count == 0) return;
+    const auto np = static_cast<std::size_t>(projectors_), c = static_cast<std::size_t>(count);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    DeviceArray<Complex> xb(np * c);
+    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, x_.data(), projectors_, b, projectors_, zero,
+               xb.data(), projectors_);
+    blas_.gemm(Op::N, Op::N, projectors_, count, projectors_, one, x_.data(), projectors_, b, projectors_, one, d,
+               projectors_);
+    // sum_j w_j Re(b_j^H X b_j), on the host: a few projectors per band
+    std::vector<Complex> hb(np * c), hx(np * c);
+    check_cuda(cudaMemcpy(hb.data(), b, np * c * sizeof(Complex), cudaMemcpyDeviceToHost), "the projections");
+    xb.download(hx.data(), hx.size());
+    for (std::size_t j = 0; j < c; ++j)
+        for (std::size_t a = 0; a < np; ++a) {
+            const Complex u = hb[j * np + a], v = hx[j * np + a];
+            fixed_ += weights[j] * (u.x * v.x + u.y * v.y);
+        }
 }
 
 }  // namespace mdapy::dft

@@ -240,6 +240,38 @@ def test_hartree_of_gaussians():
     np.testing.assert_allclose(v0, math.pi**1.5 * erf(r) / r, rtol=1e-7)
 
 
+@pytest.mark.parametrize("element", ["X", "Fe"])
+def test_the_fock_kernel(tmp_path, element):
+    """The one-center Fock kernel of HSE06: its potentials of many rows are
+    those of the reference one by one, it is symmetric, and half of b K b is
+    the one-center Hartree energy, AE less PS, of occupations b. X is the
+    small dataset of upf_files, Fe pslibrary's up to l = 4."""
+    if element == "X":
+        pp = read_upf(upf_files.write(tmp_path / "X.upf", "PAW"))
+    else:
+        pp = read_upf(public.path("Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+    data = paw.onecenter(pp, True)
+    r, dx = data["r"], data["dx"]
+    for ell in range(data["lmax_rho"] + 1):
+        many = paw._hartree(ell, data["ae"][:3], r, dx)
+        one = np.array([paw_reference.hartree(ell, f, r, dx) for f in data["ae"][:3]])
+        np.testing.assert_allclose(many, one, rtol=0, atol=1e-12 * np.abs(one).max())
+    k = paw.fock_kernel(data)
+    assert k.shape == (data["coef"].shape[0],) * 2 and np.array_equal(k, k.T)
+    ells = [math.isqrt(lm) for lm in range(data["l2"])]
+    rng = np.random.default_rng(1)
+    for _ in range(3):
+        b = paw.initial_becsum(pp, 1)[0] * (1 + 0.3 * rng.standard_normal(len(k)))
+        hartree = []
+        for kind in ("ae", "ps"):
+            n = paw_reference.densities(data, b[None], kind)[0]
+            v = np.stack([paw_reference.hartree(ells[lm], 4 * math.pi / (2 * ells[lm] + 1) * n[lm], r, dx)
+                          for lm in range(data["l2"])])  # fmt: skip
+            hartree.append(0.5 * float((v * n * data["whole"]).sum()))
+        # 1e-14 of the energies (0.6 hartree of iron)
+        assert 0.5 * b @ k @ b == pytest.approx(hartree[0] - hartree[1], abs=1e-12)
+
+
 def xc_of(name):
     _dft = gpu.module()
 

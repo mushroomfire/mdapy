@@ -61,6 +61,22 @@ public:
     // +scale w_i Omega sum_G (q + G) Im sum_a R_Ia(G) conj(Y_Ia(G)); and the
     // sum cleared
     std::vector<double> forces();
+    // PAW: the one-center Fock kernel of each species (paw.fock_kernel),
+    // (pairs, pairs) of the pairs a <= b of its functions, empty for a species
+    // without, and the exchange of the projections inside the spheres of the
+    // atoms with it
+    void set_fock(std::vector<std::vector<double>> kernels);
+    bool fock() const noexcept { return fock_any_; }
+    // of the held bands of one spin, the matrices of the atoms with a kernel,
+    //   X_bd = sum_ac K_ab,cd sum_j w_j b_j,a conj(b_j,c),
+    // block diagonal on the GPU for add_fixed
+    void hold(const ExchangeBands& set);
+    // d += X b
+    void add_fixed(const Complex* b, int count, const double* weights, Complex* d) override;
+    // of the last add_fixed, sum_j w_j Re(b_j^H X b_j): the part of the
+    // expectation of the exchange inside the spheres, -it, which the volume
+    // of the cell does not scale
+    double fixed() const noexcept { return fixed_; }
 
 private:
     Lattice lattice_;
@@ -83,6 +99,11 @@ private:
     DeviceArray<Complex> r_, y_, e_, work_, ones_;
     double reach_ = 0.0;    // the largest |q + G| of the tables
     double largest_ = 0.0;  // the largest |G| of the sphere
+    std::vector<int> blocks_, kinds_;             // of each atom: its first projector and width; its species
+    std::vector<std::vector<double>> fock_;       // of each species, its kernel or none
+    bool fock_any_ = false;
+    DeviceArray<Complex> x_;  // (projectors, projectors) the X of the atoms
+    double fixed_ = 0.0;      // see fixed()
 };
 
 }  // namespace mdapy::dft

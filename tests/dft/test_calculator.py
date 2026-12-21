@@ -176,6 +176,19 @@ def test_magnetic_moments(folder):
     np.testing.assert_array_equal(labelled["magmoms"], m)
     assert "mforces" not in labelled.table.columns
     assert "constraint_radii" not in labelled.info["dft"]
+    # the label says what its moments are, how its field ended and which
+    # sources computed it
+    record = labelled.info["dft"]
+    np.testing.assert_array_equal(labelled["sphere_moment"], m)
+    assert record["moments"] == {
+        "magmoms": "sphere",
+        "sphere_radius": dft.last["moment_radius"],
+    }
+    assert record["iterations"] == dft.last["iterations"]
+    assert 0.0 <= record["accuracy"] <= dft.tolerance
+    assert set(record["commit"]) == {"mdapy", "gpu"}
+    assert "noncollinear_gga" not in record and "energy_less_constraint" not in record
+    assert "iterations" not in dft.last["parameters"]
     # the default radius: half the distance between nearest neighbors
     assert dft.last["moment_radius"] == pytest.approx(a * np.sqrt(3) / 4)
     assert np.all(m > 1.5) and np.all(m < 3.0)

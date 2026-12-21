@@ -85,15 +85,20 @@
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
-- HSE06 takes ultrasoft pseudopotentials, with spin or without, at Γ and on a mesh of
-  k-points: the product of two bands gains the augmentation charges of their projections,
+- HSE06 takes ultrasoft pseudopotentials and PAW datasets, with spin or without, at Γ and
+  on a mesh of k-points: the product of two bands gains the augmentation charges of their
+  projections,
   on the sphere of four times the cutoff of the bands as Quantum ESPRESSO (whose
   `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
-  strengths to its projectors. What it adds to PBE agrees with `pw.x` to 1e-9 hartree;
-  the forces and the stress take the augmentation moving with the atoms and changing in a
-  strain. It solves complex bands on the whole mesh, without spinors, DFT+U or band groups
-  for now; PAW datasets follow. See [the HSE06
-  hybrid](../dft/functionals.md#the-hse06-hybrid).
+  strengths to its projectors. Inside the spheres of PAW atoms the exchange is that of the
+  all-electron partial waves less the pseudo ones, with the bare Coulomb interaction as
+  Quantum ESPRESSO, and the one-center terms take the semilocal part of HSE06. What it
+  adds to PBE agrees with `pw.x` to 1e-12 hartree without spin and to 2e-8 hartree for a
+  triplet Si₂ molecule with spin; the forces and the stress take the
+  augmentation moving with the atoms and changing in a strain. With symmetry it solves the
+  irreducible k-points, the projections of the image of each band made at its own wave
+  vector. It solves complex bands, without spinors, DFT+U or band groups for now. See [the
+  HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
 - HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
   is a spinor and two bands exchange through the product of their spinors summed over
   both components, the PBE part the multi-collinear one of noncollinear spins. Spinors
@@ -149,6 +154,13 @@
   turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
   of a way out of it, its energy, the direction of lowest curvature and the curvature.
   See [Saddle points from one state](../simulation/dimer.md).
+- The labels of the DFT say more of how they were computed: `info["dft"]` holds the
+  commit of the sources of MDAPY and of its GPU part, the form of the gradient correction
+  of noncollinear spins, the inner radii of the spheres of the constraint, the steps of the
+  field and its last residual, which spheres `magmoms` come from and whether the energy is
+  less that of the constraint; the column `sphere_moment` gives the moments within the
+  spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
+  [What each label keeps](../dft/logs.md#what-each-label-keeps).
 
 ## 2.3.0
 

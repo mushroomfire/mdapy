@@ -161,6 +161,11 @@ public:
     // dQ_ab(q + G)/d epsilon b_i,Ib, the change of the charges in a strain
     // at fixed Miller indices
     virtual void finish(Complex* d, double weight, std::array<double, 6>* strain) = 0;
+    // d (projectors, count) += the strengths of the count bands of
+    // projections b (projectors, count) that the pairs do not make, PAW's
+    // one-center exchange, the bands of weights (count) on the host; none by
+    // default
+    virtual void add_fixed(const Complex* /*b*/, int /*count*/, const double* /*weights*/, Complex* /*d*/) {}
 };
 
 class Hamiltonian {
@@ -289,6 +294,11 @@ public:
     // u(r) on the grid of the bands, appended to set with their weights;
     // of set augmented their projections too.
     void add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set);
+    // The projections at the k-point set last of count collinear complex
+    // bands u(r) given on the grid of the bands on the host (the images of
+    // bands at another k-point of the mesh), appended to projections
+    // (projectors per band).
+    void add_grid_projections(const Complex* grid_bands, int count, std::vector<Complex>& projections);
     // The exchange of the k-point set last as set_exchange, of the bands psi
     // with every band of set: for the pair of k and k', the kernel at k - k' +
     // G within the sphere of density_cutoff, pi / screening^2 where k - k' + G

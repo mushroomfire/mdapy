@@ -68,6 +68,9 @@ struct SpeciesOneCenter {
     // the small components m_s turns to m_s - 2 (m_s . r^) r^, as Quantum
     // ESPRESSO's add_small_mag and compute_g (PRB 82, 075116); empty for none
     std::vector<double> small, phi;
+    // of a hybrid functional, (pairs, pairs) the one-center Fock kernel of the
+    // pairs a <= b (paw.fock_kernel); empty for none
+    std::vector<double> fock;
     int pairs() const { return functions * (functions + 1) / 2; }
 };
 

@@ -2546,6 +2546,8 @@
       
         
       
+        
+      
     
     
     
@@ -4292,7 +4294,7 @@
   <span class="md-ellipsis">
     
   
-    Quantum nuclei
+    Magnetism
   
 
     
@@ -4305,6 +4307,101 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Magnetism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spin-lattice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin-lattice dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4383,10 +4480,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
         
           
-          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_12" id="__nav_3_12_label" tabindex="">
             
   
   
@@ -4404,8 +4501,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -12831,10 +12928,11 @@ run it is given to, through <code>controls</code> of <code>run</code> or <code>i
 whole run: a <a href="../deformation/"><code>Deform</code></a> deforms the box, an
 <a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a> sets the time step, a
 <a href="../switching/"><code>Switch</code></a> turns the potential into another, a <a href="../walls/"><code>Wall</code></a> or
-an <a href="../indentation/"><code>Indenter</code></a> pushes the atoms that reach it, and an
-<a href="../electronic-stopping/"><code>ElectronicStopping</code></a> slows the fast atoms, and a
+an <a href="../indentation/"><code>Indenter</code></a> pushes the atoms that reach it, an
+<a href="../electronic-stopping/"><code>ElectronicStopping</code></a> slows the fast atoms, a
 <a href="../two-temperature/"><code>TwoTemperature</code></a> gives the electrons a temperature of their own
-that heats and cools the atoms. All of them act in
+that heats and cools the atoms, and a <a href="../spin-lattice/"><code>SpinLangevin</code></a> is the bath of
+magnetic moments. All of them act in
 MDAPY, on the processor and on the <a href="../gpu/">GPU</a>; all but the <code>Switch</code> act in LAMMPS
 too. They live in their own module, beside <code>MolecularDynamics</code>:
 <code>from mdapy.simulation.controls import Hold, Move</code>.</p>
@@ -12944,6 +13042,10 @@ the force at one step, which the vibrations of the atoms shake.</em></p>
 <tr>
 <td><code>TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, mask=None, seed=None)</code></td>
 <td>the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see <a href="../two-temperature/">Two-temperature model</a></td>
+</tr>
+<tr>
+<td><code>SpinLangevin(temperature, damping, *, seed=None)</code></td>
+<td>the bath of the magnetic moments of a <code>SpinHamiltonian</code>, damping and random fields at a temperature: see <a href="../spin-lattice/">Spin-lattice dynamics</a></td>
 </tr>
 </tbody>
 </table>

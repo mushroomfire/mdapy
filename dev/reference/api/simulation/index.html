@@ -2546,6 +2546,8 @@
       
         
       
+        
+      
     
     
     
@@ -4180,7 +4182,7 @@
   <span class="md-ellipsis">
     
   
-    Quantum nuclei
+    Magnetism
   
 
     
@@ -4193,6 +4195,98 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Magnetism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/spin-lattice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin-lattice dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4268,10 +4362,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
         
           
-          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
             
   
   
@@ -4289,8 +4383,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -11975,6 +12069,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.SpinLangevin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinLangevin
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -13945,6 +14050,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.SpinLangevin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinLangevin
+      
+    </span>
+  </a>
   
 </li>
         
@@ -17340,7 +17456,9 @@ time (ps), temperature (K), potential, kinetic and total energy
 positive under tension), <code>&lt;name&gt;_force</code>, (3,) eV/Å, for each named
 group a <code>Move</code> moved, and <code>&lt;name&gt;_energy</code> (eV), the heat each
 named <code>Langevin</code> bath gave since its run began, null in the other
-runs.</p>
+runs; with a <code>SpinHamiltonian</code> in the potential, magnetization
+((3,) Bohr magnetons, the mean magnetic moment of the atoms that
+have one), magnetic_energy (eV) and spin_temperature (K).</p>
 
     </div>
 
@@ -20944,6 +21062,122 @@ grid the last run left.</p>
     </div>
 
 </div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.controls.SpinLangevin" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SpinLangevin</span>
+
+
+<a href="#mdapy.simulation.controls.SpinLangevin" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinLangevin</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>A bath for the magnetic moments for a run: the damping of Gilbert,
+which turns each moment toward the field it feels, and random fields
+that keep the moments at a temperature. The moments are those of a
+<code>mdapy.calculators.SpinHamiltonian</code>. At 0 K the bath only damps, and
+the moments settle into a state of low energy.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Its temperature in K, not negative, or its values at the start and
+the end of the run.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>damping</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The damping of Gilbert, a number without unit, positive: 0.01 to
+0.1 for the moments of metals.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of its random fields, positive; unpredictable when None.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
 
 
 

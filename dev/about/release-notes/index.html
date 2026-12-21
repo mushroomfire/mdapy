@@ -2544,6 +2544,8 @@
       
         
       
+        
+      
     
     
     
@@ -4178,7 +4180,7 @@
   <span class="md-ellipsis">
     
   
-    Quantum nuclei
+    Magnetism
   
 
     
@@ -4191,6 +4193,98 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Magnetism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/spin-lattice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin-lattice dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4266,10 +4360,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
         
           
-          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
             
   
   
@@ -4287,8 +4381,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -14114,6 +14208,23 @@
   threads. A module of Morse's potential gives the results of
   <code>Morse</code> to rounding, and the models of mirap those of <code>MIRAP</code>. Install with
   <code>pip install mdapy[torch]</code>. See <a href="../../simulation/potentials/torch/">Models of PyTorch</a>.</li>
+<li>Spin-lattice dynamics: <code>mdapy.calculators.SpinHamiltonian</code>, the energy of magnetic
+  moments of fixed sizes (the exchange of pairs as a curve of their distance or as shells
+  of neighbors, an easy axis and a magnetic field, with forces, virial and the field
+  <code>mforces</code> on the moments), added to a potential with <code>Overlay</code>, makes the moments of the
+  column <code>magmoms</code> precess in <code>MolecularDynamics</code> while the atoms move, in the splitting
+  of LAMMPS's <code>fix nve/spin</code>; <code>mdapy.simulation.controls.SpinLangevin</code> is their bath.
+  <code>thermo</code> records <code>magnetization</code>, <code>magnetic_energy</code> and <code>spin_temperature</code>. A moment
+  of m Bohr magnetons precesses at the rate of its field, g μ<sub>B</sub> B / ħ, and the
+  pull of an easy axis is taken at the middle of each turn, which keeps the energy. On the
+  processor, and on the GPU with <code>device="cuda"</code>, where the moments turn cell by cell in
+  a checkerboard of eight colors, the same sweep in another order: checked against the
+  processor turning the moments in that order, to rounding. The runs are those of LAMMPS
+  step by step where the two agree in their equations (moments of 2 μ<sub>B</sub>, no
+  easy axis or damping at the start of a turn); checked too against the Larmor precession, the damped motion of a moment, the frequency
+  of a spin wave, the Langevin function and the conservation of the energy. See
+  <a href="../../simulation/spin-lattice/">Spin-lattice dynamics</a>. <code>mdapy.units.BOHR_MAGNETON</code> is
+  new.</li>
 <li><code>TwoTemperature(coupling=(temperatures, values))</code>: the coupling of the electrons and
   the atoms of the <a href="../../simulation/two-temperature/">two-temperature model</a> may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:

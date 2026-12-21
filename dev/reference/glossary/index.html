@@ -2546,6 +2546,8 @@
       
         
       
+        
+      
     
     
     
@@ -4180,7 +4182,7 @@
   <span class="md-ellipsis">
     
   
-    Quantum nuclei
+    Magnetism
   
 
     
@@ -4193,6 +4195,98 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Magnetism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/spin-lattice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin-lattice dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4268,10 +4362,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
         
           
-          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
             
   
   
@@ -4289,8 +4383,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -13281,6 +13375,26 @@ the top of the page finds any name.</p>
 <tr>
 <td>two-temperature model</td>
 <td>of <code>TwoTemperature</code>: the electrons of a metal with a temperature of their own on a grid of cells over the box, which conduct heat between the cells and exchange it with the atoms of each cell, at the rate G (T_e − T) per volume by a Langevin bath at the temperature of the cell, as LAMMPS's <code>fix ttm</code>; <code>electron_temperature</code> is their mean temperature, <code>electron_energy</code> their energy, and <code>md.electron_temperatures</code> the grid</td>
+</tr>
+<tr>
+<td>spin-lattice dynamics</td>
+<td>molecular dynamics in which the magnetic moments of the atoms, the column <code>magmoms</code>, precess about the fields a <code>SpinHamiltonian</code> gives them while the atoms move, the exchange of a pair changing with its distance; the sizes of the moments stay</td>
+</tr>
+<tr>
+<td>exchange (of moments)</td>
+<td>J of a pair of magnetic moments, in the energy −Σ J e_i · e_j over the directions of the moments with every pair counted twice, the moments inside J; positive J aligns the two</td>
+</tr>
+<tr>
+<td>easy axis</td>
+<td>of <code>anisotropy</code>: the energy −K (e · n)² of a magnetic moment along the axis n, lowest along it for positive K</td>
+</tr>
+<tr>
+<td>Gilbert damping</td>
+<td>of <code>SpinLangevin</code>: α, a number without unit, by which a magnetic moment that precesses about its field turns toward it</td>
+</tr>
+<tr>
+<td><code>magnetization</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
+<td>of <code>thermo</code> with a <code>SpinHamiltonian</code>: the mean magnetic moment of the atoms that have one (μB), the energy of the moments (eV), and the temperature of the directions of the moments, the mean square of their torques over the mean curvature of their energy (K)</td>
 </tr>
 <tr>
 <td>beads, ring polymer</td>

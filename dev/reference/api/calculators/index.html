@@ -2546,6 +2546,8 @@
       
         
       
+        
+      
     
     
     
@@ -4180,7 +4182,7 @@
   <span class="md-ellipsis">
     
   
-    Quantum nuclei
+    Magnetism
   
 
     
@@ -4193,6 +4195,98 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Magnetism
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/spin-lattice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin-lattice dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum nuclei
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4268,10 +4362,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
         
           
-          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
             
   
   
@@ -4289,8 +4383,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -11620,6 +11714,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.calculators.SpinHamiltonian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinHamiltonian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.calculators.MIRAP" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13500,6 +13605,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.calculators.SpinHamiltonian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SpinHamiltonian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.calculators.MIRAP" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13800,7 +13916,7 @@ at least this cutoff.</p>
               <div class="doc-md-description">
                 <p>The properties <code>compute</code> can return, a subset of
 <code>energy</code>, <code>atomic_energies</code>, <code>forces</code>, <code>virial</code> and
-<code>atomic_virials</code>.</p>
+<code>atomic_virials</code>; of a magnetic calculator also <code>mforces</code>.</p>
               </div>
             </td>
           </tr>
@@ -14023,7 +14139,7 @@ fit the system.</p>
   </span>
 
 <a href="#mdapy.calculators.CalculatorResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per_atom</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mforces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per_atom</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -14117,6 +14233,19 @@ fit the system.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.CalculatorResult.mforces">mforces</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3) float64, minus the derivative of the energy with the magnetic
+moment of each atom, in eV per Bohr magneton; of a magnetic
+calculator.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><span title="mdapy.calculators.CalculatorResult.info">info</span></code></td>
             <td>
                   <code><span title="dict">dict</span> or None</code>
@@ -14201,8 +14330,8 @@ such as <code>hirshfeld_charge</code> of a DFT.</p>
 
     <div class="doc doc-contents ">
 
-        <p><code>forces</code>, <code>atomic_energies</code> and <code>atomic_virials</code>, where
-computed, and the entries of <code>per_atom</code>.</p>
+        <p><code>forces</code>, <code>atomic_energies</code>, <code>atomic_virials</code> and
+<code>mforces</code>, where computed, and the entries of <code>per_atom</code>.</p>
 
 
     </div>
@@ -14223,8 +14352,8 @@ computed, and the entries of <code>per_atom</code>.</p>
     <div class="doc doc-contents ">
 
         <p>The system with these values as columns and information.</p>
-<p><code>forces</code>, <code>atomic_energies</code>, <code>atomic_virials</code> and the entries
-of <code>per_atom</code> become columns; <code>energy</code>, <code>virial</code> and the
+<p><code>forces</code>, <code>atomic_energies</code>, <code>atomic_virials</code>, <code>mforces</code> and
+the entries of <code>per_atom</code> become columns; <code>energy</code>, <code>virial</code> and the
 entries of <code>info</code> become entries of the system's <code>info</code>.</p>
 
 
@@ -16607,7 +16736,8 @@ one takes any element.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The properties every one of them computes.</p>
+                <p>The properties every one of them computes, and <code>mforces</code> when one
+of them is magnetic.</p>
               </div>
             </td>
           </tr>
@@ -17171,6 +17301,283 @@ positive.</p>
             <td>
               <div class="doc-md-description">
                 <p>(N,) float64, the spring constants in eV/Å².</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.calculators.SpinHamiltonian" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SpinHamiltonian</span>
+
+
+<a href="#mdapy.calculators.SpinHamiltonian" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinHamiltonian</span><span class="p">(</span><span class="n">exchange</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="#mdapy.calculators.Calculator">Calculator</a></code></p>
+
+
+
+        <p>The energy of the magnetic moments of atoms, of fixed sizes: a
+Heisenberg exchange between pairs, an easy axis and a magnetic field.
+Added to the potential of the atoms with <code>Overlay</code>, it makes the
+moments precess in <code>mdapy.simulation.MolecularDynamics</code>, coupled to
+the motion of the atoms through the change of the exchange with
+distance.</p>
+<p>The systems need the column <code>magmoms</code>, (N, 3) float64, the moments in
+Bohr magnetons; an atom with a zero moment takes no part.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>exchange</code>
+            </td>
+            <td>
+                  <code>(float64, float64, float64) or (ndarray, ndarray)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The exchange J of a pair with its distance r, every pair counted
+twice in the energy. Three numbers a (eV), b and d (Å) give the
+Bethe-Slater curve 4 a (r/d)² (1 - b (r/d)²) exp(-(r/d)²), a half
+that of LAMMPS's pair style spin/exchange. Two arrays, (S,) float64
+each, give the distances in Å and the J in eV of shells of
+neighbors, as <code>mdapy.properties</code> finds them: a pair takes the J
+of the shell nearest to its distance, no force comes from the
+exchange, and the atoms must not move.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest distance of pairs that interact, in Å.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>offset</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the exchange energy of a pair is counted from aligned
+moments, -J (e_i . e_j - 1), which adds nothing to the energy,
+forces and pressure of a ferromagnet whose potential holds them
+already. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>anisotropy</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy K of an easy axis in eV per atom, -K (e . n)²; negative
+for an easy plane. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>axis</code>
+            </td>
+            <td>
+                  <code>(float64, float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axis n of the anisotropy, any length. Default (0, 0, 1).</p>
+              </div>
+            </td>
+            <td>
+                  <code>(0.0, 0.0, 1.0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>field</code>
+            </td>
+            <td>
+                  <code>(float64, float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The magnetic field B in tesla. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(0.0, 0.0, 0.0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code>(&#39;cpu&#39;, &#39;cuda&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where molecular dynamics computes it and turns the moments: on the
+processor, or on an NVIDIA GPU, with the potentials of an
+<code>Overlay</code> that are there. <code>compute</code> itself always runs on the
+processor. Default "cpu".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;cpu&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>precision</code>
+            </td>
+            <td>
+                  <code>(&#39;mixed&#39;, &#39;double&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As for the other calculators on the GPU, of which an <code>Overlay</code>
+takes the same; the moments are computed in double precision with
+either. Default "mixed" on the GPU, "double" on the processor, which
+has no other.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;mixed&#34;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.SpinHamiltonian.cutoff">cutoff</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoff in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.SpinHamiltonian.rigid">rigid</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the exchange is that of shells, which gives no forces.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the exchange is neither form, a number is not finite, d or the
+cutoff is not positive, the distances of the shells are not positive
+and different, or the axis is zero.</p>
               </div>
             </td>
           </tr>

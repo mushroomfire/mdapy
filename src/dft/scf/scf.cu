@@ -1241,6 +1241,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (int j = 0; j < 3; ++j)
                     qc[static_cast<std::size_t>(d)] += mesh.kpoints[q][static_cast<std::size_t>(j)] *
                                                        input.lattice.b[static_cast<std::size_t>(j)][static_cast<std::size_t>(d)];
+            const std::size_t at = set.weights.size();
             for (std::size_t e = first; e < end; ++e) {
                 const Complex* u = set.host.data() + e * points;
                 for (std::size_t p = 0; p < points; ++p) {
@@ -1251,6 +1252,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 set.host.insert(set.host.end(), image.begin(), image.end());
                 set.kpoints.push_back(qc);
                 set.weights.push_back(set.weights[e]);
+            }
+            // of augmentation the projections of the images, at their own
+            // wave vector
+            if (set.augmented && end > first) {
+                h.set_k(mesh.kpoints[q]);
+                h.add_grid_projections(set.host.data() + at * points, static_cast<int>(end - first), set.projections);
             }
         }
     };
@@ -1322,9 +1329,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (nc && (input.gamma || group.shared()))
             throw std::invalid_argument("a hybrid functional takes spinors on k-points, without a band group, for now");
         if (options.adaptive_damping) throw std::invalid_argument("a hybrid functional takes no adaptive damping yet");
-        if (ultrasoft && (input.gamma || nc || group.shared() || hubbard || mesh.any()))
+        if (ultrasoft && (input.gamma || nc || group.shared() || hubbard))
             throw std::invalid_argument("a hybrid functional with ultrasoft or PAW pseudopotentials takes collinear "
-                                        "complex bands on the whole mesh, without a band group or DFT+U, for now");
+                                        "complex bands, without a band group or DFT+U, for now");
         if (!restart || input.exchange_occupations.size() != spins * nk * bands)
             throw std::invalid_argument("a hybrid run starts from the bands and occupations of a run before it");
         build_exchange(input.exchange_occupations.data(), nullptr);

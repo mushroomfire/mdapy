@@ -17,7 +17,11 @@ from mdapy.analysis._bonds import (
     WarrenCowleyResult,
 )
 from mdapy.analysis._correlation import SpatialCorrelation, SpatialCorrelationResult
-from mdapy.analysis._diffuse import DiffuseScattering, DiffuseScatteringResult
+from mdapy.analysis._diffuse import (
+    DiffuseScattering,
+    DiffuseScatteringResult,
+    PowderProfile,
+)
 from mdapy.analysis._dislocations import (
     CrystalClusters,
     DislocationAnalysis,
@@ -146,6 +150,7 @@ __all__ = [
     "TotalScatteringResult",
     "DiffuseScattering",
     "DiffuseScatteringResult",
+    "PowderProfile",
     "PowderDiffraction",
     "PowderDiffractionResult",
     "ElectronDiffraction",

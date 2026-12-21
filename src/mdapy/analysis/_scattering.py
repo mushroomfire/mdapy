@@ -7,6 +7,8 @@
 the pair distribution function, weighted by the scattering of each element,
 and the patterns of powder and electron diffraction."""
 
+import math
+import warnings
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -19,6 +21,13 @@ from mdapy.analysis._distribution import (
     RadialDistributionFunction,
     StructureFactor,
 )
+from mdapy.analysis._fourier import (
+    _grid_steps,
+    _GridTransform,
+    _NonUniformTransform,
+    _Report,
+    _spans,
+)
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
@@ -27,7 +36,7 @@ from mdapy.elements import (
     neutron_scattering_lengths,
     xray_form_factors,
 )
-from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
 from mdapy.units import ELEMENTARY_CHARGE, PLANCK_SI
 
@@ -36,6 +45,123 @@ _native = _core.analysis
 #: What scatters: X-rays, by the form factors of the atoms, or neutrons, by
 #: the coherent scattering lengths of their nuclei.
 RADIATIONS = ("xray", "neutron")
+
+# how the powder pattern sums over the wave vectors
+_POWDER_METHODS = ("auto", "direct", "nufft")
+_POLARIZATIONS = ("unpolarized", None)
+# the Gaussian of the broadening is cut where it falls below 1e-16 of its
+# peak, this many standard deviations from it
+_GAUSSIAN_REACH = math.sqrt(2.0 * math.log(1e16))
+
+
+def _finite(x: object) -> bool:
+    """Whether x is a finite real number, not text or a bool."""
+    return (
+        isinstance(x, (int, float, np.integer, np.floating))
+        and not isinstance(x, bool)
+        and bool(np.isfinite(x))
+    )
+
+
+def _anomalous_terms(
+    anomalous: Mapping[str, Any] | None,
+    radiation: str | None,
+    weights: Mapping[str, float],
+) -> dict[str, complex]:
+    """The anomalous terms f' + i f'' of each element given, checked: two
+    finite numbers, for X-rays, of an element without a weight."""
+    if not anomalous:
+        return {}
+    if radiation != "xray":
+        raise InvalidParameter(
+            f"anomalous terms are for X-rays, not radiation {radiation!r}"
+        )
+    terms = {}
+    for element, value in dict(anomalous).items():
+        try:
+            real, imaginary = value
+        except (TypeError, ValueError):
+            raise InvalidParameter(
+                f"the anomalous terms of {element!r} must be two numbers, "
+                f"f' and f'', not {value!r}"
+            ) from None
+        if not (_finite(real) and _finite(imaginary)):
+            raise InvalidParameter(
+                f"the anomalous terms of {element!r} must be finite numbers, "
+                f"not {value!r}"
+            )
+        if element in weights:
+            raise InvalidParameter(
+                f"{element} has both a weight and anomalous terms: give one"
+            )
+        terms[element] = complex(float(real), float(imaginary))
+    return terms
+
+
+def _broaden(intensity: np.ndarray, step: float, fwhm: float) -> np.ndarray:
+    """Each bin spread over a Gaussian of a full width at half maximum,
+    keeping its intensity: a convolution with the Gaussian at whole numbers
+    of bins, cut where it falls below 1e-16 of its peak."""
+    sigma = fwhm / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+    band = min(len(intensity) - 1, math.ceil(_GAUSSIAN_REACH * sigma / step))
+    offsets = np.arange(-band, band + 1) * step
+    kernel = np.exp(-0.5 * (offsets / sigma) ** 2) / (sigma * math.sqrt(2 * math.pi))
+    return np.convolve(intensity, kernel * step)[band : band + len(intensity)]
+
+
+def _lorentz_polarization(
+    theta: np.ndarray, lorentz: bool, polarization: str | None, radiation: str | None
+) -> np.ndarray | None:
+    """The Lorentz factor of a powder, 1 / (sin²θ cos θ), and the
+    polarization factor of an unpolarized beam of X-rays, 1 + cos² 2θ, as
+    asked; None for neither."""
+    factor = None
+    if lorentz:
+        factor = 1.0 / (np.sin(theta) ** 2 * np.cos(theta))
+    if polarization == "unpolarized" and radiation != "neutron":
+        if factor is None:
+            factor = 1.0 + np.cos(2 * theta) ** 2
+        else:
+            factor *= 1.0 + np.cos(2 * theta) ** 2
+    return factor
+
+
+def _reciprocal_rows(matrix: np.ndarray) -> np.ndarray:
+    """The reciprocal vectors b_i of the rows a_i of a box, a_i . b_j =
+    2π δ_ij, by the cross products of the rows as the sums over the atoms
+    take them."""
+    det = np.dot(matrix[0], np.cross(matrix[1], matrix[2]))
+    return np.array(
+        [
+            2 * np.pi * np.cross(matrix[(i + 1) % 3], matrix[(i + 2) % 3]) / det
+            for i in range(3)
+        ]
+    )
+
+
+def _tiles(reach: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The first and the last mode along each axis of the tiles that cover
+    the half space h >= 0 of the modes within reach."""
+    return [
+        (np.array([f0, f1, f2]), np.array([g0, g1, g2]))
+        for f0, g0 in _spans(0, int(reach[0]))
+        for f1, g1 in _spans(-int(reach[1]), int(reach[1]))
+        for f2, g2 in _spans(-int(reach[2]), int(reach[2]))
+    ]
+
+
+class _Default:
+    """The default of a parameter that is going away: it shows as its value,
+    and a value given is told from it."""
+
+    def __init__(self, value: Any):
+        self.value = value
+
+    def __repr__(self) -> str:
+        return repr(self.value)
+
+
+_LORENTZ_POLARIZATION = _Default(True)
 
 
 @dataclass(frozen=True)
@@ -288,14 +414,23 @@ class PowderDiffractionResult(Result):
         neutrons, with the factors asked for; broadened when asked.
     wavelength : float64
         Wavelength in Å.
-    radiation : str
-        ``"xray"`` or ``"neutron"``.
+    radiation : str or None
+        ``"xray"`` or ``"neutron"``; None for a pattern of weights given for
+        every element.
+    diffuse : numpy.ndarray or None
+        (bins,) float64 the part of ``intensity`` between the Bragg peaks,
+        for a pattern from ``PowderProfile.pattern``; None otherwise.
+    bragg : numpy.ndarray or None
+        (bins,) float64 the part of ``intensity`` of the Bragg peaks, for a
+        pattern from ``PowderProfile.pattern``; None otherwise.
     """
 
     two_theta: np.ndarray
     intensity: np.ndarray
     wavelength: float
-    radiation: str
+    radiation: str | None
+    diffuse: np.ndarray | None = None
+    bragg: np.ndarray | None = None
 
 
 class PowderDiffraction:
@@ -315,9 +450,11 @@ class PowderDiffraction:
         X-rays, weighted by the form factors of neutral atoms, or neutrons,
         by the coherent scattering lengths. Default "xray".
     lorentz_polarization : bool, optional
-        Whether to multiply by the Lorentz-polarization factor of a powder in
-        an unpolarized beam, (1 + cos² 2θ) / (sin²θ cos θ), for neutrons
-        without the polarization, 1 / (sin²θ cos θ). Default True.
+        Deprecated, use ``lorentz`` and ``polarization``: given, it sets
+        both, True the Lorentz factor and an unpolarized beam, False
+        neither, and refuses ``lorentz`` or ``polarization`` other than
+        their defaults. Default both, as ``lorentz`` and ``polarization``
+        say.
     debye_waller : float64, optional
         An isotropic displacement factor B in Å², which multiplies by
         exp(-2B (sin θ / λ)²), for a crystal without thermal motion; the
@@ -327,6 +464,25 @@ class PowderDiffraction:
         bin is spread over. Default None, none.
     weights : dict of str to float64, optional
         Weights that replace those of the radiation for some elements.
+    anomalous : dict of str to tuple of float64, optional
+        The anomalous terms f' and f'' in electrons of some elements, which
+        their X-ray form factors take as f(q) + f' + i f''; X-rays only.
+    lorentz : bool, optional
+        Whether to multiply by the Lorentz factor of a powder. Default True.
+    polarization : {"unpolarized", None}, optional
+        The polarization factor of X-rays: "unpolarized", that of an
+        unpolarized beam; None, none, as for a beam polarized normal to the
+        plane of scattering. Neutrons take none. Default "unpolarized".
+    method : {"auto", "direct", "nufft"}, optional
+        How the sums over the atoms are computed: "direct", at each wave
+        vector; "nufft", by a non-uniform fast Fourier transform within
+        ``tolerance``; "auto", by a fast Fourier transform, exact, for
+        atoms on a grid of the box, as in a crystal without displacements,
+        and as "nufft" otherwise. Default "auto".
+    tolerance : float64, optional
+        Relative tolerance of the non-uniform transform, from 1e-14 to 0.1,
+        relative to the scattering of atoms of random kinds at random
+        positions. Default 1e-6.
     """
 
     def __init__(
@@ -336,10 +492,15 @@ class PowderDiffraction:
         bins: int = 1600,
         *,
         radiation: str = "xray",
-        lorentz_polarization: bool = True,
+        lorentz_polarization: bool = _LORENTZ_POLARIZATION,  # type: ignore[assignment]
         debye_waller: float | None = None,
         broadening: float | None = None,
         weights: Mapping[str, float] | None = None,
+        anomalous: Mapping[str, tuple[float, float]] | None = None,
+        lorentz: bool = True,
+        polarization: str | None = "unpolarized",
+        method: str = "auto",
+        tolerance: float = 1e-6,
     ):
         if not wavelength > 0:
             raise InvalidParameter(f"wavelength must be positive, not {wavelength!r}")
@@ -358,17 +519,48 @@ class PowderDiffraction:
             raise InvalidParameter("debye_waller must be at least 0")
         if broadening is not None and not broadening > 0:
             raise InvalidParameter("broadening must be positive")
+        if polarization not in _POLARIZATIONS:
+            raise InvalidParameter(
+                f"polarization must be one of {_POLARIZATIONS}, not {polarization!r}"
+            )
+        if method not in _POWDER_METHODS:
+            raise InvalidParameter(
+                f"method must be one of {_POWDER_METHODS}, not {method!r}"
+            )
+        if not (_finite(tolerance) and 1e-14 <= tolerance <= 0.1):
+            raise InvalidParameter(
+                f"tolerance must be from 1e-14 to 0.1, not {tolerance!r}"
+            )
         q_max = 4 * np.pi * np.sin(np.radians(high) / 2) / wavelength
         if radiation == "xray" and q_max > 4 * np.pi * 6:
             raise InvalidParameter("the X-ray form factors hold up to q = 75.40 1/Å")
+        self.weights = dict(weights or {})
+        self.anomalous = _anomalous_terms(anomalous, radiation, self.weights)
+        if lorentz_polarization is not _LORENTZ_POLARIZATION:
+            if not lorentz or polarization != "unpolarized":
+                raise InvalidParameter(
+                    "lorentz_polarization, deprecated, sets both lorentz and "
+                    "polarization: give lorentz and polarization without it"
+                )
+            warnings.warn(
+                "lorentz_polarization of PowderDiffraction is deprecated since "
+                "2.4 and goes in 3.0: use lorentz and polarization",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            lorentz = bool(lorentz_polarization)
+            polarization = "unpolarized" if lorentz else None
         self.wavelength = float(wavelength)
         self.two_theta = (low, high)
         self.bins = int(bins)
         self.radiation = radiation
-        self.lorentz_polarization = bool(lorentz_polarization)
+        self.lorentz = bool(lorentz)
+        self.polarization = polarization
+        self.lorentz_polarization = self.lorentz and polarization is not None
         self.debye_waller = None if debye_waller is None else float(debye_waller)
         self.broadening = None if broadening is None else float(broadening)
-        self.weights = dict(weights or {})
+        self.method = method
+        self.tolerance = float(tolerance)
         self.__q_max = q_max
 
     def compute(
@@ -408,55 +600,191 @@ class PowderDiffraction:
         symbols = system["element"]
         names = sorted(set(symbols.tolist()))
         index = np.searchsorted(np.array(names), symbols).astype(np.int32)
-        lengths, rho_re, rho_im = _native.wave_densities(
-            np.ascontiguousarray(system["positions"]),
-            np.ascontiguousarray(box.matrix),
-            index,
-            len(names),
-            self.__q_max,
-            progress,
-            _native_token(cancel),
-        )
-        # the weight of each element at the length of each vector
-        weights = np.empty((len(names), len(lengths)))
-        for t, e in enumerate(names):
-            if e in self.weights:
-                weights[t] = float(self.weights[e])
-            elif self.radiation == "xray":
-                weights[t] = xray_form_factors([e], lengths)[0]
-            else:
-                weights[t] = float(neutron_scattering_lengths([e])[0])
-        real = np.einsum("tv,vt->v", weights, rho_re)
-        imaginary = np.einsum("tv,vt->v", weights, rho_im)
-        # per atom, each vector and its opposite
-        intensity_v = 2.0 * (real * real + imaginary * imaginary) / len(system)
-        theta = np.arcsin(np.clip(lengths * self.wavelength / (4 * np.pi), 0.0, 1.0))
-        if self.lorentz_polarization:
-            factor = 1.0 / (np.sin(theta) ** 2 * np.cos(theta))
-            if self.radiation == "xray":
-                factor *= 1.0 + np.cos(2 * theta) ** 2
-            intensity_v = intensity_v * factor
-        if self.debye_waller is not None:
-            s = lengths / (4 * np.pi)
-            intensity_v = intensity_v * np.exp(-2 * self.debye_waller * s**2)
         low, high = self.two_theta
         edges = np.linspace(low, high, self.bins + 1)
         centers = 0.5 * (edges[1:] + edges[:-1])
-        angle = np.degrees(2 * theta)
-        which = np.searchsorted(edges, angle, side="right") - 1
-        inside = (which >= 0) & (which < self.bins)
-        intensity = np.bincount(which[inside], intensity_v[inside], self.bins)
+        token = _native_token(cancel)
+        if self.method == "direct":
+            lengths, rho_re, rho_im = _native.wave_densities(
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(box.matrix),
+                index,
+                len(names),
+                self.__q_max,
+                progress,
+                token,
+            )
+            weights = self.__weights(names, lengths)
+            intensity = self.__binned(
+                lengths, weights, self.__imaginary(names), rho_re, rho_im,
+                len(system), edges,
+            )  # fmt: skip
+        else:
+            intensity = self.__transformed(
+                system, names, index, edges, progress, cancel, token
+            )
         if self.broadening is not None:
-            sigma = self.broadening / (2 * np.sqrt(2 * np.log(2)))
-            kernel = np.exp(-0.5 * ((centers[:, None] - centers[None, :]) / sigma) ** 2)
-            kernel /= sigma * np.sqrt(2 * np.pi)
-            intensity = kernel @ intensity * (edges[1] - edges[0])
+            intensity = _broaden(intensity, edges[1] - edges[0], self.broadening)
         return PowderDiffractionResult(
             two_theta=centers,
             intensity=intensity,
             wavelength=self.wavelength,
             radiation=self.radiation,
         )
+
+    def __weights(self, names: list[str], lengths: np.ndarray) -> np.ndarray:
+        """The real part of the weight of each element at the length of each
+        vector."""
+        weights = np.empty((len(names), len(lengths)))
+        for t, e in enumerate(names):
+            if e in self.weights:
+                weights[t] = float(self.weights[e])
+            elif self.radiation == "xray":
+                weights[t] = xray_form_factors([e], lengths)[0]
+                if e in self.anomalous:
+                    weights[t] += self.anomalous[e].real
+            else:
+                weights[t] = float(neutron_scattering_lengths([e])[0])
+        return weights
+
+    def __imaginary(self, names: list[str]) -> np.ndarray | None:
+        """The imaginary part f'' of the weight of each element, None when
+        all are real."""
+        f2 = np.array([self.anomalous.get(e, 0j).imag for e in names])
+        return f2 if np.any(f2 != 0) else None
+
+    def __binned(
+        self,
+        lengths: np.ndarray,
+        weights: np.ndarray,
+        f2: np.ndarray | None,
+        rho_re: np.ndarray,
+        rho_im: np.ndarray,
+        atoms: int,
+        edges: np.ndarray,
+    ) -> np.ndarray:
+        """The intensity of the vectors of the half space, each with its
+        opposite, in the bins of 2θ."""
+        real = np.einsum("tv,vt->v", weights, rho_re)
+        imaginary = np.einsum("tv,vt->v", weights, rho_im)
+        # per atom, each vector and its opposite
+        intensity_v = 2.0 * (real * real + imaginary * imaginary) / atoms
+        if f2 is not None:
+            # 2 sum_st Re(f_s f_t*) Re(ρ_s ρ_t*): the part of f'' f''
+            real = rho_re @ f2
+            imaginary = rho_im @ f2
+            intensity_v += 2.0 * (real * real + imaginary * imaginary) / atoms
+        theta = np.arcsin(np.clip(lengths * self.wavelength / (4 * np.pi), 0.0, 1.0))
+        factor = _lorentz_polarization(
+            theta, self.lorentz, self.polarization, self.radiation
+        )
+        if factor is not None:
+            intensity_v = intensity_v * factor
+        if self.debye_waller is not None:
+            s = lengths / (4 * np.pi)
+            intensity_v = intensity_v * np.exp(-2 * self.debye_waller * s**2)
+        angle = np.degrees(2 * theta)
+        which = np.searchsorted(edges, angle, side="right") - 1
+        inside = (which >= 0) & (which < self.bins)
+        return np.bincount(which[inside], intensity_v[inside], self.bins)
+
+    def __transformed(
+        self,
+        system: System,
+        names: list[str],
+        index: np.ndarray,
+        edges: np.ndarray,
+        progress: Any,
+        cancel: Any,
+        token: Any,
+    ) -> np.ndarray:
+        """The intensity in the bins of 2θ from the sums over the atoms at the
+        modes of the box, tile by tile of the half space: q = 2π m B with
+        integer m, so q . r = 2π m . f, f the fractional coordinates."""
+        box = system.box
+        matrix = np.asarray(box.matrix, dtype=np.float64)
+        reciprocal = _reciprocal_rows(matrix)
+        fractional = (np.asarray(system["positions"]) - box.origin) @ np.linalg.inv(
+            matrix
+        )
+        reach = np.ceil(
+            self.__q_max * np.linalg.norm(matrix, axis=1) / (2 * np.pi)
+        ).astype(np.int64)
+        # weights that do not depend on q take one transform of all atoms
+        constant = all(e in self.weights or self.radiation == "neutron" for e in names)
+        if constant:
+            weight = self.__weights(names, np.zeros(1))[:, 0]
+            strengths = [weight[index]]
+        else:
+            strengths = [(index == t).astype(np.float64) for t in range(len(names))]
+        f2 = None if constant else self.__imaginary(names)
+        smallest = float(np.linalg.svd(reciprocal, compute_uv=False).min())
+        tiles = [
+            (first, last)
+            for first, last in _tiles(reach)
+            if self.__reaches(first, last, smallest)
+        ]
+        # a grid through the first atom: moving all atoms changes the phases
+        # of the sums alike, not the intensity
+        relative = fractional - fractional[0]
+        steps = None if self.method == "nufft" else _grid_steps(relative)
+        report = _Report(
+            progress, 0 if steps is not None else len(tiles) * len(strengths)
+        )
+        if steps is not None:
+            transform = _GridTransform(relative * steps, tuple(steps), cancel)
+            spectra = [transform.spectrum(s) for s in strengths]
+        else:
+            precision = max(1e-14, self.tolerance / math.sqrt(len(system)))
+            transform = _NonUniformTransform(fractional, precision, report, token)
+        intensity = np.zeros(self.bins)
+        for first, last in tiles:
+            if cancel is not None and cancel.cancelled:
+                raise Cancelled("the powder pattern was cancelled")
+            # the cube of modes around the middle of the tile, which may reach
+            # one mode beyond it, cut to the tile
+            center = (first + last) // 2
+            half = last - center
+            cut = tuple(
+                slice(f - c + m, g - c + m + 1)
+                for f, g, c, m in zip(first, last, center, half)
+            )
+            axes = [np.arange(first[e], last[e] + 1) for e in range(3)]
+            h, k, l = np.meshgrid(*axes, indexing="ij", sparse=True)  # noqa: E741
+            q = h[..., None] * reciprocal[0] + k[..., None] * reciprocal[1]
+            q = q + l[..., None] * reciprocal[2]
+            length = np.sqrt(q[..., 0] ** 2 + q[..., 1] ** 2 + q[..., 2] ** 2)
+            del q
+            # the vectors of the half space: h > 0, or h = 0 and k > 0, or
+            # h = k = 0 and l > 0, as the direct sums take them
+            half_space = (
+                (h > 0) | ((h == 0) & (k > 0)) | ((h == 0) & (k == 0) & (l > 0))
+            )
+            keep = half_space & (length <= self.__q_max)
+            if steps is not None:
+                cubes = [transform.gather(s, center, half)[cut] for s in spectra]
+            else:
+                cubes = [transform(s, [center], half)[0][cut] for s in strengths]
+            # the transforms sum exp(-i q.r), the densities exp(i q.r)
+            rho = np.stack([c[keep] for c in cubes], axis=1)
+            lengths = length[keep]
+            weights = (
+                np.ones((1, len(lengths)))
+                if constant
+                else self.__weights(names, lengths)
+            )
+            intensity += self.__binned(
+                lengths, weights, f2, rho.real, -rho.imag, len(system), edges
+            )
+        report.finish()
+        return intensity
+
+    def __reaches(self, first: np.ndarray, last: np.ndarray, smallest: float) -> bool:
+        """Whether a tile of modes may hold a vector within q_max: the nearest
+        point of its box of modes to the origin, by the smallest singular
+        value of the reciprocal vectors."""
+        nearest = np.where(first > 0, first, np.where(last < 0, -last, 0))
+        return bool(smallest * np.linalg.norm(nearest) <= self.__q_max)
 
 
 # CODATA 2018, SI: the mass of the electron in kg and the speed of light in m/s

@@ -216,11 +216,13 @@ def test_the_reflections_of_copper():
 
 
 @pytest.mark.parametrize("radiation", ["xray", "neutron"])
-def test_every_wave_vector_at_its_angle(radiation):
+@pytest.mark.parametrize("method", ["direct", "auto"])
+def test_every_wave_vector_at_its_angle(radiation, method):
     system = alloy()
     wavelength, low, high, bins = 1.2, 20.0, 110.0, 300
     result = PowderDiffraction(wavelength, (low, high), bins, radiation=radiation,
-                               debye_waller=0.4).compute(system)  # fmt: skip
+                               debye_waller=0.4, method=method,
+                               tolerance=1e-12).compute(system)  # fmt: skip
     # every vector of the box in NumPy, each sign
     reciprocal = 2 * np.pi * np.linalg.inv(system.box.matrix).T
     q_max = 4 * np.pi * np.sin(np.radians(high) / 2) / wavelength
@@ -278,7 +280,8 @@ def test_broadening_keeps_the_intensity():
     half = wide.two_theta[wide.intensity > wide.intensity[k] / 2]
     assert half[-1] - half[0] == pytest.approx(0.5, abs=2 * step)
     assert not np.any(
-        PowderDiffraction(lorentz_polarization=False).compute(copper).intensity < 0
+        PowderDiffraction(lorentz=False, polarization=None).compute(copper).intensity
+        < 0
     )
 
 
@@ -293,6 +296,14 @@ def test_powder_errors():
         {"debye_waller": -1.0},
         {"broadening": 0.0},
         {"wavelength": 0.1, "two_theta": (10, 170)},  # beyond the form factors
+        {"polarization": "linear"},
+        {"method": "fast"},
+        {"tolerance": 0.5},
+        {"tolerance": 1e-15},
+        {"radiation": "neutron", "anomalous": {"Cu": (1.0, 2.0)}},
+        {"anomalous": {"Cu": (1.0,)}},
+        {"anomalous": {"Cu": (1.0, np.inf)}},
+        {"anomalous": {"Cu": (1.0, 2.0)}, "weights": {"Cu": 29.0}},
     ):
         with pytest.raises(InvalidParameter):
             PowderDiffraction(**bad)
@@ -442,3 +453,249 @@ def test_electron_errors():
     flat = system.with_box(Box(system.box.matrix, pbc=(True, True, False)))
     with pytest.raises(InvalidParameter, match="periodic"):
         ElectronDiffraction().compute(flat)
+
+
+def shaken(system, scale, seed):
+    moved = np.random.default_rng(seed).normal(0, scale, (len(system), 3))
+    return system.with_columns(positions=system["positions"] + moved)
+
+
+def triclinic(system):
+    """The atoms of a system in a box sheared off x, y and z, at the same
+    fractional coordinates."""
+    matrix = system.box.matrix.copy()
+    matrix[1, 0] += 2.0
+    matrix[2] += (1.5, -1.0, 0.0)
+    fractional = system["positions"] @ np.linalg.inv(system.box.matrix)
+    return System(positions=fractional @ matrix, box=matrix, elements=system["element"])
+
+
+def alloy_on_sites(repeat=4, seed=2):
+    crystal = build_crystal("bcc", 3.2, elements="Mo", repeat=(repeat,) * 3)
+    return random_alloy(crystal, {"Mo": 0.3, "Nb": 0.2, "Ta": 0.3, "W": 0.2}, seed=seed)
+
+
+@pytest.mark.parametrize("box", ["orthogonal", "triclinic"])
+@pytest.mark.parametrize("radiation", ["xray", "neutron"])
+def test_the_transforms_are_the_direct_sums(box, radiation):
+    """On the sites the fast Fourier transform is the direct sum to rounding;
+    off them the non-uniform one is within its tolerance of the scattering of
+    atoms at random, the level between the Bragg peaks."""
+    on = alloy_on_sites()
+    if box == "triclinic":
+        on = triclinic(on)
+    given = {"wavelength": 1.0, "two_theta": (10, 100), "bins": 700,
+             "radiation": radiation}  # fmt: skip
+    direct = PowderDiffraction(**given, method="direct").compute(on)
+    fft = PowderDiffraction(**given).compute(on)
+    np.testing.assert_allclose(
+        fft.intensity, direct.intensity, rtol=1e-10, atol=1e-12 * direct.intensity.max()
+    )
+    off = shaken(on, 0.1, 3)
+    direct = PowderDiffraction(**given, method="direct").compute(off).intensity
+    # the amplitudes within tolerance √N of the sums: twice the tolerance of
+    # the level between the peaks, of each peak over √N
+    for tolerance in (1e-3, 1e-6, 1e-9):
+        nufft = PowderDiffraction(**given, tolerance=tolerance).compute(off).intensity
+        bound = within(direct, tolerance, len(off))
+        assert (np.abs(nufft - direct) <= bound).all()
+    # forced on the sites too, and the sites moved together off the grid
+    reference = PowderDiffraction(**given, method="direct").compute(on).intensity
+    forced = PowderDiffraction(**given, method="nufft").compute(on).intensity
+    assert (np.abs(forced - reference) <= within(reference, 1e-6, len(on))).all()
+    moved = on.with_columns(positions=on["positions"] + [0.31, -1.7, 2.9])
+    fft = PowderDiffraction(**given).compute(moved)
+    np.testing.assert_allclose(
+        fft.intensity, reference, rtol=1e-10, atol=1e-12 * reference.max()
+    )
+
+
+def within(direct, tolerance, atoms):
+    """The bound of the error of a pattern of the non-uniform transform:
+    twice the tolerance of the level between the peaks, the median of the
+    bins, and of each bin over √N."""
+    level = np.median(direct[direct > 0])
+    return 2 * tolerance * (level + direct / np.sqrt(atoms))
+
+
+def test_wave_vectors_of_complex_weights():
+    """With f' and f'' each vector and its opposite scatter differently; the
+    bin holds both."""
+    system = alloy()
+    anomalous = {"Cu": (-2.0, 0.5), "Ni": (-3.0, 3.5)}
+    wavelength, low, high, bins = 1.2, 20.0, 110.0, 300
+    result = PowderDiffraction(wavelength, (low, high), bins, anomalous=anomalous,
+                               method="direct").compute(system)  # fmt: skip
+    reciprocal = 2 * np.pi * np.linalg.inv(system.box.matrix).T
+    q_max = 4 * np.pi * np.sin(np.radians(high) / 2) / wavelength
+    n_max = (q_max / np.linalg.norm(reciprocal, axis=1)).astype(int) + 1
+    hkl = np.stack(
+        np.meshgrid(*(np.arange(-m, m + 1) for m in n_max), indexing="ij"), -1
+    ).reshape(-1, 3)
+    vectors = hkl @ reciprocal
+    size = np.linalg.norm(vectors, axis=1)
+    keep = (size > 0) & (size <= q_max)
+    vectors, size = vectors[keep], size[keep]
+    symbols = system["element"]
+    amplitude = 0
+    for e in ("Cu", "Ni"):
+        w = xray_form_factors([e], size)[0] + complex(*anomalous[e])
+        amplitude = amplitude + w * np.exp(
+            1j * vectors @ system["positions"][symbols == e].T
+        ).sum(axis=1)
+    theta = np.arcsin(size * wavelength / (4 * np.pi))
+    lp = (1 + np.cos(2 * theta) ** 2) / (np.sin(theta) ** 2 * np.cos(theta))
+    each = np.abs(amplitude) ** 2 / len(system) * lp
+    edges = np.linspace(low, high, bins + 1)
+    which = np.searchsorted(edges, np.degrees(2 * theta), side="right") - 1
+    inside = (which >= 0) & (which < bins)
+    expected = np.bincount(which[inside], each[inside], bins)
+    np.testing.assert_allclose(
+        result.intensity, expected, rtol=1e-10, atol=1e-9 * expected.max()
+    )
+    # the transforms take them alike
+    fast = PowderDiffraction(wavelength, (low, high), bins, anomalous=anomalous,
+                             tolerance=1e-12).compute(system)  # fmt: skip
+    np.testing.assert_allclose(
+        fast.intensity, expected, rtol=1e-9, atol=1e-9 * expected.max()
+    )
+    # f' alone leaves the weights real
+    real = {"Cu": (-2.0, 0.0)}
+    one = PowderDiffraction(wavelength, (low, high), bins, anomalous=real,
+                            method="direct").compute(system)  # fmt: skip
+    two = PowderDiffraction(wavelength, (low, high), bins, method="direct",
+                            weights={"Ni": 0.0}).compute(system)  # fmt: skip
+    assert not np.allclose(one.intensity, two.intensity)
+
+
+def test_lorentz_and_polarization_factors():
+    """At the reflections of copper the factors are those of their angles."""
+    a, wavelength = 3.615, 1.5406
+    copper = build_crystal("fcc", a, elements="Cu", repeat=(3, 3, 3))
+    plain = PowderDiffraction(two_theta=(30, 100), bins=1400, lorentz=False,
+                              polarization=None).compute(copper)  # fmt: skip
+    peaks = plain.intensity > 1e-6 * plain.intensity.max()
+    for hkl in ((1, 1, 1), (2, 0, 0), (2, 2, 0), (3, 1, 1), (2, 2, 2)):
+        q = 2 * np.pi * np.linalg.norm(hkl) / a
+        theta = np.arcsin(q * wavelength / (4 * np.pi))
+        k = np.searchsorted(np.linspace(30, 100, 1401), np.degrees(2 * theta)) - 1
+        assert peaks[k]
+        lorentz = 1 / (np.sin(theta) ** 2 * np.cos(theta))
+        polarization = 1 + np.cos(2 * theta) ** 2
+        for given, factor in (
+            ({}, lorentz * polarization),
+            ({"polarization": None}, lorentz),
+            ({"lorentz": False}, polarization),
+        ):
+            result = PowderDiffraction(two_theta=(30, 100), bins=1400, **given)
+            ratio = result.compute(copper).intensity[k] / plain.intensity[k]
+            assert ratio == pytest.approx(factor, rel=1e-12)
+    # neutrons take no polarization
+    one = PowderDiffraction(radiation="neutron").compute(copper)
+    two = PowderDiffraction(radiation="neutron", polarization=None).compute(copper)
+    np.testing.assert_array_equal(one.intensity, two.intensity)
+
+
+def test_lorentz_polarization_is_deprecated():
+    copper = build_crystal("fcc", 3.615, elements="Cu", repeat=(2, 2, 2))
+    for value, given in (
+        (True, {}),
+        (False, {"lorentz": False, "polarization": None}),
+    ):
+        with pytest.warns(DeprecationWarning, match="lorentz and polarization"):
+            old = PowderDiffraction(lorentz_polarization=value)
+        assert (old.lorentz, old.polarization) == (
+            given.get("lorentz", True),
+            given.get("polarization", "unpolarized"),
+        )
+        new = PowderDiffraction(**given)
+        np.testing.assert_array_equal(
+            old.compute(copper).intensity, new.compute(copper).intensity
+        )
+    # with lorentz or polarization of their own it would override them
+    for value, given in (
+        (True, {"lorentz": False}),
+        (True, {"polarization": None}),
+        (False, {"lorentz": False, "polarization": None}),
+    ):
+        with pytest.raises(InvalidParameter, match="without it"):
+            PowderDiffraction(lorentz_polarization=value, **given)
+    with pytest.warns(DeprecationWarning):
+        PowderDiffraction(lorentz_polarization=False, lorentz=True)
+
+
+def test_the_banded_gaussian_is_the_dense_kernel():
+    system = alloy()
+    for fwhm in (0.05, 0.5, 30.0):
+        result = PowderDiffraction(two_theta=(20, 120), bins=1000, broadening=fwhm)
+        sharp = PowderDiffraction(two_theta=(20, 120), bins=1000).compute(system)
+        centers, step = sharp.two_theta, sharp.two_theta[1] - sharp.two_theta[0]
+        sigma = fwhm / (2 * np.sqrt(2 * np.log(2)))
+        kernel = np.exp(-0.5 * ((centers[:, None] - centers[None, :]) / sigma) ** 2)
+        dense = kernel / (sigma * np.sqrt(2 * np.pi)) @ sharp.intensity * step
+        np.testing.assert_allclose(
+            result.compute(system).intensity, dense, rtol=1e-12,
+            atol=1e-15 * dense.max(),
+        )  # fmt: skip
+
+
+def test_the_grid_of_the_atoms():
+    from mdapy.analysis._fourier import _grid_steps
+
+    rng = np.random.default_rng(4)
+    # sixths along x, quarters along y, halves along z, with neighbors
+    on = rng.integers(0, 12, (60, 3)) / [6, 4, 2] % 1
+    on[:2] = [[0, 0, 0], [1 / 6, 1 / 4, 1 / 2]]
+    np.testing.assert_array_equal(_grid_steps(on + 1e-13), [6, 4, 2])
+    # one plane along an axis: one point
+    flat = on.copy()
+    flat[:, 2] = 0.0
+    np.testing.assert_array_equal(_grid_steps(flat), [6, 4, 1])
+    # a grid too fine for a transform, atoms off any grid
+    fine = np.repeat(np.arange(50)[:, None] / 512, 3, axis=1)
+    assert _grid_steps(fine) is None
+    assert _grid_steps(rng.random((50, 3))) is None
+
+
+def test_powder_progress_and_cancel():
+    import mdapy
+
+    system = shaken(alloy_on_sites(), 0.1, 5)
+    calls = []
+    PowderDiffraction(1.0, (10, 100), 300).compute(
+        system, progress=lambda done, total: calls.append((done, total))
+    )
+    done = [d for d, _ in calls]
+    assert done == sorted(done) and calls[-1][0] == calls[-1][1]
+    token = mdapy.CancelToken()
+    token.cancel()
+    for method in ("auto", "direct"):
+        with pytest.raises(mdapy.errors.Cancelled):
+            PowderDiffraction(1.0, (10, 100), 300, method=method).compute(
+                system, cancel=token
+            )
+    with pytest.raises(mdapy.errors.Cancelled):
+        PowderDiffraction(1.0, (10, 100), 300).compute(alloy_on_sites(), cancel=token)
+
+
+@pytest.mark.parametrize("box", ["orthogonal", "triclinic"])
+def test_tiles_of_the_transforms(box, monkeypatch):
+    """Tiles of a few modes, of uneven lengths, each mode in one of them."""
+    from mdapy.analysis import _fourier
+
+    on = alloy_on_sites(repeat=3)
+    if box == "triclinic":
+        on = triclinic(on)
+    given = {"wavelength": 1.0, "two_theta": (10, 100), "bins": 500}
+    reference = {
+        "on": PowderDiffraction(**given, method="direct").compute(on).intensity,
+        "off": PowderDiffraction(**given, method="direct")
+        .compute(shaken(on, 0.1, 6))
+        .intensity,
+    }
+    monkeypatch.setattr(_fourier, "_TILE", 6)
+    for name, system in (("on", on), ("off", shaken(on, 0.1, 6))):
+        tiled = PowderDiffraction(**given, tolerance=1e-9).compute(system).intensity
+        assert (
+            np.abs(tiled - reference[name]) <= within(reference[name], 1e-9, len(on))
+        ).all()

@@ -53,6 +53,31 @@
   electrons at the start of the step. On the processor, on many processes and on the
   GPU; a table whose values are all the same gives the run of the number bit for bit,
   and the atoms and the electrons keep their energy together as before.
+- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder()` averages
+  a cube around the origin into a `PowderProfile`, whose `pattern()` is that of
+  `PowderDiffraction` with its `diffuse` and `bragg` parts; `partials=True` keeps the
+  `amplitudes` of each element for `partial()` and `weighted()`, and the results record
+  `subtract_mean` and `laue`. See
+  [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
+- `anomalous={"Ta": (f1, f2)}` of `DiffuseScattering` and `PowderDiffraction`: the
+  anomalous terms f′ and f″ of X-rays near an absorption edge, complex form factors
+  f(q) + f′ + i f″, with which q and −q scatter differently; Laue units are then over
+  the mean of |f − ⟨f⟩|², and `symmetrize="cubic"` averages q and −q.
+  `DiffuseScatteringResult` also gives its `radiation`.
+- `PowderDiffraction(method="auto")` computes the sums over the atoms by a fast Fourier
+  transform for atoms on a grid of the box and by a non-uniform one within `tolerance`
+  (default 1e-6) otherwise, in boxes of any shape: 65,536 displaced atoms to |h| = 5.4
+  r.l.u. in 14 s and 1.4 GB instead of 242 s and 2.0 GB on 8 threads. `method="direct"`
+  keeps the sums at each wave vector of 2.3, to the last digit. The default `"auto"`
+  changes the patterns within the tolerance: each bin between the Bragg peaks within twice
+  `tolerance` of the diffuse level of the direct sums, which a test checks, in orthogonal
+  and triclinic boxes. Broadening spreads each bin over the Gaussian within the width
+  where it falls to 1e-16 of its peak instead of over all bins, the same to 1e-14.
+- `PowderDiffraction(lorentz=True, polarization="unpolarized")` set the Lorentz and the
+  polarization factors apart; `lorentz_polarization` is deprecated, warns with a
+  `DeprecationWarning`, refuses `lorentz` or `polarization` other than their defaults,
+  and goes in 3.0.
+
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead

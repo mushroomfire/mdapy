@@ -148,6 +148,7 @@ The keys of `last`:
 | `magnetization`, `absolute_magnetization` | float64; noncollinear, `magnetization` (3,) float64 | Bohr magneton | of the whole cell |
 | `magnetic_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | the magnetization density, spin up minus spin down, within a sphere of `moment_radius` around each atom, in the order of the atoms |
 | `moment_radius` | float64 | Å | the radius used |
+| `sphere_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | the moments within the spheres of `moment_radius`, also with `constrain_moments`, whose `magnetic_moments` are those of its own spheres |
 | `held_steps` | int32 | | the first steps whose magnetization stayed that of `magmoms` |
 | `moments_lost` | bool | | whether the moments it started with are gone ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
 | **With `constrain_moments`** | | | ([constrained moments](constraints.md)) |
@@ -201,6 +202,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `forces` | (3,) float64 | eV/Å | always |
 | `magmoms` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `magnetic_moments` of `last` |
 | `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
+| `sphere_moment` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `sphere_moments` of `last`, the same as `magmoms` without `constrain_moments` |
 | `hirshfeld_charge`, `hirshfeld_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Bohr magneton | with `hirshfeld`, the moment with spin |
 | `bader_charge`, `bader_volume`, `bader_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Å³, Bohr magneton | with `bader`, the moment with spin |
 
@@ -214,7 +216,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `hubbard_energy` | eV | with `hubbard` |
 | `exchange_energy` | eV | with `functional="hse"` |
 | `dipole` | e·Å | with `dipole_correction` |
-| `dft` | | always: [every parameter of the computation](logs.md#the-log-and-the-parameters-of-each-computation) |
+| `dft` | | always: [every parameter of the computation](logs.md#what-each-label-keeps), how its field ended and what its moments are |
 
 What tells of the run and not of the cell, such as its steps and the memory of the GPU, is
 in `last` alone. Columns and entries the system already had and the computation does not give stay

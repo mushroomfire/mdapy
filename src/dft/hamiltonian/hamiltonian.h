@@ -102,6 +102,8 @@ struct RowBlocks {
 // grid of the bands (of spinors both components, up then down), the
 // Cartesian k-point of each (1/bohr) and their weights, of the k-point times
 // the occupation; Hamiltonian::add_exchange_bands fills it.
+// With augmented (ultrasoft or PAW pseudopotentials) also the projections
+// <beta|psi> of each band at its k-point.
 struct ExchangeBands {
     std::vector<Vec3> kpoints;      // of each band
     std::vector<double> weights;    // of each band
@@ -109,7 +111,61 @@ struct ExchangeBands {
     DeviceArray<Complex> bands;     // the same on the device, after finish()
     std::size_t points = 0;
     int components = 1;             // 2 of spinors
-    void finish() { bands.assign(host.data(), host.size()); }
+    bool augmented = false;
+    int projectors = 0;
+    std::vector<Complex> projections;            // (bands, projectors) on the host
+    DeviceArray<Complex> conjugated, weighted;   // (bands, projectors) conj(b) and w b, after finish()
+    void finish() {
+        bands.assign(host.data(), host.size());
+        if (!augmented) return;
+        const std::size_t np = static_cast<std::size_t>(projectors);
+        std::vector<Complex> c(projections.size()), w(projections.size());
+        for (std::size_t j = 0; j < weights.size(); ++j)
+            for (std::size_t a = 0; a < np; ++a) {
+                const Complex b = projections[j * np + a];
+                c[j * np + a] = make_cuDoubleComplex(b.x, -b.y);
+                w[j * np + a] = make_cuDoubleComplex(weights[j] * b.x, weights[j] * b.y);
+            }
+        conjugated.assign(c.data(), c.size());
+        weighted.assign(w.data(), w.size());
+    }
+};
+
+// Of a hybrid with ultrasoft or PAW pseudopotentials: the augmentation of the
+// pair densities of Hamiltonian::set_exchange_k on a sphere of G centred on
+// G = 0 (dft/scf/pair_augmentation.h), of a target band i at k with the held
+// bands j at k', q = k - k', the projections those of the Hamiltonian's
+// projectors, all on the device.
+class ExchangeAugmentation {
+public:
+    virtual ~ExchangeAugmentation() = default;
+    // the points of the grid of the bands, 1 inside the sphere and 0 outside:
+    // the kernel of the exchange is taken inside alone
+    virtual const unsigned char* mask() const = 0;
+    // the pairs of the band of projections b (projectors) with the bands of q
+    // (Cartesian, 1/bohr)
+    virtual void begin(const Vec3& q, const Complex* b) = 0;
+    // pairs (points, m) on the grid += scale sum_I exp(-i (q + G).tau_I)
+    // sum_ab conj(b_j,Ia) b_i,Ib Q_ab(q + G) of m held bands j, cb (m,
+    // projectors) their projections conjugated
+    virtual void add(const Complex* cb, int m, double scale, Complex* pairs) = 0;
+    // of the potentials V_ji(G) on the grid (points, m) of the m held bands
+    // and wb (m, projectors) their projections times their weights: the sums
+    // Y_Ia(G) += sum_j wb_j,Ia V_ji(G)
+    virtual void collect(const Complex* potentials, const Complex* wb, int m) = 0;
+    // d (projectors) += Omega sum_G exp(i (q + G).tau_I) sum_a conj(Q_ab(q +
+    // G)) Y_Ia(G), the strengths of the projectors of the band of these pairs;
+    // weight that of the band, for the forces of the augmentation moving with
+    // the atoms, if they are wanted; with strain (xx yy zz yz xz xy), += -weight
+    // Re sum_G sum_Ia conj(Y_Ia(G)) exp(-i (q + G).tau_I) sum_b Omega
+    // dQ_ab(q + G)/d epsilon b_i,Ib, the change of the charges in a strain
+    // at fixed Miller indices
+    virtual void finish(Complex* d, double weight, std::array<double, 6>* strain) = 0;
+    // d (projectors, count) += the strengths of the count bands of
+    // projections b (projectors, count) that the pairs do not make, PAW's
+    // one-center exchange, the bands of weights (count) on the host; none by
+    // default
+    virtual void add_fixed(const Complex* /*b*/, int /*count*/, const double* /*weights*/, Complex* /*d*/) {}
 };
 
 class Hamiltonian {
@@ -235,8 +291,14 @@ public:
     }
     // Of a hybrid on k-points (complex bands, spinors too): the bands of
     // positive weight among count whole bands psi of the k-point set last,
-    // u(r) on the grid of the bands, appended to set with their weights.
+    // u(r) on the grid of the bands, appended to set with their weights;
+    // of set augmented their projections too.
     void add_exchange_bands(const Complex* psi, int count, const double* weights, ExchangeBands& set);
+    // The projections at the k-point set last of count collinear complex
+    // bands u(r) given on the grid of the bands on the host (the images of
+    // bands at another k-point of the mesh), appended to projections
+    // (projectors per band).
+    void add_grid_projections(const Complex* grid_bands, int count, std::vector<Complex>& projections);
     // The exchange of the k-point set last as set_exchange, of the bands psi
     // with every band of set: for the pair of k and k', the kernel at k - k' +
     // G within the sphere of density_cutoff, pi / screening^2 where k - k' + G
@@ -246,9 +308,13 @@ public:
     // has 2 n rows. Returns sum_b w_b <psi_b|V_x|psi_b> of the weights given;
     // strain as set_exchange, of these bands with those of set; of a band
     // group as set_exchange (not of spinors).
+    // With augmentation (collinear bands on one process, set augmented, no
+    // strain yet), the pair densities augmented on its sphere, the kernel
+    // there alone, and W_i -= sum_Ia beta_Ia d_Ia(i), d of each band summed
+    // over the k-points of set.
     double set_exchange_k(const Complex* psi, int count, const double* weights, const ExchangeBands& set,
                           double fraction, double screening, double density_cutoff, int slot,
-                          std::array<double, 6>* strain = nullptr);
+                          std::array<double, 6>* strain = nullptr, ExchangeAugmentation* augmentation = nullptr);
     bool hybrid() const noexcept { return exchange_count_ > 0; }
     // sum_b w_b <psi_b|V_x|psi_b> of count bands by the compressed operator,
     // without the fraction; of a band group, of the rows of this process of
@@ -556,8 +622,15 @@ private:
         if (static_cast<std::size_t>(slot) >= spin_xi_.size()) {
             spin_xi_.resize(static_cast<std::size_t>(slot) + 1);
             spin_count_.resize(static_cast<std::size_t>(slot) + 1, 0);
+            slot_strengths_.resize(static_cast<std::size_t>(slot) + 1);
         }
     }
+    // of each slot, with augmentation, the strengths d (projectors, count) of
+    // its bands (set_exchange_k); the slot in use
+    std::vector<DeviceArray<Complex>> slot_strengths_;
+    int exchange_slot_ = -1;
+    // dp (projectors, count) of count bands -= fraction d of the slot in use
+    void add_exchange_strengths(int count, Complex* dp);
     double exchange_fraction_ = 0.0;
     DeviceArray<double> exchange_kernel_, exchange_work_;
     DeviceArray<double> exchange_strain_;  // (6, spectrum) dv/dG^2 G_a G_b, twice off the plane k3 = 0

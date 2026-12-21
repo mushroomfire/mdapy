@@ -141,6 +141,8 @@ else()
 endif()
 nanobind_add_module(_dft STABLE_ABI NB_STATIC NB_SUPPRESS_WARNINGS NOMINSIZE
   "${CMAKE_CURRENT_SOURCE_DIR}/src/dft/bindings.cpp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/dft/bindings.cpp"
+  PROPERTIES COMPILE_DEFINITIONS "MDAPY_COMMIT=\"${MDAPY_COMMIT}\"")
 target_link_libraries(_dft PRIVATE mdapy_dft)
 target_compile_options(_dft PRIVATE ${mdapy_gpu_warnings})
 if(MDAPY_WERROR)

@@ -651,7 +651,9 @@ def test_what_hse_refuses():
                 exchange_occupations=np.ones(16))  # fmt: skip
     # refused before the field of PBE
     paw = read_upf(espresso.pseudo("pslibrary/Al.pbe-n-kjpaw_psl.1.0.0.UPF"))
-    with pytest.raises(ValueError, match="hse takes none of ultrasoft or PAW"):
+    with pytest.raises(
+        ValueError, match="hse takes none of ultrasoft or PAW pseudopotentials with"
+    ):
         scf.run(
             np.eye(3) * 7.6,
             np.zeros((1, 3)),

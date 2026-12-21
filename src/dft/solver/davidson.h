@@ -26,7 +26,9 @@
 // (dft/core/group.h), each holds the rows of its part of the plane waves of
 // the basis: the products over the plane waves are summed over the group, H
 // is applied to whole columns after a transpose and back, and the small
-// eigenproblems and Cholesky factors are those of rank 0; the bands come in
+// eigenproblems and Cholesky factors are those of rank 0, except the
+// eigenvectors of a large Rayleigh-Ritz, of which each rank makes a part
+// where all found the same eigenvalues (Lapack::Part); the bands come in
 // and go out as the rows of each process (BandGroup::first and rows of
 // Hamiltonian::rows).
 
@@ -43,6 +45,12 @@
 #include "dft/lapack/lapack.h"
 
 namespace mdapy::dft {
+
+// The smallest subspace whose eigenvectors the ranks of a band group make in
+// parts, negative for MDAPY's choice (384), and how many Rayleigh-Ritz the
+// process has made in parts. Of the process, for the tests.
+void set_eigh_parts(int smallest);
+long long eigh_parts_made();
 
 struct DavidsonResult {
     int iterations = 0;    // of the subspace
@@ -98,6 +106,11 @@ private:
     void eigh(Complex* a, int n, int count = -1);
     // the same of a real symmetric matrix, at Gamma
     void eigh_real(double* a, int n, int count = -1);
+    // the Rayleigh-Ritz of subspace_ (n, n): its eigenvalues and its first
+    // count eigenvectors, the same on every rank of a group; of a large
+    // subspace each rank makes a part of the eigenvectors and the group adds
+    // them, else every rank takes those of rank 0
+    void ritz(int n, int count);
     // column c of the projections p, Complex or real
     Complex* projection(Complex* p, std::size_t c) const;
     // p = <beta|w> of m columns, summed over the group

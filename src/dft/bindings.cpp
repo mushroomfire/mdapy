@@ -16,11 +16,16 @@
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
+#ifndef MDAPY_COMMIT
+#define MDAPY_COMMIT "unknown"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <complex>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -210,6 +215,7 @@ mdapy::dft::SpeciesOneCenter paw_of(nb::handle item) {
     sp.pair = nb::cast<std::vector<int>>(d["pair"]);
     sp.ae_core = doubles_of(d["ae_core"]);
     sp.ps_core = doubles_of(d["ps_core"]);
+    if (d.contains("fock")) sp.fock = doubles_of(d["fock"]);  // of a hybrid functional
     if (d.contains("small")) {  // of a fully relativistic dataset
         sp.small = doubles_of(d["small"]);
         sp.phi = doubles_of(d["phi"]);
@@ -373,6 +379,42 @@ void bind_blas(nb::module_& m) {
         nb::arg("a").noconvert(), nb::arg("kernels") = "mdapy", nb::arg("host_limit") = -1,
         nb::arg("full_double") = -1, nb::arg("panels_from") = -1, nb::arg("together_steps") = -1,
         nb::arg("held_blocks") = -1, nb::arg("count") = -1);
+    // eigh of the count lowest eigenvectors as a rank of a group makes its
+    // part, the columns [first, first + columns), where agree is what the
+    // ranks answer: (eigenvalues, vectors, whether only the part was made,
+    // the number the ranks compare or None when they were not asked);
+    // back_limit and leaf as Lapack's, when not negative and positive
+    m.def(
+        "eigh_part",
+        [](Columns<H> a, int count, int first, int columns, bool agree, int host_limit, int full_double,
+           int back_limit, int leaf) {
+            const int n = static_cast<int>(a.shape(0));
+            if (a.shape(1) != a.shape(0)) throw std::invalid_argument("a square matrix");
+            DeviceArray<D> da;
+            da.upload(reinterpret_cast<const D*>(a.data()), a.size());
+            mdapy::dft::Lapack lapack(mdapy::dft::Kernels::Mdapy);
+            if (host_limit >= 0) lapack.set_host_limit(host_limit);
+            if (full_double >= 0) lapack.set_full_double(full_double > 0 ? 1 : 0);
+            if (back_limit >= 0) lapack.set_back_limit(back_limit);
+            if (leaf > 0) lapack.set_leaf(leaf);
+            std::optional<std::uint64_t> asked;
+            mdapy::dft::Lapack::Part part{first, columns, [&](std::uint64_t hash) {
+                                              asked = hash;
+                                              return agree;
+                                          }};
+            std::vector<double> values;
+            const bool parted = lapack.eigh(da.data(), n, values, count, part);
+            H* out = nullptr;
+            auto vectors = columns_of<H>(a.shape(0), a.shape(0), out);
+            da.download(reinterpret_cast<D*>(out), da.size());
+            double* w = nullptr;
+            auto eigenvalues = new_array<double>({values.size()}, w);
+            std::copy(values.begin(), values.end(), w);
+            return nb::make_tuple(eigenvalues, vectors, parted,
+                                  asked ? nb::cast(static_cast<unsigned long long>(*asked)) : nb::none());
+        },
+        nb::arg("a").noconvert(), nb::arg("count"), nb::arg("first"), nb::arg("columns"), nb::arg("agree") = true,
+        nb::arg("host_limit") = -1, nb::arg("full_double") = -1, nb::arg("back_limit") = -1, nb::arg("leaf") = 0);
     // (info, r): the upper triangle of r is the Cholesky factor of a = r^H r, of
     // which the upper triangle is read; info is not zero when a is not positive
     // definite
@@ -399,6 +441,21 @@ void bind_blas(nb::module_& m) {
 NB_MODULE(_dft, m) {
     // the runtime of the device this module was built with: "CUDA" or "HIP"
     m.attr("api") = MDAPY_GPU_API;
+    // the commit of the sources (cmake/commit.cmake)
+    m.attr("commit") = MDAPY_COMMIT;
+    // the gradient correction of noncollinear spins without spin-orbit
+    // coupling or an axis (xc::noncollinear_exchange): multi-collinear below
+    // zeta = |m| / N of "below", collinear along m above "above", on "pairs"
+    // pairs of directions; with an axis the smooth signed size of "terms"
+    {
+        nb::dict gga;
+        gga["below"] = mdapy::dft::xc::kMulticollinearBelow;
+        gga["above"] = mdapy::dft::xc::kCollinearAbove;
+        gga["pairs"] = static_cast<int>(
+            mdapy::dft::multicollinear_directions(mdapy::dft::kMulticollinearOrder).size() / 4);
+        gga["terms"] = mdapy::dft::xc::kSmoothTerms;
+        m.attr("noncollinear_constants") = gga;
+    }
     m.def("device_name", [] { return std::string(mdapy::dft::device_name()); });
     m.def("device_count", &mdapy::dft::device_count);
     // the libraries of the vendor, cuBLAS, cuFFT and cuSOLVER with CUDA,
@@ -458,6 +515,8 @@ NB_MODULE(_dft, m) {
     // the smallest block (bytes) that the mailboxes of a band group of more
     // than two processes sum in two passes; negative for the default (tests)
     m.def("set_group_scatter", [](long long bytes) { mdapy::dft::set_group_scatter(bytes); });
+    m.def("set_eigh_parts", [](int smallest) { mdapy::dft::set_eigh_parts(smallest); });
+    m.def("eigh_parts_made", []() { return mdapy::dft::eigh_parts_made(); });
     m.def("set_device", [](int index) {
         if (index < 0 || index >= mdapy::dft::device_count())
             throw std::invalid_argument("no GPU " + std::to_string(index) + " of the " +

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
+  part of the eigenvectors of the subspace instead of all of them, with the same results
+  to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead
+  of 21.3 s; the reduction to tridiagonal form, 3.9 s of the 5.4 s of the eigensolver,
+  is still made on each GPU.
 - `DFT(spin_spiral=q)`: spin spirals of any wave vector by the generalized Bloch theorem,
   flat or in a cone, in the cell of their atoms: the spin up of each spinor on the plane
   waves k − q/2 + G and the spin down on k + q/2 + G, the density and the fields in the
@@ -72,6 +77,20 @@
 - HSE06 takes DFT+U and the constraint of the moments, the occupations of the orbitals
   carried from the field of PBE into that of HSE06. See [the HSE06
   hybrid](../dft/functionals.md#the-hse06-hybrid).
+- HSE06 takes ultrasoft pseudopotentials and PAW datasets, with spin or without, at Γ and
+  on a mesh of k-points: the product of two bands gains the augmentation charges of their
+  projections,
+  on the sphere of four times the cutoff of the bands as Quantum ESPRESSO (whose
+  `ecutfock` is that sphere with ultrasoft species), and the exchange of each band adds
+  strengths to its projectors. Inside the spheres of PAW atoms the exchange is that of the
+  all-electron partial waves less the pseudo ones, with the bare Coulomb interaction as
+  Quantum ESPRESSO, and the one-center terms take the semilocal part of HSE06. What it
+  adds to PBE agrees with `pw.x` to 1e-12 hartree without spin and to 2e-8 hartree for a
+  triplet Si₂ molecule with spin; the forces and the stress take the
+  augmentation moving with the atoms and changing in a strain. With symmetry it solves the
+  irreducible k-points, the projections of the image of each band made at its own wave
+  vector. It solves complex bands, without spinors, DFT+U or band groups for now. See [the
+  HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid).
 - HSE06 takes noncollinear spins and spin-orbit coupling on a mesh of k-points: each band
   is a spinor and two bands exchange through the product of their spinors summed over
   both components, the PBE part the multi-collinear one of noncollinear spins. Spinors
@@ -127,6 +146,13 @@
   turns of Heyden et al. (2005): from a minimum with some atoms pushed, the saddle point
   of a way out of it, its energy, the direction of lowest curvature and the curvature.
   See [Saddle points from one state](../simulation/dimer.md).
+- The labels of the DFT say more of how they were computed: `info["dft"]` holds the
+  commit of the sources of MDAPY and of its GPU part, the form of the gradient correction
+  of noncollinear spins, the inner radii of the spheres of the constraint, the steps of the
+  field and its last residual, which spheres `magmoms` come from and whether the energy is
+  less that of the constraint; the column `sphere_moment` gives the moments within the
+  spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
+  [What each label keeps](../dft/logs.md#what-each-label-keeps).
 - HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
   atoms and centres of inversion on points of the grid, which it dropped there: diamond
   silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by

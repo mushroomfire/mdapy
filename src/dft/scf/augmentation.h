@@ -98,6 +98,21 @@ public:
     // a, and b, >= 0 times -i (q + G)_a, and -i (q + G)_b, the derivatives by
     // the position of the atom
     std::vector<Complex> integrals(const Complex* v, int a = -1, int b = -1);
+    // the wave vector q (fractions of the reciprocal vectors) of what follows
+    void set_wave(const Vec3& wave);
+    // of one species on the whole sphere, on the device: Q_ab(q + G), (n,
+    // pairs) the pairs of each G together, and exp(-i (q + G).tau) of its
+    // atoms (members), (n, atoms) likewise
+    void tables(int species, Complex* q, Complex* phases);
+    // Omega dQ_ab(q + G)/d epsilon_ab at a fixed volume (through q + G at
+    // fixed Miller indices) of one species on the whole sphere, (n, pairs)
+    // as tables, on the device
+    void strain_tables(int species, int a, int b, Complex* out);
+    // the atoms of a species, in the order of the atoms
+    const std::vector<int>& members(int species) const { return members_[static_cast<std::size_t>(species)]; }
+    // the largest |q + G| the radial tables of a species reach (1/bohr)
+    double reach(int species) const;
+    std::size_t size() const noexcept { return n_; }
 
 private:
     // the first G of the part of rank of ranks
@@ -117,6 +132,7 @@ private:
     double wave_[3] = {0.0, 0.0, 0.0};
     DeviceArray<double> g_;  // (n, 3) Cartesian G, with the wave vector q + G
     DeviceArray<int> miller_;
+    std::vector<int> miller_host_;
     struct Device {
         DeviceArray<int> pair_start, term_lm, term_l, term_table;
         DeviceArray<double> term_coef, tables;

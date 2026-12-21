@@ -601,7 +601,8 @@ def run(
     holds it as kernels. on_start(setup), before the loop, gets a
     dict of what the run takes: grid, smooth_grid, density_cutoff (hartree),
     bands, kpoints (their number), operations, gamma, spins, electrons,
-    kernels, mixed (the precision) and history; on_step(step, energy, accuracy,
+    kernels, mixed (the precision), history and spin_axis (with spin-orbit
+    coupling the axis of the gradients of GGA, else None); on_step(step, energy, accuracy,
     magnetization, absolute_magnetization, fermi, davidson, single, accepted,
     held), after each step, its number from 1 and its values in hartree, as
     the result's histories (a log of the run). With spin the result holds
@@ -663,9 +664,13 @@ def run(
     cutoff) + |q|)^2 / 2, on one grid; None or zeros for none."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
-        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+        soft = any(pp.ultrasoft for pp in pseudos)
+        refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
+                       soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
                    "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip
+        if soft:  # the exchange of augmented bands takes complex ones, at Gamma too
+            arguments["gamma"] = False
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -1022,6 +1027,10 @@ def run(
             reach = float(np.linalg.norm(
                 np.asarray(phonon["q"], dtype=float).reshape(3) @ (2 * math.pi * np.linalg.inv(cell).T)
             ))  # fmt: skip
+        if functional == "hse":
+            # the pairs of bands at k - k' + G, k - k' within the reciprocal vectors
+            b = 2 * math.pi * np.linalg.inv(cell)
+            reach = float(np.linalg.norm(b, axis=0).sum())
         augmented = [
             augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
@@ -1067,6 +1076,8 @@ def run(
             "operations": 1 if ops is None else len(ops), "gamma": bool(gamma),
             "spins": spins, "electrons": electrons, "kernels": kernels, "mixed": mixed,
             "history": history,
+            "spin_axis": _spin_axis(spins, magmoms, functional or functional_of(pseudos))
+            if spin_orbit else None,
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
@@ -1480,8 +1491,12 @@ def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):
     species, None for those without PAW."""
     widths = [sum(2 * p.angular + 1 for p in pseudos[s].projectors) for s in kinds]
     offsets = np.cumsum([0] + [w * (w + 1) // 2 for w in widths])
-    gga = functional.startswith("pbe")
+    gga = functional.startswith("pbe") or functional == "hse"
     data = [paw.onecenter(pp, gga) if pp.paw is not None else None for pp in pseudos]
+    if functional == "hse":  # the exact exchange inside the spheres
+        for d in data:
+            if d is not None:
+                d["fock"] = paw.fock_kernel(d)
     becsum = np.zeros((spins, offsets[-1]))
     for i in paw_atoms:
         moment = (

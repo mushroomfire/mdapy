@@ -416,7 +416,8 @@ class DFT(Calculator):
         the magnetization density, spin up minus spin down of the density on
         the grid, integrated within a sphere of ``moment_radius`` around each
         atom, in the order of the atoms), ``moment_radius`` (Å, the radius
-        used), ``held_steps`` (with spin, the first steps whose magnetization
+        used), ``sphere_moments`` (those within the spheres of
+        ``moment_radius`` also with ``constrain_moments``), ``held_steps`` (with spin, the first steps whose magnetization
         stayed that of ``magmoms``) and ``moments_lost`` (with spin, whether
         the moments it started with are gone: an absolute magnetization
         below 0.05 Bohr magnetons for each atom started with a moment, which
@@ -462,15 +463,17 @@ class DFT(Calculator):
     -----
     ``compute(...).attach(system)`` writes what is of each atom into columns
     and what is of the cell into ``info``. The columns: ``forces``; with
-    ``magmoms`` the moments of ``last["magnetic_moments"]`` as ``magmoms``,
-    and with ``constrain_moments`` the force on each,
+    ``magmoms`` the moments of ``last["magnetic_moments"]`` as ``magmoms``
+    and those of the spheres of ``moment_radius``, ``last["sphere_moments"]``,
+    as ``sphere_moment``, and with ``constrain_moments`` the force on each,
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
     ``energy``, ``virial``, ``fermi``, where computed ``magnetization``,
     ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
-    the parameters. With ``constrain_moments="penalty"`` its ``energy`` is
+    the parameters with the steps of the field, its last residual and what
+    the moments are. With ``constrain_moments="penalty"`` its ``energy`` is
     that of the result less ``constraint_energy``, the one ``magmoms`` and
     ``mforces`` belong to.
 
@@ -795,7 +798,7 @@ class DFT(Calculator):
         the arguments of DFT that give it again, the pseudopotentials by
         SHA-256, the settings of scf.run that DFT does not set, the variables
         MDAPY_DFT_* of the environment and the radii of a constraint."""
-        from mdapy import __version__
+        from mdapy import __version__, _core
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
@@ -881,11 +884,34 @@ class DFT(Calculator):
         }
         if "constraint" in options:
             # the moments are those of the spheres of the constraint: their
-            # outer radii, one for each species
-            outer = options["constraint"]["radii"] * constraints.OUTER * BOHR
+            # radii, one for each species, the edge smooth between them
+            inner = options["constraint"]["radii"] * BOHR
             record["constraint_radii"] = {
-                e: float(outer[kinds.index(k)]) for k, e in enumerate(species)
+                e: float(inner[kinds.index(k)] * constraints.OUTER)
+                for k, e in enumerate(species)
             }
+            record["constraint_inner_radii"] = {
+                e: float(inner[kinds.index(k)]) for k, e in enumerate(species)
+            }
+        record["commit"] = {"mdapy": _core.commit, "gpu": _dft.commit}
+        functional = record["arguments"]["functional"]
+        if setup["spins"] == 4 and (
+            functional.startswith("pbe") or functional == "hse"
+        ):
+            # the gradient correction of noncollinear spins, which differs
+            # between programs (Quantum ESPRESSO's takes the gradient of |m|)
+            constants = _dft.noncollinear_constants
+            axis = setup.get("spin_axis")
+            if axis is not None:
+                record["noncollinear_gga"] = {
+                    "form": "axis", "axis": [float(x) for x in axis],
+                    "terms": int(constants["terms"]),
+                }  # fmt: skip
+            else:
+                record["noncollinear_gga"] = {
+                    "form": "multicollinear", "below": float(constants["below"]),
+                    "above": float(constants["above"]), "pairs": int(constants["pairs"]),
+                }  # fmt: skip
         return record
 
     def __restart_state(self):
@@ -1404,6 +1430,10 @@ class DFT(Calculator):
                 m, cell, fractional @ cell, radius
             )
             self.last["moment_radius"] = float(radius)
+        if "magnetic_moments" in self.last:
+            # those of the spheres of moment_radius, also where a constraint
+            # gives the moments of its own spheres
+            self.last["sphere_moments"] = self.last["magnetic_moments"]
         if "constraint_moments" in r:
             # the moments of the spheres of the constraint, of spinors vectors
             self.last["magnetic_moments"] = np.asarray(
@@ -1447,12 +1477,29 @@ class DFT(Calculator):
             )
         if "magnetic_moments" in self.last:
             # the moments, and where they are held the force on each
-            per_atom = dict(per_atom or {}, magmoms=self.last["magnetic_moments"])
+            per_atom = dict(
+                per_atom or {},
+                magmoms=self.last["magnetic_moments"],
+                sphere_moment=self.last["sphere_moments"],
+            )
             if self.constrain_moments:
                 per_atom["mforces"] = self.last["constraint_fields"]
-        # what is of the cell and not of an atom goes with each label too; the
-        # steps and the memory, which are of the run, stay in last
-        info: dict[str, Any] = {"dft": record}
+        # what is of the cell and not of an atom goes with each label too, with
+        # the parameters how the field ended and what the moments are; the
+        # memory, which is of the run, stays in last
+        labelled: dict[str, Any] = dict(
+            record,
+            iterations=int(r["iterations"]),
+            accuracy=float(r["accuracy"][-1]) * HARTREE,
+        )
+        if "magnetic_moments" in self.last:
+            labelled["moments"] = {
+                "magmoms": "constraint" if self.constrain_moments else "sphere",
+                "sphere_radius": self.last["moment_radius"],
+            }
+        if self.constrain_moments:
+            labelled["energy_less_constraint"] = self.constrain_moments == "penalty"
+        info: dict[str, Any] = {"dft": labelled}
         info.update(
             {name: self.last[name] for name in _OF_THE_CELL if name in self.last}
         )

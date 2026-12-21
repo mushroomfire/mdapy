@@ -40,6 +40,9 @@ else()
   set(mdapy_gpu_fp -ffp-contract=off)
 endif()
 
+# MDAPY_COMMIT, the commit of the sources, for the records of the DFT.
+include(cmake/commit.cmake)
+
 # The package mdapy-cuda12 (cuda12/pyproject.toml): the GPU side alone, for the
 # wheels of MDAPY, which hold none, and with MDAPY_DFT the plane-wave DFT,
 # cmake/dft.cmake, in the same package.
@@ -77,6 +80,8 @@ file(GLOB_RECURSE MDAPY_CPP_SOURCES CONFIGURE_DEPENDS
 nanobind_add_module(_core STABLE_ABI NB_STATIC NB_SUPPRESS_WARNINGS NOMINSIZE
   ${MDAPY_CPP_SOURCES})
 target_include_directories(_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/bindings/module.cpp"
+  PROPERTIES COMPILE_DEFINITIONS "MDAPY_COMMIT=\"${MDAPY_COMMIT}\"")
 target_link_libraries(_core PRIVATE Threads::Threads)
 if(MDAPY_INDEX64)
   target_compile_definitions(_core PRIVATE MDAPY_INDEX64)

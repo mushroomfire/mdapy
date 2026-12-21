@@ -1,11 +1,11 @@
 # Two-temperature model
 
-<p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix ttm`, with a heat capacity and a conductivity that do not change with the temperature and atoms of one mass</p>
+<p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix ttm`, with a heat capacity, a conductivity and a coupling that do not change with the temperature and atoms of one mass</p>
 
 !!! tip "With a LAMMPS potential"
-    LAMMPS's `fix ttm` takes a heat capacity and a conductivity
-    that do not change with the temperature and atoms of one mass, and no energy of an
-    `ElectronicStopping`. For the rest, a LAMMPS calculator runs in MDAPY's dynamics
+    LAMMPS's `fix ttm` takes a heat capacity, a conductivity and a
+    coupling that do not change with the temperature and atoms of one mass, and no
+    energy of an `ElectronicStopping`. For the rest, a LAMMPS calculator runs in MDAPY's dynamics
     with `MolecularDynamics(..., engine="mdapy")`, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
 `TwoTemperature`, a [control](controls.md) of a run of
@@ -105,7 +105,7 @@ ensemble `"nve"`.
 | `cells` | (3,) int32 | | | `(nx, ny, nz)`, the cells of the grid along x, y and z, each the box divided evenly |
 | `heat_capacity` | float64 or tuple | | J/(m³ K) | the heat capacity of the electrons per volume, positive; or `(temperatures, values)`, a table of two or more positive ascending temperatures in K and the heat capacity at each, linear in between and the value of the nearest end beyond |
 | `conductivity` | float64 or tuple | | W/(m K) | the thermal conductivity of the electrons, 0 or more; or a table as `heat_capacity` |
-| `coupling` | float64 | | W/(m³ K) | the coupling of the electrons and the atoms, G, positive |
+| `coupling` | float64 or tuple | | W/(m³ K) | the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as `heat_capacity` |
 | `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, of every cell or of each; `None`, the grid the last run with a `TwoTemperature` left, of the same cells |
 | `mask` | (N,) bool | `None` | | the atoms coupled to the electrons; `None`, every atom |
 | `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one |
@@ -136,11 +136,20 @@ restart file keeps it.
   temperature. Half the bath acts at the start of a step and half at its end; the
   energy the atoms gain the electrons of the cell lose, exactly, so that the atoms and
   the electrons together keep their energy.
+- With a table of the coupling, the atoms of a cell relax at the rate of
+  $G(T_e)$ of the temperature of its electrons at the start of the step, in both halves
+  of the step. A table whose values are all the same acts as the number.
+- $n$ is the number of the coupled atoms over the volume of the whole box. In a box
+  that the coupled atoms fill only in part, as a film between two vacuums, the atoms
+  are denser than $n$ and relax faster than $G$ says by the same factor: give $G$
+  times the fraction of the box they fill.
 - With an [`ElectronicStopping`](electronic-stopping.md) in the same run, the energy
   each atom loses to the stopping goes to the electrons of its cell.
 - The heat capacity and the conductivity of the electrons of a metal are often
   $C_e = \gamma T_e$ and $\kappa_e = \kappa_0 T_e / T$, as in the example; tables of
-  both with their temperature give them over a wider range.
+  both with their temperature give them over a wider range, and a table of the coupling
+  the change of $G$ where the electrons are hot enough to excite the d bands
+  ([Lin et al. (2008b)](../reference/references.md#lin2008b)).
 - The box must be orthogonal and periodic in every direction, and its volume fixed:
   only the ensemble `"nve"`, without a `Deform`.
 - On the [GPU](gpu.md) it acts on the device, which sums the energies of each cell in
@@ -159,7 +168,7 @@ restart file keeps it.
 `TwoTemperature` raises `InvalidParameter` for `cells` that are not three positive
 whole numbers, a `heat_capacity` or a `coupling` that is not positive, a negative
 `conductivity`, a table that does not have two or more positive ascending temperatures
-and as many values, a `temperature` that is not positive or not of the shape of
+and as many values, positive for the heat capacity and the coupling, a `temperature` that is not positive or not of the shape of
 `cells`, a `mask` that is not a bool mask and a `seed` that is not a positive whole
 number.
 

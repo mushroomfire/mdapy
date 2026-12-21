@@ -23,8 +23,9 @@
   of k, so that their energy grows smoothly from the ferromagnet. Checked against
   classical Heisenberg models: the shells that fit the mesh come back exactly, the
   Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
-  bcc iron with PBE: J₁ 30 to 31 meV, 1584 K and 815 to 862 K, a stiffness of 200 ± 20 meV Å² that
-  still changes by 8 % from 16³ to 24³ k-points and lies below published values
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
   ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
 - `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte

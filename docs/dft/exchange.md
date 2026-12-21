@@ -96,8 +96,8 @@ The stiffness also asks more of the cutoff than the exchange interactions do: wi
 spins on the plane waves of **k**, what the plane waves lack of a converged energy
 raises D. [How it was checked](verification.md#exchange-interactions) gives the numbers
 for iron; raise `encut` until D no longer changes. It asks more of the k-points too: D
-of iron is 216 meV Å² with 16³ k-points and 200 with 24³, while J and the Curie
-temperatures change by 2 % at most. `stiffness_error` is that of the fit and does not
+of iron is 216 meV Å² with 16³ k-points, 200 with 24³ and 201 with 32³, while J and the
+Curie temperatures change by 2 % at most. `stiffness_error` is that of the fit and does not
 hold what the k-points lack.
 
 ## Results
@@ -111,7 +111,7 @@ hold what the k-points lack.
 | `stiffness` | (3, 3) float64 or None | meV Å² | the spin-wave stiffness D: a spin wave of small **q** costs **q** · D **q** |
 | `stiffness_error` | float64 or None | meV Å² | the largest change of D along a direction between fits of other ranges and orders, or what the tensor misses of D along a direction if that is more |
 | `curie_mean_field` | float64 | K | the Curie temperature in the mean field approximation |
-| `curie_rpa` | float64 or None | K | that in the random phase approximation; None when a spiral lies below the ferromagnet |
+| `curie_rpa` | float64 or None | K | that in the random phase approximation; None, with a warning, when a spiral of the mesh, or the energy interpolated between them, lies at or below the ferromagnet |
 | `moment` | float64 | Bohr magneton | the magnetization of the ferromagnet per magnetic atom |
 | `moment_change` | float64 | | the largest change of the moment of the magnetic atom over the spirals of the mesh, a fraction of that of the ferromagnet |
 | `mesh` | (3,) int32 | | the mesh of spirals |
@@ -128,8 +128,10 @@ The exchange interactions come from the energies of the mesh by a Fourier sum. A
 N wave vectors along a vector fixes the interactions within the supercell N times the
 cell. Those beyond it fold onto the ones inside: J of a star is the sum of J over its
 images by the vectors of that supercell. A star on the boundary of the Wigner–Seitz cell
-of the supercell shares its J equally among its images and has `inside` False. The sum of
-all J, and so the Curie temperature of the mean field, is the same on every mesh. In
+of the supercell shares its J equally among its images and has `inside` False. The
+folding keeps the sum of all J, which is the mean of the energies of the mesh and gives
+the Curie temperature of the mean field: it changes little from one mesh to another,
+1588 K on 4 × 4 × 4 and 1583 K on 8 × 8 × 8 spirals of iron. In
 metals J falls off slowly and changes sign, so the J of the farther stars change with
 the mesh. Compare two meshes, such as 6 and 8, before reading the third star or beyond.
 The stiffness comes from its own spirals, not from the sum of J R², which does not
@@ -165,7 +167,8 @@ a mesh that is not one or three positive integers (not all 1), and k-points that
 an even multiple of the mesh. A spiral that does not converge raises
 `CalculationFailed`. A warning comes when a spiral lies below the ferromagnet: the
 ferromagnet is then not the ground state of the spirals, and the random phase
-approximation gives no Curie temperature.
+approximation gives no Curie temperature. Another comes when only the energy interpolated
+between the spirals of the mesh falls below it: try a finer mesh.
 
 ## Definition
 

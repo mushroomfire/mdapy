@@ -132,8 +132,9 @@ class Exchange(Result):
     curie_mean_field : float64
         The Curie temperature in the mean field approximation, K.
     curie_rpa : float64 or None
-        That in the random phase approximation, K; None where a spiral lies
-        below the ferromagnet.
+        That in the random phase approximation, K; None where a spiral of
+        the mesh, or the energy interpolated between them, lies at or below
+        the ferromagnet.
     moment : float64
         The magnetization of the ferromagnet per magnetic atom, Bohr
         magnetons.
@@ -478,6 +479,14 @@ def _exchange_of(
         )
     else:
         curie_rpa = _curie_rpa(vectors.astype(float), couplings)
+        if curie_rpa is None:
+            warnings.warn(
+                "between the spirals of the mesh the energy interpolated by the "
+                "exchange interactions falls below the ferromagnet: no Curie "
+                "temperature in the random phase approximation; try a finer mesh",
+                UserWarning,
+                stacklevel=3,
+            )
     tensor = error = None
     if len(directions):
         tensor, error = _stiffness(directions, steps, 4.0 * small / moment, cartesian)
@@ -497,12 +506,12 @@ def _point_group(system: System, sizes: np.ndarray) -> tuple[np.ndarray, np.ndar
     coordinates, (K, 3, 3) int32, and on Cartesian vectors, (K, 3, 3)
     float64; atoms of one element with different moments told apart."""
     from mdapy.calculators._dft import symmetry
+    from mdapy.calculators._dft.calculator import BOHR
 
-    bohr = 0.529177210903
     elements = system.table["element"].cast(str).to_list()
     species = list(dict.fromkeys(elements))
     found = symmetry.operations(
-        system.box.matrix / bohr,
+        system.box.matrix / BOHR,
         system.box.to_fractional(system["positions"]) % 1.0,
         [species.index(e) for e in elements],
         np.asarray(sizes, dtype=float),

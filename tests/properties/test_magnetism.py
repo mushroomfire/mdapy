@@ -260,6 +260,20 @@ def test_a_dip_between_the_points_of_the_mesh_has_no_rpa():
     vectors = np.array([[1, 0, 0], [-1, 0, 0], [2, 0, 0], [-2, 0, 0]], dtype=float)
     assert _magnetism._curie_rpa(vectors, np.array([1.0, 1.0, -1.0, -1.0])) is None
     assert _magnetism._curie_rpa(vectors, np.array([1.0, 1.0, 0.1, 0.1])) > 0
+    # a simple cubic model whose energy is positive on a mesh of four and
+    # negative near Γ: the result has no Curie temperature of the RPA and says so
+    cell = np.eye(3)
+    model = _model(cell, {1.0: 1.0, 4.0: -0.3})
+    assert (
+        _energies(_dynamical.mesh_points(np.array([4, 4, 4])), *model)[1:] > 0
+    ).all()
+    assert _energies([0.05, 0.0, 0.0], *model)[0] < 0
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        out = _run(cell, (4, 4, 4), *model)
+    told = [w for w in caught if "between the spirals of the mesh" in str(w.message)]
+    assert len(told) == 1 and told[0].category is UserWarning
+    assert out["curie_rpa"] is None and out["curie_mean_field"] > 0
 
 
 class _NotDFT:

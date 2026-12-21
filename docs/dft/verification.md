@@ -21,7 +21,7 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
-| exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % in the k-points, the stiffness to 8 %, a fifth to a third below published values | [Exchange interactions](#exchange-interactions) |
+| exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 
 ## Its own derivatives
 
@@ -1577,6 +1577,7 @@ picture, with 29 spirals of a mesh of 8 × 8 × 8:
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 4³ | 16³ | 31.23 | 0.11 | −0.91 | 0.10 | 210 ± 3 | 222 ± 34 | 216 ± 34 | 1588 | 832 | 2.276 |
 | 4³ | 24³ | 31.28 | 0.23 | −1.00 | 0.08 | 204 ± 2 | 196 ± 19 | 200 ± 19 | 1584 | 815 | 2.261 |
+| 4³ | 32³ | 31.27 | 0.22 | −0.98 | 0.09 | 205 ± 4 | 197 ± 21 | 201 ± 21 | 1585 | 819 | 2.257 |
 | 8³ | 16³ | 30.38 | 0.30 | −0.56 | 0.55 | 210 ± 3 | 222 ± 34 | 216 ± 34 | 1583 | 862 | 2.276 |
 
 J in meV, D in meV Å², T<sub>C</sub> in K, m the magnetization in Bohr magnetons per
@@ -1595,16 +1596,20 @@ it rests on are the smallest, 0.7 meV at the first spiral. The spin-wave energy 
 | [100], 8³ k-points | 355.3 | 298.5 | 271.2 | 247.1 | 220.7 | 204.5 |
 | [100], 16³ | 201.1 | 207.2 | 209.0 | 208.4 | 207.6 | 208.8 |
 | [100], 24³ | 193.8 | 200.6 | 206.2 | 208.0 | 207.8 | 208.8 |
+| [100], 32³ | 202.1 | 202.6 | 207.9 | 210.7 | 210.7 | 211.2 |
 | [110], 16³ | 204.2 | 211.2 | 199.1 | 184.3 | 179.0 | 183.8 |
 | [110], 24³ | 191.0 | 192.0 | 184.2 | 178.0 | 177.2 | 182.4 |
+| [110], 32³ | 196.9 | 190.3 | 184.3 | 179.3 | 177.8 | 184.4 |
 
-Along [100] the spirals beyond 0.3 1/Å are converged to 0.2 % with 16³ k-points, and
-those below it still fall with 24³; along [110] all of them do. In a cubic crystal D is
-one number, and the two directions must meet at small q: they do to 3 meV Å² at the
-first spiral, at 203 with 16³ and at 192 with 24³ k-points. The fit of D q² + b q⁴ + c q⁶
-to the six spirals of a direction weighs the larger ones, and `stiffness_error` holds how
-the fits and the directions differ, not what the k-points lack: read D as 200 ± 20 meV Å²
-from these runs, and as not yet converged in the k-points to better than 8 %.
+With 16³ k-points the spirals along [100] beyond 0.3 1/Å are within 1.5 % of those
+with 32³, but those along [110] are up to 11 % too high. From 24³ to 32³ all change by
+1.5 % at most beyond 0.2 1/Å; the two smallest still move by up to 4 %, up and down, and
+weigh little in the fit. In a cubic crystal D is one number, and the two directions
+must meet at small q: at the first spiral they are 3 to 5 meV Å² apart, near 203 with
+16³, 192 with 24³ and 200 with 32³ k-points. D is 216, 200 and 201 meV Å²: converged
+from 24³ k-points on, and 8 % too high with 16³. `stiffness_error` holds how the fits
+and the directions differ, mostly the bend of the spin waves along [110], and not
+what the k-points lack: read D as 200 ± 20 meV Å².
 
 The smearing and the functional move it by less. With 16³ k-points, for the spirals
 at 0.235 and 0.391 1/Å along [100]:
@@ -1625,9 +1630,9 @@ interactions depend on how far the moments turn.
 
 | Source | Method | J₁, J₂ (meV) | D (meV Å²) | T<sub>C</sub>, mean field (K) | T<sub>C</sub>, RPA (K) |
 |---|---|---:|---:|---:|---:|
-| MDAPY, 24³ k-points | PBE, plane waves, a = 2.84 Å, flat spirals whose moments relax | 31.3, 0.2 | 200 ± 20 | 1584 | 815; 862 with 8³ spirals and 16³ k-points |
+| MDAPY, 32³ k-points | PBE, plane waves, a = 2.84 Å, flat spirals whose moments relax | 31.3, 0.2 | 201 ± 21 | 1585 | 819; 862 with 8³ spirals and 16³ k-points |
 | [Daglum et al. (2026)](../reference/references.md#daglum2026), *Phys. Rev. B*, Table I and text | LDA, plane waves (VASP), a = 2.87 Å, cones of 30° held by constraints | 21, 5 | 220 (see below) | 1194 | 820 |
-| [Durhuus et al. (2023)](../reference/references.md#durhuus2023), *J. Phys.: Condens. Matter*, Table I | LDA, plane waves (GPAW), force theorem | | | 1020 | 676 |
+| [Durhuus et al. (2023)](../reference/references.md#durhuus2023), *J. Phys.: Condens. Matter*, Table I and the text of its results | LDA, plane waves with PAW (GPAW), a from experiment, force theorem; D from the fit of D q² below 0.22 1/Å with 36³ k-points, rounded to 10 | | 220 | 1020 | 676 |
 | [Pajda et al. (2001)](../reference/references.md#pajda2001), *Phys. Rev. B*, its tables | LDA, TB-LMTO in the atomic sphere approximation, Green functions of the ferromagnet | 19.5, 11.1 | 250 ± 7 | 1414 | 950 ± 2 |
 | [Šipr et al. (2020)](../reference/references.md#sipr2020), *Phys. Rev. B* | PBE, KKR in the atomic sphere approximation, a = 2.830 Å: fit of flat spirals, sum of J R², integral over the zone | | 302 ± 2, 279 ± 2, 262 ± 3 | | |
 | Rosengaard and Johansson (1997), van Schilfgaarde and Antropov (1999), Kübler (2000), as Šipr et al. tabulate them | | | 247, 280, 355 | | |
@@ -1640,24 +1645,30 @@ half of the relation used here for the same Hamiltonian. Whether their D holds t
 factor could not be told from the article, so it is quoted as printed and nothing
 below rests on it; their Curie temperatures do not depend on it. The values of Rosengaard and Johansson,
 of van Schilfgaarde and Antropov and of Kübler, and the measurements, are second hand,
-as marked.
+as marked. The spin-wave energy of Durhuus et al. is 2/M times their J(0) − J(**q**) with
+a Hamiltonian that counts each pair once, the relation used here.
 
 What agrees and what does not:
 
-- **The Curie temperature of the random phase approximation**, 815 to 862 K, is near
+- **The Curie temperature of the random phase approximation**, 819 to 862 K, is near
   that of the other plane-wave calculation with spirals, 820 K, and 9 to 14 % below
   that of the Green functions. All lie below the measured 1044 K.
-- **The stiffness**, 200 ± 20 meV Å², is below every published value for iron: 20 %
-  below Pajda et al., a third below the fit of flat spirals of Šipr et al. with the
-  same functional, and 25 to 45 % below the measurements. Šipr et al. find 5 to 10 %
-  between methods in one code; here the k-points alone leave 8 %, a smaller smearing
+- **The stiffness**, 200 ± 20 meV Å², agrees within its error with the 220 of the
+  plane waves of Durhuus et al., who also find that the spin waves of small q
+  oscillate with the k-points. Both lie below the calculations in the atomic sphere
+  approximation and the measurements: ours 20 % below Pajda et al., a third below the
+  fit of flat spirals of Šipr et al. with the same functional, and 25 to 45 % below
+  the measurements. Šipr et al. find 5 to 10 %
+  between methods in one code; here 16³ k-points leave 8 %, a smaller smearing
   raises D by 1 to 4 %, and LDA raises it by 3 %. None of these closes the gap to
-  the calculations in the atomic sphere approximation, which this page does not
-  explain.
+  the calculations in the atomic sphere approximation. That two plane-wave
+  calculations agree suggests that the gap lies between the two kinds of method, but
+  this page does not show it. Durhuus et al. quote 250 meV Å² from the linear response
+  of time-dependent DFT of Buczek et al. (2011), second hand here.
 - **The exchange interactions and the mean field** differ by what they are. A flat
   spiral at H is the antiferromagnet, 504 meV above the ferromagnet with a moment of
   1.3 μ<sub>B</sub>, and that energy sets J₁ at 31 meV and the mean of all the energies
-  at 1584 K. Moments turned a little out of the ferromagnet, by Green functions or in
+  at 1585 K. Moments turned a little out of the ferromagnet, by Green functions or in
   cones of 30° held by constraints, give 20 meV, a second neighbour of 5 to 11 meV
   where the flat spirals have none, and about 1200 and 1400 K. `exchange` computes
   the first kind only; cones and held moments are not computed.
@@ -1667,10 +1678,13 @@ What agrees and what does not:
 ```bash
 export MDAPY_PSEUDO_DIR=pseudo  # holds Fe_std.upf of PseudoDojo (PBE, scalar relativistic, standard)
 python benchmarks/dft_exchange.py planewaves results 8 1200  # the three ways, also 680, 1000, 1500
-python benchmarks/dft_exchange.py iron results 4 16          # also 4 24 and 8 16
+python benchmarks/dft_exchange.py iron results 4 16          # also 4 24, 4 32 and 8 16
 python benchmarks/dft_exchange.py report results
 ```
 
-The three runs of `iron` took 2.6 hours on a V100 (4³ spirals, 16³ k-points), 4.9 hours
-on an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). The smearings and the LDA of the
+The runs of `iron` took 2.6 hours on a V100 (4³ spirals, 16³ k-points), 4.9 hours on
+an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). With 32³ k-points a field takes
+30 to 40 minutes: the spirals of the mesh ran in one job on an H100 and those of the
+stiffness two to a job on six GH200, each job with its own ferromagnet, whose energies
+agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.

@@ -11,7 +11,10 @@
 // that no moment of a cell feels one of another cell of its color; the cells
 // of a color are swept together, a thread each, and the colors one after the
 // other. The result is that of the processor sweeping the moments in the
-// order of the colors, the cells and the atoms in each. In double precision
+// order of the colors, the cells and the atoms in each. Moments whose sizes
+// change move all together instead (simulation/_spins.py, Spins.together):
+// the field on every moment, the bath of the sizes and the turn about the
+// field at its middle, a thread for each atom. In double precision
 // throughout.
 
 #include <stdexcept>
@@ -31,6 +34,8 @@ using calculators::SpinTurn;
 
 // of the random fields of the bath, as simulation/_spins.py
 constexpr std::uint64_t kSpinStream = 5;
+// of the random motion that changes the sizes of the moments
+constexpr std::uint64_t kSizeStream = 6;
 
 // The terms on the device.
 struct SpinDevice {
@@ -40,6 +45,7 @@ struct SpinDevice {
     double anisotropy;
     double axis[3];
     double field[3];  // of a moment of one Bohr magneton, eV
+    double landau[3];  // the energy of the size m: [0] m² + [1] m⁴ + [2] m⁶
 };
 
 template <bool Energy, bool Virial>
@@ -93,6 +99,8 @@ __global__ void spin_force(std::int64_t count_of, std::int64_t n, const double4a
         const double along = e[0] * m.axis[0] + e[1] * m.axis[1] + e[2] * m.axis[2];
         energy -= m.anisotropy * along * along;
         energy -= size * (e[0] * m.field[0] + e[1] * m.field[1] + e[2] * m.field[2]);
+        const double m2 = size * size;
+        energy += m2 * (m.landau[0] + m2 * (m.landau[1] + m2 * m.landau[2]));
         energies[i] = energy;
     }
     if (Virial) {
@@ -164,6 +172,153 @@ __global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts
         }
         calculators::spin_turn(turn, rate, pull, noisy ? noise : nullptr, spins + 3 * i);
     }
+}
+
+// The field -dE/dm on every moment, in eV per Bohr magneton: the part across
+// the moment of the exchange with its neighbors and of the easy axis, over
+// its size; the field of the magnet; and the slope of the energy of its size,
+// along it.
+__global__ void spin_fields_kernel(std::int64_t count_of, std::int64_t n, const double4a* x,
+                                   Images<double> images, const std::int32_t* indices,
+                                   const std::int32_t* counts, SpinDevice m, const double* rates,
+                                   const double* spins, const double* sizes, double* fields) {
+    __shared__ double steps[81];
+    fill_steps(images, steps);
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count_of) return;
+    const double size = sizes[i];
+    if (rates[i] == 0.0 || !(size > 0.0)) {
+        fields[3 * i] = fields[3 * i + 1] = fields[3 * i + 2] = 0.0;
+        return;
+    }
+    const double4a xi = x[i];
+    const double e[3] = {spins[3 * i], spins[3 * i + 1], spins[3 * i + 2]};
+    double pull[3] = {0.0, 0.0, 0.0};
+    const int count = counts[i];
+    for (int k = 0; k < count; ++k) {
+        const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+        const std::int64_t j = packed & kIndexMask;
+        if (!(sizes[j] > 0.0)) continue;
+        const double4a xj = x[j];
+        double d[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
+        add_step(steps, packed >> kIndexBits, d[0], d[1], d[2]);
+        const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        if (!(r2 <= m.cut2)) continue;
+        double slope;
+        const double coupling = calculators::spin_exchange(m.exchange, r2, slope);
+        pull[0] += coupling * spins[3 * j];
+        pull[1] += coupling * spins[3 * j + 1];
+        pull[2] += coupling * spins[3 * j + 2];
+    }
+    const double axial = 2.0 * m.anisotropy * (e[0] * m.axis[0] + e[1] * m.axis[1] + e[2] * m.axis[2]);
+    for (int a = 0; a < 3; ++a) {
+        pull[a] = 2.0 * pull[a] + axial * m.axis[a];
+    }
+    const double along = pull[0] * e[0] + pull[1] * e[1] + pull[2] * e[2];
+    const double m2 = size * size;
+    const double slope = 2.0 * m.landau[0] + m2 * (4.0 * m.landau[1] + 6.0 * m.landau[2] * m2);
+    for (int a = 0; a < 3; ++a) {
+        fields[3 * i + a] = (pull[a] - along * e[a]) / size + m.field[a] - slope * size * e[a];
+    }
+}
+
+// The index by which an atom draws its random numbers.
+__device__ inline std::uint64_t drawn_by(const std::int32_t* original, std::int64_t i) {
+    return original != nullptr ? static_cast<std::uint64_t>(original[i])
+                               : static_cast<std::uint64_t>(i);
+}
+
+// The moment of direction e and size given, set from the vector v.
+__device__ inline void set_moment(const double* v, double* e, double* size) {
+    const double s = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    *size = s;
+    const double inverse = s > 0.0 ? 1.0 / s : 0.0;
+    e[0] = v[0] * inverse;
+    e[1] = v[1] * inverse;
+    e[2] = v[2] * inverse;
+}
+
+__global__ void spin_bathe_kernel(std::int64_t count_of, double move, double width,
+                                  std::uint64_t seed, std::uint64_t kick,
+                                  const std::int32_t* original, const double* rates,
+                                  const double* fields, double* spins, double* sizes) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count_of || rates[i] == 0.0) return;
+    double xi[3] = {0.0, 0.0, 0.0};
+    if (width > 0.0) {
+        random::normal3(seed, kSizeStream, drawn_by(original, i), kick, xi);
+    }
+    double v[3];
+    for (int a = 0; a < 3; ++a) {
+        double by = move * fields[3 * i + a];
+        if (width > 0.0) by += width * xi[a];
+        v[a] = spins[3 * i + a] * sizes[i] + by;
+    }
+    set_moment(v, spins + 3 * i, sizes + i);
+}
+
+__global__ void spin_advance_kernel(std::int64_t count_of, int stage, double half, double rate,
+                                    double damping, double width2, std::uint64_t seed,
+                                    std::uint64_t draw, const std::int32_t* original,
+                                    const double* rates, const double* fields, double* spins,
+                                    double* sizes, double* from) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count_of || rates[i] == 0.0) return;
+    const double size = sizes[i];
+    const double e[3] = {spins[3 * i], spins[3 * i + 1], spins[3 * i + 2]};
+    if (stage == 0) {
+        for (int a = 0; a < 3; ++a) {
+            from[3 * i + a] = e[a] * size;
+        }
+    }
+    const double base[3] = {from[3 * i], from[3 * i + 1], from[3 * i + 2]};
+    const double base2 = base[0] * base[0] + base[1] * base[1] + base[2] * base[2];
+    double w[3] = {rate * fields[3 * i], rate * fields[3 * i + 1], rate * fields[3 * i + 2]};
+    const bool noisy = width2 > 0.0 && base2 > 0.0;
+    if (damping != 0.0 || noisy) {
+        // the damping turns the moment toward its field: -alpha w x e
+        const double toward[3] = {w[1] * e[2] - w[2] * e[1], w[2] * e[0] - w[0] * e[2],
+                                  w[0] * e[1] - w[1] * e[0]};
+        double noise[3] = {0.0, 0.0, 0.0};
+        if (noisy) {
+            random::normal3(seed, kSpinStream, drawn_by(original, i), draw, noise);
+        }
+        const double width = noisy ? sqrt(width2 / sqrt(base2)) : 0.0;
+        const double gilbert = 1.0 / (1.0 + damping * damping);
+        for (int a = 0; a < 3; ++a) {
+            w[a] -= damping * toward[a];
+            if (noisy) w[a] += width * noise[a];
+            w[a] *= gilbert;
+        }
+    }
+    // the torque alone: the part of the rate across the moment
+    const double along = w[0] * e[0] + w[1] * e[1] + w[2] * e[2];
+    double t[3];
+    for (int a = 0; a < 3; ++a) {
+        t[a] = half * (w[a] - along * e[a]);
+    }
+    // m' = m + t x (m + m'): the Cayley transform of the rotation
+    const double y[3] = {base[0] + t[1] * base[2] - t[2] * base[1],
+                         base[1] + t[2] * base[0] - t[0] * base[2],
+                         base[2] + t[0] * base[1] - t[1] * base[0]};
+    const double dot = t[0] * y[0] + t[1] * y[1] + t[2] * y[2];
+    const double scale = 1.0 / (1.0 + t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
+    double to[3] = {(y[0] + t[1] * y[2] - t[2] * y[1] + t[0] * dot) * scale,
+                    (y[1] + t[2] * y[0] - t[0] * y[2] + t[1] * dot) * scale,
+                    (y[2] + t[0] * y[1] - t[1] * y[0] + t[2] * dot) * scale};
+    if (stage < 2) {
+        // the middle of the turn, with the size of the start
+        double middle2 = 0.0;
+        for (int a = 0; a < 3; ++a) {
+            to[a] += base[a];
+            middle2 += to[a] * to[a];
+        }
+        const double longer = middle2 > 0.0 ? sqrt(base2 / middle2) : 1.0;
+        for (int a = 0; a < 3; ++a) {
+            to[a] *= longer;
+        }
+    }
+    set_moment(to, spins + 3 * i, sizes + i);
 }
 
 class Spin final : public SpinModel {
@@ -299,7 +454,67 @@ public:
         }
     }
 
+    void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) override {
+        Atoms::Impl& a = atoms.impl();
+        Neighbors::Impl& l = neighbors.impl();
+        fits(a, l);
+        alone(a);
+        const std::int64_t n = a.n;
+        a.spin_fields.resize(static_cast<std::size_t>(3 * n));
+        const double4a* x = l.local<double>(a, box);
+        const Images<double> b = l.steps<double>(box);
+        spin_fields_kernel<<<blocks(n), kBlock>>>(n, n, x, b, l.indices.data(), l.counts.data(),
+                                                 terms(), a.spin_rates.data(), a.spins.data(),
+                                                 a.spin_sizes.data(), a.spin_fields.data());
+        MDAPY_LAUNCHED();
+    }
+
+    void bathe(Atoms& atoms, double move, double width, std::uint64_t seed,
+               std::uint64_t kick) override {
+        Atoms::Impl& a = atoms.impl();
+        together(a);
+        spin_bathe_kernel<<<blocks(a.n), kBlock>>>(a.n, move, width, seed, kick, original(a),
+                                                  a.spin_rates.data(), a.spin_fields.data(),
+                                                  a.spins.data(), a.spin_sizes.data());
+        MDAPY_LAUNCHED();
+    }
+
+    void advance(Atoms& atoms, int stage, double half, double rate, double damping,
+                 double width2, std::uint64_t seed, std::uint64_t draw) override {
+        Atoms::Impl& a = atoms.impl();
+        together(a);
+        if (stage == 0) {
+            a.spin_from.resize(static_cast<std::size_t>(3 * a.n));
+        } else if (a.spin_from.size() != static_cast<std::size_t>(3 * a.n)) {
+            throw std::logic_error("a turn of the moments was not started");
+        }
+        spin_advance_kernel<<<blocks(a.n), kBlock>>>(
+            a.n, stage, half, rate, damping, width2, seed, draw, original(a),
+            a.spin_rates.data(), a.spin_fields.data(), a.spins.data(), a.spin_sizes.data(),
+            a.spin_from.data());
+        MDAPY_LAUNCHED();
+    }
+
 private:
+    static const std::int32_t* original(const Atoms::Impl& a) {
+        return a.original.size() == static_cast<std::size_t>(a.n) ? a.original.data() : nullptr;
+    }
+
+    static void alone(const Atoms::Impl& a) {
+        if (a.owned > 0) {
+            throw std::logic_error("the moments do not turn on several processes");
+        }
+    }
+
+    // Whether the moments and their fields are there to move them together.
+    static void together(const Atoms::Impl& a) {
+        alone(a);
+        if (a.spins.size() != static_cast<std::size_t>(3 * a.n) ||
+            a.spin_fields.size() != static_cast<std::size_t>(3 * a.n)) {
+            throw std::logic_error("the fields of the moments were not computed");
+        }
+    }
+
     void fits(const Atoms::Impl& a, const Neighbors::Impl& l) const {
         if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < p_.cutoff) {
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
@@ -319,6 +534,7 @@ private:
         for (int a = 0; a < 3; ++a) {
             m.axis[a] = p_.axis[a];
             m.field[a] = p_.field[a];
+            m.landau[a] = p_.landau[a];
         }
         return m;
     }

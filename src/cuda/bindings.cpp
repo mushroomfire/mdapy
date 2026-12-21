@@ -240,6 +240,20 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                  a.get_spins(data);
                  return out;
              })
+        .def("spin_sizes",
+             [](const Atoms& a) {
+                 double* data;
+                 nb::object out = new_array({static_cast<std::size_t>(a.size())}, data);
+                 a.get_spin_sizes(data);
+                 return out;
+             })
+        .def("spin_fields",
+             [](const Atoms& a) {
+                 double* data;
+                 nb::object out = new_array({static_cast<std::size_t>(a.size()), 3}, data);
+                 a.get_spin_fields(data);
+                 return out;
+             })
         .def("kick", &Atoms::kick, nb::arg("c"))
         .def("drift", &Atoms::drift, nb::arg("dt"))
         .def("kick_drift", &Atoms::kick_drift, nb::arg("c"), nb::arg("dt"))
@@ -722,11 +736,41 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
             nb::arg("step"), nb::arg("backward"), nb::arg("cayley"), nb::arg("iterations"),
-            nb::arg("damping"), nb::arg("kt"), nb::arg("seed"), nb::arg("draw"));
+            nb::arg("damping"), nb::arg("kt"), nb::arg("seed"), nb::arg("draw"))
+        .def(
+            "fields",
+            [](SpinModel& p, Atoms& a, Neighbors& l, Matrix h, Vector lo,
+               std::array<bool, 3> pbc) {
+                const Box box = make_box(h, lo, pbc);
+                nb::gil_scoped_release release;
+                p.fields(a, l, box);
+            },
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def(
+            "bathe",
+            [](SpinModel& p, Atoms& a, double move, double width, std::uint64_t seed,
+               std::uint64_t kick) {
+                nb::gil_scoped_release release;
+                p.bathe(a, move, width, seed, kick);
+            },
+            nb::arg("atoms"), nb::arg("move"), nb::arg("width"), nb::arg("seed"),
+            nb::arg("kick"))
+        .def(
+            "advance",
+            [](SpinModel& p, Atoms& a, int stage, double half, double rate, double damping,
+               double width2, std::uint64_t seed, std::uint64_t draw) {
+                if (stage < 0 || stage > 2) {
+                    throw std::invalid_argument("the stage of a turn is 0, 1 or 2");
+                }
+                nb::gil_scoped_release release;
+                p.advance(a, stage, half, rate, damping, width2, seed, draw);
+            },
+            nb::arg("atoms"), nb::arg("stage"), nb::arg("half"), nb::arg("rate"),
+            nb::arg("damping"), nb::arg("width2"), nb::arg("seed"), nb::arg("draw"));
     m.def(
         "make_spin",
         [](double a, double b, double d, Flat distances, Flat couplings, double cutoff,
-           double offset, double anisotropy, Vector axis, Vector field) {
+           double offset, double anisotropy, Vector axis, Vector field, Vector landau) {
             if (distances.shape(0) != couplings.shape(0)) {
                 throw std::invalid_argument("one J per shell");
             }
@@ -742,12 +786,13 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             for (int k = 0; k < 3; ++k) {
                 p.axis[k] = axis.data()[k];
                 p.field[k] = field.data()[k];
+                p.landau[k] = landau.data()[k];
             }
             return mdapy::cuda::make_spin(p);
         },
         nb::arg("a"), nb::arg("b"), nb::arg("d"), nb::arg("distances"), nb::arg("couplings"),
         nb::arg("cutoff"), nb::arg("offset"), nb::arg("anisotropy"), nb::arg("axis"),
-        nb::arg("field"));
+        nb::arg("field"), nb::arg("landau"));
     m.def(
         "make_eam",
         [](Table embedding, Table density, Table pair, double drho, double dr, double cutoff,

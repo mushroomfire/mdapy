@@ -139,6 +139,10 @@ public:
     // (calculators/spin.h), which the sweeps of a SpinModel turn.
     void set_spins(const double* directions, const double* sizes, const double* rates);
     void get_spins(double* directions) const;        // (n, 3)
+    void get_spin_sizes(double* sizes) const;        // (n,)
+    // The fields on the moments that SpinModel::fields computed last, (n, 3)
+    // eV per Bohr magneton.
+    void get_spin_fields(double* fields) const;
     void kick(double c);                            // v += c f / m
     void drift(double dt);                          // x += dt v
     void kick_drift(double c, double dt);           // kick(c), then drift(dt)
@@ -480,6 +484,9 @@ struct SpinParameters {
     double anisotropy = 0.0;
     double axis[3] = {0.0, 0.0, 1.0};
     double field[3] = {0.0, 0.0, 0.0};
+    // the energy of the size m of a moment, landau[0] m² + landau[1] m⁴ +
+    // landau[2] m⁶
+    double landau[3] = {0.0, 0.0, 0.0};
 };
 
 // Its potential, of the moments the atoms hold (Atoms::set_spins), and the
@@ -502,6 +509,26 @@ public:
     virtual void sweep(Atoms& atoms, Neighbors& neighbors, const Box& box, double h,
                        bool backward, bool cayley, int iterations, double damping, double kt,
                        std::uint64_t seed, std::uint64_t draw) = 0;
+    // The moments moved all together (simulation/_spins.py, Spins.together).
+    // The field -dE/dm on every moment as the moments and the atoms are,
+    // kept with the atoms.
+    virtual void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) = 0;
+    // Each moment moved, as a vector, by move times its field as kept, and
+    // by width times three Gaussian numbers of the seed and the number kick:
+    // the bath of the sizes.
+    virtual void bathe(Atoms& atoms, double move, double width, std::uint64_t seed,
+                       std::uint64_t kick) = 0;
+    // A turn of every moment for twice the time half in ps about the field
+    // kept, at rate times its part across the moment as it is, with the
+    // damping of Gilbert and, with width2 above 0, random fields of variance
+    // width2 over the size of the moment, of the seed and the number draw.
+    // stage 0 turns the moments as they are and keeps them as the start of
+    // the turn; 1 and 2 turn the moments of the start about the field that
+    // was computed with the moments as they are, those at the middle of the
+    // turn. 0 and 1 leave the moments at the middle of the turn, with the
+    // sizes of the start; 2 leaves them at its end.
+    virtual void advance(Atoms& atoms, int stage, double half, double rate, double damping,
+                         double width2, std::uint64_t seed, std::uint64_t draw) = 0;
 };
 std::unique_ptr<SpinModel> make_spin(const SpinParameters& parameters);
 

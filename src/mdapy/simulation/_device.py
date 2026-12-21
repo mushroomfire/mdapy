@@ -443,6 +443,62 @@ class DeviceAtoms:
                 _spins.PASSES, spins.damping, kt, seed, draw,
             )  # fmt: skip
 
+    def spin_moments(self) -> np.ndarray:
+        """(N, 3) the moments as they are on the device, in Bohr magnetons."""
+        return self._atoms.spins() * self._atoms.spin_sizes()[:, None]
+
+    def spin_fields(self, model: Any, box: Box) -> None:
+        """The fields of the moments as they and the atoms are, computed on
+        the device and kept there for the next step of the moments."""
+        h, lo, pbc = _gpu.box_arguments(box)
+        self._h = h
+        sub = self._update(box, h, lo, pbc)
+        model._on_device.potential.fields(self._atoms, self._neighbors, *sub)
+
+    def spin_fields_read(self) -> np.ndarray:
+        """(N, 3) the fields kept on the device, in eV per Bohr magneton."""
+        return self._atoms.spin_fields()
+
+    def spin_together(
+        self, spins: Any, model: Any, box: Box, dt: float, kt: float
+    ) -> None:
+        """A time step of all the moments on the device, as Spins.together
+        on the processor: the bath of the sizes, the turn about the field
+        at the start, and the turns about the fields at the middle."""
+        from mdapy.simulation import _spins
+
+        h, lo, pbc = _gpu.box_arguments(box)
+        self._h = h
+        sub = self._update(box, h, lo, pbc)
+        device = model._on_device.potential
+        gamma = spins.longitudinal
+        if gamma > 0.0:
+            seed, kick = spins.kick(kt, False)
+            width = 0.5 * math.sqrt(2.0 * gamma * kt * dt)
+            device.bathe(self._atoms, dt * gamma, width, seed, kick)
+        alpha = spins.damping
+        seed, draw = spins.draw(kt)
+        width2 = 0.0
+        if alpha > 0.0 and kt > 0.0:
+            width2 = (
+                2.0 * alpha * (1.0 + alpha * alpha) * kt * _spins.G / (_spins.HBAR * dt)
+            )
+        turn = (0.5 * dt, _spins.G / _spins.HBAR, alpha, width2, seed, draw)
+        device.advance(self._atoms, 0, *turn)
+        for k in range(_spins.CORRECTIONS):
+            device.fields(self._atoms, self._neighbors, *sub)
+            device.advance(self._atoms, 2 if k == _spins.CORRECTIONS - 1 else 1, *turn)
+
+    def spin_jolt(self, spins: Any, model: Any, dt: float, kt: float) -> None:
+        """The first half of the random motion of the sizes of the next
+        step, as Spins.jolt on the processor."""
+        gamma = spins.longitudinal
+        if gamma > 0.0 and kt > 0.0:
+            seed, kick = spins.kick(kt, True)
+            model._on_device.potential.bathe(
+                self._atoms, 0.0, 0.5 * math.sqrt(2.0 * gamma * kt * dt), seed, kick
+            )
+
     def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
         """The terms of the moments of the table at the places of the atoms
         now, on the processor, for what is recorded of them."""

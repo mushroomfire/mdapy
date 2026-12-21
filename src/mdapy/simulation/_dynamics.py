@@ -931,8 +931,10 @@ create_box {len(potential.elements)} box
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.SpinLangevin):
                 raise InvalidParameter(
-                    "a SpinLangevin needs MDAPY's own dynamics, with a "
-                    "SpinHamiltonian in its potential"
+                    "a SpinLangevin needs MDAPY's own dynamics, where the magnetic "
+                    "moments move, and a potential that gives their fields: add "
+                    "one to the potential of LAMMPS, Overlay([LAMMPS(...), "
+                    "SpinHamiltonian(...)]), which runs in MDAPY's dynamics"
                 )
             elif isinstance(control, _controls.AdaptiveTimestep):
                 low = (
@@ -1117,7 +1119,7 @@ class MolecularDynamics:
                 system, potential, timestep, comm
             )
         elif beads > 1:
-            if _spins.model_of(potential) is not None:
+            if _spins.sources(potential):
                 raise InvalidParameter(
                     "path-integral dynamics does not move magnetic moments"
                 )

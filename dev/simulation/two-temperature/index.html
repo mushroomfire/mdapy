@@ -12799,7 +12799,7 @@
 
 
 <h1 id="two-temperature-model">Two-temperature model<a class="headerlink" href="#two-temperature-model" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on many processes · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix ttm</code>, with a heat capacity and a conductivity that do not change with the temperature and atoms of one mass</p>
+<p class="runs-on"><strong>Runs on</strong> the processor, on many processes · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix ttm</code>, with a heat capacity, a conductivity and a coupling that do not change with the temperature and atoms of one mass</p>
 <p><code>TwoTemperature</code>, a <a href="../controls/">control</a> of a run of
 <a href="../running/">molecular dynamics</a>, gives the electrons of a metal a temperature of their
 own on a grid of cells over the box. The electrons of each cell conduct heat to the
@@ -12915,10 +12915,10 @@ ensemble <code>"nve"</code>.</p>
 </tr>
 <tr>
 <td><code>coupling</code></td>
-<td>float64</td>
+<td>float64 or tuple</td>
 <td></td>
 <td>W/(m³ K)</td>
-<td>the coupling of the electrons and the atoms, G, positive</td>
+<td>the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as <code>heat_capacity</code></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
@@ -12986,11 +12986,20 @@ restart file keeps it.</p>
   temperature. Half the bath acts at the start of a step and half at its end; the
   energy the atoms gain the electrons of the cell lose, exactly, so that the atoms and
   the electrons together keep their energy.</li>
+<li>With a table of the coupling, the atoms of a cell relax at the rate of
+  <span class="arithmatex">\(G(T_e)\)</span> of the temperature of its electrons at the start of the step, in both halves
+  of the step. A table whose values are all the same acts as the number.</li>
+<li><span class="arithmatex">\(n\)</span> is the number of the coupled atoms over the volume of the whole box. In a box
+  that the coupled atoms fill only in part, as a film between two vacuums, the atoms
+  are denser than <span class="arithmatex">\(n\)</span> and relax faster than <span class="arithmatex">\(G\)</span> says by the same factor: give <span class="arithmatex">\(G\)</span>
+  times the fraction of the box they fill.</li>
 <li>With an <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> in the same run, the energy
   each atom loses to the stopping goes to the electrons of its cell.</li>
 <li>The heat capacity and the conductivity of the electrons of a metal are often
   <span class="arithmatex">\(C_e = \gamma T_e\)</span> and <span class="arithmatex">\(\kappa_e = \kappa_0 T_e / T\)</span>, as in the example; tables of
-  both with their temperature give them over a wider range.</li>
+  both with their temperature give them over a wider range, and a table of the coupling
+  the change of <span class="arithmatex">\(G\)</span> where the electrons are hot enough to excite the d bands
+  (<a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a>).</li>
 <li>The box must be orthogonal and periodic in every direction, and its volume fixed:
   only the ensemble <code>"nve"</code>, without a <code>Deform</code>.</li>
 <li>On the <a href="../gpu/">GPU</a> it acts on the device, which sums the energies of each cell in
@@ -13008,7 +13017,7 @@ restart file keeps it.</p>
 <p><code>TwoTemperature</code> raises <code>InvalidParameter</code> for <code>cells</code> that are not three positive
 whole numbers, a <code>heat_capacity</code> or a <code>coupling</code> that is not positive, a negative
 <code>conductivity</code>, a table that does not have two or more positive ascending temperatures
-and as many values, a <code>temperature</code> that is not positive or not of the shape of
+and as many values, positive for the heat capacity and the coupling, a <code>temperature</code> that is not positive or not of the shape of
 <code>cells</code>, a <code>mask</code> that is not a bool mask and a <code>seed</code> that is not a positive whole
 number.</p>
 <p>A run raises <code>InvalidParameter</code> for a second <code>TwoTemperature</code>, an ensemble other than

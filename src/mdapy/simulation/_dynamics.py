@@ -1246,9 +1246,11 @@ class MolecularDynamics:
         positive under tension), ``<name>_force``, (3,) eV/Å, for each named
         group a ``Move`` moved, and ``<name>_energy`` (eV), the heat each
         named ``Langevin`` bath gave since its run began, null in the other
-        runs; with a ``SpinHamiltonian`` in the potential, magnetization
-        ((3,) Bohr magnetons, the mean magnetic moment of the atoms that
-        have one), magnetic_energy (eV) and spin_temperature (K)."""
+        runs; with magnetic moments that move, magnetization ((3,) Bohr
+        magnetons, the mean magnetic moment of the atoms that have one),
+        mean_moment (Bohr magnetons, the mean size of those moments),
+        magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
+        spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,

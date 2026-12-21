@@ -96,7 +96,7 @@ class BinderCrossing(Result):
 
 def _alone() -> None:
     """A process of a pool keeps to one thread."""
-    threads.set_num_threads(1)
+    threads.set_num_threads(1)  # pragma: no cover - runs in the other processes
 
 
 def _one(task: tuple[Callable, int, float, int]) -> np.ndarray:

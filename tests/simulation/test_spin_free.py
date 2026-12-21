@@ -382,14 +382,19 @@ def test_a_potential_of_lammps_with_moments_of_mdapy():
         "controls": [SpinLangevin(300.0, 0.05, longitudinal=100.0, seed=5)],
     }
     finals = []
-    for potential in (Overlay([morse, spin]), Overlay([MORSE, spin])):
-        with MolecularDynamics(system, potential, timestep=1e-3) as md:
+    for potential, engine in (
+        (Overlay([morse, spin]), None),
+        (Overlay([morse, spin]), "mdapy"),
+        (Overlay([MORSE, spin]), None),
+    ):
+        with MolecularDynamics(system, potential, timestep=1e-3, engine=engine) as md:
             md.run(30, **options)
             finals.append(md.system)
-    np.testing.assert_allclose(finals[0]["magmoms"], finals[1]["magmoms"], atol=1e-8)
-    np.testing.assert_allclose(
-        finals[0]["positions"], finals[1]["positions"], atol=1e-8
-    )
+    for final in finals[:2]:
+        np.testing.assert_allclose(final["magmoms"], finals[2]["magmoms"], atol=1e-8)
+        np.testing.assert_allclose(
+            final["positions"], finals[2]["positions"], atol=1e-8
+        )
     assert np.abs(finals[0]["magmoms"] - system["magmoms"]).max() > 0.05
     # the engine of LAMMPS has no moments: it says how the run is had
     with MolecularDynamics(system.drop("magmoms"), morse) as md:

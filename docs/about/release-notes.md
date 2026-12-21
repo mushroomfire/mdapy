@@ -11,6 +11,15 @@
   temperature, from a self-consistent field at each or from the density of states of
   the ground state, and their coupling to the atoms from the density of states and a
   given λ⟨ω²⟩; `table` hands the heat capacity and the coupling to `TwoTemperature`.
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. On the processor and on the GPU. A `SpinLangevin` refused by the
+  LAMMPS engine says how the run is had: `Overlay([LAMMPS(...), SpinHamiltonian(...)])`.
 - `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
   dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
   not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,

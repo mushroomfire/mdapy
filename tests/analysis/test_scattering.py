@@ -612,6 +612,16 @@ def test_lorentz_polarization_is_deprecated():
         np.testing.assert_array_equal(
             old.compute(copper).intensity, new.compute(copper).intensity
         )
+    # with lorentz or polarization of their own it would override them
+    for value, given in (
+        (True, {"lorentz": False}),
+        (True, {"polarization": None}),
+        (False, {"lorentz": False, "polarization": None}),
+    ):
+        with pytest.raises(InvalidParameter, match="without it"):
+            PowderDiffraction(lorentz_polarization=value, **given)
+    with pytest.warns(DeprecationWarning):
+        PowderDiffraction(lorentz_polarization=False, lorentz=True)
 
 
 def test_the_banded_gaussian_is_the_dense_kernel():

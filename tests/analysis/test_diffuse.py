@@ -17,6 +17,7 @@ from mdapy.analysis import (
     DiffuseScatteringResult,
     PowderDiffraction,
 )
+from mdapy.analysis._scattering import _broaden
 from mdapy.build import build_crystal
 from mdapy.elements import neutron_scattering_lengths, xray_form_factors
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
@@ -616,17 +617,9 @@ def powder_by_brute_force(result, steps):
         if shell < bins:
             sums[shell] += value
             counts[shell] += 1
-    # the families with all their peaks in the cube: as many as there are
-    # whole h, k and l of that sum of squares
-    largest = math.isqrt(max(families, default=0))
-    for m in list(families):
-        found = sum(
-            1
-            for x, y, z in itertools.product(range(-largest, largest + 1), repeat=3)
-            if x * x + y * y + z * z == m
-        )
-        if families[m][1] != found:
-            del families[m]
+    # the families up to the outer edge of the last shell, bins steps
+    edge = bins * steps
+    families = {m: v for m, v in families.items() if m * cells**2 <= edge**2}
     with np.errstate(invalid="ignore"):
         return sums / counts, counts, families
 
@@ -649,10 +642,12 @@ def test_the_powder_average_point_by_point(steps):
     np.testing.assert_allclose(
         profile.bragg, [families[m][0] for m in sorted(families)], rtol=1e-12
     )
-    # whole h, k and l up to 2 in a cube of 10 steps of 1/4: the families up
-    # to m = 6, and (2 2 0) and (2 2 2), but not 9, (3 0 0) and (2 2 1)
-    np.testing.assert_array_equal(profile.families, [1, 2, 3, 4, 5, 6, 8, 12])
-    np.testing.assert_array_equal(profile.multiplicity, [6, 12, 8, 6, 24, 24, 12, 8])
+    # a cube of 10 steps of 1/4: the shells end at |h| = 2.5 for steps of
+    # 1/4, the families up to m = 6, and at 2.25 for steps of 3/4, up to 5;
+    # not (2 2 0) or (2 2 2), whose peaks lie in the cube too
+    largest = 6 if steps == 1 else 5
+    np.testing.assert_array_equal(profile.families, np.arange(1, largest + 1))
+    np.testing.assert_array_equal(profile.multiplicity, [6, 12, 8, 6, 24, 24][:largest])
     np.testing.assert_array_equal(profile.cells, [4, 4, 4])
     assert profile.radiation == "neutron"
     # each pair reduced alike, and the pairs add up to the total
@@ -744,11 +739,20 @@ def test_the_pattern_of_the_powder_average():
         assert pattern.intensity.sum() == pytest.approx(
             powder.intensity.sum(), rel=2e-3
         )
-    # broadened, each family keeps its sum
+    # broadened, each family keeps its sum, and the part between the peaks
+    # is spread as PowderDiffraction spreads its bins: the same instrument
     sharp = profile.pattern(wavelength, angles, bins)
     wide = profile.pattern(wavelength, angles, bins, broadening=0.3)
-    np.testing.assert_array_equal(wide.diffuse, sharp.diffuse)
+    step = (angles[1] - angles[0]) / bins
+    np.testing.assert_allclose(
+        wide.diffuse, _broaden(sharp.diffuse, step, 0.3), rtol=1e-12
+    )
+    assert np.abs(wide.diffuse - sharp.diffuse).max() > 1e-6 * sharp.diffuse.max()
     assert wide.bragg.sum() == pytest.approx(sharp.bragg.sum(), rel=1e-6)
+    powder = PowderDiffraction(wavelength, angles, bins, broadening=0.3)
+    assert wide.intensity.sum() == pytest.approx(
+        powder.compute(system).intensity.sum(), rel=2e-3
+    )
     near = np.abs(wide.two_theta - wide.two_theta[np.argmax(wide.bragg)]) < 1
     peak = wide.bragg * near
     half = wide.two_theta[peak > peak.max() / 2]
@@ -844,6 +848,17 @@ def test_weighted_profiles_of_other_radiations():
         np.testing.assert_array_equal(weighted.counts, direct.counts)
     again = raw.weighted("neutron").weighted("xray")
     np.testing.assert_allclose(again.bragg, raw.weighted("xray").bragg)
+    # the partial profiles are the full intensity, whatever the cube was
+    order = DiffuseScattering(
+        A, weights=SPIN, half_width=3.0, laue=True, partials=True
+    ).compute(system).powder(1 / 12)  # fmt: skip
+    assert order.subtract_mean and order.laue
+    full = order.weighted("neutron")
+    assert not (full.subtract_mean or full.laue)
+    for part in ("diffuse", "bragg"):
+        np.testing.assert_allclose(
+            getattr(full, part), getattr(raw.weighted("neutron"), part), rtol=1e-12
+        )
 
 
 def test_powder_errors():
@@ -851,10 +866,14 @@ def test_powder_errors():
     off = DiffuseScattering(A, "neutron", center=(1, 0, 0)).compute(system)
     with pytest.raises(InvalidParameter, match="around the origin"):
         off.powder()
-    result = DiffuseScattering(A, "neutron", half_width=2.0).compute(system)
+    result = DiffuseScattering(
+        A, "neutron", half_width=2.0, subtract_mean=False
+    ).compute(system)
     with pytest.raises(InvalidParameter, match="amplitudes"):
         result.partial("Mo", "Mo")
     profile = result.powder()
+    assert not (result.subtract_mean or result.laue)
+    assert not (profile.subtract_mean or profile.laue)
     with pytest.raises(InvalidParameter, match="partial profiles"):
         profile.weighted("xray")
     with pytest.raises(InvalidParameter, match="width"):
@@ -880,6 +899,38 @@ def test_powder_errors():
         profile.weighted(weights={"W": 1.0})
     with pytest.raises(InvalidParameter, match="X-rays"):
         profile.weighted("neutron", anomalous=ANOMALOUS)
+    # without the mean or in Laue units: shells of the order, not a pattern
+    for given in ({}, {"laue": True}, {"subtract_mean": False, "laue": True}):
+        order = DiffuseScattering(A, "neutron", half_width=2.0, **given).compute(system)
+        expected = (given.get("subtract_mean", True), given.get("laue", False))
+        assert (order.subtract_mean, order.laue) == expected
+        shells = order.powder()
+        assert (shells.subtract_mean, shells.laue) == expected
+        with pytest.raises(InvalidParameter, match="subtract_mean=False, laue=False"):
+            shells.pattern(1.5406, (10, 60))
+    assert profile.weighted("xray").pattern(1.5406, (10, 55)).intensity.sum() > 0
+
+
+@pytest.mark.parametrize("stretch", [1.0005, 1.04])
+def test_the_powder_average_of_cells_that_are_not_cubic(stretch):
+    """One lattice constant for the shells and the families: cells stretched
+    by more than 1e-3 go to PowderDiffraction, which takes any box."""
+    system = alloy(repeat=(4, 4, 4), seed=23, shake=0.05)
+    factor = np.array([1.0, 1.0, stretch])
+    stretched = mdapy.System(
+        positions=system["positions"] * factor,
+        box=system.box.matrix * factor,
+        elements=system["element"],
+    )
+    result = DiffuseScattering(
+        A, "neutron", half_width=2.0, subtract_mean=False
+    ).compute(stretched)
+    np.testing.assert_array_equal(result.cells, [4, 4, 4])
+    if stretch < 1.001:
+        assert result.powder().families[0] == 1
+    else:
+        with pytest.raises(InvalidParameter, match="PowderDiffraction takes any box"):
+            result.powder()
 
 
 @pytest.mark.parametrize(

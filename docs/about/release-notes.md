@@ -9,19 +9,12 @@
   electrons at the start of the step. On the processor, on many processes and on the
   GPU; a table whose values are all the same gives the run of the number bit for bit,
   and the atoms and the electrons keep their energy together as before.
-- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder(width=None)`
-  averages a cube around the origin over the directions into a `PowderProfile`, the mean
-  intensity on spherical shells between the Bragg peaks and the sum over each family of
-  Bragg peaks of the same h² + k² + l², and `PowderProfile.pattern(wavelength, two_theta,
-  bins, *, lattice_constant, lorentz, polarization, broadening)` turns it into the
-  pattern of `PowderDiffraction`, a `PowderDiffractionResult` with its new parts `diffuse`
-  and `bragg`, the Bragg peaks as Gaussians at their exact angles and the angles from a
-  measured lattice constant if given. `DiffuseScattering(partials=True)` keeps the
-  `amplitudes` of each element in the result, whose `partial(s, t)` gives the partial
-  intensity of two elements, and `PowderProfile.weighted(radiation, *, weights,
-  anomalous)` the profile of any other radiation from them. The total of the pattern is
-  that of `PowderDiffraction` but for the count of wave vectors in each shell, 3e-5 for
-  27,648 atoms. See [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
+- Powder patterns from diffuse scattering: `DiffuseScatteringResult.powder()` averages
+  a cube around the origin into a `PowderProfile`, whose `pattern()` is that of
+  `PowderDiffraction` with its `diffuse` and `bragg` parts; `partials=True` keeps the
+  `amplitudes` of each element for `partial()` and `weighted()`, and the results record
+  `subtract_mean` and `laue`. See
+  [Powder patterns](../analysis/diffuse-scattering.md#powder-patterns).
 - `anomalous={"Ta": (f1, f2)}` of `DiffuseScattering` and `PowderDiffraction`: the
   anomalous terms f′ and f″ of X-rays near an absorption edge, complex form factors
   f(q) + f′ + i f″, with which q and −q scatter differently; Laue units are then over
@@ -34,12 +27,12 @@
   keeps the sums at each wave vector of 2.3, to the last digit. The default `"auto"`
   changes the patterns within the tolerance: each bin between the Bragg peaks within twice
   `tolerance` of the diffuse level of the direct sums, which a test checks, in orthogonal
-  and triclinic boxes. Broadening spreads each bin over
-  the Gaussian within the width where it falls to 1e-16 of its peak instead of over all
-  bins, the same to 1e-14.
+  and triclinic boxes. Broadening spreads each bin over the Gaussian within the width
+  where it falls to 1e-16 of its peak instead of over all bins, the same to 1e-14.
 - `PowderDiffraction(lorentz=True, polarization="unpolarized")` set the Lorentz and the
   polarization factors apart; `lorentz_polarization` is deprecated, warns with a
-  `DeprecationWarning`, and goes in 3.0.
+  `DeprecationWarning`, refuses `lorentz` or `polarization` other than their defaults,
+  and goes in 3.0.
 
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results

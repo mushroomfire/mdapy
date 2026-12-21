@@ -30,6 +30,7 @@ from mdapy.analysis._scattering import (
     RADIATIONS,
     PowderDiffractionResult,
     _anomalous_terms,
+    _broaden,
     _finite,
     _lorentz_polarization,
 )
@@ -49,6 +50,9 @@ _AXES = ("h", "k", "l")
 # the planes of a cube reduced at once by the powder average, about 4
 # million points
 _SLAB = 2**22
+# the powder average takes cells whose lattice constants differ by at most
+# this fraction of their mean
+_CUBIC = 1e-3
 
 
 def _square(x: np.ndarray) -> np.ndarray:
@@ -131,6 +135,11 @@ class DiffuseScatteringResult(Result):
         (len(h), len(k), len(l)) complex128 sum of exp(i q . r_j) over the
         atoms j of each element at each point, over the square root of the
         number of atoms, with ``partials=True``; None otherwise.
+    subtract_mean : bool
+        Whether the mean weight was subtracted from each atom's, leaving out
+        the Bragg peaks of the average lattice.
+    laue : bool
+        Whether the intensity is in Laue units.
     """
 
     h: np.ndarray
@@ -143,6 +152,8 @@ class DiffuseScatteringResult(Result):
     method: str
     radiation: str | None = None
     amplitudes: dict[str, np.ndarray] | None = None
+    subtract_mean: bool = True
+    laue: bool = False
 
     def __offsets(self) -> tuple[np.ndarray, ...]:
         return tuple(x - c for x, c in zip((self.h, self.k, self.l), self.center))
@@ -309,8 +320,10 @@ class DiffuseScatteringResult(Result):
 
     def partial(self, s: str, t: str) -> np.ndarray:
         """The partial intensity of two elements, Re(A_s A_t*) at each point,
-        A the amplitudes; a radiation weighs them by Re(f_s f_t*), each pair
-        of different elements twice.
+        A the amplitudes. The mean intensity of q and -q of a radiation
+        weighs them by Re(f_s f_t*), each pair of different elements twice;
+        at a single point, form factors with an imaginary part f'' add
+        -Im(f_s f_t*) Im(A_s A_t*) for each pair of different elements twice.
 
         Parameters
         ----------
@@ -335,8 +348,10 @@ class DiffuseScatteringResult(Result):
         """The powder average of the cube around the origin: the mean
         intensity on spherical shells between the Bragg peaks, and the sum
         of the intensity over each family of Bragg peaks, h, k and l whole
-        numbers of the same h² + k² + l², whose peaks all lie in the cube;
-        for each pair of elements too, with amplitudes.
+        numbers of the same h² + k² + l², up to the outer edge of the last
+        shell; for each pair of elements too, with amplitudes. The intensity
+        is that of the result, without the mean or in Laue units as it was
+        computed.
 
         Parameters
         ----------
@@ -352,12 +367,20 @@ class DiffuseScatteringResult(Result):
         Raises
         ------
         InvalidParameter
-            For a cube not around the origin, or a width as ``radial``.
+            For a cube not around the origin, cells whose lattice constants
+            differ by more than 1e-3 of their mean, or a width as ``radial``.
         """
         if np.any(self.center != 0):
             raise InvalidParameter(
                 "the powder average needs the cube around the origin, center "
                 f"(0, 0, 0), not {tuple(self.center)}"
+            )
+        a = np.asarray(self.a, dtype=np.float64)
+        if a.max() - a.min() > _CUBIC * a.mean():
+            raise InvalidParameter(
+                "the powder average needs cubic cells, one lattice constant, "
+                f"not a = ({a[0]:.6g}, {a[1]:.6g}, {a[2]:.6g}) Å: "
+                "PowderDiffraction takes any box"
             )
         width = self.__width(width)
         reach = self.__reach()
@@ -372,31 +395,18 @@ class DiffuseScatteringResult(Result):
         # last bin left out
         which[on | (which < 0)] = count
         counts = np.bincount(which.ravel(), minlength=count + 1)[:count]
-        # the Bragg peaks by h² + k² + l², of the families whose peaks all
-        # lie in the cube: as many as whole h, k and l give that sum
+        # the Bragg peaks by h² + k² + l², up to the outer edge of the last
+        # shell, within which no h, k or l reaches beyond the cube
         index = np.flatnonzero(on)
         point = np.unravel_index(index, on.shape)
         squared = sum(
             np.rint(x[i]) ** 2 for x, i in zip((self.h, self.k, self.l), point)
         ).astype(np.int64)
-        index, squared = index[squared > 0], squared[squared > 0]
+        kept = (squared > 0) & (np.sqrt(squared) / width <= count + 1e-9)
+        index, squared = index[kept], squared[kept]
         families, family, multiplicity = np.unique(
             squared, return_inverse=True, return_counts=True
         )
-        whole = np.arange(
-            -math.isqrt(int(families.max(initial=0))),
-            1 + math.isqrt(int(families.max(initial=0))),
-        )
-        sums = (
-            (whole**2)[:, None, None]
-            + (whole**2)[None, :, None]
-            + (whole**2)[None, None, :]
-        )
-        complete = multiplicity == np.bincount(sums.ravel())[families]
-        kept = complete[family]
-        index, squared = index[kept], squared[kept]
-        families, family = np.unique(squared, return_inverse=True)
-        multiplicity = np.bincount(family, minlength=len(families))
 
         def shells(values) -> np.ndarray:
             """The mean on each shell of the values that values(i, j) gives
@@ -443,6 +453,8 @@ class DiffuseScatteringResult(Result):
             cells=self.cells,
             a=self.a,
             radiation=self.radiation,
+            subtract_mean=self.subtract_mean,
+            laue=self.laue,
             partial_diffuse=partial_diffuse,
             partial_bragg=partial_bragg,
         )
@@ -486,8 +498,7 @@ class PowderProfile(Result):
         (bins,) int64 number of those points.
     families : numpy.ndarray
         (F,) int64 h² + k² + l² of each family of Bragg peaks, h, k and l
-        whole numbers, increasing, of the families whose peaks all lie in
-        the cube.
+        whole numbers, increasing, up to the outer edge of the last shell.
     multiplicity : numpy.ndarray
         (F,) int64 number of the Bragg peaks of each family.
     bragg : numpy.ndarray
@@ -501,6 +512,12 @@ class PowderProfile(Result):
     radiation : str or None
         ``"xray"``, ``"neutron"``, or None for weights given for every
         element.
+    subtract_mean : bool
+        Whether the intensity is without the mean weight, as the diffuse
+        scattering was computed; the partial profiles are always the full
+        intensity.
+    laue : bool
+        Whether the intensity is in Laue units.
     partial_diffuse : dict or None
         (bins,) float64 the ``diffuse`` of the partial intensity of each pair
         of elements ``(s, t)``, ``s`` not after ``t`` by atomic number, with
@@ -518,6 +535,8 @@ class PowderProfile(Result):
     cells: np.ndarray
     a: np.ndarray
     radiation: str | None = None
+    subtract_mean: bool = True
+    laue: bool = False
     partial_diffuse: dict[tuple[str, str], np.ndarray] | None = None
     partial_bragg: dict[tuple[str, str], np.ndarray] | None = None
 
@@ -529,8 +548,9 @@ class PowderProfile(Result):
         anomalous: Mapping[str, tuple[float, float]] | None = None,
     ) -> "PowderProfile":
         """The profile of another radiation from the partial profiles, the
-        intensity with the Bragg peaks of the average atom, each element
-        weighted at the middle of each shell and of each family.
+        full intensity, with the Bragg peaks of the average atom and not in
+        Laue units, each element weighted at the middle of each shell and of
+        each family.
 
         Parameters
         ----------
@@ -575,6 +595,8 @@ class PowderProfile(Result):
         on_peaks = factors(np.sqrt(self.families.astype(np.float64)))
         diffuse = np.zeros(len(self.h))
         bragg = np.zeros(len(self.families))
+        # Re(f_s f_t*) alone: the -Im(f_s f_t*) Im(A_s A_t*) of f'' cancel
+        # between q and -q, which each shell and family holds
         for (s, t), shell in self.partial_diffuse.items():
             both = 1.0 if s == t else 2.0
             diffuse += both * np.real(on_shells[s] * np.conj(on_shells[t])) * shell
@@ -593,6 +615,8 @@ class PowderProfile(Result):
             cells=self.cells,
             a=self.a,
             radiation=radiation,
+            subtract_mean=False,
+            laue=False,
             partial_diffuse=self.partial_diffuse,
             partial_bragg=self.partial_bragg,
         )
@@ -633,10 +657,11 @@ class PowderProfile(Result):
             The polarization factor of X-rays, as ``PowderDiffraction``;
             neutrons take none. Default "unpolarized".
         broadening : float64, optional
-            Full width at half maximum of a Gaussian in degrees of 2θ, the
-            shape of each family of Bragg peaks at its angle; the shells,
-            already smooth, are left as they are. Default None: each family
-            in the bin of its angle.
+            Full width at half maximum of a Gaussian in degrees of 2θ: the
+            part between the Bragg peaks spread over it as by
+            ``PowderDiffraction``, and each family of Bragg peaks that
+            Gaussian at its exact angle. Default None: each family in the bin
+            of its angle.
 
         Returns
         -------
@@ -646,11 +671,18 @@ class PowderProfile(Result):
         Raises
         ------
         InvalidParameter
-            For a wavelength, number of bins, lattice constant or broadening
-            that is not positive, a range of 2θ outside 0 to 180 or not
+            For a profile without the mean weight or in Laue units, a
+            wavelength, number of bins, lattice constant or broadening that
+            is not positive, a range of 2θ outside 0 to 180 or not
             increasing, an unknown polarization, or a range beyond the
             shells of the profile.
         """
+        if self.subtract_mean or self.laue:
+            raise InvalidParameter(
+                "a pattern in the units of PowderDiffraction needs the full "
+                "intensity: compute the diffuse scattering with "
+                "subtract_mean=False, laue=False"
+            )
         if not (_finite(wavelength) and wavelength > 0):
             raise InvalidParameter(f"wavelength must be positive, not {wavelength!r}")
         low, high = (float(v) for v in two_theta)
@@ -702,6 +734,8 @@ class PowderProfile(Result):
         )  # fmt: skip
         factor = _lorentz_polarization(theta, lorentz, polarization, self.radiation)
         diffuse = mean * points if factor is None else mean * points * factor
+        if broadening is not None:
+            diffuse = _broaden(diffuse, step, broadening)
         # the families of Bragg peaks at their angles
         sine = np.sqrt(self.families.astype(np.float64)) * wavelength / (2 * a)
         seen = sine < 1
@@ -1024,6 +1058,8 @@ class DiffuseScattering:
             method="fft" if on_grid else "nufft",
             radiation=self.radiation,
             amplitudes=amplitudes,
+            subtract_mean=self.subtract_mean,
+            laue=self.laue,
         )
 
     def __intensities(

@@ -92,7 +92,7 @@ thermal diffuse scattering.*
 | `polarization` | str | `"unpolarized"` | | `"unpolarized"`, multiply X-rays by the polarization factor of an unpolarized beam, $1 + \cos^2 2\theta$; `None`, none, as for synchrotron X-rays polarized normal to the plane of scattering; neutrons take none |
 | `method` | str | `"auto"` | | `"direct"`, the sums over the atoms at each wave vector; `"nufft"`, a non-uniform fast Fourier transform within `tolerance`; `"auto"`, a fast Fourier transform for atoms on a grid of the box, `"nufft"` otherwise. [As below](#computation) |
 | `tolerance` | float64 | 1e-6 | | relative tolerance of the non-uniform transform, from 1e-14 to 0.1, of the scattering of atoms at random, [as below](#computation) |
-| `lorentz_polarization` | bool | | | deprecated since 2.4, use `lorentz` and `polarization`: `True` sets both, `False` neither, with a `DeprecationWarning`; it goes in 3.0 |
+| `lorentz_polarization` | bool | | | deprecated since 2.4, use `lorentz` and `polarization`: `True` sets both, `False` neither, with a `DeprecationWarning`, and it refuses `lorentz` or `polarization` other than their defaults; it goes in 3.0 |
 
 `compute(system, *, progress=None, cancel=None)` needs an `element` column and
 a box periodic in every direction, of any shape.
@@ -116,7 +116,8 @@ or a broadening that is not positive, a range of 2θ outside 0 to 180 or not
 increasing, an unknown radiation, polarization or method, a negative
 `debye_waller`, a `tolerance` outside 1e-14 to 0.1, anomalous terms that are
 not two finite numbers, are of neutrons or are of an element with a weight,
-and, for X-rays, a range that reaches beyond the form factors,
+`lorentz_polarization` with `lorentz` or `polarization` other than their
+defaults, and, for X-rays, a range that reaches beyond the form factors,
 $\sin\theta / \lambda > 6$ 1/Å;
 `compute` raises `MissingProperty` without an `element` column and
 `InvalidParameter` for a box that is not periodic or an element without a

@@ -452,7 +452,9 @@ class PowderDiffraction:
     lorentz_polarization : bool, optional
         Deprecated, use ``lorentz`` and ``polarization``: given, it sets
         both, True the Lorentz factor and an unpolarized beam, False
-        neither. Default both, as ``lorentz`` and ``polarization`` say.
+        neither, and refuses ``lorentz`` or ``polarization`` other than
+        their defaults. Default both, as ``lorentz`` and ``polarization``
+        say.
     debye_waller : float64, optional
         An isotropic displacement factor B in Å², which multiplies by
         exp(-2B (sin θ / λ)²), for a crystal without thermal motion; the
@@ -535,6 +537,11 @@ class PowderDiffraction:
         self.weights = dict(weights or {})
         self.anomalous = _anomalous_terms(anomalous, radiation, self.weights)
         if lorentz_polarization is not _LORENTZ_POLARIZATION:
+            if not lorentz or polarization != "unpolarized":
+                raise InvalidParameter(
+                    "lorentz_polarization, deprecated, sets both lorentz and "
+                    "polarization: give lorentz and polarization without it"
+                )
             warnings.warn(
                 "lorentz_polarization of PowderDiffraction is deprecated since "
                 "2.4 and goes in 3.0: use lorentz and polarization",
@@ -711,10 +718,11 @@ class PowderDiffraction:
         else:
             strengths = [(index == t).astype(np.float64) for t in range(len(names))]
         f2 = None if constant else self.__imaginary(names)
+        smallest = float(np.linalg.svd(reciprocal, compute_uv=False).min())
         tiles = [
             (first, last)
             for first, last in _tiles(reach)
-            if self.__reaches(first, last, reciprocal)
+            if self.__reaches(first, last, smallest)
         ]
         # a grid through the first atom: moving all atoms changes the phases
         # of the sums alike, not the intensity
@@ -771,14 +779,11 @@ class PowderDiffraction:
         report.finish()
         return intensity
 
-    def __reaches(
-        self, first: np.ndarray, last: np.ndarray, reciprocal: np.ndarray
-    ) -> bool:
+    def __reaches(self, first: np.ndarray, last: np.ndarray, smallest: float) -> bool:
         """Whether a tile of modes may hold a vector within q_max: the nearest
         point of its box of modes to the origin, by the smallest singular
         value of the reciprocal vectors."""
         nearest = np.where(first > 0, first, np.where(last < 0, -last, 0))
-        smallest = np.linalg.svd(reciprocal, compute_uv=False).min()
         return bool(smallest * np.linalg.norm(nearest) <= self.__q_max)
 
 

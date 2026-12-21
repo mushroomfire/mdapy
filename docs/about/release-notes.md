@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
+  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
+  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
+  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
+  held atoms in a box of any orientation, more than 24 controls and restart files; the
+  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
+  LAMMPS engine refuses says how to get it. See
+  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 - `TwoTemperature(coupling=(temperatures, values))`: the coupling of the electrons and
   the atoms of the [two-temperature model](../simulation/two-temperature.md) may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:

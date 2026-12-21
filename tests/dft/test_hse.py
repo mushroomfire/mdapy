@@ -514,6 +514,47 @@ def test_spin_orbit_against_pw():
     )
 
 
+def test_magnetic_spin_orbit_against_pw():
+    """Spin-orbit coupling with a moment: bcc iron along z (a fully
+    relativistic pseudopotential) on 2 x 2 x 2 against pw.x: the gradients of
+    the short-range PBE exchange take the signed size of m about the axis of
+    the moments, as those of PBE and as QE's compute_ux for every gradient
+    functional; what HSE06 adds to PBE and the moment. The atom off the
+    points of the grid: Quantum ESPRESSO drops the short-range exchange where
+    a gradient vanishes, at a centre of inversion on the grid, which MDAPY
+    keeps (test_moved_off_the_grid)."""
+    a = 2.87 / BOHR
+    cell = 0.5 * a * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], dtype=float)
+    positions = np.array([[0.013, 0.027, 0.041]])
+    file = espresso.pseudo("pd-fr/Fe-sp_r.upf")
+    pp = read_upf(file)
+    m = np.array([[0.0, 0.0, 2.2]])
+    options = dict(kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13,
+                   smearing="gaussian", sigma=0.01, spin_orbit=True, magmoms=m, beta=0.3, stress=False,
+                   grid=(20, 20, 20))  # fmt: skip
+    hse = scf.run(cell, positions, [0], [pp], 20.0, functional="hse", **options)
+    pbe = scf.run(cell, positions, [0], [pp], 20.0, functional="pbe_pw", **options)
+    assert hse["converged"] and pbe["converged"]
+    full, weights = gpu.module().monkhorst_pack([2, 2, 2], [0, 0, 0], False)
+    args = (cell, positions, ["Fe"], {"Fe": file}, 20.0, np.asarray(full), np.asarray(weights), "gaussian", 0.01)  # fmt: skip
+    q = "nqx1 = 2, nqx2 = 2, nqx3 = 2, x_gamma_extrapolation = .false., exxdiv_treatment = 'none'"
+    run = dict(conv_thr=1e-11, threads=8, beta=0.3, maxstep=300, magmoms=m)
+    grids = ", nr1 = 20, nr2 = 20, nr3 = 20"
+    qe_pbe = espresso.run(*args, extra="lspinorb = .true." + grids, **run)
+    qe_hse = espresso.run(*args, extra=f"lspinorb = .true., input_dft = 'hse', {q}" + grids,
+                          control="tstress = .false.", **run)  # fmt: skip
+    # -3.6e-8 hartree apart, the moments 4.6e-9 (without the axis, with the
+    # atom at the origin on 21^3: 4.6e-7 hartree)
+    print(f"\nFe: HSE06 - PBE {hse['energy'] - pbe['energy'] - qe_hse['energy'] + qe_pbe['energy']:.1e} Ha, "
+          f"m_z {hse['magnetization'][2] - qe_hse['magnetization'][2]:.1e}")  # fmt: skip
+    assert hse["energy"] - pbe["energy"] == pytest.approx(
+        qe_hse["energy"] - qe_pbe["energy"], abs=2e-7
+    )
+    assert hse["magnetization"][2] == pytest.approx(
+        qe_hse["magnetization"][2], abs=1e-6
+    )
+
+
 @pytest.mark.parametrize("spin", ["none", "collinear", "noncollinear"])
 def test_moved_off_the_grid(spin):
     """The short-range exchange of HSE06 does not vanish with the gradient,

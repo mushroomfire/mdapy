@@ -18,9 +18,14 @@
   exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
   of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
   sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
-  the Curie temperature in the mean field and random phase approximations. Checked
-  against classical Heisenberg models: the shells that fit the mesh come back exactly,
-  the Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1584 K and 815 to 862 K, a stiffness of 200 ± 20 meV Å² that
+  still changes by 8 % from 16³ to 24³ k-points and lies below published values
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
 - `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a

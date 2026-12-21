@@ -25,7 +25,7 @@ a = 2.84  # Å
 cell = a / 2 * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]])
 iron = mdapy.System(np.zeros((1, 3)), mdapy.Box(cell), elements=["Fe"])
 dft = DFT(1200.0, kpoints=(16, 16, 16), smearing="gaussian", sigma=0.1,
-          magmoms={"Fe": 2.2}, pseudopotentials="pseudo-dojo")  # fmt: skip
+          tolerance=1e-8, magmoms={"Fe": 2.2}, pseudopotentials="pseudo-dojo")  # fmt: skip
 result = exchange(iron, dft, mesh=8, log="exchange.log")
 
 print(result.shells.head(4))  # J of the first four stars, meV
@@ -41,6 +41,7 @@ q = np.concatenate([p + steps * (r - p) for p, r in zip(path[:-1], path[1:])])
 with plot.style():
     fig, ax = plot.figure("single")
     ax.plot(result.magnons(q))
+    ax.set_xticks(41 * np.arange(5) - [0, 0, 0, 0, 1], ["Γ", "H", "N", "Γ", "P"])
     ax.set_ylabel("spin-wave energy (meV)")
     plot.save(fig, "images/exchange-iron", formats=("png",))
 ```
@@ -48,7 +49,9 @@ with plot.style():
 ![Spin waves of iron](images/exchange-iron.png)
 
 *Spin waves of bcc iron with PBE from flat spirals on a mesh of 8 × 8 × 8 wave
-vectors, the energies of the mesh interpolated by the exchange interactions.*
+vectors, the energies of the mesh interpolated by the exchange interactions. Towards H
+the moments of the spirals shrink (see [Results](#results)), and the energies there
+are those of the spirals, not of spin waves that could be measured.*
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
@@ -56,7 +59,7 @@ vectors, the energies of the mesh interpolated by the exchange interactions.*
 | `calculator` | DFT | | the calculator of the ferromagnet, `magmoms` of numbers or vectors, without `spin_spiral` |
 | `mesh` | int32 or (3,) int32 | | wave vectors of the spirals along each reciprocal lattice vector, a mesh through Γ |
 | `stiffness` | bool | True | spirals of small q too, for the spin-wave stiffness |
-| `log` | str, path or stream | None | one flushed line per run: its wave vector, kind (ferromagnet, reference or spiral), energy, moment and steps |
+| `log` | str, path or stream | None | one flushed line per spiral, the ferromagnet first: its wave vector, energy, moment and steps |
 
 Every spiral keeps the size of the moment of `magmoms` and turns it in the plane normal
 to z. The ferromagnet runs first, as spinors with the moment in that plane, so that it
@@ -73,15 +76,29 @@ spirals that the operations of the crystal do not relate run: 29 of the 512 of a
 
 With `stiffness`, spirals of small q are added along the directions the operations of
 the crystal do not relate: [100] and [110] in a cubic crystal. Six spirals per
-direction, up to 0.15 of the shortest reciprocal lattice vector, give the stiffness.
+direction, up to 0.15 of the shortest reciprocal lattice vector, give the stiffness
+along it. The tensor is the symmetric one nearest to those of all the directions and
+their images. In a cubic crystal it is a number, and the stiffness along [100] and [110]
+should be the same: by how much they differ enters `stiffness_error`.
 
-The two spins of a spiral of wave vector **q** lie on the k-points moved by +**q**/2
-and −**q**/2, and the plane waves below the cutoff change with the k-point. Moving the
-k-points of iron by a thousandth of a reciprocal lattice vector drops some tens of plane
-waves and costs some meV, far more than a spiral of small q. So each spiral whose
-**q**/2 is not a k-point is measured against its own reference: the same spiral with
-every moment along z, a ferromagnet on the same k-points and plane waves. The spirals of
-the stiffness each take one such run more; those of the mesh need none.
+The two spins of a spiral of wave vector **q** lie at **k** − **q**/2 and
+**k** + **q**/2. For the spirals of the mesh, **q**/2 is a k-point. Each spin then takes
+the plane waves within the cutoff at its own wave vector, which over the mesh are those of
+the ferromagnet, and the spiral is exactly that of its
+[supercell](verification.md#spin-spirals). For the spirals of the stiffness **q**/2 is
+not a k-point. Those plane waves would not be the ones of the ferromagnet, and the energy
+would jump whenever one of them crosses the cutoff. Both spins there take the plane waves
+of **k** itself, so that a spiral of any **q** has the plane waves and the k-points of
+the ferromagnet, and its energy grows smoothly from it.
+
+The energies of spirals are small differences. Give the field a tolerance of 1e-8 eV.
+The stiffness also asks more of the cutoff than the exchange interactions do: with both
+spins on the plane waves of **k**, what the plane waves lack of a converged energy
+raises D. [How it was checked](verification.md#exchange-interactions) gives the numbers
+for iron; raise `encut` until D no longer changes. It asks more of the k-points too: D
+of iron is 216 meV Å² with 16³ k-points and 200 with 24³, while J and the Curie
+temperatures change by 2 % at most. `stiffness_error` is that of the fit and does not
+hold what the k-points lack.
 
 ## Results
 
@@ -92,7 +109,7 @@ the stiffness each take one such run more; those of the mesh need none.
 | `spirals` | polars.DataFrame | | one row per spiral computed: `q1`, `q2`, `q3` (fractions), `qx`, `qy`, `qz` (1/Å), `energy` (meV per magnetic atom, against the ferromagnet), `moment` (Bohr magneton, the size of the moment of the sphere of the magnetic atom), `weight` (the part of the mesh its star holds, 0 off the mesh) and `iterations` |
 | `shells` | polars.DataFrame | | one row per star of neighbours, nearest first: `n1`, `n2`, `n3` (int32, one vector of the star in lattice coordinates), `x`, `y`, `z` (Å), `distance` (Å), `count` (int32), `J` (meV), `pair_energy` (2 J, meV) and `inside` |
 | `stiffness` | (3, 3) float64 or None | meV Å² | the spin-wave stiffness D: a spin wave of small **q** costs **q** · D **q** |
-| `stiffness_error` | float64 or None | meV Å² | the largest change of D along a direction between fits of other ranges and orders |
+| `stiffness_error` | float64 or None | meV Å² | the largest change of D along a direction between fits of other ranges and orders, or what the tensor misses of D along a direction if that is more |
 | `curie_mean_field` | float64 | K | the Curie temperature in the mean field approximation |
 | `curie_rpa` | float64 or None | K | that in the random phase approximation; None when a spiral lies below the ferromagnet |
 | `moment` | float64 | Bohr magneton | the magnetization of the ferromagnet per magnetic atom |
@@ -118,22 +135,24 @@ the mesh. Compare two meshes, such as 6 and 8, before reading the third star or 
 The stiffness comes from its own spirals, not from the sum of J R², which does not
 converge in metals.
 
-The moments of the spirals relax in size. In iron they lose a few tenths of a Bohr
-magneton towards the zone boundary, in nickel most of their moment. The exchange
-interactions are then those of the energies of flat spirals, as
-[Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) defined
-them, and not those of magnons of fixed moments. `moment_change` says by how much, and a
+The moments of the spirals relax in size. In iron with PBE the moment of the sphere falls
+from 2.3 Bohr magnetons in the ferromagnet to 1.8 at N and 1.3 at H. The exchange
+interactions are then those of the energies of flat spirals whose moments relax
+([Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) took
+theirs from spirals of the DFT too), and not those of small turns of the moments of the
+ferromagnet, which the method of Green functions of
+[Pajda et al. (2001)](../reference/references.md#pajda2001) gives. `moment_change` says by how much, and a
 warning comes above 10 %.
 
 `spiral_energies(system, calculator, q)` is the step below: the energies of flat spirals
 of any wave vectors, fractions of the reciprocal lattice vectors, against the
-ferromagnet on the same plane waves. Its cell may hold several magnetic atoms, each
-turned by 2π **q** · **x** at its position **x**. It returns a `SpiralEnergies` with
-`waves`, `cartesian` (1/Å), `energies` (meV per magnetic atom), `references` (the
-energy of each spiral's reference less that of the ferromagnet, meV per magnetic atom,
-0 where **q**/2 is a k-point), `moments` (the size of each atom's moment in each
-spiral, Bohr magneton), `ferromagnet` (those of the ferromagnet), `magnetization` (per
-magnetic atom), `magnetic` (bool, the atoms given a moment) and `iterations`.
+ferromagnet. Its cell may hold several magnetic atoms, each turned by 2π **q** · **x**
+at its position **x**. A spiral whose **q**/2 is a k-point has each spin on its own
+plane waves, any other both spins on those of **k**, as above. It returns a
+`SpiralEnergies` with `waves`, `cartesian` (1/Å), `energies` (meV per magnetic atom),
+`moments` (the size of each atom's moment in each spiral, Bohr magneton), `ferromagnet`
+(those of the ferromagnet), `magnetization` (per magnetic atom), `magnetic` (bool, the
+atoms given a moment) and `iterations`.
 
 ## Errors
 

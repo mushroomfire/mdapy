@@ -232,6 +232,12 @@ energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
 [doi:10.1103/PhysRevB.41.11919](https://doi.org/10.1103/PhysRevB.41.11919)
 { #daalderop1990 }
 
+**Daglum et al. (2026).** U. Daglum, M. Stamenova, E. Şaşıoğlu and S. Sanvito,
+Self-consistent versus non-self-consistent spin-spiral calculations of magnetic
+exchange interactions in VASP, *Phys. Rev. B* **113**, 214401 (2026).
+[doi:10.1103/pfn2-p6jb](https://doi.org/10.1103/pfn2-p6jb)
+{ #daglum2026 }
+
 **Dal Corso (2001).** A. Dal Corso, Density-functional perturbation theory with
 ultrasoft pseudopotentials, *Phys. Rev. B* **64**, 235118 (2001).
 [doi:10.1103/PhysRevB.64.235118](https://doi.org/10.1103/PhysRevB.64.235118)
@@ -299,6 +305,12 @@ effects of electronic stopping and electron–ion interactions in radiation dama
 simulations, *J. Phys.: Condens. Matter* **19**, 016207 (2007).
 [doi:10.1088/0953-8984/19/1/016207](https://doi.org/10.1088/0953-8984/19/1/016207)
 { #duffy2007 }
+
+**Durhuus et al. (2023).** F. L. Durhuus, T. Skovhus and T. Olsen, Plane wave
+implementation of the magnetic force theorem for magnetic exchange constants:
+application to bulk Fe, Co and Ni, *J. Phys.: Condens. Matter* **35**, 105802 (2023).
+[doi:10.1088/1361-648X/acab4b](https://doi.org/10.1088/1361-648X/acab4b)
+{ #durhuus2023 }
 
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
@@ -962,6 +974,12 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 integrations, *Phys. Rev. B* **54**, 16464 (1996).
 [doi:10.1103/PhysRevB.54.16464](https://doi.org/10.1103/PhysRevB.54.16464)
 { #shirley1996 }
+
+**Šipr et al. (2020).** O. Šipr, S. Mankovsky and H. Ebert, Assessing different
+approaches to ab initio calculations of spin wave stiffness, *Phys. Rev. B* **101**,
+134409 (2020).
+[doi:10.1103/PhysRevB.101.134409](https://doi.org/10.1103/PhysRevB.101.134409)
+{ #sipr2020 }
 
 **Smidstrup et al. (2014).** S. Smidstrup, A. Pedersen, K. Stokbro and H.
 Jónsson, Improved initial guess for minimum energy path calculations, *J. Chem.

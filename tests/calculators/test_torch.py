@@ -20,7 +20,7 @@ import mdapy  # noqa: E402
 from mdapy.build import build_crystal  # noqa: E402
 from mdapy.calculators import MIRAP, Morse, Torch  # noqa: E402
 from mdapy.calculators.testing import check_calculator  # noqa: E402
-from mdapy.errors import FileFormatError, InvalidParameter  # noqa: E402
+from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty  # noqa: E402
 from mdapy.neighbor import NeighborList  # noqa: E402
 from mdapy.simulation import MolecularDynamics  # noqa: E402
 
@@ -111,6 +111,77 @@ class Mirap(torch.nn.Module):
         energies = self.model(rij, rij, i, j, i, j, types)
         (gradient,) = torch.autograd.grad(energies.sum(), [rij])
         return energies.detach(), gradient
+
+
+A, B, DJ = 0.02, 0.4, 2.2  # Bethe-Slater curve of the exchange: eV, -, Å
+
+
+def bethe_slater(r):
+    """J(r) of SpinHamiltonian's Bethe-Slater curve (A, B, DJ)."""
+    ra = (r / DJ) ** 2
+    return 4.0 * A * ra * (1.0 - B * ra) * torch.exp(-ra)
+
+
+class Heisenberg(torch.nn.Module):
+    """SpinHamiltonian's exchange of directions with the Bethe-Slater curve,
+    counted from aligned moments, -sum_{i != j} J(r_ij) (e_i . e_j - 1),
+    every pair twice; the gradients by autograd."""
+
+    elements = ("Fe", "Co")
+    cutoff = 4.0
+    magnetic = True
+
+    def forward(self, rij, i, j, types, magmoms):
+        rij = rij.detach().requires_grad_(True)
+        m = magmoms.detach().requires_grad_(True)
+        e = m / torch.linalg.vector_norm(m, dim=1, keepdim=True)
+        r = torch.linalg.vector_norm(rij, dim=1)
+        aligned = (e[i] * e[j]).sum(dim=1) - 1.0
+        energies = torch.zeros(types.shape[0], dtype=rij.dtype).index_add(
+            0, i, -bethe_slater(r) * aligned
+        )
+        gradient, dm = torch.autograd.grad(energies.sum(), [rij, m])
+        return energies.detach(), gradient, dm
+
+
+class Landau(torch.nn.Module):
+    """Moments of any size: an exchange of the moments themselves,
+    -sum_{i != j} J(r_ij) m_i . m_j, with J going smoothly to zero at the
+    cutoff, and a Landau energy of each atom, a_t |m|^2 + b_t |m|^4; both
+    gradients written out, so that AOTInductor compiles it."""
+
+    elements = ("Fe", "Co")
+    cutoff = 4.0
+    magnetic = True
+
+    def forward(self, rij, i, j, types, magmoms):
+        r = torch.linalg.vector_norm(rij, dim=1)
+        s = 1.0 - (r / self.cutoff) ** 2
+        coupling = 0.01 * s**3
+        slope = -0.06 * s**2 * r / self.cutoff**2  # dJ/dr
+        product = (magmoms[i] * magmoms[j]).sum(dim=1)
+        size2 = (magmoms * magmoms).sum(dim=1)
+        a = torch.tensor([-0.4, -0.3], dtype=rij.dtype, device=rij.device)[types]
+        b = torch.tensor([0.05, 0.08], dtype=rij.dtype, device=rij.device)[types]
+        energies = (a * size2 + b * size2 * size2).index_add(0, i, -coupling * product)
+        gradient = (-slope * product / r).unsqueeze(1) * rij
+        dm = (2.0 * a + 4.0 * b * size2).unsqueeze(1) * magmoms
+        dm = dm.index_add(0, i, -coupling.unsqueeze(1) * magmoms[j])
+        dm = dm.index_add(0, j, -coupling.unsqueeze(1) * magmoms[i])
+        return energies, gradient, dm
+
+
+def magnetic_crystal(repeat=3, seed=0, a=2.87):
+    """A bcc crystal of iron and cobalt, its atoms moved and its moments of
+    sizes 1.5 to 2.5 Bohr magnetons turned at random."""
+    rng = np.random.default_rng(seed)
+    base = build_crystal("bcc", a, elements="Fe", repeat=repeat)
+    moved = base["positions"] + rng.normal(scale=0.08, size=(len(base), 3))
+    chosen = np.array(["Fe", "Co"])[rng.integers(0, 2, len(base))]
+    u = rng.normal(size=(len(base), 3)) + np.array([0.0, 0.0, 1.5])
+    sizes = rng.uniform(1.5, 2.5, len(base))
+    magmoms = u / np.linalg.norm(u, axis=1, keepdims=True) * sizes[:, None]
+    return base.with_columns(positions=moved, element=chosen, magmoms=magmoms)
 
 
 def copper_nickel(repeat=3, seed=0):
@@ -312,6 +383,143 @@ def test_the_dynamics_of_a_module_is_that_of_morse(ensemble):
         np.testing.assert_allclose(
             ta[column].to_numpy(), tb[column].to_numpy(), rtol=0, atol=1e-8
         )
+
+
+def test_a_magnetic_module_is_the_spin_hamiltonian():
+    """The exchange of directions as a magnetic module: the energy, forces,
+    virial and fields on the moments of SpinHamiltonian to rounding."""
+    from mdapy.calculators import SpinHamiltonian
+
+    potential = Torch(Heisenberg())
+    reference = SpinHamiltonian((A, B, DJ), Heisenberg.cutoff)
+    every = ("energy", "forces", "virial", "mforces")
+    assert potential.magnetic and "mforces" in potential.implemented
+    assert repr(potential).endswith("dtype='float64', magnetic=True, device='cpu')")
+    for system in (magnetic_crystal(), magnetic_crystal(4, seed=1)):
+        a, b = potential.compute(system, every), reference.compute(system, every)
+        assert_same(a, b, atol=1e-12, names=every)
+    # the fields only when asked
+    assert potential.compute(magnetic_crystal()).mforces is None
+
+
+@pytest.mark.parametrize("model", [Landau, Heisenberg])
+def test_the_fields_on_the_moments_are_the_slopes_of_the_energy(model):
+    """mforces is minus the derivative of the energy with the moments, by
+    central differences, sizes and directions alike; the forces and virials
+    pass the calculator checks with the moments as they are."""
+    potential = Torch(model())
+    system = magnetic_crystal(seed=2)
+    result = potential.compute(system, ("energy", "mforces"))
+    magmoms, h = np.array(system["magmoms"]), 1e-5
+    rng = np.random.default_rng(3)
+    for atom in rng.choice(len(system), 6, replace=False):
+        for k in range(3):
+            energies = []
+            for sign in (1.0, -1.0):
+                moved = magmoms.copy()
+                moved[atom, k] += sign * h
+                energies.append(
+                    potential.compute(system.with_columns(magmoms=moved)).energy
+                )
+            slope = (energies[0] - energies[1]) / (2.0 * h)
+            assert result.mforces[atom, k] == pytest.approx(-slope, abs=1e-8)
+    check_calculator(potential, system)
+
+
+@pytest.fixture(scope="module")
+def magnetic_package(tmp_path_factory):
+    """Landau compiled by AOTInductor for the processor, with the moments as
+    a fifth input and their derivative as a third output."""
+    from torch.export import Dim
+
+    system = magnetic_crystal(2)
+    neighbors = NeighborList.build(system, Landau.cutoff)
+    args = (
+        torch.as_tensor(neighbors.vectors),
+        torch.as_tensor(neighbors.i.astype(np.int64)),
+        torch.as_tensor(neighbors.j.astype(np.int64)),
+        torch.zeros(len(system), dtype=torch.int64),
+        torch.as_tensor(np.array(system["magmoms"])),
+    )
+    pairs, atoms = Dim("pairs", min=0), Dim("atoms", min=1)
+    path = tmp_path_factory.mktemp("torch") / "landau.pt2"
+    metadata = {
+        "elements": "Fe Co",
+        "cutoff": str(Landau.cutoff),
+        "dtype": "float64",
+        "magnetic": "1",
+    }
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.simplefilter("ignore", FutureWarning)
+        program = torch.export.export(
+            Landau(),
+            args,
+            dynamic_shapes=({0: pairs}, {0: pairs}, {0: pairs}, {0: atoms}, {0: atoms}),
+            strict=False,
+        )
+        return torch._inductor.aoti_compile_and_package(
+            program,
+            package_path=str(path),
+            inductor_configs={
+                "aot_inductor.metadata": metadata,
+                "cpp.simdlen": 1,
+                "cpp.dynamic_threads": True,
+            },
+        )
+
+
+def test_a_magnetic_package_is_its_module(magnetic_package):
+    """A magnetic package, ``magnetic`` 1 in its metadata, computes as its
+    module, the fields on the moments too."""
+    potential = Torch(magnetic_package)
+    assert potential.magnetic and "mforces" in potential.implemented
+    every = ALL + ("mforces",)
+    for system in (magnetic_crystal(), magnetic_crystal(2, seed=1)):
+        a, b = potential.compute(system, every), Torch(Landau()).compute(system, every)
+        assert_same(a, b, atol=1e-11, names=every)
+
+
+def test_the_moments_of_a_magnetic_model():
+    """A magnetic model with a potential of the atoms in an Overlay adds
+    the fields of each part; it needs the moments, and gives fields of the
+    right shape; a model that is not magnetic gives none."""
+    from mdapy.calculators import Overlay, SpinHamiltonian
+
+    system = magnetic_crystal()
+    landau, heisenberg = Torch(Landau()), Torch(Heisenberg())
+    both = Overlay([landau, SpinHamiltonian((A, B, DJ), Heisenberg.cutoff)])
+    every = ("energy", "forces", "mforces")
+    total = both.compute(system, every)
+    parts = [landau.compute(system, every), heisenberg.compute(system, every)]
+    np.testing.assert_allclose(
+        total.mforces, parts[0].mforces + parts[1].mforces, rtol=0, atol=1e-12
+    )
+    assert total.energy == pytest.approx(parts[0].energy + parts[1].energy, abs=1e-10)
+    with pytest.raises(MissingProperty, match="a magmoms column"):
+        landau.compute(crystal(["Fe", "Co"]))
+    with pytest.raises(InvalidParameter, match="must be finite"):
+        bad = np.array(system["magmoms"])
+        bad[0, 0] = np.nan
+        landau.compute(system.with_columns(magmoms=bad))
+    with pytest.raises(InvalidParameter, match=r"does not compute \['mforces'\]"):
+        Torch(Smooth()).compute(crystal(["Co"]), ("energy", "mforces"))
+    # the moments of a system do not matter to a model that is not magnetic
+    assert Torch(MorsePair()).compute(copper_nickel()).mforces is None
+
+    class Short(Landau):
+        def forward(self, rij, i, j, types, magmoms):
+            energies, gradient, dm = super().forward(rij, i, j, types, magmoms)
+            return energies, gradient, dm[:-1]
+
+    with pytest.raises(InvalidParameter, match="derivative with the moments"):
+        Torch(Short()).compute(system)
+    with pytest.raises(InvalidParameter, match="magnetic must be a bool"):
+        Torch(Landau(), magnetic="2")
+    empty = mdapy.System(np.zeros((0, 3)), mdapy.Box(np.eye(3) * 10.0)).with_columns(
+        element=np.array([], dtype=str), magmoms=np.zeros((0, 3))
+    )
+    assert landau.compute(empty, every).mforces.shape == (0, 3)
 
 
 def test_errors(tmp_path, package):

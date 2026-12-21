@@ -1,5 +1,16 @@
 # Release notes
 
+## Unreleased
+
+### Potentials
+
+- `Torch` takes magnetic models: a model that says it is magnetic (an attribute
+  `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
+  `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as
+  a fifth input and gives the derivative of the energy with them; `mforces` is its
+  negative and adds to those of a `SpinHamiltonian` in an `Overlay`. The sizes of the
+  moments are free. See [Magnetic models](../simulation/potentials/torch.md#magnetic-models).
+
 ## 2.4.0a1
 
 The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a `SpinHamiltonian`

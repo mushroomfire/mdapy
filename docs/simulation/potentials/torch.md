@@ -30,6 +30,7 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 | `cutoff` | float64 or `None` | the cutoff of the model in Å, in place of its own |
 | `reach` | float64 or `None` | how far the energy of an atom depends on other atoms in Å, at least the cutoff: the cutoff and those of the message layers; by default that of the model, or the cutoff |
 | `dtype` | str or `None` | `"float32"` or `"float64"`, the dtype of the vectors the model takes and of its results, in place of its own |
+| `magnetic` | bool or `None` | whether the model takes the moments of the atoms, in place of its own; see [Magnetic models](#magnetic-models) |
 | `device` | str or `None` | of a module, `"cpu"` (by default) or `"cuda"`; a package computes on the device it was compiled for |
 
 | Attribute | Type | Meaning |
@@ -39,12 +40,13 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 | `cutoff` | float64 | the cutoff in Å |
 | `reach` | float64 | how far the energy of an atom reaches, in Å |
 | `dtype` | str | `"float32"` or `"float64"` |
+| `magnetic` | bool | whether the model takes the moments of the atoms |
 | `device` | str | `"cpu"` or `"cuda"` |
 | `precision` | str | `"double"` for a model of float64, `"mixed"` for one of float32 |
 
 | Method | Returns |
 |---|---|
-| `compute(system, properties, *, neighbors=None)` | as every calculator: the energy, the energies of the atoms, the forces, the virial and the virials of the atoms |
+| `compute(system, properties, *, neighbors=None)` | as every calculator: the energy, the energies of the atoms, the forces, the virial and the virials of the atoms; of a magnetic model also `mforces` |
 
 ## The model
 
@@ -102,12 +104,69 @@ copper = build_crystal("fcc", 3.615, elements="Cu", repeat=3)
 result = potential.compute(copper, ("energy", "forces"))
 ```
 
+## Magnetic models
+
+A magnetic model takes the moments of the atoms too, the column `magmoms` in Bohr
+magnetons, and gives the derivative of the energy with them:
+
+```text
+energies, gradient, dm = model(rij, i, j, types, magmoms)
+```
+
+| Argument | Shape and dtype | Meaning |
+|---|---|---|
+| `magmoms` | (N, 3), the dtype of the model | the moment of each atom, in μ<sub>B</sub> |
+| `dm` | (N, 3) | the derivative of the sum of `energies` with each moment, in eV/μ<sub>B</sub> |
+
+The field on the moments, `mforces`, is −`dm`, the same field as that of
+[`SpinHamiltonian`](../spin-lattice.md), and their `mforces` add up in an `Overlay`.
+The sizes of the moments are free: the model sees each moment whole, its direction
+and its size. A module says it is magnetic with an attribute `magnetic = True`, a
+package with `magnetic` `"1"` in its metadata, or `Torch(..., magnetic=True)` says it
+for either:
+
+```python
+import numpy as np
+import torch
+from mdapy.build import build_crystal
+from mdapy.calculators import Torch
+
+
+class Exchange(torch.nn.Module):
+    elements = ("Fe",)
+    cutoff = 3.0
+    magnetic = True
+
+    def forward(self, rij, i, j, types, magmoms):
+        rij = rij.detach().requires_grad_(True)
+        magmoms = magmoms.detach().requires_grad_(True)
+        r = torch.linalg.vector_norm(rij, dim=1)
+        coupling = 0.01 * (1 - r / self.cutoff) ** 2
+        pair = -coupling * (magmoms[i] * magmoms[j]).sum(1)
+        energies = torch.zeros(len(types), dtype=rij.dtype, device=rij.device)
+        energies = energies.index_add(0, i, pair / 2)
+        gradient, dm = torch.autograd.grad(energies.sum(), [rij, magmoms])
+        return energies.detach(), gradient, dm
+
+
+iron = build_crystal("bcc", 2.87, elements="Fe", repeat=3)
+up = np.tile([0.0, 0.0, 2.2], (len(iron), 1))
+iron = iron.with_columns(magmoms=up)
+result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
+```
+
+In [molecular dynamics](../running.md) the moments of a magnetic model stay as they
+are and the atoms move in their field; the moments themselves turn in the dynamics
+of a [`SpinHamiltonian`](../spin-lattice.md).
+
 ## Packages
 
 A package is a model exported by `torch.export` with any number of atoms and pairs
 and compiled by AOTInductor, for the processor or for a GPU, with the elements and
 the cutoff in its metadata, all as strings: `elements`, the symbols separated by
-spaces; `cutoff` in Å; and if they are not the defaults, `reach` in Å and `dtype`.
+spaces; `cutoff` in Å; and if they are not the defaults, `reach` in Å, `dtype` and
+`magnetic`. The package of a magnetic model is exported with `magmoms` as a fifth
+input of the atoms.
 AOTInductor does not differentiate the program it compiles: the exported program
 gives the gradient itself, written out or traced through `torch.autograd.grad`
 with `torch.fx.experimental.proxy_tensor.make_fx` before the export. Tools of the
@@ -180,7 +239,9 @@ miss the atoms its messages come from.
 
 The atoms need an `element` column. Elements the model does not have raise
 `InvalidParameter`, as do a model without its elements or cutoff, a package given
-another device than its own, `device="cuda"` where PyTorch finds no GPU, and
-results of the wrong shapes. A file that is not a package raises
+another device than its own, `device="cuda"` where PyTorch finds no GPU, results
+of the wrong shapes or number, and moments that are not finite. A magnetic model
+raises `MissingProperty` for atoms without a `magmoms` column; a model that is not
+magnetic, for `mforces`. A file that is not a package raises
 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError);
 a missing one, `FileNotFoundError`; without PyTorch, `ImportError`.

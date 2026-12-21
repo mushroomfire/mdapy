@@ -2775,6 +2775,8 @@
       
         
       
+        
+      
     
     
     
@@ -3115,6 +3117,34 @@
     
   
     NEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/torch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models of PyTorch
   
 
     
@@ -12949,7 +12979,8 @@ cause of crashes such as <code>OMP: Error #15</code> on macOS; this cannot happe
 MDAPY, so no workaround such as <code>KMP_DUPLICATE_LIB_OK</code> is needed.</p>
 <p>Other libraries keep their own thread settings:</p>
 <ul>
-<li>PyTorch: <code>torch.set_num_threads</code>.</li>
+<li>PyTorch: <code>torch.set_num_threads</code>, which a <a href="../../simulation/potentials/torch/"><code>Torch</code></a>
+  calculator on the processor sets to MDAPY's number of threads.</li>
 <li>NumPy (BLAS): the <code>OMP_NUM_THREADS</code> or <code>OPENBLAS_NUM_THREADS</code> environment
   variables.</li>
 <li>polars: the <code>POLARS_MAX_THREADS</code> environment variable, which must be set

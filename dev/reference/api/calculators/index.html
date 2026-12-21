@@ -2639,6 +2639,8 @@
       
         
       
+        
+      
     
     
     
@@ -2979,6 +2981,34 @@
     
   
     NEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/potentials/torch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models of PyTorch
   
 
     
@@ -11645,6 +11675,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.Torch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Torch
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -13511,6 +13552,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.Torch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Torch
+      
+    </span>
+  </a>
   
 </li>
         
@@ -17633,6 +17685,250 @@ l and n, then the four-body and five-body ones by n.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.calculators.Torch" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Torch</span>
+
+
+<a href="#mdapy.calculators.Torch" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Torch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reach</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="#mdapy.calculators.Calculator">Calculator</a></code></p>
+
+
+
+        <p>A machine-learning potential of PyTorch, compiled ahead of time by
+AOTInductor into a <code>.pt2</code> package, or a <code>torch.nn.Module</code>.</p>
+<p>The model computes the energies of the atoms from the pairs of atoms
+within its cutoff::</p>
+<div class="highlight"><pre><span></span><code>energies, gradient = model(rij, i, j, types)
+</code></pre></div>
+<p>with <code>rij</code> (P, 3) the vectors from atom <code>i</code> to atom <code>j</code> in Å, in the
+dtype of the model, <code>i</code> and <code>j</code> (P,) int64, every pair both ways, and
+<code>types</code> (N,) int64 the index of the element of each atom in
+<code>elements</code>; <code>energies</code> (N,) in eV and <code>gradient</code> (P, 3) the
+derivative of their sum with <code>rij</code> in eV/Å. The forces are
+F_i = sum g_ij - sum g_ji and the virial -sum rij (x) g_ij; half of the
+virial of each pair goes to each of its atoms.</p>
+<p>A package holds what the calculator needs in its metadata
+(<code>inductor_configs={"aot_inductor.metadata": {...}}</code> of
+<code>torch._inductor.aoti_compile_and_package</code>), all strings: <code>elements</code>,
+the symbols separated by spaces; <code>cutoff</code> in Å; optionally <code>reach</code>,
+in Å, how far the energy of an atom reaches through message layers (by
+default the cutoff), and <code>dtype</code>, <code>float32</code> or <code>float64</code> (by
+default). It runs on the device it was compiled for. A module holds them
+as attributes of the same names, or they are given.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>model</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, <span title="os.PathLike">PathLike</span> or Module)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The <code>.pt2</code> package, or the module.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements of the types of the model, in their order, in place of
+those of the model.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoff of the model in Å, in place of its own.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reach</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How far the energy of an atom depends on others, in Å, at least the
+cutoff: the cutoff and those of the message layers. By default that
+of the model, or the cutoff.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dtype</code>
+            </td>
+            <td>
+                  <code>(&#39;float32&#39;, &#39;float64&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The dtype of <code>rij</code> and of the results of the model, in place of its
+own.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;float32&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a module, where it computes: <code>"cpu"</code> (by default) or
+<code>"cuda"</code>. A package computes where it was compiled for, which it
+must be if given.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.Torch.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements of the model.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.Torch.cutoff">cutoff</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoff in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.Torch.reach">reach</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How far the energy of an atom reaches, in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.Torch.dtype">dtype</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"float32"</code> or <code>"float64"</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 

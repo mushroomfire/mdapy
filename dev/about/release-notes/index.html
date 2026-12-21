@@ -2637,6 +2637,8 @@
       
         
       
+        
+      
     
     
     
@@ -2977,6 +2979,34 @@
     
   
     NEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/potentials/torch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models of PyTorch
   
 
     
@@ -14074,6 +14104,16 @@
   same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
   LAMMPS engine refuses says how to get it. See
   <a href="../../simulation/in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</li>
+<li><code>Torch(model)</code> in <code>mdapy.calculators</code>: machine-learned potentials written in PyTorch,
+  a model compiled ahead of time by AOTInductor into a <code>.pt2</code> package or a
+  <code>torch.nn.Module</code>, that gives the energies of the atoms and their gradient with the
+  vectors of the pairs. Energies, forces, virials and those of the atoms, in molecular
+  dynamics, minimization and on several processes, the model on the processor or on a
+  GPU of PyTorch with the steps on the processor; the pairs stay on the device between
+  builds of the neighbor list; on the processor PyTorch takes MDAPY's number of
+  threads. A module of Morse's potential gives the results of
+  <code>Morse</code> to rounding, and the models of mirap those of <code>MIRAP</code>. Install with
+  <code>pip install mdapy[torch]</code>. See <a href="../../simulation/potentials/torch/">Models of PyTorch</a>.</li>
 <li><code>TwoTemperature(coupling=(temperatures, values))</code>: the coupling of the electrons and
   the atoms of the <a href="../../simulation/two-temperature/">two-temperature model</a> may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:

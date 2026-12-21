@@ -2642,6 +2642,8 @@
       
         
       
+        
+      
     
     
     
@@ -2985,6 +2987,34 @@
     
   
     NEP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../potentials/torch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models of PyTorch
   
 
     
@@ -12981,7 +13011,8 @@ Tersoff, MEAM and NEP. MIRAP computes the atoms of the process and
 the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
 layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
 models), and its experts merged for the composition of all the atoms, whatever the
-brick holds. Bricks thinner than the cutoff pass the
+brick holds; a <a href="../potentials/torch/">model of PyTorch</a> as MIRAP, with ghosts within
+twice its reach. Bricks thinner than the cutoff pass the
 ghosts on, brick to brick, so that a box may be cut into as many bricks as it
 has room for, as long as it is thicker than the cutoff and the skin along each
 vector it is cut along. The atoms go to the processes of their bricks, and the
@@ -13016,7 +13047,8 @@ digits with the number of processes and of threads.</p>
 <a href="../potentials/meam/">MEAM</a>, <a href="../potentials/mirap/">MIRAP</a>, <a href="../potentials/nep/">NEP</a>,
 <a href="../potentials/tersoff/">Tersoff</a>,
 <a href="../potentials/stillinger-weber/">Stillinger–Weber</a> and the
-<a href="../potentials/pair-potentials/">pair potentials</a>. Other calculators, as those
+<a href="../potentials/pair-potentials/">pair potentials</a>, and the
+<a href="../potentials/torch/">models of PyTorch</a>. Other calculators, as those
 of ASE or <a href="../potentials/vasp/">VASP</a>, run on one process; a
 <a href="../potentials/lammps/">LAMMPS</a> potential runs the dynamics in LAMMPS, which
 splits it itself. <a href="../neb/#on-many-processes"><code>neb</code></a> shares its images among the

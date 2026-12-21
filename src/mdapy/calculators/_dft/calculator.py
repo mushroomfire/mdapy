@@ -660,16 +660,7 @@ class DFT(Calculator):
             raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
         self.bands_on_host = bool(bands_on_host)
         if self.spin_spiral is not None:
-            refused = {"spin_orbit": self.spin_orbit, "hubbard": bool(self.hubbard),
-                       "r2scan or hse": functional in ("r2scan", "hse"), "symmetry=True": symmetry is True,
-                       "constrain_moments": bool(constrain_moments), "relax_moments": relax_moments,
-                       "precision='mixed'": precision == "mixed"}  # fmt: skip
-            if any(refused.values()):
-                raise InvalidParameter(
-                    "spin_spiral takes none of "
-                    + ", ".join(k for k, v in refused.items() if v)
-                    + " yet"
-                )
+            self._check_spirals(symmetry is True)
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -720,6 +711,146 @@ class DFT(Calculator):
         self.last: dict[str, Any] = {}
         self.__read: dict[str, Any] = {}
         self.__files: dict[str, str] = {}
+
+    def _check_spirals(self, symmetry: bool = False) -> None:
+        """Raises InvalidParameter if the settings of this calculator take no
+        spin spiral; symmetry, whether symmetry=True was given."""
+        refused = {"spin_orbit": self.spin_orbit, "hubbard": bool(self.hubbard),
+                   "r2scan or hse": self.functional in ("r2scan", "hse"), "symmetry=True": symmetry,
+                   "constrain_moments": bool(self.constrain_moments), "relax_moments": self.relax_moments,
+                   "precision='mixed'": self.precision == "mixed"}  # fmt: skip
+        if any(refused.values()):
+            raise InvalidParameter(
+                "spin_spiral takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
+
+    def _moment_sizes(self, system: System) -> np.ndarray:
+        """(N,) float64 the size of the moment that magmoms gives each atom of
+        a cell, zeros without magmoms."""
+        if "element" not in system.table.columns:
+            raise MissingProperty("DFT needs the element column")
+        elements = system.table["element"].cast(str).to_list()
+        moments = self.__moments(elements)
+        if moments is None:
+            return np.zeros(len(elements))
+        return np.linalg.norm(moments.reshape(len(elements), -1), axis=1)
+
+    def _kpoint_mesh(self, system: System) -> tuple[int, int, int]:
+        """The mesh of k-points of a cell, kpoints or that of kspacing."""
+        return tuple(int(k) for k in self.__mesh(system.box.matrix))
+
+    def _spirals(
+        self,
+        system: System,
+        waves: np.ndarray,
+        on_each: Any = None,
+        axial: np.ndarray | None = None,
+    ) -> list[dict[str, Any]]:
+        """Flat spin spirals of a cell, for spiral_energies.
+
+        The moment of each atom, of the size that magmoms gives it, lies in
+        the plane normal to z at the angle 2 pi q . x of its fractional
+        position x, and the cell at R turns it by 2 pi q . R. Every spiral
+        runs on one density cutoff, ecutrho or else the reach of the largest
+        |q|, without symmetry and from cold; the other settings are those of
+        this calculator, which keeps them.
+
+        Parameters
+        ----------
+        system : System
+            The cell, with an ``element`` column.
+        waves : numpy.ndarray
+            (Q, 3) float64 the wave vectors q, fractions of the reciprocal
+            lattice vectors; a row of zeros is the ferromagnet.
+        on_each : callable, optional
+            Called with the index and the row of each spiral once it is done.
+        axial : numpy.ndarray, optional
+            (Q,) bool the runs whose moments lie along z, the axis of the
+            spiral: of the spiral q the ferromagnet on its plane waves and
+            k-points. Default none.
+
+        Returns
+        -------
+        list of dict
+            Of each spiral ``energy`` (float64, eV per cell),
+            ``magnetization`` ((3,) float64, Bohr magnetons per cell),
+            ``moments`` ((N, 3) float64, the moments of the spheres of the
+            atoms, Bohr magnetons), ``sizes`` ((N,) float64, the sizes of the
+            moments it started from) and ``iterations`` (int32).
+        """
+        self._check_spirals()
+        if "element" not in system.table.columns:
+            raise MissingProperty("DFT needs the element column")
+        elements = system.table["element"].cast(str).to_list()
+        if any(self.__pseudopotential(e).ultrasoft for e in dict.fromkeys(elements)):
+            raise InvalidParameter(
+                "spin_spiral takes norm-conserving pseudopotentials only, for now"
+            )
+        sizes = self._moment_sizes(system)
+        if not sizes.any():
+            raise InvalidParameter(
+                "a spiral turns the moments of magmoms: give magmoms"
+            )
+        waves = np.asarray(waves, dtype=float).reshape(-1, 3)
+        axial = (
+            np.zeros(len(waves), dtype=bool)
+            if axial is None
+            else np.asarray(axial, dtype=bool).reshape(len(waves))
+        )
+        fractional = system.box.to_fractional(system["positions"])
+        ecutrho = self.ecutrho
+        if ecutrho is None:
+            # the default of a spiral (compute), of the largest |q| for all
+            reciprocal = 2 * np.pi * np.linalg.inv(system.box.matrix / BOHR).T
+            reach = np.sqrt(8.0 * self.encut / HARTREE) + float(
+                np.linalg.norm(waves @ reciprocal, axis=1).max()
+            )
+            ecutrho = max(4.0 * self.encut, 0.5 * reach**2 * HARTREE)
+        saved = (
+            self.spin_spiral,
+            self.magmoms,
+            self.ecutrho,
+            self.symmetry,
+            self.restart,
+        )
+        rows: list[dict[str, Any]] = []
+        try:
+            self.ecutrho, self.symmetry, self.restart = float(ecutrho), False, False
+            for i, (q, along) in enumerate(zip(waves, axial)):
+                angle = 2 * np.pi * (fractional @ q)
+                self.magmoms = sizes[:, None] * (
+                    np.array([0.0, 0.0, 1.0])
+                    if along
+                    else np.column_stack(
+                        [np.cos(angle), np.sin(angle), np.zeros(len(angle))]
+                    )
+                )
+                self.spin_spiral = tuple(float(x) for x in q) if q.any() else None
+                energy = self.compute(system).energy
+                rows.append(
+                    {
+                        "energy": float(energy),
+                        "magnetization": np.array(
+                            self.last["magnetization"], dtype=float
+                        ),
+                        "moments": np.array(self.last["magnetic_moments"], dtype=float),
+                        "sizes": sizes,
+                        "iterations": int(self.last["iterations"]),
+                    }
+                )
+                if on_each is not None:
+                    on_each(i, rows[-1])
+        finally:
+            (
+                self.spin_spiral,
+                self.magmoms,
+                self.ecutrho,
+                self.symmetry,
+                self.restart,
+            ) = saved
+        return rows
 
     def __pseudopotential(self, element: str):
         from mdapy.calculators._dft.upf import read_upf

@@ -439,6 +439,12 @@ Comput. Chem.* **32**, 1456 (2011).
 [doi:10.1002/jcc.21759](https://doi.org/10.1002/jcc.21759)
 { #grimme2011 }
 
+**Halilov et al. (1998).** S. V. Halilov, H. Eschrig, A. Y. Perlov and P. M. Oppeneer,
+Adiabatic spin dynamics from spin-density-functional theory: Application to Fe, Co,
+and Ni, *Phys. Rev. B* **58**, 293 (1998).
+[doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
+{ #halilov1998 }
+
 **Heyd et al. (2003).** J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
 based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); erratum
 **124**, 219906 (2006).
@@ -789,6 +795,12 @@ Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. D
 Tensors and Matrices* (Oxford University Press, Oxford, 1985).
 { #nye1985 }
 
+**Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
+Ab initio calculations of exchange interactions, spin-wave stiffness constants, and
+Curie temperatures of Fe, Co, and Ni, *Phys. Rev. B* **64**, 174402 (2001).
+[doi:10.1103/PhysRevB.64.174402](https://doi.org/10.1103/PhysRevB.64.174402)
+{ #pajda2001 }
+
 **Panzarino and Rupert (2014).** J. F. Panzarino and T. J. Rupert,
 Tracking microstructure of crystalline materials: a post-processing
 algorithm for atomistic simulations, *JOM* **66**, 417 (2014).
@@ -884,6 +896,12 @@ A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
+
+**Rosengaard and Johansson (1997).** N. M. Rosengaard and B. Johansson,
+Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. Rev. B*
+**55**, 14975 (1997).
+[doi:10.1103/PhysRevB.55.14975](https://doi.org/10.1103/PhysRevB.55.14975)
+{ #rosengaard1997 }
 
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,

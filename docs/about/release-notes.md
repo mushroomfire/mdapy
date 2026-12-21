@@ -14,6 +14,14 @@
   norm-conserving pseudopotentials. A commensurate spiral gives the energy, forces and
   stress of the supercell with its moments turned by hand, and q at the zone boundary those
   of the collinear antiferromagnet. See [Spin spirals](../dft/spin-spirals.md).
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Checked
+  against classical Heisenberg models: the shells that fit the mesh come back exactly,
+  the Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  See [Exchange interactions](../dft/exchange.md).
 - `find_events` and `kinetic_monte_carlo` in `mdapy.simulation`: adaptive kinetic Monte
   Carlo. Dimer searches from random pushes near chosen centres find the events out of a
   state, each joined to the state and a product, until the events found reach the

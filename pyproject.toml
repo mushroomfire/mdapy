@@ -35,6 +35,9 @@ classifiers = [
 ase = ["ase>=3.22"]
 freud = ["freud-analysis>=3"]
 pymatgen = ["pymatgen-core>=2026.2.24"]
+# PyTorch for the Torch calculator, the build of PyPI; for a GPU, the build of
+# https://pytorch.org that fits it
+torch = ["torch>=2.6"]
 # the GPU part, the package mdapy-cuda12 at the version of MDAPY (cuda12/); for
 # Linux x86-64/aarch64 and Windows x86-64
 cuda12 = [

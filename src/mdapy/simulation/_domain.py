@@ -676,8 +676,8 @@ def _reach(
     the pair potentials. The springs of a Switch tie each atom to its site
     alone. staged: for the GPU of a process, where a potential that computes
     the atoms of the process alone in stages (EAM, the pair potentials) needs
-    the cutoff, and the others twice it. MIRAP reaches further, through its
-    message layers (_mirap_reach)."""
+    the cutoff, and the others twice it. MIRAP and the models of torch reach
+    further, through their message layers (_mirap_reach)."""
     from mdapy.calculators import (
         ADP,
         D3,
@@ -687,6 +687,7 @@ def _reach(
         NEP,
         StillingerWeber,
         Tersoff,
+        Torch,
     )
     from mdapy.calculators._overlay import Overlay
     from mdapy.calculators._pair import _PairCalculator
@@ -697,7 +698,7 @@ def _reach(
             "MDAPY's dynamics on several processes does not split D3, whose pairs "
             "reach tens of Å: run it on one process"
         )
-    if isinstance(calculator, MIRAP):
+    if isinstance(calculator, (MIRAP, Torch)):
         return _mirap_reach(calculator)
     pair = isinstance(calculator, _PairCalculator)
     if isinstance(calculator, Overlay) and calculator._split is not None:
@@ -714,7 +715,7 @@ def _reach(
         for part in calculator.calculators:
             _reach(part)  # each one that splits
             c = float(part.cutoff)
-            if isinstance(part, MIRAP):
+            if isinstance(part, (MIRAP, Torch)):
                 reaches.append(_mirap_reach(part))
             else:
                 reaches.append(
@@ -741,12 +742,12 @@ def _reach(
 
 
 def _mirap_reach(potential: Any) -> tuple[float, float]:
-    """The reach of MIRAP, which computes the atoms and the ghosts whole: the
-    energy of an atom reaches its cutoff c and, through the message layers,
-    their cutoffs s further; the forces on the atoms of the brick take the
-    energies of the atoms within c + s of it, and those the features of the
-    atoms within s of them, each from its own neighbors: those within
-    c + 2 s, and ghosts within 2 (c + s)."""
+    """The reach of MIRAP, or of a model of torch, which compute the atoms and
+    the ghosts whole: the energy of an atom reaches its cutoff c and, through
+    the message layers, their cutoffs s further; the forces on the atoms of
+    the brick take the energies of the atoms within c + s of it, and those
+    the features of the atoms within s of them, each from its own neighbors:
+    those within c + 2 s, and ghosts within 2 (c + s)."""
     c, s = float(potential.cutoff), float(potential._message_reach)
     return 2.0 * (c + s), c + 2.0 * s
 
@@ -769,7 +770,13 @@ def _for_parts(calculator: Any, table: pl.DataFrame) -> Any:
 
 
 def _on_gpu(calculator: Any) -> bool:
-    return getattr(calculator, "device", "cpu") == "cuda"
+    """Whether MDAPY computes the potential on the GPU, with a neighbor list
+    of its own there; not a model of torch on the GPU, which takes the list
+    of the processor."""
+    return (
+        getattr(calculator, "device", "cpu") == "cuda"
+        and getattr(calculator, "_on_device", None) is not None
+    )
 
 
 def _centered(neighbors: NeighborList, centers: int, symmetric: bool) -> NeighborList:
@@ -1027,7 +1034,7 @@ class DomainAtoms(_HostAtoms):
         """The pairs of the atoms whose neighbors the calculator needs: this
         process's atoms, and for a many-body potential the ghosts within its
         cutoff and the skin of the brick."""
-        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff
+        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff, Torch
 
         centers = self.__bricks.local
         inner = _reach(calculator, target=True)[1]
@@ -1036,7 +1043,8 @@ class DomainAtoms(_HostAtoms):
         full = NeighborList.build(current, float(calculator.cutoff) + self.__skin)
         parts = getattr(calculator, "calculators", (calculator,))
         symmetric = any(
-            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff)) for p in parts
+            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff, Torch))
+            for p in parts
         )
         return _centered(full, centers, symmetric)
 
@@ -1323,11 +1331,12 @@ class SharedForces:
             centers += int(
                 np.searchsorted(far[order], self.__inner + self.__skin, "right")
             )
-        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff
+        from mdapy.calculators import MEAM, MIRAP, NEP, StillingerWeber, Tersoff, Torch
 
         parts = getattr(calculator, "calculators", (calculator,))
         symmetric = any(
-            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff)) for p in parts
+            isinstance(p, (MEAM, MIRAP, NEP, StillingerWeber, Tersoff, Torch))
+            for p in parts
         )
         full = (
             None

@@ -34,7 +34,10 @@ def fcc(a):
 
 
 SILICON = (fcc(5.431), np.array([[0.01, -0.02, 0.0], [0.27, 0.25, 0.23]]), "Si", None)
-ALUMINIUM = (fcc(4.05), np.zeros((1, 3)), "Al", ("gaussian", 0.01))
+# the atom off the points of the grid, and with it the centres of inversion:
+# HSE06 keeps its short-range exchange where the gradient vanishes, which
+# Quantum ESPRESSO drops (test_hse.test_moved_off_the_grid)
+ALUMINIUM = (fcc(4.05), np.array([[0.013, 0.027, 0.041]]), "Al", ("gaussian", 0.01))
 
 
 def exact(n):

@@ -2,6 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · not in LAMMPS</p>
 
+!!! note "With a LAMMPS potential"
+    HNEMD needs the heat flux of each atom, which a LAMMPS calculator does not give, in
+    LAMMPS or in MDAPY's dynamics: run it with MDAPY's own calculator of the same
+    potential, such as `EAM` for an EAM file or `NEP` for a NEP model.
+
 `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)` gives the
 thermal conductivity of a crystal by homogeneous nonequilibrium molecular dynamics
 (HNEMD) in MDAPY ([Fan et al. (2019)](../reference/references.md#fan2019)): a small

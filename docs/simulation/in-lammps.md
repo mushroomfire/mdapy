@@ -41,7 +41,48 @@ is not made for, and how to run it on several threads or a GPU;
 | [`AdaptiveTimestep`](adaptive-timestep.md) | `fix dt/reset` |
 | [`Wall`](walls.md) | `fix wall/reflect`, or `fix wall/piston` for a moving one, from below along z only |
 | [`Indenter`](indentation.md) | `fix indent` |
-| [`Switch`](switching.md) | none: MDAPY only |
+| [`Switch`](switching.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
+
+## A LAMMPS potential in MDAPY's dynamics
+
+`engine="mdapy"` runs a LAMMPS calculator in MDAPY's own dynamics: MDAPY moves the
+atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
+gives any pair style of LAMMPS what the LAMMPS engine does not do:
+
+- [path integrals](pimd.md) (`beads`) and a `movable` column;
+- [`Switch`](switching.md);
+- a [`TwoTemperature`](two-temperature.md) whose heat capacity, conductivity or
+  coupling changes with the temperature, that takes the energy of an
+  [`ElectronicStopping`](electronic-stopping.md), or that couples atoms of several
+  masses;
+- [walls](walls.md) and atoms [held](controls.md) along some directions in a box of
+  any orientation, a moving wall on any side, and more than 24 controls in a run;
+- [restart files](restart.md).
+
+Here the bottom of a copper slab is held still along z by a `movable` column, which
+the LAMMPS engine refuses:
+
+<!-- skip-test -->
+```python
+import numpy as np
+
+z = crystal["positions"][:, 2]
+movable = np.ones((len(crystal), 3), dtype=bool)
+movable[z < 4.0, 2] = False  # the two bottom layers
+slab = crystal.with_columns(movable=movable)
+with MolecularDynamics(slab, potential, timestep=0.002, engine="mdapy") as md:
+    md.velocities(600, seed=1)
+    md.run(2000, ensemble="nvt", temperature=300)
+```
+
+The run is the one MDAPY's own EAM of the same file gives, to the rounding of
+the forces. It runs on one process, with its steps on the processor, and each
+step is a `run 0` of LAMMPS, which builds its neighbor lists again: for a
+potential as fast as EAM, several times slower than LAMMPS's own steps; for a
+costly one, such as a machine-learned potential, little slower. For a run that
+LAMMPS does itself, keep its engine. `command` and `lammps` are not there, and
+[HNEMD](../properties/hnemd.md) and [Green–Kubo](../properties/green-kubo.md)
+still need a potential of MDAPY that gives the heat flux of each atom.
 
 ## The box and the units
 
@@ -98,6 +139,8 @@ of every frame of `iterate`.
 
 `MolecularDynamics` with a LAMMPS calculator raises `InvalidParameter` for elements
 without an atom type, a `movable` column that holds atoms and commands that LAMMPS
-rejects, and `ImportError` without the LAMMPS Python module; `command` raises
-`InvalidParameter` in MDAPY and for commands LAMMPS rejects, and `lammps` in MDAPY and
-after `close`. See [Running](running.md#errors).
+rejects, and `ImportError` without the LAMMPS Python module; what the LAMMPS engine
+does not do raises `InvalidParameter` with the way to it, `engine="mdapy"`. In
+MDAPY's dynamics, a LAMMPS calculator on several processes raises `InvalidParameter`.
+`command` raises `InvalidParameter` in MDAPY and for commands LAMMPS rejects, and
+`lammps` in MDAPY and after `close`. See [Running](running.md#errors).

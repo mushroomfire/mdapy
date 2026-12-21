@@ -2,6 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix ttm`, with a heat capacity and a conductivity that do not change with the temperature and atoms of one mass</p>
 
+!!! tip "With a LAMMPS potential"
+    LAMMPS's `fix ttm` takes a heat capacity and a conductivity
+    that do not change with the temperature and atoms of one mass, and no energy of an
+    `ElectronicStopping`. For the rest, a LAMMPS calculator runs in MDAPY's dynamics
+    with `MolecularDynamics(..., engine="mdapy")`, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 `TwoTemperature`, a [control](controls.md) of a run of
 [molecular dynamics](running.md), gives the electrons of a metal a temperature of their
 own on a grid of cells over the box. The electrons of each cell conduct heat to the

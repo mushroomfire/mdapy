@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
+  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
+  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
+  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
+  held atoms in a box of any orientation, more than 24 controls and restart files; the
+  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
+  LAMMPS engine refuses says how to get it. See
+  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 - Band groups of large cells solve the Rayleigh–Ritz step together: each process makes a
   part of the eigenvectors of the subspace instead of all of them, with the same results
   to the last digit. Silicon of 512 atoms at Γ on eight V100 of one node: 20.9 s instead

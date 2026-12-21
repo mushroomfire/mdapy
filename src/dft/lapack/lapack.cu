@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <complex>
 #include <cstddef>
+#include <cstdint>
 #include <cmath>
 #include <mutex>
 #include <new>
@@ -1367,13 +1368,13 @@ __global__ void gather_kernel(Level a, const R* __restrict__ q, R* __restrict__ 
 // A thread to each element: next is q with the block of each merge replaced by
 // the columns of [product, the deflated columns of q] in the order of their
 // eigenvalues; the first and the last row of each block go to first and last.
-// Only the first columns of the matrix are made.
+// Only the columns [start, start + columns) of the matrix are made.
 template <class R>
-__global__ void assemble_kernel(Level a, int columns, const R* __restrict__ q, const R* __restrict__ product,
+__global__ void assemble_kernel(Level a, int start, int columns, const R* __restrict__ q, const R* __restrict__ product,
                                 const int* __restrict__ order, R* __restrict__ next, double* __restrict__ first,
                                 double* __restrict__ last) {
-    const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
-    if (e >= static_cast<long long>(a.n) * columns) return;
+    const long long e = static_cast<long long>(start) * a.n + blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
+    if (e >= static_cast<long long>(a.n) * (start + columns)) return;
     const int p = static_cast<int>(e / a.n), r = static_cast<int>(e % a.n);
     const int offset = a.offset[p], size = a.size[p];
     if (size == 0 || r < offset || r >= offset + size) {
@@ -1597,10 +1598,24 @@ void launched(const char* what) { check_cuda(cudaGetLastError(), what); }
 // and one from it. With scalars the roots of the merges and their small
 // eigenvectors are found on the GPU, else on the host. Of the eigenvectors
 // only the first wanted columns are made, which spares most of the product of
-// the last merge.
+// the last merge. With part, and where the ranks agree on seed (of the
+// tridiagonal matrix) and the roots of the last merge, only the columns of the
+// part of this rank: [from, to) of q on return, [0, wanted) otherwise; agreed
+// is whether they agreed, the same on every rank.
+std::uint64_t fold(std::uint64_t hash, const void* data, std::size_t bytes) {
+    // FNV-1a
+    const unsigned char* p = static_cast<const unsigned char*>(data);
+    for (std::size_t i = 0; i < bytes; ++i) hash = (hash ^ p[i]) * 1099511628211ULL;
+    return hash;
+}
+
 template <class R>
 void divide_and_conquer(std::vector<double>& d, const std::vector<double>& e, DeviceArray<R>& q, Blas& blas, bool scalars,
-                        int leaf, int wanted) {
+                        int leaf, int wanted, const Lapack::Part* part, std::uint64_t seed, int& from, int& to,
+                        bool& agreed) {
+    from = 0;
+    to = wanted;
+    agreed = false;
     const int n = static_cast<int>(d.size());
     const std::size_t count = static_cast<std::size_t>(n), size = count * count;
     // scaled to a largest element of one, so that the tolerances are relative
@@ -1757,20 +1772,46 @@ void divide_and_conquer(std::vector<double>& d, const std::vector<double>& e, De
         order_kernel<<<positions, kThreads>>>(level, order.data(), results.data());
         gather_kernel<R><<<elements, kThreads>>>(level, q.data(), gathered.data());
         launched("the merges of the divide and conquer");
+        // of the last merge, the kept columns [low, high) of the product: the
+        // roots are ascending, so that those among the first wanted eigenvalues
+        // are the first of them, and those among the columns of a part follow
+        // one another
+        const bool last_height = height == tree.height;
+        int low = 0, high = -1;
+        if (last_height && part != nullptr) {
+            std::vector<double> sorted(count);
+            results.download(sorted.data(), count);
+            agreed = part->agree(fold(seed, sorted.data(), count * sizeof(double)));
+            if (agreed) {
+                from = part->first;
+                to = part->first + part->columns;
+                std::vector<int> places(count);
+                order.download(places.data(), count);
+                const int kept = host_integers[2 * count];
+                high = 0;
+                for (int p = 0; p < to; ++p) {
+                    if (places[static_cast<std::size_t>(p)] >= kept) continue;
+                    if (p < from) ++low;
+                    ++high;
+                }
+            }
+        }
         for (std::size_t i = begin; i < at; ++i) {
             const host::Merge& m = tree.merges[i];
             const int kept = host_integers[2 * count + static_cast<std::size_t>(m.offset)];
             const std::size_t block = static_cast<std::size_t>(m.offset) * count + static_cast<std::size_t>(m.offset);
-            // the roots are ascending: those among the first wanted eigenvalues are the first of them
-            const int made = m.size == n ? std::min(kept, wanted) : kept;
-            if (made > 0)
-                blas.gemm(Op::N, Op::N, m.size, made, kept, static_cast<R>(1), gathered.data() + block, n,
-                          u.data() + block, n, static_cast<R>(0), product.data() + block, n);
+            const int start = m.size == n ? low : 0;
+            const int made = m.size == n ? (high >= 0 ? high : std::min(kept, wanted)) : kept;
+            if (made > start)
+                blas.gemm(Op::N, Op::N, m.size, made - start, kept, static_cast<R>(1), gathered.data() + block, n,
+                          u.data() + block + static_cast<std::size_t>(start) * count, n, static_cast<R>(0),
+                          product.data() + block + static_cast<std::size_t>(start) * count, n);
         }
-        const int columns = height == tree.height ? wanted : n;
-        assemble_kernel<R><<<blocks(static_cast<long long>(count) * columns), kThreads>>>(
-            level, columns, q.data(), product.data(), order.data(), next.data(), results.data() + count,
-            results.data() + 2 * count);
+        const int first_column = last_height ? from : 0, columns = last_height ? to - from : n;
+        if (columns > 0)
+            assemble_kernel<R><<<blocks(static_cast<long long>(count) * columns), kThreads>>>(
+                level, first_column, columns, q.data(), product.data(), order.data(), next.data(),
+                results.data() + count, results.data() + 2 * count);
         launched("the eigenvectors of the merges");
         std::swap(q, next);
         MDAPY_SPAN_NEXT(parts, "results");
@@ -1841,8 +1882,8 @@ bool Lapack::full_double() {
 
 // On the host, in double precision, when small; else on the GPU.
 template <class T>
-void Lapack::own_eigh(T* a, int n, std::vector<double>& values, int wanted) {
-    if (n > host_limit_) return device_eigh(a, n, values, wanted);
+bool Lapack::own_eigh(T* a, int n, std::vector<double>& values, int wanted, const Part* part) {
+    if (n > host_limit_) return device_eigh(a, n, values, wanted, part);
     const std::size_t size = static_cast<std::size_t>(n) * n;
     std::vector<T> narrow_host(size);
     download(a, size, narrow_host.data());
@@ -1852,13 +1893,14 @@ void Lapack::own_eigh(T* a, int n, std::vector<double>& values, int wanted) {
     host::eigh(wide_host.data(), n, values.data());
     for (std::size_t i = 0; i < size; ++i) narrow(wide_host[i], narrow_host[i]);
     upload(narrow_host.data(), size, a);
+    return false;
 }
 
 // a = q t q^H on the GPU (reflector after reflector), the eigenpairs of the
 // tridiagonal t by divide and conquer, and q applied to them in blocks of
 // reflectors. Of the eigenvectors the first wanted.
 template <class T>
-void Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted) {
+bool Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted, const Part* part) {
     using S = std::remove_pointer_t<decltype(own(a))>;
     using R = typename RealOf<S>::type;
     const std::size_t size = static_cast<std::size_t>(n) * n;
@@ -2013,29 +2055,49 @@ void Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted) {
     std::vector<double> d(host.begin(), host.end());
     subdiagonal.download(host.data(), host.size());
     std::vector<double> e(host.begin(), host.end() - 1);
-    // the eigenpairs of t
+    // of the matrix the ranks of a part agree on: t, and the way to its eigenpairs
+    std::uint64_t seed = 14695981039346656037ULL;
+    if (part != nullptr) {
+        const int how[4] = {n, wanted, full_double() ? 1 : 0, static_cast<int>(sizeof(T))};
+        seed = fold(seed, how, sizeof(how));
+        seed = fold(seed, d.data(), d.size() * sizeof(double));
+        seed = fold(seed, e.data(), e.size() * sizeof(double));
+    }
+    // the eigenpairs of t, of the eigenvectors the columns [from, to)
     DeviceArray<R> q;
+    int from = 0, to = wanted;
+    bool parted = false;
     {
         MDAPY_SPAN("divide");
         divide_and_conquer(d, e, q, blas_, full_double(), leaf_ > 0 ? leaf_ : n >= 1024 && full_double() ? 16 : 32,
-                           wanted);
+                           wanted, part, seed, from, to, parted);
     }
     values = d;
-    const std::size_t made = static_cast<std::size_t>(n) * wanted;
+    // the other columns of a part zero
+    if (from > 0) check_cuda(cudaMemset(a, 0, static_cast<std::size_t>(from) * n * sizeof(T)), "cudaMemset");
+    if (to < wanted)
+        check_cuda(cudaMemset(a + static_cast<std::size_t>(to) * n, 0, static_cast<std::size_t>(wanted - to) * n * sizeof(T)),
+                   "cudaMemset");
+    const int columns = to - from;
+    if (columns == 0) return parted;
+    const std::size_t made = static_cast<std::size_t>(n) * columns, start = static_cast<std::size_t>(n) * from;
     // z = h_0 h_1 ... q, the last block of reflectors first: a block is
     // 1 - v t v^H with t upper triangular, t_ii = tau_i and
     // t[:i, i] = -tau_i t[:i, :i] (v^H v)[:i, i]
     MDAPY_SPAN("back");
     // the small matrices in one launch, which waits on nothing but its barriers
     const int one_launch = back_limit_ >= 0 ? back_limit_ : kBackLimit;
-    if (n <= one_launch && back_in_one<S>(n, wanted, q.data(), own(reflectors.data()), own(tau.data()), own(a))) return;
+    if (n <= one_launch &&
+        back_in_one<S>(n, columns, q.data() + start, own(reflectors.data()), own(tau.data()), own(a + start)))
+        return parted;
     // blocks of 32 reflectors; of 64 for the large matrices where double
     // precision is full (measured on a GH200 and a V100: 4 to 9 % from 1024)
     const bool large = n >= 1024 && full_double();
     const int per = reflectors_ > 0 ? std::min(reflectors_, kReflectors) : large ? 64 : 32;
-    DeviceArray<T> z(made), w(static_cast<std::size_t>(wanted) * per), tw(static_cast<std::size_t>(wanted) * per),
+    DeviceArray<T> z(made), w(static_cast<std::size_t>(columns) * per), tw(static_cast<std::size_t>(columns) * per),
         gram(static_cast<std::size_t>(per) * per), small(static_cast<std::size_t>(per) * per);
-    widen_kernel<S><<<blocks(static_cast<long long>(made)), kThreads>>>(static_cast<long long>(made), q.data(), own(z.data()));
+    widen_kernel<S><<<blocks(static_cast<long long>(made)), kThreads>>>(static_cast<long long>(made), q.data() + start,
+                                                                        own(z.data()));
     launched("the eigenvectors of the tridiagonal matrix");
     const int reflectors_count = n - 1;
     const T one = unit(T{}, 1.0), zero = unit(T{}, 0.0), minus = unit(T{}, -1.0);
@@ -2053,11 +2115,12 @@ void Lapack::device_eigh(T* a, int n, std::vector<double>& values, int wanted) {
         block_factor_kernel<S><<<1, kReflectors>>>(count, own(tau.data()) + first, own(gram.data()), own(small.data()));
 #endif
         launched("the factor of a block of reflectors");
-        blas_.gemm(Op::C, Op::N, count, wanted, rows, one, v, n, below, n, zero, w.data(), count);
-        blas_.gemm(Op::N, Op::N, count, wanted, count, one, small.data(), count, w.data(), count, zero, tw.data(), count);
-        blas_.gemm(Op::N, Op::N, rows, wanted, count, minus, v, n, tw.data(), count, one, below, n);
+        blas_.gemm(Op::C, Op::N, count, columns, rows, one, v, n, below, n, zero, w.data(), count);
+        blas_.gemm(Op::N, Op::N, count, columns, count, one, small.data(), count, w.data(), count, zero, tw.data(), count);
+        blas_.gemm(Op::N, Op::N, rows, columns, count, minus, v, n, tw.data(), count, one, below, n);
     }
-    check_cuda(cudaMemcpy(a, z.data(), made * sizeof(T), cudaMemcpyDeviceToDevice), "cudaMemcpy");
+    check_cuda(cudaMemcpy(a + start, z.data(), made * sizeof(T), cudaMemcpyDeviceToDevice), "cudaMemcpy");
+    return parted;
 }
 
 // Blocks of kPanel columns on the lower triangle, a = l l^H: the diagonal
@@ -2114,9 +2177,22 @@ int Lapack::own_potrf(T* a, int n) {
         values.clear();                                                                                      \
         if (n < 1) return;                                                                                   \
         MDAPY_SPAN("eigh");                                                                                  \
-        if (kernels_ == Kernels::Mdapy) return own_eigh(a, n, values, count < 0 || count > n ? n : std::max(count, 1)); \
+        if (kernels_ == Kernels::Mdapy) {                                                                    \
+            own_eigh(a, n, values, count < 0 || count > n ? n : std::max(count, 1), nullptr);                \
+            return;                                                                                          \
+        }                                                                                                    \
         VALUES.reserve(static_cast<std::size_t>(n));                                                         \
         vendor_eigh<V>(vendor(), a, n, VALUES.data(), work_, info_, values);                                 \
+    }                                                                                                        \
+    bool Lapack::eigh(T* a, int n, std::vector<double>& values, int count, const Part& part) {               \
+        values.clear();                                                                                      \
+        if (n < 1) return false;                                                                             \
+        MDAPY_SPAN("eigh");                                                                                  \
+        if (kernels_ == Kernels::Mdapy)                                                                      \
+            return own_eigh(a, n, values, count < 0 || count > n ? n : std::max(count, 1), &part);          \
+        VALUES.reserve(static_cast<std::size_t>(n));                                                         \
+        vendor_eigh<V>(vendor(), a, n, VALUES.data(), work_, info_, values);                                 \
+        return false;                                                                                        \
     }                                                                                                        \
     int Lapack::potrf(T* a, int n) {                                                                         \
         if (n < 1) return 0;                                                                                 \

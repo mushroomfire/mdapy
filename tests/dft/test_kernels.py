@@ -450,6 +450,55 @@ def test_the_lowest_eigenvectors(dtype, spectrum, n, count):
 
 
 @pytest.mark.parametrize("dtype", TYPES)
+@pytest.mark.parametrize("spectrum", ["noise", "repeated", "clustered"])
+@pytest.mark.parametrize(
+    "n, count, options",
+    [
+        (70, 2, dict(leaf=16)),  # a rank without columns
+        (70, 70, dict(leaf=16)),  # the back-transformation in one launch
+        (200, 120, dict(leaf=16, back_limit=0)),  # in blocks of reflectors
+        (515, 257, dict(full_double=0)),  # the roots of the merges on the host
+        (515, 257, dict(full_double=1, back_limit=0)),
+    ],
+)  # fmt: skip
+def test_the_eigenvectors_in_parts(dtype, spectrum, n, count, options):
+    """The eigenvectors of the Rayleigh-Ritz of a band group, of which each
+    rank makes a part: of three ranks, each the columns of its part and zeros
+    in the others of the count asked for, the eigenvalues the same bits as
+    those of the whole and the number the ranks compare the same for every
+    part; joined, the columns those of the whole within rounding, by their
+    residuals and their orthonormality. Where the ranks do not agree, every
+    column is made; on the host and without a merge, no part."""
+    rng = np.random.default_rng(n + count)
+    single = dtype in (np.float32, np.complex64)
+    limit = 2e-5 if single else 1e-12
+    a = hermitian(rng, n, dtype, SPECTRA[spectrum](n))
+    wide = np.complex128 if np.issubdtype(dtype, np.complexfloating) else np.float64
+    scale = max(np.abs(np.linalg.eigvalsh(a.astype(wide))).max(), 1.0)
+    w0, v0, parted, number = _dft.eigh_part(a, count, 0, 0, agree=False, **options)
+    assert not parted and number is not None
+    joined, numbers = np.zeros((n, count), dtype=dtype), set()
+    for r in range(3):
+        first, last = count * r // 3, count * (r + 1) // 3
+        w, v, parted, number = _dft.eigh_part(a, count, first, last - first, **options)
+        assert parted and np.array_equal(w, w0)
+        numbers.add(number)
+        assert not v[:, :first].any() and not v[:, last:count].any()
+        joined[:, first:last] = v[:, first:last]
+    assert len(numbers) == 1
+    assert np.abs(joined - v0[:, :count]).max() < 20 * limit
+    joined = joined.astype(wide)
+    assert (
+        np.abs(a.astype(wide) @ joined - joined * w0[:count]).max() < 20 * limit * scale
+    )
+    assert np.abs(joined.conj().T @ joined - np.eye(count)).max() < 20 * limit
+    # no part on the host, nor without a merge of the divide and conquer
+    small = hermitian(rng, 20, dtype)
+    assert _dft.eigh_part(small, 5, 0, 2)[2:] == (False, None)
+    assert _dft.eigh_part(small, 5, 0, 2, host_limit=0, leaf=32)[2:] == (False, None)
+
+
+@pytest.mark.parametrize("dtype", TYPES)
 @pytest.mark.parametrize(
     "n, host",
     [

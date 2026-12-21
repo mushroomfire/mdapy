@@ -17,8 +17,9 @@ processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
 (triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
 coupling), and a
 second run of silicon from the bands of a first, kept in a state; their data passing device to device (by
-MDAPY's mailboxes, also with every sum of three processes in two passes, and by NCCL where there are as many GPUs
-as processes), and through the host. The energy, the eigenvalues, the forces, the stress and the
+MDAPY's mailboxes, also with every sum of three processes in two passes or the eigenvectors of every
+Rayleigh-Ritz made in parts, one by each process, and by NCCL where there are as many GPUs as processes), and
+through the host. The energy, the eigenvalues, the forces, the stress and the
 magnetization. Run as a script under mpirun, it writes what rank 0 gets."""
 
 import json
@@ -182,6 +183,26 @@ def groups():
     }  # fmt: skip
 
 
+def parts():
+    """Cases of a band group whose Rayleigh-Ritz goes beyond the 64 rows that
+    MDAPY solves on the host, so that each process makes a part of its
+    eigenvectors: silicon with 40 bands at Gamma and at a k-point, in double
+    precision from the start (the steps in single precision, which GPUs of
+    little double precision take first, have no band group)."""
+    every = groups()
+    return {
+        f"{name} of 40 bands": dict(every[name], bands=40, precision="double")
+        for name in ("silicon at Gamma", "silicon at a k-point")
+    }
+
+
+def chosen(which):
+    """The cases of a way to run."""
+    if which == "groups-parts":
+        return parts()
+    return groups() if which.startswith("groups") else cases()
+
+
 def run(case, comm=None):
     c = dict(case)
     then, state = c.pop("then", None), None
@@ -274,8 +295,12 @@ if __name__ == "__main__":  # under mpirun: the results of rank 0
     elif sys.argv[2] == "groups-scatter":  # every sum in two passes
         scf._GROUP_TRANSPORT = "device"
         gpu.module().set_group_scatter(0)
-    every = groups() if sys.argv[2].startswith("groups") else cases()
+    elif sys.argv[2] == "groups-parts":  # every Rayleigh-Ritz in parts
+        scf._GROUP_TRANSPORT = "device"
+        gpu.module().set_eigh_parts(0)
+    every = chosen(sys.argv[2])
     out = {name: run(case, MPI.COMM_WORLD) for name, case in every.items()}
+    out["parts made"] = gpu.module().eigh_parts_made()
     if MPI.COMM_WORLD.Get_rank() == 0:
         Path(sys.argv[1]).write_text(json.dumps(out))
     sys.exit(0)
@@ -295,6 +320,7 @@ if _dft.device_count() == 0:
         (3, "groups"),
         (4, "groups"),
         (3, "groups-scatter"),
+        (3, "groups-parts"),
         (3, "groups-host"),
         (2, "groups-nccl"),
         (4, "groups-nccl"),
@@ -312,7 +338,7 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
             f"NCCL takes {ranks} GPUs and the library (pip install nvidia-nccl-cu12)"
         )
     # skips without the pseudopotentials
-    every = groups() if which.startswith("groups") else cases()
+    every = chosen(which)
     out = tmp_path / "pools.json"
     tests = str(Path(__file__).resolve().parents[1])
     env = {
@@ -324,6 +350,7 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
     subprocess.run([mpirun, "-np", str(ranks), "--oversubscribe", sys.executable, __file__, str(out), which],
                    env=env, check=True, timeout=1800)  # fmt: skip
     pooled = json.loads(out.read_text())
+    assert (pooled["parts made"] > 0) == (which == "groups-parts")
     for name, case in every.items():
         one, many = run(case), pooled[name]
         assert many["energy"] == pytest.approx(one["energy"], abs=1e-10), name

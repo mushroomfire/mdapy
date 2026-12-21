@@ -12756,6 +12756,12 @@
 
 <h1 id="switching-between-potentials">Switching between potentials<a class="headerlink" href="#switching-between-potentials" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a>; not in LAMMPS</p>
+<div class="admonition tip">
+<p class="admonition-title">With a LAMMPS potential</p>
+<p>The LAMMPS engine has no <code>Switch</code>. With a LAMMPS calculator,
+<code>MolecularDynamics(..., engine="mdapy")</code> runs it in MDAPY's dynamics, with LAMMPS
+computing the forces of each step. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+</div>
 <p><code>Switch</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a> in
 MDAPY, turns the potential of the run into another along the run: the forces are
 those of <span class="arithmatex">\((1-\lambda) U + \lambda U_\mathrm{target}\)</span>, and <span class="arithmatex">\(\lambda\)</span> goes from 0 to 1,

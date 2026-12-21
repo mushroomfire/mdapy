@@ -3597,6 +3597,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-lammps-potential-in-mdapys-dynamics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A LAMMPS potential in MDAPY's dynamics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-box-and-the-units" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12735,6 +12746,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-lammps-potential-in-mdapys-dynamics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A LAMMPS potential in MDAPY's dynamics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-box-and-the-units" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12875,10 +12897,46 @@ is not made for, and how to run it on several threads or a GPU;
 </tr>
 <tr>
 <td><a href="../switching/"><code>Switch</code></a></td>
-<td>none: MDAPY only</td>
+<td>none: MDAPY's dynamics only, <code>engine="mdapy"</code></td>
 </tr>
 </tbody>
 </table>
+<h2 id="a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics<a class="headerlink" href="#a-lammps-potential-in-mdapys-dynamics" title="Permanent link">&para;</a></h2>
+<p><code>engine="mdapy"</code> runs a LAMMPS calculator in MDAPY's own dynamics: MDAPY moves the
+atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
+gives any pair style of LAMMPS what the LAMMPS engine does not do:</p>
+<ul>
+<li><a href="../pimd/">path integrals</a> (<code>beads</code>) and a <code>movable</code> column;</li>
+<li><a href="../switching/"><code>Switch</code></a>;</li>
+<li>a <a href="../two-temperature/"><code>TwoTemperature</code></a> whose heat capacity, conductivity or
+  coupling changes with the temperature, that takes the energy of an
+  <a href="../electronic-stopping/"><code>ElectronicStopping</code></a>, or that couples atoms of several
+  masses;</li>
+<li><a href="../walls/">walls</a> and atoms <a href="../controls/">held</a> along some directions in a box of
+  any orientation, a moving wall on any side, and more than 24 controls in a run;</li>
+<li><a href="../restart/">restart files</a>.</li>
+</ul>
+<p>Here the bottom of a copper slab is held still along z by a <code>movable</code> column, which
+the LAMMPS engine refuses:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">movable</span><span class="p">[</span><span class="n">z</span> <span class="o">&lt;</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># the two bottom layers</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">movable</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"mdapy"</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+</code></pre></div>
+<p>The run is the one MDAPY's own EAM of the same file gives, to the rounding of
+the forces. It runs on one process, with its steps on the processor, and each
+step is a <code>run 0</code> of LAMMPS, which builds its neighbor lists again: for a
+potential as fast as EAM, several times slower than LAMMPS's own steps; for a
+costly one, such as a machine-learned potential, little slower. For a run that
+LAMMPS does itself, keep its engine. <code>command</code> and <code>lammps</code> are not there, and
+<a href="../../properties/hnemd/">HNEMD</a> and <a href="../../properties/green-kubo/">Green–Kubo</a>
+still need a potential of MDAPY that gives the heat flux of each atom.</p>
 <h2 id="the-box-and-the-units">The box and the units<a class="headerlink" href="#the-box-and-the-units" title="Permanent link">&para;</a></h2>
 <p>In LAMMPS, the dynamics runs in metal units, those of MDAPY, through its
 Python module, installed as the
@@ -12899,14 +12957,14 @@ run are removed at its end.</p>
 <h2 id="frames-from-a-dump">Frames from a dump<a class="headerlink" href="#frames-from-a-dump" title="Permanent link">&para;</a></h2>
 <p>With LAMMPS, a <code>dump</code> writes the frames too, from LAMMPS itself:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="s2">"dump frames all custom 500 frames.*.lammpstrj id element x y z vx vy vz</span><span class="se">\n</span><span class="s2">"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="s2">"dump_modify frames element Cu time yes"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"undump frames"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="s2">"dump frames all custom 500 frames.*.lammpstrj id element x y z vx vy vz</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="s2">"dump_modify frames element Cu time yes"</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"undump frames"</span><span class="p">)</span>
 </code></pre></div>
 <p>LAMMPS writes the atoms in the order it holds them, which changes as it runs,
 each with its <code>id</code>, numbered from 1 in the order of <code>system</code>.
@@ -12924,9 +12982,11 @@ of every frame of <code>iterate</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>MolecularDynamics</code> with a LAMMPS calculator raises <code>InvalidParameter</code> for elements
 without an atom type, a <code>movable</code> column that holds atoms and commands that LAMMPS
-rejects, and <code>ImportError</code> without the LAMMPS Python module; <code>command</code> raises
-<code>InvalidParameter</code> in MDAPY and for commands LAMMPS rejects, and <code>lammps</code> in MDAPY and
-after <code>close</code>. See <a href="../running/#errors">Running</a>.</p>
+rejects, and <code>ImportError</code> without the LAMMPS Python module; what the LAMMPS engine
+does not do raises <code>InvalidParameter</code> with the way to it, <code>engine="mdapy"</code>. In
+MDAPY's dynamics, a LAMMPS calculator on several processes raises <code>InvalidParameter</code>.
+<code>command</code> raises <code>InvalidParameter</code> in MDAPY and for commands LAMMPS rejects, and
+<code>lammps</code> in MDAPY and after <code>close</code>. See <a href="../running/#errors">Running</a>.</p>
 
 
 

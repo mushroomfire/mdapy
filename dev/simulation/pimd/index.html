@@ -12822,6 +12822,12 @@
 
 <h1 id="path-integrals">Path integrals<a class="headerlink" href="#path-integrals" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> the processor, the beads on <a href="../processes/">many processes</a> · the forces on the <a href="../gpu/">GPU</a> · not in LAMMPS</p>
+<div class="admonition tip">
+<p class="admonition-title">With a LAMMPS potential</p>
+<p>The LAMMPS engine has no path integrals.
+<code>MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")</code> runs them in
+MDAPY's dynamics, with LAMMPS computing the forces of each bead, on one process. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+</div>
 <p><code>MolecularDynamics(system, potential, beads=P)</code> treats the nuclei as quantum
 particles: path-integral molecular dynamics, in which each atom is a ring polymer of
 <code>P</code> beads joined by springs, and each bead feels the whole potential. Light atoms

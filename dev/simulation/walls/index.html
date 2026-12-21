@@ -12756,6 +12756,13 @@
 
 <h1 id="walls">Walls<a class="headerlink" href="#walls" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix wall/reflect</code>, and <code>fix wall/piston</code> for a wall moving up from below along z</p>
+<div class="admonition tip">
+<p class="admonition-title">With a LAMMPS potential</p>
+<p>LAMMPS's walls need a box whose first vector is along x and
+second in the xy plane, and LAMMPS moves a wall only up from the low side of z. With a
+LAMMPS calculator, <code>MolecularDynamics(..., engine="mdapy")</code> runs any wall in MDAPY's
+dynamics, LAMMPS computing the forces. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+</div>
 <p><code>Wall</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a>, is a
 flat wall across an axis that reflects the atoms that reach it. A still wall is a
 momentum mirror that a moving crystal hits; a moving wall is a piston that drives a

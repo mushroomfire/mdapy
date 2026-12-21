@@ -16877,7 +16877,7 @@ visits; <code>catalogs[i].system</code> is state i.</p>
 
 
 <a href="#mdapy.simulation.MolecularDynamics" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">MolecularDynamics</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">beads</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">MolecularDynamics</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">beads</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -16885,7 +16885,8 @@ visits; <code>catalogs[i].system</code> is state i.</p>
 
 
         <p>Molecular dynamics of a system: in LAMMPS with a LAMMPS calculator,
-in MDAPY itself with any other calculator.</p>
+in MDAPY itself with any other calculator, or with a LAMMPS calculator
+given <code>engine="mdapy"</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -16911,7 +16912,7 @@ in MDAPY itself with any other calculator.</p>
                 <p>The atoms, with an <code>element</code> column (or, without LAMMPS, a
 <code>mass</code> column); their <code>velocities</code>, if the system has them, in
 Å/ps; a <code>movable</code> column, (N, 3) bool, keeps atoms still along the
-directions where it is False (not with LAMMPS).</p>
+directions where it is False (not in the LAMMPS engine).</p>
               </div>
             </td>
             <td>
@@ -17012,6 +17013,33 @@ Default None: every process that MPI started, as <code>mpirun</code> or
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>engine</code>
+            </td>
+            <td>
+                  <code>(mdapy, <a class="autorefs autorefs-internal" title="lammps
+
+
+  
+      property
+   (mdapy.simulation._dynamics.MolecularDynamics.lammps)" href="#mdapy.simulation.MolecularDynamics.lammps">lammps</a>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Who runs the steps. <code>"lammps"</code>: LAMMPS, with a LAMMPS calculator
+only. <code>"mdapy"</code>: MDAPY's own dynamics, with any calculator; a LAMMPS
+calculator then gives the forces of each step, on one process, for
+what the LAMMPS engine does not do (beads, a <code>movable</code> column,
+<code>Switch</code>, HNEMD and the other controls of MDAPY alone), slower than
+LAMMPS's own steps. Default None: LAMMPS with a LAMMPS calculator,
+MDAPY with any other.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;mdapy&#34;</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -17059,7 +17087,8 @@ Default None: every process that MPI started, as <code>mpirun</code> or
                 <p>If the potential is not a calculator, the time step is not
 positive, an element has no atom type, LAMMPS rejects the
 commands, the log cannot be written, comm is not a communicator,
-or the processes of comm hold different systems.</p>
+the processes of comm hold different systems, or engine is not
+"mdapy" or "lammps", or "lammps" without a LAMMPS calculator.</p>
               </div>
             </td>
           </tr>

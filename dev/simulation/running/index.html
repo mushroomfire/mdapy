@@ -12878,14 +12878,16 @@
 
 <h1 id="running-molecular-dynamics">Running molecular dynamics<a class="headerlink" href="#running-molecular-dynamics" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a></p>
-<p><code>mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None)</code>
+<p><code>mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)</code>
 runs molecular dynamics of a system and gives back the thermodynamic state,
 the atoms along the way and the system at the end. With any calculator of MDAPY,
 such as <a href="../potentials/eam/">EAM</a>, <a href="../potentials/mirap/">MIRAP</a> or an
 <a href="../potentials/ase-calculators/">ASE calculator</a>, it runs in MDAPY itself, on the
 processor or, for a potential with <code>device="cuda"</code>, on an NVIDIA <a href="../gpu/">GPU</a>; with a
 <a href="../potentials/lammps/">LAMMPS calculator</a> it runs <a href="../in-lammps/">in LAMMPS</a>. The
-two take the same calls and give the same runs, step by step.
+two take the same calls and give the same runs, step by step. What only MDAPY's
+dynamics does, a LAMMPS calculator gets with <code>engine="mdapy"</code>: see
+<a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.
 <a href="../../examples/cluster-melting/">A copper cluster melting</a> runs it from
 start to end.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -12946,8 +12948,9 @@ potentials and fixes beyond MDAPY's. The <a href="../controls/">controls</a> hol
 deform, indent and shock the atoms in all three.</p>
 <h2 id="atoms-held-still">Atoms held still<a class="headerlink" href="#atoms-held-still" title="Permanent link">&para;</a></h2>
 <p>A <code>movable</code> column, (N, 3) bool as VASP's selective dynamics, keeps atoms
-still along the directions where it is False, in MDAPY's dynamics only; the
-temperature then counts the directions in which the atoms move.</p>
+still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
+calculator, <code>engine="mdapy"</code>); the temperature then counts the directions in which the
+atoms move.</p>
 <h2 id="open-boundaries">Open boundaries<a class="headerlink" href="#open-boundaries" title="Permanent link">&para;</a></h2>
 <p>Along a box vector that is not periodic, atoms may leave the box, as a free surface
 that expands or a cluster that evaporates; the dynamics keeps them. The box that a run
@@ -13009,6 +13012,13 @@ they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-b
 <td><code>None</code></td>
 <td></td>
 <td>the processes that run this dynamics together; <code>MPI.COMM_SELF</code> for a dynamics of its own on each process; by default every process MPI started: see <a href="../processes/#a-simulation-on-each-process">On many processes</a></td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td>who runs the steps: <code>"lammps"</code>, LAMMPS, with a LAMMPS calculator only; <code>"mdapy"</code>, MDAPY's own dynamics with any calculator, a LAMMPS one included: see <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>; by default LAMMPS with a LAMMPS calculator, MDAPY with any other</td>
 </tr>
 </tbody>
 </table>
@@ -13384,7 +13394,7 @@ in Å/ps, zero for the other atoms if the system had none. The example
 <tr>
 <td><code>MolecularDynamics</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a potential that is not a calculator; a time step that is not positive; a <code>log</code> that is neither a path nor a stream, or cannot be written; in LAMMPS, elements without an atom type, a <code>movable</code> column that holds atoms, or commands LAMMPS rejects</td>
+<td>a potential that is not a calculator; a time step that is not positive; a <code>log</code> that is neither a path nor a stream, or cannot be written; an <code>engine</code> other than <code>"mdapy"</code> and <code>"lammps"</code>, or <code>"lammps"</code> without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a <code>movable</code> column that holds atoms, or commands LAMMPS rejects</td>
 </tr>
 <tr>
 <td></td>

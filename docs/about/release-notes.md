@@ -13,9 +13,9 @@
   pull of an easy axis is taken at the middle of each turn, which keeps the energy. On the
   processor, and on the GPU with `device="cuda"`, where the moments turn cell by cell in
   a checkerboard of eight colors, the same sweep in another order: checked against the
-  processor turning the moments in that order, to rounding. The runs are those of LAMMPS step by step where the two agree in their
-  equations (moments of 2 μ<sub>B</sub>, no easy axis or damping at the start of a turn);
-  checked too against the Larmor precession, the damped motion of a moment, the frequency
+  processor turning the moments in that order, to rounding. The runs are those of LAMMPS
+  step by step where the two agree in their equations (moments of 2 μ<sub>B</sub>, no
+  easy axis or damping at the start of a turn); checked too against the Larmor precession, the damped motion of a moment, the frequency
   of a spin wave, the Langevin function and the conservation of the energy. See
   [Spin-lattice dynamics](../simulation/spin-lattice.md). `mdapy.units.BOHR_MAGNETON` is
   new.

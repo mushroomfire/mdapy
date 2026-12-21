@@ -168,6 +168,12 @@
   less that of the constraint; the column `sphere_moment` gives the moments within the
   spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
   [What each label keeps](../dft/logs.md#what-each-label-keeps).
+- HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
+  atoms and centres of inversion on points of the grid, which it dropped there: diamond
+  silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by
+  as much as PBE (5e-8 apart). With spin-orbit coupling and moments that start parallel,
+  HSE06 takes the spin axis of PBE in its gradients, as Quantum ESPRESSO does: bcc iron
+  agrees with `pw.x` on what HSE06 adds to PBE to 4e-8 hartree.
 
 ## 2.3.0
 

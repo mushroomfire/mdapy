@@ -5105,6 +5105,8 @@
       
         
       
+        
+      
     
     
     
@@ -5193,6 +5195,34 @@
     
   
     Bands and densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/hot-electrons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hot electrons
   
 
     
@@ -13426,6 +13456,18 @@ the top of the page finds any name.</p>
 <td>the free energy, energy, entropy and heat capacity per atom of the electrons excited across the Fermi level at a temperature, at a fixed density of states, with the chemical potential that keeps their number: <code>ElectronicThermalProperties</code>, from <code>ElectronicStructure.thermal</code>, and in <code>quasi_harmonic(electrons=True)</code> at each volume (<code>electronic_free_energies</code>)</td>
 </tr>
 <tr>
+<td>electron temperature, hot electrons</td>
+<td>electrons at a temperature of their own, far above that of the atoms, as after a femtosecond laser pulse: <code>DFT(electron_temperature=...)</code>, Fermi-Dirac occupations of the width k_B T with the bands they need, whose energy is the free energy of Mermin, E − TS; <code>hot_electrons</code> gives their heat capacity, pressure and coupling as <code>HotElectrons</code>. See <a href="../../dft/hot-electrons/">Hot electrons</a></td>
+</tr>
+<tr>
+<td>electron-phonon coupling, <code>coupling_moment</code></td>
+<td>G, the power per volume that hot electrons give to the atoms for each kelvin between their temperatures, W/(m³ K): <code>HotElectrons.coupling</code>, <code>TwoTemperature(coupling=...)</code>; of <code>hot_electrons</code> from the density of states and λ⟨ω²⟩, the second moment of the electron-phonon spectral function, given as <code>coupling_moment</code> in meV². See <a href="../../dft/hot-electrons/#the-coupling">Hot electrons</a></td>
+</tr>
+<tr>
+<td>consistency</td>
+<td>of <code>HotElectrons</code>: the relative difference of the heat capacity from the energies of the fields and that from their entropies, small for converged fields with enough bands</td>
+</tr>
+<tr>
 <td>linear tetrahedron method</td>
 <td>a sum over a mesh of wave vectors with each cell cut into six tetrahedra and the energies, or frequencies, linear inside each</td>
 </tr>
@@ -14416,6 +14458,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>smearing of the occupations of DFT and its width (eV)</td>
 <td><code>smearing</code>, <code>sigma</code></td>
 <td><code>ismear</code>, <code>degauss</code></td>
+</tr>
+<tr>
+<td>temperature of the electrons of DFT (K)</td>
+<td><code>electron_temperature</code></td>
+<td><code>electronic_temperature</code>, <code>t_e</code>, <code>tel</code></td>
 </tr>
 <tr>
 <td>DFT+U of Dudarev: the pseudo-orbital and U (eV) of each element</td>

@@ -5103,6 +5103,8 @@
       
         
       
+        
+      
     
     
     
@@ -5191,6 +5193,34 @@
     
   
     Bands and densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/hot-electrons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hot electrons
   
 
     
@@ -14027,6 +14057,15 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../dft/hot-electrons/">Hot electrons</a>: <code>DFT(electron_temperature=...)</code> computes a
+  crystal whose electrons have a temperature of their own, with Fermi-Dirac occupations
+  and as many bands as these need, its energy the free energy of the electrons, its
+  forces and virial their derivatives; <code>last</code> gains <code>entropy</code> and <code>bands</code>.
+  <code>hot_electrons</code> of <code>mdapy.properties.electronic</code> gives, as <code>HotElectrons</code>, the heat
+  capacity, entropy, chemical potential and pressure of the electrons at each
+  temperature, from a self-consistent field at each or from the density of states of
+  the ground state, and their coupling to the atoms from the density of states and a
+  given λ⟨ω²⟩; <code>table</code> hands the heat capacity and the coupling to <code>TwoTemperature</code>.</li>
 <li><code>MolecularDynamics(..., engine="mdapy")</code> runs a LAMMPS calculator in MDAPY's own
   dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
   not do: path integrals, a <code>movable</code> column, <code>Switch</code>, a <code>TwoTemperature</code> with tables,

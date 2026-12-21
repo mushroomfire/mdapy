@@ -5105,6 +5105,8 @@
       
         
       
+        
+      
     
     
     
@@ -5193,6 +5195,34 @@
     
   
     Bands and densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/hot-electrons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hot electrons
   
 
     
@@ -11876,6 +11906,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.hot_electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hot_electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HotElectrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HotElectrons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HotElectrons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HotElectrons.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13492,6 +13561,45 @@
     <span class="md-ellipsis">
       
         spectral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.hot_electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hot_electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HotElectrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HotElectrons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HotElectrons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HotElectrons.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
       
     </span>
   </a>
@@ -17467,6 +17575,594 @@ each wave vector.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a sigma that is not positive.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.hot_electrons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">hot_electrons</span>
+
+
+<a href="#mdapy.properties.electronic.hot_electrons" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">hot_electrons</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'self-consistent'</span><span class="p">,</span> <span class="n">coupling_moment</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The electrons of a crystal at temperatures of their own, its atoms
+fixed: their free energy, energy, entropy, heat capacity, chemical
+potential and pressure, and the electron-phonon coupling, for the
+two-temperature model.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Periodic along a, b and c, with an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dft</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The calculator <code>DFT</code> of the ground state, without an
+<code>electron_temperature</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperatures of the electrons in K, positive; with
+<code>"self-consistent"</code> from 1000 K to 113 769 K.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"self-consistent"</code>: a self-consistent field with Fermi-Dirac
+occupations at each temperature, and two more beside it for the heat
+capacity. <code>"fixed-dos"</code>: the density of states of the ground state
+at every temperature. Default <code>"self-consistent"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;self-consistent&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>coupling_moment</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The second moment of the electron-phonon spectral function, λ⟨ω²⟩
+times ħ², in meV², positive: with it the coupling is computed.
+Default None.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector of the
+mesh of the densities of states, as in <code>ElectronicStructure.thermal</code>.
+Default the fewest that leave at most 0.05 1/Å between neighbours
+along each.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="HotElectrons
+
+
+  
+      dataclass
+   (mdapy.properties._hot_electrons.HotElectrons)" href="#mdapy.properties.electronic.HotElectrons">HotElectrons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Per atom at each temperature, and with <code>"self-consistent"</code> the
+same at the density of states of the ground state as <code>fixed_dos</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>"self-consistent"</code>, for a field of one k-point below 2321 K
+(k_B T of 0.2 eV), whose levels are too few there.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For another calculator or one with an <code>electron_temperature</code>, a
+method that is not one of the two, temperatures that are not
+positive or, with <code>"self-consistent"</code>, below 1000 K or above
+113 769 K, a
+<code>coupling_moment</code> that is not positive, or one with fixed
+occupations or a density of states that is zero at the Fermi level,
+or a system
+or a mesh the electronic structure does not take.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a self-consistent field or a band does not converge, or the bands
+do not reach far enough above the chemical potential.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.HotElectrons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">HotElectrons</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.HotElectrons" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">HotElectrons</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">free_energy</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">chemical_potential</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">electronic_pressure</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">coupling</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">consistency</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fixed_dos</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The electrons of a crystal at temperatures of their own, its atoms
+fixed, per atom. Made by <code>hot_electrons</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.method">method</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"self-consistent"</code>: of the self-consistent field at each
+temperature; <code>"fixed-dos"</code>: of the density of states of the ground
+state, which the temperature does not change.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.temperatures">temperatures</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 temperatures of the electrons in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.free_energy">free_energy</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 free energy in eV relative to the energy of the ground
+state.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.energy">energy</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 energy in eV relative to that of the ground state.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.entropy">entropy</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 entropy in eV/K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.heat_capacity">heat_capacity</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 heat capacity at constant volume in eV/K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.chemical_potential">chemical_potential</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 chemical potential of the electrons in eV relative to
+the Fermi level of the ground state.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.volume">volume</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The volume per atom in Å³.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.pressure">pressure</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 pressure in GPa, of the cell with its electrons at each
+temperature; None with <code>"fixed-dos"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.electronic_pressure">electronic_pressure</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 pressure in GPa less that of the ground state; None with
+<code>"fixed-dos"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.coupling">coupling</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 electron-phonon coupling in W/(m³ K); None without a
+<code>coupling_moment</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.consistency">consistency</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64, the relative difference of the heat capacity from the
+energies and that from the entropies of the fields, which a converged
+field with enough bands makes equal; None with <code>"fixed-dos"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.magnetization">magnetization</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 magnetization of the cell in Bohr magnetons, of spinors
+its length; None without spin and with <code>"fixed-dos"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.bands">bands</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) int32 bands of the fields at each temperature; None with
+<code>"fixed-dos"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HotElectrons.fixed_dos">fixed_dos</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="HotElectrons
+
+
+  
+      dataclass
+   (mdapy.properties._hot_electrons.HotElectrons)" href="#mdapy.properties.electronic.HotElectrons">HotElectrons</a> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>"self-consistent"</code>, the same at the density of states of the
+ground state; else None.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.HotElectrons.table" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">table</span>
+
+
+<a href="#mdapy.properties.electronic.HotElectrons.table" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">table</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>A coefficient of the two-temperature model with the temperature
+of the electrons, as <code>TwoTemperature</code> takes it.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"heat_capacity"</code> or <code>"coupling"</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>(ndarray, ndarray)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 each: the temperatures in K, ascending, and the heat
+capacity per volume in J/(m³ K) or the coupling in W/(m³ K) at
+each.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For another name, a coupling that was not computed, fewer than two
+temperatures, or values that are not positive, which
+<code>TwoTemperature</code> does not take.</p>
               </div>
             </td>
           </tr>

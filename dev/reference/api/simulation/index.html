@@ -5105,6 +5105,8 @@
       
         
       
+        
+      
     
     
     
@@ -5193,6 +5195,34 @@
     
   
     Bands and densities of states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/hot-electrons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hot electrons
   
 
     
@@ -14050,7 +14080,7 @@ Default 0.1.</p>
                 <code>cell</code>
             </td>
             <td>
-                  <code>(None, isotropic, axes, full)</code>
+                  <code>(None, &#39;isotropic&#39;, &#39;axes&#39;, &#39;full&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -14573,7 +14603,7 @@ eV/Å². Default 1.0.</p>
                 <code>interpolation</code>
             </td>
             <td>
-                  <code>(linear, idpp)</code>
+                  <code>(&#39;linear&#39;, &#39;idpp&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -14662,7 +14692,7 @@ atom's. Default 0.1.</p>
                 <code>cell</code>
             </td>
             <td>
-                  <code>(None, isotropic, axes, full)</code>
+                  <code>(None, &#39;isotropic&#39;, &#39;axes&#39;, &#39;full&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -17018,12 +17048,7 @@ Default None: every process that MPI started, as <code>mpirun</code> or
                 <code>engine</code>
             </td>
             <td>
-                  <code>(mdapy, <a class="autorefs autorefs-internal" title="lammps
-
-
-  
-      property
-   (mdapy.simulation._dynamics.MolecularDynamics.lammps)" href="#mdapy.simulation.MolecularDynamics.lammps">lammps</a>)</code>
+                  <code>(&#39;mdapy&#39;, &#39;lammps&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -17890,7 +17915,7 @@ while the frames of an <code>iterate</code> are being read.</p>
                 <code>ensemble</code>
             </td>
             <td>
-                  <code>(nve, nvt, npt, nph, nphug, msst)</code>
+                  <code>(&#39;nve&#39;, &#39;nvt&#39;, &#39;npt&#39;, &#39;nph&#39;, &#39;nphug&#39;, &#39;msst&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -17945,7 +17970,7 @@ the end; needed for "npt", "nph" and "nphug", one value for
                 <code>barostat</code>
             </td>
             <td>
-                  <code>(iso, aniso, tri, xy, x, y, z)</code>
+                  <code>(&#39;iso&#39;, &#39;aniso&#39;, &#39;tri&#39;, &#39;xy&#39;, &#39;x&#39;, &#39;y&#39;, &#39;z&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -17970,7 +17995,7 @@ compression; "msst" the axis of the shock. Default "iso".</p>
                 <code>thermostat</code>
             </td>
             <td>
-                  <code>(nose - hoover, langevin)</code>
+                  <code>(&#39;nose-hoover&#39;, &#39;langevin&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -18352,7 +18377,7 @@ the run before gave them there.</p>
                 <code>ensemble</code>
             </td>
             <td>
-                  <code>(nve, nvt, npt, nph, nphug, msst)</code>
+                  <code>(&#39;nve&#39;, &#39;nvt&#39;, &#39;npt&#39;, &#39;nph&#39;, &#39;nphug&#39;, &#39;msst&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -18407,7 +18432,7 @@ the end; needed for "npt", "nph" and "nphug", one value for
                 <code>barostat</code>
             </td>
             <td>
-                  <code>(iso, aniso, tri, xy, x, y, z)</code>
+                  <code>(&#39;iso&#39;, &#39;aniso&#39;, &#39;tri&#39;, &#39;xy&#39;, &#39;x&#39;, &#39;y&#39;, &#39;z&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -18432,7 +18457,7 @@ compression; "msst" the axis of the shock. Default "iso".</p>
                 <code>thermostat</code>
             </td>
             <td>
-                  <code>(nose - hoover, langevin)</code>
+                  <code>(&#39;nose-hoover&#39;, &#39;langevin&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -19726,7 +19751,7 @@ rate times the length along y. Default 0.</p>
                 <code>kind</code>
             </td>
             <td>
-                  <code>(engineering, true)</code>
+                  <code>(&#39;engineering&#39;, &#39;true&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20098,7 +20123,7 @@ wall is put back by as much and its velocity across the wall becomes
                 <code>axis</code>
             </td>
             <td>
-                  <code>(x, y, z)</code>
+                  <code>(&#39;x&#39;, &#39;y&#39;, &#39;z&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20115,7 +20140,7 @@ the box must be normal to it. Default "z".</p>
                 <code>side</code>
             </td>
             <td>
-                  <code>(low, high)</code>
+                  <code>(&#39;low&#39;, &#39;high&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20234,7 +20259,7 @@ it, d how far past. Still or moving at a constant velocity; with a name,
                 <code>shape</code>
             </td>
             <td>
-                  <code>(sphere, cylinder, plane)</code>
+                  <code>(&#39;sphere&#39;, &#39;cylinder&#39;, &#39;plane&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -20285,7 +20310,7 @@ a sphere and a cylinder.</p>
                 <code>axis</code>
             </td>
             <td>
-                  <code>(x, y, z)</code>
+                  <code>(&#39;x&#39;, &#39;y&#39;, &#39;z&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">

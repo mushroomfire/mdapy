@@ -91,7 +91,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | Key | Meaning |
 |---|---|
 | `mdapy` | the version of MDAPY |
-| `arguments` | the arguments of `DFT` that give the same computation: those of the [parameters of `DFT`](dft.md#parameters) but `pseudopotentials`, `gpu`, `comm`, `log` and `start` |
+| `arguments` | the arguments of `DFT` that give the same computation: those of the [parameters of `DFT`](dft.md#parameters) but `pseudopotentials`, `gpu`, `comm`, `log` and `start`; `kpoints` is the mesh itself, also where `kspacing` chose it, beside `smearing` and `sigma` |
 | `pseudopotentials` | of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential |
 | `internal` | the settings of the self-consistent field that `DFT` does not take, such as the steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest |
 | `environment` | the variables `MDAPY_DFT_*` that were set |

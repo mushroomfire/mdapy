@@ -124,7 +124,7 @@ def test_the_record_names_the_gradient_correction_of_spinors():
     dft = DFT(15 * HARTREE, **dict(tilted, functional="pbe_pw"))
     result = dft.compute(iron())
     record = result.info["dft"]
-    constants = _dft.noncollinear_gga
+    constants = _dft.noncollinear_constants
     assert record["noncollinear_gga"] == {
         "form": "multicollinear", "below": 0.3, "above": 0.5, "pairs": constants["pairs"]
     }  # fmt: skip

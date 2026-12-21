@@ -453,7 +453,7 @@ NB_MODULE(_dft, m) {
         gga["pairs"] = static_cast<int>(
             mdapy::dft::multicollinear_directions(mdapy::dft::kMulticollinearOrder).size() / 4);
         gga["terms"] = mdapy::dft::xc::kSmoothTerms;
-        m.attr("noncollinear_gga") = gga;
+        m.attr("noncollinear_constants") = gga;
     }
     m.def("device_name", [] { return std::string(mdapy::dft::device_name()); });
     m.def("device_count", &mdapy::dft::device_count);

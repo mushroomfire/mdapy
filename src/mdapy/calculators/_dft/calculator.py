@@ -900,7 +900,7 @@ class DFT(Calculator):
         ):
             # the gradient correction of noncollinear spins, which differs
             # between programs (Quantum ESPRESSO's takes the gradient of |m|)
-            constants = _dft.noncollinear_gga
+            constants = _dft.noncollinear_constants
             axis = setup.get("spin_axis")
             if axis is not None:
                 record["noncollinear_gga"] = {

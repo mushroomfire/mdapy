@@ -260,7 +260,13 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     dft = calculator()
     result = dft.compute(aluminium())
     record = dft.last["parameters"]
-    assert result.info == {"dft": record, "fermi": dft.last["fermi"]}
+    # the label adds the steps and the last accuracy of the field to the record
+    labelled = dict(result.info["dft"])
+    labelled_iterations = labelled.pop("iterations")
+    labelled_accuracy = labelled.pop("accuracy")
+    assert labelled_iterations == dft.last["iterations"] and labelled_accuracy > 0
+    assert result.info == {"dft": result.info["dft"], "fermi": dft.last["fermi"]}
+    assert labelled == record
     arguments = record["arguments"]
     # defaults and "auto" resolved
     assert arguments["ecutrho"] == 1200.0 and arguments["mixing"] == 0.7
@@ -279,7 +285,9 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     assert again.last["parameters"]["arguments"] == arguments
     # the labels keep it
     write(tmp_path / "labels.xyz", result.attach(aluminium()))
-    assert plain(read(tmp_path / "labels.xyz").info["dft"]) == record
+    assert plain(read(tmp_path / "labels.xyz").info["dft"]) == dict(
+        record, iterations=labelled_iterations, accuracy=labelled_accuracy
+    )
 
 
 def test_the_log_of_a_run_that_stops(tmp_path, monkeypatch):

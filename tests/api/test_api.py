@@ -23,7 +23,6 @@ import inspect
 import pkgutil
 import re
 import sys
-import warnings
 from pathlib import Path
 
 import pytest
@@ -61,21 +60,10 @@ def modules() -> list[str]:
 
 def public(module) -> list[str]:
     """The public names of a module: its ``__all__``, else the functions and
-    classes it defines; and the names that moved from it, and the modules
-    whose names all moved, which it still gives, with a warning, until the
-    next major release."""
-    from mdapy._moved import MOVED
-
+    classes it defines."""
     names = getattr(module, "__all__", None)
     if names is not None:
-        kept = [
-            m.rpartition(".")[2]
-            for m in MOVED
-            if m.rpartition(".")[0] == module.__name__
-        ]
-        return list(
-            dict.fromkeys([*names, *sorted(MOVED.get(module.__name__, {})), *kept])
-        )
+        return list(names)
     return [
         name
         for name, value in vars(module).items()
@@ -140,9 +128,7 @@ def api() -> dict[str, tuple[str, list[str]]]:
     for module_name in modules():
         module = importlib.import_module(module_name)
         for item in public(module):
-            with warnings.catch_warnings():  # a name that moved warns
-                warnings.simplefilter("ignore", DeprecationWarning)
-                obj = getattr(module, item)
+            obj = getattr(module, item)
             name = f"{module_name}.{item}"
             if inspect.ismodule(obj):
                 found[name] = ("module", [])

@@ -586,14 +586,16 @@ class DeviceAtoms:
             self._set_groups()
 
     def electron_bath(
-        self, c1: float, c2: float, kt: np.ndarray, seed: int, draws: int
+        self, c1: np.ndarray, c2: np.ndarray, kt: np.ndarray, seed: int, draws: int
     ) -> np.ndarray:
         """Half a step of the coupling to the electrons, as
         _HostAtoms.electron_bath: the kinetic energy the atoms of each cell
         gained, in eV."""
         _, lo, step, cells = self.electrons
         gained = self._atoms.electron_bath(
-            self._electron_bit, c1, c2, np.ascontiguousarray(kt, dtype=np.float64),
+            self._electron_bit, np.ascontiguousarray(c1, dtype=np.float64),
+            np.ascontiguousarray(c2, dtype=np.float64),
+            np.ascontiguousarray(kt, dtype=np.float64),
             np.ascontiguousarray(lo, dtype=np.float64),
             np.ascontiguousarray(step, dtype=np.float64), tuple(cells), seed, draws,
         )  # fmt: skip

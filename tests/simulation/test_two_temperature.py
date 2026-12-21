@@ -6,7 +6,9 @@
 """The two-temperature model, controls.TwoTemperature: the heat equation of
 the electrons against its exact discrete solution, the energy of tables kept,
 the energy of the atoms and the electrons kept together, the mean exchange of
-a gas against its exact recursion, the grid against LAMMPS's fix ttm step by
+a gas against its exact recursion, a coupling that changes with the
+temperature of the electrons (a flat table bit for bit the number, the energy
+kept, one cell against the two coupled equations), the grid against LAMMPS's fix ttm step by
 step and the exchange against it in the mean, on the GPU stood in, the
 energy of the electronic stopping into the cell of each atom, restarts, and
 the errors."""
@@ -232,6 +234,162 @@ def test_the_gpu_steps_as_the_processor(monkeypatch):
     )
 
 
+# -- a coupling that changes with the temperature of the electrons ---------------
+
+STEEP = ([300.0, 3000.0], [2e16, 2e17])  # W/(m³ K), ten times from 300 to 3000 K
+
+
+def test_the_rate_of_each_cell_is_that_of_its_temperature():
+    """Γ = G(T_e) / (3 n k) of each cell, G linear between the temperatures of
+    its table and its end values beyond them; c1 and c2 of half a step."""
+    start = np.array([[[100.0, 300.0, 1650.0, 3000.0, 9000.0]]])
+    control = TwoTemperature((1, 1, 5), 3e4, 0.0, STEEP, temperature=start)
+    e = grid_of(control, (10.0, 10.0, 50.0), n=40)
+    g = np.array([2e16, 2e16, 1.1e17, 2e17, 2e17]) * _electrons.COUPLING
+    expected = g / (3 * 40 / 5000.0 * _integrator._KB)
+    np.testing.assert_allclose(e.rates(), expected, rtol=1e-13)
+    c1, c2 = _electrons.mean_rate(expected, 0.002)
+    np.testing.assert_allclose(c1, np.exp(-0.001 * expected), rtol=1e-15)
+    np.testing.assert_allclose(c1**2 + c2**2, 1.0, rtol=1e-15)
+    one = TwoTemperature((1, 1, 5), 3e4, 0.0, 1.1e17, temperature=start)
+    np.testing.assert_array_equal(
+        grid_of(one, (10.0, 10.0, 50.0), n=40).rates(), np.full(5, e.rates()[2])
+    )
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_a_flat_table_of_the_coupling_is_the_number(monkeypatch, device):
+    """A table whose values are all G steps as G itself, bit for bit: what
+    is established for a number, as against fix ttm, holds for the tables."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    start = np.linspace(500.0, 4000.0, 12).reshape(2, 3, 2)
+    out = []
+    for coupling in (1e17, ([200.0, 900.0, 6000.0], [1e17, 1e17, 1e17])):
+        system, potential = copper(device=device)
+        control = TwoTemperature(
+            (2, 3, 2), 3e4, 0.0, coupling, temperature=start, seed=7
+        )
+        with MolecularDynamics(system, potential, timestep=0.001) as md:
+            md.velocities(300.0, seed=1)
+            md.run(40, controls=[control], thermo=10)
+            out.append((md.system, md.electron_temperatures, md.thermo))
+    (a, ga, ta), (b, gb, tb) = out
+    assert np.ptp(ga) > 100.0 and ga.mean() < start.mean() - 100.0
+    np.testing.assert_array_equal(b["positions"], a["positions"])
+    np.testing.assert_array_equal(b["velocities"], a["velocities"])
+    np.testing.assert_array_equal(gb, ga)
+    for name in ("electron_energy", "total_energy"):
+        np.testing.assert_array_equal(tb[name].to_numpy(), ta[name].to_numpy())
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_a_steep_coupling_keeps_the_energy(monkeypatch, device):
+    """Cells from 400 to 6000 K whose coupling differs ten times, without
+    conduction, so that the cells stay apart: the atoms and the electrons
+    keep their energy together to the rounding, and the hot cells, which
+    couple more strongly, lose more of their difference to the atoms."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    system, argon = gas(512, 80.0, 300.0, device=device)
+    start = np.array([400.0, 6000.0])[:, None, None] * np.ones((2, 2, 2))
+    control = TwoTemperature((2, 2, 2), 3e4, 0.0, STEEP, temperature=start, seed=4)
+    with MolecularDynamics(system, argon, timestep=0.002) as md:
+        md.run(200, controls=[control], thermo=10)
+        t, grid = md.thermo, md.electron_temperatures
+    total = t["total_energy"].to_numpy() + t["electron_energy"].to_numpy()
+    assert t["temperature"][-1] > 2 * t["temperature"][0]  # the atoms took heat
+    np.testing.assert_allclose(total, total[0], rtol=0, atol=1e-10)
+    assert grid[1].mean() < 5000.0 and abs(grid[0].mean() - 400.0) < 100.0
+
+
+def relaxed(g, t_e, t_a, capacity, atoms, volume, times):
+    """T_e and T of the atoms of a gas at times (ps) by Runge-Kutta steps of
+    C dT_e/dt = -G(T_e) V (T_e - T), 3/2 N k dT/dt = +G(T_e) V (T_e - T)."""
+
+    def slope(y):
+        flow = g(y[0]) * volume * (y[0] - y[1])
+        return np.array([-flow / capacity, flow / atoms])
+
+    y, now, h, out = np.array([t_e, t_a]), 0.0, 1e-4, []
+    for at in times:
+        for _ in range(round((at - now) / h)):
+            k1 = slope(y)
+            k2 = slope(y + 0.5 * h * k1)
+            k3 = slope(y + 0.5 * h * k2)
+            k4 = slope(y + h * k3)
+            y = y + h / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4)
+        now = at
+        out.append(y)
+    return np.array(out)
+
+
+def test_one_cell_with_a_table_follows_the_two_equations():
+    """A gas in one cell, G = a + b T_e ten times larger at 3000 K than at
+    300 K: the temperatures of the electrons and of the atoms, the mean of
+    sixteen runs, follow the two coupled equations, integrated here by
+    Runge-Kutta steps, within the noise of the mean; with G constant at
+    either end of the path they would not. At the end both are at the
+    temperature that energy alone gives, whatever G."""
+    count, length, c_e, dt, steps = 1000, 100.0, 2e4, 0.002, 1000
+    runs = []
+    for seed in range(1, 17):
+        system, argon = gas(count, length, 300.0, seed=seed)
+        control = TwoTemperature((1, 1, 1), c_e, 0.0, STEEP, temperature=3000.0, seed=seed)  # fmt: skip
+        with MolecularDynamics(system, argon, timestep=dt) as md:
+            md.run(steps, controls=[control], thermo=25)
+            t = md.thermo
+            runs.append((t["electron_temperature"].to_numpy(), t["temperature"].to_numpy(), t["kinetic_energy"].to_numpy()))  # fmt: skip
+    runs = np.array(runs)
+    volume = length**3
+    capacity = c_e * _electrons.HEAT_CAPACITY * volume  # eV/K
+    # the temperature of thermo counts 3 N - 3 directions; the equations take
+    # the heat the atoms hold per kelvin of it
+    atoms = float((runs[:, 2, 1:] / runs[:, 1, 1:]).mean())
+    assert atoms == pytest.approx(1.5 * (count - 1) * KB, rel=1e-8)
+    times = np.arange(0, steps + 1, 25) * dt
+    start = runs[:, 1, 0].mean()
+
+    def table(t_e):
+        return np.interp(t_e, *STEEP) * _electrons.COUPLING
+
+    mean = runs[:, :2].mean(axis=0)
+    error = runs[:, :2].std(axis=0, ddof=1) / np.sqrt(len(runs))
+    expected = relaxed(table, 3000.0, start, capacity, atoms, volume, times[1:]).T
+    # four standard errors of the mean, and 0.2 % for the step of the dynamics,
+    # which holds the rate of a step at its start
+    off = np.abs(mean[:, 1:] - expected)
+    bound = 4.0 * error[:, 1:] + 2e-3 * expected
+    assert (off < bound).all(), f"off by up to {(off / bound).max():.2f} of the bound"
+    for g in (2e17, 2e16):  # G of 3000 K and of 300 K all the way
+        other = relaxed(lambda t: g * _electrons.COUPLING + 0 * t, 3000.0, start,
+                        capacity, atoms, volume, times[1:]).T  # fmt: skip
+        assert (np.abs(mean[:, 1:] - other) > 3 * bound).any()
+    shared = (3000.0 * capacity + start * atoms) / (capacity + atoms)
+    assert expected[0, -1] == pytest.approx(shared, rel=2e-3)
+    for k in range(2):
+        assert abs(mean[k, -1] - shared) < 4.0 * error[k, -1] + 2e-3 * shared
+
+
+def test_a_table_of_the_coupling_on_the_gpu_as_on_the_processor(monkeypatch):
+    """Copper whose cells start from 500 to 4000 K with the steep coupling,
+    on the processor and on the GPU stood in: the same steps, the grid to
+    the fixed point of the device's sums."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    start = np.linspace(500.0, 4000.0, 12).reshape(2, 3, 2)
+    out = []
+    for device in ("cpu", "cuda"):
+        system, potential = copper(device=device)
+        control = TwoTemperature((2, 3, 2), 3e4, 0.0, STEEP, temperature=start, seed=7)  # fmt: skip
+        with MolecularDynamics(system, potential, timestep=0.001) as md:
+            md.velocities(300.0, seed=1)
+            md.run(30, controls=[control], thermo=10)
+            out.append((md.system, md.electron_temperatures))
+    (a, ga), (b, gb) = out
+    np.testing.assert_allclose(b["positions"], a["positions"], rtol=0, atol=1e-9)
+    np.testing.assert_allclose(b["velocities"], a["velocities"], rtol=0, atol=1e-7)
+    np.testing.assert_allclose(gb, ga, rtol=1e-9)
+    assert np.ptp(ga) > 1000.0  # the cells stayed apart
+
+
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_the_stopping_heats_the_electrons_of_the_cell_of_the_atom(monkeypatch, device):
     """A fast atom slowed by an ElectronicStopping gives the electrons of its
@@ -396,6 +554,9 @@ def test_what_it_refuses(lammps_copper, tmp_path):
             "two or more positive ascending",
         ),
         (dict(coupling=0.0), "coupling must be positive"),
+        (dict(coupling=([300.0, 3000.0], [1e17, 0.0])), "values that are positive"),
+        (dict(coupling=([300.0, 300.0], [1e17, 2e17])), "table of coupling"),
+        (dict(coupling="x"), "a number in W/"),
         (dict(temperature=-5.0), "temperature must be positive"),
         (dict(temperature=np.ones((2, 2, 1))), "one for each of the"),
         (dict(seed=0), "seed must be a positive integer"),

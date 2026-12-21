@@ -2,6 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix electron/stopping`</p>
 
+!!! tip "With a LAMMPS potential"
+    In LAMMPS, `fix electron/stopping` does not give its energy to
+    a `TwoTemperature`. With a LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")`
+    runs the two together in MDAPY's dynamics, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 `ElectronicStopping`, a [control](controls.md) of a run of
 [molecular dynamics](running.md), slows the fast atoms by the friction of the
 electrons. A potential describes how atoms push each other. An atom of a few hundred eV

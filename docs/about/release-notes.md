@@ -11,6 +11,14 @@
   temperature, from a self-consistent field at each or from the density of states of
   the ground state, and their coupling to the atoms from the density of states and a
   given λ⟨ω²⟩; `table` hands the heat capacity and the coupling to `TwoTemperature`.
+- `MolecularDynamics(..., engine="mdapy")` runs a LAMMPS calculator in MDAPY's own
+  dynamics, LAMMPS computing the forces of each step, for what the LAMMPS engine does
+  not do: path integrals, a `movable` column, `Switch`, a `TwoTemperature` with tables,
+  with the energy of an `ElectronicStopping` or with atoms of several masses, walls and
+  held atoms in a box of any orientation, more than 24 controls and restart files; the
+  same run as MDAPY's EAM of the same file, to the rounding of the forces. What the
+  LAMMPS engine refuses says how to get it. See
+  [A LAMMPS potential in MDAPY's dynamics](../simulation/in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 - `TwoTemperature(coupling=(temperatures, values))`: the coupling of the electrons and
   the atoms of the [two-temperature model](../simulation/two-temperature.md) may change
   with the temperature of the electrons, as the heat capacity and the conductivity do:
@@ -169,6 +177,12 @@
   less that of the constraint; the column `sphere_moment` gives the moments within the
   spheres of `moment_radius` also where the constraint gives `magmoms` from its own. See
   [What each label keeps](../dft/logs.md#what-each-label-keeps).
+- HSE06 keeps its short-range exchange where the gradient of the density vanishes, at
+  atoms and centres of inversion on points of the grid, which it dropped there: diamond
+  silicon on 32 points a side moved off them changed its energy by 9.4e-3 hartree, now by
+  as much as PBE (5e-8 apart). With spin-orbit coupling and moments that start parallel,
+  HSE06 takes the spin axis of PBE in its gradients, as Quantum ESPRESSO does: bcc iron
+  agrees with `pw.x` on what HSE06 adds to PBE to 4e-8 hartree.
 
 ## 2.3.0
 

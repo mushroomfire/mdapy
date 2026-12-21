@@ -1397,8 +1397,9 @@ def _parallel_axis(spins, magmoms):
 def _spin_axis(spins, magmoms, functional):
     """The axis of the smooth signed size of m in the gradients of GGA with
     spin-orbit coupling, the direction of moments that all start parallel
-    (set for gradient functionals alone); None otherwise."""
-    if not functional.startswith("pbe"):
+    (set for gradient functionals alone, HSE06 of the short-range PBE among
+    them, as QE's compute_ux); None otherwise."""
+    if not (functional.startswith("pbe") or functional == "hse"):
         return None
     return _parallel_axis(spins, magmoms)
 

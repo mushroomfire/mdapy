@@ -32,6 +32,14 @@ from mdapy.simulation._pimd import _RingPolymer
 _ENSEMBLES = ("nve", "nvt", "npt", "nph", "nphug", "msst")
 _BAROSTATS = ("iso", "aniso", "tri", "xy", "x", "y", "z")
 _THERMOSTATS = ("nose-hoover", "langevin")
+_ENGINES = ("mdapy", "lammps")
+#: How a LAMMPS calculator gets what the LAMMPS engine does not do.
+_IN_MDAPY = (
+    'MDAPY\'s own dynamics: MolecularDynamics(..., engine="mdapy") runs a '
+    "LAMMPS calculator there"
+)
+#: MDAPY's own dynamics, for a LAMMPS calculator, in the limits of the LAMMPS engine.
+_ENGINE_MDAPY = 'MDAPY\'s own dynamics (engine="mdapy")'
 # thermo keywords of LAMMPS and the columns they become
 # the columns of the log: name in thermo, format, width
 _LOG_COLUMNS = (
@@ -195,8 +203,7 @@ class _Lammps:
             and not system.table["movable"].to_numpy().all()
         ):
             raise InvalidParameter(
-                "atoms held by a movable column need MDAPY's own dynamics, with "
-                "a calculator other than LAMMPS"
+                f"a movable column that holds atoms needs {_IN_MDAPY}"
             )
         numbers = system.table["element"].to_physical().to_numpy()
         type_of = np.zeros(len(SYMBOLS), dtype=np.int32)
@@ -642,7 +649,7 @@ create_box {len(potential.elements)} box
         if control.tables:
             raise InvalidParameter(
                 "a heat capacity, conductivity or coupling that changes with the "
-                "temperature needs MDAPY's own dynamics, with a calculator other than LAMMPS"
+                f"temperature needs {_IN_MDAPY}"
             )
         lmp = self.lammps
         lo, hi, xy, yz, xz, periodicity, _ = lmp.extract_box()
@@ -658,7 +665,7 @@ create_box {len(potential.elements)} box
         if len(masses) > 1:
             raise InvalidParameter(
                 "in LAMMPS a TwoTemperature couples atoms of one mass: fix ttm gives "
-                "every atom the same friction"
+                f"every atom the same friction; {_ENGINE_MDAPY} couples any"
             )
         volume = float(np.prod(np.subtract(hi, lo)))
         rate = (
@@ -767,7 +774,7 @@ create_box {len(potential.elements)} box
         if not (aligned and not self.__swapped):
             raise InvalidParameter(
                 "a wall needs, in LAMMPS, a box whose first vector is along x and "
-                "second in the xy plane"
+                f"second in the xy plane; {_ENGINE_MDAPY} takes any box"
             )
         low, _, xy, yz, xz, _, _ = self.lammps.extract_box()
         lx, ly, lz = (self.lammps.get_thermo(k) for k in ("lx", "ly", "lz"))
@@ -792,7 +799,7 @@ create_box {len(potential.elements)} box
         else:
             raise InvalidParameter(
                 "a moving wall needs, in LAMMPS, the low side of z and a velocity "
-                "up z, as fix wall/piston; MDAPY's own dynamics move any wall"
+                f"up z, as fix wall/piston; {_ENGINE_MDAPY} moves any wall"
             )
         self.__fixes.append(name)
 
@@ -827,10 +834,12 @@ create_box {len(potential.elements)} box
         ):
             raise InvalidParameter(
                 "a TwoTemperature that takes the energy of an ElectronicStopping needs "
-                "MDAPY's own dynamics, with a calculator other than LAMMPS"
+                f"{_IN_MDAPY}"
             )
         if len(controls) > 24:
-            raise InvalidParameter("LAMMPS takes at most 24 controls in a run")
+            raise InvalidParameter(
+                f"LAMMPS takes at most 24 controls in a run; {_ENGINE_MDAPY} any number"
+            )
         n = self.__n
         r = self.__rotation
         aligned = np.allclose(r, np.eye(3), rtol=0, atol=1e-12)
@@ -862,7 +871,8 @@ create_box {len(potential.elements)} box
                 if not aligned and control.directions != "xyz":
                     raise InvalidParameter(
                         "atoms held along some directions need, in LAMMPS, a box whose "
-                        "first vector is along x and second in the xy plane"
+                        f"first vector is along x and second in the xy plane; {_ENGINE_MDAPY} "
+                        "takes any box"
                     )
                 axes = control.axes  # the axes of LAMMPS, the box aligned
                 held[control.mask] |= control.axes
@@ -913,14 +923,12 @@ create_box {len(potential.elements)} box
                 self.__two_temperature(name, control)
             elif isinstance(control, _controls._HeatField):
                 raise InvalidParameter(
-                    "HNEMD needs MDAPY's own dynamics, with a calculator other than "
-                    "LAMMPS"
+                    "HNEMD needs MDAPY's own dynamics, with a calculator that gives "
+                    "the heat flux: EAM, the pair potentials, NEP, Stillinger-Weber "
+                    "or Tersoff"
                 )
             elif isinstance(control, _controls.Switch):
-                raise InvalidParameter(
-                    "a Switch needs MDAPY's own dynamics, with a calculator other "
-                    "than LAMMPS"
-                )
+                raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.AdaptiveTimestep):
                 low = (
                     "NULL"
@@ -979,7 +987,8 @@ create_box {len(potential.elements)} box
 
 class MolecularDynamics:
     """Molecular dynamics of a system: in LAMMPS with a LAMMPS calculator,
-    in MDAPY itself with any other calculator.
+    in MDAPY itself with any other calculator, or with a LAMMPS calculator
+    given ``engine="mdapy"``.
 
     Parameters
     ----------
@@ -987,7 +996,7 @@ class MolecularDynamics:
         The atoms, with an ``element`` column (or, without LAMMPS, a
         ``mass`` column); their ``velocities``, if the system has them, in
         Å/ps; a ``movable`` column, (N, 3) bool, keeps atoms still along the
-        directions where it is False (not with LAMMPS).
+        directions where it is False (not in the LAMMPS engine).
     potential : Calculator
         The interaction: a LAMMPS calculator, run in LAMMPS, or any other
         calculator of MDAPY, run in MDAPY, which needs its energies, forces
@@ -1012,6 +1021,14 @@ class MolecularDynamics:
         it on each process alone, for a simulation of its own on each.
         Default None: every process that MPI started, as ``mpirun`` or
         ``srun`` start them; with a LAMMPS calculator, its own.
+    engine : {"mdapy", "lammps"}, optional
+        Who runs the steps. ``"lammps"``: LAMMPS, with a LAMMPS calculator
+        only. ``"mdapy"``: MDAPY's own dynamics, with any calculator; a LAMMPS
+        calculator then gives the forces of each step, on one process, for
+        what the LAMMPS engine does not do (beads, a ``movable`` column,
+        ``Switch``, HNEMD and the other controls of MDAPY alone), slower than
+        LAMMPS's own steps. Default None: LAMMPS with a LAMMPS calculator,
+        MDAPY with any other.
 
     Attributes
     ----------
@@ -1024,7 +1041,8 @@ class MolecularDynamics:
         If the potential is not a calculator, the time step is not
         positive, an element has no atom type, LAMMPS rejects the
         commands, the log cannot be written, comm is not a communicator,
-        or the processes of comm hold different systems.
+        the processes of comm hold different systems, or engine is not
+        "mdapy" or "lammps", or "lammps" without a LAMMPS calculator.
     MissingProperty
         If the system has no ``element`` column (with LAMMPS), or neither
         a ``mass`` nor an ``element`` column.
@@ -1042,7 +1060,17 @@ class MolecularDynamics:
         log: Any = None,
         beads: int = 1,
         comm: Any = None,
+        engine: str | None = None,
     ):
+        if engine is not None and engine not in _ENGINES:
+            raise InvalidParameter(
+                f'engine must be "mdapy" or "lammps", not {engine!r}'
+            )
+        in_lammps = isinstance(potential, LAMMPS) and engine != "mdapy"
+        if engine == "lammps" and not in_lammps:
+            raise InvalidParameter(
+                f"the LAMMPS engine needs a LAMMPS calculator, not a {type(potential).__name__}"
+            )
         if not timestep > 0:
             raise InvalidParameter(f"timestep must be positive, not {timestep!r}")
         if isinstance(beads, bool) or int(beads) != beads or beads < 1:
@@ -1060,22 +1088,26 @@ class MolecularDynamics:
         self.__pending: tuple[dict[str, Any], int] | None = None
         # the processes of this dynamics hold the same atoms, or it would run
         # one system made of the atoms of each
-        if isinstance(potential, LAMMPS):
+        if in_lammps:
             if comm is None:
                 comm = potential.comm
             shared = _domain.resolved(comm) if potential._mpi else None
         else:
             shared = _domain.resolved(comm)
+            parts = getattr(potential, "calculators", (potential,))
+            if shared is not None and any(isinstance(p, LAMMPS) for p in parts):
+                raise InvalidParameter(
+                    "MDAPY's own dynamics computes a LAMMPS calculator on one "
+                    "process: comm=MPI.COMM_SELF runs a dynamics on each, and the "
+                    "LAMMPS engine splits a run among processes"
+                )
         _domain.agree(shared, "the system, the time step or the beads",
                       *_domain.of_system(system), float(timestep), int(beads),
                       type(potential).__name__)  # fmt: skip
         self.__comm = shared
-        if isinstance(potential, LAMMPS):
+        if in_lammps:
             if beads > 1:
-                raise InvalidParameter(
-                    "path-integral dynamics runs in MDAPY, with a calculator other "
-                    "than LAMMPS"
-                )
+                raise InvalidParameter(f"path-integral dynamics needs {_IN_MDAPY}")
             self.__engine: _Lammps | _Native | _RingPolymer = _Lammps(
                 system, potential, timestep, comm
             )
@@ -1100,7 +1132,7 @@ class MolecularDynamics:
         if not isinstance(self.__engine, _Lammps):
             raise InvalidParameter(
                 "this molecular dynamics runs in MDAPY: LAMMPS commands need a "
-                "LAMMPS calculator"
+                "LAMMPS calculator in the LAMMPS engine"
             )
         return self.__engine
 
@@ -1263,7 +1295,7 @@ class MolecularDynamics:
     def __native_only(self) -> None:
         if not isinstance(self.__engine, (_Native, _RingPolymer)):
             raise InvalidParameter(
-                "restart files keep runs in MDAPY; LAMMPS writes its own, with "
+                f"restart files keep runs in {_ENGINE_MDAPY}; LAMMPS writes its own, with "
                 "md.command('write_restart file')"
             )
 
@@ -1366,6 +1398,7 @@ class MolecularDynamics:
             timestep=state["timestep"],
             beads=state.get("beads", 1),
             comm=comm,
+            engine="mdapy",  # restart files are those of MDAPY's own dynamics
         )
         if state["pending"] is not None:
             # the controls of the run set up, on the GPU too, as at its start;

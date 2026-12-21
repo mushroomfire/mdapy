@@ -2,14 +2,16 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None)`
+`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)`
 runs molecular dynamics of a system and gives back the thermodynamic state,
 the atoms along the way and the system at the end. With any calculator of MDAPY,
 such as [EAM](potentials/eam.md), [MIRAP](potentials/mirap.md) or an
 [ASE calculator](potentials/ase-calculators.md), it runs in MDAPY itself, on the
 processor or, for a potential with `device="cuda"`, on an NVIDIA [GPU](gpu.md); with a
 [LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md). The
-two take the same calls and give the same runs, step by step.
+two take the same calls and give the same runs, step by step. What only MDAPY's
+dynamics does, a LAMMPS calculator gets with `engine="mdapy"`: see
+[A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 [A copper cluster melting](../examples/cluster-melting.md) runs it from
 start to end.
 
@@ -83,8 +85,9 @@ deform, indent and shock the atoms in all three.
 ## Atoms held still
 
 A `movable` column, (N, 3) bool as VASP's selective dynamics, keeps atoms
-still along the directions where it is False, in MDAPY's dynamics only; the
-temperature then counts the directions in which the atoms move.
+still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
+calculator, `engine="mdapy"`); the temperature then counts the directions in which the
+atoms move.
 
 ## Open boundaries
 
@@ -106,6 +109,7 @@ they are, whatever the box, are [`SpatialBinning`](../analysis/spatial-binning.m
 | `log` | str, path or stream | `None` | | writes the runs to this file, which it overwrites, or to this stream, such as `sys.stdout`: see [Log](records.md#log) |
 | `beads` | int32 | 1 | | the beads of the ring polymer of each atom, for quantum nuclei: see [Path integrals](pimd.md) |
 | `comm` | mpi4py communicator | `None` | | the processes that run this dynamics together; `MPI.COMM_SELF` for a dynamics of its own on each process; by default every process MPI started: see [On many processes](processes.md#a-simulation-on-each-process) |
+| `engine` | str | `None` | | who runs the steps: `"lammps"`, LAMMPS, with a LAMMPS calculator only; `"mdapy"`, MDAPY's own dynamics with any calculator, a LAMMPS one included: see [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics); by default LAMMPS with a LAMMPS calculator, MDAPY with any other |
 
 ## Running
 
@@ -251,7 +255,7 @@ The columns of `thermo`, and those that ensembles and controls add, are in
 
 | Raised by | Error | When |
 |---|---|---|
-| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
+| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
 | | `MissingProperty` | a system without elements (or, in MDAPY, without masses) |
 | | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
 | `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |

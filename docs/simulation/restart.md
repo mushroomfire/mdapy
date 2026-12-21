@@ -2,6 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · not [LAMMPS](in-lammps.md), which writes its own with `write_restart`</p>
 
+!!! tip "With a LAMMPS potential"
+    The LAMMPS engine writes LAMMPS's own restart files, with
+    `md.command("write_restart file")`. A LAMMPS calculator in MDAPY's dynamics,
+    `MolecularDynamics(..., engine="mdapy")`, writes these, and
+    `MolecularDynamics.load(path, LAMMPS(...))` goes on from them. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 A long run that a crash, a time limit or a power cut stops goes on from its
 last restart file: `run(..., restart="md.restart", restart_every=N)` writes the
 whole state of the dynamics every N steps and at the end of the run, and

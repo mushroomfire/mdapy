@@ -143,7 +143,7 @@ restart file keeps it.
   $C_e = \gamma T_e$ and $\kappa_e = \kappa_0 T_e / T$, as in the example; tables of
   both with their temperature give them over a wider range, and a table of the coupling
   the change of $G$ where the electrons are hot enough to excite the d bands
-  ([Lin et al. (2008)](../reference/references.md#lin2008)).
+  ([Lin et al. (2008b)](../reference/references.md#lin2008b)).
 - The box must be orthogonal and periodic in every direction, and its volume fixed:
   only the ensemble `"nve"`, without a `Deform`.
 - On the [GPU](gpu.md) it acts on the device, which sums the energies of each cell in

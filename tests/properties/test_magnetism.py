@@ -12,8 +12,10 @@ integrals of nearest neighbours, the stiffness 4 J a^2 / m of bcc, and the
 1414 K of Pajda et al. (2001) from their shells of iron."""
 
 import itertools
+import warnings
 
 import numpy as np
+import polars as pl
 import pytest
 
 from mdapy import Box, System, units
@@ -235,8 +237,149 @@ def test_the_irreducible_spirals_unfold_onto_the_mesh():
     np.testing.assert_allclose(_energies(short, vectors, j), e, atol=1e-12)
 
 
+def test_a_dip_between_the_points_of_the_mesh_has_no_rpa():
+    """Spirals between the points of the mesh below the ferromagnet: no mean
+    of 1 / dE."""
+    vectors = np.array([[1, 0, 0], [-1, 0, 0], [2, 0, 0], [-2, 0, 0]], dtype=float)
+    assert _magnetism._curie_rpa(vectors, np.array([1.0, 1.0, -1.0, -1.0])) is None
+    assert _magnetism._curie_rpa(vectors, np.array([1.0, 1.0, 0.1, 0.1])) > 0
+
+
 class _NotDFT:
     pass
+
+
+class _Heisenberg:
+    """A calculator of flat spirals from a classical Heisenberg model, with
+    what spiral_energies asks of the DFT: the energy of the cell (eV), the
+    moments and the steps of each spiral. The moment falls by shrink times
+    the energy of the spiral (meV)."""
+
+    def __init__(self, vectors, j, moment=2.2, kpoints=(8, 8, 8), shrink=0.0):
+        self.vectors, self.j, self.moment = vectors, j, moment
+        self.kpoints, self.shrink = kpoints, shrink
+        self.centred = None
+
+    def _moment_sizes(self, system):
+        return np.array([self.moment] + [0.0] * (len(system) - 1))
+
+    def _kpoint_mesh(self, system):
+        return self.kpoints
+
+    def _spirals(self, system, waves, on_each=None, centred=None):
+        self.centred = np.array(centred)
+        rows = []
+        for i, q in enumerate(waves):
+            energy = float(_energies(q, self.vectors, self.j)[0])
+            size = self.moment * (1.0 - self.shrink * energy)
+            moments = np.zeros((len(system), 3))
+            moments[0, 0] = size
+            rows.append({"energy": -8.0 + 1e-3 * energy, "magnetization": np.array([0.0, 0.0, size]),
+                         "moments": moments, "sizes": self._moment_sizes(system),
+                         "iterations": 7})  # fmt: skip
+            if on_each is not None:
+                on_each(i, rows[-1])
+        return rows
+
+
+def test_exchange_of_a_model_calculator(tmp_path):
+    """exchange with a calculator of a Heisenberg model: the spirals of the
+    mesh and of the stiffness run once each after the ferromagnet, those
+    whose q / 2 is no k-point with both spins on the plane waves of k, and
+    J, D and the Curie temperatures are those of the model."""
+    a, m = 2.87, 2.2
+    cell = _cell("bcc", a)
+    vectors, j = _model(cell / a, {0.75: 15.0, 1.0: 6.0})
+    calculator = _Heisenberg(vectors, j, moment=m)
+    log = tmp_path / "spirals.log"
+    result = exchange(_system(cell), calculator, mesh=4, log=log)
+    np.testing.assert_allclose(
+        result.shells["J"][:2].to_numpy(), [15.0, 6.0], atol=1e-9
+    )
+    np.testing.assert_allclose(result.shells["J"][2:].to_numpy(), 0.0, atol=1e-9)
+    # D = (2 / 3 m) sum_R J R^2
+    d = 2 / (3 * m) * (8 * 15.0 * 0.75 + 6 * 6.0) * a**2
+    np.testing.assert_allclose(
+        result.stiffness, d * np.eye(3), rtol=1e-4, atol=1e-4 * d
+    )
+    assert result.stiffness_error < 2e-3 * d
+    mean = 8 * 15.0 + 6 * 6.0
+    assert result.curie_mean_field == pytest.approx(
+        2 / 3 * mean * 1e-3 / units.BOLTZMANN, rel=1e-12
+    )
+    assert 0.6 < result.curie_rpa / result.curie_mean_field < 0.8
+    assert result.moment == pytest.approx(m) and result.moment_change == 0.0
+    assert result.mesh.dtype == np.int32 and result.mesh.tolist() == [4, 4, 4]
+    np.testing.assert_allclose(result.cell, cell)
+    spirals = result.spirals
+    on_mesh = spirals.filter(spirals["weight"] > 0)
+    # 4 x 4 x 4 of bcc: 7 stars besides Γ; 6 spirals along [100] and [110] each
+    assert len(spirals) == len(on_mesh) + 12
+    assert on_mesh["weight"].sum() == pytest.approx(1 - 1 / 64)
+    assert spirals["iterations"].dtype == pl.Int32
+    assert spirals["iterations"].to_list() == [7] * len(spirals)
+    waves = spirals.select("q1", "q2", "q3").to_numpy()
+    np.testing.assert_allclose(
+        spirals["energy"].to_numpy(), _energies(waves, vectors, j), atol=1e-9
+    )
+    np.testing.assert_allclose(
+        result.energy(waves), spirals["energy"].to_numpy(), atol=1e-9
+    )
+    np.testing.assert_allclose(
+        spirals.select("qx", "qy", "qz").to_numpy(),
+        waves @ (2 * np.pi * np.linalg.inv(cell).T),
+    )
+    # the ferromagnet and the spirals of the mesh on their own plane waves,
+    # those of the stiffness on the plane waves of k
+    assert calculator.centred.tolist() == [False] * (1 + len(on_mesh)) + [True] * 12
+    lines = [x.split() for x in log.read_text().splitlines() if not x.startswith("#")]
+    assert len(lines) == 1 + len(spirals)
+    assert [int(x[0]) for x in lines] == list(range(len(lines)))
+    assert float(lines[0][4]) == 0.0 and float(lines[0][5]) == pytest.approx(m)
+    np.testing.assert_allclose(
+        [float(x[4]) for x in lines[1:]], spirals["energy"].to_numpy(), atol=1e-6
+    )
+    # without the stiffness the spirals of the mesh alone
+    result = exchange(_system(cell), calculator, mesh=(4, 4, 4), stiffness=False)
+    assert result.stiffness is None and result.stiffness_error is None
+    assert len(result.spirals) == len(on_mesh)
+
+
+def test_spiral_energies_of_a_model_calculator():
+    cell = _cell("bcc", 2.87)
+    vectors, j = _model(cell / 2.87, {0.75: 15.0})
+    calculator = _Heisenberg(vectors, j, kpoints=(4, 4, 4))
+    q = np.array([[0.5, 0.0, 0.0], [0.25, 0.0, 0.0], [0.01, 0.0, 0.0]])
+    result = spiral_energies(_system(cell), calculator, q)
+    np.testing.assert_allclose(result.energies, _energies(q, vectors, j), atol=1e-9)
+    np.testing.assert_allclose(result.waves, q)
+    np.testing.assert_allclose(
+        result.cartesian, q @ (2 * np.pi * np.linalg.inv(cell).T)
+    )
+    assert result.moments.shape == (3, 1) and result.ferromagnet.tolist() == [2.2]
+    assert result.magnetization == pytest.approx(2.2)
+    assert result.magnetic.tolist() == [True]
+    assert result.iterations.dtype == np.int32
+    # q / 2 = (1/4, 0, 0) is a k-point of the mesh of 4, the others are not
+    assert calculator.centred.tolist() == [False, False, True, True]
+    one = spiral_energies(_system(cell), calculator, [0.5, 0.0, 0.0])
+    assert one.energies.shape == (1,)
+
+
+def test_a_moment_that_changes_warns():
+    cell = _cell("bcc", 2.87)
+    vectors, j = _model(cell / 2.87, {0.75: 15.0})
+    calculator = _Heisenberg(vectors, j, shrink=1e-3)
+    # pytest.warns gives back the warnings it does not match, past the filters
+    # of pyproject.toml, so spglib's about its error handling is dropped here
+    with pytest.warns(UserWarning, match="moment of the magnetic atom changes by 24 %"):
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore", "Set OLD_ERROR_HANDLING", DeprecationWarning
+            )
+            result = exchange(_system(cell), calculator, mesh=2, stiffness=False)
+    # at H every neighbour is antiparallel: dE = 2 * 8 J
+    assert result.moment_change == pytest.approx(1e-3 * 2 * 8 * 15.0)
 
 
 def test_refusals_without_the_dft():
@@ -247,3 +390,21 @@ def test_refusals_without_the_dft():
         exchange(iron, _NotDFT(), mesh=4)
     with pytest.raises(InvalidParameter, match="waves"):
         spiral_energies(iron, _NotDFT(), [0.1, 0])
+    model = _Heisenberg(*_model(_cell("bcc", 1.0), {0.75: 1.0}))
+    for mesh in (1, 2.0, (2, 0, 2), (1, 1, 1)):
+        with pytest.raises(InvalidParameter, match="mesh is"):
+            exchange(iron, model, mesh=mesh)
+    with pytest.raises(InvalidParameter, match="even multiple"):
+        exchange(iron, model, mesh=3)
+    model.moment = 0.0
+    with pytest.raises(
+        InvalidParameter, match="one magnetic atom per primitive cell, not 0"
+    ):
+        exchange(iron, model, mesh=4)
+    slab = System(
+        np.zeros((1, 3)),
+        Box(_cell("bcc", 2.87), pbc=[True, True, False]),
+        elements=["Fe"],
+    )
+    with pytest.raises(InvalidParameter, match="periodic"):
+        spiral_energies(slab, model, [0.1, 0, 0])

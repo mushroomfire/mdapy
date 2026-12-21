@@ -51,7 +51,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host",
+    "bands_on_host", "spiral_centred",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -603,6 +603,8 @@ class DFT(Calculator):
             self.hubbard[str(element)] = (value[0], float(value[1]))
         self.spin_orbit = bool(spin_orbit)
         self.spin_spiral = None
+        # of the spirals of spiral_energies: both spins on the plane waves of k
+        self._spiral_centred = False
         if spin_spiral is not None:
             wave = np.asarray(spin_spiral, dtype=float)
             if wave.shape != (3,) or not np.isfinite(wave).all():
@@ -749,7 +751,7 @@ class DFT(Calculator):
         system: System,
         waves: np.ndarray,
         on_each: Any = None,
-        axial: np.ndarray | None = None,
+        centred: np.ndarray | None = None,
     ) -> list[dict[str, Any]]:
         """Flat spin spirals of a cell, for spiral_energies.
 
@@ -769,10 +771,11 @@ class DFT(Calculator):
             lattice vectors; a row of zeros is the ferromagnet.
         on_each : callable, optional
             Called with the index and the row of each spiral once it is done.
-        axial : numpy.ndarray, optional
-            (Q,) bool the runs whose moments lie along z, the axis of the
-            spiral: of the spiral q the ferromagnet on its plane waves and
-            k-points. Default none.
+        centred : numpy.ndarray, optional
+            (Q,) bool the spirals whose two spins both take the plane waves
+            of each k-point, those of the ferromagnet; the others each spin
+            within the cutoff at its own wave vector, k - q / 2 and
+            k + q / 2. Default none.
 
         Returns
         -------
@@ -797,10 +800,10 @@ class DFT(Calculator):
                 "a spiral turns the moments of magmoms: give magmoms"
             )
         waves = np.asarray(waves, dtype=float).reshape(-1, 3)
-        axial = (
+        centred = (
             np.zeros(len(waves), dtype=bool)
-            if axial is None
-            else np.asarray(axial, dtype=bool).reshape(len(waves))
+            if centred is None
+            else np.asarray(centred, dtype=bool).reshape(len(waves))
         )
         fractional = system.box.to_fractional(system["positions"])
         ecutrho = self.ecutrho
@@ -812,6 +815,7 @@ class DFT(Calculator):
             )
             ecutrho = max(4.0 * self.encut, 0.5 * reach**2 * HARTREE)
         saved = (
+            self._spiral_centred,
             self.spin_spiral,
             self.magmoms,
             self.ecutrho,
@@ -821,15 +825,12 @@ class DFT(Calculator):
         rows: list[dict[str, Any]] = []
         try:
             self.ecutrho, self.symmetry, self.restart = float(ecutrho), False, False
-            for i, (q, along) in enumerate(zip(waves, axial)):
+            for i, (q, same) in enumerate(zip(waves, centred)):
                 angle = 2 * np.pi * (fractional @ q)
-                self.magmoms = sizes[:, None] * (
-                    np.array([0.0, 0.0, 1.0])
-                    if along
-                    else np.column_stack(
-                        [np.cos(angle), np.sin(angle), np.zeros(len(angle))]
-                    )
+                self.magmoms = sizes[:, None] * np.column_stack(
+                    [np.cos(angle), np.sin(angle), np.zeros(len(angle))]
                 )
+                self._spiral_centred = bool(same)
                 self.spin_spiral = tuple(float(x) for x in q) if q.any() else None
                 energy = self.compute(system).energy
                 rows.append(
@@ -847,6 +848,7 @@ class DFT(Calculator):
                     on_each(i, rows[-1])
         finally:
             (
+                self._spiral_centred,
                 self.spin_spiral,
                 self.magmoms,
                 self.ecutrho,
@@ -1238,6 +1240,7 @@ class DFT(Calculator):
                     "spin_spiral takes the moments of the atoms as vectors: give magmoms of 3-vectors"
                 )
             options["spin_spiral"] = self.spin_spiral
+            options["spiral_centred"] = self._spiral_centred
         if self.constrain_moments:
             if moments is None:
                 raise InvalidParameter(

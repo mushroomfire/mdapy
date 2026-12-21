@@ -5,10 +5,11 @@
 
 """Exchange interactions from the spirals of the DFT, bcc iron in its cell of
 one atom: spirals that an operation of the crystal relates, and q and -q,
-have one energy; a spiral of small q costs little against the ferromagnet on
-its plane waves; the spirals of exchange are those of spiral_energies; the
-exchange interactions give back the energies of the mesh; the calculator
-keeps its settings; and what exchange refuses."""
+have one energy; the energy of a spiral of small q, both spins on the plane
+waves of k, grows as q squared from the ferromagnet; the spirals of exchange
+are those of spiral_energies; the exchange interactions give back the
+energies of the mesh; the calculator keeps its settings; and what exchange
+refuses."""
 
 import warnings
 
@@ -49,14 +50,11 @@ def test_spirals_related_by_symmetry_have_one_energy():
     dft = _dft_of()
     q = np.array([0.25, 0.0, 0.0])
     # (1/4, 0, 0) and (0, 1/4, 0) are related by a rotation of bcc that keeps
-    # the mesh of k-points; -q by time reversal; so are their references, the
-    # ferromagnet on the k-points of the spiral, as q / 2 = 1/8 is not a k-point
+    # the mesh of k-points; -q by time reversal. q / 2 = 1/8 is not a k-point:
+    # both spins on the plane waves of k
     result = spiral_energies(_iron(), dft, [q, [0.0, 0.25, 0.0], -q, [0.5, 0.0, 0.0]])
-    # 4 x 4 x 4 is far from converged: the ferromagnet on the k-points of q
-    # lies 0.5 eV above that on the mesh, and the spiral just above it
-    assert result.energies[0] > 0.0 and result.references[0] > 100.0  # meV
+    assert result.energies[0] > 0.0  # meV
     np.testing.assert_allclose(result.energies[1:3], result.energies[0], atol=1e-6)
-    np.testing.assert_allclose(result.references[1:3], result.references[0], atol=1e-6)
     # the moments to the convergence of the densities, linear in their error
     np.testing.assert_allclose(result.moments[:3, 0], result.moments[0, 0], atol=1e-4)
     assert result.magnetic.tolist() == [True]
@@ -65,34 +63,44 @@ def test_spirals_related_by_symmetry_have_one_energy():
         result.cartesian,
         result.waves @ (2 * np.pi * np.linalg.inv(_iron().box.matrix).T),
     )
-    # q / 2 = 1/4 a point of the mesh: against the ferromagnet itself
-    assert result.references[3] == 0.0 and result.energies[3] > result.energies[0]
+    # q / 2 = 1/4 a point of the mesh: each spin on its own plane waves. At 18
+    # hartree, far from converged, the spiral on the plane waves of k costs
+    # several times too much
+    assert 0.0 < result.energies[3] < result.energies[0]
     # the calculator keeps its settings
     assert dft.spin_spiral is None and dft.magmoms == {"Fe": 2.2}
     assert dft.ecutrho is None and dft.symmetry is None
+    assert dft._spiral_centred is False
 
 
-def test_a_spiral_of_small_q_against_the_ferromagnet_on_its_plane_waves(tmp_path):
-    """The plane waves |k + G| below the cutoff change with k: on the 4 x 4 x 4
-    mesh moved by (0.0025, 0, 0) 28 of them fewer, by (0.005, 0, 0) 40, some
-    hundreds of meV of the ferromagnet at 18 hartree. Against the ferromagnet
-    on its k-points, the same spiral with the moments along z, a spiral of
-    small q costs about a meV, what is left of the plane waves it loses."""
+def test_a_spiral_of_small_q_grows_as_q_squared(tmp_path):
+    """Both spins on the plane waves of k, a spiral has the plane waves and
+    the k-points of the ferromagnet whatever its q, and its energy is smooth
+    down to q = 0: about a meV at a hundredth of a reciprocal lattice vector
+    (several times too much at 18 hartree), four times that of half the q. With each spin within the cutoff
+    at k - q / 2 and k + q / 2 the plane waves change with q, tens of them
+    on this mesh, and the energy jumps by some hundreds of meV at 18
+    hartree."""
     from mdapy.properties.magnetism import spiral_energies
 
     log = tmp_path / "spirals.log"
-    result = spiral_energies(_iron(), _dft_of(), [[0.005, 0, 0], [0.01, 0, 0]], log=log)
-    assert (result.references > 100.0).all()  # meV
-    assert (np.abs(result.energies) < 2.0).all()
+    dft = _dft_of()
+    waves = np.array([[0.005, 0, 0], [0.01, 0, 0]])
+    result = spiral_energies(_iron(), dft, waves, log=log)
+    assert (result.energies > 0.0).all() and (result.energies < 3.0).all()  # meV
+    assert result.energies[1] / result.energies[0] == pytest.approx(4.0, rel=0.02)
+    np.testing.assert_allclose(result.moments[:, 0], result.ferromagnet[0], rtol=1e-3)
     lines = [
         line.split()
         for line in log.read_text().splitlines()
         if not line.startswith("#")
     ]
-    kinds = ["ferromagnet", "reference", "spiral", "reference", "spiral"]
-    assert [line[4] for line in lines] == kinds
-    assert float(lines[1][5]) == pytest.approx(result.references[0], abs=1e-4)
-    assert float(lines[2][5]) == pytest.approx(result.energies[0], abs=1e-4)
+    assert [int(line[0]) for line in lines] == [0, 1, 2]
+    assert float(lines[2][4]) == pytest.approx(result.energies[1], abs=1e-4)
+    # each spin within the cutoff at its own wave vectors: other plane waves
+    rows = dft._spirals(_iron(), np.vstack([np.zeros(3), waves[1]]))
+    jump = 1e3 * (rows[1]["energy"] - rows[0]["energy"])
+    assert abs(jump - result.energies[1]) > 10.0
 
 
 def test_exchange_from_a_mesh_of_two(tmp_path):
@@ -142,8 +150,8 @@ def test_exchange_from_a_mesh_of_two(tmp_path):
     assert result.mesh.tolist() == [2, 2, 2] and 0.1 < result.moment_change < 1
     assert result.shells["count"][0] == 8
     lines = [line for line in log.read_text().splitlines() if not line.startswith("#")]
-    # the ferromagnet first; the spirals of the stiffness each with its reference
-    assert len(lines) == 1 + 2 + 2 * 12
+    # the ferromagnet first, then one run per spiral
+    assert len(lines) == 1 + 2 + 12
     assert dft.spin_spiral is None and dft.restart is False
 
 

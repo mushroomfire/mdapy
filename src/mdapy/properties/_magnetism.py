@@ -50,7 +50,6 @@ _SPIRAL_COLUMNS = (
     ("q1", "{:.6f}", 11),
     ("q2", "{:.6f}", 11),
     ("q3", "{:.6f}", 11),
-    ("run", "{}", 13),
     ("energy", "{:.6f}", 14),
     ("moment", "{:.4f}", 10),
     ("iterations", "{:d}", 12),
@@ -69,11 +68,8 @@ class SpiralEnergies(Result):
     cartesian : numpy.ndarray
         (Q, 3) float64 the same in 1/Å.
     energies : numpy.ndarray
-        (Q,) float64 the energy of each spiral less that of the ferromagnet
-        on the same plane waves and k-points, meV per magnetic atom.
-    references : numpy.ndarray
-        (Q,) float64 the energy of that ferromagnet less that of the
-        ferromagnet, meV per magnetic atom; 0 where q / 2 is a k-point.
+        (Q,) float64 the energy of each spiral less that of the ferromagnet,
+        meV per magnetic atom.
     moments : numpy.ndarray
         (Q, N) float64 the size of the moment of the sphere of each atom in
         each spiral, Bohr magnetons.
@@ -91,7 +87,6 @@ class SpiralEnergies(Result):
     waves: np.ndarray
     cartesian: np.ndarray
     energies: np.ndarray
-    references: np.ndarray
     moments: np.ndarray
     ferromagnet: np.ndarray
     magnetization: float
@@ -224,11 +219,11 @@ def spiral_energies(
     Each moment of ``magmoms`` keeps its size and lies in the plane normal to
     z, turned by 2π q · x at the fractional position x of its atom and by
     2π q · R in the cell at R. Every spiral and the ferromagnet run on one
-    density cutoff, without symmetry and from cold. The two spins of a spiral
-    lie on the k-points moved by +q / 2 and -q / 2, with the plane waves of
-    those: where q / 2 is not a k-point, the spiral is measured against the
-    ferromagnet on them, the same spiral with every moment along z (one more
-    run).
+    density cutoff, without symmetry and from cold. Where q / 2 is a k-point,
+    each spin of a spiral has the plane waves within the cutoff at its own
+    wave vectors, k - q / 2 and k + q / 2, over the mesh those of the
+    ferromagnet. Elsewhere both spins have the plane waves of k, so that the
+    energy is smooth in q down to the ferromagnet.
 
     Parameters
     ----------
@@ -265,36 +260,22 @@ def spiral_energies(
     _apart(log, calculator)
     writer = _Log(log)
     reciprocal = 2 * np.pi * np.linalg.inv(system.box.matrix).T
-    # the runs: the ferromagnet, then of each spiral whose q / 2 is not a
-    # k-point the ferromagnet on its k-points and plane waves (the same spiral,
-    # the moments along z), and the spiral
+    # where q / 2 is no k-point the plane waves of k - q / 2 and k + q / 2 are
+    # not those of the ferromagnet, and the energy jumps as they cross the
+    # cutoff: both spins then on the plane waves of k
     steps = np.asarray(calculator._kpoint_mesh(system), dtype=float)
     half = 0.5 * q * steps
     apart = np.abs(half - np.round(half)).max(axis=1) > 1e-9
-    # of each run its spiral, its kind and the run it is measured against
-    waves, axial, runs = [np.zeros(3)], [False], [(0, "ferromagnet", 0)]
-    for i in range(len(q)):
-        against = 0
-        if apart[i]:
-            waves.append(q[i])
-            axial.append(True)
-            runs.append((i + 1, "reference", 0))
-            against = len(runs) - 1
-        waves.append(q[i])
-        axial.append(False)
-        runs.append((i + 1, "spiral", against))
     try:
         if writer.on:
             writer.title("flat spin spirals")
             writer.comment(
                 f"{len(system)} atoms, {len(q)} spirals and the ferromagnet (spiral 0), "
-                f"{int(apart.sum())} ferromagnets on the k-points of a spiral",
+                f"{int(apart.sum())} of them with both spins on the plane waves of k",
                 f"calculator: {type(calculator).__name__}, its settings in its own record",
                 f"machine: {_machine()}",
-                "energy in meV per magnetic atom: of a spiral against the ferromagnet "
-                "on its k-points (its reference, the moments along z, or the "
-                "ferromagnet where q / 2 is a k-point), of a reference against the "
-                "ferromagnet; moment the largest of the spheres in Bohr magnetons",
+                "energy in meV per magnetic atom against the ferromagnet; moment the "
+                "largest of the spheres in Bohr magnetons",
                 "",
             )
             writer.columns(_SPIRAL_COLUMNS)
@@ -304,36 +285,35 @@ def spiral_energies(
             rows.append(row)
             if not writer.on:
                 return
-            spiral, kind, against = runs[i]
             per_atom = 1e3 / (row["sizes"] > 0).sum()
-            energy = (row["energy"] - rows[against]["energy"]) * per_atom
+            energy = (row["energy"] - rows[0]["energy"]) * per_atom
             size = np.linalg.norm(row["moments"], axis=1).max()
-            wave = np.zeros(3) if spiral == 0 else q[spiral - 1]
-            writer.row(spiral, *wave, kind, energy, size, row["iterations"])
+            wave = np.zeros(3) if i == 0 else q[i - 1]
+            writer.row(i, *wave, energy, size, row["iterations"])
 
-        calculator._spirals(system, np.array(waves), on_each, axial=np.array(axial))
+        calculator._spirals(
+            system,
+            np.vstack([np.zeros((1, 3)), q]),
+            on_each,
+            centred=np.concatenate([[False], apart]),
+        )
     finally:
         writer.close()
     first = rows[0]
     magnetic = first["sizes"] > 0
     count = int(magnetic.sum())
-    spirals = [
-        (rows[i], rows[a]) for i, (_, kind, a) in enumerate(runs) if kind == "spiral"
-    ]
+    spirals = rows[1:]
     return SpiralEnergies(
         waves=q,
         cartesian=q @ reciprocal,
         energies=np.array(
-            [(r["energy"] - f["energy"]) * 1e3 / count for r, f in spirals]
+            [(r["energy"] - first["energy"]) * 1e3 / count for r in spirals]
         ),
-        references=np.array(
-            [(f["energy"] - first["energy"]) * 1e3 / count for _, f in spirals]
-        ),
-        moments=np.array([np.linalg.norm(r["moments"], axis=1) for r, _ in spirals]),
+        moments=np.array([np.linalg.norm(r["moments"], axis=1) for r in spirals]),
         ferromagnet=np.linalg.norm(first["moments"], axis=1),
         magnetization=float(np.linalg.norm(first["magnetization"]) / count),
         magnetic=magnetic,
-        iterations=np.array([r["iterations"] for r, _ in spirals], dtype=np.int32),
+        iterations=np.array([r["iterations"] for r in spirals], dtype=np.int32),
     )
 
 
@@ -443,7 +423,7 @@ def exchange(
             UserWarning,
             stacklevel=2,
         )
-    small = result.energies[len(first) :].reshape(len(directions), -1)
+    small = result.energies[len(first) :].reshape(len(directions), len(steps))
     parts = _exchange_of(
         cell, counts, rotations, cartesian, full, result.magnetization,
         directions, steps, small,

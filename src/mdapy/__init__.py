@@ -5,7 +5,7 @@
 
 """mdapy: analysis and modelling of atomistic simulations."""
 
-__version__ = "2.3.0"
+__version__ = "2.4.0a1"
 
 from mdapy import (
     analysis,
@@ -37,9 +37,6 @@ from mdapy.core.threads import (
 from mdapy.core.topology import Topology
 from mdapy.core.versions import show_versions
 from mdapy.neighbor._neighbor_list import NeighborList
-
-# moved to mdapy.properties in 2.2; its names warn until they go in 2.4
-from mdapy import lattice_dynamics  # noqa: E402, F401  isort: skip
 
 __all__ = [
     "Box",

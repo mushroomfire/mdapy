@@ -306,6 +306,8 @@ the top of the page finds any name.
 | dynamic structure factor | S(**q**, ν) (1/THz), the spectrum of F(**q**, t), measured by inelastic scattering of neutrons and X-rays; `DynamicStructureFactor` |
 | spin structure factor | S(**q**, ν) (μ<sub>B</sub>²/THz) of the magnetic moments, whose lines across the axis of the moments are the spin waves; `SpinStructureFactor` |
 | magnon, spin wave | a wave of moments that turn about their axis one after the other, of energy hν; `Exchange.magnons` in linear theory, `SpinStructureFactor` from a run |
+| self Van Hove function | G<sub>s</sub>(r, t), the density of the places atoms reach a time t after their start, given as the distribution of the distances, 4πr² G<sub>s</sub> (1/Å); `SelfVanHove` |
+| non-Gaussian parameter | α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1 of the displacements in a time, 0 when they are Gaussian and larger the more unevenly the atoms move; `SelfVanHoveResult.non_gaussian` |
 | current | Σ **v**<sub>j</sub> exp(−i**q** · **r**<sub>j</sub>), longitudinal along **q** and transverse across it, whose spectra show the phonons of a crystal; `DynamicStructureFactor(currents=True)` |
 | `WaveVectors` | wave vectors that fit a periodic box, on a path, in shells of their length or given, in groups that are averaged |
 | `resolution` | of a spectrum of a trajectory: the full width at half maximum (THz) of the Gaussian that broadens it, which sets the longest lag, 1.5 / `resolution` |

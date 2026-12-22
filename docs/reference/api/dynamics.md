@@ -26,6 +26,12 @@
 
 ::: mdapy.analysis.SpinStructureFactorResult
 
+## Self Van Hove function
+
+::: mdapy.analysis.SelfVanHove
+
+::: mdapy.analysis.SelfVanHoveResult
+
 ## Lindemann index
 
 ::: mdapy.analysis.LindemannIndex

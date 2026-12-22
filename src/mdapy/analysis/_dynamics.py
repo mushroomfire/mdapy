@@ -64,46 +64,59 @@ class _Matching:
         return match
 
 
+class _Unwrapping:
+    """The positions of the frames of a trajectory, given one after the
+    other, that follow each atom through the periodic boundaries: by its
+    image flags where both frames have an image column, else by the periodic
+    image nearest to its previous position."""
+
+    def __init__(self) -> None:
+        self.__last = self.__previous = self.__before = None
+
+    def __call__(
+        self, frame: System, x: np.ndarray, match: np.ndarray | None
+    ) -> np.ndarray:
+        """The positions of the next frame: x are its positions in the order
+        of the first frame, which match gives, None for the same order."""
+        table = frame.table
+        now = None
+        if "image" in table.columns:
+            image = table["image"].to_numpy()
+            image = image if match is None else image[match]
+            now = x + image @ frame.box.matrix
+        if self.__last is None:
+            last = x if now is None else now
+        elif now is not None and self.__before is not None:
+            last = self.__last + (now - self.__before)
+        else:
+            # the step in the fractional coordinates of this frame, by the
+            # nearest image
+            step = frame.box.to_fractional(x) - frame.box.to_fractional(self.__previous)
+            periodic = frame.box.pbc
+            step[:, periodic] -= np.round(step[:, periodic])
+            last = self.__last + step @ frame.box.matrix
+        self.__last, self.__previous, self.__before = last, x, now
+        return last
+
+
 def _follow(
     frames: Iterable[System], unwrap: bool, column: str = "positions"
 ) -> Iterator[np.ndarray]:
     """The values of a column in each frame, the atoms in the order of the
     first frame, matched by their ids where it has an id column. With
-    unwrap, positions follow each atom from frame to frame by its image
-    flags where both frames have an image column, else by the periodic image
-    nearest to its previous position."""
-    unwrap = unwrap and column == "positions"
+    unwrap, positions follow each atom from frame to frame."""
+    unwrapping = _Unwrapping() if unwrap and column == "positions" else None
     matching = _Matching()
     t = -1
-    last = previous = before = None
     for t, frame in enumerate(frames):
-        table = frame.table
         match = matching(frame)
         try:
             x = np.asarray(frame[column], dtype=np.float64)
         except (TypeError, ValueError):
             raise InvalidParameter(f"{column} is not numbers") from None
-        image = table["image"].to_numpy() if "image" in table.columns else None
         if match is not None:
             x = x[match]
-            image = None if image is None else image[match]
-        if not unwrap:
-            yield x
-            continue
-        now = None if image is None else x + image @ frame.box.matrix
-        if t == 0:
-            last = x if now is None else now
-        elif now is not None and before is not None:
-            last = last + (now - before)
-        else:
-            # the step in the fractional coordinates of this frame, by the
-            # nearest image
-            step = frame.box.to_fractional(x) - frame.box.to_fractional(previous)
-            periodic = frame.box.pbc
-            step[:, periodic] -= np.round(step[:, periodic])
-            last = last + step @ frame.box.matrix
-        previous, before = x, now
-        yield last
+        yield x if unwrapping is None else unwrapping(frame, x, match)
     if t < 0:
         raise InvalidParameter("there are no frames")
 

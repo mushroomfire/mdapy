@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
+  distribution of the distances that atoms go in given times, the mean squared displacement and
+  the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
+  by `plot.van_hove`.
 - New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
   of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
   antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which

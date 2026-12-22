@@ -1167,6 +1167,11 @@ covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
 { #pyykko2009 }
 
+**Rahman (1964).** A. Rahman, Correlations in the motion of atoms in liquid argon,
+*Phys. Rev.* **136**, A405 (1964).
+[doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
+{ #rahman1964 }
+
 **Ranganathan and Ostoja-Starzewski (2008).** S. I. Ranganathan and M.
 Ostoja-Starzewski, Universal elastic anisotropy index, *Phys. Rev. Lett.* **101**,
 055504 (2008).

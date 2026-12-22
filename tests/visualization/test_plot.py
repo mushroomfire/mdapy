@@ -847,6 +847,7 @@ def test_elastic_section_errors(options, message):
 def test_time_correlations():
     from mdapy.analysis import (
         DynamicStructureFactor,
+        SelfVanHove,
         SpinStructureFactor,
         VelocityAutocorrelation,
         WaveVectors,
@@ -903,3 +904,15 @@ def test_time_correlations():
     assert "mu_B" in ax.figure.axes[-1].get_ylabel()
     with pytest.raises(InvalidParameter, match="total"):
         plot.dynamic_structure_factor(found)
+
+    found = SelfVanHove([0.01, 0.05]).compute(frames, interval=0.01)
+    assert len(plot.van_hove(found).lines) == 2  # atoms at rest
+    moving = [
+        f.with_columns(positions=f["positions"] + 0.1 * rng.normal(size=(108, 3)))
+        for f in frames
+    ]
+    found = SelfVanHove([0.01, 0.05]).compute(moving, interval=0.01)
+    ax = plot.van_hove(found, element="Ni", gaussian=True)
+    assert len(ax.lines) == 4 and ax.get_legend().get_texts()[1].get_text() == "0.05 ps"
+    with pytest.raises(InvalidParameter, match="element"):
+        plot.van_hove(found, element="Fe")

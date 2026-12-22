@@ -94,6 +94,7 @@ from mdapy.analysis._sublattice import (
 from mdapy.analysis._surface_mesh import SurfaceMesh, SurfaceMeshResult, SurfaceRegions
 from mdapy.analysis._symmetry import SpaceGroup, SpaceGroupResult
 from mdapy.analysis._temperature import AtomicTemperature, TemperatureResult
+from mdapy.analysis._van_hove import SelfVanHove, SelfVanHoveResult
 from mdapy.analysis._vibrations import (
     VelocityAutocorrelation,
     VelocityAutocorrelationResult,
@@ -135,6 +136,8 @@ __all__ = [
     "trajectory_lines",
     "DynamicStructureFactor",
     "DynamicStructureFactorResult",
+    "SelfVanHove",
+    "SelfVanHoveResult",
     "SpinStructureFactor",
     "SpinStructureFactorResult",
     "VelocityAutocorrelation",

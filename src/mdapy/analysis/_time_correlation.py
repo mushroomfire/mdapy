@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from mdapy.analysis._dynamics import _Matching
+from mdapy.analysis._dynamics import _Matching, _Unwrapping
 from mdapy.analysis._fourier import _smooth
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token, get_num_threads
@@ -65,7 +65,8 @@ def _check_runs(runs: tuple) -> None:
 
 class _Reader:
     """The columns of the frames of the runs of one calculation, the atoms in
-    the order of the first frame of each run, and what the runs must share."""
+    the order of the first frame of each run, and what the runs must share.
+    With unwrap the positions follow the atoms through the boundaries."""
 
     def __init__(
         self,
@@ -76,6 +77,8 @@ class _Reader:
         prepare: Callable[[System], tuple[Any, Any]],
         progress: Any,
         cancel: Any,
+        *,
+        unwrap: bool = False,
     ):
         _check_runs(runs)
         if interval is not None and not (
@@ -96,6 +99,7 @@ class _Reader:
         self.__size = 2  # frames read together
         self.__prepare = prepare
         self.__fixed_box = fixed_box
+        self.__unwrap = unwrap
         self.__matrix: np.ndarray | None = None
         self.__progress = progress
         self.__token = _native_token(cancel)
@@ -120,6 +124,7 @@ class _Reader:
     def __frames(self, k: int) -> Iterator[list[np.ndarray]]:
         """The columns of each frame of run k, checked."""
         matching = _Matching()
+        unwrapping = _Unwrapping() if self.__unwrap else None
         before = None
         where = f"run {k}: " if len(self.runs) > 1 else ""
         for t, frame in enumerate(self.runs[k]):
@@ -163,7 +168,10 @@ class _Reader:
             values = []
             for column in self.columns:
                 x = np.asarray(frame[column], dtype=np.float64)
-                values.append(x if match is None else x[match])
+                x = x if match is None else x[match]
+                if unwrapping is not None and column == "positions":
+                    x = unwrapping(frame, x, match)
+                values.append(x)
             self.num_frames += 1
             yield values
 

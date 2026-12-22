@@ -34,6 +34,22 @@
 
 ::: mdapy.properties.defects.BandFillingResult
 
+## Luminescence of defects
+
+::: mdapy.properties.defects.configuration_displacement
+
+::: mdapy.properties.defects.DisplacementResult
+
+::: mdapy.properties.defects.huang_rhys
+
+::: mdapy.properties.defects.HuangRhysResult
+
+::: mdapy.properties.defects.configuration_coordinate
+
+::: mdapy.properties.defects.ConfigurationCoordinateResult
+
+::: mdapy.properties.defects.LineshapeResult
+
 ## Elastic dipoles
 
 ::: mdapy.properties.defects.elastic_dipole

@@ -23,7 +23,7 @@ hundred atoms run on one GPU; one cell can also share several.
 
 **What it does not do.** It does not run without a GPU. A molecule or a slab is
 computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
-response, such as GW or time-dependent DFT, are not computed.
+response, such as GW or spectra from time-dependent DFT, are not computed.
 
 **Start here:** [A first calculation](first.md) goes from installing to the bands of
 silicon; [The DFT calculator](dft.md) lists every parameter.
@@ -96,12 +96,14 @@ gives the whole interface.
 | correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |
 | compute a defect in a charge state: a cell with electrons added or removed | `charge` | [Charged cells](charged-cells.md) |
 | absorption, emission and the zero-phonon line of a defect: an electron moved to another level | `excitation` | [Excited states](excited-states.md) |
+| the luminescence and absorption bands of a defect, with its phonons | `huang_rhys` | [Luminescence of defects](../properties/luminescence.md) |
 | the formation energy of a charged defect and its transition levels, corrected for the size of the cell | `finite_size_correction`, `defect_formation_energy` | [Charged defects](../properties/charged-defects.md) |
 | the charges and moments of the atoms by Hirshfeld and Bader | `hirshfeld`, `bader` | [Charges and moments](charges.md) |
 | **Electronic structure** | | |
 | the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |
 | band structures, densities of states, electrons at a temperature | `band_structure`, `dos`, `thermal` | [Bands and densities of states](bands.md) |
 | electrons far hotter than the atoms: their heat capacity, pressure and coupling to the atoms | `electron_temperature`, `hot_electrons` | [Hot electrons](hot-electrons.md) |
+| the energy a fast atom loses to the electrons, by time-dependent DFT in real time: tables for `ElectronicStopping` | `electronic_stopping` | [Electronic stopping](electronic-stopping.md) |
 | densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
 | the bonds of pairs of atoms: COHP, COOP and their integrals | `cohp` | [Bonds, COHP and COOP](bonding.md) |
 | the hyperfine tensors of the nuclei of a defect or a radical | `hyperfine` | [Hyperfine tensors](hyperfine.md) |

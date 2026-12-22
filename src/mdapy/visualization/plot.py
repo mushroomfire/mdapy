@@ -626,6 +626,79 @@ def formation_energies(result: Any, *, ax: Any = None, **options: Any) -> Any:
     return ax
 
 
+def huang_rhys_factors(
+    result: Any, *, ax: Any = None, smearing: float = 0.006, **options: Any
+) -> Any:
+    """The Huang-Rhys factors of a
+    ``mdapy.properties.defects.HuangRhysResult`` against the phonon energy: the
+    spectral function, each mode a Gaussian of ``smearing`` eV, as a line on the
+    left axis, and the factor of each mode as a bar on the right one.
+    ``options`` go to ``ax.plot`` of the line, such as ``label``."""
+    ax = _axes(ax)
+    end = float(result.energies.max()) + 4 * smearing
+    x = np.linspace(0, end, 1000)
+    curve = result.spectral_function(x, smearing=smearing)
+    ax.plot(1000 * x, curve / 1000, **options)
+    bars = ax.twinx()
+    shown = result.partial > 1e-3 * result.partial.max()
+    bars.vlines(
+        1000 * result.energies[shown], 0, result.partial[shown], color="0.5", lw=0.8
+    )
+    bars.spines["right"].set_visible(True)
+    bars.set_ylim(0, None)
+    bars.set_ylabel("Huang–Rhys factor of a mode")
+    ax.set_xlim(0, 1000 * end)
+    ax.set_ylim(0, None)
+    ax.set_xlabel("phonon energy (meV)")
+    ax.set_ylabel("S(E) (1/meV)")
+    # the line over the bars
+    ax.set_zorder(bars.get_zorder() + 1)
+    ax.patch.set_visible(False)
+    return ax
+
+
+def lineshape(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The luminescence or absorption band of a
+    ``mdapy.properties.defects.LineshapeResult`` against the photon energy, over
+    the part that holds 99.8 % of it. ``options`` go to ``ax.plot``, such as
+    ``label``; several bands on the same axes share the range of all."""
+    ax = _axes(ax)
+    first = not ax.lines
+    ax.plot(result.energies, result.intensity, **options)
+    part = np.cumsum(result.intensity) * (result.energies[1] - result.energies[0])
+    low, high = result.energies[np.searchsorted(part, [0.001, 0.999])]
+    if not first:
+        low, high = min(low, ax.get_xlim()[0]), max(high, ax.get_xlim()[1])
+    ax.set_xlim(low, high)
+    ax.set_ylim(0, None)
+    ax.set_xlabel("photon energy (eV)")
+    ax.set_ylabel(
+        "luminescence (1/eV)" if result.kind == "luminescence" else "absorption (1/eV)"
+    )
+    return ax
+
+
+def configuration_coordinate(result: Any, *, ax: Any = None) -> Any:
+    """The energies of two electronic states of a
+    ``mdapy.properties.defects.ConfigurationCoordinateResult`` along the path
+    between their structures, relative to the minimum of the ground state: the
+    points given and the curves fitted."""
+    ax = _axes(ax)
+    value = np.polynomial.polynomial.polyval
+    zero = value(result.ground_minimum, result.ground_curve)
+    x = np.linspace(result.coordinates.min(), result.coordinates.max(), 200)
+    for color, label, energies, curve in (
+        ("C0", "ground state", result.ground_energies, result.ground_curve),
+        ("C3", "excited state", result.excited_energies, result.excited_curve),
+    ):
+        ax.plot(x, value(x, curve) - zero, color=color, label=label)
+        ax.plot(result.coordinates, energies - zero, "o", color=color)
+    ax.set_xlabel("Q (amu$^{1/2}$ Å)")
+    ax.set_ylabel("energy (eV)")
+    ax.legend()
+    return ax
+
+
 def band_structure(result: Any, *, ax: Any = None, color: str | None = None) -> Any:
     """The phonon frequencies of a
     ``mdapy.properties.phonons.BandStructure`` along its path, with the

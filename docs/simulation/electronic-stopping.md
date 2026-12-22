@@ -136,7 +136,8 @@ comment. `options` are `min_energy`, `min_neighbors` and `mask`.
 - The forces at the start of a run, before its first step, have none, as in LAMMPS.
 - `electronic_loss` adds $S_e |\mathbf{v}|\, \Delta t$ of each atom at each step.
 - The stopping of a table is that of an atom in the material, usually from
-  [SRIM](http://www.srim.org) with its stopping in eV/Å; at the energies of the atoms
+  [SRIM](http://www.srim.org) with its stopping in eV/Å, or computed by
+  [`electronic_stopping`](../dft/electronic-stopping.md), whose `table()` is one; at the energies of the atoms
   of a cascade it is about proportional to the speed, as in the example.
 - On the [GPU](gpu.md) it acts on the device. On [many processes](processes.md) each
   process slows its own atoms, and the runs are those of one process, to the rounding

@@ -29,3 +29,7 @@
 ::: mdapy.properties.electronic.hot_electrons
 
 ::: mdapy.properties.electronic.HotElectrons
+
+::: mdapy.properties.electronic.electronic_stopping
+
+::: mdapy.properties.electronic.StoppingPower

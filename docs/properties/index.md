@@ -26,6 +26,7 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | **Defects** | | | |
 | vacancy formation, surface and stacking fault energies | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy` | | [Defect energies](defect-energies.md) |
 | the correction of a charged defect for its finite cell, its formation energy against the Fermi level and its transition levels | `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels` | | [Charged defects](charged-defects.md) |
+| the Huang–Rhys factors of an optical transition of a defect, and its luminescence and absorption bands | `huang_rhys`, `configuration_coordinate` | | [Luminescence of defects](luminescence.md) |
 | the elastic dipole and relaxation volume of a point defect | `elastic_dipole` | | [Elastic dipoles](elastic-dipole.md) |
 | how a stress changes the barrier of an event | `activation_volume` | | [Activation volumes](activation-volume.md) |
 | the free energy of a stacking fault at temperatures | `stacking_fault_free_energy` | MD | [Stacking faults at finite temperature](stacking-fault-temperature.md) |

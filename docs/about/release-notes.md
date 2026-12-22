@@ -9,6 +9,25 @@
   those given. Checked against all-electron calculations of radicals, GPAW and the
   published tensors of the nitrogen-vacancy centre of diamond. See
   [Hyperfine tensors](../dft/hyperfine.md).
+- New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
+  with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
+  structures or the forces of the two states and the force constants of the ground state,
+  of any program or potential, and the bands at any temperature by the generating
+  function; `configuration_coordinate` the diagram of two states along one coordinate, its
+  factors and its bands from the overlaps of two oscillators; `configuration_displacement`
+  the displacement between the structures. `plot.huang_rhys_factors`, `plot.lineshape` and
+  `plot.configuration_coordinate` draw them. The results are a `HuangRhysResult`, a
+  `ConfigurationCoordinateResult`, a `DisplacementResult`, and for each band a
+  `LineshapeResult`.
+- [Electronic stopping from TDDFT](../dft/electronic-stopping.md) (experimental):
+  `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
+  at constant velocity while the electrons follow in real time by time-dependent density
+  functional theory, on the GPU, and gives the energy they gain per length of the path as
+  the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
+  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
+  pseudopotential of the moving atom carries the phase of its motion.
+- `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
+  (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
 
 ## 2.4.0a2
 

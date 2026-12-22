@@ -472,6 +472,12 @@ public:
     // computation since the last check, one its kernels note rather than
     // stop at. Reads the device, so called where the host waits anyway.
     virtual void check() {}
+    // Whether the energy depends on the magnetic moments of the atoms, and
+    // the field -dE/dm on every moment, in eV per Bohr magneton, as the
+    // moments (Atoms::set_spins) and the atoms are, kept with the atoms; 0 for
+    // an atom without a moment. The list must be up to date.
+    virtual bool magnetic() const { return false; }
+    virtual void fields(Atoms& atoms, Neighbors& neighbors, const Box& box);
 };
 
 // The energy of the magnetic moments of the atoms (calculators/_spin.py): the
@@ -512,30 +518,37 @@ public:
     virtual void sweep(Atoms& atoms, Neighbors& neighbors, const Box& box, double h,
                        bool backward, bool cayley, int iterations, double damping, double kt,
                        std::uint64_t seed, std::uint64_t draw) = 0;
-    // The moments moved all together (simulation/_spins.py, Spins.together).
-    // The field -dE/dm on every moment as the moments and the atoms are,
-    // kept with the atoms.
-    virtual void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) = 0;
-    // Each moment moved, as a vector, by move times its field as kept, and
-    // by width times three Gaussian numbers of the seed and the number kick:
-    // the bath of the sizes. Held, a moment keeps its size: move times its
-    // size and width times the root of its size are taken, and of the move
-    // its part across the moment.
-    virtual void bathe(Atoms& atoms, double move, double width, std::uint64_t seed,
-                       std::uint64_t kick, bool held) = 0;
-    // A turn of every moment for twice the time half in ps about the field
-    // kept, at rate times its part across the moment as it is, with the
-    // damping of Gilbert and, with width2 above 0, random fields of variance
-    // width2 over the size of the moment, of the seed and the number draw.
-    // stage 0 turns the moments as they are and keeps them as the start of
-    // the turn; 1 and 2 turn the moments of the start about the field that
-    // was computed with the moments as they are, those at the middle of the
-    // turn. 0 and 1 leave the moments at the middle of the turn, with the
-    // sizes of the start; 2 leaves them at its end.
-    virtual void advance(Atoms& atoms, int stage, double half, double rate, double damping,
-                         double width2, std::uint64_t seed, std::uint64_t draw) = 0;
 };
 std::unique_ptr<SpinModel> make_spin(const SpinParameters& parameters);
+
+// The moments of the atoms (Atoms::set_spins) moved all together
+// (simulation/_spins.py, Spins.together) by the fields that Potential::fields
+// of any potential left with the atoms.
+//
+// Each moment moved, as a vector, by move times its field, and by width times
+// three Gaussian numbers of the seed and the number kick: the bath of the
+// sizes. Held, a moment keeps its size: move times its size and width times
+// the root of its size are taken, and of the move its part across the moment.
+void bathe_moments(Atoms& atoms, double move, double width, std::uint64_t seed,
+                   std::uint64_t kick, bool held);
+// A turn of every moment for twice the time half in ps about its field, at
+// rate times the part of it across the moment as it is, with the damping of
+// Gilbert and, with width2 above 0, random fields of variance width2 over the
+// size of the moment, of the seed and the number draw. start: from the
+// moments as they are, kept as the start of the turn; they are then those at
+// its middle, with the sizes of the start, and out (7) is not touched.
+// Otherwise from that start, about the field computed with the moments as
+// they are, those tried for the middle, which stay: the middle found is kept,
+// and out gets the largest distance of it from the one tried, its rest, and
+// the sums over the atoms of the products of the last three rests, the newest
+// first: 00 01 02 11 12 22, 0 for those not there.
+void turn_moments(Atoms& atoms, bool start, double half, double rate, double damping,
+                  double width2, std::uint64_t seed, std::uint64_t draw, double* out);
+// The moments set to the last three middles found, the newest first, times
+// the weights (3): those to try next.
+void mix_moments(Atoms& atoms, const double* weights);
+// The moments at the end of the turn whose middle is the last one found.
+void end_turn(Atoms& atoms);
 
 // Potentials added together: each computes in turn, its forces, energies
 // and virials added to those of the ones before; the parts must outlive it.

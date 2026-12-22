@@ -2,12 +2,13 @@
 
 `MIRAP(path)` reads a model of [mirap](https://github.com/mushroomfire/mirap), the
 Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
-(its first line is `mirap 4`), and computes every property, on the processor or on
-the GPU. The universal models of mirap for 89 elements, in five sizes, are in the
-releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models);
-mirap's [Pretrained models](https://mushroomfire.github.io/mirap/latest/models/) says which
-one to take. A model of your own comes from `mirap train` (see
-[mirap's documentation](https://mushroomfire.github.io/mirap/)).
+(its first line is `mirap 4`, or `mirap 5` for a [magnetic model](#magnetic-models)), and
+computes every property, on the processor or on the GPU. The universal models of mirap
+for 89 elements, in five sizes, are in the releases of
+[MIRAP_models](https://github.com/mushroomfire/MIRAP_models); mirap's [Pretrained
+models](https://mushroomfire.github.io/mirap/latest/models/) says which one to take. A
+model of your own comes from `mirap train` (see [mirap's
+documentation](https://mushroomfire.github.io/mirap/)).
 
 <!-- skip-test -->
 ```python
@@ -32,6 +33,8 @@ descriptors = potential.descriptors(aluminium)  # (N, D)
 | `path` | str | the model file |
 | `elements` | tuple of str | the elements of the model, in the order of the file |
 | `cutoff` | float64 | the largest cutoff of the model in Å |
+| `magnetic` | bool | whether the model takes the magnetic moments of the atoms |
+| `moment_range` | dict or `None` | of a magnetic model, the largest moment of each element in its training data in μ<sub>B</sub>; `None` where the file does not tell |
 
 | Method | Returns |
 |---|---|
@@ -64,7 +67,42 @@ mirap's and give the heat flux, so that [Green–Kubo](../../properties/green-ku
 and [HNEMD](../../properties/hnemd.md) take the model; with more message layers they
 do not, and those two refuse it.
 
+## Magnetic models
+
+A magnetic model of mirap takes the moments of the atoms too, the column `magmoms`,
+(N, 3) in Bohr magnetons, and also gives `mforces`, the field −∂E/∂**m** on each moment
+in eV/μ<sub>B</sub>:
+
+<!-- skip-test -->
+```python
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import MIRAP
+
+potential = MIRAP("iron.txt")  # of `mirap export` from a magnetic model
+iron = build_crystal("bcc", 2.8665, elements="Fe", repeat=4)
+iron = iron.with_columns(magmoms=np.tile([0.0, 0.0, 2.2], (len(iron), 1)))
+result = potential.compute(iron, ("energy", "forces", "mforces"))
+```
+
+The moments enter whole, with their directions and their sizes, which need not be those
+of the ground state. The energy stays the same when all the moments turn together, the
+lattice as it is, and when all of them change sign: the model has no spin-orbit coupling.
+
+A moment larger than the `moment_range` of its element is not refused, though the model
+has not learned it: compare the two, above all in a run where the sizes of the moments
+are free. On the atoms of an element whose range is 0 `mforces` is a number that no
+training data stands behind; the dynamics leaves atoms without a moment as they are.
+
+In [spin-lattice dynamics](../spin-lattice.md) the moments of the atoms move in the field
+of the model. Magnetic models run on the processor, in one process; on the GPU,
+[`Torch`](torch.md#magnetic-models) runs a package of the same model.
+
 ## Errors
+
+A magnetic model without the column `magmoms` raises `MissingProperty`; moments that are
+not finite vectors, a moment on an element that never had one in the training data
+(0 in `moment_range`), and `device="cuda"` raise `InvalidParameter`.
 
 The atoms need an `element` column. Elements the model does not have raise
 `InvalidParameter`. A malformed file, or one that does not decompress, raises

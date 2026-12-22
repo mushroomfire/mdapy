@@ -65,6 +65,24 @@ public:
         for (Potential* p : parts_) p->check();
     }
 
+    bool magnetic() const override {
+        return std::any_of(parts_.begin(), parts_.end(),
+                           [](const Potential* p) { return p->magnetic(); });
+    }
+
+    void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) override {
+        Atoms::Impl& a = atoms.impl();
+        bool before = false;
+        for (Potential* p : parts_) {
+            if (!p->magnetic()) continue;
+            if (before) keep(fields_, a.spin_fields.data(), 3 * a.n);
+            p->fields(atoms, neighbors, box);
+            if (before) add(fields_, a.spin_fields.data(), 3 * a.n);
+            before = true;
+        }
+        if (!before) Potential::fields(atoms, neighbors, box);
+    }
+
 private:
     // The first computes; each next one's forces, energies and virials have
     // those of the ones before added, where both computed them.
@@ -90,10 +108,14 @@ private:
     std::vector<Potential*> parts_;
     double cutoff_ = 0.0;
     int species_ = 0;
-    Buffer<double> forces_, energies_, virials_;
+    Buffer<double> forces_, energies_, virials_, fields_;
 };
 
 }  // namespace
+
+void Potential::fields(Atoms&, Neighbors&, const Box&) {
+    throw std::logic_error("the potential does not depend on the magnetic moments");
+}
 
 std::unique_ptr<Potential> make_overlay(std::vector<Potential*> parts) {
     return std::make_unique<Overlay>(std::move(parts));

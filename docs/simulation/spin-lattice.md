@@ -274,14 +274,15 @@ Bohr magneton, the field that turns the moment.
   positions, the step of the moments, half a step of the positions, the forces, and half
   a step of the velocities. The moments turn about the field at the middle of their
   turn, which a first turn about the field at its start finds
-  [(Mentink et al. 2010)](../reference/references.md#mentink2010) and two more turns
-  about the field at the middle found so far bring nearer: three computations of the
-  fields in a step besides that of the forces, four of the potential in all. Only the
-  part of a field across its moment turns it. The total energy is kept to the second
-  order of the time step. Moments without order turn fast, those of iron near its Curie
-  temperature by a quarter of a radian in a femtosecond and some by twice that: take a
-  time step of 0.5 fs there, and check the energy of a run without baths, which a time
-  step too long for the turns loses or gains steadily.
+  [(Mentink et al. 2010)](../reference/references.md#mentink2010) and further turns
+  about the field at the middle found so far settle, to 10⁻⁵ μ<sub>B</sub> of every
+  moment: a computation of the fields for each, two to six in a step by how far the
+  moments turn, besides that of the forces. Each starts from the last three middles mixed
+  [(Anderson 1965)](../reference/references.md#anderson1965). Only the part of a field
+  across its moment turns it. The total energy is kept to the second order of the time
+  step. Moments without order turn fast, those of iron near its Curie temperature by a
+  quarter of a radian in a femtosecond and some by twice that: take a time step of 0.5 fs
+  there. A warning says when the turn does not settle in 20 computations.
 - With `longitudinal` each moment moves as
   $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ besides its turn, with
   $\mathbf h_i = -\partial E / \partial \mathbf m_i$ and a random motion ξ of variance

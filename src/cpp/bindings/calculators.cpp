@@ -1061,38 +1061,54 @@ nb::object nep_frames(const calculators::NepModel& model, Species species, frame
     return descriptors;
 }
 
+// The magnetic moments of n atoms, or null.
+const double* moments_of(const std::optional<Positions>& moments, std::int64_t n) {
+    if (!moments) {
+        return nullptr;
+    }
+    if (static_cast<std::int64_t>(moments->shape(0)) != n) {
+        throw InvalidInput("the magnetic moments must have one row per atom");
+    }
+    return moments->data();
+}
+
 // Energies (n), forces (n x 3) and, with virial, the virials of the atoms
-// (n x 3 x 3, else None).
+// (n x 3 x 3, else None); with moments, also minus the derivative of the energy
+// by them (n x 3).
 nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
                         Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                         Shifts shifts, bool virial, nb::handle progress, const CancelToken* cancel,
-                        const std::optional<Reverse>& reverse) {
+                        const std::optional<Reverse>& reverse,
+                        const std::optional<Positions>& moments) {
     check_input(model.types, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
-    double *energies, *forces, *virials = nullptr;
+    const double* magnetic = moments_of(moments, n);
+    double *energies, *forces, *virials = nullptr, *fields = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
     nb::object e = new_array(1, shape1, energies);
     nb::object f = new_array(2, shape2, forces);
     nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
+    nb::object b = moments ? new_array(2, shape2, fields) : nb::none();
     const std::int64_t* given = reverse_of(reverse, neighbors);
     run_released(
         [&](const Control& control) {
             calculators::compute_mirap(model, n, species.data(), positions.data(), matrix.data(),
                                        offsets.data(), neighbors.data(), shifts.data(), energies,
-                                       forces, virials, control, given);
+                                       forces, virials, control, given, magnetic, fields);
         },
         progress, cancel);
-    return nb::make_tuple(e, f, w);
+    return moments ? nb::make_tuple(e, f, w, b) : nb::make_tuple(e, f, w);
 }
 
 nb::object mirap_descriptors(const calculators::MirapModel& model, Species species,
                              Positions positions, Matrix matrix, Offsets offsets,
                              Neighbors neighbors, Shifts shifts, nb::handle progress,
-                             const CancelToken* cancel) {
+                             const CancelToken* cancel, const std::optional<Positions>& moments) {
     check_input(model.types, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
+    const double* magnetic = moments_of(moments, n);
     double* q;
     const std::size_t shape[2] = {static_cast<std::size_t>(n),
                                   static_cast<std::size_t>(model.net_inputs)};
@@ -1101,7 +1117,7 @@ nb::object mirap_descriptors(const calculators::MirapModel& model, Species speci
         [&](const Control& control) {
             calculators::mirap_descriptors(model, n, species.data(), positions.data(),
                                            matrix.data(), offsets.data(), neighbors.data(),
-                                           shifts.data(), q, control);
+                                           shifts.data(), q, control, magnetic);
         },
         progress, cancel);
     return d;
@@ -1126,6 +1142,10 @@ void bind_calculators(nb::module_& m) {
                          }
                          return cutoffs;
                      })
+        .def_prop_ro("magnetic",
+                     [](const calculators::MirapModel& model) { return model.spin.features > 0; })
+        .def_prop_ro("spin_range",
+                     [](const calculators::MirapModel& model) { return model.spin.range; })
         .def_prop_ro("cutoff", &calculators::MirapModel::cutoff);
     m.def("read_mirap", &calculators::read_mirap, nb::arg("path"));
     m.def("select_mirap_types", &calculators::select_mirap_types, nb::arg("model"),
@@ -1135,11 +1155,12 @@ void bind_calculators(nb::module_& m) {
     m.def("mirap_descriptors", &mirap_descriptors, nb::arg("model"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("progress") = nb::none(),
-          nb::arg("cancel").none() = nullptr);
+          nb::arg("cancel").none() = nullptr, nb::arg("moments") = nb::none());
     m.def("compute_mirap", &compute_mirap, nb::arg("model"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("virial") = true, nb::arg("progress") = nb::none(),
-          nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none());
+          nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none(),
+          nb::arg("moments") = nb::none());
     nb::class_<calculators::MeamPotential>(m, "MeamPotential")
         .def_ro("elements", &calculators::MeamPotential::elements)
         .def_ro("cutoff", &calculators::MeamPotential::cutoff);

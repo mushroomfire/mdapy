@@ -220,33 +220,40 @@ def test_the_bands_and_the_k_point_of_a_field():
         excited.field(run, arguments(total_magnetization=1.0))
 
 
-def test_the_fields_of_a_hybrid():
+def test_the_field_of_a_hybrid():
     """The exchange made again from the bands of each step, with the
-    occupations of the excited state; then fields of a fixed exchange until it
-    is that of its own bands."""
-    run = Runs({}, {"exchange_energy": -0.5, "exchange_ace": -0.4}, {})
-    r = excited.field(run, arguments(functional="hse"))
-    _, first, second = run.calls
-    f = first["exchange_occupations"]
+    occupations of the excited state, and few steps kept by the mixing."""
+    run = Runs({}, {})
+    r = excited.field(run, arguments(functional="hse", history=0))
+    ground, field = run.calls
+    assert ground["history"] == 0
+    f = field["exchange_occupations"]
     assert np.array_equal(f[0, 0], np.arange(9) < 5)
     assert np.array_equal(f[1, 0], [1, 1, 0, 1, 0, 0, 0, 0, 0])
-    assert first["exchange_each_step"] is True and first["max_iterations"] == 150
-    assert "exchange_each_step" not in second and second["max_iterations"] == 50
-    assert np.array_equal(second["exchange_occupations"], np.full((2, 1, 9), 2.0))
-    assert r["hybrid_steps"] == 2 and r["converged"]
-    assert run.calls[0]["gamma"] is None
+    assert field["exchange_each_step"] is True and field["max_iterations"] == 150
+    assert r["hybrid_steps"] == 1 and r["converged"]
+    assert ground["gamma"] is None
+    for given, kept in ((0, 4), (3, 3), (16, 4)):
+        run = Runs()
+        excited.field(run, arguments(functional="hse", history=given))
+        assert run.calls[1]["history"] == kept
     # with augmented bands no real orbitals
     run = Runs()
     pseudo = SimpleNamespace(valence=4.0, ultrasoft=True)
-    excited.field(run, arguments(functional="hse", pseudos=[pseudo]))
+    excited.field(run, arguments(functional="hse", pseudos=[pseudo], history=0))
     assert run.calls[0]["gamma"] is False
 
 
-def test_a_hybrid_that_never_settles(monkeypatch):
-    monkeypatch.setattr(excited, "_HYBRID_STEPS", 2)
-    other = {"exchange_energy": -0.5, "exchange_ace": -0.4}
-    r = excited.field(Runs({}, other, other, other), arguments(functional="hse"))
-    assert not r["converged"]
+def test_a_hybrid_that_does_not_settle():
+    """No field of a fixed exchange after it: such fields can leave the excited
+    state for the ground state."""
+    for change in (
+        {"exchange_energy": -0.5, "exchange_ace": -0.4},
+        {"converged": False},
+    ):
+        run = Runs({}, change)
+        r = excited.field(run, arguments(functional="hse", history=0))
+        assert not r["converged"] and len(run.calls) == 2
 
 
 def test_scf_passes_an_excitation_on(monkeypatch):

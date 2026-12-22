@@ -24,8 +24,13 @@ SPINS = ("up", "down")
 # what the kernel says of a state whose bands do not start this run
 _NO_BANDS = "follows the bands of a run before it"
 
-# the fields of a hybrid at most, each with the exact exchange of the last
-_HYBRID_STEPS = 100
+# the steps Pulay's mixing keeps at most for a hybrid, whose exact exchange is
+# made again from the bands of each step: the residuals of older steps are of
+# other exchanges, and close to the end the least squares over them lead away
+# from the field (carbon monoxide to a density_tolerance of 1e-12 hartree: 21 to
+# 46 steps with 4, up to 270 with 8, some fields not in 300 with 12 and 20; to
+# 4e-8 the same with 4 and 8)
+_HYBRID_HISTORY = 4
 
 
 def normalized(excitation) -> list[tuple[int, int, float]]:
@@ -140,10 +145,10 @@ def _filled(followed, wholes, bands: int) -> np.ndarray:
 def _field(run, arguments: dict, followed, wholes) -> dict:
     """The field of an excited state from the bands of its state, those of
     the orbitals given; of a hybrid with the exact exchange made again
-    from the bands of each step, then, should that of the last bands not be
-    the one the field held, fields of a fixed one."""
+    from the bands of each step."""
     if arguments["functional"] != "hse":
         return run(**arguments, followed=followed)
+    history = arguments["history"]
     r = run(
         **dict(
             arguments,
@@ -151,22 +156,15 @@ def _field(run, arguments: dict, followed, wholes) -> dict:
             exchange_occupations=_filled(followed, wholes, arguments["bands"]),
             exchange_each_step=True,
             max_iterations=3 * arguments["max_iterations"],
+            history=min(history, _HYBRID_HISTORY) if history else _HYBRID_HISTORY,
         )
     )
-    for step in range(1, _HYBRID_STEPS + 1):
-        change = r["exchange_energy"] - r["exchange_ace"]
-        r["energy"] = r["energy"] + change
-        r["hybrid_steps"] = step
-        if not r["converged"] or abs(change) < arguments["energy_tolerance"]:
-            return r
-        r = run(
-            **dict(
-                arguments,
-                followed=arguments["state"].followed,
-                exchange_occupations=np.asarray(r["occupations"]),
-            )
-        )
-    r["converged"] = False
+    # the energy of the last bands with their own exchange, that of the field
+    # already where it was made again at its last step
+    change = r["exchange_energy"] - r["exchange_ace"]
+    r["energy"] = r["energy"] + change
+    r["hybrid_steps"] = 1
+    r["converged"] = r["converged"] and abs(change) < arguments["energy_tolerance"]
     return r
 
 

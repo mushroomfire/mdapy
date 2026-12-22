@@ -157,6 +157,11 @@ electron has mixed with other bands, such as those of the valence band the level
 into, and the state is no longer the one named. A larger cell, or HSE06, which holds the
 levels in a wider gap, can bring it back.
 
+With HSE06 a field may not converge at all, whatever `tolerance` is, where the hole and the
+electron share the same few atoms and their levels come close: the exact exchange, made again
+from the bands of each step, then mixes the two more at every step. The lowest excitation of
+formaldehyde does so, and the computation ends in `CalculationFailed`; PBE converges there.
+
 `last["ground_energy"]` and `last["excitation_energy"]` (eV) are there whenever the ground
 state was computed too, at the same positions.
 

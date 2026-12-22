@@ -471,8 +471,11 @@ def test_the_state_of_a_hybrid():
 
 
 def test_the_forces_of_a_hybrid():
+    """Every displaced field goes on from the last, in fewer steps than the
+    first may take. The force, of first order in the density and in the
+    exchange, to the root of the density_tolerance and somewhat more."""
     state = _dft.State()
-    options = dict(functional="hse", energy_tolerance=1e-11,
+    options = dict(functional="hse", energy_tolerance=1e-10, density_tolerance=1e-12,
                    excitation=halves("nc"), state=state)  # fmt: skip
     r = carbon_monoxide(**options)
     raw = r["forces"] + r["net_force"]
@@ -480,9 +483,10 @@ def test_the_forces_of_a_hybrid():
     def energy(step):
         out = carbon_monoxide(CO_SITES + [[0, 0, 0], [0, 0, step]], **options)
         assert out["converged"] and "ground_energy" not in out
+        assert out["iterations"] < 100  # some with 8 steps kept by the mixing took 300
         return out["energy"]
 
-    assert raw[1, 2] == pytest.approx(-derivative(energy, 0.02), abs=1e-6)
+    assert raw[1, 2] == pytest.approx(-derivative(energy, 0.02), abs=5e-6)
 
 
 @pytest.mark.parametrize(

@@ -1446,6 +1446,53 @@ random starts too, the moments of chromium of random sign:
     The protocol and the all-electron data: [Bosoni et al. (2024)](../reference/references.md#bosoni2024);
     the pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018).
 
+## A fixed total moment
+
+With [`total_magnetization`](fixed-moment.md) each spin holds its own number of electrons
+at its own Fermi level. The tests check, each time they run, on the same grids as
+`pw.x` 7.6 with `tot_magnetization` where it is the reference (hartree, bohr):
+
+| What | Against | Agreement |
+|---|---|---|
+| the electrons of each spin, four smearings | (N ± M) / 2 | 1e-12 |
+| half the difference of the levels of bcc iron at 1.5, 2.0 and 2.5 Bohr magnetons, Gaussian and Fermi–Dirac | dF/dM by differences of its own energy, extrapolated | 6e-11 to 5e-10 hartree per Bohr magneton |
+| the same with an ultrasoft pseudopotential, DFT+U, r2SCAN, Methfessel–Paxton and Marzari–Vanderbilt | the same | 4e-9 |
+| the same with PAW | the same | 4e-10 with the local density, 8e-8 with PBE |
+| held at the moment of the free field | the free field | energy 4e-14, the two levels the free one to 1e-8 |
+| two atoms of iron held at 4.4 Bohr magnetons | differences of its own energy | forces 2e-10 hartree/bohr, dE/dε 1e-7 |
+| without `total_magnetization` | the same computation before the option existed | every array equal bit for bit, eight kinds of field |
+| bcc iron, sheared, norm-conserving, at 1.5, 2.0 and 2.5 | `pw.x` | energy 2e-8, levels 1e-7, bands 4e-7, stress 1e-7 of 0.045 |
+| the same with PAW | `pw.x` | energy 1.4e-8, levels 4e-8, bands 1e-7, stress 3e-9 on the diagonal, 7e-7 of 0.06 in the shears |
+| triplet O<sub>2</sub> in a box, with a smearing and with whole bands | `pw.x` | energy 4e-7 per atom, bands 8e-6, forces 3e-6 of 0.01, stress 6e-8; as with the moment free |
+| O<sub>2</sub> held at zero, two spins | `pw.x` | energy 9e-9 per atom, levels 3e-9, forces 3e-8, stress 6e-10 |
+| neutral substitutional nitrogen in diamond held at 1 Bohr magneton, 64 atoms at Γ | `pw.x` | energy 1e-12 per atom, bands 4e-8, forces 7e-8 of 0.05, stress 1e-9 |
+| the same in the cell of 8 atoms, 2 × 2 × 2 k-points | `pw.x` | energy 2e-9 per atom, bands 5e-7, forces 4e-8, stress 1.4e-9 |
+| iron of PAW held at 2 Bohr magnetons on two pools and on a band group of three processes | one process | energy 1e-10, levels and forces within 1e-8 |
+
+- **The levels are the derivatives.** dF/dM = (μ↑ − μ↓) / 2 holds to the digits the
+  differences give. With PAW and PBE it holds to 1e-5 of its value: the one-center
+  potentials of a gradient correction on the radial grids are not the derivative of the
+  one-center energy to the last digits, with or without a fixed moment, and with the local
+  density, exact there, the two agree. The stress of PAW with PBE lies within 1.5e-7
+  hartree/bohr³ of the differences of the energy for the same reason, and within 3e-9 with
+  the local density.
+- **pw.x.** Its spin-polarized PBE takes a rounded constant in the correlation, which
+  the comparison of the energies takes out; it moves the stress by 3e-9. In the shears of
+  the stress of PAW the two programs part by up to 7e-7 hartree/bohr³ at a fixed moment
+  and 8e-8 with the moment free, where the differences of MDAPY's energy lie within 9e-8
+  of MDAPY's stress. The triplet of oxygen differs by the same 4e-7 hartree per atom with
+  the moment free: the two programs treat the density of a single spin far from the
+  molecule differently.
+- **Zero moment.** Without `magmoms` a moment of zero is the computation without spin,
+  equal to it bit for bit. In a crystal that is also the energy of two spins (silicon:
+  equal to 1e-15 hartree); around a molecule the two differ in the gradient corrections of
+  the thin density, 2e-4 hartree for O<sub>2</sub> in a box of 5 Å with PBE and 1e-14 with
+  the local density. `pw.x` runs two spins there, and so does the comparison.
+- **Gaps.** Where a spin has a gap, any level inside it holds the electrons, and the two
+  programs give different ones (oxygen and nitrogen in diamond with a narrow smearing);
+  the tests check there that the level lies in the gap. With whole bands both give the
+  highest filled band of each spin.
+
 ## Spin spirals
 
 A [spin spiral](spin-spirals.md) of a wave vector **q** that is a fraction 1/M of a

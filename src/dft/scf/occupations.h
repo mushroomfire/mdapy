@@ -15,9 +15,16 @@
 // F = sum w f e + ... - TS takes the smearing term
 //   -TS = sigma sum_k w_k f_max sum_n e(u_n),  e(u) = int_-inf^u t delta(t) dt,
 // so that dF/de_n = w_k f_max f_n at a fixed number of electrons.
+//
+// A fixed total moment M of collinear spins (occupy_fixed_moment) holds
+// N_up = (N + M) / 2 and N_down = (N - M) / 2 electrons, each spin with its
+// own level mu_s and its own smearing term: F is then the free energy at
+// fixed (N_up, N_down), dF/dM = (mu_up - mu_down) / 2 and dF/dN = (mu_up +
+// mu_down) / 2.
 
 #pragma once
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -32,6 +39,10 @@ struct Occupation {
     double fermi = 0.0;     // mu; for fixed occupations the highest occupied level
     double entropy = 0.0;   // -TS, hartree
     double lowest_empty = 0.0;  // for fixed occupations the lowest empty level, else mu
+    // of a fixed total moment the levels of spin up and down (NaN of a spin
+    // without electrons), fermi then their mean, with fixed occupations the
+    // higher of them; else both mu
+    std::array<double, 2> levels{};
 };
 
 // eigenvalues (k-points, bands) row by row and the weights of the k-points,
@@ -40,6 +51,14 @@ struct Occupation {
 // same bands at every row.
 Occupation occupy(const std::vector<double>& eigenvalues, const std::vector<double>& weights, int bands,
                   double electrons, double f_max, Smearing smearing, double sigma);
+
+// Collinear spins of a fixed total moment (Bohr magnetons): the rows of spin
+// up, then as many of spin down, the weights of each spin adding up to one;
+// (electrons + moment) / 2 of them in the bands of spin up and (electrons -
+// moment) / 2 in those of spin down, each spin with its own level. A spin
+// without electrons has empty bands and no level.
+Occupation occupy_fixed_moment(const std::vector<double>& eigenvalues, const std::vector<double>& weights, int bands,
+                               double electrons, double moment, Smearing smearing, double sigma);
 
 // f(u) and e(u) of a smearing
 double smeared_occupation(Smearing smearing, double u);

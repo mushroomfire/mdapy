@@ -26,9 +26,10 @@ _ARRAYS = (
     "elements", "cell", "positions", "energy", "fermi", "forces", "density",
     "kpoints", "weights", "eigenvalues", "occupations",
 )  # fmt: skip
-# those of some: the occupations of the projectors of PAW or DFT+U, and the
-# moments of the atoms with spin
-_OPTIONAL = ("becsum", "magnetic_moments")
+# those of some: the occupations of the projectors of PAW or DFT+U, the
+# moments of the atoms with spin, and the Fermi levels of spin up and down of
+# a fixed total moment
+_OPTIONAL = ("becsum", "magnetic_moments", "fermi_levels")
 
 # how far the cell and the atoms may be from those of the file, Å
 _TOLERANCE = 1e-6

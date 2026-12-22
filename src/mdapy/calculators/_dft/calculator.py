@@ -63,6 +63,7 @@ _LOST_MOMENT = 0.05
 # each where it was computed
 _OF_THE_CELL = (
     "fermi",
+    "fermi_levels",
     "magnetization",
     "absolute_magnetization",
     "constraint_energy",
@@ -273,6 +274,21 @@ class DFT(Calculator):
         theirs for the first steps of a computation from the free atoms,
         until the total density has settled (``last["held_steps"]``).
         Default none: no spin.
+    total_magnetization : float64, optional
+        The magnetic moment M of the cell in Bohr magnetons, held: collinear
+        spins with (N + M) / 2 of the N electrons of spin up and (N - M) / 2
+        of spin down, each spin with its own Fermi level under the same
+        smearing (``last["fermi_levels"]``); with ``smearing="fixed"`` both
+        counts must be whole, and each spin fills its own bands. ``magmoms``
+        still give the first moments; without them the moment starts spread
+        evenly over the atoms, and a moment of zero is then the computation
+        without spin, both spins alike (first moments of opposite signs
+        give a state of zero moment with the symmetry of the spins broken).
+        The energy, the forces and the virial are
+        those of the free energy at this moment. Not with noncollinear
+        ``magmoms``, ``spin_orbit``, ``spin_spiral``, ``constrain_moments``
+        or ``relax_moments``. Default None: the moment is free, one Fermi
+        level.
     hubbard : mapping of str to (str, float64), optional
         DFT+U of Dudarev: for an element the label of one of the
         pseudo-orbitals of its file (such as ``"3d"``) and U in eV, on
@@ -491,7 +507,12 @@ class DFT(Calculator):
         Of the last computation: ``iterations``, ``operations`` (of the
         symmetry used, 1 without), ``davidson`` (the
         iterations of the eigensolver over all steps, k-points and spins),
-        ``restarted`` (from the one before), ``fermi`` (eV), ``entropy`` (eV,
+        ``restarted`` (from the one before), ``fermi`` (eV; with
+        ``total_magnetization`` the mean of ``fermi_levels``, with fixed
+        occupations the higher of them), with ``total_magnetization``
+        ``fermi_levels`` ((2,) float64 eV, those of spin up and down, NaN of
+        a spin without electrons) and ``total_magnetization`` (Bohr
+        magnetons), ``entropy`` (eV,
         the term of the smearing in the energy, with Fermi-Dirac occupations
         minus the temperature times the entropy of the electrons), ``bands``
         (those solved at each k-point and spin),
@@ -555,7 +576,7 @@ class DFT(Calculator):
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
-    ``energy``, ``virial``, ``fermi``, where computed ``magnetization``,
+    ``energy``, ``virial``, ``fermi``, where computed ``fermi_levels``, ``magnetization``,
     ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
     the parameters with the steps of the field, its last residual and what
@@ -592,6 +613,7 @@ class DFT(Calculator):
         sigma: float = 0.1,
         electron_temperature: float | None = None,
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
+        total_magnetization: float | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
         spin_orbit: bool = False,
         spin_spiral: Sequence[float] | None = None,
@@ -772,6 +794,31 @@ class DFT(Calculator):
                     + ", ".join(k for k, v in refused.items() if v)
                     + " yet"
                 )
+        self.total_magnetization = None
+        if total_magnetization is not None:
+            if (
+                isinstance(total_magnetization, bool)
+                or not isinstance(
+                    total_magnetization, (int, float, np.integer, np.floating)
+                )
+                or not math.isfinite(total_magnetization)
+            ):
+                raise InvalidParameter(
+                    "total_magnetization must be a number of Bohr magnetons, not "
+                    f"{total_magnetization!r}"
+                )
+            # no spin channels to count in spinors; the constraint of the
+            # atoms already sets the moments its spheres hold
+            refused = {"spin_orbit": self.spin_orbit, "spin_spiral": self.spin_spiral is not None,
+                       "constrain_moments": bool(constrain_moments), "relax_moments": relax_moments}  # fmt: skip
+            if any(refused.values()):
+                raise InvalidParameter(
+                    "total_magnetization takes none of "
+                    + ", ".join(k for k, v in refused.items() if v)
+                    + ": it counts the electrons of spin up and down of collinear spins, "
+                    "and the moments of the atoms are then free"
+                )
+            self.total_magnetization = float(total_magnetization)
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -926,6 +973,7 @@ class DFT(Calculator):
             "sigma": self.sigma,
             "electron_temperature": self.electron_temperature,
             "magmoms": magmoms,
+            "total_magnetization": self.total_magnetization,
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
             "functional": self.functional or scf.functional_of(pseudos),
             "tolerance": self.tolerance,
@@ -1143,6 +1191,20 @@ class DFT(Calculator):
         fractional = system.box.to_fractional(system["positions"]) % 1.0
         mesh = self.__mesh(cell)
         moments = self.__moments(elements)
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        fixed_moment = self.total_magnetization
+        if fixed_moment is not None:
+            try:
+                scf._fixed_moment(
+                    fixed_moment, electrons, self.smearing, moments, self.spin_orbit,
+                    None, None, False, None,
+                )  # fmt: skip
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
+            # collinear spins, the moment spread over the atoms; none without
+            # first moments is the field without spin, both spins alike
+            if moments is None and fixed_moment != 0.0:
+                moments = np.full(len(elements), fixed_moment / len(elements))
         # with spin-orbit coupling, S of an overlap mixes the spins of the
         # Hubbard orbitals
         if self.spin_orbit and self.hubbard and any(pp.ultrasoft for pp in pseudos):
@@ -1193,15 +1255,19 @@ class DFT(Calculator):
         # computation of as many atoms and electrons took, or a first count
         hot = self.electron_temperature is not None and self.bands is None
         spinors = self.spin_orbit or np.ndim(moments) == 2
-        electrons = float(sum(pseudos[k].valence for k in kinds))
         volume = float(abs(np.linalg.det(cell)))
+        # of a fixed total moment the bands hold the spin with more electrons:
+        # as many as twice its electrons take without spin
+        most = electrons + abs(fixed_moment or 0.0)
+        if fixed_moment is not None:
+            options["total_magnetization"] = fixed_moment
         if hot:
-            count = self.__hot_bands.get((len(kinds), electrons))
+            count = self.__hot_bands.get((len(kinds), most))
             if count is None:
                 count = max(
-                    _hot_bands(electrons, volume, self.sigma),
-                    math.ceil(0.6 * electrons),
-                    math.ceil(electrons / 2) + 4,
+                    _hot_bands(most, volume, self.sigma),
+                    math.ceil(0.6 * most),
+                    math.ceil(most / 2) + 4,
                 )
             # of spinors each holds one electron
             options["bands"] = 2 * count if spinors else count
@@ -1297,9 +1363,11 @@ class DFT(Calculator):
                         f"at an electron temperature of {self.electron_temperature:g} K"
                     )
                 tries += 1
+                # of a fixed total moment the higher of the two levels
+                level = float(np.nanmax(r.get("spin_fermi_levels", r["fermi"])))
                 count = _more_hot_bands(
                     count, np.asarray(r["eigenvalues"]) * HARTREE,
-                    float(r["fermi"]) * HARTREE, volume, self.sigma,
+                    level * HARTREE, volume, self.sigma,
                 )  # fmt: skip
                 options["bands"] = 2 * count if spinors else count
                 writer.note(
@@ -1314,7 +1382,7 @@ class DFT(Calculator):
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
             if hot:
-                self.__hot_bands[(len(kinds), electrons)] = count
+                self.__hot_bands[(len(kinds), most)] = count
                 if record:
                     record["arguments"]["bands"] = int(options["bands"])
             constraint_steps = 1
@@ -1434,9 +1502,11 @@ class DFT(Calculator):
                     np.linalg.norm(moments.reshape(len(elements), -1), axis=1)
                 )
             )
+            # not of a fixed total moment spread over the atoms as their start
             lost = (
                 magnetic > 0
                 and float(r["absolute_magnetization"]) < _LOST_MOMENT * magnetic
+                and not (fixed_moment is not None and self.magmoms is None)
             )
         if writer.on:
             largest = float(np.linalg.norm(forces, axis=1).max())
@@ -1453,6 +1523,12 @@ class DFT(Calculator):
             if virial is not None:
                 pressure = np.trace(virial) / (3 * system.box.volume)
                 summary += f", pressure {pressure * units.EV_PER_A3_TO_GPA:.4f} GPa"
+            if fixed_moment is not None:
+                up, down = (float(x) * HARTREE for x in r["spin_fermi_levels"])
+                summary += (
+                    f"; total magnetization {fixed_moment:g} Bohr magnetons, Fermi "
+                    f"levels {up:.6f} eV of spin up and {down:.6f} eV of spin down"
+                )
             if lost:
                 summary += "; the moments it started with are gone"
             writer.end(summary)
@@ -1528,6 +1604,7 @@ class DFT(Calculator):
             "spins": int(r["spins"]),
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
+            "total_magnetization": fixed_moment,
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
         }
@@ -1541,6 +1618,14 @@ class DFT(Calculator):
                 len(mesh["kpoints"]), 1.0 / len(mesh["kpoints"])
             )
             self.__fixed["occupations"] = self.__fixed["occupations"][:, mesh["star"]]
+        if fixed_moment is not None:
+            self.last["fermi_levels"] = (
+                np.asarray(r["spin_fermi_levels"], dtype=float) * HARTREE
+            )
+            self.last["total_magnetization"] = fixed_moment
+            if r["spins"] == 1:  # without spin: no magnetization anywhere
+                self.last["magnetization"] = 0.0
+                self.last["absolute_magnetization"] = 0.0
         if basis is not None:
             self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "dipole" in options:
@@ -1628,6 +1713,8 @@ class DFT(Calculator):
             "eigenvalues": spin_axis(r["eigenvalues"]) * HARTREE,
             "occupations": spin_axis(r["occupations"]),
         }
+        if "fermi_levels" in self.last:
+            self.__ground["fermi_levels"] = self.last["fermi_levels"]
         if "becsum" in r:
             self.__ground["becsum"] = np.asarray(r["becsum"], dtype=float)
         if "magnetic_moments" in self.last:
@@ -1801,6 +1888,7 @@ class DFT(Calculator):
         DFT
             The copy, with nothing computed.
         """
+        self.__one_level("the properties of hot electrons take the electrons")
         other = copy.copy(self)
         other.__state = other.__fixed = other.__ground = other.__start = None
         other.__hot_bands = {}
@@ -1834,6 +1922,7 @@ class DFT(Calculator):
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         electrons = float(sum(pseudos[k].valence for k in kinds))
+        electrons += abs(self.total_magnetization or 0.0)  # the spin with more
         count = self.bands or max(
             math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
         )
@@ -1879,6 +1968,15 @@ class DFT(Calculator):
         if self.spin_spiral is not None:
             raise InvalidParameter(
                 "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
+            )
+
+    def __one_level(self, what: str) -> None:
+        """InvalidParameter for what takes one Fermi level, with a fixed
+        total moment, which has one of each spin."""
+        if self.total_magnetization is not None:
+            raise InvalidParameter(
+                f"{what} with one Fermi level, and total_magnetization holds one of "
+                "each spin: leave total_magnetization out"
             )
 
     def _fixed_density(self, system: System) -> dict[str, Any]:
@@ -2025,6 +2123,7 @@ class DFT(Calculator):
             2.
         """
         self.__no_spiral()
+        self.__one_level("the error of the mesh takes the band free energy")
         from mdapy.calculators._dft import kref, scf
 
         if ground["spins"] == 4:
@@ -2150,6 +2249,7 @@ class DFT(Calculator):
             If a band or the response does not converge, or for a metal.
         """
         self.__no_spiral()
+        self.__one_level("the dielectric response fills the bands")
         from mdapy.calculators._dft import scf
 
         occupied = math.ceil(
@@ -2250,6 +2350,7 @@ class DFT(Calculator):
             If a band or the response does not converge.
         """
         self.__no_spiral()
+        self.__one_level("phonons by perturbation theory shift the bands")
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
@@ -2410,6 +2511,8 @@ class DFT(Calculator):
         # (one each of spinors, else two) for the occupations of the step,
         # converge last: solved loosely and dropped
         electrons = sum(ground["pseudos"][k].valence for k in ground["kinds"])
+        # of a fixed total moment those of the spin with more electrons
+        electrons += abs(ground.get("total_magnetization") or 0.0)
         least = math.ceil(electrons / (1 if ground["spins"] == 4 else 2) - 1e-9)
         base = max(count, least)
         solved = base + max(4, math.ceil(0.1 * base))
@@ -2442,6 +2545,7 @@ class DFT(Calculator):
                 start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                 first_held=count, state=state, dipole=ground["dipole"],
                 hubbard=ground.get("hubbard"),
+                total_magnetization=ground.get("total_magnetization"),
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 failure = (
@@ -2501,6 +2605,7 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
+        self.__one_level("the force theorem fills the bands of spinors")
         from mdapy.calculators._dft import scf
 
         if ground["spins"] != 2:

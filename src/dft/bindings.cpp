@@ -1326,6 +1326,24 @@ NB_MODULE(_dft, m) {
         },
         nb::arg("eigenvalues"), nb::arg("weights"), nb::arg("electrons"), nb::arg("f_max") = 2.0,
         nb::arg("smearing") = "gaussian", nb::arg("sigma") = 0.0);
+    // those of collinear spins of a fixed total moment, eigenvalues (2 k-points,
+    // bands), up then down: f, the Fermi level, -TS, the lowest empty level
+    // and the levels of spin up and down
+    m.def(
+        "occupy_fixed_moment",
+        [](Rows eigenvalues, nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights,
+           double electrons, double moment, const std::string& smearing, double sigma) {
+            const std::size_t rows = eigenvalues.shape(0), nb_ = eigenvalues.shape(1);
+            if (weights.shape(0) != rows) throw std::invalid_argument("a weight for every k-point");
+            const auto occ = mdapy::dft::occupy_fixed_moment(
+                std::vector<double>(eigenvalues.data(), eigenvalues.data() + eigenvalues.size()),
+                std::vector<double>(weights.data(), weights.data() + rows), static_cast<int>(nb_), electrons, moment,
+                mdapy::dft::smearing_of(smearing), sigma);
+            return nb::make_tuple(array_of(occ.f, {rows, nb_}), occ.fermi, occ.entropy, occ.lowest_empty,
+                                  array_of(std::vector<double>(occ.levels.begin(), occ.levels.end()), {2}));
+        },
+        nb::arg("eigenvalues"), nb::arg("weights"), nb::arg("electrons"), nb::arg("moment"),
+        nb::arg("smearing") = "gaussian", nb::arg("sigma") = 0.0);
     m.def("smeared_delta", [](const std::string& smearing, double u) {
         return mdapy::dft::smeared_delta(mdapy::dft::smearing_of(smearing), u);
     });
@@ -1359,7 +1377,7 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon, bool bands_on_host, nb::object spiral) {
+           nb::object phonon, bool bands_on_host, nb::object spiral, nb::object total_magnetization) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1638,6 +1656,10 @@ NB_MODULE(_dft, m) {
             opt.functional = functional_of(functional);
             opt.smearing = mdapy::dft::smearing_of(smearing);
             opt.sigma = sigma;
+            if (!total_magnetization.is_none()) {  // a level of each spin
+                opt.fixed_magnetization = true;
+                opt.total_magnetization = nb::cast<double>(total_magnetization);
+            }
             opt.mixing.beta = beta;
             opt.mixing.kerker = kerker;
             opt.mixing.minimum = minimum;
@@ -1790,6 +1812,9 @@ NB_MODULE(_dft, m) {
             }
             out["fermi"] = r.fermi;
             out["lowest_empty"] = r.lowest_empty;
+            if (opt.fixed_magnetization)  // of spin up and down
+                out["spin_fermi_levels"] =
+                    array_of(std::vector<double>(r.fermi_levels.begin(), r.fermi_levels.end()), {2});
             out["magnetization"] = r.magnetization;
             out["absolute_magnetization"] = r.absolute_magnetization;
             out["eigenvalues"] = array_of(r.eigenvalues, {sets, nk, nbands});
@@ -1895,7 +1920,7 @@ NB_MODULE(_dft, m) {
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
-        nb::arg("spiral").none() = nb::none());
+        nb::arg("spiral").none() = nb::none(), nb::arg("total_magnetization").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

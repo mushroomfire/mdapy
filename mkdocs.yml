@@ -426,6 +426,7 @@ nav:
       - Magnetism:
           - Magnetic states and first moments: dft/magnetism.md
           - Constrained moments: dft/constraints.md
+          - Fixed total moment: dft/fixed-moment.md
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md

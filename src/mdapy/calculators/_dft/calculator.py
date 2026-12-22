@@ -1708,10 +1708,11 @@ class DFT(Calculator):
                 f"energies (and the Hartree energies of the change of the density): {tail}"
             )
         # a field that ran away and settled where no density can be: more
-        # magnetization in absolute value than there are electrons
+        # magnetization in absolute value than there are electrons (a density that
+        # is slightly negative somewhere has a little more when all are parallel)
         if (
             moments is not None
-            and float(r.get("absolute_magnetization", 0.0)) > electrons
+            and float(r.get("absolute_magnetization", 0.0)) > 1.01 * electrons
         ):
             writer.end(
                 f"unphysical: absolute magnetization above {electrons:g} electrons"

@@ -478,6 +478,45 @@ class VolumetricField(Result):
         times the volume, in the unit times Å³ (electrons of a density)."""
         return float(self.values.mean() * self.box.volume)
 
+    def at(self, positions: ArrayLike, width: float = 0.5) -> np.ndarray:
+        """The field at points, averaged around each with a Gaussian.
+
+        Parameters
+        ----------
+        positions : array_like
+            (P, 3) float64 points in Å, such as those of the atoms.
+        width : float64, optional
+            The standard deviation of the Gaussian along each axis in Å; 0
+            for the field itself. Default 0.5.
+
+        Returns
+        -------
+        numpy.ndarray
+            (P,) float64 the averages, in the unit of the field.
+
+        Raises
+        ------
+        InvalidParameter
+            For points that are not (P, 3) finite values, or a width that is
+            negative or not finite.
+        """
+        points = np.asarray(positions, dtype=float)
+        if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+            raise InvalidParameter("positions are (P, 3) finite values in Å")
+        if not 0 <= width < math.inf:
+            raise InvalidParameter(f"width must be 0 or more, not {width!r}")
+        # the Fourier series of the field, each wave taken down by the Gaussian
+        counts = self.values.shape
+        waves = [np.fft.fftfreq(n, 1.0 / n) for n in counts]
+        reciprocal = 2 * math.pi * np.linalg.inv(self.box.matrix).T
+        g = np.stack(np.meshgrid(*waves, indexing="ij"), axis=-1) @ reciprocal
+        series = np.fft.fftn(self.values) / self.values.size
+        series *= np.exp(-0.5 * width**2 * np.einsum("...a,...a->...", g, g))
+        x = self.box.to_fractional(points)
+        a, b, c = (np.exp(2j * math.pi * np.outer(m, s)) for m, s in zip(waves, x.T))
+        out = np.einsum("ijp,jp->ip", series @ c, b)
+        return np.einsum("ip,ip->p", out, a).real
+
     def isosurface(self, level: float) -> TriangleMesh:
         """The surface where the field crosses a level.
 

@@ -93,9 +93,9 @@ side L and without screening, the energy differs from that of the single charge 
 ([Makov and Payne 1995](../reference/references.md#makov1995)); in a crystal the
 dielectric constant divides the first term. MDAPY gives the energy of the cell as it is:
 a formation energy or a charge transition level needs the correction and the alignment
-of the potential, which are not applied here. To compare states of one charge in one
-cell, such as the two ends and the saddle point of a hop, the first term is the same for
-all and drops out.
+of the potential, which [`finite_size_correction`](../properties/charged-defects.md)
+gives. To compare states of one charge in one cell, such as the two ends and the saddle
+point of a hop, the first term is the same for all and drops out.
 
 ## Forces and stress
 

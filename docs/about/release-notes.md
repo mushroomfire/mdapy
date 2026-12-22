@@ -5,6 +5,8 @@
 - Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
   `restart=True` stopped with an `IndexError`, as they were computed after the bands of
   the run had been handed on to the next one.
+- Fixed: a DFT cell whose electrons all have the same spin, such as a triplet of H₂,
+  failed as one of more magnetization than electrons, for a rounding error.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come
@@ -111,6 +113,15 @@
   norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06, DFT+U,
   `charge`, `restart` and several GPUs; with `smearing="fixed"`, `total_magnetization` and
   one k-point.
+- [Charged defects](../properties/charged-defects.md) in `mdapy.properties.defects`:
+  `finite_size_correction` (`FiniteSizeResult`) corrects the energy of a charged cell for
+  its size after Kumagai and Oba, with any dielectric tensor and its parts apart;
+  `defect_formation_energy` (`DefectFormationResult`) gives the formation energy against
+  the Fermi level, `charge_transition_levels` (`TransitionLevelsResult`) the stable
+  charges and the levels between them, and `band_filling` (`BandFillingResult`) the
+  carriers in the bands of the crystal. They take the energies and potentials of any
+  program. `VolumetricField.at(positions)` averages a field of the DFT around the atoms,
+  and `plot.site_potentials` and `plot.formation_energies` draw the results.
 - `Torch` takes magnetic models: a model that says it is magnetic (an attribute
   `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
   `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as

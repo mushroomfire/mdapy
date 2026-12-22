@@ -96,6 +96,7 @@ gives the whole interface.
 | correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |
 | compute a defect in a charge state: a cell with electrons added or removed | `charge` | [Charged cells](charged-cells.md) |
 | absorption, emission and the zero-phonon line of a defect: an electron moved to another level | `excitation` | [Excited states](excited-states.md) |
+| the formation energy of a charged defect and its transition levels, corrected for the size of the cell | `finite_size_correction`, `defect_formation_energy` | [Charged defects](../properties/charged-defects.md) |
 | the charges and moments of the atoms by Hirshfeld and Bader | `hirshfeld`, `bader` | [Charges and moments](charges.md) |
 | **Electronic structure** | | |
 | the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |

@@ -24,6 +24,7 @@ functional, where what remains is the error of the pseudopotentials.
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
+| the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect | 1e-6 eV for the charge; 64 and 216 sites 0.03 eV apart for N⁺ and 0.09 eV for V⁻, 0.15 and 0.26 eV without it | [Charged defects](#charged-defects) |
 
 ## Its own derivatives
 
@@ -1892,3 +1893,64 @@ times that of the bands for the norm-conserving molecule too, where the energies
 the ground state, whose density has no spin: the partial core charge, cut off there, swings
 below zero in the vacuum, where the exchange and correlation of a spin-polarized density
 are no longer defined and the programs treat them differently.
+
+## Charged defects
+
+The [correction of a charged defect](../properties/charged-defects.md) needs no DFT, and the
+tests check it where its result is known.
+
+**The lattice of point charges.** The Madelung constants of the simple, body- and
+face-centred cubic lattices, 2.8372975, 3.639233 and 4.584862, to 1e-6; those of NaCl and
+CsCl to 1e-12; the energy of the Wigner crystal on the hexagonal close-packed lattice to
+the digits published. In a medium with a tensor, the alternating charges of NaCl summed
+one by one, without Ewald's splitting, to 1e-6. The result does not depend on the
+splitting (1e-14), scales as 1/L, and stays when the cell and the tensor turn together.
+
+**A charge whose energy is known.** A Gaussian charge in a dielectric medium has an energy
+in the periodic cell, a sum over the reciprocal vectors, and one alone, an integral. In a
+cube and in a cell without right angles with a tensor, the corrected energy of the first is
+the second to 1e-6 eV, for charges of −2 and +1, where the raw energies are off by 1.3
+and 0.3 eV. A constant added to the potential of either cell, with the energy and the
+valence band maximum that go with it, another origin, other images and another order of the
+atoms leave the formation energy within 1e-10 eV.
+
+**Defects of diamond in two cells**, atoms at their sites, PseudoDojo at 700 eV, with 2 × 2 × 2
+k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the valence band
+maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
+the nitrogen relative to its last value:
+
+| Defect | Sites | As computed | With the point charges | Corrected | `scatter` | `localization` |
+|---|---:|---:|---:|---:|---:|---:|
+| N⁺ | 64 | −0.472 | 0.024 | −0.026 | 0.031 | 0.82 |
+| N⁺ | 216 | −0.322 | 0.009 | 0 | 0.010 | 0.89 |
+| V⁻ | 64 | 8.046 | 8.541 | 8.803 | 0.017 | 1.10 |
+| V⁻ | 216 | 8.301 | 8.632 | 8.716 | 0.006 | 1.02 |
+| V, neutral | 64 | 7.123 | | | | |
+| V, neutral | 216 | 7.119 | | | | |
+
+The two cells of the nitrogen differ by 0.15 eV as computed and by 0.03 eV corrected; those
+of V⁻ by 0.26 and 0.09 eV. The neutral vacancy, which needs no correction, changes by 0.004 eV,
+so that what is left of V⁻ is of its charge; it is not resolved further here. The point charges take
+away most of the difference; the alignment does not bring these two cells closer, but it is
+what makes the energies of the Gaussian charge above exact.
+
+The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
+the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a
+Gaussian of 0.3, 0.5 and 0.7 Å change the alignment by up to 14 meV in 64 sites and 3 meV in 216:
+the more atoms are far from the defect, the less their surroundings count.
+
+**A hole that is not a defect's.** The perfect crystal of 64 sites with one electron removed:
+the potential at the atoms does not follow a point charge at all, `localization` is 0.00,
+`band_filling` counts one hole, and both warn.
+
+**Against [pydefect](https://github.com/kumagai-group/pydefect) 0.10.1**, the program of the
+authors of the scheme, on the same potentials: the point-charge term agrees to 1e-6 eV in
+every case, also in cells without right angles and with a tensor; the alignment to 1e-6 eV
+in the cubes of 216 sites. Two choices differ elsewhere. In the cube of 64 sites three atoms
+lie on the sphere itself, and rounding puts them inside or outside: MDAPY leaves them out,
+pydefect counts them here, which moves the alignment by 5 to 11 meV. And in a cell that is
+not a cube pydefect takes the sphere from the largest distance between the faces of the
+cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a Gaussian charge in a
+medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
+corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
+larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.

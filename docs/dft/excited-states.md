@@ -161,6 +161,8 @@ With HSE06 a field may not converge at all, whatever `tolerance` is, where the h
 electron share the same few atoms and their levels come close: the exact exchange, made again
 from the bands of each step, then mixes the two more at every step. The lowest excitation of
 formaldehyde does so, and the computation ends in `CalculationFailed`; PBE converges there.
+For the negative nitrogen-vacancy centre in 63 atoms of diamond HSE06 converges with half an
+electron in each of the two e orbitals, and not with a whole one in one of them.
 
 `last["ground_energy"]` and `last["excitation_energy"]` (eV) are there whenever the ground
 state was computed too, at the same positions.

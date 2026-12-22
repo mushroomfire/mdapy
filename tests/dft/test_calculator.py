@@ -133,6 +133,7 @@ def test_spin(folder, tmp_path):
     labelled = result.attach(iron)
     assert labelled.info["magnetization"] == dft.last["magnetization"]
     assert labelled.info["fermi"] == dft.last["fermi"]
+    assert labelled.info["charge"] == dft.last["charge"] == 0.0
     plain = calculator(folder)
     labels = plain.compute(silicon())
     assert "magnetization" not in plain.last and plain.last["iterations"] > 1

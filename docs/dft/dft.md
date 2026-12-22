@@ -225,6 +225,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 |---|---|---|
 | `energy` | eV | always; with `constrain_moments="penalty"` less `constraint_energy` |
 | `virial` | eV | when asked |
+| `charge` | elementary charge | always: that of the cell, 0 when neutral |
 | `fermi` | eV | always |
 | `fermi_levels` | eV | with `total_magnetization` |
 | `magnetization`, `absolute_magnetization` | Bohr magneton | with spin |

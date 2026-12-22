@@ -62,6 +62,7 @@ _LOST_MOMENT = 0.05
 # the entries of last of the whole cell that go into the info of a result,
 # each where it was computed
 _OF_THE_CELL = (
+    "charge",
     "fermi",
     "fermi_levels",
     "magnetization",
@@ -620,8 +621,8 @@ class DFT(Calculator):
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
-    ``energy``, ``virial``, ``fermi``, where computed ``fermi_levels``, ``magnetization``,
-    ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
+    ``energy``, ``virial``, ``charge``, ``fermi``, where computed ``fermi_levels``,
+    ``magnetization``, ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
     the parameters with the steps of the field, its last residual and what
     the moments are. With ``constrain_moments="penalty"`` its ``energy`` is

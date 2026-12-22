@@ -112,8 +112,9 @@
   charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
   The energy, the forces and the virial are those of the charged cell as it is, without a
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
-  `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
-  dielectric response, phonons by perturbation theory or work functions.
+  `last["charge"]` and `last["electrons"]` record it, and `info["charge"]` of each label.
+  Not with `dipole_correction`, the dielectric response, phonons by perturbation theory
+  or work functions.
 - [Excited states of defects](../dft/excited-states.md) by delta-SCF:
   `DFT(excitation={("down", 0): -1, ("down", 1): 1})` moves an electron between two
   orbitals, named by their spin and their place from the highest occupied band of the

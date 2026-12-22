@@ -2,7 +2,8 @@
 
 `vacancy_formation_energy`, `surface_energy` and `stacking_fault_energy`
 relax the configurations of the [structure builder](../structures/build/defects.md)
-with a calculator and give the energies of their defects.
+with a calculator and give the energies of their defects. A defect that holds a charge, in
+a semiconductor or an insulator, has its own page: [Charged defects](charged-defects.md).
 
 ```python
 import numpy as np

@@ -1853,3 +1853,53 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With `charge=0` the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.
+
+## Charged defects
+
+The [correction of a charged defect](../properties/charged-defects.md) needs no DFT, and the
+tests check it where its result is known.
+
+**The lattice of point charges.** The Madelung constants of the simple, body- and
+face-centred cubic lattices, 2.8372975, 3.639233 and 4.584862, to 1e-6; those of NaCl and
+CsCl to 1e-12; the energy of the Wigner crystal on the hexagonal close-packed lattice to
+the digits published. In a medium with a tensor, the alternating charges of NaCl summed
+one by one, without Ewald's splitting, to 1e-6. The result does not depend on the
+splitting (1e-14), scales as 1/L, and stays when the cell and the tensor turn together.
+
+**A charge whose energy is known.** A Gaussian charge in a dielectric medium has an energy
+in the periodic cell, a sum over the reciprocal vectors, and one alone, an integral. In a
+cube and in a cell without right angles with a tensor, the corrected energy of the first is
+the second to 1e-6 eV, for charges of −2 and +1, where the raw energies are off by 1.3
+and 0.3 eV. A constant added to the potential of either cell, with the energy and the
+valence band maximum that go with it, another origin, other images and another order of the
+atoms leave the formation energy within 1e-10 eV.
+
+**Defects of diamond in two cells**, atoms at their sites, PseudoDojo at 700 eV, with 2 × 2 × 2
+k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the valence band
+maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
+the nitrogen relative to its last value:
+
+TABLE_DEFECTS
+
+VTEXT
+
+The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
+the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a
+Gaussian of 0.3, 0.5 and 0.7 Å change the alignment by up to 14 meV in 64 sites and 3 meV in 216:
+the more atoms are far from the defect, the less their surroundings count.
+
+**A hole that is not a defect's.** The perfect crystal of 64 sites with one electron removed:
+the potential at the atoms does not follow a point charge at all, `localization` is 0.00,
+`band_filling` counts one hole, and both warn.
+
+**Against [pydefect](https://github.com/kumagai-group/pydefect) 0.10.1**, the program of the
+authors of the scheme, on the same potentials: the point-charge term agrees to 1e-6 eV in
+every case, also in cells without right angles and with a tensor; the alignment to 1e-6 eV
+in the cubes of 216 sites. Two choices differ elsewhere. In the cube of 64 sites three atoms
+lie on the sphere itself, and rounding puts them inside or outside: MDAPY leaves them out,
+pydefect counts them here, which moves the alignment by 5 to 11 meV. And in a cell that is
+not a cube pydefect takes the sphere from the largest distance between the faces of the
+cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a Gaussian charge in a
+medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
+corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
+larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.

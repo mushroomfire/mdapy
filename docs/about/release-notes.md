@@ -47,6 +47,15 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- [Charged defects](../properties/charged-defects.md) in `mdapy.properties.defects`:
+  `finite_size_correction` (`FiniteSizeResult`) corrects the energy of a charged cell for
+  its size after Kumagai and Oba, with any dielectric tensor and its parts apart;
+  `defect_formation_energy` (`DefectFormationResult`) gives the formation energy against
+  the Fermi level, `charge_transition_levels` (`TransitionLevelsResult`) the stable
+  charges and the levels between them, and `band_filling` (`BandFillingResult`) the
+  carriers in the bands of the crystal. They take the energies and potentials of any
+  program. `VolumetricField.at(positions)` averages a field of the DFT around the atoms,
+  and `plot.site_potentials` and `plot.formation_energies` draw the results.
 
 ## 2.4.0a1
 

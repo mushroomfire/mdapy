@@ -417,6 +417,12 @@ Accurate and numerically efficient r2SCAN meta-generalized gradient approximatio
 [doi:10.1021/acs.jpclett.0c02405](https://doi.org/10.1021/acs.jpclett.0c02405)
 { #furness2020 }
 
+**Gake et al. (2020).** T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
+corrections for defect-involving vertical transitions in supercell calculations,
+*Phys. Rev. B* **101**, 020102 (2020).
+[doi:10.1103/PhysRevB.101.020102](https://doi.org/10.1103/PhysRevB.101.020102)
+{ #gake2020 }
+
 **Giannozzi et al. (2017).** P. Giannozzi et al., Advanced capabilities for
 materials modelling with Quantum ESPRESSO, *J. Phys.: Condens. Matter* **29**,
 465901 (2017).
@@ -442,6 +448,18 @@ calculate the free energy of arbitrary solids. Application to the fcc and hcp ph
 of hard spheres, *J. Chem. Phys.* **81**, 3188 (1984).
 [doi:10.1063/1.448024](https://doi.org/10.1063/1.448024)
 { #frenkel1984 }
+
+**Freysoldt et al. (2009).** C. Freysoldt, J. Neugebauer and C. G. Van de Walle, Fully
+ab initio finite-size corrections for charged-defect supercell calculations,
+*Phys. Rev. Lett.* **102**, 016402 (2009).
+[doi:10.1103/PhysRevLett.102.016402](https://doi.org/10.1103/PhysRevLett.102.016402)
+{ #freysoldt2009 }
+
+**Freysoldt et al. (2011).** C. Freysoldt, J. Neugebauer and C. G. Van de Walle,
+Electrostatic interactions between charged defects in supercells, *Phys. Status Solidi B*
+**248**, 1067 (2011).
+[doi:10.1002/pssb.201046289](https://doi.org/10.1002/pssb.201046289)
+{ #freysoldt2011 }
 
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
@@ -604,11 +622,29 @@ self-consistent pseudopotential calculations, *Phys. Rev. B* **23**, 3082
 [doi:10.1103/PhysRevB.23.3082](https://doi.org/10.1103/PhysRevB.23.3082)
 { #kerker1981 }
 
+**Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
+supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
+045112 (2012).
+[doi:10.1103/PhysRevB.86.045112](https://doi.org/10.1103/PhysRevB.86.045112)
+{ #komsa2012 }
+
 **Kresse and Furthmüller (1996).** G. Kresse and J. Furthmüller, Efficient
 iterative schemes for ab initio total-energy calculations using a
 plane-wave basis set, *Phys. Rev. B* **54**, 11169 (1996).
 [doi:10.1103/PhysRevB.54.11169](https://doi.org/10.1103/PhysRevB.54.11169)
 { #kresse1996 }
+
+**Kumagai and Oba (2014).** Y. Kumagai and F. Oba, Electrostatics-based finite-size
+corrections for first-principles point defect calculations, *Phys. Rev. B* **89**,
+195205 (2014).
+[doi:10.1103/PhysRevB.89.195205](https://doi.org/10.1103/PhysRevB.89.195205)
+{ #kumagai2014 }
+
+**Lany and Zunger (2008).** S. Lany and A. Zunger, Assessment of correction methods for
+the band-gap problem and for finite-size effects in supercell defect calculations: Case
+studies for ZnO and GaAs, *Phys. Rev. B* **78**, 235104 (2008).
+[doi:10.1103/PhysRevB.78.235104](https://doi.org/10.1103/PhysRevB.78.235104)
+{ #lany2008 }
 
 **Laplanche et al. (2018).** G. Laplanche, P. Gadaud, C. Bärsch,
 K. Demtröder, C. Reinhart, J. Schreuer and E. P. George, Elastic moduli and

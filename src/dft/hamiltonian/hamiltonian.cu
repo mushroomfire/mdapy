@@ -124,9 +124,9 @@ __global__ void projector_kernel(std::size_t n, int columns, const int* miller, 
     const Column col = cols[c];
     const double f0 = rc.k[0] + miller[3 * g], f1 = rc.k[1] + miller[3 * g + 1],
                  f2 = rc.k[2] + miller[3 * g + 2];
-    const double x = f0 * rc.b[0] + f1 * rc.b[3] + f2 * rc.b[6];
-    const double y = f0 * rc.b[1] + f1 * rc.b[4] + f2 * rc.b[7];
-    const double z = f0 * rc.b[2] + f1 * rc.b[5] + f2 * rc.b[8];
+    const double x = f0 * rc.b[0] + f1 * rc.b[3] + f2 * rc.b[6] - col.velocity[0];
+    const double y = f0 * rc.b[1] + f1 * rc.b[4] + f2 * rc.b[7] - col.velocity[1];
+    const double z = f0 * rc.b[2] + f1 * rc.b[5] + f2 * rc.b[8] - col.velocity[2];
     const double q = ::sqrt(x * x + y * y + z * z);
     // Lagrange polynomials of four points from the one at or below q
     const double s = q / rc.dq;
@@ -1407,6 +1407,19 @@ void Hamiltonian::set_k(const Vec3& k) {
                                    l, mm, {a.position[0], a.position[1], a.position[2]}});
         }
     }
+    if (!velocities_.empty()) {
+        std::size_t c = 0;
+        double fastest = 0.0;
+        for (std::size_t i = 0; i < atoms_.size(); ++i) {
+            const Vec3& v = velocities_[i];
+            fastest = std::max(fastest, std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]));
+            for (const int l : species_[static_cast<std::size_t>(atoms_[i].species)].angular)
+                for (int mm = -l; mm <= l; ++mm, ++c)
+                    for (std::size_t d = 0; d < 3; ++d) columns[c].velocity[d] = v[d];
+        }
+        const double most = std::sqrt(2.0 * reached) + fastest;
+        reached = 0.5 * most * most;
+    }
     DeviceArray<Column>& cols = columns_;
     cols.assign(columns.data(), columns.size());
     Reciprocal rc{};
@@ -1564,6 +1577,18 @@ void Hamiltonian::set_spinor(bool on) {
     if (on && gamma_mode_) throw std::invalid_argument("spinors are not real: not at Gamma alone");
     if (on != spinor_) potential_.resize(0);  // of the other kind
     spinor_ = on;
+}
+
+void Hamiltonian::move_atoms(const std::vector<Vec3>& positions) {
+    if (positions.size() != atoms_.size()) throw std::invalid_argument("a position for every atom");
+    for (std::size_t i = 0; i < atoms_.size(); ++i) atoms_[i].position = positions[i];
+    k_set_ = false;
+}
+
+void Hamiltonian::set_velocities(const std::vector<Vec3>& velocities) {
+    if (velocities.size() != atoms_.size()) throw std::invalid_argument("a velocity for every atom");
+    velocities_ = velocities;
+    k_set_ = false;
 }
 
 void Hamiltonian::set_potential(const double* potential) {

@@ -21,11 +21,14 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
+| electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminium | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
+| hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
+| the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
 ## Its own derivatives
 
@@ -1574,6 +1577,103 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+## Electronic stopping
+
+The electrons in real time of [`electronic_stopping`](electronic-stopping.md) are
+checked against what is known without another program, in the tests, each time they
+run:
+
+| What | Against | Agreement |
+|---|---|---|
+| a step of a fixed Hamiltonian, local potential and projectors of l from 0 to 3, forwards and backwards | the exponential of its dense matrix in NumPy | 2e-11 of the bands |
+| four atoms of aluminium and one of hydrogen in their ground state, 40 steps of 4.8 as | the energy, the density and the bands of the self-consistent field | 5e-10 hartree; 4e-10 of the density |
+| the same after the hydrogen is moved by 0.15 bohr at once, all atoms at rest for 0.6 fs, 0.059 hartree above the ground state | the energy kept | 5e-4 hartree with steps of 2.4 and 4.8 as, 7e-6 with one correction |
+| the hydrogen moving at 0.95 atomic units for 30 steps and back in time | the first energy and bands | 1.5e-7 hartree with one correction, 6e-10 with three, 2e-5 without |
+| the error of the step, path of 6.9 bohr | steps of 0.006 Å | falls as the square of the step: 0.7, 0.17 and 0.04 % of the energy gained with steps of 0.1, 0.05 and 0.025 Å |
+| the work of the hydrogen on the same path, 1.86 hartree | the energy gained | 0.19, 0.07 and 0.02 % apart with steps of 0.1, 0.05 and 0.025 Å |
+| a hydrogen atom that carries its electron along at 1 atomic unit | the atom at rest and v²/2 (Galilei) | 1.7e-4 hartree of 0.5 with the plane waves of 25 hartree, 3.8e-5 at 0.23 atomic units; 5.4e-4 without the phase of the motion in the projectors |
+| two hydrogen atoms pulled from 1.6 to 2 bohr at 0.08, 0.04, 0.02 and 0.01 atomic units | the energy of the ground state where they are | a rest of 0.9 to 1.3 v² hartree: 9e-5 hartree of 0.017 at the slowest |
+| a run stopped and gone on | the run | 4e-12 of the bands |
+
+The step of a real run, 32 atoms of aluminium and one of hydrogen along the middle of a
+[100] channel, 8.1 Å, (2×2×2) k-points, LDA; the stopping power in eV/Å from the
+energy gained and from the work of the hydrogen
+([how it is defined](electronic-stopping.md#how-it-is-computed)):
+
+| Speed (atomic units) | step 0.1 Å | 0.05 Å | 0.025 Å | 0.0125 Å |
+|---|---|---|---|---|
+| 0.5 | | 5.7340, 5.7441 | 5.7404, 5.7428 | 5.7419, 5.7425 |
+| 1 | 12.235, 12.302 | 12.2834, 12.3022 | 12.2959, 12.3009 | 12.2990, 12.3003 |
+| 2 | 11.3219, 11.3655 | 11.3532, 11.3654 | 11.3623, 11.3657 | 11.3649, 11.3658 |
+
+The two approach each other with the square of the step, to 0.01 %. The value from the
+force hardly moves; what the step changes is the energy, by 0.1 % at the default 0.05 Å.
+
+### Hydrogen in aluminium
+
+[Schleife et al. (2015)](../reference/references.md#schleife2015) computed the same with
+`Qbox`: 256 atoms of aluminium (a = 4.05 Å), Γ, plane waves to 25 hartree, LDA,
+the [100] channel. In the same cell with the same cutoff, but the pseudopotentials of
+PseudoDojo, MDAPY gives (hartree/bohr):
+
+| Speed (atomic units) | 0.5 | 0.75 | 1 | 1.5 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| published, 3 electrons per Al | 0.1139 | 0.1775 | 0.2285 | 0.2463 | 0.2062 | 0.1252 |
+| MDAPY | 0.1134 | 0.1753 | 0.2396 | 0.2574 | 0.2148 | 0.1291 |
+| difference | −0.4 % | −1.2 % | +4.9 % | +4.5 % | +4.2 % | +3.1 % |
+
+The published values are read from the vector graphics of the paper, to 0.0002: the
+integral of the curve of its Fig. 1 over the two lattice constants that the paper
+averages gives 0.2284 at 1 and 0.2061 at 2, as its Fig. 3 does. Averaging the runs of
+MDAPY over the same two lattice constants gives 0.2398 at 1, not less. Where the difference at 1
+atomic unit comes from, in the cell of 32 atoms unless said:
+
+| Changed | Stopping at 1 (hartree/bohr) | Change |
+|---|---|---|
+| nothing: (2×2×2) k-points, 25 hartree, PseudoDojo, LDA | 0.2389 | |
+| the cell of 256 atoms, Γ | 0.2396 | +0.3 % |
+| (3×3×3), (4×4×4) k-points | 0.2391, 0.2371 | +0.1, −0.7 % |
+| plane waves to 37 hartree | 0.2392 | +0.1 % |
+| aluminium of 3 electrons by von Barth and Car | 0.2344 | −1.9 % |
+| aluminium of 11 electrons instead of 3, both with PBE (SG15, 51 hartree) | 0.2377 for 0.2410 | −1.4 % |
+| hydrogen by von Barth and Car, by Hartwigsen, Goedecker and Hutter (66 hartree) | 0.2364, 0.2399 | −1.0, +0.4 % |
+| PBE (functional and pseudopotentials) | 0.2410 | +0.9 % |
+
+The pseudopotentials are the largest of them. The 256 atoms with both of von Barth and
+Car give 0.1133 at 0.5, 0.2346 at 1 and 0.2065 at 2, −0.5, +2.7 and +0.1 % from the
+published values. The
+paper does not give its pseudopotentials, so the remaining 2.7 % at 1 atomic unit stay
+unexplained. They are of the size of the errors of the published runs: in the
+[output files of the authors](https://doi.org/10.18126/uy0k-bwkq), which hold the runs
+with 11 electrons per aluminium, the energy gained at 1 atomic unit is 6.681 hartree and the work of
+the hydrogen 6.529, 2.3 % apart, where the two are the same quantity (0.2 % apart at 2).
+
+Those files hold a line off the channels too, along (0.232, 0.651, 0.723) at 1 atomic
+unit. On the same line from the same start MDAPY, with 3 electrons per aluminium, gives
+a mean of 0.2513 hartree/bohr between 5 and 25.6 bohr, the files 0.2483. The two
+part at the one close encounter, 3 bohr from the start, where the cores of the
+pseudopotentials overlap.
+
+These are lines, not an average over directions. The stopping power
+[SRIM](http://www.srim.org) fits to measurements, 0.117, 0.213 and 0.237 hartree/bohr at
+0.5, 1 and 2 atomic units as the paper shows it, is that of ions in all directions and is not
+the value of a channel; a comparison with it needs the average over many lines with
+the 2s and 2p electrons of aluminium, which has not been made here.
+
+### Slow projectiles
+
+In a metal the stopping power of a slow projectile is proportional to its speed, and in
+an insulator it falls faster, as an electron cannot take less than the gap. The
+published S/v of aluminium is 0.218 at 0.1 and 0.230 at 0.35 atomic units:
+
+| Speed (atomic units) | 0.1 | 0.2 | 0.25 | 0.4 | 0.5 | 0.6 | 0.75 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| S/v in aluminium, 256 atoms (hartree/bohr per atomic unit) | | | 0.219 | | 0.227 | | 0.234 | 0.240 |
+| S/v in lithium fluoride, 96 atoms | 0.024 | 0.038 | | 0.124 | | 0.149 | | 0.114 |
+
+The lithium fluoride is a test of the trend, not of the threshold: its cell and path were
+not converged.
+
 ## Exchange interactions
 
 [Exchange interactions](exchange.md) are sums over the energies of spin spirals, which
@@ -1960,6 +2060,102 @@ natural orbitals whose eigenvalues have a product below 1e-5 are left out. Bikta
 the spurious part, with PAW and 512 sites ([2020](../reference/references.md#biktagirov2020)); measured are 2872
 ([Felton et al. 2009](../reference/references.md#felton2009)).
 
+## Hyperfine tensors
+
+[The hyperfine tensors](hyperfine.md) are the sum of a part on the plane waves, one of the
+spheres and one of the core, each checked by itself in the tests, without a GPU:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the plane waves | the density and the dipolar field of Gaussians in a triclinic box, in closed form | 1e-6 and 2e-5 atomic units |
+| the constants | the 1s electron of hydrogen, 1422.8 MHz without the corrections of quantum electrodynamics; two spins 1 Å apart | rounding |
+| the spheres | sums over directions of the products of the partial waves | 3e-4 |
+| the finite elements of the core | the energies of the hydrogen-like atoms of Schrödinger and, for silicon and gold, of Dirac; the density at the nucleus | 2e-6; 1e-4 |
+| the exact exchange of the core | ⟨1s1s\|1s1s⟩ = 5Z/8 and ⟨1s2p\|2p1s⟩ = 112Z/6561 | 1e-6 |
+| the polarized core of a model atom, LDA, PBE and HSE06 | solvers of the tests in Laguerre functions and in linear elements | 0.6 % of the sum of the shells |
+| the core densities of the datasets of N and Fe | those the files hold | 0.3 % at the nucleus |
+
+The trace of the dipolar part is zero to rounding. A field with the spin down gives the
+same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
+800 eV, which is what the grid changes.
+
+**Atoms.** The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
+contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and `ld1.x` of Quantum
+ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
+all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
+the change of the orbital with the spin, while outside the density is that of the atom to
+1e-3. A dataset with a smaller sphere (0.9 bohr) gives 40.8. As the parts cancel, the sum is
+−9.2 for −1.2 MHz. Hydrogen, one 1s electron, has 1459 MHz of 1469.
+
+**Radicals** with PBE, the datasets of pslibrary 1.0.0 at 800 eV in a cube of 8 Å, against all-electron calculations
+without relativity by PySCF 2.15 ([Sun et al. 2020](../reference/references.md#sun2020)) in uncontracted aug-cc-pCVTZ with
+tight s functions, in MHz. The dipolar value is the principal one of largest size:
+
+| | contact | all-electron | dipolar | all-electron |
+|---|---|---|---|---|
+| CH₃, ¹³C | 66.5 | 68.2 | 165.4 | 166.3 |
+| CH₃, ¹H | −65.0 | −64.3 | −40.4 | −40.3 |
+| CH₃ bent to 109.5°, ¹³C | 334.4 | 334.0 | 148.3 | 149.4 |
+| NH₂, ¹⁴N | 18.5 | 20.5 | 92.2 | 91.4 |
+| NH₂, ¹H | −57.4 | −57.5 | 59.3 | 59.6 |
+| CH₂, ¹³C | 215.1 | 217.8 | −80.4 | −80.6 |
+| CH₂, ¹H | −16.1 | −16.1 | 37.4 | 37.5 |
+| CN, ¹³C | 496.8 | 505.0 | 120.8 | 122.7 |
+| CN, ¹⁴N | −15.2 | −12.3 | 44.5 | 43.9 |
+| NO₂, ¹⁴N | 142.4 | 144.7 | 38.9 | 37.7 |
+| NO₂, ¹⁷O | −46.2 | −52.2 | −109.7 | −108.9 |
+
+The contact of ¹³C in CH₃ is 65.8, 66.9, 66.5, 66.1 and 66.0 MHz at 500, 600, 800, 1000 and
+1200 eV, and 67.7, 66.5, 66.4 and 66.4 MHz in cubes of 6, 8, 10 and 12 Å.
+
+**Other PAW programs.** Without the core, so that only the valence is compared, in MHz:
+
+| | MDAPY | `gipaw.x` 7.6 | GPAW 26.11 |
+|---|---|---|---|
+| CH₃, ¹³C, contact; dipolar | 163.0; 165.4 | 166.1; 166.1 | 165.4; 163.8 |
+| NH₂, ¹⁴N | 62.8; 92.2 | 64.6; 92.3 | 63.9; 91.7 |
+| CN, ¹³C | 561.9; 120.8 | 568.0; 120.4 | 567.9; 120.9 |
+| CN, ¹⁴N | −0.6; 44.5 | −0.5; 44.2 | −0.4; 43.9 |
+| CH₂, ¹³C | 302.6; −80.4 | 306.8; −80.7 | |
+
+`gipaw.x` reads the same files but projects on their partial waves with projectors of its
+own, GPAW has its own datasets. For the bent CH₃ GPAW has 339.6 MHz with its core, MDAPY 334.4.
+`gipaw.x` gives twice the values above for the triplet CH₂, as it does not divide by 2S. The
+core of `gipaw.x` cannot be compared: with these files it finds the 1s level of carbon
+near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
+
+**HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
+606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
+core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with
+valence orbitals of the PBE datasets.
+
+**Measured.** ¹⁴N in CN has −13.86 MHz and 40.3 MHz of the dipolar part along the bond (b =
+−33.99, c = 60.39 MHz in the
+[tables of NIST](https://physics.nist.gov/PhysRefData/MolSpec/Diatomic/Html/Tables/CN.html)),
+computed −15.2 and 44.5. ¹³C in CH₃ has 38.3 G, 107 MHz
+([Fessenden 1967](../reference/references.md#fessenden1967)), of a molecule whose vibrations
+add 44 % to the value at rest ([Adam et al. 2015](../reference/references.md#adam2015)).
+
+**NV⁻ in diamond**, PBE at 600 eV, each cell relaxed to 0.02 eV/Å (that of 63 atoms with
+norm-conserving pseudopotentials), A∥ and A⊥ in MHz:
+
+| | ¹⁴N | ¹³C beside the vacancy | the same without the core |
+|---|---|---|---|
+| 63 atoms | −2.41, −2.34 | 148.8, 68.0 | 179.5, 98.7 |
+| 215 atoms | −1.81, −2.17 | 166.8, 87.0 | 196.1, 116.3 |
+| 511 atoms | −1.66, −2.07 | 169.6, 90.1 | 198.6, 119.1 |
+| [Szász et al. 2013](../reference/references.md#szasz2013), PBE, 512 sites | −1.71, −2.12 | | 199.8, 119.8 |
+| the same, HSE06 | −2.38, −2.79 | 228.8, 144.5 | |
+| measured ([Felton et al. 2009](../reference/references.md#felton2009)) | −2.14, −2.70 | 199.7, 120.3 | |
+
+The values of Szász et al. are those that [Körner et al.
+(2021)](../reference/references.md#korner2021) cite, who say that those of PBE are without
+the core. HSE06 in the cell of 63 atoms, at the same structure, 600 eV and Γ, on a Tesla
+V100, gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and −3.30 and −3.26 for
+¹⁴N.
+
 ## Charged defects
 
 The [correction of a charged defect](../properties/charged-defects.md) needs no DFT, and the
@@ -2045,3 +2241,58 @@ cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a G
 medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
 corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
 larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.
+
+## Luminescence of defects
+
+The [bands of a defect with its phonons](../properties/luminescence.md) are mathematics on
+given structures and force constants, and the tests check them where the answer is known.
+
+**Bands in closed form.** The quantum and the factor of a molecule of two atoms by hand in SI
+units. One mode at 0 K gives the Poisson weights e<sup>−S</sup>S<sup>n</sup>/n!, for S of 0.02 to
+12; at 80 to 900 K the lines of one mode with modified Bessel functions; two modes all pairs of
+their lines; each within 1e-6 of the peak. For twelve random modes, with and without `smearing`,
+at 0 and 400 K, the band has the norm 1, the mean Σ S E and the variance Σ S (E² + σ²) coth(E/2kT),
+to what the ends of the Lorentzians take.
+
+**Overlaps of two oscillators**, displaced by a factor of up to 30 and with quanta up to 7.5
+times apart: the recursion of the ladder operators with 120 digits, within 2e-13. In double
+precision that recursion is wrong by any amount between high levels, so MDAPY sums over a
+grid. Integrals with NumPy's Hermite polynomials and the Laguerre form for equal
+quanta agree as well, and the sum over 500 levels is 1 within 1e-12. The mean of a band of two
+oscillators with other quanta, at 0 and 500 K, is that of the difference of the two parabolas.
+With equal quanta at 0 K the band is that of one mode by the generating function.
+
+**Displacement and forces.** In a harmonic crystal without symmetry both give the same factor for each
+mode within 1e-12, and the energy of the springs; a shift by more than half the box, other images,
+another cell of the same lattice and another order of the atoms change nothing. In a Lennard-Jones
+crystal with a vacancy whose neighbors are pushed, the two part by 1.1 % for a small force and
+by 2.3 % for twice the force: a difference in proportion to the displacement, that of the third
+derivatives of the energy.
+
+**Against other programs**, on one harmonic crystal of 16 atoms. nonrad 1.2
+([Turiansky et al. 2021](../reference/references.md#turiansky2021)): the overlaps of the first 12 and 6
+levels within 4e-14, ΔQ within 1e-5, the difference of the tables of masses, once the common
+translation is taken out of the structures, which it leaves in. PyPhotonics 0.2.1
+([Tawfik and Russo 2022](../reference/references.md#tawfik2022)): S of 7.4965 against 7.4967, each
+mode within 2e-5, with the atoms in the files in the order in which it sorts them. The constant of
+its Fourier transform, 2π on a range of 5 eV, weights the coupling by 2π/5: its band is that of
+MDAPY for factors 1.257 times as large, within 1e-3 of the peak, and not for the factors
+themselves.
+
+**The nitrogen-vacancy centre of diamond**, 63 atoms, PBE, half an electron in each e orbital. The
+force constants, from 78 displacements, and the energies of nine structures on the path are
+separate computations: the quantum along the path is 78.38 meV from the first and 78.43 meV from the second
+with a polynomial of degree 4, the energy given to the phonons 0.1258 and 0.1256 eV. The factor
+is 1.503 from the displacement and 1.476 from the forces at the excited structure. From those at the
+ground structure it is 1.884, as the excited state is 10 % stiffer along the path (its quantum is
+82.3 meV): 1.503 times the square of that ratio is 1.83. The two modes that couple most
+have 58.0 and 76.3 meV; published for the same cell are 60.4 and 77.8 meV
+([Alkauskas et al. 2014](../reference/references.md#alkauskas2014)).
+
+With 215 atoms in the same way, 250 displacements: the quantum along the path is 65.59 meV from the
+force constants and 65.63 meV from the energies, the energy given to the phonons 0.1705 and
+0.1681 eV, 1.4 % apart by the anharmonicity over the longer path. The factor is 2.46 from the
+displacement, 2.35 from the forces at the excited structure and 3.09 from those at the ground
+structure, where the stiffness of the excited state, 12.7 % larger, lets one expect 3.13. ΔQ is
+0.414 amu<sup>1/2</sup> Å in the smaller cell and 0.576 in the larger one, S 1.50 and 2.46; the
+published values of PBE are 0.62 with 512 sites and 2.78 converged.

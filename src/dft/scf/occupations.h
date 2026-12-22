@@ -31,6 +31,7 @@
 #pragma once
 
 #include <array>
+#include <complex>
 #include <string>
 #include <vector>
 
@@ -92,6 +93,35 @@ Occupation occupy_followed(const std::vector<double>& eigenvalues, int bands, do
 // names. overlaps gets the weight of the band of each orbital in its subspace.
 std::vector<int> assign_followed(const std::vector<FollowedOrbital>& orbitals, const std::vector<double>& weights,
                                  int bands, std::vector<double>& overlaps);
+
+// The bands of one spin turned so that the orbitals followed go on from the
+// step before. Within kPartners (hartree) of an orbital, partners such as the
+// e level of a defect, one of them filled, cross as the atoms move: the energy
+// the electron feels from itself holds the filled one up, the Jahn-Teller
+// distortion lowers it. There the eigenvectors of H turn into each other at any
+// perturbation, and with them the density. So the bands of such a level are
+// taken from H and a number times the projector on the orbitals of the step
+// before, below zero for those that hold electrons moved up and above for those
+// left, another number for each occupation: an orbital stays at least kApart
+// (hartree) away from the others, and turns to where the energy is lower. Once the
+// orbitals no longer turn they are eigenvectors of H as before, as the
+// projector is a number on each of them.
+constexpr double kPartners = 0.005, kApart = 0.02;
+// The bands first ... first + count - 1 as combinations of themselves, turn
+// (count, count) by columns
+struct TurnedBands {
+    int first = 0, count = 0;
+    std::vector<std::complex<double>> turn;
+};
+// energies (bands) ascending and products (orbitals, bands), <r|S|psi_b> of the
+// orbitals r of the step before, both replaced by those of the turned bands,
+// their energies <H>, ascending; the orbitals of the spin, electrons of which
+// fill its lowest bands in the ground state: those of equal occupation are one
+// subspace, and a level that holds one subspace alone is not turned.
+// in_level (orbitals): 1 of those whose level was turned.
+std::vector<TurnedBands> turn_partners(std::vector<double>& energies, std::vector<std::complex<double>>& products,
+                                       const std::vector<FollowedOrbital>& orbitals, int electrons,
+                                       std::vector<char>& in_level);
 
 // f(u) and e(u) of a smearing
 double smeared_occupation(Smearing smearing, double u);

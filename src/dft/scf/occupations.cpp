@@ -8,7 +8,11 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
+#include <utility>
+
+#include "dft/lapack/host.h"
 
 namespace mdapy::dft {
 
@@ -273,6 +277,101 @@ std::vector<int> assign_followed(const std::vector<FollowedOrbital>& orbitals, c
             out[spaces[c][i]] = found[c][i];
             overlaps[spaces[c][i]] = weight[c][static_cast<std::size_t>(found[c][i])];
         }
+    }
+    return out;
+}
+
+std::vector<TurnedBands> turn_partners(std::vector<double>& energies, std::vector<std::complex<double>>& products,
+                                       const std::vector<FollowedOrbital>& orbitals, int electrons,
+                                       std::vector<char>& in_level) {
+    using C = std::complex<double>;
+    const std::size_t nb = energies.size(), m = orbitals.size();
+    if (products.size() != m * nb) throw std::invalid_argument("the products are (orbitals, bands)");
+    in_level.assign(m, 0);
+    // the bands [first, last) near each orbital, those that share bands one level
+    struct Level {
+        std::size_t first, last;
+        std::vector<std::size_t> orbitals;
+    };
+    std::vector<Level> levels;
+    for (std::size_t r = 0; r < m; ++r) {
+        double weight = 0.0, center = 0.0;
+        for (std::size_t b = 0; b < nb; ++b) {
+            const double w = std::norm(products[b * m + r]);
+            weight += w;
+            center += w * energies[b];
+        }
+        if (!(weight > 0.1)) continue;  // an orbital the bands have lost
+        center /= weight;
+        Level level{nb, 0, {r}};
+        for (std::size_t b = 0; b < nb; ++b)
+            if (std::abs(energies[b] - center) < kPartners) {
+                level.first = std::min(level.first, b);
+                level.last = b + 1;
+            }
+        if (level.first >= level.last) continue;
+        for (std::size_t l = levels.size(); l-- > 0;)
+            if (levels[l].first < level.last && level.first < levels[l].last) {
+                level.first = std::min(level.first, levels[l].first);
+                level.last = std::max(level.last, levels[l].last);
+                level.orbitals.insert(level.orbitals.end(), levels[l].orbitals.begin(), levels[l].orbitals.end());
+                levels.erase(levels.begin() + static_cast<std::ptrdiff_t>(l));
+            }
+        levels.push_back(level);
+    }
+    std::vector<TurnedBands> out;
+    for (auto& level : levels) {
+        const std::size_t n = level.last - level.first, first = level.first;
+        std::sort(level.orbitals.begin(), level.orbitals.end());
+        // the occupations of the level, those of the orbitals filled in the
+        // ground state and of the others
+        std::array<std::vector<double>, 2> kinds;
+        for (const std::size_t r : level.orbitals) {
+            auto& of = kinds[orbitals[r].name < electrons ? 0 : 1];
+            if (std::none_of(of.begin(), of.end(),
+                             [&](double f) { return std::abs(f - orbitals[r].occupation) < 1e-12; }))
+                of.push_back(orbitals[r].occupation);
+        }
+        if (kinds[0].size() + kinds[1].size() == 1 && level.orbitals.size() >= n) continue;
+        const double step = energies[level.last - 1] - energies[first] + kApart;
+        // the fuller the lower: +1, +2, ... steps of those left, -1, -2, ... of
+        // those that got electrons
+        std::vector<double> shift;
+        for (const std::size_t r : level.orbitals) {
+            const double f = orbitals[r].occupation;
+            const bool left = orbitals[r].name < electrons;
+            const auto& of = kinds[left ? 0 : 1];
+            const auto beyond = std::count_if(of.begin(), of.end(),
+                                              [&](double x) { return left ? x > f + 1e-12 : x < f - 1e-12; });
+            shift.push_back((left ? step : -step) * static_cast<double>(beyond + 1));
+        }
+        std::vector<C> a(n * n, C(0.0));
+        for (std::size_t j = 0; j < n; ++j) {
+            for (std::size_t i = 0; i < n; ++i)
+                for (std::size_t o = 0; o < shift.size(); ++o)
+                    a[j * n + i] += shift[o] * std::conj(products[(first + i) * m + level.orbitals[o]]) *
+                                    products[(first + j) * m + level.orbitals[o]];
+            a[j * n + j] += energies[first + j];
+        }
+        std::vector<double> values(n), mean(n, 0.0);
+        host::eigh(a.data(), static_cast<int>(n), values.data());
+        for (std::size_t j = 0; j < n; ++j)
+            for (std::size_t i = 0; i < n; ++i) mean[j] += std::norm(a[j * n + i]) * energies[first + i];
+        std::vector<std::size_t> order(n);
+        std::iota(order.begin(), order.end(), std::size_t{0});
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) { return mean[x] < mean[y]; });
+        TurnedBands turned{static_cast<int>(first), static_cast<int>(n), std::vector<C>(n * n)};
+        std::vector<C> of_turned(n * m, C(0.0));
+        for (std::size_t j = 0; j < n; ++j)
+            for (std::size_t i = 0; i < n; ++i) {
+                const C u = a[order[j] * n + i];
+                turned.turn[j * n + i] = u;
+                for (std::size_t r = 0; r < m; ++r) of_turned[j * m + r] += products[(first + i) * m + r] * u;
+            }
+        std::copy(of_turned.begin(), of_turned.end(), products.begin() + static_cast<std::ptrdiff_t>(first * m));
+        for (std::size_t j = 0; j < n; ++j) energies[first + j] = mean[order[j]];
+        for (const std::size_t r : level.orbitals) in_level[r] = 1;
+        out.push_back(std::move(turned));
     }
     return out;
 }

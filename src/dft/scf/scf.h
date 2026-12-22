@@ -212,7 +212,8 @@ struct ScfOptions {
     // (occupy_followed), each a band of the state the run starts from, which
     // it needs. In every step the bands of largest overlap with them hold
     // their occupations (assign_followed), overlap with the bands of the start
-    // in the first step and with those it finds in the later ones; without
+    // in the first step and with those it finds in the later ones, in a level
+    // of partners with those of the step before (turn_partners); without
     // follow, the bands of the start by their index. Empty for none
     std::vector<FollowedOrbital> followed;
     bool follow = true;

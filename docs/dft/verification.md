@@ -23,6 +23,7 @@ functional, where what remains is the error of the pseudopotentials.
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
+| excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 
 ## Its own derivatives
 
@@ -1853,3 +1854,39 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With `charge=0` the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.
+
+## Excited states
+
+[A cell with orbitals of given occupations](excited-states.md) is checked in the tests on
+small molecules in boxes, where the levels are few and lie apart.
+
+**Against differences of the energy.** In carbon monoxide with an electron taken from its
+highest level to the two π* orbitals, a half in each, and in a dimer of silicon, both far
+from equilibrium: the forces and the strain derivative follow the energy of the excited
+state within 3e-7 hartree/bohr and 9e-7 hartree with norm-conserving pseudopotentials (PBE,
+LDA, DFT+U), and within 2e-6 and 6e-6 with PAW, whose ground state misses its own
+differences by as much. With a part x of the electron moved, dE/dx is the difference of
+the two levels (Janak's theorem) within 1e-7 hartree, with PAW 2e-6, and so it is in
+formaldehyde with HSE06.
+
+**Against states known otherwise.** The occupations of the ground state given by name give
+the ground state. The electron of a hydrogen atom turned over is the same atom with the
+spins exchanged, and one electron of a hydrogen molecule moved to the other spin is the
+field of `total_magnetization=2`, within 1e-9 hartree (LDA).
+
+**The orbitals followed.** Of two hydrogen molecules side by side, one of a longer bond, an
+electron is excited from the higher level, that of the longer molecule. The level emptied
+sinks below that of the other molecule. Followed, the hole stays where it was, from any
+first guess of the bands, with the same energy in mixed precision, with other mixing and
+over several processes; the band of the same place instead ends in a hole shared by
+both, more than half an electron volt lower.
+
+**Against `pw.x`** with `occupations = 'from_input'`, which fills bands by their place and so
+takes cases whose levels keep their order: carbon monoxide, norm-conserving and PAW, and the
+silicon dimer, ultrasoft. The energy agrees within 2e-6 hartree, the levels within 2e-5, the
+forces within 1e-5 hartree/bohr and the stress within 0.15 kbar. The density cutoff is eight
+times that of the bands for the norm-conserving molecule too, where the energies agree to
+8e-9 hartree. At four times they differ by 3e-5 hartree in the excited state, and by 1e-8 in
+the ground state, whose density has no spin: the partial core charge, cut off there, swings
+below zero in the vacuum, where the exchange and correlation of a spin-polarized density
+are no longer defined and the programs treat them differently.

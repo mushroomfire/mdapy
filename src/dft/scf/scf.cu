@@ -1630,6 +1630,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the occupations of the step before, which weight the tolerance of each
     // band: tolerance / sqrt(|f|), never above the loose one of empty bands
     std::vector<double> held;
+    // of an excited state its own from the first step, those of its orbitals in
+    // the bands of the start and not the ones these held there
+    if (excited)
+        held = occupy_followed(std::vector<double>(spins * bands, 0.0), nb, options.electrons,
+                               options.total_magnetization, options.followed)
+                   .f;
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
@@ -1748,13 +1754,23 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             if (worker->error) std::rethrow_exception(worker->error);
     };
     // the orbitals of an excited state, their bands those of now, and of each
-    // spin S times their references, (rows of this process, its orbitals)
+    // spin S times them (rows of this process, its orbitals) at the start, and
+    // those the bands of a level of partners are turned to (turn_partners):
+    // the field settles with these held, a smooth function of the density for
+    // the mixer, then they are taken anew from the orbitals found
     std::vector<FollowedOrbital> followed = options.followed;
     std::vector<double> followed_overlaps(followed.size(), 1.0);
-    std::vector<DeviceArray<Complex>> references(spins);
+    std::vector<DeviceArray<Complex>> references(spins), before(spins);
+    bool in_partners = false;   // some level of partners was turned in this step
+    int steps_before = 0;       // steps with before as it is
+    double first_before = 0.0;  // the residual of the first of them
+    // of each spin, on the host: of the orbitals in partners the products <r|S|psi>
+    // (r, orbital) of the bands found with before, of those of one subspace,
+    // zero for the others; before and its residual where it was last changed
+    std::vector<std::vector<std::complex<double>>> found_before(spins), last_before(spins), last_change(spins);
     Blas blas_followed(input.kernels);
     const std::size_t followed_rows = excited ? group.rows(h.plane_waves()) : 0;
-    auto take_references = [&]() {  // the bands of now
+    auto take_references = [&](std::vector<DeviceArray<Complex>>& into) {  // the bands of now
         for (std::size_t s = 0; s < spins; ++s) {
             std::vector<int> columns;
             for (const auto& o : followed)
@@ -1768,54 +1784,203 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 check_cuda(cudaMemcpy(taken.data() + c * n, of_s + static_cast<std::size_t>(columns[c]) * n,
                                       n * sizeof(Complex), cudaMemcpyDeviceToDevice),
                            "cudaMemcpy of the orbitals followed");
-            references[s].resize(n * m);
+            into[s].resize(n * m);
             if (!group.shared()) {
-                h.apply_overlap(taken.data(), references[s].data(), static_cast<int>(m));
+                h.apply_overlap(taken.data(), into[s].data(), static_cast<int>(m));
                 continue;
             }
-            copy_device(references[s], taken.data(), n * m);
+            copy_device(into[s], taken.data(), n * m);
             if (!h.has_overlap()) continue;
             const std::size_t np = static_cast<std::size_t>(h.projections());
             DeviceArray<Complex> p(np * m);
             h.project_part(taken.data(), static_cast<int>(m), p.data());
             group.sum(reinterpret_cast<double*>(p.data()), np * m * (input.gamma ? 1 : 2));
-            h.add_overlap_part(p.data(), static_cast<int>(m), references[s].data());
+            h.add_overlap_part(p.data(), static_cast<int>(m), into[s].data());
         }
     };
-    // the bands of now of largest overlap with the references
+    // <r|S|psi_b> of the references r (orbitals of spin s, bands) with bands
+    auto products_with = [&](const DeviceArray<Complex>& of_references, std::size_t m, const Complex* of_s) {
+        const std::size_t parts_ = input.gamma ? 1 : 2;
+        const int ni = static_cast<int>(followed_rows), mi = static_cast<int>(m);
+        DeviceArray<double> products(parts_ * m * bands);
+        if (input.gamma)
+            gamma_inner(blas_followed, followed_rows, of_references.data(), mi, of_s, nb, products.data(), mi, 0.0,
+                        group.first(h.plane_waves()) == 0);
+        else
+            blas_followed.gemm(Op::C, Op::N, mi, nb, ni, make_cuDoubleComplex(1.0, 0.0), of_references.data(), ni,
+                               of_s, ni, make_cuDoubleComplex(0.0, 0.0), reinterpret_cast<Complex*>(products.data()),
+                               mi);
+        if (group.shared()) group.sum(products.data(), products.size());
+        std::vector<double> host(products.size());
+        products.download(host.data(), host.size());
+        std::vector<std::complex<double>> out(m * bands);
+        for (std::size_t i = 0; i < out.size(); ++i)
+            out[i] = input.gamma ? std::complex<double>(host[i]) : std::complex<double>(host[2 * i], host[2 * i + 1]);
+        return out;
+    };
+    // the bands of now that are the orbitals: of largest overlap with those of
+    // the start, and in a level of partners, whose bands are turned here, with
+    // before
     auto follow_orbitals = [&]() {
-        std::vector<double> squares(followed.size() * bands, 0.0);
+        double turned = 0.0;
+        std::vector<std::vector<std::complex<double>>> products_before(spins);
+        std::vector<std::vector<char>> inside(spins);
+        std::vector<double> squares(followed.size() * bands, 0.0), of_start(followed.size() * bands, 0.0);
         for (std::size_t s = 0; s < spins; ++s) {
+            const auto row = eigenvalues.begin() + static_cast<std::ptrdiff_t>(s * bands);
+            if (!mine(s, 0)) {
+                std::fill_n(row, bands, 0.0);
+                continue;
+            }
+            std::vector<std::size_t> own;
+            std::vector<FollowedOrbital> of_spin;
+            for (std::size_t i = 0; i < followed.size(); ++i)
+                if (followed[i].spin == static_cast<int>(s)) {
+                    own.push_back(i);
+                    of_spin.push_back(followed[i]);
+                }
+            if (own.empty()) continue;
+            const std::size_t n = followed_rows, m = own.size();
+            Complex* of_s = psi.open(s, slot);
+            auto products = products_with(before[s], m, of_s);
+            std::vector<double> energies(row, row + static_cast<std::ptrdiff_t>(bands));
+            std::vector<char> in_level;
+            const double held_ = 0.5 * (options.electrons + (s == 0 ? 1.0 : -1.0) * options.total_magnetization);
+            const auto levels =
+                turn_partners(energies, products, of_spin, static_cast<int>(std::lround(held_)), in_level);
+            for (const auto& level : levels) {
+                const std::size_t c = static_cast<std::size_t>(level.count);
+                DeviceArray<Complex> turn(c * c), old(n * c);
+                turn.upload(reinterpret_cast<const Complex*>(level.turn.data()), c * c);
+                Complex* const at = of_s + static_cast<std::size_t>(level.first) * n;
+                check_cuda(cudaMemcpy(old.data(), at, n * c * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy of the partners");
+                blas_followed.gemm(Op::N, Op::N, static_cast<int>(n), level.count, level.count,
+                                   make_cuDoubleComplex(1.0, 0.0), old.data(), static_cast<int>(n), turn.data(),
+                                   level.count, make_cuDoubleComplex(0.0, 0.0), at, static_cast<int>(n));
+            }
+            if (!levels.empty()) {
+                turned = 1.0;
+                std::copy(energies.begin(), energies.end(), row);
+                psi.keep(s, slot);
+                if (group.shared())
+                    group.to_columns(psi.device(s).data(), h.plane_waves(), nb, shares[s].data(), 1);
+            }
+            products_before[s] = std::move(products);
+            inside[s] = std::move(in_level);
+            const auto with_start = products_with(references[s], m, of_s);
+            for (std::size_t c = 0; c < m; ++c)
+                for (std::size_t b = 0; b < bands; ++b) {
+                    of_start[own[c] * bands + b] = std::norm(with_start[b * m + c]);
+                    squares[own[c] * bands + b] =
+                        inside[s][c] ? std::norm(products_before[s][b * m + c]) : of_start[own[c] * bands + b];
+                }
+        }
+        sum(eigenvalues.data(), eigenvalues.size());
+        sum(squares.data(), squares.size());
+        sum(of_start.data(), of_start.size());
+        sum(&turned, 1);
+        in_partners = turned > 0.0;
+        const auto found = assign_followed(followed, squares, nb, followed_overlaps);
+        auto together = [&](std::size_t i, std::size_t j) {  // in one subspace
+            return followed[j].spin == followed[i].spin &&
+                   std::abs(followed[j].occupation - followed[i].occupation) < 1e-12;
+        };
+        for (std::size_t i = 0; i < followed.size(); ++i) {
+            followed[i].band = found[i];
+            // its weight in the subspace of the start
+            followed_overlaps[i] = 0.0;
+            for (std::size_t j = 0; j < followed.size(); ++j)
+                if (together(i, j)) followed_overlaps[i] += of_start[j * bands + static_cast<std::size_t>(found[i])];
+        }
+        for (std::size_t s = 0; s < spins; ++s) {
+            found_before[s].clear();
             std::vector<std::size_t> own;
             for (std::size_t i = 0; i < followed.size(); ++i)
                 if (followed[i].spin == static_cast<int>(s)) own.push_back(i);
-            if (own.empty() || !mine(s, 0)) continue;
-            const std::size_t n = followed_rows, m = own.size(), parts_ = input.gamma ? 1 : 2;
-            DeviceArray<double> products(parts_ * m * bands);
-            const Complex* of_s = psi.open(s, slot);
-            const int ni = static_cast<int>(n), mi = static_cast<int>(m);
-            if (input.gamma)
-                gamma_inner(blas_followed, n, references[s].data(), mi, of_s, nb, products.data(), mi, 0.0,
-                            group.first(h.plane_waves()) == 0);
-            else
-                blas_followed.gemm(Op::C, Op::N, mi, nb, ni, make_cuDoubleComplex(1.0, 0.0), references[s].data(), ni,
-                                   of_s, ni, make_cuDoubleComplex(0.0, 0.0),
-                                   reinterpret_cast<Complex*>(products.data()), mi);
-            if (group.shared()) group.sum(products.data(), products.size());
-            std::vector<double> host(products.size());
-            products.download(host.data(), host.size());
-            for (std::size_t b = 0; b < bands; ++b)
+            const std::size_t m = own.size();
+            if (products_before[s].empty()) continue;
+            found_before[s].assign(m * m, 0.0);
+            for (std::size_t r = 0; r < m; ++r)
                 for (std::size_t c = 0; c < m; ++c)
-                    for (std::size_t x = 0; x < parts_; ++x) {
-                        const double v = host[parts_ * (b * m + c) + x];
-                        squares[own[c] * bands + b] += v * v;
-                    }
+                    if (inside[s][r] && inside[s][c] && together(own[r], own[c]))
+                        found_before[s][c * m + r] =
+                            products_before[s][static_cast<std::size_t>(followed[own[c]].band) * m + r];
         }
-        sum(squares.data(), squares.size());
-        const auto found = assign_followed(followed, squares, nb, followed_overlaps);
-        for (std::size_t i = 0; i < followed.size(); ++i) followed[i].band = found[i];
     };
-    if (excited && options.follow) take_references();
+    // before for the next steps: the orbitals found; in partners they are
+    // y(x) of those held, x, and the change y - x turns them, step by step, in
+    // the direction in which the energy falls, slowly where it hardly depends
+    // on it. So with the last two changes d the step along d is that of the
+    // secant, -<dx|dd> / <dd|dd>
+    auto renew_before = [&](bool plain) {
+        const auto held_before = [&]() {
+            std::vector<std::vector<std::complex<double>>> out(spins);
+            for (std::size_t s = 0; s < spins; ++s) {
+                out[s].resize(before[s].size());
+                if (!out[s].empty()) before[s].download(reinterpret_cast<Complex*>(out[s].data()), out[s].size());
+            }
+            return out;
+        };
+        const auto x = plain ? std::vector<std::vector<std::complex<double>>>(spins) : held_before();
+        take_references(before);
+        const auto now = plain ? x : held_before();
+        for (std::size_t s = 0; s < spins; ++s) {
+            const auto& of_found = found_before[s];
+            if (plain || x[s].empty() || of_found.empty()) {
+                last_before[s].clear();
+                last_change[s].clear();
+                continue;
+            }
+            const std::size_t n = followed_rows, m = x[s].size() / n;
+            auto next = now[s];
+            std::vector<std::complex<double>> change(n * m, 0.0);
+            std::vector<char> in(m, 0);
+            for (std::size_t r = 0; r < m; ++r) {
+                double norm = 0.0;
+                for (std::size_t c = 0; c < m; ++c) norm += std::norm(of_found[c * m + r]);
+                if (!(norm > 0.0)) continue;
+                in[r] = 1;
+                // the part of the held orbital in the subspace found, of norm one
+                for (std::size_t c = 0; c < m; ++c) {
+                    const std::complex<double> u = std::conj(of_found[c * m + r]) / std::sqrt(norm);
+                    if (std::norm(u) > 0.0)
+                        for (std::size_t g = 0; g < n; ++g) change[r * n + g] += u * now[s][c * n + g];
+                }
+                for (std::size_t g = 0; g < n; ++g) change[r * n + g] -= x[s][r * n + g];
+            }
+            double products[4] = {0.0, 0.0, 0.0, 0.0};  // <dx|dd>, <dd|dd>, <d|d>, <x|x>
+            const bool twice = last_change[s].size() == change.size();
+            for (std::size_t r = 0; r < m; ++r)
+                for (std::size_t g = r * n; g < (r + 1) * n && in[r]; ++g) {
+                    products[2] += std::norm(change[g]);
+                    products[3] += std::norm(x[s][g]);
+                    if (!twice) continue;
+                    const std::complex<double> dd = change[g] - last_change[s][g], dx = x[s][g] - last_before[s][g];
+                    products[0] += std::real(std::conj(dx) * dd);
+                    products[1] += std::norm(dd);
+                }
+            if (group.shared()) group.sum_host(products, 4);
+            double share = 1.0;
+            if (twice && products[1] > 0.0) {
+                share = -products[0] / products[1];
+                share = share > 0.0 ? std::min(std::max(share, 0.3), 10.0) : 1.0;
+                // no more than some 0.3 of the orbital at once
+                if (products[2] > 0.0)
+                    share = std::min(share, std::max(1.0, 0.3 * std::sqrt(products[3] / products[2])));
+            }
+            for (std::size_t r = 0; r < m; ++r)
+                for (std::size_t g = r * n; g < (r + 1) * n && in[r]; ++g) next[g] = x[s][g] + share * change[g];
+            before[s].upload(reinterpret_cast<const Complex*>(next.data()), next.size());
+            last_before[s] = x[s];
+            last_change[s] = std::move(change);
+        }
+        steps_before = 0;
+    };
+    if (excited && options.follow) {
+        take_references(references);
+        take_references(before);
+    }
     double last_field = 0.0;  // of the dipole correction, of the last rho_in
     // the checks of the window of bands once converged (check_window), each
     // run at most so many times
@@ -1989,7 +2154,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (excited && options.follow) {
             follow_orbitals();
             // the references of the later steps: orthonormal at the atoms of now
-            if (iteration == 1) take_references();
+            if (iteration == 1) take_references(references);
         }
         // one Fermi level, or with a fixed total moment one of each spin
         const Occupation occ =
@@ -2381,6 +2546,18 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         result.steps.back().single = single_phase;
         bool done = accuracy < options.density_tolerance && std::abs(energy - previous) < options.energy_tolerance;
+        if (excited && options.follow) {
+            // the end only where orbitals held anew leave the field as it is;
+            // before that they are, each time the field has settled
+            if (++steps_before == 1) first_before = accuracy;
+            if (in_partners && steps_before > 1) done = false;
+            if (iteration == 1 || !in_partners) {
+                renew_before(true);
+            } else if (!done && accuracy < std::max(options.density_tolerance, 0.01 * first_before)) {
+                renew_before(false);
+                mixer.reset();  // the residuals of its history are those of the others
+            }
+        }
         // the magnetization of the input kept while the total density
         // settles: in the potential of superposed atoms the bands do not
         // carry the moments they are given, however tightly they are solved,

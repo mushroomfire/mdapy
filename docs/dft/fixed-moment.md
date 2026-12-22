@@ -144,7 +144,8 @@ for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
 
 The state of the highest S<sub>z</sub> of a multiplet is one determinant, which the field
 describes; a state of lower S<sub>z</sub> held this way is in general a mixture of
-multiplets, to be read as such.
+multiplets, to be read as such. An electron moved to another level of the defect, as light
+does, is an [excited state](excited-states.md) counted from the state held here.
 
 ## What it does not take
 

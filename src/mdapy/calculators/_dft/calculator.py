@@ -2040,8 +2040,8 @@ class DFT(Calculator):
                     f"of band {o['band']}"
                     for o in weak
                 )
-                + ". It has mixed with other bands, and the energy is that of the band "
-                "nearest to it",
+                + ". It has mixed with other bands, or turned into the other partner of "
+                "a degenerate level, and the energy is that of the band nearest to it",
                 stacklevel=2,
             )
         if lost:

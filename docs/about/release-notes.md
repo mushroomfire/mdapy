@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
+  `restart=True` stopped with an `IndexError`, as they were computed after the bands of
+  the run had been handed on to the next one.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -63,6 +66,17 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- [Excited states of defects](../dft/excited-states.md) by delta-SCF:
+  `DFT(excitation={("down", 0): -1, ("down", 1): 1})` moves an electron between two
+  orbitals, named by their spin and their place from the highest occupied band of the
+  ground state, whole or in fractions, and follows them by their overlap through the
+  field and along a relaxation. The energy, the forces and the virial are those of the
+  excited state, for vertical absorption and emission and for zero-phonon lines;
+  `last["excitation_energy"]` is its energy above the ground state, and
+  `last["excitation"]` tells where each orbital is and how much of it is left. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06, DFT+U,
+  `charge`, `restart` and several GPUs; with `smearing="fixed"`, `total_magnetization` and
+  one k-point.
 - `Torch` takes magnetic models: a model that says it is magnetic (an attribute
   `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
   `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as

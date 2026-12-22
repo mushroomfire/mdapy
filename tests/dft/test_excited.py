@@ -50,12 +50,12 @@ def test_what_is_no_excitation(given, message):
 
 
 def test_the_orbitals_counted_from_the_electrons_of_each_spin():
-    """The negatively charged vacancy of nitrogen in 63 atoms: 256 electrons,
-    a moment of two, so 129 of spin up and 127 of spin down."""
-    assert excited.orbitals([(1, 0, -1.0), (1, 1, 0.5), (1, 2, 0.5)], 256.0, 2.0) == [
-        (1, 126, 0.0), (1, 127, 0.5), (1, 128, 0.5)]  # fmt: skip
-    assert excited.orbitals([(0, 0, -0.25), (0, 1, 0.25)], 256.0, 2.0) == [
-        (0, 128, 0.75), (0, 129, 0.25)]  # fmt: skip
+    """The negatively charged vacancy of nitrogen in 63 atoms: 254 electrons,
+    a moment of two, so 128 of spin up and 126 of spin down."""
+    assert excited.orbitals([(1, 0, -1.0), (1, 1, 0.5), (1, 2, 0.5)], 254.0, 2.0) == [
+        (1, 125, 0.0), (1, 126, 0.5), (1, 127, 0.5)]  # fmt: skip
+    assert excited.orbitals([(0, 0, -0.25), (0, 1, 0.25)], 254.0, 2.0) == [
+        (0, 127, 0.75), (0, 128, 0.25)]  # fmt: skip
     # a spin without electrons
     assert excited.orbitals([(0, 0, -1.0), (1, 1, 1.0)], 1.0, 1.0) == [(0, 0, 0.0), (1, 0, 1.0)]  # fmt: skip
     for row, message in (

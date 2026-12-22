@@ -76,6 +76,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"`, `"r2scan"` ([the r2SCAN meta-GGA](functionals.md#the-r2scan-meta-gga)) or `"hse"` ([the HSE06 hybrid](functionals.md#the-hse06-hybrid)) |
 | `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([noncollinear magnetism](noncollinear.md#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
 | `total_magnetization` | float64 | `None` | Bohr magneton | hold the magnetic moment of the cell at this value: collinear spins with (N + M) / 2 of the N electrons of spin up and (N − M) / 2 of spin down, each spin with its own Fermi level; `magmoms` still give the first moments; by default the moment is free ([fixed total moment](fixed-moment.md)) |
+| `excitation` | mapping of (str, int32) to float64 | `None` | electrons | an excited state: the change of the occupation of orbitals, each a spin and a place counted from the highest occupied band of that spin, such as `{("down", 0): -1, ("down", 1): 1}`; with `smearing="fixed"`, `total_magnetization` and `kpoints=(1, 1, 1)` ([excited states of defects](excited-states.md)) |
 | `spin_orbit` | bool | `False` | | spin-orbit coupling on spinors, with fully relativistic pseudopotentials ([spin-orbit coupling](noncollinear.md#spin-orbit-coupling)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([slabs and the dipole correction](slabs.md#slabs-and-the-dipole-correction)) |
@@ -162,6 +163,9 @@ The keys of `last`:
 | **With `total_magnetization`** | | | ([fixed total moment](fixed-moment.md)) |
 | `total_magnetization` | float64 | Bohr magneton | the moment held |
 | `fermi_levels` | (2,) float64 | eV | the Fermi levels of spin up and of spin down; NaN of a spin without electrons |
+| **With `excitation`** | | | ([excited states](excited-states.md#how-an-orbital-is-followed)) |
+| `excitation` | list of dict | | of each orbital: `spin`, `orbital`, `change`, `occupation`, `band`, `energy` (eV) and `overlap` |
+| `ground_energy`, `excitation_energy` | float64 | eV | the energy of the ground state at the same positions and that of the excited state above it, where the ground state was computed too |
 | **With `constrain_moments`** | | | ([constrained moments](constraints.md)) |
 | `magnetic_moments` | | Bohr magneton | those of the spheres of the constraint |
 | `constraint_radii` | (N,) float64 | Å | the outer radii of the spheres |
@@ -267,6 +271,7 @@ now pages of their own:
 - [The first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state){#the-first-moments-and-the-magnetic-state}
 - [Moments held by a constraint](constraints.md){#moments-held-by-a-constraint}
 - [A fixed total moment](fixed-moment.md){#a-fixed-total-moment}
+- [Excited states of defects](excited-states.md){#excited-states-of-defects}
 - [Relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge){#relaxing-the-moments-of-a-field-that-does-not-converge}
 - [Noncollinear magnetism](noncollinear.md#noncollinear-magnetism){#noncollinear-magnetism}
 - [Spin-orbit coupling](noncollinear.md#spin-orbit-coupling){#spin-orbit-coupling}

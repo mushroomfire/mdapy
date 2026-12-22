@@ -11,6 +11,7 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/array.h>
+#include <nanobind/stl/complex.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
@@ -1379,6 +1380,20 @@ NB_MODULE(_dft, m) {
             return nb::make_tuple(bands, overlaps);
         },
         nb::arg("orbitals"), nb::arg("weights"));
+    // of one spin, energies (bands), products (bands, orbitals), its orbitals and
+    // its electrons: the energies and products of the bands turned, for each level
+    // (first, turn), the bands by rows, and 1 of the orbitals in one
+    m.def(
+        "turn_partners",
+        [](std::vector<double> energies, std::vector<std::complex<double>> products,
+           nb::list orbitals, int electrons) {
+            std::vector<char> in_level;
+            nb::list levels;
+            for (const auto& l : mdapy::dft::turn_partners(energies, products, followed_of(orbitals), electrons, in_level))
+                levels.append(nb::make_tuple(l.first, l.turn));
+            return nb::make_tuple(energies, products, levels, std::vector<int>(in_level.begin(), in_level.end()));
+        },
+        nb::arg("energies"), nb::arg("products"), nb::arg("orbitals"), nb::arg("electrons"));
     m.def("smeared_delta", [](const std::string& smearing, double u) {
         return mdapy::dft::smeared_delta(mdapy::dft::smearing_of(smearing), u);
     });

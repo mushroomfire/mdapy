@@ -1533,6 +1533,8 @@
       
         
       
+        
+      
     
     
     
@@ -1761,6 +1763,34 @@
     
   
     Polycrystals and twins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structures/build/grain-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundaries
   
 
     
@@ -5945,6 +5975,8 @@
       
         
       
+        
+      
     
     
     
@@ -6033,6 +6065,34 @@
     
   
     Peierls–Nabarro model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/grain-boundary-energy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundary energy
   
 
     
@@ -8453,6 +8513,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -8513,6 +8577,62 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/velocity-autocorrelation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Velocity autocorrelation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/dynamic-structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamic structure factor
   
 
     
@@ -13596,6 +13716,18 @@ the top of the page finds any name.</p>
 <td>gradient polycrystal</td>
 <td>A polycrystal whose grain size changes along one direction, from the seeds of <code>gradient_seeds</code>.</td>
 </tr>
+<tr>
+<td>bicrystal</td>
+<td>Two grains of one crystal in a periodic box, with two like boundaries between them: <code>build_bicrystal</code>. See <a href="../../structures/build/grain-boundaries/">Grain boundaries</a>.</td>
+</tr>
+<tr>
+<td>coincidence site lattice</td>
+<td>The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, <code>GrainBoundary.sigma</code>.</td>
+</tr>
+<tr>
+<td>tilt and twist boundary</td>
+<td>A grain boundary with the rotation axis in its plane, or normal to it: <code>GrainBoundary.kind</code>; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="potentials">Potentials<a class="headerlink" href="#potentials" title="Permanent link">&para;</a></h2>
@@ -14173,6 +14305,14 @@ the top of the page finds any name.</p>
 <td>of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: <code>ElasticDipoleResult.dipole</code>, from <code>elastic_dipole</code></td>
 </tr>
 <tr>
+<td>grain boundary energy</td>
+<td>the energy a grain boundary adds to the crystal per area (J/m²), least over the translations of the grains and the atoms at the boundary: <code>GrainBoundaryResult.energy</code>, from <code>grain_boundary_energy</code>. See <a href="../../properties/grain-boundary-energy/">Grain boundary energy</a></td>
+</tr>
+<tr>
+<td>excess volume</td>
+<td>of a grain boundary: the volume it adds to the crystal per area (Å): <code>GrainBoundaryResult.excess_volume</code></td>
+</tr>
+<tr>
 <td>finite-size correction</td>
 <td>of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: <code>FiniteSizeResult</code>, from <code>finite_size_correction</code>. See <a href="../../properties/charged-defects/">Charged defects</a></td>
 </tr>
@@ -14590,6 +14730,34 @@ the top of the page finds any name.</p>
 <tr>
 <td>form factor</td>
 <td>how strongly an atom scatters X-rays at a wave number, about its number of electrons at q = 0 and falling with q; <code>xray_form_factors</code></td>
+</tr>
+<tr>
+<td>velocity autocorrelation</td>
+<td>the mean of <strong>v</strong>(t) · <strong>v</strong>(0) over atoms and time origins (Å²/ps²), whose integral over 3 is the diffusion coefficient; <code>VelocityAutocorrelation</code></td>
+</tr>
+<tr>
+<td>vibrational density of states</td>
+<td>the vibrations per THz and atom of moving atoms, from their velocities, 3 in all, that of the phonons in a harmonic crystal; <code>VelocityAutocorrelationResult.dos</code></td>
+</tr>
+<tr>
+<td>intermediate scattering function</td>
+<td>F(<strong>q</strong>, t), the correlation in time of the density at a wave vector, over the number of atoms; incoherent or self, that of each atom with itself; <code>DynamicStructureFactorResult.f</code>, <code>incoherent_f</code></td>
+</tr>
+<tr>
+<td>dynamic structure factor</td>
+<td>S(<strong>q</strong>, ν) (1/THz), the spectrum of F(<strong>q</strong>, t), measured by inelastic scattering of neutrons and X-rays; <code>DynamicStructureFactor</code></td>
+</tr>
+<tr>
+<td>current</td>
+<td>Σ <strong>v</strong><sub>j</sub> exp(−i<strong>q</strong> · <strong>r</strong><sub>j</sub>), longitudinal along <strong>q</strong> and transverse across it, whose spectra show the phonons of a crystal; <code>DynamicStructureFactor(currents=True)</code></td>
+</tr>
+<tr>
+<td><code>WaveVectors</code></td>
+<td>wave vectors that fit a periodic box, on a path, in shells of their length or given, in groups that are averaged</td>
+</tr>
+<tr>
+<td><code>resolution</code></td>
+<td>of a spectrum of a trajectory: the full width at half maximum (THz) of the Gaussian that broadens it, which sets the longest lag, 1.5 / <code>resolution</code></td>
 </tr>
 <tr>
 <td>scattering length</td>
@@ -15480,7 +15648,7 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 </tr>
 <tr>
 <td>how the box may relax</td>
-<td><code>cell</code> (<code>None</code>, <code>"isotropic"</code>, <code>"axes"</code>, <code>"full"</code>)</td>
+<td><code>cell</code> (<code>None</code>, <code>"isotropic"</code>, <code>"axes"</code>, <code>"full"</code>, <code>"c"</code>)</td>
 <td><code>relax_box</code>, <code>box_relax</code></td>
 </tr>
 <tr>
@@ -15542,6 +15710,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>where the rays of a picture are traced</td>
 <td><code>device</code> (<code>"cpu"</code>, <code>"gpu"</code>, <code>"auto"</code>)</td>
 <td><code>backend</code>, <code>use_gpu</code></td>
+</tr>
+<tr>
+<td>thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there</td>
+<td><code>thickness</code>, <code>translation</code>, <code>removed</code></td>
+<td><code>size</code>, <code>shift</code>, <code>rbt</code>, <code>delete</code></td>
 </tr>
 <tr>
 <td>whether the positions relax</td>

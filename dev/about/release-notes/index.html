@@ -1531,6 +1531,8 @@
       
         
       
+        
+      
     
     
     
@@ -1759,6 +1761,34 @@
     
   
     Polycrystals and twins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structures/build/grain-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundaries
   
 
     
@@ -5943,6 +5973,8 @@
       
         
       
+        
+      
     
     
     
@@ -6031,6 +6063,34 @@
     
   
     Peierls–Nabarro model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/grain-boundary-energy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundary energy
   
 
     
@@ -8451,6 +8511,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -8511,6 +8575,62 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/velocity-autocorrelation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Velocity autocorrelation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/dynamic-structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamic structure factor
   
 
     
@@ -14837,6 +14957,17 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: time correlations of trajectories. <code>VelocityAutocorrelation</code> gives the
+  <a href="../../analysis/velocity-autocorrelation/">velocity autocorrelation</a>, the vibrational density
+  of states and the diffusion coefficient, of all the atoms and of each element;
+  <code>DynamicStructureFactor</code> the <a href="../../analysis/dynamic-structure-factor/">dynamic structure factor</a>
+  S(q, ν) with its parts by pairs of elements, the spectra of the longitudinal and transverse
+  currents and the incoherent part, at the wave vectors that <code>WaveVectors</code> takes from the box:
+  on the path of a band structure, in shells, or given. They read the frames once, also as a
+  run makes them, broaden by one resolution, average several runs and give standard errors.
+  The results are a <code>VelocityAutocorrelationResult</code> and a <code>DynamicStructureFactorResult</code>;
+  <code>plot.velocity_autocorrelation</code>, <code>plot.vibrational_dos</code> and <code>plot.dynamic_structure_factor</code>
+  draw them.</li>
 <li>New: the <a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a> of dislocation cores.
   <code>peierls_nabarro</code> gives the disregistry of a dislocation, its width or the distance between
   its partials, and the order of magnitude of its Peierls energy and stress, from the energy
@@ -14853,6 +14984,17 @@
   <code>DisregistryResult</code>; <code>plot.differential_displacement</code> and <code>plot.disregistry</code> draw them.
   <code>dislocation_cylinder</code> and <code>dislocation_quadrupole</code> take <code>displaced=False</code>, which gives
   the perfect crystal of the same atoms.</li>
+<li><a href="../../structures/build/grain-boundaries/">Grain boundaries</a> of cubic crystals and
+  <a href="../../properties/grain-boundary-energy/">their energies</a>. <code>coincidence_boundaries</code> lists the
+  tilt and twist boundaries of an axis by sigma, a <code>GrainBoundary</code> names one of any plane, and
+  <code>build_bicrystal</code> builds two grains with it in a periodic box. <code>grain_boundary_energy</code> in
+  <code>mdapy.properties.defects</code> finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  <code>GrainBoundaryResult</code>. Checked against LAMMPS and published energies of copper.</li>
+<li><code>minimize(cell="c")</code> relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  <a href="../../simulation/minimize/">Energy minimization</a>. The minimizations and bands with
+  <code>cell="full"</code> change in the last bit, from the order of a sum.</li>
 <li><code>ElectronicStructure.hyperfine()</code>: the hyperfine tensors of the nuclei of a defect or a
   radical in MHz (<code>HyperfineTensors</code>), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization

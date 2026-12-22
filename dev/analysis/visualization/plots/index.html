@@ -1531,6 +1531,8 @@
       
         
       
+        
+      
     
     
     
@@ -1759,6 +1761,34 @@
     
   
     Polycrystals and twins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../structures/build/grain-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundaries
   
 
     
@@ -5943,6 +5973,8 @@
       
         
       
+        
+      
     
     
     
@@ -6031,6 +6063,34 @@
     
   
     Peierls–Nabarro model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/grain-boundary-energy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundary energy
   
 
     
@@ -8471,6 +8531,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -8534,6 +8598,62 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../velocity-autocorrelation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Velocity autocorrelation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dynamic-structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamic structure factor
   
 
     
@@ -13435,6 +13555,18 @@ from its center.</em></p>
 <td>the MSD against time in ps; <code>fit=(first, last)</code> fits a line over those lags, its slope over 6 the diffusion coefficient in the legend</td>
 </tr>
 <tr>
+<td><code>velocity_autocorrelation(result, *, ax=None, partial=False)</code></td>
+<td>the <a href="../../velocity-autocorrelation/">velocity autocorrelation</a> against time, over its value at zero, and that of each element</td>
+</tr>
+<tr>
+<td><code>vibrational_dos(result, *, ax=None, partial=False)</code></td>
+<td>the vibrational density of states of the same result against the frequency, in a band of its standard error, and that of each element</td>
+</tr>
+<tr>
+<td><code>dynamic_structure_factor(result, quantity="s", *, ax=None, unit="THz", log=False, vmax=None, cmap="viridis")</code></td>
+<td>a map of the <a href="../../dynamic-structure-factor/">dynamic structure factor</a>, or of its <code>"incoherent"</code>, <code>"longitudinal"</code> or <code>"transverse"</code> spectrum, against the path, the length or the number of the wave vector; <code>unit="meV"</code> for energies, <code>log</code> for colors over four decades, <code>vmax</code> the value of the last color</td>
+</tr>
+<tr>
 <td><code>stacking_fault(result, *, ax=None, **options)</code></td>
 <td>a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
 </tr>
@@ -13512,7 +13644,8 @@ in inches.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>style</code> raises <code>InvalidParameter</code> for a <code>font_size</code> or <code>line_width</code> that is not
 positive, no colors, and a color or a setting that matplotlib does not know, with
-matplotlib's message. <code>figure</code> raises <code>InvalidParameter</code> for a width that is neither single,
+matplotlib's message. <code>dynamic_structure_factor</code> raises <code>InvalidParameter</code> for
+another <code>quantity</code>, one that was not computed, or another <code>unit</code>. <code>figure</code> raises it for a width that is neither single,
 double nor a positive number, <code>parity</code> for values of different sizes,
 <code>scatter</code> for a column of several components or <code>max_points</code> below 1, and
 <code>warren_cowley</code> without a <code>shell</code> that exists for parameters of several shells,

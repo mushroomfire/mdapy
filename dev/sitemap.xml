@@ -97,6 +97,10 @@
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/dynamic-structure-factor/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/analysis/elastic-strain/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
@@ -214,6 +218,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/analysis/trajectory-lines/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/velocity-autocorrelation/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
@@ -638,6 +646,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/properties/free-energy/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-energy/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
@@ -1082,6 +1094,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/dislocations/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>

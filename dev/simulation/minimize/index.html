@@ -1531,6 +1531,8 @@
       
         
       
+        
+      
     
     
     
@@ -1759,6 +1761,34 @@
     
   
     Polycrystals and twins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structures/build/grain-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundaries
   
 
     
@@ -5993,6 +6023,8 @@
       
         
       
+        
+      
     
     
     
@@ -6081,6 +6113,34 @@
     
   
     Peierls–Nabarro model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/grain-boundary-energy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain boundary energy
   
 
     
@@ -8501,6 +8561,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -8561,6 +8625,62 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/velocity-autocorrelation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Velocity autocorrelation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/dynamic-structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamic structure factor
   
 
     
@@ -13350,8 +13470,19 @@ stay as they are. At a <code>pressure</code> <span class="arithmatex">\(p\)</spa
 <td>takes any strain without rotation</td>
 <td>all</td>
 </tr>
+<tr>
+<td><code>"c"</code></td>
+<td>keeps its first two vectors, and the third changes in length and direction</td>
+<td>the traction on the plane of the first two: along its normal and the two shears</td>
+</tr>
 </tbody>
 </table>
+<p><code>"c"</code> is for an interface between two crystals, such as a
+<a href="../../properties/grain-boundary-energy/">grain boundary</a>: the plane keeps the lattice of the
+crystals, while they move apart and slide along each other. The <code>pressure</code> then acts on that
+plane only: at the minimum the stress along its normal is <span class="arithmatex">\(-p\)</span> and the two shears on it are
+zero, and <code>max_stress</code> judges these three; the stresses along the plane are what its fixed
+vectors make them. The box must be periodic along its third vector.</p>
 <p>It returns a <code>MinimizeResult</code>:</p>
 <table>
 <thead>
@@ -13459,7 +13590,7 @@ A <a href="../potentials/lammps/">LAMMPS</a> potential computes as LAMMPS splits
 calculators on every process whole. Only the main process writes the log.</p>
 <p><code>minimize</code> raises <code>InvalidParameter</code> for a non-positive <code>max_force</code>,
 <code>max_step</code>, <code>timestep</code>, <code>max_stress</code>, <code>save_every</code> or <code>log_every</code>, a negative
-<code>max_steps</code>, an unknown <code>cell</code>, a calculator that does not compute energies
+<code>max_steps</code>, an unknown <code>cell</code>, <code>"c"</code> in a box not periodic along its third vector, a calculator that does not compute energies
 and forces, and the virial when the box relaxes, or a <code>log</code> that is neither
 a path nor a stream, or that cannot be written, and
 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> for a

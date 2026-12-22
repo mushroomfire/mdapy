@@ -40,6 +40,11 @@ territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)
 { #alvarez2013 }
 
+**Anderson (1965).** D. G. Anderson, Iterative procedures for nonlinear integral
+equations, *J. ACM* **12**, 547 (1965).
+[doi:10.1145/321296.321305](https://doi.org/10.1145/321296.321305)
+{ #anderson1965 }
+
 **Anderson et al. (1970).** J. L. Anderson, J. Nasise, K. Phillipson and F. E. Pretzel,
 Isotopic effects on the thermal expansion of lithium hydride, *J. Phys. Chem. Solids*
 **31**, 613 (1970).

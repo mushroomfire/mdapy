@@ -876,61 +876,89 @@ class SpinModel:
             cayley, iterations, damping, noise,
         )  # fmt: skip
 
-    # the moments moved all together, as the kernels of the device move them
+    magnetic = True
 
     def fields(self, atoms, neighbors, h, lo, pbc):
         atoms.fields = self.model.compute(
             self.__system(atoms, h, lo, pbc), ("mforces",)
         ).mforces
 
-    @staticmethod
-    def __set(atoms, moments):
-        has = atoms.spin_rates > 0
-        sizes = np.linalg.norm(moments, axis=1)
-        atoms.spin[has] = moments[has] / sizes[has, None]
-        atoms.spin_size[has] = sizes[has]
 
-    def bathe(self, atoms, move, width, seed, kick, held):
-        size = atoms.spin_size[:, None]
-        by = move * atoms.fields * (size if held else 1.0)
-        if width > 0.0:
-            by = by + (
-                width
-                * _core.core.normals(atoms.index, seed, 6, kick)
-                * (np.sqrt(size) if held else 1.0)
-            )
-        if not held:
-            self.__set(atoms, atoms.spin * size + by)
-            return
-        e = atoms.spin
-        has = atoms.spin_size > 0
-        across = by - e * np.einsum("ij,ij->i", by, e)[:, None]
-        angle = np.zeros(len(e))
-        angle[has] = np.linalg.norm(across[has], axis=1) / atoms.spin_size[has]
-        turned = (
-            e * np.cos(angle)[:, None]
-            + across
-            * (np.sinc(angle / np.pi) / np.where(has, atoms.spin_size, 1.0))[:, None]
+# the moments moved all together, as the kernels of the device move them
+
+
+def set_moments(atoms, moments):
+    has = atoms.spin_rates > 0
+    sizes = np.linalg.norm(moments, axis=1)
+    atoms.spin[has] = moments[has] / sizes[has, None]
+    atoms.spin_size[has] = sizes[has]
+
+
+def bathe_moments(atoms, move, width, seed, kick, held):
+    size = atoms.spin_size[:, None]
+    by = move * atoms.fields * (size if held else 1.0)
+    if width > 0.0:
+        by = by + (
+            width
+            * _core.core.normals(atoms.index, seed, 6, kick)
+            * (np.sqrt(size) if held else 1.0)
         )
-        atoms.spin[has] = turned[has]
+    if not held:
+        set_moments(atoms, atoms.spin * size + by)
+        return
+    e = atoms.spin
+    has = atoms.spin_size > 0
+    across = by - e * np.einsum("ij,ij->i", by, e)[:, None]
+    angle = np.zeros(len(e))
+    angle[has] = np.linalg.norm(across[has], axis=1) / atoms.spin_size[has]
+    turned = (
+        e * np.cos(angle)[:, None]
+        + across
+        * (np.sinc(angle / np.pi) / np.where(has, atoms.spin_size, 1.0))[:, None]
+    )
+    atoms.spin[has] = turned[has]
 
-    def advance(self, atoms, stage, half, rate, damping, width2, seed, draw):
-        from mdapy.simulation import _spins
 
-        assert rate == _spins.G / _spins.HBAR
-        now = atoms.spin * atoms.spin_size[:, None]
-        if stage == 0:
-            atoms.spin_from = now
-        base = atoms.spin_from
-        noise = None
-        if width2 > 0.0:
-            sizes = np.linalg.norm(base, axis=1)
-            width = np.zeros(len(sizes))
-            has = (atoms.spin_rates > 0) & (sizes > 0)
-            width[has] = np.sqrt(width2 / sizes[has])
-            noise = width[:, None] * _core.core.normals(atoms.index, seed, 5, draw)
-        new = _spins._turned(base, now, atoms.fields, half, damping, noise)
-        self.__set(atoms, _spins._middle(base, new) if stage < 2 else new)
+def turn_moments(atoms, start, half, rate, damping, width2, seed, draw):
+    from mdapy.simulation import _spins
+
+    assert rate == _spins.G / _spins.HBAR
+    now = atoms.spin * atoms.spin_size[:, None]
+    if start:
+        atoms.spin_from, atoms.found, atoms.rests = now, [], []
+    base = atoms.spin_from
+    noise = None
+    if width2 > 0.0:
+        sizes = np.linalg.norm(base, axis=1)
+        width = np.zeros(len(sizes))
+        has = (atoms.spin_rates > 0) & (sizes > 0)
+        width[has] = np.sqrt(width2 / sizes[has])
+        noise = width[:, None] * _core.core.normals(atoms.index, seed, 5, draw)
+    new = _spins._turned(base, now, atoms.fields, half, damping, noise)
+    middle = _spins._middle(base, new)
+    if start:
+        set_moments(atoms, middle)
+        return [0.0] * 7
+    atoms.found = [middle, *atoms.found[:2]]
+    atoms.rests = rests = [middle - now, *atoms.rests[:2]]
+    return [np.linalg.norm(rests[0], axis=1).max()] + [
+        float((rests[a] * rests[b]).sum()) if b < len(rests) else 0.0
+        for a in range(3)
+        for b in range(a, 3)
+    ]
+
+
+def mix_moments(atoms, *weights):
+    set_moments(atoms, sum(w * m for w, m in zip(weights, atoms.found)))
+
+
+def end_turn(atoms):
+    e = (
+        atoms.found[0]
+        / np.maximum(np.linalg.norm(atoms.found[0], axis=1), 1e-300)[:, None]
+    )
+    base = atoms.spin_from
+    set_moments(atoms, 2.0 * np.einsum("ij,ij->i", base, e)[:, None] * e - base)
 
 
 class Overlay:
@@ -964,6 +992,14 @@ class Overlay:
     def check(self):
         for part in self.parts:
             part.check()
+
+    def fields(self, atoms, neighbors, h, lo, pbc):
+        total = 0.0
+        for part in self.parts:
+            if getattr(part, "magnetic", False):
+                part.fields(atoms, neighbors, h, lo, pbc)
+                total = total + atoms.fields
+        atoms.fields = total
 
 
 def stand_in(found=True):
@@ -1045,6 +1081,8 @@ def stand_in(found=True):
         make_adp=make_adp, make_stillinger_weber=make_stillinger_weber,
         make_tersoff=make_tersoff, make_meam=make_meam, make_nep=make_nep,
         make_mirap=make_mirap, make_spin=SpinModel,
+        bathe_moments=bathe_moments, turn_moments=turn_moments,
+        mix_moments=mix_moments, end_turn=end_turn,
         device_name=device_name, device_properties=device_properties,
         NotFinite=NotFinite, device_count=lambda: 1, use_device=lambda device: None,
     )  # fmt: skip

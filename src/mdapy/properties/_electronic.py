@@ -9,7 +9,7 @@ density of the self-consistent field."""
 
 import math
 import warnings
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,6 +34,7 @@ from mdapy.properties._hot_electrons import (
     _occupation,
     _Short,
 )
+from mdapy.properties._hyperfine import HyperfineTensors, _hyperfine
 from mdapy.properties._phonons import (
     Phonons,
     _kinds,
@@ -1811,6 +1812,42 @@ class ElectronicStructure:
             vacuum_electrons=found["vacuum_electrons"],
             vacuum_volume=found["vacuum_volume"] * BOHR**3,
         )
+
+    def hyperfine(
+        self, isotopes: Mapping[str, str | float] | None = None
+    ) -> HyperfineTensors:
+        """The magnetic hyperfine tensors of the nuclei of a defect or a
+        molecule with a spin, from the spin density of the self-consistent
+        field: the Fermi contact and the dipolar interaction, with the
+        all-electron orbitals of the PAW datasets inside the spheres and the
+        spin polarization of the frozen cores.
+
+        Parameters
+        ----------
+        isotopes : mapping of str to str or float64, optional
+            By element the isotope of its nuclei, such as ``{"N": "15N"}``, or
+            their g factor. Default the most abundant isotope with a spin of each
+            element: 1H, 13C, 14N, 17O, 29Si.
+
+        Returns
+        -------
+        HyperfineTensors
+            The tensor A of S · A · I of each nucleus in MHz, its isotropic and
+            dipolar parts, that of the core, the principal values and axes.
+
+        Raises
+        ------
+        InvalidParameter
+            For a field without collinear spin or of less than half an unpaired
+            electron, with a pseudopotential that is no PAW dataset, for an
+            unknown isotope, or an element without one.
+        """
+        from mdapy.calculators._dft import scf
+
+        fixed = self.__fixed
+        functional = self.__calculator.functional or scf.functional_of(fixed["pseudos"])
+        elements = [fixed["pseudos"][k].element for k in fixed["kinds"]]
+        return _hyperfine(fixed, elements, functional, isotopes)
 
     def work_function(self, axis: int | str | None = None) -> np.ndarray:
         """The work function of a slab: the energy from the Fermi level up to

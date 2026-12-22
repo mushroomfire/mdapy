@@ -65,14 +65,14 @@ flowchart TB
     G -- "compute" --> C["<b>a calculator</b>"]
     C --> CL["minimization · molecular dynamics · NEB<br/>phonons · elastic constants<br/>equations of state<br/>labels of training sets"]
     G -- "electronic_structure" --> E["<b>ElectronicStructure</b>"]
-    E --> EL["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature<br/><b>fields</b>: density · magnetization<br/>potential · ELF · work function<br/><b>atoms</b>: Bader · populations · COHP of bonds<br/><b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy"]
+    E --> EL["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature<br/><b>fields</b>: density · magnetization<br/>potential · ELF · work function<br/><b>atoms</b>: Bader · populations · COHP of bonds<br/><b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy · hyperfine tensors"]
 ```
 
 The pages: [bands and densities of states](bands.md),
 [projected densities of states](projections.md), [bonds](bonding.md), [unfolded bands](unfolding.md),
 [fields on the grid](fields.md), [charges and moments of the atoms](charges.md),
 [dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md),
-[magnetic anisotropy](magnetic-anisotropy.md); the [electronic structure](electronic-structure.md)
+[magnetic anisotropy](magnetic-anisotropy.md), [hyperfine tensors](hyperfine.md); the [electronic structure](electronic-structure.md)
 gives the whole interface.
 
 ## What it can do
@@ -103,6 +103,7 @@ gives the whole interface.
 | electrons far hotter than the atoms: their heat capacity, pressure and coupling to the atoms | `electron_temperature`, `hot_electrons` | [Hot electrons](hot-electrons.md) |
 | densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
 | the bonds of pairs of atoms: COHP, COOP and their integrals | `cohp` | [Bonds, COHP and COOP](bonding.md) |
+| the hyperfine tensors of the nuclei of a defect or a radical | `hyperfine` | [Hyperfine tensors](hyperfine.md) |
 | the bands of a supercell unfolded onto a primitive cell | `unfold` | [Unfolded bands](unfolding.md) |
 | the density, the magnetization, the potential and the ELF on the grid | `density`, `magnetization`, `elf` | [Densities and potentials](fields.md) |
 | the dielectric tensor and Born effective charges of an insulator | `dielectric` | [Dielectric response](dielectric.md) |

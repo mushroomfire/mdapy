@@ -97,6 +97,13 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
+  radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
+  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
+  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
+  those given. Checked against all-electron calculations of radicals, GPAW and
+  the published tensors of the nitrogen-vacancy centre of diamond. See
+  [Hyperfine tensors](../dft/hyperfine.md).
 - [Charged defects](../properties/charged-defects.md) in `mdapy.properties.defects`:
   `finite_size_correction` (`FiniteSizeResult`) corrects the energy of a charged cell for
   its size after Kumagai and Oba, with any dielectric tensor and its parts apart;

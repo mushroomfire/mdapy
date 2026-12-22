@@ -18,6 +18,8 @@
 
 ::: mdapy.properties.electronic.CrystalOrbitalPopulations
 
+::: mdapy.properties.electronic.HyperfineTensors
+
 ::: mdapy.properties.electronic.BaderResult
 
 ::: mdapy.properties.electronic.UnfoldedBandStructure

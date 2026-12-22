@@ -80,6 +80,9 @@ class Paw:
         (P, M) float64 r times the small components of the all-electron
         partial waves of a fully relativistic dataset, zero beyond the
         augmentation points; None for a scalar-relativistic one.
+    relativistic : bool
+        Whether the partial waves solve a relativistic equation, scalar or
+        full, by the header of the file.
     """
 
     lmax_rho: int
@@ -95,6 +98,7 @@ class Paw:
     ae_local: np.ndarray
     core_energy: float
     ae_small_waves: np.ndarray | None = None
+    relativistic: bool = True
 
 
 @dataclass(frozen=True)
@@ -536,6 +540,8 @@ def _read_paw(
         ae_local=0.5 * inner("PP_AE_VLOC", mesh),
         core_energy=0.5 * _float(paw[0].get("core_energy", "0")),
         ae_small_waves=small,
+        relativistic=head.get("relativistic", "scalar").strip().lower()
+        not in ("no", "nonrelativistic"),
     )
 
 

@@ -5897,6 +5897,8 @@
       
         
       
+        
+      
     
     
     
@@ -5957,6 +5959,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -13067,6 +13097,11 @@ without the core electrons, are smooth.</em></p>
 <td><code>isosurface(level)</code></td>
 <td><code>TriangleMesh</code></td>
 <td>the surface where the field crosses the level, across the periodic boundaries, for <a href="../../analysis/visualization/rendering/"><code>render</code></a> (<code>mesh=</code>)</td>
+</tr>
+<tr>
+<td><code>at(positions, width=0.5)</code></td>
+<td>(P,) float64</td>
+<td>the field at points in Å, averaged around each with a Gaussian of the standard deviation <code>width</code> in Å, 0 for the field itself: the <a href="../../properties/charged-defects/">site potentials</a> of the atoms</td>
 </tr>
 <tr>
 <td><code>planar_average(axis=2)</code></td>

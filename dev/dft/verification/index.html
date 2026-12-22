@@ -6028,6 +6028,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#charged-defects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charged defects
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6146,6 +6157,8 @@
       
         
       
+        
+      
     
     
     
@@ -6206,6 +6219,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -13447,6 +13488,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#charged-defects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charged defects
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13552,6 +13604,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td><code>pw.x</code> with <code>tot_charge</code> on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq</td>
 <td>energy 1e-7 hartree, all of it the Ewald sum of <code>pw.x</code>, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value</td>
 <td><a href="#charged-cells">Charged cells</a></td>
+</tr>
+<tr>
+<td>the correction of a charged defect for the size of its cell</td>
+<td>a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect</td>
+<td>1e-6 eV for the charge; 64 and 216 sites 0.03 eV apart for N⁺ and 0.09 eV for V⁻, 0.15 and 0.26 eV without it</td>
+<td><a href="#charged-defects">Charged defects</a></td>
 </tr>
 </tbody>
 </table>
@@ -22171,6 +22229,118 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With <code>charge=0</code> the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.</p>
+<h2 id="charged-defects">Charged defects<a class="headerlink" href="#charged-defects" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../properties/charged-defects/">correction of a charged defect</a> needs no DFT, and the
+tests check it where its result is known.</p>
+<p><strong>The lattice of point charges.</strong> The Madelung constants of the simple, body- and
+face-centred cubic lattices, 2.8372975, 3.639233 and 4.584862, to 1e-6; those of NaCl and
+CsCl to 1e-12; the energy of the Wigner crystal on the hexagonal close-packed lattice to
+the digits published. In a medium with a tensor, the alternating charges of NaCl summed
+one by one, without Ewald's splitting, to 1e-6. The result does not depend on the
+splitting (1e-14), scales as 1/L, and stays when the cell and the tensor turn together.</p>
+<p><strong>A charge whose energy is known.</strong> A Gaussian charge in a dielectric medium has an energy
+in the periodic cell, a sum over the reciprocal vectors, and one alone, an integral. In a
+cube and in a cell without right angles with a tensor, the corrected energy of the first is
+the second to 1e-6 eV, for charges of −2 and +1, where the raw energies are off by 1.3
+and 0.3 eV. A constant added to the potential of either cell, with the energy and the
+valence band maximum that go with it, another origin, other images and another order of the
+atoms leave the formation energy within 1e-10 eV.</p>
+<p><strong>Defects of diamond in two cells</strong>, atoms at their sites, PseudoDojo at 700 eV, with 2 × 2 × 2
+k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the valence band
+maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
+the nitrogen relative to its last value:</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th style="text-align: right;">Sites</th>
+<th style="text-align: right;">As computed</th>
+<th style="text-align: right;">With the point charges</th>
+<th style="text-align: right;">Corrected</th>
+<th style="text-align: right;"><code>scatter</code></th>
+<th style="text-align: right;"><code>localization</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N⁺</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">−0.472</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">−0.026</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.82</td>
+</tr>
+<tr>
+<td>N⁺</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">−0.322</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.010</td>
+<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td>V⁻</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">8.046</td>
+<td style="text-align: right;">8.541</td>
+<td style="text-align: right;">8.803</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+<tr>
+<td>V⁻</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">8.301</td>
+<td style="text-align: right;">8.632</td>
+<td style="text-align: right;">8.716</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">1.02</td>
+</tr>
+<tr>
+<td>V, neutral</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">7.123</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>V, neutral</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">7.119</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>The two cells of the nitrogen differ by 0.15 eV as computed and by 0.03 eV corrected; those
+of V⁻ by 0.26 and 0.09 eV. The neutral vacancy, which needs no correction, changes by 0.004 eV,
+so that what is left of V⁻ is of its charge; it is not resolved further here. The point charges take
+away most of the difference; the alignment does not bring these two cells closer, but it is
+what makes the energies of the Gaussian charge above exact.</p>
+<p>The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
+the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a
+Gaussian of 0.3, 0.5 and 0.7 Å change the alignment by up to 14 meV in 64 sites and 3 meV in 216:
+the more atoms are far from the defect, the less their surroundings count.</p>
+<p><strong>A hole that is not a defect's.</strong> The perfect crystal of 64 sites with one electron removed:
+the potential at the atoms does not follow a point charge at all, <code>localization</code> is 0.00,
+<code>band_filling</code> counts one hole, and both warn.</p>
+<p><strong>Against <a href="https://github.com/kumagai-group/pydefect">pydefect</a> 0.10.1</strong>, the program of the
+authors of the scheme, on the same potentials: the point-charge term agrees to 1e-6 eV in
+every case, also in cells without right angles and with a tensor; the alignment to 1e-6 eV
+in the cubes of 216 sites. Two choices differ elsewhere. In the cube of 64 sites three atoms
+lie on the sphere itself, and rounding puts them inside or outside: MDAPY leaves them out,
+pydefect counts them here, which moves the alignment by 5 to 11 meV. And in a cell that is
+not a cube pydefect takes the sphere from the largest distance between the faces of the
+cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a Gaussian charge in a
+medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
+corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
+larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.</p>
 
 
 

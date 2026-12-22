@@ -5819,6 +5819,8 @@
       
         
       
+        
+      
     
     
     
@@ -5879,6 +5881,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -12563,6 +12593,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.site_potentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        site_potentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.formation_energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        formation_energies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.visualization.plot.band_structure" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14059,6 +14111,28 @@
     <span class="md-ellipsis">
       
         stacking_fault
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.site_potentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        site_potentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.formation_energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        formation_energies
       
     </span>
   </a>
@@ -18602,6 +18676,54 @@ over 6 is the diffusion coefficient, shown in the legend.</p>
 <code>mdapy.properties.defects.StackingFaultResult</code>, in mJ/m²: a point for each
 slip computed, joined by a line. <code>options</code> go to <code>ax.plot</code>, such as
 <code>label</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.site_potentials" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">site_potentials</span>
+
+
+<a href="#mdapy.visualization.plot.site_potentials" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">site_potentials</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The potential around a charged defect of a
+<code>mdapy.properties.defects.FiniteSizeResult</code> against the distance: at
+each atom the difference from the perfect crystal, the model of point
+charges and what is left between them, whose mean over the atoms beyond
+the dashed line, the full line, aligns the two cells.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.formation_energies" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">formation_energies</span>
+
+
+<a href="#mdapy.visualization.plot.formation_energies" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">formation_energies</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The formation energy of a defect against the Fermi level of a
+<code>mdapy.properties.defects.TransitionLevelsResult</code>: each charge a thin
+line, the stable one at each Fermi level a thick line with a point at each
+transition. <code>options</code> go to <code>ax.plot</code> of the thick line, such as
+<code>label</code> or <code>color</code>.</p>
 
 
     </div>

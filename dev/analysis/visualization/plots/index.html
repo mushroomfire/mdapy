@@ -5817,6 +5817,8 @@
       
         
       
+        
+      
     
     
     
@@ -5877,6 +5879,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -13167,6 +13197,14 @@ from its center.</em></p>
 <tr>
 <td><code>stacking_fault(result, *, ax=None, **options)</code></td>
 <td>a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
+</tr>
+<tr>
+<td><code>site_potentials(result, *, ax=None)</code></td>
+<td>the potential around a <a href="../../../properties/charged-defects/">charged defect</a> at each atom against the distance, that of point charges and the difference, whose mean beyond the dashed line aligns the cell</td>
+</tr>
+<tr>
+<td><code>formation_energies(result, *, ax=None, **options)</code></td>
+<td>the formation energy of a defect against the Fermi level: a thin line for each charge, a thick one along the stable charges with a point at each transition; <code>options</code> go to its <code>ax.plot</code></td>
 </tr>
 <tr>
 <td><code>structure_counts(result, *, ax=None)</code></td>

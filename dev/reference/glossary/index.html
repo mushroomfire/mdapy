@@ -5819,6 +5819,8 @@
       
         
       
+        
+      
     
     
     
@@ -5879,6 +5881,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -13713,7 +13743,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td><code>VolumetricField</code></td>
-<td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code>, <code>isosurface</code> and <code>planar_average</code></td>
+<td>a field on the grid of the DFT over the box, the density, the magnetization or the electrostatic potential of an <code>ElectronicStructure</code>: <code>values</code> at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong>, with its <code>integral</code>, <code>isosurface</code> and <code>planar_average</code>, and <code>at</code> points</td>
 </tr>
 <tr>
 <td>planar average</td>
@@ -13865,6 +13895,22 @@ the top of the page finds any name.</p>
 <tr>
 <td>elastic dipole</td>
 <td>of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: <code>ElasticDipoleResult.dipole</code>, from <code>elastic_dipole</code></td>
+</tr>
+<tr>
+<td>finite-size correction</td>
+<td>of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: <code>FiniteSizeResult</code>, from <code>finite_size_correction</code>. See <a href="../../properties/charged-defects/">Charged defects</a></td>
+</tr>
+<tr>
+<td>site potential</td>
+<td>the electrostatic potential energy of an electron averaged around an atom with a narrow Gaussian, <code>VolumetricField.at(positions)</code> (eV); its difference between a cell with a defect and the perfect crystal shows the potential of the defect</td>
+</tr>
+<tr>
+<td>formation energy</td>
+<td>of a point defect in a charge state, the energy to make it from the perfect crystal with atoms from their reservoirs and electrons at the Fermi level (eV): <code>DefectFormationResult</code>, from <code>defect_formation_energy</code></td>
+</tr>
+<tr>
+<td>charge transition level</td>
+<td>the Fermi level at which two charge states of a defect have the same formation energy (eV above the valence band maximum): <code>TransitionLevelsResult.level</code>, from <code>charge_transition_levels</code></td>
 </tr>
 <tr>
 <td>activation volume</td>

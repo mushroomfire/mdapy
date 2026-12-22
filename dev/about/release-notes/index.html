@@ -5817,6 +5817,8 @@
       
         
       
+        
+      
     
     
     
@@ -5877,6 +5879,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/charged-defects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged defects
   
 
     
@@ -14540,6 +14570,15 @@
   correction for its size, and agree with Quantum ESPRESSO's <code>tot_charge</code>;
   <code>last["charge"]</code> and <code>last["electrons"]</code> record it. Not with <code>dipole_correction</code>, the
   dielectric response, phonons by perturbation theory or work functions.</li>
+<li><a href="../../properties/charged-defects/">Charged defects</a> in <code>mdapy.properties.defects</code>:
+  <code>finite_size_correction</code> (<code>FiniteSizeResult</code>) corrects the energy of a charged cell for
+  its size after Kumagai and Oba, with any dielectric tensor and its parts apart;
+  <code>defect_formation_energy</code> (<code>DefectFormationResult</code>) gives the formation energy against
+  the Fermi level, <code>charge_transition_levels</code> (<code>TransitionLevelsResult</code>) the stable
+  charges and the levels between them, and <code>band_filling</code> (<code>BandFillingResult</code>) the
+  carriers in the bands of the crystal. They take the energies and potentials of any
+  program. <code>VolumetricField.at(positions)</code> averages a field of the DFT around the atoms,
+  and <code>plot.site_potentials</code> and <code>plot.formation_energies</code> draw the results.</li>
 <li><code>Torch</code> takes magnetic models: a model that says it is magnetic (an attribute
   <code>magnetic</code> of a module, <code>magnetic</code> <code>"1"</code> in the metadata of a package, or
   <code>Torch(..., magnetic=True)</code>) takes the moments of the atoms, the column <code>magmoms</code>, as

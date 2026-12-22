@@ -1397,6 +1397,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             for (std::size_t slot = 0; slot < state->exchange.size(); ++slot)
                 if (state->exchange[slot].size() > 0)
                     h.give_exchange(std::move(state->exchange[slot]), static_cast<int>(slot), nb, xc::kHseFraction);
+            state->exchange.clear();  // moved: a run that fails leaves none
             operator_exchange = state->exchange_sum;
             operator_single = false;
         } else {
@@ -1654,7 +1655,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the steps with the operator in use, the residual of the
     // first of them and that expected of the first with the next operator
     int operator_steps = 0;
-    double operator_accuracy = 0.0, expected_accuracy = std::numeric_limits<double>::infinity();
+    double operator_accuracy = 0.0, earlier_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
+           expected_accuracy = std::numeric_limits<double>::infinity();
+    bool settled = false;
     // of a hybrid the sum of build_exchange over the last bands, of this pool
     double last_exchange = std::numeric_limits<double>::quiet_NaN();
     // the single-precision phase, of complex bands and of the real ones of
@@ -2384,12 +2387,27 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (hybrid && options.exchange_each_step) {
             result.steps.back().exchange_single = operator_single;
             if (++operator_steps == 1) {
-                // the residual that the next operator is expected to leave
-                expected_accuracy =
-                    accuracy * (operator_accuracy > 0.0 ? std::clamp(accuracy / operator_accuracy, 0.01, 1.0) : 0.1);
+                // the residuals of the operators fall by a factor q each, that
+                // of the last two: 0.1 or less with a gap, near 1 in metals
+                // with few k-points and open degenerate levels. The operators
+                // to come would still change the density by the sum of their
+                // series, whose residual, quadratic, is (sqrt(q) / (1 -
+                // sqrt(q)))^2 of the last (at most 400). The energy, of second
+                // order too, is off by as much; its own change is not
+                // extrapolated, as at the floor of rounding q is near 1
+                const double before = earlier_accuracy > 0.0 ? earlier_accuracy : operator_accuracy;
+                double q = before > 0.0 ? accuracy / before : 0.1;
+                if (earlier_accuracy > 0.0) q = std::sqrt(q);
+                q = std::clamp(q, 0.01, 1.0);
+                const double root = std::sqrt(q), left = std::clamp(root / std::max(1.0 - root, 1e-3), 1.0, 20.0);
+                settled = accuracy * left * left < options.density_tolerance &&
+                          std::abs(energy - operator_energy) < options.energy_tolerance;
+                expected_accuracy = accuracy * left * left * q;  // of the next operator
+                earlier_accuracy = operator_accuracy;
                 operator_accuracy = accuracy;
+                operator_energy = energy;
             }
-            if (done && (operator_steps > 1 || operator_single)) {
+            if (done && (operator_steps > 1 || operator_single || !settled)) {
                 renew = true;
                 done = false;
             } else if (!done) {

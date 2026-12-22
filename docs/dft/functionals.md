@@ -145,10 +145,14 @@ them on the grid of the density, compressed as
 [Lin (2016)](../reference/references.md#lin2016) does. A first field of PBE starts it.
 The density then converges in the field of this exchange, until its residual is a tenth of
 that of the first step, and the exchange is built again from the bands, until bands and
-exchange agree: some five to eight times for an insulator. At Γ with norm-conserving
+exchange agree: some five to eight times with a gap, tens of times or more for a metal
+with few k-points and for degenerate levels partly filled, where each exchange changes
+the bands by nearly as much as the last (raise `max_iterations` if it does not
+converge). At Γ with norm-conserving
 pseudopotentials the products and their potentials are made in single precision, but in
 double precision for the last exchange of the field and for the energy and the stress,
-which then agree with those of double precision alone to 1e-12 hartree. With
+which then agree with those of double precision alone far within the tolerance of the
+field. With
 `restart=True` a computation whose atoms moved by at most 0.03 Å (root mean square) since
 the last starts from its bands and exchange, without the field of PBE. Should
 one field not reach it, more follow, each with the exact exchange of the last bands held

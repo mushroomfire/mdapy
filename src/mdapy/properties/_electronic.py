@@ -47,6 +47,7 @@ from mdapy.properties._phonons import (
     _tetrahedron_density,
     primitive_cell,
 )
+from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
 
 
 def _keeping_moments(operations: _Operations, moments: np.ndarray) -> _Operations:
@@ -1097,6 +1098,11 @@ class ElectronicStructure:
 
         if self.spinors:
             raise InvalidParameter("cohp takes no spinors")
+        if self.__fixed.get("excited"):
+            raise InvalidParameter(
+                "cohp takes no excited state: its integrals fill every band up to the "
+                "Fermi level"
+            )
         if not cutoff > 0:
             raise InvalidParameter(f"cutoff must be positive, not {cutoff!r}")
         if sigma is not None and not sigma > 0:
@@ -1848,6 +1854,47 @@ class ElectronicStructure:
         functional = self.__calculator.functional or scf.functional_of(fixed["pseudos"])
         elements = [fixed["pseudos"][k].element for k in fixed["kinds"]]
         return _hyperfine(fixed, elements, functional, isotopes)
+
+    def zero_field_splitting(self) -> ZeroFieldSplitting:
+        """The zero-field splitting of the high spin of a defect or a molecule
+        by the magnetic dipolar interaction of its electrons, to first order
+        in the occupied orbitals of the self-consistent field at Γ. Each
+        electron meets those within half the thickness of the box, none of
+        the images of the others; the part of spin-orbit coupling, of second
+        order, is not in it.
+
+        Returns
+        -------
+        ZeroFieldSplitting
+            The tensor D of S · D · S in MHz, its D and E, the principal axes,
+            the tensor of the unpaired electrons alone, the spin and the
+            expectation value of S².
+
+        Raises
+        ------
+        InvalidParameter
+            For a field without collinear spin, on other k-points than Γ, with
+            ultrasoft or PAW pseudopotentials, with bands partly filled, or of
+            a spin below 1.
+        CalculationFailed
+            If a band does not converge.
+        """
+        from mdapy.calculators._dft.calculator import BOHR
+
+        fixed = self.__fixed
+        occupied = _occupied(fixed)
+        orbitals = []
+
+        def on_pass(_: int, state) -> None:
+            for spin, held in enumerate(occupied):
+                miller, psi = state.bands(spin, 0)
+                orbitals.append((np.asarray(psi)[held], np.asarray(miller)))
+
+        # no empty bands, which converge the slowest
+        count = 1 + int(np.concatenate(occupied).max())
+        self.__calculator._bands(fixed, np.zeros((1, 3)), count, on_pass=on_pass)
+        (up, miller), (down, _) = orbitals
+        return _spin_spin(up, down, miller, np.asarray(fixed["cell"]) * BOHR)
 
     def work_function(self, axis: int | str | None = None) -> np.ndarray:
         """The work function of a slab: the energy from the Fermi level up to

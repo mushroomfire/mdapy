@@ -349,7 +349,7 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         sigma=0.0, conv_thr=1e-12, extra="", magmoms=None, beta=0.7, maxstep=100,
         symmetric=False, threads=4, hubbard=None, band_kpoints=None, band_count=None,
         dos_mesh=None, dos_inputs=(), plots=(), projwfc=None, control="", libxc=False,
-        phonon=None, phonon_q=None):  # fmt: skip
+        phonon=None, phonon_q=None, filled=None):  # fmt: skip
     """pw.x of a cell (rows, bohr), fractional positions, symbols and their UPF
     files (by element), a cutoff of the bands in hartree, k-points (fractions
     of the reciprocal vectors) and weights; sigma in hartree; with magmoms (Bohr
@@ -381,7 +381,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
     phonon, the settings of ph.x's namelist run after the first at Gamma: its
     tensors (``tensors``) as dielectric and born, and its output as ph; with
     phonon_q, a wave vector in fractions of the reciprocal vectors, ph.x runs
-    there, and its dynamical matrix (``dynamical``) is dynamical."""
+    there, and its dynamical matrix (``dynamical``) is dynamical. With filled,
+    (2, bands) occupations of the bands of spin up and down of one k-point,
+    occupations = "from_input", each band by its place."""
     from mdapy.calculators._dft.upf import read_upf
 
     folder = str(Path(next(iter(files.values()))).parent)
@@ -391,6 +393,9 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
         else f'occupations = "smearing", smearing = "{_SMEARING[smearing]}", '
         f"degauss = {sigma / RY:.12f}"
     )
+    if filled is not None:
+        filled = np.asarray(filled, dtype=float)
+        occupations = f'occupations = "from_input", nbnd = {filled.shape[1]}'
     # the species of QE: one per element and first moment
     noncollinear = magmoms is not None and np.ndim(magmoms) == 2
     moments = [0.0] * len(symbols) if magmoms is None else list(magmoms)
@@ -453,6 +458,11 @@ def run(cell, positions, symbols, files, cutoff, kpoints, weights, smearing="fix
             for k, w in zip(cart, weights)
         ],
     ]
+    if filled is not None:  # ten in a line at most, each spin on lines of its own
+        lines.append("OCCUPATIONS")
+        for row in filled:
+            lines += [" ".join(f"{f:.12f}" for f in row[i : i + 10])
+                      for i in range(0, len(row), 10)]  # fmt: skip
     if hubbard:
         lines.append("HUBBARD (atomic)")
         for label, (el, _) in zip(labels, kinds):
@@ -619,7 +629,7 @@ def parse(out: str, xml: str, nk: int) -> dict:
     two = bs.find("two_fermi_energies")
     if two is not None:  # tot_magnetization: a level of spin up and of spin down
         result["fermi_levels"] = np.array([float(x) for x in two.text.split()])
-    else:
+    elif level is not None:  # none with occupations from the input
         result["fermi"] = float(level.text)
     eigen, occ, pws = eigenvalues(xml, nk)
     if bs.find("lsda").text.strip() == "true":

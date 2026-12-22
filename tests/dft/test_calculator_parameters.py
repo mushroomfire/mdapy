@@ -19,6 +19,11 @@ from dft.test_loader import not_built_in
 
 NO_GPU_PART = "the DFT runs in the GPU part of MDAPY, which is not installed"
 RANGES = "tolerance > 0, max_iterations >= 1, 0 < mixing <= 1 and kerker >= 0"
+EXCITED = {
+    "excitation": {("down", 0): -1, ("down", 1): 1},
+    "smearing": "fixed",
+    "total_magnetization": 2.0,
+}
 HUBBARD = "hubbard maps an element to the label of a pseudo-orbital and U >= 0 in eV"
 
 
@@ -93,7 +98,15 @@ def without_gpu_part(monkeypatch):
      ({"total_magnetization": 0.0, "magmoms": [1.0], "constrain_moments": "penalty", "relax_moments": True},
       "total_magnetization takes none of constrain_moments, relax_moments"),
      ({"total_magnetization": 1.0, "magmoms": [1.0], "relax_moments": True},
-      "total_magnetization takes none of relax_moments")],
+      "total_magnetization takes none of relax_moments"),
+     ({"excitation": {("down", 0): -1, ("down", 1): 1}}, 'excitation takes smearing="fixed" and total_magnetization'),
+     ({"excitation": {("down", 0): -1, ("down", 1): 1}, "smearing": "fixed"},
+      'excitation takes smearing="fixed" and total_magnetization'),
+     ({**EXCITED, "kpoints": (2, 1, 1)}, r"excitation takes one k-point, kpoints=\(1, 1, 1\), not \(2, 1, 1\)"),
+     ({**EXCITED, "symmetry": True}, "excitation takes no symmetry=True"),
+     ({**EXCITED, "basis_correction": True}, "excitation takes no basis_correction=True"),
+     ({**EXCITED, "excitation": "homo"}, "excitation maps orbitals"),
+     ({**EXCITED, "excitation": {("down", 0): -1}}, "add up to -1 electrons, not zero")],
 )  # fmt: skip
 def test_what_is_refused(tmp_path, options, message):
     options = {"encut": 600.0, "pseudopotentials": tmp_path, **options}
@@ -137,7 +150,8 @@ def test_the_pseudopotentials(tmp_path, monkeypatch):
      {"total_magnetization": 2.0}, {"total_magnetization": 0, "magmoms": [1.0, -1.0]},
      {"total_magnetization": -1.5, "magmoms": {"Fe": 2.5}, "hubbard": {"Fe": ("3d", 2.0)}},
      {"total_magnetization": np.float64(2.0), "smearing": "fixed", "functional": "hse"},
-     {"total_magnetization": 1.0, "electron_temperature": 3000.0, "restart": True}],
+     {"total_magnetization": 1.0, "electron_temperature": 3000.0, "restart": True},
+     EXCITED, {**EXCITED, "charge": -1, "functional": "hse", "restart": True, "basis_correction": 0.1}],
 )  # fmt: skip
 def test_what_reaches_the_gpu_part(tmp_path, options):
     with pytest.raises(InvalidParameter, match=NO_GPU_PART):

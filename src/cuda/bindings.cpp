@@ -715,6 +715,16 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 p.compute_heat(a, l, box);
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def_prop_ro("magnetic", &Potential::magnetic)
+        .def(
+            "fields",
+            [](Potential& p, Atoms& a, Neighbors& l, Matrix h, Vector lo,
+               std::array<bool, 3> pbc) {
+                const Box box = make_box(h, lo, pbc);
+                nb::gil_scoped_release release;
+                p.fields(a, l, box);
+            },
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
         .def("check", [](Potential& p) {
             nb::gil_scoped_release release;
             p.check();
@@ -747,37 +757,43 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
             nb::arg("step"), nb::arg("backward"), nb::arg("cayley"), nb::arg("iterations"),
-            nb::arg("damping"), nb::arg("kt"), nb::arg("seed"), nb::arg("draw"))
-        .def(
-            "fields",
-            [](SpinModel& p, Atoms& a, Neighbors& l, Matrix h, Vector lo,
-               std::array<bool, 3> pbc) {
-                const Box box = make_box(h, lo, pbc);
-                nb::gil_scoped_release release;
-                p.fields(a, l, box);
-            },
-            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
-        .def(
-            "bathe",
-            [](SpinModel& p, Atoms& a, double move, double width, std::uint64_t seed,
-               std::uint64_t kick, bool held) {
-                nb::gil_scoped_release release;
-                p.bathe(a, move, width, seed, kick, held);
-            },
-            nb::arg("atoms"), nb::arg("move"), nb::arg("width"), nb::arg("seed"),
-            nb::arg("kick"), nb::arg("held"))
-        .def(
-            "advance",
-            [](SpinModel& p, Atoms& a, int stage, double half, double rate, double damping,
-               double width2, std::uint64_t seed, std::uint64_t draw) {
-                if (stage < 0 || stage > 2) {
-                    throw std::invalid_argument("the stage of a turn is 0, 1 or 2");
-                }
-                nb::gil_scoped_release release;
-                p.advance(a, stage, half, rate, damping, width2, seed, draw);
-            },
-            nb::arg("atoms"), nb::arg("stage"), nb::arg("half"), nb::arg("rate"),
-            nb::arg("damping"), nb::arg("width2"), nb::arg("seed"), nb::arg("draw"));
+            nb::arg("damping"), nb::arg("kt"), nb::arg("seed"), nb::arg("draw"));
+    m.def(
+        "bathe_moments",
+        [](Atoms& a, double move, double width, std::uint64_t seed, std::uint64_t kick,
+           bool held) {
+            nb::gil_scoped_release release;
+            mdapy::cuda::bathe_moments(a, move, width, seed, kick, held);
+        },
+        nb::arg("atoms"), nb::arg("move"), nb::arg("width"), nb::arg("seed"), nb::arg("kick"),
+        nb::arg("held"));
+    m.def(
+        "turn_moments",
+        [](Atoms& a, bool start, double half, double rate, double damping, double width2,
+           std::uint64_t seed, std::uint64_t draw) {
+            std::array<double, 7> out{};
+            nb::gil_scoped_release release;
+            mdapy::cuda::turn_moments(a, start, half, rate, damping, width2, seed, draw,
+                                      out.data());
+            return out;
+        },
+        nb::arg("atoms"), nb::arg("start"), nb::arg("half"), nb::arg("rate"),
+        nb::arg("damping"), nb::arg("width2"), nb::arg("seed"), nb::arg("draw"));
+    m.def(
+        "mix_moments",
+        [](Atoms& a, double w0, double w1, double w2) {
+            const double weights[3] = {w0, w1, w2};
+            nb::gil_scoped_release release;
+            mdapy::cuda::mix_moments(a, weights);
+        },
+        nb::arg("atoms"), nb::arg("w0"), nb::arg("w1"), nb::arg("w2"));
+    m.def(
+        "end_turn",
+        [](Atoms& a) {
+            nb::gil_scoped_release release;
+            mdapy::cuda::end_turn(a);
+        },
+        nb::arg("atoms"));
     m.def(
         "make_spin",
         [](double a, double b, double d, Flat distances, Flat couplings, double cutoff,

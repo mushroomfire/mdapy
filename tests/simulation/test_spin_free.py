@@ -12,6 +12,7 @@ square of the time step; a calculator that gives only the fields of its
 moments; the pressure of a barostat; and what is recorded and refused."""
 
 import math
+import warnings
 
 import numpy as np
 import pytest
@@ -198,23 +199,96 @@ def test_without_a_bath_the_sizes_and_the_energy_stay(monkeypatch):
     potential = Overlay([MORSE, spin])
     before = np.linalg.norm(system["magmoms"], axis=1)
 
-    def spread(timestep, corrections=3):
-        monkeypatch.setattr(spins_module, "CORRECTIONS", corrections)
+    def energies(timestep, most=20):
+        monkeypatch.setattr(spins_module, "MOST", most)
         md = MolecularDynamics(system, potential, timestep=timestep)
         md.run(round(0.4 / timestep), thermo=round(0.004 / timestep))
         sizes = np.linalg.norm(md.system["magmoms"], axis=1)
         np.testing.assert_allclose(sizes, before, rtol=1e-12)
         assert "spin_temperature" in md.thermo.columns  # of the directions
-        return md.thermo["total_energy"].to_numpy().std()
+        return md.thermo["total_energy"].to_numpy()
 
-    coarse, fine = spread(2e-3), spread(1e-3)
-    # the turns about the field at the middle near the midpoint rule, which
-    # keeps the energy; what is left falls faster than the square of the step
-    assert fine < 3e-3 and coarse / fine > 8.0
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # every turn settles
+        coarse, fine = energies(2e-3), energies(1e-3)
+    # the turn about the field at its middle keeps the energy to the second
+    # order of the time step, without a drift
+    assert fine.std() < 3e-3 and coarse.std() / fine.std() > 3.0
+    half = len(fine) // 2
+    assert abs(fine[half:].mean() - fine[:half].mean()) < 1e-3
     # with one such turn the moments warm: the error is a drift of the
     # third order
-    once = [spread(dt, corrections=1) for dt in (1e-3, 5e-4)]
-    assert once[0] > 30.0 * fine and 5.0 < once[0] / once[1] < 12.0
+    with pytest.warns(UserWarning, match="did not settle in 1 comp"):
+        once = [energies(dt, most=1).std() for dt in (1e-3, 5e-4)]
+    assert once[0] > 30.0 * fine.std() and 5.0 < once[0] / once[1] < 12.0
+
+
+def test_the_turn_settles_at_the_implicit_midpoint_rule(monkeypatch):
+    """A step is the solution of m' = m + dt w((m + m') / 2) x (m + m') / 2, the
+    middle with the size of m, whatever found it; strong fields take a few
+    computations of the fields, weak ones fewer."""
+    system = iron(seed=6, repeat=3, tilt=0.8, sizes=0.1)
+    spin = SpinHamiltonian((A, B, D), CUTOFF, landau=WELL)
+    base = np.array(system["magmoms"])
+    calls = []
+
+    def fields_at(moments):
+        calls.append(moments)
+        now = system.with_columns(magmoms=moments)
+        return spin.compute(now, ("mforces",)).mforces
+
+    def step(dt):
+        calls.clear()
+        spins = spins_module.Spins(base)
+        spins.set_scheme(True)
+        spins.fields = fields_at(base)
+        spins.together(dt, 0.0, fields_at)
+        new = spins.magmoms
+        middle = base + new
+        middle *= (np.linalg.norm(base, axis=1) / np.linalg.norm(middle, axis=1))[
+            :, None
+        ]
+        field = fields_at(middle)
+        e = middle / np.linalg.norm(middle, axis=1)[:, None]
+        w = spins_module.G / spins_module.HBAR * field
+        w -= np.einsum("ij,ij->i", w, e)[:, None] * e
+        rest = new - base - 0.5 * dt * np.cross(w, base + new)
+        return np.abs(rest).max(), len(calls) - 2, np.abs(new - base).max()
+
+    rest, strong, moved = step(1e-3)
+    assert moved > 0.3 and rest < 2e-5 and 3 <= strong <= 6
+    rest, weak, _ = step(1e-5)
+    assert rest < 2e-5 and weak < strong
+    # taking the last middle alone takes more
+    mixed = step(2e-3)[1]
+    monkeypatch.setattr(spins_module, "mixture", lambda products: (1.0, 0.0, 0.0))
+    assert step(2e-3)[1] > mixed
+
+
+def test_the_weights_of_the_middles():
+    """The mixture makes the smallest rest of the rests: 0 where it can."""
+    rng = np.random.default_rng(3)
+
+    def weights(rests):
+        rests = [*rests, *[np.zeros(5)] * (3 - len(rests))]
+        return np.array(
+            spins_module.mixture(
+                [rests[a] @ rests[b] for a in range(3) for b in range(a, 3)]
+            )
+        )
+
+    r = [rng.normal(size=5) for _ in range(2)]
+    assert weights(r[:1]).tolist() == [1.0, 0.0, 0.0]
+    assert weights([r[0], r[0]]).tolist() == [1.0, 0.0, 0.0]  # nothing to learn
+    np.testing.assert_allclose(weights([r[0], -2 * r[0]]), [2 / 3, 1 / 3, 0])
+    w = weights([r[0], r[1], -0.5 * r[0] - 0.25 * r[1]])
+    np.testing.assert_allclose(w.sum(), 1.0)
+    np.testing.assert_allclose(
+        w[0] * r[0] + w[1] * r[1] + w[2] * (-0.5 * r[0] - 0.25 * r[1]), 0, atol=1e-12
+    )
+    # three in a line: the two newest alone
+    line = weights([r[0], r[0] + r[1], r[0] + 2 * r[1]])
+    np.testing.assert_allclose(line, weights([r[0], r[0] + r[1]]))
 
 
 def test_the_turn_nears_that_of_the_sweeps(monkeypatch):
@@ -245,9 +319,9 @@ def test_a_calculator_that_gives_only_fields_moves_its_moments(monkeypatch):
         md.run(40, **options)
         general = md.system
         columns = md.thermo.columns
-    # four computations in a step, three of them of the fields alone, and
-    # that of the start of the run
-    assert hidden.calls == 40 * (1 + spins_module.CORRECTIONS) + 1 == 161
+    # in a step the forces and the fields alone until the turn settles, and
+    # the computation of the start of the run
+    assert 40 * 3 + 1 < hidden.calls < 40 * 8 + 1
     assert "mean_moment" in columns and "spin_temperature" in columns
     assert "magnetic_energy" not in columns  # no part of the energy is known
     with MolecularDynamics(system, Overlay([MORSE, spin]), timestep=1e-3) as md:
@@ -504,9 +578,10 @@ def test_the_same_averages_with_and_without_precession():
         md.run(400, controls=[held(system), bath])
         before = hidden.calls
         md.run(steps, thermo=4, controls=[held(system), bath])
-        # a computation of the potential in a step without, four with, and
-        # that of the start of a run
-        assert hidden.calls - before == (steps * 4 if precession else steps) + 1
+        # a computation of the potential in a step without, a few more with,
+        # and that of the start of a run
+        calls = hidden.calls - before - 1
+        assert 4 * steps < calls < 9 * steps if precession else calls == steps
         rows = md.thermo.filter(md.thermo["step"] > 400)
         m = np.linalg.norm(np.array(rows["magnetization"].to_list()), axis=1)
         found.append(

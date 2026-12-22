@@ -207,6 +207,16 @@ struct ScfOptions {
     // spin with its own Fermi level (occupy_fixed_moment)
     bool fixed_magnetization = false;
     double total_magnetization = 0.0;
+    // an excited state of collinear spins of a fixed total moment with fixed
+    // occupations, at one k-point: orbitals with occupations of their own
+    // (occupy_followed), each a band of the state the run starts from, which
+    // it needs. In every step the bands of largest overlap with them hold
+    // their occupations (assign_followed), overlap with the bands of the start
+    // in the first step and with those it finds in the later ones, in a level
+    // of partners with those of the step before (turn_partners); without
+    // follow, the bands of the start by their index. Empty for none
+    std::vector<FollowedOrbital> followed;
+    bool follow = true;
     MixingOptions mixing;
     double energy_tolerance = 1e-8;   // hartree, change of the energy
     double density_tolerance = 1e-9;  // hartree, E_H[rho_out - rho_in]
@@ -348,6 +358,10 @@ struct ScfResult {
     // ones of some k-points, summed over them (the check of the window)
     double top_occupation = 0.0;
     int window_repairs = 0;
+    // of an excited state, the band of each of its orbitals at the last step
+    // and its weight in the subspace followed (assign_followed)
+    std::vector<int> followed_bands;
+    std::vector<double> followed_overlaps;
     double magnetization = 0.0, absolute_magnetization = 0.0;  // int m and int |m|, Bohr magnetons
     std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)
@@ -449,6 +463,7 @@ struct ScfState {
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
     std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts
+    std::vector<FollowedOrbital> followed;        // of an excited state its orbitals, their bands those of psi
 };
 
 // The coefficients (alpha, beta) of the extrapolation d(t+1) = d(t) + alpha

@@ -40,9 +40,11 @@ moments move together once in a time step, between two halves of the move
 of the atoms (Spins.together): about the field at the middle of their turn,
 which a first turn about the field at its start finds (the semi-implicit
 scheme of Mentink et al., J. Phys.: Condens. Matter 22, 176001 (2010)) and
-further turns about the field at the middle found so far bring nearer to
-the implicit midpoint rule: an evaluation of the calculator for each, three
-in a step besides that of the forces. Only the part of the field
+further turns about the field at the middle found so far bring to the
+implicit midpoint rule: an evaluation of the calculator for each, until the
+middle settles. Each starts from the last three middles mixed (Anderson, J.
+ACM 12, 547 (1965)), which takes four or five where taking the last alone
+takes six or more. Only the part of the field
 across a moment turns it: the part along it, the slope of the energy with
 its size, is no torque, and left in it would turn the moment about an axis
 that is its own direction only at the start. The sizes change with the bath
@@ -60,6 +62,7 @@ with one field in a step. The turn of the moments comes between the halves
 of two different random numbers, never between those of one."""
 
 import math
+import warnings
 from typing import Any
 
 import numpy as np
@@ -92,11 +95,12 @@ _SIZE_STREAM = 6
 # sweeps would do: for the tests that compare the two
 TOGETHER = False
 # the turns about the field at the middle of the turn, each an evaluation of
-# the calculator, after the first about the field at the start: they near the
-# implicit midpoint rule, which runs backward as forward. One, the scheme of
-# Mentink et al., warms moments that the exchange of iron turns by 0.3 rad in
-# a time step of 1 fs by 20 meV per atom and ps; three by 0.15
-CORRECTIONS = 3
+# the calculator, go on until no moment at the middle moves by more than
+# SETTLED (Bohr magnetons) from one to the next, MOST of them at the most. One
+# alone, the scheme of Mentink et al., warms moments that the exchange of iron
+# turns by 0.3 rad in a time step of 1 fs by 20 meV per atom and ps
+SETTLED = 1e-5
+MOST = 20
 # on the processor the moments turn in the order of the atoms; with a
 # distance in Å here, in the order of the checkerboard of cells that wide, as
 # on the GPU with the cutoff of the moments and the skin, for the tests that
@@ -209,6 +213,39 @@ def _middle(base: np.ndarray, new: np.ndarray) -> np.ndarray:
     has = size2 > 0.0
     scale[has] = np.sqrt(np.einsum("ij,ij->i", base, base)[has] / size2[has])
     return middle * scale[:, None]
+
+
+def mixture(products: Any) -> tuple[float, float, float]:
+    """The weights, which add to 1, of the last three middles found, the
+    newest first, in the next one tried: those that make the smallest rest
+    of the three rests r, how far each middle lay from the one tried, from
+    their products (r0 r0, r0 r1, r0 r2, r1 r1, r1 r2, r2 r2), 0 for those
+    not there yet."""
+    r00, r01, r02, r11, r12, r22 = (float(p) for p in products)
+    if r11 == 0.0:
+        return 1.0, 0.0, 0.0
+    # in the differences r0 - r1 and r1 - r2
+    a11, b1 = r00 - 2.0 * r01 + r11, r00 - r01
+    if not a11 > 0.0:
+        return 1.0, 0.0, 0.0
+    if r22 > 0.0:
+        a12, a22, b2 = r01 - r02 - r11 + r12, r11 - 2.0 * r12 + r22, r01 - r02
+        det = a11 * a22 - a12 * a12
+        if det > 1e-8 * a11 * a22:
+            c1, c2 = (b1 * a22 - b2 * a12) / det, (b2 * a11 - b1 * a12) / det
+            return 1.0 - c1, c1 - c2, c2
+    c1 = b1 / a11
+    return 1.0 - c1, c1, 0.0
+
+
+def unsettled() -> None:
+    """Warns of moments whose middle did not settle in MOST turns."""
+    warnings.warn(
+        f"the turn of the magnetic moments did not settle in {MOST} computations of "
+        "their fields: the fields turn them too far in a time step, take a shorter one",
+        UserWarning,
+        stacklevel=2,
+    )
 
 
 class Spins:
@@ -445,11 +482,25 @@ class Spins:
         noise = self.noise(dt, kt)
         has = self.has[:, None]
         new = _turned(base, base, self.fields, 0.5 * dt, self.damping, noise)
-        for _ in range(CORRECTIONS):
+        middle = _middle(base, new)
+        found: list[np.ndarray] = []  # the middles found, the newest first
+        rests: list[np.ndarray] = []  # less the ones tried
+        for _ in range(MOST):
             new = _turned(
-                base, middle := _middle(base, new), fields_at(middle), 0.5 * dt,
-                self.damping, noise,
-            )  # fmt: skip
+                base, middle, fields_at(middle), 0.5 * dt, self.damping, noise
+            )
+            found = [_middle(base, new), *found[:2]]
+            rests = [found[0] - middle, *rests[:2]]
+            rest2 = np.einsum("ij,ij->i", rests[0], rests[0]).max()
+            if not rest2 > SETTLED**2:  # (NaN too: the run stops at the forces)
+                break
+            products = [
+                np.einsum("ij,ij->", rests[a], rests[b]) if b < len(rests) else 0.0
+                for a, b in ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2))
+            ]
+            middle = sum(w * m for w, m in zip(mixture(products), found))
+        else:
+            unsettled()
         self.vectors = np.where(has, new, base)
 
     def measures(self) -> dict[str, Any]:

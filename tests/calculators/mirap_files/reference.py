@@ -26,7 +26,9 @@ from mirap.model import MIRAPConfig, geometry_args, message_virial
 from mirap.train import build_store
 
 
-def reference(m, config, frame):
+def reference(m, config, frame, moments=None):
+    """Energies, forces, virials and whether the virials are those of the atoms;
+    with moments (n, 3), also minus the derivatives of the energy by them."""
     store = build_store([frame], config, torch.device("cpu"), torch.float64)
     g = geometry_args(store.collate([0]))
     radial = g[0].detach().clone().requires_grad_(True)
@@ -35,8 +37,14 @@ def reference(m, config, frame):
         [m["types"].index(n) if n in m["types"] else -1 for n in config.type_names]
     )
     tap = {} if len(m.get("mp") or []) == 1 else None
-    energies = energy_from_file(m, radial, angular, *g[2:6], remap[g[6]], tap=tap)
+    spins = {}
+    if moments is not None:
+        spins["spins"] = torch.tensor(moments, dtype=torch.float64, requires_grad=True)
+    energies = energy_from_file(
+        m, radial, angular, *g[2:6], remap[g[6]], tap=tap, **spins
+    )
     wanted = [radial, angular] + ([tap["h_pairs"]] if tap else [])
+    wanted += list(spins.values())
     grads = torch.autograd.grad(energies.sum(), wanted, retain_graph=bool(tap))
     forces, virials = ops.accumulate_forces_virial(
         energies.shape[0],
@@ -55,7 +63,8 @@ def reference(m, config, frame):
         message_virial(virials.view(-1, 3, 3), tap, grads[2], radial, angular, *g[2:6])
     virials = virials.detach().numpy().reshape(-1, 3, 3)
     per_atom = len(m.get("mp") or []) <= 1
-    return energies.detach().numpy(), forces.detach().numpy(), virials, per_atom
+    result = energies.detach().numpy(), forces.detach().numpy(), virials, per_atom
+    return (*result, -grads[-1].numpy()) if spins else result
 
 
 def main():
@@ -65,6 +74,8 @@ def main():
         torch.load(pt, map_location="cpu", weights_only=False)["config"]
     )
     s = np.load(structures)
+    if m.get("spin") is not None:
+        sys.exit("a magnetic model: call reference() with the moments")
     result = {"count": int(s["count"])}
     for k in range(int(s["count"])):
         positions = np.asarray(s[f"positions{k}"], dtype=np.float64)

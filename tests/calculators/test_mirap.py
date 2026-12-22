@@ -10,6 +10,7 @@ of random weights, one for each part of the file format."""
 import bz2
 import gzip
 import importlib.util
+import inspect
 import lzma
 import shutil
 from pathlib import Path
@@ -21,7 +22,7 @@ import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import MIRAP
 from mdapy.calculators.testing import check_calculator
-from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
 
 FILES = Path(__file__).parent / "mirap_files"
 MODELS = [
@@ -54,6 +55,14 @@ def triclinic(elements, seed=0):
     positions = rng.random((6, 3)) @ matrix
     chosen = np.asarray(elements)[rng.integers(0, len(elements), 6)]
     return mdapy.System(positions, mdapy.Box(matrix)).with_columns(element=chosen)
+
+
+def with_moments(system, seed=0, largest=2.5):
+    """The system with moments of random directions and sizes up to largest."""
+    rng = np.random.default_rng(seed)
+    u = rng.normal(size=(len(system), 3))
+    sizes = rng.uniform(0.0, largest, len(system)) / np.linalg.norm(u, axis=1)
+    return system.with_columns(magmoms=u * sizes[:, None])
 
 
 def systems():
@@ -369,3 +378,222 @@ def test_parts_of_a_system_take_its_composition():
         part.compute(whole, wanted).forces, MIRAP(path).compute(whole, wanted).forces
     )
     assert potential.compute(pair, wanted).energy == alone.energy
+
+
+MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]
+ALL = ("energy", "atomic_energies", "forces", "virial", "atomic_virials", "mforces")
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_against_mirap(mirap_reference, name):
+    """A magnetic model against mirap's evaluator of its file, to rounding,
+    also with atoms without a moment and with none that has one."""
+    import torch
+    from mirap.export import energy_from_file, read_mirap
+    from mirap.model import MIRAPConfig
+
+    if "spins" not in inspect.signature(energy_from_file).parameters:
+        pytest.skip("this mirap has no magnetic models")
+    m = read_mirap(str(FILES / f"{name}.txt"))
+    checkpoint = torch.load(
+        FILES / f"{name}.pt", map_location="cpu", weights_only=False
+    )
+    config = MIRAPConfig.from_dict(checkpoint["config"])
+    potential = MIRAP(FILES / f"{name}.txt")
+    cases = {k: with_moments(s, seed=i) for i, (k, s) in enumerate(systems().items())}
+    trio = cases["CrCoNi"]
+    some = np.array(trio["magmoms"])
+    some[::2] = 0.0
+    cases["some"] = trio.with_columns(magmoms=some)
+    cases["none"] = trio.with_columns(magmoms=0.0 * some)
+    for label, system in cases.items():
+        n = len(system)
+        moments = np.array(system["magmoms"])
+        frame = {
+            "positions": np.asarray(system["positions"], dtype=np.float64),
+            "cell": np.asarray(system.box.matrix, dtype=np.float64),
+            "species": [str(e) for e in system["element"]],
+            "natoms": n,
+            "energy": 0.0,
+            "forces": np.zeros((n, 3)),
+            "virial": np.zeros(9),
+            "magmoms": moments,
+        }
+        expected = mirap_reference.reference(m, config, frame, moments)
+        result = potential.compute(system, ALL)
+        for got, wanted in (
+            (result.atomic_energies, expected[0]),
+            (result.forces, expected[1]),
+            (result.atomic_virials, expected[2]),
+            (result.mforces, expected[4]),
+        ):
+            np.testing.assert_allclose(got, wanted, rtol=0, atol=1e-9, err_msg=label)
+        assert np.abs(result.mforces).max() > 1e-3 or label == "none"
+    assert not result.mforces.any()  # none: the energy is even in the moments
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_derivatives_and_invariances(name):
+    """Forces, virial and mforces by finite differences; the same energy when
+    the lattice turns alone, the moments turn alone, or they change sign."""
+    system = with_moments(crystal(["Cr", "Co", "Ni"], repeat=2, seed=5), seed=1)
+    potential = MIRAP(FILES / f"{name}.txt")
+    assert potential.magnetic and "mforces" in potential.implemented
+    check_calculator(potential, system, rtol=1e-6, atol=1e-6)
+    result = potential.compute(system, ALL)
+    moments, h = np.array(system["magmoms"]), 1e-4
+    for atom in (0, 7, 19):
+        for k in range(3):
+            ends = []
+            for step in (h, -h):
+                moved = moments.copy()
+                moved[atom, k] += step
+                ends.append(potential.compute(system.with_columns(magmoms=moved)))
+            slope = (ends[0].energy - ends[1].energy) / (2 * h)
+            assert result.mforces[atom, k] == pytest.approx(-slope, abs=1e-6)
+    turn, _ = np.linalg.qr(np.random.default_rng(2).normal(size=(3, 3)))
+    turned = potential.compute(system.with_columns(magmoms=moments @ turn), ALL)
+    assert turned.energy == pytest.approx(result.energy, abs=1e-9)
+    np.testing.assert_allclose(turned.forces, result.forces, rtol=0, atol=1e-9)
+    np.testing.assert_allclose(turned.mforces, result.mforces @ turn, rtol=0, atol=1e-9)
+    flipped = potential.compute(system.with_columns(magmoms=-moments), ALL)
+    assert flipped.energy == pytest.approx(result.energy, abs=1e-9)
+    np.testing.assert_allclose(flipped.mforces, -result.mforces, rtol=0, atol=1e-9)
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_descriptors_and_threads(name):
+    """The descriptors turn with nothing, and see the moments; the same result
+    for any number of threads."""
+    system = with_moments(crystal(["Cr", "Co", "Ni"], repeat=2, seed=5), seed=1)
+    potential = MIRAP(FILES / f"{name}.txt")
+    descriptors = potential.descriptors(system)
+    moments = np.array(system["magmoms"])
+    flipped = potential.descriptors(system.with_columns(magmoms=-moments))
+    np.testing.assert_allclose(descriptors, flipped, rtol=0, atol=1e-10)
+    without = potential.descriptors(system.with_columns(magmoms=0.0 * moments))
+    assert np.abs(descriptors - without).max() > 1e-3
+    results = []
+    for threads in (1, 4):
+        with mdapy.num_threads(threads):
+            results.append(potential.compute(system, ALL))
+    assert np.array_equal(results[0].mforces, results[1].mforces)
+    assert np.array_equal(results[0].forces, results[1].forces)
+
+
+def test_magnetic_moments_are_checked(tmp_path):
+    path = FILES / "magnetic.txt"
+    system = with_moments(crystal(["Cr", "Co", "Ni"], repeat=2), seed=1)
+    potential = MIRAP(path)
+    assert potential.moment_range == {"Cr": 2.5, "Co": 2.5, "Ni": 2.5}
+    assert MIRAP(FILES / "magnetic_message.txt").moment_range is None
+    assert potential.compute(system).mforces is None
+    plain = MIRAP(FILES / "plain.txt")
+    assert not plain.magnetic and "mforces" not in plain.implemented
+    with pytest.raises(InvalidParameter, match="does not compute"):
+        plain.compute(system, ("energy", "mforces"))
+    with pytest.raises(MissingProperty, match="a magmoms column"):
+        potential.compute(crystal(["Cr"], repeat=2))
+    bad = np.array(system["magmoms"])
+    bad[3, 1] = np.nan
+    with pytest.raises(InvalidParameter, match="finite vectors"):
+        potential.compute(system.with_columns(magmoms=bad))
+    # an element that never had a moment in the training data
+    text = path.read_text()
+    line = next(x for x in text.splitlines() if x.startswith("spin_range "))
+    never = tmp_path / "never.txt"
+    never.write_text(text.replace(line, "spin_range 2.5 2.5 0"))
+    with pytest.raises(InvalidParameter, match=r"no moment on \['Ni'\]"):
+        MIRAP(never).compute(system)
+    zero = np.array(system["magmoms"])
+    zero[np.asarray(system["element"]) == "Ni"] = 0.0
+    zeroed = system.with_columns(magmoms=zero)
+    assert MIRAP(never).compute(zeroed).energy == potential.compute(zeroed).energy
+    # what the reader refuses
+    broken = tmp_path / "broken.txt"
+    for old, new, message in (
+        ("mirap 5\n", "mirap 6\n", "is not read"),
+        ("spin_cutoff 3.9", "spin_cutoff 0.0", "positive and finite"),
+        ("spin_quadrupole 2", "spin_quadrupole 1", None),
+        ("spin 3 5 3 2", "spin 3 5 2 3", None),
+        ("spin 3 5 3 2", "spin 3 65536 3 2", "spin channels"),
+        (line, "spin_range 2.5 -2.5 2.5", "one moment >= 0"),
+    ):
+        assert text.count(old) == 1, old
+        broken.write_text(text.replace(old, new))
+        with pytest.raises(FileFormatError, match=message):
+            MIRAP(broken)
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_on_the_gpu_stand_in(monkeypatch, name):
+    """A magnetic model on the GPU, its module stood in for on the processor:
+    compute hands it the moments and gives mforces, also of a box computed as
+    its copies and of atoms without a moment, and the dynamics turns the
+    moments there."""
+    from mdapy.calculators import _gpu
+    from mdapy.simulation import MolecularDynamics
+    from mdapy.simulation.controls import SpinLangevin
+
+    from .gpu_stand_in import stand_in
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    path = FILES / f"{name}.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision="double"), MIRAP(path)
+    system = with_moments(crystal(["Cr", "Co", "Ni"], jitter=0.02), seed=3)
+    small = with_moments(crystal(["Cr", "Ni"], repeat=2, seed=1), seed=2)
+    some = np.array(small["magmoms"])
+    some[::3] = 0.0
+    for case in (system, small, small.with_columns(magmoms=some)):
+        a, b = gpu.compute(case, ALL), cpu.compute(case, ALL)
+        for key in ALL:
+            np.testing.assert_allclose(
+                getattr(a, key), getattr(b, key), rtol=1e-10, atol=1e-10, err_msg=key
+            )
+    assert gpu.compute(system).mforces is None
+    with pytest.raises(MissingProperty, match="a magmoms column"):
+        gpu.compute(crystal(["Cr"], repeat=2))
+    ends = []
+    for potential in (gpu, cpu):
+        bath = SpinLangevin(300.0, 0.05, longitudinal=1.0, seed=5)
+        with MolecularDynamics(system, potential, timestep=2e-4) as md:
+            md.velocities(300, seed=1)
+            md.run(5, controls=[bath])
+            ends.append(md.system)
+    for column in ("positions", "magmoms"):
+        np.testing.assert_allclose(ends[0][column], ends[1][column], atol=1e-9)
+    assert np.abs(np.array(ends[0]["magmoms"]) - system["magmoms"]).max() > 1e-3
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_dynamics(name):
+    """Spin-lattice dynamics with MIRAP itself, directions and sizes of the
+    moments free, takes the steps it takes with a plain calculator that hands
+    on what MIRAP.compute gives."""
+    from mdapy.calculators import Calculator
+    from mdapy.simulation import MolecularDynamics
+    from mdapy.simulation.controls import SpinLangevin
+
+    class Wrapped(Calculator):
+        def __init__(self, inner):
+            self.inner = inner
+            self.cutoff, self.implemented = inner.cutoff, inner.implemented
+
+        def compute(self, system, properties=("energy",), *, neighbors=None):
+            return self.inner.compute(system, properties, neighbors=neighbors)
+
+    system = with_moments(crystal(["Cr", "Co", "Ni"], jitter=0.02), seed=3)
+    potential = MIRAP(FILES / f"{name}.txt")
+    ends = []
+    for calculator in (potential, Wrapped(potential)):
+        bath = SpinLangevin(300.0, 0.05, longitudinal=1.0, seed=5)
+        with MolecularDynamics(system, calculator, timestep=2e-4) as md:
+            md.velocities(300, seed=1)
+            md.run(10, thermo=5, controls=[bath])
+            ends.append(md.system)
+    for column in ("positions", "magmoms"):
+        np.testing.assert_allclose(ends[0][column], ends[1][column], atol=1e-10)
+        assert np.isfinite(ends[0][column]).all()
+    start, end = np.array(system["magmoms"]), np.array(ends[0]["magmoms"])
+    sizes = np.linalg.norm(end, axis=1) - np.linalg.norm(start, axis=1)
+    assert np.abs(sizes).max() > 1e-3 and np.abs(end - start).max() > 1e-2

@@ -35,6 +35,23 @@
   numbers, without being one sequence. The results of scripts that give one seed to
   several runs change from the second run on; a single run, runs with different seeds
   and runs without a seed are as before.
+- [`TwoTemperature`](../simulation/two-temperature.md#in-a-box-with-vacuum) in boxes with
+  vacuum: only the cells with atoms hold electrons, from a tenth of the atoms of a cell of
+  the material on (the rule of Ivanov and Zhigilei), no heat crosses into the others, and
+  cells gain and lose their electrons as the atoms move, the energy of the atoms and the
+  electrons kept to rounding. The coupling is that of the density of the material, found
+  from the cells the atoms fill or given by the new `density`, and with a `mask` of a
+  region that of the atoms there. `md.electron_temperatures` is NaN in cells without
+  electrons. On the processor, on many processes and on the GPU; the LAMMPS engine
+  refuses such a box and says how to run it. **Results that change:** before, the
+  vacuum conducted and stored heat as the metal does, and a film relaxed too fast by the
+  volume of the box over its own: scripts that multiplied `coupling` by the part of the
+  box that is filled must drop that factor. A `mask` that leaves out a region of the
+  material made the others relax too fast by all the atoms over the coupled ones, in
+  full boxes too. Other runs of a box with atoms in every cell are as before, bit for
+  bit. Checked against the exact recursion of the mean exchange, the decay of the modes
+  of a film, the temperature a film and its electrons come to, and LAMMPS's
+  `fix ttm/mod`.
 - [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
   and with any potential that gives the fields of the moments:
   `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,

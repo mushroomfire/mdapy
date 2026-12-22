@@ -340,8 +340,9 @@ CASES = {
 
 # hartree, and hartree per bohr: the one-center potentials of PAW with a gradient
 # correction are no exact derivatives (the ground state here misses its own
-# differences by as much, 1.5e-6 hartree of the strain)
-CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7}
+# differences by as much, 1.5e-6 hartree of the strain), nor is that of r2SCAN
+# on the grid (1.5e-6 hartree/bohr in the ground state)
+CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7, "r2scan": 3e-6}
 
 
 def halves(case):
@@ -418,19 +419,19 @@ def test_forces_and_stress_of_the_excited_state(case):
 
 
 def test_an_electron_in_one_partner_of_a_level():
-    """0.3 of an electron in one pi* orbital of CO, whose partner lies 0.006
-    hartree away or less: the direction it had is held and turned until it
+    """0.15 of an electron in one pi* orbital of CO, whose partner lies 0.003
+    hartree away: the direction it had is held and turned until it
     turns no longer, the state and its forces those of the bands followed by
     their place, which here keep their order."""
-    changes = {("down", 0): -1.0, ("down", 1): 0.7, ("down", 2): 0.3}
+    changes = {("down", 0): -0.15, ("down", 1): 0.15}
     options = dict(functional="lda_pw", excitation=changes, density_tolerance=1e-11)
     state = _dft.State()
     r = carbon_monoxide(state=state, **options)
     plain = carbon_monoxide(follow=False, **options)
     assert r["converged"] and plain["converged"]
     assert r["energy"] == pytest.approx(plain["energy"], abs=1e-9)
-    levels = r["eigenvalues"][1, 0, [o["band"] for o in r["excitation"]]]
-    assert abs(levels[1] - levels[2]) < 0.007
+    assert abs(r["eigenvalues"][1, 0, 6] - r["eigenvalues"][1, 0, 5]) < 0.005
+    assert r["excitation"][1]["band"] in (5, 6)
     raw = r["forces"] + r["net_force"]
 
     def energy(step):

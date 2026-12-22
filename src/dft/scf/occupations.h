@@ -106,6 +106,8 @@ std::vector<int> assign_followed(const std::vector<FollowedOrbital>& orbitals, c
 // (hartree) away from the others, and turns to where the energy is lower. Once the
 // orbitals no longer turn they are eigenvectors of H as before, as the
 // projector is a number on each of them.
+// Partners farther apart keep their order, and their field settles in fewer
+// steps without the projector.
 constexpr double kPartners = 0.005, kApart = 0.02;
 // The bands first ... first + count - 1 as combinations of themselves, turn
 // (count, count) by columns

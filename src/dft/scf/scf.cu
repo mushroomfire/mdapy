@@ -1636,6 +1636,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         held = occupy_followed(std::vector<double>(spins * bands, 0.0), nb, options.electrons,
                                options.total_magnetization, options.followed)
                    .f;
+    for (const auto& o : options.followed)  // the empty ones as tight as the full ones
+        held[static_cast<std::size_t>(o.spin) * bands + static_cast<std::size_t>(o.band)] = 1.0;
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
@@ -1762,6 +1764,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     std::vector<double> followed_overlaps(followed.size(), 1.0);
     std::vector<DeviceArray<Complex>> references(spins), before(spins);
     bool in_partners = false;   // some level of partners was turned in this step
+    std::vector<std::size_t> partners;  // the bands (s nb + b) of the levels turned, of this pool
     int steps_before = 0;       // steps with before as it is
     double first_before = 0.0;  // the residual of the first of them
     // of each spin, on the host: of the orbitals in partners the products <r|S|psi>
@@ -1823,6 +1826,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // before
     auto follow_orbitals = [&]() {
         double turned = 0.0;
+        partners.clear();
         std::vector<std::vector<std::complex<double>>> products_before(spins);
         std::vector<std::vector<char>> inside(spins);
         std::vector<double> squares(followed.size() * bands, 0.0), of_start(followed.size() * bands, 0.0);
@@ -1849,6 +1853,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             const auto levels =
                 turn_partners(energies, products, of_spin, static_cast<int>(std::lround(held_)), in_level);
             for (const auto& level : levels) {
+                for (int b = level.first; b < level.first + level.count; ++b)
+                    partners.push_back(s * bands + static_cast<std::size_t>(b));
                 const std::size_t c = static_cast<std::size_t>(level.count);
                 DeviceArray<Complex> turn(c * c), old(n * c);
                 turn.upload(reinterpret_cast<const Complex*>(level.turn.data()), c * c);
@@ -2921,7 +2927,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         density_in();
         // the occupations and the tolerance of the next step
         held = occ.f;
-        // the empty orbitals of an excited state as tight as the full ones
+        // the empty orbitals of an excited state as tight as the full ones, and
+        // the empty partners the filled one turns into
+        for (const std::size_t b : partners) held[b] = 1.0;
         for (const auto& o : followed)
             held[static_cast<std::size_t>(o.spin) * bands + static_cast<std::size_t>(o.band)] = 1.0;
         tolerance = std::clamp(0.01 * std::sqrt(reached), 1e-9, tolerance);

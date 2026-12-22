@@ -219,7 +219,7 @@ def groups():
             pseudos=[read_upf(espresso.pseudo("sssp/C.pbe-n-kjpaw_psl.1.0.0.UPF")),
                      read_upf(espresso.pseudo("sssp/O.pbe-n-kjpaw_psl.0.1.UPF"))],
             cutoff=20.0, density_cutoff=160.0, smearing="fixed", total_magnetization=0.0,
-            excitation={("down", 0): -1.0, ("down", 1): 0.5, ("down", 2): 0.5},
+            excitation={("down", 0): -0.15, ("down", 1): 0.15},  # its partner near: a level turned
         ),
     }  # fmt: skip
 

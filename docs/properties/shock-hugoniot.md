@@ -54,10 +54,10 @@ before = (
 
 temperatures, runs = [], []
 for a, guesses in {
-    3.50: (300.0, 700.0),
-    3.42: (400.0, 1000.0),
-    3.34: (800.0, 1800.0),
-    3.27: (1000.0, 2200.0),
+    3.50: (380.0, 480.0),
+    3.42: (560.0, 700.0),
+    3.34: (900.0, 1100.0),
+    3.27: (1450.0, 1750.0),
 }.items():
     for temperature in guesses:
         temperatures.append(temperature)
@@ -94,10 +94,13 @@ are smaller than the symbols.*
 
 | Density (g/cm³) | P (GPa) | T (K) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) | T of `"nphug"` at that P (K) |
 |---|---|---|---|---|---|
-| 9.844 | 18.6 | 428.8 ± 0.7 | 4.290 | 0.492 | 429 |
-| 10.552 | 36.4 | 629.9 ± 1.1 | 4.883 | 0.850 | 634 |
-| 11.328 | 60.0 | 996.2 ± 1.7 | 5.453 | 1.257 | 1008 |
-| 12.071 | 86.8 | 1583.4 ± 2.8 | 5.979 | 1.662 | 1589 |
+| 9.844 | 18.61 | 430.8 ± 0.7 | 4.289 | 0.492 | 432.0 ± 0.4 |
+| 10.552 | 36.34 | 627.1 ± 0.9 | 4.881 | 0.849 | 628.7 ± 0.4 |
+| 11.328 | 59.93 | 999.1 ± 1.5 | 5.450 | 1.257 | 1000.1 ± 0.3 |
+| 12.071 | 86.75 | 1580.5 ± 2.5 | 5.976 | 1.661 | 1580.2 ± 0.8 |
+
+The last column is the mean of three runs of 120 ps with the
+[Hugoniostat](../simulation/hugoniostat.md), a check that the example does not show.
 
 ## Parameters
 
@@ -141,8 +144,10 @@ smallest:
   centre moves as well. The E₀ and P₀ given need it too, as above. The kinetic energy of
   [path integrals](../simulation/pimd.md) is an estimator of the quantum one and stays.
 - **The temperature** is where the parabola in T through the three nearest runs crosses the
-  Hugoniot, or a line with two. Choose temperatures close enough that `curvature` is small
-  against the error wanted.
+  Hugoniot, or a line with two. The errors do not include that of the line: in the
+  copper above at 60 GPa, runs at 800 and 1800 K put the state 4 K lower than those at 900
+  and 1100 K. Enclose the state closely, or give a third temperature and compare
+  `curvature` with the error wanted.
 - **The errors** come from the autocorrelation time of each run, those of energy and
   pressure together, as both move with the atoms. A run shorter than 20 correlation
   times warns.

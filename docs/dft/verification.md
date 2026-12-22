@@ -1596,7 +1596,10 @@ Eight atoms of carbon off their sites, 1000 eV, central differences in T:
 | 20 000 | −4.01258 | −4.01321 | 33 |
 | 50 000 | −55.81123 | −55.81128 | 57 |
 
-@@VCOPPER@@
+Copper with an EAM potential, the [example of the page](../properties/shock-hugoniot.md), from 19
+to 87 GPa: `shock_hugoniot` on two runs of 20 ps at each volume, against the mean of three
+runs of 120 ps with `"nphug"` at the pressures it found. The temperatures differ by 1.1, 1.7,
+1.0 and 0.3 K, with errors of 0.8, 1.0, 1.5 and 2.6 K of both together, and the volumes by at most 1e-4.
 
 @@VOVERLAP@@
 

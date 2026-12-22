@@ -34,9 +34,13 @@
 
 ::: mdapy.calculators.Springs
 
+::: mdapy.calculators.SpinHamiltonian
+
 ::: mdapy.calculators.MIRAP
 
 ::: mdapy.calculators.NEP
+
+::: mdapy.calculators.Torch
 
 ## Interfaces
 

@@ -2,6 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix setforce`, `move`, `addforce` and `langevin`</p>
 
+!!! tip "With a LAMMPS potential"
+    In LAMMPS, atoms held along some directions need a box whose
+    first vector is along x and second in the xy plane, and a run takes at most 24
+    controls. With a LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")` runs
+    them in MDAPY's dynamics, which has neither limit, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 A run of [molecular dynamics](running.md) can hold some atoms still, move
 others at a velocity, push others and keep others at a temperature: the
 controls of the run. Each acts on
@@ -10,10 +16,11 @@ run it is given to, through `controls` of `run` or `iterate`. Others act on the
 whole run: a [`Deform`](deformation.md) deforms the box, an
 [`AdaptiveTimestep`](adaptive-timestep.md) sets the time step, a
 [`Switch`](switching.md) turns the potential into another, a [`Wall`](walls.md) or
-an [`Indenter`](indentation.md) pushes the atoms that reach it, and an
-[`ElectronicStopping`](electronic-stopping.md) slows the fast atoms, and a
+an [`Indenter`](indentation.md) pushes the atoms that reach it, an
+[`ElectronicStopping`](electronic-stopping.md) slows the fast atoms, a
 [`TwoTemperature`](two-temperature.md) gives the electrons a temperature of their own
-that heats and cools the atoms. All of them act in
+that heats and cools the atoms, and a [`SpinLangevin`](spin-lattice.md) is the bath of
+magnetic moments. All of them act in
 MDAPY, on the processor and on the [GPU](gpu.md); all but the `Switch` act in LAMMPS
 too. They live in their own module, beside `MolecularDynamics`:
 `from mdapy.simulation.controls import Hold, Move`.
@@ -95,6 +102,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | a virtual indenter that pushes the atoms out of a sphere, a cylinder or the region beyond a plane, the force on it recorded: see [Indentation](indentation.md) |
 | `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see [Electronic stopping](electronic-stopping.md) |
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
+| `SpinLangevin(temperature, damping, *, seed=None)` | the bath of the magnetic moments of a `SpinHamiltonian`, damping and random fields at a temperature: see [Spin-lattice dynamics](spin-lattice.md) |
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|

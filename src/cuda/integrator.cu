@@ -531,6 +531,26 @@ void Atoms::get_velocities(double* velocities) const {
     impl_->to_caller(placed.data(), velocities, 3);
 }
 
+void Atoms::set_spins(const double* directions, const double* sizes, const double* rates) {
+    const auto n = static_cast<std::size_t>(impl_->n);
+    std::vector<double> placed(3 * n);
+    impl_->to_places(directions, placed.data(), 3);
+    impl_->spins.upload(placed.data(), 3 * n);
+    impl_->to_places(sizes, placed.data(), 1);
+    impl_->spin_sizes.upload(placed.data(), n);
+    impl_->to_places(rates, placed.data(), 1);
+    impl_->spin_rates.upload(placed.data(), n);
+}
+
+void Atoms::get_spins(double* directions) const {
+    if (impl_->spins.size() != static_cast<std::size_t>(3 * impl_->n)) {
+        throw std::logic_error("the atoms have no magnetic moments on the device");
+    }
+    std::vector<double> placed(static_cast<std::size_t>(3 * impl_->n));
+    impl_->spins.download(placed.data(), placed.size());
+    impl_->to_caller(placed.data(), directions, 3);
+}
+
 void Atoms::kick(double c) {
     Impl& a = *impl_;
     const std::int64_t m = a.active();

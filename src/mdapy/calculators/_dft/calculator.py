@@ -7,6 +7,7 @@
 periodic cells from norm-conserving, ultrasoft or PAW pseudopotentials on a
 GPU."""
 
+import copy
 import inspect
 import math
 import os
@@ -101,6 +102,18 @@ _BAND_TOLERANCE = 1e-6
 _PHONON_BANDS = 1e-8
 _PHONON_TOLERANCE = 1e-8
 
+# with an electron temperature: the largest occupation left in the highest
+# band (a heat capacity within 0.3 % of that of all the bands, the chemical
+# potential within 0.5 meV, for free electrons up to 10 eV), the fields with
+# more bands at most, and k_B T in eV above which it warns and is refused
+_TOP_OCCUPATION = 1e-5
+_HOT_TRIES = 6
+_HOT_WARN = 5.0
+_HOT_MOST = 10.0
+# the states of free electrons of one spin below an energy E above the bottom
+# of their band in a volume V: _FREE_STATES V E^(3/2), in 1/(Å³ eV^(3/2))
+_FREE_STATES = (2.0 / (HARTREE * BOHR**2)) ** 1.5 / (6.0 * math.pi**2)
+
 _SMEARINGS = (
     "fixed",
     "gaussian",
@@ -108,6 +121,67 @@ _SMEARINGS = (
     "methfessel-paxton",
     "marzari-vanderbilt",
 )
+
+
+def _electron_sigma(temperature: Any) -> float:
+    """k_B T in eV of an electron temperature in K: InvalidParameter if it is
+    not positive or above _HOT_MOST, a warning above _HOT_WARN."""
+    if (
+        isinstance(temperature, (bool, str))
+        or np.ndim(temperature) != 0
+        or not (math.isfinite(temperature) and temperature > 0)
+    ):
+        raise InvalidParameter(
+            f"electron_temperature must be positive, in K, not {temperature!r}"
+        )
+    kt = units.BOLTZMANN * float(temperature)
+    if kt > _HOT_MOST:
+        raise InvalidParameter(
+            f"electron_temperature is at most {_HOT_MOST / units.BOLTZMANN:.0f} K, "
+            f"k_B T of {_HOT_MOST:g} eV, not {float(temperature):g} K: the frozen "
+            "cores of the pseudopotentials and the exchange and correlation of the "
+            "ground state do not hold there"
+        )
+    if kt > _HOT_WARN:
+        warnings.warn(
+            f"an electron temperature of {float(temperature):g} K, k_B T above "
+            f"{_HOT_WARN:g} eV: the frozen cores of the pseudopotentials, their "
+            "projectors and the exchange and correlation of the ground state are "
+            "outside the range they were tested in",
+            stacklevel=3,
+        )
+    return kt
+
+
+def _hot_bands(electrons: float, volume: float, kt: float) -> int:
+    """The first count of bands, each of two electrons, for electrons at k_B T
+    = kt eV in a cell of volume Å³: the states of free electrons from the
+    bottom of a band that the electrons fill to where the occupation is
+    _TOP_OCCUPATION, and two."""
+    states = _FREE_STATES * volume
+    depth = (0.5 * electrons / states) ** (2.0 / 3.0)
+    reach = kt * math.log(1.0 / _TOP_OCCUPATION)
+    return math.ceil(states * (depth + reach) ** 1.5) + 2
+
+
+def _more_hot_bands(
+    bands: int, eigenvalues: np.ndarray, fermi: float, volume: float, kt: float
+) -> int:
+    """More bands than those of a field that left more than _TOP_OCCUPATION in
+    its highest: eigenvalues (..., bands) and the Fermi level in eV, the
+    volume in Å³. The states of free electrons between the lowest energy of
+    the highest band and where the occupation is _TOP_OCCUPATION, were all
+    the bands of the field free, which counts them from above, a tenth more;
+    at least a twentieth of the bands, and two."""
+    states = _FREE_STATES * volume
+    missing = (
+        fermi
+        + kt * math.log(1.0 / _TOP_OCCUPATION)
+        - float(np.min(eigenvalues[..., -1]))
+    )
+    depth = (bands / states) ** (2.0 / 3.0)
+    more = states * ((depth + max(missing, 0.0)) ** 1.5 - depth**1.5)
+    return bands + max(math.ceil(1.1 * more), math.ceil(0.05 * bands), 2)
 
 
 def _find_pseudopotential(folder: Path, element: str) -> Path:
@@ -185,6 +259,14 @@ class DFT(Calculator):
         insulators.
     sigma : float64, optional
         The width of the smearing in eV. Default 0.1.
+    electron_temperature : float64, optional
+        The temperature of the electrons in K, far above that of the ions as
+        a laser pulse leaves them: Fermi-Dirac occupations of the width k_B T
+        (``smearing`` and ``sigma`` are then set, and given only as these),
+        and, without ``bands``, as many bands as leave at most 1e-5 of a full
+        band in the highest, more solved until they do. At most 116 045 K
+        (k_B T of 10 eV). The energy, the forces and the virial are those of
+        the free energy of the electrons at this temperature. Default None.
     magmoms : mapping or sequence of float64, optional
         The first magnetic moments in Bohr magnetons, by element or one per
         atom; with them the spins are collinear. The magnetization stays
@@ -265,7 +347,8 @@ class DFT(Calculator):
     bands : int32, optional
         Bands per k-point and spin. Default as Quantum ESPRESSO: four or 10 %
         more than the occupied ones for fixed occupations, else the larger
-        of 1.2 N/2 and N/2 + 4 for N electrons.
+        of 1.2 N/2 and N/2 + 4 for N electrons; with
+        ``electron_temperature`` those its occupations need.
     seed : int32, optional
         Seed of the random first bands. Default 0.
     gpu : int32, optional
@@ -408,7 +491,10 @@ class DFT(Calculator):
         Of the last computation: ``iterations``, ``operations`` (of the
         symmetry used, 1 without), ``davidson`` (the
         iterations of the eigensolver over all steps, k-points and spins),
-        ``restarted`` (from the one before), ``fermi`` (eV),
+        ``restarted`` (from the one before), ``fermi`` (eV), ``entropy`` (eV,
+        the term of the smearing in the energy, with Fermi-Dirac occupations
+        minus the temperature times the entropy of the electrons), ``bands``
+        (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
         fraction of a full band: above about 1e-3 the bands are too few),
         ``magnetization`` and ``absolute_magnetization`` (Bohr magnetons, with
@@ -504,6 +590,7 @@ class DFT(Calculator):
         kspacing: float = 0.25,
         smearing: str = "gaussian",
         sigma: float = 0.1,
+        electron_temperature: float | None = None,
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
         spin_orbit: bool = False,
@@ -586,6 +673,18 @@ class DFT(Calculator):
             self.__folder = Path(pseudopotentials)
             if not self.__folder.is_dir():
                 raise InvalidParameter(f"{self.__folder} is not a folder")
+        self.electron_temperature = None
+        if electron_temperature is not None:
+            kt = _electron_sigma(electron_temperature)
+            if smearing not in ("gaussian", "fermi-dirac") or not (
+                sigma == 0.1 or math.isclose(sigma, kt, rel_tol=1e-6)
+            ):
+                raise InvalidParameter(
+                    "electron_temperature sets the smearing 'fermi-dirac' and its "
+                    "width k_B T: leave smearing and sigma out"
+                )
+            smearing, sigma = "fermi-dirac", kt
+            self.electron_temperature = float(electron_temperature)
         self.smearing = smearing
         self.sigma = float(sigma)
         self.magmoms = magmoms
@@ -706,7 +805,9 @@ class DFT(Calculator):
         self.__ground: dict[str, Any] | None = None
         loader.module()  # the GPU part with the DFT and its libraries, loaded
         self.__writer: Any = None
-        self.__calculations = 0
+        self.__calculations = [0]  # shared with the copies of _heated
+        # the bands an electron temperature took, by the atoms and electrons
+        self.__hot_bands: dict[tuple[int, float], int] = {}
         self.__state = None
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
@@ -956,6 +1057,7 @@ class DFT(Calculator):
             "kspacing": self.kspacing,
             "smearing": self.smearing,
             "sigma": self.sigma,
+            "electron_temperature": self.electron_temperature,
             "magmoms": magmoms,
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
             "functional": self.functional or scf.functional_of(pseudos),
@@ -1220,6 +1322,22 @@ class DFT(Calculator):
             symmetry=self.symmetry, comm=self.comm, precision=self.precision,
             kernels=self.kernels, bands_on_host=self.bands_on_host,
         )  # fmt: skip
+        # with an electron temperature and no bands given: those the last
+        # computation of as many atoms and electrons took, or a first count
+        hot = self.electron_temperature is not None and self.bands is None
+        spinors = self.spin_orbit or np.ndim(moments) == 2
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        volume = float(abs(np.linalg.det(cell)))
+        if hot:
+            count = self.__hot_bands.get((len(kinds), electrons))
+            if count is None:
+                count = max(
+                    _hot_bands(electrons, volume, self.sigma),
+                    math.ceil(0.6 * electrons),
+                    math.ceil(electrons / 2) + 4,
+                )
+            # of spinors each holds one electron
+            options["bands"] = 2 * count if spinors else count
         if self.dipole_correction is not None:
             start, width, gap = dipoles.region(
                 cell / BOHR, fractional, self.dipole_correction
@@ -1275,8 +1393,8 @@ class DFT(Calculator):
             # steps instead of 12, PAW Si2 4 instead of 15)
             options["first_tolerance"] = _STARTED_TOLERANCE
             self.__start = None
-        self.__calculations += 1
-        number = self.__calculations
+        self.__calculations[0] += 1
+        number = self.__calculations[0]
         writer = self.__log_writer()
         record: dict[str, Any] = {}
 
@@ -1304,6 +1422,35 @@ class DFT(Calculator):
                 cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                 on_start=on_start, on_step=on_step if writer.on else None,
             )  # fmt: skip
+            tries = 1
+            while hot and r["converged"] and r["top_occupation"] > _TOP_OCCUPATION:
+                if tries == _HOT_TRIES:
+                    raise CalculationFailed(
+                        f"{options['bands']} bands still leave "
+                        f"{float(r['top_occupation']):.1e} of a full band in the highest "
+                        f"at an electron temperature of {self.electron_temperature:g} K"
+                    )
+                tries += 1
+                count = _more_hot_bands(
+                    count, np.asarray(r["eigenvalues"]) * HARTREE,
+                    float(r["fermi"]) * HARTREE, volume, self.sigma,
+                )  # fmt: skip
+                options["bands"] = 2 * count if spinors else count
+                writer.note(
+                    f"{float(r['top_occupation']):.1e} of a full band in the highest "
+                    f"band, {options['bands']} bands from here"
+                )
+                # from the density of the field with fewer
+                more = dict(options, start_density=r["density"], start_becsum=r.get("becsum"),
+                            first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
+                r = scf.run(
+                    cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **more,
+                    on_step=on_step if writer.on else None,
+                )  # fmt: skip
+            if hot:
+                self.__hot_bands[(len(kinds), electrons)] = count
+                if record:
+                    record["arguments"]["bands"] = int(options["bands"])
             constraint_steps = 1
             if "constraint" in options and self.constrain_moments != "penalty":
                 # the multipliers, step by step, until the moments are the targets
@@ -1347,7 +1494,23 @@ class DFT(Calculator):
         except MemoryError as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise MemoryError(
-                self.__out_of_memory(cell, mesh, kinds, pseudos, moments)
+                self.__out_of_memory(
+                    cell,
+                    mesh,
+                    kinds,
+                    pseudos,
+                    moments,
+                    options["bands"] if hot else None,
+                )  # fmt: skip
+            ) from error
+        except ValueError as error:
+            writer.end(f"stopped: {type(error).__name__}: {error}")
+            if self.electron_temperature is None or "plane waves" not in str(error):
+                raise
+            raise InvalidParameter(
+                f"an electron temperature of {self.electron_temperature:g} K takes "
+                f"{options['bands']} bands, more than the plane waves of encut: a higher "
+                "encut holds them"
             ) from error
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
@@ -1366,7 +1529,6 @@ class DFT(Calculator):
             )
         # a field that ran away and settled where no density can be: more
         # magnetization in absolute value than there are electrons
-        electrons = float(sum(pseudos[k].valence for k in kinds))
         if (
             moments is not None
             and float(r.get("absolute_magnetization", 0.0)) > electrons
@@ -1435,6 +1597,8 @@ class DFT(Calculator):
             "restarted": bool(r["restarted"]),
             "operations": int(r["operations"]),
             "fermi": float(r["fermi"]) * HARTREE,
+            "entropy": float(r["entropy"]) * HARTREE,
+            "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
@@ -1642,6 +1806,26 @@ class DFT(Calculator):
             # without that of the penalty; forces and virial are those of both,
             # at fixed targets and at fixed moments
             info["energy"] = energy - self.last["constraint_energy"]
+        if self.electron_temperature is not None:
+            if self.last["top_occupation"] > _TOP_OCCUPATION:
+                warnings.warn(
+                    f"the {self.last['bands']} bands given leave "
+                    f"{self.last['top_occupation']:.1e} of a full band in the highest at "
+                    f"an electron temperature of {self.electron_temperature:g} K, more "
+                    f"than {_TOP_OCCUPATION:g}: without bands the calculator takes those "
+                    "it needs",
+                    stacklevel=2,
+                )
+            # bands of free electrons up to half the cutoff: 0.35 of its plane waves
+            waves = _FREE_STATES * volume * self.encut**1.5
+            held = self.last["bands"] / (2 if spinors else 1)
+            if held > 0.5**1.5 * waves:
+                warnings.warn(
+                    f"the {self.last['bands']} bands of an electron temperature of "
+                    f"{self.electron_temperature:g} K reach above half of encut, where "
+                    "the plane waves no longer hold them well: a higher encut does",
+                    stacklevel=2,
+                )
         if lost:
             warnings.warn(
                 f"the magnetic moments are gone: {magnetic} atoms started with moments "
@@ -1736,19 +1920,64 @@ class DFT(Calculator):
             columns["hirshfeld_moment"] = moments
         return columns
 
-    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments) -> str:
+    def _heated(self, temperature: float) -> "DFT":
+        """A copy of this calculator at an electron temperature, which chooses
+        its bands and starts each computation from its last; it writes the
+        log of this one.
+
+        Parameters
+        ----------
+        temperature : float64
+            The temperature of the electrons in K.
+
+        Returns
+        -------
+        DFT
+            The copy, with nothing computed.
+        """
+        other = copy.copy(self)
+        other.__state = other.__fixed = other.__ground = other.__start = None
+        other.__hot_bands = {}
+        other.start = None
+        other.last = {}
+        other.restart = True
+        other._reheat(temperature)
+        return other
+
+    def _reheat(self, temperature: float, bands: int | None = None) -> None:
+        """Another electron temperature for the next computations, which go
+        on from the state of the last.
+
+        Parameters
+        ----------
+        temperature : float64
+            The temperature of the electrons in K.
+        bands : int32, optional
+            The bands of each k-point and spin. Default those the temperature
+            needs.
+        """
+        self.sigma = _electron_sigma(temperature)
+        self.smearing = "fermi-dirac"
+        self.electron_temperature = float(temperature)
+        self.bands = bands
+
+    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments, bands=None) -> str:
         """What the bands of a configuration take on the GPU, and what the
         device holds besides, for the message of a run that ran out of its
         memory."""
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         electrons = float(sum(pseudos[k].valence for k in kinds))
-        bands = self.bands or max(
+        count = self.bands or max(
             math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
         )
         spinors = np.ndim(moments) == 2 or self.spin_orbit
         spins = 1 if moments is None or spinors else 2
-        columns = 2 * bands if spinors else bands
+        columns = 2 * count if spinors else count
+        if (
+            bands is not None
+        ):  # those of an electron temperature, as the field took them
+            columns = bands
         points = int(np.prod(mesh))
         gib = points * spins * columns * waves * 16 / 2**30
         message = (

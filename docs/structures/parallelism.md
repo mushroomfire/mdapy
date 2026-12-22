@@ -79,7 +79,8 @@ MDAPY, so no workaround such as `KMP_DUPLICATE_LIB_OK` is needed.
 
 Other libraries keep their own thread settings:
 
-- PyTorch: `torch.set_num_threads`.
+- PyTorch: `torch.set_num_threads`, which a [`Torch`](../simulation/potentials/torch.md)
+  calculator on the processor sets to MDAPY's number of threads.
 - NumPy (BLAS): the `OMP_NUM_THREADS` or `OPENBLAS_NUM_THREADS` environment
   variables.
 - polars: the `POLARS_MAX_THREADS` environment variable, which must be set

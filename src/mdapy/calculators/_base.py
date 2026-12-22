@@ -23,6 +23,10 @@ PROPERTIES = frozenset(
     {"energy", "atomic_energies", "forces", "virial", "atomic_virials"}
 )
 
+#: The field on the magnetic moments, which a magnetic calculator gives besides
+#: the others.
+MFORCES = "mforces"
+
 # Asked with the atomic properties by the heat flux alone, of a calculator
 # whose _heat_flux is True: the atomic energies and virials that give the
 # heat flux, the virials of Fan et al., PRB 92, 094301 (2015). EAM then gives
@@ -106,6 +110,10 @@ class CalculatorResult(Result):
         (N, 3, 3) float64 virials in eV; they sum to ``virial``.
     volume : float64 or None
         Volume of the box in Å³, which gives ``stress``.
+    mforces : numpy.ndarray or None
+        (N, 3) float64, minus the derivative of the energy with the magnetic
+        moment of each atom, in eV per Bohr magneton; of a magnetic
+        calculator.
     info : dict or None
         What the calculator keeps with its labels, such as the parameters of
         a DFT under ``dft``.
@@ -120,6 +128,7 @@ class CalculatorResult(Result):
     virial: np.ndarray | None = None
     atomic_virials: np.ndarray | None = None
     volume: float | None = None
+    mforces: np.ndarray | None = None
     info: dict | None = None
     per_atom: dict | None = None
 
@@ -133,9 +142,9 @@ class CalculatorResult(Result):
         return -self.virial / self.volume * units.EV_PER_A3_TO_GPA
 
     def columns(self) -> dict[str, np.ndarray]:
-        """``forces``, ``atomic_energies`` and ``atomic_virials``, where
-        computed, and the entries of ``per_atom``."""
-        names = ("forces", "atomic_energies", "atomic_virials")
+        """``forces``, ``atomic_energies``, ``atomic_virials`` and
+        ``mforces``, where computed, and the entries of ``per_atom``."""
+        names = ("forces", "atomic_energies", "atomic_virials", "mforces")
         out = {n: getattr(self, n) for n in names if getattr(self, n) is not None}
         out.update(self.per_atom or {})
         return out
@@ -143,8 +152,8 @@ class CalculatorResult(Result):
     def attach(self, system: System) -> System:
         """The system with these values as columns and information.
 
-        ``forces``, ``atomic_energies``, ``atomic_virials`` and the entries
-        of ``per_atom`` become columns; ``energy``, ``virial`` and the
+        ``forces``, ``atomic_energies``, ``atomic_virials``, ``mforces`` and
+        the entries of ``per_atom`` become columns; ``energy``, ``virial`` and the
         entries of ``info`` become entries of the system's ``info``.
         """
         info = {
@@ -173,7 +182,7 @@ class Calculator(ABC):
     implemented : frozenset of str
         The properties ``compute`` can return, a subset of
         ``energy``, ``atomic_energies``, ``forces``, ``virial`` and
-        ``atomic_virials``.
+        ``atomic_virials``; of a magnetic calculator also ``mforces``.
     device : str
         Where ``compute`` runs: ``"cpu"``, or ``"cuda"`` on an NVIDIA GPU.
     precision : str
@@ -238,7 +247,7 @@ class Calculator(ABC):
 
     def _check_properties(self, properties: Iterable[str]) -> frozenset[str]:
         wanted = frozenset(properties) - {HEAT_FLUX_TERMS, WITHOUT_VIRIAL}
-        unknown = wanted - PROPERTIES
+        unknown = wanted - PROPERTIES - {MFORCES}
         if unknown:
             raise InvalidParameter(f"unknown properties {sorted(unknown)}")
         missing = wanted - self.implemented

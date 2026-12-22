@@ -1,0 +1,341 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// The magnetic moments on the device: the energy and forces of a
+// SpinHamiltonian (calculators/_spin.py) from a full neighbor list, and the
+// sweeps of the dynamics of the moments (calculators/spin.h). A sweep turns
+// the moments one after the other, which the device does cell by cell: the
+// cells are wider than the exchange reaches and take one of eight colors, so
+// that no moment of a cell feels one of another cell of its color; the cells
+// of a color are swept together, a thread each, and the colors one after the
+// other. The result is that of the processor sweeping the moments in the
+// order of the colors, the cells and the atoms in each. In double precision
+// throughout.
+
+#include <stdexcept>
+#include <vector>
+
+#include "calculators/spin_turn.h"
+#include "core/philox.h"
+#include "cuda/atoms.cuh"
+#include "cuda/neighbors.cuh"
+
+namespace mdapy::cuda {
+
+namespace {
+
+using calculators::SpinExchange;
+using calculators::SpinTurn;
+
+// of the random fields of the bath, as simulation/_spins.py
+constexpr std::uint64_t kSpinStream = 5;
+
+// The terms on the device.
+struct SpinDevice {
+    SpinExchange exchange;
+    double cut2;
+    double offset;
+    double anisotropy;
+    double axis[3];
+    double field[3];  // of a moment of one Bohr magneton, eV
+};
+
+template <bool Energy, bool Virial>
+__global__ void spin_force(std::int64_t count_of, std::int64_t n, const double4a* x,
+                           Images<double> images, const std::int32_t* indices,
+                           const std::int32_t* counts, SpinDevice m, const double* spins,
+                           const double* sizes, double* forces, double* energies,
+                           double* virials) {
+    __shared__ double steps[81];
+    fill_steps(images, steps);
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count_of) return;
+    const double4a xi = x[i];
+    const double size = sizes[i];
+    const double e[3] = {spins[3 * i], spins[3 * i + 1], spins[3 * i + 2]};
+    double f[3] = {0.0, 0.0, 0.0};
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    double energy = 0.0;
+    const int count = size > 0.0 ? counts[i] : 0;
+    for (int k = 0; k < count; ++k) {
+        const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+        const std::int64_t j = packed & kIndexMask;
+        if (!(sizes[j] > 0.0)) continue;
+        const double4a xj = x[j];
+        double d[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
+        add_step(steps, packed >> kIndexBits, d[0], d[1], d[2]);
+        const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        if (!(r2 <= m.cut2)) continue;
+        double slope;
+        const double coupling = calculators::spin_exchange(m.exchange, r2, slope);
+        const double aligned =
+            e[0] * spins[3 * j] + e[1] * spins[3 * j + 1] + e[2] * spins[3 * j + 2] - m.offset;
+        // -dE/dr of the two countings of the pair, along the pair
+        const double pull = slope * aligned;
+        for (int a = 0; a < 3; ++a) {
+            f[a] -= 2.0 * pull * d[a];
+        }
+        if (Virial) {
+            for (int a = 0; a < 3; ++a) {
+                for (int b = 0; b < 3; ++b) {
+                    w[3 * a + b] += pull * d[a] * d[b];
+                }
+            }
+        }
+        if (Energy) energy -= coupling * aligned;
+    }
+    for (int a = 0; a < 3; ++a) {
+        forces[3 * i + a] = f[a];
+    }
+    if (Energy) {
+        const double along = e[0] * m.axis[0] + e[1] * m.axis[1] + e[2] * m.axis[2];
+        energy -= m.anisotropy * along * along;
+        energy -= size * (e[0] * m.field[0] + e[1] * m.field[1] + e[2] * m.field[2]);
+        energies[i] = energy;
+    }
+    if (Virial) {
+        for (int c = 0; c < 9; ++c) {
+            virials[static_cast<std::int64_t>(c) * n + i] = w[c];
+        }
+    }
+}
+
+// The bath of a sweep: width² over the rate of a moment is the variance of
+// its random field, 0 for none; the index of each atom by which it draws.
+struct SpinBath {
+    double width2;
+    std::uint64_t seed, draw;
+    const std::int32_t* original;
+};
+
+// A thread sweeps the atoms of a cell, places[starts[c]] to
+// places[starts[c + 1]], backward from the last to the first.
+__global__ void spin_sweep_kernel(std::int64_t cells, const std::int64_t* starts,
+                                  const std::int32_t* places, int backward, std::int64_t n,
+                                  const double4a* x, Images<double> images,
+                                  const std::int32_t* indices, const std::int32_t* counts,
+                                  SpinDevice m, SpinTurn turn, SpinBath bath, const double* rates,
+                                  const double* sizes, double* spins) {
+    __shared__ double steps[81];
+    fill_steps(images, steps);
+    const std::int64_t c = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (c >= cells) return;
+    const std::int64_t begin = starts[c], end = starts[c + 1];
+    for (std::int64_t at = 0; at < end - begin; ++at) {
+        const std::int64_t i = places[backward ? end - 1 - at : begin + at];
+        const double rate = rates[i];
+        if (rate == 0.0) continue;
+        const double4a xi = x[i];
+        // the pull of the others and of the field, which stays while it turns
+        double pull[3] = {0.0, 0.0, 0.0};
+        const int count = counts[i];
+        for (int k = 0; k < count; ++k) {
+            const auto packed =
+                static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+            const std::int64_t j = packed & kIndexMask;
+            if (!(sizes[j] > 0.0)) continue;
+            const double4a xj = x[j];
+            double d[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
+            add_step(steps, packed >> kIndexBits, d[0], d[1], d[2]);
+            const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            if (!(r2 <= m.cut2)) continue;
+            double slope;
+            const double coupling = calculators::spin_exchange(m.exchange, r2, slope);
+            pull[0] += coupling * spins[3 * j];
+            pull[1] += coupling * spins[3 * j + 1];
+            pull[2] += coupling * spins[3 * j + 2];
+        }
+        for (int a = 0; a < 3; ++a) {
+            pull[a] = 2.0 * pull[a] + sizes[i] * m.field[a];
+        }
+        double noise[3];
+        const bool noisy = bath.width2 > 0.0;
+        if (noisy) {
+            const std::uint64_t index = bath.original != nullptr
+                                            ? static_cast<std::uint64_t>(bath.original[i])
+                                            : static_cast<std::uint64_t>(i);
+            random::normal3(bath.seed, kSpinStream, index, bath.draw, noise);
+            const double width = sqrt(bath.width2 * rate);
+            for (int a = 0; a < 3; ++a) {
+                noise[a] *= width;
+            }
+        }
+        calculators::spin_turn(turn, rate, pull, noisy ? noise : nullptr, spins + 3 * i);
+    }
+}
+
+class Spin final : public SpinModel {
+public:
+    explicit Spin(const SpinParameters& p) : p_(p) {
+        if (!(p.cutoff > 0.0) || p.distances.size() != p.couplings.size()) {
+            throw std::invalid_argument("inconsistent terms of the moments");
+        }
+        if (!p.distances.empty()) {
+            std::vector<double> middles;
+            for (std::size_t k = 0; k + 1 < p.distances.size(); ++k) {
+                middles.push_back(0.5 * (p.distances[k] + p.distances[k + 1]));
+            }
+            middles.push_back(0.0);  // never read: a buffer holds one number at least
+            middles_.upload(middles.data(), middles.size());
+            couplings_.upload(p.couplings.data(), p.couplings.size());
+        }
+    }
+
+    double cutoff() const override { return p_.cutoff; }
+    int species() const override { return 1; }
+
+    void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
+                 bool atomic) override {
+        Atoms::Impl& a = atoms.impl();
+        Neighbors::Impl& l = neighbors.impl();
+        fits(a, l);
+        virial = virial || atomic;
+        const std::int64_t n = a.n;
+        if (virial) a.virials.resize(static_cast<std::size_t>(9 * n));
+        const double4a* x = l.local<double>(a, box);
+        const Images<double> b = l.steps<double>(box);
+        const SpinDevice m = terms();
+        const std::int64_t count = a.active();
+        const unsigned g = blocks(count);
+        double* e = energy ? a.energies.data() : nullptr;
+        double* w = virial ? a.virials.data() : nullptr;
+        const auto* idx = l.indices.data();
+        const auto* cnt = l.counts.data();
+        const double* s = a.spins.data();
+        const double* sizes = a.spin_sizes.data();
+        if (energy && virial) {
+            spin_force<true, true>
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+        } else if (energy) {
+            spin_force<true, false>
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+        } else if (virial) {
+            spin_force<false, true>
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+        } else {
+            spin_force<false, false>
+                <<<g, kBlock>>>(count, n, x, b, idx, cnt, m, s, sizes, a.forces.data(), e, w);
+        }
+        MDAPY_LAUNCHED();
+        a.has_energies = energy;
+        a.has_virials = virial;
+    }
+
+    void set_order(const Atoms& atoms, const Neighbors& neighbors, const std::int64_t* order,
+                   const std::int64_t* starts, std::int64_t cells, const std::int64_t* colors,
+                   int count) override {
+        const Atoms::Impl& a = atoms.impl();
+        if (cells < 1 || count < 1 || colors[0] != 0 || colors[count] != cells ||
+            starts[0] != 0 || starts[cells] != a.n) {
+            throw std::invalid_argument("the order of a sweep does not hold every atom once");
+        }
+        // where the atoms are on the device since its last build
+        const std::vector<std::int32_t>& original = a.order();  // the atom at each place
+        std::vector<std::int32_t> place(original.size());
+        for (std::size_t p = 0; p < original.size(); ++p) {
+            place[static_cast<std::size_t>(original[p])] = static_cast<std::int32_t>(p);
+        }
+        std::vector<std::int32_t> places(static_cast<std::size_t>(a.n));
+        std::vector<char> seen(static_cast<std::size_t>(a.n), 0);
+        for (std::int64_t k = 0; k < a.n; ++k) {
+            const std::int64_t i = order[k];
+            if (i < 0 || i >= a.n || seen[static_cast<std::size_t>(i)] != 0) {
+                throw std::invalid_argument("the order of a sweep does not hold every atom once");
+            }
+            seen[static_cast<std::size_t>(i)] = 1;
+            places[static_cast<std::size_t>(k)] =
+                place.empty() ? static_cast<std::int32_t>(i) : place[static_cast<std::size_t>(i)];
+        }
+        for (std::int64_t c = 0; c < cells; ++c) {
+            if (starts[c] > starts[c + 1]) {
+                throw std::invalid_argument("the cells of a sweep are not in order");
+            }
+        }
+        places_.upload(places.data(), places.size());
+        starts_.upload(starts, static_cast<std::size_t>(cells + 1));
+        colors_.assign(colors, colors + count + 1);
+        serial_ = neighbors.impl().serial;
+        ordered_ = true;
+    }
+
+    void sweep(Atoms& atoms, Neighbors& neighbors, const Box& box, double h, bool backward,
+               bool cayley, int iterations, double damping, double kt, std::uint64_t seed,
+               std::uint64_t draw) override {
+        Atoms::Impl& a = atoms.impl();
+        Neighbors::Impl& l = neighbors.impl();
+        fits(a, l);
+        if (!ordered_ || serial_ != l.serial ||
+            places_.size() != static_cast<std::size_t>(a.n)) {
+            throw std::logic_error("the order of the sweep is not that of the neighbor list");
+        }
+        if (a.owned > 0) {
+            throw std::logic_error("the moments do not turn on several processes");
+        }
+        const std::int64_t n = a.n;
+        const double4a* x = l.local<double>(a, box);
+        const Images<double> b = l.steps<double>(box);
+        const SpinDevice m = terms();
+        SpinTurn turn{h, cayley, iterations, damping, p_.anisotropy,
+                      {p_.axis[0], p_.axis[1], p_.axis[2]}};
+        SpinBath bath{0.0, seed, draw, a.original.size() == static_cast<std::size_t>(n)
+                                           ? a.original.data()
+                                           : nullptr};
+        if (damping > 0.0 && kt > 0.0) {
+            bath.width2 = 2.0 * damping * (1.0 + damping * damping) * kt / h;
+        }
+        const int count = static_cast<int>(colors_.size()) - 1;
+        for (int at = 0; at < count; ++at) {
+            const int q = backward ? count - 1 - at : at;
+            const std::int64_t first = colors_[static_cast<std::size_t>(q)];
+            const std::int64_t cells = colors_[static_cast<std::size_t>(q) + 1] - first;
+            if (cells == 0) continue;
+            spin_sweep_kernel<<<blocks(cells), kBlock>>>(
+                cells, starts_.data() + first, places_.data(), backward ? 1 : 0, n, x, b,
+                l.indices.data(), l.counts.data(), m, turn, bath, a.spin_rates.data(),
+                a.spin_sizes.data(), a.spins.data());
+            MDAPY_LAUNCHED();
+        }
+    }
+
+private:
+    void fits(const Atoms::Impl& a, const Neighbors::Impl& l) const {
+        if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < p_.cutoff) {
+            throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
+        }
+        if (a.spins.size() != static_cast<std::size_t>(3 * a.n)) {
+            throw std::logic_error("the atoms have no magnetic moments on the device");
+        }
+    }
+
+    SpinDevice terms() const {
+        SpinDevice m{};
+        m.exchange = SpinExchange{p_.a, p_.b, p_.d, static_cast<int>(p_.distances.size()),
+                                  middles_.data(), couplings_.data()};
+        m.cut2 = p_.cutoff * p_.cutoff;
+        m.offset = p_.offset;
+        m.anisotropy = p_.anisotropy;
+        for (int a = 0; a < 3; ++a) {
+            m.axis[a] = p_.axis[a];
+            m.field[a] = p_.field[a];
+        }
+        return m;
+    }
+
+    SpinParameters p_;
+    Buffer<double> middles_, couplings_;
+    Buffer<std::int32_t> places_;
+    Buffer<std::int64_t> starts_;
+    std::vector<std::int64_t> colors_;
+    std::uint64_t serial_ = 0;
+    bool ordered_ = false;
+};
+
+}  // namespace
+
+std::unique_ptr<SpinModel> make_spin(const SpinParameters& parameters) {
+    return std::make_unique<Spin>(parameters);
+}
+
+}  // namespace mdapy::cuda

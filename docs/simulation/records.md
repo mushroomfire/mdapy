@@ -28,6 +28,7 @@ of each run, and at its start and end.
 | `primitive_kinetic_energy`, `spring_energy`, `ring_polymer_energy` | float64 | eV | with `beads`: see [Path integrals](pimd.md#results), whose energies, temperature and pressure are those of the quantum estimators |
 | `electronic_loss` | float64 | eV | with an [`ElectronicStopping`](electronic-stopping.md), the energy the atoms gave the electrons since the run began |
 | `electron_temperature`, `electron_energy` | float64 | K, eV | with a [`TwoTemperature`](two-temperature.md#results), the mean temperature of the electrons over its cells and their energy |
+| `magnetization`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64 | μ<sub>B</sub>, eV, K | with a [`SpinHamiltonian`](spin-lattice.md#results) in the potential, the mean magnetic moment of the atoms, the energy of the moments and their temperature |
 | `<name>_lambda` | float64 | | with a named [`Switch`](switching.md), λ |
 | `<name>_difference` | float64 | eV | with a named `Switch`, the energy of the target less that of the potential |
 

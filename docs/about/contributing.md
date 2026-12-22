@@ -11,8 +11,8 @@ change follows.
    has its label: `bug`, `feature request`, `performance`, `documentation` or `question`.
 2. Open a pull request against `master` and fill in its template: the issue it closes, how
    the results were checked and the checklist.
-3. A pull request is merged when CI passes on Linux, macOS and Windows and it meets the rules
-   of this page.
+3. A pull request is merged when CI passes on every platform ([What CI runs](#what-ci-runs))
+   and it meets the rules of this page.
 
 By submitting a pull request you agree that your contribution is licensed under the
 [Mozilla Public License 2.0](https://github.com/mushroomfire/mdapy/blob/master/LICENSE), the
@@ -227,6 +227,23 @@ bit and come back unchanged when written, and so do tables. CI runs each for a m
 the command to build them is at the top of each file, and a longer run by hand is
 worthwhile after a change to `src/cpp/io/text.cpp`.
 
+### What CI runs
+
+CI runs one of two sets. Pull requests from branches of the repository and pushes to
+master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13,
+in four parts of about the same time side by side, whose data one job then combines and
+checks; the tests on macOS with Python 3.13 but the examples of the documentation, which
+the parts run; the runs under MPI; the builds of the GPU parts; ThreadSanitizer and the
+fuzzers. A part takes whole test files and the examples one by one, by the seconds of
+each in `tests/durations.json` (`MDAPY_TEST_PART=k/n` runs part k of n, as in
+`tests/parts.py`, which also refreshes the table from a junit report of a whole run; a
+new file counts 10 s until then). Pull requests from forks, changes of the build
+(`CMakeLists.txt`, `cmake/`, `pyproject.toml`, `cuda12/`, `rocm6/`) or of the workflows,
+pull requests labelled `full-ci`, runs by hand and every night on master run the whole
+matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15, Linux on ARM,
+Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for Windows. A
+release builds and tests its wheels on every platform.
+
 ### What a complete run needs
 
 `pip install -e ".[dev]"` gives everything a plain `pytest` needs: MDAPY with
@@ -266,7 +283,7 @@ cmake -S lammps/cmake -B lammps-build -D CMAKE_BUILD_TYPE=Release \
     -D BUILD_SHARED_LIBS=on -D BUILD_MPI=no -D BUILD_OMP=no \
     -D PKG_MANYBODY=on -D PKG_MEAM=on -D PKG_MOLECULE=on -D PKG_EXTRA-COMPUTE=on \
     -D PKG_EXTRA-FIX=on -D PKG_EXTRA-PAIR=on -D PKG_SHOCK=on -D PKG_DIFFRACTION=on \
-    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on \
+    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on -D PKG_SPIN=on \
     -D PKG_KOKKOS=on -D Kokkos_ENABLE_SERIAL=on -D Kokkos_ENABLE_THREADS=on \
     -D Python_EXECUTABLE="$(which python)"
 cmake --build lammps-build -j 4
@@ -282,6 +299,7 @@ pip install lammps-build/lammps-*.whl
 | `EXTRA-COMPUTE` | bond angles, the entropy fingerprint and Ackland-Jones |
 | `EXTRA-FIX`, `EXTRA-PAIR` | free energies of solids and liquids |
 | `SHOCK` | walls that move as pistons, the Hugoniostat and the multiscale shock technique |
+| `SPIN` | the dynamics of magnetic moments |
 | `VORONOI` | the Voronoi analysis |
 | `DIFFRACTION` | powder diffraction, against `compute xrd` |
 | `PHONON` | dynamical matrices |

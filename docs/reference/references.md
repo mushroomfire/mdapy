@@ -30,6 +30,11 @@ local crystal structure measures in experiment and simulation, *Phys. Rev. B*
 [doi:10.1103/PhysRevB.73.054104](https://doi.org/10.1103/PhysRevB.73.054104)
 { #ackland2006 }
 
+**Allen (1987).** P. B. Allen, Theory of thermal relaxation of electrons in metals,
+*Phys. Rev. Lett.* **59**, 1460 (1987).
+[doi:10.1103/PhysRevLett.59.1460](https://doi.org/10.1103/PhysRevLett.59.1460)
+{ #allen1987 }
+
 **Alvarez (2013).** S. Alvarez, A cartography of the van der Waals
 territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)
@@ -160,6 +165,11 @@ long-range dispersion correction, *Phys. Rev. B* **94**, 115144 (2016).
 distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (1994).
 [doi:10.1103/PhysRevLett.72.3439](https://doi.org/10.1103/PhysRevLett.72.3439)
 { #braunstein1994 }
+
+**Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
+*Phys. Rev.* **130**, 1677 (1963).
+[doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
+{ #brown1963 }
 
 **Bulatov and Cai (2006).** V. Bulatov and W. Cai, *Computer Simulations of
 Dislocations* (Oxford University Press, Oxford, 2006).
@@ -474,6 +484,12 @@ dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 1803
 [doi:10.1103/PhysRevB.84.180301](https://doi.org/10.1103/PhysRevB.84.180301)
 { #hellman2011 }
 
+**Henke, Gullikson and Davis (1993).** B. L. Henke, E. M. Gullikson and J. C. Davis,
+X-ray interactions: photoabsorption, scattering, transmission, and reflection at
+E = 50–30,000 eV, Z = 1–92, *At. Data Nucl. Data Tables* **54**, 181 (1993).
+[doi:10.1006/adnd.1993.1013](https://doi.org/10.1006/adnd.1993.1013)
+{ #henke1993 }
+
 **Henkelman and Jónsson (1999).** G. Henkelman and H. Jónsson, A dimer method
 for finding saddle points on high dimensional potential surfaces using only
 first derivatives, *J. Chem. Phys.* **111**, 7010 (1999).
@@ -686,6 +702,12 @@ use of atomic wave functions in the theory of molecules and crystals,
 [doi:10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
 { #lowdin1950 }
 
+**Ma, Woo and Dudarev (2008).** P.-W. Ma, C. H. Woo and S. L. Dudarev, Large-scale
+simulation of the spin-lattice dynamics in ferromagnetic iron,
+*Phys. Rev. B* **78**, 024434 (2008).
+[doi:10.1103/PhysRevB.78.024434](https://doi.org/10.1103/PhysRevB.78.024434)
+{ #ma2008 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -809,9 +831,20 @@ Torrens, A proposed method of calculating displacement dose rates, *Nucl. Eng. D
 [doi:10.1016/0029-5493(75)90035-7](https://doi.org/10.1016/0029-5493(75)90035-7)
 { #norgett1975 }
 
+**Nurdin and Schotte (2000).** W. B. Nurdin and K.-D. Schotte, Dynamical temperature
+for spin systems, *Phys. Rev. E* **61**, 3579 (2000).
+[doi:10.1103/PhysRevE.61.3579](https://doi.org/10.1103/PhysRevE.61.3579)
+{ #nurdin2000 }
+
 **Nye (1985).** J. F. Nye, *Physical Properties of Crystals: Their Representation by
 Tensors and Matrices* (Oxford University Press, Oxford, 1985).
 { #nye1985 }
+
+**Omelyan, Mryglod and Folk (2001).** I. P. Omelyan, I. M. Mryglod and R. Folk,
+Algorithm for molecular dynamics simulations of spin liquids,
+*Phys. Rev. Lett.* **86**, 898 (2001).
+[doi:10.1103/PhysRevLett.86.898](https://doi.org/10.1103/PhysRevLett.86.898)
+{ #omelyan2001 }
 
 **Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
 Ab initio calculations of exchange interactions, spin-wave stiffness constants, and
@@ -1097,6 +1130,12 @@ and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 [doi:10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171)
 { #thompson2022 }
 
+**Tranchida et al. (2018).** J. Tranchida, S. J. Plimpton, P. Thibaudeau and
+A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spin
+dynamics and molecular dynamics, *J. Comput. Phys.* **372**, 406 (2018).
+[doi:10.1016/j.jcp.2018.06.042](https://doi.org/10.1016/j.jcp.2018.06.042)
+{ #tranchida2018 }
+
 **Tsuzuki et al. (2007).** H. Tsuzuki, P. S. Branicio and J. P. Rino,
 Structural characterization of deformed crystals by analysis of common atomic
 neighborhood, *Comput. Phys. Commun.* **177**, 518 (2007).
@@ -1178,17 +1217,34 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 New York, 1972).
 { #wallace1972 }
 
+**Wang et al. (1994).** X. Y. Wang, D. M. Riffe, Y.-S. Lee and M. C. Downer,
+Time-resolved electron-temperature measurement in a highly excited gold target using
+femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
+[doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
+{ #wang1994 }
+
 **Warren, Averbach and Roberts (1951).** B. E. Warren, B. L. Averbach and
 B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, *J. Appl. Phys.*
 **22**, 1493 (1951).
 [doi:10.1063/1.1699898](https://doi.org/10.1063/1.1699898)
 { #warren1951 }
 
+**Weinert and Davenport (1992).** M. Weinert and J. W. Davenport, Fractional
+occupations and density-functional energies and forces, *Phys. Rev. B* **45**, 13709
+(1992). [doi:10.1103/PhysRevB.45.13709](https://doi.org/10.1103/PhysRevB.45.13709)
+{ #weinert1992 }
+
 **Weinert et al. (1985).** M. Weinert, R. E. Watson and J. W. Davenport,
 Total-energy differences and eigenvalue sums, *Phys. Rev. B* **32**, 2115
 (1985).
 [doi:10.1103/PhysRevB.32.2115](https://doi.org/10.1103/PhysRevB.32.2115)
 { #weinert1985 }
+
+**Wentzcovitch et al. (1992).** R. M. Wentzcovitch, J. L. Martins and P. B. Allen,
+Energy versus free-energy conservation in first-principles molecular dynamics,
+*Phys. Rev. B* **45**, 11372 (1992).
+[doi:10.1103/PhysRevB.45.11372](https://doi.org/10.1103/PhysRevB.45.11372)
+{ #wentzcovitch1992 }
 
 **White and Bird (1994).** J. A. White and D. M. Bird, Implementation of
 gradient-corrected exchange-correlation potentials in Car-Parrinello

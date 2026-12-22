@@ -85,6 +85,7 @@ build it from source: see [Installation](../getting-started/installation.md#on-a
 | [`NEP`](potentials/nep.md) | NEP4 with and without ZBL, harmonics up to l = 8 and the four- and five-body terms, at most 20 functions of each kind; the descriptors and the network in single precision in mixed precision. `descriptors` stays on the processor |
 | [`MIRAP`](potentials/mirap.md) | every model file of mirap, its model built for the elements and the composition of the system; the terms of each pair and the network in single precision in mixed precision |
 | [`D3`](potentials/d3.md) | its pairs found by itself, from cells of a third of its cutoff, with no neighbor list |
+| [`SpinHamiltonian`](spin-lattice.md) | the magnetic moments of the atoms and their dynamics, in double precision |
 | [`Overlay`](potentials/overlay.md) | the sum of the potentials above but MIRAP, all with `device="cuda"` and the same elements in the same order |
 
 | Parameter | Type | Default | Meaning |

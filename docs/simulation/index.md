@@ -115,6 +115,8 @@ included, and take their steps in MDAPY.
 | **Radiation damage** | | | | |
 | slow fast atoms by the friction of the electrons | [`ElectronicStopping`](electronic-stopping.md) | ✓ | ✓ | ✓ |
 | give the electrons a temperature of their own, heated by a laser or a cascade | [`TwoTemperature`](two-temperature.md) | ✓ | ✓ | ✓ |
+| **Magnetism** | | | | |
+| move magnetic moments with the atoms, coupled by their exchange | [`SpinHamiltonian`, `SpinLangevin`](spin-lattice.md) | ✓ | — | — |
 | **Quantum nuclei** | | | | |
 | treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
 | **Paths and barriers** | | | | |

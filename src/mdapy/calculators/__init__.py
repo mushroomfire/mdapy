@@ -16,8 +16,10 @@ from mdapy.calculators._mirap import MIRAP
 from mdapy.calculators._nep import NEP
 from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._pair import ZBL, LennardJones, Morse, UhlenbeckFord
+from mdapy.calculators._spin import SpinHamiltonian
 from mdapy.calculators._springs import Springs
 from mdapy.calculators._three_body import StillingerWeber, Tersoff
+from mdapy.calculators._torch import Torch
 from mdapy.calculators._vasp import VASP
 
 __all__ = [
@@ -34,9 +36,11 @@ __all__ = [
     "Morse",
     "Overlay",
     "PROPERTIES",
+    "SpinHamiltonian",
     "Springs",
     "StillingerWeber",
     "Tersoff",
+    "Torch",
     "UhlenbeckFord",
     "NEP",
     "VASP",

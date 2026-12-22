@@ -24,6 +24,7 @@ import numpy as np
 import polars as pl
 
 from mdapy import _core, units
+from mdapy.calculators import _gpu
 from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box, _det
@@ -32,7 +33,7 @@ from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
-from mdapy.simulation import _controls, _device, _electrons
+from mdapy.simulation import _controls, _device, _electrons, _spins
 from mdapy.simulation._log import _on_gpu
 
 _KB = units.BOLTZMANN
@@ -455,7 +456,10 @@ class _HostAtoms:
         is for MDAPY's potentials, which pass over the pairs beyond their
         cutoffs, those closer than the cutoff for the others."""
         cutoff = float(calculator.cutoff)
-        if not 0.0 < cutoff < np.inf or getattr(calculator, "device", "cpu") == "cuda":
+        if (
+            not 0.0 < cutoff < np.inf
+            or getattr(calculator, "_on_device", None) is not None
+        ):
             return None  # none, or a list of its own on the GPU
         wider = getattr(calculator, "_takes_wider_lists", False)
 
@@ -508,6 +512,15 @@ class _HostAtoms:
             work,
             result,
         )
+
+    def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
+        """The terms of the magnetic moments of a SpinHamiltonian at the
+        places of the atoms now, from a list of their pairs kept between
+        the steps."""
+        current = System(table=table.with_columns(
+            pl.Series("positions", self._x.copy(), dtype=pl.Array(pl.Float64, 3))
+        ), box=box)  # fmt: skip
+        return model._spin_terms(current, self._neighbors("spins", current, model))
 
     def compute(
         self, table: pl.DataFrame, box: Box, energy: bool, virial: bool
@@ -981,6 +994,29 @@ class _Native:
         self.__exchanging = False
         self.__electron_seed = 0
         self.__electron_draws = 0
+        # the magnetic moments of a SpinHamiltonian, which turn with the
+        # steps; whether their terms are those of the places of the atoms
+        # now; the bath of the run
+        self.__spin_model = _spins.model_of(calculator)
+        self.__spins: _spins.Spins | None = None
+        self.__spin_fresh = False
+        self.__spin_bath: Any = None
+        self.__spin_row: dict[str, Any] = {}
+        if self.__spin_model is not None:
+            if "magmoms" not in table.columns:
+                raise MissingProperty(
+                    "a SpinHamiltonian needs the moments of the atoms: a magmoms column"
+                )
+            if comm is not None:
+                raise InvalidParameter(
+                    "the dynamics of magnetic moments runs in one process"
+                )
+            if self.__swapped or not np.array_equal(self.__rotation, np.eye(3)):
+                raise InvalidParameter(
+                    "the dynamics of magnetic moments needs a box whose first "
+                    "vector is along x and second in the xy plane"
+                )
+            self.__spins = _spins.Spins(system["magmoms"])
         self.timestep = float(timestep)
         self.__step = 0
         self.__time = 0.0
@@ -1024,6 +1060,10 @@ class _Native:
             )  # fmt: skip
         else:
             self.__atoms = _HostAtoms(calculator, x, v, masses, self.__restrict)
+        # whether the moments are on the GPU with the atoms, and turn there
+        self.__spin_device = self.__spins is not None and on_gpu
+        if self.__spin_device:
+            self.__atoms.set_spins(self.__spins)
         self.__computed = False
         self.__pstat = False
         self.__energy = math.nan
@@ -1033,7 +1073,9 @@ class _Native:
     def state(self) -> dict[str, Any]:
         """What a restart keeps: every variable of the dynamics and of its
         controls, and the atoms; not the calculator."""
-        skip = ("_Native__calculator", "_Native__atoms", "_Native__comm")
+        skip = ("_Native__calculator", "_Native__atoms", "_Native__comm",
+                "_Native__spin_model")  # fmt: skip
+        self.__spin_sync()
         return {
             "native": {k: v for k, v in vars(self).items() if k not in skip},
             "atoms": self.__atoms.state(),
@@ -1043,12 +1085,21 @@ class _Native:
         """The dynamics as a restart kept it, with the calculator given."""
         vars(self).update(state["native"])
         self.__atoms.restore(state["atoms"])
+        self.__spin_fresh = False
+        if self.__spin_device:
+            self.__atoms.set_spins(self.__spins)
 
     def describe(self) -> str:
         """What runs the dynamics, for the log."""
         calculator = self.__calculator
         on = _on_gpu(calculator)
         if on is not None and self.__comm is None:
+            if getattr(calculator, "_on_device", None) is None:
+                # a model of torch on the GPU, the steps on the processor
+                return (
+                    f"MDAPY on the processor, {get_num_threads()} threads, the forces "
+                    f"on the GPU, {on}; {calculator.precision} precision"
+                )
             return f"MDAPY on the GPU, {on}; {calculator.precision} precision"
         threads = get_num_threads()
         if self.__comm is not None:
@@ -1143,6 +1194,9 @@ class _Native:
             ),
             pl.Series("image", image.astype(np.int32), dtype=pl.Array(pl.Int32, 3)),
         )
+        if self.__spins is not None:
+            self.__spin_sync()
+            table = self.__with_moments(table)
         info = self.__info | {"timestep": self.__step, "time": self.__time}
         return System(table=table, box=box, info=info)
 
@@ -1201,7 +1255,94 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record()  # fmt: skip
+
+    # -- magnetic moments --------------------------------------------------
+
+    def __with_moments(self, table: pl.DataFrame) -> pl.DataFrame:
+        """The table with the moments as they are now."""
+        return table.with_columns(
+            pl.Series("magmoms", self.__spins.magmoms, dtype=pl.Array(pl.Float64, 3))
+        )
+
+    def __spin_sync(self) -> None:
+        """The moments of the GPU, where they turn, copied back."""
+        if self.__spins is not None and self.__spin_device:
+            self.__spins.directions[:] = self.__atoms.spin_directions()
+
+    def __spin_terms(self) -> None:
+        """The terms of the moments at the places of the atoms now; of the
+        moments and the atoms of the GPU, for what is recorded of them."""
+        if self.__spin_device:
+            self.__spin_sync()
+            self.__spins.terms = self.__atoms.spin_terms(
+                self.__spin_model, self.__with_moments(self.__table), self.__box()
+            )
+        elif not self.__spin_fresh:
+            self.__spins.terms = self.__atoms.spin_terms(
+                self.__spin_model, self.__table, self.__box()
+            )
+            self.__spin_fresh = True
+
+    def __spin_half(self, step: int) -> None:
+        """Half a step of the moments at the places of the atoms now."""
+        kt = 0.0
+        if self.__spin_bath is not None:
+            t0, t1 = self.__spin_bath.temperature
+            kt = _KB * (t0 + self.__fraction(step) * (t1 - t0))
+        if self.__spin_device:
+            self.__atoms.spin_half(
+                self.__spins, self.__spin_model, self.__box(), self.__dt, kt
+            )
+            return
+        if _spins.BOARD is not None and not self.__spins.ordered:
+            self.__spins.set_order(
+                _spins.checkerboard(
+                    self.__atoms.positions,
+                    *_gpu.box_arguments(self.__box()),
+                    _spins.BOARD,
+                )[0]
+            )
+        self.__spin_terms()
+        self.__spins.half(self.__dt, kt)
+
+    def __spin_record(self) -> dict[str, Any]:
+        """What is recorded of the moments, as the energy of the atoms was
+        computed."""
+        return {} if self.__spins is None else self.__spin_row
+
+    def __set_spins(self, controls: tuple, ensemble: str) -> None:
+        """The bath of the moments of a run, and what the moments refuse."""
+        bath = next(
+            (c for c in controls if isinstance(c, _controls.SpinLangevin)), None
+        )
+        self.__spin_bath = None
+        self.__spin_fresh = False
+        if self.__spins is None:
+            if bath is not None:
+                raise InvalidParameter(
+                    "a SpinLangevin needs magnetic moments: a SpinHamiltonian in "
+                    "the potential"
+                )
+            return
+        if ensemble == "msst" or any(
+            isinstance(c, (_controls.Switch, _controls._HeatField)) for c in controls
+        ):
+            raise InvalidParameter(
+                "magnetic moments with msst, a Switch or a heat field are not supported"
+            )
+        if self.__spin_model.rigid and (self.__free is None or self.__free.any()):
+            raise InvalidParameter(
+                "the exchange of shells gives no forces and needs atoms that do "
+                "not move: hold every atom with a Hold, or give the exchange as a "
+                "curve"
+            )
+        if bath is None:
+            self.__spins.set_bath(0.0, 0)
+            return
+        seed = bath.seed if bath.seed is not None else secrets.randbits(63)
+        self.__spins.set_bath(bath.damping, seed)
+        self.__spin_bath = bath
 
     def __field_record(self) -> dict[str, Any]:
         """The potential part of the heat flux times the volume of a run of
@@ -1447,11 +1588,16 @@ class _Native:
         if self.__indenters:  # where they are at this step
             elapsed = (self.__step - self.__first) * self.__dt
             self.__atoms.indenter_at = tuple(c._at(elapsed) for c in self.__indenters)
+        if self.__spins is not None and not self.__spin_device:
+            self.__table = self.__with_moments(self.__table)
         energy, virial = self.__atoms.compute(
             self.__table, self.__box(), full, pressure
         )
         if full:
             self.__energy = energy
+            if self.__spins is not None:
+                self.__spin_terms()
+                self.__spin_row = self.__spins.records(self.__spin_model._offset)
         if "virial" in self.__properties and pressure:
             self.__virial = virial
         if self.__stopping is not None:
@@ -1509,6 +1655,7 @@ class _Native:
         self.__set_field(
             next((c for c in controls if isinstance(c, _controls._HeatField)), None)
         )
+        self.__set_spins(controls, ensemble)
         self.__keep = bool(run.get("keep_momentum", False))
         if self.__keep:
             if self.__free is not None:
@@ -1883,6 +2030,7 @@ class _Native:
                     _controls.Indenter,
                     _controls.ElectronicStopping,
                     _controls.TwoTemperature,
+                    _controls.SpinLangevin,
                     _controls._HeatField,
                 ),
             ):
@@ -1954,6 +2102,7 @@ class _Native:
         if self.__exchanging:  # the grid kept for the next run
             self.__atoms.set_electrons(None)
             self.__exchanging = False
+        self.__spin_bath = None
         if self.__controlled:
             self.__reset_controls()
 
@@ -2005,17 +2154,29 @@ class _Native:
             self.__press_target(step)
             self.__omega_dot_update()
             self.__v_press()
+        spins = self.__spins is not None
         if self.__pstat:
             self.__atoms.kick(0.5 * dt * _FTM2V)
+            if spins:
+                self.__spin_half(step)
             self.__remap()
             self.__atoms.drift(dt)
             self.__remap()
+        elif spins:
+            # half a step of the moments before the atoms move and half
+            # after, between the halves of the velocities, as fix nve/spin
+            self.__atoms.kick(0.5 * dt * _FTM2V)
+            self.__spin_half(step)
+            self.__atoms.drift(dt)
         else:
             self.__atoms.kick_drift(0.5 * dt * _FTM2V, dt)
         if self.__walls:  # after the atoms moved, as fix wall/reflect
             elapsed = (step - self.__first) * dt
             for normal, offset, speed in self.__walls:
                 self.__atoms.reflect(normal, offset + speed * elapsed, speed)
+        if spins:
+            self.__spin_fresh = False
+            self.__spin_half(step)
         # nphug needs the energy of every step
         self.__compute(full or self.__hugoniostat)
         self.__atoms.kick(0.5 * dt * _FTM2V)
@@ -2037,6 +2198,7 @@ class _Native:
             self.__electrons.diffuse(dt)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1
+            self.__spin_fresh = False
         self.__time = self.__atime + (step - self.__atimestep) * dt
         if self.__adaptive is not None and step % self.__adaptive.every == 0:
             self.__reset_dt()

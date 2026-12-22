@@ -8,7 +8,8 @@
 what is done to groups of atoms, each a boolean mask over the atoms of the
 system, to the box, the time step or the potential while the run lasts, and
 the walls and indenters that push the atoms, the electronic stopping of
-fast atoms, and the electrons of a two-temperature model.
+fast atoms, the electrons of a two-temperature model, and the bath of the
+magnetic moments.
 
 >>> from mdapy.simulation.controls import Deform, Hold
 """
@@ -22,6 +23,7 @@ from mdapy.simulation._controls import (
     Indenter,
     Langevin,
     Move,
+    SpinLangevin,
     Switch,
     TwoTemperature,
     Wall,
@@ -36,6 +38,7 @@ __all__ = [
     "Indenter",
     "Langevin",
     "Move",
+    "SpinLangevin",
     "Switch",
     "TwoTemperature",
     "Wall",

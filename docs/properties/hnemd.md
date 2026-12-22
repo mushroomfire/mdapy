@@ -2,6 +2,13 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff · not in LAMMPS</p>
 
+!!! note "With a LAMMPS potential"
+    HNEMD runs in MDAPY's dynamics only, and needs the centroid stress of each atom. The
+    LAMMPS calculator passes on LAMMPS's `stress/atom`, not its `centroid/stress/atom`,
+    so it does not take HNEMD, even with `engine="mdapy"`: run it with MDAPY's own
+    calculator of the same potential, such as `EAM` for an EAM file or `NEP` for a NEP
+    model.
+
 `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)` gives the
 thermal conductivity of a crystal by homogeneous nonequilibrium molecular dynamics
 (HNEMD) in MDAPY ([Fan et al. (2019)](../reference/references.md#fan2019)): a small

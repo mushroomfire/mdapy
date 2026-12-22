@@ -2,7 +2,7 @@
 
 `mdapy.analysis.DiffuseScattering(a, radiation=None, *, weights=None,
 center=(0, 0, 0), half_width=0.5, subtract_mean=True, laue=False,
-symmetrize=None, tolerance=1e-6)` gives the intensity that a crystal scatters
+symmetrize=None, tolerance=1e-6, anomalous=None, partials=False)` gives the intensity that a crystal scatters
 in a cube of reciprocal space around a point, between and around its Bragg
 peaks: the diffuse scattering of chemical short-range order, of antiphase
 domains and of the displacements of the atoms from their sites. Its points
@@ -97,6 +97,109 @@ their neighbors in the periodic table, and `DiffuseScattering(a, "xray", ...)`
 finds about 1 Laue unit, the scattering of Mo against W and Nb against Ta,
 which the domains leave at random, with a trace of the domains near H.
 
+## Powder patterns
+
+A cube around the origin holds every wave vector of the box up to its half
+width, the Bragg peaks with the rest: `powder()` averages it over the
+directions, as a powder does, into the mean intensity on spherical shells
+between the Bragg peaks and the sum over each family of Bragg peaks, and
+`pattern()` turns that into the powder pattern of a wavelength in the units of
+[`PowderDiffraction`](powder-diffraction.md). The pattern needs the full
+intensity, computed with `subtract_mean=False` and without `laue`; the shells
+of the intensity without the mean are a profile of the short-range order
+alone. With `partials=True` the cube keeps the amplitudes of each element, and
+`weighted()` gives the profile of another radiation, the full intensity,
+without computing the cube again. The amplitudes take one complex128 cube per
+element, 16 B times the points of the cube times the elements, besides the
+intensity, 8 B per point: 0.65 GB and 0.08 GB for the 217³ points and four
+elements below.
+
+```python
+from mdapy.analysis import PowderDiffraction
+
+# every wave vector up to |h| = 4.5 r.l.u., the Bragg peaks with the rest,
+# and the amplitudes of each element
+cube = DiffuseScattering(
+    a, "xray", half_width=4.5, subtract_mean=False, partials=True
+).compute(moved)
+profile = cube.powder()  # shells of 1/24 r.l.u., families of Bragg peaks
+lab = profile.pattern(1.5406, (20, 120), 5000, broadening=0.05)
+
+# 30 keV synchrotron X-rays, with f' and f'' of Henke et al. (1993), and
+# neutrons, from the same partial profiles
+synchrotron = profile.weighted(
+    "xray",
+    anomalous={"Nb": (0.10, 1.75), "Mo": (0.04, 1.89),
+               "Ta": (-0.44, 2.63), "W": (-0.46, 2.72)},
+).pattern(0.413, (5, 33), 5000, polarization=None, broadening=0.01)  # fmt: skip
+neutrons = profile.weighted("neutron").pattern(1.5406, (20, 120), 5000,
+                                               broadening=0.05)  # fmt: skip
+
+check = PowderDiffraction(1.5406, (20, 120), 5000, broadening=0.05).compute(moved)
+lab.intensity.sum() / check.intensity.sum()  # 0.99999
+```
+
+```python
+with plot.style():
+    fig, ax = plot.figure("double", 60)
+    top = check.intensity.max()
+    ax.semilogy(check.two_theta, check.intensity / top, color="0.7", lw=2,
+                label="PowderDiffraction")  # fmt: skip
+    ax.semilogy(lab.two_theta, lab.intensity / top, label="powder().pattern()")
+    ax.semilogy(lab.two_theta, lab.diffuse / top, "--", label="its diffuse part")
+    ax.set_xlabel("2θ (degrees)")
+    ax.set_ylabel("Intensity / max")
+    ax.set_ylim(1e-6, 2)
+    ax.legend(loc="lower right")
+    plot.save(fig, "images/diffuse-powder", formats=("png",))
+```
+
+![The powder pattern of the moved B2 domains](images/diffuse-powder.png)
+
+*The domains with their atoms moved, Cu Kα1 X-rays: the pattern of the
+profile and that of `PowderDiffraction`, which sums over each wave vector of
+the box. Their totals agree to 1e-5. Between the peaks `PowderDiffraction`
+counts the wave vectors that fall in each bin, which scatters around the mean;
+the profile takes the mean intensity of each shell times the number of wave
+vectors the shell holds on average, the pattern of a large crystal. The Bragg
+peaks are Gaussians at their exact angles, and the part between them is
+broadened as by `PowderDiffraction`. 217³ points and four elements:
+the cube 6 s on 4 threads, at most 2.0 GB, the profile 0.8 s, each pattern a
+few milliseconds.*
+
+`PowderDiffraction` gives the same pattern from any box, without the
+amplitudes; the profile serves many wavelengths, radiations and lattice
+constants at once, and shows the diffuse part of the pattern apart from the
+peaks. The B2 superstructure peaks (100), whose family sum is 7e-7 of that of
+(110) for X-rays here, fall under the diffuse scattering of the domains.
+
+`powder(width=None)` returns a `PowderProfile`:
+
+| Attribute or method | Type | Meaning |
+|---|---|---|
+| `h` | (bins,) float64 | the middles of the shells, `width` apart from 0 to the half width of the cube (default one step), in r.l.u. |
+| `diffuse` | (bins,) float64 | the mean intensity per atom of the points of each shell that are not Bragg peaks, NaN in shells without them |
+| `counts` | (bins,) int64 | the number of those points |
+| `families` | (F,) int64 | h² + k² + l² of each family of Bragg peaks, h, k and l whole numbers, up to the outer edge of the last shell |
+| `multiplicity` | (F,) int64 | the number of Bragg peaks of each family |
+| `bragg` | (F,) float64 | the sum of the intensity per atom over the peaks of each family |
+| `cells`, `a` | (3,) int64, (3,) float64 | the cells and lattice constants of the box |
+| `radiation` | str or None | `"xray"`, `"neutron"`, or `None` for weights given for every element |
+| `subtract_mean`, `laue` | bool | whether the intensity is without the mean weight and in Laue units, as the cube was computed; `False` from `weighted` |
+| `partial_diffuse`, `partial_bragg` | dict or None | `diffuse` and `bragg` of the partial intensity of each pair of elements `(s, t)`, `s` not after `t` by atomic number, from the amplitudes; `None` without them |
+| `weighted(radiation=None, *, weights=None, anomalous=None)` | `PowderProfile` | the profile of another radiation from the partial profiles, the full intensity, the weights at the middle of each shell and of each family |
+| `pattern(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, lattice_constant=None, lorentz=True, polarization="unpolarized", broadening=None)` | `PowderDiffractionResult` | the powder pattern of the full intensity, with its parts `diffuse` and `bragg`, in the units of `PowderDiffraction`, [as below](#definition) |
+
+`pattern` takes the angles from `lattice_constant` when given, as a measured
+one, |q| = 2π |h| / a, and from the mean lattice constant of the box
+otherwise; the profile and its weights stay those of the box. Its `broadening`
+is the full width at half maximum in degrees of a Gaussian that each family of
+Bragg peaks takes at its exact angle, and over which the part between the
+peaks is spread bin by bin as by `PowderDiffraction`: the two describe the
+same instrument. Normalizing to a peak, subtracting a reference and the like
+are left to the user. The shells and families take one lattice constant, so
+`powder` needs cubic cells; `PowderDiffraction` takes boxes of any shape.
+
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
@@ -108,8 +211,10 @@ which the domains leave at random, with a trace of the domains near H.
 | `half_width` | float64 | 0.5 | r.l.u. | half the edge of the cube, rounded to whole steps along each axis |
 | `subtract_mean` | bool | `True` | | whether the mean weight is subtracted from each atom's, [as below](#definition) |
 | `laue` | bool | `False` | | whether the intensity is in Laue units, over the variance of the weights |
-| `symmetrize` | str | `None` | | `"cubic"`, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis |
+| `symmetrize` | str | `None` | | `"cubic"`, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis. The images hold q and −q, so the mean leaves no difference between them, which anomalous terms make |
 | `tolerance` | float64 | 1e-6 | | relative tolerance of the non-uniform transform, from 1e-14 to 0.1 |
+| `anomalous` | dict of str to tuple of float64 | `None` | electrons | the anomalous terms f′ and f″ of some elements, which their X-ray form factors take as f(q) + f′ + i f″; X-rays only, for elements without a weight. Tables such as those of [Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) give them by energy, their f₁ being Z + f′ |
+| `partials` | bool | `False` | | whether the result keeps the amplitudes of each element, for the partial intensities of pairs and for `PowderProfile.weighted`; not with `symmetrize` |
 
 `compute(system, *, progress=None, cancel=None)` takes the arguments of
 [every analysis](index.md#parameters); the system needs an `element`
@@ -128,16 +233,23 @@ A `DiffuseScatteringResult`:
 | `cells` | (3,) int64 | the cubic cells of the box along x, y and z; the points are one over them apart |
 | `a` | (3,) float64 | the lattice constant along each axis, the length of the box over its cells, in Å |
 | `method` | str | `"fft"` for atoms on their sites, `"nufft"` otherwise, [as below](#computation) |
+| `radiation` | str or None | `"xray"`, `"neutron"`, or `None` for weights given for every element |
+| `amplitudes` | dict of str to 3D complex128, or None | with `partials`, the sum of $e^{i\mathbf q\cdot\mathbf r_j}$ over the atoms of each element at each point, over $\sqrt N$; `None` otherwise |
+| `subtract_mean`, `laue` | bool | as the intensity was computed |
 | `at(h, k, l)` | float64 | the intensity at a point of the cube |
 | `section(axis, value)` | 2D float64 | the plane of the cube normal to `"h"`, `"k"` or `"l"` at a value, over the other two axes in order |
 | `radial(width=None)` | two (bins,) float64 | the middles of spherical shells around the center, `width` apart from 0 to the half width (default one step), and the mean intensity in each, NaN in empty ones |
 | `directional(directions, within=15.0, width=None)` | two (bins,) float64 | the same, of the points within `within` degrees of one of the directions or its opposite |
+| `partial(s, t)` | 3D float64 | the partial intensity of elements `s` and `t`, Re(A<sub>s</sub> A<sub>t</sub>\*) of their amplitudes, [as below](#definition) |
+| `powder(width=None)` | `PowderProfile` | the powder average of a cube around the origin, [above](#powder-patterns) |
 
 ## Errors
 
 `DiffuseScattering` raises `InvalidParameter` for an `a`, `half_width`,
 `tolerance` or weight that is not a finite number in its range, an unknown
-`radiation` or `symmetrize`, and a `center` that is not three finite numbers.
+`radiation` or `symmetrize`, a `center` that is not three finite numbers,
+anomalous terms that are not two finite numbers, are not of X-rays or are of
+an element with a weight, and `partials` with `symmetrize`.
 `compute` raises `MissingProperty` without an `element` column, and
 `InvalidParameter` for no atoms, an element without a weight, a box that is
 not periodic or not along x, y and z or holds no cubic cell, a center not on
@@ -145,7 +257,17 @@ the grid of the box, cubic symmetry with different numbers of cells along the
 axes, Laue units of weights that are all the same, and X-rays beyond the
 75.40 1/Å of their form factors. The methods of the result raise
 `InvalidParameter` for points and planes off the grid of the cube, shells
-wider than its half width, and zero directions.
+wider than its half width, zero directions, `partial` without amplitudes or of
+an element not in the system, and `powder` of a cube not around the origin
+or of cells whose lattice constants differ by more than 1e-3 of their mean,
+for which `PowderDiffraction` takes the box. `PowderProfile.weighted` raises
+`InvalidParameter` without partial profiles and for weights as
+`DiffuseScattering`; `pattern`, for a profile of the intensity without the
+mean weight or in Laue units, which needs the cube computed with
+`subtract_mean=False, laue=False`, for a wavelength, number of bins, lattice
+constant or broadening that is not positive, a range of 2θ outside 0 to 180 or
+not increasing, an unknown polarization, and angles beyond the shells of the
+profile.
 
 ## Definition
 
@@ -168,12 +290,15 @@ $\mathbf r_j$ is
 
 $$
 I(\mathbf q) = \frac{1}{N} \Big| \sum_{j=1}^{N} \big[ w_j(q) - \langle w \rangle(q) \big]\,
-e^{-i \mathbf q \cdot \mathbf r_j} \Big|^2
+e^{i \mathbf q \cdot \mathbf r_j} \Big|^2
 $$
 
-with `subtract_mean`, and with $w_j$ alone in the sum without. In Laue
+with `subtract_mean`, and with $w_j$ alone in the sum without. Real weights
+scatter alike at $\mathbf q$ and $-\mathbf q$; with anomalous terms,
+$w = f(q) + f' + i f''$, a crystal without a center of symmetry scatters them
+differently, and the sign of the exponent is that of crystallography. In Laue
 units, with `laue`, it is divided by
-$\sigma^2(q) = \sum_a x_a \big[w_a(q) - \langle w \rangle(q)\big]^2$, so that
+$\sigma^2(q) = \sum_a x_a \big|w_a(q) - \langle w \rangle(q)\big|^2$, so that
 atoms of random kinds on the sites of a lattice scatter 1 on average. For
 atoms on a grid of spacing $a_e / 2$, at most one on each point, and weights
 that do not depend on q, the mean of $I / \sigma^2$ over a period of the
@@ -209,8 +334,48 @@ $$
 I_\text{sym}(\mathbf q) = \frac{1}{48} \sum_{g} I(g\,\mathbf q).
 $$
 
-The images of the center are computed once each up to sign, as real weights
-scatter alike at $\mathbf q$ and $-\mathbf q$: three cubes for H = (1 0 0).
+The images of the center are computed once each up to sign, the sums of
+each element at $\mathbf q$ giving those at $-\mathbf q$: three cubes for
+H = (1 0 0).
+
+With `partials` the amplitudes of each element are
+$A_s(\mathbf q) = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j} / \sqrt N$,
+and the partial intensities $P_{st} = \mathrm{Re}(A_s A_t^*)$. Without the
+mean, the intensity of weights $w_s$ is
+
+$$
+\frac{I(\mathbf q) + I(-\mathbf q)}{2} = \sum_{s,t} \mathrm{Re}(w_s w_t^*)\, P_{st}(\mathbf q),
+$$
+
+$I(\mathbf q)$ itself for real weights. Complex ones add
+$-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)$ to $I(\mathbf q)$,
+which changes sign from $\mathbf q$ to $-\mathbf q$ and cancels in a powder,
+whose shells and families hold both.
+
+`powder` puts the points of a cube around the origin that are not Bragg
+peaks, h, k and l not all whole numbers, in shells $i w \le |\mathbf h| <
+(i + 1) w$, and the Bragg peaks in families of the same
+$m = h^2 + k^2 + l^2 > 0$ with $\sqrt m$ up to the outer edge of the last
+shell, which no h, k or l of the family passes; `weighted` sums the partial
+profiles as above, the weights at the middle $|\mathbf h|$ of each shell and
+at $\sqrt m$, at
+$q = 2\pi |\mathbf h| / a$, a the mean lattice constant. `pattern` gives
+each bin of 2θ, of width $\Delta$ and middle $2\theta$ with
+$|\mathbf h| = 2a \sin\theta / \lambda$, the mean $\bar I$ of the shells
+there, interpolated linearly in 2θ between the middles of the shells, times
+the points of the box in it on average,
+
+$$
+I_\text{bin} = \bar I(|\mathbf h|)\, n_x n_y n_z\, 4\pi |\mathbf h|^2 \frac{d|\mathbf h|}{d(2\theta)}\, \Delta\, L(\theta) P(\theta),
+$$
+
+$n_x n_y n_z$ the points per r.l.u.³, convolved with the Gaussian of the
+broadening as `PowderDiffraction` does, and each family its sum $I_m$ times
+$L P$ at its angle, in its bin or as that Gaussian of area $I_m L P$, with
+$L = 1/(\sin^2\theta\cos\theta)$ and $P = 1 + \cos^2 2\theta$ as
+`PowderDiffraction` takes them: the sum over the bins is that of
+`PowderDiffraction` but for the count of points in each shell, which a large
+box averages away.
 The shells of `radial` hold the points at $i w \le |\mathbf q - \mathbf q_c|
 < (i + 1) w$ in r.l.u., $\mathbf q_c$ the center, for $i$ from 0 while
 $(i + 1) w$ is within the half width of the cube; `directional` keeps those
@@ -242,13 +407,17 @@ $\beta = 2.30\, w$ (2.20, 2.26 and 2.38 for w = 2, 3 and 4). The grid is
 Fourier transformed by `numpy.fft` and divided at each mode by the transform
 of the kernel along each axis, which Gauss–Legendre quadrature gives. The
 amplitudes are then within about `tolerance` of the sums, relative to the
-largest. The spreading runs in parallel over slabs of the grid along x, those
+largest. A cube of more than 191 points along an axis is computed in tiles
+of at most 191 points along each, each tile its own transform around its
+middle, so that the grid of a tile takes at most 0.9 GB. Both transforms sum
+$e^{-i\mathbf q\cdot\mathbf r_j}$, the conjugate of the sums of the
+definition, which they are of the weights' conjugates. The spreading runs in parallel over slabs of the grid along x, those
 two apart at once, each its atoms in a fixed order, so that the result is the
 same for any number of threads.
 
 X-rays weigh each element by its form factor at each $|\mathbf q|$, so their
-sums are one transform per element; weights that do not depend on q, of
-neutrons or given, take one transform for the whole system. For 9.8 million
+sums are one transform per element, as with `partials`; weights that do not
+depend on q, of neutrons or given, take one transform for the whole system. For 9.8 million
 atoms of four elements, a cube of half width 0.5 r.l.u. of 171³ points around
 H and cubic symmetry, on 10 threads: on the sites 1.4 s, at displaced
 positions 3.4 s (three transforms), X-rays at displaced positions 14 s, with
@@ -258,4 +427,6 @@ at most 3.3 GB of memory.
     [Barnett, Magland and af Klinteberg (2019)](../reference/references.md#barnett2019)
     for the non-uniform transform, and for the weights
     [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) or
-    [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003).
+    [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003), and
+    the tables of the anomalous terms used, as
+    [Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993).

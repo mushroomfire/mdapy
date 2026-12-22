@@ -2,6 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md); not in LAMMPS</p>
 
+!!! tip "With a LAMMPS potential"
+    The LAMMPS engine has no `Switch`. With a LAMMPS calculator,
+    `MolecularDynamics(..., engine="mdapy")` runs it in MDAPY's dynamics, with LAMMPS
+    computing the forces of each step. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
 `Switch`, a [control](controls.md) of a run of [molecular dynamics](running.md) in
 MDAPY, turns the potential of the run into another along the run: the forces are
 those of $(1-\lambda) U + \lambda U_\mathrm{target}$, and $\lambda$ goes from 0 to 1,

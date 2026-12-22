@@ -78,7 +78,9 @@ and the forces and the virial are its derivatives
 by them, in [molecular dynamics](../simulation/index.md) or a relaxation,
 keep the free energy with their kinetic energy, not the energy
 ([Wentzcovitch et al. 1992](../reference/references.md#wentzcovitch1992)), as electrons
-held at a temperature exchange heat with what holds them. Everything the calculator
+held at a temperature exchange heat with what holds them. The result also gives −TS as
+`entropy_term`, and `thermo` the
+[internal energy](warm-dense-matter.md#free-energy-and-internal-energy). Everything the calculator
 computes at a `sigma` it computes at an `electron_temperature`.
 
 Hot electrons fill bands far above the Fermi level. Without `bands`, the calculator

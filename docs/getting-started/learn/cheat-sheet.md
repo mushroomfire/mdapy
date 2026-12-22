@@ -140,6 +140,7 @@ Tersoff. See
 | the energy of a vacancy | `vacancy_formation_energy(crystal, potential).energy` |
 | of a surface | `surface_energy(crystal, potential).energy` |
 | the melting point | `melting_point(crystal, potential, 1000.0).temperature` |
+| the Hugoniot of a shock | `shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)` |
 | free energies | `free_energy(crystal, potential, temperatures)` |
 
 ## Properties
@@ -233,7 +234,7 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`, `force_constants`, `thermal_phonons`, `bond_stiffness` and others |
 | `mdapy.properties.transport` | `thermal_conductivity`, `green_kubo`, `hnemd`, `nemd` |
-| `mdapy.properties.thermodynamics` | `quasi_harmonic`, `free_energy`, `melting_point`, phase diagrams |
+| `mdapy.properties.thermodynamics` | `quasi_harmonic`, `free_energy`, `melting_point`, phase diagrams, `shock_hugoniot` |
 | `mdapy.fitting` | `Spline`, `GridSpline`, `fit_polynomial`, `fit_curve`, `fit_eos` and others |
 | `mdapy.mlip` | `perturb`, `generate_structures`, `check_frames`, `predict`, `farthest_point_sampling`, descriptors |
 | `mdapy.visualization` | `render`, `plot`, `write_movie` |

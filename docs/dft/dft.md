@@ -141,6 +141,7 @@ The keys of `last`:
 | `top_occupation` | float64 | | the largest occupation of the highest band, a fraction of a full band: above about 1e-3 the bands are too few, more with `bands` |
 | `bands` | int32 | | the bands of each k-point and spin; of spinors, of each k-point |
 | `entropy` | float64 | eV | −TS of the occupations: the free energy that `compute` gives less the energy ([hot electrons](hot-electrons.md)) |
+| `core_overlap` | float64 | | how deep the cores of the closest two atoms overlap, 1 − d/(r₁ + r₂) of their distance and the radii where the projectors of their pseudopotentials end; 0 where none do ([shocks and warm dense matter](warm-dense-matter.md#pseudopotentials)) |
 | `net_force` | (3,) float64 | eV/Å | the mean force on the atoms, which the forces given have had taken off |
 | `kpoints` | (3,) int32 | | the mesh of k-points |
 | `grid` | (3,) int32 | | the points of the grid of the density along a, b and c |

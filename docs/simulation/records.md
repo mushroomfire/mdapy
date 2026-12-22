@@ -17,6 +17,7 @@ of each run, and at its start and end.
 | `time` | float64 | ps | time |
 | `temperature` | float64 | K | temperature, from the kinetic energy of 3N − 3 directions, or of those the `movable` column frees |
 | `potential_energy`, `kinetic_energy`, `total_energy` | float64 | eV | energies of all the atoms |
+| `internal_energy` | float64 | eV | with electrons at a temperature, a [DFT with an `electron_temperature`](../dft/warm-dense-matter.md#free-energy-and-internal-energy): `total_energy`, which holds their free energy, less their −TS |
 | `pressure` | float64 | GPa | pressure; NaN in MDAPY with a calculator without virials |
 | `volume` | float64 | Å³ | volume of the box |
 | `stress` | (6,) float64 | GPa | stress in Voigt order xx, yy, zz, yz, xz, xy, positive under tension, in the axes of `system` |

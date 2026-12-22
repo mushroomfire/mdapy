@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
+  radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
+  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
+  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
+  those given. Checked against all-electron calculations of radicals, GPAW and the
+  published tensors of the nitrogen-vacancy centre of diamond. See
+  [Hyperfine tensors](../dft/hyperfine.md).
 - New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
   with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
   structures or the forces of the two states and the force constants of the ground state,

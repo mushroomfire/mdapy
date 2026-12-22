@@ -26,6 +26,7 @@ functional, where what remains is the error of the pseudopotentials.
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
+| hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
 | the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
@@ -2058,6 +2059,102 @@ On the orbitals of 63 atoms at 600 eV, PyZFS gives 3002.44 where MDAPY with the 
 natural orbitals whose eigenvalues have a product below 1e-5 are left out. Biktagirov et al. have 3160 for all occupied orbitals and 2721 without
 the spurious part, with PAW and 512 sites ([2020](../reference/references.md#biktagirov2020)); measured are 2872
 ([Felton et al. 2009](../reference/references.md#felton2009)).
+
+## Hyperfine tensors
+
+[The hyperfine tensors](hyperfine.md) are the sum of a part on the plane waves, one of the
+spheres and one of the core, each checked by itself in the tests, without a GPU:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the plane waves | the density and the dipolar field of Gaussians in a triclinic box, in closed form | 1e-6 and 2e-5 atomic units |
+| the constants | the 1s electron of hydrogen, 1422.8 MHz without the corrections of quantum electrodynamics; two spins 1 Å apart | rounding |
+| the spheres | sums over directions of the products of the partial waves | 3e-4 |
+| the finite elements of the core | the energies of the hydrogen-like atoms of Schrödinger and, for silicon and gold, of Dirac; the density at the nucleus | 2e-6; 1e-4 |
+| the exact exchange of the core | ⟨1s1s\|1s1s⟩ = 5Z/8 and ⟨1s2p\|2p1s⟩ = 112Z/6561 | 1e-6 |
+| the polarized core of a model atom, LDA, PBE and HSE06 | solvers of the tests in Laguerre functions and in linear elements | 0.6 % of the sum of the shells |
+| the core densities of the datasets of N and Fe | those the files hold | 0.3 % at the nucleus |
+
+The trace of the dipolar part is zero to rounding. A field with the spin down gives the
+same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
+800 eV, which is what the grid changes.
+
+**Atoms.** The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
+contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and `ld1.x` of Quantum
+ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
+all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
+the change of the orbital with the spin, while outside the density is that of the atom to
+1e-3. A dataset with a smaller sphere (0.9 bohr) gives 40.8. As the parts cancel, the sum is
+−9.2 for −1.2 MHz. Hydrogen, one 1s electron, has 1459 MHz of 1469.
+
+**Radicals** with PBE, the datasets of pslibrary 1.0.0 at 800 eV in a cube of 8 Å, against all-electron calculations
+without relativity by PySCF 2.15 ([Sun et al. 2020](../reference/references.md#sun2020)) in uncontracted aug-cc-pCVTZ with
+tight s functions, in MHz. The dipolar value is the principal one of largest size:
+
+| | contact | all-electron | dipolar | all-electron |
+|---|---|---|---|---|
+| CH₃, ¹³C | 66.5 | 68.2 | 165.4 | 166.3 |
+| CH₃, ¹H | −65.0 | −64.3 | −40.4 | −40.3 |
+| CH₃ bent to 109.5°, ¹³C | 334.4 | 334.0 | 148.3 | 149.4 |
+| NH₂, ¹⁴N | 18.5 | 20.5 | 92.2 | 91.4 |
+| NH₂, ¹H | −57.4 | −57.5 | 59.3 | 59.6 |
+| CH₂, ¹³C | 215.1 | 217.8 | −80.4 | −80.6 |
+| CH₂, ¹H | −16.1 | −16.1 | 37.4 | 37.5 |
+| CN, ¹³C | 496.8 | 505.0 | 120.8 | 122.7 |
+| CN, ¹⁴N | −15.2 | −12.3 | 44.5 | 43.9 |
+| NO₂, ¹⁴N | 142.4 | 144.7 | 38.9 | 37.7 |
+| NO₂, ¹⁷O | −46.2 | −52.2 | −109.7 | −108.9 |
+
+The contact of ¹³C in CH₃ is 65.8, 66.9, 66.5, 66.1 and 66.0 MHz at 500, 600, 800, 1000 and
+1200 eV, and 67.7, 66.5, 66.4 and 66.4 MHz in cubes of 6, 8, 10 and 12 Å.
+
+**Other PAW programs.** Without the core, so that only the valence is compared, in MHz:
+
+| | MDAPY | `gipaw.x` 7.6 | GPAW 26.11 |
+|---|---|---|---|
+| CH₃, ¹³C, contact; dipolar | 163.0; 165.4 | 166.1; 166.1 | 165.4; 163.8 |
+| NH₂, ¹⁴N | 62.8; 92.2 | 64.6; 92.3 | 63.9; 91.7 |
+| CN, ¹³C | 561.9; 120.8 | 568.0; 120.4 | 567.9; 120.9 |
+| CN, ¹⁴N | −0.6; 44.5 | −0.5; 44.2 | −0.4; 43.9 |
+| CH₂, ¹³C | 302.6; −80.4 | 306.8; −80.7 | |
+
+`gipaw.x` reads the same files but projects on their partial waves with projectors of its
+own, GPAW has its own datasets. For the bent CH₃ GPAW has 339.6 MHz with its core, MDAPY 334.4.
+`gipaw.x` gives twice the values above for the triplet CH₂, as it does not divide by 2S. The
+core of `gipaw.x` cannot be compared: with these files it finds the 1s level of carbon
+near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
+
+**HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
+606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
+core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with
+valence orbitals of the PBE datasets.
+
+**Measured.** ¹⁴N in CN has −13.86 MHz and 40.3 MHz of the dipolar part along the bond (b =
+−33.99, c = 60.39 MHz in the
+[tables of NIST](https://physics.nist.gov/PhysRefData/MolSpec/Diatomic/Html/Tables/CN.html)),
+computed −15.2 and 44.5. ¹³C in CH₃ has 38.3 G, 107 MHz
+([Fessenden 1967](../reference/references.md#fessenden1967)), of a molecule whose vibrations
+add 44 % to the value at rest ([Adam et al. 2015](../reference/references.md#adam2015)).
+
+**NV⁻ in diamond**, PBE at 600 eV, each cell relaxed to 0.02 eV/Å (that of 63 atoms with
+norm-conserving pseudopotentials), A∥ and A⊥ in MHz:
+
+| | ¹⁴N | ¹³C beside the vacancy | the same without the core |
+|---|---|---|---|
+| 63 atoms | −2.41, −2.34 | 148.8, 68.0 | 179.5, 98.7 |
+| 215 atoms | −1.81, −2.17 | 166.8, 87.0 | 196.1, 116.3 |
+| 511 atoms | −1.66, −2.07 | 169.6, 90.1 | 198.6, 119.1 |
+| [Szász et al. 2013](../reference/references.md#szasz2013), PBE, 512 sites | −1.71, −2.12 | | 199.8, 119.8 |
+| the same, HSE06 | −2.38, −2.79 | 228.8, 144.5 | |
+| measured ([Felton et al. 2009](../reference/references.md#felton2009)) | −2.14, −2.70 | 199.7, 120.3 | |
+
+The values of Szász et al. are those that [Körner et al.
+(2021)](../reference/references.md#korner2021) cite, who say that those of PBE are without
+the core. HSE06 in the cell of 63 atoms, at the same structure, 600 eV and Γ, on a Tesla
+V100, gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and −3.30 and −3.26 for
+¹⁴N.
 
 ## Charged defects
 

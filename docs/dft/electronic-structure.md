@@ -138,6 +138,7 @@ occupied level.
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | the density of states projected on the pseudo-orbitals of the atoms ([page](projections.md)) |
 | `populations()` | `OrbitalPopulations` | the electrons of the pseudo-orbitals of the atoms, and with spin their moments ([page](projections.md)) |
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | the COHP and COOP of the pairs of atoms closer than `cutoff` Å and their integrals ([page](bonding.md)) |
+| `zero_field_splitting()` | [`ZeroFieldSplitting`](zero-field-splitting.md#results) | of a spin of 1 or more at Γ, the zero-field splitting by the dipolar interaction of its electrons, MHz |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | the bands of a supercell unfolded onto a path of a primitive cell ([page](unfolding.md)) |
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom ([page](charges.md#bader-charges-of-a-ground-state)) |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
@@ -166,7 +167,8 @@ reach 20 kT above the chemical potential after six tries. `magnetization` raises
 `InvalidParameter` for a field without magnetization, a `direction` of collinear spins
 and a `direction` of zero length;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
-when a band does not converge; `cohp` raises what its [page](bonding.md#errors) lists. `unfold` raises `InvalidParameter` for a box that is not
+when a band does not converge; `cohp` and `zero_field_splitting` raise what their pages list ([bonds](bonding.md#errors),
+[zero-field splitting](zero-field-splitting.md#errors)). `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
 `InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or

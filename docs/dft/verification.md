@@ -23,6 +23,7 @@ functional, where what remains is the error of the pseudopotentials.
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
+| zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
 
 ## Its own derivatives
@@ -1854,6 +1855,71 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With `charge=0` the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.
+
+## Zero-field splitting
+
+[The zero-field splitting](zero-field-splitting.md) is checked on orbitals made of
+Gaussians, without a field, in the tests:
+
+| Orbitals | Against | Agreement |
+|---|---|---|
+| two electrons 3.6 Å apart, along no axis of the box | point dipoles, D = −(3/2) C/R³ with C/h = 52.04 GHz Å³ | 1e-5 of D |
+| p<sub>x</sub> and p<sub>y</sub> of one atom | the integral by hand, ⟨K<sub>zz</sub>⟩ = 8π/(15 (2π)<sup>3/2</sup> s³) for exp(−r²/2s²) | 1e-5 |
+| three up and one down, four and one, two and four, any combinations of five Gaussians at any places, in a triclinic box | the sum over all pairs of occupied orbitals with the closed form of each integral of four Gaussians | 6e-7 at 309 eV, 2e-7 at 461 eV |
+| p<sub>x</sub>, p<sub>y</sub> and p<sub>z</sub> of one atom, S = 3/2 | zero | 2e-5 of the D of two of them |
+
+The trace is zero to rounding; mixing the occupied orbitals of a spin by any unitary matrix
+or moving the atoms across the faces of the box changes nothing (1e-7), and turning them
+turns the tensor. The four levels of two spins under $C\,\mathbf s_1\cdot K\cdot\mathbf s_2$
+are those of $\mathbf S\cdot\mathbf D\cdot\mathbf S$ and a singlet at zero. As the box grows
+the value reaches that of free space faster than any power, to 1e-6 in a cube of 8 Å for two
+Gaussians 1.5 Å apart; the sum over the images comes near it as 1/L⁵ in cubes.
+
+**The contamination.** In exact spin algebra, 2S unpaired spins polarize a closed pair by
+exchange and act on it by the dipolar interaction. To first order, the exact ground state
+has (2S − 1)/(2S) of what the determinant has where all spins are equivalent (S = 1, 3/2 and
+2), and nothing where one spin both polarizes and is acted on, as
+[the page](zero-field-splitting.md#the-unpaired-electrons-and-the-others) says.
+
+**Against PyZFS** 2.5 ([Ma et al. 2020](../reference/references.md#ma2020)) on the same orbitals,
+in an environment of its own: with its sum over the periodic images, the tensors agree to
+4e-8 for O₂ and for Gaussians of spin 1, the difference of the constants. MDAPY's own value differs from both by what the images add,
+0.07 % for O₂ in a cube of 8 Å, 0.9 % in a box of 7 × 7 × 12 Å; MDAPY's own values in these two
+and in a cube of 10 Å are within 2e-4 of each other. For spin 3/2 PyZFS prints three times the tensor: it takes the factor
+1/(2S(2S − 1)) of S = 1 for every spin.
+
+**Molecules**, with PBE and PseudoDojo pseudopotentials at 1000 eV in a cube of 8 Å, in
+cm⁻¹:
+
+| | unpaired electrons | all occupied orbitals | others |
+|---|---|---|---|
+| O₂, 1.2075 Å, D | 1.303 | 1.618 | spin-spin part: 1.51 to 1.52 of the restricted Hartree–Fock determinant, 1.37 to 1.42 with configuration interaction ([Gilka 2008](../reference/references.md#gilka2008)), 1.44 of Vahtras et al. and 1.52 to 1.59 of Sinnecker and Neese as cited there |
+| CH₂, 1.0753 Å and 133.93°, D | 0.757 | 0.877 | measured 0.7784 ([Sears et al. 1982](../reference/references.md#sears1982)) |
+| CH₂, E | 0.0406 | 0.0488 | measured 0.0399 |
+
+At 1400 eV D changes by 0.001 cm⁻¹ or less, at 700 eV by 0.05 (O₂) and 0.01 (CH₂); in a cube of 6 Å by 0.006
+and 0.009. The value of the unpaired electrons of O₂ is that of the restricted determinants less what the
+pseudo-orbitals lose: of the interaction of 2p<sub>x</sub> and 2p<sub>y</sub> of the free oxygen atom,
+the PseudoDojo orbital keeps 87 % of the all-electron one of a PAW dataset, for carbon 97 %,
+and 0.87 × 1.52 is 1.32.
+
+**NV⁻ in diamond**, the cell of the page, PBE and PseudoDojo pseudopotentials, relaxed at
+800 eV to 0.02 eV/Å, D in MHz:
+
+| Atoms | encut, eV | unpaired electrons | all occupied orbitals | the same, with the images |
+|---|---|---|---|---|
+| 63 | 600 | 2084 | 3068 | 3002 |
+| 63 | 800 | 2098 | 3097 | 3031 |
+| 63 | 1100 | 2103 | 3102 | 3036 |
+| 215 | 600 | 2116 | 2945 | 2926 |
+
+The cell of 215 atoms takes over the displacements of the smaller one around the vacancy and is not
+relaxed further (the largest force is 0.68 eV/Å), so its row shows the effect of the size alone, roughly.
+E is below 0.01 MHz and the axis along the line from the vacancy to nitrogen in all of them.
+On the orbitals of 63 atoms at 600 eV, PyZFS gives 3002.44 where MDAPY with the images gives 3002.43: the pairs of
+natural orbitals whose eigenvalues have a product below 1e-5 are left out. Biktagirov et al. have 3160 for all occupied orbitals and 2721 without
+the spurious part, with PAW and 512 sites ([2020](../reference/references.md#biktagirov2020)); measured are 2872
+([Felton et al. 2009](../reference/references.md#felton2009)).
 
 ## Charged defects
 

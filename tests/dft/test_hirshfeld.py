@@ -255,6 +255,7 @@ def test_one_atom_of_iron_holds_the_moment_of_its_cell():
         "hirshfeld_charge",
         "hirshfeld_moment",
         "magmoms",
+        "sphere_moment",
     }
 
 

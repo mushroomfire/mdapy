@@ -5369,6 +5369,8 @@
       
         
       
+        
+      
     
     
     
@@ -5669,6 +5671,34 @@
     
   
     Zero-field splitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hyperfine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyperfine tensors
   
 
     
@@ -13354,6 +13384,11 @@ occupied level.</p>
 <td>the COHP and COOP of the pairs of atoms closer than <code>cutoff</code> Å and their integrals (<a href="../bonding/">page</a>)</td>
 </tr>
 <tr>
+<td><code>hyperfine(isotopes=None)</code></td>
+<td><a href="../hyperfine/#results"><code>HyperfineTensors</code></a></td>
+<td>of a molecule or a defect with a spin, the hyperfine tensors of its nuclei, MHz, with PAW datasets</td>
+</tr>
+<tr>
 <td><code>zero_field_splitting()</code></td>
 <td><a href="../zero-field-splitting/#results"><code>ZeroFieldSplitting</code></a></td>
 <td>of a spin of 1 or more at Γ, the zero-field splitting by the dipolar interaction of its electrons, MHz</td>
@@ -13413,7 +13448,8 @@ reach 20 kT above the chemical potential after six tries. <code>magnetization</c
 <code>InvalidParameter</code> for a field without magnetization, a <code>direction</code> of collinear spins
 and a <code>direction</code> of zero length;
 <code>projected_dos</code> raises what <code>dos</code> raises, and it and <code>populations</code> <code>CalculationFailed</code>
-when a band does not converge; <code>cohp</code> and <code>zero_field_splitting</code> raise what their pages list (<a href="../bonding/#errors">bonds</a>,
+when a band does not converge; <code>cohp</code>, <code>hyperfine</code> and <code>zero_field_splitting</code> raise what their pages list (<a href="../bonding/#errors">bonds</a>,
+<a href="../hyperfine/#errors">hyperfine tensors</a>,
 <a href="../zero-field-splitting/#errors">zero-field splitting</a>). <code>unfold</code> raises <code>InvalidParameter</code> for a box that is not
 a supercell of the primitive cell and what <code>band_structure</code> raises; <code>spectral</code> raises
 <code>InvalidParameter</code> for a <code>sigma</code> that is not positive.

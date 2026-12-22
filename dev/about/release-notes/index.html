@@ -5353,6 +5353,8 @@
       
         
       
+        
+      
     
     
     
@@ -5581,6 +5583,34 @@
     
   
     Zero-field splitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/hyperfine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyperfine tensors
   
 
     
@@ -14717,6 +14747,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ElectronicStructure.hyperfine()</code>: the hyperfine tensors of the nuclei of a defect or a
+  radical in MHz (<code>HyperfineTensors</code>), from a collinear field with PAW datasets, LDA, PBE,
+  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
+  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
+  those given. Checked against all-electron calculations of radicals, GPAW and the
+  published tensors of the nitrogen-vacancy centre of diamond. See
+  <a href="../../dft/hyperfine/">Hyperfine tensors</a>.</li>
 <li>New: <a href="../../properties/luminescence/">luminescence and absorption bands of point defects</a>
   with their phonons. <code>huang_rhys</code> gives the Huang–Rhys factor of each phonon from the
   structures or the forces of the two states and the force constants of the ground state,

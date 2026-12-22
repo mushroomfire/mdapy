@@ -5355,6 +5355,8 @@
       
         
       
+        
+      
     
     
     
@@ -5583,6 +5585,34 @@
     
   
     Zero-field splitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/hyperfine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hyperfine tensors
   
 
     
@@ -12046,6 +12076,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.hyperfine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hyperfine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.zero_field_splitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12235,6 +12276,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HyperfineTensors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HyperfineTensors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HyperfineTensors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HyperfineTensors.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -13823,6 +13892,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.hyperfine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hyperfine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.zero_field_splitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14012,6 +14092,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HyperfineTensors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HyperfineTensors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="HyperfineTensors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.HyperfineTensors.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -16227,6 +16335,127 @@ with the cores is below 1e-3 e/Å³.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.electronic.ElectronicStructure.hyperfine" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">hyperfine</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.hyperfine" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">hyperfine</span><span class="p">(</span><span class="n">isotopes</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The magnetic hyperfine tensors of the nuclei of a defect or a
+molecule with a spin, from the spin density of the self-consistent
+field: the Fermi contact and the dipolar interaction, with the
+all-electron orbitals of the PAW datasets inside the spheres and the
+spin polarization of the frozen cores.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>isotopes</code>
+            </td>
+            <td>
+                  <code>mapping of str to str or float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>By element the isotope of its nuclei, such as <code>{"N": "15N"}</code>, or
+their g factor. Default the most abundant isotope with a spin of each
+element: 1H, 13C, 14N, 17O, 29Si.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="HyperfineTensors
+
+
+  
+      dataclass
+   (mdapy.properties._hyperfine.HyperfineTensors)" href="#mdapy.properties.electronic.HyperfineTensors">HyperfineTensors</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The tensor A of S · A · I of each nucleus in MHz, its isotropic and
+dipolar parts, that of the core, the principal values and axes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a field without collinear spin or of less than half an unpaired
+electron, with a pseudopotential that is no PAW dataset, for an
+unknown isotope, or an element without one.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When the spin density of the core of an element does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.electronic.ElectronicStructure.zero_field_splitting" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">zero_field_splitting</span>
 
@@ -17933,6 +18162,204 @@ vector.</p>
 
 
 
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.HyperfineTensors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">HyperfineTensors</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.HyperfineTensors" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">HyperfineTensors</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">isotropic</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">dipolar</span><span class="p">,</span> <span class="n">principal</span><span class="p">,</span> <span class="n">axes</span><span class="p">,</span> <span class="n">g_factors</span><span class="p">,</span> <span class="n">isotopes</span><span class="p">,</span> <span class="n">spin</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The hyperfine tensors of the nuclei, of the spin Hamiltonian S · A · I.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.tensor">tensor</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 the tensor A of each nucleus in MHz, symmetric:
+<code>isotropic</code> on the diagonal plus <code>dipolar</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.isotropic">isotropic</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the Fermi contact, a third of the trace of A, in MHz,
+with that of the core.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.core">core</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the part of <code>isotropic</code> of the spin polarization of the
+core electrons, in MHz; zero without core electrons.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.dipolar">dipolar</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 the dipolar part in MHz, of trace zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.principal">principal</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3) float64 the principal values of A in MHz along x, y and z, z
+that farthest from <code>isotropic</code> and x the nearest to it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.axes">axes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 the principal axes x, y and z of each nucleus, unit
+vectors in rows, right-handed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.g_factors">g_factors</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 the g factor of each nucleus.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.isotopes">isotopes</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The isotope of each nucleus, such as <code>"13C"</code>; the element alone where
+its g factor was given as a number.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.HyperfineTensors.spin">spin</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The spin S, half the difference of the electrons of the two spins.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.HyperfineTensors.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+<a href="#mdapy.properties.electronic.HyperfineTensors.columns" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>hyperfine_iso</code> and the principal values <code>hyperfine_x</code>,
+<code>hyperfine_y</code> and <code>hyperfine_z</code> of each atom in MHz.</p>
+
+
+    </div>
+
+</div>
 
 
 

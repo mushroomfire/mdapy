@@ -539,6 +539,54 @@ def test_the_density_of_the_coupled_atoms():
     assert filled.density == 24 / float(np.prod(np.array(box)))
 
 
+@pytest.mark.parametrize("atoms", [20, 50])
+@pytest.mark.parametrize("part", [0.01, 0.05, 0.3])
+def test_the_density_of_a_dilute_element(atoms, part):
+    """Coupled atoms spread by chance over a filled box, most cells without
+    one: their number over the volume of the box."""
+    cells, lengths = (6, 6, 6), (60.0, 60.0, 60.0)
+    coupled = np.random.default_rng(5).binomial(atoms, part, 216).astype(float)
+    assert part > 0.05 or (coupled == 0).any()
+    control = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=1000.0)
+    e = grid_of(control, lengths, np.full(216, float(atoms)), coupled)
+    # chance empties a cell in 150 at the most where it counts
+    assert e.density == pytest.approx(coupled.sum() / 60.0**3, rel=0.01)
+
+
+def test_the_density_in_another_box():
+    """A run that goes on in a box that has changed since, as by a barostat,
+    takes the density of the atoms in it."""
+    cells, counts = (2, 2, 2), np.full(8, 30.0)
+    control = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=1000.0)
+    e = grid_of(control, (20.0, 20.0, 20.0), counts)
+    then = TwoTemperature(cells, 3e4, 10.0, 1e17)
+    wider = grid_of(then, (20.5, 20.5, 20.5), counts, start=e.temperatures, last=e)
+    assert wider.density == 240 / float(np.prod(np.full(3, 20.5)))
+
+
+def test_the_nearest_cells_are_those_of_all_the_cells():
+    """The search among the cells around one, then among all, against the
+    distances to every cell, for grids of one to six cells along each side
+    and cells of any shape."""
+    rng = np.random.default_rng(1)
+    for _ in range(300):
+        cells = tuple(int(c) for c in rng.integers(1, 7, 3))
+        count = np.array(cells)
+        step = rng.choice([5.0, 7.0, 10.0, 23.0], 3)
+        control = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=300.0)
+        e = grid_of(control, step * count, np.full(count.prod(), 50.0))
+        held = rng.random(cells) < rng.choice([0.05, 0.3, 0.8])
+        cell = tuple(int(rng.integers(0, c)) for c in cells)
+        held[cell] = False
+        if not held.any():
+            continue
+        at = np.argwhere(held)
+        d = np.abs(at - cell)
+        r = ((np.minimum(d, count - d) * e.step) ** 2).sum(axis=1)
+        near = np.array(e._Electrons__nearest(cell, held)).T
+        np.testing.assert_array_equal(near, at[r <= r.min() * (1 + 1e-9)])
+
+
 def test_a_run_goes_on_with_the_density_and_the_cells_of_the_last():
     """A hot slab of gas spreads into the vacuum in the first run; the
     second takes its grid, the cells without electrons too, and its

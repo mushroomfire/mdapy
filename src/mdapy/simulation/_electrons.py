@@ -40,6 +40,9 @@ CONDUCTIVITY = _JOULE * 1e-12 * 1e-10
 COUPLING = _JOULE * 1e-12 * 1e-30
 # a cell holds electrons from this part of the atoms of a cell of the material
 _FILLED = 0.1
+# a cell tells whether the coupled atoms are there where it would have this many:
+# chance leaves out one such cell in 150
+_TELLS = 5.0
 
 
 class _Table:
@@ -139,9 +142,16 @@ def coupled_number(counts: np.ndarray, coupled: np.ndarray) -> float:
     as the part of it that holds them, from the number of all the atoms and
     of the coupled ones in each cell: over the volume of the material it is
     their density where the electrons meet them, whether a mask leaves out a
-    region or every other atom."""
-    filled = _filled(coupled)
-    return float(coupled[filled].sum()) * _over(counts, filled)
+    region or every other atom. The part leaves out the cells with less than
+    a tenth of the coupled atoms they would have there, not those that would
+    have too few to tell, as of a dilute element."""
+    # the coupled among the other atoms of the cell of a coupled atom, on
+    # average: their part of the atoms where they are, whatever the cells
+    others = np.maximum(counts - 1.0, 1.0)
+    share = float((coupled * (coupled - 1.0) / others).sum()) / float(coupled.sum())
+    expected = share * counts
+    part = (expected < _TELLS) | (coupled >= _FILLED * expected)
+    return float(coupled[part].sum()) * _over(counts, part)
 
 
 class Electrons:
@@ -176,9 +186,11 @@ class Electrons:
         fresh = control.temperature is not None
         if fresh:
             last = None
+        elif last is not None and not np.array_equal(lengths, last.lengths):
+            last = None  # another box, another density
         # the volume the material takes, of all the atoms at its density, and
         # the coupled atoms in it: of the start unless the density is given,
-        # and kept by the runs that go on
+        # and kept by the runs that go on in the same box
         self.extent, self.least = material(
             counts, float(np.prod(lengths)), self.volume, control.density,
             None if last is None else last.extent,
@@ -253,11 +265,22 @@ class Electrons:
     def __nearest(self, cell: Any, among: np.ndarray) -> tuple:
         """The indices of the cells of a bool grid nearest to a cell, centre
         to centre across the periodic box: all those at the least distance."""
-        at = np.argwhere(among)
         count = np.array(self.cells)
-        d = at - np.asarray(cell)
-        d = d - count * np.rint(d / count).astype(np.int64)
-        r = ((d * self.step) ** 2).sum(axis=1)
+        # first among the cells around it, sorted and each once
+        around = np.ix_(*(
+            np.unique((c + np.arange(-1, 2)) % n) for c, n in zip(cell, count)
+        ))  # fmt: skip
+        at = np.argwhere(among[around])
+        at = np.stack([g.ravel()[k] for g, k in zip(around, at.T)], axis=1)
+        for far in (False, True):
+            if far:
+                at = np.argwhere(among)
+            d = at - np.asarray(cell)
+            d = d - count * np.rint(d / count).astype(np.int64)
+            r = ((d * self.step) ** 2).sum(axis=1)
+            # the cells not around it are two steps away or more
+            if far or (len(r) and r.min() < 3.9 * (self.step**2).min()):
+                break
         return tuple(at[r <= r.min() * (1.0 + 1e-9)].T)
 
     def switch(self, counts: np.ndarray) -> None:

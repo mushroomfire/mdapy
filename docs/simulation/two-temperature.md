@@ -175,8 +175,8 @@ to 0.1 eV, the error of the time step.*
   takes its electrons along.
 - The rate of the coupling is that of the density of the material, which is `density`
   or, without it, that of the atoms in the cells they fill at the start. Runs that go on
-  from the grid of the last (`temperature=None`), and restart files, keep it, wherever
-  the atoms went. It is exact for surfaces on the faces of cells, and lower by up to a
+  from the grid of the last (`temperature=None`) in the same box, and restart files, keep
+  it, wherever the atoms went. It is exact for surfaces on the faces of cells, and lower by up to a
   cell in the length of the film for surfaces inside them: give `density`, 0.0917 1/Å³
   for nickel, for a film of a few cells, a porous target or atoms that have already
   spread at the start.
@@ -206,7 +206,7 @@ ensemble `"nve"`.
 | `conductivity` | float64 or tuple | | W/(m K) | the thermal conductivity of the electrons, 0 or more; or a table as `heat_capacity` |
 | `coupling` | float64 or tuple | | W/(m³ K) | the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as `heat_capacity` |
 | `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, of every cell or of each; `None`, the grid the last run with a `TwoTemperature` left, of the same cells; the values of cells without atoms are not used |
-| `density` | float64 | `None` | 1/Å³ | the atoms of the material per volume, positive, those that `mask` leaves out too; `None`, that of the atoms in the cells they fill at the start, or of the last run where its grid goes on |
+| `density` | float64 | `None` | 1/Å³ | the atoms of the material per volume, positive, those that `mask` leaves out too; `None`, that of the atoms in the cells they fill at the start, or of the last run where its grid goes on in the same box |
 | `mask` | (N,) bool | `None` | | the atoms coupled to the electrons; `None`, every atom |
 | `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 
@@ -245,7 +245,9 @@ without electrons, `None` before; a restart file keeps it.
   temperature, $n$ is the density of the material, and the coupled atoms relax as in a
   box that is all coupled. With a `mask` of one element of an alloy, $n$ is the density of
   that element: its atoms alone exchange the heat $G\, (T_e - T)$ of the volume, and
-  relax the faster the fewer they are.
+  relax the faster the fewer they are. A region is told from a dilute element by the cells
+  without coupled atoms that would have five or more: a `mask` of a region needs cells of
+  more atoms than that.
 - With an [`ElectronicStopping`](electronic-stopping.md) in the same run, the energy
   each atom loses to the stopping goes to the electrons of its cell.
 - The heat capacity and the conductivity of the electrons of a metal are often

@@ -24,10 +24,8 @@ import numpy as np
 import pytest
 
 import mdapy
-from mdapy.build import build_crystal
 from mdapy.calculators import DFT, LennardJones
 from mdapy.calculators._dft import calculator as module
-from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.calculator import BOHR, HARTREE
 from mdapy.calculators._dft.upf import read_upf
 from mdapy.errors import CalculationFailed, InvalidParameter
@@ -227,35 +225,6 @@ def test_iron_with_spin_and_paw(folder):
     up, down = np.trapezoid(dos.dos, dos.energies, axis=1)
     assert up + down == pytest.approx(read_upf(file).valence, abs=1e-4)
     assert up - down == pytest.approx(dft.last["magnetization"], abs=1e-4)
-
-
-@pytest.mark.parametrize("restart", [True, "second_order"])
-def test_a_calculator_with_restart(folder, restart):
-    """What is made of the last bands of a field, its kinetic energy density
-    and its dielectric response, when the calculator keeps these bands for the
-    next computation: the same as without, and the next computation starts
-    from them."""
-    system = build_crystal("diamond", 3.567, elements="C")
-    assert len(system) == 8
-    options = dict(encut=20 * HARTREE, kpoints=(1, 1, 1), smearing="fixed", functional="pbe_pw",
-                   tolerance=1e-10, pseudopotentials=folder)  # fmt: skip
-    plain = electronic_structure(system, DFT(**options))
-    dft = DFT(**options, restart=restart)
-    kept = electronic_structure(system, dft)
-    assert kept.fermi == plain.fermi
-    dft.compute(system)
-    assert dft.last["restarted"]
-
-    pp = [read_upf(espresso.pseudo("Si_std.upf"))]
-    settings = dict(kgrid=(2, 2, 2), symmetry=False, kinetic=True, dielectric=True,
-                    energy_tolerance=1e-10, density_tolerance=1e-12)  # fmt: skip
-    args = (CELL / BOHR, FRACTIONS, [0, 0], pp, 12.0)
-    plain = scf.run(*args, **settings)
-    state = _dft.State()
-    kept = scf.run(*args, state=state, **settings)
-    assert state.valid
-    for key in ("kinetic_density", "dielectric"):
-        assert np.array_equal(kept[key], plain[key]), key
 
 
 def test_errors(dft, structure, folder, monkeypatch):

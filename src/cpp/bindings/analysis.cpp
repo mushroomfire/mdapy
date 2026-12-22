@@ -27,6 +27,7 @@
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
 #include "analysis/nufft.h"
+#include "analysis/nye_tensor.h"
 #include "analysis/phonon_scattering.h"
 #include "analysis/rings.h"
 #include "analysis/quests.h"
@@ -587,6 +588,35 @@ nb::tuple elastic_strain(Positions3 positions, Matrix3 matrix, Matrix3 inverse, 
         },
         progress, cancel);
     return nb::make_tuple(as_array(std::move(found.structure)), as_array(std::move(found.strain)));
+}
+
+// The pairs are those of the atoms within a cutoff; the ideal vectors of the
+// sites of the perfect crystal come one site after the other.
+nb::tuple nye_tensor(Positions3 positions, Matrix3 matrix, Offsets offsets, Neighbors neighbors,
+                     Shifts3 shifts, Offsets ideal_offsets, Positions3 ideal, double cosine,
+                     nb::handle progress, const CancelToken* cancel) {
+    analysis::NyeInput input;
+    input.n = static_cast<std::int64_t>(positions.shape(0));
+    input.sites = static_cast<std::int64_t>(ideal_offsets.shape(0)) - 1;
+    if (offsets.shape(0) != positions.shape(0) + 1 || shifts.shape(0) != neighbors.shape(0) ||
+        offsets.data()[input.n] != static_cast<std::int64_t>(neighbors.shape(0)) ||
+        input.sites < 1 ||
+        ideal_offsets.data()[input.sites] != static_cast<std::int64_t>(ideal.shape(0))) {
+        throw std::invalid_argument("the pairs do not fit the atoms");
+    }
+    input.positions = positions.data();
+    input.matrix = matrix.data();
+    input.offsets = offsets.data();
+    input.neighbors = neighbors.data();
+    input.shifts = shifts.data();
+    input.ideal_offsets = ideal_offsets.data();
+    input.ideal = ideal.data();
+    input.cosine = cosine;
+    analysis::NyeOutput found;
+    run_released([&](const Control& control) { found = analysis::nye_tensor(input, control); },
+                 progress, cancel);
+    return nb::make_tuple(as_array(std::move(found.correspondence)),
+                          as_array(std::move(found.gradient)), as_array(std::move(found.matched)));
 }
 
 using Doubles = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
@@ -1309,6 +1339,10 @@ void bind_analysis(nb::module_& m) {
     m.def("elastic_strain", &elastic_strain, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("inverse"), nb::arg("origin"), nb::arg("pbc"), nb::arg("crystal"), nb::arg("a"),
           nb::arg("axial"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("nye_tensor", &nye_tensor, nb::arg("positions"), nb::arg("matrix"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("shifts"), nb::arg("ideal_offsets"),
+          nb::arg("ideal"), nb::arg("cosine"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
     m.def("delaunay_tetrahedra", &delaunay_tetrahedra, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("origin"), nb::arg("pbc"), nb::arg("window") = 1e-10);
     m.def("surface_mesh", &surface_mesh, nb::arg("positions"), nb::arg("jittered"),

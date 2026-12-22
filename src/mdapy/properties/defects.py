@@ -7,7 +7,8 @@
 and the free energy of a stacking fault at a temperature; the elastic dipole of a
 point defect and its relaxation volume, and the activation volume of an event;
 the formation energies of charged point defects and their transition levels; the
-luminescence and absorption lineshapes of a defect from its phonons.
+luminescence and absorption lineshapes of a defect from its phonons; the gamma
+surface of a plane, and the core of a dislocation in it by the Peierls-Nabarro model.
 
 >>> from mdapy.properties.defects import vacancy_formation_energy
 """
@@ -27,9 +28,11 @@ from mdapy.properties._charged_defects import (
     finite_size_correction,
 )
 from mdapy.properties._defect_energies import (
+    GammaSurfaceResult,
     StackingFaultResult,
     SurfaceResult,
     VacancyResult,
+    gamma_surface,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -48,6 +51,10 @@ from mdapy.properties._luminescence import (
     configuration_displacement,
     huang_rhys,
 )
+from mdapy.properties._peierls_nabarro import (
+    PeierlsNabarroResult,
+    peierls_nabarro,
+)
 
 __all__ = [
     "ActivationVolumeResult",
@@ -58,8 +65,10 @@ __all__ = [
     "ElasticDipoleResult",
     "FaultFreeEnergyResult",
     "FiniteSizeResult",
+    "GammaSurfaceResult",
     "HuangRhysResult",
     "LineshapeResult",
+    "PeierlsNabarroResult",
     "StackingFaultResult",
     "SurfaceResult",
     "TransitionLevelsResult",
@@ -72,7 +81,9 @@ __all__ = [
     "defect_formation_energy",
     "elastic_dipole",
     "finite_size_correction",
+    "gamma_surface",
     "huang_rhys",
+    "peierls_nabarro",
     "stacking_fault_energy",
     "stacking_fault_free_energy",
     "surface_energy",

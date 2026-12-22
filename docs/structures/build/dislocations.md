@@ -173,7 +173,7 @@ the way to the plane above.
 | `elastic` | (3,) or (6, 6) float64 | `None` | any | (C11, C12, C44) or the Voigt matrix of the elastic constants, in the axes of the cubic cell: anisotropic elasticity |
 | `orientation` | three directions | the cubic axes | | the crystal directions along x, y and z, with `elastic` |
 
-`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0)`
+`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -185,10 +185,11 @@ the way to the plane above.
 | `length` | int32 | 1 | | periods of the crystal along the line |
 | `fixed` | float64 | 6 | Å | the thickness of the outer shell kept still, best at least the cutoff of the potential |
 | `dissociation` | float64 | 0 | Å | the distance between the Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms; 0 for a perfect one |
+| `displaced` | bool | `True` | | `False` leaves the same atoms, in the same order, where the perfect crystal has them: the reference of the [analyses of the core](../../analysis/dislocation-cores.md) |
 
-`dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0)`
-takes the same `dislocation`, `a`, `elastic`, `elements` and
-`dissociation`, and `repeat`, the periods of the oriented crystal along x,
+`dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)`
+takes the same `dislocation`, `a`, `elastic`, `elements`,
+`dissociation` and `displaced` (with `False` its box is not tilted either), and `repeat`, the periods of the oriented crystal along x,
 y and z, at least 2 along x and y; a perfect dislocation, not a partial.
 
 `edge_dislocation(cell, repeat)` takes an orthogonal periodic `cell` whose
@@ -324,6 +325,8 @@ which leaves no mean stress in the crystal.
 
 ## See also
 
+- [Dislocation cores](../../analysis/dislocation-cores.md): differential displacements, the
+  Nye tensor and the disregistry of these models.
 - atomsk [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html),
   whose isotropic screw and edge dislocations, and dislocations with an
   elastic tensor along z cut normal to y, `insert_dislocation` gives to

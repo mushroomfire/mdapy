@@ -11,6 +11,8 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.errors import InvalidParameter
 from mdapy.properties.defects import (
+    GammaSurfaceResult,
+    gamma_surface,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -157,3 +159,60 @@ def test_the_gamma_surface_has_the_symmetry_of_its_plane():
     # no stable fault along a/2 <111> of bcc: the energy rises up to its middle
     along = [energy(tungsten, potential, f / 2, f / 2) for f in np.linspace(0, 0.5, 7)]
     assert (np.diff(along) > 0).all()
+
+
+def test_the_gamma_surface_holds_its_lines(copper):
+    """Each point is that of the curve through it, and between the points the
+    Fourier series follows the energy."""
+    crystal = _slab("fcc", 3.615, "Cu", [(1, 1, -2), (-1, 1, 0), (1, 1, 1)])
+    surface = gamma_surface(crystal, copper, (12, 6))
+    assert surface.energy.shape == (12, 6) and surface.energy[0, 0] == 0
+    lx, ly = crystal.box.lengths[:2]
+    np.testing.assert_allclose(surface.vectors, [[lx, 0, 0], [0, ly, 0]], atol=1e-9)
+    assert surface.area == pytest.approx(lx * ly)
+    curve = stacking_fault_energy(crystal, copper, [lx, 0, 0], points=13)
+    np.testing.assert_allclose(surface.energy[:, 0], curve.energy[:-1], atol=1e-9)
+    curve = stacking_fault_energy(crystal, copper, [0, ly, 0], points=7)
+    np.testing.assert_allclose(surface.energy[0], curve.energy[:-1], atol=1e-9)
+    # the lattice vector (1/2, 1/2) of the plane, and its mirror
+    shifted = np.roll(surface.energy, (6, 3), axis=(0, 1))
+    np.testing.assert_allclose(shifted, surface.energy, atol=1e-9)
+    slips = np.random.default_rng(2).random((4, 2)) @ surface.vectors
+    direct = [stacking_fault_energy(crystal, copper, s, points=2).energy[1]
+              for s in slips]  # fmt: skip
+    np.testing.assert_allclose(surface.at(slips), direct, atol=0.03)
+    # along another axis, unrelaxed
+    turned = mdapy.System(
+        np.roll(crystal["positions"], 1, axis=1),
+        mdapy.Box(np.roll(crystal.box.matrix, (1, 1), (0, 1)), pbc=(False, True, True)),
+    ).with_columns(element=crystal["element"])
+    options = {"relax": False}
+    flat = gamma_surface(crystal, copper, (3, 2), **options)
+    other = gamma_surface(turned, copper, (3, 2), axis="x", **options)
+    np.testing.assert_allclose(other.energy, flat.energy, atol=1e-9)
+    assert flat.energy.max() > gamma_surface(crystal, copper, (3, 2)).energy.max()
+    for points in ((1, 4), (3,), (2.5, 4), 5):
+        with pytest.raises(InvalidParameter, match="points"):
+            gamma_surface(crystal, copper, points)
+
+
+@pytest.mark.parametrize("shape", [(6, 4), (5, 7)])
+def test_any_slip_of_a_gamma_surface(shape):
+    """The series through a few waves is exact, on a skewed lattice too."""
+    vectors = np.array([[3.0, 0, 0], [1.0, 4.0, 0]])
+    reciprocal = 2 * np.pi * np.linalg.pinv(vectors).T
+
+    def energy(u):
+        p = u @ reciprocal.T
+        return 3 - np.cos(p[..., 0]) - np.sin(p[..., 0] + p[..., 1])
+
+    grid = np.stack(
+        np.meshgrid(*(np.arange(n) / n for n in shape), indexing="ij"), axis=-1
+    )
+    surface = GammaSurfaceResult(
+        vectors=vectors, energy=energy(grid @ vectors), area=12.0
+    )
+    np.testing.assert_allclose(surface.at(grid @ vectors), surface.energy, atol=1e-12)
+    slips = np.random.default_rng(0).normal(0, 5, (3, 5, 3))
+    np.testing.assert_allclose(surface.at(slips), energy(slips), atol=1e-12)
+    assert surface.at(slips[0, 0]) == pytest.approx(float(energy(slips[0, 0])))

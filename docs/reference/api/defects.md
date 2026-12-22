@@ -12,6 +12,20 @@
 
 ::: mdapy.analysis.read_dislocations
 
+## Dislocation cores
+
+::: mdapy.analysis.DifferentialDisplacement
+
+::: mdapy.analysis.DifferentialDisplacementResult
+
+::: mdapy.analysis.NyeTensor
+
+::: mdapy.analysis.NyeTensorResult
+
+::: mdapy.analysis.disregistry
+
+::: mdapy.analysis.DisregistryResult
+
 ## Wigner-Seitz analysis
 
 ::: mdapy.analysis.WignerSeitz

@@ -13,6 +13,22 @@
   The results are a `VelocityAutocorrelationResult` and a `DynamicStructureFactorResult`;
   `plot.velocity_autocorrelation`, `plot.vibrational_dos` and `plot.dynamic_structure_factor`
   draw them.
+- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
+  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
+  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
+  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
+  iron with a stress, atom by atom.
+- New: [dislocation cores](../analysis/dislocation-cores.md). `DifferentialDisplacement`
+  gives the differential displacements between the columns of atoms along a line, as Vitek
+  maps them; `NyeTensor` the Nye tensor of each atom, in any crystal, and
+  `NyeTensorResult.burgers` the Burgers vector through a circle; `disregistry` the
+  disregistry across the glide plane and the width of the core or the distance between its
+  partials. The results are a `DifferentialDisplacementResult`, a `NyeTensorResult` and a
+  `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
+  `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
+  the perfect crystal of the same atoms.
 - `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
   radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization

@@ -61,7 +61,8 @@ def test_against_pw():
         **dict(options, stress=True),
     )
     pbe = scf.run(cell, positions, [0] * 8, [pp], 10.0, functional="pbe_pw", **options)
-    assert hse["converged"] and hse["hybrid_steps"] == 1 and not hse["restarted"]
+    assert hse["converged"] and not hse["restarted"]
+    assert hse["hybrid_steps"] == hse["exchange_builds"] > 1
     # fields of a fixed exact exchange, each from the bands of the last, as
     # Quantum ESPRESSO's outer loop: the same ground state
     state = _dft.State()
@@ -281,47 +282,79 @@ def test_oxygen_with_its_moments_held_against_pw():
     assert added == pytest.approx(qe_hse["energy"] - qe_pbe["energy"], abs=1e-7)
 
 
-def test_the_loop_when_fields_do_not_converge(monkeypatch):
-    """Should the field of the exact exchange made again at every step not
-    converge, fields of a fixed exact exchange follow and reach the same
-    energy; what the loop returns when one of those, or the first of PBE, does
-    not converge, or the fields run out."""
+def test_a_field_that_does_not_converge(monkeypatch):
+    """A field of HSE06 that does not converge, in its steps or in the energy
+    of its last bands, is no result, nor is one whose field of PBE does not:
+    one field of each, no other scheme after them. The calculator raises with
+    the last energies, and names the noise that no tolerance goes under."""
+    from mdapy import Box, System
+    from mdapy.calculators import DFT
+    from mdapy.errors import CalculationFailed
+
     cell, positions = silicon()
     pp = read_upf(espresso.pseudo("Si_std.upf"))
     options = dict(gamma=True, stress=False, symmetry=False, energy_tolerance=1e-7, density_tolerance=1e-10,
                    functional="hse")  # fmt: skip
-    real, failing = scf.run, set()
+    real, fields, change = scf.run, [], [0.0]
 
-    def run(
-        *args, **kwargs
-    ):  # marks the fields of the kinds in failing as not converged
+    def run(*args, **kwargs):
         r = real(*args, **kwargs)
-        if kwargs.get("functional") == "pbe_pw":
-            kind = "pbe"
-        elif kwargs.get("exchange_occupations") is None:
-            kind = "loop"
-        else:
-            kind = "each" if kwargs.get("exchange_each_step") else "fixed"
-        if kind in failing:
-            r["converged"] = False
+        if kwargs["functional"] == "pbe_pw" or kwargs.get("exchange_each_step"):
+            fields.append((kwargs["functional"], len(r["energies"])))
+            if kwargs["functional"] == "hse":
+                r["exchange_energy"] += change[0]
         return r
 
     monkeypatch.setattr(scf, "run", run)
-    each = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
-    assert each["converged"] and each["hybrid_steps"] == 1
-    failing.add("each")
-    fixed = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
-    assert fixed["converged"] and fixed["hybrid_steps"] > 2
-    assert fixed["energy"] == pytest.approx(each["energy"], abs=1e-6)
-    monkeypatch.setattr(scf, "_HYBRID_STEPS", 1)
-    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
-    assert not r["converged"] and r["hybrid_steps"] == 2
-    failing.add("fixed")
-    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
-    assert not r["converged"] and r["hybrid_steps"] == 2
-    failing.add("pbe")
-    r = scf.run(cell, positions, [0] * 8, [pp], 10.0, **options)
-    assert not r["converged"] and "hybrid_steps" not in r
+    args = (cell, positions, [0] * 8, [pp], 10.0)
+    r = scf.run(*args, **options)
+    assert r["converged"] and [f for f, _ in fields] == ["pbe_pw", "hse"]
+    # the energy of the last bands off by more than the tolerance
+    fields.clear()
+    change[0] = 2e-7
+    assert not scf.run(*args, **options)["converged"]
+    assert [f for f, _ in fields] == ["pbe_pw", "hse"]
+    change[0] = 0.0
+    # PBE does not converge
+    fields.clear()
+    r = scf.run(*args, **dict(options, max_iterations=2))
+    assert not r["converged"] and fields == [("pbe_pw", 2)] and "hybrid_steps" not in r
+    # a tolerance under the noise: every step of the field, and no more
+    fields.clear()
+    system = System(positions @ cell * BOHR, Box(cell * BOHR), elements=["Si"] * 8)
+    dft = DFT(10 * 27.211386245988, kpoints=(1, 1, 1), functional="hse", symmetry=False,
+              pseudopotentials={"Si": espresso.pseudo("Si_std.upf")}, tolerance=1e-5, max_iterations=12)  # fmt: skip
+    monkeypatch.setattr(
+        scf,
+        "run",
+        lambda *a, **k: run(
+            *a,
+            **(dict(k, energy_tolerance=1e-30) if k.get("exchange_each_step") else k),
+        ),
+    )
+    with pytest.raises(
+        CalculationFailed, match=r"did not converge in 36 steps.*eV.*noise"
+    ):
+        dft.compute(system)
+    assert [f for f, _ in fields] == ["pbe_pw", "hse"] and fields[1][1] == 36
+
+
+def test_when_the_exchange_is_in_single_precision():
+    """By default the pairs of the exact exchange are made in single
+    precision at the tolerances of production, not below _SINGLE_EXCHANGE,
+    where their rounding costs exchanges."""
+    cell, positions = silicon()
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    least = scf._SINGLE_EXCHANGE
+    assert 1e-10 <= least <= 1e-6 / 27.211386245988  # the default of the calculator
+    for tolerance, single in ((least, True), (0.99 * least, False)):
+        for given in (None, not single):
+            r = scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", stress=False,
+                        symmetry=False, energy_tolerance=1e-7, density_tolerance=tolerance,
+                        exchange_single=given)  # fmt: skip
+            used = single if given is None else given
+            assert r["converged"] and ("exchange_single" in r) == used
+            assert not used or np.any(r["exchange_single"])
 
 
 def test_kpoints_against_pw():

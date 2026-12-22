@@ -490,7 +490,7 @@ def run(
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
-    exchange_single: bool = True,
+    exchange_single: bool | None = None,
     exchange_mesh=None,
     first_held: int = 0,
     preconditioner: str = "kerker",
@@ -697,12 +697,13 @@ def run(
     state) whose exact exchange is made again from the bands of each step
     (exchange_each_step; without, that of the bands it starts from all
     through), the latter at once from the state of such a field whose atoms
-    were at most 0.03 angstrom away, root mean square; should it
-    not converge, PBE again and fields of a fixed exact exchange, each from the
-    bands of the last, until that of the last bands differs from the one the
-    field held by less than energy_tolerance;
+    were at most 0.03 angstrom away, root mean square, in at most three times
+    max_iterations steps; exchange_single: at Gamma, the pairs of bands of all
+    exchanges but the last in single precision, by default with a
+    density_tolerance of _SINGLE_EXCHANGE or more;
     the result then holds exchange_energy (hartree) and hybrid_steps, the
-    energy that of the last bands with their own exact exchange. spin_spiral,
+    exact exchanges made, the energy that of the last bands with their own
+    exact exchange. spin_spiral,
     three fractions of the reciprocal vectors q, a spin spiral of that wave
     vector by the generalized Bloch theorem, of magmoms vectors (those of
     the atoms of the cell given; the cell at R turns them by 2 pi q . R about
@@ -1251,7 +1252,9 @@ def run(
         if exchange_occupations is None or isinstance(exchange_occupations, str)
         else np.ascontiguousarray(exchange_occupations, dtype=float),
         exchange_each_step=bool(exchange_each_step),
-        exchange_single=bool(exchange_single),
+        exchange_single=density_tolerance >= _SINGLE_EXCHANGE
+        if exchange_single is None
+        else bool(exchange_single),
         exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
@@ -1361,8 +1364,10 @@ def run(
     return result
 
 
-# the fields of a hybrid at most, after that of PBE
-_HYBRID_STEPS = 100
+# the density_tolerance (hartree) from which the pairs of bands of the exact
+# exchange are made in single precision: below, their rounding costs exchanges
+# where the field is hard to converge (O2- in vacuum)
+_SINGLE_EXCHANGE = 1e-9
 
 
 def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
@@ -1410,10 +1415,8 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
 
 def _hybrid(arguments: dict) -> dict:
     """The loop of HSE06 (see run): PBE, then a field of the exact exchange
-    made again at every step from its bands, or, from the state of such a
-    field, at once that field, without PBE; should it not converge, PBE again
-    and fields of the exact exchange of the bands before, each kept fixed, as
-    Quantum ESPRESSO's outer loop."""
+    made again from its bands, or, from the state of such a field, at once
+    that field, without PBE."""
     tolerance = arguments["energy_tolerance"]
     if (
         arguments["kpoints"] is None
@@ -1443,14 +1446,14 @@ def _hybrid(arguments: dict) -> dict:
     if arguments["state"] is None:
         arguments["state"] = loader.module().State()
 
-    def finish(r, step):  # the energy of the last bands with their own exact exchange
+    def finish(r):  # the energy of the last bands with their own exact exchange
         change = r["exchange_energy"] - r["exchange_ace"]
         r["energy"] = r["energy"] + change
-        r["hybrid_steps"] = step
+        r["hybrid_steps"] = r["exchange_builds"]
         r["restarted"] = restarted
-        return change
+        r["converged"] = bool(r["converged"]) and abs(change) < tolerance
+        return r
 
-    # every step: some five times fewer steps than fields of a fixed exchange
     each = dict(
         arguments,
         exchange_each_step=True,
@@ -1463,25 +1466,13 @@ def _hybrid(arguments: dict) -> dict:
         except loader.module().NoHybridStart:
             pass  # other bands or k-points, or atoms far from where they were
         else:
-            if r["converged"] and abs(finish(r, 1)) < tolerance:
+            if finish(r)["converged"]:
                 return r
     r = run(**dict(arguments, functional="pbe_pw"))
     restarted = r["restarted"]  # the fields after it all start from the one before
     if not r["converged"]:
         return r
-    r = run(**dict(each, exchange_occupations=np.asarray(r["occupations"])))
-    if r["converged"] and abs(finish(r, 1)) < tolerance:
-        return r
-    r = run(**dict(arguments, functional="pbe_pw"))
-    for step in range(1, _HYBRID_STEPS + 1):
-        r = run(**dict(arguments, exchange_occupations=np.asarray(r["occupations"])))
-        change = finish(r, step + 1)
-        if not r["converged"]:
-            return r
-        if abs(change) < tolerance:
-            return r
-    r["converged"] = False
-    return r
+    return finish(run(**dict(each, exchange_occupations=np.asarray(r["occupations"]))))
 
 
 def _parallel_axis(spins, magmoms):

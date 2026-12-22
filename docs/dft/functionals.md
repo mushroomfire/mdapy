@@ -147,17 +147,18 @@ The density then converges in the field of this exchange, until its residual is 
 that of the first step, and the exchange is built again from the bands, until bands and
 exchange agree: some five to eight times with a gap, tens of times or more for a metal
 with few k-points and for degenerate levels partly filled, where each exchange changes
-the bands by nearly as much as the last (raise `max_iterations` if it does not
-converge). At Γ with norm-conserving
-pseudopotentials the products and their potentials are made in single precision, but in
+the bands by nearly as much as the last; `last["hybrid_steps"]` counts them. A field
+that has not converged after three times `max_iterations` steps raises
+`CalculationFailed` with its last energies: raise `max_iterations`, or `tolerance` where
+it lies below the noise of the energy, some 5e-8 eV for an O₂⁻ ion in vacuum, which no
+number of steps reaches. At Γ with norm-conserving pseudopotentials and a `tolerance` of
+3e-8 eV or more the products and their potentials are made in single precision, but in
 double precision for the last exchange of the field and for the energy and the stress,
-which then agree with those of double precision alone far within the tolerance of the
-field. With
-`restart=True` a computation whose atoms moved by at most 0.03 Å (root mean square) since
-the last starts from its bands and exchange, without the field of PBE. Should
-one field not reach it, more follow, each with the exact exchange of the last bands held
-fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
-with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
+which then agree with those of double precision alone within the tolerance of the field.
+With `restart=True` a computation whose atoms moved by at most 0.03 Å (root mean square)
+since the last starts from its bands and exchange, without the field of PBE. The energy
+is that of the last bands with their own exact exchange, `last["exchange_energy"]` its
+share (eV), and the forces
 and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
 the occupied bands of every k' of the mesh, through the screened interaction at
 k − k' + **G** (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of

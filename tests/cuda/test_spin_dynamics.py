@@ -170,6 +170,58 @@ WELL = (-0.075, 0.075 / (2 * 2.2**2))  # the energy of the size of a moment
 
 
 @pytest.mark.parametrize(
+    "bath",
+    [
+        {"damping": 0.1},
+        {"damping": 0.1, "longitudinal": 100.0},
+        {"damping": 0.0, "longitudinal": 100.0},
+        {"damping": 0.1, "precession": False},
+        {"damping": 0.0, "longitudinal": 100.0, "precession": False},
+    ],
+    ids=["sweeps", "sizes", "sizes alone", "no precession", "sizes, no precession"],
+)
+def test_the_noise_of_a_seed_goes_on_over_the_runs(tmp_path, bath):
+    """The random fields and the random motion of the sizes of a seed are
+    one sequence over the runs: a run in two parts on the device is the run,
+    and so is one whose second part was finished from its restart file."""
+    from mdapy.simulation.controls import Langevin
+
+    system = iron(seed=2, repeat=6)
+    calculator = potential("cuda", landau=WELL)
+    everyone = np.ones(len(system), dtype=bool)
+
+    def options():
+        return {"controls": [SpinLangevin(300.0, seed=5, **bath),
+                             Langevin(everyone, 300.0, damping=0.05, seed=6)]}  # fmt: skip
+
+    def alike(a, b):
+        np.testing.assert_allclose(a["magmoms"], b["magmoms"], atol=1e-9)
+        np.testing.assert_allclose(a["positions"], b["positions"], atol=1e-9)
+        np.testing.assert_allclose(a["velocities"], b["velocities"], atol=1e-8)
+
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(60, **options())
+        whole = md.system
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(25, **options())
+        md.run(35, **options())
+        alike(md.system, whole)
+    path = tmp_path / "md.restart"
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(25, **options())
+        frames = md.iterate(35, save_every=10, restart=path, restart_every=10,
+                            **options())  # fmt: skip
+        for frame in frames:
+            if frame.info["timestep"] >= 45:
+                break
+        frames.close()
+    again = MolecularDynamics.load(path, calculator)
+    assert again.step == 35
+    again.resume()
+    alike(again.system, whole)
+
+
+@pytest.mark.parametrize(
     "options",
     [
         {"ensemble": "nve"},

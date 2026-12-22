@@ -108,7 +108,7 @@ ensemble `"nve"`.
 | `coupling` | float64 or tuple | | W/(m³ K) | the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as `heat_capacity` |
 | `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, of every cell or of each; `None`, the grid the last run with a `TwoTemperature` left, of the same cells |
 | `mask` | (N,) bool | `None` | | the atoms coupled to the electrons; `None`, every atom |
-| `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one |
+| `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 
 ## Results
 

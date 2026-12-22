@@ -166,6 +166,9 @@ class _RingPolymer:
         self.__rate = 0.0
         self.__seed = 0
         self.__draws = 0
+        # the draws made so far of each seed that was given, from which the
+        # next run with that seed goes on
+        self.__noise: dict[int, int] = {}
 
     # -- what MolecularDynamics asks of an engine ------------------------------
 
@@ -380,10 +383,11 @@ class _RingPolymer:
         self.__atime, self.__astep = self.__time, self.__step
         if self.__thermostat:
             seed = run["seed"]
-            self.__seed = (
-                self.shared(secrets.randbits(63)) if seed is None else int(seed)
-            )
-            self.__draws = 0
+            if seed is None:
+                self.__seed, self.__draws = self.shared(secrets.randbits(63)), 0
+            else:  # on from where the last run with the seed stopped
+                self.__seed = int(seed)
+                self.__draws = self.__noise.get(self.__seed, 0)
         self.__compute()
 
     def __start_barostat(self, run: dict[str, Any], temperature: float) -> None:
@@ -416,6 +420,8 @@ class _RingPolymer:
         self.__rate = 0.0
 
     def finish(self) -> None:
+        if self.__thermostat and self.__run.get("seed") is not None:
+            self.__noise[self.__seed] = self.__draws
         self.__run = {}
 
     def advance(self, count: int) -> None:

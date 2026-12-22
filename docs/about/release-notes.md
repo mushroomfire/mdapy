@@ -3,7 +3,7 @@
 ## Unreleased
 
 - [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
-  mirap (model files `mirap 5`) on the processor: the moments of the atoms are the column
+  mirap (model files `mirap 5`) on the processor and on the GPU: the moments of the atoms are the column
   `magmoms`, `mforces` the field on them, and
   [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
 - `MIRAP` on the processor takes up to a third less time, with the same results to the bit:

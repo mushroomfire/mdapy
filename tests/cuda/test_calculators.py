@@ -623,7 +623,135 @@ def test_mirap(precision, name):
         assert np.array_equal(again.atomic_energies, a.atomic_energies)
 
 
+MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]
+
+
+def magnetic_system(elements, repeat=5, tilt=0.0, seed=4):
+    """A shaken crystal whose atoms have moments of 0.3 to 2.5 Bohr magnetons
+    along any direction, one in seven none."""
+    system = shaken(3.56, elements, repeat, tilt=tilt)
+    rng = np.random.default_rng(seed)
+    moments = rng.normal(size=(len(system), 3))
+    moments *= rng.uniform(0.3, 2.5, len(system))[:, None] / np.linalg.norm(
+        moments, axis=1, keepdims=True
+    )
+    moments[::7] = 0.0
+    return system.with_columns(magmoms=moments)
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_mirap(precision, name):
+    """A magnetic model on the GPU against the processor, mforces too, with
+    the elements of the model and with some; the same bits again."""
+    path = MIRAP_FILES / f"{name}.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision=precision), MIRAP(path)
+    wanted = (*ALL, "mforces")
+    for elements, tilt in ((("Cr", "Co", "Ni"), 0.0), (("Ni", "Cr"), 0.3)):
+        system = magnetic_system(elements, tilt=tilt)
+        a, b = gpu.compute(system, wanted), cpu.compute(system, wanted)
+        for key in ("atomic_energies", "forces", "atomic_virials", "mforces"):
+            got, expected = getattr(a, key), getattr(b, key)
+            scale = np.abs(expected).max()
+            np.testing.assert_allclose(
+                got, expected, rtol=0, atol=TOLERANCE[precision] * scale, err_msg=key
+            )
+        again = gpu.compute(system, wanted)
+        for key in ("atomic_energies", "forces", "mforces"):
+            assert np.array_equal(getattr(again, key), getattr(a, key)), key
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_mirap_fields_follow_the_atoms(name, precision):
+    """The fields computed with the atoms at rest, where the geometry is kept
+    from the computation before, and after the atoms, the box, the elements or
+    the moments changed, each alone, are those of a potential that saw nothing
+    before, and those of the processor."""
+    system = magnetic_system(("Cr", "Co", "Ni"))
+    n = len(system)
+    path, elements = str(MIRAP_FILES / f"{name}.txt"), ("Cr", "Co", "Ni")
+    species = np.array([elements.index(e) for e in system["element"]], dtype=np.int32)
+    # the experts of a model are merged for the composition, the same at each step
+    amount = np.bincount(species, minlength=3).tolist() if "message" in name else []
+    lo, pbc = np.ascontiguousarray(system.box.origin, dtype=float), (True,) * 3
+    h = np.array(system.box.matrix)
+    size = np.diag(h)
+    # inside the box, where a list does not wrap them: a change of the box alone
+    # leaves them where they are
+    x = np.ascontiguousarray(np.mod(np.array(system["positions"]) - lo, size) + lo)
+    moments = np.array(system["magmoms"])
+    sizes = np.linalg.norm(moments, axis=1)
+    has = sizes > 0
+    e = np.zeros_like(moments)
+    e[has] = moments[has] / sizes[has, None]
+
+    def made():
+        potential = cuda.make_mirap(path, [], amount, precision)
+        assert potential.magnetic
+        return potential, cuda.Atoms(n), cuda.Neighbors(potential.cutoff, 1.0), {}
+
+    def state(potential, atoms, neighbors, held, x, h, e, kinds, forces):
+        # only what differs is set: each change alone has to be seen
+        if held.get("species") is not kinds:
+            atoms.set_species(kinds)
+        if held.get("x") is not x:
+            atoms.set_positions(x)
+        held.update(species=kinds, x=x)
+        atoms.set_spins(np.ascontiguousarray(e), sizes, has.astype(float))
+        neighbors.update(atoms, np.ascontiguousarray(h), lo, pbc)
+        rest = (np.ascontiguousarray(h), lo, pbc)
+        if forces:
+            potential.compute(atoms, neighbors, *rest, True, True, True)
+        potential.fields(atoms, neighbors, *rest)
+        first = atoms.spin_fields().copy()
+        potential.compute(atoms, neighbors, *rest, True, True, True)
+        return first, atoms.forces().copy(), atoms.virials().copy()
+
+    kept, processor = made(), MIRAP(path)
+    turned = e[:, [1, 2, 0]]
+    near = x + np.random.default_rng(7).normal(0, 0.02, x.shape)  # within the skin
+    leaves = (near < lo) | (near >= lo + size)  # a wrap would build the list again
+    near[leaves] = x[leaves]
+    wide = h * np.array([1.0, 1.0, 1.003])
+    other = np.roll(species, 1).astype(np.int32)
+    steps = [
+        (x, h, e, species),
+        (x, h, turned, species),  # the moments alone
+        (near, h, turned, species),  # the atoms alone
+        (near, wide, turned, species),  # the box alone
+        (near, wide, turned, other),  # the elements alone
+        (1.004 * near, 1.004 * wide, turned, other),
+        (x, h, e, species),
+    ]
+    tolerance = 1e-11 if precision == "double" else 2e-5
+    for step, (at, box, spins, kinds) in enumerate(steps):
+        got = state(*kept, at, box, spins, kinds, forces=step % 2 == 0)
+        fresh = state(*made(), at, box, spins, kinds, forces=False)
+        for a, b in zip(got, fresh, strict=True):
+            np.testing.assert_allclose(a, b, rtol=0, atol=tolerance * np.abs(b).max())
+        there = mdapy.Box(box, origin=system.box.origin, pbc=True)
+        expected = processor.compute(
+            system.with_box(there).with_columns(
+                positions=at,
+                magmoms=spins * sizes[:, None],
+                element=[elements[k] for k in kinds],
+            ),
+            ("mforces",),
+        ).mforces
+        np.testing.assert_allclose(
+            got[0][has],
+            expected[has],
+            rtol=0,
+            atol=10 * TOLERANCE[precision] * np.abs(expected).max(),
+        )
+        # no field on an atom whose moment has no rate
+        assert not got[0][~has].any() and np.abs(got[0][has]).min() > 0.0
+
+
 def test_errors():
+    with pytest.raises(InvalidParameter, match="does not add MIRAP"):
+        Overlay([MIRAP(MIRAP_FILES / f"{m}.txt", device="cuda") for m in MAGNETIC[:2]])
     gpu = EAM.zhou(["Cu"], device="cuda")
     crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(6, 6, 6))
     result = gpu.compute(crystal, ("forces",))

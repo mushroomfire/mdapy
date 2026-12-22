@@ -786,6 +786,35 @@ class Potential:
         """The processor records no errors to report later."""
 
 
+class MagneticMirap(Potential):
+    """A magnetic MIRAP model, of the moments the atoms hold."""
+
+    magnetic = True
+
+    def __init__(self, made):
+        super().__init__(made, self.__native)
+
+    def __run(self, atoms, h, offsets, j, shifts):
+        moments = np.ascontiguousarray(atoms.spin * atoms.spin_size[:, None])
+        return _core.calculators.compute_mirap(
+            self.native, atoms.species, np.ascontiguousarray(atoms.x), h, offsets, j,
+            shifts, True, None, None, None, moments,
+        )  # fmt: skip
+
+    def __native(self, made, species, x, h, offsets, j, shifts, progress, cancel):
+        return self.__run(self.__atoms, h, offsets, j, shifts)[:3]
+
+    def compute(self, atoms, *arguments, **options):
+        self.__atoms = atoms
+        super().compute(atoms, *arguments, **options)
+
+    def fields(self, atoms, neighbors, h, lo, pbc):
+        system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
+        nl = NeighborList.build(system, neighbors.cutoff)
+        fields = self.__run(atoms, h, nl.offsets, nl.j, nl.shifts)[3]
+        atoms.fields = np.where(atoms.spin_rates[:, None] > 0, fields, 0.0)
+
+
 class OwnPairs(Potential):
     """A potential that finds its pairs itself, D3: within its reach,
     whatever the list of the device, which only sorts the atoms."""
@@ -1044,6 +1073,8 @@ def stand_in(found=True):
             model = native.select_mirap_types(model, keep)
         if amount:
             model = native.merge_mirap_experts(model, amount)[0]
+        if model.magnetic:
+            return MagneticMirap(model)
 
         def compute(made, species, x, h, offsets, j, shifts, progress, cancel):
             return native.compute_mirap(made, species, x, h, offsets, j, shifts, True,

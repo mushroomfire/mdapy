@@ -2051,9 +2051,11 @@ norm-conserving pseudopotentials), A∥ and A⊥ in MHz:
 | the same, HSE06 | −2.38, −2.79 | 228.8, 144.5 | |
 | measured ([Felton et al. 2009](../reference/references.md#felton2009)) | −2.14, −2.70 | 199.7, 120.3 | |
 
-The values of Szász et al. are those that [Körner et al. (2021)](../reference/references.md#korner2021)
-cite, who say that those of PBE are without the core. With 63 atoms at the same structure HSE06 gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and
-−3.30 and −3.26 for ¹⁴N.
+The values of Szász et al. are those that [Körner et al.
+(2021)](../reference/references.md#korner2021) cite, who say that those of PBE are without
+the core. HSE06 in the cell of 63 atoms, at the same structure, 600 eV and Γ, on a Tesla
+V100, gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and −3.30 and −3.26 for
+¹⁴N.
 
 ## Charged defects
 

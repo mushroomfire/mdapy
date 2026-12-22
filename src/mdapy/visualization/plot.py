@@ -561,6 +561,173 @@ def msd(
     return ax
 
 
+def velocity_autocorrelation(
+    result: Any, *, ax: Any = None, partial: bool = False
+) -> Any:
+    """The velocity autocorrelation of a
+    ``mdapy.analysis.VelocityAutocorrelationResult`` against time, over its
+    value at zero.
+
+    Parameters
+    ----------
+    result : VelocityAutocorrelationResult
+        The correlation.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    partial : bool, optional
+        Also those of the atoms of each element. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    curves = {"all": result.correlation}
+    if partial:
+        curves |= result.partial_correlation
+    for name, values in curves.items():
+        ax.plot(result.times, values / values[0], label=name)
+    if len(curves) > 1:
+        ax.legend()
+    ax.axhline(0.0, color="0.75", lw=0.5, zorder=0)
+    ax.set_xlabel("time (ps)")
+    ax.set_ylabel("velocity autocorrelation")
+    return ax
+
+
+def vibrational_dos(result: Any, *, ax: Any = None, partial: bool = False) -> Any:
+    """The vibrational density of states of a
+    ``mdapy.analysis.VelocityAutocorrelationResult`` against the frequency,
+    with a band of its standard error where it has one.
+
+    Parameters
+    ----------
+    result : VelocityAutocorrelationResult
+        The density of states.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    partial : bool, optional
+        Also those of the atoms of each element. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    (line,) = ax.plot(result.frequencies, result.dos, label="all")
+    if result.dos_error is not None:
+        ax.fill_between(
+            result.frequencies,
+            result.dos - result.dos_error,
+            result.dos + result.dos_error,
+            color=line.get_color(),
+            alpha=0.3,
+            lw=0,
+        )
+    if partial:
+        for name, values in result.partial_dos.items():
+            ax.plot(result.frequencies, values, label=name)
+        ax.legend()
+    ax.set_xlabel("frequency (THz)")
+    ax.set_ylabel("density of states (1/THz)")
+    ax.set_xlim(0, None)
+    return ax
+
+
+#: What ``dynamic_structure_factor`` draws, and the label of its colors.
+_SPECTRA = {
+    "s": "S(q, ν) (1/THz)",
+    "incoherent": "incoherent S(q, ν) (1/THz)",
+    "longitudinal": "longitudinal current (Å²/ps² THz)",
+    "transverse": "transverse current (Å²/ps² THz)",
+}
+
+
+def dynamic_structure_factor(
+    result: Any,
+    quantity: str = "s",
+    *,
+    ax: Any = None,
+    unit: str = "THz",
+    log: bool = False,
+    vmax: float | None = None,
+    cmap: str = "viridis",
+) -> Any:
+    """A spectrum of a ``mdapy.analysis.DynamicStructureFactorResult`` as a map
+    of colors, the frequencies upward and the wave vectors along x: along
+    their path with the special points marked, by their length for shells, or
+    in their order for points given one by one.
+
+    Parameters
+    ----------
+    result : DynamicStructureFactorResult
+        The spectra.
+    quantity : {"s", "incoherent", "longitudinal", "transverse"}, optional
+        Which one. Default "s".
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    unit : {"THz", "meV"}, optional
+        The unit of the frequencies. Default "THz".
+    log : bool, optional
+        Colors by the logarithm, over four decades. Default False.
+    vmax : float64, optional
+        The value of the last color. Default the largest value.
+    cmap : str, optional
+        The colormap. Default "viridis".
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    if quantity not in _SPECTRA:
+        raise InvalidParameter(
+            f"quantity must be one of {tuple(_SPECTRA)}, not {quantity!r}"
+        )
+    if unit not in ("THz", "meV"):
+        raise InvalidParameter(f'unit must be "THz" or "meV", not {unit!r}')
+    values = getattr(result, quantity)
+    if values is None:
+        raise InvalidParameter(f"the result was computed without the {quantity} part")
+    from matplotlib.colors import LogNorm, Normalize
+
+    waves = result.waves
+    if waves.distances is not None:
+        x = waves.distances
+    elif waves.q is None:
+        x = waves.length
+    else:
+        x = np.arange(len(waves), dtype=float)
+    y = result.frequencies if unit == "THz" else result.energies
+
+    def edges(at: np.ndarray) -> np.ndarray:
+        middle = 0.5 * (at[1:] + at[:-1])
+        return np.concatenate([at[:1], middle, at[-1:]])
+
+    ends = edges(x) if len(x) > 1 else np.array([x[0] - 0.5, x[0] + 0.5])
+    if vmax is None:
+        vmax = float(np.nanmax(values))
+    norm = LogNorm(vmax * 1e-4, vmax, clip=True) if log else Normalize(0.0, vmax)
+    ax = _axes(ax)
+    image = ax.pcolormesh(
+        ends, edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
+    )
+    ax.figure.colorbar(image, ax=ax).set_label(_SPECTRA[quantity])
+    if waves.labels is not None:
+        for at, _ in waves.labels:
+            ax.axvline(at, color="0.75", lw=0.5)
+        ax.set_xticks(
+            [at for at, _ in waves.labels], [name for _, name in waves.labels]
+        )
+        ax.set_xlim(waves.labels[0][0], waves.labels[-1][0])
+    else:
+        ax.set_xlabel("q (1/Å)" if waves.q is None else "wave vector")
+    ax.set_ylabel(f"frequency ({unit})" if unit == "THz" else "energy (meV)")
+    return ax
+
+
 def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     """The generalized stacking fault energy of a
     ``mdapy.properties.defects.StackingFaultResult``, in mJ/m²: a point for each
@@ -571,6 +738,89 @@ def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     ax.set_xlabel("slip / slip vector")
     ax.set_ylabel("γ (mJ/m²)")
     ax.set_xlim(0, 1)
+    return ax
+
+
+def differential_displacement(
+    result: Any,
+    *,
+    component: str = "screw",
+    scale: float = 1 / 3,
+    ax: Any = None,
+    color: str | None = None,
+) -> Any:
+    """The differential displacements of a
+    ``mdapy.analysis.DifferentialDisplacementResult``, seen along the line:
+    the columns of atoms as circles, lighter the higher along the line, and
+    between neighbors an arrow, toward the one that moved farther along the line
+    (or, with ``component="edge"``, along the edge part of the Burgers vector),
+    which joins the two where the displacement is ``scale`` of the Burgers
+    vector and is shorter in proportion."""
+    if component not in ("screw", "edge"):
+        raise InvalidParameter(f"component must be screw or edge, not {component!r}")
+    if not scale > 0:
+        raise InvalidParameter(f"scale must be positive, not {scale!r}")
+    ax = _axes(ax)
+    first, second = (result.line + 1) % 3, (result.line + 2) % 3
+    start = result.start[:, [first, second]]
+    step = result.end[:, [first, second]] - start
+    values = result.screw if component == "screw" else result.edge
+    part = values / (scale * float(np.linalg.norm(result.burgers)))
+    # the columns, each once, by the height of an atom of it
+    atoms = np.concatenate([result.start, result.end])
+    period = result.spacing
+    places, rows = np.unique(
+        np.round(atoms[:, [first, second]], 1), axis=0, return_index=True
+    )
+    columns = atoms[rows]
+    ax.scatter(
+        columns[:, first],
+        columns[:, second],
+        c=(columns[:, result.line] + 0.01) % period,
+        cmap="gray",
+        vmin=-0.5 * period,
+        vmax=period,
+        s=8,
+        edgecolors="0.2",
+        linewidths=0.4,
+        zorder=3,
+    )
+    shown = np.abs(part) > 0.02
+    arrow = step[shown] * part[shown, None]
+    tail = start[shown] + step[shown] / 2 - arrow / 2
+    ax.quiver(
+        tail[:, 0],
+        tail[:, 1],
+        arrow[:, 0],
+        arrow[:, 1],
+        angles="xy",
+        scale_units="xy",
+        scale=1,
+        units="inches",
+        width=0.8 / 72,
+        headwidth=4,
+        headlength=5,
+        headaxislength=4.5,
+        color=COLORS[0] if color is None else color,
+        zorder=2,
+    )
+    ax.set_aspect("equal")
+    ax.set_xlabel(f"{'xyz'[first]} (Å)")
+    ax.set_ylabel(f"{'xyz'[second]} (Å)")
+    return ax
+
+
+def disregistry(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The part along the Burgers vector of the disregistry of a
+    ``mdapy.analysis.DisregistryResult``, over the Burgers vector, against
+    the position across the line. ``options`` go to ``ax.plot``, such as
+    ``label``."""
+    ax = _axes(ax)
+    b = result.burgers
+    part = result.disregistry @ b / (b @ b)
+    ax.plot(result.x, part, **({"marker": "o"} | options))
+    ax.set_xlabel("x (Å)")
+    ax.set_ylabel("disregistry / b")
     return ax
 
 

@@ -71,10 +71,20 @@ class StraightDislocation:
             shear = (np.einsum("ijij->", tensor) - trace / 3) / 10
             bulk = trace / 9
             self.nu = (3 * bulk - 2 * shear) / (2 * (3 * bulk + shear))
+            self.shear = shear
         else:
             # B^T A + A^T B = I
             scale = np.sqrt(2 * np.einsum("ia,ia->a", a, b))
             self.a, self.b = a / scale, b / scale
+
+    def energy_factor(self) -> np.ndarray:
+        """The symmetric (3, 3) matrix K, in the unit of the stiffness: a
+        dislocation of Burgers vector b has b K b / (4 pi) of elastic energy
+        per length for each factor e of its outer radius."""
+        if self.isotropic:
+            edge = self.shear / (1 - self.nu)
+            return np.diag([edge, edge, self.shear])
+        return (-2j * self.b @ self.b.T).real
 
     def __call__(
         self, x1: np.ndarray, x2: np.ndarray, burgers: np.ndarray, cut: float = np.pi

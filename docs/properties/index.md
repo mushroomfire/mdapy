@@ -24,7 +24,8 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | To get | Use | MD | Page |
 |---|---|:-:|---|
 | **Defects** | | | |
-| vacancy formation, surface and stacking fault energies | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy` | | [Defect energies](defect-energies.md) |
+| vacancy formation, surface and stacking fault energies | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `gamma_surface` | | [Defect energies](defect-energies.md) |
+| dislocation cores from a gamma surface | `peierls_nabarro` | | [Peierls–Nabarro model](peierls-nabarro.md) |
 | the structure and the energy of a grain boundary | `grain_boundary_energy` | | [Grain boundary energy](grain-boundary-energy.md) |
 | the correction of a charged defect for its finite cell, its formation energy against the Fermi level and its transition levels | `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels` | | [Charged defects](charged-defects.md) |
 | the Huang–Rhys factors of an optical transition of a defect, and its luminescence and absorption bands | `huang_rhys`, `configuration_coordinate` | | [Luminescence of defects](luminescence.md) |

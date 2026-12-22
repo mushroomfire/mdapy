@@ -24,6 +24,46 @@ from mdapy.errors import InvalidParameter
 _BLOCK = 1 << 20
 
 
+class _Matching:
+    """The atoms of the frames of a trajectory in the order of its first
+    frame: matched by their ids where it has an id column."""
+
+    def __init__(self) -> None:
+        self.__count = 0  # frames seen
+        self.__n = 0
+        self.__order = self.__ids = None
+
+    def __call__(self, frame: System) -> np.ndarray | None:
+        """The index in the next frame of each atom of the first one; None
+        when they are in the same order."""
+        t, n = self.__count, self.__n
+        self.__count += 1
+        table = frame.table
+        if t == 0:
+            self.__n = len(frame)
+            if "id" in table.columns:
+                ids = table["id"].to_numpy()
+                self.__order = np.argsort(ids, kind="stable")
+                self.__ids = ids[self.__order]
+                if (self.__ids[1:] == self.__ids[:-1]).any():
+                    raise InvalidParameter("frame 0 has repeated ids")
+            return None
+        if len(frame) != n:
+            raise InvalidParameter(f"frame {t} has {len(frame)} atoms, frame 0 has {n}")
+        if self.__ids is None:
+            return None
+        if "id" not in table.columns:
+            raise InvalidParameter(f"frame {t} has no id column, frame 0 has one")
+        mine = table["id"].to_numpy()
+        order = np.argsort(mine, kind="stable")
+        if not np.array_equal(mine[order], self.__ids):
+            raise InvalidParameter(f"frame {t} has other ids than frame 0")
+        # the atom of this frame with the id of each atom of the first
+        match = np.empty(n, dtype=np.int64)
+        match[self.__order] = order
+        return match
+
+
 def _follow(
     frames: Iterable[System], unwrap: bool, column: str = "positions"
 ) -> Iterator[np.ndarray]:
@@ -33,35 +73,18 @@ def _follow(
     flags where both frames have an image column, else by the periodic image
     nearest to its previous position."""
     unwrap = unwrap and column == "positions"
-    n = ids = None
+    matching = _Matching()
+    t = -1
     last = previous = before = None
     for t, frame in enumerate(frames):
         table = frame.table
-        if t == 0:
-            n = len(frame)
-            if "id" in table.columns:
-                ids = table["id"].to_numpy()
-                first_order = np.argsort(ids, kind="stable")
-                sorted_ids = ids[first_order]
-                if (sorted_ids[1:] == sorted_ids[:-1]).any():
-                    raise InvalidParameter("frame 0 has repeated ids")
-        if len(frame) != n:
-            raise InvalidParameter(f"frame {t} has {len(frame)} atoms, frame 0 has {n}")
+        match = matching(frame)
         try:
             x = np.asarray(frame[column], dtype=np.float64)
         except (TypeError, ValueError):
             raise InvalidParameter(f"{column} is not numbers") from None
         image = table["image"].to_numpy() if "image" in table.columns else None
-        if ids is not None and t > 0:
-            if "id" not in table.columns:
-                raise InvalidParameter(f"frame {t} has no id column, frame 0 has one")
-            mine = table["id"].to_numpy()
-            order = np.argsort(mine, kind="stable")
-            if not np.array_equal(mine[order], sorted_ids):
-                raise InvalidParameter(f"frame {t} has other ids than frame 0")
-            # the atom of frame t with the id of each atom of frame 0
-            match = np.empty(n, dtype=np.int64)
-            match[first_order] = order
+        if match is not None:
             x = x[match]
             image = None if image is None else image[match]
         if not unwrap:
@@ -81,7 +104,7 @@ def _follow(
             last = last + step @ frame.box.matrix
         previous, before = x, now
         yield last
-    if n is None:
+    if t < 0:
         raise InvalidParameter("there are no frames")
 
 

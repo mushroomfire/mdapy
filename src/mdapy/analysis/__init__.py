@@ -22,6 +22,12 @@ from mdapy.analysis._diffuse import (
     DiffuseScatteringResult,
     PowderProfile,
 )
+from mdapy.analysis._dislocation_core import (
+    DifferentialDisplacement,
+    DifferentialDisplacementResult,
+    DisregistryResult,
+    disregistry,
+)
 from mdapy.analysis._dislocations import (
     CrystalClusters,
     DislocationAnalysis,
@@ -37,6 +43,10 @@ from mdapy.analysis._distribution import (
     RadialDistributionResult,
     StructureFactor,
     StructureFactorResult,
+)
+from mdapy.analysis._dynamic_scattering import (
+    DynamicStructureFactor,
+    DynamicStructureFactorResult,
 )
 from mdapy.analysis._dynamics import (
     DisplacementResult,
@@ -54,6 +64,7 @@ from mdapy.analysis._dynamics import (
 from mdapy.analysis._elastic_strain import ElasticStrain, ElasticStrainResult
 from mdapy.analysis._entropy import EntropyFingerprint, EntropyResult
 from mdapy.analysis._isosurface import isosurface
+from mdapy.analysis._nye_tensor import NyeTensor, NyeTensorResult
 from mdapy.analysis._polyhedra import (
     CoordinationPolyhedra,
     CoordinationPolyhedraResult,
@@ -79,11 +90,16 @@ from mdapy.analysis._sublattice import (
 from mdapy.analysis._surface_mesh import SurfaceMesh, SurfaceMeshResult, SurfaceRegions
 from mdapy.analysis._symmetry import SpaceGroup, SpaceGroupResult
 from mdapy.analysis._temperature import AtomicTemperature, TemperatureResult
+from mdapy.analysis._vibrations import (
+    VelocityAutocorrelation,
+    VelocityAutocorrelationResult,
+)
 from mdapy.analysis._voronoi import (
     VoronoiAnalysis,
     VoronoiPolyhedra,
     VoronoiResult,
 )
+from mdapy.analysis._waves import WaveVectors
 from mdapy.analysis._wigner_seitz import WignerSeitz, WignerSeitzResult
 from mdapy.core.mesh import TriangleMesh
 
@@ -113,6 +129,11 @@ __all__ = [
     "TimeSeries",
     "TimeSeriesResult",
     "trajectory_lines",
+    "DynamicStructureFactor",
+    "DynamicStructureFactorResult",
+    "VelocityAutocorrelation",
+    "VelocityAutocorrelationResult",
+    "WaveVectors",
     "AtomicStrain",
     "AtomicTemperature",
     "BondAngleDistribution",
@@ -123,9 +144,13 @@ __all__ = [
     "ClusterAnalysis",
     "ClusterResult",
     "CrystalClusters",
+    "DifferentialDisplacement",
+    "DifferentialDisplacementResult",
     "DislocationAnalysis",
     "DislocationLine",
     "DislocationResult",
+    "DisregistryResult",
+    "disregistry",
     "read_dislocations",
     "ElasticStrain",
     "ElasticStrainResult",
@@ -135,6 +160,8 @@ __all__ = [
     "CoordinationResult",
     "EntropyFingerprint",
     "EntropyResult",
+    "NyeTensor",
+    "NyeTensorResult",
     "RadialDistributionFunction",
     "RadialDistributionResult",
     "SteinhardtParameters",

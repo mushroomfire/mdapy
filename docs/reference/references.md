@@ -135,6 +135,12 @@ calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
 { #bengtsson1999 }
 
+**Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
+Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
+*Comput. Phys. Commun.* **316**, 109759 (2025).
+[doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
+{ #berger2025 }
+
 **Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
 decontamination for magnetic dipolar coupling calculations: Application to high-spin
 molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
@@ -233,6 +239,12 @@ Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)
 { #bulatov2006 }
 
+**Bulatov and Kaxiras (1997).** V. V. Bulatov and E. Kaxiras, Semidiscrete variational
+Peierls framework for dislocation core properties, *Phys. Rev. Lett.* **78**, 4221–4224
+(1997).
+[doi:10.1103/PhysRevLett.78.4221](https://doi.org/10.1103/PhysRevLett.78.4221)
+{ #bulatov1997 }
+
 **Bussi and Parrinello (2007).** G. Bussi and M. Parrinello, Accurate sampling
 using Langevin dynamics, *Phys. Rev. E* **75**, 056707 (2007).
 [doi:10.1103/PhysRevE.75.056707](https://doi.org/10.1103/PhysRevE.75.056707)
@@ -256,6 +268,13 @@ functions, *École thématique de la Société Française de la Neutronique*
 time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
 [doi:10.1063/1.1774980](https://doi.org/10.1063/1.1774980)
 { #castro2004 }
+
+**Cereceda et al. (2013).** D. Cereceda, A. Stukowski, M. R. Gilbert, S. Queyreau,
+L. Ventelon, M.-C. Marinica, J. M. Perlado and J. Marian, Assessment of interatomic
+potentials for atomistic analysis of static and dynamic properties of screw dislocations
+in W, *J. Phys.: Condens. Matter* **25**, 085702 (2013).
+[doi:10.1088/0953-8984/25/8/085702](https://doi.org/10.1088/0953-8984/25/8/085702)
+{ #cereceda2013 }
 
 **Ceriotti et al. (2010).** M. Ceriotti, M. Parrinello, T. E. Markland and D. E.
 Manolopoulos, Efficient stochastic thermostatting of path integral molecular dynamics,
@@ -359,6 +378,11 @@ based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 (2017).
 [doi:10.1103/PhysRevB.95.094203](https://doi.org/10.1103/PhysRevB.95.094203)
 { #deringer2017 }
+
+**Dickey and Paskin (1969).** J. M. Dickey and A. Paskin, Computer simulation of the lattice
+dynamics of solids, *Phys. Rev.* **188**, 1407 (1969).
+[doi:10.1103/PhysRev.188.1407](https://doi.org/10.1103/PhysRev.188.1407)
+{ #dickey1969 }
 
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
@@ -590,6 +614,12 @@ based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); er
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
 { #hill1952 }
 
+**Hartley and Mishin (2005).** C. S. Hartley and Y. Mishin, Characterization and
+visualization of the lattice misfit associated with dislocation cores, *Acta Mater.*
+**53**, 1313–1321 (2005).
+[doi:10.1016/j.actamat.2004.11.027](https://doi.org/10.1016/j.actamat.2004.11.027)
+{ #hartley2005 }
+
 **Hellman et al. (2011).** O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
 dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 180301
 (2011).
@@ -702,6 +732,11 @@ elastic band method for finding minimum energy paths of transitions, in
 Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 [doi:10.1142/9789812839664_0016](https://doi.org/10.1142/9789812839664_0016)
 { #jonsson1998 }
+
+**Joós and Duesbery (1997).** B. Joós and M. S. Duesbery, The Peierls stress of
+dislocations: an analytic formula, *Phys. Rev. Lett.* **78**, 266–269 (1997).
+[doi:10.1103/PhysRevLett.78.266](https://doi.org/10.1103/PhysRevLett.78.266)
+{ #joos1997 }
 
 **Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
 major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
@@ -843,6 +878,12 @@ nonequilibrium, *Phys. Rev. B* **77**, 075133 (2008).
 [doi:10.1103/PhysRevB.77.075133](https://doi.org/10.1103/PhysRevB.77.075133)
 { #lin2008b }
 
+**Lin et al. (2003).** S.-T. Lin, M. Blanco and W. A. Goddard, The two-phase model for
+calculating thermodynamic properties of liquids from molecular dynamics: Validation for the
+phase diagram of Lennard-Jones fluids, *J. Chem. Phys.* **119**, 11792 (2003).
+[doi:10.1063/1.1624057](https://doi.org/10.1063/1.1624057)
+{ #lin2003 }
+
 **Lindemann (1910).** F. A. Lindemann, Über die Berechnung molekularer
 Eigenfrequenzen, *Phys. Z.* **11**, 609 (1910).
 { #lindemann1910 }
@@ -869,6 +910,12 @@ MoNbTaVW high-entropy alloy, *J. Nucl. Mater.* **616**, 156004 (2025).
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
 { #lorch1969 }
+
+**Lu et al. (2000).** G. Lu, N. Kioussis, V. V. Bulatov and E. Kaxiras,
+Generalized-stacking-fault energy surface and dislocation properties of aluminum, *Phys.
+Rev. B* **62**, 3099–3108 (2000).
+[doi:10.1103/PhysRevB.62.3099](https://doi.org/10.1103/PhysRevB.62.3099)
+{ #lu2000 }
 
 **Löwdin (1950).** P.-O. Löwdin, On the non-orthogonality problem connected with the
 use of atomic wave functions in the theory of molecules and crystals,
@@ -1454,6 +1501,11 @@ table, *Comput. Phys. Commun.* **226**, 39 (2018).
 [doi:10.1016/j.cpc.2018.01.012](https://doi.org/10.1016/j.cpc.2018.01.012)
 { #vansetten2018 }
 
+**Van Hove (1954).** L. Van Hove, Correlations in space and time and Born approximation
+scattering in systems of interacting particles, *Phys. Rev.* **95**, 249 (1954).
+[doi:10.1103/PhysRev.95.249](https://doi.org/10.1103/PhysRev.95.249)
+{ #vanhove1954 }
+
 **Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
 defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).
 [doi:10.1103/PhysRevB.96.224103](https://doi.org/10.1103/PhysRevB.96.224103)
@@ -1475,6 +1527,12 @@ Temperature effects on the universal equation of state of solids, *Phys. Rev. B*
 rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
 [doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
 { #vineyard1957 }
+
+**Vitek, Perrin and Bowen (1970).** V. Vitek, R. C. Perrin and D. K. Bowen, The core
+structure of ½(111) screw dislocations in b.c.c. crystals, *Philos. Mag.* **21**,
+1049–1073 (1970).
+[doi:10.1080/14786437008238490](https://doi.org/10.1080/14786437008238490)
+{ #vitek1970 }
 
 **Voronoi (1908).** G. Voronoi, Nouvelles applications des paramètres
 continus à la théorie des formes quadratiques. Deuxième mémoire. Recherches

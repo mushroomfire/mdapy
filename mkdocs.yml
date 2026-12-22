@@ -456,6 +456,7 @@ nav:
       - properties/index.md
       - Defects:
           - Defect energies: properties/defect-energies.md
+          - Peierls–Nabarro model: properties/peierls-nabarro.md
           - Grain boundary energy: properties/grain-boundary-energy.md
           - Charged defects: properties/charged-defects.md
           - Luminescence of defects: properties/luminescence.md
@@ -516,6 +517,7 @@ nav:
           - Electron diffraction: analysis/electron-diffraction.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
+          - Dislocation cores: analysis/dislocation-cores.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md
           - Atomic displacement: analysis/displacement.md
           - Atomic strain: analysis/atomic-strain.md
@@ -527,6 +529,8 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Velocity autocorrelation: analysis/velocity-autocorrelation.md
+          - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Lindemann index: analysis/lindemann.md
           - Atomic temperature: analysis/temperature.md
           - Center-of-mass drift: analysis/drift.md
@@ -583,6 +587,7 @@ nav:
       - Properties:
           - Defect energies of copper: examples/defect-energies.md
           - Gamma surfaces of copper and tungsten: examples/gamma-surface.md
+          - Peierls stress of a screw dislocation in iron: examples/peierls-stress.md
           - Elastic anisotropy of copper and titanium: examples/elastic-anisotropy.md
           - Lattice dynamics of solid argon: examples/argon.md
           - Elastic constants of graphene: examples/graphene-elastic.md

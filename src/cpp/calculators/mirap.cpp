@@ -21,6 +21,7 @@ namespace mdapy::calculators {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
+constexpr double kSqrt2 = 1.41421356237309504880;
 constexpr int kMaxHarmonics = (kMirapMaxL + 1) * (kMirapMaxL + 1);
 
 double silu(double z) { return z / (1.0 + std::exp(-z)); }
@@ -269,10 +270,188 @@ void features_backward(const MirapProgram& p, const double* z, const double* int
     }
 }
 
+// The upper triangle of the products of w vectors of size components, x [c]
+// apart by stride and their components by step: features g x_c . x_c' and,
+// backwards, from their derivatives f those of the vectors, added to xb.
+double* products_forward(const double* x, int w, int size, int stride, int step, double* out) {
+    for (int c = 0; c < w; ++c) {
+        for (int d = c; d < w; ++d) {
+            double s = 0.0;
+            for (int k = 0; k < size; ++k) {
+                s += x[c * stride + k * step] * x[d * stride + k * step];
+            }
+            *out++ = c == d ? s : kSqrt2 * s;
+        }
+    }
+    return out;
+}
+
+const double* products_backward(const double* x, int w, int size, int stride, int step,
+                                const double* f, double* xb) {
+    for (int c = 0; c < w; ++c) {
+        for (int d = c; d < w; ++d) {
+            const double g = (c == d ? 1.0 : kSqrt2) * *f++;
+            for (int k = 0; k < size; ++k) {
+                xb[c * stride + k * step] += g * x[d * stride + k * step];
+                xb[d * stride + k * step] += g * x[c * stride + k * step];
+            }
+        }
+    }
+    return f;
+}
+
+// The products m^a m^b: xx yy zz yz xz xy.
+void squares(const double* m, double* q) {
+    q[0] = m[0] * m[0];
+    q[1] = m[1] * m[1];
+    q[2] = m[2] * m[2];
+    q[3] = m[1] * m[2];
+    q[4] = m[0] * m[2];
+    q[5] = m[0] * m[1];
+}
+
+// The vector Q v of a symmetric matrix Q as squares() orders it.
+void symmetric_times(const double* q, const double* v, double* out) {
+    out[0] = q[0] * v[0] + q[5] * v[1] + q[4] * v[2];
+    out[1] = q[5] * v[0] + q[1] * v[1] + q[3] * v[2];
+    out[2] = q[4] * v[0] + q[3] * v[1] + q[2] * v[2];
+}
+
+// b^l [M][c] = sum_a m^a B^l [M][c][a] of the normalized sums x of degree l.
+void along_moment(const double* x, int size, const double* m, double* b) {
+    for (int k = 0; k < size; ++k) {
+        b[k] = x[3 * k] * m[0] + x[3 * k + 1] * m[1] + x[3 * k + 2] * m[2];
+    }
+}
+
+// The spin features of an atom of moment m (see MirapSpin) from its normalized
+// sums x and geometric moments a (of the readout p); b: work space.
+void spin_forward(const MirapSpin& s, const MirapProgram& p, const double* m, const double* x,
+                  const double* a, double* b, double* out) {
+    const double m2 = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
+    *out++ = m2;
+    *out++ = m2 * m2;
+    const int w0 = s.widths[0];
+    along_moment(x, w0, m, out);
+    out = products_forward(x, w0, 3, 3, 1, out + w0);
+    const double* q = x + 3 * w0;
+    for (int c = 0; c < s.quadrupole; ++c) {
+        const double* qc = q + 6 * c;
+        double v[3];
+        symmetric_times(qc, m, v);
+        out[c] = qc[0] + qc[1] + qc[2];
+        out[s.quadrupole + c] = m[0] * v[0] + m[1] * v[1] + m[2] * v[2];
+    }
+    out += 2 * s.quadrupole;
+    for (int l = 1; l <= s.l_max; ++l) {
+        const int w = s.widths[l], orders = 2 * l + 1, wa = p.widths[l];
+        const double* xl = x + s.offset[l];
+        const double* al = a + p.angular_offset[l];
+        along_moment(xl, orders * w, m, b);
+        for (int c = 0; c < w; ++c) {
+            for (int d = c; d < w; ++d) {
+                double sum = 0.0;
+                for (int k = 0; k < orders; ++k) {
+                    const double *u = xl + 3 * (k * w + c), *v = xl + 3 * (k * w + d);
+                    sum += u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+                }
+                *out++ = c == d ? sum : kSqrt2 * sum;
+            }
+        }
+        out = products_forward(b, w, orders, 1, w, out);
+        for (int c = 0; c < w; ++c) {
+            for (int d = 0; d < s.geometric[l]; ++d) {
+                double sum = 0.0;
+                for (int k = 0; k < orders; ++k) {
+                    sum += b[k * w + c] * al[k * wa + d];
+                }
+                *out++ = sum;
+            }
+        }
+    }
+}
+
+// The spin features backwards: from f = dE / d features, dE / dx into xb (set),
+// dE / da added to ab, and the part of dE / dm through the atom's own moment
+// into mb (set); b, bb: work space.
+void spin_backward(const MirapSpin& s, const MirapProgram& p, const double* m, const double* x,
+                   const double* a, const double* f, double* b, double* bb, double* xb, double* ab,
+                   double* mb) {
+    std::fill(xb, xb + s.raw, 0.0);
+    const double m2 = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
+    const double own = 2.0 * f[0] + 4.0 * m2 * f[1];
+    for (int d = 0; d < 3; ++d) {
+        mb[d] = own * m[d];
+    }
+    f += 2;
+    const int w0 = s.widths[0];
+    for (int c = 0; c < w0; ++c) {
+        for (int d = 0; d < 3; ++d) {
+            mb[d] += f[c] * x[3 * c + d];
+            xb[3 * c + d] += f[c] * m[d];
+        }
+    }
+    f = products_backward(x, w0, 3, 3, 1, f + w0, xb);
+    double mm[6];
+    squares(m, mm);
+    for (int c = 0; c < s.quadrupole; ++c) {
+        const double* qc = x + 3 * w0 + 6 * c;
+        double* qb = xb + 3 * w0 + 6 * c;
+        const double trace = f[c], along = f[s.quadrupole + c];
+        double v[3];
+        symmetric_times(qc, m, v);
+        for (int d = 0; d < 3; ++d) {
+            mb[d] += 2.0 * along * v[d];
+            qb[d] += trace + along * mm[d];
+            qb[3 + d] += 2.0 * along * mm[3 + d];
+        }
+    }
+    f += 2 * s.quadrupole;
+    for (int l = 1; l <= s.l_max; ++l) {
+        const int w = s.widths[l], orders = 2 * l + 1, wa = p.widths[l];
+        const double* xl = x + s.offset[l];
+        double* xlb = xb + s.offset[l];
+        const double* al = a + p.angular_offset[l];
+        double* alb = ab + p.angular_offset[l];
+        along_moment(xl, orders * w, m, b);
+        std::fill(bb, bb + orders * w, 0.0);
+        for (int c = 0; c < w; ++c) {
+            for (int d = c; d < w; ++d) {
+                const double g = (c == d ? 1.0 : kSqrt2) * *f++;
+                for (int k = 0; k < orders; ++k) {
+                    const int u = 3 * (k * w + c), v = 3 * (k * w + d);
+                    for (int e = 0; e < 3; ++e) {
+                        xlb[u + e] += g * xl[v + e];
+                        xlb[v + e] += g * xl[u + e];
+                    }
+                }
+            }
+        }
+        f = products_backward(b, w, orders, 1, w, f, bb);
+        for (int c = 0; c < w; ++c) {
+            for (int d = 0; d < s.geometric[l]; ++d) {
+                const double g = *f++;
+                for (int k = 0; k < orders; ++k) {
+                    bb[k * w + c] += g * al[k * wa + d];
+                    alb[k * wa + d] += g * b[k * w + c];
+                }
+            }
+        }
+        for (int k = 0; k < orders * w; ++k) {
+            for (int e = 0; e < 3; ++e) {
+                xlb[3 * k + e] += bb[k] * m[e];
+                mb[e] += bb[k] * xl[3 * k + e];
+            }
+        }
+    }
+}
+
 // The work space of one thread.
 struct Work {
     std::vector<double> f, df, amp, damp, y, dy, a0, x, z, inter, out, zb, ib, xb, a0b, gb;
     std::vector<double> act[kMirapMaxLayers], pre[kMirapMaxLayers], g, gin, hbar;
+    // of the magnetic moments: amplitudes, sums, their derivatives, b^l
+    std::vector<double> sa, sda, sx, sxb, sb, sbb;
 
     explicit Work(const MirapModel& m) {
         int basis = m.basis, z_size = m.z_size, coupled = m.inter_size, angular = m.angular_size;
@@ -313,6 +492,19 @@ struct Work {
         g.resize(static_cast<std::size_t>(std::max(net, widest)));
         gin.resize(g.size());
         hbar.resize(static_cast<std::size_t>(features));
+        const MirapSpin& s = m.spin;
+        if (s.features) {
+            sa.resize(static_cast<std::size_t>(std::max(s.widths[0] + s.quadrupole, s.widths[1])));
+            sda.resize(sa.size());
+            sx.resize(static_cast<std::size_t>(s.raw));
+            sxb.resize(sx.size());
+            int size = 1;
+            for (int l = 1; l <= s.l_max; ++l) {
+                size = std::max(size, (2 * l + 1) * s.widths[l]);
+            }
+            sb.resize(static_cast<std::size_t>(size));
+            sbb.resize(sb.size());
+        }
     }
 };
 
@@ -320,10 +512,11 @@ class Mirap {
 public:
     Mirap(const MirapModel& m, std::int64_t n, const std::int32_t* species, const double* positions,
           const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
-          const std::int8_t* shifts)
+          const std::int8_t* shifts, const double* moments)
         : m_(m), species_(species), positions_(positions), matrix_(matrix),
-          offsets_(offsets), neighbors_(neighbors), shifts_(shifts) {
-        local_raw_ = m.angular_size + 2 + m.types * m.basis;
+          offsets_(offsets), neighbors_(neighbors), shifts_(shifts), moments_(moments) {
+        spin_raw_ = m.angular_size + 2 + m.types * m.basis;
+        local_raw_ = spin_raw_ + m.spin.raw;
         raw_.resize(static_cast<std::size_t>(n) * local_raw_);
         input_.resize(static_cast<std::size_t>(n) * m.net_inputs);
         input_bar_.resize(input_.size());
@@ -346,8 +539,78 @@ public:
         return std::sqrt(r2);
     }
 
+    // The amplitudes chi sum_k C_kc f_k (channels) of one table of the spin
+    // section at the distance re, with the functions of the cutoff rc, into
+    // w.sa and their slopes into w.sda.
+    void spin_radial(const double* coef, int channels, double re, double rc, Work& w) const {
+        double chi, slope;
+        envelope(re, rc, chi, slope);
+        chebyshev(re, rc, m_.basis, w.f.data(), w.df.data());
+        for (int c = 0; c < channels; ++c) {
+            double v = 0.0, dv = 0.0;
+            for (int k = 0; k < m_.basis; ++k) {
+                v += w.f[static_cast<std::size_t>(k)] * coef[k * channels + c];
+                dv += w.df[static_cast<std::size_t>(k)] * coef[k * channels + c];
+            }
+            w.sa[static_cast<std::size_t>(c)] = chi * v;
+            w.sda[static_cast<std::size_t>(c)] = slope * v + chi * dv;
+        }
+    }
+
+    // The pair's terms of the sums of the magnetic moments, added to raw: of
+    // the radial list, and of the angular one with its harmonics in w.y.
+    void spin_radial_sums(std::size_t pair, double re, double rc, const double* mj, Work& w,
+                          double* raw) const {
+        const MirapSpin& s = m_.spin;
+        const int channels = s.widths[0] + s.quadrupole;
+        spin_radial(&s.coef_radial[pair * m_.basis * channels], channels, re, rc, w);
+        for (int c = 0; c < s.widths[0]; ++c) {
+            for (int a = 0; a < 3; ++a) {
+                raw[3 * c + a] += w.sa[static_cast<std::size_t>(c)] * mj[a];
+            }
+        }
+        double mm[6];
+        squares(mj, mm);
+        for (int c = 0; c < s.quadrupole; ++c) {
+            const double v = w.sa[static_cast<std::size_t>(s.widths[0] + c)];
+            for (int k = 0; k < 6; ++k) {
+                raw[3 * s.widths[0] + 6 * c + k] += v * mm[k];
+            }
+        }
+    }
+
+    void spin_angular_sums(std::size_t pair, double re, double rc, const double* mj, Work& w,
+                           double* raw) const {
+        const MirapSpin& s = m_.spin;
+        spin_radial(&s.coef_angular[pair * m_.basis * s.widths[1]], s.widths[1], re, rc, w);
+        for (int l = 1; l <= s.l_max; ++l) {
+            const int wl = s.widths[l];
+            for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                const double yv = w.y[static_cast<std::size_t>(l * l + mm)];
+                double* row = raw + s.offset[l] + 3 * mm * wl;
+                for (int c = 0; c < wl; ++c) {
+                    const double v = yv * w.sa[static_cast<std::size_t>(c)];
+                    for (int a = 0; a < 3; ++a) {
+                        row[3 * c + a] += v * mj[a];
+                    }
+                }
+            }
+        }
+    }
+
+    // The normalized sums of the magnetic moments of atom i, into w.sx.
+    void spin_state(std::int64_t i, Work& w, double s0, double sa) const {
+        const MirapSpin& s = m_.spin;
+        const double* raw = &raw_[static_cast<std::size_t>(i) * local_raw_ + spin_raw_];
+        const int radial = 3 * s.widths[0] + 6 * s.quadrupole;
+        for (int k = 0; k < s.raw; ++k) {
+            w.sx[static_cast<std::size_t>(k)] = raw[k] / (k < radial ? s0 : sa);
+        }
+    }
+
     // The descriptor sums of atom i: [X (angular_size) | sum chi^2 radial |
-    // angular | radial sums of each element (types basis)].
+    // angular | radial sums of each element (types basis) | those of the
+    // magnetic moments (spin.raw)].
     void local_sums(std::int64_t i, Work& w) {
         const MirapModel& m = m_;
         const int ti = species_[i], t = m.types, kr = m.basis, wa = m.widths[1];
@@ -373,6 +636,11 @@ public:
                     sums[tj * kr + k] += chi * w.f[static_cast<std::size_t>(k)];
                 }
                 d0 += chi * chi;
+                const double rcs = std::min(rcr, m.spin.cutoff);
+                if (m.spin.features && re < rcs) {
+                    spin_radial_sums(pair, re, rcs, moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]),
+                                     w, raw + spin_raw_);
+                }
             }
             if (r < rca) {
                 envelope(re, rca, chi, slope);
@@ -396,6 +664,11 @@ public:
                     }
                 }
                 da += chi * chi;
+                const double rcs = std::min(rca, m.spin.cutoff);
+                if (m.spin.l_max > 0 && re < rcs) {
+                    spin_angular_sums(pair, re, rcs, moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]),
+                                      w, raw + spin_raw_);
+                }
             }
         }
         raw[m.angular_size] = d0;
@@ -444,6 +717,11 @@ public:
             w.out[static_cast<std::size_t>(m.f_s0)] = s0;
             w.out[static_cast<std::size_t>(m.f_sa)] = sa;
         }
+        if (m.spin.features) {
+            spin_state(i, w, s0, sa);
+            spin_forward(m.spin, m, moments_ + 3 * i, w.sx.data(), w.x.data(), w.sb.data(),
+                         w.out.data() + m.spin.first);
+        }
         double* q = &input_[static_cast<std::size_t>(i) * m.net_inputs];
         for (int f = 0; f < m.dim; ++f) {
             q[f] = (w.out[static_cast<std::size_t>(f)] - m.q_mean[static_cast<std::size_t>(f)]) *
@@ -452,8 +730,11 @@ public:
     }
 
     // From bar = dE / d (scaled descriptor) of atom i, the derivatives of its
-    // pairs added to t (3 per pair).
-    void local_backward(std::int64_t i, const double* bar, Work& w, double* t) const {
+    // pairs added to t (3 per pair). With magnetic moments and own not null,
+    // the derivatives by the moment of the neighbor of each pair into tm (3
+    // per pair) and those by the atom's own moment into own (3).
+    void local_backward(std::int64_t i, const double* bar, Work& w, double* t, double* tm = nullptr,
+                        double* own = nullptr) const {
         const MirapModel& m = m_;
         const int ti = species_[i], types = m.types, kr = m.basis, w0 = m.widths[0];
         const int wa = m.widths[1];
@@ -464,12 +745,29 @@ public:
         }
         features_backward(m, w.z.data(), w.inter.data(), w.out.data(), w.zb.data(), w.ib.data(),
                           w.xb.data());
+        const MirapSpin& spin = m.spin;
+        const int spin_radial_size = 3 * spin.widths[0] + 6 * spin.quadrupole;
+        double spin0 = 0.0, spina = 0.0;
+        if (spin.features) {
+            double mb[3];
+            spin_state(i, w, s0, sa);
+            spin_backward(spin, m, moments_ + 3 * i, w.sx.data(), w.x.data(), w.out.data() + spin.first,
+                          w.sb.data(), w.sbb.data(), w.sxb.data(), w.xb.data(), mb);
+            for (int k = 0; k < spin.raw; ++k) {
+                const auto uk = static_cast<std::size_t>(k);
+                (k < spin_radial_size ? spin0 : spina) += w.sxb[uk] * w.sx[uk];
+                w.sxb[uk] /= k < spin_radial_size ? s0 : sa;
+            }
+            for (int a = 0; a < 3 && own != nullptr; ++a) {
+                own[a] = mb[a];
+            }
+        }
         for (int c = 0; c < w0; ++c) {
             w.a0b[static_cast<std::size_t>(c)] = c < m.scalars ? w.out[static_cast<std::size_t>(c)] : 0.0;
         }
         double s0b = m.f_s0 >= 0 ? w.out[static_cast<std::size_t>(m.f_s0)] : 0.0;
         double sab = m.f_sa >= 0 ? w.out[static_cast<std::size_t>(m.f_sa)] : 0.0;
-        double t0 = 0.0, ta = 0.0;
+        double t0 = spin0, ta = spina;
         for (int c = 0; c < w0; ++c) {
             t0 += w.a0b[static_cast<std::size_t>(c)] * w.a0[static_cast<std::size_t>(c)];
         }
@@ -517,6 +815,11 @@ public:
                     const auto uk = static_cast<std::size_t>(k);
                     de += w.gb[static_cast<std::size_t>(tj * kr + k)] * (slope * w.f[uk] + chi * w.df[uk]);
                 }
+                const double rcs = std::min(rcr, spin.cutoff);
+                if (spin.features && re < rcs) {
+                    de += spin_radial_pair(pair, re, rcs, moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]),
+                                           w, own == nullptr ? nullptr : tm + 3 * p);
+                }
                 for (int a = 0; a < 3; ++a) {
                     g[a] += de * dq * v[a] / r;
                 }
@@ -552,6 +855,12 @@ public:
                         along += sd * w.y[iy];
                     }
                 }
+                const double rcs = std::min(rca, spin.cutoff);
+                if (spin.l_max > 0 && re < rcs) {
+                    along += spin_angular_pair(pair, re, rcs,
+                                               moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]), w, gu,
+                                               own == nullptr ? nullptr : tm + 3 * p);
+                }
                 const double ud = gu[0] * ux + gu[1] * uy + gu[2] * uz;
                 along = (along + dab * 2.0 * chi * slope) * dq;
                 const double u[3] = {ux, uy, uz};
@@ -563,6 +872,73 @@ public:
                 t[3 * p + a] += g[a];
             }
         }
+    }
+
+    // The derivative of the energy by the distance of a pair through the radial
+    // sums of the magnetic moments, from w.sxb; the one by the moment mj of the
+    // neighbor added to tm (3, or null).
+    double spin_radial_pair(std::size_t pair, double re, double rc, const double* mj, Work& w,
+                            double* tm) const {
+        const MirapSpin& s = m_.spin;
+        const int channels = s.widths[0] + s.quadrupole;
+        spin_radial(&s.coef_radial[pair * m_.basis * channels], channels, re, rc, w);
+        double de = 0.0, g[3] = {0.0, 0.0, 0.0};
+        for (int c = 0; c < s.widths[0]; ++c) {
+            const double* xb = &w.sxb[static_cast<std::size_t>(3 * c)];
+            de += w.sda[static_cast<std::size_t>(c)] * (xb[0] * mj[0] + xb[1] * mj[1] + xb[2] * mj[2]);
+            for (int a = 0; a < 3; ++a) {
+                g[a] += w.sa[static_cast<std::size_t>(c)] * xb[a];
+            }
+        }
+        double mm[6];
+        squares(mj, mm);
+        for (int c = 0; c < s.quadrupole; ++c) {
+            const auto channel = static_cast<std::size_t>(s.widths[0] + c);
+            const double* qb = &w.sxb[static_cast<std::size_t>(3 * s.widths[0] + 6 * c)];
+            for (int k = 0; k < 6; ++k) {
+                de += w.sda[channel] * qb[k] * mm[k];
+            }
+            g[0] += w.sa[channel] * (2.0 * qb[0] * mj[0] + qb[5] * mj[1] + qb[4] * mj[2]);
+            g[1] += w.sa[channel] * (qb[5] * mj[0] + 2.0 * qb[1] * mj[1] + qb[3] * mj[2]);
+            g[2] += w.sa[channel] * (qb[4] * mj[0] + qb[3] * mj[1] + 2.0 * qb[2] * mj[2]);
+        }
+        for (int a = 0; a < 3 && tm != nullptr; ++a) {
+            tm[a] += g[a];
+        }
+        return de;
+    }
+
+    // The same through the angular sums, with the harmonics and gradients in
+    // w.y and w.dy: the part of the slopes of the amplitudes is returned, that
+    // of the gradients of the harmonics added to gu.
+    double spin_angular_pair(std::size_t pair, double re, double rc, const double* mj, Work& w,
+                             double* gu, double* tm) const {
+        const MirapSpin& s = m_.spin;
+        spin_radial(&s.coef_angular[pair * m_.basis * s.widths[1]], s.widths[1], re, rc, w);
+        double along = 0.0;
+        for (int l = 1; l <= s.l_max; ++l) {
+            const int wl = s.widths[l];
+            for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                const double* row = &w.sxb[static_cast<std::size_t>(s.offset[l] + 3 * mm * wl)];
+                double v[3] = {0.0, 0.0, 0.0}, dv[3] = {0.0, 0.0, 0.0};
+                for (int c = 0; c < wl; ++c) {
+                    for (int a = 0; a < 3; ++a) {
+                        v[a] += w.sa[static_cast<std::size_t>(c)] * row[3 * c + a];
+                        dv[a] += w.sda[static_cast<std::size_t>(c)] * row[3 * c + a];
+                    }
+                }
+                const auto iy = static_cast<std::size_t>(l * l + mm);
+                const double b = v[0] * mj[0] + v[1] * mj[1] + v[2] * mj[2];
+                along += w.y[iy] * (dv[0] * mj[0] + dv[1] * mj[1] + dv[2] * mj[2]);
+                for (int a = 0; a < 3; ++a) {
+                    gu[a] += b * w.dy[3 * iy + static_cast<std::size_t>(a)];
+                    if (tm != nullptr) {
+                        tm[a] += w.y[iy] * v[a];
+                    }
+                }
+            }
+        }
+        return along;
     }
 
     // ZBL on the angular pairs of atom i within the outer radius of the pair:
@@ -751,7 +1127,22 @@ public:
                 w.g[static_cast<std::size_t>(o)] *= silu_slope(w.pre[n][static_cast<std::size_t>(o)]);
             }
             double* target = n ? w.gin.data() : xbar;
-            for (int q = 0; q < in; ++q) {
+            // eight sums at once, each in the order of the one alone: a sum of
+            // its own waits for each addition before the next
+            constexpr int kRows = 8;
+            int q = 0;
+            for (; q + kRows <= in; q += kRows) {
+                const double* rows = &m.weights[n][static_cast<std::size_t>(q) * width];
+                double s[kRows] = {};
+                for (int o = 0; o < width; ++o) {
+                    const double go = w.g[static_cast<std::size_t>(o)];
+                    for (int k = 0; k < kRows; ++k) {
+                        s[k] += rows[k * width + o] * go;
+                    }
+                }
+                std::copy(s, s + kRows, target + q);
+            }
+            for (; q < in; ++q) {
                 const double* row = &m.weights[n][static_cast<std::size_t>(q) * width];
                 double s = 0.0;
                 for (int o = 0; o < width; ++o) {
@@ -959,7 +1350,8 @@ private:
     const std::int64_t* offsets_;
     const index_t* neighbors_;
     const std::int8_t* shifts_;
-    int local_raw_ = 0;
+    const double* moments_;  // the magnetic moments (n x 3), or null
+    int local_raw_ = 0, spin_raw_ = 0;
     std::vector<double> raw_, input_, input_bar_;
     std::vector<Layer> layers_;
 };
@@ -1009,16 +1401,23 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
                    const double* positions, const double* matrix, const std::int64_t* offsets,
                    const index_t* neighbors, const std::int8_t* shifts, double* energies,
                    double* forces, double* virials, const Control& control,
-                   const std::int64_t* given) {
+                   const std::int64_t* given, const double* moments, double* fields) {
+    if (model.spin.features && moments == nullptr) {
+        throw InvalidInput("MIRAP: a magnetic model needs the moments of the atoms");
+    }
     const std::size_t layers = model.messages.size();
     for (std::int64_t i = 0; i < n; ++i) {
         if (species[i] < 0 || species[i] >= model.types) {
             throw InvalidInput("MIRAP: a species outside the model's elements");
         }
     }
-    Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts);
+    Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts, moments);
     const std::int64_t count = offsets[n];
     std::vector<double> t(3 * static_cast<std::size_t>(count), 0.0);
+    // dE_i / dm_j of each pair, and dE_i / dm_i
+    const bool magnetic = model.spin.features && fields != nullptr;
+    std::vector<double> tm(magnetic ? t.size() : 0, 0.0);
+    std::vector<double> own(magnetic ? 3 * static_cast<std::size_t>(n) : 0, 0.0);
     // the stages: the descriptor; per message layer its features and moments;
     // the net; per layer its backward and its features' backward; the
     // descriptor's backward; the forces; with virials and a message layer the
@@ -1063,11 +1462,27 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
             mirap.feature_net_backward(k, j, w.hbar.data(), w, mirap.input_bar(j));
         });
     }
-    each([&](std::int64_t i, Work& w) { mirap.local_backward(i, mirap.input_bar(i), w, t.data()); });
+    each([&](std::int64_t i, Work& w) {
+        mirap.local_backward(i, mirap.input_bar(i), w, t.data(), magnetic ? tm.data() : nullptr,
+                             magnetic ? &own[3 * static_cast<std::size_t>(i)] : nullptr);
+    });
     std::vector<std::int64_t> found;
     if (given == nullptr) {
         found = reverse_pairs(n, offsets, neighbors, shifts, {control.cancel, {}});
         given = found.data();
+    }
+    if (fields != nullptr) {
+        parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t i = begin; i < end; ++i) {
+                for (int a = 0; a < 3; ++a) {
+                    double s = magnetic ? own[3 * static_cast<std::size_t>(i) + a] : 0.0;
+                    for (std::int64_t p = offsets[i]; magnetic && p < offsets[i + 1]; ++p) {
+                        s += tm[3 * static_cast<std::size_t>(given[p]) + a];
+                    }
+                    fields[3 * i + a] = -s;
+                }
+            }
+        }, {control.cancel, {}});
     }
     std::vector<double> scratch;
     double* f = forces;
@@ -1108,14 +1523,17 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
 void mirap_descriptors(const MirapModel& model, std::int64_t n, const std::int32_t* species,
                        const double* positions, const double* matrix, const std::int64_t* offsets,
                        const index_t* neighbors, const std::int8_t* shifts, double* descriptors,
-                       const Control& control) {
+                       const Control& control, const double* moments) {
+    if (model.spin.features && moments == nullptr) {
+        throw InvalidInput("MIRAP: a magnetic model needs the moments of the atoms");
+    }
     const std::size_t layers = model.messages.size();
     for (std::int64_t i = 0; i < n; ++i) {
         if (species[i] < 0 || species[i] >= model.types) {
             throw InvalidInput("MIRAP: a species outside the model's elements");
         }
     }
-    Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts);
+    Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts, moments);
     // the stages: the descriptor, per message layer its features and moments,
     // the copy
     const std::int64_t stages = 2 + 2 * static_cast<std::int64_t>(layers);

@@ -442,6 +442,7 @@ nav:
           - Hot electrons: dft/hot-electrons.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
+          - Zero-field splitting: dft/zero-field-splitting.md
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md

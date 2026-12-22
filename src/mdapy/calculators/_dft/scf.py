@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from . import augmentation, loader, paw, radial
+from . import augmentation, excited, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
 from . import ewald as ewalds
@@ -508,6 +508,9 @@ def run(
     spiral_centred: bool = False,
     total_magnetization: float | None = None,
     charge: float = 0.0,
+    excitation=None,
+    followed=None,
+    follow: bool = True,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -735,7 +738,20 @@ def run(
     and down (NaN of a spin without electrons), and fermi is their mean, the
     derivative of the free energy by the electrons at that moment, with
     fixed occupations the higher of the two; not with noncollinear spin,
-    spin_orbit, spin_spiral, constraint, dielectric or phonon."""
+    spin_orbit, spin_spiral, constraint, dielectric or phonon. excitation,
+    orbitals of the ground state of total_magnetization with fixed occupations
+    and the change of the occupation of each, an excited state at one k-point
+    (excited.py: excited.normalized the orbitals, excited.field the runs it
+    takes and what its result holds), without symmetry; its run from the
+    bands of state takes followed, the orbitals (spin, band in the ground
+    state, occupation, band of the state), whose bands it follows by their
+    overlap, or by their index without follow, and gives followed_bands and
+    followed_overlaps."""
+    if excitation is not None:
+        arguments = dict(locals())
+        return excited.field(run, arguments)
+    if state is not None and followed is None and state.followed:
+        state.clear()  # a ground state does not start from an excited one
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
@@ -1265,6 +1281,8 @@ def run(
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
         total_magnetization=total_magnetization,
+        followed=followed,
+        follow=bool(follow),
         )  # fmt: skip
     finally:
         for c in split:

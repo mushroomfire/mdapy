@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+- Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
+  `restart=True` stopped with an `IndexError`, as they were computed after the bands of
+  the run had been handed on to the next one.
+- Fixed: a DFT cell whose electrons all have the same spin, such as a triplet of H₂,
+  failed as one of more magnetization than electrons, for a rounding error.
 - [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
-  mirap (model files `mirap 5`) on the processor: the moments of the atoms are the column
+  mirap (model files `mirap 5`) on the processor and on the GPU: the moments of the atoms are the column
   `magmoms`, `mforces` the field on them, and
   [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
 - `MIRAP` on the processor takes up to a third less time, with the same results to the bit:
@@ -118,8 +123,20 @@
   charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
   The energy, the forces and the virial are those of the charged cell as it is, without a
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
-  `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
-  dielectric response, phonons by perturbation theory or work functions.
+  `last["charge"]` and `last["electrons"]` record it, and `info["charge"]` of each label.
+  Not with `dipole_correction`, the dielectric response, phonons by perturbation theory
+  or work functions.
+- [Excited states of defects](../dft/excited-states.md) by delta-SCF:
+  `DFT(excitation={("down", 0): -1, ("down", 1): 1})` moves an electron between two
+  orbitals, named by their spin and their place from the highest occupied band of the
+  ground state, whole or in fractions, and follows them by their overlap through the
+  field and along a relaxation. The energy, the forces and the virial are those of the
+  excited state, for vertical absorption and emission and for zero-phonon lines;
+  `last["excitation_energy"]` is its energy above the ground state, and
+  `last["excitation"]` tells where each orbital is and how much of it is left. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06, DFT+U,
+  `charge`, `restart` and several GPUs; with `smearing="fixed"`, `total_magnetization` and
+  one k-point.
 - `ElectronicStructure.zero_field_splitting()`: the zero-field splitting of the triplet
   (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
   electrons, from the orbitals of a collinear field at Γ with norm-conserving

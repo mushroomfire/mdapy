@@ -60,8 +60,7 @@ class MIRAP(Calculator):
         On the GPU: single precision for the terms of each pair and the
         network, and double for the positions and for the sums of energies,
         forces and virials, or double throughout. Default "mixed" on the GPU,
-        "double" on the processor, which has no other. Magnetic models run on
-        the processor only.
+        "double" on the processor, which has no other.
 
     Attributes
     ----------
@@ -114,10 +113,6 @@ class MIRAP(Calculator):
         self.magnetic = bool(self.__full.magnetic)
         self.moment_range: dict[str, float] | None = None
         if self.magnetic:
-            if self.device == "cuda":
-                raise InvalidParameter(
-                    "a magnetic MIRAP model runs on the processor: device='cpu'"
-                )
             self.implemented = PROPERTIES | {MFORCES}
             if self.__full.spin_range:
                 self.moment_range = dict(
@@ -268,9 +263,9 @@ class MIRAP(Calculator):
     ) -> CalculatorResult:
         wanted = self._check_properties(properties)
         species, model = self.__prepared(system)
-        if self.__gpu is not None:  # with a neighbor list of its own on the GPU
-            return self.__gpu.compute(system, species, wanted)
         moments = self.__moments(system)
+        if self.__gpu is not None:  # with a neighbor list of its own on the GPU
+            return self.__gpu.compute(system, species, wanted, moments=moments)
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         virial = bool({"virial", "atomic_virials"} & wanted)
         with neighbors._reading():

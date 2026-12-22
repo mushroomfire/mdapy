@@ -518,7 +518,7 @@ def test_the_same_averages_with_and_without_precession():
             )
         )
     (m0, s0, e0, t0), (m1, s1, e1, t1) = found
-    assert m1 == pytest.approx(m0, abs=0.06)
+    assert m1 == pytest.approx(m0, abs=0.035)
     assert s1 == pytest.approx(s0, abs=0.012)
     assert e1 == pytest.approx(e0, abs=0.003)
     assert t0 == pytest.approx(temperature, rel=0.1)

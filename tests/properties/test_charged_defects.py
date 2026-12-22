@@ -257,8 +257,8 @@ def test_the_far_atoms_are_those_of_far_sites():
 @pytest.mark.parametrize("repeat", [2, 3])
 def test_a_charge_spread_over_the_cell_is_told(repeat):
     """The corrected energy of a Gaussian charge is good to 1 % of the correction
-    for a width of 0.4 of the radius, whatever the cell; at 0.7 the correction
-    warns, and it is off by several per cent."""
+    for a width of 0.4 of the radius, whatever the cell; at 0.8 the correction
+    warns, and it is off by a tenth."""
     perfect = build_crystal("diamond", 3.6, elements="C", repeat=(repeat,) * 3)
     defect = add_vacancies(perfect, atoms=[7])
     epsilon = 5.7 * np.eye(3)
@@ -276,8 +276,8 @@ def test_a_charge_spread_over_the_cell_is_told(repeat):
     result, error = corrected(0.4)
     assert error < 0.01 and result.localization > 0.6
     with pytest.warns(UserWarning, match="the charge is spread over the cell"):
-        result, error = corrected(0.7)
-    assert error > 0.04 and result.localization < 0.25
+        result, error = corrected(0.8)
+    assert error > 0.08 and result.localization < 0.1
     assert result.scatter > 0.01
 
 

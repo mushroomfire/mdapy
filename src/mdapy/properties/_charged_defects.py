@@ -32,9 +32,11 @@ _VACUUM = 6.0
 # atoms displaced further than this (Å), half of them, are another crystal
 _DRIFT = 0.5
 
-# a Gaussian charge of a standard deviation of half the radius follows the point
-# charge to this part; its corrected energy is then off by 2 % of q^2 / (eps R)
-_LOCALIZED = 0.5
+# below this part of the potential of a point charge the charge is that of the
+# bands: 0.00 for a hole in the valence band. The potential of the neutral defect
+# adds to the slope, 0.3 for the vacancy in 64 atoms of diamond, which holds the
+# charge as V+ and shows 0.20
+_LOCALIZED = 0.1
 
 # a state within this (eV) of the edge of a band is counted as one of the band
 _EDGE = 0.1
@@ -66,7 +68,8 @@ class FiniteSizeResult(Result):
         How much of the potential of a point charge the cell shows: the slope
         of ``difference`` against ``model`` over the atoms beyond half of
         ``radius``, near 1 for a charge that the cell holds, 0 for one spread
-        over it; NaN of a neutral defect.
+        over it. The potential of the neutral defect adds to it in a small
+        cell. NaN without a charge.
     charge : float64
         The charge of the defect in e, positive with electrons removed.
     epsilon : numpy.ndarray
@@ -476,7 +479,7 @@ def finite_size_correction(
     -----
     UserWarning
         If the potential around the defect follows that of the point charge
-        by less than half (``localization``).
+        by less than a tenth (``localization``).
     """
     charge = float(charge)
     if not math.isfinite(charge):

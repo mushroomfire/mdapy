@@ -428,6 +428,7 @@ nav:
           - Constrained moments: dft/constraints.md
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
+          - Exchange interactions: dft/exchange.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
@@ -607,6 +608,7 @@ nav:
               - Defects: reference/api/properties/defects.md
               - Elastic constants: reference/api/properties/elastic.md
               - Electronic structure: reference/api/properties/electronic.md
+              - Magnetism: reference/api/properties/magnetism.md
               - Phonons: reference/api/properties/phonons.md
               - Transport: reference/api/properties/transport.md
               - Thermodynamics: reference/api/properties/thermodynamics.md

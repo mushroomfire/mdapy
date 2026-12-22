@@ -14,6 +14,20 @@
   temperature, as a Curie temperature, not for how they move in time. On the processor
   and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
   it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
+  See [Exchange interactions](../dft/exchange.md).
 
 ## 2.4.0a1
 

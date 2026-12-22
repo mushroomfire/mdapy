@@ -21,6 +21,7 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
+| exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 
 ## Its own derivatives
 
@@ -1520,3 +1521,217 @@ temperature are those of every smearing, checked with the rest of the calculator
 [against Quantum ESPRESSO](#the-calculator-against-quantum-espresso); what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
+
+## Exchange interactions
+
+[Exchange interactions](exchange.md) are sums over the energies of spin spirals, which
+the sections above check. What is new is checked in three steps: the sums against
+classical Heisenberg models of known J, in the tests; the plane waves of a spiral of small
+**q**, which decide the stiffness; and bcc iron against the mesh of k-points and against
+published values.
+
+### The sums
+
+The energies of the spirals of a model, ΔE(**q**) = Σ J(**R**) (1 − cos **q** · **R**), go
+through the same functions as those of the DFT:
+
+| Model | What comes back | Agreement |
+|---|---|---|
+| bcc, three shells of J, mesh 6 × 6 × 6 | the three J, zero for every other star | 1e-12 meV |
+| the ten shells of iron of [Pajda et al. (2001)](../reference/references.md#pajda2001) on a mesh 4 × 4 × 4, too coarse for them | of each star the sum of J over its images by the supercell of the mesh; the sum of all J | 1e-12 of it |
+| the same on 8 × 8 × 8 | the Curie temperature of the mean field, 1414 K in their Table II | 2 K |
+| nearest neighbours of the simple, body-centred and face-centred cubic lattices | the ratio of the Curie temperatures of the mean field and the random phase approximation, the Watson integrals 1.516386, 1.393204 and 1.344661 | 1e-5 |
+| nearest neighbours of bcc | D = 4 J a²/m along [100] and [110], and a diagonal tensor | 1e-5 |
+| a calculator of two shells of bcc in place of the DFT, through `exchange` | J, D = (2/3m) Σ J R², the spirals that run and their log | J 1e-9 meV, D 1e-4 |
+
+### The plane waves of a spiral of small q
+
+By the generalized Bloch theorem the spin up of a spiral lies at **k** − **q**/2 and the
+spin down at **k** + **q**/2. With each spin on the plane waves within the cutoff at its
+own wave vector, a spiral whose **q**/2 is a k-point has, over the mesh, the plane waves
+of the ferromagnet, and it is its supercell to 1e-11 hartree
+([Spin spirals](#spin-spirals)). The spirals of the mesh of `exchange` are of this kind.
+For any other **q** those plane waves are not the ones of the ferromagnet. Three ways to
+the energy of such a spiral were measured on bcc iron (a = 2.84 Å, PBE, `Fe_std` of
+PseudoDojo, Gaussian smearing of 0.1 eV, 8 × 8 × 8 k-points), for **q** along [100]:
+
+| Cutoff (eV) | E of the ferromagnet above that at 1500 eV (meV) | q (1/Å) | own plane waves, against the ferromagnet | own plane waves, against the moments along z | plane waves of **k**, against the ferromagnet |
+|---:|---:|---:|---:|---:|---:|
+| 680 | 9553 | 0.078 | −36.997 | +2.773 | +3.516 |
+| 1000 | 125.7 | 0.078 | +0.512 | | +1.433 |
+| 1200 | 1.26 | 0.078 | +1.288 | +1.968 | +1.282 |
+| 1500 | 0 | 0.078 | +1.278 | | +1.278 |
+| 680 | 9553 | 0.313 | −33.135 | +24.884 | +51.800 |
+| 1000 | 125.7 | 0.313 | +13.671 | | +16.630 |
+| 1200 | 1.26 | 0.313 | +14.218 | +23.274 | +14.270 |
+| 1500 | 0 | 0.313 | +14.204 | | +14.206 |
+
+Energies of the spiral in meV per atom.
+
+- **Own plane waves, against the ferromagnet.** Each plane wave that crosses the cutoff
+  as **q** grows moves the energy by what the ferromagnet lacks of convergence there.
+  The energy of the spiral is then not smooth in **q**: wrong by tens of meV at 680 eV,
+  by 0.8 meV at 1000 eV, more than half of what the spiral costs, and still by 0.8 % at 1200 eV.
+- **Own plane waves, against the same spiral with every moment along z.** That run is
+  the ferromagnet on the k-points moved by **q**/2, to 1e-14 hartree, with the plane
+  waves of the spiral, so the jumps cancel. But in the frame that turns with a flat
+  spiral, its bands are those of the ferromagnet at the k-points of the mesh itself,
+  joined by −**q** · **p** σ<sub>z</sub>/2. The difference therefore holds the change of the
+  ferromagnet from one mesh to the other, which is 0.7 to 15 meV on this mesh, and the
+  energy of the spiral comes out half as large again.
+- **Both spins on the plane waves of k, against the ferromagnet.** The spiral then has
+  the plane waves and the k-points of the ferromagnet at every **q**, and its energy is
+  smooth: at a hundredth of a reciprocal lattice vector it is four times that at half of
+  it, to 2 %, in the tests, even at 18 hartree. `exchange` takes this for the spirals of
+  the stiffness, and `spiral_energies` wherever **q**/2 is not a k-point. What the plane
+  waves lack still shows, but smoothly, as a term in q² that falls with the cutoff. A
+  spiral turns the closed shells too, which costs q²/8 hartree per electron less the
+  response of the bands, and the two cancel only as far as the plane waves hold that
+  response. At 1000 eV, where the energy of iron lacks 126 meV, the stiffness is 12 %
+  too large; at 1200 eV, where it lacks 1.3 meV, 0.3 to 0.4 %.
+
+At 1500 eV the first and the third way agree to 0.005 meV at every **q** up to 0.47 1/Å.
+The energies are the same on a GH200 and on a V100: 1.282223 meV at 0.078 1/Å, to all
+digits printed.
+
+With 16 × 16 × 16 k-points at 1200 eV, the spirals of the stiffness with each spin on
+its own plane waves lie 0.5 to 0.6 % below those on the plane waves of **k**.
+
+### Iron against the k-points
+
+bcc iron as above (a = 2.84 Å, PBE, `Fe_std`, 1200 eV, Gaussian smearing of 0.1 eV, a
+tolerance of 1e-8 eV), `exchange` on a mesh of 4 × 4 × 4 spirals, seven of which the
+operations of the crystal do not relate, and twelve spirals for the stiffness. Their
+energies in meV per atom, and the moment of the sphere:
+
+| Spiral (fractions of the reciprocal lattice vectors) | Moment with 24³ (μ<sub>B</sub>) | 16³ k-points | 24³ | 32³ |
+|---|---:|---:|---:|---:|
+| ferromagnet | 2.33 | 0 | 0 | 0 |
+| (0, 0, ¼) | 2.21 | 79.00 | 77.96 | 78.19 |
+| (0, 0, −½), N | 1.84 | 240.82 | 240.46 | 240.54 |
+| (0, ¼, ¼) | 1.96 | 202.83 | 202.54 | 202.63 |
+| (−¾, ¼, ¼) | 1.79 | 192.58 | 193.36 | 193.36 |
+| (¼, ¼, −¼) | 2.10 | 174.73 | 173.22 | 173.61 |
+| (¼, −½, ½) | 1.79 | 328.05 | 327.55 | 327.62 |
+| (−½, −½, ½), H | 1.34 | 504.36 | 504.56 | 504.57 |
+
+The spirals of the mesh are converged to 1.5 meV with 16³ k-points and to 0.4 meV
+with 24³, and so are the exchange interactions and the Curie temperatures that are sums
+over them. The last line is the example of [Exchange interactions](exchange.md) and its
+picture, with 29 spirals of a mesh of 8 × 8 × 8:
+
+| Spirals | k-points | J₁ | J₂ | J₃ | J₄ | D along [100] | D along [110] | D | T<sub>C</sub>, mean field | T<sub>C</sub>, RPA | m |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4³ | 16³ | 31.23 | 0.11 | −0.91 | 0.10 | 210 ± 3 | 222 ± 34 | 216 ± 34 | 1588 | 832 | 2.276 |
+| 4³ | 24³ | 31.28 | 0.23 | −1.00 | 0.08 | 204 ± 2 | 196 ± 19 | 200 ± 19 | 1584 | 815 | 2.261 |
+| 4³ | 32³ | 31.27 | 0.22 | −0.98 | 0.09 | 205 ± 4 | 197 ± 21 | 201 ± 21 | 1585 | 819 | 2.257 |
+| 8³ | 16³ | 30.38 | 0.30 | −0.56 | 0.55 | 210 ± 3 | 222 ± 34 | 216 ± 34 | 1583 | 862 | 2.276 |
+
+J in meV, D in meV Å², T<sub>C</sub> in K, m the magnetization in Bohr magnetons per
+atom. The moment falls by 43 % from the ferromagnet to H, the antiferromagnet; `exchange`
+warns of it, and J₁ is set by that energy, 16 J₁ of a model of nearest neighbours. The
+finer mesh of spirals resolves more stars: the largest beyond the first is the fifth,
+twice the nearest neighbour along [111], with −4.0 meV. It leaves the mean field as it
+is and raises the Curie temperature of the random phase approximation by 4 %.
+
+The stiffness asks more of the k-points than anything else here, because the energies
+it rests on are the smallest, 0.7 meV at the first spiral. The spin-wave energy over q²,
+4 ΔE / (m q²) in meV Å², whose limit at small q is D:
+
+| q (1/Å) | 0.078 | 0.156 | 0.235 | 0.313 | 0.391 | 0.469 |
+|---|---:|---:|---:|---:|---:|---:|
+| [100], 8³ k-points | 355.3 | 298.5 | 271.2 | 247.1 | 220.7 | 204.5 |
+| [100], 16³ | 201.1 | 207.2 | 209.0 | 208.4 | 207.6 | 208.8 |
+| [100], 24³ | 193.8 | 200.6 | 206.2 | 208.0 | 207.8 | 208.8 |
+| [100], 32³ | 202.1 | 202.6 | 207.9 | 210.7 | 210.7 | 211.2 |
+| [110], 16³ | 204.2 | 211.2 | 199.1 | 184.3 | 179.0 | 183.8 |
+| [110], 24³ | 191.0 | 192.0 | 184.2 | 178.0 | 177.2 | 182.4 |
+| [110], 32³ | 196.9 | 190.3 | 184.3 | 179.3 | 177.8 | 184.4 |
+
+With 16³ k-points the spirals along [100] beyond 0.3 1/Å are within 1.5 % of those
+with 32³, but those along [110] are up to 11 % too high. From 24³ to 32³ all change by
+1.5 % at most beyond 0.2 1/Å; the two smallest still move by up to 4 %, up and down, and
+weigh little in the fit. In a cubic crystal D is one number, and the two directions
+must meet at small q: at the first spiral they are 3 to 5 meV Å² apart, near 203 with
+16³, 192 with 24³ and 200 with 32³ k-points. D is 216, 200 and 201 meV Å²: converged
+from 24³ k-points on, and 8 % too high with 16³. `stiffness_error` holds how the fits
+and the directions differ, mostly the bend of the spin waves along [110], and not
+what the k-points lack: read D as 200 ± 20 meV Å².
+
+The smearing and the functional move it by less. With 16³ k-points, for the spirals
+at 0.235 and 0.391 1/Å along [100]:
+
+| | m (μ<sub>B</sub>) | 4 ΔE / (m q²) at 0.235 1/Å | at 0.391 1/Å |
+|---|---:|---:|---:|
+| Gaussian, 0.05 eV | 2.271 | 216.9 | 210.1 |
+| Gaussian, 0.1 eV | 2.276 | 209.0 | 207.6 |
+| Gaussian, 0.2 eV | 2.278 | 200.1 | 205.8 |
+| Marzari–Vanderbilt, 0.1 eV | 2.268 | 222.9 | 215.8 |
+| Gaussian, 0.1 eV, LDA with the same pseudopotential | 2.203 | 215.6 | 212.9 |
+
+### Against published values
+
+Iron is a hard case: the published calculations of its stiffness spread over 50 to
+100 % ([Šipr et al. (2020)](../reference/references.md#sipr2020)), and the exchange
+interactions depend on how far the moments turn.
+
+| Source | Method | J₁, J₂ (meV) | D (meV Å²) | T<sub>C</sub>, mean field (K) | T<sub>C</sub>, RPA (K) |
+|---|---|---:|---:|---:|---:|
+| MDAPY, 32³ k-points | PBE, plane waves, a = 2.84 Å, flat spirals whose moments relax | 31.3, 0.2 | 201 ± 21 | 1585 | 819; 862 with 8³ spirals and 16³ k-points |
+| [Daglum et al. (2026)](../reference/references.md#daglum2026), *Phys. Rev. B*, Table I and text | LDA, plane waves (VASP), a = 2.87 Å, cones of 30° held by constraints | 21, 5 | 220 (see below) | 1194 | 820 |
+| [Durhuus et al. (2023)](../reference/references.md#durhuus2023), *J. Phys.: Condens. Matter*, Table I and the text of its results | LDA, plane waves with PAW (GPAW), a from experiment, force theorem; D from the fit of D q² below 0.22 1/Å with 36³ k-points, rounded to 10 | | 220 | 1020 | 676 |
+| [Pajda et al. (2001)](../reference/references.md#pajda2001), *Phys. Rev. B*, its tables | LDA, TB-LMTO in the atomic sphere approximation, Green functions of the ferromagnet | 19.5, 11.1 | 250 ± 7 | 1414 | 950 ± 2 |
+| [Šipr et al. (2020)](../reference/references.md#sipr2020), *Phys. Rev. B* | PBE, KKR in the atomic sphere approximation, a = 2.830 Å: fit of flat spirals, sum of J R², integral over the zone | | 302 ± 2, 279 ± 2, 262 ± 3 | | |
+| Rosengaard and Johansson (1997), van Schilfgaarde and Antropov (1999), Kübler (2000), as Šipr et al. tabulate them | | | 247, 280, 355 | | |
+| Experiment | magnetization at 4.2 K and neutrons, as Pajda et al. cite them; six measurements from 1964 to 1984, as Šipr et al. tabulate them | | 280 and 330; 270 to 350 | 1044 | |
+
+J in the convention of [Exchange interactions](exchange.md#definition), which is that
+of Pajda et al. and of Daglum et al.; D and T<sub>C</sub> as each source prints them.
+Daglum et al. write the spin-wave energy as 2/M times J(0) − J(**q**) (their Eq. 5),
+half of the relation used here for the same Hamiltonian. Whether their D holds that
+factor could not be told from the article, so it is quoted as printed and nothing
+below rests on it; their Curie temperatures do not depend on it. The values of Rosengaard and Johansson,
+of van Schilfgaarde and Antropov and of Kübler, and the measurements, are second hand,
+as marked. The spin-wave energy of Durhuus et al. is 2/M times their J(0) − J(**q**) with
+a Hamiltonian that counts each pair once, the relation used here.
+
+What agrees and what does not:
+
+- **The Curie temperature of the random phase approximation**, 819 to 862 K, is near
+  that of the other plane-wave calculation with spirals, 820 K, and 9 to 14 % below
+  that of the Green functions. All lie below the measured 1044 K.
+- **The stiffness**, 200 ± 20 meV Å², agrees within its error with the 220 of the
+  plane waves of Durhuus et al., who also find that the spin waves of small q
+  oscillate with the k-points. Both lie below the calculations in the atomic sphere
+  approximation and the measurements: ours 20 % below Pajda et al., a third below the
+  fit of flat spirals of Šipr et al. with the same functional, and 25 to 45 % below
+  the measurements. Šipr et al. find 5 to 10 %
+  between methods in one code; here 16³ k-points leave 8 %, a smaller smearing
+  raises D by 1 to 4 %, and LDA raises it by 3 %. None of these closes the gap to
+  the calculations in the atomic sphere approximation. That two plane-wave
+  calculations agree suggests that the gap lies between the two kinds of method, but
+  this page does not show it. Durhuus et al. quote 250 meV Å² from the linear response
+  of time-dependent DFT of Buczek et al. (2011), second hand here.
+- **The exchange interactions and the mean field** differ by what they are. A flat
+  spiral at H is the antiferromagnet, 504 meV above the ferromagnet with a moment of
+  1.3 μ<sub>B</sub>, and that energy sets J₁ at 31 meV and the mean of all the energies
+  at 1585 K. Moments turned a little out of the ferromagnet, by Green functions or in
+  cones of 30° held by constraints, give 20 meV, a second neighbour of 5 to 11 meV
+  where the flat spirals have none, and about 1200 and 1400 K. `exchange` computes
+  the first kind only; cones and held moments are not computed.
+
+### Reproducing it
+
+```bash
+export MDAPY_PSEUDO_DIR=pseudo  # holds Fe_std.upf of PseudoDojo (PBE, scalar relativistic, standard)
+python benchmarks/dft_exchange.py planewaves results 8 1200  # the three ways, also 680, 1000, 1500
+python benchmarks/dft_exchange.py iron results 4 16          # also 4 24, 4 32 and 8 16
+python benchmarks/dft_exchange.py report results
+```
+
+The runs of `iron` took 2.6 hours on a V100 (4³ spirals, 16³ k-points), 4.9 hours on
+an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). With 32³ k-points a field takes
+30 to 40 minutes: the spirals of the mesh ran in one job on an H100 and those of the
+stiffness two to a job on six GH200, each job with its own ferromagnet, whose energies
+agree to 1e-5 meV. The smearings and the LDA of the
+last table were run apart, with the same settings but for the one named.

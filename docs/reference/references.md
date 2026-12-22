@@ -1183,6 +1183,11 @@ covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
 { #pyykko2009 }
 
+**Rahman (1964).** A. Rahman, Correlations in the motion of atoms in liquid argon,
+*Phys. Rev.* **136**, A405 (1964).
+[doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
+{ #rahman1964 }
+
 **Ranganathan (1966).** S. Ranganathan, On the geometry of coincidence-site lattices, *Acta
 Crystallogr.* **21**, 197 (1966).
 [doi:10.1107/S0365110X66002615](https://doi.org/10.1107/S0365110X66002615)

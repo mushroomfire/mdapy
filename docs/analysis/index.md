@@ -44,6 +44,7 @@ The groups are those of the navigation.
 | which molecules are there? | [chemical species](species.md) |
 | **Dynamics** | |
 | how fast do atoms diffuse, and when does a solid melt? | [mean squared displacement](msd.md), [Lindemann index](lindemann.md) |
+| do all the atoms move alike, or do some jump while others stay? | [self Van Hove function](van-hove.md) |
 | how do the atoms vibrate at a temperature, and what do inelastic neutrons and X-rays see? | [velocity autocorrelation](velocity-autocorrelation.md), [dynamic structure factor](dynamic-structure-factor.md) |
 | what are the spin waves of moving moments at a temperature? | [spin structure factor](spin-structure-factor.md) |
 | how hot is each region? | [atomic temperature](temperature.md), [center-of-mass drift](drift.md) |

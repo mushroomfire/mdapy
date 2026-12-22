@@ -737,6 +737,52 @@ def dynamic_structure_factor(
     return ax
 
 
+def van_hove(
+    result: Any, *, ax: Any = None, element: str | None = None, gaussian: bool = False
+) -> Any:
+    """The density of the displacements of a
+    ``mdapy.analysis.SelfVanHoveResult``, a curve for each time.
+
+    Parameters
+    ----------
+    result : SelfVanHoveResult
+        The densities.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    element : str, optional
+        Those of the atoms of an element. Default all the atoms.
+    gaussian : bool, optional
+        Also, dashed, those of a Gaussian motion of the same mean squared
+        displacement. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    density, msd = result.density, result.msd
+    if element is not None:
+        if element not in result.partial_density:
+            raise InvalidParameter(
+                f"element must be one of {tuple(result.partial_density)}, "
+                f"not {element!r}"
+            )
+        density, msd = result.partial_density[element], result.partial_msd[element]
+    ax = _axes(ax)
+    r = result.r
+    for time, values, square in zip(result.times, density, msd):
+        (line,) = ax.plot(r, values, label=f"{time:.4g} ps")
+        if gaussian and square > 0:
+            shape = np.exp(-1.5 * r**2 / square) * (1.5 / (np.pi * square)) ** 1.5
+            ax.plot(r, 4 * np.pi * r**2 * shape, "--", color=line.get_color(), lw=0.6)
+    ax.legend()
+    ax.set_xlabel("displacement (Å)")
+    ax.set_ylabel("4πr² G$_s$(r, t) (1/Å)")
+    ax.set_xlim(0, None)
+    ax.set_ylim(0, None)
+    return ax
+
+
 def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     """The generalized stacking fault energy of a
     ``mdapy.properties.defects.StackingFaultResult``, in mJ/m²: a point for each

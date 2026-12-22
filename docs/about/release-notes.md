@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
+  distribution of the distances that atoms go in given times, the mean squared displacement and
+  the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
+  by `plot.van_hove`.
 - Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
   energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
   plane (hkil), at any c/a. Checked against the published twin energies of zirconium and

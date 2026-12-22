@@ -532,6 +532,7 @@ nav:
           - Velocity autocorrelation: analysis/velocity-autocorrelation.md
           - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Spin structure factor: analysis/spin-structure-factor.md
+          - Self Van Hove function: analysis/van-hove.md
           - Lindemann index: analysis/lindemann.md
           - Atomic temperature: analysis/temperature.md
           - Center-of-mass drift: analysis/drift.md

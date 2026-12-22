@@ -12,8 +12,8 @@
   gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
   bath alone, with one computation of the potential in a step: for their averages at a
   temperature, as a Curie temperature, not for how they move in time. On the processor
-  and on the GPU. A `SpinLangevin` refused by the LAMMPS engine says how the run is had:
-  `Overlay([LAMMPS(...), SpinHamiltonian(...)])`.
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
 
 ## 2.4.0a1
 

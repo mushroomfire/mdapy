@@ -416,8 +416,11 @@ class Atoms:
         v[mask] = c1 * v[mask] + c2 * np.sqrt(kt / m)[:, None] * g[mask]
         return 0.5 * float(np.einsum("i,ij,ij->", m, v[mask], v[mask]) - before)
 
-    def cell_counts(self, lo, step, cells):
-        cell = _cells(self.x[: self.m], lo, step, cells)
+    def cell_counts(self, bit, lo, step, cells):
+        x = self.x[: self.m]
+        if bit >= 0:
+            x = x[(self.groups[: self.m] >> bit) & 1 == 1]
+        cell = _cells(x, lo, step, cells)
         return np.bincount(cell, minlength=int(np.prod(cells))).astype(float)
 
     def electron_bath(self, bit, c1, c2, kt, lo, step, cells, seed, counter):

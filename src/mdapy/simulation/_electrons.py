@@ -21,9 +21,9 @@ Only the cells with atoms hold electrons: a cell holds them from a tenth of
 the atoms a cell of the material has, the rule of Ivanov and Zhigilei (2003),
 and loses them below it. No heat goes through a face to a cell without
 electrons, and the atoms of such a cell feel none. A cell that gains its
-electrons takes an equal share of the energy of the nearest cells that hold
-them, and one that loses them gives them its energy, so that the energy of
-the electrons is kept through every change."""
+electrons shares the energy of the nearest cells that hold them, and one
+that loses them gives them its energy, so that the energy of the electrons
+is kept through every change."""
 
 from typing import Any
 
@@ -99,6 +99,19 @@ class _Capacity(_Table):
         return np.where(u <= nodes[0], u / c[0], out)
 
 
+def _filled(counts: np.ndarray) -> np.ndarray:
+    """The cells that atoms fill, from the number of atoms in each: those with
+    a tenth at least of the atoms in the cell of an atom on average, which a
+    few atoms in the vacuum hardly change."""
+    shared = float((counts * counts).sum()) / float(counts.sum())
+    return counts >= max(1.0, _FILLED * shared)
+
+
+def _over(counts: np.ndarray, part: np.ndarray) -> float:
+    """All the atoms over those in a part of the cells, 1 for every cell."""
+    return float(counts.sum()) / float(counts[part].sum())
+
+
 def material(
     counts: np.ndarray,
     box: float,
@@ -111,32 +124,42 @@ def material(
     a cell of the material and one at least: from counts, the number of the
     atoms in each cell, the volumes of the box and of a cell, the density of
     the control or None, and the volume a run before kept or None. Without
-    either it is the volume of the cells with atoms."""
+    either the density is that of the atoms in the cells they fill."""
     atoms = float(counts.sum())
     if density is not None:
         extent = atoms / density
     elif extent is None:
-        extent = box * (np.count_nonzero(counts) / counts.size)
+        filled = _filled(counts)
+        extent = box * (np.count_nonzero(filled) / counts.size) * _over(counts, filled)
     return float(extent), max(1.0, _FILLED * atoms * cell / extent)
+
+
+def coupled_number(counts: np.ndarray, coupled: np.ndarray) -> float:
+    """The number of coupled atoms if all the material had as many per volume
+    as the part of it that holds them, from the number of all the atoms and
+    of the coupled ones in each cell: over the volume of the material it is
+    their density where the electrons meet them, whether a mask leaves out a
+    region or every other atom."""
+    filled = _filled(coupled)
+    return float(coupled[filled].sum()) * _over(counts, filled)
 
 
 class Electrons:
     """The grid of a TwoTemperature over a box whose matrix h (rows the
-    vectors, in the frame of the dynamics) is diagonal, from lo; n the
-    number of the atoms coupled to it; start the grid of the last run, NaN
-    in its cells without electrons; counts (cells,) flat, the number of all
-    the atoms in each cell now, or None for atoms that fill the box, every
-    cell with electrons; extent that of the last run."""
+    vectors, in the frame of the dynamics) is diagonal, from lo, for atoms
+    of which counts and coupled, (cells,) flat, are the numbers in each cell
+    now, of all of them and of those coupled to it; start the grid of the
+    last run, NaN in its cells without electrons, and last its Electrons."""
 
     def __init__(
         self,
         control: Any,
         h: np.ndarray,
         lo: np.ndarray,
-        n: int,
+        counts: np.ndarray,
+        coupled: np.ndarray,
         start: Any = None,
-        counts: Any = None,
-        extent: float | None = None,
+        last: "Electrons | None" = None,
     ):
         self.cells = tuple(control.cells)
         lengths = np.diag(h).astype(float)
@@ -146,29 +169,34 @@ class Electrons:
         self.volume = float(np.prod(self.step))  # of a cell, Å³
         self.capacity = _Capacity(control.heat_capacity, HEAT_CAPACITY)
         self.conductivity = _Table(control.conductivity, CONDUCTIVITY)
-        if n < 1:
+        counts = np.asarray(counts, dtype=float).reshape(self.cells)
+        coupled = np.asarray(coupled, dtype=float).reshape(self.cells)
+        if not coupled.any():
             raise InvalidParameter("a TwoTemperature needs atoms coupled to it")
         fresh = control.temperature is not None
-        # the volume the material takes, of all the atoms at its density: that
-        # of the cells with atoms at the start unless the density is given,
+        if fresh:
+            last = None
+        # the volume the material takes, of all the atoms at its density, and
+        # the coupled atoms in it: of the start unless the density is given,
         # and kept by the runs that go on
-        box = float(np.prod(lengths))
-        if counts is None:
-            self.extent, self.least = box, 0.0
-        else:
-            counts = np.asarray(counts, dtype=float).reshape(self.cells)
-            self.extent, self.least = material(
-                counts, box, self.volume, control.density, None if fresh else extent
+        self.extent, self.least = material(
+            counts, float(np.prod(lengths)), self.volume, control.density,
+            None if last is None else last.extent,
+        )  # fmt: skip
+        if not (counts >= self.least).any():
+            raise InvalidParameter(
+                "no cell of the TwoTemperature has the atoms to hold electrons: "
+                f"a tenth of those of a cell of the material, {self.least:.3g}"
             )
-            if not (counts >= self.least).any():
-                raise InvalidParameter(
-                    "no cell of the TwoTemperature has the atoms to hold electrons: "
-                    f"a tenth of those of a cell of the material, {self.least:.3g}"
-                )
+        self.mask = control.mask
+        if last is not None and _same(self.mask, last.mask):
+            self.number = last.number
+        else:
+            self.number = coupled_number(counts, coupled)
         # every coupled atom relaxes at G / (3 n k_B), n their number density
         # in the material
         self.coupling = _Table(control.coupling, COUPLING)
-        self.density = n / self.extent
+        self.density = self.number / self.extent
         if fresh:
             t = np.asarray(control.temperature, dtype=float)
         elif start is not None and np.shape(start) == self.cells:
@@ -183,15 +211,12 @@ class Electrons:
                 "the first TwoTemperature needs the temperature of the electrons"
             )
         # the cells that hold electrons; the others hold u = 0
-        if counts is None or not fresh:
-            self.active = np.isfinite(t)
-        else:
-            self.active = counts >= self.least
+        self.active = counts >= self.least if fresh else np.isfinite(t)
         self.full = bool(self.active.all())
         if not self.full:
             t = np.where(self.active, t, 0.0)
         self.u = self.capacity.energy(t)
-        if counts is not None and not fresh:
+        if not fresh:
             self.switch(counts)  # the grid of the last run, with the atoms now
 
     @property
@@ -225,15 +250,10 @@ class Electrons:
         """Of all the electrons, in eV."""
         return float(self.u.sum()) * self.volume
 
-    def __nearest(self, cell: Any) -> tuple:
-        """The indices of the cells with electrons nearest to a cell, centre
+    def __nearest(self, cell: Any, among: np.ndarray) -> tuple:
+        """The indices of the cells of a bool grid nearest to a cell, centre
         to centre across the periodic box: all those at the least distance."""
-        at = np.argwhere(self.active)
-        if not len(at):
-            raise CalculationFailed(
-                "no cell of the TwoTemperature holds electrons any more: the atoms "
-                "left every cell with fewer than a tenth of those of the material"
-            )
+        at = np.argwhere(among)
         count = np.array(self.cells)
         d = at - np.asarray(cell)
         d = d - count * np.rint(d / count).astype(np.int64)
@@ -242,29 +262,36 @@ class Electrons:
 
     def switch(self, counts: np.ndarray) -> None:
         """The cells that hold electrons, from counts, (cells,) flat, the
-        number of all the atoms in each: a cell that reaches a tenth of the
-        atoms of a cell of the material takes from each of the m nearest
-        cells with electrons 1 / (m + 1) of its energy, and a cell that
-        falls below it gives its energy to the nearest in equal parts. The
-        energy of the electrons stays."""
+        number of all the atoms in each. A cell that reaches a tenth of the
+        atoms of a cell of the material draws in equal parts on the m nearest
+        cells that held electrons, each of which keeps as much per volume as
+        it gives: 1 / (m + 1) of its energy to one new cell alone. A cell
+        that falls below gives its energy in equal parts to the nearest cells
+        that hold electrons now. The energy of the electrons stays."""
         wanted = np.asarray(counts).reshape(self.cells) >= self.least
         if (wanted == self.active).all():
             return
+        if not wanted.any():
+            raise CalculationFailed(
+                "no cell of the TwoTemperature holds electrons any more: the atoms "
+                "left every cell with fewer than a tenth of those of the material"
+            )
         u = self.u.copy()
-        self.active = self.active.copy()
+        # all the new cells at once, so that a layer of them fills evenly
+        new = []
+        volumes = np.ones(self.cells)  # that the energy of a cell spreads over
         for cell in map(tuple, np.argwhere(wanted & ~self.active)):
-            near = self.__nearest(cell)
-            share = u[near] / (len(near[0]) + 1)
-            u[near] -= share
-            u[cell] = share.sum()
-            self.active[cell] = True
+            near = self.__nearest(cell, self.active)
+            new.append((cell, near))
+            volumes[near] += 1.0 / len(near[0])
+        u /= volumes
+        for cell, near in new:
+            u[cell] = u[near].sum() / len(near[0])
         for cell in map(tuple, np.argwhere(~wanted & self.active)):
-            self.active[cell] = False
-            near = self.__nearest(cell)
+            near = self.__nearest(cell, wanted)
             u[near] += u[cell] / len(near[0])
             u[cell] = 0.0
-        self.u = u
-        self.full = bool(self.active.all())
+        self.u, self.active, self.full = u, wanted, bool(wanted.all())
 
     def take(self, energies: np.ndarray) -> None:
         """Takes from each cell the energy (flat, eV) its atoms gained; what
@@ -276,7 +303,7 @@ class Electrons:
             if stray.any():
                 energies = energies.copy()
                 for cell in map(tuple, np.argwhere(stray)):
-                    near = self.__nearest(cell)
+                    near = self.__nearest(cell, self.active)
                     energies[near] += energies[cell] / len(near[0])
                     energies[cell] = 0.0
         self.u = self.u - energies / self.volume
@@ -343,6 +370,13 @@ class Electrons:
             raise CalculationFailed(
                 "the temperature of the electrons of a cell fell to zero"
             )
+
+
+def _same(a: Any, b: Any) -> bool:
+    """Whether two masks, or None for every atom, are the same."""
+    if a is None or b is None:
+        return a is b
+    return np.array_equal(a, b)
 
 
 def mean_rate(rate: np.ndarray, dt: float) -> tuple[np.ndarray, np.ndarray]:

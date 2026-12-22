@@ -661,9 +661,9 @@ class _HostAtoms:
             )
         return forces, float((drag * speed).sum()), beyond, cells
 
-    def __cells(self, x: np.ndarray, grid: tuple | None = None) -> np.ndarray:
+    def __cells(self, x: np.ndarray) -> np.ndarray:
         """The flat index of the cell of the electrons of each position."""
-        lo, step, cells = self.electrons[1:] if grid is None else grid
+        _, lo, step, cells = self.electrons
         s = np.floor((x - lo) / step).astype(np.int64) % np.array(cells)
         return (s[:, 0] * cells[1] + s[:, 1]) * cells[2] + s[:, 2]
 
@@ -674,16 +674,15 @@ class _HostAtoms:
         self.electrons = spec
         self.electronic_cells = None
 
-    def electron_counts(self, grid: tuple | None = None) -> np.ndarray:
+    def electron_counts(self, coupled: bool = False) -> np.ndarray:
         """(cells,) flat, the number of all the atoms in each cell of the
-        electrons, or of a grid (lo, step, cells) before they are set."""
-        if grid is None:
-            grid = self.electrons[1:]
-        _, _, cells = grid
+        electrons, or of those coupled to them."""
+        mask, _, _, cells = self.electrons
+        x = self._x
+        if coupled and mask is not None:
+            x = x[mask[self._rows]]
         return self._total(
-            np.bincount(
-                self.__cells(self._x, grid), minlength=int(np.prod(cells))
-            ).astype(float)
+            np.bincount(self.__cells(x), minlength=int(np.prod(cells))).astype(float)
         )
 
     def electron_bath(
@@ -1485,20 +1484,16 @@ class _Native:
             raise InvalidParameter(
                 "a TwoTemperature needs an orthogonal box, its vectors along x, y and z"
             )
-        mask = control.mask
-        coupled = self.__n if mask is None else int(mask.sum())
-        last = self.__electrons
-        lo = np.asarray(self.__lo, dtype=float)
+        lo = np.array(self.__lo, dtype=float)
         step = np.diag(h).astype(float) / np.array(control.cells)
+        self.__atoms.set_electrons((control.mask, lo, step, tuple(control.cells)))
         # the atoms of each cell now: the cells with atoms hold the electrons
-        counts = self.__atoms.electron_counts((lo, step, tuple(control.cells)))
         self.__electrons = _electrons.Electrons(
-            control, h, self.__lo, coupled,
+            control, h, lo, self.__atoms.electron_counts(),
+            self.__atoms.electron_counts(coupled=True),
             start if start is not None else self.electron_temperatures,
-            counts, None if last is None else last.extent,
+            self.__electrons,
         )  # fmt: skip
-        e = self.__electrons
-        self.__atoms.set_electrons((mask, e.lo.copy(), e.step.copy(), e.cells))
         seed = control.seed
         self.__electron_seed = self.__atoms._agreed(
             secrets.randbits(63) if seed is None else int(seed) % (1 << 63)

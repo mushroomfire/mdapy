@@ -411,15 +411,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("step"), nb::arg("cells"), nb::arg("seed"), nb::arg("counter"))
         .def(
             "cell_counts",
-            [](const Atoms& a, Vector lo, Vector step, std::array<int, 3> cells) {
+            [](const Atoms& a, int bit, Vector lo, Vector step, std::array<int, 3> cells) {
                 const ElectronGrid grid = electron_grid(lo, step, cells);
                 double* data;
                 nb::object out =
                     new_array({static_cast<std::size_t>(cells[0]) * cells[1] * cells[2]}, data);
-                a.cell_counts(grid, data);
+                a.cell_counts(bit, grid, data);
                 return out;
             },
-            nb::arg("lo"), nb::arg("step"), nb::arg("cells"))
+            nb::arg("bit"), nb::arg("lo"), nb::arg("step"), nb::arg("cells"))
         .def("kinetic",
              [](const Atoms& a) {
                  double* data;

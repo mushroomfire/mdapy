@@ -55,7 +55,7 @@ class Before(_electrons.Electrons):
     """The electrons of 2.4.0a1, in every cell of the box: its arithmetic,
     kept here as it was, for the runs that must not change."""
 
-    def __init__(self, control, h, lo, n, start=None, counts=None, extent=None):
+    def __init__(self, control, h, lo, counts, coupled, start=None, last=None):
         self.cells = tuple(control.cells)
         lengths = np.diag(h).astype(float)
         self.lo = np.asarray(lo, dtype=float)
@@ -69,8 +69,7 @@ class Before(_electrons.Electrons):
             control.conductivity, _electrons.CONDUCTIVITY
         )
         self.coupling = _electrons._Table(control.coupling, _electrons.COUPLING)
-        self.density = n / float(np.prod(lengths))
-        self.extent = None
+        self.density = int(np.sum(coupled)) / float(np.prod(lengths))
         if control.temperature is not None:
             t = np.asarray(control.temperature, dtype=float)
         else:
@@ -154,7 +153,7 @@ def filled_run(kind, device):
     start = np.linspace(500.0, 4000.0, 12).reshape(2, 3, 2)
     mask = None
     if kind == "mask":
-        mask = system["positions"][:, 2] < 0.5 * system.box.matrix[2, 2]
+        mask = np.random.default_rng(2).random(len(system)) < 0.5  # in every cell
     controls = []
     if kind == "stopping":
         v = np.zeros((len(system), 3))

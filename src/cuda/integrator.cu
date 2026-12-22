@@ -465,10 +465,10 @@ __global__ void cell_sum_kernel(std::int64_t n, ElectronGrid g, const double4a* 
     atomicAdd(&sums[cell_of(g, x[i])], static_cast<unsigned long long>(units));
 }
 
-// One for each atom.
-__global__ void ones_kernel(std::int64_t n, double* out) {
+// One for each atom of group bit (every atom for -1), zero for the others.
+__global__ void ones_kernel(std::int64_t n, int bit, const std::int32_t* groups, double* out) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (i < n) out[i] = 1.0;
+    if (i < n) out[i] = bit < 0 || ((groups[i] >> bit) & 1) != 0 ? 1.0 : 0.0;
 }
 
 // The atoms of group bit (every atom for -1) coupled to the electrons of their
@@ -1010,12 +1010,16 @@ void Atoms::electron_bath(int bit, const double* c1, const double* c2, const dou
     sum_by_cells(a, m, grid, a.scratch.data(), out);
 }
 
-void Atoms::cell_counts(const ElectronGrid& grid, double* out) const {
+void Atoms::cell_counts(int bit, const ElectronGrid& grid, double* out) const {
     Impl& a = *impl_;
     const std::int64_t m = a.active();
+    if (bit >= 0 && a.groups.size() != static_cast<std::size_t>(a.n)) {
+        throw std::logic_error("the atoms have no groups");
+    }
     a.scratch.resize(static_cast<std::size_t>(6 * a.n));
     if (m > 0) {
-        ones_kernel<<<blocks(m), kBlock>>>(m, a.scratch.data());
+        ones_kernel<<<blocks(m), kBlock>>>(m, bit, bit >= 0 ? a.groups.data() : nullptr,
+                                          a.scratch.data());
         MDAPY_LAUNCHED();
     }
     // ones in fixed point: the counts are exact

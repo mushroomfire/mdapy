@@ -20,7 +20,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, LAMMPS, LennardJones, _gpu
+from mdapy.calculators import EAM, LAMMPS, LennardJones, Springs, _gpu
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.simulation import MolecularDynamics, _electrons, _integrator
 from mdapy.simulation.controls import ElectronicStopping, TwoTemperature
@@ -38,11 +38,11 @@ from simulation.two_temperature_cases import (
 from calculators.gpu_stand_in import stand_in
 
 
-def grid_of(control, lengths, counts, n=None, start=None, extent=None):
+def grid_of(control, lengths, counts, coupled=None, start=None, last=None):
     h = np.diag(np.asarray(lengths, dtype=float))
     counts = np.asarray(counts, dtype=float).ravel()
-    n = int(counts.sum()) if n is None else n
-    return _electrons.Electrons(control, h, np.zeros(3), n, start, counts, extent)
+    coupled = counts if coupled is None else np.asarray(coupled, dtype=float).ravel()
+    return _electrons.Electrons(control, h, np.zeros(3), counts, coupled, start, last)
 
 
 # -- a box the atoms fill: the steps of 2.4.0a1 ---------------------------------
@@ -176,6 +176,40 @@ def test_a_cell_gains_and_loses_its_electrons_with_their_energy():
     # the last cell emptied: nothing holds the electrons
     with pytest.raises(CalculationFailed, match="holds electrons any more"):
         fly.switch(np.zeros(8))
+
+
+def test_a_layer_of_cells_changes_at_once_and_stays_even():
+    """All the cells of a layer that change in one step do so together: the
+    film grows by a layer of 2 x 3 cells and loses it, and flies on by a
+    layer, with a temperature even in the plane of the layers each time,
+    whatever the order of the cells; two cells that gain their electrons
+    beside one take a third of its energy each."""
+    cells, lengths = (2, 3, 8), (10.0, 15.0, 40.0)
+    control = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=900.0)
+
+    def layers(*filled):
+        counts = np.zeros(cells)
+        counts[:, :, list(filled)] = 10.0
+        return counts
+
+    e = grid_of(control, lengths, layers(2, 3))
+    one, energy = e.u[0, 0, 2], e.energy()
+    for filled, expected in (
+        ((2, 3, 4), {2: 1.0, 3: 0.5, 4: 0.5}),  # it grows
+        ((2, 3), {2: 1.0, 3: 1.0}),  # and loses the layer again
+        ((3, 4), {3: 1.5, 4: 0.5}),  # flies on: 4 takes half of 3, which gets 2
+        ((2, 3, 4, 5), {2: 0.75, 3: 0.75, 4: 0.25, 5: 0.25}),
+    ):
+        e.switch(layers(*filled))
+        wanted = np.zeros(cells)
+        for k, value in expected.items():
+            wanted[:, :, k] = value * one
+        np.testing.assert_allclose(e.u, wanted, rtol=1e-14, atol=0)
+        assert e.energy() == pytest.approx(energy, rel=1e-14)
+    row = TwoTemperature((1, 1, 8), 3e4, 10.0, 1e17, temperature=900.0)
+    e = grid_of(row, (10.0, 10.0, 40.0), [0, 0, 10, 0, 0, 0, 0, 0.0])
+    e.switch(np.array([0, 10, 10, 10, 0, 0, 0, 0.0]))
+    np.testing.assert_allclose(e.u.ravel()[1:4], one / 3, rtol=1e-15)
 
 
 def test_the_neighbors_across_the_faces_share_alike():
@@ -318,107 +352,190 @@ def recursion(kinetic, u, capacity, count, rate, dt, steps, every):
     return np.array(out)[::every]
 
 
-@pytest.mark.parametrize("kind", ["film", "layers", "density", "mask"])
-def test_the_atoms_of_a_film_relax_at_the_rate_of_its_density(kind):
-    """A gas in half of the box, without conduction: the mean of eight runs
-    follows the exact recursion with Γ = G / (3 n k), n the atoms per
-    volume of the film, and not the one of the atoms over the whole box,
-    twice as fast, which the rate was before; in one cell or in five
-    layers of cells; with twice the density given, half as fast; with half
-    the atoms coupled, twice as fast, the electrons giving G as a whole."""
-    count, lengths = 1000, (100.0, 100.0, 100.0)
-    g, c_e, dt, steps = 4e17, 4e4, 0.002, 100
-    cells = (1, 1, 10) if kind == "layers" else (1, 1, 2)
+def film_run(kind, seed):
+    """One run of a gas in half of the box without conduction, and what the
+    exact recursion of the mean needs: the kinetic energy of the coupled
+    atoms and the energy of the electrons of their cells at the records, the
+    number of these atoms, the heat capacity of these cells, the rate, and
+    the rate of the model it must not be."""
+    count, lengths, g, c_e = 1000, (100.0, 100.0, 100.0), 4e17, 4e4
+    layered = kind in ("layers", "region")
+    cells = (1, 1, 10) if layered else (1, 1, 2)
+    system, argon = slab(count, lengths, [(8.0, 42.0)], 300.0, seed=seed)
+    layer = np.arange(count) % 5
+    if layered:  # the same atoms in every layer
+        x = system["positions"].copy()
+        x[:, 2] = (layer + 0.2 + 0.6 * (x[:, 2] - 8.0) / 34.0) * 10.0
+        system = system.with_columns(positions=x)
+    mask = {"every other": np.arange(count) % 2 == 0, "region": layer < 2}.get(kind)
     density = 2 * count / 5e5 if kind == "density" else None
-    mask = np.arange(count) % 2 == 0 if kind == "mask" else None
-    runs = []
-    for seed in range(1, 9):
-        system, argon = slab(count, lengths, [(8.0, 42.0)], 300.0, seed=seed)
-        if kind == "layers":  # the same atoms in every layer
-            x = system["positions"].copy()
-            x[:, 2] = (np.arange(count) % 5 + 0.2 + 0.6 * (x[:, 2] - 8.0) / 34.0) * 10.0
-            system = system.with_columns(positions=x)
-        control = TwoTemperature(cells, c_e, 0.0, g, temperature=3000.0,
-                                 density=density, mask=mask, seed=seed)  # fmt: skip
-        with MolecularDynamics(system, argon, timestep=dt) as md:
-            md.run(steps, controls=[control], thermo=10)
-            t = md.thermo
-            grid = md.electron_temperatures
-        assert np.isnan(grid[0, 0, cells[2] // 2 :]).all()
-        kinetic = t["kinetic_energy"].to_numpy()
-        if mask is not None:  # of the coupled atoms: the others keep theirs
-            v = system["velocities"][~mask]
-            kinetic = kinetic - 0.5 * MASS * _integrator._MVV2E * float((v * v).sum())
-        runs.append((kinetic, t["electron_energy"].to_numpy()))
-    kinetic, electrons = np.mean(runs, axis=0)
+    control = TwoTemperature(cells, c_e, 0.0, g, temperature=3000.0,
+                             density=density, mask=mask, seed=seed)  # fmt: skip
+    with MolecularDynamics(system, argon, timestep=0.002) as md:
+        md.run(100, controls=[control], thermo=10)
+        t, grid = md.thermo, md.electron_temperatures
+    assert np.isnan(grid[0, 0, cells[2] // 2 :]).all()
+    kinetic, electrons = t["kinetic_energy"].to_numpy(), t["electron_energy"].to_numpy()
+    if mask is not None:  # of the coupled atoms: the others keep theirs
+        v = system["velocities"][~mask]
+        kinetic = kinetic - 0.5 * MASS * _integrator._MVV2E * float((v * v).sum())
     film = 5e5  # Å³, half the box
-    capacity = c_e * _electrons.HEAT_CAPACITY * film
-    coupled = count if mask is None else count // 2
-    n = coupled / film * (2 if kind == "density" else 1)
+    coupled = count if mask is None else int(mask.sum())
+    # n in Γ = G / (3 n k): of the coupled atoms where they are
+    n = {"density": 2 * count, "every other": coupled}.get(kind, count) / film
+    part = 0.4 if kind == "region" else 1.0
+    cold = electrons[0] * (1.0 - part)  # the electrons of the other layers
     rate = g * _electrons.COUPLING / (3 * n * KB)
+    # the atoms over the whole box, or over the whole film for a region
+    wrong = rate / part if kind == "region" else 2 * rate
+    capacity = c_e * _electrons.HEAT_CAPACITY * film * part
+    return kinetic, electrons - cold, coupled, capacity, rate, wrong
+
+
+@pytest.mark.parametrize("kind", ["film", "layers", "density", "every other", "region"])
+def test_the_atoms_of_a_film_relax_at_the_rate_of_its_density(kind):
+    """The mean of eight runs follows the exact recursion with Γ =
+    G / (3 n k), n the atoms per volume of the film, and not that of the
+    atoms over the whole box, twice as fast, the rate of 2.4.0a1: in one cell
+    or in five layers of cells; with twice the density given, half as fast;
+    with every other atom coupled, twice as fast, the electrons giving G as a
+    whole; with the atoms of two of the five layers coupled, as fast as the
+    whole film, and not 2.5 times as fast."""
+    runs = [film_run(kind, seed) for seed in range(1, 9)]
+    kinetic = np.mean([r[0] for r in runs], axis=0)
+    electrons = np.mean([r[1] for r in runs], axis=0)
+    coupled, capacity, rate, wrong = runs[0][2:]
     args = (kinetic[0], 3000.0 * capacity, capacity, coupled)
-    expected = recursion(*args, rate, dt, steps, 10)
-    np.testing.assert_allclose(kinetic, expected[:, 0], rtol=0.03)
-    np.testing.assert_allclose(electrons, expected[:, 1], rtol=0.03)
-    # the rate of the atoms over the whole box is far outside the noise
-    old = recursion(*args, 2 * rate, dt, steps, 10)
-    assert abs(kinetic / old[:, 0] - 1).max() > 0.15
-    assert (
-        abs(kinetic / expected[:, 0] - 1).max()
-        < 0.25 * abs(kinetic / old[:, 0] - 1).max()
-    )
+    expected = recursion(*args, rate, 0.002, 100, 10)
+    old = recursion(*args, wrong, 0.002, 100, 10)
+    # five standard deviations and more of the mean of eight runs, at most
+    # 0.0142 and 0.0098 over 32 seeds; the wrong rates are 0.29 to 0.36 off
+    np.testing.assert_allclose(kinetic, expected[:, 0], rtol=0.08)
+    np.testing.assert_allclose(electrons, expected[:, 1], rtol=0.05)
+    assert abs(kinetic / old[:, 0] - 1).max() > 0.2
+
+
+def spring_film(seed):
+    """Atoms on springs in the lower part of a box, cold, heated by their
+    electrons until both have one temperature: the temperature of the atoms
+    and of the electrons over the second half of the run, and the one of the
+    heat of the electrons of the film shared by both."""
+    count, cells, lengths = 500, (1, 1, 10), (30.0, 30.0, 100.0)
+    system, _ = slab(count, lengths, [(3.0, 47.0)], 1.0, seed=seed)
+    springs = Springs(system["positions"], np.full(count, 2.0))
+    c_e, start = 2e5, 1000.0
+    control = TwoTemperature(cells, c_e, 20.0, 2e17, temperature=start, seed=seed)
+    with MolecularDynamics(system, springs, timestep=0.004) as md:
+        md.run(2000, controls=[control], thermo=10)
+        t = md.thermo
+        assert np.isfinite(md.electron_temperatures).sum() == 5
+    kinetic = t["kinetic_energy"].to_numpy()[100:]
+    atoms = kinetic.mean() / (1.5 * count * KB)
+    electrons = t["electron_temperature"].to_numpy()[100:].mean()
+    capacity = c_e * _electrons.HEAT_CAPACITY * 0.5 * float(np.prod(lengths))
+    begin = t["total_energy"].to_numpy()[0]  # of the atoms, at 1 K
+    shared = (capacity * start + begin) / (capacity + 3 * count * KB)
+    return atoms, electrons, shared
+
+
+def test_a_film_and_its_electrons_come_to_one_temperature():
+    """Atoms on springs and the electrons of their cells share the heat: the
+    temperature of both is that of C_e of the film alone and 3 N k of the
+    atoms, not of electrons in the vacuum too."""
+    runs = np.array([spring_film(seed) for seed in range(1, 9)])
+    atoms, electrons, shared = runs.mean(axis=0)
+    # five standard deviations of the mean of eight runs, 0.0032 and 0.0073
+    # over 32 seeds; with electrons in the vacuum too it is 465 K, not 303 K
+    np.testing.assert_allclose(atoms, shared, rtol=0.02)
+    np.testing.assert_allclose(electrons, shared, rtol=0.04)
 
 
 # -- the density of the material ---------------------------------------------------
 
 
 def test_the_density_of_the_material():
-    """Without a density it is that of all the atoms in the cells that
-    hold any at the start, exact for surfaces on the faces of cells; a
-    density given replaces it; a run that goes on keeps the one of the
-    first, wherever the atoms went; atoms in every cell give the density
-    of the box, by the same division as before."""
+    """Without a density it is that of the atoms in the cells they fill at
+    the start, exact for surfaces on the faces of cells and with a few atoms
+    in the vacuum; a density given replaces it; a run that goes on keeps the
+    one of the first, wherever the atoms went; atoms in every cell give the
+    density of the box, by the same division as before."""
     lengths, cells = (10.0, 10.0, 40.0), (1, 1, 8)
     control = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=1000.0)
     counts = np.array([0, 25, 25, 25, 25, 0, 0, 0.0])
-    e = grid_of(control, lengths, counts, n=60)
-    assert e.extent == 2000.0 and e.density == 60 / 2000.0
+    e = grid_of(control, lengths, counts)
+    assert e.extent == 2000.0 and e.density == 100 / 2000.0
     assert e.least == pytest.approx(2.5)
     # a surface inside a cell: the cell counts whole, the density lower
     part = grid_of(control, lengths, [0, 25, 25, 25, 25, 12, 0, 0.0])
     assert part.extent == 2500.0 and part.active.sum() == 5
     # a cell under a tenth of the material holds none: 2 atoms of 25
     thin = grid_of(control, lengths, [0, 25, 25, 25, 25, 2, 0, 0.0])
-    assert thin.extent == 2500.0 and thin.active.sum() == 4
+    assert thin.density == pytest.approx(100 / 2000.0, rel=1e-15)
+    assert thin.active.sum() == 4 and thin.least == pytest.approx(2.5)
+    # nor do more of them, in every cell of the vacuum, change the density
+    vapour = grid_of(control, lengths, [1, 25, 25, 25, 25, 2, 1, 2.0])
+    assert vapour.density == pytest.approx(100 / 2000.0, rel=1e-15)
+    assert vapour.active.sum() == 4 and vapour.least == pytest.approx(2.5)
     given = TwoTemperature(cells, 3e4, 10.0, 1e17, temperature=1000.0, density=0.05)
     assert "density=0.05" in repr(given)
-    e2 = grid_of(given, lengths, [0, 25, 25, 25, 25, 2, 0, 0.0], n=51)
+    e2 = grid_of(given, lengths, [0, 25, 25, 25, 25, 2, 0, 0.0])
     assert e2.extent == pytest.approx(102 / 0.05)
-    assert e2.density == pytest.approx(0.05 * 51 / 102)
+    assert e2.density == pytest.approx(0.05)
     assert e2.least == pytest.approx(2.5) and e2.active.sum() == 4
     # the next run: the atoms spread over six cells, the density stays
     then = TwoTemperature(cells, 3e4, 10.0, 1e17)
     spread = np.array([5, 15, 20, 20, 20, 15, 5, 0.0])
-    e3 = grid_of(then, lengths, spread, start=e.temperatures, extent=e.extent)
+    e3 = grid_of(then, lengths, spread, start=e.temperatures, last=e)
     assert e3.extent == 2000.0 and e3.least == pytest.approx(2.5)
     assert e3.active.sum() == 7
     assert e3.energy() == pytest.approx(e.energy(), rel=1e-15)
     # with a temperature it starts again, from the atoms now
-    again = grid_of(control, lengths, spread, extent=e.extent)
+    again = grid_of(control, lengths, spread, last=e)
     assert again.extent == 3500.0
     # a given density in the next run moves the least atoms of a cell
     dense = TwoTemperature(cells, 3e4, 10.0, 1e17, density=0.2)
-    e4 = grid_of(dense, lengths, spread, start=e3.temperatures, extent=e3.extent)
+    e4 = grid_of(dense, lengths, spread, start=e3.temperatures, last=e3)
     assert e4.least == pytest.approx(10.0) and e4.active.sum() == 5
     assert e4.energy() == pytest.approx(e.energy(), rel=1e-15)
     # atoms in every cell: the box, the division of 2.4.0a1
     box = (11.3, 9.7, 40.1)
     filled = grid_of(control, box, np.full(8, 7.0))
     assert filled.full and filled.density == 56 / float(np.prod(np.array(box)))
-    # without counts, as the atoms filled the box
-    h = np.diag(np.array(box))
-    bare = _electrons.Electrons(control, h, np.zeros(3), 56)
-    assert bare.full and bare.density == filled.density and bare.least == 0.0
+
+
+def test_the_density_of_the_coupled_atoms():
+    """That of the coupled atoms where they are: every other atom gives half
+    the density of the material, the atoms of a part of the film the density
+    of the material, a few that left their part not counted; with surfaces
+    inside their cells or a density given it is that of the material still;
+    the next run with the same mask keeps it, wherever the atoms went, and
+    another mask gives another."""
+    lengths, cells = (10.0, 10.0, 40.0), (1, 1, 8)
+    masks = [None, np.arange(100) < 50, np.arange(100) >= 50]
+
+    def control(mask, **options):
+        return TwoTemperature(cells, 3e4, 10.0, 1e17, mask=mask, **options)
+
+    film = np.array([0, 20, 20, 20, 20, 0, 0, 0.0])
+    fresh = control(masks[1], temperature=1000.0)
+    half = grid_of(fresh, lengths, film, 0.5 * film)
+    assert half.density == pytest.approx(0.02, rel=1e-15)
+    part = np.array([0, 20, 20, 1, 0, 0, 0, 0.0])
+    one = grid_of(fresh, lengths, film, part)
+    assert one.density == pytest.approx(0.04, rel=1e-15)
+    given = grid_of(control(masks[1], temperature=1000.0, density=0.08), lengths, film, part)  # fmt: skip
+    assert given.density == pytest.approx(0.08, rel=1e-15)
+    after = np.array([0, 15, 20, 10, 10, 0, 0, 0.0])
+    then = grid_of(control(masks[1].copy()), lengths, film, after, one.temperatures, one)  # fmt: skip
+    assert then.density == one.density
+    other = grid_of(control(masks[2]), lengths, film, after, one.temperatures, one)
+    assert other.density == pytest.approx(55 / 2000.0, rel=1e-15)
+    every = grid_of(control(None), lengths, film, None, one.temperatures, one)
+    assert every.density == pytest.approx(0.04, rel=1e-15)
+    # a mask in every cell of a filled box: the division of 2.4.0a1
+    box = (11.3, 9.7, 40.1)
+    filled = grid_of(fresh, box, np.full(8, 7.0), np.full(8, 3.0))
+    assert filled.density == 24 / float(np.prod(np.array(box)))
 
 
 def test_a_run_goes_on_with_the_density_and_the_cells_of_the_last():
@@ -665,8 +782,11 @@ def test_the_exchange_of_a_film_as_fix_ttm_mod_in_the_mean(tmp_path):
         assert grid[1, 0, 0] == 0.0
         theirs.append(records.T)
     ours, theirs = np.mean(ours, axis=0), np.mean(theirs, axis=0)
-    np.testing.assert_allclose(ours[0], theirs[0], rtol=0.03)
-    np.testing.assert_allclose(ours[1], theirs[1], rtol=0.03)
+    # five standard deviations of the difference of two such means, 0.0084
+    # and 0.0071 over 32 seeds; the rate of the atoms over the whole box
+    # would put them 0.3 and 0.16 off
+    np.testing.assert_allclose(ours[0], theirs[0], rtol=0.045)
+    np.testing.assert_allclose(ours[1], theirs[1], rtol=0.04)
     assert ours[0][-1] > 2.0 * ours[0][0]  # the atoms took heat
 
 

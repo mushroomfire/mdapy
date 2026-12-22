@@ -683,10 +683,8 @@ create_box {len(potential.elements)} box
         x = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(n, 3)
         cells = np.array(control.cells)
         at = np.floor((x - lo) / (np.subtract(hi, lo) / cells)).astype(np.int64) % cells
-        counts = np.bincount(
-            (at[:, 0] * cells[1] + at[:, 1]) * cells[2] + at[:, 2],
-            minlength=int(cells.prod()),
-        )
+        at = (at[:, 0] * cells[1] + at[:, 1]) * cells[2] + at[:, 2]
+        counts = np.bincount(at, minlength=int(cells.prod()))
         extent, least = _electrons.material(
             counts, volume, volume / int(cells.prod()), control.density
         )
@@ -695,9 +693,13 @@ create_box {len(potential.elements)} box
                 "a TwoTemperature in a box with cells that hold too few atoms for "
                 f"electrons needs {_ENGINE_MDAPY}: fix ttm gives every cell electrons"
             )
+        number = counts
+        if mask is not None:
+            number = np.bincount(at[mask], minlength=int(cells.prod()))
+        number = _electrons.coupled_number(counts, number)
         rate = (
             control.coupling * _electrons.COUPLING
-            / (3.0 * len(coupled) / extent * units.BOLTZMANN)
+            / (3.0 * number / extent * units.BOLTZMANN)
         )  # fmt: skip
         capacity = control.heat_capacity * _electrons.HEAT_CAPACITY
         kappa = control.conductivity * _electrons.CONDUCTIVITY

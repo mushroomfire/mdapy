@@ -159,6 +159,15 @@ def cases():
                                          temperature=np.where(np.indices((3, 3, 4))[2] >= 2,
                                                               3000.0, 600.0), seed=7)]},
         ),
+        # copper in the lower part of its box, its top layers thrown into the
+        # vacuum: cells of the electrons gain and lose them
+        "electrons of a film": (
+            film,
+            eam,
+            {"controls": [AddForce(top, (0.0, 0.0, 4.0)),
+                          TwoTemperature((2, 3, 28), 3e6, 100.0, 5e17,
+                                         temperature=3000.0, seed=8)]},
+        ),
         "hnemd": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),
         "hnemd convective": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
@@ -176,7 +185,7 @@ def run(crystal, potential, options, steps=40):
     with MolecularDynamics(crystal, potential, timestep=0.002, log=log) as md:
         md.velocities(300, seed=1)
         md.run(steps, thermo=10, **options)
-        out = md.system, md.thermo
+        out = md.system, md.thermo, md.electron_temperatures
     split = _domain.world() is not None
     if rank == 0:  # the main process writes the log, which names the processes
         assert (f"{comm.Get_size()} processes" in log.getvalue()) == split
@@ -184,7 +193,10 @@ def run(crystal, potential, options, steps=40):
 
 
 def compare(a, b, name):
-    (sa, ta), (sb, tb) = a, b
+    (sa, ta, ga), (sb, tb, gb) = a, b
+    assert (ga is None) == (gb is None), name
+    if ga is not None:
+        np.testing.assert_allclose(ga, gb, rtol=1e-9, err_msg=f"{name} electrons")
     x = sa["positions"] - sb["positions"]
     f = x @ np.linalg.inv(sa.box.matrix)
     f[:, sa.box.pbc] -= np.round(f[:, sa.box.pbc])
@@ -216,7 +228,7 @@ def stop(crystal, potential, options, path):
 def finish(path, potential):
     again = MolecularDynamics.load(path, potential)
     again.resume()
-    return again.system, again.thermo
+    return again.system, again.thermo, again.electron_temperatures
 
 
 names = sys.argv[1:] or list(cases())
@@ -228,6 +240,9 @@ for name in names:
         _domain.world = lambda: None
         try:
             compare(split, run(crystal, potential, options), name)
+            if name == "electrons of a film":  # which fill the lower 14 of 28 cells
+                assert np.isfinite(split[2][:, :, 14:]).any(), "no cell changed"
+                assert np.isnan(split[2]).any(), "no vacuum"
         finally:
             _domain.world = alone
     comm.Barrier()

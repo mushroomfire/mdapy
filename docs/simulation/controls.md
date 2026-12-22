@@ -101,7 +101,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | a flat wall that reflects the atoms, still or moving as a piston: see [Walls](walls.md) |
 | `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | a virtual indenter that pushes the atoms out of a sphere, a cylinder or the region beyond a plane, the force on it recorded: see [Indentation](indentation.md) |
 | `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see [Electronic stopping](electronic-stopping.md) |
-| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
+| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, seed=None)` | the bath of the magnetic moments of a `SpinHamiltonian`, damping and random fields at a temperature: see [Spin-lattice dynamics](spin-lattice.md) |
 
 | Parameter | Type | Default | Unit | Meaning |

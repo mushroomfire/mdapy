@@ -44,6 +44,18 @@
   below those of the atomic sphere approximation and the measurements
   ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
+- `DFT(total_magnetization=M)`: the magnetic moment of the cell held at M Bohr magnetons,
+  with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
+  spin filling its bands to its own Fermi level under the same smearing. The energy, the
+  forces and the virial are those of the free energy at that moment, whose derivative by
+  the moment is half the difference of the two levels, `last["fermi_levels"]`. For
+  fixed-spin-moment curves E(M) of magnets and for the spin states of point defects, the
+  same S<sub>z</sub> in every configuration. With `smearing="fixed"` each spin fills whole
+  bands, which gives the triplet of a molecule or a defect without a smearing. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06 and DFT+U,
+  the symmetry of the crystal, `restart`, an electron temperature and several GPUs; not
+  with noncollinear spins, spin-orbit coupling, spin spirals, `constrain_moments`, or the
+  responses by perturbation theory. See [Fixed total moment](../dft/fixed-moment.md).
 
 ## 2.4.0a1
 

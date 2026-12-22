@@ -202,6 +202,11 @@ struct ScfOptions {
     Functional functional = Functional::Pbe;
     Smearing smearing = Smearing::Gaussian;
     double sigma = 0.0;  // hartree
+    // collinear spins of a fixed total moment (Bohr magnetons): (electrons +
+    // total_magnetization) / 2 of spin up and the others of spin down, each
+    // spin with its own Fermi level (occupy_fixed_moment)
+    bool fixed_magnetization = false;
+    double total_magnetization = 0.0;
     MixingOptions mixing;
     double energy_tolerance = 1e-8;   // hartree, change of the energy
     double density_tolerance = 1e-9;  // hartree, E_H[rho_out - rho_in]
@@ -335,6 +340,9 @@ struct ScfResult {
     double energy = 0.0;  // the free energy F
     double band = 0.0, one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0, entropy = 0.0;
     double fermi = 0.0, lowest_empty = 0.0;
+    // the Fermi levels of spin up and down: both fermi unless the total moment
+    // is fixed (NaN then of a spin without electrons)
+    std::array<double, 2> fermi_levels{};
     // the largest occupation of the highest band at the last step, a fraction
     // of a full band; the passes with more bands that lowered the occupied
     // ones of some k-points, summed over them (the check of the window)

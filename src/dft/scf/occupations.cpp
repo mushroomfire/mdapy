@@ -110,6 +110,7 @@ Occupation occupy(const std::vector<double>& eigenvalues, const std::vector<doub
                 }
             }
         if (occupied == bands) out.lowest_empty = out.fermi;
+        out.levels = {out.fermi, out.fermi};
         return out;
     }
     if (!(sigma > 0.0)) throw std::invalid_argument("a smearing needs a positive width");
@@ -130,12 +131,51 @@ Occupation occupy(const std::vector<double>& eigenvalues, const std::vector<doub
     }
     const double mu = 0.5 * (lo + hi);
     out.fermi = out.lowest_empty = mu;
+    out.levels = {mu, mu};
     for (std::size_t k = 0; k < nk; ++k)
         for (std::size_t b = 0; b < nb; ++b) {
             const double u = (eigenvalues[k * nb + b] - mu) / sigma;
             out.f[k * nb + b] = smeared_occupation(smearing, u);
             out.entropy += weights[k] * f_max * sigma * smeared_entropy(smearing, u);
         }
+    return out;
+}
+
+Occupation occupy_fixed_moment(const std::vector<double>& eigenvalues, const std::vector<double>& weights, int bands,
+                               double electrons, double moment, Smearing smearing, double sigma) {
+    const std::size_t rows = weights.size(), nk = rows / 2, nb = static_cast<std::size_t>(bands);
+    if (bands < 1 || rows % 2 != 0 || eigenvalues.size() != rows * nb)
+        throw std::invalid_argument("the eigenvalues of a fixed moment are (2, k-points, bands)");
+    if (!std::isfinite(moment) || std::abs(moment) > electrons + 1e-9)
+        throw std::invalid_argument("the total moment is at most the electrons");
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    Occupation out;
+    out.f.assign(rows * nb, 0.0);
+    out.levels = {nan, nan};
+    out.lowest_empty = std::numeric_limits<double>::infinity();
+    for (std::size_t s = 0; s < 2; ++s) {
+        const double held = 0.5 * (s == 0 ? electrons + moment : electrons - moment);
+        const auto first = eigenvalues.begin() + static_cast<std::ptrdiff_t>(s * nk * nb);
+        const auto last = first + static_cast<std::ptrdiff_t>(nk * nb);
+        if (held < 1e-9) {  // no electrons of this spin: its bands empty
+            out.lowest_empty = std::min(out.lowest_empty, *std::min_element(first, last));
+            continue;
+        }
+        const std::vector<double> e(first, last);
+        const std::vector<double> w(weights.begin() + static_cast<std::ptrdiff_t>(s * nk),
+                                    weights.begin() + static_cast<std::ptrdiff_t>((s + 1) * nk));
+        const Occupation one = occupy(e, w, bands, held, 1.0, smearing, sigma);
+        std::copy(one.f.begin(), one.f.end(), out.f.begin() + static_cast<std::ptrdiff_t>(s * nk * nb));
+        out.entropy += one.entropy;
+        out.levels[s] = one.fermi;
+        out.lowest_empty = std::min(out.lowest_empty, one.lowest_empty);
+    }
+    const double up = out.levels[0], down = out.levels[1];
+    if (std::isnan(up) || std::isnan(down))
+        out.fermi = std::isnan(up) ? down : up;
+    else
+        out.fermi = smearing == Smearing::Fixed ? std::max(up, down) : 0.5 * (up + down);
+    if (smearing != Smearing::Fixed) out.lowest_empty = out.fermi;
     return out;
 }
 

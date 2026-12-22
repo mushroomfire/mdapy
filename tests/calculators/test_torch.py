@@ -640,12 +640,28 @@ def test_the_reach_among_processes():
     assert _reach(Torch(Message())) == (16.0, 12.0)
 
 
-def test_a_magnetic_model_moves_the_moments_as_the_spin_hamiltonian():
-    """In spin-lattice dynamics the moments of a magnetic model, of free
-    sizes in a bath on their whole vectors, and the atoms of a potential
-    beside it move as those of the SpinHamiltonian that the model is."""
+@pytest.mark.parametrize("longitudinal", [None, 100.0])
+def test_a_magnetic_model_moves_the_moments_as_the_spin_hamiltonian(longitudinal):
+    """In spin-lattice dynamics the moments of a magnetic model and the atoms
+    of a potential beside it move as with the SpinHamiltonian that the model
+    is: moments of fixed sizes, which turn all together as those of any
+    calculator that gives their fields (the SpinHamiltonian hidden in one, as
+    its own sweeps are another splitting), and of free sizes in a bath on
+    their whole vectors, as with the SpinHamiltonian itself."""
     from mdapy.calculators import Overlay, SpinHamiltonian
+    from mdapy.calculators._base import MFORCES, PROPERTIES, Calculator
     from mdapy.simulation.controls import SpinLangevin
+
+    class Hidden(Calculator):
+        implemented = PROPERTIES | {MFORCES}
+        _takes_wider_lists = True
+
+        def __init__(self, inner):
+            self.inner, self.cutoff = inner, inner.cutoff
+
+        def compute(self, system, properties=("energy",), *, neighbors=None):
+            wanted = [p for p in properties if p in self.inner.implemented]
+            return self.inner.compute(system, wanted, neighbors=neighbors)
 
     well = (-0.075, 0.075 / (2 * 2.2**2))  # lowest at 2.2 Bohr magnetons
     lattice = Morse({"Fe": (0.4174, 1.3885, 2.845)}, 4.5)
@@ -656,13 +672,14 @@ def test_a_magnetic_model_moves_the_moments_as_the_spin_hamiltonian():
         magmoms=2.2 * u / np.linalg.norm(u, axis=1, keepdims=True),
         velocities=rng.normal(scale=0.02, size=(len(base), 3)),
     )
+    spin = SpinHamiltonian((A, B, DJ), Heisenberg.cutoff, landau=well)
     ends = []
-    for spin in (
+    for other in (
         Torch(Heisenberg(landau=well)),
-        SpinHamiltonian((A, B, DJ), Heisenberg.cutoff, landau=well),
+        spin if longitudinal else Hidden(spin),
     ):
-        bath = SpinLangevin(300.0, 0.05, longitudinal=100.0, seed=5)
-        with MolecularDynamics(system, Overlay([lattice, spin]), timestep=1e-3) as md:
+        bath = SpinLangevin(300.0, 0.05, longitudinal=longitudinal, seed=5)
+        with MolecularDynamics(system, Overlay([lattice, other]), timestep=1e-3) as md:
             md.run(40, thermo=10, controls=[bath])
             ends.append(md.system)
     model, reference = ends
@@ -670,4 +687,7 @@ def test_a_magnetic_model_moves_the_moments_as_the_spin_hamiltonian():
     np.testing.assert_allclose(model["positions"], reference["positions"], atol=1e-10)
     assert np.abs(model["magmoms"] - system["magmoms"]).max() > 0.1
     sizes = np.linalg.norm(model["magmoms"], axis=1)
-    assert np.ptp(sizes) > 0.05  # the bath changed the sizes
+    if longitudinal:
+        assert np.ptp(sizes) > 0.05  # the bath changed the sizes
+    else:
+        np.testing.assert_allclose(sizes, 2.2, rtol=1e-12)

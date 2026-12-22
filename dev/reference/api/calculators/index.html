@@ -17835,7 +17835,12 @@ finite numbers the last of which, of those not 0, is positive.</p>
 
 
         <p>MIRAP potential (Moment-Invariant Radial-Angular Potential) of a model
-file of mirap (<code>mirap 4</code>).</p>
+file of mirap (<code>mirap 4</code>, or <code>mirap 5</code> of a magnetic model).</p>
+<p>A magnetic model takes the magnetic moments of the atoms too, the column
+<code>magmoms</code> of the system, (N, 3) in Bohr magnetons, and also computes
+<code>mforces</code>, minus the derivative of the energy with them. The energy
+depends on the moments as vectors and stays the same when all of them turn
+together or change sign.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -17894,7 +17899,8 @@ on an NVIDIA GPU with a neighbor list of its own. Default "cpu".</p>
                 <p>On the GPU: single precision for the terms of each pair and the
 network, and double for the positions and for the sums of energies,
 forces and virials, or double throughout. Default "mixed" on the GPU,
-"double" on the processor, which has no other.</p>
+"double" on the processor, which has no other. Magnetic models run on
+the processor only.</p>
               </div>
             </td>
             <td>
@@ -17934,6 +17940,30 @@ forces and virials, or double throughout. Default "mixed" on the GPU,
             <td>
               <div class="doc-md-description">
                 <p>The largest cutoff radius in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.MIRAP.magnetic">magnetic</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the model takes the magnetic moments of the atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.MIRAP.moment_range">moment_range</span></code></td>
+            <td>
+                  <code>dict of str to float64, or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a magnetic model, the largest moment of each element in its training
+data in Bohr magnetons; None where the file does not tell. An element
+with 0 never had a moment there, and is refused with one.</p>
               </div>
             </td>
           </tr>
@@ -17997,7 +18027,8 @@ forces and virials, or double throughout. Default "mixed" on the GPU,
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The atoms, with an <code>element</code> column.</p>
+                <p>The atoms, with an <code>element</code> column, and <code>magmoms</code> for a
+magnetic model.</p>
               </div>
             </td>
             <td>

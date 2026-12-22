@@ -3026,6 +3026,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetic-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Magnetic models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13039,6 +13050,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#magnetic-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Magnetic models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13072,12 +13094,13 @@
 <h1 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h1>
 <p><code>MIRAP(path)</code> reads a model of <a href="https://github.com/mushroomfire/mirap">mirap</a>, the
 Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
-(its first line is <code>mirap 4</code>), and computes every property, on the processor or on
-the GPU. The universal models of mirap for 89 elements, in five sizes, are in the
-releases of <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>;
-mirap's <a href="https://mushroomfire.github.io/mirap/latest/models/">Pretrained models</a> says which
-one to take. A model of your own comes from <code>mirap train</code> (see
-<a href="https://mushroomfire.github.io/mirap/">mirap's documentation</a>).</p>
+(its first line is <code>mirap 4</code>, or <code>mirap 5</code> for a <a href="#magnetic-models">magnetic model</a>), and
+computes every property, on the processor or on the GPU. The universal models of mirap
+for 89 elements, in five sizes, are in the releases of
+<a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>; mirap's <a href="https://mushroomfire.github.io/mirap/latest/models/">Pretrained
+models</a> says which one to take. A
+model of your own comes from <code>mirap train</code> (see <a href="https://mushroomfire.github.io/mirap/">mirap's
+documentation</a>).</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -13138,6 +13161,16 @@ one to take. A model of your own comes from <code>mirap train</code> (see
 <td>float64</td>
 <td>the largest cutoff of the model in Å</td>
 </tr>
+<tr>
+<td><code>magnetic</code></td>
+<td>bool</td>
+<td>whether the model takes the magnetic moments of the atoms</td>
+</tr>
+<tr>
+<td><code>moment_range</code></td>
+<td>dict or <code>None</code></td>
+<td>of a magnetic model, the largest moment of each element in its training data in μ<sub>B</sub>; <code>None</code> where the file does not tell</td>
+</tr>
 </tbody>
 </table>
 <table>
@@ -13180,7 +13213,34 @@ every run of the same atoms.</p>
 mirap's and give the heat flux, so that <a href="../../../properties/green-kubo/">Green–Kubo</a>
 and <a href="../../../properties/hnemd/">HNEMD</a> take the model; with more message layers they
 do not, and those two refuse it.</p>
+<h2 id="magnetic-models">Magnetic models<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
+<p>A magnetic model of mirap takes the moments of the atoms too, the column <code>magmoms</code>,
+(N, 3) in Bohr magnetons, and also gives <code>mforces</code>, the field −∂E/∂<strong>m</strong> on each moment
+in eV/μ<sub>B</sub>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"iron.txt"</span><span class="p">)</span>  <span class="c1"># of `mirap export` from a magnetic model</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.8665</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">iron</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">magmoms</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">],</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">iron</span><span class="p">),</span> <span class="mi">1</span><span class="p">)))</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"mforces"</span><span class="p">))</span>
+</code></pre></div>
+<p>The moments enter whole, with their directions and their sizes, which need not be those
+of the ground state. The energy stays the same when all the moments turn together, the
+lattice as it is, and when all of them change sign: the model has no spin-orbit coupling.</p>
+<p>A moment larger than the <code>moment_range</code> of its element is not refused, though the model
+has not learned it: compare the two, above all in a run where the sizes of the moments
+are free. On the atoms of an element whose range is 0 <code>mforces</code> is a number that no
+training data stands behind; the dynamics leaves atoms without a moment as they are.</p>
+<p>In <a href="../../spin-lattice/">spin-lattice dynamics</a> the moments of the atoms move in the field
+of the model. Magnetic models run on the processor, in one process; on the GPU,
+<a href="../torch/#magnetic-models"><code>Torch</code></a> runs a package of the same model.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>A magnetic model without the column <code>magmoms</code> raises <code>MissingProperty</code>; moments that are
+not finite vectors, a moment on an element that never had one in the training data
+(0 in <code>moment_range</code>), and <code>device="cuda"</code> raise <code>InvalidParameter</code>.</p>
 <p>The atoms need an <code>element</code> column. Elements the model does not have raise
 <code>InvalidParameter</code>. A malformed file, or one that does not decompress, raises
 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>; a

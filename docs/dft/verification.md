@@ -1880,7 +1880,14 @@ k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the vale
 maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
 the nitrogen relative to its last value:
 
-TABLE_DEFECTS
+| Defect | Sites | As computed | With the point charges | Corrected | `scatter` | `localization` |
+|---|---:|---:|---:|---:|---:|---:|
+| N⁺ | 64 | −0.472 | 0.024 | −0.026 | 0.031 | 0.82 |
+| N⁺ | 216 | −0.322 | 0.009 | 0 | 0.010 | 0.89 |
+| V⁻ | 64 | 8.046 | 8.541 | 8.803 | 0.017 | 1.10 |
+| V⁻ | 216 | 8.301 | 8.632 | 8.716 | 0.006 | 1.02 |
+| V, neutral | 64 | 7.123 | | | | |
+| V, neutral | 216 | 7.119 | | | | |
 
 VTEXT
 

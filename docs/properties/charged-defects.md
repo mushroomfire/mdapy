@@ -10,7 +10,7 @@ program; the vacancies of metals need none of this
 The vacancy of diamond with one electron more, in the cubic cell of 64 sites. The DFT
 gives the energies of the perfect crystal and of the cell with the defect and the
 electrostatic potential at their atoms, with the same settings for both. The correction
-needs these and the dielectric constant, 5.78 from [`dielectric`](../dft/dielectric.md)
+needs these and the dielectric constant, 5.79 from [`dielectric`](../dft/dielectric.md)
 of the primitive cell with 12 × 12 × 12 wave vectors:
 
 <!-- skip-test -->
@@ -33,7 +33,8 @@ def ground(name, system, **options):
     potential = structure.electrostatic_potential().at(system["positions"])
     dft.save(f"{name}.npz")  # the energy and the bands
     energy = float(np.load(f"{name}.npz")["energy"])
-    write(f"{name}.xyz", system.with_columns(potential=potential).with_info(energy=energy))
+    system = system.with_columns(potential=potential).with_info(energy=energy)
+    write(f"{name}.xyz", system)
 
 
 ground("crystal", crystal)
@@ -41,7 +42,8 @@ quartet = dict(magmoms=np.where(near, 0.75, 0.0), total_magnetization=3)
 ground("vacancy-1", vacancy, charge=-1, **quartet)
 ```
 
-From these files, on any computer:
+From these files, [`crystal.xyz`](charged-defects/crystal.xyz) and
+[`vacancy-1.xyz`](charged-defects/vacancy-1.xyz), on any computer:
 
 <!-- files: charged-defects -->
 ```python
@@ -51,7 +53,7 @@ from mdapy.visualization import plot
 
 crystal, vacancy = read("crystal.xyz"), read("vacancy-1.xyz")
 correction = finite_size_correction(
-    crystal, vacancy, -1, 5.78, crystal["potential"], vacancy["potential"]
+    crystal, vacancy, -1, 5.79, crystal["potential"], vacancy["potential"]
 )
 correction.point_charge, correction.alignment  # @PC and @AL eV
 correction.energy  # @TOTAL eV, to add to the energy of the cell
@@ -70,7 +72,10 @@ perfect crystal; the same of point charges in the dielectric medium; and the dif
 of the two. Beyond the dashed line the difference scatters about its mean, the full line,
 which aligns the two cells.*
 
-The other charge states come in the same way, each relaxed at its charge and spin. With
+The other charge states, [`vacancy+1.xyz`](charged-defects/vacancy+1.xyz),
+[`vacancy+0.xyz`](charged-defects/vacancy+0.xyz) and
+[`vacancy-2.xyz`](charged-defects/vacancy-2.xyz), come in the same way, each relaxed at
+its charge and spin. With
 the energies and corrections of all, the valence band maximum and the gap of the
 crystal, and the chemical potential of the atom taken out, that of diamond:
 
@@ -83,7 +88,7 @@ states = []
 for charge in (1, 0, -1, -2):
     cell = read(f"vacancy{charge:+d}.xyz")
     correction = finite_size_correction(
-        crystal, cell, charge, 5.78, crystal["potential"], cell["potential"]
+        crystal, cell, charge, 5.79, crystal["potential"], cell["potential"]
     )
     states.append(
         defect_formation_energy(
@@ -156,7 +161,7 @@ an element.
 | `shift` | float64 | how much higher the bands of the crystal lie in the cell of the defect, in eV; the alignment is the charge times it |
 | `scatter` | float64 | the standard deviation in eV of the difference over the atoms far from the defect |
 | `localization` | float64 | the part of the potential of a point charge that the cell shows ([below](#when-it-holds)) |
-| `charge`, `epsilon`, `position`, `radius` | | the charge, the (3, 3) tensor, the position of the defect and the radius in Å beyond which an atom is far |
+| `charge`, `epsilon`, `position`, `radius` | | the charge, the (3, 3) tensor, the position of the defect and the radius in Å beyond which the site of an atom is far |
 | `atoms`, `sites` | (M,) int64 | the atoms that keep a site of the crystal, and that site |
 | `distance`, `difference`, `model`, `far` | (M,) float64, `far` bool | of each: its distance from the defect in Å, the potential less that of the crystal and that of the point charges in eV, and whether it is far |
 | **`DefectFormationResult`** | | |
@@ -190,8 +195,12 @@ its dielectric tensor. Two numbers tell:
   root of the number of far atoms, and to what the choice of these atoms changes.
 - `localization` is the slope of the potential against that of the point charges over
   the atoms beyond half of `radius`: near 1 for a charge the cell holds, 0 for one spread
-  over it. Below 0.5 the correction warns. A Gaussian charge whose width is half the
-  radius gives about 0.5, and its corrected energy is off by less than 2 % of q²/(εR).
+  over it. A Gaussian charge whose width is half the radius gives about 0.5, and its
+  corrected energy is off by less than 2 % of q²/(εR); one of 0.8 of the radius 0.07, and
+  the correction warns below 0.1. In a small cell the potential of the neutral defect adds to
+  the slope, with the sign of the charge: the vacancy of 64 sites above gives 0.72 as V⁻
+  and 0.20 as V⁺. The potentials of these less that of V⁰ mirror each other within 0.02 eV:
+  both hold their charge.
 
 An electron in the conduction band or a hole in the valence band is not a charge of the
 defect, and no correction of this kind makes its energy that of a localized state.
@@ -271,7 +280,8 @@ $\alpha = 2.8373$. The second holds what is not a point charge: the potential av
 zero over the cell, so a short-ranged part of it near the defect shifts all the rest, with
 which the background interacts. The atoms far from the defect are those outside the
 sphere that touches the Wigner–Seitz cell of the box, its `radius` half the shortest vector
-between two images. An atom on the sphere is not one of them.
+between two images; the site of an atom decides, so that a relaxation and the other charges
+keep the same atoms, and a site on the sphere is not one of them.
 
 The energy of a charged cell, the valence band maximum and the potentials all move with the
 zero of the potential, and only the sum above does not: a constant $c$ on the potential of

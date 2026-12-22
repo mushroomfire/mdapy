@@ -152,8 +152,7 @@ w = \sum_{aj} \frac{D_{aj}}{V} \left( \mathbf e \times \partial_j \mathbf e \rig
 $$
 
 in a B20 crystal −(D/V) **e** · (∇ × **e**): the D of the usual w = D **e** · (∇ × **e**) has the
-opposite sign, and so has that of
-[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019).
+opposite sign. A negative D favours the right-handed helix.
 
 **This is a first-order method.** It holds where the spin-orbit coupling is weak against
 the exchange splitting. In a test crystal of iron and platinum it is

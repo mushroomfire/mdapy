@@ -1942,10 +1942,14 @@ D of FeGe in meV Å per cell of four formula units, as
 | Berry phase | −5.3 | −6.5 |
 | spin currents; spin susceptibility | | −7; −1 (another work with the susceptibility gives −10.1) |
 
-Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional. The sign belongs to one hand
-of the crystal, iron at (u, u, u), (½ − u, −u, ½ + u) and so on with u = 0.134 and
-germanium with 0.842, and to a convention: their energy is D (∇ × **m**) · **m**
-(their Eq. 2), ours −D **e** · (∇ × **e**), so that **their D is minus ours**.
+Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional.
+
+**Compare the sizes, not the signs.** Their crystal has iron at (u, u, u),
+(½ − u, −u, ½ + u) and so on with u = 0.134 and germanium with 0.842; the mirror image has the
+opposite sign. Their equations leave the sign open: the energy of a helix that turns
+counterclockwise along **q** is −D q in their Eqs. 11 and 12, but D q in the text on their
+Fig. 2 and in the wave vector of least energy, −D/2A. Here it is +D q: a negative D favours the helix
+**e** = (cos qz, sin qz, 0) with q > 0, a right-handed screw.
 
 [Borisov et al. (2021)](../reference/references.md#borisov2021) find 0.18 mJ/m² where
 −5.9 meV Å per cell is 0.93 mJ/m², **a factor of five that is not explained here**. The

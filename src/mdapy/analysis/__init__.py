@@ -79,6 +79,10 @@ from mdapy.analysis._scattering import (
     TotalScatteringResult,
 )
 from mdapy.analysis._species import ChemicalSpecies, SpeciesResult
+from mdapy.analysis._spin_scattering import (
+    SpinStructureFactor,
+    SpinStructureFactorResult,
+)
 from mdapy.analysis._statistics import OPERATIONS, Histogram, HistogramResult, reduce
 from mdapy.analysis._steinhardt import SteinhardtParameters, SteinhardtResult
 from mdapy.analysis._strain import AtomicStrain, StrainResult
@@ -131,6 +135,8 @@ __all__ = [
     "trajectory_lines",
     "DynamicStructureFactor",
     "DynamicStructureFactorResult",
+    "SpinStructureFactor",
+    "SpinStructureFactorResult",
     "VelocityAutocorrelation",
     "VelocityAutocorrelationResult",
     "WaveVectors",

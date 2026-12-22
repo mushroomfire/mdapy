@@ -409,6 +409,16 @@ void add_packed(const double* packed, int w, double* block) {
         }
 }
 
+// the displacement of an atom from p to q (fractions) in bohr, of the nearest images
+Vec3 displacement(const Vec3& q, const Vec3& p, const Lattice& lattice) {
+    Vec3 r{};
+    for (std::size_t d = 0; d < 3; ++d) {
+        const double f = q[d] - p[d] - std::round(q[d] - p[d]);
+        for (std::size_t c = 0; c < 3; ++c) r[c] += f * lattice.a[d][c];
+    }
+    return r;
+}
+
 bool fits(const ScfState* state, const ScfInput& input, int spins, int bands) {
     if (state == nullptr || !state->valid || state->atoms != input.atoms.size() || state->spins != spins ||
         state->bands != bands || state->gamma != input.gamma || state->rank != input.rank ||
@@ -417,6 +427,13 @@ bool fits(const ScfState* state, const ScfInput& input, int spins, int bands) {
     for (std::size_t k = 0; k < input.kpoints.size(); ++k)
         for (std::size_t d = 0; d < 3; ++d)
             if (std::abs(state->kpoints[k][d] - input.kpoints[k][d]) > 1e-12) return false;
+    // the bonds, the magnetization and the bands of the last run where its
+    // atoms were are no start for atoms that are elsewhere
+    const std::vector<Vec3>& last = state->past.front().positions;
+    for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+        const Vec3 r = displacement(input.atoms[i].position, last[i], input.lattice);
+        if (r[0] * r[0] + r[1] * r[1] + r[2] * r[2] > kFarthestRestart * kFarthestRestart) return false;
+    }
     return true;
 }
 
@@ -442,15 +459,7 @@ std::array<double, 2> extrapolation_coefficients(const std::vector<Vec3>& before
     const std::size_t n = now.size();
     if (before_last.size() != n || last.size() != n || next.size() != n)
         throw std::invalid_argument("the positions of the same atoms");
-    // the displacement from p to q in bohr, of the nearest images
-    auto move = [&](const Vec3& q, const Vec3& p) {
-        Vec3 r{};
-        for (std::size_t d = 0; d < 3; ++d) {
-            const double f = q[d] - p[d] - std::round(q[d] - p[d]);
-            for (std::size_t c = 0; c < 3; ++c) r[c] += f * lattice.a[d][c];
-        }
-        return r;
-    };
+    const auto move = [&](const Vec3& q, const Vec3& p) { return displacement(q, p, lattice); };
     double aa = 0.0, ab = 0.0, bb = 0.0, ac = 0.0, bc = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
         const Vec3 a = move(now[i], last[i]), b = move(last[i], before_last[i]), c = move(next[i], now[i]);

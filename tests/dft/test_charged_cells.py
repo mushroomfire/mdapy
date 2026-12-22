@@ -497,6 +497,75 @@ def test_a_state_is_of_its_charge():
     assert dft.last["restarted"]
 
 
+def test_restart_after_a_hop():
+    """The neighbour of the vacancy moved into it, 1.5 Å away, the vacancy now
+    where it was: the same cell, inverted. A restart from the density and the
+    bands of the other vacancy gave the moments reversed; with an atom this
+    far away the field starts cold. An atom moved by whole vectors of
+    the cell is where it was."""
+    hopped = SITES[1:].copy()
+    hopped[3] = SITES[0]
+    dft = calculator(charge=-1, tolerance=1e-7, restart=True)
+    first = dft.compute(system(SITES[1:]))
+    assert dft.last["magnetization"] == pytest.approx(3.0, abs=1e-6)
+    second = dft.compute(system(hopped))
+    assert not dft.last["restarted"]
+    assert dft.last["magnetization"] == pytest.approx(3.0, abs=1e-6)
+    assert second.energy == pytest.approx(first.energy, abs=1e-4)
+    hopped[3] += [1.0, 0.0, -1.0]
+    dft.compute(system(hopped))
+    assert dft.last["restarted"]
+    # just within 0.25 Å and just beyond
+    for step, restarted in ((0.24, True), (0.26, False)):
+        moved = SITES[1:].copy()
+        dft.compute(system(moved))
+        moved[2, 1] += step / 3.567
+        dft.compute(system(moved))
+        assert dft.last["restarted"] == restarted, step
+
+
+# atoms of the vacancy with one electron more off their sites (fractions), at
+# three steps of a relaxation past the crossing of the quartet and the doublet
+CROSSING = np.array([
+    [[0.0277, -0.0050, 0.0001], [-0.0254, -0.0127, 0.0033], [-0.0047, -0.0037, 0.0017],
+     [0.0403, 0.0240, 0.0455], [0.0318, -0.0502, -0.0224], [0.0090, 0.0685, -0.0322],
+     [-0.0999, -0.0012, 0.0132]],
+    [[0.0325, -0.0103, 0.0061], [-0.0330, -0.0164, -0.0003], [-0.0019, -0.0043, 0.0008],
+     [0.0418, 0.0239, 0.0464], [0.0353, -0.0532, -0.0219], [0.0090, 0.0762, -0.0310],
+     [-0.1050, 0.0037, 0.0091]],
+    [[0.0363, -0.0175, 0.0150], [-0.0423, -0.0214, -0.0055], [0.0026, -0.0049, -0.0002],
+     [0.0429, 0.0236, 0.0475], [0.0398, -0.0556, -0.0225], [0.0078, 0.0854, -0.0281],
+     [-0.1083, 0.0100, 0.0030]],
+])  # fmt: skip
+
+
+def test_restart_past_a_crossing_of_spin_states(tmp_path):
+    """Where the relaxation leaves the quartet of V- the fields of both spin
+    states are solutions at the same atoms. A restart follows the quartet, its
+    moment falling below 3, until it is a solution no more, and then swings
+    between the two without converging: the field starts again from the free
+    atoms and gives the doublet, that of a cold start. With the moment held
+    there is no crossing, and every restart converges."""
+    dft = calculator(charge=-1, restart=True, log=tmp_path / "dft.log")
+    moments = []
+    for shift in CROSSING:
+        last = dft.compute(system(SITES[1:] + shift))
+        moments.append(dft.last["magnetization"])
+    print(f"\nmoments along the crossing {moments}, restarted {dft.last['restarted']}")
+    assert 2.9 < moments[0] < 3.0 and 2.7 < moments[1] < 2.9
+    assert moments[2] == pytest.approx(1.0, abs=1e-3)
+    cold = calculator(charge=-1)
+    reference = cold.compute(system(SITES[1:] + CROSSING[2]))
+    assert last.energy == pytest.approx(reference.energy, abs=1e-6)
+    np.testing.assert_allclose(last.forces, reference.forces, atol=1e-4)
+    assert not dft.last["restarted"]
+    assert "from the free atoms again" in (tmp_path / "dft.log").read_text()
+    held = calculator(charge=-1, restart=True, total_magnetization=3.0)
+    energies = [held.compute(system(SITES[1:] + shift)).energy for shift in CROSSING]
+    assert held.last["restarted"]
+    assert energies[2] > reference.energy + 0.1
+
+
 def test_an_electron_temperature():
     """The bands of an electron temperature are those of the electrons of
     the cell."""

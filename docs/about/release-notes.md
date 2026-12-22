@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop) took
+  the density, the magnetization and the bands of the old places: the moments could come
+  out reversed, or the field not converge. It now starts cold when an atom is more than
+  0.25 Å from where it was. A computation that does not converge from the last ground
+  state starts again from the free atoms, as past a crossing of two spin states, where the
+  state it followed is a solution no more
+  ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
+  `last["restarted"]` of HSE06 was True on a cold start too.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the

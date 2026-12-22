@@ -14095,7 +14095,35 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>powder diffraction</td>
-<td>the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz-polarization factor; <code>PowderDiffraction</code></td>
+<td>the intensity scattered by a powder of crystals at each angle 2θ, λ = 2d sin θ, with its Lorentz and polarization factors; <code>PowderDiffraction</code></td>
+</tr>
+<tr>
+<td>Lorentz factor</td>
+<td>1 / (sin²θ cos θ), how a powder spreads the intensity of each wave vector over its cone of 2θ; <code>lorentz</code></td>
+</tr>
+<tr>
+<td>polarization factor</td>
+<td>1 + cos² 2θ, how an unpolarized beam of X-rays scatters at 2θ; <code>polarization="unpolarized"</code>, none for a beam polarized normal to the plane of scattering or for neutrons</td>
+</tr>
+<tr>
+<td>anomalous terms</td>
+<td>f′ and f″, the change of the X-ray form factor of an element near its absorption edges, f(q) + f′ + i f″ in electrons at one energy, from tables such as those of Henke et al.; <code>anomalous</code></td>
+</tr>
+<tr>
+<td>Friedel pair</td>
+<td>a wave vector q and its opposite −q, which real weights scatter alike; anomalous terms make a crystal without a center of symmetry scatter them differently, the Bijvoet difference</td>
+</tr>
+<tr>
+<td>partial intensity</td>
+<td>Re(A<sub>s</sub> A<sub>t</sub>*) of the amplitudes of the atoms of elements s and t; any weights add them up, the intensity of q and −q; <code>DiffuseScatteringResult.partial</code></td>
+</tr>
+<tr>
+<td>powder profile</td>
+<td>the intensity of a cube of reciprocal space around the origin averaged over the directions: its mean on spherical shells between the Bragg peaks and its sum over each family of Bragg peaks of the same h² + k² + l²; <code>PowderProfile</code>, from <code>DiffuseScatteringResult.powder</code></td>
+</tr>
+<tr>
+<td>non-uniform fast Fourier transform, NUFFT</td>
+<td>the sums over atoms anywhere at the integer modes of a box, by spreading them onto a fine grid with a kernel and a fast Fourier transform of the grid, within a tolerance; <code>method="nufft"</code></td>
 </tr>
 <tr>
 <td>electron diffraction, SAED</td>

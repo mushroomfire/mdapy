@@ -7772,6 +7772,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#computation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12910,6 +12921,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#computation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12932,8 +12954,9 @@
 
 <h1 id="powder-diffraction">Powder diffraction<a class="headerlink" href="#powder-diffraction" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.analysis.PowderDiffraction(wavelength=1.5406, two_theta=(10, 90),
-bins=1600, *, radiation="xray", lorentz_polarization=True, debye_waller=None,
-broadening=None, weights=None)</code> gives the X-ray or neutron powder diffraction
+bins=1600, *, radiation="xray", debye_waller=None, broadening=None,
+weights=None, anomalous=None, lorentz=True, polarization="unpolarized",
+method="auto", tolerance=1e-6)</code> gives the X-ray or neutron powder diffraction
 pattern of a periodic system: the scattering of every wave vector of its box,
 each atom weighted by its form factor or scattering length, at the angle 2θ
 where a powder sends it, λ = 2d sin θ. A crystal gives its reflections; atoms
@@ -13041,13 +13064,6 @@ thermal diffuse scattering.</em></p>
 <td><code>"xray"</code>, the form factors of neutral atoms, or <code>"neutron"</code>, the coherent scattering lengths</td>
 </tr>
 <tr>
-<td><code>lorentz_polarization</code></td>
-<td>bool</td>
-<td>True</td>
-<td></td>
-<td>multiply by the Lorentz-polarization factor of a powder in an unpolarized beam, <span class="arithmatex">\((1 + \cos^2 2\theta) / (\sin^2\theta \cos\theta)\)</span>, or for neutrons <span class="arithmatex">\(1 / (\sin^2\theta \cos\theta)\)</span></td>
-</tr>
-<tr>
 <td><code>debye_waller</code></td>
 <td>float64</td>
 <td><code>None</code></td>
@@ -13068,13 +13084,52 @@ thermal diffuse scattering.</em></p>
 <td>electrons or fm</td>
 <td>weights that replace those of the radiation for some elements</td>
 </tr>
+<tr>
+<td><code>anomalous</code></td>
+<td>dict of str to tuple of float64</td>
+<td><code>None</code></td>
+<td>electrons</td>
+<td>the anomalous terms f′ and f″ of some elements, which their form factors take as f(q) + f′ + i f″; X-rays only, for elements without a weight</td>
+</tr>
+<tr>
+<td><code>lorentz</code></td>
+<td>bool</td>
+<td>True</td>
+<td></td>
+<td>multiply by the Lorentz factor of a powder, <span class="arithmatex">\(1 / (\sin^2\theta \cos\theta)\)</span></td>
+</tr>
+<tr>
+<td><code>polarization</code></td>
+<td>str</td>
+<td><code>"unpolarized"</code></td>
+<td></td>
+<td><code>"unpolarized"</code>, multiply X-rays by the polarization factor of an unpolarized beam, <span class="arithmatex">\(1 + \cos^2 2\theta\)</span>; <code>None</code>, none, as for synchrotron X-rays polarized normal to the plane of scattering; neutrons take none</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>str</td>
+<td><code>"auto"</code></td>
+<td></td>
+<td><code>"direct"</code>, the sums over the atoms at each wave vector; <code>"nufft"</code>, a non-uniform fast Fourier transform within <code>tolerance</code>; <code>"auto"</code>, a fast Fourier transform for atoms on a grid of the box, <code>"nufft"</code> otherwise. <a href="#computation">As below</a></td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1e-6</td>
+<td></td>
+<td>relative tolerance of the non-uniform transform, from 1e-14 to 0.1, of the scattering of atoms at random, <a href="#computation">as below</a></td>
+</tr>
+<tr>
+<td><code>lorentz_polarization</code></td>
+<td>bool</td>
+<td></td>
+<td></td>
+<td>deprecated since 2.4, use <code>lorentz</code> and <code>polarization</code>: <code>True</code> sets both, <code>False</code> neither, with a <code>DeprecationWarning</code>, and it refuses <code>lorentz</code> or <code>polarization</code> other than their defaults; it goes in 3.0</td>
+</tr>
 </tbody>
 </table>
 <p><code>compute(system, *, progress=None, cancel=None)</code> needs an <code>element</code> column and
-a box periodic in every direction. It costs the number of wave vectors up to
-<span class="arithmatex">\(q_\text{max} = 4\pi \sin(\theta_\text{max}) / \lambda\)</span>, about
-<span class="arithmatex">\(q_\text{max}^3 V / (12\pi^2)\)</span> for a box of volume <span class="arithmatex">\(V\)</span>, times the number of
-atoms.</p>
+a box periodic in every direction, of any shape.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>A <code>PowderDiffractionResult</code>:</p>
 <table>
@@ -13106,13 +13161,22 @@ atoms.</p>
 <td>str</td>
 <td><code>"xray"</code> or <code>"neutron"</code></td>
 </tr>
+<tr>
+<td><code>diffuse</code>, <code>bragg</code></td>
+<td>(bins,) float64 or None</td>
+<td>the parts of <code>intensity</code> between and of the Bragg peaks, from <a href="../diffuse-scattering/#powder-patterns"><code>PowderProfile.pattern</code></a>; <code>None</code> here</td>
+</tr>
 </tbody>
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>PowderDiffraction</code> raises <code>InvalidParameter</code> for a wavelength, a number of bins
 or a broadening that is not positive, a range of 2θ outside 0 to 180 or not
-increasing, an unknown radiation, a negative <code>debye_waller</code>, and, for X-rays, a
-range that reaches beyond the form factors, <span class="arithmatex">\(\sin\theta / \lambda &gt; 6\)</span> 1/Å;
+increasing, an unknown radiation, polarization or method, a negative
+<code>debye_waller</code>, a <code>tolerance</code> outside 1e-14 to 0.1, anomalous terms that are
+not two finite numbers, are of neutrons or are of an element with a weight,
+<code>lorentz_polarization</code> with <code>lorentz</code> or <code>polarization</code> other than their
+defaults, and, for X-rays, a range that reaches beyond the form factors,
+<span class="arithmatex">\(\sin\theta / \lambda &gt; 6\)</span> 1/Å;
 <code>compute</code> raises <code>MissingProperty</code> without an <code>element</code> column and
 <code>InvalidParameter</code> for a box that is not periodic or an element without a
 weight.</p>
@@ -13122,22 +13186,66 @@ box, with integers <span class="arithmatex">\(h\)</span>, <span class="arithmate
 <span class="arithmatex">\(0 &lt; |\mathbf q| \le q_\text{max}\)</span>, scatters</p>
 <div class="arithmatex">\[
 I(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j(|\mathbf q|)\, e^{i\mathbf q \cdot
-\mathbf r_j} \Big|^2 L_p(\theta)\, e^{-2B s^2},
+\mathbf r_j} \Big|^2 L(\theta) P(\theta)\, e^{-2B s^2},
 \qquad \sin\theta = \frac{|\mathbf q| \lambda}{4\pi}, \quad s = \frac{\sin\theta}{\lambda},
 \]</div>
 <p>with <span class="arithmatex">\(w_j\)</span> the form factor of atom <span class="arithmatex">\(j\)</span> at <span class="arithmatex">\(|\mathbf q|\)</span>
 (<a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel 1995</a>) or
 its scattering length
-(<a href="../../reference/references/#rauch2003">Rauch and Waschkowski 2003</a>); the
+(<a href="../../reference/references/#rauch2003">Rauch and Waschkowski 2003</a>), with
+anomalous terms <span class="arithmatex">\(f(q) + f' + i f''\)</span>; <span class="arithmatex">\(L = 1/(\sin^2\theta\cos\theta)\)</span> with
+<code>lorentz</code> and <span class="arithmatex">\(P = 1 + \cos^2 2\theta\)</span> for X-rays with <code>polarization</code>. The
 intensity of a bin is the sum over the vectors whose 2θ falls in it, each vector
-and its opposite. A reflection <span class="arithmatex">\((hkl)\)</span> of a crystal thus counts its
-multiplicity. LAMMPS's <code>compute xrd</code> sums over the same vectors with the form
+and its opposite, which together scatter</p>
+<div class="arithmatex">\[
+I(\mathbf q) + I(-\mathbf q) = \frac{2}{N} \sum_{s,t} \mathrm{Re}(w_s w_t^*)\,
+\mathrm{Re}(\rho_s \rho_t^*)\, L P\, e^{-2Bs^2}, \qquad
+\rho_s = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j},
+\]</div>
+<p>over the pairs of elements: the imaginary parts of complex weights cancel
+between them. A reflection <span class="arithmatex">\((hkl)\)</span> of a crystal thus counts its multiplicity.
+The cube of reciprocal space that <a href="../diffuse-scattering/#powder-patterns"><code>DiffuseScattering</code></a>
+computes around the origin gives the same pattern from its mean on shells,
+with the diffuse part apart from the Bragg peaks. LAMMPS's <code>compute xrd</code> sums over the same vectors with the form
 factors of the International Tables; the two agree to 0.3 %.</p>
+<h2 id="computation">Computation<a class="headerlink" href="#computation" title="Permanent link">&para;</a></h2>
+<p>The wave vectors of any periodic box are <span class="arithmatex">\(\mathbf q = 2\pi\, \mathbf m B\)</span>,
+<span class="arithmatex">\(\mathbf m\)</span> three integers and <span class="arithmatex">\(B\)</span> the inverse of the matrix of the box, so
+that <span class="arithmatex">\(\mathbf q \cdot \mathbf r_j = 2\pi\, \mathbf m \cdot \mathbf s_j\)</span>
+with <span class="arithmatex">\(\mathbf s_j\)</span> the fractional coordinates of atom <span class="arithmatex">\(j\)</span>. <code>method="direct"</code>
+sums over the atoms at each vector of the half space within <span class="arithmatex">\(q_\text{max} =
+4\pi \sin(\theta_\text{max}) / \lambda\)</span>, about <span class="arithmatex">\(q_\text{max}^3 V /
+(12\pi^2)\)</span> vectors for a box of volume <span class="arithmatex">\(V\)</span>, each costing the number of atoms,
+as MDAPY 2.3 did, to the last digit. The transforms take the modes
+<span class="arithmatex">\(\mathbf m\)</span> of the box instead, in tiles of at most 191 along each axis that
+cover the half space of the vectors, those beyond <span class="arithmatex">\(q_\text{max}\)</span> left out:</p>
+<ul>
+<li>atoms within <span class="arithmatex">\(10^{-9}\)</span> steps of a grid of the box through the first atom, as
+  the sites of a crystal without displacements, give the discrete Fourier
+  transform of that grid, by <code>numpy.fft</code>, exact up to rounding;</li>
+<li>otherwise a type-1 non-uniform fast Fourier transform, as that of
+  <a href="../diffuse-scattering/#computation">diffuse scattering</a>
+  (<a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg 2019</a>),
+  gives the sums of each tile, its kernel set to <code>tolerance</code> over <span class="arithmatex">\(\sqrt N\)</span>:
+  the amplitudes are then within about <code>tolerance</code> <span class="arithmatex">\(\sqrt N\)</span> of the sums, so
+  that between the Bragg peaks, where the atoms scatter about as they would at
+  random, each bin is within twice <code>tolerance</code> of the direct sums, and a bin
+  of a peak within twice <code>tolerance</code> over <span class="arithmatex">\(\sqrt N\)</span>.</li>
+</ul>
+<p>X-rays take one transform per element, weights that do not depend on q one
+for the whole system. For 65,536 atoms of four elements at displaced
+positions, X-rays of 0.413 Å from 5 to 40.2° (|h| up to 5.4 r.l.u. of a =
+3.24 Å) on 8 threads, <code>"direct"</code> takes 242 s and 2.0 GB, <code>"auto"</code>, here the
+non-uniform transform, 14 s and 1.4 GB, the bins between the Bragg peaks
+within 3e-9 of their level from the direct sums.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p><a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> for
 X-rays, <a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>
-for neutrons.</p>
+for neutrons, the tables of the anomalous terms used, as
+<a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a>,
+and <a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg (2019)</a>
+for the non-uniform transform.</p>
 </div>
 
 

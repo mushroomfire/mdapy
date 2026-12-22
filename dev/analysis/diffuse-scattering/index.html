@@ -7701,6 +7701,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#powder-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Powder patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12878,6 +12889,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#powder-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Powder patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12955,7 +12977,7 @@
 <h1 id="diffuse-scattering">Diffuse scattering<a class="headerlink" href="#diffuse-scattering" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.analysis.DiffuseScattering(a, radiation=None, *, weights=None,
 center=(0, 0, 0), half_width=0.5, subtract_mean=True, laue=False,
-symmetrize=None, tolerance=1e-6)</code> gives the intensity that a crystal scatters
+symmetrize=None, tolerance=1e-6, anomalous=None, partials=False)</code> gives the intensity that a crystal scatters
 in a cube of reciprocal space around a point, between and around its Bragg
 peaks: the diffuse scattering of chemical short-range order, of antiphase
 domains and of the displacements of the atoms from their sites. Its points
@@ -13041,6 +13063,154 @@ and farther out add the scattering of their displacements.</em></p>
 their neighbors in the periodic table, and <code>DiffuseScattering(a, "xray", ...)</code>
 finds about 1 Laue unit, the scattering of Mo against W and Nb against Ta,
 which the domains leave at random, with a trace of the domains near H.</p>
+<h2 id="powder-patterns">Powder patterns<a class="headerlink" href="#powder-patterns" title="Permanent link">&para;</a></h2>
+<p>A cube around the origin holds every wave vector of the box up to its half
+width, the Bragg peaks with the rest: <code>powder()</code> averages it over the
+directions, as a powder does, into the mean intensity on spherical shells
+between the Bragg peaks and the sum over each family of Bragg peaks, and
+<code>pattern()</code> turns that into the powder pattern of a wavelength in the units of
+<a href="../powder-diffraction/"><code>PowderDiffraction</code></a>. The pattern needs the full
+intensity, computed with <code>subtract_mean=False</code> and without <code>laue</code>; the shells
+of the intensity without the mean are a profile of the short-range order
+alone. With <code>partials=True</code> the cube keeps the amplitudes of each element, and
+<code>weighted()</code> gives the profile of another radiation, the full intensity,
+without computing the cube again. The amplitudes take one complex128 cube per
+element, 16 B times the points of the cube times the elements, besides the
+intensity, 8 B per point: 0.65 GB and 0.08 GB for the 217³ points and four
+elements below.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowderDiffraction</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># every wave vector up to |h| = 4.5 r.l.u., the Bragg peaks with the rest,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># and the amplitudes of each element</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">cube</span> <span class="o">=</span> <span class="n">DiffuseScattering</span><span class="p">(</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">a</span><span class="p">,</span> <span class="s2">"xray"</span><span class="p">,</span> <span class="n">half_width</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span> <span class="n">subtract_mean</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">partials</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">powder</span><span class="p">()</span>  <span class="c1"># shells of 1/24 r.l.u., families of Bragg peaks</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">lab</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 30 keV synchrotron X-rays, with f' and f'' of Henke et al. (1993), and</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># neutrons, from the same partial profiles</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">synchrotron</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">weighted</span><span class="p">(</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="s2">"xray"</span><span class="p">,</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">anomalous</span><span class="o">=</span><span class="p">{</span><span class="s2">"Nb"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">1.75</span><span class="p">),</span> <span class="s2">"Mo"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">1.89</span><span class="p">),</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>               <span class="s2">"Ta"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.44</span><span class="p">,</span> <span class="mf">2.63</span><span class="p">),</span> <span class="s2">"W"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.46</span><span class="p">,</span> <span class="mf">2.72</span><span class="p">)},</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">)</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">0.413</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">33</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">polarization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">neutrons</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">weighted</span><span class="p">(</span><span class="s2">"neutron"</span><span class="p">)</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>                                               <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">check</span> <span class="o">=</span> <span class="n">PowderDiffraction</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">lab</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 0.99999</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">top</span> <span class="o">=</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">check</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.7"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>                <span class="n">label</span><span class="o">=</span><span class="s2">"PowderDiffraction"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">lab</span><span class="o">.</span><span class="n">intensity</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"powder().pattern()"</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">lab</span><span class="o">.</span><span class="n">diffuse</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"its diffuse part"</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"2θ (degrees)"</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Intensity / max"</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/diffuse-powder"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The powder pattern of the moved B2 domains" src="../images/diffuse-powder.png" /></p>
+<p><em>The domains with their atoms moved, Cu Kα1 X-rays: the pattern of the
+profile and that of <code>PowderDiffraction</code>, which sums over each wave vector of
+the box. Their totals agree to 1e-5. Between the peaks <code>PowderDiffraction</code>
+counts the wave vectors that fall in each bin, which scatters around the mean;
+the profile takes the mean intensity of each shell times the number of wave
+vectors the shell holds on average, the pattern of a large crystal. The Bragg
+peaks are Gaussians at their exact angles, and the part between them is
+broadened as by <code>PowderDiffraction</code>. 217³ points and four elements:
+the cube 6 s on 4 threads, at most 2.0 GB, the profile 0.8 s, each pattern a
+few milliseconds.</em></p>
+<p><code>PowderDiffraction</code> gives the same pattern from any box, without the
+amplitudes; the profile serves many wavelengths, radiations and lattice
+constants at once, and shows the diffuse part of the pattern apart from the
+peaks. The B2 superstructure peaks (100), whose family sum is 7e-7 of that of
+(110) for X-rays here, fall under the diffuse scattering of the domains.</p>
+<p><code>powder(width=None)</code> returns a <code>PowderProfile</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>h</code></td>
+<td>(bins,) float64</td>
+<td>the middles of the shells, <code>width</code> apart from 0 to the half width of the cube (default one step), in r.l.u.</td>
+</tr>
+<tr>
+<td><code>diffuse</code></td>
+<td>(bins,) float64</td>
+<td>the mean intensity per atom of the points of each shell that are not Bragg peaks, NaN in shells without them</td>
+</tr>
+<tr>
+<td><code>counts</code></td>
+<td>(bins,) int64</td>
+<td>the number of those points</td>
+</tr>
+<tr>
+<td><code>families</code></td>
+<td>(F,) int64</td>
+<td>h² + k² + l² of each family of Bragg peaks, h, k and l whole numbers, up to the outer edge of the last shell</td>
+</tr>
+<tr>
+<td><code>multiplicity</code></td>
+<td>(F,) int64</td>
+<td>the number of Bragg peaks of each family</td>
+</tr>
+<tr>
+<td><code>bragg</code></td>
+<td>(F,) float64</td>
+<td>the sum of the intensity per atom over the peaks of each family</td>
+</tr>
+<tr>
+<td><code>cells</code>, <code>a</code></td>
+<td>(3,) int64, (3,) float64</td>
+<td>the cells and lattice constants of the box</td>
+</tr>
+<tr>
+<td><code>radiation</code></td>
+<td>str or None</td>
+<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+</tr>
+<tr>
+<td><code>subtract_mean</code>, <code>laue</code></td>
+<td>bool</td>
+<td>whether the intensity is without the mean weight and in Laue units, as the cube was computed; <code>False</code> from <code>weighted</code></td>
+</tr>
+<tr>
+<td><code>partial_diffuse</code>, <code>partial_bragg</code></td>
+<td>dict or None</td>
+<td><code>diffuse</code> and <code>bragg</code> of the partial intensity of each pair of elements <code>(s, t)</code>, <code>s</code> not after <code>t</code> by atomic number, from the amplitudes; <code>None</code> without them</td>
+</tr>
+<tr>
+<td><code>weighted(radiation=None, *, weights=None, anomalous=None)</code></td>
+<td><code>PowderProfile</code></td>
+<td>the profile of another radiation from the partial profiles, the full intensity, the weights at the middle of each shell and of each family</td>
+</tr>
+<tr>
+<td><code>pattern(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, lattice_constant=None, lorentz=True, polarization="unpolarized", broadening=None)</code></td>
+<td><code>PowderDiffractionResult</code></td>
+<td>the powder pattern of the full intensity, with its parts <code>diffuse</code> and <code>bragg</code>, in the units of <code>PowderDiffraction</code>, <a href="#definition">as below</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>pattern</code> takes the angles from <code>lattice_constant</code> when given, as a measured
+one, |q| = 2π |h| / a, and from the mean lattice constant of the box
+otherwise; the profile and its weights stay those of the box. Its <code>broadening</code>
+is the full width at half maximum in degrees of a Gaussian that each family of
+Bragg peaks takes at its exact angle, and over which the part between the
+peaks is spread bin by bin as by <code>PowderDiffraction</code>: the two describe the
+same instrument. Normalizing to a peak, subtracting a reference and the like
+are left to the user. The shells and families take one lattice constant, so
+<code>powder</code> needs cubic cells; <code>PowderDiffraction</code> takes boxes of any shape.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -13107,7 +13277,7 @@ which the domains leave at random, with a trace of the domains near H.</p>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>"cubic"</code>, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis</td>
+<td><code>"cubic"</code>, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis. The images hold q and −q, so the mean leaves no difference between them, which anomalous terms make</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
@@ -13115,6 +13285,20 @@ which the domains leave at random, with a trace of the domains near H.</p>
 <td>1e-6</td>
 <td></td>
 <td>relative tolerance of the non-uniform transform, from 1e-14 to 0.1</td>
+</tr>
+<tr>
+<td><code>anomalous</code></td>
+<td>dict of str to tuple of float64</td>
+<td><code>None</code></td>
+<td>electrons</td>
+<td>the anomalous terms f′ and f″ of some elements, which their X-ray form factors take as f(q) + f′ + i f″; X-rays only, for elements without a weight. Tables such as those of <a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a> give them by energy, their f₁ being Z + f′</td>
+</tr>
+<tr>
+<td><code>partials</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>whether the result keeps the amplitudes of each element, for the partial intensities of pairs and for <code>PowderProfile.weighted</code>; not with <code>symmetrize</code></td>
 </tr>
 </tbody>
 </table>
@@ -13164,6 +13348,21 @@ cubic axes.</p>
 <td><code>"fft"</code> for atoms on their sites, <code>"nufft"</code> otherwise, <a href="#computation">as below</a></td>
 </tr>
 <tr>
+<td><code>radiation</code></td>
+<td>str or None</td>
+<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+</tr>
+<tr>
+<td><code>amplitudes</code></td>
+<td>dict of str to 3D complex128, or None</td>
+<td>with <code>partials</code>, the sum of <span class="arithmatex">\(e^{i\mathbf q\cdot\mathbf r_j}\)</span> over the atoms of each element at each point, over <span class="arithmatex">\(\sqrt N\)</span>; <code>None</code> otherwise</td>
+</tr>
+<tr>
+<td><code>subtract_mean</code>, <code>laue</code></td>
+<td>bool</td>
+<td>as the intensity was computed</td>
+</tr>
+<tr>
 <td><code>at(h, k, l)</code></td>
 <td>float64</td>
 <td>the intensity at a point of the cube</td>
@@ -13183,12 +13382,24 @@ cubic axes.</p>
 <td>two (bins,) float64</td>
 <td>the same, of the points within <code>within</code> degrees of one of the directions or its opposite</td>
 </tr>
+<tr>
+<td><code>partial(s, t)</code></td>
+<td>3D float64</td>
+<td>the partial intensity of elements <code>s</code> and <code>t</code>, Re(A<sub>s</sub> A<sub>t</sub>*) of their amplitudes, <a href="#definition">as below</a></td>
+</tr>
+<tr>
+<td><code>powder(width=None)</code></td>
+<td><code>PowderProfile</code></td>
+<td>the powder average of a cube around the origin, <a href="#powder-patterns">above</a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>DiffuseScattering</code> raises <code>InvalidParameter</code> for an <code>a</code>, <code>half_width</code>,
 <code>tolerance</code> or weight that is not a finite number in its range, an unknown
-<code>radiation</code> or <code>symmetrize</code>, and a <code>center</code> that is not three finite numbers.
+<code>radiation</code> or <code>symmetrize</code>, a <code>center</code> that is not three finite numbers,
+anomalous terms that are not two finite numbers, are not of X-rays or are of
+an element with a weight, and <code>partials</code> with <code>symmetrize</code>.
 <code>compute</code> raises <code>MissingProperty</code> without an <code>element</code> column, and
 <code>InvalidParameter</code> for no atoms, an element without a weight, a box that is
 not periodic or not along x, y and z or holds no cubic cell, a center not on
@@ -13196,7 +13407,17 @@ the grid of the box, cubic symmetry with different numbers of cells along the
 axes, Laue units of weights that are all the same, and X-rays beyond the
 75.40 1/Å of their form factors. The methods of the result raise
 <code>InvalidParameter</code> for points and planes off the grid of the cube, shells
-wider than its half width, and zero directions.</p>
+wider than its half width, zero directions, <code>partial</code> without amplitudes or of
+an element not in the system, and <code>powder</code> of a cube not around the origin
+or of cells whose lattice constants differ by more than 1e-3 of their mean,
+for which <code>PowderDiffraction</code> takes the box. <code>PowderProfile.weighted</code> raises
+<code>InvalidParameter</code> without partial profiles and for weights as
+<code>DiffuseScattering</code>; <code>pattern</code>, for a profile of the intensity without the
+mean weight or in Laue units, which needs the cube computed with
+<code>subtract_mean=False, laue=False</code>, for a wavelength, number of bins, lattice
+constant or broadening that is not positive, a range of 2θ outside 0 to 180 or
+not increasing, an unknown polarization, and angles beyond the shells of the
+profile.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>A box of lengths <span class="arithmatex">\(L_x, L_y, L_z\)</span> holds <span class="arithmatex">\(n_e = \mathrm{round}(L_e / a)\)</span> cubic
 cells along each axis, of lattice constants <span class="arithmatex">\(a_e = L_e / n_e\)</span>. Its wave
@@ -13214,11 +13435,14 @@ or a weight given, <span class="arithmatex">\(x_a\)</span> the fraction of eleme
 <span class="arithmatex">\(\mathbf r_j\)</span> is</p>
 <div class="arithmatex">\[
 I(\mathbf q) = \frac{1}{N} \Big| \sum_{j=1}^{N} \big[ w_j(q) - \langle w \rangle(q) \big]\,
-e^{-i \mathbf q \cdot \mathbf r_j} \Big|^2
+e^{i \mathbf q \cdot \mathbf r_j} \Big|^2
 \]</div>
-<p>with <code>subtract_mean</code>, and with <span class="arithmatex">\(w_j\)</span> alone in the sum without. In Laue
+<p>with <code>subtract_mean</code>, and with <span class="arithmatex">\(w_j\)</span> alone in the sum without. Real weights
+scatter alike at <span class="arithmatex">\(\mathbf q\)</span> and <span class="arithmatex">\(-\mathbf q\)</span>; with anomalous terms,
+<span class="arithmatex">\(w = f(q) + f' + i f''\)</span>, a crystal without a center of symmetry scatters them
+differently, and the sign of the exponent is that of crystallography. In Laue
 units, with <code>laue</code>, it is divided by
-<span class="arithmatex">\(\sigma^2(q) = \sum_a x_a \big[w_a(q) - \langle w \rangle(q)\big]^2\)</span>, so that
+<span class="arithmatex">\(\sigma^2(q) = \sum_a x_a \big|w_a(q) - \langle w \rangle(q)\big|^2\)</span>, so that
 atoms of random kinds on the sites of a lattice scatter 1 on average. For
 atoms on a grid of spacing <span class="arithmatex">\(a_e / 2\)</span>, at most one on each point, and weights
 that do not depend on q, the mean of <span class="arithmatex">\(I / \sigma^2\)</span> over a period of the
@@ -13248,8 +13472,42 @@ images by the 48 rotations and reflections of the cube, the permutations of
 <div class="arithmatex">\[
 I_\text{sym}(\mathbf q) = \frac{1}{48} \sum_{g} I(g\,\mathbf q).
 \]</div>
-<p>The images of the center are computed once each up to sign, as real weights
-scatter alike at <span class="arithmatex">\(\mathbf q\)</span> and <span class="arithmatex">\(-\mathbf q\)</span>: three cubes for H = (1 0 0).
+<p>The images of the center are computed once each up to sign, the sums of
+each element at <span class="arithmatex">\(\mathbf q\)</span> giving those at <span class="arithmatex">\(-\mathbf q\)</span>: three cubes for
+H = (1 0 0).</p>
+<p>With <code>partials</code> the amplitudes of each element are
+<span class="arithmatex">\(A_s(\mathbf q) = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j} / \sqrt N\)</span>,
+and the partial intensities <span class="arithmatex">\(P_{st} = \mathrm{Re}(A_s A_t^*)\)</span>. Without the
+mean, the intensity of weights <span class="arithmatex">\(w_s\)</span> is</p>
+<div class="arithmatex">\[
+\frac{I(\mathbf q) + I(-\mathbf q)}{2} = \sum_{s,t} \mathrm{Re}(w_s w_t^*)\, P_{st}(\mathbf q),
+\]</div>
+<p><span class="arithmatex">\(I(\mathbf q)\)</span> itself for real weights. Complex ones add
+<span class="arithmatex">\(-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)\)</span> to <span class="arithmatex">\(I(\mathbf q)\)</span>,
+which changes sign from <span class="arithmatex">\(\mathbf q\)</span> to <span class="arithmatex">\(-\mathbf q\)</span> and cancels in a powder,
+whose shells and families hold both.</p>
+<p><code>powder</code> puts the points of a cube around the origin that are not Bragg
+peaks, h, k and l not all whole numbers, in shells <span class="arithmatex">\(i w \le |\mathbf h| &lt;
+(i + 1) w\)</span>, and the Bragg peaks in families of the same
+<span class="arithmatex">\(m = h^2 + k^2 + l^2 &gt; 0\)</span> with <span class="arithmatex">\(\sqrt m\)</span> up to the outer edge of the last
+shell, which no h, k or l of the family passes; <code>weighted</code> sums the partial
+profiles as above, the weights at the middle <span class="arithmatex">\(|\mathbf h|\)</span> of each shell and
+at <span class="arithmatex">\(\sqrt m\)</span>, at
+<span class="arithmatex">\(q = 2\pi |\mathbf h| / a\)</span>, a the mean lattice constant. <code>pattern</code> gives
+each bin of 2θ, of width <span class="arithmatex">\(\Delta\)</span> and middle <span class="arithmatex">\(2\theta\)</span> with
+<span class="arithmatex">\(|\mathbf h| = 2a \sin\theta / \lambda\)</span>, the mean <span class="arithmatex">\(\bar I\)</span> of the shells
+there, interpolated linearly in 2θ between the middles of the shells, times
+the points of the box in it on average,</p>
+<div class="arithmatex">\[
+I_\text{bin} = \bar I(|\mathbf h|)\, n_x n_y n_z\, 4\pi |\mathbf h|^2 \frac{d|\mathbf h|}{d(2\theta)}\, \Delta\, L(\theta) P(\theta),
+\]</div>
+<p><span class="arithmatex">\(n_x n_y n_z\)</span> the points per r.l.u.³, convolved with the Gaussian of the
+broadening as <code>PowderDiffraction</code> does, and each family its sum <span class="arithmatex">\(I_m\)</span> times
+<span class="arithmatex">\(L P\)</span> at its angle, in its bin or as that Gaussian of area <span class="arithmatex">\(I_m L P\)</span>, with
+<span class="arithmatex">\(L = 1/(\sin^2\theta\cos\theta)\)</span> and <span class="arithmatex">\(P = 1 + \cos^2 2\theta\)</span> as
+<code>PowderDiffraction</code> takes them: the sum over the bins is that of
+<code>PowderDiffraction</code> but for the count of points in each shell, which a large
+box averages away.
 The shells of <code>radial</code> hold the points at <span class="arithmatex">\(i w \le |\mathbf q - \mathbf q_c|
 &lt; (i + 1) w\)</span> in r.l.u., <span class="arithmatex">\(\mathbf q_c\)</span> the center, for <span class="arithmatex">\(i\)</span> from 0 while
 <span class="arithmatex">\((i + 1) w\)</span> is within the half width of the cube; <code>directional</code> keeps those
@@ -13277,12 +13535,16 @@ points along each axis, <span class="arithmatex">\(z\)</span> the distance over 
 Fourier transformed by <code>numpy.fft</code> and divided at each mode by the transform
 of the kernel along each axis, which Gauss–Legendre quadrature gives. The
 amplitudes are then within about <code>tolerance</code> of the sums, relative to the
-largest. The spreading runs in parallel over slabs of the grid along x, those
+largest. A cube of more than 191 points along an axis is computed in tiles
+of at most 191 points along each, each tile its own transform around its
+middle, so that the grid of a tile takes at most 0.9 GB. Both transforms sum
+<span class="arithmatex">\(e^{-i\mathbf q\cdot\mathbf r_j}\)</span>, the conjugate of the sums of the
+definition, which they are of the weights' conjugates. The spreading runs in parallel over slabs of the grid along x, those
 two apart at once, each its atoms in a fixed order, so that the result is the
 same for any number of threads.</p>
 <p>X-rays weigh each element by its form factor at each <span class="arithmatex">\(|\mathbf q|\)</span>, so their
-sums are one transform per element; weights that do not depend on q, of
-neutrons or given, take one transform for the whole system. For 9.8 million
+sums are one transform per element, as with <code>partials</code>; weights that do not
+depend on q, of neutrons or given, take one transform for the whole system. For 9.8 million
 atoms of four elements, a cube of half width 0.5 r.l.u. of 171³ points around
 H and cubic symmetry, on 10 threads: on the sites 1.4 s, at displaced
 positions 3.4 s (three transforms), X-rays at displaced positions 14 s, with
@@ -13292,7 +13554,9 @@ at most 3.3 GB of memory.</p>
 <p><a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg (2019)</a>
 for the non-uniform transform, and for the weights
 <a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> or
-<a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>.</p>
+<a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>, and
+the tables of the anomalous terms used, as
+<a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a>.</p>
 </div>
 
 

@@ -12836,6 +12836,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#what-ci-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What CI runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-complete-run-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13022,6 +13033,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#what-ci-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What CI runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-complete-run-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13107,8 +13129,8 @@ change follows.</p>
    has its label: <code>bug</code>, <code>feature request</code>, <code>performance</code>, <code>documentation</code> or <code>question</code>.</li>
 <li>Open a pull request against <code>master</code> and fill in its template: the issue it closes, how
    the results were checked and the checklist.</li>
-<li>A pull request is merged when CI passes on Linux, macOS and Windows and it meets the rules
-   of this page.</li>
+<li>A pull request is merged when CI passes on every platform (<a href="#what-ci-runs">What CI runs</a>)
+   and it meets the rules of this page.</li>
 </ol>
 <p>By submitting a pull request you agree that your contribution is licensed under the
 <a href="https://github.com/mushroomfire/mdapy/blob/master/LICENSE">Mozilla Public License 2.0</a>, the
@@ -13367,6 +13389,21 @@ files: any text is read or refused without a fault, numbers agree with <code>str
 bit and come back unchanged when written, and so do tables. CI runs each for a minute;
 the command to build them is at the top of each file, and a longer run by hand is
 worthwhile after a change to <code>src/cpp/io/text.cpp</code>.</p>
+<h3 id="what-ci-runs">What CI runs<a class="headerlink" href="#what-ci-runs" title="Permanent link">&para;</a></h3>
+<p>CI runs one of two sets. Pull requests from branches of the repository and pushes to
+master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13,
+in four parts of about the same time side by side, whose data one job then combines and
+checks; the tests on macOS with Python 3.13 but the examples of the documentation, which
+the parts run; the runs under MPI; the builds of the GPU parts; ThreadSanitizer and the
+fuzzers. A part takes whole test files and the examples one by one, by the seconds of
+each in <code>tests/durations.json</code> (<code>MDAPY_TEST_PART=k/n</code> runs part k of n, as in
+<code>tests/parts.py</code>, which also refreshes the table from a junit report of a whole run; a
+new file counts 10 s until then). Pull requests from forks, changes of the build
+(<code>CMakeLists.txt</code>, <code>cmake/</code>, <code>pyproject.toml</code>, <code>cuda12/</code>, <code>rocm6/</code>) or of the workflows,
+pull requests labelled <code>full-ci</code>, runs by hand and every night on master run the whole
+matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15, Linux on ARM,
+Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for Windows. A
+release builds and tests its wheels on every platform.</p>
 <h3 id="what-a-complete-run-needs">What a complete run needs<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
 <p><code>pip install -e ".[dev]"</code> gives everything a plain <code>pytest</code> needs: MDAPY with
 the packages it requires, the test tools and <a href="https://ase-lib.org">ASE</a>. A test

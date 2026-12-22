@@ -40,6 +40,11 @@ territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)
 { #alvarez2013 }
 
+**Anderson (1965).** D. G. Anderson, Iterative procedures for nonlinear integral
+equations, *J. ACM* **12**, 547 (1965).
+[doi:10.1145/321296.321305](https://doi.org/10.1145/321296.321305)
+{ #anderson1965 }
+
 **Anderson et al. (1970).** J. L. Anderson, J. Nasise, K. Phillipson and F. E. Pretzel,
 Isotopic effects on the thermal expansion of lithium hydride, *J. Phys. Chem. Solids*
 **31**, 613 (1970).
@@ -99,6 +104,12 @@ electron localization in atomic and molecular systems, *J. Chem. Phys.* **92**, 
 calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
 { #bengtsson1999 }
+
+**Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
+decontamination for magnetic dipolar coupling calculations: Application to high-spin
+molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
+[doi:10.1103/PhysRevResearch.2.022024](https://doi.org/10.1103/PhysRevResearch.2.022024)
+{ #biktagirov2020 }
 
 **Birch (1947).** F. Birch, Finite elastic strain of cubic crystals,
 *Phys. Rev.* **71**, 809 (1947).
@@ -381,6 +392,12 @@ atomistic simulations, *J. Chem. Phys.* **157**, 114801 (2022).
 [doi:10.1063/5.0106617](https://doi.org/10.1063/5.0106617)
 { #fan2022 }
 
+**Felton et al. (2009).** S. Felton, A. M. Edmonds, M. E. Newton, P. M. Martineau,
+D. Fisher, D. J. Twitchen and J. M. Baker, Hyperfine interaction in the ground state of the
+negatively charged nitrogen vacancy center in diamond, *Phys. Rev. B* **79**, 075203 (2009).
+[doi:10.1103/PhysRevB.79.075203](https://doi.org/10.1103/PhysRevB.79.075203)
+{ #felton2009 }
+
 **Filion et al. (2010).** L. Filion, M. Hermes, R. Ni and M. Dijkstra,
 Crystal nucleation of hard spheres using molecular dynamics, umbrella
 sampling, and forward flux sampling: a comparison of simulation techniques,
@@ -417,11 +434,21 @@ Accurate and numerically efficient r2SCAN meta-generalized gradient approximatio
 [doi:10.1021/acs.jpclett.0c02405](https://doi.org/10.1021/acs.jpclett.0c02405)
 { #furness2020 }
 
+**Gake et al. (2020).** T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
+corrections for defect-involving vertical transitions in supercell calculations,
+*Phys. Rev. B* **101**, 020102 (2020).
+[doi:10.1103/PhysRevB.101.020102](https://doi.org/10.1103/PhysRevB.101.020102)
+{ #gake2020 }
+
 **Giannozzi et al. (2017).** P. Giannozzi et al., Advanced capabilities for
 materials modelling with Quantum ESPRESSO, *J. Phys.: Condens. Matter* **29**,
 465901 (2017).
 [doi:10.1088/1361-648X/aa8f79](https://doi.org/10.1088/1361-648X/aa8f79)
 { #giannozzi2017 }
+
+**Gilka (2008).** N. Gilka, *Electron spin-spin coupling from multireference CI wave
+functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
+{ #gilka2008 }
 
 **Guénolé et al. (2020).** J. Guénolé, W. G. Nöhring, A. Vaid, F. Houllé,
 Z. Xie, A. Prakash and E. Bitzek, Assessment and optimization of the fast
@@ -442,6 +469,18 @@ calculate the free energy of arbitrary solids. Application to the fcc and hcp ph
 of hard spheres, *J. Chem. Phys.* **81**, 3188 (1984).
 [doi:10.1063/1.448024](https://doi.org/10.1063/1.448024)
 { #frenkel1984 }
+
+**Freysoldt et al. (2009).** C. Freysoldt, J. Neugebauer and C. G. Van de Walle, Fully
+ab initio finite-size corrections for charged-defect supercell calculations,
+*Phys. Rev. Lett.* **102**, 016402 (2009).
+[doi:10.1103/PhysRevLett.102.016402](https://doi.org/10.1103/PhysRevLett.102.016402)
+{ #freysoldt2009 }
+
+**Freysoldt et al. (2011).** C. Freysoldt, J. Neugebauer and C. G. Van de Walle,
+Electrostatic interactions between charged defects in supercells, *Phys. Status Solidi B*
+**248**, 1067 (2011).
+[doi:10.1002/pssb.201046289](https://doi.org/10.1002/pssb.201046289)
+{ #freysoldt2011 }
 
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
@@ -587,6 +626,12 @@ Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 [doi:10.1142/9789812839664_0016](https://doi.org/10.1142/9789812839664_0016)
 { #jonsson1998 }
 
+**Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
+major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
+Chem. Phys.* **15**, 16426 (2013).
+[doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
+{ #jost2013 }
+
 **Keen (2001).** D. A. Keen, A comparison of various commonly used correlation
 functions for describing total scattering, *J. Appl. Cryst.* **34**, 172 (2001).
 [doi:10.1107/S0021889800019993](https://doi.org/10.1107/S0021889800019993)
@@ -604,11 +649,29 @@ self-consistent pseudopotential calculations, *Phys. Rev. B* **23**, 3082
 [doi:10.1103/PhysRevB.23.3082](https://doi.org/10.1103/PhysRevB.23.3082)
 { #kerker1981 }
 
+**Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
+supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
+045112 (2012).
+[doi:10.1103/PhysRevB.86.045112](https://doi.org/10.1103/PhysRevB.86.045112)
+{ #komsa2012 }
+
 **Kresse and Furthmüller (1996).** G. Kresse and J. Furthmüller, Efficient
 iterative schemes for ab initio total-energy calculations using a
 plane-wave basis set, *Phys. Rev. B* **54**, 11169 (1996).
 [doi:10.1103/PhysRevB.54.11169](https://doi.org/10.1103/PhysRevB.54.11169)
 { #kresse1996 }
+
+**Kumagai and Oba (2014).** Y. Kumagai and F. Oba, Electrostatics-based finite-size
+corrections for first-principles point defect calculations, *Phys. Rev. B* **89**,
+195205 (2014).
+[doi:10.1103/PhysRevB.89.195205](https://doi.org/10.1103/PhysRevB.89.195205)
+{ #kumagai2014 }
+
+**Lany and Zunger (2008).** S. Lany and A. Zunger, Assessment of correction methods for
+the band-gap problem and for finite-size effects in supercell defect calculations: Case
+studies for ZnO and GaAs, *Phys. Rev. B* **78**, 235104 (2008).
+[doi:10.1103/PhysRevB.78.235104](https://doi.org/10.1103/PhysRevB.78.235104)
+{ #lany2008 }
 
 **Laplanche et al. (2018).** G. Laplanche, P. Gadaud, C. Bärsch,
 K. Demtröder, C. Reinhart, J. Schreuer and E. P. George, Elastic moduli and
@@ -724,6 +787,11 @@ simulation of the spin-lattice dynamics in ferromagnetic iron,
 fluctuations in Langevin spin dynamics, *Phys. Rev. B* **86**, 054416 (2012).
 [doi:10.1103/PhysRevB.86.054416](https://doi.org/10.1103/PhysRevB.86.054416)
 { #ma2012 }
+
+**Ma et al. (2020).** H. Ma, M. Govoni and G. Galli, PyZFS: A Python package for
+first-principles calculations of zero-field splitting tensors, *J. Open Source Softw.*
+**5**, 2160 (2020). [doi:10.21105/joss.02160](https://doi.org/10.21105/joss.02160)
+{ #ma2020 }
 
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
@@ -970,6 +1038,12 @@ matter, *Phys. Rev. B* **70**, 014103 (2004).
 [doi:10.1103/PhysRevB.70.014103](https://doi.org/10.1103/PhysRevB.70.014103)
 { #ravelo2004 }
 
+**Rayson and Briddon (2008).** M. J. Rayson and P. R. Briddon, First principles method
+for the calculation of zero-field splitting tensors in periodic systems, *Phys. Rev. B*
+**77**, 035119 (2008).
+[doi:10.1103/PhysRevB.77.035119](https://doi.org/10.1103/PhysRevB.77.035119)
+{ #rayson2008 }
+
 **Reed, Fried and Joannopoulos (2003).** E. J. Reed, L. E. Fried and J. D. Joannopoulos,
 A method for tractable dynamical studies of single and double shock compression,
 *Phys. Rev. Lett.* **90**, 235503 (2003).
@@ -1013,6 +1087,13 @@ in atomistic machine learning using information theory,
 [doi:10.1038/s41467-025-59232-0](https://doi.org/10.1038/s41467-025-59232-0)
 { #schwalbe-koda2025 }
 
+**Sears et al. (1982).** T. J. Sears, P. R. Bunker, A. R. W. McKellar, K. M. Evenson,
+D. A. Jennings and J. M. Brown, The rotational spectrum and hyperfine structure of the
+methylene radical CH2 studied by far-infrared laser magnetic resonance spectroscopy,
+*J. Chem. Phys.* **77**, 5348 (1982).
+[doi:10.1063/1.443783](https://doi.org/10.1063/1.443783)
+{ #sears1982 }
+
 **Setyawan and Curtarolo (2010).** W. Setyawan and S. Curtarolo,
 High-throughput electronic band structure calculations: Challenges and
 tools, *Comput. Mater. Sci.* **49**, 299 (2010).
@@ -1041,6 +1122,12 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 integrations, *Phys. Rev. B* **54**, 16464 (1996).
 [doi:10.1103/PhysRevB.54.16464](https://doi.org/10.1103/PhysRevB.54.16464)
 { #shirley1996 }
+
+**Sinnecker and Neese (2006).** S. Sinnecker and F. Neese, Spin–spin contributions to
+the zero-field splitting tensor in organic triplets, carbenes and biradicals – a density
+functional and ab initio study, *J. Phys. Chem. A* **110**, 12267 (2006).
+[doi:10.1021/jp0643303](https://doi.org/10.1021/jp0643303)
+{ #sinnecker2006 }
 
 **Šipr et al. (2020).** O. Šipr, S. Mankovsky and H. Ebert, Assessing different
 approaches to ab initio calculations of spin wave stiffness, *Phys. Rev. B* **101**,

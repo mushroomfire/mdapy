@@ -228,7 +228,7 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.analysis` | every other analysis, `DislocationAnalysis` and `read_dislocations` among them |
 | `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `MIRAP`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
 | `mdapy.simulation` | `MolecularDynamics`, `minimize`, `thermal_velocities`, `set_pka`; the controls in `mdapy.simulation.controls` |
-| `mdapy.properties.defects` | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `stacking_fault_free_energy` |
+| `mdapy.properties.defects` | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `stacking_fault_free_energy`, `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels` |
 | `mdapy.properties.elastic` | `elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`, `force_constants`, `thermal_phonons`, `bond_stiffness` and others |

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
+  mirap (model files `mirap 5`) on the processor: the moments of the atoms are the column
+  `magmoms`, `mforces` the field on them, and
+  [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
+- `MIRAP` on the processor takes up to a third less time, with the same results to the bit:
+  the backward pass of its fitting net makes eight sums at once.
+- Fixed: the moments of a model of moments (`Torch` with a magnetic model), or of
+  free sizes, turned with three computations of their fields in a step, too few where the
+  fields are strong: without a bath the total energy drifted, by 0.7 meV per atom and ps
+  for iron at 0.5 fs. The turn now goes on until it settles: five computations there, and
+  0.015 meV. Averages with `SpinLangevin(precession=False)`, which has no turn, are not
+  touched.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come
@@ -108,6 +120,23 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- `ElectronicStructure.zero_field_splitting()`: the zero-field splitting of the triplet
+  (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
+  electrons, from the orbitals of a collinear field at Γ with norm-conserving
+  pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
+  unpaired electrons alone, free of spin contamination. Each electron acts on those within half the
+  thickness of the box and on none of the images. Without the part of spin-orbit
+  coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
+  [Zero-field splitting](../dft/zero-field-splitting.md).
+- [Charged defects](../properties/charged-defects.md) in `mdapy.properties.defects`:
+  `finite_size_correction` (`FiniteSizeResult`) corrects the energy of a charged cell for
+  its size after Kumagai and Oba, with any dielectric tensor and its parts apart;
+  `defect_formation_energy` (`DefectFormationResult`) gives the formation energy against
+  the Fermi level, `charge_transition_levels` (`TransitionLevelsResult`) the stable
+  charges and the levels between them, and `band_filling` (`BandFillingResult`) the
+  carriers in the bands of the crystal. They take the energies and potentials of any
+  program. `VolumetricField.at(positions)` averages a field of the DFT around the atoms,
+  and `plot.site_potentials` and `plot.formation_energies` draw the results.
 - `Torch` takes magnetic models: a model that says it is magnetic (an attribute
   `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
   `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as

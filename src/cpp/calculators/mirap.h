@@ -4,7 +4,8 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // MIRAP potentials (Moment-Invariant Radial-Angular Potential), from the
-// model file that mirap exports ("mirap 4"): Chebyshev radial functions with
+// model file that mirap exports ("mirap 4", or "mirap 5" with the magnetic
+// moments of the atoms as an input): Chebyshev radial functions with
 // a cosine envelope, real harmonics up to l = 6, invariants of the mixed
 // moments, a SiLU fitting net, optional composition experts, ZBL and
 // message layers.
@@ -40,12 +41,12 @@ constexpr int kMirapMaxLayers = 4;
 // degrees, its first feature and size, and its Gaunt coefficients (for the
 // table-driven kernels of the GPU).
 struct MirapBlock {
-    enum Kind { Scalar, Norm, Gram, Diag, Triple, DiagTriple, Coupling };
+    enum Kind { Scalar, Norm, Gram, Diag, Triple, DiagTriple, Coupling, Spin };
     Kind kind = Scalar;
     int l1 = 0, l2 = 0, l3 = 0;  // degrees (Gram and diagonal: l1)
     int first = 0;               // first feature
     // scalar, Gram, diagonal: channels; same-channel triple: channels;
-    // triple, coupling: entries; norm: 2
+    // triple, coupling: entries; norm: 2; spin: features
     int size = 0;
     // the entries (and their scales) in the closed-form order of mirap's
     // readout: the upper triangle of a Gram, the independent entries of a
@@ -111,8 +112,39 @@ struct MirapMessage {
     int offset = 0;  // first column of m in the net's input
 };
 
+// The magnetic moments m (3 components, Bohr magneton) as an input. With
+// Phi_c = chi sum_k C_kc f_k at the cutoff min(cutoff, that of the pair's list)
+// and the normalizers s0, sA of the geometric moments,
+//   B_c[a]     = sum_j Phi_c m_j^a / s0                  (c < widths[0], radial list)
+//   Q_c[ab]    = sum_j Phi_(widths[0] + c) m_j^a m_j^b / s0    (c < quadrupole)
+//   B^l_c[M a] = sum_j Phi_c Y_lM m_j^a / sA              (c < widths[l], angular list)
+//   b^l_c[M]   = sum_a m_i^a B^l_c[M a]
+// and the features, with g = 1 on the diagonal and sqrt(2) off it, c' >= c:
+//   |m_i|^2, |m_i|^4 | m_i.B_c | g B_c.B_c' | tr Q_c | m_i Q_c m_i |
+//   for l = 1 .. l_max: g B^l_c.B^l_c' | g b^l_c.b^l_c' | b^l_c.A^l_c', c' < geometric[l],
+// A^l the normalized geometric moments before their mixing.
+struct MirapSpin {
+    int features = 0;  // 0: a model without magnetic moments
+    int first = 0;     // the first of them in the descriptor
+    int l_max = 0;
+    int widths[kMirapMaxL + 1] = {};
+    int geometric[kMirapMaxL + 1] = {};
+    int quadrupole = 0;
+    double cutoff = 0.0;
+    std::vector<double> coef_radial;   // [a][b][k][c], types^2 basis (widths[0] + quadrupole)
+    std::vector<double> coef_angular;  // [a][b][k][c], types^2 basis widths[1]; empty: l_max 0
+    // the largest moment of each element in the training data, 0 for an
+    // element that never had one; empty: not known
+    std::vector<double> range;
+    // the sums of an atom: B [c][a] | Q [c][xx yy zz yz xz xy] | B^l [M][c][a]
+    // at offset[l]
+    int raw = 0;
+    int offset[kMirapMaxL + 1] = {};
+};
+
 struct MirapModel : MirapProgram {
     int types = 0;
+    MirapSpin spin;
     std::vector<std::string> names;
     bool per_type_cutoff = false;
     double rc_radial = 0.0, rc_angular = 0.0;  // the largest cutoffs
@@ -181,12 +213,15 @@ std::pair<MirapModel, std::vector<double>> merge_mirap_experts(const MirapModel&
 // message layer, the part of the neighbors' features is shared as mirap's
 // centroid virials. With more message layers the virials of the atoms add up
 // to the virial, but are not shared that way. reverse: the reverse of each
-// pair, or null.
+// pair, or null. moments (n x 3): the magnetic moments, which a model with
+// spin features needs; fields (n x 3, may be null) gets minus the derivative
+// of the energy by them.
 void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* species,
                    const double* positions, const double* matrix, const std::int64_t* offsets,
                    const index_t* neighbors, const std::int8_t* shifts, double* energies,
                    double* forces, double* virials, const Control& control = {},
-                   const std::int64_t* reverse = nullptr);
+                   const std::int64_t* reverse = nullptr, const double* moments = nullptr,
+                   double* fields = nullptr);
 
 // The descriptors (n x net_inputs) of n atoms, the input of the fitting net:
 // the scaled invariants of each atom, then the features of each message
@@ -194,6 +229,6 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
 void mirap_descriptors(const MirapModel& model, std::int64_t n, const std::int32_t* species,
                        const double* positions, const double* matrix, const std::int64_t* offsets,
                        const index_t* neighbors, const std::int8_t* shifts, double* descriptors,
-                       const Control& control = {});
+                       const Control& control = {}, const double* moments = nullptr);
 
 }  // namespace mdapy::calculators

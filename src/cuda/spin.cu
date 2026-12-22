@@ -17,6 +17,8 @@
 // field at its middle, a thread for each atom. In double precision
 // throughout.
 
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <vector>
 
@@ -284,16 +286,23 @@ __global__ void spin_bathe_kernel(std::int64_t count_of, double move, double wid
     set_moment(v, spins + 3 * i, &kept);
 }
 
-__global__ void spin_advance_kernel(std::int64_t count_of, int stage, double half, double rate,
-                                    double damping, double width2, std::uint64_t seed,
-                                    std::uint64_t draw, const std::int32_t* original,
-                                    const double* rates, const double* fields, double* spins,
-                                    double* sizes, double* from) {
+// found, rests: where the middle and its rest go, not at the start.
+__global__ void spin_turn_kernel(std::int64_t count_of, bool start, double half, double rate,
+                                 double damping, double width2, std::uint64_t seed,
+                                 std::uint64_t draw, const std::int32_t* original,
+                                 const double* rates, const double* fields, double* spins,
+                                 double* sizes, double* from, double* found, double* rests) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (i >= count_of || rates[i] == 0.0) return;
+    if (i >= count_of) return;
+    if (rates[i] == 0.0) {
+        for (int a = 0; a < 3 && !start; ++a) {
+            found[3 * i + a] = rests[3 * i + a] = 0.0;
+        }
+        return;
+    }
     const double size = sizes[i];
     const double e[3] = {spins[3 * i], spins[3 * i + 1], spins[3 * i + 2]};
-    if (stage == 0) {
+    if (start) {
         for (int a = 0; a < 3; ++a) {
             from[3 * i + a] = e[a] * size;
         }
@@ -333,19 +342,105 @@ __global__ void spin_advance_kernel(std::int64_t count_of, int stage, double hal
     double to[3] = {(y[0] + t[1] * y[2] - t[2] * y[1] + t[0] * dot) * scale,
                     (y[1] + t[2] * y[0] - t[0] * y[2] + t[1] * dot) * scale,
                     (y[2] + t[0] * y[1] - t[1] * y[0] + t[2] * dot) * scale};
-    if (stage < 2) {
-        // the middle of the turn, with the size of the start
-        double middle2 = 0.0;
-        for (int a = 0; a < 3; ++a) {
-            to[a] += base[a];
-            middle2 += to[a] * to[a];
-        }
-        const double longer = middle2 > 0.0 ? sqrt(base2 / middle2) : 1.0;
-        for (int a = 0; a < 3; ++a) {
-            to[a] *= longer;
+    // the middle of the turn, with the size of the start
+    double middle2 = 0.0;
+    for (int a = 0; a < 3; ++a) {
+        to[a] += base[a];
+        middle2 += to[a] * to[a];
+    }
+    const double longer = middle2 > 0.0 ? sqrt(base2 / middle2) : 1.0;
+    for (int a = 0; a < 3; ++a) {
+        to[a] *= longer;
+    }
+    if (start) {
+        set_moment(to, spins + 3 * i, sizes + i);
+        return;
+    }
+    for (int a = 0; a < 3; ++a) {
+        found[3 * i + a] = to[a];
+        rests[3 * i + a] = to[a] - e[a] * size;
+    }
+}
+
+// The products of the rests of an atom (r1, r2 null for those not there), a
+// column each, and the square of the newest.
+__global__ void spin_rests_kernel(std::int64_t n, const double* r0, const double* r1,
+                                  const double* r2, double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double* r[3] = {r0, r1, r2};
+    int column = 0;
+    for (int a = 0; a < 3; ++a) {
+        for (int b = a; b < 3; ++b) {
+            double s = 0.0;
+            for (int k = 0; k < 3 && r[a] != nullptr && r[b] != nullptr; ++k) {
+                s += r[a][3 * i + k] * r[b][3 * i + k];
+            }
+            out[column * n + i] = s;
+            ++column;
         }
     }
-    set_moment(to, spins + 3 * i, sizes + i);
+    out[column * n + i] = out[i];
+}
+
+__global__ void spin_mix_kernel(std::int64_t n, double w0, double w1, double w2,
+                                const double* rates, const double* m0, const double* m1,
+                                const double* m2, double* spins, double* sizes) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n || rates[i] == 0.0) return;
+    double v[3];
+    for (int a = 0; a < 3; ++a) {
+        v[a] = w0 * m0[3 * i + a];
+        if (w1 != 0.0) v[a] += w1 * m1[3 * i + a];
+        if (w2 != 0.0) v[a] += w2 * m2[3 * i + a];
+    }
+    set_moment(v, spins + 3 * i, sizes + i);
+}
+
+// The end of a turn from its start and its middle: the start mirrored at the
+// middle.
+__global__ void spin_end_kernel(std::int64_t n, const double* rates, const double* from,
+                                const double* middle, double* spins, double* sizes) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n || rates[i] == 0.0) return;
+    double along = 0.0, middle2 = 0.0;
+    for (int a = 0; a < 3; ++a) {
+        along += from[3 * i + a] * middle[3 * i + a];
+        middle2 += middle[3 * i + a] * middle[3 * i + a];
+    }
+    const double twice = middle2 > 0.0 ? 2.0 * along / middle2 : 0.0;
+    double v[3];
+    for (int a = 0; a < 3; ++a) {
+        v[a] = twice * middle[3 * i + a] - from[3 * i + a];
+    }
+    set_moment(v, spins + 3 * i, sizes + i);
+}
+
+const std::int32_t* original(const Atoms::Impl& a) {
+    return a.original.size() == static_cast<std::size_t>(a.n) ? a.original.data() : nullptr;
+}
+
+void alone(const Atoms::Impl& a) {
+    if (a.owned > 0) {
+        throw std::logic_error("the moments do not turn on several processes");
+    }
+}
+
+// Whether the moments and their fields are there to move them together.
+void together(const Atoms::Impl& a) {
+    alone(a);
+    if (a.spins.size() != static_cast<std::size_t>(3 * a.n) ||
+        a.spin_fields.size() != static_cast<std::size_t>(3 * a.n)) {
+        throw std::logic_error("the fields of the moments were not computed");
+    }
+}
+
+// Whether a middle of a turn was found.
+void turning(const Atoms::Impl& a) {
+    together(a);
+    if (a.spin_tried == 0 || a.spin_found[0].size() != static_cast<std::size_t>(3 * a.n)) {
+        throw std::logic_error("no middle of a turn of the moments was found");
+    }
 }
 
 class Spin final : public SpinModel {
@@ -496,52 +591,9 @@ public:
         MDAPY_LAUNCHED();
     }
 
-    void bathe(Atoms& atoms, double move, double width, std::uint64_t seed, std::uint64_t kick,
-               bool held) override {
-        Atoms::Impl& a = atoms.impl();
-        together(a);
-        spin_bathe_kernel<<<blocks(a.n), kBlock>>>(a.n, move, width, seed, kick, held, original(a),
-                                                  a.spin_rates.data(), a.spin_fields.data(),
-                                                  a.spins.data(), a.spin_sizes.data());
-        MDAPY_LAUNCHED();
-    }
-
-    void advance(Atoms& atoms, int stage, double half, double rate, double damping,
-                 double width2, std::uint64_t seed, std::uint64_t draw) override {
-        Atoms::Impl& a = atoms.impl();
-        together(a);
-        if (stage == 0) {
-            a.spin_from.resize(static_cast<std::size_t>(3 * a.n));
-        } else if (a.spin_from.size() != static_cast<std::size_t>(3 * a.n)) {
-            throw std::logic_error("a turn of the moments was not started");
-        }
-        spin_advance_kernel<<<blocks(a.n), kBlock>>>(
-            a.n, stage, half, rate, damping, width2, seed, draw, original(a),
-            a.spin_rates.data(), a.spin_fields.data(), a.spins.data(), a.spin_sizes.data(),
-            a.spin_from.data());
-        MDAPY_LAUNCHED();
-    }
+    bool magnetic() const override { return true; }
 
 private:
-    static const std::int32_t* original(const Atoms::Impl& a) {
-        return a.original.size() == static_cast<std::size_t>(a.n) ? a.original.data() : nullptr;
-    }
-
-    static void alone(const Atoms::Impl& a) {
-        if (a.owned > 0) {
-            throw std::logic_error("the moments do not turn on several processes");
-        }
-    }
-
-    // Whether the moments and their fields are there to move them together.
-    static void together(const Atoms::Impl& a) {
-        alone(a);
-        if (a.spins.size() != static_cast<std::size_t>(3 * a.n) ||
-            a.spin_fields.size() != static_cast<std::size_t>(3 * a.n)) {
-            throw std::logic_error("the fields of the moments were not computed");
-        }
-    }
-
     void fits(const Atoms::Impl& a, const Neighbors::Impl& l) const {
         if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < p_.cutoff) {
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
@@ -576,6 +628,76 @@ private:
 };
 
 }  // namespace
+
+void bathe_moments(Atoms& atoms, double move, double width, std::uint64_t seed,
+                   std::uint64_t kick, bool held) {
+    Atoms::Impl& a = atoms.impl();
+    together(a);
+    spin_bathe_kernel<<<blocks(a.n), kBlock>>>(a.n, move, width, seed, kick, held, original(a),
+                                              a.spin_rates.data(), a.spin_fields.data(),
+                                              a.spins.data(), a.spin_sizes.data());
+    MDAPY_LAUNCHED();
+}
+
+void turn_moments(Atoms& atoms, bool start, double half, double rate, double damping,
+                  double width2, std::uint64_t seed, std::uint64_t draw, double* out) {
+    Atoms::Impl& a = atoms.impl();
+    together(a);
+    const std::int64_t n = a.n;
+    const auto size = static_cast<std::size_t>(3 * n);
+    if (start) {
+        a.spin_from.resize(size);
+        a.spin_tried = 0;
+    } else {
+        if (a.spin_from.size() != size) {
+            throw std::logic_error("a turn of the moments was not started");
+        }
+        // the oldest makes room for the newest
+        for (int k = 2; k > 0; --k) {
+            a.spin_found[k].swap(a.spin_found[k - 1]);
+            a.spin_rests[k].swap(a.spin_rests[k - 1]);
+        }
+        a.spin_found[0].resize(size);
+        a.spin_rests[0].resize(size);
+        a.spin_tried = std::min(a.spin_tried + 1, 3);
+    }
+    spin_turn_kernel<<<blocks(n), kBlock>>>(
+        n, start, half, rate, damping, width2, seed, draw, original(a), a.spin_rates.data(),
+        a.spin_fields.data(), a.spins.data(), a.spin_sizes.data(), a.spin_from.data(),
+        start ? nullptr : a.spin_found[0].data(), start ? nullptr : a.spin_rests[0].data());
+    MDAPY_LAUNCHED();
+    if (start) return;
+    a.spin_sums.resize(static_cast<std::size_t>(7 * n));
+    spin_rests_kernel<<<blocks(n), kBlock>>>(
+        n, a.spin_rests[0].data(), a.spin_tried > 1 ? a.spin_rests[1].data() : nullptr,
+        a.spin_tried > 2 ? a.spin_rests[2].data() : nullptr, a.spin_sums.data());
+    MDAPY_LAUNCHED();
+    out[0] = std::sqrt(largest(a.spin_sums.data() + 6 * n, n));
+    sum_columns(a.spin_sums.data(), 6, n, out + 1);
+}
+
+void mix_moments(Atoms& atoms, const double* weights) {
+    Atoms::Impl& a = atoms.impl();
+    turning(a);
+    if ((a.spin_tried < 2 && weights[1] != 0.0) || (a.spin_tried < 3 && weights[2] != 0.0)) {
+        throw std::logic_error("a weight of a middle that was not found");
+    }
+    spin_mix_kernel<<<blocks(a.n), kBlock>>>(a.n, weights[0], weights[1], weights[2],
+                                            a.spin_rates.data(), a.spin_found[0].data(),
+                                            a.spin_found[1].data(), a.spin_found[2].data(),
+                                            a.spins.data(), a.spin_sizes.data());
+    MDAPY_LAUNCHED();
+}
+
+void end_turn(Atoms& atoms) {
+    Atoms::Impl& a = atoms.impl();
+    turning(a);
+    spin_end_kernel<<<blocks(a.n), kBlock>>>(a.n, a.spin_rates.data(), a.spin_from.data(),
+                                            a.spin_found[0].data(), a.spins.data(),
+                                            a.spin_sizes.data());
+    MDAPY_LAUNCHED();
+    a.spin_tried = 0;
+}
 
 std::unique_ptr<SpinModel> make_spin(const SpinParameters& parameters) {
     return std::make_unique<Spin>(parameters);

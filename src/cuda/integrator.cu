@@ -551,6 +551,24 @@ void Atoms::get_spins(double* directions) const {
     impl_->to_caller(placed.data(), directions, 3);
 }
 
+void Atoms::get_spin_sizes(double* sizes) const {
+    if (impl_->spin_sizes.size() != static_cast<std::size_t>(impl_->n)) {
+        throw std::logic_error("the atoms have no magnetic moments on the device");
+    }
+    std::vector<double> placed(static_cast<std::size_t>(impl_->n));
+    impl_->spin_sizes.download(placed.data(), placed.size());
+    impl_->to_caller(placed.data(), sizes, 1);
+}
+
+void Atoms::get_spin_fields(double* fields) const {
+    if (impl_->spin_fields.size() != static_cast<std::size_t>(3 * impl_->n)) {
+        throw std::logic_error("the fields of the moments were not computed");
+    }
+    std::vector<double> placed(static_cast<std::size_t>(3 * impl_->n));
+    impl_->spin_fields.download(placed.data(), placed.size());
+    impl_->to_caller(placed.data(), fields, 3);
+}
+
 void Atoms::kick(double c) {
     Impl& a = *impl_;
     const std::int64_t m = a.active();

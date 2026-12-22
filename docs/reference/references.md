@@ -629,6 +629,12 @@ Solidi B* **54**, 469 (1972).
 [doi:10.1002/pssb.2220540211](https://doi.org/10.1002/pssb.2220540211)
 { #lehmann1972 }
 
+**Leimkuhler and Matthews (2013).** B. Leimkuhler and C. Matthews, Rational
+construction of stochastic numerical methods for molecular sampling,
+*Appl. Math. Res. Express* **2013**, 34 (2013).
+[doi:10.1093/amrx/abs010](https://doi.org/10.1093/amrx/abs010)
+{ #leimkuhler2013 }
+
 **Lejaeghere et al. (2016).** K. Lejaeghere et al., Reproducibility in
 density functional theory calculations of solids, *Science* **351**, aad3000
 (2016). [doi:10.1126/science.aad3000](https://doi.org/10.1126/science.aad3000)
@@ -690,6 +696,11 @@ simulation of the spin-lattice dynamics in ferromagnetic iron,
 [doi:10.1103/PhysRevB.78.024434](https://doi.org/10.1103/PhysRevB.78.024434)
 { #ma2008 }
 
+**Ma and Dudarev (2012).** P.-W. Ma and S. L. Dudarev, Longitudinal magnetic
+fluctuations in Langevin spin dynamics, *Phys. Rev. B* **86**, 054416 (2012).
+[doi:10.1103/PhysRevB.86.054416](https://doi.org/10.1103/PhysRevB.86.054416)
+{ #ma2012 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -728,6 +739,12 @@ Removing external degrees of freedom from transition-state search methods using
 quaternions, *J. Chem. Theory Comput.* **11**, 1055 (2015).
 [doi:10.1021/ct501155k](https://doi.org/10.1021/ct501155k)
 { #melander2015 }
+
+**Mentink et al. (2010).** J. H. Mentink, M. V. Tretyakov, A. Fasolino,
+M. I. Katsnelson and Th. Rasing, Stable and fast semi-implicit integration of the
+stochastic Landau-Lifshitz equation, *J. Phys.: Condens. Matter* **22**, 176001 (2010).
+[doi:10.1088/0953-8984/22/17/176001](https://doi.org/10.1088/0953-8984/22/17/176001)
+{ #mentink2010 }
 
 **Mermin (1965).** N. D. Mermin, Thermal properties of the inhomogeneous electron gas,
 *Phys. Rev.* **137**, A1441 (1965).

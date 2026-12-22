@@ -189,6 +189,13 @@ class Overlay(Calculator):
             neighbors = _given_or_built(system, self.cutoff, neighbors)
         else:
             neighbors = None
+        # the fields of the moments alone, which the dynamics of the moments
+        # asks for between the forces: of the parts that give them
+        parts = [
+            part
+            for part in self.calculators
+            if wanted != {MFORCES} or MFORCES in part.implemented
+        ]
         results = [
             part.compute(
                 system,
@@ -197,7 +204,7 @@ class Overlay(Calculator):
                 else tuple(p for p in properties if p != MFORCES),
                 neighbors=self.__neighbors(part, neighbors),
             )
-            for part in self.calculators
+            for part in parts
         ]
         fields = [r.mforces for r in results if r.mforces is not None]
 

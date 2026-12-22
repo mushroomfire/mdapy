@@ -132,6 +132,8 @@ void Atoms::Impl::permute(const std::int32_t* order) {
     reordered(n, 1, order, spin_sizes, spare);
     reordered(n, 1, order, spin_rates, spare);
     reordered(n, 3, order, spins, spare);
+    reordered(n, 3, order, spin_fields, spare);
+    reordered(n, 3, order, spin_from, spare);
     reordered(n, 3, order, velocities, spare);
     reordered(n, 3, order, prescribed, spare);
     reordered(n, 3, order, added, spare);

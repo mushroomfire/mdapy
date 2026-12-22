@@ -1,5 +1,20 @@
 # Release notes
 
+## Unreleased
+
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
+
 ## 2.4.0a1
 
 The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a `SpinHamiltonian`

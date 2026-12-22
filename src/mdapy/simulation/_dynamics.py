@@ -931,8 +931,10 @@ create_box {len(potential.elements)} box
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.SpinLangevin):
                 raise InvalidParameter(
-                    "a SpinLangevin needs MDAPY's own dynamics, with a "
-                    "SpinHamiltonian in its potential"
+                    "a SpinLangevin needs MDAPY's own dynamics, where the magnetic "
+                    "moments move, and a potential that gives their fields: add "
+                    "one to the potential of LAMMPS, Overlay([LAMMPS(...), "
+                    "SpinHamiltonian(...)]), which runs in MDAPY's dynamics"
                 )
             elif isinstance(control, _controls.AdaptiveTimestep):
                 low = (
@@ -1117,7 +1119,7 @@ class MolecularDynamics:
                 system, potential, timestep, comm
             )
         elif beads > 1:
-            if _spins.model_of(potential) is not None:
+            if _spins.sources(potential):
                 raise InvalidParameter(
                     "path-integral dynamics does not move magnetic moments"
                 )
@@ -1244,9 +1246,11 @@ class MolecularDynamics:
         positive under tension), ``<name>_force``, (3,) eV/Å, for each named
         group a ``Move`` moved, and ``<name>_energy`` (eV), the heat each
         named ``Langevin`` bath gave since its run began, null in the other
-        runs; with a ``SpinHamiltonian`` in the potential, magnetization
-        ((3,) Bohr magnetons, the mean magnetic moment of the atoms that
-        have one), magnetic_energy (eV) and spin_temperature (K)."""
+        runs; with magnetic moments that move, magnetization ((3,) Bohr
+        magnetons, the mean magnetic moment of the atoms that have one),
+        mean_moment (Bohr magnetons, the mean size of those moments),
+        magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
+        spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,

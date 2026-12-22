@@ -2190,7 +2190,7 @@ the smooth sum first in aluminium, 8 % low at 12<sup>3</sup> with 0.5.
 **The meshes** of the phonons and the electrons are converged on
 [the page](electron-phonon.md#convergence): with PBE G at 300 K is
 5.6 × 10<sup>17</sup> W/(m³ K) in aluminium, 0.90 in copper and 0.21 in gold, each within 5 %,
-and λ 0.45 ± 0.03 and 0.12 ± 0.01 in aluminium and copper.
+and λ 0.45 ± 0.03, 0.12 ± 0.01 and 0.15 ± 0.01.
 
 **Other first-principles values**, compared after the choices above were made. G in
 10<sup>17</sup> W/(m³ K); those of [Brown et al. (2016)](../reference/references.md#brown2016) are read

@@ -117,13 +117,15 @@ aluminium on 16<sup>3</sup> k-points (18<sup>3</sup> for 6<sup>3</sup> phonons),
 | copper | 4 | 8 | 1.06 | 3.37 | 0.16 |
 | | 4 | 12 | 0.95 | 3.37 | 0.13 |
 | | 4 | 16 | 0.91 | 3.40 | 0.12 |
+| | 6 | 12 | 0.92 | 3.31 | 0.13 |
 | | 6 | 16 | 0.90 | 3.30 | 0.12 |
-| | 8 | 12 | CU8 |
+| | 8 | 12 | 0.92 | 3.29 | 0.13 |
 | gold | 4 | 8 | 0.24 | 0.67 | 0.20 |
 | | 4 | 12 | 0.22 | 0.67 | 0.17 |
 | | 4 | 16 | 0.22 | 0.68 | 0.16 |
+| | 6 | 12 | 0.21 | 0.65 | 0.16 |
 | | 6 | 16 | 0.21 | 0.65 | 0.15 |
-| | 8 | 12 | AU8 |
+| | 8 | 12 | 0.21 | 0.65 | 0.16 |
 
 The default `mesh`, 14 to 16 along each vector here, with a `supercell` of 4 gives G of
 the three metals within 6 % of the finest meshes.
@@ -132,8 +134,8 @@ Choose `kpoints` of the calculator as a multiple of `supercell`. The phonons of 
 take the electrons at k and at k + **q**; where the mesh does not hold **q** these are two
 meshes, whose densities differ by the error of the k-points, and the restoring forces
 hold that difference. In aluminium it is small; copper at an eighth of a reciprocal
-lattice vector has imaginary frequencies (−4.1 and −3.0 THz) with 12<sup>3</sup> k-points and the
-right ones, 3.3 and 2.0 THz, with 16<sup>3</sup>. `electron_phonon` warns of it.
+lattice vector has imaginary frequencies with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and
+−2.3 THz) and the right ones, 2.0 and 3.3 THz, with 16<sup>3</sup>. `electron_phonon` warns of it.
 
 `mode_couplings` are zero at Γ, whose cell of the mesh is missing from λ, a part that
 falls with the square of the number of cells along a side.

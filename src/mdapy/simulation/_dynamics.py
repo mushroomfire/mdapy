@@ -1552,7 +1552,9 @@ class MolecularDynamics:
             Damping time of the barostat in ps. Default 1000 time steps.
         seed : int32, optional
             Seed of the random forces of Langevin dynamics, positive;
-            unpredictable when None.
+            unpredictable when None. In MDAPY's dynamics the runs with a
+            seed draw one sequence of random numbers, each run going on
+            where the last with that seed stopped.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
             the total momentum, as LAMMPS's fix langevin zero yes; with no
@@ -1704,7 +1706,9 @@ class MolecularDynamics:
             Damping time of the barostat in ps. Default 1000 time steps.
         seed : int32, optional
             Seed of the random forces of Langevin dynamics, positive;
-            unpredictable when None.
+            unpredictable when None. In MDAPY's dynamics the runs with a
+            seed draw one sequence of random numbers, each run going on
+            where the last with that seed stopped.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
             the total momentum, as LAMMPS's fix langevin zero yes; with no

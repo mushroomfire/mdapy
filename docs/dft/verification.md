@@ -2025,8 +2025,8 @@ own, GPAW has its own datasets. For the bent CH₃ GPAW has 339.6 MHz with its c
 core of `gipaw.x` cannot be compared: with these files it finds the 1s level of carbon
 near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
 
-**HSE06** gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the
-all-electron HSE06 74.8, 225.1 and 599.5. PBE0, of the same exact exchange without a screening,
+**HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8, 225.1 and 599.5. PBE0, of the same exact exchange without a screening,
 has 82.2, 231.9 and 606.2: hybrids that differ in the exchange far from the nucleus alone are
 8 MHz apart. The core of MDAPY takes the exact exchange as unscreened (the screening
 length is 9 bohr) with valence orbitals of the PBE datasets.

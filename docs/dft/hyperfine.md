@@ -83,10 +83,9 @@ s.hyperfine({"N": "15N"}).principal[near[0]]  # 3.06, 3.06, 2.56 MHz
 s.hyperfine({"C": 1.4048})  # the g factor μ / (μ_N I) of the nucleus
 ```
 
-The moments are those recommended by
-[Stone (2025)](../reference/references.md#stone2025), up to bismuth; tables differ by up
-to 0.7 % for heavy nuclei. The tensors of all isotopes of an element are in the ratio of
-their g factors.
+The moments are those recommended by [Stone (2025)](../reference/references.md#stone2025),
+up to bismuth; tables differ by up to 0.7 % for heavy nuclei. The tensors of all isotopes
+of an element are in the ratio of their g factors.
 
 ## Results
 
@@ -113,38 +112,38 @@ coupling in MHz divided by 28.025 is in mT, for g = 2.0023.
 - Collinear spins with half an unpaired electron or more. For a molecule or a defect,
   [`total_magnetization`](fixed-moment.md) with `smearing="fixed"` holds the spin.
 - PAW datasets for every element. The contact is the spin density at the nucleus itself,
-  where a pseudo-orbital has nothing of the true one; the datasets hold both. Norm-conserving
-  and ultrasoft files do not, and are refused.
+  where a pseudo-orbital has nothing of the true one; the datasets hold both.
+  Norm-conserving and ultrasoft files do not, and are refused.
 - LDA, PBE, PBEsol or HSE06, DFT+U, any k-points. The time is small beside that of the
   field: 10 to 20 s for 215 and 511 atoms.
 - Datasets with the valence of light atoms converge at 500 to 600 eV, to 1 MHz for ¹³C.
 
 ## How good it is
 
-Against all-electron calculations with the same functional on small radicals
-([the numbers](verification.md#hyperfine-tensors)), the dipolar part agrees to 1 to 3 %,
-and the contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the last of 505) and 6 MHz for
-¹⁷O. What remains is of the
-PAW datasets: their two s orbitals do not span how the polarization changes the true
-orbital near the nucleus. It weighs most where the contact is all polarization and the
-parts cancel, as in the free nitrogen atom (−9 for −1.6 MHz). With HSE06 the
-difference is larger, up to 10 MHz for ¹³C, as the datasets are made with PBE.
+Against all-electron calculations with the same functional on small radicals ([the
+numbers](verification.md#hyperfine-tensors)), the dipolar part agrees to 1 to 3 %, and the
+contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the last of 505) and 6 MHz
+for ¹⁷O. What remains is of the PAW datasets: their two s orbitals do not span how the
+polarization changes the true orbital near the nucleus. It weighs most where the contact
+is all polarization and the parts cancel, as in the free nitrogen atom (−9 for −1.6 MHz).
+With HSE06 the difference is larger, up to 10 MHz for ¹³C, as the datasets are made with
+PBE.
 
 The functional matters more. PBE and hybrids differ by 4 to 20 % in the contact of a
-carbon atom. And a value measured is one of moving atoms: in CH₃, whose planar carbon has a
-contact by polarization alone, the vibrations add 44 % to it
-([Adam et al. 2015](../reference/references.md#adam2015)).
+carbon atom. And a value measured is one of moving atoms: in CH₃, whose planar carbon has
+a contact by polarization alone, the vibrations add 44 % to it ([Adam et al.
+2015](../reference/references.md#adam2015)).
 
 ## The core
 
 The core orbitals of a dataset are frozen without spin. In the field of the unpaired
-electrons those of spin up and down differ slightly, and at the nucleus, where the density of
-the 1s shell is large, this counts: −97 MHz of ¹³C in CH₃, against +163 of the
-valence. `hyperfine` solves the core orbitals of each spin about each nucleus, in the
-spherical part of the spin density of the valence, and adds them. Some published values with
-PBE leave this part out, which cancels a part of the error of the functional
-([Körner et al. 2021](../reference/references.md#korner2021), after Szász et al. 2013);
-`isotropic - core` is that value. With HSE06 the core has a quarter of the exact exchange.
+electrons those of spin up and down differ slightly, and at the nucleus, where the density
+of the 1s shell is large, this counts: −97 MHz of ¹³C in CH₃, against +163 of the valence.
+`hyperfine` solves the core orbitals of each spin about each nucleus, in the spherical
+part of the spin density of the valence, and adds them. Some published values with PBE
+leave this part out, which cancels a part of the error of the functional ([Körner et al.
+2021](../reference/references.md#korner2021), after Szász et al. 2013); `isotropic - core`
+is that value. With HSE06 the core has a quarter of the exact exchange.
 
 ## The box
 
@@ -158,10 +157,10 @@ the tensors of far nuclei from a larger cell, or from point dipoles.
 
 - The orbital part, by spin-orbit coupling: small for light atoms, not for transition
   metals or heavier ones.
-- The change of the dipolar part by relativity. The contact is scalar-relativistic, with the nucleus
-  a point.
-- The non-spherical polarization of the core, and what the polarized core does to the valence
-  (below 1 % of the contact in nitrogen).
+- The change of the dipolar part by relativity. The contact is scalar-relativistic, with
+  the nucleus a point.
+- The non-spherical polarization of the core, and what the polarized core does to the
+  valence (below 1 % of the contact in nitrogen).
 - The motion of the atoms.
 
 ## Definition
@@ -175,26 +174,25 @@ A_{ab}=\frac{\mu_0}{4\pi h}\,\frac{g_e\mu_B\,g_N\mu_N}{2S}\int m(\mathbf r)\left
 \mathrm d\mathbf r .
 $$
 
-The density of a relativistic s electron diverges at a point nucleus, and
-$\delta_T$ is the δ function spread by relativity
-([Blügel et al. 1987](../reference/references.md#blugel1987)),
+The density of a relativistic s electron diverges at a point nucleus, and $\delta_T$ is
+the δ function spread by relativity ([Blügel et al.
+1987](../reference/references.md#blugel1987)),
 
 $$
 \delta_T(r)=\frac1{4\pi r^2}\,\frac{r_T/2}{(r+r_T/2)^2},\qquad r_T=\frac{Z}{c^2}
 $$
 
 in hartree units, 0.0003 bohr for carbon; for a dataset made without relativity it is the
-value at the nucleus.
-The integral is that of the smooth spin density on the plane waves, with the compensation
-charges, −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3) m(**G**), plus inside
-each sphere the all-electron less the pseudo density of the partial waves with their
-occupations ([Blöchl 2000](../reference/references.md#blochl2000)). To this comes the
-spin density of the core, of the scalar-relativistic equation of
-[Koelling and Harmon (1977)](../reference/references.md#koelling1977) for each spin,
-solved until it stands still in the exchange-correlation potential of the valence and of
-itself. That the core counts was shown for pseudopotentials by
-[Yazyev et al. (2005)](../reference/references.md#yazyev2005) and
-[Bahramy et al. (2007)](../reference/references.md#bahramy2007), to first order.
+value at the nucleus. The integral is that of the smooth spin density on the plane waves,
+with the compensation charges, −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3)
+m(**G**), plus inside each sphere the all-electron less the pseudo density of the partial
+waves with their occupations ([Blöchl 2000](../reference/references.md#blochl2000)). To
+this comes the spin density of the core, of the scalar-relativistic equation of [Koelling
+and Harmon (1977)](../reference/references.md#koelling1977) for each spin, solved until it
+stands still in the exchange-correlation potential of the valence and of itself. That the
+core counts was shown for pseudopotentials by [Yazyev et al.
+(2005)](../reference/references.md#yazyev2005) and [Bahramy et al.
+(2007)](../reference/references.md#bahramy2007), to first order.
 
 ## Errors
 
@@ -202,4 +200,5 @@ itself. That the core counts was shown for pseudopotentials by
 spin-orbit coupling, with less than half an unpaired electron, with a pseudopotential that
 is not a PAW dataset, for `isotopes` of an element the system does not have or of an
 isotope it does not know, for a g factor that is not finite, and for an element without a
-nuclear spin in its table (argon, cerium) whose g factor is not given.
+nuclear spin in its table (argon, cerium) whose g factor is not given. It raises
+`CalculationFailed` when the spin density of the core of an element does not converge.

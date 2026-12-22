@@ -137,7 +137,11 @@ class Langevin:
     damping : float64, optional
         Its damping time in ps, positive. Default 100 time steps.
     seed : int32, optional
-        Seed of its random forces, positive; unpredictable when None.
+        Seed of its random forces, positive; unpredictable when None. In
+        MDAPY's dynamics the runs of one MolecularDynamics with a seed draw
+        one sequence of random numbers, each run going on where the last
+        with that seed stopped; in LAMMPS each later run with a seed draws
+        other numbers than the runs before.
     name : str, optional
         With a name, ``thermo`` records ``<name>_energy``, the heat in eV
         the bath gave the group since the run began, negative when it took

@@ -12,7 +12,6 @@ ghosts (simulation/_domain_device.py): the sums over the atoms then go
 through _total and the arrays of all the atoms through _rows_of."""
 
 import math
-import secrets
 from typing import Any
 
 import numpy as np
@@ -468,13 +467,13 @@ class DeviceAtoms:
         groups whose forces are summed and the baths as bits of a word of
         each atom."""
         self._prescribed, self._added = prescribed, added
-        self._masks = [*watched, *(mask for mask, _ in baths)]
+        self._masks = [*watched, *(mask for mask, _, _ in baths)]
         if len(self._masks) > 31:
             raise InvalidParameter("the GPU takes at most 31 groups moved or bathed")
         self._watched = len(watched)
         self._baths = [
-            (len(watched) + k, int(seed) % (1 << 63), [0])
-            for k, (_, seed) in enumerate(baths)
+            (len(watched) + k, seed, [draws])
+            for k, (_, seed, draws) in enumerate(baths)
         ]
         self._set_free(free)
         self._set_run_arrays()
@@ -574,9 +573,14 @@ class DeviceAtoms:
         )
         self._h = np.array(new, dtype=np.float64)
 
-    def seed(self, seed: int | None) -> None:
-        self._seed = self._agreed(secrets.randbits(63) if seed is None else int(seed))
-        self._counter = 0
+    def seed(self, seed: int, draws: int) -> None:
+        self._seed, self._counter = int(seed), int(draws)
+
+    def drawn(self) -> tuple[tuple[int, int], list[tuple[int, int]]]:
+        """As _HostAtoms.drawn."""
+        return (self._seed, self._counter), [
+            (seed, counter[0]) for _, seed, counter in self._baths
+        ]
 
     def langevin(self, c1: float, c2: float, kt: float, keep: bool = False) -> None:
         """v = c1 v + c2 sqrt(kt / m) g, g Gaussian of the seed and a counter,

@@ -887,6 +887,82 @@ def test_the_noise_of_the_processor_and_the_gpu_is_the_same(keep_momentum):
     np.testing.assert_allclose(a["velocities"], b["velocities"], rtol=0, atol=1e-8)
 
 
+def parts_of_a_run(case):
+    """The options of a part of a run with noise of seeds that are given."""
+    from mdapy.simulation.controls import Langevin
+
+    def options(system, part):
+        third = np.arange(len(system)) % 3
+        return {
+            "langevin": {"ensemble": "nvt", "temperature": 400,
+                         "thermostat": "langevin", "seed": 7},
+            "langevin momentum": {"ensemble": "nvt", "temperature": 400,
+                                  "thermostat": "langevin", "seed": 7,
+                                  "keep_momentum": True},
+            # two baths of one seed, each on its atoms, and one of another
+            "baths": {"controls": [Langevin(third == 0, 600.0, damping=0.1, seed=3),
+                                   Langevin(third == 1, 200.0, damping=0.1, seed=3),
+                                   Langevin(third == 2, 400.0, damping=0.2, seed=4)]},
+        }[case]  # fmt: skip
+
+    return options
+
+
+@pytest.mark.parametrize("case", ["langevin", "langevin momentum", "baths"])
+def test_the_noise_of_a_seed_goes_on_over_the_runs(tmp_path, case):
+    """The random numbers of a seed are one sequence over the runs: a run
+    in two parts on the GPU is the run, and so is one whose second part
+    stopped and was finished from its restart file, to the rounding of the
+    forces of lists built again; the noise started again in the second part
+    would leave them apart by the size of the velocities."""
+    system = crystal()
+    gpu = EAM.zhou(["Cu", "Ni"], device="cuda", precision="double")
+    options = parts_of_a_run(case)
+
+    def alike(md, whole):
+        a = md.system
+        d = (a["positions"] - whole["positions"]) @ np.linalg.inv(whole.box.matrix)
+        d = (d - np.round(d)) @ whole.box.matrix
+        assert np.abs(d).max() < 1e-8
+        np.testing.assert_allclose(
+            a["velocities"], whole["velocities"], rtol=0, atol=1e-8
+        )
+
+    with MolecularDynamics(system, gpu, timestep=0.002) as md:
+        md.velocities(400, seed=1)
+        md.run(100, **options(system, 0))
+        whole = md.system
+    path = tmp_path / "gpu.restart"
+    with MolecularDynamics(system, gpu, timestep=0.002) as md:
+        md.velocities(400, seed=1)
+        md.run(40, **options(system, 0))
+        md.run(60, **options(system, 1))
+        alike(md, whole)
+    with MolecularDynamics(system, gpu, timestep=0.002) as md:
+        md.velocities(400, seed=1)
+        md.run(40, **options(system, 0))
+        frames = md.iterate(
+            60, save_every=30, restart=path, restart_every=30, **options(system, 1)
+        )
+        for frame in frames:
+            if frame.info["timestep"] == 100:
+                break
+        frames.close()
+    again = MolecularDynamics.load(path, gpu)
+    assert again.step == 70
+    again.resume()
+    alike(again, whole)
+    # and the run of the processor in parts, of the same numbers
+    with MolecularDynamics(system, EAM.zhou(["Cu", "Ni"]), timestep=0.002) as md:
+        md.velocities(400, seed=1)
+        md.run(40, **options(system, 0))
+        md.run(60, **options(system, 1))
+        d = (md.system["positions"] - whole["positions"]) @ np.linalg.inv(
+            whole.box.matrix
+        )
+        assert np.abs((d - np.round(d)) @ whole.box.matrix).max() < 1e-7
+
+
 def test_a_run_on_the_gpu_finished_from_its_restart(tmp_path):
     """The run that stopped and the run that did not, on the GPU, with a
     Langevin thermostat, then baths and a deformation: alike to the rounding

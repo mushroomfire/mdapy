@@ -26,15 +26,24 @@ crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(3, 3, 3))
 eam = EAM.zhou(["Cu"])
 
 
-def run():
+def run(parts=(40,)):
     with MolecularDynamics(crystal, eam, timestep=0.002, beads=6) as md:
         md.velocities(50, seed=1)
-        md.run(40, ensemble="nvt", thermostat="langevin", temperature=50, seed=2,
-               thermo=10)  # fmt: skip
+        for steps in parts:
+            md.run(steps, ensemble="nvt", thermostat="langevin", temperature=50,
+                   seed=2, thermo=10)  # fmt: skip
         return md.system, md.thermo, [b["positions"] for b in md.beads]
 
 
 shared = run()
+# the noise of the seed goes on over the runs, the same on every process
+in_parts = run((15, 25))
+if rank == 0:
+    np.testing.assert_allclose(
+        in_parts[0]["velocities"], shared[0]["velocities"], atol=1e-12
+    )
+    for a, b in zip(in_parts[2], shared[2]):
+        np.testing.assert_allclose(a, b, atol=1e-12)
 if rank == 0:
     _domain.world = lambda: None
     try:

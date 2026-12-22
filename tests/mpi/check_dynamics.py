@@ -212,6 +212,29 @@ for name in names:
         finally:
             _domain.world = alone
     comm.Barrier()
+# the noise of a seed that is given is one sequence over the runs, the seed
+# and how far it has come the same on every process: a run in two parts is the
+# run, of the thermostat and of a bath
+if not sys.argv[1:]:
+    for name in ("langevin", "groups"):
+        crystal, potential, options = everything[name]
+        ends = []
+        for parts in ((40,), (15, 25)):
+            with MolecularDynamics(crystal, potential, timestep=0.002) as md:
+                md.velocities(300, seed=1)
+                for steps in parts:
+                    md.run(steps, **options)
+                ends.append(md.system)
+        whole, parts = ends
+        if rank == 0:
+            gap = np.abs(parts["velocities"] - whole["velocities"]).max()
+            assert gap < 1e-9, f"{name} in two parts: velocities {gap}"
+            x = (parts["positions"] - whole["positions"]) @ np.linalg.inv(
+                whole.box.matrix
+            )
+            gap = np.abs((x - np.round(x)) @ whole.box.matrix).max()
+            assert gap < 1e-9, f"{name} in two parts: positions {gap}"
+        comm.Barrier()
 # restart files: of many processes read by many and by one, and of one by
 # many; a copy for each, as the run finished from a file writes it again at its
 # end

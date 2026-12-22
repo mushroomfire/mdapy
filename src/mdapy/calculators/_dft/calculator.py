@@ -8,7 +8,9 @@ periodic cells from norm-conserving, ultrasoft or PAW pseudopotentials on a
 GPU."""
 
 import copy
+import hashlib
 import inspect
+import json
 import math
 import os
 import time
@@ -2858,6 +2860,197 @@ class DFT(Calculator):
             for array in shared:
                 array[...] = self.comm.allreduce(array)
         return e
+
+    def _real_time(self, system: System) -> dict[str, Any]:
+        """What a run in real time takes of a system, checked, before any
+        computation.
+
+        Parameters
+        ----------
+        system : System
+            As for ``compute``.
+
+        Returns
+        -------
+        dict
+            The cell, atoms, pseudopotentials, k-points and the options of
+            the self-consistent field, for ``_real_time_ground`` and
+            ``_propagation``, and ``key``, a str that differs between two
+            systems or calculators whose ground states differ.
+
+        Raises
+        ------
+        InvalidParameter
+            For a system that ``compute`` does not take, or a calculator with
+            what the propagation lacks.
+        """
+        from mdapy.calculators._dft import scf, upf
+
+        if "element" not in system.table.columns:
+            raise MissingProperty("DFT needs the element column")
+        if not all(system.box.pbc):
+            raise InvalidParameter("DFT needs a box periodic along a, b and c")
+        elements = system.table["element"].cast(str).to_list()
+        species = list(dict.fromkeys(elements))
+        files = [self.__pseudopotential(e) for e in species]
+        pseudos = [upf.scalar_relativistic(pp) for pp in files]
+        moments = self.__moments(elements)
+        try:
+            functional = self.functional or scf.functional_of(pseudos)
+        except ValueError as error:
+            raise InvalidParameter(str(error)) from None
+        refused = {
+            "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
+            f"the functional {functional!r}": functional
+            not in ("lda_pw", "pbe_pw", "pbesol_pw"),
+            "hubbard": bool(self.hubbard),
+            "spin_orbit": self.spin_orbit,
+            "spin_spiral": self.spin_spiral is not None,
+            "noncollinear magmoms": np.ndim(moments) == 2,
+            "total_magnetization": self.total_magnetization is not None,
+            "excitation": self.excitation is not None,
+            "constrain_moments": bool(self.constrain_moments),
+            "relax_moments": bool(self.relax_moments),
+            "dipole_correction": self.dipole_correction is not None,
+            "charge": self.charge != 0.0,
+            "electron_temperature": self.electron_temperature is not None,
+            "an ecutrho above 4 encut": self.ecutrho is not None
+            and self.ecutrho > 4 * self.encut * (1 + 1e-12),
+            "comm": self.comm is not None and self.comm.Get_size() > 1,
+        }
+        if any(refused.values()):
+            raise InvalidParameter(
+                "electrons in real time take norm-conserving pseudopotentials with LDA, "
+                "PBE or PBEsol, without spin or with collinear moments, on one GPU; not "
+                + ", ".join(k for k, v in refused.items() if v)
+            )
+        cell = system.box.matrix / BOHR
+        fractional = system.box.to_fractional(system["positions"]) % 1.0
+        mesh = self.__mesh(system.box.matrix)
+        options = dict(
+            smearing=self.smearing, sigma=self.sigma / HARTREE, bands=self.bands,
+            beta=self.mixing or (0.7 if moments is None else 0.4),
+            kerker=self.kerker * BOHR, preconditioner=self.preconditioner,
+            magnetic_beta=self.magnetic_mixing,
+            energy_tolerance=self.tolerance / HARTREE,
+            density_tolerance=self.tolerance / HARTREE,
+            max_iterations=self.max_iterations, seed=self.seed, functional=functional,
+            magmoms=moments, precision=self.precision, kernels=self.kernels,
+        )  # fmt: skip
+        parts = [
+            elements, [pp.digest for pp in pseudos], mesh, self.encut, functional,
+            self.smearing, self.sigma, self.bands, self.tolerance,
+            None if moments is None else np.asarray(moments).tolist(),
+            np.round(cell, 10).tolist(), np.round(fractional, 10).tolist(),
+        ]  # fmt: skip
+        return {
+            "cell": np.ascontiguousarray(cell),
+            "positions": np.ascontiguousarray(fractional),
+            "kinds": [species.index(e) for e in elements],
+            "pseudos": pseudos, "mesh": mesh, "options": options,
+            "key": hashlib.sha256(json.dumps(parts).encode()).hexdigest(),
+        }  # fmt: skip
+
+    def _real_time_ground(
+        self, taken: dict[str, Any], on_step: Any = None
+    ) -> dict[str, Any]:
+        """The ground state that a run in real time starts from, on the whole
+        mesh of k-points: with a moving atom neither the symmetry of the
+        crystal nor that of k and -k holds.
+
+        Parameters
+        ----------
+        taken : dict
+            Of ``_real_time``.
+        on_step : callable, optional
+            Called after each step of the self-consistent field with its
+            number (int32), the energy and the residual (float64, eV).
+            Default none.
+
+        Returns
+        -------
+        dict
+            Arrays, for ``_propagation``: ``grid``, ``kpoints``, ``weights``,
+            ``occupations``, and the bands of each spin and k-point, (bands,
+            plane waves) complex128, as ``bands_0``, ``bands_1``, ...
+
+        Raises
+        ------
+        CalculationFailed
+            If the field does not converge.
+        MemoryError
+            If the GPU has too little memory.
+        """
+        from mdapy.calculators._dft import scf
+
+        self.__select_device()
+        _dft = loader.module()
+        kpoints, weights = _dft.monkhorst_pack(list(taken["mesh"]), [0.0] * 3, False)
+        state = _dft.State()
+
+        def step(number, energy, accuracy, *_):
+            on_step(number, energy * HARTREE, accuracy * HARTREE)
+
+        try:
+            r = scf.run(
+                taken["cell"], taken["positions"], taken["kinds"], taken["pseudos"],
+                self.encut / HARTREE, density_cutoff=4 * self.encut / HARTREE,
+                kpoints=np.ascontiguousarray(kpoints), weights=np.ascontiguousarray(weights),
+                symmetry=False, gamma=False, stress=False, state=state,
+                on_step=None if on_step is None else step, **taken["options"],
+            )  # fmt: skip
+        except MemoryError as error:
+            raise MemoryError(
+                self.__out_of_memory(
+                    taken["cell"] * BOHR, taken["mesh"], taken["kinds"], taken["pseudos"],
+                    taken["options"]["magmoms"],
+                )
+            ) from error  # fmt: skip
+        if not r["converged"]:
+            raise CalculationFailed(
+                f"the self-consistent field did not converge in {self.max_iterations} steps"
+            )
+        out = {k: np.asarray(r[k]) for k in ("grid", "kpoints", "weights")}
+        out["occupations"] = np.asarray(r["occupations"]).reshape(
+            -1, len(kpoints), np.shape(r["occupations"])[-1]
+        )
+        spins, bands = len(out["occupations"]), out["occupations"].shape[-1]
+        for s in range(spins):
+            for k in range(len(kpoints)):
+                c = state.bands(s, k)[1]
+                out[f"bands_{s * len(kpoints) + k}"] = np.asarray(c)[:bands]
+        return out
+
+    def _propagation(
+        self, taken: dict[str, Any], ground: dict[str, Any], velocities: np.ndarray
+    ) -> Any:
+        """The electrons of a ground state in real time, the atoms moving
+        at constant velocities.
+
+        Parameters
+        ----------
+        taken : dict
+            Of ``_real_time``.
+        ground : dict
+            Of ``_real_time_ground``.
+        velocities : numpy.ndarray
+            (N, 3) float64 in bohr per atomic unit of time.
+
+        Returns
+        -------
+        Propagation
+            Of the GPU part, in atomic units.
+        """
+        from mdapy.calculators._dft import scf
+
+        self.__select_device()
+        rows = len(ground["kpoints"]) * len(ground["occupations"])
+        return scf.propagation(
+            taken["cell"], taken["positions"], taken["kinds"], taken["pseudos"], velocities,
+            ground, self.encut / HARTREE, 4 * self.encut / HARTREE,
+            bands=[ground[f"bands_{i}"] for i in range(rows)],
+            functional=taken["options"]["functional"], kernels=self.kernels,
+        )  # fmt: skip
 
     def _force_theorem(
         self, ground: dict[str, Any], directions: np.ndarray, counts: np.ndarray

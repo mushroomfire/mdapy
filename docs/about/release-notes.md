@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased
+
+- [Electronic stopping from TDDFT](../dft/electronic-stopping.md) (experimental):
+  `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
+  at constant velocity while the electrons follow in real time by time-dependent density
+  functional theory, on the GPU, and gives the energy they gain per length of the path as
+  the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
+  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
+  pseudopotential of the moving atom carries the phase of its motion.
+- `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
+  (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
+
 ## 2.4.0a2
 
 The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with

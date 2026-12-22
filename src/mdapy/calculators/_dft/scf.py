@@ -28,7 +28,11 @@ _FUNCTIONALS = {
     "SLA PW PSX PSC": "pbesol_pw",
     "PW": "lda_pw",
     "LDA": "lda_pw",
+    "SLA PW NOGX NOGC": "lda_pw",
 }
+# the occupation below which the highest bands do not enter a propagation:
+# together less than 1e-8 of an electron
+_LEFT_OUT = 1e-10
 
 
 def functional_of(pseudos) -> str:
@@ -1377,6 +1381,65 @@ def run(
 
 # the fields of a hybrid at most, after that of PBE
 _HYBRID_STEPS = 100
+
+
+def propagation(
+    cell,
+    positions,
+    kinds,
+    pseudos,
+    velocities,
+    ground: dict,
+    cutoff: float,
+    density_cutoff: float,
+    bands=None,
+    state=None,
+    functional: str | None = None,
+    tolerance: float = 1e-10,
+    carried: bool = True,
+    kernels: str = "mdapy",
+):
+    """The electrons of a ground state in real time, the atoms moving at
+    velocities (N, 3), bohr per atomic unit of time: a Propagation of the GPU
+    part (src/dft/propagation) of the result ground of run (its grid, kpoints,
+    weights and occupations) of the same cell, atoms, pseudopotentials and
+    cutoffs, without symmetry and with complex bands. The bands are arrays
+    (count or more, plane waves) for each spin and k-point, or those of state, the
+    State that the run filled, which is left empty. Bands of an occupation
+    below _LEFT_OUT above the last fuller one stay behind. carried False: the
+    projectors of an atom that moves without the phase of its motion."""
+    _dft = loader.module()
+    cell = np.ascontiguousarray(cell, dtype=float)
+    grid = [int(n) for n in ground["grid"]]
+    volume = abs(np.linalg.det(cell))
+    miller, _, _, _ = _dft.sphere(cell, [0.0, 0.0, 0.0], density_cutoff, grid)
+    local, core, _ = form_factors(cell, pseudos, miller)
+    velocities = np.asarray(velocities, dtype=float)
+    # the projectors of a moving atom reach |k + G| + |v|
+    qmax = math.sqrt(2 * cutoff) + 1.0 + np.linalg.norm(velocities, axis=1).max()
+    occupations = np.asarray(ground["occupations"], dtype=float)
+    occupations = occupations.reshape(-1, len(ground["kpoints"]), occupations.shape[-1])
+    filled = []
+    for row in occupations.reshape(-1, occupations.shape[-1]):
+        some = np.flatnonzero(row > _LEFT_OUT)
+        filled.append(np.ascontiguousarray(row[: some[-1] + 1 if len(some) else 0]))
+    if bands is not None:
+        bands = [np.ascontiguousarray(b[: len(f)]) for b, f in zip(bands, filled)]
+    kinds = np.ascontiguousarray(kinds, dtype=np.int32)
+    return _dft.Propagation(
+        cell, grid, cutoff, density_cutoff,
+        [radial.projector_table(pp, qmax, volume) for pp in pseudos],
+        [[p.angular for p in pp.projectors] for pp in pseudos],
+        [np.ascontiguousarray(pp.dij, dtype=float) for pp in pseudos], radial.DQ,
+        np.ascontiguousarray(positions, dtype=float), kinds,
+        np.array([float(pseudos[s].valence) for s in kinds]),
+        np.ascontiguousarray(velocities @ np.linalg.inv(cell)),
+        np.ascontiguousarray(ground["kpoints"], dtype=float),
+        np.ascontiguousarray(ground["weights"], dtype=float),
+        np.ascontiguousarray(local), None if core is None else np.ascontiguousarray(core),
+        functional or functional_of(pseudos), len(occupations), filled,
+        state=state, bands=bands, tolerance=tolerance, carried=carried, kernels=kernels,
+    )  # fmt: skip
 
 
 def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:

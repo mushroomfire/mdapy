@@ -218,6 +218,11 @@ functions, *École thématique de la Société Française de la Neutronique*
 [doi:10.1051/sfn/201112010](https://doi.org/10.1051/sfn/201112010)
 { #calandrini2011 }
 
+**Castro et al. (2004).** A. Castro, M. A. L. Marques and A. Rubio, Propagators for the
+time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
+[doi:10.1063/1.1774980](https://doi.org/10.1063/1.1774980)
+{ #castro2004 }
+
 **Ceriotti et al. (2010).** M. Ceriotti, M. Parrinello, T. E. Markland and D. E.
 Manolopoulos, Efficient stochastic thermostatting of path integral molecular dynamics,
 *J. Chem. Phys.* **133**, 124104 (2010).
@@ -1079,6 +1084,11 @@ Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. R
 [doi:10.1103/PhysRevB.55.14975](https://doi.org/10.1103/PhysRevB.55.14975)
 { #rosengaard1997 }
 
+**Runge and Gross (1984).** E. Runge and E. K. U. Gross, Density-functional theory for
+time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
+[doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)
+{ #runge1984 }
+
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,
 *Solid State Commun.* **95**, 685 (1995).
@@ -1102,6 +1112,11 @@ Comparison of atomic-level simulation methods for computing thermal conductivity
 *Phys. Rev. B* **65**, 144306 (2002).
 [doi:10.1103/PhysRevB.65.144306](https://doi.org/10.1103/PhysRevB.65.144306)
 { #schelling2002 }
+
+**Schleife et al. (2015).** A. Schleife, Y. Kanai and A. A. Correa, Accurate atomistic
+first-principles calculations of electronic stopping, *Phys. Rev. B* **91**, 014306 (2015).
+[doi:10.1103/PhysRevB.91.014306](https://doi.org/10.1103/PhysRevB.91.014306)
+{ #schleife2015 }
 
 **Schwalbe-Koda et al. (2025).** D. Schwalbe-Koda, S. Hamel, B. Sadigh, F. Zhou
 and V. Lordi, Model-free estimation of completeness, uncertainties, and outliers
@@ -1182,6 +1197,12 @@ Ronchetti, Bond-orientational order in liquids and glasses, *Phys. Rev. B*
 [doi:10.1103/PhysRevB.28.784](https://doi.org/10.1103/PhysRevB.28.784)
 { #steinhardt1983 }
 
+**Stengel et al. (2026).** M. Stengel, M. Royo and E. Artacho, Rototranslational sum
+rules for nuclear dynamics via traveling pseudopotentials, *Phys. Rev. Lett.* **136**,
+196401 (2026).
+[doi:10.1103/sdwb-qxrp](https://doi.org/10.1103/sdwb-qxrp)
+{ #stengel2026 }
+
 **Stillinger and Weber (1985).** F. H. Stillinger and T. A. Weber, Computer
 simulation of local order in condensed phases of silicon, *Phys. Rev. B* **31**,
 5262 (1985).
@@ -1234,6 +1255,12 @@ Application of atomic stress to compute heat flux via molecular dynamics for sys
 with many-body interactions, *Phys. Rev. E* **99**, 051301 (2019).
 [doi:10.1103/PhysRevE.99.051301](https://doi.org/10.1103/PhysRevE.99.051301)
 { #surblys2019 }
+
+**Tal-Ezer and Kosloff (1984).** H. Tal-Ezer and R. Kosloff, An accurate and efficient
+scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.* **81**,
+3967 (1984).
+[doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
+{ #talezer1984 }
 
 **Taubin (1995).** G. Taubin, A signal processing approach to fair surface
 design, in *Proceedings of SIGGRAPH 95* (ACM, New York, 1995), p. 351.

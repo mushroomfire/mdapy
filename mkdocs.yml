@@ -440,6 +440,7 @@ nav:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
           - Hot electrons: dft/hot-electrons.md
+          - Electronic stopping from TDDFT: dft/electronic-stopping.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
           - Zero-field splitting: dft/zero-field-splitting.md

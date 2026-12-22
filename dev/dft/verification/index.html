@@ -5333,6 +5333,8 @@
       
         
       
+        
+      
     
     
     
@@ -5508,6 +5510,34 @@
     
   
     Bonds, COHP and COOP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zero-field-splitting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zero-field splitting
   
 
     
@@ -6022,6 +6052,17 @@
     <span class="md-ellipsis">
       
         Charged cells
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zero-field-splitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zero-field splitting
       
     </span>
   </a>
@@ -13489,6 +13530,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#zero-field-splitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zero-field splitting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#charged-defects" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13604,6 +13656,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td><code>pw.x</code> with <code>tot_charge</code> on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq</td>
 <td>energy 1e-7 hartree, all of it the Ewald sum of <code>pw.x</code>, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value</td>
 <td><a href="#charged-cells">Charged cells</a></td>
+</tr>
+<tr>
+<td>zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂</td>
+<td>integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values</td>
+<td>1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images</td>
+<td><a href="#zero-field-splitting">Zero-field splitting</a></td>
 </tr>
 <tr>
 <td>the correction of a charged defect for the size of its cell</td>
@@ -22229,6 +22287,144 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With <code>charge=0</code> the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.</p>
+<h2 id="zero-field-splitting">Zero-field splitting<a class="headerlink" href="#zero-field-splitting" title="Permanent link">&para;</a></h2>
+<p><a href="../zero-field-splitting/">The zero-field splitting</a> is checked on orbitals made of
+Gaussians, without a field, in the tests:</p>
+<table>
+<thead>
+<tr>
+<th>Orbitals</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>two electrons 3.6 Å apart, along no axis of the box</td>
+<td>point dipoles, D = −(3/2) C/R³ with C/h = 52.04 GHz Å³</td>
+<td>1e-5 of D</td>
+</tr>
+<tr>
+<td>p<sub>x</sub> and p<sub>y</sub> of one atom</td>
+<td>the integral by hand, ⟨K<sub>zz</sub>⟩ = 8π/(15 (2π)<sup>3/2</sup> s³) for exp(−r²/2s²)</td>
+<td>1e-5</td>
+</tr>
+<tr>
+<td>three up and one down, four and one, two and four, any combinations of five Gaussians at any places, in a triclinic box</td>
+<td>the sum over all pairs of occupied orbitals with the closed form of each integral of four Gaussians</td>
+<td>6e-7 at 309 eV, 2e-7 at 461 eV</td>
+</tr>
+<tr>
+<td>p<sub>x</sub>, p<sub>y</sub> and p<sub>z</sub> of one atom, S = 3/2</td>
+<td>zero</td>
+<td>2e-5 of the D of two of them</td>
+</tr>
+</tbody>
+</table>
+<p>The trace is zero to rounding; mixing the occupied orbitals of a spin by any unitary matrix
+or moving the atoms across the faces of the box changes nothing (1e-7), and turning them
+turns the tensor. The four levels of two spins under <span class="arithmatex">\(C\,\mathbf s_1\cdot K\cdot\mathbf s_2\)</span>
+are those of <span class="arithmatex">\(\mathbf S\cdot\mathbf D\cdot\mathbf S\)</span> and a singlet at zero. As the box grows
+the value reaches that of free space faster than any power, to 1e-6 in a cube of 8 Å for two
+Gaussians 1.5 Å apart; the sum over the images comes near it as 1/L⁵ in cubes.</p>
+<p><strong>The contamination.</strong> In exact spin algebra, 2S unpaired spins polarize a closed pair by
+exchange and act on it by the dipolar interaction. To first order, the exact ground state
+has (2S − 1)/(2S) of what the determinant has where all spins are equivalent (S = 1, 3/2 and
+2), and nothing where one spin both polarizes and is acted on, as
+<a href="../zero-field-splitting/#the-unpaired-electrons-and-the-others">the page</a> says.</p>
+<p><strong>Against PyZFS</strong> 2.5 (<a href="../../reference/references/#ma2020">Ma et al. 2020</a>) on the same orbitals,
+in an environment of its own: with its sum over the periodic images, the tensors agree to
+4e-8 for O₂ and for Gaussians of spin 1, the difference of the constants. MDAPY's own value differs from both by what the images add,
+0.07 % for O₂ in a cube of 8 Å, 0.9 % in a box of 7 × 7 × 12 Å; MDAPY's own values in these two
+and in a cube of 10 Å are within 2e-4 of each other. For spin 3/2 PyZFS prints three times the tensor: it takes the factor
+1/(2S(2S − 1)) of S = 1 for every spin.</p>
+<p><strong>Molecules</strong>, with PBE and PseudoDojo pseudopotentials at 1000 eV in a cube of 8 Å, in
+cm⁻¹:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>unpaired electrons</th>
+<th>all occupied orbitals</th>
+<th>others</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O₂, 1.2075 Å, D</td>
+<td>1.303</td>
+<td>1.618</td>
+<td>spin-spin part: 1.51 to 1.52 of the restricted Hartree–Fock determinant, 1.37 to 1.42 with configuration interaction (<a href="../../reference/references/#gilka2008">Gilka 2008</a>), 1.44 of Vahtras et al. and 1.52 to 1.59 of Sinnecker and Neese as cited there</td>
+</tr>
+<tr>
+<td>CH₂, 1.0753 Å and 133.93°, D</td>
+<td>0.757</td>
+<td>0.877</td>
+<td>measured 0.7784 (<a href="../../reference/references/#sears1982">Sears et al. 1982</a>)</td>
+</tr>
+<tr>
+<td>CH₂, E</td>
+<td>0.0406</td>
+<td>0.0488</td>
+<td>measured 0.0399</td>
+</tr>
+</tbody>
+</table>
+<p>At 1400 eV D changes by 0.001 cm⁻¹ or less, at 700 eV by 0.05 (O₂) and 0.01 (CH₂); in a cube of 6 Å by 0.006
+and 0.009. The value of the unpaired electrons of O₂ is that of the restricted determinants less what the
+pseudo-orbitals lose: of the interaction of 2p<sub>x</sub> and 2p<sub>y</sub> of the free oxygen atom,
+the PseudoDojo orbital keeps 87 % of the all-electron one of a PAW dataset, for carbon 97 %,
+and 0.87 × 1.52 is 1.32.</p>
+<p><strong>NV⁻ in diamond</strong>, the cell of the page, PBE and PseudoDojo pseudopotentials, relaxed at
+800 eV to 0.02 eV/Å, D in MHz:</p>
+<table>
+<thead>
+<tr>
+<th>Atoms</th>
+<th>encut, eV</th>
+<th>unpaired electrons</th>
+<th>all occupied orbitals</th>
+<th>the same, with the images</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>63</td>
+<td>600</td>
+<td>2084</td>
+<td>3068</td>
+<td>3002</td>
+</tr>
+<tr>
+<td>63</td>
+<td>800</td>
+<td>2098</td>
+<td>3097</td>
+<td>3031</td>
+</tr>
+<tr>
+<td>63</td>
+<td>1100</td>
+<td>2103</td>
+<td>3102</td>
+<td>3036</td>
+</tr>
+<tr>
+<td>215</td>
+<td>600</td>
+<td>2116</td>
+<td>2945</td>
+<td>2926</td>
+</tr>
+</tbody>
+</table>
+<p>The cell of 215 atoms takes over the displacements of the smaller one around the vacancy and is not
+relaxed further (the largest force is 0.68 eV/Å), so its row shows the effect of the size alone, roughly.
+E is below 0.01 MHz and the axis along the line from the vacancy to nitrogen in all of them.
+On the orbitals of 63 atoms at 600 eV, PyZFS gives 3002.44 where MDAPY with the images gives 3002.43: the pairs of
+natural orbitals whose eigenvalues have a product below 1e-5 are left out. Biktagirov et al. have 3160 for all occupied orbitals and 2721 without
+the spurious part, with PAW and 512 sites (<a href="../../reference/references/#biktagirov2020">2020</a>); measured are 2872
+(<a href="../../reference/references/#felton2009">Felton et al. 2009</a>).</p>
 <h2 id="charged-defects">Charged defects<a class="headerlink" href="#charged-defects" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../properties/charged-defects/">correction of a charged defect</a> needs no DFT, and the
 tests check it where its result is known.</p>

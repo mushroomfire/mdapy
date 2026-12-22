@@ -5333,6 +5333,8 @@
       
         
       
+        
+      
     
     
     
@@ -5508,6 +5510,34 @@
     
   
     Bonds, COHP and COOP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="zero-field-splitting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zero-field splitting
   
 
     
@@ -13025,12 +13055,12 @@ flowchart TB
     G -- "compute" --&gt; C["&lt;b&gt;a calculator&lt;/b&gt;"]
     C --&gt; CL["minimization · molecular dynamics · NEB&lt;br/&gt;phonons · elastic constants&lt;br/&gt;equations of state&lt;br/&gt;labels of training sets"]
     G -- "electronic_structure" --&gt; E["&lt;b&gt;ElectronicStructure&lt;/b&gt;"]
-    E --&gt; EL["&lt;b&gt;energies&lt;/b&gt;: bands · DOS · projected DOS&lt;br/&gt;unfolded bands · electrons at a temperature&lt;br/&gt;&lt;b&gt;fields&lt;/b&gt;: density · magnetization&lt;br/&gt;potential · ELF · work function&lt;br/&gt;&lt;b&gt;atoms&lt;/b&gt;: Bader · populations · COHP of bonds&lt;br/&gt;&lt;b&gt;responses&lt;/b&gt;: dielectric tensor · phonons&lt;br/&gt;magnetic anisotropy"]</code></pre>
+    E --&gt; EL["&lt;b&gt;energies&lt;/b&gt;: bands · DOS · projected DOS&lt;br/&gt;unfolded bands · electrons at a temperature&lt;br/&gt;&lt;b&gt;fields&lt;/b&gt;: density · magnetization&lt;br/&gt;potential · ELF · work function&lt;br/&gt;&lt;b&gt;atoms&lt;/b&gt;: Bader · populations · COHP of bonds&lt;br/&gt;&lt;b&gt;responses&lt;/b&gt;: dielectric tensor · phonons&lt;br/&gt;magnetic anisotropy · zero-field splitting"]</code></pre>
 <p>The pages: <a href="bands/">bands and densities of states</a>,
 <a href="projections/">projected densities of states</a>, <a href="bonding/">bonds</a>, <a href="unfolding/">unfolded bands</a>,
 <a href="fields/">fields on the grid</a>, <a href="charges/">charges and moments of the atoms</a>,
 <a href="dielectric/">dielectric response</a>, <a href="dfpt/">phonons by perturbation theory</a>,
-<a href="magnetic-anisotropy/">magnetic anisotropy</a>; the <a href="electronic-structure/">electronic structure</a>
+<a href="magnetic-anisotropy/">magnetic anisotropy</a>, <a href="zero-field-splitting/">zero-field splitting</a>; the <a href="electronic-structure/">electronic structure</a>
 gives the whole interface.</p>
 <h2 id="what-it-can-do">What it can do<a class="headerlink" href="#what-it-can-do" title="Permanent link">&para;</a></h2>
 <table>
@@ -13161,6 +13191,11 @@ gives the whole interface.</p>
 <td>the bonds of pairs of atoms: COHP, COOP and their integrals</td>
 <td><code>cohp</code></td>
 <td><a href="bonding/">Bonds, COHP and COOP</a></td>
+</tr>
+<tr>
+<td>the zero-field splitting of the triplet of a defect or a molecule, D and E in MHz</td>
+<td><code>zero_field_splitting</code></td>
+<td><a href="zero-field-splitting/">Zero-field splitting</a></td>
 </tr>
 <tr>
 <td>the bands of a supercell unfolded onto a primitive cell</td>

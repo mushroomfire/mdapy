@@ -5319,6 +5319,8 @@
       
         
       
+        
+      
     
     
     
@@ -5491,6 +5493,34 @@
     
   
     Bonds, COHP and COOP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/zero-field-splitting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zero-field splitting
   
 
     
@@ -14570,6 +14600,14 @@
   correction for its size, and agree with Quantum ESPRESSO's <code>tot_charge</code>;
   <code>last["charge"]</code> and <code>last["electrons"]</code> record it. Not with <code>dipole_correction</code>, the
   dielectric response, phonons by perturbation theory or work functions.</li>
+<li><code>ElectronicStructure.zero_field_splitting()</code>: the zero-field splitting of the triplet
+  (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
+  electrons, from the orbitals of a collinear field at Γ with norm-conserving
+  pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
+  unpaired electrons alone, free of spin contamination. Each electron acts on those within half the
+  thickness of the box and on none of the images. Without the part of spin-orbit
+  coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
+  <a href="../../dft/zero-field-splitting/">Zero-field splitting</a>.</li>
 <li><a href="../../properties/charged-defects/">Charged defects</a> in <code>mdapy.properties.defects</code>:
   <code>finite_size_correction</code> (<code>FiniteSizeResult</code>) corrects the energy of a charged cell for
   its size after Kumagai and Oba, with any dielectric tensor and its parts apart;

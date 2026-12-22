@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New: time correlations of trajectories. `VelocityAutocorrelation` gives the
+  [velocity autocorrelation](../analysis/velocity-autocorrelation.md), the vibrational density
+  of states and the diffusion coefficient, of all the atoms and of each element;
+  `DynamicStructureFactor` the [dynamic structure factor](../analysis/dynamic-structure-factor.md)
+  S(q, ν) with its parts by pairs of elements, the spectra of the longitudinal and transverse
+  currents and the incoherent part, at the wave vectors that `WaveVectors` takes from the box:
+  on the path of a band structure, in shells, or given. They read the frames once, also as a
+  run makes them, broaden by one resolution, average several runs and give standard errors.
+  The results are a `VelocityAutocorrelationResult` and a `DynamicStructureFactorResult`;
+  `plot.velocity_autocorrelation`, `plot.vibrational_dos` and `plot.dynamic_structure_factor`
+  draw them.
 - New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
   `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
   its partials, and the order of magnitude of its Peierls energy and stress, from the energy

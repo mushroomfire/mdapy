@@ -87,6 +87,9 @@ from its center.*
 | `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | the [Warren–Cowley parameters](../warren-cowley.md) as a matrix of colors with their values written in, the central element along x and its neighbor along y; `shell` chooses one of several shells, and a value that cannot be told shows as – |
 | `bond_angles(result, *, ax=None)` | the density of bond angles |
 | `msd(result, *, timestep=1.0, ax=None, fit=None)` | the MSD against time in ps; `fit=(first, last)` fits a line over those lags, its slope over 6 the diffusion coefficient in the legend |
+| `velocity_autocorrelation(result, *, ax=None, partial=False)` | the [velocity autocorrelation](../velocity-autocorrelation.md) against time, over its value at zero, and that of each element |
+| `vibrational_dos(result, *, ax=None, partial=False)` | the vibrational density of states of the same result against the frequency, in a band of its standard error, and that of each element |
+| `dynamic_structure_factor(result, quantity="s", *, ax=None, unit="THz", log=False, vmax=None, cmap="viridis")` | a map of the [dynamic structure factor](../dynamic-structure-factor.md), or of its `"incoherent"`, `"longitudinal"` or `"transverse"` spectrum, against the path, the length or the number of the wave vector; `unit="meV"` for energies, `log` for colors over four decades, `vmax` the value of the last color |
 | `stacking_fault(result, *, ax=None, **options)` | a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; `options` go to `ax.plot`, such as `label` |
 | `differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)` | the [differential displacements](../dislocation-cores.md) of a dislocation core along its line: the columns of atoms, lighter the higher along the line, and between neighbors an arrow that joins them where the displacement is `scale` of the Burgers vector; `component="edge"` for the part along its edge part |
 | `disregistry(result, *, ax=None, **options)` | the disregistry of a [dislocation core](../dislocation-cores.md) along the Burgers vector, over it, against the position across the line; `options` go to `ax.plot`, such as `label` |
@@ -120,7 +123,8 @@ in inches.
 
 `style` raises `InvalidParameter` for a `font_size` or `line_width` that is not
 positive, no colors, and a color or a setting that matplotlib does not know, with
-matplotlib's message. `figure` raises `InvalidParameter` for a width that is neither single,
+matplotlib's message. `dynamic_structure_factor` raises `InvalidParameter` for
+another `quantity`, one that was not computed, or another `unit`. `figure` raises it for a width that is neither single,
 double nor a positive number, `parity` for values of different sizes,
 `scatter` for a column of several components or `max_points` below 1, and
 `warren_cowley` without a `shell` that exists for parameters of several shells,

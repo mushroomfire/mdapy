@@ -6,6 +6,20 @@
 
 ::: mdapy.analysis.DisplacementResult
 
+## Velocity autocorrelation
+
+::: mdapy.analysis.VelocityAutocorrelation
+
+::: mdapy.analysis.VelocityAutocorrelationResult
+
+## Dynamic structure factor
+
+::: mdapy.analysis.DynamicStructureFactor
+
+::: mdapy.analysis.DynamicStructureFactorResult
+
+::: mdapy.analysis.WaveVectors
+
 ## Lindemann index
 
 ::: mdapy.analysis.LindemannIndex

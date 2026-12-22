@@ -1575,6 +1575,33 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+## The Hugoniot of a shock
+
+[Shocks and warm dense matter](warm-dense-matter.md) rest on the internal energy of hot
+electrons, on dynamics that use it, and on
+[`shock_hugoniot`](../properties/shock-hugoniot.md). The tests check, each time:
+
+| What | Against | Agreement |
+|---|---|---|
+| the conserved quantity of [`"nphug"`](../simulation/hugoniostat.md) with electrons whose free energy is a closed form of the volume and of T, 6.2 eV of heat exchanged | a constant | drifts by 0.011, 0.0025 and 0.0008 eV at steps of 4, 2 and 1 fs, by a factor of 4.5 and 3.0 for half the step |
+| the mean temperature of the same run | the one where the internal energy is on the Hugoniot | 5 K; with the free energy in its place it would be 604 K away |
+| the states of `shock_hugoniot` on series drawn from a closed equation of state | the root of that equation | within the errors given: over many draws the deviations over the errors have a standard deviation of 1.04 in the temperature and 1.03 in the pressure |
+
+The entropy term itself is a derivative of the free energy, −TS = T dF/dT at fixed volume.
+Eight atoms of carbon off their sites, 1000 eV, central differences in T:
+
+| T (K) | `entropy_term` (eV) | T dF/dT (eV) | bands |
+|---|---|---|---|
+| 10 000 | −0.38810 | −0.38817 | 28 |
+| 20 000 | −4.01258 | −4.01321 | 33 |
+| 50 000 | −55.81123 | −55.81128 | 57 |
+
+@@VCOPPER@@
+
+@@VOVERLAP@@
+
+@@VCARBON@@
+
 ## Electronic stopping
 
 The electrons in real time of [`electronic_stopping`](electronic-stopping.md) are

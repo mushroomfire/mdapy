@@ -79,7 +79,10 @@ the forces at the highest density with a harder one, or one with more electrons 
 
 **Frozen cores.** The levels in the core stay filled. A level of energy ε is emptied as
 exp(−(μ − ε)/k<sub>B</sub>T): it has to lie 12 k<sub>B</sub>T or more below the chemical potential
-μ, where about 1e-5 of it is empty. @@CORE@@ Transition metals need their semicore
+μ, where about 1e-5 of it is empty. At normal density the 1s level of carbon is 284 eV
+deep and the 2p of aluminium 73 eV
+([X-ray Data Booklet](https://xdb.lbl.gov/Section1/Table_1-1a.htm)), good to about
+270 000 K and 70 000 K; compression moves both. Transition metals need their semicore
 levels in the valence.
 
 ## Bands, cutoff and cell

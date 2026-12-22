@@ -139,8 +139,8 @@ the maximum overlap method with fixed references
 The references are the bands of the ground state at the same positions, which `compute`
 finds first. With `restart=True` a second computation of the same excitation, such as the
 next step of a relaxation or a path, takes the orbitals of the last one and leaves the
-ground state out; if its field does not converge from them, or the cell has changed, it
-starts from the ground state again.
+ground state out. If its field does not converge from them, an atom is more than 0.25 Å from
+where it was, or the cell has changed, it starts from the ground state again.
 
 `last["excitation"]` tells what became of each orbital:
 

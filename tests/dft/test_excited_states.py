@@ -67,9 +67,9 @@ H2_BOX = np.array([8.0, 8.5, 8.0])
 H2_SITES = np.array([[4.0, 4.0, 3.2], [4.0, 4.1, 4.7]])
 
 
-def dihydrogen(sites=H2_SITES, box=H2_BOX, **options):
+def dihydrogen(sites=H2_SITES, box=H2_BOX, cutoff=15.0, **options):
     """One hydrogen molecule, an electron of each spin."""
-    return molecule(box, sites, ["H_std.upf"], [0, 0], 15.0, **options)
+    return molecule(box, sites, ["H_std.upf"], [0, 0], cutoff, **options)
 
 
 def pair(**options):
@@ -333,21 +333,23 @@ CASES = {
     "paw silicon": lambda **o: silicon_dimer(file=SI_PAW, **o),
     # without a core charge, which cut off in the vacuum r2SCAN does not take:
     # the forces of the ground state of CO miss its differences by 1e-4 too
-    "r2scan": lambda **o: dihydrogen(functional="r2scan", **o),
+    "r2scan": lambda **o: dihydrogen(functional="r2scan", cutoff=30.0, **o),
     "hubbard": lambda **o: carbon_monoxide(hubbard={1: ("2P", 0.1)}, **o),
 }
 
 
 # hartree, and hartree per bohr: the one-center potentials of PAW with a gradient
 # correction are no exact derivatives (the ground state here misses its own
-# differences by as much, 1.5e-6 hartree of the strain), nor is that of r2SCAN
-# on the grid (1.5e-6 hartree/bohr in the ground state)
-CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7, "r2scan": 1.5e-5}
+# differences by as much, 1.5e-6 hartree of the strain)
+CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7, "r2scan": 1e-6}
 
 
 def halves(case):
     """An excitation of a case that keeps the turn of its degenerate levels."""
-    if "silicon" in case or case in ("ultrasoft", "r2scan"):
+    if case == "r2scan":  # a whole one leaves a spin one orbital with a node, whose
+        # field, as that of the triplet, misses its differences by 2e-5
+        return {("down", 0): -0.5, ("down", 1): 0.5}
+    if "silicon" in case or case == "ultrasoft":
         return {("down", 0): -1.0, ("down", 1): 1.0}
     return {("down", 0): -1.0, ("down", 1): 0.5, ("down", 2): 0.5}
 

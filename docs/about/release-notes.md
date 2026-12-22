@@ -19,6 +19,8 @@
 - HSE06 no longer makes the exact exchange of its last bands a second time for the
   energy, nor a third with the stress, and the moments of the atoms of large cells take
   a tenth of the time; the results of both are the same.
+- Fixed: `electronic_structure` with a `DFT(restart=True)` raised an `IndexError`, as the
+  kinetic energy density was made of bands already kept for the next computation.
 - HSE06 makes the exact exchange fewer times and faster, with the same results to the
   tolerance of the field: the density now converges in the field of one exchange before the
   next is made from its bands, in the place of a new one at each step; at Γ with

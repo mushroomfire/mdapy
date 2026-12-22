@@ -129,6 +129,17 @@ def test_both_spins_alike_are_none(folder, system):
         ({"magmoms": {"H": (0, 0, 1.0)}}, "not noncollinear magmoms"),
         ({"total_magnetization": 1.0}, "not total_magnetization"),
         ({"charge": 1.0}, "not charge"),
+        (
+            {
+                "excitation": {("up", 0): -1, ("up", 1): 1},
+                "smearing": "fixed",
+                "total_magnetization": 1.0,
+                "magmoms": {"H": 1.0},
+                "kpoints": (1, 1, 1),
+            },
+            "excitation",
+        ),
+        ({"magmoms": {"H": 1.0}, "relax_moments": True}, "not relax_moments"),
         ({"sigma": 0.1, "electron_temperature": 20000}, "not electron_temperature"),
         ({"ecutrho": 2000}, "not an ecutrho above 4 encut"),
         ({"dipole_correction": 2}, "not dipole_correction"),

@@ -2775,7 +2775,7 @@ class DFT(Calculator):
             ``potential``.
         potential : numpy.ndarray
             The change of the potential that ``_dynamical`` keeps.
-        bands : int
+        bands : int32
             Bands at each k and k + q, from the lowest.
         memory : float64, optional
             Bytes that the bands solved together may take on the GPU.

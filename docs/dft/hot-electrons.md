@@ -201,8 +201,8 @@ of the electrons, or from λ of the superconductor with a mean square frequency 
 phonons. It scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
 185.9 meV², with 16.6 Å³ per atom. The expression takes one matrix element for all
 states, of whatever band, which is its known weakness where s and d electrons couple
-differently; the `coupling` of [`electron_phonon`](electron-phonon.md) has the matrix
-elements of each energy.
+differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
+[`electron_phonon`](electron-phonon.md) has the matrix elements of each energy.
 
 ## Errors
 

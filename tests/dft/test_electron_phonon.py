@@ -296,6 +296,11 @@ def test_refusals(aluminium, coupled, monkeypatch):
     for given in ({"temperature": 0.0}, {"sigma": -1.0}, {"mesh": 0}):
         with pytest.raises(InvalidParameter):
             structure.electron_phonon(2, **given)
+    with (
+        pytest.warns(UserWarning, match="not a multiple"),
+        pytest.raises(InvalidParameter),
+    ):
+        structure.electron_phonon(4, mesh=0)  # stops after the warning
     settings = dict(kpoints=(2, 2, 2), pseudopotentials={"Al": aluminium})
     magnet = DFT(8 * HARTREE, smearing="gaussian", sigma=0.3, magmoms=[0.1], **settings)
     with warnings.catch_warnings():  # the moment of aluminium is gone

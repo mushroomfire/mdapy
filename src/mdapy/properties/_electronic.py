@@ -1663,6 +1663,16 @@ class ElectronicStructure:
             raise InvalidParameter(f"temperature must be positive, not {temperature!r}")
         if sigma is not None and not (np.ndim(sigma) == 0 and 0 < sigma < np.inf):
             raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        repeats = _repeat(supercell, "supercell")
+        held = np.asarray(fixed["mesh"], dtype=int)
+        if (held % repeats).any():
+            warnings.warn(
+                f"the k-points of the field, {tuple(held.tolist())}, are not a multiple "
+                f"of the supercell {tuple(repeats.tolist())}: the phonons take the "
+                "electrons on two different meshes, k and k + q, whose difference can "
+                "turn frequencies imaginary",
+                stacklevel=2,
+            )
         if mesh is None:
             lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
             counts = np.maximum(3, np.ceil(lengths / _COUPLING_SPACING - 1e-9)).astype(int)  # fmt: skip
@@ -1692,7 +1702,6 @@ class ElectronicStructure:
         below = dos_energies <= top
         states = float(np.trapezoid(dos[below], dos_energies[below])) / 2.0
         masses = _masses(self.system)
-        repeats = _repeat(supercell, "supercell")
         starts = _electron_phonon.offsets(int(np.prod(repeats)))
         base = _mesh(counts)
         inverse_masses = np.repeat(_electron_phonon._HBAR2 / (2.0 * masses), 3)

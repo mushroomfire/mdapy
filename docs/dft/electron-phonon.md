@@ -98,10 +98,42 @@ The result, `ElectronPhononCoupling`:
 `spectral_function(frequencies, sigma=0.2)` α²F at frequencies in THz, each phonon a
 Gaussian of the standard deviation `sigma` in THz.
 
-G and λ⟨ω²⟩ do not depend on the frequencies of the phonons and converge fast; λ, which
-weighs the slow phonons, needs more wave vectors. Two meshes are to be converged:
+## Convergence
 
-@CONVERGENCE@
+G and λ⟨ω²⟩ do not depend on the frequencies of the phonons and converge fast; λ, which
+weighs the slow phonons, needs more wave vectors. Two meshes are to be converged, that of
+the phonons, `supercell`, and that of the electrons, `mesh`. With PBE, the density of
+aluminium on 16<sup>3</sup> k-points (18<sup>3</sup> for 6<sup>3</sup> phonons), those of copper and gold on
+12<sup>3</sup> (16<sup>3</sup> for 8<sup>3</sup>), G in 10<sup>17</sup> W/(m³ K):
+
+| Metal | `supercell` | `mesh` | G, 300 K | G, 10 000 K | λ |
+|---|---|---|---|---|---|
+| aluminium | 4 | 12 | 5.29 | 5.61 | 0.42 |
+| | 4 | 16 | 5.42 | 5.62 | 0.41 |
+| | 4 | 24 | 5.46 | 5.68 | 0.40 |
+| | 6 | 12 | 5.45 | 5.60 | 0.47 |
+| | 8 | 12 | 5.67 | 5.76 | 0.48 |
+| | 8 | 16 | 5.62 | 5.69 | 0.46 |
+| copper | 4 | 8 | 1.06 | 3.37 | 0.16 |
+| | 4 | 12 | 0.95 | 3.37 | 0.13 |
+| | 4 | 16 | 0.91 | 3.40 | 0.12 |
+| | 6 | 16 | 0.90 | 3.30 | 0.12 |
+| | 8 | 12 | CU8 |
+| gold | 4 | 8 | 0.24 | 0.67 | 0.20 |
+| | 4 | 12 | 0.22 | 0.67 | 0.17 |
+| | 4 | 16 | 0.22 | 0.68 | 0.16 |
+| | 6 | 16 | 0.21 | 0.65 | 0.15 |
+| | 8 | 12 | AU8 |
+
+The default `mesh`, 14 to 16 along each vector here, with a `supercell` of 4 gives G of
+the three metals within 6 % of the finest meshes.
+
+Choose `kpoints` of the calculator as a multiple of `supercell`. The phonons of a metal
+take the electrons at k and at k + **q**; where the mesh does not hold **q** these are two
+meshes, whose densities differ by the error of the k-points, and the restoring forces
+hold that difference. In aluminium it is small; copper at an eighth of a reciprocal
+lattice vector has imaginary frequencies (−4.1 and −3.0 THz) with 12<sup>3</sup> k-points and the
+right ones, 3.3 and 2.0 THz, with 16<sup>3</sup>. `electron_phonon` warns of it.
 
 `mode_couplings` are zero at Γ, whose cell of the mesh is missing from λ, a part that
 falls with the square of the number of cells along a side.
@@ -113,8 +145,8 @@ one number, `coupling_moment`, with one matrix element for all states. `electron
 computes that number, and beyond it the matrix elements at every energy. Where the s and
 the d electrons couple alike the two give the same: within 4 % for aluminium up to
 20 000 K. In copper and gold the electrons of the d bands couple more weakly than those
-at the Fermi level: the constant matrix element, right at 1000 K, gives @CU@ times the
-coupling of copper at 10 000 K and @AU@ times that of gold. Take `table` of
+at the Fermi level: the constant matrix element, right at 1000 K, gives 2.8 times the
+coupling of copper at 10 000 K and 1.6 times that of gold. Take `table` of
 `electron_phonon`, not `coupling_moment`, for a metal whose d bands the hot electrons
 reach.
 
@@ -131,6 +163,7 @@ ground state. A calculator with an `electron_temperature` gives those of hot ele
 | `InvalidParameter` | a `supercell`, `mesh`, `temperature` or `sigma` that is not positive, and what [`phonons`](dfpt.md) refuses |
 | `InvalidParameter` | `coupling` and `table`: temperatures that are not positive, or above what the bands reach; fewer than two different ones in a `table` |
 | `CalculationFailed` | a band or the response does not converge |
+| a warning | the `kpoints` of the calculator are not a multiple of `supercell` ([Convergence](#convergence)) |
 
 ## Definition
 

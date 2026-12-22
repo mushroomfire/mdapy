@@ -2170,4 +2170,53 @@ density of states that divides it, and the Fermi level, with the first order of
 output says; the test does the same with the levels of MDAPY and finds its density of
 states to 1e-4. Two processes give the coupling of one.
 
-@TABLES@
+**The width of the Gaussians.** Each of the two delta functions is a Gaussian as wide as
+0.7 times what its argument changes over a step of the mesh. The factor is chosen by
+convergence alone. H(ε<sub>F</sub>), which G at low temperature is proportional to, in µeV with
+4<sup>3</sup> wave vectors of the phonons:
+
+| Metal | Factor | `mesh` 8 | 12 | 16 | 24 |
+|---|---|---|---|---|---|
+| aluminium | 0.7 | 33.7 | 33.2 | 34.1 | 34.4 |
+| | 1.0 | 35.7 | 35.1 | 35.1 | 34.5 |
+| copper | 0.7 | 4.73 | 4.22 | 4.04 | |
+| | 1.0 | 6.43 | 5.15 | 4.49 | 4.09 |
+
+Both factors go to one limit, 34.4 in aluminium and 4.0 to 4.1 in copper; 0.7 is within
+5 % of it from 12<sup>3</sup> on in both. With 1.0 the Gaussians of copper reach its d bands,
+1.5 eV below the Fermi level, and the error at 12<sup>3</sup> is 26 %. Narrower ones than 0.7 lose
+the smooth sum first in aluminium, 8 % low at 12<sup>3</sup> with 0.5.
+
+**The meshes** of the phonons and the electrons are converged on
+[the page](electron-phonon.md#convergence): with PBE G at 300 K is
+5.6 × 10<sup>17</sup> W/(m³ K) in aluminium, 0.90 in copper and 0.21 in gold, each within 5 %,
+and λ 0.45 ± 0.03 and 0.12 ± 0.01 in aluminium and copper.
+
+**Other first-principles values**, compared after the choices above were made. G in
+10<sup>17</sup> W/(m³ K); those of [Brown et al. (2016)](../reference/references.md#brown2016) are read
+from the curves of their Fig. 7, to about 1 %, not from a table:
+
+| Metal | T<sub>e</sub> (K) | MDAPY | Brown et al. |
+|---|---|---|---|
+| aluminium | 1000 | 5.62 | 5.56 |
+| | 5000 | 5.63 | 5.74 |
+| | 7900 | 5.66 | 5.80 |
+| copper | 1000 | 0.89 | 1.08 |
+| | 5000 | 1.62 | 1.51 |
+| | 7900 | 2.73 | 2.64 |
+| gold | 1000 | 0.21 | 0.26 |
+| | 5000 | 0.28 | 0.31 |
+| | 7900 | 0.49 | 0.49 |
+
+They take the same expansion in matrix elements with spin-orbit coupling, PBEsol, and a U on
+the d electrons of the noble metals; MDAPY here PBE without spin-orbit coupling or U. The lower values at 1000 K
+in copper and gold, by a fifth, are beyond the error of the meshes, and which of these
+differences makes them was not separated. The LDA values of λ of
+[Savrasov and Savrasov (1996)](../reference/references.md#savrasov1996), 0.44 for aluminium
+and 0.14 for copper, are 0.45 and 0.12 here. The first-principles coupling of aluminium
+of [Waldecker et al. (2016)](../reference/references.md#waldecker2016) is 5.1 to 5.9.
+The tables of [Lin et al. (2008b)](../reference/references.md#lin2008b) hold 2.5 for
+aluminium at 300 K: their λ⟨ω²⟩ comes from an experiment, in which, as
+[Brown et al.](../reference/references.md#brown2016) argue, the electrons were still coming to
+one temperature among themselves. For copper at 10 000 K they hold 5.3, with one matrix element for
+all states, against 3.3 with those of each energy.

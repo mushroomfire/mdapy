@@ -22,7 +22,7 @@ functional, where what remains is the error of the pseudopotentials.
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
-| charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree (PAW carbon 2e-6, as in the neutral cell), forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
+| charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 
 ## Its own derivatives
 
@@ -1798,16 +1798,26 @@ in both programs, V⁺ the doublet.
 |---|---|---|---|---|---|
 | diamond, norm-conserving | −1 | 1.3e-7 | 7e-8 | 0.010 | 3e-8 |
 | | +1 | 1.3e-7 | 5e-8 | 0.006 | 4e-8 |
-| diamond, PAW | −1 | 2.3e-6 | 2e-8 | 0.024 | 3e-8 |
-| | +1 | 2.3e-6 | 1e-7 | 0.007 | 6e-8 |
+| diamond, PAW | −1 | 6e-10 | 2e-8 | 0.024 | 3e-8 |
+| | +1 | 6e-10 | 1e-7 | 0.007 | 6e-8 |
 | silicon, ultrasoft | −1 | 4e-9 | 8e-8 | 0.017 | 3e-8 |
 | | +1 | 4e-9 | 3e-8 | 0.005 | 3e-8 |
 
-The 1.3e-7 hartree of the norm-conserving cells is the Ewald energy, which `pw.x` sums
-less far; it is the same number at both charges and in the neutral cell, as the Ewald
-energy is that of the ions in a background of their own charge, whatever the electrons.
-The 2.3e-6 hartree of PAW carbon is there in the neutral cell too (2.30e-6), so it does
-not come from the charge. With HSE06, the quartet of V⁻ at Γ with `exxdiv_treatment =
+In each cell the difference of the energies is that of the Ewald energies, to 1e-10
+hartree: 1.272e-7 (norm-conserving), 5.8e-10 (PAW) and 3.7e-9 hartree (ultrasoft), the same
+at both charges, as the Ewald energy is that of the ions in a background of their own
+charge, whatever the electrons. It is the Ewald sum of `pw.x` that is not converged. For
+the norm-conserving cell, sums in NumPy converged at three splittings give
+−41.615882998230 hartree, MDAPY's value to 3e-14. The sum with the choices of `pw.x`, a
+splitting of α = 1.8 bohr⁻² for its density cutoff, the reciprocal vectors within that
+cutoff and the neighbours within 4/√α, gives −41.615883125409 hartree, which is what
+`pw.x` prints, to 5e-14. Of the 1.272e-7 hartree between the two, 1.255e-7 come from the
+neighbours left out beyond 4/√α and 2e-9 from the reciprocal vectors. The energies above allow for the rounded constant of the
+spin-polarized PBE of `pw.x`
+([see above](#the-calculator-against-quantum-espresso)), on the plane waves and, with PAW,
+in the sphere of each of the seven atoms.
+
+With HSE06, the quartet of V⁻ at Γ with `exxdiv_treatment =
 'none'` and `x_gamma_extrapolation = .false.`: what the exact exchange adds to PBE,
 −1.7142287991 hartree, agrees to 1e-12 hartree, the occupied levels to 5e-8 hartree and
 the forces to 3e-7 hartree/bohr.

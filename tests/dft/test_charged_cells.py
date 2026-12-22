@@ -95,9 +95,16 @@ def test_against_pw(kind, charge):
     energy = r["energy"] + espresso.rounded_gamma(
         r, cell, positions, [0] * 7, [pp], dual * cutoff
     )
-    if pp.paw is not None:
-        energy += paw_reference.rounded_gamma(paw.onecenter(pp, True), r["becsum"])
-    assert energy == pytest.approx(qe["energy"], abs=5e-6)
+    if pp.paw is not None:  # in the spheres of each atom too
+        data, each = paw.onecenter(pp, True), np.asarray(r["becsum"])
+        width = each.shape[1] // 7
+        energy += sum(
+            paw_reference.rounded_gamma(data, each[:, i * width : (i + 1) * width])
+            for i in range(7)
+        )
+    print(f"\n{kind} {charge:+.0f}: energy minus pw.x {energy - qe['energy']:.3e}, "
+          f"Ewald {r['ewald'] - qe['ewald']:.3e}")  # fmt: skip
+    assert energy == pytest.approx(qe["energy"], abs=3e-7)
     for key in ("hartree", "xc", "ewald", "entropy"):
         assert r[key] == pytest.approx(qe[key] or 0.0, abs=3e-6), key
     neutral = _dft.ewald(cell, positions @ cell, np.full(7, pp.valence))[0]

@@ -43,7 +43,7 @@ NVIDIA's libraries. Without it, `DFT` raises an error that says what to install.
 ```text
 DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     smearing="gaussian", sigma=0.1, electron_temperature=None, charge=0.0,
-    magmoms=None, hubbard=None, spin_orbit=False,
+    magmoms=None, total_magnetization=None, hubbard=None, spin_orbit=False,
     functional=None, tolerance=1e-6, max_iterations=100, mixing=None,
     magnetic_mixing=1.0, kerker=1.5, preconditioner="kerker", bands=None, seed=0,
     gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
@@ -75,6 +75,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 |---|---|---|---|---|
 | `functional` | str | that of the pseudopotentials, as Quantum ESPRESSO takes it | | `"pbe"`, `"pbe_pw"`, `"pbesol"`, `"pbesol_pw"`, `"lda_pw"`, `"lda_pw_mod"`, `"r2scan"` ([the r2SCAN meta-GGA](functionals.md#the-r2scan-meta-gga)) or `"hse"` ([the HSE06 hybrid](functionals.md#the-hse06-hybrid)) |
 | `magmoms` | mapping or (N,) float64 or (N, 3) float64 | `None` | Bohr magneton | the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear ([noncollinear magnetism](noncollinear.md#noncollinear-magnetism)); the magnetization stays theirs for the first steps, while the density settles ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
+| `total_magnetization` | float64 | `None` | Bohr magneton | hold the magnetic moment of the cell at this value: collinear spins with (N + M) / 2 of the N electrons of spin up and (N − M) / 2 of spin down, each spin with its own Fermi level; `magmoms` still give the first moments; by default the moment is free ([fixed total moment](fixed-moment.md)) |
 | `spin_orbit` | bool | `False` | | spin-orbit coupling on spinors, with fully relativistic pseudopotentials ([spin-orbit coupling](noncollinear.md#spin-orbit-coupling)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([slabs and the dipole correction](slabs.md#slabs-and-the-dipole-correction)) |
@@ -133,7 +134,7 @@ The keys of `last`:
 | `iterations` | int32 | | the steps of the self-consistent field |
 | `davidson` | int32 | | the iterations of the eigensolver, summed over the steps, k-points and spins |
 | `restarted` | bool | | whether it started from the last computation |
-| `fermi` | float64 | eV | the Fermi level |
+| `fermi` | float64 | eV | the Fermi level; with `total_magnetization` the mean of the two levels, with `smearing="fixed"` the higher of them |
 | `charge` | float64 | e | the charge of the cell ([charged cells](charged-cells.md)) |
 | `electrons` | float64 | | the electrons of the cell, the valence of its atoms less the charge |
 | `top_occupation` | float64 | | the largest occupation of the highest band, a fraction of a full band: above about 1e-3 the bands are too few, more with `bands` |
@@ -158,6 +159,9 @@ The keys of `last`:
 | `sphere_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | the moments within the spheres of `moment_radius`, also with `constrain_moments`, whose `magnetic_moments` are those of its own spheres |
 | `held_steps` | int32 | | the first steps whose magnetization stayed that of `magmoms` |
 | `moments_lost` | bool | | whether the moments it started with are gone ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
+| **With `total_magnetization`** | | | ([fixed total moment](fixed-moment.md)) |
+| `total_magnetization` | float64 | Bohr magneton | the moment held |
+| `fermi_levels` | (2,) float64 | eV | the Fermi levels of spin up and of spin down; NaN of a spin without electrons |
 | **With `constrain_moments`** | | | ([constrained moments](constraints.md)) |
 | `magnetic_moments` | | Bohr magneton | those of the spheres of the constraint |
 | `constraint_radii` | (N,) float64 | Å | the outer radii of the spheres |
@@ -218,6 +222,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `energy` | eV | always; with `constrain_moments="penalty"` less `constraint_energy` |
 | `virial` | eV | when asked |
 | `fermi` | eV | always |
+| `fermi_levels` | eV | with `total_magnetization` |
 | `magnetization`, `absolute_magnetization` | Bohr magneton | with spin |
 | `constraint_energy` | eV | with `constrain_moments` |
 | `hubbard_energy` | eV | with `hubbard` |
@@ -261,6 +266,7 @@ now pages of their own:
 - [Memory of the GPU](gpus.md#memory-of-the-gpu){#memory-of-the-gpu}
 - [The first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state){#the-first-moments-and-the-magnetic-state}
 - [Moments held by a constraint](constraints.md){#moments-held-by-a-constraint}
+- [A fixed total moment](fixed-moment.md){#a-fixed-total-moment}
 - [Relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge){#relaxing-the-moments-of-a-field-that-does-not-converge}
 - [Noncollinear magnetism](noncollinear.md#noncollinear-magnetism){#noncollinear-magnetism}
 - [Spin-orbit coupling](noncollinear.md#spin-orbit-coupling){#spin-orbit-coupling}

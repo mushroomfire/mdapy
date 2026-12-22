@@ -248,6 +248,12 @@ energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
 [doi:10.1103/PhysRevB.41.11919](https://doi.org/10.1103/PhysRevB.41.11919)
 { #daalderop1990 }
 
+**Daglum et al. (2026).** U. Daglum, M. Stamenova, E. Şaşıoğlu and S. Sanvito,
+Self-consistent versus non-self-consistent spin-spiral calculations of magnetic
+exchange interactions in VASP, *Phys. Rev. B* **113**, 214401 (2026).
+[doi:10.1103/pfn2-p6jb](https://doi.org/10.1103/pfn2-p6jb)
+{ #daglum2026 }
+
 **Dal Corso (2001).** A. Dal Corso, Density-functional perturbation theory with
 ultrasoft pseudopotentials, *Phys. Rev. B* **64**, 235118 (2001).
 [doi:10.1103/PhysRevB.64.235118](https://doi.org/10.1103/PhysRevB.64.235118)
@@ -315,6 +321,12 @@ effects of electronic stopping and electron–ion interactions in radiation dama
 simulations, *J. Phys.: Condens. Matter* **19**, 016207 (2007).
 [doi:10.1088/0953-8984/19/1/016207](https://doi.org/10.1088/0953-8984/19/1/016207)
 { #duffy2007 }
+
+**Durhuus et al. (2023).** F. L. Durhuus, T. Skovhus and T. Olsen, Plane wave
+implementation of the magnetic force theorem for magnetic exchange constants:
+application to bulk Fe, Co and Ni, *J. Phys.: Condens. Matter* **35**, 105802 (2023).
+[doi:10.1088/1361-648X/acab4b](https://doi.org/10.1088/1361-648X/acab4b)
+{ #durhuus2023 }
 
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
@@ -454,6 +466,12 @@ Effect of the damping function in dispersion corrected density functional theory
 Comput. Chem.* **32**, 1456 (2011).
 [doi:10.1002/jcc.21759](https://doi.org/10.1002/jcc.21759)
 { #grimme2011 }
+
+**Halilov et al. (1998).** S. V. Halilov, H. Eschrig, A. Y. Perlov and P. M. Oppeneer,
+Adiabatic spin dynamics from spin-density-functional theory: Application to Fe, Co,
+and Ni, *Phys. Rev. B* **58**, 293 (1998).
+[doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
+{ #halilov1998 }
 
 **Heyd et al. (2003).** J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
 based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); erratum
@@ -635,6 +653,12 @@ Solidi B* **54**, 469 (1972).
 [doi:10.1002/pssb.2220540211](https://doi.org/10.1002/pssb.2220540211)
 { #lehmann1972 }
 
+**Leimkuhler and Matthews (2013).** B. Leimkuhler and C. Matthews, Rational
+construction of stochastic numerical methods for molecular sampling,
+*Appl. Math. Res. Express* **2013**, 34 (2013).
+[doi:10.1093/amrx/abs010](https://doi.org/10.1093/amrx/abs010)
+{ #leimkuhler2013 }
+
 **Lejaeghere et al. (2016).** K. Lejaeghere et al., Reproducibility in
 density functional theory calculations of solids, *Science* **351**, aad3000
 (2016). [doi:10.1126/science.aad3000](https://doi.org/10.1126/science.aad3000)
@@ -696,6 +720,11 @@ simulation of the spin-lattice dynamics in ferromagnetic iron,
 [doi:10.1103/PhysRevB.78.024434](https://doi.org/10.1103/PhysRevB.78.024434)
 { #ma2008 }
 
+**Ma and Dudarev (2012).** P.-W. Ma and S. L. Dudarev, Longitudinal magnetic
+fluctuations in Langevin spin dynamics, *Phys. Rev. B* **86**, 054416 (2012).
+[doi:10.1103/PhysRevB.86.054416](https://doi.org/10.1103/PhysRevB.86.054416)
+{ #ma2012 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557
@@ -739,6 +768,12 @@ Removing external degrees of freedom from transition-state search methods using
 quaternions, *J. Chem. Theory Comput.* **11**, 1055 (2015).
 [doi:10.1021/ct501155k](https://doi.org/10.1021/ct501155k)
 { #melander2015 }
+
+**Mentink et al. (2010).** J. H. Mentink, M. V. Tretyakov, A. Fasolino,
+M. I. Katsnelson and Th. Rasing, Stable and fast semi-implicit integration of the
+stochastic Landau-Lifshitz equation, *J. Phys.: Condens. Matter* **22**, 176001 (2010).
+[doi:10.1088/0953-8984/22/17/176001](https://doi.org/10.1088/0953-8984/22/17/176001)
+{ #mentink2010 }
 
 **Mermin (1965).** N. D. Mermin, Thermal properties of the inhomogeneous electron gas,
 *Phys. Rev.* **137**, A1441 (1965).
@@ -839,6 +874,12 @@ Algorithm for molecular dynamics simulations of spin liquids,
 [doi:10.1103/PhysRevLett.86.898](https://doi.org/10.1103/PhysRevLett.86.898)
 { #omelyan2001 }
 
+**Pajda et al. (2001).** M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
+Ab initio calculations of exchange interactions, spin-wave stiffness constants, and
+Curie temperatures of Fe, Co, and Ni, *Phys. Rev. B* **64**, 174402 (2001).
+[doi:10.1103/PhysRevB.64.174402](https://doi.org/10.1103/PhysRevB.64.174402)
+{ #pajda2001 }
+
 **Panzarino and Rupert (2014).** J. F. Panzarino and T. J. Rupert,
 Tracking microstructure of crystalline materials: a post-processing
 algorithm for atomistic simulations, *JOM* **66**, 417 (2014).
@@ -935,6 +976,12 @@ A method for tractable dynamical studies of single and double shock compression,
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
 
+**Rosengaard and Johansson (1997).** N. M. Rosengaard and B. Johansson,
+Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. Rev. B*
+**55**, 14975 (1997).
+[doi:10.1103/PhysRevB.55.14975](https://doi.org/10.1103/PhysRevB.55.14975)
+{ #rosengaard1997 }
+
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,
 *Solid State Commun.* **95**, 685 (1995).
@@ -994,6 +1041,12 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 integrations, *Phys. Rev. B* **54**, 16464 (1996).
 [doi:10.1103/PhysRevB.54.16464](https://doi.org/10.1103/PhysRevB.54.16464)
 { #shirley1996 }
+
+**Šipr et al. (2020).** O. Šipr, S. Mankovsky and H. Ebert, Assessing different
+approaches to ab initio calculations of spin wave stiffness, *Phys. Rev. B* **101**,
+134409 (2020).
+[doi:10.1103/PhysRevB.101.134409](https://doi.org/10.1103/PhysRevB.101.134409)
+{ #sipr2020 }
 
 **Smidstrup et al. (2014).** S. Smidstrup, A. Pedersen, K. Stokbro and H.
 Jónsson, Improved initial guess for minimum energy path calculations, *J. Chem.

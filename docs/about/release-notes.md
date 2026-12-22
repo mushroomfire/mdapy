@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
+  See [Exchange interactions](../dft/exchange.md).
+- `DFT(total_magnetization=M)`: the magnetic moment of the cell held at M Bohr magnetons,
+  with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
+  spin filling its bands to its own Fermi level under the same smearing. The energy, the
+  forces and the virial are those of the free energy at that moment, whose derivative by
+  the moment is half the difference of the two levels, `last["fermi_levels"]`. For
+  fixed-spin-moment curves E(M) of magnets and for the spin states of point defects, the
+  same S<sub>z</sub> in every configuration. With `smearing="fixed"` each spin fills whole
+  bands, which gives the triplet of a molecule or a defect without a smearing. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06 and DFT+U,
+  the symmetry of the crystal, `restart`, an electron temperature and several GPUs; not
+  with noncollinear spins, spin-orbit coupling, spin spirals, `constrain_moments`, or the
+  responses by perturbation theory. See [Fixed total moment](../dft/fixed-moment.md).
 - [Charged cells](../dft/charged-cells.md) in the DFT: `DFT(charge=q)` computes a cell
   with electrons added or removed, in a uniform background that makes it neutral, for the
   charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).

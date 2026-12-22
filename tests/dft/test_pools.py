@@ -5,7 +5,7 @@
 
 """Pools of processes over the pairs of spin and k-point, run by mpirun with
 mpi4py (all on one GPU here), against one process: silicon without spin,
-iron of PAW with spin (also in a charged cell), the dielectric response of silicon carbide, HSE06 of
+iron of PAW with spin (free, at a fixed total moment and in a charged cell), the dielectric response of silicon carbide, HSE06 of
 silicon on four k-points and of oxygen with spin on two, two and three
 pools, the three of them holding different numbers of pairs. Band groups, where the processes are more than
 the pairs: the processes of a pool share the plane waves of its bands, with
@@ -73,6 +73,11 @@ def cases():
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
             cutoff=15.0, density_cutoff=120.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02, magmoms=[2.5],
             charge=0.6,
+        ),
+        "iron at a fixed total moment": dict(
+            cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
+            cutoff=15.0, density_cutoff=120.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02, magmoms=[2.5],
+            total_magnetization=2.0,
         ),
     }  # fmt: skip
 
@@ -190,6 +195,11 @@ def groups():
             cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
             sigma=0.02, magmoms=[2.5], charge=-0.4,
         ),
+        "iron at one k-point at a fixed total moment": dict(
+            cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
+            cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
+            sigma=0.02, magmoms=[2.5], total_magnetization=2.0,
+        ),
     }  # fmt: skip
 
 
@@ -243,6 +253,7 @@ def run(case, comm=None):
         "magnetization",
         "iterations",
         "occupations",
+        "spin_fermi_levels",
     )
     if "dielectric" in r:
         keys += ("dielectric", "born_charges")
@@ -400,6 +411,11 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         assert many["magnetization"] == pytest.approx(
             one["magnetization"], abs=loose * 1e-9
         ), name
+        # of a fixed total moment the Fermi level of each spin
+        assert ("spin_fermi_levels" in one) == ("total_magnetization" in case), name
+        if "spin_fermi_levels" in one:
+            np.testing.assert_allclose(many["spin_fermi_levels"], one["spin_fermi_levels"],
+                                       rtol=0, atol=first, err_msg=f"{name} Fermi levels")  # fmt: skip
 
 
 def test_the_electronic_structure(tmp_path):

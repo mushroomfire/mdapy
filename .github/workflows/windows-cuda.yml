@@ -1,17 +1,10 @@
 name: Windows CUDA wheels
 
+# Called by publish.yml for a release, and by tests.yml in its whole matrix: pull
+# requests from forks, changes of the build or the workflows, the label full-ci
+# and every night.
 on:
   workflow_call:
-  pull_request:
-    paths:
-      - ".github/workflows/windows-cuda.yml"
-      - ".github/workflows/publish.yml"
-      - "cuda12/**"
-      - "cmake/**"
-      - "CMakeLists.txt"
-      - "src/cuda/**"
-      - "src/dft/**"
-      - "src/cpp/**"
 
 jobs:
   wheels:

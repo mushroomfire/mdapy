@@ -89,6 +89,7 @@ gives the whole interface.
 | **Magnetism** | | |
 | start a magnet in a chosen state: ferro-, ferri-, antiferromagnetic | `magmoms` | [Magnetic states](magnetism.md) |
 | hold the moment of each atom at a value | `constrain_moments` | [Constrained moments](constraints.md) |
+| hold the moment of the cell at a value: fixed-spin-moment curves, spin states of defects | `total_magnetization` | [Fixed total moment](fixed-moment.md) |
 | noncollinear moments and spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear magnetism](noncollinear.md) |
 | the energy of the direction of the magnetization | `magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 | **Surfaces and charges** | | |

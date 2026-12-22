@@ -261,6 +261,7 @@ def cells():
         "a spin spiral": ("Fe_std.upf", dict(iron, magmoms=[[2.5, 0.0, 0.0]], spin_spiral=[0.0, 0.0, 0.25])),
         "DFT+U": ("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF",
                   dict(paw_iron, magmoms=[2.5], hubbard={0: ("3D", 2.0 / HARTREE)})),
+        "a fixed total moment": ("Fe_std.upf", dict(iron, magmoms=[2.5], total_magnetization=2.0)),
         "held moments": ("Fe_std.upf", dict(iron, magmoms=[2.5],
                                             constraint={"targets": [2.0], "strength": 0.05})),
         "an electron temperature": ("Si_std.upf", dict(silicon, smearing="fermi-dirac", sigma=0.03, bands=12)),
@@ -302,6 +303,77 @@ def test_the_energy_follows_the_charge(name, charge):
     assert total.mean() * abs(np.linalg.det(cell)) == pytest.approx(electrons, abs=1e-8)
     slope = (run(charge + step)["energy"] - run(charge - step)["energy"]) / (2 * step)
     assert slope == pytest.approx(-r["fermi"], abs=2e-5)
+
+
+def spin_electrons(r):
+    """The electrons of spin up and of spin down in the bands of a result."""
+    weights = np.asarray(r["weights"])[:, None]
+    return [float((np.asarray(r["occupations"])[s] * weights).sum()) for s in (0, 1)]
+
+
+@pytest.mark.parametrize("charge, moment", [(-1.0, 3.0), (1.0, 3.0)])
+def test_a_charge_and_a_fixed_total_moment_against_pw(charge, moment):
+    """total_magnetization M in a cell of the charge q: (N - q + M) / 2
+    electrons of spin up and (N - q - M) / 2 of spin down, N the valence of
+    the atoms, as tot_charge with tot_magnetization of pw.x: the quartets of
+    V-, which the free field takes, and of V+, which it does not. (At the
+    doublet of V- the field has several states, from other first moments, and
+    the two programs need not find the same one.)"""
+    element, name, a, cutoff, dual = KINDS["norm-conserving"]
+    cell, positions = vacancy(a)
+    qe = espresso.run(
+        cell, positions, [element] * 7, {element: espresso.pseudo(name)}, cutoff,
+        [[0.0, 0.0, 0.0]], [1.0], "gaussian", 0.005, conv_thr=1e-13, magmoms=MOMENTS,
+        beta=0.3, maxstep=300, threads=8,
+        extra=f", ecutrho = {2 * dual * cutoff:.10f}, tot_charge = {charge:.10f}, "
+        f"tot_magnetization = {moment:.10f}, nbnd = 24",
+    )  # fmt: skip
+    r, pp = field("norm-conserving", charge, total_magnetization=moment,
+                  grid=qe["grid"], smooth_grid=qe["smooth_grid"])  # fmt: skip
+    electrons = 7 * pp.valence - charge
+    assert r["converged"] and r["electrons"] == electrons
+    assert spin_electrons(r) == pytest.approx(
+        [0.5 * (electrons + moment), 0.5 * (electrons - moment)], abs=1e-10
+    )
+    assert r["magnetization"] == pytest.approx(moment, abs=1e-8)
+    assert qe["magnetization"] == pytest.approx(moment, abs=1e-6)
+    energy = r["energy"] + espresso.rounded_gamma(
+        r, cell, positions, [0] * 7, [pp], dual * cutoff
+    )
+    assert energy == pytest.approx(qe["energy"], abs=5e-6)
+    count = qe["eigenvalues"].shape[-1]
+    held = np.asarray(r["occupations"])[..., :count] > 1e-3
+    gap = np.asarray(r["eigenvalues"])[..., :count] - qe["eigenvalues"]
+    assert np.abs(gap[held]).max() < 2e-6
+    np.testing.assert_allclose(r["forces"], qe["forces"], atol=2e-6)
+
+
+def test_a_charge_and_a_fixed_total_moment():
+    """The moment of the free field of a charged cell, held, gives that
+    field; fixed occupations fill whole bands of each spin of the electrons
+    of the cell, and refuse a moment that leaves half an electron."""
+    free, pp = field("norm-conserving", -1.0)
+    held, _ = field("norm-conserving", -1.0, total_magnetization=free["magnetization"])
+    assert held["energy"] == pytest.approx(free["energy"], abs=1e-8)
+    assert spin_electrons(held) == pytest.approx(spin_electrons(free), abs=1e-8)
+    assert sum(spin_electrons(held)) == pytest.approx(29.0, abs=1e-10)
+    whole, _ = field("norm-conserving", 1.0, smearing="fixed", total_magnetization=1.0)
+    assert whole["electrons"] == 27.0
+    filled = np.asarray(whole["occupations"])[:, 0]
+    assert np.array_equal(filled[0], [1.0] * 14 + [0.0] * 10)
+    assert np.array_equal(filled[1], [1.0] * 13 + [0.0] * 11)
+    with pytest.raises(ValueError, match="29 electrons with total_magnetization 2 are 15.5"):  # fmt: skip
+        field("norm-conserving", -1.0, smearing="fixed", total_magnetization=2.0)
+    with pytest.raises(ValueError, match="more than the 27 electrons hold"):
+        field("norm-conserving", 1.0, total_magnetization=27.5)
+    # in the calculator
+    dft = calculator(charge=1, total_magnetization=3.0)
+    dft.compute(system())
+    last = dft.last
+    assert last["electrons"] == 27.0 and last["total_magnetization"] == 3.0
+    assert last["magnetization"] == pytest.approx(3.0, abs=1e-8)
+    with pytest.raises(InvalidParameter, match="more than the 27 electrons hold"):
+        calculator(charge=1, total_magnetization=27.5).compute(system())
 
 
 def test_a_neutral_cell_bit_for_bit():

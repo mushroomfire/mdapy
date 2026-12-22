@@ -60,7 +60,10 @@ relaxes the atoms, [`neb`](../simulation/neb.md) and [`dimer`](../simulation/dim
 find the barriers of a hop in that charge state, and the labels of a training set hold
 the energy and the forces. `last["charge"]` and `last["electrons"]`, the parameters in the
 [log](logs.md) and the file that `save` writes record the charge. A spin state is chosen
-as in a neutral cell, by the [first moments](magnetism.md).
+as in a neutral cell, by the [first moments](magnetism.md), or held with
+[`total_magnetization`](fixed-moment.md): `DFT(charge=q, total_magnetization=M)` gives
+(N − q + M) / 2 electrons of spin up and (N − q − M) / 2 of spin down, N the valence
+electrons of the atoms, such as 16 and 13 for the quartet of V⁻ here.
 
 ## What the energy is
 

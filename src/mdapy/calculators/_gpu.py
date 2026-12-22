@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from mdapy.calculators._base import CalculatorResult
+from mdapy.calculators._base import MFORCES, CalculatorResult
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
@@ -175,10 +175,17 @@ class OnDevice:
         self.__lock = threading.Lock()
 
     def compute(
-        self, system: System, species: np.ndarray, wanted: Set[str], heat: bool = False
+        self,
+        system: System,
+        species: np.ndarray,
+        wanted: Set[str],
+        heat: bool = False,
+        moments: np.ndarray | None = None,
     ) -> CalculatorResult:
         """What wanted names; heat: the atomic energies and virials of the
-        heat flux, of the potential's compute_heat."""
+        heat flux, of the potential's compute_heat; moments: the magnetic
+        moments of the atoms, (N, 3) in Bohr magnetons, for a potential of
+        them."""
         module = cuda()
         positions = np.ascontiguousarray(system["positions"], dtype=np.float64)
         species = np.ascontiguousarray(species, dtype=np.int32)
@@ -189,6 +196,8 @@ class OnDevice:
             shifts = np.indices(copies).reshape(3, -1).T @ h
             positions = (shifts[:, None, :] + positions[None, :, :]).reshape(-1, 3)
             species = np.tile(species, count)
+            if moments is not None:
+                moments = np.tile(moments, (count, 1))
             h = np.ascontiguousarray(h * np.array(copies, dtype=np.float64)[:, None])
 
         def folded(values: np.ndarray) -> np.ndarray:
@@ -209,6 +218,14 @@ class OnDevice:
                 neighbors.update(atoms, h, lo, pbc)
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None
+            if moments is not None:
+                sizes = np.linalg.norm(moments, axis=1)
+                directions = np.zeros_like(moments)
+                np.divide(
+                    moments, sizes[:, None], out=directions, where=sizes[:, None] > 0.0
+                )
+                # a rate for each: the field on every atom, with a moment or not
+                atoms.set_spins(directions, sizes, np.ones(n))
             energy = bool({"energy", "atomic_energies"} & wanted)
             atomic = bool({"atomic_energies", "atomic_virials"} & wanted)
             virial = bool({"virial", "atomic_virials"} & wanted)
@@ -218,6 +235,9 @@ class OnDevice:
                 self.potential.compute(
                     atoms, neighbors, h, lo, pbc, energy, virial, atomic
                 )
+            fields = moments is not None and MFORCES in wanted
+            if fields:
+                self.potential.fields(atoms, neighbors, h, lo, pbc)
             result = CalculatorResult(
                 energy=atoms.total_energy() / count if "energy" in wanted else None,
                 atomic_energies=folded(atoms.energies())
@@ -229,6 +249,7 @@ class OnDevice:
                 if "atomic_virials" in wanted
                 else None,
                 volume=system.box.volume,
+                mforces=folded(atoms.spin_fields()) if fields else None,
             )
             # (the copies have waited for the device)
             self.potential.check()

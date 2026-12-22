@@ -95,14 +95,16 @@ are free. On the atoms of an element whose range is 0 `mforces` is a number that
 training data stands behind; the dynamics leaves atoms without a moment as they are.
 
 In [spin-lattice dynamics](../spin-lattice.md) the moments of the atoms move in the field
-of the model. Magnetic models run on the processor, in one process; on the GPU,
-[`Torch`](torch.md#magnetic-models) runs a package of the same model.
+of the model, on the processor or, with `device="cuda"`, all of it on the GPU. Magnetic
+models run in one process. On the GPU the moments enter with at most 12 vector, 4 tensor,
+6 angular and 8 geometric channels, to degree 3; mirap's own sizes, 8, 2, 4 and 4 to
+degree 2, for which the kernels are made, run fastest.
 
 ## Errors
 
 A magnetic model without the column `magmoms` raises `MissingProperty`; moments that are
-not finite vectors, a moment on an element that never had one in the training data
-(0 in `moment_range`), and `device="cuda"` raise `InvalidParameter`.
+not finite vectors, and a moment on an element that never had one in the training data
+(0 in `moment_range`), raise `InvalidParameter`.
 
 The atoms need an `element` column. Elements the model does not have raise
 `InvalidParameter`. A malformed file, or one that does not decompress, raises

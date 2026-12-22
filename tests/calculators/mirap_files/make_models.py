@@ -109,6 +109,14 @@ MODELS = {
         },
         "spin": {"widths": [4, 3], "quadrupole": 0, "geometry": 2},
     },
+    # more channels and radial functions than the kernels of the GPU for mirap's
+    # own sizes take, and a net of two layers
+    "magnetic_wide": {
+        **BASE,
+        "n_basis": 10,
+        "neurons": [12, 8],
+        "spin": {"widths": [9, 5, 3, 2], "quadrupole": 3, "geometry": 5},
+    },
 }
 
 read_xyz = make_model.read_xyz

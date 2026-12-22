@@ -380,7 +380,7 @@ def test_parts_of_a_system_take_its_composition():
     assert potential.compute(pair, wanted).energy == alone.energy
 
 
-MAGNETIC = ["magnetic", "magnetic_message"]
+MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]
 ALL = ("energy", "atomic_energies", "forces", "virial", "atomic_virials", "mforces")
 
 
@@ -509,8 +509,6 @@ def test_magnetic_moments_are_checked(tmp_path):
     zero[np.asarray(system["element"]) == "Ni"] = 0.0
     zeroed = system.with_columns(magmoms=zero)
     assert MIRAP(never).compute(zeroed).energy == potential.compute(zeroed).energy
-    with pytest.raises(InvalidParameter, match="runs on the processor"):
-        MIRAP(path, device="cuda")
     # what the reader refuses
     broken = tmp_path / "broken.txt"
     for old, new, message in (
@@ -525,6 +523,46 @@ def test_magnetic_moments_are_checked(tmp_path):
         broken.write_text(text.replace(old, new))
         with pytest.raises(FileFormatError, match=message):
             MIRAP(broken)
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_on_the_gpu_stand_in(monkeypatch, name):
+    """A magnetic model on the GPU, its module stood in for on the processor:
+    compute hands it the moments and gives mforces, also of a box computed as
+    its copies and of atoms without a moment, and the dynamics turns the
+    moments there."""
+    from mdapy.calculators import _gpu
+    from mdapy.simulation import MolecularDynamics
+    from mdapy.simulation.controls import SpinLangevin
+
+    from .gpu_stand_in import stand_in
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    path = FILES / f"{name}.txt"
+    gpu, cpu = MIRAP(path, device="cuda", precision="double"), MIRAP(path)
+    system = with_moments(crystal(["Cr", "Co", "Ni"], jitter=0.02), seed=3)
+    small = with_moments(crystal(["Cr", "Ni"], repeat=2, seed=1), seed=2)
+    some = np.array(small["magmoms"])
+    some[::3] = 0.0
+    for case in (system, small, small.with_columns(magmoms=some)):
+        a, b = gpu.compute(case, ALL), cpu.compute(case, ALL)
+        for key in ALL:
+            np.testing.assert_allclose(
+                getattr(a, key), getattr(b, key), rtol=1e-10, atol=1e-10, err_msg=key
+            )
+    assert gpu.compute(system).mforces is None
+    with pytest.raises(MissingProperty, match="a magmoms column"):
+        gpu.compute(crystal(["Cr"], repeat=2))
+    ends = []
+    for potential in (gpu, cpu):
+        bath = SpinLangevin(300.0, 0.05, longitudinal=1.0, seed=5)
+        with MolecularDynamics(system, potential, timestep=2e-4) as md:
+            md.velocities(300, seed=1)
+            md.run(5, controls=[bath])
+            ends.append(md.system)
+    for column in ("positions", "magmoms"):
+        np.testing.assert_allclose(ends[0][column], ends[1][column], atol=1e-9)
+    assert np.abs(np.array(ends[0]["magmoms"]) - system["magmoms"]).max() > 1e-3
 
 
 @pytest.mark.parametrize("name", MAGNETIC)

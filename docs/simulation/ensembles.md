@@ -84,8 +84,14 @@ of a script. This holds for the `seed` of `run` and for those of the `Langevin`,
 how far each seed has come. Each kind of noise counts its own seeds, and a seed that
 comes for the first time starts at its first numbers; baths of one seed in the same run
 draw the same numbers of the sequence, each for its own atoms. Without a seed every
-run draws a new one. With the LAMMPS engine MDAPY defines the fix of each run anew
-with its seed: give each run its own seed there.
+run draws a new one.
+
+With the LAMMPS engine the sequence does not go on from run to run, as MDAPY defines
+the fix of each run anew, but no run draws the numbers of an earlier one again: the
+first run with a seed gives LAMMPS the seed itself, and each later run with it another
+seed, made from the seed, the kind of noise and the number of the run. The same runs
+in the same order give the same atoms; `run(300)` then `run(700)` is not `run(1000)`
+there.
 
 ## Barostats
 

@@ -71,7 +71,7 @@ class MIRAP(Calculator):
         The largest cutoff radius in Å.
     magnetic : bool
         Whether the model takes the magnetic moments of the atoms.
-    moment_range : dict of str to float, or None
+    moment_range : dict of str to float64, or None
         Of a magnetic model, the largest moment of each element in its training
         data in Bohr magnetons; None where the file does not tell. An element
         with 0 never had a moment there, and is refused with one.

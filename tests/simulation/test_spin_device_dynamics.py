@@ -204,3 +204,89 @@ def test_the_checkerboard_of_a_thin_box():
     )
     np.testing.assert_array_equal(one[0], np.arange(200))
     assert list(one[1]) == [0, 200] and list(one[2]) == [0] + [1] * 8
+
+
+WELL = (-0.075, 0.075 / (2 * 2.2**2))  # the energy of the size of a moment
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"ensemble": "nve"},
+        {"ensemble": "npt", "temperature": 300.0, "pressure": 1.0,
+         "controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin((200.0, 400.0), 0.1, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin(0.0, 0.1, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, precession=False,
+                                   seed=4)]},
+        {"ensemble": "nvt", "temperature": 300.0,
+         "controls": [SpinLangevin((200.0, 400.0), 0.1, precession=False, seed=4)]},
+    ],
+    ids=["nve", "npt", "baths", "cold", "no precession", "no precession, held"],
+)  # fmt: skip
+def test_moments_moved_together_as_on_the_processor(gpu, monkeypatch, options):
+    # every moment at once, the same on the two: no order to follow
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    system = iron()
+    terms = {"anisotropy": 2e-3, "axis": (1, 1, 0), "field": (0.0, 3.0, 10.0)}
+    terms["landau"] = WELL
+    on_gpu = run(system, potential("cuda", **terms), 40, **options)
+    on_cpu = run(system, potential("cpu", **terms), 40, **options)
+    same(on_gpu, on_cpu)
+    np.testing.assert_allclose(on_gpu[1]["mean_moment"], on_cpu[1]["mean_moment"])
+    sizes = np.linalg.norm(on_gpu[0]["magmoms"], axis=1)
+    has = np.linalg.norm(system["magmoms"], axis=1) > 0
+    assert not sizes[~has].any()
+    bath = options.get("controls", [None])[0]
+    if bath is not None and bath.longitudinal is not None:
+        assert np.abs(sizes[has] - 2.2).max() > 1e-4  # the bath changed them
+    else:
+        np.testing.assert_allclose(sizes[has], 2.2, rtol=0, atol=1e-12)
+        moved = np.abs(on_gpu[0]["magmoms"] - system["magmoms"]).max()
+        assert moved > 1e-3
+
+
+def test_the_two_schemes_and_a_restart_on_the_device(gpu, tmp_path):
+    system = iron(seed=3)
+    calculator, on_cpu = potential("cuda", landau=WELL), potential("cpu", landau=WELL)
+    free = {"thermo": 10,
+            "controls": [SpinLangevin(300.0, 0.1, longitudinal=100.0, seed=5)]}  # fmt: skip
+    fixed = {"thermo": 10, "controls": [SpinLangevin(300.0, 0.1, seed=6)]}
+    finals = []
+    for which in (calculator, on_cpu):
+        with MolecularDynamics(system, which, timestep=1e-3) as md:
+            md.run(20, **free)
+            middle = np.linalg.norm(md.system["magmoms"], axis=1)
+            md.run(20, **fixed)  # the sweeps, with the sizes the bath left
+            np.testing.assert_allclose(
+                np.linalg.norm(md.system["magmoms"], axis=1), middle, rtol=1e-12
+            )
+            if which is calculator:
+                path = tmp_path / "md.restart"
+                frames = md.iterate(
+                    20, save_every=10, restart=path, restart_every=10, **free
+                )
+                for frame in frames:
+                    if frame.info["timestep"] >= 60:
+                        break
+                frames.close()
+            else:
+                md.run(20, **free)
+            finals.append(md.system)
+    assert np.abs(middle - 2.2).max() > 0.01
+    # the first run of the two is that of the processor
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(20, **free)
+        first = md.system["magmoms"]
+    with MolecularDynamics(system, on_cpu, timestep=1e-3) as md:
+        md.run(20, **free)
+        np.testing.assert_allclose(md.system["magmoms"], first, atol=1e-9)
+    again = MolecularDynamics.load(path, calculator)
+    assert again.step == 50
+    again.resume()
+    np.testing.assert_allclose(
+        again.system["magmoms"], finals[0]["magmoms"], atol=1e-11
+    )
+    np.testing.assert_allclose(
+        again.system["positions"], finals[0]["positions"], atol=1e-11
+    )

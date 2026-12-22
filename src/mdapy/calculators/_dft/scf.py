@@ -504,6 +504,7 @@ def run(
     dipole=None,
     constraint=None,
     spin_spiral=None,
+    spiral_centred: bool = False,
     total_magnetization: float | None = None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
@@ -704,7 +705,9 @@ def run(
     z), norm-conserving, without spin-orbit coupling, symmetry, DFT+U,
     r2scan, hse, the response, the constraint or mixed precision: the spin up
     of each band on the plane waves k - q/2 + G and the spin down on k + q/2
-    + G, each within the cutoff; the density (n, mx, my, mz) and the fields
+    + G, each within the cutoff (spiral_centred: both on the plane waves of
+    k, |k + G| within the cutoff, those of the ferromagnet in the frame that
+    turns with the spiral); the density (n, mx, my, mz) and the fields
     those of the frame that turns with the spiral, the moments of atom I
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
@@ -1240,6 +1243,7 @@ def run(
         phonon=phonon_arguments,
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
+        spiral_centred=bool(spiral_centred) and spiral is not None,
         total_magnetization=total_magnetization,
         )  # fmt: skip
     finally:

@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
+  See [Exchange interactions](../dft/exchange.md).
 - `DFT(total_magnetization=M)`: the magnetic moment of the cell held at M Bohr magnetons,
   with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
   spin filling its bands to its own Fermi level under the same smearing. The energy, the

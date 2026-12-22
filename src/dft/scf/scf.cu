@@ -525,7 +525,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (meta) throw std::invalid_argument("a spin spiral with a meta-GGA");
         if (input.symmetry.any()) throw std::invalid_argument("a spin spiral without the symmetry of the crystal");
         if (options.phonon || options.dielectric) throw std::invalid_argument("the response of a spin spiral");
-        h.set_spiral(options.spiral);
+        h.set_spiral(options.spiral, options.spiral_centred);
     }
     // of a spiral its Cartesian wave vector, for the covariant gradients of GGA
     Vec3 spiral_cartesian{};

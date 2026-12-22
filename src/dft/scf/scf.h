@@ -287,6 +287,9 @@ struct ScfOptions {
     // whose densities and fields are those of the frame that turns with it;
     // zero for none
     Vec3 spiral{};
+    // of a spiral: both components on the plane waves of k
+    // (Hamiltonian::set_spiral)
+    bool spiral_centred = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;

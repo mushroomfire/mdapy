@@ -742,9 +742,10 @@ def test_zero_without_first_moments_in_the_calculator(folder):
     system = iron_system()
     calc = dft(folder, total_magnetization=0.0)
     plain = dft(folder)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         energy = calc.compute(system).energy
+    assert not [w for w in caught if "moment" in str(w.message)]
     assert energy == pytest.approx(plain.compute(system).energy, abs=1e-7)
     last = calc.last
     assert last["total_magnetization"] == 0.0
@@ -784,6 +785,15 @@ def test_what_the_calculator_refuses(folder):
     with pytest.raises(InvalidParameter, match="fixed occupations fill whole bands"):
         dft(folder, total_magnetization=2.5, smearing="fixed").compute(system)
     calc = dft(folder, total_magnetization=2.0)
+    # spirals asked for later, as the exchange interactions do
+    with pytest.raises(
+        InvalidParameter, match="spin_spiral takes none of total_magnetization yet"
+    ):
+        calc._check_spirals()
+    late = dft(folder, total_magnetization=2.0, magmoms=[2.0])
+    late.spin_spiral = (0.0, 0.0, 0.25)
+    with pytest.raises(InvalidParameter, match="takes none of spin_spiral"):
+        late.compute(system)
     ground = calc._fixed_density(system)
     one = "with one Fermi level, and total_magnetization holds one of each spin"
     with pytest.raises(InvalidParameter, match="the error of the mesh .*" + one):

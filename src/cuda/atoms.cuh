@@ -44,6 +44,11 @@ struct Atoms::Impl {
     Buffer<double> spins;
     Buffer<double> spin_sizes;
     Buffer<double> spin_rates;
+    // Of moments that move all together (SpinModel::fields, advance): the
+    // field -dE/dm on each, (n, 3) eV per Bohr magneton, and the moments at
+    // the start of the turn, (n, 3).
+    Buffer<double> spin_fields;
+    Buffer<double> spin_from;
     Buffer<int3> images;        // (n,), the boxes the wrapping moved each atom by
     // The directions in which each atom may move, bit a for axis a of the
     // system, whose vectors are rotation times those of the atoms; empty when

@@ -265,3 +265,55 @@ def test_repr():
     )
     shells = SpinHamiltonian(([2.5, 2.9], [0.01, 0.005]), 3.0, offset=False)
     assert repr(shells).startswith("SpinHamiltonian(2 shells, cutoff=3.0, offset=False")
+
+
+@pytest.mark.parametrize("landau", [(-0.075, 0.00775), (0.02, -0.004, 0.0006)])
+def test_the_energy_of_the_sizes(landau):
+    system = iron(seed=4)
+    rng = np.random.default_rng(4)
+    m = system["magmoms"] * (1.0 + 0.2 * rng.normal(size=(len(system), 1)))
+    m[5] = 0.0  # an atom without a moment
+    system = system.with_columns(magmoms=m)
+    terms = {"anisotropy": 2e-3, "axis": (1, 2, 0), "field": (3.0, 0.0, 10.0)}
+    spin = SpinHamiltonian((A, B, D), CUTOFF, landau=landau, **terms)
+    plain = SpinHamiltonian((A, B, D), CUTOFF, **terms)
+    out, without = spin.compute(system, EVERY), plain.compute(system, EVERY)
+    sizes = np.linalg.norm(m, axis=1)
+    c = (*landau, 0.0)[:3]
+    well = c[0] * sizes**2 + c[1] * sizes**4 + c[2] * sizes**6
+    assert out.energy - without.energy == pytest.approx(well.sum(), rel=1e-13)
+    # it pulls on the sizes alone: no force on the atoms, no virial
+    np.testing.assert_array_equal(out.forces, without.forces)
+    np.testing.assert_array_equal(out.virial, without.virial)
+    assert not out.mforces[5].any()
+    # the fields are the derivatives of the energy with the moments, the
+    # sizes free
+    step = 1e-5
+    for i, k in ((0, 0), (3, 1), (17, 2), (40, 0)):
+        moved = []
+        for sign in (1.0, -1.0):
+            other = m.copy()
+            other[i, k] += sign * step
+            moved.append(
+                spin.compute(system.with_columns(magmoms=other), ["energy"]).energy
+            )
+        assert out.mforces[i, k] == pytest.approx(
+            -(moved[0] - moved[1]) / (2 * step), rel=1e-6, abs=1e-9
+        )
+    # in an Overlay too, which asks only the parts that give fields for them
+    both = Overlay([Morse({"Fe": (0.4174, 1.3885, 2.845)}, 4.5), spin])
+    np.testing.assert_allclose(both.compute(system, EVERY).mforces, out.mforces)
+    alone = both.compute(system, ["mforces"])
+    np.testing.assert_allclose(alone.mforces, out.mforces)
+    assert alone.energy is None and alone.forces is None
+    assert "landau=" in repr(spin) and "landau" not in repr(plain)
+
+
+def test_what_a_well_refuses():
+    for bad in ((1.0,), (1.0, 2.0, 3.0, 4.0), (np.nan, 1.0), (-0.1, -0.2),
+                (0.1, 0.2, -0.3), (0.1, -0.2, 0.0), -1.0, "deep"):  # fmt: skip
+        with pytest.raises(InvalidParameter, match="landau must be"):
+            SpinHamiltonian((A, B, D), CUTOFF, landau=bad)
+    # no well, and a well that is none
+    for none in (None, (0.0, 0.0), (0.0, 0.0, 0.0)):
+        assert "landau" not in repr(SpinHamiltonian((A, B, D), CUTOFF, landau=none))

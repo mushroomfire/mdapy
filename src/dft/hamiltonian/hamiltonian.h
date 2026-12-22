@@ -207,8 +207,10 @@ public:
     // component at its own wave vectors. The fields on the grid are those of
     // the frame that turns with the spiral, in which they are periodic. Zero
     // q: none. Not with Gamma, a band group, a meta-GGA, a hybrid, DFT+U or
-    // single precision.
-    void set_spiral(const Vec3& q);
+    // single precision. centred: both components on the plane waves of k,
+    // |k + G| within the cutoff, those of the ferromagnet in the frame that
+    // turns with the spiral, so that the energy is smooth in q down to zero.
+    void set_spiral(const Vec3& q, bool centred = false);
     bool spiral() const noexcept { return spiral_; }
     const Vec3& spiral_vector() const noexcept { return spiral_q_; }
     // Of a spiral, 2 n values on the device, 1 on the rows of each component
@@ -588,12 +590,13 @@ private:
     // component within the cutoff (2 n). The operations on bands take the
     // spiral where spiral_ && spinor_: each_component turns spinor_ off to
     // take a component as a band of one spin
-    bool spiral_ = false;
+    bool spiral_ = false, spiral_centred_ = false;
     Vec3 spiral_q_{};
     DeviceArray<Complex> beta_down_;
     DeviceArray<double> mask_;
     DeviceArray<double> q_down_;  // of a spiral, the Cartesian k + q/2 + G of the spin down (n, 3)
-    // of a spiral: the union of the spheres of k - q/2 and k + q/2
+    // of a spiral: the union of the spheres of k - q/2 and k + q/2, or the
+    // sphere of k where spiral_centred_
     Sphere spiral_sphere(const Vec3& k) const;
     // of a spiral: f(part) on each component of count spinors psi, part its
     // rows (n, count), with beta_, q_ and reciprocal_ those of the component

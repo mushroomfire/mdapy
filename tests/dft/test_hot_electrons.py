@@ -219,6 +219,53 @@ def test_dynamics_keeps_the_free_energy_with_the_kinetic_energy(folder):
     assert drift < 0.03 * np.ptp(heat)
 
 
+def test_the_entropy_term_goes_with_the_result(folder):
+    """entropy_term is -TS with an electron temperature, T dF/dT by central
+    differences, in the info of the label and as the internal energy of a
+    run; a smearing, which is numerical, has none."""
+    system = fcc(4.04, "Al")
+    options = dict(pseudopotentials=folder, kpoints=(6, 6, 6), tolerance=1e-10)
+    t, step = 2 * EV, 0.005 * 2 * EV
+    dft = DFT(300.0, electron_temperature=t, **options)
+    result = dft.compute(system)
+    assert result.entropy_term == dft.last["entropy"] < -1.0
+    assert result.attach(system).info["entropy_term"] == result.entropy_term
+    more, less = (
+        DFT(300.0, electron_temperature=t + s, **options).compute(system).energy
+        for s in (step, -step)
+    )
+    slope = t * (more - less) / (2 * step)
+    print(f"\n-TS {result.entropy_term:.6f} eV, T dF/dT {slope:.6f} eV")
+    assert result.entropy_term == pytest.approx(slope, rel=1e-4)
+    from mdapy.simulation import MolecularDynamics
+
+    with MolecularDynamics(system, dft, timestep=0.001) as md:
+        md.run(0)
+        row = md.thermo[0]
+    found = row["total_energy"][0] - row["internal_energy"][0]
+    assert found == pytest.approx(result.entropy_term, abs=1e-6)
+    smeared = DFT(300.0, smearing="fermi-dirac", sigma=0.2, **options)
+    assert smeared.compute(system).entropy_term is None
+    assert smeared.last["entropy"] < 0.0
+
+
+def test_cores_that_overlap_are_told_once(folder):
+    """Two aluminium atoms far closer than their cores: a warning, once for a
+    calculator, and the depth in last each time."""
+    close = pair("Al", 4.0, 4.0, [-2.0, -2.0, -0.9])  # 1.1 Å apart
+    dft = DFT(300.0, pseudopotentials=folder, kpoints=(2, 2, 2))
+    with warned("the cores of their pseudopotentials reach"):
+        dft.compute(close)
+    depth = dft.last["core_overlap"]
+    assert depth == pytest.approx(1 - 1.1 / (2 * 1.79 * 0.529177), abs=1e-4)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        dft.compute(close)
+        assert dft.last["core_overlap"] == depth
+        dft.compute(fcc(4.04, "Al"))
+        assert dft.last["core_overlap"] == 0.0
+
+
 @pytest.fixture(scope="module")
 def aluminium(folder):
     al = fcc(4.04, "Al")

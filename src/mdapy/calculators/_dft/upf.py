@@ -170,6 +170,13 @@ class Pseudopotential:
         return max(n, self.paw.augmentation_points) if self.paw is not None else n
 
     @property
+    def core_radius(self) -> float:
+        """The radius in Bohr within which the pseudopotential is not that of
+        the atom: where the longest of its projectors ends, 0 without any."""
+        ends = [min(p.cutoff_index, len(self.r)) - 1 for p in self.projectors]
+        return float(self.r[max(ends)]) if ends else 0.0
+
+    @property
     def lmax(self) -> int:
         return max((p.angular for p in self.projectors), default=-1)
 

@@ -23,7 +23,7 @@ functional, where what remains is the error of the pseudopotentials.
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
-| the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect | 1e-6 eV for the charge; 64 and 216 sites 0.03 eV apart for N⁺ and 0.09 eV for V⁻, 0.15 and 0.26 eV without it | [Charged defects](#charged-defects) |
+| the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
 
 ## Its own derivatives
 
@@ -1875,25 +1875,24 @@ and 0.3 eV. A constant added to the potential of either cell, with the energy an
 valence band maximum that go with it, another origin, other images and another order of the
 atoms leave the formation energy within 1e-10 eV.
 
-**Defects of diamond in two cells**, atoms at their sites, PseudoDojo at 700 eV, with 2 × 2 × 2
-k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the valence band
-maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
-the nitrogen relative to its last value:
+**Defects of diamond and the k-points**, 64 sites, atoms at their sites, PseudoDojo at 700 eV, a
+dielectric constant of 5.78 and the valence band maximum of the primitive cell; formation
+energies in eV with the Fermi level there, the chemical potential that of the perfect crystal
+in the same cell with the same k-points, those of the nitrogen relative to its last value:
 
-| Defect | Sites | As computed | With the point charges | Corrected | `scatter` | `localization` |
-|---|---:|---:|---:|---:|---:|---:|
-| N⁺ | 64 | −0.472 | 0.024 | −0.026 | 0.031 | 0.82 |
-| N⁺ | 216 | −0.322 | 0.009 | 0 | 0.010 | 0.89 |
-| V⁻ | 64 | 8.046 | 8.541 | 8.803 | 0.017 | 1.10 |
-| V⁻ | 216 | 8.301 | 8.632 | 8.716 | 0.006 | 1.02 |
-| V, neutral | 64 | 7.123 | | | | |
-| V, neutral | 216 | 7.119 | | | | |
+| Defect | | Γ | 2 × 2 × 2 | 3 × 3 × 3 |
+|---|---|---:|---:|---:|
+| N⁺ | as computed | −0.408 | −0.446 | −0.446 |
+| N⁺ | corrected | 0.047 | 0.000 | 0 |
+| V⁻, three unpaired electrons | as computed | 7.400 | 8.038 | 8.041 |
+| V⁻ | corrected | 8.181 | 8.795 | 8.798 |
+| V, neutral, two unpaired electrons | as computed | 6.259 | 7.118 | 7.167 |
 
-The two cells of the nitrogen differ by 0.15 eV as computed and by 0.03 eV corrected; those
-of V⁻ by 0.26 and 0.09 eV. The neutral vacancy, which needs no correction, changes by 0.004 eV,
-so that what is left of V⁻ is of its charge; it is not resolved further here. The point charges take
-away most of the difference; the alignment does not bring these two cells closer, but it is
-what makes the energies of the Gaussian charge above exact.
+Γ alone is wrong by 0.6 eV for V⁻ in this cell and by 0.9 eV for the neutral vacancy, which with
+a level partly filled still moves by 0.05 eV from 2 × 2 × 2 to 3 × 3 × 3. The error of the k-points
+has to be removed before that of the size is looked at: Γ in 216 sites and 2 × 2 × 2 in 64 are not an
+equal comparison, and how far the corrected energies still depend on the size of the cell is
+not settled by the numbers here.
 
 The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
 the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a

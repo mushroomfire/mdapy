@@ -23,7 +23,7 @@ from mdapy.io import read, write
 from mdapy.properties.electronic import electronic_structure
 
 crystal = build_crystal("diamond", 3.567, elements="C", repeat=(2, 2, 2))
-vacancy = read("relaxed.xyz")  # its 63 atoms relaxed in this cell with the same charge
+vacancy = read("relaxed.xyz")  # its 63 atoms relaxed with this charge
 near = np.linalg.norm(vacancy["positions"] - 3.567, axis=1) < 2.0  # the four around it
 
 
@@ -55,9 +55,9 @@ crystal, vacancy = read("crystal.xyz"), read("vacancy-1.xyz")
 correction = finite_size_correction(
     crystal, vacancy, -1, 5.79, crystal["potential"], vacancy["potential"]
 )
-correction.point_charge, correction.alignment  # @PC and @AL eV
-correction.energy  # @TOTAL eV, to add to the energy of the cell
-correction.scatter, correction.localization  # @SC eV and @LOC
+correction.point_charge, correction.alignment  # 0.495 and 0.261 eV
+correction.energy  # 0.755 eV, to add to the energy of the cell
+correction.scatter, correction.localization  # 0.024 eV and 0.72
 
 with plot.style():
     fig, ax = plot.figure("single")
@@ -97,8 +97,8 @@ for charge in (1, 0, -1, -2):
         )
     )  # fmt: skip
 levels = charge_transition_levels(states, gap)
-levels.level(1, 0), levels.level(0, -1), levels.level(-1, -2)  # @LEVELS eV
-states[2].energy, states[2].at(2.0)  # @FORM eV, of V⁻
+levels.level(1, 0), levels.level(0, -1), levels.level(-1, -2)  # 0.81, 1.78 and 3.77 eV
+states[2].energy, states[2].at(2.0)  # 8.26 and 6.26 eV, of V⁻
 
 with plot.style():
     fig, ax = plot.figure("single")
@@ -109,7 +109,12 @@ with plot.style():
 ![Formation energies of the vacancy of diamond](images/charged-defects-levels.png){ width="60%" }
 
 *The formation energy of the vacancy of diamond in its charge states against the Fermi
-level, from the valence to the conduction band of PBE: @CAPTION*
+level, from the valence to the conduction band of PBE: V⁺, V⁰, V⁻ and V²⁻ follow each other
+as it rises.*
+
+The example is not a converged result: the atoms were relaxed with Γ alone, and forces of
+up to 0.6 eV/Å are left at 2 × 2 × 2; V⁰ is the state of two unpaired electrons, and one of
+lower energy without them would move both of its levels.
 
 ## What to give
 

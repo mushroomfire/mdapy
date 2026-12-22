@@ -23,7 +23,7 @@ functional, where what remains is the error of the pseudopotentials.
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
-| the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect | 1e-6 eV for the charge; nitrogen in 64 and 216 sites 0.03 eV apart, 0.15 eV without it | [Charged defects](#charged-defects) |
+| the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect | 1e-6 eV for the charge; 64 and 216 sites 0.03 eV apart for N⁺ and 0.09 eV for V⁻, 0.15 and 0.26 eV without it | [Charged defects](#charged-defects) |
 
 ## Its own derivatives
 
@@ -1889,7 +1889,11 @@ the nitrogen relative to its last value:
 | V, neutral | 64 | 7.123 | | | | |
 | V, neutral | 216 | 7.119 | | | | |
 
-VTEXT
+The two cells of the nitrogen differ by 0.15 eV as computed and by 0.03 eV corrected; those
+of V⁻ by 0.26 and 0.09 eV. The neutral vacancy, which needs no correction, changes by 0.004 eV,
+so that what is left of V⁻ is of its charge; it is not resolved further here. The point charges take
+away most of the difference; the alignment does not bring these two cells closer, but it is
+what makes the energies of the Gaussian charge above exact.
 
 The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
 the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a

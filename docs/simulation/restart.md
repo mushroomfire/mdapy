@@ -68,8 +68,9 @@ barostats, of [MSST](msst.md) and the [Hugoniostat](hugoniostat.md); the state o
 every [control](controls.md), the deformation, walls, indenters, baths and the
 adaptive time step; the settings of the run it stopped in and the steps it ran.
 The random forces of Langevin dynamics go on as they would have: each atom draws
-its noise from the seed, its index and the step, on the processor and the GPU
-alike.
+its noise from the seed, its index and the number of draws made, on the processor
+and the GPU alike, and the file keeps how far each seed that was given has come, so
+that later runs with it [go on in its sequence](ensembles.md#seeds-over-several-runs).
 
 It holds no potential, which `load` takes again, and no frames: those that
 `save_every` keeps stay in memory; [`iterate`](records.md#frames-in-files) writes

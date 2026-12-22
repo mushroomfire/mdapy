@@ -197,7 +197,7 @@ on atoms, and `Overlay([potential, spins])` adds it to the potential of the atom
 | `damping` | float64 | | | the damping of Gilbert α, positive, or 0 with `longitudinal`; 0.01 to 0.1 for the moments of metals |
 | `longitudinal` | float64 | `None` | μ<sub>B</sub>²/(eV ps) | the constant γ of the bath of Ma and Dudarev on the whole vector of each moment, positive: the moment moves by γ times its field, with a random motion of the temperature. Its part along the moment changes the size; its part across the moment damps the turn as a damping of Gilbert of γ ħ / (g m), 0.015 for 100 μ<sub>B</sub>²/(eV ps) and 2.2 μ<sub>B</sub>. `None`, the sizes stay |
 | `precession` | bool | `True` | | whether the moments precess about their fields; `False`: the bath alone moves them, for [averages](#averages-without-precession), with one computation of the potential in a step, and with `longitudinal` the damping is 0 |
-| `seed` | int32 | `None` | | the seed of the random fields, positive; `None`, a random one |
+| `seed` | int32 | `None` | | the seed of the random fields, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 
 ## Results
 

@@ -1890,9 +1890,35 @@ in the same cell with the same k-points, those of the nitrogen relative to its l
 
 Γ alone is wrong by 0.6 eV for V⁻ in this cell and by 0.9 eV for the neutral vacancy, which with
 a level partly filled still moves by 0.05 eV from 2 × 2 × 2 to 3 × 3 × 3. The error of the k-points
-has to be removed before that of the size is looked at: Γ in 216 sites and 2 × 2 × 2 in 64 are not an
-equal comparison, and how far the corrected energies still depend on the size of the cell is
-not settled by the numbers here.
+has to be removed before that of the size is looked at: in 216 sites Γ alone is still wrong by
+0.083 eV for V⁻, more than what the correction leaves there.
+
+**Defects of diamond and the size of the cell**, the same settings, each cell with its own
+chemical potential; the nitrogen again relative to its corrected value in 64 sites:
+
+| Defect | | 64 sites, 4 × 4 × 4 | 216 sites, 2 × 2 × 2 | 512 sites, Γ |
+|---|---|---:|---:|---:|
+| V⁻ | as computed | 8.041 | 8.388 | 8.505 |
+| V⁻ | point charges only | 8.536 | 8.718 | 8.753 |
+| V⁻ | corrected | 8.798 | 8.799 | 8.787 |
+| N⁺ | as computed | −0.446 | −0.297 | −0.216 |
+| N⁺ | point charges only | 0.050 | 0.033 | 0.032 |
+| N⁺ | corrected | 0 | 0.022 | 0.027 |
+| V, neutral | as computed | 7.183 | 7.279 | 7.288 |
+
+From 64 to 216 sites the energy of V⁻ changes by 0.347 eV as computed, by 0.182 eV with the point
+charges alone and by 0.001 eV with the whole correction. Γ in 512 sites is not converged: its
+error for V⁻, 0.617 eV in 64 sites and 0.083 eV in 216, falls by a factor of 7 from one to the
+next, which would leave about 0.01 eV. N⁺ keeps 0.02 eV between 64 and 216 sites. Half of it is the
+alignment, −0.050 eV in 64 sites where that of 216, scaled with the volume, gives −0.038 eV: the
+atoms outside the sphere are still too near the defect in the small cell.
+
+The neutral vacancy has no charge to correct and still moves by 0.10 eV. Its upper level holds two
+electrons in three states, and in a small cell it is a band, 0.87 eV wide in 64 sites and
+0.19 eV in 216: the electrons fill its lower part. Their energy against that of the same electrons at
+the mean of the band is −0.182 and −0.054 eV, a change of 0.13 eV; between 2 × 2 × 2 and
+4 × 4 × 4 in 64 sites it changes by 0.058 eV and the formation energy by 0.065 eV. In V⁻ the band is
+full and this part is zero.
 
 The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
 the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a

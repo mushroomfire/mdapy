@@ -101,6 +101,9 @@ addopts = "-ra --import-mode=importlib"
 # test packages share helpers, such as lattices.py and calculators.eam_files
 pythonpath = ["tests"]
 xfail_strict = true
+# the stacks of all threads of a test that has not ended after so many seconds,
+# to find one that hangs
+faulthandler_timeout = 1800
 # Warnings are errors: an unexpected warning is a test failure. Add
 # targeted ignores here, each with a comment saying why.
 filterwarnings = [

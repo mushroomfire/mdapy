@@ -116,6 +116,8 @@ jobs:
     name: pytest — ${{ matrix.os }}, py${{ matrix.python }}${{ matrix.lowest && ', lowest versions' || '' }}${{ matrix.tests && ', without the examples' || '' }}
     needs: scope
     runs-on: ${{ matrix.os }}
+    # the longest take two hours; a test that hangs shows its stack after half an hour
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}

@@ -281,9 +281,9 @@ class DFT(Calculator):
         smearing (``last["fermi_levels"]``); with ``smearing="fixed"`` both
         counts must be whole, and each spin fills its own bands. ``magmoms``
         still give the first moments; without them the moment starts spread
-        evenly over the atoms, and a moment of zero is then the computation
-        without spin, both spins alike (first moments of opposite signs
-        give a state of zero moment with the symmetry of the spins broken).
+        evenly over the atoms. A moment of zero is two collinear spins with
+        as many electrons each (first moments of opposite signs can then
+        break the symmetry of the spins).
         The energy, the forces and the virial are
         those of the free energy at this moment. Not with noncollinear
         ``magmoms``, ``spin_orbit``, ``spin_spiral``, ``constrain_moments``
@@ -1201,9 +1201,9 @@ class DFT(Calculator):
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None
-            # collinear spins, the moment spread over the atoms; none without
-            # first moments is the field without spin, both spins alike
-            if moments is None and fixed_moment != 0.0:
+            # collinear spins, the moment spread over the atoms: two spins
+            # for a moment of zero too
+            if moments is None:
                 moments = np.full(len(elements), fixed_moment / len(elements))
         # with spin-orbit coupling, S of an overlap mixes the spins of the
         # Hubbard orbitals
@@ -1623,9 +1623,6 @@ class DFT(Calculator):
                 np.asarray(r["spin_fermi_levels"], dtype=float) * HARTREE
             )
             self.last["total_magnetization"] = fixed_moment
-            if r["spins"] == 1:  # without spin: no magnetization anywhere
-                self.last["magnetization"] = 0.0
-                self.last["absolute_magnetization"] = 0.0
         if basis is not None:
             self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "dipole" in options:

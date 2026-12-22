@@ -1464,7 +1464,7 @@ at its own Fermi level. The tests check, each time they run, on the same grids a
 | bcc iron, sheared, norm-conserving, at 1.5, 2.0 and 2.5 | `pw.x` | energy 2e-8, levels 1e-7, bands 4e-7, stress 1e-7 of 0.045 |
 | the same with PAW | `pw.x` | energy 1.4e-8, levels 4e-8, bands 1e-7, stress 3e-9 on the diagonal, 7e-7 of 0.06 in the shears |
 | triplet O<sub>2</sub> in a box, with a smearing and with whole bands | `pw.x` | energy 4e-7 per atom, bands 8e-6, forces 3e-6 of 0.01, stress 6e-8; as with the moment free |
-| O<sub>2</sub> held at zero, two spins | `pw.x` | energy 9e-9 per atom, levels 3e-9, forces 3e-8, stress 6e-10 |
+| O<sub>2</sub> held at zero | `pw.x` | energy 9e-9 per atom, levels 3e-9, forces 3e-8, stress 6e-10 |
 | neutral substitutional nitrogen in diamond held at 1 Bohr magneton, 64 atoms at Γ | `pw.x` | energy 1e-12 per atom, bands 4e-8, forces 7e-8 of 0.05, stress 1e-9 |
 | the same in the cell of 8 atoms, 2 × 2 × 2 k-points | `pw.x` | energy 2e-9 per atom, bands 5e-7, forces 4e-8, stress 1.4e-9 |
 | iron of PAW held at 2 Bohr magnetons on two pools and on a band group of three processes | one process | energy 1e-10, levels and forces within 1e-8 |
@@ -1483,11 +1483,12 @@ at its own Fermi level. The tests check, each time they run, on the same grids a
   of MDAPY's stress. The triplet of oxygen differs by the same 4e-7 hartree per atom with
   the moment free: the two programs treat the density of a single spin far from the
   molecule differently.
-- **Zero moment.** Without `magmoms` a moment of zero is the computation without spin,
-  equal to it bit for bit. In a crystal that is also the energy of two spins (silicon:
-  equal to 1e-15 hartree); around a molecule the two differ in the gradient corrections of
-  the thin density, 2e-4 hartree for O<sub>2</sub> in a box of 5 Å with PBE and 1e-14 with
-  the local density. `pw.x` runs two spins there, and so does the comparison.
+- **Zero moment.** A moment of zero is two spins of as many electrons each, as every
+  other moment and as `pw.x` runs it. In a crystal its energy is that of the computation
+  without spin (silicon: equal to 1e-15 hartree); around a molecule the two differ in the
+  gradient corrections of the thin density, which the computation without spin leaves
+  out below a higher density: 2e-4 hartree for O<sub>2</sub> in a box of 5 Å with PBE,
+  1e-14 with the local density.
 - **Gaps.** Where a spin has a gap, any level inside it holds the electrons, and the two
   programs give different ones (oxygen and nitrogen in diamond with a narrow smearing);
   the tests check there that the level lies in the gap. With whole bands both give the

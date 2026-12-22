@@ -22,6 +22,7 @@ import io
 import json
 import os
 import shutil
+import warnings
 
 import numpy as np
 import pytest
@@ -301,17 +302,22 @@ def test_fixed_occupations_fill_whole_bands_of_each_spin():
     assert spread["energy"] == pytest.approx(r["energy"], abs=1e-9)
 
 
-def test_no_moment_without_first_moments_is_the_field_without_spin():
-    """A moment of zero held without magmoms is the field without spin, both
-    levels its Fermi level; first moments of opposite signs break the symmetry
-    of the spins at the same moment, lower in energy for this molecule."""
-    plain = oxygen(smearing="gaussian", sigma=0.01)
-    r = oxygen(smearing="gaussian", sigma=0.01, total_magnetization=0.0)
-    assert r["spins"] == 1
-    for key in ("energy", "eigenvalues", "occupations", "density", "forces"):
-        assert np.array_equal(r[key], plain[key]), key
-    assert np.array_equal(r["spin_fermi_levels"], [plain["fermi"]] * 2)
-    assert "spin_fermi_levels" not in plain
+def test_no_moment_is_two_spins_alike():
+    """A moment of zero held without magmoms is two spins of as many
+    electrons, the same field as from first moments of zero, both spins alike
+    and their levels equal; first moments of opposite signs break the symmetry
+    of the spins at the same moment, lower in energy for two atoms far apart."""
+    options = dict(smearing="gaussian", sigma=0.01, total_magnetization=0.0,
+                   density_tolerance=1e-11)  # fmt: skip
+    r = oxygen(**options)
+    assert r["converged"] and r["spins"] == 2
+    assert r["magnetization"] == pytest.approx(0.0, abs=1e-10)
+    assert r["absolute_magnetization"] < 1e-4
+    up, down = r["spin_fermi_levels"]
+    assert up == pytest.approx(down, abs=1e-7)
+    np.testing.assert_allclose(r["eigenvalues"][0, :, :7], r["eigenvalues"][1, :, :7], atol=1e-6)  # fmt: skip
+    zeros = oxygen(magmoms=[0.0, 0.0], **options)
+    assert np.array_equal(zeros["energy"], r["energy"])
     # two hydrogen atoms far apart: an electron of each spin on its own atom
     pp = read_upf(espresso.pseudo("H_std.upf"))
     box, sites = np.diag([12.0, 8.0, 8.5]), [[0.25, 0.5, 0.5], [0.75, 0.5, 0.5]]
@@ -319,18 +325,23 @@ def test_no_moment_without_first_moments_is_the_field_without_spin():
                   total_magnetization=0.0, density_tolerance=1e-12, energy_tolerance=1e-11)  # fmt: skip
     alike = scf.run(box, sites, [0, 0], [pp], 15.0, **common)
     broken = scf.run(box, sites, [0, 0], [pp], 15.0, magmoms=[1.0, -1.0], **common)
-    assert broken["converged"] and broken["spins"] == 2 and alike["spins"] == 1
+    assert broken["converged"] and broken["spins"] == 2 and alike["spins"] == 2
+    assert alike["absolute_magnetization"] < 1e-4
     assert abs(broken["magnetization"]) < 1e-10
     assert broken["absolute_magnetization"] > 1.5
     assert broken["energy"] < alike["energy"] - 1e-3
-    # whole bands of both spins alike: those of fixed occupations without spin
+    # whole bands of both spins alike: in a crystal the energy of fixed
+    # occupations without spin, and its highest filled band the level of both
     pp = read_upf(espresso.pseudo("Si_std.upf"))
     h = 5.431 / 2 / BOHR
     cell, sites = [[0, h, h], [h, 0, h], [h, h, 0]], [[0, 0, 0], [0.26, 0.25, 0.24]]
     whole = [scf.run(cell, sites, [0, 0], [pp], 8.0, kgrid=(2, 2, 2), **more)
              for more in ({}, {"total_magnetization": 0.0})]  # fmt: skip
-    assert np.array_equal(whole[0]["energy"], whole[1]["energy"])
-    assert np.array_equal(whole[1]["spin_fermi_levels"], [whole[0]["fermi"]] * 2)
+    assert whole[1]["spins"] == 2
+    assert whole[1]["energy"] == pytest.approx(whole[0]["energy"], abs=1e-9)
+    np.testing.assert_allclose(
+        whole[1]["spin_fermi_levels"], whole[0]["fermi"], atol=1e-6
+    )
 
 
 def test_a_spin_without_electrons():
@@ -546,15 +557,15 @@ def test_triplet_oxygen_against_pw():
 
 
 def test_oxygen_without_a_moment_against_pw():
-    """Held at zero with a smearing over the two half-filled levels, as two
-    spins from first moments of zero (pw.x runs two spins too): the energy,
-    the levels, the forces and the stress."""
+    """Held at zero without first moments, with a smearing over the two
+    half-filled levels, two spins as pw.x runs them: the energy, the levels,
+    the forces and the stress."""
     file = espresso.pseudo("O_std.upf")
     cell = np.diag([10.0, 9.0, 9.5])
     positions = np.array([[0.4, 0.5, 0.5], [0.4 + 2.28 / 10.0, 0.51, 0.5]])
     ours, qe = against_pw(
         cell, positions, ["O", "O"], {"O": file}, 25.0, (1, 1, 1), "gaussian", 0.01, 0.0,
-        magmoms=[0.0, 0.0], tolerance=1e-11, energy=1e-7, levels=5e-7,
+        tolerance=1e-11, energy=1e-7, levels=5e-7,
     )  # fmt: skip
     assert ours["absolute_magnetization"] < 1e-4
     np.testing.assert_allclose(ours["spin_fermi_levels"], qe["fermi_levels"], atol=1e-7)
@@ -725,16 +736,21 @@ def test_an_electron_temperature_at_a_fixed_moment(folder, monkeypatch):
 
 
 def test_zero_without_first_moments_in_the_calculator(folder):
-    """A moment of zero and no first moments: the computation without spin,
-    its one level given for both spins and no magnetization."""
+    """A moment of zero and no first moments: two spins alike, in a crystal
+    with the energy of the computation without spin, and no warning of
+    moments that are gone."""
     system = iron_system()
     calc = dft(folder, total_magnetization=0.0)
     plain = dft(folder)
-    assert calc.compute(system).energy == plain.compute(system).energy
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        energy = calc.compute(system).energy
+    assert energy == pytest.approx(plain.compute(system).energy, abs=1e-7)
     last = calc.last
     assert last["total_magnetization"] == 0.0
-    assert last["magnetization"] == 0.0 and last["absolute_magnetization"] == 0.0
-    np.testing.assert_array_equal(last["fermi_levels"], np.full(2, last["fermi"]))
+    assert last["magnetization"] == pytest.approx(0.0, abs=1e-10)
+    assert last["absolute_magnetization"] < 1e-4
+    assert last["fermi_levels"] == pytest.approx(np.full(2, last["fermi"]), abs=1e-5)
     assert "fermi_levels" not in plain.last
 
 

@@ -25,19 +25,11 @@ state: the same S<sub>z</sub> in every configuration, so that a label is the sam
 the same structure.
 
 `magmoms` still give the first moments, and with them the pattern of signs. Without them
-the moment starts spread evenly over the atoms; a moment of zero is then the computation
-without spin, both spins alike. For a state of zero moment with the symmetry of the spins
+the moment starts spread evenly over the atoms. A moment of zero is computed like any
+other, with two collinear spins of as many electrons each, so that the energies of
+different moments compare. For a state of zero moment with the symmetry of the spins
 broken, such as an antiferromagnet or two radicals far apart, give `magmoms` of opposite
 signs.
-
-!!! note "Energies between spin states in a cell with vacuum"
-
-    The computation without spin and the one with two spins count the gradient corrections
-    of a GGA down to different densities, which matters only where the density is as thin
-    as far from a molecule or a surface: an oxygen molecule in a box of 5 Å comes out
-    0.2 mHa (6 meV) apart between the two at the same moment of zero, and a crystal not at
-    all. To compare a state of zero moment of a molecule or a slab with states of other
-    moments, give it `magmoms` of zeros, which runs two spins like the others.
 
 ## The two Fermi levels
 

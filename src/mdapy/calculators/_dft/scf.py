@@ -786,18 +786,15 @@ def run(
             magmoms = np.outer(np.asarray(magmoms, dtype=float), [0.0, 0.0, 1.0])
     # of a fixed total moment the bands hold the spin with more electrons
     most = electrons
-    restricted = False
     if total_magnetization is not None:
         total_magnetization = _fixed_moment(
             total_magnetization, electrons, smearing, magmoms, spin_orbit, spiral,
             constraint, dielectric, phonon,
         )  # fmt: skip
         most = electrons + abs(total_magnetization)
-        if magmoms is None and total_magnetization == 0.0:
-            # both spins alike: the field without spin, exactly, where bands
-            # of two spins would part from the noise of their first steps
-            restricted = True
-        elif magmoms is None:  # collinear spins, the moment spread over the atoms
+        if magmoms is None:
+            # collinear spins, the moment spread over the atoms: two spins
+            # for a moment of zero too, the functional that of every moment
             magmoms = np.full(len(kinds), total_magnetization / len(kinds))
     default_bands = bands is None
     if bands is None:
@@ -1243,13 +1240,11 @@ def run(
         phonon=phonon_arguments,
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
-        total_magnetization=None if restricted else total_magnetization,
+        total_magnetization=total_magnetization,
         )  # fmt: skip
     finally:
         for c in split:
             c.Free()
-    if restricted:  # the one level that of both spins
-        result["spin_fermi_levels"] = np.full(2, float(result["fermi"]))
     if hubbard_of is not None:
         result["hubbard_occupations"] = _hubbard_occupations(
             result["becsum"], kinds, angular, hubbard_of, spins,

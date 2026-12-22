@@ -183,8 +183,12 @@ A `DisregistryResult`:
 `DifferentialDisplacement` and `disregistry` raise `InvalidParameter` for a Burgers vector
 that is zero or not of three numbers, an unknown axis and another number of atoms than the
 reference; the first for a cutoff that joins no two columns, the second for a `normal` along
-the line, no plane of atoms on one side of `height`, and a disregistry that does not grow by
-the Burgers vector, as without a dislocation or with a Burgers vector of the wrong sign. An
+the line, no plane of atoms on one side of `height`, and a disregistry that grows by less
+than half or more than one and a half Burgers vectors across the crystal: without a
+dislocation, with a Burgers vector of the wrong sign, or with another dislocation of the
+opposite sign between the same planes, as in a dipole or quadrupole. It also refuses atoms
+wrapped into the box, which it knows by neighboring rows of one plane moved apart by more than
+three quarters of a Burgers vector. An
 atom whose `id` the reference does not have raises `MissingProperty`.
 
 `NyeTensor` raises `InvalidParameter` for a cutoff that is not positive or holds no neighbors,

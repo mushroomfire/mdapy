@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
+  mirap (model files `mirap 5`) on the processor: the moments of the atoms are the column
+  `magmoms`, `mforces` the field on them, and
+  [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
+- `MIRAP` on the processor takes up to a third less time, with the same results to the bit:
+  the backward pass of its fitting net makes eight sums at once.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

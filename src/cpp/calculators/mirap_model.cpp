@@ -165,8 +165,9 @@ void symmetric_entries(const int* degree, const int* sizes, int axes,
 
 // The mix, probe and feature blocks of a readout whose widths are set: the
 // layout of its buffers and its term lists. norm: the two coordination
-// features are allowed (the first layer only).
-void parse_readout(Tokens& tokens, MirapProgram& p, bool norm) {
+// features are allowed (the first layer only). spin: the magnetic moments of
+// the model, whose features are the last block, or null.
+void parse_readout(Tokens& tokens, MirapProgram& p, bool norm, MirapSpin* spin = nullptr) {
     const int l_max = p.l_max;
     p.angular_size = 0;
     for (int l = 1; l <= l_max; ++l) {
@@ -434,10 +435,25 @@ void parse_readout(Tokens& tokens, MirapProgram& p, bool norm) {
             p.f_sa = f++;
             block.kind = MirapBlock::Norm;
             block.size = 2;
+        } else if (kind == "spin" && spin != nullptr && b == count - 1) {
+            const int size = tokens.integer();
+            if (size != spin->features) {
+                throw InvalidInput("MIRAP model file: a block of " + std::to_string(size) +
+                                   " spin features, the sizes of the spin section give " +
+                                   std::to_string(spin->features));
+            }
+            spin->first = f;
+            f += size;
+            block.kind = MirapBlock::Spin;
+            block.size = size;
         } else {
             throw InvalidInput("MIRAP model file: unknown feature block '" + kind + "'");
         }
         p.blocks.push_back(block);
+    }
+    if (spin != nullptr && (p.blocks.empty() || p.blocks.back().kind != MirapBlock::Spin)) {
+        throw InvalidInput("MIRAP model file: a model with magnetic moments ends its features "
+                           "with a spin block");
     }
     tokens.expect("descriptor");
     p.dim = tokens.integer();
@@ -452,6 +468,50 @@ void parse_widths(Tokens& tokens, MirapProgram& p, int lowest) {
     p.l_max = bounded(tokens, lowest + 1, kMirapMaxL + 1, "degrees") - 1;
     for (int l = 0; l <= p.l_max; ++l) {
         p.widths[l] = bounded(tokens, l == 0 ? 0 : 1, 1 << 16, "channels");
+    }
+}
+
+// The spin section of a file "mirap 5", for t elements; the widths, the basis
+// and the cutoffs of m are set.
+void parse_spin(Tokens& tokens, const MirapModel& m, MirapSpin& s) {
+    const auto t = static_cast<std::size_t>(m.types);
+    tokens.expect("spin");
+    s.l_max = bounded(tokens, 1, m.l_max + 1, "spin degrees") - 1;
+    for (int l = 0; l <= s.l_max; ++l) {
+        s.widths[l] = bounded(tokens, 1, l < 2 ? 1 << 16 : s.widths[1], "spin channels");
+    }
+    tokens.expect("spin_quadrupole");
+    s.quadrupole = bounded(tokens, 0, 1 << 16, "spin quadrupole channels");
+    tokens.expect("spin_geometry");
+    const int geometry = bounded(tokens, 0, 1 << 16, "spin geometry channels");
+    tokens.expect("spin_cutoff");
+    s.cutoff = tokens.real();
+    if (!(s.cutoff > 0.0) || !std::isfinite(s.cutoff)) {
+        throw InvalidInput("MIRAP model file: the spin cutoff must be positive and finite");
+    }
+    const auto grams = [](int w) { return w * (w + 1) / 2; };
+    s.raw = 3 * s.widths[0] + 6 * s.quadrupole;
+    s.features = 2 + s.widths[0] + grams(s.widths[0]) + 2 * s.quadrupole;
+    for (int l = 1; l <= s.l_max; ++l) {
+        s.offset[l] = s.raw;
+        s.raw += 3 * (2 * l + 1) * s.widths[l];
+        s.geometric[l] = std::min(geometry, m.widths[l]);
+        s.features += 2 * grams(s.widths[l]) + s.widths[l] * s.geometric[l];
+    }
+    tokens.expect("coef_spin_rad");
+    tokens.reals(s.coef_radial, t * t * m.basis * (s.widths[0] + s.quadrupole));
+    if (s.l_max > 0) {
+        tokens.expect("coef_spin_ang");
+        tokens.reals(s.coef_angular, t * t * m.basis * s.widths[1]);
+    }
+    if (tokens.peek() == "spin_range") {
+        tokens.word();
+        tokens.reals(s.range, t);
+        for (double r : s.range) {
+            if (!(r >= 0.0) || !std::isfinite(r)) {
+                throw InvalidInput("MIRAP model file: spin_range holds one moment >= 0 per element");
+            }
+        }
     }
 }
 
@@ -519,9 +579,9 @@ MirapModel read_mirap(const std::string& path) {
     MirapModel m;
     tokens.expect("mirap");
     const int version = tokens.integer();
-    if (version != 4) {
+    if (version != 4 && version != 5) {
         throw InvalidInput("MIRAP model file: the header 'mirap " + std::to_string(version) +
-                           "' is not read; only 'mirap 4' (export the model with a newer mirap)");
+                           "' is not read; only 'mirap 4' and 'mirap 5'");
     }
     tokens.expect("types");
     m.types = bounded(tokens, 1, 1 << 10, "elements");
@@ -572,7 +632,10 @@ MirapModel read_mirap(const std::string& path) {
     tokens.reals(m.coef_radial, t2 * m.basis * m.widths[0]);
     tokens.expect("coef_ang");
     tokens.reals(m.coef_angular, t2 * m.basis * m.widths[1]);
-    parse_readout(tokens, m, true);
+    if (version == 5) {
+        parse_spin(tokens, m, m.spin);
+    }
+    parse_readout(tokens, m, true, version == 5 ? &m.spin : nullptr);
     tokens.expect("q_mean");
     tokens.reals(m.q_mean, static_cast<std::size_t>(m.dim));
     tokens.expect("q_inv_std");
@@ -707,6 +770,15 @@ void select_in_place(MirapModel& m, const std::vector<int>& keep) {
     const auto basis = static_cast<std::size_t>(m.basis);
     m.coef_radial = pairs(m.coef_radial, basis * m.widths[0]);
     m.coef_angular = pairs(m.coef_angular, basis * m.widths[1]);
+    if (m.spin.features) {
+        m.spin.coef_radial = pairs(m.spin.coef_radial, basis * (m.spin.widths[0] + m.spin.quadrupole));
+        if (m.spin.l_max > 0) {
+            m.spin.coef_angular = pairs(m.spin.coef_angular, basis * m.spin.widths[1]);
+        }
+        if (!m.spin.range.empty()) {
+            m.spin.range = elements(m.spin.range, 1);
+        }
+    }
     m.rc_radial_pair = pairs(m.rc_radial_pair, 1);
     m.rc_angular_pair = pairs(m.rc_angular_pair, 1);
     if (!m.zbl.empty()) {

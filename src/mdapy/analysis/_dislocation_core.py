@@ -236,11 +236,6 @@ def _width(x: np.ndarray, disregistry: np.ndarray, burgers: np.ndarray) -> float
     for level in (0.25, 0.75):
         above = part >= level
         crossed = np.flatnonzero(~above[:-1] & above[1:])
-        if len(crossed) == 0:
-            raise InvalidParameter(
-                "the disregistry does not grow by the Burgers vector: no "
-                "dislocation of it crosses the planes at height"
-            )
         k = crossed[0] if level < 0.5 else crossed[-1]
         ends.append(
             x[k] + (level - part[k]) / (part[k + 1] - part[k]) * (x[k + 1] - x[k])
@@ -288,8 +283,9 @@ def disregistry(
     Raises
     ------
     InvalidParameter
-        For no plane of atoms on one side of height, or no dislocation of this
-        Burgers vector between the two.
+        For no plane of atoms on one side of height, atoms wrapped into the
+        box, or planes between which the disregistry does not grow by about one
+        Burgers vector: no dislocation, or two of opposite signs.
     """
     b = _burgers_vector(burgers)
     t, n = _axis(line), _axis(normal)
@@ -334,6 +330,23 @@ def disregistry(
         ],
         axis=1,
     )
+    step = (delta[-1] - delta[0]) @ b / (b @ b)
+    if not 0.5 < step < 1.5:
+        raise InvalidParameter(
+            f"the disregistry grows by {step:.2f} of the Burgers vector across the "
+            "crystal, not by 1: no dislocation of it lies between the planes at "
+            "height, one of the opposite sign lies there too, as in a dipole or "
+            "quadrupole, or the atoms of system are wrapped into the box"
+        )
+    # neighbors of one plane move apart by half a Burgers vector at most, atoms
+    # put back into the box by a period of the line
+    for _, mean in sides:
+        jumps = np.linalg.norm(np.diff(mean, axis=0), axis=1)
+        if (jumps > 0.75 * np.linalg.norm(b)).any():
+            raise InvalidParameter(
+                "neighboring rows of a plane moved apart by most of a Burgers "
+                "vector: the atoms of system are wrapped into the box"
+            )
     delta = delta - np.round(delta[0] @ b / (b @ b)) * b
     return DisregistryResult(
         x=x, disregistry=delta, burgers=b.copy(), width=_width(x, delta, b)

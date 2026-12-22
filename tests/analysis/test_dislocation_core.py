@@ -23,7 +23,7 @@ from mdapy.build import (
 from mdapy.calculators import EAM
 from mdapy.errors import InvalidParameter
 from mdapy.simulation import minimize
-from mdapy.transform import replicate
+from mdapy.transform import replicate, wrap
 
 FE = (2.87, (243.3, 145.0, 116.1))
 CU = (3.615, (168.4, 121.4, 75.4))
@@ -253,9 +253,41 @@ def test_errors():
         disregistry(system, reference, b, height=1e3)
     with pytest.raises(InvalidParameter, match="no dislocation"):
         disregistry(reference, reference, b)
+    with pytest.raises(InvalidParameter, match="grows by -"):
+        disregistry(system, reference, -b)
     pair = mdapy.System([[0.0, 0, 0], [0, 2, 0]], mdapy.Box(np.eye(3) * 5, pbc=False))
     with pytest.raises(InvalidParameter, match="two rows"):
         disregistry(pair, pair, b, height=1.0)
+
+
+@pytest.mark.parametrize("name", ["bcc screw", "fcc edge"])
+def test_disregistry_refuses_a_quadrupole(name):
+    """Two dislocations of opposite signs cross the planes, or none."""
+    material = FE if name.startswith("bcc") else CU
+    axes = np.array(DISLOCATIONS[name].orientation, dtype=float)
+    axes /= np.linalg.norm(axes, axis=1)[:, None]
+    b = material[0] * axes @ np.array(DISLOCATIONS[name].burgers)
+    repeat = (16, 10, 1)
+    system = dislocation_quadrupole(name, *material, repeat)
+    reference = dislocation_quadrupole(name, *material, repeat, displaced=False)
+    for part in (0.25, 0.5, 0.75):
+        height = reference.box.origin[1] + part * reference.box.matrix[1, 1] + 0.01
+        for sign in (1, -1):
+            with pytest.raises(InvalidParameter, match="as in a dipole"):
+                disregistry(system, reference, sign * b, height=height)
+
+
+@pytest.mark.parametrize("name", ["bcc screw", "bcc mixed", "fcc screw", "diamond 60"])
+@pytest.mark.parametrize("length", [1, 3])
+def test_disregistry_refuses_wrapped_atoms(name, length):
+    """Atoms that left the box along the line and were put back."""
+    material = {"bcc": FE, "fcc": CU, "diamond": (5.431, (165.7, 63.9, 79.6))}
+    structure = DISLOCATIONS[name].structure
+    for radius in (12.0, 20.0):
+        system, reference, b = cores(name, material[structure], radius, length=length)
+        disregistry(system, reference, b)
+        with pytest.raises(InvalidParameter, match="wrapped into the box"):
+            disregistry(wrap(system), reference, b)
 
 
 def test_the_perfect_crystal_of_the_models():

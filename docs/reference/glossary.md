@@ -310,6 +310,8 @@ the top of the page finds any name.
 | vibrational density of states | the vibrations per THz and atom of moving atoms, from their velocities, 3 in all, that of the phonons in a harmonic crystal; `VelocityAutocorrelationResult.dos` |
 | intermediate scattering function | F(**q**, t), the correlation in time of the density at a wave vector, over the number of atoms; incoherent or self, that of each atom with itself; `DynamicStructureFactorResult.f`, `incoherent_f` |
 | dynamic structure factor | S(**q**, ν) (1/THz), the spectrum of F(**q**, t), measured by inelastic scattering of neutrons and X-rays; `DynamicStructureFactor` |
+| spin structure factor | S(**q**, ν) (μ<sub>B</sub>²/THz) of the magnetic moments, whose lines across the axis of the moments are the spin waves; `SpinStructureFactor` |
+| magnon, spin wave | a wave of moments that turn about their axis one after the other, of energy hν; `Exchange.magnons` in linear theory, `SpinStructureFactor` from a run |
 | current | Σ **v**<sub>j</sub> exp(−i**q** · **r**<sub>j</sub>), longitudinal along **q** and transverse across it, whose spectra show the phonons of a crystal; `DynamicStructureFactor(currents=True)` |
 | `WaveVectors` | wave vectors that fit a periodic box, on a path, in shells of their length or given, in groups that are averaged |
 | `resolution` | of a spectrum of a trajectory: the full width at half maximum (THz) of the Gaussian that broadens it, which sets the longest lag, 1.5 / `resolution` |

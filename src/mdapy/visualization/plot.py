@@ -643,6 +643,12 @@ _SPECTRA = {
     "longitudinal": "longitudinal current (Å²/ps² THz)",
     "transverse": "transverse current (Å²/ps² THz)",
 }
+#: The same of a ``SpinStructureFactorResult``.
+_SPIN_SPECTRA = {
+    "total": "S(q, ν) of the moments ($\\mu_B^2$/THz)",
+    "longitudinal": "longitudinal S(q, ν) ($\\mu_B^2$/THz)",
+    "transverse": "transverse S(q, ν) ($\\mu_B^2$/THz)",
+}
 
 
 def dynamic_structure_factor(
@@ -655,17 +661,19 @@ def dynamic_structure_factor(
     vmax: float | None = None,
     cmap: str = "viridis",
 ) -> Any:
-    """A spectrum of a ``mdapy.analysis.DynamicStructureFactorResult`` as a map
-    of colors, the frequencies upward and the wave vectors along x: along
+    """A spectrum of a ``mdapy.analysis.DynamicStructureFactorResult`` or a
+    ``mdapy.analysis.SpinStructureFactorResult`` as a map of colors, the
+    frequencies upward and the wave vectors along x: along
     their path with the special points marked, by their length for shells, or
     in their order for points given one by one.
 
     Parameters
     ----------
-    result : DynamicStructureFactorResult
+    result : DynamicStructureFactorResult or SpinStructureFactorResult
         The spectra.
     quantity : {"s", "incoherent", "longitudinal", "transverse"}, optional
-        Which one. Default "s".
+        Which one; of moments "total", "longitudinal" or "transverse".
+        Default "s".
     ax : matplotlib.axes.Axes, optional
         The axes.
     unit : {"THz", "meV"}, optional
@@ -682,9 +690,10 @@ def dynamic_structure_factor(
     matplotlib.axes.Axes
         The axes.
     """
-    if quantity not in _SPECTRA:
+    spectra = _SPIN_SPECTRA if hasattr(result, "tensor") else _SPECTRA
+    if quantity not in spectra:
         raise InvalidParameter(
-            f"quantity must be one of {tuple(_SPECTRA)}, not {quantity!r}"
+            f"quantity must be one of {tuple(spectra)}, not {quantity!r}"
         )
     if unit not in ("THz", "meV"):
         raise InvalidParameter(f'unit must be "THz" or "meV", not {unit!r}')
@@ -714,7 +723,7 @@ def dynamic_structure_factor(
     image = ax.pcolormesh(
         ends, edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
     )
-    ax.figure.colorbar(image, ax=ax).set_label(_SPECTRA[quantity])
+    ax.figure.colorbar(image, ax=ax).set_label(spectra[quantity])
     if waves.labels is not None:
         for at, _ in waves.labels:
             ax.axvline(at, color="0.75", lw=0.5)

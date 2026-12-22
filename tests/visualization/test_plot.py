@@ -847,6 +847,7 @@ def test_elastic_section_errors(options, message):
 def test_time_correlations():
     from mdapy.analysis import (
         DynamicStructureFactor,
+        SpinStructureFactor,
         VelocityAutocorrelation,
         WaveVectors,
     )
@@ -893,3 +894,12 @@ def test_time_correlations():
         plot.dynamic_structure_factor(found, unit="K")
     with pytest.raises(InvalidParameter, match="without"):
         plot.dynamic_structure_factor(found, "incoherent")
+
+    magnet = [f.with_columns(magmoms=rng.normal(size=(108, 3))) for f in frames]
+    found = SpinStructureFactor(path, 10.0, axis=(0, 0, 1)).compute(
+        magnet, interval=0.01
+    )
+    ax = plot.dynamic_structure_factor(found, "transverse")
+    assert "mu_B" in ax.figure.axes[-1].get_ylabel()
+    with pytest.raises(InvalidParameter, match="total"):
+        plot.dynamic_structure_factor(found)

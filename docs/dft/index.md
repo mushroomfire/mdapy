@@ -23,7 +23,7 @@ hundred atoms run on one GPU; one cell can also share several.
 
 **What it does not do.** It does not run without a GPU. A molecule or a slab is
 computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
-response, such as GW or time-dependent DFT, are not computed.
+response, such as GW or spectra from time-dependent DFT, are not computed.
 
 **Start here:** [A first calculation](first.md) goes from installing to the bands of
 silicon; [The DFT calculator](dft.md) lists every parameter.
@@ -103,6 +103,7 @@ gives the whole interface.
 | the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |
 | band structures, densities of states, electrons at a temperature | `band_structure`, `dos`, `thermal` | [Bands and densities of states](bands.md) |
 | electrons far hotter than the atoms: their heat capacity, pressure and coupling to the atoms | `electron_temperature`, `hot_electrons` | [Hot electrons](hot-electrons.md) |
+| the energy a fast atom loses to the electrons, by time-dependent DFT in real time: tables for `ElectronicStopping` | `electronic_stopping` | [Electronic stopping](electronic-stopping.md) |
 | densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
 | the bonds of pairs of atoms: COHP, COOP and their integrals | `cohp` | [Bonds, COHP and COOP](bonding.md) |
 | the zero-field splitting of the triplet of a defect or a molecule, D and E in MHz | `zero_field_splitting` | [Zero-field splitting](zero-field-splitting.md) |

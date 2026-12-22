@@ -35,6 +35,26 @@ from mdapy.errors import InvalidParameter, MissingProperty
 _SAME_BOX = 1e-6
 
 
+def _checked_waves(waves: Any) -> WaveVectors:
+    if not isinstance(waves, WaveVectors):
+        raise InvalidParameter(
+            "waves must be a WaveVectors, from its path, shells or points, "
+            f"not {type(waves).__name__}"
+        )
+    return waves
+
+
+def _check_box(waves: WaveVectors, frame: System) -> None:
+    """Whether the box of a frame is that of the wave vectors."""
+    scale = np.linalg.norm(waves.matrix, axis=1)
+    change = np.abs(frame.box.matrix - waves.matrix).max(axis=1)
+    if (change > _SAME_BOX * scale).any():
+        raise InvalidParameter(
+            "the box of the frames is not that of the wave vectors: make "
+            "them with a frame of the run"
+        )
+
+
 @dataclass(frozen=True)
 class DynamicStructureFactorResult(Result):
     """The dynamic structure factor and what comes with it, for Q groups of
@@ -194,12 +214,7 @@ class DynamicStructureFactor:
         currents: bool = False,
         incoherent: bool = False,
     ):
-        if not isinstance(waves, WaveVectors):
-            raise InvalidParameter(
-                "waves must be a WaveVectors, from its path, shells or points, "
-                f"not {type(waves).__name__}"
-            )
-        self.waves = waves
+        self.waves = _checked_waves(waves)
         self.resolution = _checked_resolution(resolution)
         self.currents = bool(currents)
         self.incoherent = bool(incoherent)
@@ -253,13 +268,7 @@ class DynamicStructureFactor:
         columns = ("positions", "velocities") if self.currents else ("positions",)
 
         def prepare(frame: System):
-            scale = np.linalg.norm(waves.matrix, axis=1)
-            change = np.abs(frame.box.matrix - waves.matrix).max(axis=1)
-            if (change > _SAME_BOX * scale).any():
-                raise InvalidParameter(
-                    "the box of the frames is not that of the wave vectors: make "
-                    "them with a frame of the run"
-                )
+            _check_box(waves, frame)
             if self.currents and "velocities" not in frame.table.columns:
                 raise MissingProperty("the currents need the velocities column")
             found = _elements(frame)

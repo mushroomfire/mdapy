@@ -158,6 +158,11 @@ P. Gumbsch, Structural relaxation made simple, *Phys. Rev. Lett.* **97**,
 [doi:10.1103/PhysRevLett.97.170201](https://doi.org/10.1103/PhysRevLett.97.170201)
 { #bitzek2006 }
 
+**Bloch (1962).** M. Bloch, Magnon renormalization in ferromagnets near the Curie point,
+*Phys. Rev. Lett.* **9**, 286 (1962).
+[doi:10.1103/PhysRevLett.9.286](https://doi.org/10.1103/PhysRevLett.9.286)
+{ #bloch1962 }
+
 **Blöchl (2000).** P. E. Blöchl, First-principles calculations of defects in oxygen-deficient
 silica exposed to hydrogen, *Phys. Rev. B* **62**, 6158 (2000).
 [doi:10.1103/PhysRevB.62.6158](https://doi.org/10.1103/PhysRevB.62.6158)
@@ -1505,6 +1510,11 @@ table, *Comput. Phys. Commun.* **226**, 39 (2018).
 scattering in systems of interacting particles, *Phys. Rev.* **95**, 249 (1954).
 [doi:10.1103/PhysRev.95.249](https://doi.org/10.1103/PhysRev.95.249)
 { #vanhove1954 }
+
+**Van Hove (1954b).** L. Van Hove, Time-dependent correlations between spins and neutron
+scattering in ferromagnetic crystals, *Phys. Rev.* **95**, 1374 (1954).
+[doi:10.1103/PhysRev.95.1374](https://doi.org/10.1103/PhysRev.95.1374)
+{ #vanhove1954b }
 
 **Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
 defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).

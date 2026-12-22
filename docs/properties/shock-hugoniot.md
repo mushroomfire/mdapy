@@ -70,7 +70,34 @@ shock.shock_velocity / 10, shock.particle_velocity / 10  # km/s
 shock.states  # a table of the runs
 ```
 
-@@COPPER@@
+<!-- skip-test -->
+```python
+from mdapy.visualization import plot
+
+with plot.style():
+    fig, (left, right) = plot.figure("double", 60, ncols=2)
+    left.errorbar(shock.density, shock.pressure, yerr=shock.pressure_error, fmt="o-")
+    left.set_xlabel("density (g/cm$^3$)")
+    left.set_ylabel("pressure (GPa)")
+    right.errorbar(
+        shock.pressure, shock.temperature, yerr=shock.temperature_error, fmt="o-"
+    )
+    right.set_xlabel("pressure (GPa)")
+    right.set_ylabel("temperature (K)")
+    plot.save(fig, "images/shock-hugoniot-copper", formats=("png",))
+```
+
+![The Hugoniot of copper: pressure against density and temperature against pressure](images/shock-hugoniot-copper.png)
+
+*The Hugoniot of copper with an EAM potential, compressed alike along every axis. The errors
+are smaller than the symbols.*
+
+| Density (g/cm³) | P (GPa) | T (K) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) | T of `"nphug"` at that P (K) |
+|---|---|---|---|---|---|
+| 9.844 | 18.6 | 428.8 ± 0.7 | 4.290 | 0.492 | 429 |
+| 10.552 | 36.4 | 629.9 ± 1.1 | 4.883 | 0.850 | 634 |
+| 11.328 | 60.0 | 996.2 ± 1.7 | 5.453 | 1.257 | 1008 |
+| 12.071 | 86.8 | 1583.4 ± 2.8 | 5.979 | 1.662 | 1589 |
 
 ## Parameters
 

@@ -235,7 +235,9 @@ def test_hugoniostat_takes_the_internal_energy(warm):
     work = 0.5 * (late["pressure"].mean() + p0) / GPA * (v0 - late["volume"].mean())
     lacks = (work + e0 - late["internal_energy"].mean()) / (dof * K)
     free = (work + e0 - late["total_energy"].mean()) / (dof * K)
-    print(f"\n{lacks:.2f} K from E, {free:.0f} K from F; T {late['temperature'].mean():.0f}")
+    print(
+        f"\n{lacks:.2f} K from E, {free:.0f} K from F; T {late['temperature'].mean():.0f}"
+    )
     assert abs(late["hugoniot"].mean()) < 15.0
     assert abs(lacks) < 15.0
     assert free > 500.0

@@ -333,7 +333,9 @@ def shock_hugoniot(
     if "mass" in crystal.table.columns:
         mass = float(crystal["mass"].sum())
     elif "element" in crystal.table.columns:
-        mass = float(atomic_masses(crystal.table["element"].to_physical().to_numpy()).sum())
+        mass = float(
+            atomic_masses(crystal.table["element"].to_physical().to_numpy()).sum()
+        )
     else:
         raise MissingProperty("the crystal needs a mass or an element column")
     states = [

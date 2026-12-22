@@ -497,6 +497,35 @@ def test_a_state_is_of_its_charge():
     assert dft.last["restarted"]
 
 
+def test_the_first_step_of_a_restart(monkeypatch):
+    """The bands of the last ground state with their occupations: the empty
+    ones as loose in the first step as in every other. Without the occupations
+    all were converged as tightly as the occupied ones, in five times the
+    iterations of the first step of a cold start; now in twice."""
+    plain, runs = scf.run, []
+
+    def run(*arguments, **options):
+        result = plain(*arguments, **options)
+        steps = np.asarray(result["davidson"]).reshape(int(result["iterations"]), -1)
+        runs.append(steps.sum(axis=1))
+        return result
+
+    moved = SITES[1:] + np.random.default_rng(3).normal(scale=0.005, size=(7, 3))
+    tight = calculator(charge=-1, tolerance=1e-10).compute(system(moved))
+    monkeypatch.setattr(scf, "run", run)
+    cold = calculator(charge=-1).compute(system(moved))
+    dft = calculator(charge=-1, restart=True)
+    dft.compute(system(SITES[1:]))
+    warm = dft.compute(system(moved))
+    assert dft.last["restarted"]
+    print(f"\niterations of the steps, cold {runs[0]}, restarted {runs[2]}")
+    assert runs[2][0] < 3 * runs[0][0]
+    assert dft.last["magnetization"] == pytest.approx(3.0, abs=1e-6)
+    for result in (cold, warm):
+        assert result.energy == pytest.approx(tight.energy, abs=1e-6)
+        np.testing.assert_allclose(result.forces, tight.forces, atol=2e-3)
+
+
 def test_restart_after_a_hop():
     """The neighbour of the vacancy moved into it, 1.5 Å away, the vacancy now
     where it was: the same cell, inverted. A restart from the density and the

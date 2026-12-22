@@ -1622,6 +1622,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // the occupations of the step before, which weight the tolerance of each
     // band: tolerance / sqrt(|f|), never above the loose one of empty bands
     std::vector<double> held;
+    // from the bands of the last run those of its last step: without them the
+    // first step converged every empty band as tightly as the occupied ones,
+    // which took more Davidson iterations than the steps a restart saves
+    if (restart && options.first_held <= 0 && state->occupations.size() == spins * nk * bands)
+        held = state->occupations;
     // before them, the bands that may hold electrons (all by default)
     const std::size_t first_held = static_cast<std::size_t>(std::max(options.first_held, 0));
     std::vector<double> limits(bands);
@@ -2985,6 +2990,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             for (auto& earlier : state->past)
                 if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
         state->past = std::move(past);
+        state->occupations = result.occupations;
         state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
         state->hubbard_imaginary = imaginary_out;
     }

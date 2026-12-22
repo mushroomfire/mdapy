@@ -11,6 +11,11 @@
   state it followed is a solution no more
   ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
   `last["restarted"]` of HSE06 was True on a cold start too.
+- `DFT(restart=True)` keeps the occupations of the bands with them: without, the first
+  step from the last ground state converged the empty bands as tightly as the occupied
+  ones, in more iterations of the eigensolver than the steps a restart saves. A step of
+  the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
+  with the same accuracy.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the

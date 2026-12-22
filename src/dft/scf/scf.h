@@ -445,6 +445,7 @@ struct ScfState {
         std::vector<Vec3> positions;
     };
     std::vector<Past> past;
+    std::vector<double> occupations;  // of the bands at the last step, (s, k) at s nk + k
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
     std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts

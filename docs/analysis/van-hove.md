@@ -113,7 +113,8 @@ G_s(\mathbf r, t) = \frac 1N \Big\langle \sum_j \delta\big(\mathbf r - \mathbf r
 \alpha_2(t) = \frac{3 \langle r^4 \rangle}{5 \langle r^2 \rangle^2} - 1 .
 $$
 
-For atoms that move freely, for a harmonic crystal of one kind of site and for diffusion over long times
+For atoms that move freely, for a harmonic crystal whose sites are all alike and of cubic symmetry, and for isotropic
+diffusion over long times
 $G_s$ is a Gaussian and α₂ is 0. When a fraction c of the atoms jumps by one distance and the others
 stay, α₂ = 3 / (5c) − 1. The Fourier transform of $G_s$ is the self intermediate scattering function,
 `incoherent_f` of the [dynamic structure factor](dynamic-structure-factor.md).

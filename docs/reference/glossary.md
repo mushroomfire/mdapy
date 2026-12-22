@@ -484,7 +484,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | a log of a run, a minimization or the self-consistent field of DFT, and the interval of its rows | `log` (a path or a stream), `log_every`; the rows of molecular dynamics follow `thermo`, those of DFT are its steps | `logfile`, `log_file`, `verbose` |
 | convergence of a minimization or a band | `max_force` (eV/Å), `max_stress` (GPa) | `fmax`, `ftol`, `etol` |
 | the images of a band between its two states, and the constant of its springs (eV/Å²) | `images`, `spring` | `nimages`, `n_images`, `k`, `kspring` |
-| how the box may relax | `cell` (`None`, `"isotropic"`, `"axes"`, `"full"`) | `relax_box`, `box_relax` |
+| how the box may relax | `cell` (`None`, `"isotropic"`, `"axes"`, `"full"`, `"c"`) | `relax_box`, `box_relax` |
 | external hydrostatic pressure (GPa) | `pressure` | `press`, `p` |
 | magnitude of an applied strain | `strain` | `delta`, `eps` |
 | size of random displacements of atoms (Å) | `displacement` | `atom_pert_distance`, `sigma` |

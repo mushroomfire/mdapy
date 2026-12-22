@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
+  `cell="full"` change in the last bit, from the order of a sum.
 - `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
   radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization

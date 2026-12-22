@@ -14505,6 +14505,12 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Fixed: the moments of a model of moments (<code>Torch</code> with a magnetic model), or of
+  free sizes, turned with three computations of their fields in a step, too few where the
+  fields are strong: without a bath the total energy drifted, by 0.7 meV per atom and ps
+  for iron at 0.5 fs. The turn now goes on until it settles: five computations there, and
+  0.015 meV. Averages with <code>SpinLangevin(precession=False)</code>, which has no turn, are not
+  touched.</li>
 <li>Fixed: with <code>DFT(restart=True)</code> or <code>"second_order"</code>, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

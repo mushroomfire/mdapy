@@ -228,6 +228,7 @@ is not exact beyond harmonic modes, and MDAPY does not apply it.
 
 ## See also
 
+- [Spin structure factor](spin-structure-factor.md): the same of magnetic moments.
 - [Structure factor](structure-factor.md) and [total scattering](total-scattering.md): without the time.
 - [Velocity autocorrelation](velocity-autocorrelation.md): the sum over every wave vector.
 - [Phonons at finite temperature](../properties/thermal-phonons.md): force constants from a run.

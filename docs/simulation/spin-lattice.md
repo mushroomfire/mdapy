@@ -340,6 +340,7 @@ Bohr magneton, the field that turns the moment.
 
 ## See also
 
+- [Spin structure factor](../analysis/spin-structure-factor.md): the spin waves of a run.
 - [`fix nve/spin`](https://docs.lammps.org/fix_nve_spin.html),
   [`pair_style spin/exchange`](https://docs.lammps.org/pair_spin_exchange.html) and
   [`fix langevin/spin`](https://docs.lammps.org/fix_langevin_spin.html) of LAMMPS

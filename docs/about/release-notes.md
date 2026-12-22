@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
+  of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
+  antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which
+  `plot.dynamic_structure_factor` draws too.
 - New: time correlations of trajectories. `VelocityAutocorrelation` gives the
   [velocity autocorrelation](../analysis/velocity-autocorrelation.md), the vibrational density
   of states and the diffusion coefficient, of all the atoms and of each element;

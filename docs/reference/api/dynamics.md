@@ -20,6 +20,12 @@
 
 ::: mdapy.analysis.WaveVectors
 
+## Spin structure factor
+
+::: mdapy.analysis.SpinStructureFactor
+
+::: mdapy.analysis.SpinStructureFactorResult
+
 ## Lindemann index
 
 ::: mdapy.analysis.LindemannIndex

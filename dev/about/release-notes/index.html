@@ -5153,6 +5153,8 @@
       
         
       
+        
+      
     
     
     
@@ -5213,6 +5215,34 @@
     
   
     Slabs, dipoles and work functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/charged-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged cells
   
 
     
@@ -14469,6 +14499,13 @@
   the symmetry of the crystal, <code>restart</code>, an electron temperature and several GPUs; not
   with noncollinear spins, spin-orbit coupling, spin spirals, <code>constrain_moments</code>, or the
   responses by perturbation theory. See <a href="../../dft/fixed-moment/">Fixed total moment</a>.</li>
+<li><a href="../../dft/charged-cells/">Charged cells</a> in the DFT: <code>DFT(charge=q)</code> computes a cell
+  with electrons added or removed, in a uniform background that makes it neutral, for the
+  charge states of point defects (energies, relaxations, barriers by <code>neb</code> and <code>dimer</code>).
+  The energy, the forces and the virial are those of the charged cell as it is, without a
+  correction for its size, and agree with Quantum ESPRESSO's <code>tot_charge</code>;
+  <code>last["charge"]</code> and <code>last["electrons"]</code> record it. Not with <code>dipole_correction</code>, the
+  dielectric response, phonons by perturbation theory or work functions.</li>
 <li><code>Torch</code> takes magnetic models: a model that says it is magnetic (an attribute
   <code>magnetic</code> of a module, <code>magnetic</code> <code>"1"</code> in the metadata of a package, or
   <code>Torch(..., magnetic=True)</code>) takes the moments of the atoms, the column <code>magmoms</code>, as

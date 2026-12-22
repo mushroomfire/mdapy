@@ -5155,6 +5155,8 @@
       
         
       
+        
+      
     
     
     
@@ -5215,6 +5217,34 @@
     
   
     Slabs, dipoles and work functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/charged-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged cells
   
 
     
@@ -13696,6 +13726,14 @@ the top of the page finds any name.</p>
 <tr>
 <td>work function</td>
 <td>of a surface, the energy from the Fermi level up to the vacuum level, the electrostatic potential energy of an electron in the vacuum: <code>ElectronicStructure.work_function()</code>, of the upper and lower surfaces of a slab</td>
+</tr>
+<tr>
+<td>charged cell</td>
+<td>of <code>DFT(charge=q)</code>: a periodic cell that holds the valence electrons of its atoms less q elementary charges, for a defect or an ion in a charge state; its energy is that of the ions, the electrons and the compensating background, without a correction for the size of the cell. See <a href="../../dft/charged-cells/">Charged cells</a></td>
+</tr>
+<tr>
+<td>compensating background</td>
+<td>the uniform charge, opposite to that of a charged cell, that fills the cell and makes it neutral, without which a periodic cell with a net charge has no finite energy; it enters through the terms of G = 0 that are left out of the Hartree and Ewald energies, and its density follows the volume as the cell is strained</td>
 </tr>
 <tr>
 <td>electronic density of states</td>

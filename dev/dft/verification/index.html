@@ -5164,6 +5164,8 @@
       
         
       
+        
+      
     
     
     
@@ -5227,6 +5229,34 @@
     
   
     Slabs, dipoles and work functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../charged-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged cells
   
 
     
@@ -5984,6 +6014,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#charged-cells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charged cells
+      
+    </span>
+  </a>
   
 </li>
       
@@ -13395,6 +13436,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#charged-cells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charged cells
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13494,6 +13546,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values</td>
 <td>J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation</td>
 <td><a href="#exchange-interactions">Exchange interactions</a></td>
+</tr>
+<tr>
+<td>charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06</td>
+<td><code>pw.x</code> with <code>tot_charge</code> on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq</td>
+<td>energy 1e-7 hartree, all of it the Ewald sum of <code>pw.x</code>, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value</td>
+<td><a href="#charged-cells">Charged cells</a></td>
 </tr>
 </tbody>
 </table>
@@ -22000,6 +22058,119 @@ an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). With 32³ k-points a fi
 stiffness two to a job on six GH200, each job with its own ferromagnet, whose energies
 agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.</p>
+<h2 id="charged-cells">Charged cells<a class="headerlink" href="#charged-cells" title="Permanent link">&para;</a></h2>
+<p><a href="../charged-cells/">A cell with a charge</a> is checked in four ways, in the tests.</p>
+<p><strong>Against <code>pw.x</code> with <code>tot_charge</code></strong>, on the same input and grids: the vacancy in the
+cubic cell of diamond (seven atoms, moved off their sites) and of silicon at Γ, with
+spin, one electron more and one less. V⁻ of diamond is the quartet of 3 Bohr magnetons
+in both programs, V⁺ the doublet.</p>
+<table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>charge</th>
+<th>energy (hartree)</th>
+<th>forces (hartree/bohr)</th>
+<th>stress (kbar)</th>
+<th>occupied levels (hartree)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>diamond, norm-conserving</td>
+<td>−1</td>
+<td>1.3e-7</td>
+<td>7e-8</td>
+<td>0.010</td>
+<td>3e-8</td>
+</tr>
+<tr>
+<td></td>
+<td>+1</td>
+<td>1.3e-7</td>
+<td>5e-8</td>
+<td>0.006</td>
+<td>4e-8</td>
+</tr>
+<tr>
+<td>diamond, PAW</td>
+<td>−1</td>
+<td>6e-10</td>
+<td>2e-8</td>
+<td>0.024</td>
+<td>3e-8</td>
+</tr>
+<tr>
+<td></td>
+<td>+1</td>
+<td>6e-10</td>
+<td>1e-7</td>
+<td>0.007</td>
+<td>6e-8</td>
+</tr>
+<tr>
+<td>silicon, ultrasoft</td>
+<td>−1</td>
+<td>4e-9</td>
+<td>8e-8</td>
+<td>0.017</td>
+<td>3e-8</td>
+</tr>
+<tr>
+<td></td>
+<td>+1</td>
+<td>4e-9</td>
+<td>3e-8</td>
+<td>0.005</td>
+<td>3e-8</td>
+</tr>
+</tbody>
+</table>
+<p>In each cell the difference of the energies is that of the Ewald energies, to 1e-10
+hartree: 1.272e-7 (norm-conserving), 5.8e-10 (PAW) and 3.7e-9 hartree (ultrasoft), the same
+at both charges, as the Ewald energy is that of the ions in a background of their own
+charge, whatever the electrons. It is the Ewald sum of <code>pw.x</code> that is not converged. For
+the norm-conserving cell, sums in NumPy converged at three splittings give
+−41.615882998230 hartree, MDAPY's value to 3e-14. The sum with the choices of <code>pw.x</code>, a
+splitting of α = 1.8 bohr⁻² for its density cutoff, the reciprocal vectors within that
+cutoff and the neighbours within 4/√α, gives −41.615883125409 hartree, which is what
+<code>pw.x</code> prints, to 5e-14. Of the 1.272e-7 hartree between the two, 1.255e-7 come from the
+neighbours left out beyond 4/√α and 2e-9 from the reciprocal vectors. The energies above allow for the rounded constant of the
+spin-polarized PBE of <code>pw.x</code>
+(<a href="#the-calculator-against-quantum-espresso">see above</a>), on the plane waves and, with PAW,
+in the sphere of each of the seven atoms.</p>
+<p>With HSE06, the quartet of V⁻ at Γ with <code>exxdiv_treatment =
+'none'</code> and <code>x_gamma_extrapolation = .false.</code>: what the exact exchange adds to PBE,
+−1.7142287991 hartree, agrees to 1e-12 hartree, the occupied levels to 5e-8 hartree and
+the forces to 3e-7 hartree/bohr.</p>
+<p>With <a href="../fixed-moment/"><code>total_magnetization</code></a> M in a cell of the charge q, each spin holds
+(N − q ± M) / 2 electrons, N the valence of the atoms: 16 and 13 in the quartet of V⁻,
+15 and 12 in that of V⁺, which the free field does not take. Both agree with <code>tot_charge</code>
+and <code>tot_magnetization</code> of <code>pw.x</code> within 5e-6 hartree in the energy and 2e-6 in the
+occupied levels and the forces (hartree/bohr); the moment of the free field of V⁻, held,
+gives that field to 1e-8 hartree, and −dE/dq at a fixed moment is the mean of the two
+Fermi levels within 2e-5 hartree.</p>
+<p><strong>Against the Madelung energy.</strong> Be²⁺ (norm-conserving) and Li⁺ (ultrasoft), the 1s
+shell alone, in cubes of 10 to 24 bohr: a fit E(L) = E∞ + a/L + c/L³ gives a over
+−αq²/2 of a point charge in its background, with α = 2.8372975, as 0.99999 and
+0.99998, and c within 0.2 % of 2πqQ/3, with Q the second moment of the charge of the
+electrons in the largest cube (<a href="../../reference/references/#makov1995">Makov and Payne 1995</a>).
+The pressure of the largest cube is that of the Madelung energy, −αq²/(6L⁴), within
+0.4 % and 0.8 %. The same α comes from the Ewald sum of one point charge, to 1e-12.</p>
+<p><strong>Against differences of the energy</strong>, in the quartet of V⁻ of diamond,
+norm-conserving and PAW: the forces and the strain derivative, of the energy at the
+charge of the cell with the background following the volume, within 2e-6 hartree/bohr
+and 2e-6 hartree.</p>
+<p><strong>The Fermi level as the derivative by the charge.</strong> At a charge that is not a whole
+number, −dE/dq of the free energy is the Fermi level (Janak's theorem) only if every
+term that holds the electrons follows their number and the zero of the potential is that
+of the levels. It holds within 2e-5 hartree, by central differences of ±0.02 e at the
+charges 0.3 and −0.2, for each kind of field: norm-conserving, ultrasoft and PAW; with
+symmetry; collinear and noncollinear spin, spin-orbit coupling and a spin spiral; DFT+U;
+held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each the
+occupations and the density hold the electrons of the cell. With <code>charge=0</code> the field is
+that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
+the grid leaves the energy within 1e-10 hartree.</p>
 
 
 

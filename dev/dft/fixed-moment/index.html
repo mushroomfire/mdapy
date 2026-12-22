@@ -5257,6 +5257,8 @@
       
         
       
+        
+      
     
     
     
@@ -5320,6 +5322,34 @@
     
   
     Slabs, dipoles and work functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../charged-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charged cells
   
 
     
@@ -13009,7 +13039,8 @@
 <p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#a-fixed-total-moment">How it was checked</a></p>
 <p>With <code>total_magnetization</code>, the magnetic moment of the cell is held at a value M, in Bohr
 magnetons. The spins are collinear, and of the N electrons (N + M) / 2 have spin up and
-(N − M) / 2 spin down. The energy, the forces and the virial are those of the cell at that
+(N − M) / 2 spin down; in a <a href="../charged-cells/">cell with a charge</a> q, N is the valence of
+the atoms less q. The energy, the forces and the virial are those of the cell at that
 moment:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>

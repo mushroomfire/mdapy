@@ -13,6 +13,8 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.
+- A `DFT` on several processes (`comm`) ends the job with the error of the process that
+  failed, such as one out of GPU memory, in the place of the others waiting for ever.
 
 ## 2.4.0a2
 

@@ -488,6 +488,19 @@ class Partner:
     def Allreduce(self, *args):  # noqa: N802
         raise AssertionError("not called by the bands")
 
+    def Dup(self):  # noqa: N802
+        return self
+
+    def Free(self):  # noqa: N802
+        pass
+
+    def Iallreduce(self, mine, total):  # noqa: N802
+        total[...] = mine
+        return self
+
+    def Wait(self):  # noqa: N802
+        pass
+
     def allgather(self, x):
         return [x, self.failure] if x is None or isinstance(x, str) else [x, x]
 

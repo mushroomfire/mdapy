@@ -3037,6 +3037,41 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         sum(&exact, 1);
         result.exchange_energy = xc::kHseFraction * 0.5 * f_max * exact;
     }
+    if (meta || options.kinetic) {
+        // tau of the last bands, before they go to the state: that of the last
+        // step with a meta-GGA, made now otherwise, a share of the bands on
+        // each process of a group
+        if (!meta) {  // of spinors that of the charge
+            tau_out.resize(spins * points);
+            tau_out.zero();
+            for (std::size_t k = 0; k < nk; ++k) {
+                if (!any_mine(k)) continue;
+                h.set_k(input.kpoints[k]);
+                for (std::size_t s = 0; s < spins; ++s) {
+                    if (!mine(s, k)) continue;
+                    const std::size_t row = (s * nk + k) * bands;
+                    for (std::size_t b = 0; b < bands; ++b)
+                        w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
+                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_out.data() + s * points);
+                }
+            }
+            if (group.shared()) group.sum(tau_out.data(), spins * points);
+            if (input.ranks > 1) {
+                std::vector<double> kinetic(spins * points);
+                tau_out.download(kinetic.data(), kinetic.size());
+                sum(kinetic.data(), kinetic.size());
+                tau_out.upload(kinetic.data(), kinetic.size());
+            }
+            if (symmetrizer.active()) {
+                DeviceArray<Complex> tau_g(spins * ng);
+                pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
+                symmetrizer.density(tau_g.data(), static_cast<int>(spins));
+                pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
+            }
+        }
+        result.kinetic_density.resize(spins * points);
+        tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());
+    }
     if (state != nullptr) {
         state->valid = result.converged;
         state->atoms = input.atoms.size();
@@ -3082,40 +3117,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.hubbard_imaginary = imaginary_out;
     result.density.resize(parts * points);
     rho_out.download(result.density.data(), result.density.size());
-    if (meta || options.kinetic) {
-        // tau of the last bands: that of the last step with a meta-GGA, made
-        // now otherwise, a share of the bands on each process of a group
-        if (!meta) {  // of spinors that of the charge
-            tau_out.resize(spins * points);
-            tau_out.zero();
-            for (std::size_t k = 0; k < nk; ++k) {
-                if (!any_mine(k)) continue;
-                h.set_k(input.kpoints[k]);
-                for (std::size_t s = 0; s < spins; ++s) {
-                    if (!mine(s, k)) continue;
-                    const std::size_t row = (s * nk + k) * bands;
-                    for (std::size_t b = 0; b < bands; ++b)
-                        w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_out.data() + s * points);
-                }
-            }
-            if (group.shared()) group.sum(tau_out.data(), spins * points);
-            if (input.ranks > 1) {
-                std::vector<double> kinetic(spins * points);
-                tau_out.download(kinetic.data(), kinetic.size());
-                sum(kinetic.data(), kinetic.size());
-                tau_out.upload(kinetic.data(), kinetic.size());
-            }
-            if (symmetrizer.active()) {
-                DeviceArray<Complex> tau_g(spins * ng);
-                pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
-                symmetrizer.density(tau_g.data(), static_cast<int>(spins));
-                pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
-            }
-        }
-        result.kinetic_density.resize(spins * points);
-        tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());
-    }
     if (options.dielectric) {
         // the occupied bands of an insulator: of each spin every band full or
         // empty alike at every k-point

@@ -28,9 +28,11 @@ import math
 import numpy as np
 
 from mdapy.calculators._dft import paw, radial
+from mdapy.errors import CalculationFailed
 
 LIGHT = 137.035999177  # the speed of light, CODATA 2022
 _FLOOR = 1e-14  # the least density of a spin, 1/bohr^3
+_STEPS = 60  # of the spin density of the core
 # the shells as they fill the cores of datasets, (n, l); the 4f shell comes
 # before 5s and 5p where these are left to the valence
 _SHELLS = ((1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2), (4, 0), (4, 1), (4, 2))
@@ -229,7 +231,7 @@ class CoreSpin:
     """
 
     def __init__(self, pp, data: dict, z: int, functional: str):
-        self.functional = functional
+        self.functional, self.element = functional, pp.element
         self.r, self.rab = np.asarray(pp.r), np.asarray(pp.rab)
         r = self.r
         self.contact = contact_weights(r, self.rab, z, pp.paw.relativistic)
@@ -365,11 +367,14 @@ class CoreSpin:
     def spin_density(self, becsum: np.ndarray, tolerance: float = 1e-9) -> np.ndarray:
         """(A, M) float64 the spin density of the core, spherical, on the
         mesh, of the occupations (A, 2, P) of the projector functions of
-        atoms of this species."""
+        atoms of this species. CalculationFailed when it does not stand still
+        after _STEPS steps."""
         r = self.r
         spin = np.zeros((len(becsum), len(r)))
         if not self.shells:
             return spin
+        if not np.isfinite(becsum).all():
+            raise CalculationFailed(self.__failure("is not finite"))
         valence = becsum @ self.spherical  # (A, 2, M)
         moment = self.window * (valence[:, 0] - valence[:, 1])
         total = self.window * valence.sum(axis=1) + (1 - self.window) * self.free
@@ -379,7 +384,9 @@ class CoreSpin:
         spin_slope = np.zeros_like(spin)
         hybrid = self.functional == "hse"
         orbitals = [np.broadcast_to(o, (len(spin), 2, len(r))) for o in self.orbitals]
-        for _ in range(60):
+        # the rounding of the two spins, each of half the core at the nucleus
+        tolerance = max(tolerance, 2e-12 * float(self.core @ self.contact))
+        for _ in range(_STEPS):
             m, dm = moment + spin, moment_slope + spin_slope
             v_up, v_down, w_up, w_down = potentials(
                 self.functional, 0.5 * (total + m), 0.5 * (total - m),
@@ -407,5 +414,12 @@ class CoreSpin:
             spin, spin_slope = self.on_mesh(found), self.on_mesh(found_slope)
             change = np.abs((spin - before) @ self.contact).max()
             if change < tolerance:
-                break
-        return spin
+                return spin
+        raise CalculationFailed(
+            self.__failure(
+                f"at the nucleus still changes by {change:.1e} 1/bohr^3 after {_STEPS} steps"
+            )
+        )
+
+    def __failure(self, what: str) -> str:
+        return f"the spin density of the core of {self.element} {what}"

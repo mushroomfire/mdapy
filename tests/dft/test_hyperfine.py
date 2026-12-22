@@ -87,6 +87,35 @@ def test_with_hubbard():
     np.testing.assert_allclose(held.tensor, free.tensor, atol=0.3)
 
 
+def test_methyl_with_hse06():
+    r = structure("CHHH", CH3, functional="hse").hyperfine()
+    # MHz, all-electron with HSE06: 74.8 for 13C, the core more than with PBE (-97)
+    assert r.isotropic[0] == pytest.approx(74.8, abs=12.0)
+    assert -125 < r.core[0] < -100 and not r.core[1:].any()
+    np.testing.assert_allclose(
+        np.linalg.eigvalsh(r.dipolar[0]), [-83.1, -83.1, 166.3], rtol=0.05
+    )  # of PBE
+
+
+def test_after_a_restart():
+    """The bands of a run stay in the calculator for the next: the tensors are
+    those of a calculator that starts anew, at both positions."""
+    files = {e: public.path(FILES[e]) for e in "CH"}
+
+    def dft(restart):
+        return DFT(500.0, pseudopotentials=files, kpoints=(1, 1, 1), smearing="fixed",
+                   total_magnetization=1, restart=restart)  # fmt: skip
+
+    kept = dft(True)
+    for stretch in (1.0, 1.02):
+        system = mdapy.System(
+            stretch * CH3 + 3.51, np.eye(3) * 7.0, elements=["C", "H", "H", "H"]
+        )
+        found = electronic_structure(system, kept).hyperfine()
+        new = electronic_structure(system, dft(False)).hyperfine()
+        np.testing.assert_allclose(found.tensor, new.tensor, atol=0.3)
+
+
 def test_refusals():
     with pytest.raises(InvalidParameter, match="collinear spins"):
         system = mdapy.System(np.full((1, 3), 2.5), np.eye(3) * 5, elements=["C"])

@@ -21,7 +21,7 @@ from mdapy.calculators._dft.core_spin import contact_weights
 from mdapy.calculators._dft.upf import read_upf
 from mdapy.errors import InvalidParameter
 
-from dft import upf_files
+from dft import public, upf_files
 
 BOHR = 0.529177210544
 CELL = np.array([[14.0, 0.0, 0.0], [1.0, 13.0, 0.0], [0.0, 1.5, 15.0]])  # bohr
@@ -229,20 +229,31 @@ def test_occupations_with_hubbard(dataset):
     np.testing.assert_array_equal(second, becsum[:, pairs:])
 
 
-def test_core_adds_to_the_contact(dataset):
-    # as magnesium... of 11 electrons, 1s2 below its 9: the core term is that
-    # of CoreSpin and part of the isotropic value
-    pp = dataclasses.replace(dataset, element="Na")
+def test_core_adds_to_the_contact():
+    # the core term is that of CoreSpin and part of the isotropic value: two
+    # nitrogen atoms with three and one unpaired electrons in 2p
+    pp = read_upf(public.path("N.pbe-n-kjpaw_psl.1.0.0.UPF"))
+    ells = [
+        (p, b.angular)
+        for p, b in enumerate(pp.projectors)
+        for _ in range(2 * b.angular + 1)
+    ]
+    pairs = [(i, j) for i in range(len(ells)) for j in range(i, len(ells))]
+    becsum = np.zeros((2, 2, len(pairs)))  # spins, atoms
+    for i, (p, ell) in enumerate(ells):
+        if pp.paw.occupations[p] > 0:
+            up = ((1.0, 1.0), (1.0, 2 / 3))[ell]
+            down = ((1.0, 1.0), (0.0, 1 / 3))[ell]
+            becsum[0, :, pairs.index((i, i))] = up
+            becsum[1, :, pairs.index((i, i))] = down
     fixed = state(pp, positions=((0.3, 0.4, 0.5), (0.8, 0.1, 0.2)))
-    r = hyperfine._hyperfine(fixed, ["Na", "Na"], "pbe")
-    assert (
-        r.isotopes == ("23Na", "23Na")
-        and np.all(r.core != 0)
-        and r.core[0] != r.core[1]
-    )
-    hybrid = hyperfine._hyperfine(fixed, ["Na", "Na"], "hse")
+    fixed["becsum"] = becsum.reshape(2, -1)
+    r = hyperfine._hyperfine(fixed, ["N", "N"], "pbe")
+    assert r.isotopes == ("14N", "14N")
+    assert r.core[0] < 0 and r.core[1] / r.core[0] == pytest.approx(1 / 3, rel=0.05)
+    hybrid = hyperfine._hyperfine(fixed, ["N", "N"], "hse")
     np.testing.assert_allclose(hybrid.isotropic - hybrid.core, r.isotropic - r.core)
-    assert np.all(hybrid.core != r.core)
+    assert np.all(hybrid.core < r.core)
 
 
 def test_isotopes():

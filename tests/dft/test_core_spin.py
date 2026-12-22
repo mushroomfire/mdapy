@@ -18,6 +18,7 @@ import pytest
 from mdapy.calculators._dft import core_spin, paw
 from mdapy.calculators._dft.core_spin import CoreSpin
 from mdapy.calculators._dft.upf import read_upf
+from mdapy.errors import CalculationFailed
 
 from dft import public
 
@@ -187,7 +188,7 @@ class Waves:
             "ae": np.array([waves[p] * waves[q] for p, q in radial]),
         }  # fmt: skip
         pp = SimpleNamespace(
-            r=r, rab=r * DX, valence=float(valence), atom=occupations @ waves**2,
+            element="X", r=r, rab=r * DX, valence=float(valence), atom=occupations @ waves**2,
             projectors=[SimpleNamespace(angular=0), SimpleNamespace(angular=1)],
             paw=SimpleNamespace(
                 relativistic=relativistic, augmentation_points=len(r) + 1,
@@ -426,7 +427,7 @@ def test_no_core():
     data = {"coef": np.array([[1 / math.sqrt(4 * math.pi)]]), "pair": np.array([0]),
             "ae": waves**2, "ae_core": 0 * r}  # fmt: skip
     pp = SimpleNamespace(
-        r=r, rab=r * DX, valence=1.0, atom=waves[0] ** 2, projectors=[SimpleNamespace(angular=0)],
+        element="X", r=r, rab=r * DX, valence=1.0, atom=waves[0] ** 2, projectors=[SimpleNamespace(angular=0)],
         paw=SimpleNamespace(relativistic=True, augmentation_points=len(r) // 2,
                             occupations=np.array([1.0]), ae_waves=waves),
     )  # fmt: skip
@@ -465,3 +466,32 @@ def test_cores_of_datasets(name, z, contact):
             becsum[0, :, pairs.index((i, i))] = (1.0, 1.0) if ell == 0 else (1.0, 0.0)
     spin = inner.spin_density(becsum)[0]
     assert spin @ inner.contact == pytest.approx(contact, rel=0.02)
+
+
+def test_a_core_that_does_not_stand_still(monkeypatch):
+    model = Waves(7, 2, "pbe")
+    becsum = model.becsum((1.1, 3.0), (0.9, 0.0))
+    with pytest.raises(CalculationFailed, match="core of X is not finite"):
+        model.object.spin_density(becsum * np.nan)
+    monkeypatch.setattr(core_spin, "_STEPS", 2)
+    with pytest.raises(
+        CalculationFailed, match="core of X at the nucleus still changes .* 2 steps"
+    ):
+        model.object.spin_density(becsum)
+
+
+def test_many_atoms_of_a_heavy_core_stand_still():
+    """The rounding of the density at a heavy nucleus is no failure."""
+    pp = read_upf(public.path("Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
+    inner = CoreSpin(pp, paw.onecenter(pp, False), 26, "pbe")
+    size = sum(2 * b.angular + 1 for b in pp.projectors)
+    pairs = [(i, j) for i in range(size) for j in range(i, size)]
+    ells = [b.angular for b in pp.projectors for _ in range(2 * b.angular + 1)]
+    becsum = np.zeros((12, 2, len(pairs)))
+    rng = np.random.default_rng(0)
+    for i, ell in enumerate(ells):
+        if ell == 2:
+            becsum[:, 0, pairs.index((i, i))] = 0.5
+            becsum[:, 1, pairs.index((i, i))] = 0.5 * rng.random(12)
+    contact = inner.spin_density(becsum) @ inner.contact
+    assert np.isfinite(contact).all() and (contact < 0).all()

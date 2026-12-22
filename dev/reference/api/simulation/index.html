@@ -18292,7 +18292,10 @@ molecular dynamics (TRPMD). Default 100 time steps.</p>
             <td>
               <div class="doc-md-description">
                 <p>Seed of the random forces of Langevin dynamics, positive;
-unpredictable when None.</p>
+unpredictable when None. In MDAPY's dynamics the runs with a
+seed draw one sequence of random numbers, each run going on
+where the last with that seed stopped; in LAMMPS each later
+run with a seed draws other numbers than the runs before.</p>
               </div>
             </td>
             <td>
@@ -18754,7 +18757,10 @@ molecular dynamics (TRPMD). Default 100 time steps.</p>
             <td>
               <div class="doc-md-description">
                 <p>Seed of the random forces of Langevin dynamics, positive;
-unpredictable when None.</p>
+unpredictable when None. In MDAPY's dynamics the runs with a
+seed draw one sequence of random numbers, each run going on
+where the last with that seed stopped; in LAMMPS each later
+run with a seed draws other numbers than the runs before.</p>
               </div>
             </td>
             <td>
@@ -19790,7 +19796,11 @@ end of the run.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Seed of its random forces, positive; unpredictable when None.</p>
+                <p>Seed of its random forces, positive; unpredictable when None. In
+MDAPY's dynamics the runs of one MolecularDynamics with a seed draw
+one sequence of random numbers, each run going on where the last
+with that seed stopped; in LAMMPS each later run with a seed draws
+other numbers than the runs before.</p>
               </div>
             </td>
             <td>
@@ -21103,7 +21113,11 @@ grid the last run left.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Seed of the random forces, positive; unpredictable when None.</p>
+                <p>Seed of the random forces, positive; unpredictable when None. In
+MDAPY's dynamics the runs of one MolecularDynamics with a seed draw
+one sequence of random numbers, each run going on where the last
+with that seed stopped; in LAMMPS each later run with a seed draws
+other numbers than the runs before.</p>
               </div>
             </td>
             <td>
@@ -21290,7 +21304,10 @@ Default True.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Seed of its random fields, positive; unpredictable when None.</p>
+                <p>Seed of its random fields, positive; unpredictable when None. The
+runs of one MolecularDynamics with a seed draw one sequence of
+random numbers, each run going on where the last with that seed
+stopped.</p>
               </div>
             </td>
             <td>

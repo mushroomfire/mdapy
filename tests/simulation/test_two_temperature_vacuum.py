@@ -22,7 +22,7 @@ import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, LAMMPS, LennardJones, Springs, _gpu
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.simulation import MolecularDynamics, _electrons, _integrator
+from mdapy.simulation import MolecularDynamics, _dynamics, _electrons, _integrator
 from mdapy.simulation.controls import ElectronicStopping, TwoTemperature
 from simulation.two_temperature_cases import (
     FILLED,
@@ -854,6 +854,33 @@ def test_in_lammps_only_with_atoms_in_every_cell(lammps_copper, monkeypatch):
     np.testing.assert_array_equal(ga, gb)
     np.testing.assert_array_equal(ta["electron_energy"].to_numpy(), tb["electron_energy"].to_numpy())  # fmt: skip
     assert ga.mean() < 999.0
+
+
+def test_the_friction_of_a_group_in_lammps(lammps_copper, monkeypatch):
+    """The friction fix ttm is given is m G / (3 n k), n the coupled atoms
+    where they are: that of the copper for all the atoms and for those of a
+    region, and twice as much for half of the atoms of each cell."""
+    system = build_crystal("fcc", 3.615, elements="Cu", repeat=(3, 3, 4))
+    system = system.with_columns(positions=system["positions"] + 0.4)  # off the faces
+    frictions = []
+    command = _dynamics._Lammps.command
+
+    def heard(self, line):
+        if " ttm " in line:
+            frictions.append(float(line.split(" ttm ")[1].split()[4]))
+        return command(self, line)
+
+    monkeypatch.setattr(_dynamics._Lammps, "command", heard)
+    lower = system["positions"][:, 2] < 0.5 * system.box.matrix[2, 2]
+    planes = np.rint((system["positions"][:, 2] - 0.4) / (3.615 / 2)).astype(int)
+    for mask in (None, lower, planes % 2 == 0):
+        control = TwoTemperature((1, 1, 4), 3e4, 0.0, 1e17, temperature=1000.0,
+                                 mask=mask, seed=3)  # fmt: skip
+        with MolecularDynamics(system, lammps_copper, timestep=0.001) as md:
+            md.run(1, controls=[control])
+    mass = mdapy.elements.atomic_masses(["Cu"])[0]
+    expected = mass * 1e17 * _electrons.COUPLING / (3 * 4 / 3.615**3 * KB)
+    np.testing.assert_allclose(frictions, [expected, expected, 2 * expected], rtol=1e-6)
 
 
 def test_what_it_refuses():

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
+  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
+  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
+  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
+  iron with a stress, atom by atom.
 - New: [dislocation cores](../analysis/dislocation-cores.md). `DifferentialDisplacement`
   gives the differential displacements between the columns of atoms along a line, as Vitek
   maps them; `NyeTensor` the Nye tensor of each atom, in any crystal, and

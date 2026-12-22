@@ -29,8 +29,9 @@ _J_PER_M2 = 1 / units.GPA_A_TO_N_PER_M  # in GPa Å
 # partials and half-widths: the splitting is within 1 % of that of one alone.
 _PARTIALS, _HALF_WIDTHS = 18, 80
 _ROWS = 2000  # the most rows of atoms, for matrices of 1 GB at the most
-_POSITIONS = 24  # positions of the center over one period of the lattice
-_NEWTON = 60  # steps of Newton's method
+_STEPS = 16  # the least number of steps of the path over one period of the lattice
+_LONGEST_PATH = 1000  # the most
+_NEWTON = 200  # the most steps of Newton's method
 
 
 @dataclass(frozen=True)
@@ -54,13 +55,15 @@ class PeierlsNabarroResult(Result):
     misfit_energy : float64
         The energy of the misfit across the glide plane in eV/Å.
     position : numpy.ndarray or None
-        (Q,) float64 positions in Å of the center over one period of the lattice.
+        (Q,) float64 position in Å of the center on its way to the next row of
+        atoms, from 0 to the spacing.
     stress : numpy.ndarray or None
         (Q,) float64 shear stress in GPa along the Burgers vector that holds the
-        dislocation at each position.
+        dislocation at each position; a positive one drives it to positive
+        positions.
     peierls_energy : float64 or None
-        The Peierls energy in eV/Å, the barrier between two positions of
-        lowest energy. An order of magnitude only: it depends on the form in
+        The Peierls energy in eV/Å, the barrier to the next row of atoms
+        without stress. An order of magnitude only: it depends on the form in
         which the elastic energy is made discrete.
     peierls_stress : float64 or None
         The Peierls stress in GPa, the largest of stress in size. An order of
@@ -116,7 +119,7 @@ class _Core:
 
     def __init__(self, misfit, factor, burgers, spacing, start, rows):
         self.misfit, self.spacing, self.start = misfit, spacing, start
-        self.size = float(np.linalg.norm(burgers))
+        self.factor, self.size = factor, float(np.linalg.norm(burgers))
         self.along = burgers / self.size
         self.x = (np.arange(rows) - rows // 2) * spacing
         self.elastic = np.kron(_kernel(rows, spacing) / 2, factor)
@@ -130,54 +133,150 @@ class _Core:
         misfit = self.misfit(slips)[0].sum()
         return self.spacing * float(misfit + bent @ self.elastic @ bent / 2)
 
-    def held(self, slips: np.ndarray, position: float) -> tuple[np.ndarray, float]:
-        """The slips of equilibrium with the center at position, by Newton's
-        method from slips, and the stress along the Burgers vector it takes."""
+    def slope(self, slips: np.ndarray) -> np.ndarray:
+        """The derivative of the energy per spacing, one number per freedom."""
+        return (
+            self.misfit(slips)[1].ravel() + self.elastic @ (slips - self.even).ravel()
+        )
+
+    def curvature(self, slips: np.ndarray) -> np.ndarray:
+        """The second derivatives, as slope the first."""
+        matrix = self.elastic.copy()
         rows, c = slips.shape
-        guide = self.start(self.x - position) @ self.along
-        weight = np.gradient(guide, self.x)
-        weight /= weight.sum()
-        condition = np.kron(weight, self.along)
-        pull = np.tile(self.along, rows)
-        stress = 0.0
+        place = np.arange(rows) * c
+        curved = self.misfit(slips)[2]
+        for i in range(c):
+            for j in range(c):
+                matrix[place + i, place + j] += curved[:, i, j]
+        return matrix
+
+    def center(self, slips: np.ndarray, stress: float = 0.0) -> float:
+        """Where the slip would step at once from none to the whole Burgers
+        vector for the same sum over the rows, less the even slip that a
+        stress gives them all."""
+        even = np.zeros((1, slips.shape[1]))
+        for _ in range(20 if stress else 0):
+            _, slope, curvature = self.misfit(even)
+            even = even - np.linalg.solve(curvature[0], slope[0] - stress * self.along)
+        slipped = ((slips - even) @ self.along).sum() / self.size
+        return float(self.x[-1] + self.spacing / 2 - slipped * self.spacing)
+
+    def misfit_energy(self, slips: np.ndarray) -> float:
+        """The misfit energy per length of one dislocation alone: over one
+        repeat, and what its tails, that fall as 1 / x, would have beyond."""
+        force = self.factor @ self.burgers
+        curvature = self.misfit(0 * slips[:1])[2][0]
+        tails = force @ np.linalg.solve(curvature, force)
+        within = self.spacing * float(self.misfit(slips)[0].sum())
+        return within + float(tails) / (8 * len(slips) * self.spacing)
+
+    def relaxed(self, slips: np.ndarray) -> np.ndarray:
+        """The energy minimum downhill from slips, by Newton's method with
+        the curvature raised where it is not positive."""
+        unit = np.eye(slips.size)
+        stiff = np.abs(np.diag(self.elastic)).max()
+        energy, raised = self.energy(slips), 1e-10
         for _ in range(_NEWTON):
-            _, slope, curvature = self.misfit(slips)
-            force = slope.ravel() + self.elastic @ (slips - self.even).ravel()
-            matrix = np.zeros((rows * c + 1, rows * c + 1))
-            matrix[:-1, :-1] = self.elastic
-            for i in range(c):
-                for j in range(c):
-                    place = np.arange(rows) * c
-                    matrix[place + i, place + j] += curvature[:, i, j]
-            matrix[:-1, -1] = -pull
-            matrix[-1, :-1] = condition
-            left = np.append(
-                force - stress * pull,
-                condition @ slips.ravel() - weight @ guide,
-            )
-            step = -np.linalg.solve(matrix, left)
-            size = np.abs(step[:-1]).max()
-            part = min(1.0, 0.1 * self.size / size) if size > 0 else 1.0
-            slips = slips + part * step[:-1].reshape(rows, c)
-            stress += part * step[-1]
-            if size < 1e-9 * self.size:
-                return slips, float(stress)
+            slope, curvature = self.slope(slips), self.curvature(slips)
+            still = np.abs(slope).max() < 1e-10 * stiff * self.size
+            if still:
+                lowest, ways = np.linalg.eigh(curvature)
+                if lowest[0] > -1e-8 * stiff:
+                    return slips
+                # a saddle point: down from it on one side
+                slips = slips + 0.05 * self.size * ways[:, 0].reshape(slips.shape)
+                energy = self.energy(slips)
+                continue
+            while True:
+                try:
+                    np.linalg.cholesky(curvature + raised * stiff * unit)
+                    step = -np.linalg.solve(curvature + raised * stiff * unit, slope)
+                    size = np.abs(step).max()
+                    step *= min(1.0, 0.2 * self.size / size)
+                    found = slips + step.reshape(slips.shape)
+                    lower = self.energy(found)
+                    if lower <= energy + 1e-9 * stiff * self.size**2 * self.spacing:
+                        break
+                except np.linalg.LinAlgError:
+                    pass
+                raised *= 10
+                if raised > 1e3:
+                    raise _Lost
+            slips, energy, raised = found, lower, max(raised / 10, 1e-10)
         raise _Lost
 
-    def moved(self, slips, begin, end, depth=4):
-        """held at end, from the slips held at begin, by halves where one
-        step does not arrive or jumps."""
-        try:
-            found, stress = self.held(slips, end)
-            if np.abs(found - slips).max() < 0.5 * self.size:
-                return found, stress
-        except (_Lost, np.linalg.LinAlgError):
-            pass
-        if depth == 0:
+    def path(self, slips: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+        """The centers and stresses of the equilibria under stress from slips to
+        the same one row further, one after the other, and the energy of the
+        highest without stress above that of slips. They are
+        followed by their arc length: in a narrow core one row of atoms after
+        the other slips, and the stress rises and falls with each."""
+        rows, c = slips.shape
+        pull = np.tile(self.along, rows)
+        unit = np.abs(np.diag(self.elastic)).max()  # of the stress
+        end = np.vstack([slips[-1] - self.burgers, slips[:-1]]).ravel()
+        now = np.append(slips.ravel(), 0.0)
+        end = np.append(end, 0.0)
+        way = end - now
+        longest = np.linalg.norm(way) / _STEPS
+
+        def bordered(point, way):
+            matrix = np.empty((len(point), len(point)))
+            matrix[:-1, :-1] = self.curvature(point[:-1].reshape(rows, c))
+            matrix[:-1, -1] = -pull * unit
+            matrix[-1] = way
+            return matrix
+
+        last = np.append(np.zeros(len(now) - 1), 1.0)
+        way = np.linalg.solve(bordered(now, way / np.linalg.norm(way)), last)
+        way /= np.linalg.norm(way)
+        length, points = longest, [now]
+        for _ in range(_LONGEST_PATH):
+            ahead = (end - now) @ way
+            if 0 < ahead <= length and np.linalg.norm(end - now) < 1.5 * length:
+                points.append(end)
+                break
+            guess = now + length * way
+            found = None
+            for _ in range(8):
+                matrix = bordered(guess, way)
+                left = self.slope(guess[:-1].reshape(rows, c)) - guess[-1] * unit * pull
+                step = -np.linalg.solve(matrix, np.append(left, 0.0))
+                guess = guess + step
+                if np.linalg.norm(guess - now) > 2 * length:
+                    break
+                if np.abs(step).max() < 1e-9 * self.size:
+                    found = guess
+                    break
+            if found is not None:
+                turned = np.linalg.solve(bordered(found, way), last)
+                turned /= np.linalg.norm(turned)
+                if turned @ way < 0.9:
+                    found = None
+            if found is None:
+                length /= 2
+                if length < 1e-4 * longest:
+                    raise _Lost
+                continue
+            now, way, length = found, turned, min(1.5 * length, longest)
+            points.append(now)
+        else:
             raise _Lost
-        middle = (begin + end) / 2
-        slips, _ = self.moved(slips, begin, middle, depth - 1)
-        return self.moved(slips, middle, end, depth - 1)
+        shapes = [p[:-1].reshape(rows, c) for p in points]
+        stresses = np.array([-p[-1] * unit for p in points])
+        energies = np.array([self.energy(p) for p in shapes])
+        # without stress between two points whose stresses differ in sign: the
+        # energy of the one less the work from there
+        moves = np.diff([self.center(p) for p in shapes])
+        first, last = stresses[:-1], stresses[1:]
+        k = np.flatnonzero(first * last < 0)
+        part = first[k] / (first[k] - last[k])
+        free = energies[k] + self.size * first[k] * part * moves[k] / 2
+        return (
+            np.array([self.center(p, -t) for p, t in zip(shapes, stresses)]),
+            stresses,
+            float(free.max(initial=energies[0]) - energies[0]),
+        )
 
 
 class _Lost(Exception):
@@ -320,7 +419,6 @@ def peierls_nabarro(
         if np.abs(vectors @ normal).max() > 1e-6 * size:
             raise InvalidParameter("axis must be normal to the plane of the fault")
         basis = np.stack([np.cross(normal, t), t])
-        waves = np.linalg.solve(vectors @ basis.T @ basis @ vectors.T, vectors @ b)
     elif isinstance(fault, StackingFaultResult):
         vectors = np.asarray(fault.displacement)[-1:]
         curve = np.asarray(fault.energy)
@@ -328,7 +426,9 @@ def peierls_nabarro(
             raise InvalidParameter("the curve of fault must span a whole period")
         energy = curve[:-1]
         basis = b[None] / size
-        waves = vectors @ b / (vectors[0] @ vectors[0])
+        times = float(b @ vectors[0] / (vectors[0] @ vectors[0]))
+        if np.linalg.norm(times * vectors[0] - b) > 1e-3 * size:
+            raise InvalidParameter("burgers must lie along the curve of fault")
     else:
         raise InvalidParameter(
             "fault must be a GammaSurfaceResult or a StackingFaultResult, "
@@ -336,11 +436,8 @@ def peierls_nabarro(
         )
     misfit = _Misfit(vectors, energy, basis)
     own = basis @ b
-    if (
-        np.linalg.norm(waves @ vectors - b) > 1e-3 * size
-        or abs(misfit(own[None])[0][0] - misfit(0 * own[None])[0][0])
-        > 1e-2 * np.ptp(energy) * _J_PER_M2
-    ):
+    ends = misfit(np.stack([0 * own, own]))[0]
+    if abs(ends[1] - ends[0]) > 1e-2 * np.ptp(energy) * _J_PER_M2:
         raise InvalidParameter("burgers must be a period of the fault")
     axes = np.eye(3) if orientation is None else np.asarray(orientation, dtype=float)
     if axes.shape != (3, 3):
@@ -361,39 +458,31 @@ def peierls_nabarro(
             f"needed, at most {_ROWS} are taken"
         )
     core = _Core(misfit, factor, own, float(spacing), start, rows)
-    places = np.arange(_POSITIONS + 1) * core.spacing / _POSITIONS
-    if not peierls:
-        places = places[[0, _POSITIONS // 2]]
-    found, stresses = [], []
-    slips, before = start(core.x), 0.0
     try:
-        for place in places:
-            slips, stress = (
-                core.moved(slips, before, place) if found else core.held(slips, place)
-            )
-            found.append(slips)
-            stresses.append(stress)
-            before = place
+        # the center on a row of atoms, and between two
+        cores = [core.relaxed(start(core.x - x)) for x in (0.0, core.spacing / 2)]
     except (_Lost, np.linalg.LinAlgError):
-        advice = (
-            "; take peierls=False for the core alone"
-            if found
-            else "; a finer spacing is easier, or fault has too few points"
-        )
         raise InvalidParameter(
-            "no equilibrium of the core was found on its way between two rows "
-            f"of atoms{advice}"
+            "no equilibrium of the core was found: fault may have too few points, "
+            "or not belong to elastic"
         ) from None
-    energies = np.array([core.energy(s) for s in found])
-    best = int(np.argmin(energies))
-    slips, x = found[best], core.x - places[best]
+    slips = min(cores, key=core.energy)
+    center = core.center(slips)
     disregistry = slips @ basis
+    x = core.x - center
     curve = {}
     if peierls:
+        try:
+            positions, stresses, barrier = core.path(slips)
+        except (_Lost, np.linalg.LinAlgError):
+            raise InvalidParameter(
+                "the way of the core to the next row of atoms was not found; take "
+                "peierls=False for the core alone"
+            ) from None
         curve = {
-            "position": places,
-            "stress": np.array(stresses),
-            "peierls_energy": float(np.ptp(energies)) * units.GPA_TO_EV_PER_A3,
+            "position": positions - center,
+            "stress": stresses,
+            "peierls_energy": barrier * units.GPA_TO_EV_PER_A3,
             "peierls_stress": float(np.abs(stresses).max()),
         }
     return PeierlsNabarroResult(
@@ -401,8 +490,6 @@ def peierls_nabarro(
         disregistry=disregistry,
         burgers=b.copy(),
         width=_width(x, disregistry, b),
-        misfit_energy=core.spacing
-        * float(misfit(slips)[0].sum())
-        * units.GPA_TO_EV_PER_A3,
+        misfit_energy=core.misfit_energy(slips) * units.GPA_TO_EV_PER_A3,
         **curve,
     )

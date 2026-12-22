@@ -233,6 +233,12 @@ Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)
 { #bulatov2006 }
 
+**Bulatov and Kaxiras (1997).** V. V. Bulatov and E. Kaxiras, Semidiscrete variational
+Peierls framework for dislocation core properties, *Phys. Rev. Lett.* **78**, 4221–4224
+(1997).
+[doi:10.1103/PhysRevLett.78.4221](https://doi.org/10.1103/PhysRevLett.78.4221)
+{ #bulatov1997 }
+
 **Bussi and Parrinello (2007).** G. Bussi and M. Parrinello, Accurate sampling
 using Langevin dynamics, *Phys. Rev. E* **75**, 056707 (2007).
 [doi:10.1103/PhysRevE.75.056707](https://doi.org/10.1103/PhysRevE.75.056707)
@@ -711,6 +717,11 @@ Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 [doi:10.1142/9789812839664_0016](https://doi.org/10.1142/9789812839664_0016)
 { #jonsson1998 }
 
+**Joós and Duesbery (1997).** B. Joós and M. S. Duesbery, The Peierls stress of
+dislocations: an analytic formula, *Phys. Rev. Lett.* **78**, 266–269 (1997).
+[doi:10.1103/PhysRevLett.78.266](https://doi.org/10.1103/PhysRevLett.78.266)
+{ #joos1997 }
+
 **Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
 major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
 Chem. Phys.* **15**, 16426 (2013).
@@ -877,6 +888,12 @@ MoNbTaVW high-entropy alloy, *J. Nucl. Mater.* **616**, 156004 (2025).
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
 { #lorch1969 }
+
+**Lu et al. (2000).** G. Lu, N. Kioussis, V. V. Bulatov and E. Kaxiras,
+Generalized-stacking-fault energy surface and dislocation properties of aluminum, *Phys.
+Rev. B* **62**, 3099–3108 (2000).
+[doi:10.1103/PhysRevB.62.3099](https://doi.org/10.1103/PhysRevB.62.3099)
+{ #lu2000 }
 
 **Löwdin (1950).** P.-O. Löwdin, On the non-orthogonality problem connected with the
 use of atomic wave functions in the theory of molecules and crystals,

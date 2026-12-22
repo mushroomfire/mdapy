@@ -541,7 +541,7 @@ def test_the_density_of_the_coupled_atoms():
 def test_a_run_goes_on_with_the_density_and_the_cells_of_the_last():
     """A hot slab of gas spreads into the vacuum in the first run; the
     second takes its grid, the cells without electrons too, and its
-    density: the two runs are the one run of both."""
+    density, which are not those of the atoms as the first left them."""
     cells = (1, 1, 10)
 
     def control(temperature, seed):
@@ -564,6 +564,39 @@ def test_a_run_goes_on_with_the_density_and_the_cells_of_the_last():
     assert abs(other["electron_energy"][-1] / t["electron_energy"][-1] - 1) > 1e-3
     total = t["total_energy"].to_numpy() + t["electron_energy"].to_numpy()
     np.testing.assert_allclose(total, total[0], rtol=1e-12)
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+@pytest.mark.parametrize("masked", [False, True])
+def test_a_film_run_in_parts_with_one_seed_is_the_run(monkeypatch, device, masked):
+    """A slab that spreads into the vacuum, cells gaining and losing their
+    electrons, with one seed in one run and in three: the same atoms and
+    electrons to the rounding, so that the noise goes on through the runs,
+    and the cells, the density of the material and that of the coupled atoms,
+    those of half of the slab with a mask, too."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    system, argon = slab(600, (20.0, 20.0, 50.0), [(10.0, 25.0)], 20000.0,
+                         drifts=[40.0], device=device)  # fmt: skip
+    mask = system["positions"][:, 2] < 17.5 if masked else None
+
+    def finish(parts):
+        held = []
+        with MolecularDynamics(system, argon, timestep=0.002) as md:
+            for k, steps in enumerate(parts):
+                control = TwoTemperature(
+                    (1, 1, 10), 3e5, 20.0, 2e17, mask=mask, seed=6,
+                    temperature=1000.0 if k == 0 else None,
+                )  # fmt: skip
+                md.run(steps, controls=[control])
+                held.append(np.isfinite(md.electron_temperatures).ravel())
+            return md.system, md.electron_temperatures, held
+
+    a, ga, _ = finish([200])
+    b, gb, held = finish([70, 30, 100])
+    changed = np.diff(np.array(held).astype(int), axis=0)
+    assert (changed == 1).any() and (changed == -1).any()
+    np.testing.assert_allclose(b["velocities"], a["velocities"], rtol=0, atol=1e-9)
+    np.testing.assert_allclose(gb, ga, rtol=1e-9)
 
 
 def test_a_film_finished_from_its_restart_is_the_run(tmp_path):

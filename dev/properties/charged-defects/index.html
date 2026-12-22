@@ -13231,8 +13231,8 @@ crystal, and the chemical potential of the atom taken out, that of diamond:</p>
 level, from the valence to the conduction band of PBE: V⁺, V⁰, V⁻ and V²⁻ follow each other
 as it rises.</em></p>
 <p>The example is not a converged result: the atoms were relaxed with Γ alone, and forces of
-up to 0.6 eV/Å are left at 2 × 2 × 2; V⁰ is the state of two unpaired electrons, and one of
-lower energy without them would move both of its levels.</p>
+up to 0.6 eV/Å are left at 2 × 2 × 2; V⁰ is the state of two unpaired electrons; that
+without them, relaxed on its own, lies 0.23 eV higher in PBE.</p>
 <h2 id="what-to-give">What to give<a class="headerlink" href="#what-to-give" title="Permanent link">&para;</a></h2>
 <p><strong>The dielectric constant.</strong> A number or the (3, 3) tensor. Around a defect whose atoms
 relax, the ions screen the charge as well as the electrons do: take the static tensor,
@@ -13255,7 +13255,10 @@ which is the maximum only if the mesh holds its wave vector: Γ, in every mesh o
 for diamond and most semiconductors. Otherwise take the bands along a path,
 <code>bands = structure.band_structure("auto")</code> and, with n electrons in the cell and no spin,
 <code>bands.energies[0, :, n // 2 - 1].max() + bands.fermi</code>. An error of the maximum enters
-the formation energy times the charge.</p>
+the formation energy times the charge. Bands on a path have a small error of their own where the
+cutoff lies just above the energy of a shell of plane waves, which then leaves the basis from one
+k-point to the next: at 700 eV the maximum along the path in diamond lies 6 meV above Γ, at 720 eV
+it is Γ itself.</p>
 <p><strong>The energies.</strong> As computed, of the same cell, cutoffs, k-points and functional. The
 chemical potentials are on the same scale, such as the energy per atom of the crystal of
 an element.</p>
@@ -13421,6 +13424,15 @@ its dielectric tensor. Two numbers tell:</p>
   and 0.20 as V⁺. The potentials of these less that of V⁰ mirror each other within 0.02 eV:
   both hold their charge.</li>
 </ul>
+<p>What is left depends on the cell and on the k-points
+(<a href="../../dft/verification/#charged-defects">Verification</a>). In diamond, unrelaxed and with one charge,
+the corrected energies of 64 and 216 sites agree within 0.001 eV for V⁻ and 0.02 eV for N⁺, once the
+k-points of each are converged. Take the 0.02 eV as the accuracy in 64 sites: errors of that size
+cancel in part for V⁻. Γ alone is wrong by 0.6 eV for V⁻ in 64 sites and by 0.08 eV in 216.
+Converge the k-points of the smaller cell first, and compare cells only then. A level that is
+partly filled is a band in a small cell, and the energy its electrons gain in it is no matter of the
+charge: the neutral vacancy moves by 0.10 eV between the same two cells, and the correction does
+not touch it.</p>
 <p>An electron in the conduction band or a hole in the valence band is not a charge of the
 defect, and no correction of this kind makes its energy that of a localized state.
 <code>band_filling</code> counts them, with the edges moved by <code>shift</code>, and warns; the filling of

@@ -22299,9 +22299,84 @@ in the same cell with the same k-points, those of the nitrogen relative to its l
 </table>
 <p>Γ alone is wrong by 0.6 eV for V⁻ in this cell and by 0.9 eV for the neutral vacancy, which with
 a level partly filled still moves by 0.05 eV from 2 × 2 × 2 to 3 × 3 × 3. The error of the k-points
-has to be removed before that of the size is looked at: Γ in 216 sites and 2 × 2 × 2 in 64 are not an
-equal comparison, and how far the corrected energies still depend on the size of the cell is
-not settled by the numbers here.</p>
+has to be removed before that of the size is looked at: in 216 sites Γ alone is still wrong by
+0.083 eV for V⁻, more than what the correction leaves there.</p>
+<p><strong>Defects of diamond and the size of the cell</strong>, the same settings, each cell with its own
+chemical potential; the nitrogen again relative to its corrected value in 64 sites:</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th></th>
+<th style="text-align: right;">64 sites, 4 × 4 × 4</th>
+<th style="text-align: right;">216 sites, 2 × 2 × 2</th>
+<th style="text-align: right;">512 sites, Γ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V⁻</td>
+<td>as computed</td>
+<td style="text-align: right;">8.041</td>
+<td style="text-align: right;">8.388</td>
+<td style="text-align: right;">8.505</td>
+</tr>
+<tr>
+<td>V⁻</td>
+<td>point charges only</td>
+<td style="text-align: right;">8.536</td>
+<td style="text-align: right;">8.718</td>
+<td style="text-align: right;">8.753</td>
+</tr>
+<tr>
+<td>V⁻</td>
+<td>corrected</td>
+<td style="text-align: right;">8.798</td>
+<td style="text-align: right;">8.799</td>
+<td style="text-align: right;">8.787</td>
+</tr>
+<tr>
+<td>N⁺</td>
+<td>as computed</td>
+<td style="text-align: right;">−0.446</td>
+<td style="text-align: right;">−0.297</td>
+<td style="text-align: right;">−0.216</td>
+</tr>
+<tr>
+<td>N⁺</td>
+<td>point charges only</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.032</td>
+</tr>
+<tr>
+<td>N⁺</td>
+<td>corrected</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.027</td>
+</tr>
+<tr>
+<td>V, neutral</td>
+<td>as computed</td>
+<td style="text-align: right;">7.183</td>
+<td style="text-align: right;">7.279</td>
+<td style="text-align: right;">7.288</td>
+</tr>
+</tbody>
+</table>
+<p>From 64 to 216 sites the energy of V⁻ changes by 0.347 eV as computed, by 0.182 eV with the point
+charges alone and by 0.001 eV with the whole correction. Γ in 512 sites is not converged: its
+error for V⁻, 0.617 eV in 64 sites and 0.083 eV in 216, falls by a factor of 7 from one to the
+next, which would leave about 0.01 eV. N⁺ keeps 0.02 eV between 64 and 216 sites. Half of it is the
+alignment, −0.050 eV in 64 sites where that of 216, scaled with the volume, gives −0.038 eV: the
+atoms outside the sphere are still too near the defect in the small cell.</p>
+<p>The neutral vacancy has no charge to correct and still moves by 0.10 eV. Its upper level holds two
+electrons in three states, and in a small cell it is a band, 0.87 eV wide in 64 sites and
+0.19 eV in 216: the electrons fill its lower part. Their energy against that of the same electrons at
+the mean of the band is −0.182 and −0.054 eV, a change of 0.13 eV; between 2 × 2 × 2 and
+4 × 4 × 4 in 64 sites it changes by 0.058 eV and the formation energy by 0.065 eV. In V⁻ the band is
+full and this part is zero.</p>
 <p>The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
 the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a
 Gaussian of 0.3, 0.5 and 0.7 Å change the alignment by up to 14 meV in 64 sites and 3 meV in 216:

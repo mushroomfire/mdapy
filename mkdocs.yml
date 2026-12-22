@@ -434,6 +434,7 @@ nav:
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
           - Charged cells: dft/charged-cells.md
+          - Excited states of defects: dft/excited-states.md
           - Charges and moments of the atoms: dft/charges.md
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md
@@ -441,6 +442,7 @@ nav:
           - Hot electrons: dft/hot-electrons.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
+          - Zero-field splitting: dft/zero-field-splitting.md
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md

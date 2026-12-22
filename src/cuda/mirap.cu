@@ -31,6 +31,7 @@
 // the derivatives by the vectors of the pairs (into tm, which the forces
 // gather), and dE / dh of each atom gathered from the atoms whose moments it
 // enters, no atomics.
+// The magnetic moments of the atoms: kernels of their own (Magnetic).
 
 #include <algorithm>
 #include <cstdint>
@@ -64,6 +65,7 @@ using calculators::kMirapMaxLayers;
 using calculators::MirapMessage;
 using calculators::MirapModel;
 using calculators::MirapProgram;
+using calculators::MirapSpin;
 
 constexpr double kPi = 3.14159265358979323846;
 // The radial functions of the local descriptor and of the message layers on
@@ -147,7 +149,8 @@ struct Tables {
     const Real* weights[kMirapMaxLayers];    // (inputs, width) of each layer
     const Real* weights_t[kMirapMaxLayers];  // (width, inputs)
     const Real* biases[kMirapMaxLayers];
-    const Real *w_out, *e_ref, *linear, *zbl, *takeover;
+    const Real *w_out, *linear, *zbl, *takeover;
+    const double* e_ref;  // of total energies thousands of eV, past the digits of a float
     // the angular coefficients: (types^2, cang_stride), each pair's (K,
     // cang_pitch) for the K radial functions of the kernels over pairs (rows
     // of zeros past basis), the channels padded with zeros to read in pieces
@@ -2196,6 +2199,30 @@ struct AddBias {
     }
 };
 
+// Sums added to those of from, into z.
+template <class Real>
+struct AddTo {
+    Real* z;
+    const Real* from;
+    std::int64_t pitch;
+    struct Four {
+        Real* z;
+        const Real* from;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            Real v[4];
+            get_four(from + c * pitch, count, v);
+#pragma unroll
+            for (int x = 0; x < 4; ++x) v[x] += s[x];
+            put_four(z + c * pitch, count, v);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {z + i, from + i, pitch, count};
+    }
+};
+
 // The last layer without the energies: in place of its z, dE / dz = w_out
 // of the species times the slope at z (z as AddBias writes it), the output
 // layer of mirap_fit_top in the store, with the same arithmetic.
@@ -2315,7 +2342,7 @@ __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* ener
 #pragma unroll 4
         for (int q = 0; q < inputs; ++q) e += v[q] * x[q];
     }
-    energies[i] = static_cast<double>(m.e_ref[ti] + e);
+    energies[i] = m.e_ref[ti] + static_cast<double>(e);
 }
 
 // A message layer's feature net writes h with the atoms slowest, (n, width),
@@ -2973,6 +3000,755 @@ __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables
     }
 }
 
+// The magnetic moments of a model (calculators/mirap.h, MirapSpin), in
+// kernels of their own beside those of the geometry, which do not know them:
+//   pack: each atom its pairs within the cutoffs of the moments, and the place
+//     of the reverse of each among the pairs of the neighbor;
+//   sums: a group of lanes for each atom, its sums over them;
+//   readout: its features, into their columns of the input of the fitting net,
+//     and back from dE / d input the derivatives by its sums, by the
+//     normalized geometric moments (added to abar and radj) and by its moment;
+//   pairs: a group of lanes for each atom, the derivatives of its energy by
+//     the vectors of its pairs, or by the moments of its neighbors, each at
+//     the place of the reverse;
+//   gather: each atom its force and virial, or its field.
+// The fields alone, with the atoms where they were, need none of the kernels
+// of the geometry.
+
+// The bounds the kernels are unrolled to: W0 channels of the vectors, Q of the
+// tensors, W of the angular sums, G of the geometric moments they multiply,
+// the degree L. The sums of an atom, those past the sizes of the model unused:
+// the vectors at [c][a], the tensors at tensor(c) [xx yy zz yz xz xy], the
+// angular ones at angular(y, c) [a], y = l^2 + M >= 1.
+template <int W0, int Q, int W, int G, int L>
+struct SpinShape {
+    static constexpr int kW0 = W0, kQ = Q, kW = W, kG = G, kL = L;
+    static constexpr int kChannels = W0 + Q, kY = (L + 1) * (L + 1);
+    static constexpr int kTensors = 3 * W0, kAngular = kTensors + 6 * Q;
+    static constexpr int kRow = kAngular + 3 * W * (kY - 1);
+    __host__ __device__ static constexpr int tensor(int c) { return kTensors + 6 * c; }
+    __host__ __device__ static constexpr int angular(int y, int c) {
+        return kAngular + 3 * ((y - 1) * W + c);
+    }
+};
+using SpinTier = SpinShape<8, 2, 4, 4, 2>;    // the sizes of mirap's models
+using SpinWide = SpinShape<12, 4, 6, 8, 3>;   // the most
+
+// The part of the moments of a model and its buffers.
+template <class Real>
+struct Magnetic {
+    int first, l_max, quadrupole;
+    int widths[kMirapMaxL + 1], geometric[kMirapMaxL + 1];
+    // (types^2, 4): the cutoff of the radial sums of each pair, its inverse,
+    // that of the angular ones (0 without), its inverse
+    const Real* cuts;
+    // (types^2, K, kChannels) and (types^2, K, kW), zeros past the model's
+    const Real *radial, *angular;
+    int cap;                // the pairs of an atom held at most
+    Real4<Real>* moments;   // (n): the moment of each atom
+    Real4<Real>* pairs;     // (cap, n): the vector of each pair; w: the neighbor's species
+    std::int32_t* neighbor;  // (cap, n)
+    std::int32_t* back;     // (cap, n): the place in t of the reverse of each pair, or -1
+    std::int16_t* where;    // (most, n): the place of each pair of the list among them, or -1
+    std::int32_t* count;    // (n)
+    Real* sums;             // (kRow, n)
+    Real* bar;              // (kRow, n): dE / d sums
+    Real4<Real>* t;         // (cap, n): from the neighbor j of each pair (i, j), dE_j / d r_ji or
+                            // dE_j / d m_i
+    double* f;              // (3, n): sum_j dE_i / d r_ij
+    Real* own;              // (3, n): the part of dE_i / d m_i through the moment of i
+};
+
+// The cutoff of the pairs of the moments between two species.
+template <class Real>
+__device__ __forceinline__ Real spin_reach(const Magnetic<Real>& s, int pair) {
+    const Real a = s.cuts[4 * pair], b = s.cuts[4 * pair + 2];
+    return a > b ? a : b;
+}
+
+// The most pairs of any atom within the cutoffs of the moments and margin.
+template <class Real>
+__global__ void mirap_spin_count(std::int64_t n, Magnetic<Real> s, int types, Lists list,
+                                 Real margin, int* most) {
+    __shared__ double steps[81];
+    fill_steps(list.images, steps);
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    const double4a xi = list.x[i];
+    const int ti = static_cast<int>(xi.w), count = list.counts[i];
+    int found = 0;
+    for (int k = 0; k < count; ++k) {
+        std::int32_t j;
+        const Real4<Real> e =
+            list_pair<Real>(list, steps, xi, list.indices[static_cast<std::int64_t>(k) * n + i], j);
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        if (length < spin_reach(s, ti * types + static_cast<int>(e.w)) + margin) ++found;
+    }
+    if (found > *reinterpret_cast<volatile int*>(most)) atomicMax(most, found);
+}
+
+// The pairs of each atom within the cutoffs of the moments, up to cap; the
+// place in where of the reverse of each into back, for mirap_spin_link. An
+// atom of more pairs records its count in over.
+template <class Real>
+__global__ void mirap_spin_pack(std::int64_t n, Magnetic<Real> s, int types, Lists list,
+                                int* over) {
+    __shared__ double steps[81];
+    fill_steps(list.images, steps);
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    const double4a xi = list.x[i];
+    const int ti = static_cast<int>(xi.w), count = list.counts[i];
+    int found = 0;
+    ListStream stream(list, n, i, count);
+    for (int q = 0; q < count; ++q) {
+        std::int32_t j;
+        const Real4<Real> e = stream.pair<Real>(q, steps, xi, j);
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        std::int16_t place = -1;
+        if (length < spin_reach(s, ti * types + static_cast<int>(e.w))) {
+            if (found < s.cap) {
+                const std::int64_t at = static_cast<std::int64_t>(found) * n + i;
+                s.pairs[at] = e;
+                s.neighbor[at] = j;
+                s.back[at] = static_cast<std::int32_t>(stream.back * n + j);
+                place = static_cast<std::int16_t>(found);
+            }
+            ++found;
+        }
+        s.where[static_cast<std::int64_t>(q) * n + i] = place;
+    }
+    s.count[i] = found < s.cap ? found : s.cap;
+    if (found > s.cap) atomicMax(over, found);
+}
+
+// The places in where of the reverses to those in t.
+template <class Real>
+__global__ void mirap_spin_link(std::int64_t n, Magnetic<Real> s) {
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    for (int q = 0; q < s.count[i]; ++q) {
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        const int place = s.where[s.back[at]];
+        s.back[at] =
+            place < 0 ? -1 : static_cast<std::int32_t>(static_cast<std::int64_t>(place) * n +
+                                                       s.neighbor[at]);
+    }
+}
+
+// The moments as vectors in Real.
+template <class Real>
+__global__ void mirap_moments(std::int64_t n, const double* directions, const double* sizes,
+                              Real4<Real>* moments) {
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    Real4<Real> m;
+    m.x = static_cast<Real>(directions[3 * i] * sizes[i]);
+    m.y = static_cast<Real>(directions[3 * i + 1] * sizes[i]);
+    m.z = static_cast<Real>(directions[3 * i + 2] * sizes[i]);
+    m.w = 0;
+    moments[i] = m;
+}
+
+// The amplitudes chi sum_k C_kc f_k of C channels of a pair, and with D their
+// slopes.
+template <int K, int C, bool D, class Real>
+__device__ __forceinline__ void spin_amplitudes(const Real* coef, Real r, const Real* cut,
+                                                Real (&amp)[C], Real (&damp)[C]) {
+    Real chi, slope, f[K], df[K];
+    envelope(r, cut[0], cut[1], chi, slope);
+    chebyshev_t<K, D>(r, cut[0], cut[1], f, df);
+    Real s[C], ds[C];
+#pragma unroll
+    for (int c = 0; c < C; ++c) s[c] = ds[c] = 0;
+#pragma unroll
+    for (int k = 0; k < K; ++k) {
+#pragma unroll
+        for (int c = 0; c < C; ++c) {
+            const Real w = __ldg(coef + k * C + c);
+            s[c] += f[k] * w;
+            if constexpr (D) ds[c] += df[k] * w;
+        }
+    }
+#pragma unroll
+    for (int c = 0; c < C; ++c) {
+        amp[c] = chi * s[c];
+        damp[c] = D ? slope * s[c] + chi * ds[c] : Real(0);
+    }
+}
+
+// The products m^a m^b: xx yy zz yz xz xy.
+template <class Real>
+__device__ __forceinline__ void spin_squares(const Real* m, Real* q) {
+    q[0] = m[0] * m[0];
+    q[1] = m[1] * m[1];
+    q[2] = m[2] * m[2];
+    q[3] = m[1] * m[2];
+    q[4] = m[0] * m[2];
+    q[5] = m[0] * m[1];
+}
+
+// The sums of the moments of the neighbors of each atom, kGroup lanes for
+// each over its pairs, theirs added in a fixed tree.
+template <class Real, class S, int K>
+__global__ void __launch_bounds__(kBlock) mirap_spin_sums(Run<Real> r, Tables<Real> m,
+                                                          Magnetic<Real> s) {
+    const int group = static_cast<int>(threadIdx.x) / kGroup;
+    const int lane = static_cast<int>(threadIdx.x) % kGroup;
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * (kBlock / kGroup) + group;
+    const std::int64_t n = r.n;
+    const bool here = i < n;
+    const int ti = here ? r.species[i] : 0, count = here ? s.count[i] : 0;
+    Real sum[S::kRow];
+#pragma unroll
+    for (int k = 0; k < S::kRow; ++k) sum[k] = 0;
+    for (int q = lane; q < count; q += kGroup) {
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        const Real4<Real> e = s.pairs[at], mj = s.moments[s.neighbor[at]];
+        const Real v[3] = {mj.x, mj.y, mj.z};
+        const int pair = ti * m.types + static_cast<int>(e.w);
+        const Real* cut = s.cuts + 4 * pair;
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        Real dq;
+        const Real re = effective(m.takeover, pair, length, dq);
+        if (re < cut[0]) {
+            Real amp[S::kChannels], none[S::kChannels], mm[6];
+            spin_amplitudes<K, S::kChannels, false>(s.radial + pair * K * S::kChannels, re, cut,
+                                                    amp, none);
+#pragma unroll
+            for (int c = 0; c < S::kW0; ++c) {
+#pragma unroll
+                for (int a = 0; a < 3; ++a) sum[3 * c + a] += amp[c] * v[a];
+            }
+            spin_squares(v, mm);
+#pragma unroll
+            for (int c = 0; c < S::kQ; ++c) {
+#pragma unroll
+                for (int k = 0; k < 6; ++k) sum[S::tensor(c) + k] += amp[S::kW0 + c] * mm[k];
+            }
+        }
+        if (re < cut[2]) {
+            Real amp[S::kW], none[S::kW];
+            spin_amplitudes<K, S::kW, false>(s.angular + pair * K * S::kW, re, cut + 2, amp, none);
+            Real am[S::kW][3];
+#pragma unroll
+            for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+                for (int a = 0; a < 3; ++a) am[c][a] = amp[c] * v[a];
+            }
+            const Real inverse = Real(1) / length;
+            harmonics_t<S::kL, false>(e.x * inverse, e.y * inverse, e.z * inverse,
+                                      [&](int y, Real value, Real, Real, Real) {
+                                          if (y == 0) return;
+#pragma unroll
+                                          for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+                                              for (int a = 0; a < 3; ++a) {
+                                                  sum[S::angular(y, c) + a] += value * am[c][a];
+                                              }
+                                          }
+                                      });
+        }
+    }
+#pragma unroll
+    for (int k = 0; k < S::kRow; ++k) {
+#pragma unroll
+        for (int offset = kGroup / 2; offset > 0; offset /= 2) {
+            sum[k] += MDAPY_SHUFFLE_DOWN(sum[k], offset);
+        }
+        if (here && lane == 0) s.sums[k * n + i] = sum[k];
+    }
+}
+
+// sqrt(2) off the diagonal of a symmetric matrix of products, 1 on it.
+template <class Real>
+__device__ __forceinline__ Real spin_weight(int c, int d) {
+    return c == d ? Real(1) : Real(1.4142135623730951);
+}
+
+// The scaled features of the moments of each atom into their columns of the
+// input.
+template <class Real, class S>
+__global__ void mirap_spin_readout(Run<Real> r, Tables<Real> m, Magnetic<Real> s) {
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const Program<Real>& p = m.p;
+    const Column<Real> raw = column(r.raw, r.n, i), sums = column(s.sums, r.n, i);
+    const Column<Real> input = column(r.input, r.pitch, i) + s.first;
+    const Real is0 = Real(1) / sqrt(raw[p.angular_size] + Real(0.25));
+    const Real isa = Real(1) / sqrt(raw[p.angular_size + 1] + Real(0.25));
+    const Real4<Real> mi = s.moments[i];
+    const Real v[3] = {mi.x, mi.y, mi.z};
+    int f = 0;
+    const auto emit = [&](Real value) {
+        input[f] = (value - m.q_mean[s.first + f]) * m.q_inv_std[s.first + f];
+        ++f;
+    };
+    const Real m2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    emit(m2);
+    emit(m2 * m2);
+    {
+        const int w0 = s.widths[0];
+        Real b[S::kW0][3];
+#pragma unroll
+        for (int c = 0; c < S::kW0; ++c) {
+#pragma unroll
+            for (int a = 0; a < 3; ++a) b[c][a] = sums[3 * c + a] * is0;
+            if (c < w0) emit(v[0] * b[c][0] + v[1] * b[c][1] + v[2] * b[c][2]);
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW0; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW0; ++d) {
+                if (d < w0) {
+                    emit(spin_weight<Real>(c, d) *
+                         (b[c][0] * b[d][0] + b[c][1] * b[d][1] + b[c][2] * b[d][2]));
+                }
+            }
+        }
+    }
+    {
+        Real along[S::kQ], mm[6];
+        spin_squares(v, mm);
+#pragma unroll
+        for (int c = 0; c < S::kQ; ++c) {
+            Real q[6];
+#pragma unroll
+            for (int k = 0; k < 6; ++k) q[k] = sums[S::tensor(c) + k] * is0;
+            along[c] = q[0] * mm[0] + q[1] * mm[1] + q[2] * mm[2] +
+                       Real(2) * (q[3] * mm[3] + q[4] * mm[4] + q[5] * mm[5]);
+            if (c < s.quadrupole) emit(q[0] + q[1] + q[2]);
+        }
+#pragma unroll
+        for (int c = 0; c < S::kQ; ++c) {
+            if (c < s.quadrupole) emit(along[c]);
+        }
+    }
+#pragma unroll
+    for (int l = 1; l <= S::kL; ++l) {
+        if (l > s.l_max) break;
+        const int orders = 2 * l + 1, w = s.widths[l], wa = p.widths[l], xo = p.angular_offset[l];
+        Real x[S::kW][2 * S::kL + 1][3], b[S::kW][2 * S::kL + 1];
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int k = 0; k < orders; ++k) {
+#pragma unroll
+                for (int a = 0; a < 3; ++a) x[c][k][a] = sums[S::angular(l * l + k, c) + a] * isa;
+                b[c][k] = x[c][k][0] * v[0] + x[c][k][1] * v[1] + x[c][k][2] * v[2];
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW; ++d) {
+                Real t = 0;
+#pragma unroll
+                for (int k = 0; k < orders; ++k) {
+                    t += x[c][k][0] * x[d][k][0] + x[c][k][1] * x[d][k][1] + x[c][k][2] * x[d][k][2];
+                }
+                if (d < w) emit(spin_weight<Real>(c, d) * t);
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW; ++d) {
+                Real t = 0;
+#pragma unroll
+                for (int k = 0; k < orders; ++k) t += b[c][k] * b[d][k];
+                if (d < w) emit(spin_weight<Real>(c, d) * t);
+            }
+        }
+        for (int c = 0; c < w; ++c) {
+            for (int d = 0; d < s.geometric[l]; ++d) {
+                Real t = 0;
+#pragma unroll
+                for (int k = 0; k < orders; ++k) t += b[c][k] * raw[xo + k * wa + d];
+                emit(t * isa);
+            }
+        }
+    }
+}
+
+// From bar = dE / d (scaled descriptor), the columns of the moments: the
+// derivatives by the sums of each atom into s.bar and the part of dE / dm
+// through its own moment into s.own; with geometry those through the
+// normalized geometric moments and the normalizers, added to abar and to the
+// rows of radj that mirap_readout_backward left.
+template <class Real, class S>
+__global__ void mirap_spin_readout_backward(Run<Real> r, Tables<Real> m, Magnetic<Real> s,
+                                            const Real* bar_of, bool geometry) {
+    const std::int64_t i = atom_index();
+    if (i >= r.n) return;
+    const std::int64_t n = r.n;
+    const Program<Real>& p = m.p;
+    const Column<Real> raw = column(r.raw, n, i), sums = column(s.sums, n, i);
+    const Column<Real> out = column(s.bar, n, i), abar = column(r.abar, n, i);
+    const Real* bar = bar_of + s.first * r.pitch + i;
+    const Real is0 = Real(1) / sqrt(raw[p.angular_size] + Real(0.25));
+    const Real isa = Real(1) / sqrt(raw[p.angular_size + 1] + Real(0.25));
+    const Real4<Real> mi = s.moments[i];
+    const Real v[3] = {mi.x, mi.y, mi.z};
+    int f = 0;
+    const auto take = [&]() {
+        const Real value = bar[f * r.pitch] * m.q_inv_std[s.first + f];
+        ++f;
+        return value;
+    };
+    const Real m2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    Real mb[3];
+    {
+        const Real f0 = take(), f1 = take();
+        const Real own = Real(2) * f0 + Real(4) * m2 * f1;
+#pragma unroll
+        for (int a = 0; a < 3; ++a) mb[a] = own * v[a];
+    }
+    // sum of (dE / d normalized sums) . (the sums), of each normalizer
+    Real t0 = 0, ta = 0;
+    {
+        const int w0 = s.widths[0];
+        Real x[S::kW0][3], xb[S::kW0][3];
+#pragma unroll
+        for (int c = 0; c < S::kW0; ++c) {
+            const Real g = c < w0 ? take() : Real(0);
+#pragma unroll
+            for (int a = 0; a < 3; ++a) {
+                x[c][a] = sums[3 * c + a] * is0;
+                xb[c][a] = g * v[a];
+                mb[a] += g * x[c][a];
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW0; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW0; ++d) {
+                const Real g = d < w0 ? spin_weight<Real>(c, d) * take() : Real(0);
+#pragma unroll
+                for (int a = 0; a < 3; ++a) {
+                    xb[c][a] += g * x[d][a];
+                    xb[d][a] += g * x[c][a];
+                }
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW0; ++c) {
+#pragma unroll
+            for (int a = 0; a < 3; ++a) {
+                t0 += xb[c][a] * x[c][a];
+                out[3 * c + a] = xb[c][a] * is0;
+            }
+        }
+    }
+    {
+        Real trace[S::kQ], mm[6];
+        spin_squares(v, mm);
+#pragma unroll
+        for (int c = 0; c < S::kQ; ++c) trace[c] = c < s.quadrupole ? take() : Real(0);
+#pragma unroll
+        for (int c = 0; c < S::kQ; ++c) {
+            const Real along = c < s.quadrupole ? take() : Real(0);
+            Real q[6];
+#pragma unroll
+            for (int k = 0; k < 6; ++k) q[k] = sums[S::tensor(c) + k] * is0;
+            mb[0] += Real(2) * along * (q[0] * v[0] + q[5] * v[1] + q[4] * v[2]);
+            mb[1] += Real(2) * along * (q[5] * v[0] + q[1] * v[1] + q[3] * v[2]);
+            mb[2] += Real(2) * along * (q[4] * v[0] + q[3] * v[1] + q[2] * v[2]);
+#pragma unroll
+            for (int k = 0; k < 6; ++k) {
+                const Real qb = k < 3 ? trace[c] + along * mm[k] : Real(2) * along * mm[k];
+                t0 += qb * q[k];
+                out[S::tensor(c) + k] = qb * is0;
+            }
+        }
+    }
+#pragma unroll
+    for (int l = 1; l <= S::kL; ++l) {
+        const int orders = 2 * l + 1;
+        if (l > s.l_max) {
+            for (int k = S::angular(l * l, 0); k < S::kRow; ++k) out[k] = 0;
+            break;
+        }
+        const int w = s.widths[l], wa = p.widths[l], xo = p.angular_offset[l];
+        Real x[S::kW][2 * S::kL + 1][3], xb[S::kW][2 * S::kL + 1][3];
+        Real b[S::kW][2 * S::kL + 1], bb[S::kW][2 * S::kL + 1];
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int k = 0; k < orders; ++k) {
+#pragma unroll
+                for (int a = 0; a < 3; ++a) {
+                    x[c][k][a] = sums[S::angular(l * l + k, c) + a] * isa;
+                    xb[c][k][a] = 0;
+                }
+                b[c][k] = x[c][k][0] * v[0] + x[c][k][1] * v[1] + x[c][k][2] * v[2];
+                bb[c][k] = 0;
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW; ++d) {
+                const Real g = d < w ? spin_weight<Real>(c, d) * take() : Real(0);
+#pragma unroll
+                for (int k = 0; k < orders; ++k) {
+#pragma unroll
+                    for (int a = 0; a < 3; ++a) {
+                        xb[c][k][a] += g * x[d][k][a];
+                        xb[d][k][a] += g * x[c][k][a];
+                    }
+                }
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int d = c; d < S::kW; ++d) {
+                const Real g = d < w ? spin_weight<Real>(c, d) * take() : Real(0);
+#pragma unroll
+                for (int k = 0; k < orders; ++k) {
+                    bb[c][k] += g * b[d][k];
+                    bb[d][k] += g * b[c][k];
+                }
+            }
+        }
+        // the products with the geometric moments, whose derivatives a warp
+        // of rows holds until the last of them
+        const int wg = s.geometric[l];
+        Real ab[S::kG][2 * S::kL + 1];
+#pragma unroll
+        for (int d = 0; d < S::kG; ++d) {
+#pragma unroll
+            for (int k = 0; k < orders; ++k) ab[d][k] = 0;
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int d = 0; d < S::kG; ++d) {
+                if (c >= w || d >= wg) continue;
+                const Real g = take();
+#pragma unroll
+                for (int k = 0; k < orders; ++k) {
+                    bb[c][k] += g * raw[xo + k * wa + d] * isa;
+                    ab[d][k] += g * b[c][k];
+                }
+            }
+        }
+        if (geometry) {
+#pragma unroll
+            for (int d = 0; d < S::kG; ++d) {
+                if (d >= wg) continue;
+#pragma unroll
+                for (int k = 0; k < orders; ++k) {
+                    const int at = xo + k * wa + d;
+                    ta += ab[d][k] * raw[at] * isa;
+                    abar[at] += ab[d][k] * isa;
+                }
+            }
+        }
+#pragma unroll
+        for (int c = 0; c < S::kW; ++c) {
+#pragma unroll
+            for (int k = 0; k < orders; ++k) {
+#pragma unroll
+                for (int a = 0; a < 3; ++a) {
+                    const Real g = xb[c][k][a] + bb[c][k] * v[a];
+                    mb[a] += bb[c][k] * x[c][k][a];
+                    ta += g * x[c][k][a];
+                    out[S::angular(l * l + k, c) + a] = g * isa;
+                }
+            }
+        }
+    }
+#pragma unroll
+    for (int a = 0; a < 3; ++a) s.own[a * n + i] = mb[a];
+    if (geometry) {
+        abar[p.angular_size] -= Real(0.5) * ta * isa * isa;
+        const int rp = radj_pitch(m.basis);
+        Real* radj = r.radj + i * m.types * rp;
+        for (int b = 0; b < m.types; ++b) radj[b * rp] -= Real(0.5) * t0 * is0 * is0;
+    }
+}
+
+// The terms of each atom i with its pairs, from s.bar: with F the derivatives
+// dE_i / d r_ij, their sum into s.f, else dE_i / d m_j; each at the place of
+// the reverse pair in s.t (written once each, as in mirap_angular).
+template <class Real, class S, int K, bool F>
+__global__ void __launch_bounds__(kBlock) mirap_spin_pairs(Run<Real> r, Tables<Real> m,
+                                                           Magnetic<Real> s) {
+    constexpr int kAtoms = kBlock / kGroup, kPitch = S::kRow | 1;
+    __shared__ Real rows[kAtoms * kPitch];
+    const int group = static_cast<int>(threadIdx.x) / kGroup;
+    const int lane = static_cast<int>(threadIdx.x) % kGroup;
+    const std::int64_t i0 = static_cast<std::int64_t>(blockIdx.x) * kAtoms, i = i0 + group;
+    const std::int64_t n = r.n;
+    for (int t = static_cast<int>(threadIdx.x); t < kAtoms * S::kRow; t += kBlock) {
+        const int k = t / kAtoms, a = t % kAtoms;
+        if (i0 + a < n) rows[a * kPitch + k] = s.bar[k * n + i0 + a];
+    }
+    MDAPY_SYNC_BLOCK();
+    const Real* row = rows + group * kPitch;
+    const bool here = i < n;
+    const int ti = here ? r.species[i] : 0, count = here ? s.count[i] : 0;
+    double own[3] = {0.0, 0.0, 0.0};
+    for (int q = lane; q < count; q += kGroup) {
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        const Real4<Real> e = s.pairs[at], mj = s.moments[s.neighbor[at]];
+        const std::int32_t back = s.back[at];
+        const Real v[3] = {mj.x, mj.y, mj.z};
+        const int pair = ti * m.types + static_cast<int>(e.w);
+        const Real* cut = s.cuts + 4 * pair;
+        const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+        const Real inverse = Real(1) / length;
+        const Real u[3] = {e.x * inverse, e.y * inverse, e.z * inverse};
+        Real dq;
+        const Real re = effective(m.takeover, pair, length, dq);
+        // with F dE_i / dr and the part across the pair, else dE_i / dm_j
+        Real along = 0, g[3] = {0, 0, 0};
+        if (re < cut[0]) {
+            Real amp[S::kChannels], damp[S::kChannels], mm[6];
+            spin_amplitudes<K, S::kChannels, F>(s.radial + pair * K * S::kChannels, re, cut, amp,
+                                                damp);
+#pragma unroll
+            for (int c = 0; c < S::kW0; ++c) {
+                const Real* b = row + 3 * c;
+                if constexpr (F) {
+                    along += damp[c] * (b[0] * v[0] + b[1] * v[1] + b[2] * v[2]);
+                } else {
+#pragma unroll
+                    for (int a = 0; a < 3; ++a) g[a] += amp[c] * b[a];
+                }
+            }
+            if constexpr (F) spin_squares(v, mm);
+#pragma unroll
+            for (int c = 0; c < S::kQ; ++c) {
+                const Real* b = row + S::tensor(c);
+                if constexpr (F) {
+                    Real t = 0;
+#pragma unroll
+                    for (int k = 0; k < 6; ++k) t += b[k] * mm[k];
+                    along += damp[S::kW0 + c] * t;
+                } else {
+                    const Real w = amp[S::kW0 + c];
+                    g[0] += w * (Real(2) * b[0] * v[0] + b[5] * v[1] + b[4] * v[2]);
+                    g[1] += w * (b[5] * v[0] + Real(2) * b[1] * v[1] + b[3] * v[2]);
+                    g[2] += w * (b[4] * v[0] + b[3] * v[1] + Real(2) * b[2] * v[2]);
+                }
+            }
+        }
+        if (re < cut[2]) {
+            Real amp[S::kW], damp[S::kW];
+            spin_amplitudes<K, S::kW, F>(s.angular + pair * K * S::kW, re, cut + 2, amp, damp);
+            harmonics_t<S::kL, F>(u[0], u[1], u[2], [&](int y, Real value, Real dx, Real dy,
+                                                         Real dz) {
+                if (y == 0) return;
+                if constexpr (F) {
+                    Real b = 0, d = 0;
+#pragma unroll
+                    for (int c = 0; c < S::kW; ++c) {
+                        const Real* x = row + S::angular(y, c);
+                        const Real t = x[0] * v[0] + x[1] * v[1] + x[2] * v[2];
+                        b += amp[c] * t;
+                        d += damp[c] * t;
+                    }
+                    along += d * value;
+                    g[0] += b * dx;
+                    g[1] += b * dy;
+                    g[2] += b * dz;
+                } else {
+#pragma unroll
+                    for (int a = 0; a < 3; ++a) {
+                        Real t = 0;
+#pragma unroll
+                        for (int c = 0; c < S::kW; ++c) t += amp[c] * row[S::angular(y, c) + a];
+                        g[a] += value * t;
+                    }
+                }
+            });
+        }
+        if constexpr (F) {
+            const Real ud = g[0] * u[0] + g[1] * u[1] + g[2] * u[2];
+#pragma unroll
+            for (int a = 0; a < 3; ++a) {
+                g[a] = (g[a] - ud * u[a]) * inverse + along * dq * u[a];
+                own[a] += static_cast<double>(g[a]);
+            }
+        }
+        if (back >= 0) {
+            Real4<Real> t;
+            t.x = g[0];
+            t.y = g[1];
+            t.z = g[2];
+            t.w = 0;
+            s.t[back] = t;
+        }
+    }
+    if constexpr (F) {
+#pragma unroll
+        for (int offset = kGroup / 2; offset > 0; offset /= 2) {
+#pragma unroll
+            for (int a = 0; a < 3; ++a) own[a] += MDAPY_SHUFFLE_DOWN(own[a], offset);
+        }
+        if (here && lane == 0) {
+            for (int a = 0; a < 3; ++a) s.f[a * n + i] = own[a];
+        }
+    }
+}
+
+// The terms of the moments added to the force of each atom and, if any, to
+// its virial; row as in mirap_forces.
+template <class Real>
+__global__ void mirap_spin_forces(std::int64_t n, Magnetic<Real> s, double* forces,
+                                  double* virials, int row) {
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    double force[3] = {s.f[i], s.f[n + i], s.f[2 * n + i]};
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const int count = s.count[i];
+    for (int q = 0; q < count; ++q) {
+        const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+        const Real4<Real> t = s.t[at];
+        const double tji[3] = {static_cast<double>(t.x), static_cast<double>(t.y),
+                               static_cast<double>(t.z)};
+        for (int a = 0; a < 3; ++a) force[a] -= tji[a];
+        if (virials != nullptr && row < 0) {
+            const Real4<Real> e = s.pairs[at];
+            const double v[3] = {static_cast<double>(e.x), static_cast<double>(e.y),
+                                 static_cast<double>(e.z)};
+            for (int k = 0; k < 9; ++k) w[k] += v[k / 3] * tji[k % 3];
+        }
+    }
+    if (row >= 0) {
+        for (int b = 0; b < 3; ++b) virials[(3 * row + b) * n + i] -= force[b];
+        return;
+    }
+    for (int a = 0; a < 3; ++a) forces[3 * i + a] += force[a];
+    if (virials != nullptr) {
+        for (int k = 0; k < 9; ++k) virials[k * n + i] += w[k];
+    }
+}
+
+// The field -dE / dm on the moment of each atom, 0 for one whose moment has
+// no rate.
+template <class Real>
+__global__ void mirap_spin_fields(std::int64_t n, Magnetic<Real> s, const double* rates,
+                                  double* fields) {
+    const std::int64_t i = atom_index();
+    if (i >= n) return;
+    double sum[3] = {0.0, 0.0, 0.0};
+    if (rates[i] != 0.0) {
+        for (int a = 0; a < 3; ++a) sum[a] = static_cast<double>(s.own[a * n + i]);
+        const int count = s.count[i];
+        for (int q = 0; q < count; ++q) {
+            const Real4<Real> t = s.t[static_cast<std::int64_t>(q) * n + i];
+            sum[0] += static_cast<double>(t.x);
+            sum[1] += static_cast<double>(t.y);
+            sum[2] += static_cast<double>(t.z);
+        }
+    }
+    for (int a = 0; a < 3; ++a) fields[3 * i + a] = -sum[a];
+}
+
 // The most pairs of any atom within the angular cutoff of the pair and margin,
 // most[0], and within the cutoff of the message layers and margin, most[1].
 template <class Real>
@@ -3010,6 +3786,14 @@ std::vector<double> transposed(const std::vector<double>& w, int width) {
         }
     }
     return t;
+}
+
+// The readout of the local descriptor without the features of the moments, the
+// last ones, which have kernels of their own.
+MirapProgram geometric(const MirapModel& m) {
+    MirapProgram p = m;
+    if (m.spin.features) p.dim = m.spin.first;
+    return p;
 }
 
 #if defined(MDAPY_MIRAP_READOUTS)
@@ -3122,7 +3906,7 @@ std::vector<const mirap_readouts::Readout*> generated_readouts(const MirapModel&
         if (static_cast<int>(p.mix.size() + p.probe.size()) + 2 * p.dim != g->constants) return;
         found[k] = g;
     };
-    pick(0, model, model.basis, false);
+    pick(0, geometric(model), model.basis, false);
     for (std::size_t k = 0; k < model.messages.size(); ++k) {
         pick(1 + k, model.messages[k].readout, model.messages[k].basis, true);
     }
@@ -3623,7 +4407,8 @@ std::size_t stage_bytes(int stride, int chunk) {
 template <class Real>
 class Mirap final : public Potential {
 public:
-    explicit Mirap(MirapModel model) : model_(std::move(model)) {
+    explicit Mirap(MirapModel model)
+        : model_(std::move(model)), local_(geometric(model_)) {
         const MirapModel& m = model_;
         if (m.basis > kMaxBasis) {
             throw std::invalid_argument("MIRAP on the device takes at most " +
@@ -3633,7 +4418,7 @@ public:
         cutoff_ = m.cutoff();
         layout_ = layout_of(m);
         Tables<Real>& t = tables_;
-        describe(m, t.p, packed_);
+        describe(local_, t.p, packed_);
         t.types = m.types;
         t.basis = m.basis;
         t.net_inputs = m.net_inputs;
@@ -3671,7 +4456,8 @@ public:
         packed_.add(&t.q_mean, m.q_mean);
         packed_.add(&t.q_inv_std, m.q_inv_std);
         packed_.add(&t.w_out, m.w_out);
-        packed_.add(&t.e_ref, m.e_ref);
+        e_ref_.upload(m.e_ref.data(), m.e_ref.size());
+        t.e_ref = e_ref_.data();
         packed_.add(&t.linear, m.linear);
         packed_.add(&t.zbl, m.zbl);
         packed_.add(&t.takeover, m.takeover);
@@ -3733,6 +4519,7 @@ public:
             packed_.add(&s.mean, source.mean);
             packed_.add(&s.inv_std, source.inv_std);
         }
+        moment_tables();
         packed_.upload();
         layers_ = std::make_unique<LayerBuffers[]>(m.messages.size());
         plan_teams();
@@ -3748,8 +4535,14 @@ public:
         if (sized_serial_ == 0) return;
         int over[2] = {0, 0};
         over_.download(over, 2);
-        if (over[0] > 0 || over[1] > 0) {
+        int moments = 0;
+        if (magnetic()) spin_over_.download(&moments, 1);
+        if (over[0] > 0 || over[1] > 0 || moments > 0) {
             over_.zero();
+            if (magnetic()) spin_over_.zero();
+            // The geometry kept lacks those pairs: the next call places it anew.
+            placed_serial_ = 0;
+            still_fit_ = false;
             throw std::logic_error(
                 "MIRAP on the device: an atom had more pairs within the cutoffs than the skin "
                 "of the neighbor list allows, the list kept after the atoms moved past it; the "
@@ -3757,14 +4550,14 @@ public:
         }
     }
 
+    bool magnetic() const override { return model_.spin.features > 0; }
+
     void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
                  bool atomic) override {
         (void)atomic;  // the virial of each atom is that of the processor
         Atoms::Impl& a = atoms.impl();
         Neighbors::Impl& l = neighbors.impl();
-        if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < cutoff_) {
-            throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
-        }
+        fits(a, l);
         // on many processes the atoms of the process and the ghosts, computed
         // whole as one system (simulation/_domain.py, _mirap_reach); the
         // energies and virials are summed over the atoms of the process
@@ -3776,12 +4569,141 @@ public:
             a.has_virials = virial;
             return;
         }
+        const Lists list = lists(a, l, box);
+        size(l, list);
+        std::vector<Layer<Real>> views(m.messages.size());
+        const Run<Real> r = buffers(a, l, views);
+        const std::int64_t pitch = r.pitch;
+        const auto upitch = static_cast<std::size_t>(pitch);
+        const bool centroid = virial && m.messages.size() == 1;
+        if (centroid) directions_.resize(upitch * 3 * m.messages[0].features);
+        inputs(r, a, l, box, list, views);
+        double* energies = energy ? a.energies.data() : nullptr;
+        fit(r, energies);
+        for (std::size_t k = views.size(); k-- > 0;) {
+            message_backward(r, k, views[k], k + 1 < views.size(),
+                             centroid ? directions_.data() : nullptr);
+        }
+        double* virials = virial ? a.virials.data() : nullptr;
+        local_backward(r, r.input_bar, list, a.forces.data(), virials, energies, -1);
+        if (centroid) {
+            // E_i depends on h_j, h_j on the pairs (j, k): with g^a_j =
+            // sum_i (x_i - x_j)^a dE_i / dh_j and Phi^a = sum_j g^a_j . h_j,
+            // the virial of each atom k gains -F^a_k, F^a = -dPhi^a / dx, in
+            // row a; input_bar, done with, holds dPhi^a / d input
+            const Message<Real>& s = messages_[0];
+            for (int row = 0; row < 3; ++row) {
+                feature_backward(r, s, views[0], directions_.data() + row * s.features * pitch,
+                                 false);
+                if (m.net_inputs > s.inputs) {
+                    MDAPY_CUDA(cudaMemset(input_bar_.data() + s.inputs * pitch, 0,
+                                          (m.net_inputs - s.inputs) * upitch * sizeof(Real)));
+                }
+                local_backward(r, input_bar_.data(), list, nullptr, virials, nullptr, row);
+            }
+        }
+        a.has_energies = energy;
+        a.has_virials = virial;
+    }
+
+    void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) override {
+        if (!magnetic()) {
+            Potential::fields(atoms, neighbors, box);
+            return;
+        }
+        Atoms::Impl& a = atoms.impl();
+        Neighbors::Impl& l = neighbors.impl();
+        fits(a, l);
+        a.spin_fields.resize(static_cast<std::size_t>(3 * a.n));
+        if (a.n == 0) return;
+        const Lists list = lists(a, l, box);
+        size(l, list);
+        std::vector<Layer<Real>> views(model_.messages.size());
+        const Run<Real> r = buffers(a, l, views);
+        inputs(r, a, l, box, list, views);
+        if (views.empty() && model_.layers > 1) {
+            fit_moments(r);
+        } else {
+            fit(r, nullptr);
+        }
+        for (std::size_t k = views.size(); k-- > 0;) {
+            message_backward(r, k, views[k], k + 1 < views.size(), nullptr);
+        }
+        with_moments([&](auto shape, auto basis) {
+            using S = decltype(shape);
+            const Magnetic<Real>& s = magnetic_;
+            mirap_spin_readout_backward<Real, S><<<blocks(r.n), kBlock>>>(r, tables_, s,
+                                                                         r.input_bar, false);
+            MDAPY_LAUNCHED();
+            mirap_spin_pairs<Real, S, decltype(basis)::value, false><<<groups(r.n), kBlock>>>(
+                r, tables_, s);
+            MDAPY_LAUNCHED();
+        });
+        mirap_spin_fields<Real><<<blocks(r.n), kBlock>>>(r.n, magnetic_, a.spin_rates.data(),
+                                                         a.spin_fields.data());
+        MDAPY_LAUNCHED();
+    }
+
+private:
+    struct LayerBuffers {
+        Buffer<Real> z1, h, raw, bar, hbar, zb;
+    };
+
+    MirapModel model_;
+    MirapProgram local_;  // geometric(model_)
+    double cutoff_ = 0.0;
+    Real message_cutoff_ = 0;
+    int cap_ = 1, capm_ = 1;           // the places of the pairs of an atom
+    std::uint64_t sized_serial_ = 0;   // the build of the list they are for
+    Layout layout_{};
+    Packed<Real> packed_;
+    Buffer<double> e_ref_;
+    Tables<Real> tables_{};
+    std::vector<Message<Real>> messages_;
+    std::unique_ptr<LayerBuffers[]> layers_;
+    // the team readouts: the local descriptor's, then each message layer's;
+    // a readout that has none runs a thread per atom in work_
+    std::unique_ptr<TeamReadout<Real>[]> teams_;
+    bool threads_ = true;
+#if defined(MDAPY_MIRAP_READOUTS)
+    // the generated readouts, in their place in mixed precision: of the local
+    // descriptor, then of each message layer; null where none matches
+    std::vector<const mirap_readouts::Readout*> generated_;
+    std::vector<std::vector<float>> generated_constants_;
+#endif
+
+    // Whether the list and, of a magnetic model, the moments are there.
+    void fits(const Atoms::Impl& a, const Neighbors::Impl& l) const {
+        if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < cutoff_) {
+            throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
+        }
+        if (!magnetic()) return;
+        if (a.owned > 0) {
+            throw std::logic_error("a magnetic MIRAP model runs on one process");
+        }
+        if (a.spins.size() != static_cast<std::size_t>(3 * a.n)) {
+            throw std::logic_error("a magnetic MIRAP model needs the moments of the atoms");
+        }
+    }
+
+    static Lists lists(Atoms::Impl& a, Neighbors::Impl& l, const Box& box) {
+        return {l.local<double>(a, box), l.steps<double>(box), l.indices.data(), l.counts.data(),
+                l.reversed()};
+    }
+
+    static unsigned groups(std::int64_t n) {
+        constexpr int kAtoms = kBlock / kGroup;
+        return static_cast<unsigned>((n + kAtoms - 1) / kAtoms);
+    }
+
+    // The buffers of a computation (after size), and those of the message
+    // layers into views.
+    Run<Real> buffers(Atoms::Impl& a, Neighbors::Impl& l, std::vector<Layer<Real>>& views) {
+        const MirapModel& m = model_;
+        const std::int64_t n = a.n;
         const auto un = static_cast<std::size_t>(n);
         const auto planes = static_cast<std::size_t>(l.most) * un;
         const bool messages = !m.messages.empty();
-        const Lists list{l.local<double>(a, box), l.steps<double>(box), l.indices.data(),
-                         l.counts.data(), l.reversed()};
-        size(l, list);
         angular_.resize(static_cast<std::size_t>(cap_) * un);
         na_.resize(un);
         rj_.resize(static_cast<std::size_t>(cap_) * un);
@@ -3837,7 +4759,6 @@ public:
             r.tmb = tmb_.data();
             r.fm = fm_.data();
         }
-        std::vector<Layer<Real>> views(m.messages.size());
         for (std::size_t k = 0; k < m.messages.size(); ++k) {
             const MirapMessage& s = m.messages[k];
             const auto n1 = static_cast<std::size_t>(s.hidden > 0 ? s.hidden : s.features);
@@ -3851,75 +4772,166 @@ public:
             views[k] = {b.z1.data(), b.h.data(), b.raw.data(), b.bar.data(), b.hbar.data(),
                         b.zb.data()};
         }
-        const bool centroid = virial && m.messages.size() == 1;
-        if (centroid) directions_.resize(upitch * 3 * m.messages[0].features);
-        const unsigned g = blocks(n);
-        const Tables<Real>& t = tables_;
-        with_pair_bounds(plain(), m.l_max, m.basis, [&](auto degree, auto basis, auto plain) {
-            const auto launch = [&](auto staged) {
-                mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value,
-                                 decltype(plain)::value, decltype(staged)::value>
-                    <<<g, kBlock, staged_bytes()>>>(r, t, list, over_.data());
+        if (magnetic()) {
+            Magnetic<Real>& s = magnetic_;
+            const auto held = static_cast<std::size_t>(s.cap) * un;
+            const auto resized = [](auto& buffer, std::size_t count) {
+                buffer.resize(count);
+                return buffer.data();
             };
-            if (t.cang_staged) launch(std::true_type{});
-            if (!t.cang_staged) launch(std::false_type{});
-            MDAPY_LAUNCHED();
-        });
-        local_readout(r);
-        for (std::size_t k = 0; k < views.size(); ++k) message_forward(r, k, views[k]);
-        double* energies = energy ? a.energies.data() : nullptr;
-        fit(r, energies);
-        for (std::size_t k = views.size(); k-- > 0;) {
-            message_backward(r, k, views[k], k + 1 < views.size(),
-                             centroid ? directions_.data() : nullptr);
+            s.moments = resized(moments_, un);
+            s.pairs = resized(spin_pairs_, held);
+            s.neighbor = resized(spin_neighbor_, held);
+            s.back = resized(spin_back_, held);
+            s.where = resized(spin_where_, planes);
+            s.count = resized(spin_count_, un);
+            with_moments([&](auto shape, auto) {
+                constexpr std::size_t row = decltype(shape)::kRow;
+                s.sums = resized(spin_sums_, row * un);
+                s.bar = resized(spin_bar_, row * un);
+            });
+            s.t = resized(spin_t_, held);
+            s.f = resized(spin_f_, 3 * un);
+            s.own = resized(spin_own_, 3 * un);
         }
-        double* virials = virial ? a.virials.data() : nullptr;
-        local_backward(r, r.input_bar, list, a.forces.data(), virials, energies, -1);
-        if (centroid) {
-            // E_i depends on h_j, h_j on the pairs (j, k): with g^a_j =
-            // sum_i (x_i - x_j)^a dE_i / dh_j and Phi^a = sum_j g^a_j . h_j,
-            // the virial of each atom k gains -F^a_k, F^a = -dPhi^a / dx, in
-            // row a; input_bar, done with, holds dPhi^a / d input
-            const Message<Real>& s = messages_[0];
-            for (int row = 0; row < 3; ++row) {
-                feature_backward(r, s, views[0], directions_.data() + row * s.features * pitch,
-                                 false);
-                if (m.net_inputs > s.inputs) {
-                    MDAPY_CUDA(cudaMemset(input_bar_.data() + s.inputs * pitch, 0,
-                                          (m.net_inputs - s.inputs) * upitch * sizeof(Real)));
-                }
-                local_backward(r, input_bar_.data(), list, nullptr, virials, nullptr, row);
-            }
-        }
-        a.has_energies = energy;
-        a.has_virials = virial;
+        return r;
     }
 
-private:
-    struct LayerBuffers {
-        Buffer<Real> z1, h, raw, bar, hbar, zb;
-    };
+    // The input of the fitting net: the local descriptor, then the features of
+    // the message layers. That of the geometry stays while neither the atoms
+    // nor the box moved, as in the turns of the moments at one place of the
+    // atoms.
+    void inputs(const Run<Real>& r, Atoms::Impl& a, const Neighbors::Impl& l, const Box& box,
+                const Lists& list, const std::vector<Layer<Real>>& views) {
+        const MirapModel& m = model_;
+        const std::int64_t n = r.n;
+        const unsigned g = blocks(n);
+        const Tables<Real>& t = tables_;
+        const bool still = magnetic() && placed_serial_ == l.serial &&
+                           placed_version_ == a.version &&
+                           std::memcmp(&placed_box_, &box, sizeof(Box)) == 0;
+        if (!still) {
+            placed_serial_ = 0;
+            still_fit_ = false;
+            with_pair_bounds(plain(), m.l_max, m.basis, [&](auto degree, auto basis, auto plain) {
+                const auto launch = [&](auto staged) {
+                    mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value,
+                                     decltype(plain)::value, decltype(staged)::value>
+                        <<<g, kBlock, staged_bytes()>>>(r, t, list, over_.data());
+                };
+                if (t.cang_staged) launch(std::true_type{});
+                if (!t.cang_staged) launch(std::false_type{});
+                MDAPY_LAUNCHED();
+            });
+            local_readout(r);
+        }
+        if (magnetic()) {
+            const Magnetic<Real>& s = magnetic_;
+            if (!still) {
+                mirap_spin_pack<Real><<<g, kBlock>>>(n, s, t.types, list, spin_over_.data());
+                MDAPY_LAUNCHED();
+                mirap_spin_link<Real><<<g, kBlock>>>(n, s);
+                MDAPY_LAUNCHED();
+                placed_serial_ = l.serial;
+                placed_version_ = a.version;
+                std::memcpy(&placed_box_, &box, sizeof(Box));
+            }
+            mirap_moments<Real><<<g, kBlock>>>(n, a.spins.data(), a.spin_sizes.data(), s.moments);
+            MDAPY_LAUNCHED();
+            with_moments([&](auto shape, auto basis) {
+                using S = decltype(shape);
+                mirap_spin_sums<Real, S, decltype(basis)::value><<<groups(n), kBlock>>>(r, t, s);
+                MDAPY_LAUNCHED();
+                mirap_spin_readout<Real, S><<<g, kBlock>>>(r, t, s);
+                MDAPY_LAUNCHED();
+            });
+        }
+        for (std::size_t k = 0; k < views.size(); ++k) message_forward(r, k, views[k]);
+    }
 
-    MirapModel model_;
-    double cutoff_ = 0.0;
-    Real message_cutoff_ = 0;
-    int cap_ = 1, capm_ = 1;           // the places of the pairs of an atom
-    std::uint64_t sized_serial_ = 0;   // the build of the list they are for
-    Layout layout_{};
-    Packed<Real> packed_;
-    Tables<Real> tables_{};
-    std::vector<Message<Real>> messages_;
-    std::unique_ptr<LayerBuffers[]> layers_;
-    // the team readouts: the local descriptor's, then each message layer's;
-    // a readout that has none runs a thread per atom in work_
-    std::unique_ptr<TeamReadout<Real>[]> teams_;
-    bool threads_ = true;
-#if defined(MDAPY_MIRAP_READOUTS)
-    // the generated readouts, in their place in mixed precision: of the local
-    // descriptor, then of each message layer; null where none matches
-    std::vector<const mirap_readouts::Readout*> generated_;
-    std::vector<std::vector<float>> generated_constants_;
-#endif
+    // The bounds of the kernels of the moments for f as a SpinShape and the
+    // radial functions.
+    template <class F>
+    void with_moments(F&& f) const {
+        if (within<SpinTier>() && model_.basis <= 9) {
+            f(SpinTier{}, std::integral_constant<int, 9>{});
+        } else {
+            f(SpinWide{}, std::integral_constant<int, kMaxBasis>{});
+        }
+    }
+
+    // Whether the moments of the model are within the bounds of a SpinShape.
+    template <class S>
+    bool within() const {
+        const MirapSpin& s = model_.spin;
+        return s.l_max <= S::kL && s.widths[0] <= S::kW0 && s.quadrupole <= S::kQ &&
+               (s.l_max == 0 || s.widths[1] <= S::kW) &&
+               *std::max_element(s.geometric, s.geometric + kMirapMaxL + 1) <= S::kG;
+    }
+
+    // The tables of the moments (Magnetic).
+    void moment_tables() {
+        const MirapModel& m = model_;
+        const MirapSpin& source = m.spin;
+        if (!magnetic()) return;
+        if (!within<SpinWide>()) {
+            throw std::invalid_argument(
+                "MIRAP on the device takes magnetic moments of at most " +
+                std::to_string(SpinWide::kW0) + " vectors, " + std::to_string(SpinWide::kQ) +
+                " tensors, " + std::to_string(SpinWide::kW) + " angular and " +
+                std::to_string(SpinWide::kG) + " geometric channels, to degree " +
+                std::to_string(SpinWide::kL));
+        }
+        Magnetic<Real>& s = magnetic_;
+        s.first = source.first;
+        s.l_max = source.l_max;
+        s.quadrupole = source.quadrupole;
+        for (int l = 0; l <= kMirapMaxL; ++l) {
+            s.widths[l] = source.widths[l];
+            s.geometric[l] = source.geometric[l];
+        }
+        const auto pairs = static_cast<std::size_t>(m.types) * m.types;
+        std::vector<double> cuts;
+        for (std::size_t pair = 0; pair < pairs; ++pair) {
+            const double radial = std::min(m.rc_radial_pair[pair], source.cutoff);
+            const double angular =
+                source.l_max > 0 ? std::min(m.rc_angular_pair[pair], source.cutoff) : 0.0;
+            cuts.insert(cuts.end(), {radial, 1.0 / radial, angular,
+                                     angular > 0.0 ? 1.0 / angular : 0.0});
+        }
+        packed_.add(&s.cuts, cuts);
+        {
+            // the weights of the first layer from the features of the moments
+            const std::size_t width = static_cast<std::size_t>(m.neurons[0]);
+            const auto from = m.weights[0].begin() +
+                              static_cast<std::ptrdiff_t>(source.first * width);
+            packed_.add(&moment_weights_t_,
+                        transposed({from, from + static_cast<std::ptrdiff_t>(source.features * width)},
+                                   m.neurons[0]));
+        }
+        with_moments([&](auto shape, auto basis) {
+            using S = decltype(shape);
+            constexpr int K = decltype(basis)::value;
+            std::vector<double> radial(pairs * K * S::kChannels, 0.0);
+            std::vector<double> angular(pairs * K * S::kW, 0.0);
+            const int w0 = source.widths[0], channels = w0 + source.quadrupole;
+            const int w = source.l_max > 0 ? source.widths[1] : 0;
+            for (std::size_t pair = 0; pair < pairs; ++pair) {
+                for (int k = 0; k < m.basis; ++k) {
+                    const std::size_t from = pair * m.basis + k, to = pair * K + k;
+                    for (int c = 0; c < channels; ++c) {
+                        const int at = c < w0 ? c : S::kW0 + c - w0;
+                        radial[to * S::kChannels + at] = source.coef_radial[from * channels + c];
+                    }
+                    for (int c = 0; c < w; ++c) {
+                        angular[to * S::kW + c] = source.coef_angular[from * w + c];
+                    }
+                }
+            }
+            packed_.add(&s.radial, radial);
+            packed_.add(&s.angular, angular);
+        });
+    }
 
     // The generated readouts (generated_readouts), in mixed precision only,
     // and their coefficients.
@@ -3932,7 +4944,7 @@ private:
             generated_ = generated_readouts(model_);
             if (generated_[0] != nullptr) {
                 generated_constants_[0] =
-                    readout_constants(model_, model_.q_mean, model_.q_inv_std);
+                    readout_constants(local_, model_.q_mean, model_.q_inv_std);
             }
             for (std::size_t k = 0; k < model_.messages.size(); ++k) {
                 const MirapMessage& s = model_.messages[k];
@@ -3971,7 +4983,7 @@ private:
             cudaDeviceGetAttribute(&reserved, cudaDevAttrReservedSharedMemoryPerBlock, device));
         const auto most = static_cast<std::size_t>(optin);
         const auto shared = static_cast<std::size_t>(std::max(sm / 2 - reserved, 0));
-        team_readout<Real>(model_, true, shared, most, teams_[0]);
+        team_readout<Real>(local_, true, shared, most, teams_[0]);
         for (std::size_t k = 0; k < model_.messages.size(); ++k) {
             team_readout<Real>(model_.messages[k].readout, false, shared, most, teams_[1 + k]);
         }
@@ -4153,6 +5165,20 @@ private:
         capm_ = std::max(most[1], 1);
         if (std::max(cap_, capm_) > std::numeric_limits<std::int16_t>::max()) {
             throw std::invalid_argument("MIRAP on the device: an atom of too many pairs");
+        }
+        if (magnetic()) {
+            most_.zero();
+            mirap_spin_count<Real><<<blocks(l.n), kBlock>>>(l.n, magnetic_, tables_.types, list,
+                                                            static_cast<Real>(l.skin + 1e-4),
+                                                            most_.data());
+            MDAPY_LAUNCHED();
+            most_.download(most, 1);
+            spin_over_.resize(1);
+            spin_over_.zero();
+            magnetic_.cap = std::max(most[0], 1);
+            if (magnetic_.cap > std::numeric_limits<std::int16_t>::max()) {
+                throw std::invalid_argument("MIRAP on the device: an atom of too many pairs");
+            }
         }
         // the places in where as 32-bit numbers (Run::rj)
         if (static_cast<double>(l.most) * static_cast<double>(l.n) >
@@ -4339,6 +5365,13 @@ private:
 #endif
         if (!team) mirap_readout_backward<Real><<<g, kBlock>>>(r, tables_, bar);
         MDAPY_LAUNCHED();
+        if (magnetic()) {
+            with_moments([&](auto shape, auto) {
+                mirap_spin_readout_backward<Real, decltype(shape)><<<g, kBlock>>>(
+                    r, tables_, magnetic_, bar, true);
+            });
+            MDAPY_LAUNCHED();
+        }
         constexpr int kAtoms = kBlock / kGroup;
         const int pitch = tables_.xb_pitch;  // (the padded rows, Tables::xb_dest)
         const auto groups = static_cast<unsigned>((r.n + kAtoms - 1) / kAtoms);
@@ -4369,6 +5402,58 @@ private:
             if (!messages && !vectors) launch(mirap_forces<Real, K, false, false, PL>);
             MDAPY_LAUNCHED();
         });
+        if (magnetic()) {
+            with_moments([&](auto shape, auto basis) {
+                mirap_spin_pairs<Real, decltype(shape), decltype(basis)::value, true>
+                    <<<this->groups(r.n), kBlock>>>(r, tables_, magnetic_);
+            });
+            MDAPY_LAUNCHED();
+            mirap_spin_forces<Real><<<g, kBlock>>>(r.n, magnetic_, forces, virials, row);
+            MDAPY_LAUNCHED();
+        }
+    }
+
+    // The fitting net for the fields of the moments, of a model without message
+    // layers, whose features of the moments are the last columns of the input:
+    // the part of the first layer from the columns before them is kept while
+    // the atoms rest, and dE / d input is that by the features alone.
+    void fit_moments(const Run<Real>& r) {
+        const MirapModel& m = model_;
+        const Tables<Real>& t = tables_;
+        const std::int64_t n = r.n, pitch = r.pitch;
+        const int first = m.spin.first, features = m.spin.features, width = m.neurons[0];
+        if (!still_fit_) {
+            fit_geometry_.resize(static_cast<std::size_t>(pitch) * width);
+            product(n, pitch, width, first, r.input, t.weights[0], Unchanged{},
+                    AddBias<Real>{fit_geometry_.data(), t.biases[0], r.species, pitch, width, true});
+            still_fit_ = true;
+        }
+        std::size_t size = 0;
+        for (int k = 0; k < m.layers; ++k) size += static_cast<std::size_t>(m.neurons[k]);
+        fit_.resize(static_cast<std::size_t>(pitch) * size);
+        Real* z[kMirapMaxLayers];
+        z[0] = fit_.data();
+        for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + pitch * m.neurons[k - 1];
+        product(n, pitch, width, features, r.input + first * pitch,
+                t.weights[0] + static_cast<std::int64_t>(first) * width, Unchanged{},
+                AddTo<Real>{z[0], fit_geometry_.data(), pitch});
+        const int last = m.layers - 1;
+        for (int k = 1; k < last; ++k) {
+            product(n, pitch, m.neurons[k], m.neurons[k - 1], z[k - 1], t.weights[k], Activated{},
+                    AddBias<Real>{z[k], t.biases[k], r.species, pitch, m.neurons[k], false});
+        }
+        product(n, pitch, m.neurons[last], m.neurons[last - 1], z[last - 1], t.weights[last],
+                Activated{},
+                TopSlope<Real>{z[last], t.biases[last], t.w_out, r.species, pitch,
+                               m.neurons[last], false});
+        for (int k = last; k > 0; --k) {
+            product(n, pitch, m.neurons[k - 1], m.neurons[k], z[k], t.weights_t[k], Unchanged{},
+                    BySlope<Real>{z[k - 1], pitch});
+        }
+        product(n, pitch, features, width, z[0], moment_weights_t_, Unchanged{},
+                ToInputs<Real>{r.input_bar + first * pitch,
+                               t.linear == nullptr ? nullptr : t.linear + first, r.species, pitch,
+                               m.net_inputs});
     }
 
     // The fitting net: z of each layer, (width, n), then dE / dz in its place;
@@ -4426,6 +5511,20 @@ private:
     Buffer<std::int32_t> mrj_, nm_;
     Buffer<std::int16_t> mwhere_;
     Buffer<double> fm_;
+    // the moments'
+    Magnetic<Real> magnetic_{};
+    Buffer<Real4<Real>> moments_, spin_pairs_, spin_t_;
+    Buffer<std::int32_t> spin_neighbor_, spin_back_, spin_count_;
+    Buffer<std::int16_t> spin_where_;
+    Buffer<int> spin_over_;
+    Buffer<Real> spin_sums_, spin_bar_, spin_own_;
+    Buffer<double> spin_f_;
+    const Real* moment_weights_t_ = nullptr;  // (width, features) of the first layer
+    Buffer<Real> fit_geometry_;  // the first layer from the columns of the geometry
+    bool still_fit_ = false;     // whether it is that of input_
+    // the list, the positions and the box the geometry in input_ is of
+    std::uint64_t placed_serial_ = 0, placed_version_ = 0;
+    Box placed_box_{};
 };
 
 }  // namespace

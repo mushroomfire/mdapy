@@ -268,7 +268,8 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     labelled_iterations = labelled.pop("iterations")
     labelled_accuracy = labelled.pop("accuracy")
     assert labelled_iterations == dft.last["iterations"] and labelled_accuracy > 0
-    assert result.info == {"dft": result.info["dft"], "fermi": dft.last["fermi"]}
+    fermi = dft.last["fermi"]
+    assert result.info == {"dft": result.info["dft"], "charge": 0.0, "fermi": fermi}
     assert labelled == record
     arguments = record["arguments"]
     # defaults and "auto" resolved

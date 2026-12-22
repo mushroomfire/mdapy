@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+  of atoms of different elements, which brings the order of an alloy to equilibrium at a
+  temperature and at constant composition, with an EAM potential on the processor. Swaps far
+  enough apart are decided at once, on any number of threads with the same result. It gives a
+  `SwapMonteCarloResult`. Checked against the exact probabilities of small systems, the energy
+  of the square Ising lattice and `fix atom/swap` of LAMMPS.
 - New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
   distribution of the distances that atoms go in given times, the mean squared displacement and
   the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn

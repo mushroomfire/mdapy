@@ -1605,6 +1605,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // bands there would give an output density worse than the input
     double tolerance = options.first_tolerance > 0.0 ? options.first_tolerance : (restart ? 1e-4 : 1e-2);
     double previous = std::numeric_limits<double>::infinity();
+    // of a hybrid the sum of build_exchange over the last bands, of this pool
+    double last_exchange = std::numeric_limits<double>::quiet_NaN();
     // the single-precision phase, of complex bands and of the real ones of
     // Gamma alike; the residual norms of its bands bounded below by twice
     // the rounding of single precision on the largest |H_GG| (the cutoff),
@@ -1936,6 +1938,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 }
             }
             fresh_exchange = build_exchange(occ.f.data(), nullptr);
+            last_exchange = fresh_exchange;
             sum(&held_exchange, 1);
             sum(&fresh_exchange, 1);
         }
@@ -2940,7 +2943,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // keeps its value as the volume changes)
             std::array<double, 6> t{};
             double inside = 0.0;
-            const double sum = build_exchange(result.occupations.data(), &t, false, &inside) + inside;
+            last_exchange = build_exchange(result.occupations.data(), &t, false, &inside);
+            const double sum = last_exchange + inside;
             for (int d = 0; d < 6; ++d)
                 of_bands[static_cast<std::size_t>(d)] +=
                     xc::kHseFraction * f_max * (t[static_cast<std::size_t>(d)] - (d < 3 ? 0.5 * sum : 0.0));
@@ -2952,7 +2956,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     }
     result.times.stress += clock.lap();
     if (hybrid) {  // the exact exchange of the last bands, whose run held that of the first
-        double exact = build_exchange(result.occupations.data(), nullptr);
+        // made of these bands already in the last step or with the stress
+        if (std::isnan(last_exchange)) last_exchange = build_exchange(result.occupations.data(), nullptr);
+        double exact = last_exchange;
         sum(&exact, 1);
         result.exchange_energy = xc::kHseFraction * 0.5 * f_max * exact;
     }

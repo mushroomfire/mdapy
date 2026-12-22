@@ -16,6 +16,9 @@
   ones, in more iterations of the eigensolver than the steps a restart saves. A step of
   the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
   with the same accuracy.
+- HSE06 no longer makes the exact exchange of its last bands a second time for the
+  energy, nor a third with the stress, and the moments of the atoms of large cells take
+  a tenth of the time; the results of both are the same.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the

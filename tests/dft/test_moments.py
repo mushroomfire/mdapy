@@ -116,6 +116,31 @@ def test_the_default_radius():
     )
 
 
+def test_small_and_large_spheres_of_skewed_cells():
+    """The search over one image of a small sphere and over all of a large one:
+    the points within the radius of any image, counted one by one."""
+    rng = np.random.default_rng(7)
+    shifts = np.array(list(itertools.product(range(-3, 4), repeat=3)))
+    for _ in range(6):
+        cell = np.diag(rng.uniform(4.0, 6.0, 3)) + rng.uniform(-1.5, 1.5, (3, 3))
+        shape = (12, 13, 14)
+        pos = rng.random((3, 3)) @ cell
+        assert default_radius(cell, pos) == pytest.approx(brute_force_radius(cell, pos))
+        rho = rng.normal(size=shape)
+        reach = np.linalg.norm(np.linalg.inv(cell), axis=0).max()
+        dv = abs(np.linalg.det(cell)) / rho.size
+        for radius in (0.2 / reach, 0.49 / reach, 0.6 / reach):
+            v = (
+                points(cell, shape)[None, ..., None, :]
+                - pos[:, None, None, None, None]
+                - shifts @ cell
+            )
+            inside = (np.linalg.norm(v, axis=-1) <= radius).any(axis=-1)
+            np.testing.assert_allclose(
+                magnetic_moments(rho, cell, pos, radius), (inside * rho).sum(axis=(1, 2, 3)) * dv,
+                atol=1e-12)  # fmt: skip
+
+
 def test_errors():
     rho = np.ones((8, 8, 8))
     at = np.zeros((1, 3))

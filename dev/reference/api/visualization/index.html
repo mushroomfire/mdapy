@@ -8001,6 +8001,8 @@
       
         
       
+        
+      
     
     
     
@@ -8061,6 +8063,34 @@
     
   
     Dislocation analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/dislocation-cores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dislocation cores
   
 
     
@@ -12743,6 +12773,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.differential_displacement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        differential_displacement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.disregistry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        disregistry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.visualization.plot.site_potentials" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14294,6 +14346,28 @@
     <span class="md-ellipsis">
       
         stacking_fault
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.differential_displacement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        differential_displacement
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.disregistry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        disregistry
       
     </span>
   </a>
@@ -18891,6 +18965,55 @@ over 6 is the diffusion coefficient, shown in the legend.</p>
         <p>The generalized stacking fault energy of a
 <code>mdapy.properties.defects.StackingFaultResult</code>, in mJ/m²: a point for each
 slip computed, joined by a line. <code>options</code> go to <code>ax.plot</code>, such as
+<code>label</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.differential_displacement" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">differential_displacement</span>
+
+
+<a href="#mdapy.visualization.plot.differential_displacement" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">differential_displacement</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">component</span><span class="o">=</span><span class="s1">'screw'</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The differential displacements of a
+<code>mdapy.analysis.DifferentialDisplacementResult</code>, seen along the line:
+the columns of atoms as circles, lighter the higher along the line, and
+between neighbors an arrow, toward the one that moved farther along the line
+(or, with <code>component="edge"</code>, along the edge part of the Burgers vector),
+which joins the two where the displacement is <code>scale</code> of the Burgers
+vector and is shorter in proportion.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.disregistry" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">disregistry</span>
+
+
+<a href="#mdapy.visualization.plot.disregistry" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">disregistry</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The part along the Burgers vector of the disregistry of a
+<code>mdapy.analysis.DisregistryResult</code>, over the Burgers vector, against
+the position across the line. <code>options</code> go to <code>ax.plot</code>, such as
 <code>label</code>.</p>
 
 

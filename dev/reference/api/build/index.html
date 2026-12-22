@@ -8001,6 +8001,8 @@
       
         
       
+        
+      
     
     
     
@@ -8061,6 +8063,34 @@
     
   
     Dislocation analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/dislocation-cores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dislocation cores
   
 
     
@@ -15454,7 +15484,7 @@ Default (0.5, 0.5).</p>
 
 
 <a href="#mdapy.build.dislocation_cylinder" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_cylinder</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_cylinder</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -15612,6 +15642,23 @@ Default 0.</p>
                   <code>0.0</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>displaced</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>False leaves the atoms where the perfect crystal has them: the same
+atoms in the same order, the reference of the core. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -15653,7 +15700,7 @@ fixed shell.</p>
 
 
 <a href="#mdapy.build.dislocation_quadrupole" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_quadrupole</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">repeat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_quadrupole</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">repeat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -15778,6 +15825,24 @@ ones. Default 0.</p>
             </td>
             <td>
                   <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>displaced</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>False leaves the atoms and the box as the perfect crystal has them:
+the same atoms in the same order, without the slab an edge part
+takes away, the reference of the cores. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
             </td>
           </tr>
       </tbody>

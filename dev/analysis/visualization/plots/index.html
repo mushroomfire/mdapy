@@ -8013,6 +8013,8 @@
       
         
       
+        
+      
     
     
     
@@ -8076,6 +8078,34 @@
     
   
     Dislocation analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dislocation-cores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dislocation cores
   
 
     
@@ -13347,6 +13377,14 @@ from its center.</em></p>
 <tr>
 <td><code>stacking_fault(result, *, ax=None, **options)</code></td>
 <td>a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
+</tr>
+<tr>
+<td><code>differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)</code></td>
+<td>the <a href="../../dislocation-cores/">differential displacements</a> of a dislocation core along its line: the columns of atoms, lighter the higher along the line, and between neighbors an arrow that joins them where the displacement is <code>scale</code> of the Burgers vector; <code>component="edge"</code> for the part along its edge part</td>
+</tr>
+<tr>
+<td><code>disregistry(result, *, ax=None, **options)</code></td>
+<td>the disregistry of a <a href="../../dislocation-cores/">dislocation core</a> along the Burgers vector, over it, against the position across the line; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
 </tr>
 <tr>
 <td><code>site_potentials(result, *, ax=None)</code></td>

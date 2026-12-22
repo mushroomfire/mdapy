@@ -8137,6 +8137,8 @@
       
         
       
+        
+      
     
     
     
@@ -8197,6 +8199,34 @@
     
   
     Dislocation analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/dislocation-cores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dislocation cores
   
 
     
@@ -13558,7 +13588,7 @@ the way to the plane above.</p>
 </tr>
 </tbody>
 </table>
-<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0)</code></p>
+<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)</code></p>
 <table>
 <thead>
 <tr>
@@ -13626,11 +13656,18 @@ the way to the plane above.</p>
 <td>Å</td>
 <td>the distance between the Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms; 0 for a perfect one</td>
 </tr>
+<tr>
+<td><code>displaced</code></td>
+<td>bool</td>
+<td><code>True</code></td>
+<td></td>
+<td><code>False</code> leaves the same atoms, in the same order, where the perfect crystal has them: the reference of the <a href="../../../analysis/dislocation-cores/">analyses of the core</a></td>
+</tr>
 </tbody>
 </table>
-<p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0)</code>
-takes the same <code>dislocation</code>, <code>a</code>, <code>elastic</code>, <code>elements</code> and
-<code>dissociation</code>, and <code>repeat</code>, the periods of the oriented crystal along x,
+<p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)</code>
+takes the same <code>dislocation</code>, <code>a</code>, <code>elastic</code>, <code>elements</code>,
+<code>dissociation</code> and <code>displaced</code> (with <code>False</code> its box is not tilted either), and <code>repeat</code>, the periods of the oriented crystal along x,
 y and z, at least 2 along x and y; a perfect dislocation, not a partial.</p>
 <p><code>edge_dislocation(cell, repeat)</code> takes an orthogonal periodic <code>cell</code> whose
 period along x is the Burgers vector, and <code>repeat</code> = (nx, ny, nz): nx + 1
@@ -13747,6 +13784,8 @@ for the quadrupole <a href="../../../reference/references/#bulatov2006">Bulatov 
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../../analysis/dislocation-cores/">Dislocation cores</a>: differential displacements, the
+  Nye tensor and the disregistry of these models.</li>
 <li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/option_disloc.html"><code>-dislocation</code></a>,
   whose isotropic screw and edge dislocations, and dislocations with an
   elastic tensor along z cut normal to y, <code>insert_dislocation</code> gives to

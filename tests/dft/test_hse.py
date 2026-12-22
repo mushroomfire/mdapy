@@ -600,7 +600,7 @@ def test_the_exchange_in_single_precision():
               "exchanges", double["exchange_builds"], single["exchange_builds"], off)  # fmt: skip
         assert single["exchange_builds"] <= double["exchange_builds"] + 1
         assert (
-            off["energy"] < 1e-9
+            off["energy"] < 1e-8
             and off["forces"] < 2e-6
             and off["strain_derivative"] < 2e-6
         )

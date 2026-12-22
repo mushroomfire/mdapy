@@ -224,6 +224,33 @@ def test_a_gaussian_charge_gets_the_energy_it_has_alone(kind, charge):
     assert not result.model.flags.writeable
 
 
+def test_the_far_atoms_are_those_of_far_sites():
+    # diamond of 64 sites has three on the sphere, where it touches the faces of
+    # the Wigner-Seitz cell: moved along the face, out of the sphere, or toward the
+    # defect, they do not count
+    perfect = build_crystal("diamond", 3.567, elements="C", repeat=(2, 2, 2))
+    defect = add_vacancies(perfect, atoms=[0])
+    away = perfect.box.minimum_image(defect["positions"])
+    distance = np.linalg.norm(away, axis=1)
+    on = np.abs(distance - 3.567) < 1e-9
+    assert on.sum() == 3
+    marks = np.arange(63) * 1e-3
+    inward = -0.02 * away / distance[:, None]
+    for step in (inward, np.roll(inward, 1, axis=1)):
+        moved = away + np.where(on[:, None], step, 0.0)
+        lattice = _point_charges(perfect.box.matrix, 5.0 * np.eye(3), moved)[0]
+        result = finite_size_correction(
+            perfect,
+            defect.with_columns(positions=moved),
+            1,
+            5.0,
+            np.zeros(64),
+            marks - _COULOMB * lattice,
+        )
+        np.testing.assert_array_equal(result.far, distance > 3.6)
+        assert result.shift == pytest.approx(marks[distance > 3.6].mean(), abs=1e-12)
+
+
 # invariance and the defect found ----------------------------------------------
 
 

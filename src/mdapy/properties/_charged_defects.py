@@ -74,7 +74,8 @@ class FiniteSizeResult(Result):
     position : numpy.ndarray
         (3,) float64 position of the defect in Å.
     radius : float64
-        The atoms of ``far`` lie beyond this distance from the defect, in Å.
+        The sites of the atoms of ``far`` lie beyond this distance from the
+        defect, in Å.
     atoms : numpy.ndarray
         (M,) int64 atoms of the cell with the defect that keep their site and
         element of the perfect crystal.
@@ -511,8 +512,10 @@ def finite_size_correction(
             raise InvalidParameter("position is (3,) finite values in Å")
     away = perfect.box.minimum_image(defect["positions"][atoms] - center)
     distance = np.linalg.norm(away, axis=1)
-    # an atom on the sphere, but for rounding, is within it
-    far = distance > radius * (1 + 1e-6)
+    # by the site, so that a relaxation keeps the atoms that count; a site on the
+    # sphere, but for rounding, is within it
+    from_site = perfect.box.minimum_image(perfect["positions"][sites] - center)
+    far = np.linalg.norm(from_site, axis=1) > radius * (1 + 1e-6)
     if not far.any():
         raise InvalidParameter(
             f"no atom of the perfect crystal lies beyond {radius:.2f} Å from the "

@@ -944,6 +944,11 @@ first-principles calculations of zero-field splitting tensors, *J. Open Source S
 **5**, 2160 (2020). [doi:10.21105/joss.02160](https://doi.org/10.21105/joss.02160)
 { #ma2020 }
 
+**MacKain et al. (2017).** O. MacKain, M. Cottura, D. Rodney and E. Clouet, Atomic-scale
+modeling of twinning disconnections in zirconium, *Phys. Rev. B* **95**, 134102 (2017).
+[doi:10.1103/PhysRevB.95.134102](https://doi.org/10.1103/PhysRevB.95.134102)
+{ #mackain2017 }
+
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
 application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2557

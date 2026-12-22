@@ -6,6 +6,14 @@
   distribution of the distances that atoms go in given times, the mean squared displacement and
   the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
   by `plot.van_hove`.
+- Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
+  energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
+  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
+  LAMMPS. See [Grain boundaries](../structures/build/grain-boundaries.md).
+- `grain_boundary_energy` does not take a structure in which the two boundaries of the box
+  met, as mobile ones do in thin grains: its energy is not that of a boundary.
+- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
+  `minimize` leaves them, to the atoms of the grains.
 - New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
   of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
   antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which

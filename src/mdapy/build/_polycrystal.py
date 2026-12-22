@@ -21,7 +21,8 @@ from mdapy.neighbor._overlapping import _molecules_of
 # points along the box vector of a gradient, and random places tried for each seed
 _GRID = 4097
 _CANDIDATES = 16
-# what does not follow the atoms of the unit into the grains, or is made anew
+# what does not follow the atoms of the unit into the grains, is made anew, or was
+# computed for the atoms where they were, as in a crystal out of minimize
 _NOT_CARRIED = {
     "positions",
     "element",
@@ -31,6 +32,8 @@ _NOT_CARRIED = {
     "image",
     "molecule",
     "grain",
+    "atomic_energies",
+    "atomic_virials",
 }
 
 

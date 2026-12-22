@@ -23,6 +23,7 @@ from mdapy.build._dislocation_models import (
 )
 from mdapy.build._grain_boundary import (
     GrainBoundary,
+    TwinBoundary,
     build_bicrystal,
     coincidence_boundaries,
 )
@@ -41,6 +42,7 @@ __all__ = [
     "Dislocation",
     "GrainBoundary",
     "STRUCTURES",
+    "TwinBoundary",
     "add_graphene",
     "add_interstitials",
     "add_vacancies",

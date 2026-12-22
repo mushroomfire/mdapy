@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import mdapy
-from mdapy.build import GrainBoundary, build_bicrystal, build_crystal
+from mdapy.build import GrainBoundary, TwinBoundary, build_bicrystal, build_crystal
 from mdapy.calculators import EAM, Tersoff
 from mdapy.properties.defects import grain_boundary_energy
 from mdapy.simulation import minimize
@@ -134,6 +134,34 @@ def test_silicon_as_lammps(tmp_path, axis, sigma, plane):
     )
     assert energies[0] == pytest.approx(energies[1], abs=1e-5)
     assert volumes[0] == pytest.approx(volumes[1], abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    "plane", [(1, 0, -1, 2), (1, 1, -2, 1), (1, 0, -1, 1), (1, 1, -2, 2)]
+)
+def test_twins_as_lammps(tmp_path, plane):
+    """With a smooth potential: that of Zhou jumps at its cutoff, where the line search of
+    LAMMPS ends early."""
+    path = write_setfl(tmp_path / "CuNi.eam.alloy")
+    calculator = EAM(path)
+    unit = minimize(
+        build_crystal("hcp", 2.33, elements="Cu"),
+        calculator,
+        cell="axes",
+        max_stress=1e-7,
+        max_force=1e-8,
+    ).system
+    energies, volumes = compare(
+        tmp_path,
+        unit,
+        calculator,
+        f"pair_style eam/alloy\npair_coeff * * {path}",
+        TwinBoundary(plane),
+        translation=(0.2, 0.3),
+    )
+    assert energies[0] == pytest.approx(energies[1], abs=1e-6)
+    assert volumes[0] == pytest.approx(volumes[1], abs=1e-5)
+    assert energies[0] > 0.1
 
 
 @pytest.mark.skipif(

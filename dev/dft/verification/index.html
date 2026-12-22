@@ -5166,6 +5166,8 @@
       
         
       
+        
+      
     
     
     
@@ -5257,6 +5259,34 @@
     
   
     Charged cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../excited-states/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excited states of defects
   
 
     
@@ -6052,6 +6082,17 @@
     <span class="md-ellipsis">
       
         Charged cells
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#excited-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excited states
       
     </span>
   </a>
@@ -13530,6 +13571,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#excited-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excited states
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#zero-field-splitting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13656,6 +13708,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td><code>pw.x</code> with <code>tot_charge</code> on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq</td>
 <td>energy 1e-7 hartree, all of it the Ewald sum of <code>pw.x</code>, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value</td>
 <td><a href="#charged-cells">Charged cells</a></td>
+</tr>
+<tr>
+<td>excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U</td>
+<td>differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; <code>pw.x</code> with <code>occupations = 'from_input'</code></td>
+<td>dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); <code>pw.x</code> within 2e-6 hartree, forces 1e-5 hartree/bohr</td>
+<td><a href="#excited-states">Excited states</a></td>
 </tr>
 <tr>
 <td>zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂</td>
@@ -22287,6 +22345,38 @@ held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each t
 occupations and the density hold the electrons of the cell. With <code>charge=0</code> the field is
 that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
 the grid leaves the energy within 1e-10 hartree.</p>
+<h2 id="excited-states">Excited states<a class="headerlink" href="#excited-states" title="Permanent link">&para;</a></h2>
+<p><a href="../excited-states/">A cell with orbitals of given occupations</a> is checked in the tests on
+small molecules in boxes, where the levels are few and lie apart.</p>
+<p><strong>Against differences of the energy.</strong> In carbon monoxide with an electron taken from its
+highest level to the two π* orbitals, a half in each, and in a dimer of silicon, both far
+from equilibrium: the forces and the strain derivative follow the energy of the excited
+state within 3e-7 hartree/bohr and 9e-7 hartree with norm-conserving pseudopotentials (PBE,
+LDA, DFT+U), and within 2e-6 and 6e-6 with PAW, whose ground state misses its own
+differences by as much. r2SCAN is checked on the hydrogen molecule with half an electron
+moved (1e-6); with a whole one, which leaves the spin a single orbital with a node, the forces miss
+the differences by 2e-5, as those of the triplet of the molecule do. With a part x of the electron moved, dE/dx is the difference of
+the two levels (Janak's theorem) within 1e-7 hartree, with PAW 2e-6 and r2SCAN 1e-6, and so it is in
+formaldehyde with HSE06.</p>
+<p><strong>Against states known otherwise.</strong> The occupations of the ground state given by name give
+the ground state. The electron of a hydrogen atom turned over is the same atom with the
+spins exchanged, and one electron of a hydrogen molecule moved to the other spin is the
+field of <code>total_magnetization=2</code>, within 1e-9 hartree (LDA).</p>
+<p><strong>The orbitals followed.</strong> Of two hydrogen molecules side by side, one of a longer bond, an
+electron is excited from the higher level, that of the longer molecule. The level emptied
+sinks below that of the other molecule. Followed, the hole stays where it was, from any
+first guess of the bands, with the same energy in mixed precision, with other mixing and
+over several processes; the band of the same place instead ends in a hole shared by
+both, more than half an electron volt lower.</p>
+<p><strong>Against <code>pw.x</code></strong> with <code>occupations = 'from_input'</code>, which fills bands by their place and so
+takes cases whose levels keep their order: carbon monoxide, norm-conserving and PAW, and the
+silicon dimer, ultrasoft. The energy agrees within 2e-6 hartree, the levels within 2e-5, the
+forces within 1e-5 hartree/bohr and the stress within 0.15 kbar. The density cutoff is eight
+times that of the bands for the norm-conserving molecule too, where the energies agree to
+8e-9 hartree. At four times they differ by 3e-5 hartree in the excited state, and by 1e-8 in
+the ground state, whose density has no spin: the partial core charge, cut off there, swings
+below zero in the vacuum, where the exchange and correlation of a spin-polarized density
+are no longer defined and the programs treat them differently.</p>
 <h2 id="zero-field-splitting">Zero-field splitting<a class="headerlink" href="#zero-field-splitting" title="Permanent link">&para;</a></h2>
 <p><a href="../zero-field-splitting/">The zero-field splitting</a> is checked on orbitals made of
 Gaussians, without a field, in the tests:</p>

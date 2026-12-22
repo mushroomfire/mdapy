@@ -5157,6 +5157,8 @@
       
         
       
+        
+      
     
     
     
@@ -5245,6 +5247,34 @@
     
   
     Charged cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/excited-states/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excited states of defects
   
 
     
@@ -19357,7 +19387,7 @@ order.</p>
 
 
 <a href="#mdapy.calculators.DFT" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">electron_temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">total_magnetization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">spin_spiral</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bader</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constraint_strength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dipole_correction</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">bands_on_host</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">DFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s1">'gaussian'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">electron_temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">total_magnetization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">excitation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hubbard</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">spin_spiral</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-06</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic_mixing</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">kerker</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s1">'kerker'</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bader</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">constraint_strength</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dipole_correction</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="s1">'double'</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="s1">'mdapy'</span><span class="p">,</span> <span class="n">bands_on_host</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -19591,6 +19621,34 @@ those of the free energy at this moment. Not with noncollinear
 <code>magmoms</code>, <code>spin_orbit</code>, <code>spin_spiral</code>, <code>constrain_moments</code>
 or <code>relax_moments</code>. Default None: the moment is free, one Fermi
 level.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>excitation</code>
+            </td>
+            <td>
+                  <code>mapping of (str, int32) to float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An excited state: orbitals of the ground state, each with the change
+of its occupation, such as <code>{("down", 0): -1, ("down", 1): 1}</code> for
+an electron of spin down taken from the highest occupied band to the
+lowest empty one. An orbital is a spin, <code>"up"</code> or <code>"down"</code>, and
+the place of its band counted from the highest occupied one of that
+spin, 0, the bands above it 1, 2, ... and those below -1, -2, ...
+The changes add up to zero and leave every occupation between 0 and
+1. The bands that hold them are followed by their overlap; the other
+electrons fill the lowest of the other bands. The energy, the forces
+and the virial are those of the excited state. With
+<code>smearing="fixed"</code>, <code>total_magnetization</code> (of the ground state)
+and <code>kpoints=(1, 1, 1)</code>, without symmetry; not with
+<code>basis_correction=True</code>. Default None: the ground state.</p>
               </div>
             </td>
             <td>
@@ -20255,7 +20313,13 @@ occupations the higher of them), <code>charge</code> (e, that of the cell)
 and <code>electrons</code> (those it holds), with <code>total_magnetization</code>
 <code>fermi_levels</code> ((2,) float64 eV, those of spin up and down, NaN of
 a spin without electrons) and <code>total_magnetization</code> (Bohr
-magnetons), <code>entropy</code> (eV,
+magnetons), with <code>excitation</code> <code>excitation</code> (a list of a dict of
+each orbital: <code>spin</code>, <code>orbital</code> and <code>change</code> as given,
+<code>occupation</code>, <code>band</code> (its index at the end, from 0), <code>energy</code>
+(eV) and <code>overlap</code>, the weight of the band in the orbitals followed
+that hold as much, 1 at most) and, where the ground state at these positions
+was computed too, <code>ground_energy</code> and <code>excitation_energy</code> (eV,
+the energy less that of the ground state), <code>entropy</code> (eV,
 the term of the smearing in the energy, with Fermi-Dirac occupations
 minus the temperature times the entropy of the electrons), <code>bands</code>
 (those solved at each k-point and spin),

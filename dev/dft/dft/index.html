@@ -5331,6 +5331,8 @@
       
         
       
+        
+      
     
     
     
@@ -5422,6 +5424,34 @@
     
   
     Charged cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../excited-states/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excited states of defects
   
 
     
@@ -13416,6 +13446,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>hold the magnetic moment of the cell at this value: collinear spins with (N + M) / 2 of the N electrons of spin up and (N − M) / 2 of spin down, each spin with its own Fermi level; <code>magmoms</code> still give the first moments; by default the moment is free (<a href="../fixed-moment/">fixed total moment</a>)</td>
 </tr>
 <tr>
+<td><code>excitation</code></td>
+<td>mapping of (str, int32) to float64</td>
+<td><code>None</code></td>
+<td>electrons</td>
+<td>an excited state: the change of the occupation of orbitals, each a spin and a place counted from the highest occupied band of that spin, such as <code>{("down", 0): -1, ("down", 1): 1}</code>; with <code>smearing="fixed"</code>, <code>total_magnetization</code> and <code>kpoints=(1, 1, 1)</code> (<a href="../excited-states/">excited states of defects</a>)</td>
+</tr>
+<tr>
 <td><code>spin_orbit</code></td>
 <td>bool</td>
 <td><code>False</code></td>
@@ -13862,6 +13899,24 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>the Fermi levels of spin up and of spin down; NaN of a spin without electrons</td>
 </tr>
 <tr>
+<td><strong>With <code>excitation</code></strong></td>
+<td></td>
+<td></td>
+<td>(<a href="../excited-states/#how-an-orbital-is-followed">excited states</a>)</td>
+</tr>
+<tr>
+<td><code>excitation</code></td>
+<td>list of dict</td>
+<td></td>
+<td>of each orbital: <code>spin</code>, <code>orbital</code>, <code>change</code>, <code>occupation</code>, <code>band</code>, <code>energy</code> (eV) and <code>overlap</code></td>
+</tr>
+<tr>
+<td><code>ground_energy</code>, <code>excitation_energy</code></td>
+<td>float64</td>
+<td>eV</td>
+<td>the energy of the ground state at the same positions and that of the excited state above it, where the ground state was computed too</td>
+</tr>
+<tr>
 <td><strong>With <code>constrain_moments</code></strong></td>
 <td></td>
 <td></td>
@@ -14162,6 +14217,7 @@ now pages of their own:</p>
 <li><a href="../magnetism/#the-first-moments-and-the-magnetic-state" id="the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a></li>
 <li><a href="../constraints/" id="moments-held-by-a-constraint">Moments held by a constraint</a></li>
 <li><a href="../fixed-moment/" id="a-fixed-total-moment">A fixed total moment</a></li>
+<li><a href="../excited-states/" id="excited-states-of-defects">Excited states of defects</a></li>
 <li><a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge" id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge</a></li>
 <li><a href="../noncollinear/#noncollinear-magnetism" id="noncollinear-magnetism">Noncollinear magnetism</a></li>
 <li><a href="../noncollinear/#spin-orbit-coupling" id="spin-orbit-coupling">Spin-orbit coupling</a></li>

@@ -5155,6 +5155,8 @@
       
         
       
+        
+      
     
     
     
@@ -5243,6 +5245,34 @@
     
   
     Charged cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/excited-states/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excited states of defects
   
 
     
@@ -14505,6 +14535,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Fixed: <code>electronic_structure</code> and the kinetic energy density of a <code>DFT</code> with
+  <code>restart=True</code> stopped with an <code>IndexError</code>, as they were computed after the bands of
+  the run had been handed on to the next one.</li>
+<li>Fixed: a DFT cell whose electrons all have the same spin, such as a triplet of H₂,
+  failed as one of more magnetization than electrons, for a rounding error.</li>
 <li><a href="../../simulation/potentials/mirap/#magnetic-models"><code>MIRAP</code></a> reads the magnetic models of
   mirap (model files <code>mirap 5</code>) on the processor and on the GPU: the moments of the atoms are the column
   <code>magmoms</code>, <code>mforces</code> the field on them, and
@@ -14612,6 +14647,17 @@
   correction for its size, and agree with Quantum ESPRESSO's <code>tot_charge</code>;
   <code>last["charge"]</code> and <code>last["electrons"]</code> record it. Not with <code>dipole_correction</code>, the
   dielectric response, phonons by perturbation theory or work functions.</li>
+<li><a href="../../dft/excited-states/">Excited states of defects</a> by delta-SCF:
+  <code>DFT(excitation={("down", 0): -1, ("down", 1): 1})</code> moves an electron between two
+  orbitals, named by their spin and their place from the highest occupied band of the
+  ground state, whole or in fractions, and follows them by their overlap through the
+  field and along a relaxation. The energy, the forces and the virial are those of the
+  excited state, for vertical absorption and emission and for zero-phonon lines;
+  <code>last["excitation_energy"]</code> is its energy above the ground state, and
+  <code>last["excitation"]</code> tells where each orbital is and how much of it is left. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06, DFT+U,
+  <code>charge</code>, <code>restart</code> and several GPUs; with <code>smearing="fixed"</code>, <code>total_magnetization</code> and
+  one k-point.</li>
 <li><code>ElectronicStructure.zero_field_splitting()</code>: the zero-field splitting of the triplet
   (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
   electrons, from the orbitals of a collinear field at Γ with norm-conserving

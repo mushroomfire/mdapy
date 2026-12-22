@@ -22,10 +22,16 @@ import numpy as np
 
 from mdapy._core import calculators as _native
 from mdapy.calculators import _gpu
-from mdapy.calculators._base import Calculator, CalculatorResult, _element_indices
+from mdapy.calculators._base import (
+    MFORCES,
+    PROPERTIES,
+    Calculator,
+    CalculatorResult,
+    _element_indices,
+)
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
-from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -35,7 +41,13 @@ _OPENERS = {".xz": lzma.open, ".gz": gzip.open, ".bz2": bz2.open}
 
 class MIRAP(Calculator):
     """MIRAP potential (Moment-Invariant Radial-Angular Potential) of a model
-    file of mirap (``mirap 4``).
+    file of mirap (``mirap 4``, or ``mirap 5`` of a magnetic model).
+
+    A magnetic model takes the magnetic moments of the atoms too, the column
+    ``magmoms`` of the system, (N, 3) in Bohr magnetons, and also computes
+    ``mforces``, minus the derivative of the energy with them. The energy
+    depends on the moments as vectors and stays the same when all of them turn
+    together or change sign.
 
     Parameters
     ----------
@@ -48,7 +60,8 @@ class MIRAP(Calculator):
         On the GPU: single precision for the terms of each pair and the
         network, and double for the positions and for the sums of energies,
         forces and virials, or double throughout. Default "mixed" on the GPU,
-        "double" on the processor, which has no other.
+        "double" on the processor, which has no other. Magnetic models run on
+        the processor only.
 
     Attributes
     ----------
@@ -56,6 +69,12 @@ class MIRAP(Calculator):
         The elements of the model, in the order of the file.
     cutoff : float64
         The largest cutoff radius in Å.
+    magnetic : bool
+        Whether the model takes the magnetic moments of the atoms.
+    moment_range : dict of str to float64, or None
+        Of a magnetic model, the largest moment of each element in its training
+        data in Bohr magnetons; None where the file does not tell. An element
+        with 0 never had a moment there, and is refused with one.
     """
 
     _takes_wider_lists = True
@@ -92,6 +111,18 @@ class MIRAP(Calculator):
             raise FileFormatError(str(error), self.path) from None
         self.elements = tuple(self.__full.names)
         self.cutoff = float(self.__full.cutoff)
+        self.magnetic = bool(self.__full.magnetic)
+        self.moment_range: dict[str, float] | None = None
+        if self.magnetic:
+            if self.device == "cuda":
+                raise InvalidParameter(
+                    "a magnetic MIRAP model runs on the processor: device='cpu'"
+                )
+            self.implemented = PROPERTIES | {MFORCES}
+            if self.__full.spin_range:
+                self.moment_range = dict(
+                    zip(self.elements, self.__full.spin_range, strict=True)
+                )
         self.__experts = int(self.__full.experts)
         # how much further than its descriptor the energy of an atom reaches:
         # through each message layer, the cutoff of that layer
@@ -142,6 +173,34 @@ class MIRAP(Calculator):
                 self.__build(keep, amount)
                 self.__key = (keep, amount)
             return species, self.__model
+
+    def __moments(self, system: System) -> np.ndarray | None:
+        """The magnetic moments of the atoms, (N, 3) float64, for a magnetic
+        model; none for another."""
+        if not self.magnetic:
+            return None
+        if "magmoms" not in system.table.columns:
+            raise MissingProperty(
+                "a magnetic model needs the moments of the atoms: a magmoms column"
+            )
+        magmoms = np.ascontiguousarray(system["magmoms"], dtype=np.float64)
+        if magmoms.shape != (len(system), 3) or not np.isfinite(magmoms).all():
+            raise InvalidParameter(
+                "magmoms must be finite vectors (N, 3) in Bohr magnetons, not "
+                f"{magmoms.shape}"
+            )
+        if self.moment_range is not None:
+            never = [e for e, most in self.moment_range.items() if most == 0.0]
+            if never:
+                index = _element_indices(system, self.elements, "MIRAP")
+                moving = np.unique(index[magmoms.any(axis=1)])
+                wrong = [e for e in never if self.elements.index(e) in moving]
+                if wrong:
+                    raise InvalidParameter(
+                        f"the training data of this model has no moment on {wrong}: "
+                        "their magmoms must be 0"
+                    )
+        return magmoms
 
     def __build(self, keep: tuple, amount: tuple) -> None:
         """The model of the elements keep with its experts merged for amount,
@@ -211,10 +270,11 @@ class MIRAP(Calculator):
         species, model = self.__prepared(system)
         if self.__gpu is not None:  # with a neighbor list of its own on the GPU
             return self.__gpu.compute(system, species, wanted)
+        moments = self.__moments(system)
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         virial = bool({"virial", "atomic_virials"} & wanted)
         with neighbors._reading():
-            energies, forces, virials = _native.compute_mirap(
+            energies, forces, virials, *fields = _native.compute_mirap(
                 model,
                 species,
                 np.ascontiguousarray(system["positions"]),
@@ -226,6 +286,7 @@ class MIRAP(Calculator):
                 progress,
                 _native_token(cancel),
                 neighbors._reverse(),
+                moments,
             )
         return CalculatorResult(
             energy=float(energies.sum()),
@@ -234,6 +295,7 @@ class MIRAP(Calculator):
             virial=None if virials is None else virials.sum(axis=0),
             atomic_virials=virials,
             volume=system.box.volume,
+            mforces=fields[0] if MFORCES in wanted else None,
         )
 
     def descriptors(
@@ -249,7 +311,8 @@ class MIRAP(Calculator):
         Parameters
         ----------
         system : System
-            The atoms, with an ``element`` column.
+            The atoms, with an ``element`` column, and ``magmoms`` for a
+            magnetic model.
         neighbors : NeighborList, optional
             A neighbor list of this system with at least ``cutoff``.
 
@@ -260,6 +323,7 @@ class MIRAP(Calculator):
             the features of each message layer.
         """
         species = _element_indices(system, self.elements, "MIRAP")
+        moments = self.__moments(system)
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         with neighbors._reading():
             return _native.mirap_descriptors(
@@ -272,6 +336,7 @@ class MIRAP(Calculator):
                 neighbors.shifts,
                 progress,
                 _native_token(cancel),
+                moments,
             )
 
     def __repr__(self) -> str:

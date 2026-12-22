@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed: the moments of a model of moments (`Torch` with a magnetic model), or of
+  free sizes, turned with three computations of their fields in a step, too few where the
+  fields are strong: without a bath the total energy drifted, by 0.7 meV per atom and ps
+  for iron at 0.5 fs. The turn now goes on until it settles: five computations there, and
+  0.015 meV. Averages with `SpinLangevin(precession=False)`, which has no turn, are not
+  touched.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

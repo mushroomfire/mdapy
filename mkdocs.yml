@@ -434,6 +434,7 @@ nav:
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
           - Charged cells: dft/charged-cells.md
+          - Excited states of defects: dft/excited-states.md
           - Charges and moments of the atoms: dft/charges.md
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md

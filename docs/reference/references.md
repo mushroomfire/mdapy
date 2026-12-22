@@ -66,6 +66,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 University Press, Oxford, 1990).
 { #bader1990 }
 
+**Barca, Gilbert and Gill (2018).** G. M. J. Barca, A. T. B. Gilbert and P. M. W.
+Gill, Simple models for difficult electronic excitations, *J. Chem. Theory Comput.*
+**14**, 1501 (2018).
+[doi:10.1021/acs.jctc.7b00994](https://doi.org/10.1021/acs.jctc.7b00994)
+{ #barca2018 }
+
 **Barnett, Magland and af Klinteberg (2019).** A. H. Barnett, J. Magland and
 L. af Klinteberg, A parallel nonuniform fast Fourier transform library based on an
 "exponential of semicircle" kernel, *SIAM J. Sci. Comput.* **41**, C479 (2019).
@@ -439,6 +445,12 @@ Accurate and numerically efficient r2SCAN meta-generalized gradient approximatio
 [doi:10.1021/acs.jpclett.0c02405](https://doi.org/10.1021/acs.jpclett.0c02405)
 { #furness2020 }
 
+**Gali et al. (2009).** A. Gali, E. Janzén, P. Deák, G. Kresse and E. Kaxiras, Theory
+of spin-conserving excitation of the N-V⁻ center in diamond, *Phys. Rev. Lett.*
+**103**, 186404 (2009).
+[doi:10.1103/PhysRevLett.103.186404](https://doi.org/10.1103/PhysRevLett.103.186404)
+{ #gali2009 }
+
 **Gake et al. (2020).** T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
 corrections for defect-involving vertical transitions in supercell calculations,
 *Phys. Rev. B* **101**, 020102 (2020).
@@ -450,6 +462,12 @@ materials modelling with Quantum ESPRESSO, *J. Phys.: Condens. Matter* **29**,
 465901 (2017).
 [doi:10.1088/1361-648X/aa8f79](https://doi.org/10.1088/1361-648X/aa8f79)
 { #giannozzi2017 }
+
+**Gilbert, Besley and Gill (2008).** A. T. B. Gilbert, N. A. Besley and P. M. W. Gill,
+Self-consistent field calculations of excited states using the maximum overlap method
+(MOM), *J. Phys. Chem. A* **112**, 13164 (2008).
+[doi:10.1021/jp801738f](https://doi.org/10.1021/jp801738f)
+{ #gilbert2008 }
 
 **Gilka (2008).** N. Gilka, *Electron spin-spin coupling from multireference CI wave
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
@@ -618,6 +636,11 @@ atomistic-continuum modeling of short-pulse laser melting and disintegration of 
 films, *Phys. Rev. B* **68**, 064114 (2003).
 [doi:10.1103/PhysRevB.68.064114](https://doi.org/10.1103/PhysRevB.68.064114)
 { #ivanov2003 }
+
+**Janak (1978).** J. F. Janak, Proof that ∂E/∂nᵢ = ε in density-functional theory,
+*Phys. Rev. B* **18**, 7165 (1978).
+[doi:10.1103/PhysRevB.18.7165](https://doi.org/10.1103/PhysRevB.18.7165)
+{ #janak1978 }
 
 **Jones (1924).** J. E. Jones, On the determination of molecular fields. II.
 From the equation of state of a gas, *Proc. R. Soc. Lond. A* **106**, 463 (1924).

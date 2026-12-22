@@ -355,7 +355,7 @@ def test_a_charge_and_a_fixed_total_moment_against_pw(charge, moment):
     np.testing.assert_allclose(r["forces"], qe["forces"], atol=2e-6)
 
 
-def test_a_charge_and_a_fixed_total_moment():
+def test_a_charge_and_a_fixed_total_moment(tmp_path):
     """The moment of the free field of a charged cell, held, gives that
     field; fixed occupations fill whole bands of each spin of the electrons
     of the cell, and refuse a moment that leaves half an electron."""
@@ -375,9 +375,11 @@ def test_a_charge_and_a_fixed_total_moment():
         field("norm-conserving", 1.0, total_magnetization=27.5)
     # in the calculator
     dft = calculator(charge=1, total_magnetization=3.0)
-    dft.compute(system())
+    labelled = dft.compute(system()).attach(system())
     last = dft.last
     assert last["electrons"] == 27.0 and last["total_magnetization"] == 3.0
+    mdapy.io.write(tmp_path / "label.xyz", labelled)
+    assert mdapy.io.read(tmp_path / "label.xyz").info["charge"] == 1.0
     assert last["magnetization"] == pytest.approx(3.0, abs=1e-8)
     with pytest.raises(InvalidParameter, match="more than the 27 electrons hold"):
         calculator(charge=1, total_magnetization=27.5).compute(system())

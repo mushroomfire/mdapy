@@ -745,15 +745,15 @@ public:
         }
         features_backward(m, w.z.data(), w.inter.data(), w.out.data(), w.zb.data(), w.ib.data(),
                           w.xb.data());
-        const MirapSpin& s = m.spin;
-        const int spin_radial_size = 3 * s.widths[0] + 6 * s.quadrupole;
+        const MirapSpin& spin = m.spin;
+        const int spin_radial_size = 3 * spin.widths[0] + 6 * spin.quadrupole;
         double spin0 = 0.0, spina = 0.0;
-        if (s.features) {
+        if (spin.features) {
             double mb[3];
             spin_state(i, w, s0, sa);
-            spin_backward(s, m, moments_ + 3 * i, w.sx.data(), w.x.data(), w.out.data() + s.first,
+            spin_backward(spin, m, moments_ + 3 * i, w.sx.data(), w.x.data(), w.out.data() + spin.first,
                           w.sb.data(), w.sbb.data(), w.sxb.data(), w.xb.data(), mb);
-            for (int k = 0; k < s.raw; ++k) {
+            for (int k = 0; k < spin.raw; ++k) {
                 const auto uk = static_cast<std::size_t>(k);
                 (k < spin_radial_size ? spin0 : spina) += w.sxb[uk] * w.sx[uk];
                 w.sxb[uk] /= k < spin_radial_size ? s0 : sa;
@@ -815,8 +815,8 @@ public:
                     const auto uk = static_cast<std::size_t>(k);
                     de += w.gb[static_cast<std::size_t>(tj * kr + k)] * (slope * w.f[uk] + chi * w.df[uk]);
                 }
-                const double rcs = std::min(rcr, s.cutoff);
-                if (s.features && re < rcs) {
+                const double rcs = std::min(rcr, spin.cutoff);
+                if (spin.features && re < rcs) {
                     de += spin_radial_pair(pair, re, rcs, moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]),
                                            w, own == nullptr ? nullptr : tm + 3 * p);
                 }
@@ -855,8 +855,8 @@ public:
                         along += sd * w.y[iy];
                     }
                 }
-                const double rcs = std::min(rca, s.cutoff);
-                if (s.l_max > 0 && re < rcs) {
+                const double rcs = std::min(rca, spin.cutoff);
+                if (spin.l_max > 0 && re < rcs) {
                     along += spin_angular_pair(pair, re, rcs,
                                                moments_ + 3 * static_cast<std::int64_t>(neighbors_[p]), w, gu,
                                                own == nullptr ? nullptr : tm + 3 * p);

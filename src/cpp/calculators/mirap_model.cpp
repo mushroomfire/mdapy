@@ -475,15 +475,16 @@ void parse_widths(Tokens& tokens, MirapProgram& p, int lowest) {
 // and the cutoffs of m are set.
 void parse_spin(Tokens& tokens, const MirapModel& m, MirapSpin& s) {
     const auto t = static_cast<std::size_t>(m.types);
+    constexpr int kMost = 1 << 10;  // the counts of the features stay in an int
     tokens.expect("spin");
     s.l_max = bounded(tokens, 1, m.l_max + 1, "spin degrees") - 1;
     for (int l = 0; l <= s.l_max; ++l) {
-        s.widths[l] = bounded(tokens, 1, l < 2 ? 1 << 16 : s.widths[1], "spin channels");
+        s.widths[l] = bounded(tokens, 1, l < 2 ? kMost : s.widths[1], "spin channels");
     }
     tokens.expect("spin_quadrupole");
-    s.quadrupole = bounded(tokens, 0, 1 << 16, "spin quadrupole channels");
+    s.quadrupole = bounded(tokens, 0, kMost, "spin quadrupole channels");
     tokens.expect("spin_geometry");
-    const int geometry = bounded(tokens, 0, 1 << 16, "spin geometry channels");
+    const int geometry = bounded(tokens, 0, kMost, "spin geometry channels");
     tokens.expect("spin_cutoff");
     s.cutoff = tokens.real();
     if (!(s.cutoff > 0.0) || !std::isfinite(s.cutoff)) {

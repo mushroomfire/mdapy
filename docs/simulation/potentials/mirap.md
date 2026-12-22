@@ -3,11 +3,12 @@
 `MIRAP(path)` reads a model of [mirap](https://github.com/mushroomfire/mirap), the
 Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
 (its first line is `mirap 4`, or `mirap 5` for a [magnetic model](#magnetic-models)), and
-computes every property, on the processor or on the GPU. The universal models of mirap for 89 elements, in five sizes, are in the
-releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models);
-mirap's [Pretrained models](https://mushroomfire.github.io/mirap/latest/models/) says which
-one to take. A model of your own comes from `mirap train` (see
-[mirap's documentation](https://mushroomfire.github.io/mirap/)).
+computes every property, on the processor or on the GPU. The universal models of mirap
+for 89 elements, in five sizes, are in the releases of
+[MIRAP_models](https://github.com/mushroomfire/MIRAP_models); mirap's [Pretrained
+models](https://mushroomfire.github.io/mirap/latest/models/) says which one to take. A
+model of your own comes from `mirap train` (see [mirap's
+documentation](https://mushroomfire.github.io/mirap/)).
 
 <!-- skip-test -->
 ```python
@@ -87,6 +88,12 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 The moments enter whole, with their directions and their sizes, which need not be those
 of the ground state. The energy stays the same when all the moments turn together, the
 lattice as it is, and when all of them change sign: the model has no spin-orbit coupling.
+
+A moment larger than the `moment_range` of its element is not refused, though the model
+has not learned it: compare the two, above all in a run where the sizes of the moments
+are free. On the atoms of an element whose range is 0 `mforces` is a number that no
+training data stands behind; the dynamics leaves atoms without a moment as they are.
+
 In [spin-lattice dynamics](../spin-lattice.md) the moments of the atoms move in the field
 of the model. Magnetic models run on the processor, in one process; on the GPU,
 [`Torch`](torch.md#magnetic-models) runs a package of the same model.

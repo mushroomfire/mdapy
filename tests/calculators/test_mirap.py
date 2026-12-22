@@ -518,9 +518,44 @@ def test_magnetic_moments_are_checked(tmp_path):
         ("spin_cutoff 3.9", "spin_cutoff 0.0", "positive and finite"),
         ("spin_quadrupole 2", "spin_quadrupole 1", None),
         ("spin 3 5 3 2", "spin 3 5 2 3", None),
+        ("spin 3 5 3 2", "spin 3 65536 3 2", "spin channels"),
         (line, "spin_range 2.5 -2.5 2.5", "one moment >= 0"),
     ):
         assert text.count(old) == 1, old
         broken.write_text(text.replace(old, new))
         with pytest.raises(FileFormatError, match=message):
             MIRAP(broken)
+
+
+@pytest.mark.parametrize("name", MAGNETIC)
+def test_magnetic_dynamics(name):
+    """Spin-lattice dynamics with MIRAP itself, directions and sizes of the
+    moments free, takes the steps it takes with a plain calculator that hands
+    on what MIRAP.compute gives."""
+    from mdapy.calculators import Calculator
+    from mdapy.simulation import MolecularDynamics
+    from mdapy.simulation.controls import SpinLangevin
+
+    class Wrapped(Calculator):
+        def __init__(self, inner):
+            self.inner = inner
+            self.cutoff, self.implemented = inner.cutoff, inner.implemented
+
+        def compute(self, system, properties=("energy",), *, neighbors=None):
+            return self.inner.compute(system, properties, neighbors=neighbors)
+
+    system = with_moments(crystal(["Cr", "Co", "Ni"], jitter=0.02), seed=3)
+    potential = MIRAP(FILES / f"{name}.txt")
+    ends = []
+    for calculator in (potential, Wrapped(potential)):
+        bath = SpinLangevin(300.0, 0.05, longitudinal=1.0, seed=5)
+        with MolecularDynamics(system, calculator, timestep=2e-4) as md:
+            md.velocities(300, seed=1)
+            md.run(10, thermo=5, controls=[bath])
+            ends.append(md.system)
+    for column in ("positions", "magmoms"):
+        np.testing.assert_allclose(ends[0][column], ends[1][column], atol=1e-10)
+        assert np.isfinite(ends[0][column]).all()
+    start, end = np.array(system["magmoms"]), np.array(ends[0]["magmoms"])
+    sizes = np.linalg.norm(end, axis=1) - np.linalg.norm(start, axis=1)
+    assert np.abs(sizes).max() > 1e-3 and np.abs(end - start).max() > 1e-2

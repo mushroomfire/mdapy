@@ -134,7 +134,7 @@ the columns.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `unit` | `System` | | | the crystal of every grain in a periodic box: a unit cell or any periodic arrangement; its other columns, such as charges, are kept |
+| `unit` | `System` | | | the crystal of every grain in a periodic box: a unit cell or any periodic arrangement; its other columns, such as charges, are kept, but not the forces, energies and virials of a calculator |
 | `box` | `Box` or (3, 3) float64 | | Å | the box of the polycrystal, periodic in every direction |
 | `grains` | int32 or (G, 3) float64 | | Å | the number of grains with seeds at random, or the positions of the seeds |
 | `orientations` | (G, 3, 3) float64 | random | | the rotation of each grain, from the axes of `unit` to those of the box |

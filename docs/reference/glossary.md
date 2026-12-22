@@ -43,6 +43,7 @@ the top of the page finds any name.
 | bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
 | coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
 | tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
 

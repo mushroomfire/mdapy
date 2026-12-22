@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from mdapy import units
-from mdapy.build._grain_boundary import GrainBoundary, _Bicrystal
+from mdapy.build._grain_boundary import GrainBoundary, TwinBoundary, _Bicrystal
 from mdapy.calculators import Calculator
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -38,6 +38,9 @@ _CHANGE, _RELATIVE_CHANGE = 0.005, 0.01
 # the normal releases about thickness times stress² / 2 C, 0.1 mJ/m² for 60 Å and a
 # stiffness C of 200 GPa.
 _BULK_STRESS = 0.1
+# The atoms at the center of a grain have kept their places when they moved together to
+# this, in nearest distances.
+_TOGETHER = 0.1
 
 
 @dataclass(frozen=True)
@@ -110,9 +113,9 @@ class _Search:
         stress = float(np.abs(bulk.stress).max())
         if stress > _BULK_STRESS:
             warnings.warn(
-                f"the stress of the crystal is {stress:.2g} GPa: its lattice constant is "
-                "not that of the calculator, and the energy of the boundary holds part "
-                'of the strain; relax the crystal first with minimize(cell="isotropic")',
+                f"the stress of the crystal is {stress:.2g} GPa: its lattice constants are "
+                "not those of the calculator, and the energy of the boundary holds part "
+                'of the strain; relax the crystal first with minimize(cell="axes")',
                 UserWarning,
                 stacklevel=3,
             )
@@ -165,7 +168,7 @@ class _Search:
 
 def grain_boundary_energy(
     crystal: System,
-    boundary: GrainBoundary,
+    boundary: GrainBoundary | TwinBoundary,
     calculator: Calculator,
     *,
     spacing: float = 0.7,
@@ -180,9 +183,10 @@ def grain_boundary_energy(
     Parameters
     ----------
     crystal : System
-        The cubic cell with any atoms in it, its vectors along x, y and z, at the
-        lattice constant of the calculator. It has an inversion center.
-    boundary : GrainBoundary
+        The cell with any atoms in it, cubic or for a TwinBoundary hexagonal, as for
+        build_bicrystal, at the lattice constants of the calculator. It has an inversion
+        center.
+    boundary : GrainBoundary or TwinBoundary
         The boundary.
     calculator : Calculator
         The potential, with energies, forces and the virial.
@@ -255,11 +259,14 @@ def grain_boundary_energy(
             energy, volume, system, done = search.relaxed(start, max_force, _STRESS)
         except CalculationFailed:
             continue
+        if not _whole(start, system, geometry.nearest):
+            continue
         if done and (best is None or energy < best[1]):
             best = (k, energy, volume, system, start)
     if best is None:
         raise CalculationFailed(
-            "no boundary relaxed with grains of twice the thickness; raise max_steps"
+            "no boundary relaxed with grains of twice the thickness: raise max_steps, or "
+            "the thickness if the two boundaries of the box met"
         )
     k, energy, volume, system, start = best
     change = float(energy - energies[k])
@@ -293,6 +300,22 @@ def grain_boundary_energy(
         energies=energies,
         excess_volumes=volumes,
     )
+
+
+def _whole(start: System, relaxed: System, nearest: float) -> bool:
+    """Whether both grains are left: two boundaries of the box that meet, and vanish or
+    become one, have swept over the center of a grain and moved its atoms apart."""
+    x, grain = start["positions"], np.asarray(start["grain"])
+    moved = relaxed["positions"] - x
+    for g in (0, 1):
+        z = x[grain == g, 2]
+        center = np.abs(z - (z.min() + z.max()) / 2) < nearest
+        apart = moved[grain == g][center]
+        apart = relaxed.box.minimum_image(apart - apart[0])
+        apart = apart - apart.mean(axis=0)
+        if np.sqrt((apart**2).sum(axis=1).mean()) > _TOGETHER * nearest:
+            return False
+    return True
 
 
 def _alike(system: System, crystal: System) -> bool:

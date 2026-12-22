@@ -50,6 +50,8 @@
 
 ::: mdapy.build.GrainBoundary
 
+::: mdapy.build.TwinBoundary
+
 ::: mdapy.build.coincidence_boundaries
 
 ::: mdapy.build.build_bicrystal

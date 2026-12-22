@@ -454,6 +454,7 @@ nav:
       - Defects:
           - Defect energies: properties/defect-energies.md
           - Charged defects: properties/charged-defects.md
+          - Luminescence of defects: properties/luminescence.md
           - Elastic dipoles: properties/elastic-dipole.md
           - Activation volumes: properties/activation-volume.md
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md

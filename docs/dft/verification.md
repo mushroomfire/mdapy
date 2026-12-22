@@ -26,6 +26,7 @@ functional, where what remains is the error of the pseudopotentials.
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
+| the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
 ## Its own derivatives
 
@@ -2045,3 +2046,50 @@ cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a G
 medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
 corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
 larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.
+
+## Luminescence of defects
+
+The [bands of a defect with its phonons](../properties/luminescence.md) are mathematics on
+given structures and force constants, and the tests check them where the answer is known.
+
+**Bands in closed form.** The quantum and the factor of a molecule of two atoms by hand in SI
+units. One mode at 0 K gives the Poisson weights e<sup>−S</sup>S<sup>n</sup>/n!, for S of 0.02 to
+12; at 80 to 900 K the lines of one mode with modified Bessel functions; two modes all pairs of
+their lines; each within 1e-6 of the peak. For twelve random modes, with and without `smearing`,
+at 0 and 400 K, the band has the norm 1, the mean Σ S E and the variance Σ S (E² + σ²) coth(E/2kT),
+to what the ends of the Lorentzians take.
+
+**Overlaps of two oscillators**, displaced by a factor of up to 30 and with quanta up to 7.5
+times apart: the recursion of the ladder operators with 120 digits, within 2e-13. In double
+precision that recursion is wrong by any amount between high levels, so MDAPY sums over a
+grid. Integrals with NumPy's Hermite polynomials and the Laguerre form for equal
+quanta agree as well, and the sum over 500 levels is 1 within 1e-12. The mean of a band of two
+oscillators with other quanta, at 0 and 500 K, is that of the difference of the two parabolas.
+With equal quanta at 0 K the band is that of one mode by the generating function.
+
+**Displacement and forces.** In a harmonic crystal without symmetry both give the same factor for each
+mode within 1e-12, and the energy of the springs; a shift by more than half the box, other images,
+another cell of the same lattice and another order of the atoms change nothing. In a Lennard-Jones
+crystal with a vacancy whose neighbors are pushed, the two part by 1.1 % for a small force and
+by 2.3 % for twice the force: a difference in proportion to the displacement, that of the third
+derivatives of the energy.
+
+**Against other programs**, on one harmonic crystal of 16 atoms. nonrad 1.2
+([Turiansky et al. 2021](../reference/references.md#turiansky2021)): the overlaps of the first 12 and 6
+levels within 4e-14, ΔQ within 1e-5, the difference of the tables of masses, once the common
+translation is taken out of the structures, which it leaves in. PyPhotonics 0.2.1
+([Tawfik and Russo 2022](../reference/references.md#tawfik2022)): S of 7.4965 against 7.4967, each
+mode within 2e-5, with the atoms in the files in the order in which it sorts them. The constant of
+its Fourier transform, 2π on a range of 5 eV, weights the coupling by 2π/5: its band is that of
+MDAPY for factors 1.257 times as large, within 1e-3 of the peak, and not for the factors
+themselves.
+
+**The nitrogen-vacancy centre of diamond**, 63 atoms, PBE, half an electron in each e orbital. The
+force constants, from 78 displacements, and the energies of nine structures on the path are
+separate computations: the quantum along the path is 78.38 meV from the first and 78.43 meV from the second
+with a polynomial of degree 4, the energy given to the phonons 0.1258 and 0.1256 eV. The factor
+is 1.503 from the displacement and 1.476 from the forces at the excited structure. From those at the
+ground structure it is 1.884, as the excited state is 10 % stiffer along the path (its quantum is
+82.3 meV): 1.503 times the square of that ratio is 1.83. The two modes that couple most
+have 58.0 and 76.3 meV; published for the same cell are 60.4 and 77.8 meV
+([Alkauskas et al. 2014](../reference/references.md#alkauskas2014)).

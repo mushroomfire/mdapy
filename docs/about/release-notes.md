@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
+  with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
+  structures or the forces of the two states and the force constants of the ground state,
+  of any program or potential, and the bands at any temperature by the generating
+  function; `configuration_coordinate` the diagram of two states along one coordinate, its
+  factors and its bands from the overlaps of two oscillators; `configuration_displacement`
+  the displacement between the structures. `plot.huang_rhys_factors`, `plot.lineshape` and
+  `plot.configuration_coordinate` draw them.
 - Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
   `restart=True` stopped with an `IndexError`, as they were computed after the bands of
   the run had been handed on to the next one.

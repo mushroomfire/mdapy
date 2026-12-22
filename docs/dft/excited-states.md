@@ -98,7 +98,8 @@ times as large, gives values lower by 0.04 eV for the line and 0.09 eV for the e
 
 The zero-phonon line here is the difference of the two minima of the energy. The
 measured line holds the difference of the zero-point energies of the two states as well,
-which is not computed.
+which is not computed. The bands around the line, with the phonons, are on the page
+[Luminescence of defects](../properties/luminescence.md).
 
 ## The two partners of a degenerate level
 

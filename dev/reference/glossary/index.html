@@ -13378,7 +13378,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>spin-lattice dynamics</td>
-<td>molecular dynamics in which the magnetic moments of the atoms, the column <code>magmoms</code>, precess about the fields a <code>SpinHamiltonian</code> gives them while the atoms move, the exchange of a pair changing with its distance; the sizes of the moments stay</td>
+<td>molecular dynamics in which the magnetic moments of the atoms, the column <code>magmoms</code>, precess about the fields the potential gives them (<code>mforces</code>, as of a <code>SpinHamiltonian</code>) while the atoms move, the exchange of a pair changing with its distance; the sizes of the moments stay unless the bath has <code>longitudinal</code></td>
 </tr>
 <tr>
 <td>exchange (of moments)</td>
@@ -13393,8 +13393,20 @@ the top of the page finds any name.</p>
 <td>of <code>SpinLangevin</code>: α, a number without unit, by which a magnetic moment that precesses about its field turns toward it</td>
 </tr>
 <tr>
-<td><code>magnetization</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
-<td>of <code>thermo</code> with a <code>SpinHamiltonian</code>: the mean magnetic moment of the atoms that have one (μB), the energy of the moments (eV), and the temperature of the directions of the moments, the mean square of their torques over the mean curvature of their energy (K)</td>
+<td><code>magnetization</code>, <code>mean_moment</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
+<td>of <code>thermo</code> with moments that move: the mean magnetic moment of the atoms that have one (μB), the mean size of those moments (μB), the energy of the moments of a <code>SpinHamiltonian</code> (eV), and the temperature of the moments (K): of their directions, the mean square of their torques over the mean curvature of their energy, or with sizes that change the mean of m · ∂E/∂m over 3 k<sub>B</sub></td>
+</tr>
+<tr>
+<td>Landau energy (of a moment)</td>
+<td>of <code>SpinHamiltonian(landau=...)</code>: the energy A m² + B m⁴ + C m⁶ of the size m of the magnetic moment of each atom, a well about the size of lowest energy for negative A</td>
+</tr>
+<tr>
+<td>longitudinal bath</td>
+<td>of <code>SpinLangevin(longitudinal=...)</code>: γ in μB²/(eV ps), by which each magnetic moment moves as a vector along its field −∂E/∂m with a random motion of the temperature, so that its size changes; across the moment it is a Gilbert damping of γ ħ / (g m)</td>
+</tr>
+<tr>
+<td>precession (of a moment)</td>
+<td>the turn of a magnetic moment about its field, at g / ħ times the field; <code>SpinLangevin(precession=False)</code> leaves it out, the bath alone moving the moments, which gives their averages at a temperature with one computation of the potential in a step and no meaning to their time</td>
 </tr>
 <tr>
 <td>beads, ring polymer</td>

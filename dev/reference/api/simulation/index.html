@@ -17456,9 +17456,11 @@ time (ps), temperature (K), potential, kinetic and total energy
 positive under tension), <code>&lt;name&gt;_force</code>, (3,) eV/Å, for each named
 group a <code>Move</code> moved, and <code>&lt;name&gt;_energy</code> (eV), the heat each
 named <code>Langevin</code> bath gave since its run began, null in the other
-runs; with a <code>SpinHamiltonian</code> in the potential, magnetization
-((3,) Bohr magnetons, the mean magnetic moment of the atoms that
-have one), magnetic_energy (eV) and spin_temperature (K).</p>
+runs; with magnetic moments that move, magnetization ((3,) Bohr
+magnetons, the mean magnetic moment of the atoms that have one),
+mean_moment (Bohr magnetons, the mean size of those moments),
+magnetic_energy (eV, with a <code>SpinHamiltonian</code> alone) and
+spin_temperature (K).</p>
 
     </div>
 
@@ -21083,7 +21085,7 @@ grid the last run left.</p>
 
 
 <a href="#mdapy.simulation.controls.SpinLangevin" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinLangevin</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinLangevin</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">longitudinal</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">precession</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -21092,9 +21094,13 @@ grid the last run left.</p>
 
         <p>A bath for the magnetic moments for a run: the damping of Gilbert,
 which turns each moment toward the field it feels, and random fields
-that keep the moments at a temperature. The moments are those of a
-<code>mdapy.calculators.SpinHamiltonian</code>. At 0 K the bath only damps, and
-the moments settle into a state of low energy.</p>
+that keep the moments at a temperature; with <code>longitudinal</code>, a bath
+that changes the sizes of the moments too. The moments are those of the
+potential, a <code>mdapy.calculators.SpinHamiltonian</code> or any calculator
+that gives <code>mforces</code>. At 0 K the bath only damps, and the moments
+settle into a state of low energy. Without <code>precession</code> the bath
+alone moves the moments: a way to their averages at the temperature,
+in which the time of the moments means nothing.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -21135,11 +21141,54 @@ the end of the run.</p>
             <td>
               <div class="doc-md-description">
                 <p>The damping of Gilbert, a number without unit, positive: 0.01 to
-0.1 for the moments of metals.</p>
+0.1 for the moments of metals. It may be 0 with <code>longitudinal</code>.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>longitudinal</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The constant of the bath of Ma and Dudarev, Phys. Rev. B 86, 054416
+(2012), positive, in squared Bohr magnetons per eV and ps: each
+moment m, as a vector, moves by this constant times the field
+-dE/dm it feels, with a random motion that keeps it at the
+temperature. The part along the moment changes its size; the part
+across it damps its turn as Gilbert's damping does, by this constant
+times ħ / (g |m|), g = 2.
+Default None: the sizes of the moments stay.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>precession</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the moments precess about their fields. Without, the bath
+alone moves them, with one computation of the potential in a time
+step: for the averages of moments at a temperature, not for how
+they move in time. With <code>longitudinal</code> the damping is then 0.
+Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
             </td>
           </tr>
           <tr class="doc-section-item">

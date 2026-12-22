@@ -17345,7 +17345,7 @@ positive.</p>
 
 
 <a href="#mdapy.calculators.SpinHamiltonian" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinHamiltonian</span><span class="p">(</span><span class="n">exchange</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpinHamiltonian</span><span class="p">(</span><span class="n">exchange</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">anisotropy</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">landau</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -17354,12 +17354,14 @@ positive.</p>
 
 
 
-        <p>The energy of the magnetic moments of atoms, of fixed sizes: a
-Heisenberg exchange between pairs, an easy axis and a magnetic field.
-Added to the potential of the atoms with <code>Overlay</code>, it makes the
-moments precess in <code>mdapy.simulation.MolecularDynamics</code>, coupled to
-the motion of the atoms through the change of the exchange with
-distance.</p>
+        <p>The energy of the magnetic moments of atoms: a Heisenberg exchange
+between the directions of pairs, an easy axis, a magnetic field and,
+with <code>landau</code>, the energy of the size of each moment. Added to the
+potential of the atoms with <code>Overlay</code>, it makes the moments precess in
+<code>mdapy.simulation.MolecularDynamics</code>, coupled to the motion of the
+atoms through the change of the exchange with distance; their sizes
+stay unless the bath of the run changes them
+(<code>mdapy.simulation.controls.SpinLangevin</code> with <code>longitudinal</code>).</p>
 <p>The systems need the column <code>magmoms</code>, (N, 3) float64, the moments in
 Bohr magnetons; an atom with a zero moment takes no part.</p>
 
@@ -17484,6 +17486,26 @@ for an easy plane. Default 0.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>landau</code>
+            </td>
+            <td>
+                  <code>(float64, float64) or (float64, float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The coefficients A, B and C (0 when two are given) of the energy of
+the size m of each moment, A m² + B m⁴ + C m⁶, in eV per Bohr
+magneton to the power 2, 4 and 6; the last that is not 0 must be
+positive, so that the energy holds the size. Default none: the
+energy does not change with the sizes, but for the field.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>device</code>
             </td>
             <td>
@@ -17577,7 +17599,8 @@ has no other.</p>
               <div class="doc-md-description">
                 <p>If the exchange is neither form, a number is not finite, d or the
 cutoff is not positive, the distances of the shells are not positive
-and different, or the axis is zero.</p>
+and different, the axis is zero, or <code>landau</code> is not two or three
+finite numbers the last of which, of those not 0, is positive.</p>
               </div>
             </td>
           </tr>

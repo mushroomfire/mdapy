@@ -272,10 +272,11 @@ def test_errors(nickel):
     refuses("whole period", fault=half)
     refuses("too wide", fault=sine(1e-4))
     f = curve.fraction
-    free = StackingFaultResult(
-        fraction=f,
-        displacement=curve.displacement,
-        energy=np.sin(2 * np.pi * f) ** 2,
-        area=1.0,
-    )
-    refuses("no positive energy", fault=free)
+    for rest in (0.0, 1e-12, -0.1):
+        free = StackingFaultResult(
+            fraction=f,
+            displacement=curve.displacement,
+            energy=np.sin(2 * np.pi * f) ** 2 + rest * np.sin(np.pi * f) ** 2,
+            area=1.0,
+        )
+        refuses("no positive energy", fault=free)

@@ -117,8 +117,8 @@ def _kernel(rows: int, spacing: float) -> np.ndarray:
 class _Core:
     """The equations of a dislocation that repeats after rows of atoms."""
 
-    def __init__(self, misfit, factor, burgers, spacing, start, rows):
-        self.misfit, self.spacing, self.start = misfit, spacing, start
+    def __init__(self, misfit, factor, burgers, spacing, rows):
+        self.misfit, self.spacing = misfit, spacing
         self.factor, self.size = factor, float(np.linalg.norm(burgers))
         self.along = burgers / self.size
         self.x = (np.arange(rows) - rows // 2) * spacing
@@ -208,9 +208,9 @@ class _Core:
     def path(self, slips: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
         """The centers and stresses of the equilibria under stress from slips to
         the same one row further, one after the other, and the energy of the
-        highest without stress above that of slips. They are
-        followed by their arc length: in a narrow core one row of atoms after
-        the other slips, and the stress rises and falls with each."""
+        highest without stress above that of slips. They are followed by their
+        arc length: in a narrow core one row of atoms after the other slips, and
+        the stress rises and falls with each."""
         rows, c = slips.shape
         pull = np.tile(self.along, rows)
         unit = np.abs(np.diag(self.elastic)).max()  # of the stress
@@ -319,15 +319,16 @@ def _start(misfit: _Misfit, factor: np.ndarray, burgers: np.ndarray):
     strength = burgers @ factor @ burgers
     if split:
         first, second = fault, burgers - fault
-        if not value[0] > 0:
+        # the highest energy on the way of a partial
+        way = np.linspace(0, 1, 101)[:, None] * first
+        highest = float(misfit(way)[0].max())
+        if value[0] < 1e-6 * highest:
             raise InvalidParameter(
                 "the stacking fault has no positive energy: the partials do not "
                 "stay at a distance"
             )
         apart = max(float(first @ factor @ second), 0.0) / (2 * np.pi * value[0])
-        # each partial over a barrier: the highest energy on its way
-        way = np.linspace(0, 1, 101)[:, None] * first
-        top = max(float(misfit(way)[0].max() - value[0]), 0.1 * float(value[0]))
+        top = max(highest - float(value[0]), 0.1 * float(value[0]))
         spread = float(first @ factor @ first) / (4 * np.pi**2 * top)
     else:
         first, second, apart = half, burgers - half, 0.0
@@ -457,7 +458,7 @@ def peierls_nabarro(
             f"the core is too wide for its rows of atoms: {rows} would be "
             f"needed, at most {_ROWS} are taken"
         )
-    core = _Core(misfit, factor, own, float(spacing), start, rows)
+    core = _Core(misfit, factor, own, float(spacing), rows)
     try:
         # the center on a row of atoms, and between two
         cores = [core.relaxed(start(core.x - x)) for x in (0.0, core.spacing / 2)]

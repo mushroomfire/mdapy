@@ -130,6 +130,10 @@ with the potentials of Zhou et al.:
 | Ni edge | 25.1 | 23.9 | 25.3 |
 | Ni screw | 11.3 | 9.2 | 12.9 |
 
+In silicon, with the potential of Stillinger and Weber, dislocations of the shuffle set stay
+compact: the screw is 2.4 Å wide with a Peierls stress of 2.4 GPa, the 60° dislocation 4.8 Å
+with 1.4 GPa.
+
 ## How far the Peierls stress goes
 
 The discrete rows of atoms resist the motion, and there is no single way to give the elastic

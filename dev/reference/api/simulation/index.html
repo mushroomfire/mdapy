@@ -21000,7 +21000,7 @@ them.</p>
 
 
 <a href="#mdapy.simulation.controls.TwoTemperature" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TwoTemperature</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">conductivity</span><span class="p">,</span> <span class="n">coupling</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TwoTemperature</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">heat_capacity</span><span class="p">,</span> <span class="n">conductivity</span><span class="p">,</span> <span class="n">coupling</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -21011,10 +21011,13 @@ them.</p>
 two-temperature model of LAMMPS's fix ttm: their temperature on a grid of
 cells over the box, heat that diffuses between the cells, and heat that
 each cell exchanges with the atoms in it, which feel friction and random
-forces of its temperature. With an ElectronicStopping in the same run,
-the energy each atom loses to it goes to the electrons of its cell.
-<code>thermo</code> records <code>electron_temperature</code>, the mean over the cells in
-K, and <code>electron_energy</code>, the energy of the electrons in eV;
+forces of its temperature. Only the cells with atoms hold electrons, so
+that the box may hold vacuum: no heat crosses it, and the cells the
+atoms move into or leave gain or lose their electrons, whose energy is
+kept. With an ElectronicStopping in the same run, the energy each atom
+loses to it goes to the electrons of its cell. <code>thermo</code> records
+<code>electron_temperature</code>, the mean over the cells with electrons in K,
+and <code>electron_energy</code>, the energy of the electrons in eV;
 <code>MolecularDynamics.electron_temperatures</code> holds the grid.</p>
 
 
@@ -21110,8 +21113,29 @@ temperature of the electrons, as heat_capacity.</p>
             <td>
               <div class="doc-md-description">
                 <p>The temperature of the electrons at the start in K, positive: one
-value, or (nx, ny, nz) float64, one for each cell. Default None, the
-grid the last run left.</p>
+value, or (nx, ny, nz) float64, one for each cell, those of the
+cells without atoms not used. Default None, the grid the last run
+left.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>density</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms of the material per volume in 1/Å³, positive: the
+coupling is that of this density, and a cell holds electrons from a
+tenth of its atoms. Default None, that of the atoms in the cells
+they fill at the start, kept by the runs that go on from the grid of
+the last.</p>
               </div>
             </td>
             <td>

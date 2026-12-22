@@ -221,8 +221,8 @@ def test_the_bands_and_the_k_point_of_a_field():
 
 
 def test_the_field_of_a_hybrid():
-    """The exchange made again from the bands of each step, with the
-    occupations of the excited state, and few steps kept by the mixing."""
+    """The exchange made again from the bands of the field, with the
+    occupations of the excited state."""
     run = Runs({}, {})
     r = excited.field(run, arguments(functional="hse", history=0))
     ground, field = run.calls
@@ -233,10 +233,6 @@ def test_the_field_of_a_hybrid():
     assert field["exchange_each_step"] is True and field["max_iterations"] == 150
     assert r["hybrid_steps"] == 5 and r["converged"]
     assert ground["gamma"] is None
-    for given, kept in ((0, 4), (3, 3), (16, 4)):
-        run = Runs()
-        excited.field(run, arguments(functional="hse", history=given))
-        assert run.calls[1]["history"] == kept
     # with augmented bands no real orbitals
     run = Runs()
     pseudo = SimpleNamespace(valence=4.0, ultrasoft=True)

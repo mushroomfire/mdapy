@@ -469,6 +469,10 @@
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/examples/peierls-stress/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/examples/plotting/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
@@ -658,6 +662,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/properties/nemd/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/properties/peierls-nabarro/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>

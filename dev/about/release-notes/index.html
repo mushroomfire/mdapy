@@ -5941,6 +5941,8 @@
       
         
       
+        
+      
     
     
     
@@ -6001,6 +6003,34 @@
     
   
     Defect energies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/peierls-nabarro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Peierls–Nabarro model
   
 
     
@@ -10473,6 +10503,8 @@
       
         
       
+        
+      
     
     
     
@@ -10561,6 +10593,34 @@
     
   
     Gamma surfaces of copper and tungsten
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/peierls-stress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Peierls stress of a screw dislocation in iron
   
 
     
@@ -14777,6 +14837,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: the <a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a> of dislocation cores.
+  <code>peierls_nabarro</code> gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a <code>PeierlsNabarroResult</code>. <code>gamma_surface</code> gives the
+  energy of every slip in a plane, as a <code>GammaSurfaceResult</code> whose <code>at</code> gives it between the
+  points too. A new <a href="../../examples/peierls-stress/">example</a> moves the screw dislocation of
+  iron with a stress, atom by atom.</li>
 <li>New: <a href="../../analysis/dislocation-cores/">dislocation cores</a>. <code>DifferentialDisplacement</code>
   gives the differential displacements between the columns of atoms along a line, as Vitek
   maps them; <code>NyeTensor</code> the Nye tensor of each atom, in any crystal, and

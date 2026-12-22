@@ -875,9 +875,13 @@ class TwoTemperature:
 class SpinLangevin:
     """A bath for the magnetic moments for a run: the damping of Gilbert,
     which turns each moment toward the field it feels, and random fields
-    that keep the moments at a temperature. The moments are those of a
-    ``mdapy.calculators.SpinHamiltonian``. At 0 K the bath only damps, and
-    the moments settle into a state of low energy.
+    that keep the moments at a temperature; with ``longitudinal``, a bath
+    that changes the sizes of the moments too. The moments are those of the
+    potential, a ``mdapy.calculators.SpinHamiltonian`` or any calculator
+    that gives ``mforces``. At 0 K the bath only damps, and the moments
+    settle into a state of low energy. Without ``precession`` the bath
+    alone moves the moments: a way to their averages at the temperature,
+    in which the time of the moments means nothing.
 
     Parameters
     ----------
@@ -886,12 +890,35 @@ class SpinLangevin:
         the end of the run.
     damping : float64
         The damping of Gilbert, a number without unit, positive: 0.01 to
-        0.1 for the moments of metals.
+        0.1 for the moments of metals. It may be 0 with ``longitudinal``.
+    longitudinal : float64, optional
+        The constant of the bath of Ma and Dudarev, Phys. Rev. B 86, 054416
+        (2012), positive, in squared Bohr magnetons per eV and ps: each
+        moment m, as a vector, moves by this constant times the field
+        -dE/dm it feels, with a random motion that keeps it at the
+        temperature. The part along the moment changes its size; the part
+        across it damps its turn as Gilbert's damping does, by this constant
+        times ħ / (g |m|), g = 2.
+        Default None: the sizes of the moments stay.
+    precession : bool, optional
+        Whether the moments precess about their fields. Without, the bath
+        alone moves them, with one computation of the potential in a time
+        step: for the averages of moments at a temperature, not for how
+        they move in time. With ``longitudinal`` the damping is then 0.
+        Default True.
     seed : int32, optional
         Seed of its random fields, positive; unpredictable when None.
     """
 
-    def __init__(self, temperature: Any, damping: float, *, seed: int | None = None):
+    def __init__(
+        self,
+        temperature: Any,
+        damping: float,
+        *,
+        longitudinal: float | None = None,
+        precession: bool = True,
+        seed: int | None = None,
+    ):
         values = np.atleast_1d(np.asarray(temperature, dtype=float))
         if values.size == 1:
             values = np.repeat(values, 2)
@@ -905,9 +932,32 @@ class SpinLangevin:
                 f"{temperature!r}"
             )
         self.temperature = (float(values[0]), float(values[1]))
-        if not (np.ndim(damping) == 0 and np.isfinite(damping) and damping > 0):
-            raise InvalidParameter(f"damping must be positive, not {damping!r}")
+        if longitudinal is not None and not (
+            isinstance(longitudinal, (int, float, np.number))
+            and np.isfinite(longitudinal)
+            and longitudinal > 0
+        ):
+            raise InvalidParameter(
+                f"longitudinal must be positive, not {longitudinal!r}"
+            )
+        self.longitudinal = None if longitudinal is None else float(longitudinal)
+        if not (
+            np.ndim(damping) == 0
+            and np.isfinite(damping)
+            and (damping > 0 or (damping == 0 and longitudinal is not None))
+        ):
+            raise InvalidParameter(
+                f"damping must be positive, or 0 with longitudinal, not {damping!r}"
+            )
         self.damping = float(damping)
+        if not isinstance(precession, (bool, np.bool_)):
+            raise InvalidParameter(f"precession must be a bool, not {precession!r}")
+        self.precession = bool(precession)
+        if not self.precession and self.longitudinal is not None and self.damping:
+            raise InvalidParameter(
+                "without precession the bath of longitudinal moves the moments "
+                f"alone: damping must be 0, not {damping!r}"
+            )
         if seed is not None and (
             isinstance(seed, bool) or int(seed) != seed or seed < 1
         ):
@@ -917,7 +967,12 @@ class SpinLangevin:
     def __repr__(self) -> str:
         first, last = self.temperature
         heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
-        return f"SpinLangevin({heat}, damping={self.damping!r}, seed={self.seed!r})"
+        sizes = (
+            "" if self.longitudinal is None else f", longitudinal={self.longitudinal!r}"
+        ) + ("" if self.precession else ", precession=False")
+        return (
+            f"SpinLangevin({heat}, damping={self.damping!r}{sizes}, seed={self.seed!r})"
+        )
 
 
 class _HeatField:

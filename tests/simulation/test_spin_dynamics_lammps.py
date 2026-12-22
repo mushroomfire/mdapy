@@ -260,5 +260,11 @@ def test_the_lammps_engine_takes_no_bath_of_moments():
         "pair_style morse 4.5\npair_coeff * * 0.4174 1.3885 2.845", ["Fe"]
     )
     with MolecularDynamics(system, potential) as md:
-        with pytest.raises(Exception, match="SpinLangevin needs MDAPY's own"):
+        with pytest.raises(
+            Exception,
+            match=r"a SpinLangevin needs MDAPY's own dynamics, where the magnetic "
+            r"moments move, and a potential that gives their fields: add one to "
+            r"the potential of LAMMPS, Overlay\(\[LAMMPS\(...\), "
+            r"SpinHamiltonian\(...\)\]\), which runs in MDAPY's dynamics",
+        ):
             md.run(1, controls=[SpinLangevin(100.0, 0.1)])

@@ -7,9 +7,17 @@
 the same cell, pseudopotentials, cutoffs, k-points (given one by one, without
 symmetry) and smearing; its energies (hartree) and eigenvalues (hartree, per
 k-point) read from its output. The tests skip without pw.x on the PATH or
-without the pseudopotentials in MDAPY_PSEUDO_DIR."""
+without the pseudopotentials in MDAPY_PSEUDO_DIR.
+
+Its runs take most of the time of these tests on the processor, and depend on
+their input alone. With a folder in MDAPY_REFERENCE_CACHE what they gave is
+kept there and read back for the same input, the same pseudopotentials and the
+same programs (_kept); without it, the default, every run is live."""
 
 import functools
+import hashlib
+import inspect
+import json
 import os
 import re
 import shutil
@@ -42,7 +50,62 @@ def pseudo(name: str) -> Path:
     return Path(folder) / name
 
 
+def _programs() -> list[str]:
+    """The digests of the programs that the runs call, "" for one missing."""
+    found = [shutil.which(x) for x in ("pw.x", "ph.x", "pp.x", "dos.x", "projwfc.x")]
+    return [_digest(p) if p else "" for p in (*found, os.environ.get("MDAPY_PW_LIBXC"))]
+
+
 @functools.lru_cache(maxsize=None)
+def _digest(path: str) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _tuples(value):
+    """What json read, with the tuples that it wrote as lists."""
+    if isinstance(value, list):
+        return tuple(_tuples(x) for x in value)
+    return value
+
+
+def _kept(run):
+    """A run of the programs, a function of its arguments alone that returns
+    texts: made once in a process and, with MDAPY_REFERENCE_CACHE, once for
+    its source, its arguments, the programs and the pseudopotentials that its
+    inputs name. A run that fails or skips is not kept."""
+
+    @functools.lru_cache(maxsize=None)
+    def kept(*args, **kwargs):
+        folder = os.environ.get("MDAPY_REFERENCE_CACHE")
+        if not folder:
+            return run(*args, **kwargs)
+        given = repr((args, sorted(kwargs.items())))
+        names = sorted(set(re.findall(r"[^\s'\"\\/]+\.upf", given, re.I)))
+        where = sorted(set(re.findall(r"pseudo_dir *= *\\?['\"]([^'\"\\]+)", given)))
+        files = [
+            _digest(str(p)) for d in where for n in names if (p := Path(d, n)).is_file()
+        ]
+        if len(files) != len(names):  # not all found in one folder: live
+            return run(*args, **kwargs)
+        for d in where:  # the same files elsewhere are the same run
+            given = given.replace(d, "")
+        key = json.dumps([inspect.getsource(run), given, names, files, _programs()])
+        target = Path(
+            folder, f"{run.__name__}-{hashlib.sha256(key.encode()).hexdigest()}.json"
+        )
+        if target.is_file():
+            return _tuples(json.loads(target.read_text()))
+        result = run(*args, **kwargs)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_suffix(f".{os.getpid()}.part")
+        part.write_text(json.dumps(result))
+        part.replace(target)
+        return result
+
+    return kept
+
+
+@_kept
 def _run(
     text: str, folder: str, threads: int = 4, bands: str | None = None,
     dos: tuple[str, ...] = (), libxc: bool = False,
@@ -98,7 +161,7 @@ def _run(
     return out, xml
 
 
-@functools.lru_cache(maxsize=None)
+@_kept
 def _forcet_run(first: str, passes: tuple[str, ...], threads: int) -> tuple:
     """pw.x of the input first, then of each of passes from its own copy of
     the save folder of the first (outdir ./tmp1, ./tmp2, ...): lforcet writes
@@ -190,7 +253,7 @@ def force_theorem(cell, positions, symbol, file, cutoff, mesh, sigma, moment, di
     }  # fmt: skip
 
 
-@functools.lru_cache(maxsize=None)
+@_kept
 def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
     """pw.x of an input, then pp.x with each of inputs, which writes plot0,
     plot1, ... (filplot, ten digits): the output, the XML data file and the
@@ -215,7 +278,7 @@ def _plots_run(text: str, threads: int, inputs: tuple[str, ...]) -> tuple:
         return out, xml, tuple(cubes)
 
 
-@functools.lru_cache(maxsize=None)
+@_kept
 def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
     """pw.x of an input, then projwfc.x with the settings of its namelist
     besides prefix, outdir and filpdos: the output and XML of pw.x, the output
@@ -241,7 +304,7 @@ def _projwfc_run(text: str, threads: int, settings: str) -> tuple:
         return out, xml, projected, files
 
 
-@functools.lru_cache(maxsize=None)
+@_kept
 def _ph_run(
     text: str, threads: int, settings: str, q: tuple = (0.0, 0.0, 0.0)
 ) -> tuple:

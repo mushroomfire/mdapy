@@ -5062,6 +5062,8 @@
       
         
       
+        
+      
     
     
     
@@ -5153,6 +5155,34 @@
     
   
     Constrained moments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fixed-moment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed total moment
   
 
     
@@ -13156,7 +13186,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    smearing="gaussian", sigma=0.1, electron_temperature=None, magmoms=None,
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    hubbard=None, spin_orbit=False,
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    total_magnetization=None, hubbard=None, spin_orbit=False,
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    functional=None, tolerance=1e-6, max_iterations=100, mixing=None,
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    magnetic_mixing=1.0, kerker=1.5, preconditioner="kerker", bands=None, seed=0,
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
@@ -13280,6 +13310,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>None</code></td>
 <td>Bohr magneton</td>
 <td>the first magnetic moments, by element or one per atom; with numbers the spins are collinear, with vectors noncollinear (<a href="../noncollinear/#noncollinear-magnetism">noncollinear magnetism</a>); the magnetization stays theirs for the first steps, while the density settles (<a href="../magnetism/#the-first-moments-and-the-magnetic-state">the first moments and the magnetic state</a>)</td>
+</tr>
+<tr>
+<td><code>total_magnetization</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>Bohr magneton</td>
+<td>hold the magnetic moment of the cell at this value: collinear spins with (N + M) / 2 of the N electrons of spin up and (N − M) / 2 of spin down, each spin with its own Fermi level; <code>magmoms</code> still give the first moments; by default the moment is free (<a href="../fixed-moment/">fixed total moment</a>)</td>
 </tr>
 <tr>
 <td><code>spin_orbit</code></td>
@@ -13563,7 +13600,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>fermi</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the Fermi level</td>
+<td>the Fermi level; with <code>total_magnetization</code> the mean of the two levels, with <code>smearing="fixed"</code> the higher of them</td>
 </tr>
 <tr>
 <td><code>top_occupation</code></td>
@@ -13696,6 +13733,24 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>bool</td>
 <td></td>
 <td>whether the moments it started with are gone (<a href="../magnetism/#the-first-moments-and-the-magnetic-state">the first moments and the magnetic state</a>)</td>
+</tr>
+<tr>
+<td><strong>With <code>total_magnetization</code></strong></td>
+<td></td>
+<td></td>
+<td>(<a href="../fixed-moment/">fixed total moment</a>)</td>
+</tr>
+<tr>
+<td><code>total_magnetization</code></td>
+<td>float64</td>
+<td>Bohr magneton</td>
+<td>the moment held</td>
+</tr>
+<tr>
+<td><code>fermi_levels</code></td>
+<td>(2,) float64</td>
+<td>eV</td>
+<td>the Fermi levels of spin up and of spin down; NaN of a spin without electrons</td>
 </tr>
 <tr>
 <td><strong>With <code>constrain_moments</code></strong></td>
@@ -13896,6 +13951,11 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td>always</td>
 </tr>
 <tr>
+<td><code>fermi_levels</code></td>
+<td>eV</td>
+<td>with <code>total_magnetization</code></td>
+</tr>
+<tr>
 <td><code>magnetization</code>, <code>absolute_magnetization</code></td>
 <td>Bohr magneton</td>
 <td>with spin</td>
@@ -13992,6 +14052,7 @@ now pages of their own:</p>
 <li><a href="../gpus/#memory-of-the-gpu" id="memory-of-the-gpu">Memory of the GPU</a></li>
 <li><a href="../magnetism/#the-first-moments-and-the-magnetic-state" id="the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a></li>
 <li><a href="../constraints/" id="moments-held-by-a-constraint">Moments held by a constraint</a></li>
+<li><a href="../fixed-moment/" id="a-fixed-total-moment">A fixed total moment</a></li>
 <li><a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge" id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge</a></li>
 <li><a href="../noncollinear/#noncollinear-magnetism" id="noncollinear-magnetism">Noncollinear magnetism</a></li>
 <li><a href="../noncollinear/#spin-orbit-coupling" id="spin-orbit-coupling">Spin-orbit coupling</a></li>

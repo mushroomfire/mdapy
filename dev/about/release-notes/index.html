@@ -4889,6 +4889,8 @@
       
         
       
+        
+      
     
     
     
@@ -4977,6 +4979,34 @@
     
   
     Constrained moments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/fixed-moment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed total moment
   
 
     
@@ -14411,6 +14441,18 @@
   below those of the atomic sphere approximation and the measurements
   (<a href="../../dft/verification/#exchange-interactions">How it was checked</a>).
   See <a href="../../dft/exchange/">Exchange interactions</a>.</li>
+<li><code>DFT(total_magnetization=M)</code>: the magnetic moment of the cell held at M Bohr magnetons,
+  with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
+  spin filling its bands to its own Fermi level under the same smearing. The energy, the
+  forces and the virial are those of the free energy at that moment, whose derivative by
+  the moment is half the difference of the two levels, <code>last["fermi_levels"]</code>. For
+  fixed-spin-moment curves E(M) of magnets and for the spin states of point defects, the
+  same S<sub>z</sub> in every configuration. With <code>smearing="fixed"</code> each spin fills whole
+  bands, which gives the triplet of a molecule or a defect without a smearing. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06 and DFT+U,
+  the symmetry of the crystal, <code>restart</code>, an electron temperature and several GPUs; not
+  with noncollinear spins, spin-orbit coupling, spin spirals, <code>constrain_moments</code>, or the
+  responses by perturbation theory. See <a href="../../dft/fixed-moment/">Fixed total moment</a>.</li>
 </ul>
 <h2 id="240a1">2.4.0a1<a class="headerlink" href="#240a1" title="Permanent link">&para;</a></h2>
 <p>The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a <code>SpinHamiltonian</code>

@@ -4891,6 +4891,8 @@
       
         
       
+        
+      
     
     
     
@@ -4979,6 +4981,34 @@
     
   
     Constrained moments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/fixed-moment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed total moment
   
 
     
@@ -13624,6 +13654,10 @@ the top of the page finds any name.</p>
 <td>the chemical potential of the electrons of the self-consistent field (eV), which its occupations fill up to; with fixed occupations, its highest occupied level: <code>fermi</code></td>
 </tr>
 <tr>
+<td>fixed spin moment, fixed total moment</td>
+<td>a computation of DFT with the magnetic moment M of the cell held, the electrons of spin up and of spin down each filling their bands to their own Fermi level: <code>DFT(total_magnetization=M)</code>, whose <code>last["fermi_levels"]</code> are the two levels (eV); the free energy changes with the moment by half their difference, dF/dM = (μ↑ − μ↓) / 2, and <code>fermi</code> is their mean. See <a href="../../dft/fixed-moment/">Fixed total moment</a></td>
+</tr>
+<tr>
 <td>electronic band structure</td>
 <td>the energies of the electrons along a path through the Brillouin zone, in eV relative to the Fermi level, (S, P, B) with S the spins: <code>ElectronicBandStructure</code></td>
 </tr>
@@ -14705,6 +14739,11 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>moments of the atoms of DFT held at <code>magmoms</code> (vectors of noncollinear spins), and the strength of the hold (eV per Bohr magneton²)</td>
 <td><code>constrain_moments</code>, <code>constraint_strength</code></td>
 <td><code>constrained_magnetization</code>, <code>lambda</code>, <code>I_CONSTRAINED_M</code></td>
+</tr>
+<tr>
+<td>magnetic moment of the cell of DFT held at a value (Bohr magnetons), a Fermi level for each spin</td>
+<td><code>total_magnetization</code></td>
+<td><code>tot_magnetization</code>, <code>NUPDOWN</code>, <code>fixmagmom</code></td>
 </tr>
 <tr>
 <td>smearing of the occupations of DFT and its width (eV)</td>

@@ -66,10 +66,16 @@ class Atoms:
 
     def set_spins(self, directions, sizes, rates):
         self.spin = np.array(directions)
-        self.spin_sizes, self.spin_rates = np.array(sizes), np.array(rates)
+        self.spin_size, self.spin_rates = np.array(sizes), np.array(rates)
 
     def spins(self):
         return self.spin.copy()
+
+    def spin_sizes(self):
+        return self.spin_size.copy()
+
+    def spin_fields(self):
+        return self.fields.copy()
 
     def positions(self):
         return self.x.copy()
@@ -818,18 +824,18 @@ class SpinModel:
     )
 
     def __init__(self, a, b, d, distances, couplings, cutoff, offset, anisotropy, axis,
-                 field):  # fmt: skip
+                 field, landau):  # fmt: skip
         exchange = (distances, couplings) if len(distances) else (a, b, d)
         self.model = SpinHamiltonian(
             exchange, cutoff, offset=bool(offset), anisotropy=anisotropy, axis=axis,
-            field=np.asarray(field) / units.BOHR_MAGNETON,
+            field=np.asarray(field) / units.BOHR_MAGNETON, landau=landau,
         )  # fmt: skip
         self.cutoff = cutoff
         self.order = self.built = None
 
     def __system(self, atoms, h, lo, pbc):
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
-        return system.with_columns(magmoms=atoms.spin * atoms.spin_sizes[:, None])
+        return system.with_columns(magmoms=atoms.spin * atoms.spin_size[:, None])
 
     def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
         out = self.model.compute(
@@ -869,6 +875,62 @@ class SpinModel:
             t.j, t.couplings, atoms.spin_rates, t.fields, t.anisotropy, t.axis, step,
             cayley, iterations, damping, noise,
         )  # fmt: skip
+
+    # the moments moved all together, as the kernels of the device move them
+
+    def fields(self, atoms, neighbors, h, lo, pbc):
+        atoms.fields = self.model.compute(
+            self.__system(atoms, h, lo, pbc), ("mforces",)
+        ).mforces
+
+    @staticmethod
+    def __set(atoms, moments):
+        has = atoms.spin_rates > 0
+        sizes = np.linalg.norm(moments, axis=1)
+        atoms.spin[has] = moments[has] / sizes[has, None]
+        atoms.spin_size[has] = sizes[has]
+
+    def bathe(self, atoms, move, width, seed, kick, held):
+        size = atoms.spin_size[:, None]
+        by = move * atoms.fields * (size if held else 1.0)
+        if width > 0.0:
+            by = by + (
+                width
+                * _core.core.normals(atoms.index, seed, 6, kick)
+                * (np.sqrt(size) if held else 1.0)
+            )
+        if not held:
+            self.__set(atoms, atoms.spin * size + by)
+            return
+        e = atoms.spin
+        has = atoms.spin_size > 0
+        across = by - e * np.einsum("ij,ij->i", by, e)[:, None]
+        angle = np.zeros(len(e))
+        angle[has] = np.linalg.norm(across[has], axis=1) / atoms.spin_size[has]
+        turned = (
+            e * np.cos(angle)[:, None]
+            + across
+            * (np.sinc(angle / np.pi) / np.where(has, atoms.spin_size, 1.0))[:, None]
+        )
+        atoms.spin[has] = turned[has]
+
+    def advance(self, atoms, stage, half, rate, damping, width2, seed, draw):
+        from mdapy.simulation import _spins
+
+        assert rate == _spins.G / _spins.HBAR
+        now = atoms.spin * atoms.spin_size[:, None]
+        if stage == 0:
+            atoms.spin_from = now
+        base = atoms.spin_from
+        noise = None
+        if width2 > 0.0:
+            sizes = np.linalg.norm(base, axis=1)
+            width = np.zeros(len(sizes))
+            has = (atoms.spin_rates > 0) & (sizes > 0)
+            width[has] = np.sqrt(width2 / sizes[has])
+            noise = width[:, None] * _core.core.normals(atoms.index, seed, 5, draw)
+        new = _spins._turned(base, now, atoms.fields, half, damping, noise)
+        self.__set(atoms, _spins._middle(base, new) if stage < 2 else new)
 
 
 class Overlay:

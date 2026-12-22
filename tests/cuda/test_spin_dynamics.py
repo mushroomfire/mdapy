@@ -164,3 +164,141 @@ def test_the_moments_of_a_bath_on_the_device():
 
     x = 2.0 * units.BOHR_MAGNETON * field / (units.BOLTZMANN * t)
     assert m.mean() == pytest.approx(1.0 / np.tanh(x) - 1.0 / x, abs=0.01)
+
+
+WELL = (-0.075, 0.075 / (2 * 2.2**2))  # the energy of the size of a moment
+
+
+@pytest.mark.parametrize(
+    "bath",
+    [
+        {"damping": 0.1},
+        {"damping": 0.1, "longitudinal": 100.0},
+        {"damping": 0.0, "longitudinal": 100.0},
+        {"damping": 0.1, "precession": False},
+        {"damping": 0.0, "longitudinal": 100.0, "precession": False},
+    ],
+    ids=["sweeps", "sizes", "sizes alone", "no precession", "sizes, no precession"],
+)
+def test_the_noise_of_a_seed_goes_on_over_the_runs(tmp_path, bath):
+    """The random fields and the random motion of the sizes of a seed are
+    one sequence over the runs: a run in two parts on the device is the run,
+    and so is one whose second part was finished from its restart file."""
+    from mdapy.simulation.controls import Langevin
+
+    system = iron(seed=2, repeat=6)
+    calculator = potential("cuda", landau=WELL)
+    everyone = np.ones(len(system), dtype=bool)
+
+    def options():
+        return {"controls": [SpinLangevin(300.0, seed=5, **bath),
+                             Langevin(everyone, 300.0, damping=0.05, seed=6)]}  # fmt: skip
+
+    def alike(a, b):
+        np.testing.assert_allclose(a["magmoms"], b["magmoms"], atol=1e-9)
+        np.testing.assert_allclose(a["positions"], b["positions"], atol=1e-9)
+        np.testing.assert_allclose(a["velocities"], b["velocities"], atol=1e-8)
+
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(60, **options())
+        whole = md.system
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(25, **options())
+        md.run(35, **options())
+        alike(md.system, whole)
+    path = tmp_path / "md.restart"
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(25, **options())
+        frames = md.iterate(35, save_every=10, restart=path, restart_every=10,
+                            **options())  # fmt: skip
+        for frame in frames:
+            if frame.info["timestep"] >= 45:
+                break
+        frames.close()
+    again = MolecularDynamics.load(path, calculator)
+    assert again.step == 35
+    again.resume()
+    alike(again.system, whole)
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"ensemble": "nve"},
+        {"ensemble": "npt", "temperature": 300.0, "pressure": 1.0,
+         "controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin((200.0, 400.0), 0.1, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin(0.0, 0.1, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, precession=False,
+                                   seed=4)]},
+        {"ensemble": "nvt", "temperature": 300.0,
+         "controls": [SpinLangevin((200.0, 400.0), 0.1, precession=False, seed=4)]},
+    ],
+    ids=["nve", "npt", "baths", "cold", "no precession", "no precession, held"],
+)  # fmt: skip
+def test_moments_moved_together_as_on_the_processor(monkeypatch, options):
+    # every moment at once, the same on the two: no order to follow
+    monkeypatch.setattr(spins_module, "TOGETHER", True)
+    system = iron(bare=0.05)
+    terms = {"anisotropy": 2e-3, "axis": (1, 1, 0), "field": (0.0, 3.0, 10.0)}
+    terms["landau"] = WELL
+    on_gpu = run(system, potential("cuda", **terms), 40, **options)
+    on_cpu = run(system, potential("cpu", **terms), 40, **options)
+    same(on_gpu, on_cpu)
+    np.testing.assert_allclose(on_gpu[1]["mean_moment"], on_cpu[1]["mean_moment"])
+    sizes = np.linalg.norm(on_gpu[0]["magmoms"], axis=1)
+    has = np.linalg.norm(system["magmoms"], axis=1) > 0
+    assert not sizes[~has].any()
+    bath = options.get("controls", [None])[0]
+    if bath is not None and bath.longitudinal is not None:
+        assert np.abs(sizes[has] - 2.2).max() > 1e-4  # the bath changed them
+    else:
+        np.testing.assert_allclose(sizes[has], 2.2, rtol=0, atol=1e-12)
+        moved = np.abs(on_gpu[0]["magmoms"] - system["magmoms"]).max()
+        assert moved > 1e-3
+
+
+def test_the_two_schemes_and_a_restart_on_the_device(tmp_path):
+    system = iron(seed=3)
+    calculator, on_cpu = potential("cuda", landau=WELL), potential("cpu", landau=WELL)
+    free = {"thermo": 10,
+            "controls": [SpinLangevin(300.0, 0.1, longitudinal=100.0, seed=5)]}  # fmt: skip
+    fixed = {"thermo": 10, "controls": [SpinLangevin(300.0, 0.1, seed=6)]}
+    finals = []
+    for which in (calculator, on_cpu):
+        with MolecularDynamics(system, which, timestep=1e-3) as md:
+            md.run(20, **free)
+            middle = np.linalg.norm(md.system["magmoms"], axis=1)
+            md.run(20, **fixed)  # the sweeps, with the sizes the bath left
+            np.testing.assert_allclose(
+                np.linalg.norm(md.system["magmoms"], axis=1), middle, rtol=1e-12
+            )
+            if which is calculator:
+                path = tmp_path / "md.restart"
+                frames = md.iterate(
+                    20, save_every=10, restart=path, restart_every=10, **free
+                )
+                for frame in frames:
+                    if frame.info["timestep"] >= 60:
+                        break
+                frames.close()
+            else:
+                md.run(20, **free)
+            finals.append(md.system)
+    assert np.abs(middle - 2.2).max() > 0.01
+    # the first run of the two is that of the processor
+    with MolecularDynamics(system, calculator, timestep=1e-3) as md:
+        md.run(20, **free)
+        first = md.system["magmoms"]
+    with MolecularDynamics(system, on_cpu, timestep=1e-3) as md:
+        md.run(20, **free)
+        np.testing.assert_allclose(md.system["magmoms"], first, atol=1e-9)
+    again = MolecularDynamics.load(path, calculator)
+    assert again.step == 50
+    again.resume()
+    np.testing.assert_allclose(
+        again.system["magmoms"], finals[0]["magmoms"], atol=1e-11
+    )
+    np.testing.assert_allclose(
+        again.system["positions"], finals[0]["positions"], atol=1e-11
+    )

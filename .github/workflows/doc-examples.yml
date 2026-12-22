@@ -23,7 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: doc-examples-${{ github.ref }}
+  # a new push to a pull request cancels its older run; runs of master finish
+  group: doc-examples-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:

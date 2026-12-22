@@ -1,5 +1,87 @@
 # Release notes
 
+## Unreleased
+
+- Fixed: every run with a `seed` started the random numbers of that seed again, so
+  that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
+  runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
+  `"langevin"` thermostat of `run` with one `seed`, path integrals included, or an
+  equilibration and a production run with the same seed) drew the same noise in each:
+  a noise that repeats, and averages over the runs that are correlated, with errors
+  larger than their independent parts would give. In MDAPY's dynamics the runs with a
+  seed now draw [one sequence](../simulation/ensembles.md#seeds-over-several-runs),
+  each going on where the last stopped, on the processor, the GPU and many processes,
+  and restart files keep how far each seed has come: `run(k)` then `run(n - k)` is
+  `run(n)`. With the LAMMPS engine, where the fixes of a run are defined anew, the
+  first run with a seed gives LAMMPS the seed itself and each later run another, made
+  from the seed, the kind of noise and the number of the run: the runs draw different
+  numbers, without being one sequence. The results of scripts that give one seed to
+  several runs change from the second run on; a single run, runs with different seeds
+  and runs without a seed are as before.
+- [`TwoTemperature`](../simulation/two-temperature.md#in-a-box-with-vacuum) in boxes with
+  vacuum: only the cells with atoms hold electrons, from a tenth of the atoms of a cell of
+  the material on (the rule of Ivanov and Zhigilei), no heat crosses into the others, and
+  cells gain and lose their electrons as the atoms move, the energy of the atoms and the
+  electrons kept to rounding. The coupling is that of the density of the material, found
+  from the cells the atoms fill or given by the new `density`, and with a `mask` of a
+  region that of the atoms there. `md.electron_temperatures` is NaN in cells without
+  electrons. On the processor, on many processes and on the GPU; the LAMMPS engine
+  refuses such a box and says how to run it. **Results that change:** before, the
+  vacuum conducted and stored heat as the metal does, and a film relaxed too fast by the
+  volume of the box over its own: scripts that multiplied `coupling` by the part of the
+  box that is filled must drop that factor. A `mask` that leaves out a region of the
+  material made the others relax too fast by all the atoms over the coupled ones, in
+  full boxes too. Other runs of a box with atoms in every cell are as before, bit for
+  bit. Checked against the exact recursion of the mean exchange, the decay of the modes
+  of a film, the temperature a film and its electrons come to, and LAMMPS's
+  `fix ttm/mod`.
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
+  See [Exchange interactions](../dft/exchange.md).
+- `DFT(total_magnetization=M)`: the magnetic moment of the cell held at M Bohr magnetons,
+  with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
+  spin filling its bands to its own Fermi level under the same smearing. The energy, the
+  forces and the virial are those of the free energy at that moment, whose derivative by
+  the moment is half the difference of the two levels, `last["fermi_levels"]`. For
+  fixed-spin-moment curves E(M) of magnets and for the spin states of point defects, the
+  same S<sub>z</sub> in every configuration. With `smearing="fixed"` each spin fills whole
+  bands, which gives the triplet of a molecule or a defect without a smearing. With
+  norm-conserving, ultrasoft and PAW pseudopotentials, LDA, PBE, r2SCAN, HSE06 and DFT+U,
+  the symmetry of the crystal, `restart`, an electron temperature and several GPUs; not
+  with noncollinear spins, spin-orbit coupling, spin spirals, `constrain_moments`, or the
+  responses by perturbation theory. See [Fixed total moment](../dft/fixed-moment.md).
+- `Torch` takes magnetic models: a model that says it is magnetic (an attribute
+  `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
+  `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as
+  a fifth input and gives the derivative of the energy with them; `mforces` is its
+  negative and adds to those of a `SpinHamiltonian` in an `Overlay`. The sizes of the
+  moments are free, and in spin-lattice dynamics they move in its field as in that of
+  any calculator that gives `mforces`. See
+  [Magnetic models](../simulation/potentials/torch.md#magnetic-models).
+
 ## 2.4.0a1
 
 The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a `SpinHamiltonian`

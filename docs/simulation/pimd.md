@@ -123,7 +123,7 @@ The runs take the options of [Running](running.md), with these:
 | `pressure` | with `"npt"`, one pressure in GPa |
 | `barostat` | with `"npt"`, `"iso"`: the box keeps its shape, its lengths scaled together |
 | `barostat_damping` | the time of the barostat in ps, which sets its mass; 1000 time steps by default |
-| `seed` | of the random forces of the thermostat and the barostat |
+| `seed` | of the random forces of the thermostat and the barostat; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 
 `md.beads` gives the atoms at each bead, a tuple of `P` systems with the bead in
 `info["bead"]`; `md.system`, the frames of `iterate` and `save_every` and the system

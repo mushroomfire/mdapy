@@ -29,6 +29,8 @@ import mdapy as mp
   `last`, on the page of the potentials
 - [Electronic structure](properties/electronic.md): `electronic_structure` and its bands,
   densities of states and other results
+- [Magnetism](properties/magnetism.md): `exchange` and `spiral_energies`, exchange
+  interactions of a ferromagnet from spin spirals
 
 ## Properties
 
@@ -37,6 +39,7 @@ import mdapy as mp
 - [Defects](properties/defects.md): `mdapy.properties.defects`
 - [Elastic constants](properties/elastic.md): `mdapy.properties.elastic`
 - [Electronic structure](properties/electronic.md): `mdapy.properties.electronic`
+- [Magnetism](properties/magnetism.md): `mdapy.properties.magnetism`
 - [Phonons](properties/phonons.md): `mdapy.properties.phonons`
 - [Transport](properties/transport.md): `mdapy.properties.transport`
 - [Thermodynamics](properties/thermodynamics.md): `mdapy.properties.thermodynamics`

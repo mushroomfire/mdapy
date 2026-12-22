@@ -3,12 +3,13 @@
 <p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
 
 The DFT computes magnets with spin, from the moments the atoms start with. This chapter
-has four pages:
+has five pages:
 
 | To | Give | Page |
 |---|---|---|
 | find the magnetic state of a cell, with moments up or down | `magmoms` of numbers | this page |
 | hold each moment at a size, or a direction, and get the energy of that state | `constrain_moments` | [Constrained moments](constraints.md) |
+| hold the moment of the whole cell, with a Fermi level for each spin | `total_magnetization` | [Fixed total moment](fixed-moment.md) |
 | let the moments turn: spirals, canted and triangular orders, spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear magnetism and spin-orbit coupling](noncollinear.md) |
 | find the easy axis and the energy of turning the magnetization | `structure.magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 

@@ -1299,7 +1299,7 @@ void Hamiltonian::set_k(const Vec3& k) {
             const Vec3 kc{k[0] + sign * spiral_q_[0], k[1] + sign * spiral_q_[1], k[2] + sign * spiral_q_[2]};
             for (std::size_t g = 0; g < n; ++g) {
                 const Vec3 x = lattice_.cartesian(kc, sphere_.miller[g]);
-                const Vec3 y = select.cartesian(kc, sphere_.miller[g]);
+                const Vec3 y = select.cartesian(spiral_centred_ ? k : kc, sphere_.miller[g]);
                 const double t = 0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
                 const bool within = 0.5 * (y[0] * y[0] + y[1] * y[1] + y[2] * y[2]) <= cutoff_;
                 kinetic[c * n + g] = t;
@@ -1429,6 +1429,7 @@ void Hamiltonian::set_k(const Vec3& k) {
 Sphere Hamiltonian::spiral_sphere(const Vec3& k) const {
     // the plane waves within the cutoff of k - q/2 or of k + q/2, of the cell
     // that chooses them: those of the sphere of k widened by |q| / 2
+    if (spiral_centred_) return make_sphere(lattice_, has_basis_ ? &basis_ : nullptr, k, cutoff_, grid_, false);
     const Lattice& select = has_basis_ ? basis_ : lattice_;
     const Vec3 half = select.cartesian(Vec3{0.5 * spiral_q_[0], 0.5 * spiral_q_[1], 0.5 * spiral_q_[2]}, Int3{0, 0, 0});
     const double reach = std::sqrt(2.0 * cutoff_) + std::sqrt(half[0] * half[0] + half[1] * half[1] + half[2] * half[2]);
@@ -1450,19 +1451,21 @@ Sphere Hamiltonian::spiral_sphere(const Vec3& k) const {
     return s;
 }
 
-void Hamiltonian::set_spiral(const Vec3& q) {
+void Hamiltonian::set_spiral(const Vec3& q, bool centred) {
     const bool on = q[0] != 0.0 || q[1] != 0.0 || q[2] != 0.0;
     if (on && !spinor_) throw std::invalid_argument("a spin spiral is of spinors");
     if (on && (gamma_mode_ || has_spin_orbit_))
         throw std::invalid_argument("a spin spiral is neither of Gamma alone nor with spin-orbit coupling");
     if (on && (fixed_ || split())) throw std::invalid_argument("a spin spiral needs whole bands of each k-point");
-    if (on != spiral_ || q != spiral_q_) {  // the spheres kept are of another spiral
+    centred = centred && on;
+    if (on != spiral_ || q != spiral_q_ || centred != spiral_centred_) {  // the spheres kept are of another spiral
         spheres_.clear();
         k_set_ = false;
         single_stale_ = true;
     }
     spiral_ = on;
     spiral_q_ = on ? q : Vec3{};
+    spiral_centred_ = centred;
 }
 
 void Hamiltonian::atomic(Complex* out) const {

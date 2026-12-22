@@ -5,7 +5,8 @@
 
 """Potentials of PyTorch: a model compiled ahead of time by AOTInductor, a
 ``.pt2`` package, or a ``torch.nn.Module``, that computes the energies of the
-atoms and their gradient with the vectors of the pairs."""
+atoms and their gradient with the vectors of the pairs, and of a magnetic
+model with the magnetic moments of the atoms."""
 
 import os
 import threading
@@ -14,11 +15,17 @@ from typing import Any
 
 import numpy as np
 
-from mdapy.calculators._base import Calculator, CalculatorResult, _element_indices
+from mdapy.calculators._base import (
+    MFORCES,
+    PROPERTIES,
+    Calculator,
+    CalculatorResult,
+    _element_indices,
+)
 from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.elements import SYMBOLS
-from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -54,13 +61,25 @@ class Torch(Calculator):
     F_i = sum g_ij - sum g_ji and the virial -sum rij (x) g_ij; half of the
     virial of each pair goes to each of its atoms.
 
+    A magnetic model takes the magnetic moments of the atoms too and gives
+    the derivative of the energy with them::
+
+        energies, gradient, dm = model(rij, i, j, types, magmoms)
+
+    ``magmoms`` (N, 3) the column ``magmoms`` of the system in Bohr
+    magnetons, in the dtype of the model, and ``dm`` (N, 3) the derivative
+    of the sum of the energies with them in eV per Bohr magneton; the
+    calculator gives ``mforces``, -dm. The energy depends on the moments as
+    the model makes it, their directions and their sizes.
+
     A package holds what the calculator needs in its metadata
     (``inductor_configs={"aot_inductor.metadata": {...}}`` of
     ``torch._inductor.aoti_compile_and_package``), all strings: ``elements``,
     the symbols separated by spaces; ``cutoff`` in Å; optionally ``reach``,
     in Å, how far the energy of an atom reaches through message layers (by
-    default the cutoff), and ``dtype``, ``float32`` or ``float64`` (by
-    default). It runs on the device it was compiled for. A module holds them
+    default the cutoff), ``dtype``, ``float32`` or ``float64`` (by
+    default), and ``magnetic``, ``1`` for a magnetic model (by default
+    ``0``). It runs on the device it was compiled for. A module holds them
     as attributes of the same names, or they are given.
 
     Parameters
@@ -79,6 +98,9 @@ class Torch(Calculator):
     dtype : {"float32", "float64"}, optional
         The dtype of ``rij`` and of the results of the model, in place of its
         own.
+    magnetic : bool, optional
+        Whether the model takes the magnetic moments of the atoms, in place
+        of its own.
     device : str, optional
         Of a module, where it computes: ``"cpu"`` (by default) or
         ``"cuda"``. A package computes where it was compiled for, which it
@@ -94,6 +116,9 @@ class Torch(Calculator):
         How far the energy of an atom reaches, in Å.
     dtype : str
         ``"float32"`` or ``"float64"``.
+    magnetic : bool
+        Whether the model takes the magnetic moments: the systems then need
+        the column ``magmoms``, (N, 3) float64, and ``mforces`` is computed.
     """
 
     _takes_wider_lists = True
@@ -106,6 +131,7 @@ class Torch(Calculator):
         cutoff: float | None = None,
         reach: float | None = None,
         dtype: str | None = None,
+        magnetic: bool | None = None,
         device: str | None = None,
     ):
         torch = _torch()
@@ -131,7 +157,7 @@ class Torch(Calculator):
             loaded = model
             metadata = {
                 name: getattr(model, name)
-                for name in ("elements", "cutoff", "reach", "dtype")
+                for name in ("elements", "cutoff", "reach", "dtype", "magnetic")
                 if getattr(model, name, None) is not None
             }
             device = "cpu" if device is None else device
@@ -140,9 +166,18 @@ class Torch(Calculator):
                 "model must be the path of a .pt2 package or a torch.nn.Module, "
                 f"not {type(model).__name__}"
             )
-        given = {"elements": elements, "cutoff": cutoff, "reach": reach, "dtype": dtype}
+        given = {
+            "elements": elements,
+            "cutoff": cutoff,
+            "reach": reach,
+            "dtype": dtype,
+            "magnetic": magnetic,
+        }
         metadata.update({k: v for k, v in given.items() if v is not None})
         self.elements, self.cutoff, self.reach, self.dtype = self.__read(metadata)
+        self.magnetic = self.__magnetic(metadata.get("magnetic", False))
+        if self.magnetic:
+            self.implemented = PROPERTIES | {MFORCES}
         if device not in ("cpu", "cuda"):
             raise InvalidParameter(f'device must be "cpu" or "cuda", not {device!r}')
         if device == "cuda" and not torch.cuda.is_available():
@@ -204,6 +239,20 @@ class Torch(Calculator):
             )
         return elements, cutoff, reach, dtype
 
+    @staticmethod
+    def __magnetic(value: Any) -> bool:
+        """Whether a model is magnetic, from its metadata: a bool, or the
+        string ``1`` or ``0`` of a package."""
+        if isinstance(value, (bool, np.bool_)):
+            return bool(value)
+        if isinstance(value, str) and value.strip().lower() in ("1", "true"):
+            return True
+        if isinstance(value, str) and value.strip().lower() in ("0", "false"):
+            return False
+        raise InvalidParameter(
+            f'magnetic must be a bool, or "1" or "0" in the metadata, not {value!r}'
+        )
+
     def __pairs(self, neighbors: NeighborList, matrix: np.ndarray) -> tuple:
         """The first and second atoms of the pairs and the vectors of the
         images of the second, (P,) int64 and (P, 3) float64 on the device:
@@ -256,20 +305,37 @@ class Torch(Calculator):
             near = torch.nonzero((rij * rij).sum(dim=1) < self.cutoff**2).squeeze(1)
             i, j, rij = i[near], j[near], rij[near]
         t = torch.as_tensor(types.astype(np.int64), device=device)
+        inputs = [rij.to(self.__dtype).contiguous(), i, j, t]
+        if self.magnetic:
+            inputs.append(self.__moments(system, n))
+        dm = None
         if n:
-            energies, gradient = self.__model(
-                rij.to(self.__dtype).contiguous(), i, j, t
-            )
-            energies = energies.detach().to(torch.float64)
-            gradient = gradient.detach().to(torch.float64)
+            out = tuple(self.__model(*inputs))
+            if len(out) != (3 if self.magnetic else 2):
+                kind = "a magnetic" if self.magnetic else "a"
+                raise InvalidParameter(
+                    f"{kind} model gives {3 if self.magnetic else 2} tensors, not "
+                    f"{len(out)}"
+                )
+            energies = out[0].detach().to(torch.float64)
+            gradient = out[1].detach().to(torch.float64)
+            if self.magnetic:
+                dm = out[2].detach().to(torch.float64)
         else:  # a model of torch need not take no atoms
             energies = torch.zeros(0, dtype=torch.float64, device=device)
             gradient = torch.zeros((0, 3), dtype=torch.float64, device=device)
+            if self.magnetic:
+                dm = torch.zeros((0, 3), dtype=torch.float64, device=device)
         if energies.shape != (n,) or gradient.shape != rij.shape:
             raise InvalidParameter(
                 f"the model gave energies of shape {tuple(energies.shape)} and a "
                 f"gradient of shape {tuple(gradient.shape)} for {n} atoms and "
                 f"{len(rij)} pairs"
+            )
+        if dm is not None and dm.shape != (n, 3):
+            raise InvalidParameter(
+                f"the model gave a derivative with the moments of shape "
+                f"{tuple(dm.shape)} for {n} atoms"
             )
         forces = torch.zeros((n, 3), dtype=torch.float64, device=device)
         forces.index_add_(0, i, gradient).index_add_(0, j, -gradient)
@@ -288,7 +354,25 @@ class Torch(Calculator):
             virial=None if atomic is None else atomic.sum(axis=0),
             atomic_virials=atomic,
             volume=system.box.volume,
+            mforces=(-dm).cpu().numpy() if MFORCES in wanted else None,
         )
+
+    def __moments(self, system: System, n: int) -> Any:
+        """The magnetic moments of the atoms on the device, in the dtype of
+        the model."""
+        if "magmoms" not in system.table.columns:
+            raise MissingProperty(
+                "a magnetic model needs the moments of the atoms: a magmoms column"
+            )
+        magmoms = np.asarray(system["magmoms"], dtype=np.float64)
+        if magmoms.shape != (n, 3) or not np.isfinite(magmoms).all():
+            raise InvalidParameter(
+                f"the moments must be finite, (N, 3) = ({n}, 3), not of shape "
+                f"{magmoms.shape}"
+            )
+        torch = _torch()
+        # a copy: the columns of a system are read-only
+        return torch.tensor(magmoms, dtype=self.__dtype, device=self.__device)
 
     def _gpu_heading(self) -> str:
         """The GPU of the model, its memory and compute capability, for the
@@ -302,7 +386,9 @@ class Torch(Calculator):
 
     def __repr__(self) -> str:
         model = repr(self.path) if self.path is not None else "<module>"
+        magnetic = ", magnetic=True" if self.magnetic else ""
         return (
             f"Torch({model}, elements={self.elements}, cutoff={self.cutoff}, "
-            f"reach={self.reach}, dtype={self.dtype!r}, device={self.device!r})"
+            f"reach={self.reach}, dtype={self.dtype!r}{magnetic}, "
+            f"device={self.device!r})"
         )

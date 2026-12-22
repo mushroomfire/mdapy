@@ -112,7 +112,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `force` | (3,) float64 | | eV/Å | the force `AddForce` adds to each atom |
 | `temperature` | float64 or (float64, float64) | | K | the temperature of a `Langevin` bath, or its values at the start and the end of the run |
 | `damping` | float64 | 100 time steps | ps | the damping time of a `Langevin` bath |
-| `seed` | int32 | `None` | | seed of the random forces of a `Langevin` bath, positive; unpredictable when `None` |
+| `seed` | int32 | `None` | | seed of the random forces of a `Langevin` bath, positive; unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 | `name` | str | `None` | | a word: the column `<name>_force` or `<name>_energy` of `thermo` |
 
 ## How they act

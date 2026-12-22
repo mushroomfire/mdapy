@@ -1,7 +1,18 @@
 name: tests
 
-# Everything, when code changes. A change of the documentation alone runs
+# The tests, when code changes. A change of the documentation alone runs
 # doc-examples.yml instead, and does not cancel a run of this one.
+#
+# Two sets (the job scope decides):
+# - the short set, for pull requests from branches of this repository and pushes
+#   to master: ruff, the tests with coverage on Linux x86-64 with Python 3.13 in
+#   shards, the tests on macOS with Python 3.13 in shards, MPI, the builds of the
+#   GPU parts, ThreadSanitizer and the fuzzers;
+# - the whole matrix besides: the lowest and the newest Pythons and dependencies,
+#   Linux on ARM, Windows, 64-bit indices, AddressSanitizer and the Windows CUDA
+#   wheels, for pull requests from forks, changes of the build or the workflows,
+#   pull requests labelled full-ci, every night on master and runs by hand.
+# The wheels of a release are built and tested on every platform by publish.yml.
 on:
   push:
     branches: [master]
@@ -14,6 +25,7 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/pull_request_template.md"
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths-ignore:
       - "docs/**"
       - "README.md"
@@ -22,13 +34,72 @@ on:
       - ".github/workflows/docs.yml"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/pull_request_template.md"
+  schedule:
+    - cron: "23 1 * * *" # every night, 01:23 UTC, the whole matrix on master
   workflow_dispatch:
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # a new push to a pull request cancels its older run; every run of master, of
+  # the night and by hand has a group of its own and finishes, so that a push to
+  # master does not cancel the whole matrix that a change of the build started
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+      matrix: ${{ steps.scope.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: scope
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: |
+          # a pull request is checked out as its merge into the base, whose first
+          # parent is the base: the diff is the change of the pull request; a push
+          # to master is a squashed pull request, one commit
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          build='^(CMakeLists\.txt|cmake/|pyproject\.toml|cuda12/|rocm6/|\.github/)'
+          full=false
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] \
+            || [ "$FORK" = true ] || [ "$LABELLED" = true ] \
+            || grep -qE "$build" <<< "$changed"; then
+            full=true
+          fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+          # the platforms of the job test: macOS in the short set, without the
+          # examples of the documentation, which the parts of coverage run; all
+          # platforms with everything in the whole set
+          python3 - "$full" >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, sys
+          full = sys.argv[1] == "true"
+          short = [{"os": "macos-15", "python": "3.13", "werror": "ON",
+                    "tests": "" if full else "--ignore=tests/test_docs.py"}]
+          more = [
+              # the oldest of everything: the lowest Python and dependencies that
+              # mdapy accepts, so that its lower bounds are tested; the others take
+              # the newest
+              {"os": "ubuntu-latest", "python": "3.11", "werror": "ON", "lowest": True},
+              {"os": "ubuntu-latest", "python": "3.14", "werror": "ON"},
+              {"os": "ubuntu-latest", "python": "3.15", "werror": "ON"},
+              # Linux on ARM, for which wheels are published too
+              {"os": "ubuntu-24.04-arm", "python": "3.13", "werror": "ON"},
+              # MSVC also warns inside third-party headers, so no -Werror here
+              {"os": "windows-latest", "python": "3.13", "werror": "OFF"},
+          ]
+          rows = short + more if full else short
+          print("matrix=" + json.dumps({"include": rows}))
+          EOF
+
   lint:
     name: ruff
     runs-on: ubuntu-latest
@@ -42,22 +113,12 @@ jobs:
       - run: ruff format --check .
 
   test:
-    name: pytest — ${{ matrix.os }}, py${{ matrix.python }}${{ matrix.lowest && ', lowest versions' || '' }}
+    name: pytest — ${{ matrix.os }}, py${{ matrix.python }}${{ matrix.lowest && ', lowest versions' || '' }}${{ matrix.tests && ', without the examples' || '' }}
+    needs: scope
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          # the oldest of everything: the lowest Python and dependencies that mdapy
-          # accepts, so that its lower bounds are tested; the others take the newest
-          - { os: ubuntu-latest, python: "3.11", werror: "ON", lowest: true }
-          - { os: ubuntu-latest, python: "3.14", werror: "ON" }
-          - { os: ubuntu-latest, python: "3.15", werror: "ON" }
-          # Linux on ARM, for which wheels are published too
-          - { os: ubuntu-24.04-arm, python: "3.13", werror: "ON" }
-          - { os: macos-15, python: "3.13", werror: "ON" }
-          # MSVC also warns inside third-party headers, so no -Werror here.
-          - { os: windows-latest, python: "3.13", werror: "OFF" }
+      matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -88,7 +149,7 @@ jobs:
           key: dft-pseudopotentials-${{ runner.os }}-${{ hashFiles('tests/dft/public.py') }}
       - name: Test
         shell: bash
-        run: pytest -q -n auto
+        run: pytest -q -n auto ${{ matrix.tests }}
       # Only the runner of macOS has a GPU: here the code and the shaders of Direct3D 12
       # and of Vulkan run on drivers on the processor, which pictures never use otherwise.
       - name: A Vulkan driver on the processor
@@ -106,6 +167,8 @@ jobs:
   # 64-bit atom indices, the build for more than 2^31 - 1 atoms.
   index64:
     name: pytest — 64-bit indices
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -118,6 +181,13 @@ jobs:
         run: |
           python -c "import mdapy; assert mdapy.index_dtype == 'int64'"
           pytest -q -n auto
+
+  # The wheels of the GPU part for Windows, as publish.yml builds them.
+  windows-cuda:
+    name: wheels — Windows CUDA
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    uses: ./.github/workflows/windows-cuda.yml
 
   # MDAPY's dynamics split among processes under mpirun, against the run of one
   # process (tests/mpi); pytest checks the same with threads for processes
@@ -245,9 +315,18 @@ jobs:
       - name: Load it
         run: python -I rocm6/check_import.py
 
-  coverage:
-    name: coverage
+  # The tests with coverage in parts side by side, each with every reference
+  # program; the job coverage combines their data and checks it.
+  coverage-part:
+    name: coverage — part ${{ matrix.part }} of 4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      # parts of about the same time, by tests/durations.json (tests/parts.py)
+      MDAPY_TEST_PART: ${{ matrix.part }}/4
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -326,8 +405,36 @@ jobs:
         with:
           path: ~/.cache/mdapy/tests
           key: dft-pseudopotentials-${{ runner.os }}-${{ hashFiles('tests/dft/public.py') }}
-      - name: Test with coverage (total >= 90 %)
-        run: pytest -q -n auto --cov --cov-report=term --cov-report=json --cov-report=xml
+      - name: Test with coverage
+        run: |
+          pytest -q -n auto --cov --cov-report= --cov-fail-under=0
+          mv .coverage coverage-${{ matrix.part }}.data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.part }}
+          path: coverage-${{ matrix.part }}.data
+          retention-days: 3
+
+  coverage:
+    name: coverage
+    needs: coverage-part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install coverage
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - name: The coverage of all parts (total >= 90 %)
+        run: |
+          coverage combine coverage-*.data
+          coverage json --fail-under=0
+          coverage xml --fail-under=0
+          coverage report
       - name: Report the coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
@@ -363,6 +470,8 @@ jobs:
 
   address-sanitizer:
     name: sanitizer — address
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

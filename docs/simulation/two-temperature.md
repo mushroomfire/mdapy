@@ -208,7 +208,7 @@ ensemble `"nve"`.
 | `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, of every cell or of each; `None`, the grid the last run with a `TwoTemperature` left, of the same cells; the values of cells without atoms are not used |
 | `density` | float64 | `None` | 1/Å³ | the atoms of the material per volume, positive, those that `mask` leaves out too; `None`, that of the atoms in the cells they fill at the start, or of the last run where its grid goes on |
 | `mask` | (N,) bool | `None` | | the atoms coupled to the electrons; `None`, every atom |
-| `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one |
+| `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
 
 ## Results
 

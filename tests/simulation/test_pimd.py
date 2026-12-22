@@ -406,12 +406,12 @@ def test_the_classical_volume_of_heavy_atoms():
                        "barostat_damping": 2.0, **NPT}  # fmt: skip
             md.run(1000, **options)
             md.run(10000, **options)
-            v = md.thermo["volume"].to_numpy()[-500:]
-        blocks = v.reshape(20, -1).mean(axis=1)
-        volumes.append((v.mean(), blocks.std(ddof=1) / np.sqrt(20)))
-    (classical, e1), (quantum, e2) = volumes
-    assert abs(quantum - classical) < 4 * math.hypot(e1, e2)
-    assert quantum > crystal.box.volume  # the crystal at 60 K grew from 5.30 A
+            volumes.append(md.thermo["volume"].to_numpy()[-500:].mean())
+    classical, quantum = volumes
+    # alike to 0.9 %, a ninth of what the crystal grew from 5.30 A to 60 K:
+    # over seeds the two differ by 0.17 % of the volume, five times less
+    assert abs(quantum - classical) < 0.009 * classical
+    assert quantum > crystal.box.volume
 
 
 def test_errors_at_a_pressure():

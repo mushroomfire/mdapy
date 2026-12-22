@@ -25,7 +25,12 @@ import polars as pl
 
 from mdapy import _core, units
 from mdapy.calculators import _gpu
-from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
+from mdapy.calculators._base import (
+    HEAT_FLUX_TERMS,
+    MFORCES,
+    WITHOUT_VIRIAL,
+    Calculator,
+)
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box, _det
 from mdapy.core.system import System
@@ -386,6 +391,10 @@ class _HostAtoms:
         # in a unit of time at the last computation (flat, eV/ps)
         self.electrons: Any = None
         self.electronic_cells: np.ndarray | None = None
+        # whether the moments of the atoms move together, from the fields the
+        # calculator gives: asked with the forces then, and kept
+        self.moments = False
+        self.mforces: np.ndarray | None = None
 
     # the rows of this process's atoms in arrays of all the atoms: all of them
     _rows: Any = slice(None)
@@ -522,6 +531,17 @@ class _HostAtoms:
         ), box=box)  # fmt: skip
         return model._spin_terms(current, self._neighbors("spins", current, model))
 
+    def mforces_at(self, table: pl.DataFrame, box: Box) -> np.ndarray:
+        """(N, 3) the fields of the moments of the table at the places of
+        the atoms now, in eV per Bohr magneton: that alone of the
+        calculator."""
+        current = System(table=table.with_columns(
+            pl.Series("positions", self._x.copy(), dtype=pl.Array(pl.Float64, 3))
+        ), box=box)  # fmt: skip
+        neighbors = self._neighbors("potential", current, self._calculator)
+        result = self._calculator.compute(current, (MFORCES,), neighbors=neighbors)
+        return np.asarray(result.mforces, dtype=float)
+
     def compute(
         self, table: pl.DataFrame, box: Box, energy: bool, virial: bool
     ) -> tuple[float, np.ndarray]:
@@ -532,9 +552,13 @@ class _HostAtoms:
             wanted = wanted + ("atomic_energies", "atomic_virials", HEAT_FLUX_TERMS)
         elif not virial:
             wanted = wanted + (WITHOUT_VIRIAL,)
+        if self.moments:
+            wanted = wanted + (MFORCES,)
         energy, forces, work, result = self._evaluate(
             "potential", self._calculator, table, box, wanted
         )
+        if self.moments:
+            self.mforces = np.asarray(result.mforces, dtype=float)
         if self.__field is not None:
             # each atom pushed by the field through its virial, W^T F, the
             # pushes less their mean, as GPUMD's HNEMD
@@ -809,9 +833,17 @@ class _HostAtoms:
         fractional = np.einsum("ij,jk->ik", self._x - old_lo, np.linalg.inv(old))
         self._x = lo + np.einsum("ij,jk->ik", fractional, new)
 
-    def seed(self, seed: int | None) -> None:
-        self.__seed = self._agreed(secrets.randbits(63)) if seed is None else int(seed)
-        self.__draws = 0
+    def seed(self, seed: int, draws: int) -> None:
+        """The seed of the noise of the thermostat and the draws already
+        made of it."""
+        self.__seed, self.__draws = int(seed), int(draws)
+
+    def drawn(self) -> tuple[tuple[int, int], list[tuple[int, int]]]:
+        """(seed, draws made) of the noise of the thermostat, and of each
+        bath."""
+        return (self.__seed, self.__draws), [
+            (seed, draws[0]) for _, seed, draws in self.__baths
+        ]
 
     # the calculators, the function that restricts the velocities and the
     # neighbor lists: given again or built again, not kept in a restart
@@ -838,15 +870,11 @@ class _HostAtoms:
         """The controls of a run: the free components (in the axes of the
         system; the restriction given at the start follows them), the
         velocities of the others and the forces added (frame of LAMMPS), the
-        groups whose forces are summed, and (mask, seed) of each bath; of
-        all the atoms."""
+        groups whose forces are summed, and (mask, seed, draws already made
+        of it) of each bath; of all the atoms."""
         self.prescribed, self.added, self.watched = prescribed, added, watched
         # (mask, seed, [draws]) of each bath, as on the GPU
-        seeds = self._agreed(
-            [secrets.randbits(63) if seed is None else int(seed) % (1 << 63)
-             for _, seed in baths]
-        )  # fmt: skip
-        self.__baths = [(mask, seed, [0]) for (mask, _), seed in zip(baths, seeds)]
+        self.__baths = [(mask, seed, [draws]) for mask, seed, draws in baths]
 
     def clear_controls(self) -> None:
         self.prescribed = self.added = None
@@ -992,7 +1020,7 @@ class _Native:
         self.__walls: tuple = ()  # (normal, offset, speed) of each wall
         self.__heating = False  # whether a heat field drives the run
         self.__keep = False  # whether the Langevin noise keeps the momentum
-        self.__baths: tuple = ()  # (control, seed, damping) of each bath
+        self.__baths: tuple = ()  # (control, damping) of each bath
         self.__prescribed = False  # whether controls set velocities
         self.__heat: list = []  # the heat each gave since the run began, eV
         self.__stopping: Any = None  # the ElectronicStopping of the run
@@ -1005,18 +1033,33 @@ class _Native:
         self.__exchanging = False
         self.__electron_seed = 0
         self.__electron_draws = 0
-        # the magnetic moments of a SpinHamiltonian, which turn with the
-        # steps; whether their terms are those of the places of the atoms
-        # now; the bath of the run
+        # the random numbers: the draws made so far of each (stream, seed)
+        # whose seed was given, from which the next run with that seed goes
+        # on, and those of the run
+        self.__noise: dict[tuple[int, int], int] = {}
+        self.__given: list[tuple[int, int]] = []
+        # the magnetic moments, which turn with the steps: of a
+        # SpinHamiltonian, or of any calculator that gives their fields;
+        # whether the SpinHamiltonian is all that gives them; whether its
+        # terms are those of the places of the atoms now; the bath of the
+        # run; whether all the moments move together (_spins.py)
         self.__spin_model = _spins.model_of(calculator)
+        sources = _spins.sources(calculator)
+        self.__spin_alone = self.__spin_model is not None and len(sources) == 1
         self.__spins: _spins.Spins | None = None
         self.__spin_fresh = False
         self.__spin_bath: Any = None
         self.__spin_row: dict[str, Any] = {}
-        if self.__spin_model is not None:
+        self.__together = False
+        if sources:
             if "magmoms" not in table.columns:
                 raise MissingProperty(
-                    "a SpinHamiltonian needs the moments of the atoms: a magmoms column"
+                    (
+                        "a SpinHamiltonian"
+                        if self.__spin_alone
+                        else "a magnetic potential"
+                    )
+                    + " needs the moments of the atoms: a magmoms column"
                 )
             if comm is not None:
                 raise InvalidParameter(
@@ -1097,8 +1140,8 @@ class _Native:
         vars(self).update(state["native"])
         self.__atoms.restore(state["atoms"])
         self.__spin_fresh = False
-        if self.__spin_device:
-            self.__atoms.set_spins(self.__spins)
+        if self.__spins is not None:
+            self.__spin_place()
 
     def describe(self) -> str:
         """What runs the dynamics, for the log."""
@@ -1264,7 +1307,7 @@ class _Native:
             if name is not None
         } | {
             f"{bath.name}_energy": heat
-            for (bath, _, _), heat in zip(self.__baths, self.__heat)
+            for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
         } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record()  # fmt: skip
 
@@ -1276,10 +1319,24 @@ class _Native:
             pl.Series("magmoms", self.__spins.magmoms, dtype=pl.Array(pl.Float64, 3))
         )
 
+    def __spin_place(self) -> None:
+        """The moments as they are onto the GPU, where they turn there; on
+        the processor, whether the fields of the moments are asked with the
+        forces."""
+        if self.__spin_device:
+            if self.__together:
+                self.__spins.split()
+            self.__atoms.set_spins(self.__spins)
+        else:
+            self.__atoms.moments = self.__together
+
     def __spin_sync(self) -> None:
         """The moments of the GPU, where they turn, copied back."""
         if self.__spins is not None and self.__spin_device:
-            self.__spins.directions[:] = self.__atoms.spin_directions()
+            if self.__together:
+                self.__spins.vectors = self.__atoms.spin_moments()
+            else:
+                self.__spins.directions[:] = self.__atoms.spin_directions()
 
     def __spin_terms(self) -> None:
         """The terms of the moments at the places of the atoms now; of the
@@ -1317,6 +1374,60 @@ class _Native:
         self.__spin_terms()
         self.__spins.half(self.__dt, kt)
 
+    def __spin_kt(self, step: int) -> float:
+        """k T of the bath of the moments at a step, in eV; 0 without."""
+        if self.__spin_bath is None:
+            return 0.0
+        t0, t1 = self.__spin_bath.temperature
+        return _KB * (t0 + self.__fraction(step) * (t1 - t0))
+
+    def __spin_together(self, step: int) -> None:
+        """A step of all the moments together, at the places of the atoms
+        now, between the two halves of their move."""
+        kt = self.__spin_kt(step)
+        if self.__spin_device:
+            self.__atoms.spin_together(
+                self.__spins, self.__spin_model, self.__box(), self.__dt, kt
+            )
+            return
+
+        def fields_at(moments: np.ndarray) -> np.ndarray:
+            table = self.__table.with_columns(
+                pl.Series("magmoms", moments, dtype=pl.Array(pl.Float64, 3))
+            )
+            return self.__atoms.mforces_at(table, self.__box())
+
+        self.__spins.together(self.__dt, kt, fields_at)
+
+    def __spin_jolt(self, step: int) -> None:
+        """The random motion of the sizes that comes before the fields of
+        the end of a step."""
+        kt = self.__spin_kt(step)
+        if self.__spin_device:
+            self.__atoms.spin_jolt(self.__spins, self.__spin_model, self.__dt, kt)
+        else:
+            self.__spins.jolt(self.__dt, kt)
+
+    def __spin_measures(self) -> dict[str, Any]:
+        """What is recorded of moments that move together, of the last
+        computation: with a SpinHamiltonian alone its energy too, and the
+        temperature of the directions where the sizes stay."""
+        spins = self.__spins
+        if self.__spin_device:
+            self.__spin_sync()
+            spins.fields = self.__atoms.spin_fields_read()
+        else:
+            spins.fields = self.__atoms.mforces
+        row = spins.measures()
+        if self.__spin_alone:
+            spins.split()
+            self.__spin_fresh = False
+            self.__spin_terms()
+            fixed = spins.records(self.__spin_model._offset)
+            row["magnetic_energy"] = fixed["magnetic_energy"]
+            row.setdefault("spin_temperature", fixed["spin_temperature"])
+        return row
+
     def __spin_record(self) -> dict[str, Any]:
         """What is recorded of the moments, as the energy of the atoms was
         computed."""
@@ -1333,7 +1444,7 @@ class _Native:
             if bath is not None:
                 raise InvalidParameter(
                     "a SpinLangevin needs magnetic moments: a SpinHamiltonian in "
-                    "the potential"
+                    "the potential, or a calculator that gives mforces"
                 )
             return
         if ensemble == "msst" or any(
@@ -1342,17 +1453,36 @@ class _Native:
             raise InvalidParameter(
                 "magnetic moments with msst, a Switch or a heat field are not supported"
             )
-        if self.__spin_model.rigid and (self.__free is None or self.__free.any()):
+        rigid = self.__spin_model is not None and self.__spin_model.rigid
+        if rigid and (self.__free is None or self.__free.any()):
             raise InvalidParameter(
                 "the exchange of shells gives no forces and needs atoms that do "
                 "not move: hold every atom with a Hold, or give the exchange as a "
                 "curve"
             )
+        # one after the other where a SpinHamiltonian is all that gives their
+        # fields and their sizes stay; together otherwise
+        self.__spin_sync()
+        self.__together = (
+            _spins.TOGETHER
+            or not self.__spin_alone
+            or (bath is not None and bath.longitudinal is not None)
+            or (bath is not None and not bath.precession)
+        )
+        self.__spins.set_scheme(self.__together)
+        self.__spin_place()
         if bath is None:
             self.__spins.set_bath(0.0, 0)
             return
-        seed = bath.seed if bath.seed is not None else secrets.randbits(63)
-        self.__spins.set_bath(bath.damping, seed)
+        # one seed for the two streams, of the directions and of the sizes
+        seed, draws = self.__stream(_spins._SPIN_STREAM, bath.seed)
+        kicks = 0
+        if bath.seed is not None:
+            _, kicks = self.__stream(_spins._SIZE_STREAM, seed)
+        self.__spins.set_bath(
+            bath.damping, seed, bath.longitudinal or 0.0, bath.precession,
+            draws, kicks,
+        )  # fmt: skip
         self.__spin_bath = bath
 
     def __field_record(self) -> dict[str, Any]:
@@ -1494,11 +1624,9 @@ class _Native:
             start if start is not None else self.electron_temperatures,
             self.__electrons,
         )  # fmt: skip
-        seed = control.seed
-        self.__electron_seed = self.__atoms._agreed(
-            secrets.randbits(63) if seed is None else int(seed) % (1 << 63)
+        self.__electron_seed, self.__electron_draws = self.__stream(
+            _ELECTRON_STREAM, control.seed
         )
-        self.__electron_draws = 0
         self.__exchanging = True
 
     def __exchange(self, start: bool) -> None:
@@ -1606,9 +1734,17 @@ class _Native:
         energy, virial = self.__atoms.compute(
             self.__table, self.__box(), full, pressure
         )
+        if self.__together and self.__spin_device:
+            # the fields of the moments for the next step, as the processor
+            # has them with its forces
+            self.__atoms.spin_fields(self.__spin_model, self.__box())
+        elif self.__together:
+            self.__spins.fields = self.__atoms.mforces
         if full:
             self.__energy = energy
-            if self.__spins is not None:
+            if self.__together:
+                self.__spin_row = self.__spin_measures()
+            elif self.__spins is not None:
                 self.__spin_terms()
                 self.__spin_row = self.__spins.records(self.__spin_model._offset)
         if "virial" in self.__properties and pressure:
@@ -1718,7 +1854,7 @@ class _Native:
             self.__eta_dotdot = np.zeros(_CHAIN)
             self.__eta_dotdot[1:] = -_KB * t_target / self.__eta_mass[1:]
         if langevin:
-            self.__atoms.seed(run["seed"])
+            self.__atoms.seed(*self.__stream(_THERMOSTAT_STREAM, run["seed"]))
             self.__gamma = 1.0 / run["thermostat_damping"]
         if barostat:
             if run["barostat"] in ("x", "y", "z") and not (
@@ -2029,10 +2165,7 @@ class _Native:
                     if control.damping is not None
                     else 100 * self.timestep
                 )
-                seed = (
-                    control.seed if control.seed is not None else secrets.randbits(63)
-                )
-                baths.append((control, seed, damping))
+                baths.append((control, damping))
             elif isinstance(
                 control,
                 (
@@ -2073,7 +2206,10 @@ class _Native:
             self.__to_frame(prescribed) if prescribed.any() else None,
             self.__to_frame(added) if adds else None,
             tuple(watched),
-            tuple((control.mask, seed) for control, seed, _ in baths),
+            tuple(
+                (control.mask, *self.__stream(_BATH_STREAM, control.seed))
+                for control, _ in baths
+            ),
         )
         self.__prescribed = bool(prescribed.any())
         self.__moves = tuple(moves)
@@ -2094,7 +2230,41 @@ class _Native:
         self.__prescribed = False
         self.__atoms.clear_controls()
 
+    def __stream(self, stream: int, seed: int | None) -> tuple[int, int]:
+        """The seed of a stream of the random numbers of a run and the draws
+        already made of it: a seed that was given goes on where the last run
+        with it stopped, so that the noise of consecutive runs is one
+        sequence, as a fix of LAMMPS keeps its own; for None a new seed."""
+        if seed is None:
+            return self.__atoms._agreed(secrets.randbits(63)), 0
+        key = (stream, int(seed))
+        if key not in self.__given:
+            self.__given.append(key)
+        return key[1], self.__noise.get(key, 0)
+
+    def __drawn(self) -> None:
+        """The draws the run made of the seeds that were given, kept for the
+        next run. Baths of one seed in a run draw the same numbers of the
+        sequence, each for its own atoms."""
+        (seed, draws), baths = self.__atoms.drawn()
+        made = [(_THERMOSTAT_STREAM, seed, draws)]
+        made += [(_BATH_STREAM, seed, draws) for seed, draws in baths]
+        made.append((_ELECTRON_STREAM, self.__electron_seed, self.__electron_draws))
+        if self.__spins is not None:
+            seed, draws, kicks = self.__spins.drawn()
+            made += [
+                (_spins._SPIN_STREAM, seed, draws),
+                (_spins._SIZE_STREAM, seed, kicks),
+            ]
+        for stream, seed, draws in made:
+            if (stream, seed) in self.__given:
+                self.__noise[stream, seed] = max(
+                    draws, self.__noise.get((stream, seed), 0)
+                )
+        self.__given = []
+
     def finish(self) -> None:
+        self.__drawn()
         self.__run = {}
         self.__deform = None
         self.__adaptive = None
@@ -2167,8 +2337,19 @@ class _Native:
             self.__press_target(step)
             self.__omega_dot_update()
             self.__v_press()
-        spins = self.__spins is not None
-        if self.__pstat:
+        spins = self.__spins is not None and not self.__together
+        if self.__together:
+            # all the moments at once in the middle of the move of the atoms
+            self.__atoms.kick(0.5 * dt * _FTM2V)
+            if self.__pstat:
+                self.__remap()
+            self.__atoms.drift(0.5 * dt)
+            self.__spin_together(step)
+            self.__atoms.drift(0.5 * dt)
+            if self.__pstat:
+                self.__remap()
+            self.__spin_jolt(step)
+        elif self.__pstat:
             self.__atoms.kick(0.5 * dt * _FTM2V)
             if spins:
                 self.__spin_half(step)
@@ -2244,7 +2425,7 @@ class _Native:
         """Friction and noise of each bath for half a step, the heat it
         gives counted."""
         fraction = self.__fraction(step)
-        for k, (control, _, damping) in enumerate(self.__baths):
+        for k, (control, damping) in enumerate(self.__baths):
             t0, t1 = control.temperature
             kt = _KB * (t0 + fraction * (t1 - t0)) * _FTM2V
             c1 = math.exp(-0.5 * self.__dt / damping)

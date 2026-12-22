@@ -455,6 +455,7 @@ nav:
       - properties/index.md
       - Defects:
           - Defect energies: properties/defect-energies.md
+          - Peierls–Nabarro model: properties/peierls-nabarro.md
           - Charged defects: properties/charged-defects.md
           - Luminescence of defects: properties/luminescence.md
           - Elastic dipoles: properties/elastic-dipole.md
@@ -582,6 +583,7 @@ nav:
       - Properties:
           - Defect energies of copper: examples/defect-energies.md
           - Gamma surfaces of copper and tungsten: examples/gamma-surface.md
+          - Peierls stress of a screw dislocation in iron: examples/peierls-stress.md
           - Elastic anisotropy of copper and titanium: examples/elastic-anisotropy.md
           - Lattice dynamics of solid argon: examples/argon.md
           - Elastic constants of graphene: examples/graphene-elastic.md

@@ -240,6 +240,8 @@ the tails is shared by both.
 ## See also
 
 - [Dislocations](../structures/build/dislocations.md), which builds these cores.
+- [Peierls–Nabarro model](../properties/peierls-nabarro.md), which gives the disregistry
+  from the gamma surface and the elastic constants.
 - [Stacking fault energies](../properties/defect-energies.md), which set the distance between
   partials.
 - [atomman](https://www.ctcms.nist.gov/potentials/atomman/), whose Nye tensor is minus the

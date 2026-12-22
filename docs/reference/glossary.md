@@ -294,6 +294,8 @@ the top of the page finds any name.
 | Nye tensor | The density of dislocations at an atom in 1/Å: component [i, j] is the Burgers vector along i, per area, of the lines along j; `NyeTensor`. |
 | correspondence | Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient. |
 | disregistry | How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; `disregistry`. |
+| gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
+| Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |
 | width of a dislocation core | The distance between the places where the disregistry reaches a quarter and three quarters of the Burgers vector. |
 | family of Burgers vectors | The Burgers vectors of one kind, the same in any order and sign of their components, such as `1/2<110>` or `1/6<112>`. |
 | CA file | OVITO's crystal analysis file: the box, the structures and their families of Burgers vectors, the crystal clusters, the dislocation lines with their junctions and the defect mesh, as `DislocationResult.write` writes it and `read_dislocations` reads it. |

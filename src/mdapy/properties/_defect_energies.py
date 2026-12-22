@@ -89,6 +89,67 @@ class StackingFaultResult(Result):
     area: float
 
 
+@dataclass(frozen=True)
+class GammaSurfaceResult(Result):
+    """The energy of every slip vector in a plane.
+
+    Attributes
+    ----------
+    vectors : numpy.ndarray
+        (2, 3) float64, the two periods of the map in Å: the box vectors of the
+        crystal in the plane.
+    energy : numpy.ndarray
+        (n1, n2) float64 energy per area in J/m² at the slip i/n1 of the first
+        vector and j/n2 of the second, 0 for no slip.
+    area : float64
+        The area of the fault in Å².
+    """
+
+    vectors: np.ndarray
+    energy: np.ndarray
+    area: float
+
+    def at(self, displacement: ArrayLike) -> np.ndarray:
+        """The energy at any slip vector, by the Fourier series through the
+        points of the map.
+
+        Parameters
+        ----------
+        displacement : array_like
+            (P, 3) or (3,) float64 slip vectors in Å; their parts normal to the
+            plane do not count.
+
+        Returns
+        -------
+        numpy.ndarray
+            (P,) or () float64 energies in J/m².
+        """
+        d = np.asarray(displacement, dtype=float)
+        waves, weights = _fourier(self.vectors, self.energy)
+        phase = np.exp(1j * (d.reshape(-1, 3) @ waves.T))
+        return (phase @ weights).real.reshape(d.shape[:-1])
+
+
+def _fourier(vectors: np.ndarray, energy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The wave vectors (W, 3) and complex weights (W,) of the Fourier series
+    through a periodic map on the grid of the periods vectors (k, 3)."""
+    weights = np.fft.fftn(energy) / energy.size
+    numbers = []
+    for axis, n in enumerate(energy.shape):
+        m = np.fft.fftfreq(n, 1 / n)
+        if n % 2 == 0:  # the highest wave half forward, half backward
+            half = np.take(weights, [n // 2], axis=axis) / 2
+            weights = np.concatenate([weights, half], axis=axis)
+            index = [slice(None)] * weights.ndim
+            index[axis] = slice(n // 2, n // 2 + 1)
+            weights[tuple(index)] = half
+            m = np.append(m, n / 2)
+        numbers.append(m)
+    grid = np.stack(np.meshgrid(*numbers, indexing="ij"), axis=-1)
+    reciprocal = 2 * np.pi * np.linalg.pinv(vectors).T
+    return grid.reshape(-1, len(vectors)) @ reciprocal, weights.reshape(-1)
+
+
 def _relaxed(
     system: System, calculator: Calculator, options: dict[str, Any]
 ) -> tuple[float, System]:
@@ -254,6 +315,30 @@ def stacking_fault_energy(
     StackingFaultResult
         The energy per area for each fraction of the slip vector.
     """
+    k, area = _fault_plane(crystal, axis)
+    if int(points) < 2:
+        raise InvalidParameter(f"points must be at least 2, not {points!r}")
+    vector = np.asarray(direction, dtype=float)
+    fraction = np.linspace(0.0, 1.0, int(points))
+    displacement = fraction[:, None] * vector
+    energy = _fault_energies(
+        crystal,
+        calculator,
+        displacement,
+        height,
+        k,
+        _options(max_force, max_steps) if relax else None,
+    )
+    return StackingFaultResult(
+        fraction=fraction,
+        displacement=displacement,
+        energy=energy / area * units.EV_PER_A2_TO_J_PER_M2,
+        area=area,
+    )
+
+
+def _fault_plane(crystal: System, axis: int | str) -> tuple[int, float]:
+    """The Cartesian axis normal to the plane of a fault, and its area."""
     k = _axis(axis)
     others = [i for i in range(3) if i != k]
     normal = np.cross(crystal.box.matrix[others[0]], crystal.box.matrix[others[1]])
@@ -261,28 +346,102 @@ def stacking_fault_energy(
         raise InvalidParameter(
             "the plane of the fault must be normal to the Cartesian axis"
         )
-    if int(points) < 2:
-        raise InvalidParameter(f"points must be at least 2, not {points!r}")
-    vector = np.asarray(direction, dtype=float)
-    fraction = np.linspace(0.0, 1.0, int(points))
+    return k, float(np.linalg.norm(normal))
+
+
+def _fault_energies(
+    crystal: System,
+    calculator: Calculator,
+    displacements: np.ndarray,
+    height: float | None,
+    k: int,
+    options: dict[str, Any] | None,
+) -> np.ndarray:
+    """The energies in eV of the crystal slipped by each displacement, the
+    first being none, above that of the first; the atoms relaxed along the
+    normal k with options, or not at all."""
     movable = np.zeros((len(crystal), 3), dtype=bool)
     movable[:, k] = True
-    options = _options(max_force, max_steps)
-    area = float(np.linalg.norm(normal))
     energies = []
-    for f in fraction:
-        faulted = slip(crystal, f * vector, height=height, axis=k)
-        if relax:
+    for d in displacements:
+        faulted = slip(crystal, d, height=height, axis=k)
+        if options is None:
+            energy = calculator.compute(faulted, ("energy",)).energy
+        else:
             energy, _ = _relaxed(
                 faulted.with_columns(movable=movable), calculator, options
             )
-        else:
-            energy = calculator.compute(faulted, ("energy",)).energy
         energies.append(energy)
-    energy = (np.array(energies) - energies[0]) / area * units.EV_PER_A2_TO_J_PER_M2
-    return StackingFaultResult(
-        fraction=fraction,
-        displacement=fraction[:, None] * vector,
-        energy=energy,
+    return np.array(energies) - energies[0]
+
+
+def gamma_surface(
+    crystal: System,
+    calculator: Calculator,
+    points: tuple[int, int],
+    *,
+    height: float | None = None,
+    axis: int | str = 2,
+    relax: bool = True,
+    max_force: float = 1e-4,
+    max_steps: int = 10000,
+) -> GammaSurfaceResult:
+    """The gamma surface of a plane: the generalized stacking fault energy of
+    every slip vector in it, over the box of the crystal.
+
+    Parameters
+    ----------
+    crystal : System
+        The crystal, with the plane of the fault normal to the Cartesian axis
+        of axis, such as fcc with z along [111]; periodic along that axis for
+        a single fault, else between two free surfaces. Its box in the plane
+        should be one period.
+    calculator : Calculator
+        The potential.
+    points : tuple of int32
+        (n1, n2), the numbers of slips along the two box vectors in the plane,
+        each at least 2.
+    height : float64, optional
+        The fault, at this fractional coordinate along the box vector of axis.
+        Default 0.5.
+    axis : int32 or str, optional
+        The Cartesian axis normal to the fault. Default z.
+    relax : bool, optional
+        Relax the atoms along the normal only, as is usual, or not at all.
+        Default True.
+    max_force : float64, optional
+        Convergence of the minimizations in eV/Å. Default 1e-4.
+    max_steps : int32, optional
+        Largest number of steps of each minimization. Default 10000.
+
+    Returns
+    -------
+    GammaSurfaceResult
+        The energy per area over one period of the plane.
+    """
+    k, area = _fault_plane(crystal, axis)
+    counts = np.asarray(points)
+    if (
+        counts.shape != (2,)
+        or not np.issubdtype(counts.dtype, np.integer)
+        or (counts < 2).any()
+    ):
+        raise InvalidParameter(
+            f"points must be two integers of at least 2, not {points!r}"
+        )
+    vectors = crystal.box.matrix[[i for i in range(3) if i != k]].copy()
+    n1, n2 = (int(n) for n in counts)
+    steps = np.stack(np.meshgrid(np.arange(n1) / n1, np.arange(n2) / n2, indexing="ij"))
+    energy = _fault_energies(
+        crystal,
+        calculator,
+        steps.reshape(2, -1).T @ vectors,
+        height,
+        k,
+        _options(max_force, max_steps) if relax else None,
+    )
+    return GammaSurfaceResult(
+        vectors=vectors,
+        energy=energy.reshape(n1, n2) / area * units.EV_PER_A2_TO_J_PER_M2,
         area=area,
     )

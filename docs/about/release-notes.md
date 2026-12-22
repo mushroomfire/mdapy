@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop) took
+  the density, the magnetization and the bands of the old places: the moments could come
+  out reversed, or the field not converge. It now starts cold when an atom is more than
+  0.25 Å from where it was. A computation that does not converge from the last ground
+  state starts again from the free atoms, as past a crossing of two spin states, where the
+  state it followed is a solution no more
+  ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
+  `last["restarted"]` of HSE06 was True on a cold start too.
+- `DFT(restart=True)` keeps the occupations of the bands with them: without, the first
+  step from the last ground state converged the empty bands as tightly as the occupied
+  ones, in more iterations of the eigensolver than the steps a restart saves. A step of
+  the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
+  with the same accuracy.
+- HSE06 no longer makes the exact exchange of its last bands a second time for the
+  energy, nor a third with the stress, and the moments of the atoms of large cells take
+  a tenth of the time; the results of both are the same.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the

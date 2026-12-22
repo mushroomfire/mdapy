@@ -114,6 +114,20 @@ volume from the stress of a charged cell. Elastic constants and phonons by finit
 displacements of a charged cell run, as they only call the calculator; those that strain
 the cell carry the same caveat.
 
+## Relaxing a defect with spin
+
+A defect may have several spin states close in energy, and the one with the lowest
+energy may change as the atoms move: the quartet of V⁻ turns into the doublet along a
+relaxation of a small cell. Near such a crossing the field has more than one solution for
+the same atoms. A relaxation with `restart=True` follows the state it is in until that is
+a solution no more; the field that then does not converge starts again from the free
+atoms (a line of the log says so), and energy and forces jump to the other state. To stay on
+one spin state, which is what a barrier or a relaxation of that state means, hold its
+moment: `DFT(..., total_magnetization=3)` ([Fixed total moment](fixed-moment.md)), which
+has no crossing and converges on every step. For a nudged elastic band with `restart=True`
+give each image a calculator of its own, since one calculator that goes from image to image
+finds the atoms too far from the last and starts cold.
+
 ## What is refused
 
 Each with `InvalidParameter` and its reason:

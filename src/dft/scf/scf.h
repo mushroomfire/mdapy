@@ -411,8 +411,16 @@ struct ScfResult {
 // next run starts from the bands, matched by Miller index, and from the
 // density less the free atoms where they were plus the free atoms where they
 // are, or, with steps = 3, that difference extrapolated to second order from
-// the last three runs (Arias, Payne and Joannopoulos). A state of other k-points, bands, spins or atoms, or of complex bands
-// for real ones (and back), is not taken.
+// the last three runs (Arias, Payne and Joannopoulos). A state of other k-points, bands, spins or atoms, of complex bands
+// for real ones (and back), or with an atom farther than kFarthestRestart from
+// where it is now, is not taken.
+//
+// kFarthestRestart: measured on Si8, Al32 and a vacancy in diamond with spin,
+// neutral and charged, atoms displaced at random: up to 0.2 Angstrom a restart
+// gives the field of a cold start in one to four steps fewer; from 0.3 it saves
+// none, and with spin it ends in other solutions, or in the moments reversed.
+inline constexpr double kFarthestRestart = 0.25 / 0.529177210903;  // bohr
+
 struct ScfState {
     ScfState() = default;
     ScfState(const ScfState&) = delete;  // the bands on the GPU move, never copy
@@ -437,6 +445,7 @@ struct ScfState {
         std::vector<Vec3> positions;
     };
     std::vector<Past> past;
+    std::vector<double> occupations;  // of the bands at the last step, (s, k) at s nk + k
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
     std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts

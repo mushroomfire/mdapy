@@ -159,7 +159,9 @@ With `restart=True` a computation whose atoms moved by at most 0.03 Å (root mea
 since the last starts from its bands and exchange, without the field of PBE. The energy
 is that of the last bands with their own exact exchange, `last["exchange_energy"]` its
 share (eV), and the forces
-and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
+and the stress are its derivatives (how to see the error that the grid leaves in them:
+[forces and the grid of the density](convergence.md#forces-and-the-grid-of-the-density)).
+On a mesh of k-points each band of k exchanges with
 the occupied bands of every k' of the mesh, through the screened interaction at
 k − k' + **G** (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of
 its k-points. With the symmetry of the crystal the fields of PBE and HSE06 solve the

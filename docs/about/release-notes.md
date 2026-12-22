@@ -38,10 +38,10 @@
   single precision for all exchanges but the last of the field and that of the energy and
   the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
   that does not converge raises `CalculationFailed` with its last energies, in the place
-  of a second scheme that could end above the ground state, and `last["hybrid_steps"]`
-  counts the exact exchanges. With `DFT(restart=True)` a computation whose atoms moved
-  little (0.03 Å, root mean square) goes on from the bands and the exchange of the last,
-  without a field of PBE.
+  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
+  counts the exact exchanges made, no longer the fields of the outer loop. With
+  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
+  goes on from the bands and the exchange of the last, without a field of PBE.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the

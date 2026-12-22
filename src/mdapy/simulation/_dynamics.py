@@ -280,7 +280,7 @@ class _Lammps:
         self.__info = {
             k: v
             for k, v in system.info.items()
-            if k not in ("energy", "virial", "stress")
+            if k not in ("energy", "virial", "stress", "entropy_term")
         }
         box = system.box
         self.__swapped = _det(box.matrix) < 0
@@ -1311,7 +1311,9 @@ class MolecularDynamics:
         """The thermodynamic state every ``thermo`` steps of the runs: step,
         time (ps), temperature (K), potential, kinetic and total energy
         (eV), pressure (GPa), volume (Å³), stress (GPa, Voigt order,
-        positive under tension), ``<name>_force``, (3,) eV/Å, for each named
+        positive under tension), ``internal_energy`` (eV, the total energy
+        less the ``entropy_term`` of the calculator) where the calculator gives
+        that term, ``<name>_force``, (3,) eV/Å, for each named
         group a ``Move`` moved, and ``<name>_energy`` (eV), the heat each
         named ``Langevin`` bath gave since its run began, null in the other
         runs; with magnetic moments that move, magnetization ((3,) Bohr

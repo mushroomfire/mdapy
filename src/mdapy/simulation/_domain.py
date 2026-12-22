@@ -1136,6 +1136,7 @@ class DomainAtoms(_HostAtoms):
         extra = ("atomic_energies",) + (("atomic_virials",) if virial else ())
         wanted = tuple(wanted) + tuple(p for p in extra if p not in wanted)
         result = calculator.compute(current, wanted, neighbors=neighbors)
+        _no_entropy_term(result)
         energies = np.asarray(result.atomic_energies, dtype=float)[:n]
         virials = (
             np.asarray(result.atomic_virials, dtype=float)[:n]
@@ -1414,6 +1415,7 @@ class SharedForces:
             extra = ("atomic_energies", "atomic_virials")
             wanted = tuple(properties) + tuple(p for p in extra if p not in properties)
             result = calculator.compute(current, wanted, neighbors=neighbors)
+            _no_entropy_term(result)
             energies = np.asarray(result.atomic_energies, dtype=float)[:local]
             virials = np.asarray(result.atomic_virials, dtype=float)[:local]
             energy, forces = float(energies.sum()), np.asarray(result.forces)[:local]
@@ -1431,6 +1433,16 @@ class SharedForces:
             if "atomic_virials" in properties else None,
             volume=system.box.volume,
         )  # fmt: skip
+
+
+def _no_entropy_term(result: Any) -> None:
+    """Refuses an entropy term, which is of the whole cell and has no part of
+    each atom that this process could sum."""
+    if result.entropy_term is not None:
+        raise InvalidParameter(
+            "a calculator whose energy is a free energy of hot electrons "
+            "(entropy_term) is not split among the processes of MPI"
+        )
 
 
 def _sum_of(comm: Any) -> Any:

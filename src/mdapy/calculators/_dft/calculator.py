@@ -623,7 +623,8 @@ class DFT(Calculator):
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
-    ``energy``, ``virial``, ``charge``, ``fermi``, where computed ``fermi_levels``,
+    ``energy``, ``virial``, with ``electron_temperature`` ``entropy_term``
+    (eV, ``last["entropy"]``), ``charge``, ``fermi``, where computed ``fermi_levels``,
     ``magnetization``, ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
     the parameters with the steps of the field, its last residual and what
@@ -2078,6 +2079,10 @@ class DFT(Calculator):
             volume=system.box.volume,
             info=info,
             per_atom=per_atom,
+            # of electrons at a temperature; that of a smearing is numerical
+            entropy_term=(
+                None if self.electron_temperature is None else self.last["entropy"]
+            ),
         )
 
     def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:

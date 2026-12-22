@@ -16,7 +16,7 @@ from mdapy.core.topology import KINDS, Topology
 from mdapy.errors import InvalidParameter, MissingProperty
 
 # Global values that describe the whole of the original system.
-_EXTENSIVE_INFO = ("energy", "virial")
+_EXTENSIVE_INFO = ("energy", "virial", "entropy_term")
 
 
 def _counts(repeat: int | Sequence[int], box: Box) -> np.ndarray:

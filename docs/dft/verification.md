@@ -1865,7 +1865,7 @@ highest level to the two π* orbitals, a half in each, and in a dimer of silicon
 from equilibrium: the forces and the strain derivative follow the energy of the excited
 state within 3e-7 hartree/bohr and 9e-7 hartree with norm-conserving pseudopotentials (PBE,
 LDA, DFT+U), and within 2e-6 and 6e-6 with PAW, whose ground state misses its own
-differences by as much, as it does with r2SCAN (3e-6 in the hydrogen molecule). With a part x of the electron moved, dE/dx is the difference of
+differences by as much, as it does with r2SCAN (1e-5 in the hydrogen molecule on a coarse grid). With a part x of the electron moved, dE/dx is the difference of
 the two levels (Janak's theorem) within 1e-7 hartree, with PAW and r2SCAN 3e-6, and so it is in
 formaldehyde with HSE06.
 

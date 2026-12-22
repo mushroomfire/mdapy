@@ -773,10 +773,13 @@ class TwoTemperature:
     two-temperature model of LAMMPS's fix ttm: their temperature on a grid of
     cells over the box, heat that diffuses between the cells, and heat that
     each cell exchanges with the atoms in it, which feel friction and random
-    forces of its temperature. With an ElectronicStopping in the same run,
-    the energy each atom loses to it goes to the electrons of its cell.
-    ``thermo`` records ``electron_temperature``, the mean over the cells in
-    K, and ``electron_energy``, the energy of the electrons in eV;
+    forces of its temperature. Only the cells with atoms hold electrons, so
+    that the box may hold vacuum: no heat crosses it, and the cells the
+    atoms move into or leave gain or lose their electrons, whose energy is
+    kept. With an ElectronicStopping in the same run, the energy each atom
+    loses to it goes to the electrons of its cell. ``thermo`` records
+    ``electron_temperature``, the mean over the cells with electrons in K,
+    and ``electron_energy``, the energy of the electrons in eV;
     ``MolecularDynamics.electron_temperatures`` holds the grid.
 
     Parameters
@@ -798,8 +801,15 @@ class TwoTemperature:
         temperature of the electrons, as heat_capacity.
     temperature : float64 or numpy.ndarray, optional
         The temperature of the electrons at the start in K, positive: one
-        value, or (nx, ny, nz) float64, one for each cell. Default None, the
-        grid the last run left.
+        value, or (nx, ny, nz) float64, one for each cell, those of the
+        cells without atoms not used. Default None, the grid the last run
+        left.
+    density : float64, optional
+        The atoms of the material per volume in 1/Å³, positive: the
+        coupling is that of this density, and a cell holds electrons from a
+        tenth of its atoms. Default None, that of the atoms in the cells
+        they fill at the start, kept by the runs that go on from the grid of
+        the last.
     mask : numpy.ndarray, optional
         (N,) bool, the atoms coupled to the electrons. Default every atom.
     seed : int32, optional
@@ -818,6 +828,7 @@ class TwoTemperature:
         coupling: Any,
         *,
         temperature: Any = None,
+        density: float | None = None,
         mask: Any = None,
         seed: int | None = None,
     ):
@@ -850,6 +861,17 @@ class TwoTemperature:
             values.flags.writeable = False
             temperature = values
         self.temperature = temperature
+        if density is not None:
+            if (
+                isinstance(density, (str, bool))
+                or np.ndim(density) != 0
+                or not (np.isfinite(density) and density > 0)
+            ):
+                raise InvalidParameter(
+                    f"density must be positive, in atoms per Å³, not {density!r}"
+                )
+            density = float(density)
+        self.density = density
         self.mask = None if mask is None else _mask(mask)
         if seed is not None and (
             isinstance(seed, bool) or int(seed) != seed or seed < 1
@@ -876,7 +898,7 @@ class TwoTemperature:
         return (
             f"TwoTemperature({self.cells}, heat_capacity={shown(self.heat_capacity)}, "
             f"conductivity={shown(self.conductivity)}, coupling={shown(self.coupling)}, "
-            f"{atoms}, seed={self.seed!r})"
+            f"density={self.density!r}, {atoms}, seed={self.seed!r})"
         )
 
 

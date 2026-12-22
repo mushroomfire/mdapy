@@ -5,12 +5,14 @@ Skipped without the GPU part of MDAPY or a device."""
 
 import numpy as np
 import pytest
+from simulation.two_temperature_cases import Before, filled_run, flying, in_parts, slab
 
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, LennardJones, _gpu
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.simulation import MolecularDynamics
+from mdapy.simulation import MolecularDynamics, _electrons
+from mdapy.simulation.controls import TwoTemperature
 
 cuda = _gpu.module()
 if cuda is None:
@@ -1071,7 +1073,7 @@ def test_two_temperature_as_on_the_processor(precision):
     the run of the processor to the rounding, the grid to the fixed point of
     the device's sums; in mixed precision the grid of the processor to the
     rounding of the forces."""
-    from mdapy.simulation.controls import ElectronicStopping, TwoTemperature
+    from mdapy.simulation.controls import ElectronicStopping
 
     system = crystal(8)
     v = np.zeros((len(system), 3))
@@ -1121,8 +1123,6 @@ def test_two_temperature_with_a_table_of_the_coupling():
     times larger at 3000 K than at 300 K, cells from 500 to 4000 K and no
     conduction, the run of the processor to the rounding, and the atoms and
     the electrons keep their energy together."""
-    from mdapy.simulation.controls import TwoTemperature
-
     system = crystal(8)
     start = np.linspace(500.0, 4000.0, 8).reshape(2, 2, 2)
     steep = ([300.0, 3000.0], [2e16, 2e17])
@@ -1169,6 +1169,76 @@ def test_two_temperature_with_a_table_of_the_coupling():
     total = t["total_energy"].to_numpy() + t["electron_energy"].to_numpy()
     assert t["kinetic_energy"][-1] > 2 * t["kinetic_energy"][0]
     np.testing.assert_allclose(total, total[0], rtol=0, atol=1e-9)
+
+
+@pytest.mark.parametrize("kind", ["numbers", "tables", "mask", "stopping"])
+def test_two_temperature_in_a_filled_box_as_before(monkeypatch, kind):
+    """Copper in every cell on the GPU: the run of the electrons of 2.4.0a1,
+    bit for bit."""
+    a, ga, ta = filled_run(kind, "cuda")
+    monkeypatch.setattr(_electrons, "Electrons", Before)
+    b, gb, tb = filled_run(kind, "cuda")
+    np.testing.assert_array_equal(a["positions"], b["positions"])
+    np.testing.assert_array_equal(a["velocities"], b["velocities"])
+    np.testing.assert_array_equal(ga, gb)
+    for name in ("electron_temperature", "electron_energy", "total_energy"):
+        np.testing.assert_array_equal(ta[name].to_numpy(), tb[name].to_numpy())
+
+
+def test_two_temperature_with_vacuum_keeps_the_energy():
+    """Two slabs of gas that fly through each other on the GPU, cells that
+    gain and lose their electrons many times: the same cells hold electrons
+    as on the processor, those of a tenth of the atoms, with the same energy,
+    and the atoms and the electrons keep theirs together."""
+    held, counts, _, t = flying("cuda", 1e16)
+    assert (held[1:] & ~held[:-1]).sum() >= 10 and (~held[1:] & held[:-1]).sum() >= 10
+    np.testing.assert_array_equal(held, counts >= 10)
+    electrons = t["electron_energy"].to_numpy()
+    total = t["total_energy"].to_numpy() + electrons
+    np.testing.assert_allclose(total, total[0], rtol=0, atol=1e-7)
+    host, _, _, th = flying("cpu", 1e16)
+    np.testing.assert_array_equal(held, host)
+    np.testing.assert_allclose(electrons, th["electron_energy"].to_numpy(), rtol=1e-8)
+
+
+@pytest.mark.parametrize("masked", [False, True])
+def test_two_temperature_with_vacuum_in_parts_is_the_run(masked):
+    """With one seed three runs on the GPU are the one run, cells gaining and
+    losing their electrons on the way, and the run of the processor."""
+    a, ga, _ = in_parts("cuda", masked, [200])
+    b, gb, held = in_parts("cuda", masked, [70, 30, 100])
+    changed = np.diff(np.array(held).astype(int), axis=0)
+    assert (changed == 1).any() and (changed == -1).any()
+    np.testing.assert_allclose(b["velocities"], a["velocities"], rtol=0, atol=1e-9)
+    np.testing.assert_allclose(gb, ga, rtol=1e-9)
+    c, gc, _ = in_parts("cpu", masked, [200])
+    np.testing.assert_allclose(c["velocities"], a["velocities"], rtol=0, atol=1e-6)
+    np.testing.assert_allclose(gc, ga, rtol=1e-8)
+
+
+def test_two_temperature_of_a_part_of_a_film():
+    """The atoms of a part of a film coupled on the GPU: the density of the
+    material sets their rate, from the numbers of the atoms and of those of
+    the group in each cell, and the run is that of the processor."""
+    system, _ = slab(1000, (30.0, 30.0, 100.0), [(5.0, 45.0)], 300.0, seed=3)
+    lower = system["positions"][:, 2] < 20.0
+    out = []
+    for device in ("cuda", "cpu"):
+        argon = LennardJones({"Ar": (0.0, 3.405)}, 2.0, device=device)
+        electrons = TwoTemperature((2, 1, 10), 4e5, 20.0, 2e17, temperature=3000.0,
+                                   mask=lower, seed=5)  # fmt: skip
+        with MolecularDynamics(system, argon, timestep=0.002) as md:
+            md.run(200, controls=[electrons], thermo=20)
+            out.append((md.system, md.thermo, md.electron_temperatures))
+    (a, ta, ga), (b, tb, gb) = out
+    assert (
+        np.isnan(gb).any() and tb["kinetic_energy"][-1] > 1.2 * tb["kinetic_energy"][0]
+    )
+    np.testing.assert_allclose(ga, gb, rtol=1e-8)
+    np.testing.assert_allclose(
+        ta["electron_energy"].to_numpy(), tb["electron_energy"].to_numpy(), rtol=1e-9
+    )
+    np.testing.assert_allclose(a["velocities"], b["velocities"], rtol=0, atol=1e-6)
 
 
 def test_overlay_as_on_the_processor():

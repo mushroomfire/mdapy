@@ -36,7 +36,17 @@ def default_radius(cell: np.ndarray, positions: np.ndarray) -> float:
         The radius in Å. With one atom, half the shortest lattice vector.
     """
     cell = np.asarray(cell, dtype=np.float64)
-    frac = np.asarray(positions, dtype=np.float64) @ np.linalg.inv(cell)
+    inverse = np.linalg.inv(cell)
+    frac = np.asarray(positions, dtype=np.float64) @ inverse
+    best = np.inf
+    for i in range(len(frac) - 1):
+        d = frac[i + 1 :] - frac[i]
+        d -= np.round(d)
+        best = min(best, float(np.linalg.norm(d @ cell, axis=1).min()))
+    # a vector this short has every fraction below half: no other image of a
+    # pair, nor of an atom itself, is as near
+    if best * np.linalg.norm(inverse, axis=0).max() < 0.499:
+        return 0.5 * best
     best = np.inf
     for i in range(len(frac)):
         d = frac[i:] - frac[i]
@@ -97,6 +107,9 @@ def magnetic_moments(
     dv = abs(np.linalg.det(cell)) / rho.size
     # reach of the sphere along each lattice vector, in fractions of it
     reach = radius * np.linalg.norm(inverse, axis=0)
+    # within a sphere of less than half of each, only the nearest image by the
+    # fractions can be
+    shifts = np.zeros((1, 3)) if reach.max() < 0.499 else _SHIFTS
     out = np.zeros(len(frac))
     for a, f in enumerate(frac):
         lo = np.floor((f - reach) * n).astype(int)
@@ -106,7 +119,7 @@ def magnetic_moments(
         d = np.stack(grid, axis=-1) - f
         d -= np.round(d)
         inside = np.zeros(d.shape[:3], dtype=bool)
-        for shift in _SHIFTS:
+        for shift in shifts:
             v = (d + shift) @ cell
             inside |= np.einsum("...i,...i", v, v) <= radius * radius
         out[a] = rho[np.ix_(*index)][inside].sum() * dv

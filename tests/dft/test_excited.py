@@ -173,6 +173,34 @@ def test_the_same_excited_state_goes_on_alone():
     assert len(run.calls) == 2
 
 
+def test_the_second_run_after_a_restart_that_does_not_converge():
+    """The calculator runs a field again that started from the last ground
+    state and did not converge: then both states start anew, and the orbitals
+    are those of that ground state."""
+
+    class Kernel(Runs):
+        def __call__(self, **options):
+            started = options["state"].valid
+            r = super().__call__(**options)
+            options["state"].valid = r["converged"]  # as the kernel leaves it
+            return dict(r, started=started)
+
+    state = State()
+    state.valid = True  # a ground state before
+    run = Kernel({"restarted": True}, {"converged": False, "restarted": True})
+    r = excited.field(run, arguments(state=state))
+    assert r["restarted"] and not r["converged"] and "excitation" in r
+    run = Kernel()
+    r = excited.field(run, arguments(state=state))
+    assert r["converged"] and not r["restarted"] and len(run.calls) == 2
+    assert r["ground_energy"] == -1.0 and r["energy"] == -0.75
+    assert run.calls[1]["followed"] == [(1, 2, 0.0, 2), (1, 3, 1.0, 3)]
+    # from the last excited state, both anew within the one call
+    run = Kernel({"converged": False}, {}, {"converged": False})
+    r = excited.field(run, arguments(state=state))
+    assert len(run.calls) == 3 and not r["converged"] and not r["restarted"]
+
+
 def test_a_ground_state_that_does_not_converge_is_the_result(monkeypatch):
     monkeypatch.setattr(loader, "module", lambda: SimpleNamespace(State=State))
     run = Runs({"converged": False})

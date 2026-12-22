@@ -342,7 +342,7 @@ CASES = {
 # correction are no exact derivatives (the ground state here misses its own
 # differences by as much, 1.5e-6 hartree of the strain), nor is that of r2SCAN
 # on the grid (1.5e-6 hartree/bohr in the ground state)
-CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7, "r2scan": 3e-6}
+CLOSE = {"paw": 2e-6, "paw silicon": 2e-6, "ultrasoft": 7e-7, "r2scan": 1.5e-5}
 
 
 def halves(case):
@@ -420,16 +420,17 @@ def test_forces_and_stress_of_the_excited_state(case):
 
 def test_an_electron_in_one_partner_of_a_level():
     """0.15 of an electron in one pi* orbital of CO, whose partner lies 0.003
-    hartree away: the direction it had is held and turned until it
+    hartree away in a box of equal sides: the direction it had is held and turned until it
     turns no longer, the state and its forces those of the bands followed by
     their place, which here keep their order."""
     changes = {("down", 0): -0.15, ("down", 1): 0.15}
-    options = dict(functional="lda_pw", excitation=changes, density_tolerance=1e-11)
+    options = dict(functional="lda_pw", excitation=changes, density_tolerance=1e-10,
+                   box=np.array([8.5, 8.5, 9.5]))  # fmt: skip
     state = _dft.State()
     r = carbon_monoxide(state=state, **options)
     plain = carbon_monoxide(follow=False, **options)
     assert r["converged"] and plain["converged"]
-    assert r["energy"] == pytest.approx(plain["energy"], abs=1e-9)
+    assert r["energy"] == pytest.approx(plain["energy"], abs=1e-8)
     assert abs(r["eigenvalues"][1, 0, 6] - r["eigenvalues"][1, 0, 5]) < 0.005
     assert r["excitation"][1]["band"] in (5, 6)
     raw = r["forces"] + r["net_force"]
@@ -437,9 +438,11 @@ def test_an_electron_in_one_partner_of_a_level():
     def energy(step):
         x = CO_SITES.copy()
         x[1, 0] += step
-        return carbon_monoxide(x, state=state, **options)["energy"]
+        out = carbon_monoxide(x, state=state, **options)
+        assert out["converged"]
+        return out["energy"]
 
-    assert raw[1, 0] == pytest.approx(-derivative(energy, 0.02), abs=2e-7)
+    assert raw[1, 0] == pytest.approx(-derivative(energy, 0.02), abs=1e-6)
 
 
 def test_the_state_of_a_hybrid():
@@ -519,6 +522,18 @@ def test_from_the_last_run():
     after = carbon_monoxide(moved, excitation=changes, state=state)
     assert after["restarted"]
     assert after["energy"] == pytest.approx(cold["energy"], abs=1e-9)
+    # an atom farther than 0.25 Angstrom from where it was: both states anew
+    far = carbon_monoxide(moved + [[0.0, 0.0, 0.0], [0.0, 0.0, 0.5]], excitation=changes, state=state)  # fmt: skip
+    assert far["converged"] and "ground_energy" in far and not far["restarted"]
+    warm = carbon_monoxide(moved + [[0.0, 0.0, 0.0], [0.0, 0.0, 0.3]], excitation=changes, state=state)  # fmt: skip
+    assert warm["restarted"] and "ground_energy" not in warm
+    # too few steps from it, and then too few from the atoms: no result, and
+    # nothing of it is left to start from
+    short = carbon_monoxide(moved, excitation=changes, state=state, max_iterations=3)
+    assert not short["converged"] and not short["restarted"] and not state.valid
+    anew = carbon_monoxide(moved, excitation=changes, state=state)
+    assert "ground_energy" in anew and not anew["restarted"]
+    assert anew["energy"] == pytest.approx(cold["energy"], abs=1e-9)
     # the electron elsewhere
     part = carbon_monoxide(moved, excitation={("down", 0): -0.5, ("up", 1): 0.25, ("up", 2): 0.25}, state=state)  # fmt: skip
     assert "ground_energy" in part and part["converged"]

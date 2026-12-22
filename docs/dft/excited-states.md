@@ -121,7 +121,7 @@ With one electron in one partner the two levels lie close, and cross as the atom
 where the bands turn into each other at the slightest change. Within 0.14 eV (0.005 hartree) of an
 orbital followed MDAPY therefore holds the direction it had, lets the density settle, and
 turns it further, until it no longer turns; the energy falls to that of the best partner.
-At the symmetric structure this takes some fifty steps, where a half in each partner takes
+At the symmetric structure this takes some forty steps, where a half in each partner takes
 ten, and hardly more than the halves in the later steps of a relaxation.
 
 ## How an orbital is followed

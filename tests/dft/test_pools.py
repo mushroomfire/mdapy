@@ -215,7 +215,7 @@ def groups():
             excited, gamma=False,
         ),
         "carbon monoxide of PAW, excited": dict(
-            cell=np.diag([8.0, 8.5, 9.5]), positions=[[0.5, 0.49, 0.38], [0.51, 0.5, 0.61]], kinds=[0, 1],
+            cell=np.diag([8.5, 8.5, 9.5]), positions=[[0.5, 0.49, 0.38], [0.51, 0.5, 0.61]], kinds=[0, 1],
             pseudos=[read_upf(espresso.pseudo("sssp/C.pbe-n-kjpaw_psl.1.0.0.UPF")),
                      read_upf(espresso.pseudo("sssp/O.pbe-n-kjpaw_psl.0.1.UPF"))],
             cutoff=20.0, density_cutoff=160.0, smearing="fixed", total_magnetization=0.0,

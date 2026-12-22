@@ -113,6 +113,43 @@ def test_silicon_kinetic_density_and_elf_against_pp(silicon):
     assert worst < 1e-6 and 0.0 <= elf.values.min() and elf.values.max() <= 1.0
 
 
+@pytest.mark.parametrize(
+    "file, cutoffs",
+    [
+        ("Si_std.upf", (14.0, 56.0)),
+        ("pslibrary/Si.pbe-n-rrkjus_psl.1.0.0.UPF", (12.0, 96.0)),
+        ("pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF", (12.0, 96.0)),
+    ],
+    ids=["norm-conserving", "ultrasoft", "PAW"],
+)
+def test_the_potential_at_the_atoms(file, cutoffs):
+    """The same at the two atoms of silicon, which an inversion exchanges, and
+    after a step between the points of the grid, with each kind of
+    pseudopotential; without the average as well."""
+    gpu.device()
+    from mdapy.calculators import DFT
+
+    path = espresso.pseudo(file)
+    h = 5.431 / 2
+    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
+    found = []
+    for step in ([0.0, 0.0, 0.0], [0.013, 0.031, -0.022]):
+        x = np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]) + step
+        system = mdapy.System(x @ cell, mdapy.Box(cell), elements=["Si", "Si"])
+        dft = DFT(encut=cutoffs[0] * HARTREE, ecutrho=cutoffs[1] * HARTREE,
+                  kpoints=(2, 2, 2), smearing="fixed", tolerance=1e-9,
+                  pseudopotentials={"Si": path}, symmetry=False)  # fmt: skip
+        potential = electronic_structure(system, dft).electrostatic_potential()
+        found += [potential.at(system["positions"], w) for w in (0.5, 0.0)]
+    still, moved = np.array(found[:2]), np.array(found[2:])
+    print(f"\n{file}: {still[0, 0]:.4f} eV, between the atoms "
+          f"{np.abs(np.ptp(still, axis=1)).max():.1e}, after a step "
+          f"{np.abs(moved - still).max():.1e} eV")  # fmt: skip
+    assert np.ptp(still, axis=1).max() < 1e-5
+    # but for what the exchange-correlation energy on the grid feels of the step
+    assert np.abs(moved - still).max() < 1e-3
+
+
 def test_iron_magnetization_against_pp():
     _dft = gpu.device()
     from mdapy.calculators import DFT
@@ -146,3 +183,35 @@ def test_iron_magnetization_against_pp():
     elf = structure.elf().values
     print(f"Fe ELF: max |ELF - ELF_QE| = {np.abs(elf - qe['plots'][8]).max():.1e}")
     assert np.abs(elf - qe["plots"][8]).max() < 1e-6
+
+
+def test_a_field_at_points():
+    """A sum of waves, between the points of the grid and in a cell without right
+    angles: each goes down by exp(-width^2 G^2 / 2), whatever the grid."""
+    box = mdapy.Box(
+        [[4.0, 0, 0], [1.0, 5.0, 0], [-0.5, 0.8, 6.0]], origin=[1.0, 2.0, -1.0]
+    )
+    waves = np.array([[0, 0, 0], [1, 0, 0], [-1, 2, 1], [0, 3, -2]])
+    sizes, phases = [0.7, 1.0, -0.4, 0.2], [0.0, 0.3, 1.1, -2.0]
+    reciprocal = 2 * np.pi * np.linalg.inv(box.matrix).T
+
+    def exact(x, width):
+        g = waves @ reciprocal
+        down = np.exp(-0.5 * width**2 * (g**2).sum(axis=1))
+        return np.cos((x - box.origin) @ g.T + phases) @ (sizes * down)
+
+    points = np.random.default_rng(0).uniform(-9, 9, (7, 3))
+    for shape in ((8, 9, 10), (7, 12, 5)):
+        n = np.stack(np.meshgrid(*(np.arange(k) / k for k in shape), indexing="ij"), -1)
+        values = exact(n @ box.matrix + box.origin, 0.0)
+        field = VolumetricField(values=values, box=box, unit="eV")
+        for width in (0.0, 0.5, 1.3):
+            np.testing.assert_allclose(
+                field.at(points, width), exact(points, width), atol=1e-13
+            )
+        assert field.at(points)[0] == pytest.approx(exact(points, 0.5)[0])
+        assert field.at([[1.0, 2.0, -1.0]], 0)[0] == pytest.approx(values[0, 0, 0])
+    with pytest.raises(InvalidParameter, match="positions are"):
+        field.at([0.0, 0.0, 0.0])
+    with pytest.raises(InvalidParameter, match="width must be 0 or more"):
+        field.at(points, -1.0)

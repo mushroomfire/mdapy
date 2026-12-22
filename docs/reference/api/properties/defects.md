@@ -16,6 +16,24 @@
 
 ::: mdapy.properties.defects.StackingFaultResult
 
+## Charged defects
+
+::: mdapy.properties.defects.finite_size_correction
+
+::: mdapy.properties.defects.FiniteSizeResult
+
+::: mdapy.properties.defects.defect_formation_energy
+
+::: mdapy.properties.defects.DefectFormationResult
+
+::: mdapy.properties.defects.charge_transition_levels
+
+::: mdapy.properties.defects.TransitionLevelsResult
+
+::: mdapy.properties.defects.band_filling
+
+::: mdapy.properties.defects.BandFillingResult
+
 ## Elastic dipoles
 
 ::: mdapy.properties.defects.elastic_dipole

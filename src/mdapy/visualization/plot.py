@@ -574,6 +574,58 @@ def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     return ax
 
 
+def site_potentials(result: Any, *, ax: Any = None) -> Any:
+    """The potential around a charged defect of a
+    ``mdapy.properties.defects.FiniteSizeResult`` against the distance: at
+    each atom the difference from the perfect crystal, the model of point
+    charges and what is left between them, whose mean over the atoms beyond
+    the dashed line, the full line, aligns the two cells."""
+    ax = _axes(ax)
+    rest = result.difference - result.model
+    for values, label in (
+        (result.difference, "defect less crystal"),
+        (result.model, "point charges"),
+        (rest, "difference"),
+    ):
+        # at the defect itself the model is infinite
+        shown = np.isfinite(values)
+        ax.plot(result.distance[shown], values[shown], "o", ms=2.5, label=label)
+    ax.axvline(result.radius, color="0.6", lw=0.5, ls="--", zorder=0)
+    end = float(result.distance.max())
+    ax.plot([result.radius, end], [result.shift] * 2, color="0.2", lw=0.8, zorder=3)
+    ax.set_xlabel("distance from the defect (Å)")
+    ax.set_ylabel("potential energy of an electron (eV)")
+    ax.legend()
+    return ax
+
+
+def formation_energies(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The formation energy of a defect against the Fermi level of a
+    ``mdapy.properties.defects.TransitionLevelsResult``: each charge a thin
+    line, the stable one at each Fermi level a thick line with a point at each
+    transition. ``options`` go to ``ax.plot`` of the thick line, such as
+    ``label`` or ``color``."""
+    ax = _axes(ax)
+    ends = np.array([0.0, result.gap])
+    corners = np.concatenate([[0.0], result.transitions, [result.gap]])
+    (line,) = ax.plot(corners, result.energy(corners), **({"lw": 1.5} | options))
+    color = line.get_color()
+    ax.plot(result.transitions, result.energy(result.transitions), "o", color=color)
+    for charge, energy in zip(result.charges, result.energies):
+        ax.plot(ends, energy + charge * ends, color=color, lw=0.5, alpha=0.5, zorder=1)
+    for i, charge in enumerate(result.stable):
+        middle = 0.5 * (corners[i] + corners[i + 1])
+        ax.annotate(
+            f"{charge:+g}" if charge else "0",
+            (middle, float(result.energy(middle))),
+            xytext=(0, 4), textcoords="offset points", ha="center", color=color,
+        )  # fmt: skip
+    ax.set_xlim(0, result.gap)
+    ax.set_xlabel("Fermi level above the valence band (eV)")
+    ax.set_ylabel("formation energy (eV)")
+    return ax
+
+
 def band_structure(result: Any, *, ax: Any = None, color: str | None = None) -> Any:
     """The phonon frequencies of a
     ``mdapy.properties.phonons.BandStructure`` along its path, with the

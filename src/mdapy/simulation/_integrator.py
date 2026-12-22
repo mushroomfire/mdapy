@@ -1386,9 +1386,7 @@ class _Native:
         now, between the two halves of their move."""
         kt = self.__spin_kt(step)
         if self.__spin_device:
-            self.__atoms.spin_together(
-                self.__spins, self.__spin_model, self.__box(), self.__dt, kt
-            )
+            self.__atoms.spin_together(self.__spins, self.__box(), self.__dt, kt)
             return
 
         def fields_at(moments: np.ndarray) -> np.ndarray:
@@ -1404,7 +1402,7 @@ class _Native:
         the end of a step."""
         kt = self.__spin_kt(step)
         if self.__spin_device:
-            self.__atoms.spin_jolt(self.__spins, self.__spin_model, self.__dt, kt)
+            self.__atoms.spin_jolt(self.__spins, self.__dt, kt)
         else:
             self.__spins.jolt(self.__dt, kt)
 
@@ -1737,7 +1735,7 @@ class _Native:
         if self.__together and self.__spin_device:
             # the fields of the moments for the next step, as the processor
             # has them with its forces
-            self.__atoms.spin_fields(self.__spin_model, self.__box())
+            self.__atoms.spin_fields(self.__box())
         elif self.__together:
             self.__spins.fields = self.__atoms.mforces
         if full:

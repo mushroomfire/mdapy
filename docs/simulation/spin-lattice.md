@@ -138,6 +138,33 @@ with plot.style():
 well at 1000 K. b: The temperature of the moments, which start aligned and below the
 size of lowest energy, and that of the atoms; that of 128 moments scatters.*
 
+## Averages without precession
+
+!!! warning "The time of the moments means nothing here"
+    `SpinLangevin(..., precession=False)` is for the averages of moments at a
+    temperature: a magnetization, a Curie temperature, the sizes of the moments. The bath
+    alone moves the moments, to where they are found at the temperature and not as they
+    move in time: no spin wave, no relaxation time and nothing else that happens in time
+    is that of the magnet. The atoms move as ever, among moments that do not: of the
+    lattice too, take the averages only.
+
+The precession does not change where the moments are found at a temperature, and
+following it costs four computations of the potential in a time step that their fastest
+turns limit. Without it a step takes one computation, that of the forces, and the time
+step of the atoms:
+
+```python
+bath = SpinLangevin(1000, 0.0, longitudinal=100.0, precession=False, seed=2)
+with MolecularDynamics(iron, potential, timestep=0.001) as md:
+    md.velocities(2000, seed=1)
+    md.run(500, ensemble="nvt", temperature=1000, thermo=10, controls=[bath])
+    still = md.thermo
+```
+
+With `longitudinal` the moments move as vectors and their sizes change, and the damping
+is 0; without it the damping of Gilbert alone moves each moment on its sphere, its size
+kept.
+
 `thermo` gains `mean_moment`, the mean size of the moments. With `"npt"` the box
 follows the pressure of the atoms and the moments together, which gives the lattice
 constant of a magnet at a temperature; with every atom held by a
@@ -161,7 +188,7 @@ on atoms, and `Overlay([potential, spins])` adds it to the potential of the atom
 | `device` | str | `"cpu"` | | `"cuda"`: molecular dynamics turns the moments on the [GPU](gpu.md), with the potentials of an `Overlay` that are there; `compute` itself always runs on the processor |
 | `precision` | str | `None` | | as for the other calculators on the GPU, of which an `Overlay` takes the same; the moments are computed in double precision with either |
 
-`SpinLangevin(temperature, damping, *, longitudinal=None, seed=None)` of
+`SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` of
 `mdapy.simulation.controls`, given to `run` or `iterate` by `controls`, one in a run.
 
 | Name | Type | Default | Unit | Meaning |
@@ -169,6 +196,7 @@ on atoms, and `Overlay([potential, spins])` adds it to the potential of the atom
 | `temperature` | float64 or (2,) float64 | | K | the temperature of the bath, 0 or more, or its values at the start and the end of the run |
 | `damping` | float64 | | | the damping of Gilbert α, positive, or 0 with `longitudinal`; 0.01 to 0.1 for the moments of metals |
 | `longitudinal` | float64 | `None` | μ<sub>B</sub>²/(eV ps) | the constant γ of the bath of Ma and Dudarev on the whole vector of each moment, positive: the moment moves by γ times its field, with a random motion of the temperature. Its part along the moment changes the size; its part across the moment damps the turn as a damping of Gilbert of γ ħ / (g m), 0.015 for 100 μ<sub>B</sub>²/(eV ps) and 2.2 μ<sub>B</sub>. `None`, the sizes stay |
+| `precession` | bool | `True` | | whether the moments precess about their fields; `False`: the bath alone moves them, for [averages](#averages-without-precession), with one computation of the potential in a step, and with `longitudinal` the damping is 0 |
 | `seed` | int32 | `None` | | the seed of the random fields, positive; `None`, a random one |
 
 ## Results
@@ -264,6 +292,17 @@ Bohr magneton, the field that turns the moment.
   random motion of a step is shared between two steps
   [(Leimkuhler and Matthews 2013)](../reference/references.md#leimkuhler2013), which
   makes the averages right to the second order of the time step.
+- Without `precession` a step is that of the bath alone: half a step of the
+  velocities, the step of the positions with that of the moments at its middle, the
+  forces and the fields, and half a step of the velocities. With `longitudinal` it is
+  the motion above without the turn, whose averages are right to the second order of
+  the time step: those of a well of curvature 0.3 eV/μ<sub>B</sub>² stay within their
+  errors of 0.1 % at 1 and at 2 fs with γ = 600 μ<sub>B</sub>²/(eV ps), and the
+  temperature of the moments is 1.5 % high at 4 fs. Without `longitudinal` each moment
+  moves on its sphere by the damping of Gilbert, the constant α g m / ħ, along the great
+  circle of its step; there the error is of the first order of the time step: the
+  moments are colder by about α g k<sub>B</sub>T Δt / (2 ħ m), 0.2 % for α = 0.1, 1 fs,
+  2 μ<sub>B</sub> and 300 K.
 - `spin_temperature` of moments of free sizes is the mean of
   $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$ over 3 k<sub>B</sub>, which is
   the temperature of moments in equilibrium; it needs an energy that rises with the
@@ -290,7 +329,7 @@ Bohr magneton, the field that turns the moment.
 |---|---|
 | `MissingProperty` | the system has no `magmoms` column and the potential gives the fields of moments |
 | `InvalidParameter` | the exchange is neither form, a number is not finite, `d` or the cutoff is not positive, the distances of shells are not positive and different, the axis is zero, `landau` is not two or three numbers whose last that is not 0 is positive |
-| `InvalidParameter` | the damping is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative |
+| `InvalidParameter` | the damping is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
 | `InvalidParameter` | a `SpinLangevin` in a run whose potential gives no fields of moments, with the LAMMPS engine, or two in a run |
 | `InvalidParameter` | two `SpinHamiltonian` in an `Overlay`; atoms that move with the exchange of shells; a box turned away from x and the xy plane |
 | `InvalidParameter` | moments with `beads`, on many processes, with `"msst"`, a [`Switch`](switching.md) or thermal conductivity by a heat field |

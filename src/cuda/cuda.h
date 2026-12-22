@@ -515,9 +515,11 @@ public:
     virtual void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) = 0;
     // Each moment moved, as a vector, by move times its field as kept, and
     // by width times three Gaussian numbers of the seed and the number kick:
-    // the bath of the sizes.
+    // the bath of the sizes. Held, a moment keeps its size: move times its
+    // size and width times the root of its size are taken, and of the move
+    // its part across the moment.
     virtual void bathe(Atoms& atoms, double move, double width, std::uint64_t seed,
-                       std::uint64_t kick) = 0;
+                       std::uint64_t kick, bool held) = 0;
     // A turn of every moment for twice the time half in ps about the field
     // kept, at rate times its part across the moment as it is, with the
     // damping of Gilbert and, with width2 above 0, random fields of variance

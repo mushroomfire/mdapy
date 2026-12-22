@@ -239,7 +239,7 @@ __device__ inline void set_moment(const double* v, double* e, double* size) {
 }
 
 __global__ void spin_bathe_kernel(std::int64_t count_of, double move, double width,
-                                  std::uint64_t seed, std::uint64_t kick,
+                                  std::uint64_t seed, std::uint64_t kick, bool held,
                                   const std::int32_t* original, const double* rates,
                                   const double* fields, double* spins, double* sizes) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -248,13 +248,40 @@ __global__ void spin_bathe_kernel(std::int64_t count_of, double move, double wid
     if (width > 0.0) {
         random::normal3(seed, kSizeStream, drawn_by(original, i), kick, xi);
     }
-    double v[3];
+    // moments held on their spheres: a constant that grows with the size
+    const double size = sizes[i];
+    const double grown = held ? size : 1.0;
+    const double root = held ? sqrt(size) : 1.0;
+    double by[3];
+    double along = 0.0;
     for (int a = 0; a < 3; ++a) {
-        double by = move * fields[3 * i + a];
-        if (width > 0.0) by += width * xi[a];
-        v[a] = spins[3 * i + a] * sizes[i] + by;
+        by[a] = move * fields[3 * i + a] * grown;
+        if (width > 0.0) by[a] += width * xi[a] * root;
+        along += by[a] * spins[3 * i + a];
     }
-    set_moment(v, spins + 3 * i, sizes + i);
+    double v[3];
+    if (!held) {
+        for (int a = 0; a < 3; ++a) {
+            v[a] = spins[3 * i + a] * size + by[a];
+        }
+        set_moment(v, spins + 3 * i, sizes + i);
+        return;
+    }
+    // along the great circle of the part of the move across the moment, by
+    // its length
+    double length2 = 0.0;
+    for (int a = 0; a < 3; ++a) {
+        by[a] -= along * spins[3 * i + a];
+        length2 += by[a] * by[a];
+    }
+    const double angle = sqrt(length2) / size;
+    const double c = cos(angle);
+    const double s = angle > 0.0 ? sin(angle) / (angle * size) : 1.0 / size;
+    for (int a = 0; a < 3; ++a) {
+        v[a] = spins[3 * i + a] * c + by[a] * s;
+    }
+    double kept = size;
+    set_moment(v, spins + 3 * i, &kept);
 }
 
 __global__ void spin_advance_kernel(std::int64_t count_of, int stage, double half, double rate,
@@ -469,11 +496,11 @@ public:
         MDAPY_LAUNCHED();
     }
 
-    void bathe(Atoms& atoms, double move, double width, std::uint64_t seed,
-               std::uint64_t kick) override {
+    void bathe(Atoms& atoms, double move, double width, std::uint64_t seed, std::uint64_t kick,
+               bool held) override {
         Atoms::Impl& a = atoms.impl();
         together(a);
-        spin_bathe_kernel<<<blocks(a.n), kBlock>>>(a.n, move, width, seed, kick, original(a),
+        spin_bathe_kernel<<<blocks(a.n), kBlock>>>(a.n, move, width, seed, kick, held, original(a),
                                                   a.spin_rates.data(), a.spin_fields.data(),
                                                   a.spins.data(), a.spin_sizes.data());
         MDAPY_LAUNCHED();

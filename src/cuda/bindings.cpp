@@ -749,12 +749,12 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def(
             "bathe",
             [](SpinModel& p, Atoms& a, double move, double width, std::uint64_t seed,
-               std::uint64_t kick) {
+               std::uint64_t kick, bool held) {
                 nb::gil_scoped_release release;
-                p.bathe(a, move, width, seed, kick);
+                p.bathe(a, move, width, seed, kick, held);
             },
             nb::arg("atoms"), nb::arg("move"), nb::arg("width"), nb::arg("seed"),
-            nb::arg("kick"))
+            nb::arg("kick"), nb::arg("held"))
         .def(
             "advance",
             [](SpinModel& p, Atoms& a, int stage, double half, double rate, double damping,

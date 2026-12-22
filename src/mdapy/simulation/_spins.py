@@ -239,6 +239,8 @@ class Spins:
         self.longitudinal = 0.0
         self.fields: np.ndarray | None = None
         self.__kicks = 0
+        # without precession the bath alone moves the moments
+        self.precession = True
 
     def __getstate__(self) -> dict[str, Any]:
         # a restart keeps the moments, not the pairs of the atoms
@@ -275,11 +277,19 @@ class Spins:
         self.sizes[:] = m
         self.rates[has] = G / (HBAR * m[has])
 
-    def set_bath(self, damping: float, seed: int, longitudinal: float = 0.0) -> None:
-        """The damping of a bath, the seed of its random fields and the
-        constant of the bath of the sizes; 0 for none."""
+    def set_bath(
+        self,
+        damping: float,
+        seed: int,
+        longitudinal: float = 0.0,
+        precession: bool = True,
+    ) -> None:
+        """The damping of a bath, the seed of its random fields, the
+        constant of the bath of the sizes, 0 for none, and whether the
+        moments precess."""
         self.damping = float(damping)
         self.longitudinal = float(longitudinal)
+        self.precession = bool(precession)
         self.__seed = int(seed)
         self.__draws = 0
         self.__kicks = 0
@@ -324,39 +334,81 @@ class Spins:
         """The seed and the number of the random motion of the sizes, of a
         bath at kt in eV: that of the step, or, ahead, of the next step,
         which is counted then."""
-        if ahead and self.longitudinal > 0.0 and kt > 0.0:
+        if ahead and self.constant > 0.0 and kt > 0.0:
             self.__kicks += 1
         return self.__seed, self.__kicks
 
+    @property
+    def held(self) -> bool:
+        """Whether the bath moves the moments on their spheres: without
+        precession and without a bath of the sizes."""
+        return not self.precession and self.longitudinal == 0.0
+
+    @property
+    def constant(self) -> float:
+        """The constant of the bath that moves the moments as vectors: that
+        of the sizes, in squared Bohr magnetons per eV and ps, or, for
+        moments held on their spheres, the damping of Gilbert times g / ħ,
+        which times the size of a moment is the constant of the same
+        damping."""
+        return self.damping * G / HBAR if self.held else self.longitudinal
+
+    def __moved(self, move: np.ndarray) -> None:
+        """The moments moved by (N, 3); those held on their spheres along
+        the great circle of the part of it across them, by its length: the
+        move of the plane brought back to the sphere would be shorter, and
+        the moments colder."""
+        has = self.has
+        if not self.held:
+            self.vectors[has] += move[has]
+            return
+        m, move = self.vectors[has], move[has]
+        size2 = np.einsum("ij,ij->i", m, m)
+        across = move - m * (np.einsum("ij,ij->i", move, m) / size2)[:, None]
+        angle = np.sqrt(np.einsum("ij,ij->i", across, across) / size2)
+        # sin(angle) / angle, 1 where nothing moves
+        self.vectors[has] = (
+            m * np.cos(angle)[:, None] + across * np.sinc(angle / np.pi)[:, None]
+        )
+
+    def __scaled(self, values: np.ndarray, power: float) -> np.ndarray:
+        """(N, 3) values, for moments held on their spheres times a power
+        of the size of each: their constant grows with their size."""
+        if not self.held:
+            return values
+        m = self.vectors
+        return values * (np.einsum("ij,ij->i", m, m) ** (0.5 * power))[:, None]
+
     def __jolt(self, dt: float, kt: float, ahead: bool) -> np.ndarray:
-        """(N, 3) half the random motion of the sizes of a step."""
+        """(N, 3) half the random motion of a step of the bath that moves
+        the moments as vectors."""
         seed, kick = self.kick(kt, ahead)
-        return (
-            0.5 * math.sqrt(2.0 * self.longitudinal * kt * dt)
-        ) * _core.core.normals(self.__ids, seed, _SIZE_STREAM, kick)
+        return self.__scaled(
+            (0.5 * math.sqrt(2.0 * self.constant * kt * dt))
+            * _core.core.normals(self.__ids, seed, _SIZE_STREAM, kick),
+            0.5,
+        )
 
     def bathe(self, dt: float, kt: float) -> None:
-        """The step of the bath of the sizes: each moment moved by the field
-        of the last computation for the time step dt, and by the second half
-        of the random motion of the step, of a bath at kt in eV."""
-        gamma = self.longitudinal
+        """The step of the bath that moves the moments as vectors: each
+        moved by the field of the last computation for the time step dt, and
+        by the second half of the random motion of the step, of a bath at kt
+        in eV."""
+        gamma = self.constant
         if gamma == 0.0:
             return
-        has = self.has
-        move = (dt * gamma) * self.fields
+        move = self.__scaled((dt * gamma) * self.fields, 1.0)
         if kt > 0.0:
             move = move + self.__jolt(dt, kt, False)
-        self.vectors[has] += move[has]
+        self.__moved(move)
 
     def jolt(self, dt: float, kt: float) -> None:
-        """The first half of the random motion of the sizes of the next
-        step, before the fields are computed: the two halves of one random
-        number on the two sides of a computation make the averages right to
-        the second order of the time step, and nothing turns the moments
-        between them."""
-        if self.longitudinal > 0.0 and kt > 0.0:
-            has = self.has
-            self.vectors[has] += self.__jolt(dt, kt, True)[has]
+        """The first half of the random motion of the next step, before the
+        fields are computed: the two halves of one random number on the two
+        sides of a computation make the averages right to the second order
+        of the time step, and nothing turns the moments between them."""
+        if self.constant > 0.0 and kt > 0.0:
+            self.__moved(self.__jolt(dt, kt, True))
 
     def noise(self, dt: float, kt: float) -> np.ndarray | None:
         """(N, 3) the random fields of Gilbert's bath at kt in eV for a turn
@@ -379,6 +431,8 @@ class Spins:
         middle, which fields_at(moments), (N, 3) eV per Bohr magneton, gives
         for the moments (N, 3) it is handed; kt of the bath in eV."""
         self.bathe(dt, kt)
+        if not self.precession:
+            return
         base = self.vectors
         noise = self.noise(dt, kt)
         has = self.has[:, None]

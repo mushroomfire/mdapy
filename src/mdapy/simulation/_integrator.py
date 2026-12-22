@@ -1447,6 +1447,7 @@ class _Native:
             _spins.TOGETHER
             or not self.__spin_alone
             or (bath is not None and bath.longitudinal is not None)
+            or (bath is not None and not bath.precession)
         )
         self.__spins.set_scheme(self.__together)
         self.__spin_place()
@@ -1454,7 +1455,9 @@ class _Native:
             self.__spins.set_bath(0.0, 0)
             return
         seed = bath.seed if bath.seed is not None else secrets.randbits(63)
-        self.__spins.set_bath(bath.damping, seed, bath.longitudinal or 0.0)
+        self.__spins.set_bath(
+            bath.damping, seed, bath.longitudinal or 0.0, bath.precession
+        )
         self.__spin_bath = bath
 
     def __field_record(self) -> dict[str, Any]:

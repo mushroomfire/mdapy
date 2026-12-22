@@ -217,8 +217,12 @@ WELL = (-0.075, 0.075 / (2 * 2.2**2))  # the energy of the size of a moment
          "controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, seed=4)]},
         {"controls": [SpinLangevin((200.0, 400.0), 0.1, longitudinal=100.0, seed=4)]},
         {"controls": [SpinLangevin(0.0, 0.1, longitudinal=100.0, seed=4)]},
+        {"controls": [SpinLangevin(300.0, 0.0, longitudinal=100.0, precession=False,
+                                   seed=4)]},
+        {"ensemble": "nvt", "temperature": 300.0,
+         "controls": [SpinLangevin((200.0, 400.0), 0.1, precession=False, seed=4)]},
     ],
-    ids=["nve", "npt", "baths", "cold"],
+    ids=["nve", "npt", "baths", "cold", "no precession", "no precession, held"],
 )  # fmt: skip
 def test_moments_moved_together_as_on_the_processor(gpu, monkeypatch, options):
     # every moment at once, the same on the two: no order to follow
@@ -233,10 +237,13 @@ def test_moments_moved_together_as_on_the_processor(gpu, monkeypatch, options):
     sizes = np.linalg.norm(on_gpu[0]["magmoms"], axis=1)
     has = np.linalg.norm(system["magmoms"], axis=1) > 0
     assert not sizes[~has].any()
-    if "controls" in options:
+    bath = options.get("controls", [None])[0]
+    if bath is not None and bath.longitudinal is not None:
         assert np.abs(sizes[has] - 2.2).max() > 1e-4  # the bath changed them
     else:
         np.testing.assert_allclose(sizes[has], 2.2, rtol=0, atol=1e-12)
+        moved = np.abs(on_gpu[0]["magmoms"] - system["magmoms"]).max()
+        assert moved > 1e-3
 
 
 def test_the_two_schemes_and_a_restart_on_the_device(gpu, tmp_path):

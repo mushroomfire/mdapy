@@ -471,11 +471,13 @@ class DeviceAtoms:
         self._h = h
         sub = self._update(box, h, lo, pbc)
         device = model._on_device.potential
-        gamma = spins.longitudinal
+        gamma = spins.constant
         if gamma > 0.0:
             seed, kick = spins.kick(kt, False)
             width = 0.5 * math.sqrt(2.0 * gamma * kt * dt)
-            device.bathe(self._atoms, dt * gamma, width, seed, kick)
+            device.bathe(self._atoms, dt * gamma, width, seed, kick, spins.held)
+        if not spins.precession:
+            return
         alpha = spins.damping
         seed, draw = spins.draw(kt)
         width2 = 0.0
@@ -492,11 +494,12 @@ class DeviceAtoms:
     def spin_jolt(self, spins: Any, model: Any, dt: float, kt: float) -> None:
         """The first half of the random motion of the sizes of the next
         step, as Spins.jolt on the processor."""
-        gamma = spins.longitudinal
+        gamma = spins.constant
         if gamma > 0.0 and kt > 0.0:
             seed, kick = spins.kick(kt, True)
+            width = 0.5 * math.sqrt(2.0 * gamma * kt * dt)
             model._on_device.potential.bathe(
-                self._atoms, 0.0, 0.5 * math.sqrt(2.0 * gamma * kt * dt), seed, kick
+                self._atoms, 0.0, width, seed, kick, spins.held
             )
 
     def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:

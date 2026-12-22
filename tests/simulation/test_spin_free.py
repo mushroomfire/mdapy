@@ -88,16 +88,21 @@ class Hidden(Calculator):
         return self.inner.compute(system, wanted, neighbors=neighbors)
 
 
-@pytest.mark.parametrize("damping", [0.0, 0.1])
-def test_the_sizes_of_moments_in_a_well_and_a_field(damping):
-    # m² exp(-E / k T): the weight of the volume d³m, with no term for it
+@pytest.mark.parametrize(
+    "damping, precession", [(0.0, True), (0.1, True), (0.0, False)]
+)
+def test_the_sizes_of_moments_in_a_well_and_a_field(damping, precession):
+    # m² exp(-E / k T): the weight of the volume d³m, with no term for it;
+    # with the precession of the moments and with the bath alone
     temperature, field = 1000.0, 0.02
     system = apart(10)
     spin = SpinHamiltonian(
         (0.0, 0.0, 1.0), 3.0, landau=WELL, field=(0.0, 0.0, field / MU_B)
     )
     md = MolecularDynamics(system, spin, timestep=2e-3)
-    bath = SpinLangevin(temperature, damping, longitudinal=600.0, seed=3)
+    bath = SpinLangevin(
+        temperature, damping, longitudinal=600.0, precession=precession, seed=3
+    )
     md.run(300, controls=[held(system), bath])
     sizes = []
     for part in range(6):
@@ -402,6 +407,108 @@ def test_a_potential_of_lammps_with_moments_of_mdapy():
             md.run(1, controls=options["controls"])
 
 
+def langevin(x):
+    """<cos> of a moment of fixed size in a field: coth x - 1 / x."""
+    return 1.0 / math.tanh(x) - 1.0 / x
+
+
+def without_precession(system, spin, bath, timestep, settle, steps):
+    md = MolecularDynamics(system, spin, timestep=timestep)
+    md.run(settle, controls=[held(system), bath])
+    md.run(steps, thermo=3, controls=[held(system), bath])
+    return md, md.thermo.filter(md.thermo["step"] > settle)
+
+
+def test_moments_of_fixed_sizes_in_a_field_without_precession():
+    # the bath alone, on the sphere of each moment: the function of Langevin
+    temperature, size, x = 300.0, 2.0, 1.5
+    field = x * KB * temperature / size  # eV per Bohr magneton
+    system = apart(10, size)
+    spin = SpinHamiltonian((0.0, 0.0, 1.0), 3.0, field=(0.0, 0.0, field / MU_B))
+    bath = SpinLangevin(temperature, 0.1, precession=False, seed=11)
+    md, rows = without_precession(system, spin, bath, 2e-3, 300, 2700)
+    m = np.array(rows["magnetization"].to_list())
+    assert m[:, 2].mean() / size == pytest.approx(langevin(x), abs=0.012)
+    assert abs(m[:, :2].mean()) < 0.03
+    np.testing.assert_allclose(
+        np.linalg.norm(md.system["magmoms"], axis=1), size, rtol=0, atol=1e-12
+    )
+    assert rows["mean_moment"].to_numpy() == pytest.approx(size, abs=1e-12)
+    # the temperature of the directions, of Nurdin and Schotte
+    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.03)
+    # the error of a time step is of its first order here: with a damping
+    # and a time step five and twice as large the moments are colder, by
+    # about 5 % (half the angle of the random turn of a step, squared)
+    bath = SpinLangevin(temperature, 0.5, precession=False, seed=11)
+    rows = without_precession(system, spin, bath, 4e-3, 100, 2400)[1]
+    cold = np.array(rows["magnetization"].to_list())[:, 2].mean() / size
+    assert 0.008 < cold - langevin(x) < 0.028
+    # at 0 K the bath only damps: the moments settle along the field
+    system = iron(repeat=3, moment=size, tilt=2.0)
+    bath = SpinLangevin(0.0, 0.5, precession=False, seed=11)
+    md = MolecularDynamics(system, spin, timestep=2e-3)
+    md.run(3000, thermo=1000, controls=[held(system), bath])
+    np.testing.assert_allclose(
+        md.system["magmoms"], np.tile([0.0, 0.0, size], (len(system), 1)), atol=1e-6
+    )
+
+
+@pytest.mark.parametrize("timestep", [1e-3, 2e-3])
+def test_the_time_step_of_the_bath_alone(timestep):
+    # the averages of moments of free sizes are right to the second order of
+    # the time step: those of a well of curvature 0.3 eV per squared Bohr
+    # magneton stay at 1 and at 2 fs with a constant of 600
+    temperature, field = 1000.0, 0.02
+    system = apart(10)
+    spin = SpinHamiltonian(
+        (0.0, 0.0, 1.0), 3.0, landau=WELL, field=(0.0, 0.0, field / MU_B)
+    )
+    mean, along = well_averages(WELL, field, temperature)[:2]
+    bath = SpinLangevin(temperature, 0.0, longitudinal=600.0, precession=False, seed=12)
+    rows = without_precession(system, spin, bath, timestep, 300, 3000)[1]
+    assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.003)
+    m = np.array(rows["magnetization"].to_list())
+    assert m[:, 2].mean() == pytest.approx(along, abs=0.012)
+    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.012)
+
+
+def test_the_same_averages_with_and_without_precession():
+    # the precession changes how the moments move, not where they are found:
+    # moments that the exchange couples, of free sizes, on atoms at rest
+    temperature = 600.0
+    system = iron(seed=2, repeat=4, tilt=0.3)
+    spin = SpinHamiltonian((A, B, D), CUTOFF, landau=WELL)
+    found = []
+    for precession in (True, False):
+        bath = SpinLangevin(
+            temperature, 0.0, longitudinal=300.0, precession=precession, seed=7
+        )
+        hidden = Hidden(spin)
+        md = MolecularDynamics(system, hidden, timestep=1e-3)
+        md.run(400, controls=[held(system), bath])
+        before = hidden.calls
+        md.run(2400, thermo=4, controls=[held(system), bath])
+        # a computation of the potential in a step without, four with, and
+        # that of the start of a run
+        assert hidden.calls - before == (2400 * 4 if precession else 2400) + 1
+        rows = md.thermo.filter(md.thermo["step"] > 400)
+        m = np.linalg.norm(np.array(rows["magnetization"].to_list()), axis=1)
+        found.append(
+            (
+                m.mean(),
+                rows["mean_moment"].mean(),
+                rows["potential_energy"].mean() / len(system),
+                rows["spin_temperature"].mean(),
+            )
+        )
+    (m0, s0, e0, t0), (m1, s1, e1, t1) = found
+    assert m1 == pytest.approx(m0, abs=0.06)
+    assert s1 == pytest.approx(s0, abs=0.008)
+    assert e1 == pytest.approx(e0, abs=0.004)
+    assert t0 == pytest.approx(temperature, rel=0.03)
+    assert t1 == pytest.approx(temperature, rel=0.03)
+
+
 def test_what_is_refused_and_said():
     system = iron(repeat=2)
     hidden = Hidden(SpinHamiltonian((A, B, D), CUTOFF))
@@ -426,3 +533,18 @@ def test_what_is_refused_and_said():
         "SpinLangevin(100.0 K, damping=0.1, seed=None)"
     )
     assert SpinLangevin(100.0, 0.1).longitudinal is None
+    assert SpinLangevin(100.0, 0.1).precession
+    for bad in (0, "no", None):
+        with pytest.raises(InvalidParameter, match="precession must be a bool"):
+            SpinLangevin(100.0, 0.1, precession=bad)
+    with pytest.raises(InvalidParameter, match="damping must be 0, not 0.1"):
+        SpinLangevin(100.0, 0.1, longitudinal=50.0, precession=False)
+    still = SpinLangevin(100.0, 0.0, longitudinal=50.0, precession=False, seed=2)
+    assert not still.precession
+    assert repr(still) == (
+        "SpinLangevin(100.0 K, damping=0.0, longitudinal=50.0, precession=False, "
+        "seed=2)"
+    )
+    assert repr(SpinLangevin(100.0, 0.1, precession=False, seed=2)) == (
+        "SpinLangevin(100.0 K, damping=0.1, precession=False, seed=2)"
+    )

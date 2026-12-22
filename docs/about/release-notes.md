@@ -9,8 +9,11 @@
   energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
   `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
   calculator, then all together about the field at the middle of their turn; `thermo`
-  gains `mean_moment`. On the processor and on the GPU. A `SpinLangevin` refused by the
-  LAMMPS engine says how the run is had: `Overlay([LAMMPS(...), SpinHamiltonian(...)])`.
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. A `SpinLangevin` refused by the LAMMPS engine says how the run is had:
+  `Overlay([LAMMPS(...), SpinHamiltonian(...)])`.
 
 ## 2.4.0a1
 

@@ -883,11 +883,29 @@ class SpinModel:
         atoms.spin[has] = moments[has] / sizes[has, None]
         atoms.spin_size[has] = sizes[has]
 
-    def bathe(self, atoms, move, width, seed, kick):
-        by = move * atoms.fields
+    def bathe(self, atoms, move, width, seed, kick, held):
+        size = atoms.spin_size[:, None]
+        by = move * atoms.fields * (size if held else 1.0)
         if width > 0.0:
-            by = by + width * _core.core.normals(atoms.index, seed, 6, kick)
-        self.__set(atoms, atoms.spin * atoms.spin_size[:, None] + by)
+            by = by + (
+                width
+                * _core.core.normals(atoms.index, seed, 6, kick)
+                * (np.sqrt(size) if held else 1.0)
+            )
+        if not held:
+            self.__set(atoms, atoms.spin * size + by)
+            return
+        e = atoms.spin
+        has = atoms.spin_size > 0
+        across = by - e * np.einsum("ij,ij->i", by, e)[:, None]
+        angle = np.zeros(len(e))
+        angle[has] = np.linalg.norm(across[has], axis=1) / atoms.spin_size[has]
+        turned = (
+            e * np.cos(angle)[:, None]
+            + across
+            * (np.sinc(angle / np.pi) / np.where(has, atoms.spin_size, 1.0))[:, None]
+        )
+        atoms.spin[has] = turned[has]
 
     def advance(self, atoms, stage, half, rate, damping, width2, seed, draw):
         from mdapy.simulation import _spins

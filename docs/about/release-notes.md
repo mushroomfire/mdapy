@@ -6,46 +6,29 @@
   radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
   of the core, the dipolar part, the principal values and axes, for the usual isotopes or
-  those given. Checked against all-electron calculations of radicals, GPAW and
-  the published tensors of the nitrogen-vacancy centre of diamond. See
+  those given. Checked against all-electron calculations of radicals, GPAW and the
+  published tensors of the nitrogen-vacancy centre of diamond. See
   [Hyperfine tensors](../dft/hyperfine.md).
 
-## Unreleased
+## 2.4.0a2
 
-- Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
-  `restart=True` stopped with an `IndexError`, as they were computed after the bands of
-  the run had been handed on to the next one.
-- Fixed: a DFT cell whose electrons all have the same spin, such as a triplet of H₂,
-  failed as one of more magnetization than electrons, for a rounding error.
-- [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
-  mirap (model files `mirap 5`) on the processor and on the GPU: the moments of the atoms are the column
-  `magmoms`, `mforces` the field on them, and
-  [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
-- `MIRAP` on the processor takes up to a third less time, with the same results to the bit:
-  the backward pass of its fitting net makes eight sums at once.
-- Fixed: the moments of a model of moments (`Torch` with a magnetic model), or of
-  free sizes, turned with three computations of their fields in a step, too few where the
-  fields are strong: without a bath the total energy drifted, by 0.7 meV per atom and ps
-  for iron at 0.5 fs. The turn now goes on until it settles: five computations there, and
-  0.015 meV. Averages with `SpinLangevin(precession=False)`, which has no turn, are not
-  touched.
-- Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
-  those of the last (the next image of a nudged elastic band, the other end of a hop) took
-  the density, the magnetization and the bands of the old places: the moments could come
-  out reversed, or the field not converge. It now starts cold when an atom is more than
-  0.25 Å from where it was. A computation that does not converge from the last ground
-  state starts again from the free atoms, as past a crossing of two spin states, where the
-  state it followed is a solution no more
-  ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
-  `last["restarted"]` of HSE06 was True on a cold start too.
-- `DFT(restart=True)` keeps the occupations of the bands with them: without, the first
-  step from the last ground state converged the empty bands as tightly as the occupied
-  ones, in more iterations of the eigensolver than the steps a restart saves. A step of
-  the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
-  with the same accuracy.
-- HSE06 no longer makes the exact exchange of its last bands a second time for the
-  energy, nor a third with the stress, and the moments of the atoms of large cells take
-  a tenth of the time; the results of both are the same.
+The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with
+the atoms in the field of any potential, magnetic models of MIRAP, on the processor and on
+the GPU, and of PyTorch, and the two-temperature model in boxes with vacuum. Point defects
+in the DFT: charged cells, a fixed total moment, excited states by delta-SCF, the zero-field
+splitting, and `mdapy.properties.defects` with the correction of a charged cell for its size,
+formation energies and transition levels. Exchange interactions and Curie temperatures from
+spin spirals.
+
+**Fixed: a noise that repeats.** In 2.3.0 and 2.4.0a1 consecutive runs of one
+`MolecularDynamics` with the same `seed` drew the same random numbers in each. Averages
+over such runs are correlated and their errors larger than they look; please run them
+again. Results that change besides these: two-temperature runs of a box with vacuum or with
+a `mask` that leaves out a part of the material. As a preview, details may still change
+before 2.4.0.
+
+### Molecular dynamics
+
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -62,6 +45,18 @@
   numbers, without being one sequence. The results of scripts that give one seed to
   several runs change from the second run on; a single run, runs with different seeds
   and runs without a seed are as before.
+- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
+  and with any potential that gives the fields of the moments:
+  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
+  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
+  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
+  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
+  calculator, then all together about the field at the middle of their turn; `thermo`
+  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
+  bath alone, with one computation of the potential in a step: for their averages at a
+  temperature, as a Curie temperature, not for how they move in time. On the processor
+  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
+  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
 - [`TwoTemperature`](../simulation/two-temperature.md#in-a-box-with-vacuum) in boxes with
   vacuum: only the cells with atoms hold electrons, from a tenth of the atoms of a cell of
   the material on (the rule of Ivanov and Zhigilei), no heat crosses into the others, and
@@ -79,32 +74,40 @@
   bit. Checked against the exact recursion of the mean exchange, the decay of the modes
   of a film, the temperature a film and its electrons come to, and LAMMPS's
   `fix ttm/mod`.
-- [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
-  and with any potential that gives the fields of the moments:
-  `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
-  which changes its size at the temperature, and `SpinHamiltonian(..., landau=...)` the
-  energy A m² + B m⁴ + C m⁶ of the sizes. The moments move whenever the system has
-  `magmoms` and the potential gives `mforces`, of a `SpinHamiltonian` or of any other
-  calculator, then all together about the field at the middle of their turn; `thermo`
-  gains `mean_moment`. `SpinLangevin(..., precession=False)` moves the moments by the
-  bath alone, with one computation of the potential in a step: for their averages at a
-  temperature, as a Curie temperature, not for how they move in time. On the processor
-  and on the GPU. The LAMMPS engine refuses a `SpinLangevin` and names the way to run
-  it: `Overlay([LAMMPS(...), SpinHamiltonian(...)])` in MDAPY's dynamics.
-- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
-  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
-  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
-  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
-  the Curie temperature in the mean field and random phase approximations. Spirals
-  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
-  of k, so that their energy grows smoothly from the ferromagnet. Checked against
-  classical Heisenberg models: the shells that fit the mesh come back exactly, the
-  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
-  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
-  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
-  below those of the atomic sphere approximation and the measurements
-  ([How it was checked](../dft/verification.md#exchange-interactions)).
-  See [Exchange interactions](../dft/exchange.md).
+- Fixed: the moments of a model of moments (`Torch` with a magnetic model), or of
+  free sizes, turned with three computations of their fields in a step, too few where the
+  fields are strong: without a bath the total energy drifted, by 0.7 meV per atom and ps
+  for iron at 0.5 fs. The turn now goes on until it settles: five computations there, and
+  0.015 meV. Averages with `SpinLangevin(precession=False)`, which has no turn, are not
+  touched.
+
+### Potentials
+
+- [`MIRAP`](../simulation/potentials/mirap.md#magnetic-models) reads the magnetic models of
+  mirap (model files `mirap 5`) on the processor and on the GPU: the moments of the atoms are the column
+  `magmoms`, `mforces` the field on them, and
+  [spin-lattice dynamics](../simulation/spin-lattice.md) moves them in it.
+- `MIRAP` on the processor takes up to a third less time, with the same results to the bit:
+  the backward pass of its fitting net makes eight sums at once.
+- `Torch` takes magnetic models: a model that says it is magnetic (an attribute
+  `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
+  `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as
+  a fifth input and gives the derivative of the energy with them; `mforces` is its
+  negative and adds to those of a `SpinHamiltonian` in an `Overlay`. The sizes of the
+  moments are free, and in spin-lattice dynamics they move in its field as in that of
+  any calculator that gives `mforces`. See
+  [Magnetic models](../simulation/potentials/torch.md#magnetic-models).
+
+### Density functional theory
+
+- [Charged cells](../dft/charged-cells.md) in the DFT: `DFT(charge=q)` computes a cell
+  with electrons added or removed, in a uniform background that makes it neutral, for the
+  charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
+  The energy, the forces and the virial are those of the charged cell as it is, without a
+  correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
+  `last["charge"]` and `last["electrons"]` record it, and `info["charge"]` of each label.
+  Not with `dipole_correction`, the dielectric response, phonons by perturbation theory
+  or work functions.
 - `DFT(total_magnetization=M)`: the magnetic moment of the cell held at M Bohr magnetons,
   with collinear spins, (N + M) / 2 electrons of spin up and (N − M) / 2 of spin down, each
   spin filling its bands to its own Fermi level under the same smearing. The energy, the
@@ -117,14 +120,6 @@
   the symmetry of the crystal, `restart`, an electron temperature and several GPUs; not
   with noncollinear spins, spin-orbit coupling, spin spirals, `constrain_moments`, or the
   responses by perturbation theory. See [Fixed total moment](../dft/fixed-moment.md).
-- [Charged cells](../dft/charged-cells.md) in the DFT: `DFT(charge=q)` computes a cell
-  with electrons added or removed, in a uniform background that makes it neutral, for the
-  charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
-  The energy, the forces and the virial are those of the charged cell as it is, without a
-  correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
-  `last["charge"]` and `last["electrons"]` record it, and `info["charge"]` of each label.
-  Not with `dipole_correction`, the dielectric response, phonons by perturbation theory
-  or work functions.
 - [Excited states of defects](../dft/excited-states.md) by delta-SCF:
   `DFT(excitation={("down", 0): -1, ("down", 1): 1})` moves an electron between two
   orbitals, named by their spin and their place from the highest occupied band of the
@@ -140,10 +135,49 @@
   (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
   electrons, from the orbitals of a collinear field at Γ with norm-conserving
   pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
-  unpaired electrons alone, free of spin contamination. Each electron acts on those within half the
-  thickness of the box and on none of the images. Without the part of spin-orbit
+  unpaired electrons alone, free of spin contamination. Each electron acts on those within
+  half the thickness of the box and on none of the images. Without the part of spin-orbit
   coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
   [Zero-field splitting](../dft/zero-field-splitting.md).
+- `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
+  exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
+  of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
+  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
+  the Curie temperature in the mean field and random phase approximations. Spirals
+  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
+  of k, so that their energy grows smoothly from the ferromagnet. Checked against
+  classical Heisenberg models: the shells that fit the mesh come back exactly, the
+  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
+  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
+  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
+  below those of the atomic sphere approximation and the measurements
+  ([How it was checked](../dft/verification.md#exchange-interactions)).
+  See [Exchange interactions](../dft/exchange.md).
+- Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop) took
+  the density, the magnetization and the bands of the old places: the moments could come
+  out reversed, or the field not converge. It now starts cold when an atom is more than
+  0.25 Å from where it was. A computation that does not converge from the last ground
+  state starts again from the free atoms, as past a crossing of two spin states, where the
+  state it followed is a solution no more
+  ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
+  `last["restarted"]` of HSE06 was True on a cold start too.
+- `DFT(restart=True)` keeps the occupations of the bands with them: without, the first
+  step from the last ground state converged the empty bands as tightly as the occupied
+  ones, in more iterations of the eigensolver than the steps a restart saves. A step of
+  the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
+  with the same accuracy.
+- HSE06 no longer makes the exact exchange of its last bands a second time for the
+  energy, nor a third with the stress, and the moments of the atoms of large cells take
+  a tenth of the time; the results of both are the same.
+- Fixed: `electronic_structure` and the kinetic energy density of a `DFT` with
+  `restart=True` stopped with an `IndexError`, as they were computed after the bands of
+  the run had been handed on to the next one.
+- Fixed: a DFT cell whose electrons all have the same spin, such as a triplet of H₂,
+  failed as one of more magnetization than electrons, for a rounding error.
+
+### Properties
+
 - [Charged defects](../properties/charged-defects.md) in `mdapy.properties.defects`:
   `finite_size_correction` (`FiniteSizeResult`) corrects the energy of a charged cell for
   its size after Kumagai and Oba, with any dielectric tensor and its parts apart;
@@ -153,14 +187,6 @@
   carriers in the bands of the crystal. They take the energies and potentials of any
   program. `VolumetricField.at(positions)` averages a field of the DFT around the atoms,
   and `plot.site_potentials` and `plot.formation_energies` draw the results.
-- `Torch` takes magnetic models: a model that says it is magnetic (an attribute
-  `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
-  `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as
-  a fifth input and gives the derivative of the energy with them; `mforces` is its
-  negative and adds to those of a `SpinHamiltonian` in an `Overlay`. The sizes of the
-  moments are free, and in spin-lattice dynamics they move in its field as in that of
-  any calculator that gives `mforces`. See
-  [Magnetic models](../simulation/potentials/torch.md#magnetic-models).
 
 ## 2.4.0a1
 

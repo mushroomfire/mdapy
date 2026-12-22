@@ -4540,6 +4540,9 @@ public:
         if (over[0] > 0 || over[1] > 0 || moments > 0) {
             over_.zero();
             if (magnetic()) spin_over_.zero();
+            // The geometry kept lacks those pairs: the next call places it anew.
+            placed_serial_ = 0;
+            still_fit_ = false;
             throw std::logic_error(
                 "MIRAP on the device: an atom had more pairs within the cutoffs than the skin "
                 "of the neighbor list allows, the list kept after the atoms moved past it; the "

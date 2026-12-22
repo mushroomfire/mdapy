@@ -21,6 +21,7 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
+| electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminium | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
@@ -1573,6 +1574,103 @@ temperature are those of every smearing, checked with the rest of the calculator
 [against Quantum ESPRESSO](#the-calculator-against-quantum-espresso); what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
+
+## Electronic stopping
+
+The electrons in real time of [`electronic_stopping`](electronic-stopping.md) are
+checked against what is known without another program, in the tests, each time they
+run:
+
+| What | Against | Agreement |
+|---|---|---|
+| a step of a fixed Hamiltonian, local potential and projectors of l from 0 to 3, forwards and backwards | the exponential of its dense matrix in NumPy | 2e-11 of the bands |
+| four atoms of aluminium and one of hydrogen in their ground state, 40 steps of 4.8 as | the energy, the density and the bands of the self-consistent field | 5e-10 hartree; 4e-10 of the density |
+| the same after the hydrogen is moved by 0.15 bohr at once, all atoms at rest for 0.6 fs, 0.059 hartree above the ground state | the energy kept | 5e-4 hartree with steps of 2.4 and 4.8 as, 7e-6 with one correction |
+| the hydrogen moving at 0.95 atomic units for 30 steps and back in time | the first energy and bands | 1.5e-7 hartree with one correction, 6e-10 with three, 2e-5 without |
+| the error of the step, path of 6.9 bohr | steps of 0.006 Å | falls as the square of the step: 0.7, 0.17 and 0.04 % of the energy gained with steps of 0.1, 0.05 and 0.025 Å |
+| the work of the hydrogen on the same path, 1.86 hartree | the energy gained | 0.19, 0.07 and 0.02 % apart with steps of 0.1, 0.05 and 0.025 Å |
+| a hydrogen atom that carries its electron along at 1 atomic unit | the atom at rest and v²/2 (Galilei) | 1.7e-4 hartree of 0.5 with the plane waves of 25 hartree, 3.8e-5 at 0.23 atomic units; 5.4e-4 without the phase of the motion in the projectors |
+| two hydrogen atoms pulled from 1.6 to 2 bohr at 0.08, 0.04, 0.02 and 0.01 atomic units | the energy of the ground state where they are | a rest of 0.9 to 1.3 v² hartree: 9e-5 hartree of 0.017 at the slowest |
+| a run stopped and gone on | the run | 4e-12 of the bands |
+
+The step of a real run, 32 atoms of aluminium and one of hydrogen along the middle of a
+[100] channel, 8.1 Å, (2×2×2) k-points, LDA; the stopping power in eV/Å from the
+energy gained and from the work of the hydrogen
+([how it is defined](electronic-stopping.md#how-it-is-computed)):
+
+| Speed (atomic units) | step 0.1 Å | 0.05 Å | 0.025 Å | 0.0125 Å |
+|---|---|---|---|---|
+| 0.5 | | 5.7340, 5.7441 | 5.7404, 5.7428 | 5.7419, 5.7425 |
+| 1 | 12.235, 12.302 | 12.2834, 12.3022 | 12.2959, 12.3009 | 12.2990, 12.3003 |
+| 2 | 11.3219, 11.3655 | 11.3532, 11.3654 | 11.3623, 11.3657 | 11.3649, 11.3658 |
+
+The two approach each other with the square of the step, to 0.01 %. The value from the
+force hardly moves; what the step changes is the energy, by 0.1 % at the default 0.05 Å.
+
+### Hydrogen in aluminium
+
+[Schleife et al. (2015)](../reference/references.md#schleife2015) computed the same with
+`Qbox`: 256 atoms of aluminium (a = 4.05 Å), Γ, plane waves to 25 hartree, LDA,
+the [100] channel. In the same cell with the same cutoff, but the pseudopotentials of
+PseudoDojo, MDAPY gives (hartree/bohr):
+
+| Speed (atomic units) | 0.5 | 0.75 | 1 | 1.5 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| published, 3 electrons per Al | 0.1139 | 0.1775 | 0.2285 | 0.2463 | 0.2062 | 0.1252 |
+| MDAPY | 0.1134 | 0.1753 | 0.2396 | 0.2574 | 0.2148 | 0.1291 |
+| difference | −0.4 % | −1.2 % | +4.9 % | +4.5 % | +4.2 % | +3.1 % |
+
+The published values are read from the vector graphics of the paper, to 0.0002: the
+integral of the curve of its Fig. 1 over the two lattice constants that the paper
+averages gives 0.2284 at 1 and 0.2061 at 2, as its Fig. 3 does. Averaging the runs of
+MDAPY over the same two lattice constants gives 0.2398 at 1, not less. Where the difference at 1
+atomic unit comes from, in the cell of 32 atoms unless said:
+
+| Changed | Stopping at 1 (hartree/bohr) | Change |
+|---|---|---|
+| nothing: (2×2×2) k-points, 25 hartree, PseudoDojo, LDA | 0.2389 | |
+| the cell of 256 atoms, Γ | 0.2396 | +0.3 % |
+| (3×3×3), (4×4×4) k-points | 0.2391, 0.2371 | +0.1, −0.7 % |
+| plane waves to 37 hartree | 0.2392 | +0.1 % |
+| aluminium of 3 electrons by von Barth and Car | 0.2344 | −1.9 % |
+| aluminium of 11 electrons instead of 3, both with PBE (SG15, 51 hartree) | 0.2377 for 0.2410 | −1.4 % |
+| hydrogen by von Barth and Car, by Hartwigsen, Goedecker and Hutter (66 hartree) | 0.2364, 0.2399 | −1.0, +0.4 % |
+| PBE (functional and pseudopotentials) | 0.2410 | +0.9 % |
+
+The pseudopotentials are the largest of them. The 256 atoms with both of von Barth and
+Car give 0.1133 at 0.5, 0.2346 at 1 and 0.2065 at 2, −0.5, +2.7 and +0.1 % from the
+published values. The
+paper does not give its pseudopotentials, so the remaining 2.7 % at 1 atomic unit stay
+unexplained. They are of the size of the errors of the published runs: in the
+[output files of the authors](https://doi.org/10.18126/uy0k-bwkq), which hold the runs
+with 11 electrons per aluminium, the energy gained at 1 atomic unit is 6.681 hartree and the work of
+the hydrogen 6.529, 2.3 % apart, where the two are the same quantity (0.2 % apart at 2).
+
+Those files hold a line off the channels too, along (0.232, 0.651, 0.723) at 1 atomic
+unit. On the same line from the same start MDAPY, with 3 electrons per aluminium, gives
+a mean of 0.2513 hartree/bohr between 5 and 25.6 bohr, the files 0.2483. The two
+part at the one close encounter, 3 bohr from the start, where the cores of the
+pseudopotentials overlap.
+
+These are lines, not an average over directions. The stopping power
+[SRIM](http://www.srim.org) fits to measurements, 0.117, 0.213 and 0.237 hartree/bohr at
+0.5, 1 and 2 atomic units as the paper shows it, is that of ions in all directions and is not
+the value of a channel; a comparison with it needs the average over many lines with
+the 2s and 2p electrons of aluminium, which has not been made here.
+
+### Slow projectiles
+
+In a metal the stopping power of a slow projectile is proportional to its speed, and in
+an insulator it falls faster, as an electron cannot take less than the gap. The
+published S/v of aluminium is 0.218 at 0.1 and 0.230 at 0.35 atomic units:
+
+| Speed (atomic units) | 0.1 | 0.2 | 0.25 | 0.4 | 0.5 | 0.6 | 0.75 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| S/v in aluminium, 256 atoms (hartree/bohr per atomic unit) | | | 0.219 | | 0.227 | | 0.234 | 0.240 |
+| S/v in lithium fluoride, 96 atoms | 0.024 | 0.038 | | 0.124 | | 0.149 | | 0.114 |
+
+The lithium fluoride is a test of the trend, not of the threshold: its cell and path were
+not converged.
 
 ## Exchange interactions
 

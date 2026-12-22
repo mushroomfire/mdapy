@@ -807,9 +807,9 @@ class TwoTemperature:
     density : float64, optional
         The atoms of the material per volume in 1/Å³, positive: the
         coupling is that of this density, and a cell holds electrons from a
-        tenth of its atoms. Default None, all the atoms over the volume of
-        the cells that hold atoms at the start, kept by the runs that go on
-        from the grid of the last.
+        tenth of its atoms. Default None, that of the atoms in the cells
+        they fill at the start, kept by the runs that go on from the grid of
+        the last.
     mask : numpy.ndarray, optional
         (N,) bool, the atoms coupled to the electrons. Default every atom.
     seed : int32, optional

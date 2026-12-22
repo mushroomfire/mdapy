@@ -8517,6 +8517,8 @@
       
         
       
+        
+      
     
     
     
@@ -8633,6 +8635,34 @@
     
   
     Dynamic structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/spin-structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spin structure factor
   
 
     
@@ -19424,8 +19454,9 @@ with a band of its standard error where it has one.</p>
 
     <div class="doc doc-contents ">
 
-        <p>A spectrum of a <code>mdapy.analysis.DynamicStructureFactorResult</code> as a map
-of colors, the frequencies upward and the wave vectors along x: along
+        <p>A spectrum of a <code>mdapy.analysis.DynamicStructureFactorResult</code> or a
+<code>mdapy.analysis.SpinStructureFactorResult</code> as a map of colors, the
+frequencies upward and the wave vectors along x: along
 their path with the special points marked, by their length for shells, or
 in their order for points given one by one.</p>
 
@@ -19446,7 +19477,7 @@ in their order for points given one by one.</p>
                 <code>result</code>
             </td>
             <td>
-                  <code>DynamicStructureFactorResult</code>
+                  <code>DynamicStructureFactorResult or SpinStructureFactorResult</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -19466,7 +19497,8 @@ in their order for points given one by one.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Which one. Default "s".</p>
+                <p>Which one; of moments "total", "longitudinal" or "transverse".
+Default "s".</p>
               </div>
             </td>
             <td>

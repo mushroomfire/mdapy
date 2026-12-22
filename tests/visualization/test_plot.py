@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 import mdapy
+from mdapy import Box, System
 from mdapy.analysis import (
     BondAngleDistribution,
     MeanSquaredDisplacement,
@@ -23,8 +24,10 @@ from mdapy.identify import CommonNeighborAnalysis
 from mdapy.properties.defects import (
     StackingFaultResult,
     charge_transition_levels,
+    configuration_coordinate,
     defect_formation_energy,
     finite_size_correction,
+    huang_rhys,
 )
 from mdapy.properties.thermodynamics import pressure_temperature_diagram
 
@@ -237,6 +240,39 @@ def test_a_charged_defect():
     np.testing.assert_allclose(ax.lines[0].get_ydata(), [5.0, 6.0, 6.0, 5.0])
     assert [t.get_text() for t in ax.texts] == ["+1", "0", "-1"]
     assert len(ax.lines) == 2 + 3
+
+
+def test_the_lineshape_of_a_defect():
+    molecule = System([[5, 5, 5], [5, 5, 6.2]], Box([20, 20, 20]), elements=["C", "O"])
+    springs = np.diag([2.0, 3.0, 40.0])
+    constants = np.array([[springs, -springs], [-springs, springs]])
+    longer = molecule.with_columns(positions=[[5, 5, 5], [5, 5, 6.3]])
+    modes = huang_rhys(molecule, constants, excited=longer)
+    ax = plot.huang_rhys_factors(modes, smearing=0.004, label="C–O")
+    x, y = ax.lines[0].get_data()
+    # of phonon energies in meV, the area the whole factor
+    assert np.trapezoid(y, x) == pytest.approx(modes.total, rel=1e-3)
+    bars = [a for a in ax.figure.axes if a is not ax][0]
+    (segment,) = bars.collections[0].get_segments()
+    np.testing.assert_allclose(segment[:, 0], 1000 * modes.energies[-1])
+    assert segment[1, 1] == modes.total
+
+    emission, absorption = modes.luminescence(2.0), modes.absorption(2.0)
+    ax = plot.lineshape(emission, label="emission")
+    np.testing.assert_array_equal(ax.lines[0].get_ydata(), emission.intensity)
+    low, high = ax.get_xlim()
+    assert low < 2.0 < high < 2.2
+    assert ax.get_ylabel().startswith("luminescence")
+    plot.lineshape(absorption, ax=ax)
+    assert ax.get_xlim()[0] == low and ax.get_xlim()[1] > high
+
+    q = np.linspace(-0.2, 0.4, 7)
+    result = configuration_coordinate(q, 3 * q**2 - 5, 2 * (q - 0.2) ** 2 - 3)
+    ax = plot.configuration_coordinate(result)
+    points = [line.get_ydata() for line in ax.lines[1::2]]
+    np.testing.assert_allclose(points[0], 3 * q**2, atol=1e-12)
+    np.testing.assert_allclose(points[1], 2 * (q - 0.2) ** 2 + 2, atol=1e-12)
+    np.testing.assert_allclose(ax.lines[2].get_ydata().min(), 2, atol=1e-4)
 
 
 def test_curves_of_few_points_show_them():

@@ -90,6 +90,9 @@ from its center.*
 | `stacking_fault(result, *, ax=None, **options)` | a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; `options` go to `ax.plot`, such as `label` |
 | `site_potentials(result, *, ax=None)` | the potential around a [charged defect](../../properties/charged-defects.md) at each atom against the distance, that of point charges and the difference, whose mean beyond the dashed line aligns the cell |
 | `formation_energies(result, *, ax=None, **options)` | the formation energy of a defect against the Fermi level: a thin line for each charge, a thick one along the stable charges with a point at each transition; `options` go to its `ax.plot` |
+| `huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)` | the coupling of an optical transition of a [defect](../../properties/luminescence.md) to the phonons: the spectral function against the phonon energy, each mode a Gaussian of `smearing` eV, and a bar for the factor of each mode, on the axis at the right; `options` go to its `ax.plot` |
+| `lineshape(result, *, ax=None, **options)` | a luminescence or absorption band of a defect against the photon energy; `options` go to `ax.plot`, such as `label` |
+| `configuration_coordinate(result, *, ax=None)` | the energies of the two states of a defect along the path between their structures, the points given and the curves fitted |
 | `structure_counts(result, *, ax=None)` | the atoms of each structure type, in its color |
 | `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, the special points marked; a color for each branch, or one for all |
 | `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states, frequencies upward to stand beside a band structure, and that of each atom of the cell |

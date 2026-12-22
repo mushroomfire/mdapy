@@ -1442,9 +1442,11 @@ def _hybrid(arguments: dict) -> dict:
         change = r["exchange_energy"] - r["exchange_ace"]
         r["energy"] = r["energy"] + change
         r["hybrid_steps"] = step
+        r["restarted"] = restarted
         return change
 
     r = run(**dict(arguments, functional="pbe_pw"))
+    restarted = r["restarted"]  # the fields after it all start from the one before
     if not r["converged"]:
         return r
     # every step: some five times fewer steps than fields of a fixed exchange

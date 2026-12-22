@@ -29,6 +29,17 @@
   `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
   `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
   the perfect crystal of the same atoms.
+- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
+  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
+  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
+  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
+  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
+- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
+  `cell="full"` change in the last bit, from the order of a sum.
 - `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
   radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization

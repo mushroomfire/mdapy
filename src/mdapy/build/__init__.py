@@ -21,6 +21,11 @@ from mdapy.build._dislocation_models import (
     dislocation_cylinder,
     dislocation_quadrupole,
 )
+from mdapy.build._grain_boundary import (
+    GrainBoundary,
+    build_bicrystal,
+    coincidence_boundaries,
+)
 from mdapy.build._graphene import add_graphene
 from mdapy.build._polycrystal import (
     build_polycrystal,
@@ -34,13 +39,16 @@ from mdapy.build._sqs import sqs_alloy
 __all__ = [
     "DISLOCATIONS",
     "Dislocation",
+    "GrainBoundary",
     "STRUCTURES",
     "add_graphene",
     "add_interstitials",
     "add_vacancies",
     "add_vacuum",
+    "build_bicrystal",
     "build_crystal",
     "build_polycrystal",
+    "coincidence_boundaries",
     "dislocation_cylinder",
     "dislocation_quadrupole",
     "edge_dislocation",

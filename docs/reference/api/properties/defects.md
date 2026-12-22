@@ -26,6 +26,12 @@
 
 ::: mdapy.properties.defects.PeierlsNabarroResult
 
+## Grain boundaries
+
+::: mdapy.properties.defects.grain_boundary_energy
+
+::: mdapy.properties.defects.GrainBoundaryResult
+
 ## Charged defects
 
 ::: mdapy.properties.defects.finite_size_correction

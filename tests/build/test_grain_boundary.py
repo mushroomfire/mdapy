@@ -526,3 +526,9 @@ def test_twins_that_are_not(plane, message):
     with pytest.raises(InvalidParameter, match=message):
         TwinBoundary(plane)
     assert TwinBoundary((2, 0, -2, 4)) == TwinBoundary((1, 0, -1, 2))
+
+
+def test_a_twin_of_a_crystal_without_an_inversion_center():
+    crystal = build_crystal("wurtzite", 3.25, c=5.2, elements=["Zn", "O"])
+    with pytest.raises(InvalidParameter, match="inversion center"):
+        build_bicrystal(crystal, TwinBoundary((1, 0, -1, 2)))

@@ -405,6 +405,11 @@ class _Bicrystal:
             raise InvalidParameter(f"repeat must be two positive integers: {repeat!r}")
         self.crystal, self.boundary = crystal, boundary
         self.__set_symmetry(crystal, _HEXAGON if twin else _CUBE)
+        if twin and not self.central:
+            raise InvalidParameter(
+                "a TwinBoundary needs a crystal with an inversion center: in others, such "
+                "as wurtzite, the second grain would not be the mirror image of the first"
+            )
         # in the axes of the box, by which the operations turn
         back = np.linalg.inv(shape)
         self.__turns = [(shape.T @ w @ back.T, s @ shape) for w, s in self.operations]

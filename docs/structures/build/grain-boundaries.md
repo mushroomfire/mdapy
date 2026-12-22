@@ -87,7 +87,7 @@ direction that both grains share.*
 
 The plane is any but those in which the crystal is its own mirror image: (0001), {10-10} and {11-20}. It
 fits both grains whatever the ratio c/a, so neither is strained. With l = 0 the boundary is a symmetric tilt
-boundary about [0001], such as (2, 1, -3, 0). Twist and asymmetric boundaries of hexagonal
+boundary about [0001], such as (2, 1, -3, 0). The crystal needs an inversion center, which wurtzite has not. Twist and asymmetric boundaries of hexagonal
 crystals are not supported, nor are twins whose plane has irrational indices.
 
 ## Which boundary of a cubic crystal
@@ -146,7 +146,7 @@ relax it, with `minimize(system, calculator, cell="c")`, before anything else.
 They raise `InvalidParameter` for a `sigma` that is even or below 3, one that no rotation about
 the axis has, an `angle` that is none of its own, an axis or a plane that is not three integers or
 is zero, a twin plane without four indices or with h + k + i not zero, one in which the crystal is its
-own mirror image, a crystal that is not the periodic cubic or hexagonal cell the boundary needs, a thickness that is not
+own mirror image, a crystal without an inversion center for a `TwinBoundary`, a crystal that is not the periodic cubic or hexagonal cell the boundary needs, a thickness that is not
 positive, and `removed` for a crystal with several kinds of atoms or without an inversion center, or
 in grains too thin for it.
 
@@ -164,7 +164,7 @@ $\Sigma$, the odd part of $m^2 + n^2 |\mathbf u|^2$, is the ratio of its cell to
 crystal ([Ranganathan 1966](../../reference/references.md#ranganathan1966)).
 
 In a hexagonal crystal the second grain is the first turned by 180° about the normal of the plane. As the
-lattice has inversion centers, this is its mirror image in the plane, and every lattice vector in the
+crystal has inversion centers, this is its mirror image in the plane, and every lattice vector in the
 plane is one of both grains, whatever the ratio c/a.
 
 ## See also

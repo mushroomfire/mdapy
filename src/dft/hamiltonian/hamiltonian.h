@@ -168,6 +168,10 @@ public:
     virtual void add_fixed(const Complex* /*b*/, int /*count*/, const double* /*weights*/, Complex* /*d*/) {}
 };
 
+// The bands of a block of Hamiltonian::set_exchange, 0 for its own choice. For
+// tests.
+void set_exchange_block(int bands);
+
 class Hamiltonian {
 public:
     // basis: the cell that chooses the plane waves of each k-point, for a fixed
@@ -282,10 +286,19 @@ public:
     // (xx yy zz yz xz xy) of the held bands is added to it: with -delta_ab of
     // half the returned sum, the derivative of the exchange energy of the
     // spin by a homogeneous strain at fixed Miller indices.
-    // Of a band group, psi the whole bands, gathered: each process makes W of
-    // a share of them, summed over the group, and xi is that of rank 0.
+    // With single_pairs (not with strain) the products of the bands and their
+    // potentials are made in single precision, summed in double: for the steps
+    // of a field before its last.
+    // Of a band group, psi the whole bands, gathered: each process makes the
+    // part of W of a share of the pairs of bands, summed over the group, and
+    // xi is that of rank 0.
     double set_exchange(const Complex* psi, int count, const double* weights, double fraction, double screening,
-                        double density_cutoff, int spin = 0, std::array<double, 6>* strain = nullptr);
+                        double density_cutoff, int spin = 0, std::array<double, 6>* strain = nullptr,
+                        bool single_pairs = false);
+    // The compressed operator xi of a slot moved out, for a later run of the
+    // same bands in the same cell, and one given back: of count columns.
+    DeviceArray<Complex> take_exchange(int slot);
+    void give_exchange(DeviceArray<Complex> xi, int slot, int count, double fraction);
     void use_exchange(int spin);
     void clear_exchange() noexcept {
         exchange_count_ = 0;
@@ -611,15 +624,15 @@ private:
     DeviceArray<double> values_;         // real boxes
     // the potential and the work arrays
     DeviceArray<double> potential_;
-    // of a hybrid: the compressed operator xi (n, exchange_count_), its
-    // fraction, the screened kernel on the spectrum of real boxes and what
+    // of a hybrid: the compressed operator xi (n, exchange_count_) of the slot
+    // in use, its fraction, the screened kernel on the spectrum of real boxes and what
     // it was made for
-    DeviceArray<Complex> exchange_xi_;  // that of the spin in use
     DeviceArray<cuComplex> exchange_xi_f_;  // the same rounded, of the steps in single precision
     DeviceArray<float> exchange_work_f_;
     int exchange_count_ = 0;
     std::vector<DeviceArray<Complex>> spin_xi_;  // of each slot: a spin, or a spin and a k-point
     std::vector<int> spin_count_;
+    const Complex* exchange_xi() const noexcept { return spin_xi_[static_cast<std::size_t>(exchange_slot_)].data(); }
     void reserve_slot(int slot) {
         if (slot < 0) throw std::invalid_argument("a slot of the exchange is not negative");
         if (static_cast<std::size_t>(slot) >= spin_xi_.size()) {

@@ -490,6 +490,7 @@ def run(
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
+    exchange_single: bool = True,
     exchange_mesh=None,
     first_held: int = 0,
     preconditioner: str = "kerker",
@@ -691,10 +692,12 @@ def run(
     the whole mesh at k - k' + G (with symmetry on the irreducible k-points,
     the bands of the others their images, exchange_mesh, _exchange_mesh; of
     spinors the whole mesh), with spin or without, of spinors too: a field of
-    PBE first, then a field from its
-    bands (exchange_occupations, their occupations, and a state) whose exact
-    exchange is made again from the bands of each step (exchange_each_step;
-    without, that of the bands it starts from all through); should that one
+    PBE first, then a field from its bands (exchange_occupations, their
+    occupations, or "state", those of the last hybrid run in the state, and a
+    state) whose exact exchange is made again from the bands of each step
+    (exchange_each_step; without, that of the bands it starts from all
+    through), the latter at once from the state of such a field whose atoms
+    were at most 0.03 angstrom away, root mean square; should it
     not converge, PBE again and fields of a fixed exact exchange, each from the
     bands of the last, until that of the last bands differs from the one the
     field held by less than energy_tolerance;
@@ -1245,9 +1248,10 @@ def run(
         start_tau=None if start_tau is None else np.ascontiguousarray(start_tau, dtype=float),
         kinetic=bool(kinetic),
         exchange_occupations=None
-        if exchange_occupations is None
+        if exchange_occupations is None or isinstance(exchange_occupations, str)
         else np.ascontiguousarray(exchange_occupations, dtype=float),
         exchange_each_step=bool(exchange_each_step),
+        exchange_single=bool(exchange_single),
         exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
@@ -1406,7 +1410,8 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
 
 def _hybrid(arguments: dict) -> dict:
     """The loop of HSE06 (see run): PBE, then a field of the exact exchange
-    made again at every step from its bands; should it not converge, PBE again
+    made again at every step from its bands, or, from the state of such a
+    field, at once that field, without PBE; should it not converge, PBE again
     and fields of the exact exchange of the bands before, each kept fixed, as
     Quantum ESPRESSO's outer loop."""
     tolerance = arguments["energy_tolerance"]
@@ -1445,16 +1450,25 @@ def _hybrid(arguments: dict) -> dict:
         r["restarted"] = restarted
         return change
 
-    r = run(**dict(arguments, functional="pbe_pw"))
-    restarted = r["restarted"]  # the fields after it all start from the one before
-    if not r["converged"]:
-        return r
     # every step: some five times fewer steps than fields of a fixed exchange
     each = dict(
         arguments,
         exchange_each_step=True,
         max_iterations=3 * arguments["max_iterations"],
     )
+    if arguments["state"].hybrid:  # from the last hybrid field, without PBE
+        restarted = True
+        try:
+            r = run(**dict(each, exchange_occupations="state"))
+        except loader.module().NoHybridStart:
+            pass  # other bands or k-points, or atoms far from where they were
+        else:
+            if r["converged"] and abs(finish(r, 1)) < tolerance:
+                return r
+    r = run(**dict(arguments, functional="pbe_pw"))
+    restarted = r["restarted"]  # the fields after it all start from the one before
+    if not r["converged"]:
+        return r
     r = run(**dict(each, exchange_occupations=np.asarray(r["occupations"])))
     if r["converged"] and abs(finish(r, 1)) < tolerance:
         return r

@@ -443,6 +443,7 @@ NB_MODULE(_dft, m) {
     m.attr("api") = MDAPY_GPU_API;
     // the commit of the sources (cmake/commit.cmake)
     m.attr("commit") = MDAPY_COMMIT;
+    nb::exception<mdapy::dft::NoHybridStart>(m, "NoHybridStart");
     // the gradient correction of noncollinear spins without spin-orbit
     // coupling or an axis (xc::noncollinear_exchange): multi-collinear below
     // zeta = |m| / N of "below", collinear along m above "above", on "pairs"
@@ -515,6 +516,8 @@ NB_MODULE(_dft, m) {
     // the smallest block (bytes) that the mailboxes of a band group of more
     // than two processes sum in two passes; negative for the default (tests)
     m.def("set_group_scatter", [](long long bytes) { mdapy::dft::set_group_scatter(bytes); });
+    // the bands of a block of the exact exchange at Gamma; 0 for the default (tests)
+    m.def("set_exchange_block", [](int bands) { mdapy::dft::set_exchange_block(bands); });
     m.def("set_eigh_parts", [](int smallest) { mdapy::dft::set_eigh_parts(smallest); });
     m.def("eigh_parts_made", []() { return mdapy::dft::eigh_parts_made(); });
     m.def("set_device", [](int index) {
@@ -1375,7 +1378,7 @@ NB_MODULE(_dft, m) {
            const std::string& kernels, nb::object on_step, double hold, int hold_steps, int dipole_axis,
            double dipole_start, double dipole_width, double dipole_ions, nb::object constraint,
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
-           bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
+           bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool exchange_single, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred,
            nb::object total_magnetization) {
@@ -1673,6 +1676,7 @@ NB_MODULE(_dft, m) {
             opt.kinetic = kinetic;
             opt.bands_on_host = bands_on_host;
             opt.exchange_each_step = exchange_each_step;
+            opt.exchange_single = exchange_single;
             opt.dielectric = dielectric;
             opt.magnetization = magnetization;
             if (!spiral.is_none()) opt.spiral = nb::cast<std::array<double, 3>>(spiral);
@@ -1755,7 +1759,7 @@ NB_MODULE(_dft, m) {
             const std::size_t nk = in.kpoints.size(), nbands = static_cast<std::size_t>(bands),
                               ns_ = static_cast<std::size_t>(spins), sets = spins == 4 ? 1 : ns_;
             std::vector<double> energies, accuracy, fermi, tolerance, moments, absolute, output, dampings;
-            std::vector<int> accepted, single, held;
+            std::vector<int> accepted, single, exchange_singles, held;
             std::vector<int> davidson, unconverged;
             std::vector<std::size_t> in_use, in_use_peak, reserved, reserved_peak, device_used;
             for (const auto& step : r.steps) {
@@ -1768,6 +1772,7 @@ NB_MODULE(_dft, m) {
                 output.push_back(step.output_energy);
                 accepted.push_back(step.accepted ? 1 : 0);
                 single.push_back(step.single ? 1 : 0);
+                exchange_singles.push_back(step.exchange_single ? 1 : 0);
                 held.push_back(step.held ? 1 : 0);
                 dampings.push_back(step.damping);
                 accuracy.push_back(step.accuracy);
@@ -1828,6 +1833,7 @@ NB_MODULE(_dft, m) {
             if (mdapy::dft::xc::hybrid(opt.functional)) {
                 out["exchange_energy"] = r.exchange_energy;
                 out["exchange_ace"] = r.exchange_ace;
+                out["exchange_builds"] = r.exchange_builds;
             }
             if (!r.kinetic_density.empty())
                 out["kinetic_density"] = array_of(r.kinetic_density,
@@ -1871,6 +1877,7 @@ NB_MODULE(_dft, m) {
             out["memory"] = memory;
             if (output_energies || adaptive_damping) out["output_energies"] = array_of(output, {ns});
             if (mixed_precision) out["single"] = array_of(single, {ns});
+            if (exchange_single) out["exchange_single"] = array_of(exchange_singles, {ns});
             if (adaptive_damping) {
                 out["accepted"] = array_of(accepted, {ns});
                 out["dampings"] = array_of(dampings, {ns});
@@ -1918,7 +1925,8 @@ NB_MODULE(_dft, m) {
         nb::arg("band_axis").none() = nb::none(), nb::arg("atom_axes").none() = nb::none(),
         nb::arg("group").none() = nb::none(), nb::arg("start_tau").none() = nb::none(),
         nb::arg("kinetic") = false, nb::arg("exchange_occupations").none() = nb::none(),
-        nb::arg("exchange_each_step") = false, nb::arg("dielectric") = false,
+        nb::arg("exchange_each_step") = false, nb::arg("exchange_single") = false,
+        nb::arg("dielectric") = false,
         nb::arg("dielectric_tolerance") = 1e-10, nb::arg("spin_orbit").none() = nb::none(),
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
@@ -2014,6 +2022,8 @@ NB_MODULE(_dft, m) {
     nb::class_<mdapy::dft::ScfState>(m, "State")
         .def(nb::init<>())
         .def_prop_ro("valid", [](const mdapy::dft::ScfState& s) { return s.valid; })
+        // whether it is that of a hybrid run, which another may start from
+        .def_prop_ro("hybrid", [](const mdapy::dft::ScfState& s) { return s.valid && s.hybrid; })
         .def_prop_rw(
             "steps", [](const mdapy::dft::ScfState& s) { return s.steps; },
             [](mdapy::dft::ScfState& s, int steps) {

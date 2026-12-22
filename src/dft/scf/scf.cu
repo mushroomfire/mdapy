@@ -437,6 +437,23 @@ bool fits(const ScfState* state, const ScfInput& input, int spins, int bands) {
     return true;
 }
 
+// Whether the bands of the last run are a better start of the exact exchange
+// than those of a field of PBE at the atoms of now: the atoms moved by at most
+// 0.03 angstrom, root mean square. The error of the last bands goes with the
+// displacement, that of PBE's does not; a charged vacancy in 64 atoms of
+// diamond took 5 exchanges against 7 after 0.003 angstrom, as many after 0.03
+// and 0.1, two atoms of silicon 5 against 6 after 0.014 and 9 against 6 after 0.14.
+bool near(const ScfState& state, const ScfInput& input) {
+    constexpr double kFar = 0.03 / 0.529177210903;  // bohr
+    const std::vector<Vec3>& last = state.past.front().positions;
+    double sum = 0.0;
+    for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+        const Vec3 r = displacement(input.atoms[i].position, last[i], input.lattice);
+        sum += r[0] * r[0] + r[1] * r[1] + r[2] * r[2];
+    }
+    return sum <= kFar * kFar * static_cast<double>(input.atoms.size());
+}
+
 }  // namespace
 
 // the first kinetic energy density of a meta-GGA, Thomas and Fermi's of the
@@ -1119,6 +1136,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         return group.shared() ? shares[row].data() : psi.open(row, slot);
     };
     const bool restart = fits(state, input, ns, nb);
+    // of a hybrid the bands and occupations of the run before it: those given,
+    // or those of the last hybrid run
+    const bool from_hybrid = hybrid && input.exchange_occupations.empty();
+    if (from_hybrid && !(restart && state->hybrid && near(*state, input)))
+        throw NoHybridStart("no hybrid run of these atoms, bands and k-points to start from");
     std::vector<std::vector<Int3>> millers(nk);
     for (std::size_t k = 0; k < nk; ++k) {
         if (!any_mine(k)) continue;
@@ -1277,6 +1299,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // kernel there alone
     const double exchange_cutoff = ultrasoft ? std::min(4.0 * input.cutoff, input.density_cutoff) : input.density_cutoff;
     std::unique_ptr<PairAugmentation> pair_augmentation;
+    int exchange_builds = 0;
+    bool exchange_single = hybrid && options.exchange_each_step && options.exchange_single && input.gamma;
     // with forces, of augmentation, those of the pairs moving with the atoms
     // added up in pair_augmentation and the strengths of each slot kept
     // with inside, the part of its sum that PAW's one-center exchange makes,
@@ -1291,13 +1315,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             for (std::size_t s = 0; s < input.paw.size() && s < fock.size(); ++s) fock[s] = input.paw[s].fock;
             pair_augmentation->set_fock(std::move(fock));
         }
+        ++exchange_builds;
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
             if (input.gamma) {
                 if (!mine(s, 0)) continue;  // the spin of another pool
                 h.set_k(input.kpoints[0]);
                 total += h.set_exchange(whole_bands(s), nb, occupations + s * bands, xc::kHseFraction,
-                                        xc::kHseScreening, input.density_cutoff, static_cast<int>(s), strain);
+                                        xc::kHseScreening, input.density_cutoff, static_cast<int>(s), strain,
+                                        exchange_single);
                 continue;
             }
             ExchangeBands set;
@@ -1345,6 +1371,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         return total;
     };
+    // the sum of build_exchange over the bands whose exchange H holds
+    double operator_exchange = 0.0;
+    bool operator_single = exchange_single;  // whether its pairs were made in single precision
+    if (state != nullptr && !from_hybrid) state->exchange.clear();
     // of a hybrid, the exact exchange of the bands the run starts from, as
     // the last run occupied them, compressed and fixed through the run
     if (hybrid) {
@@ -1354,9 +1384,25 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (ultrasoft && (input.gamma || nc || group.shared() || hubbard))
             throw std::invalid_argument("a hybrid functional with ultrasoft or PAW pseudopotentials takes collinear "
                                         "complex bands, without a band group or DFT+U, for now");
-        if (!restart || input.exchange_occupations.size() != spins * nk * bands)
+        const std::vector<double>& first = from_hybrid ? state->occupations : input.exchange_occupations;
+        if (!restart || first.size() != spins * nk * bands)
             throw std::invalid_argument("a hybrid run starts from the bands and occupations of a run before it");
-        build_exchange(input.exchange_occupations.data(), nullptr);
+        const auto same_cell = [&] {
+            for (std::size_t i = 0; i < 3; ++i)
+                for (std::size_t j = 0; j < 3; ++j)
+                    if (state->lattice.a[i][j] != input.lattice.a[i][j]) return false;
+            return true;
+        };
+        if (from_hybrid && !state->exchange.empty() && same_cell()) {  // made at the end of the last run
+            for (std::size_t slot = 0; slot < state->exchange.size(); ++slot)
+                if (state->exchange[slot].size() > 0)
+                    h.give_exchange(std::move(state->exchange[slot]), static_cast<int>(slot), nb, xc::kHseFraction);
+            operator_exchange = state->exchange_sum;
+            operator_single = false;
+        } else {
+            operator_exchange = build_exchange(first.data(), nullptr);
+            sum(&operator_exchange, 1);
+        }
     }
     // the mixer of (total, magnetization) on the sphere of the density
     std::vector<double> g2(ng);
@@ -1605,6 +1651,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // bands there would give an output density worse than the input
     double tolerance = options.first_tolerance > 0.0 ? options.first_tolerance : (restart ? 1e-4 : 1e-2);
     double previous = std::numeric_limits<double>::infinity();
+    // of a hybrid, the steps with the operator in use, the residual of the
+    // first of them and that expected of the first with the next operator
+    int operator_steps = 0;
+    double operator_accuracy = 0.0, expected_accuracy = std::numeric_limits<double>::infinity();
     // of a hybrid the sum of build_exchange over the last bands, of this pool
     double last_exchange = std::numeric_limits<double>::quiet_NaN();
     // the single-precision phase, of complex bands and of the real ones of
@@ -1922,26 +1972,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 ? occupy_fixed_moment(eigenvalues, weights, nb, options.electrons, options.total_magnetization,
                                       options.smearing, options.sigma)
                 : occupy(eigenvalues, weights, nb, options.electrons, f_max, options.smearing, options.sigma);
-        // of a hybrid made again each step: the exchange the bands were solved
-        // in, then that of these bands, exact on them
-        double held_exchange = 0.0, fresh_exchange = 0.0;
-        if (hybrid && options.exchange_each_step) {
-            for (std::size_t k = 0; k < nk; ++k) {
-                if (!any_mine(k)) continue;
-                h.set_k(input.kpoints[k]);
-                for (std::size_t s = 0; s < spins; ++s) {
-                    if (!mine(s, k)) continue;
-                    h.use_exchange(exchange_slot(s, k));
-                    held_exchange += weights[s * nk + k] *
-                                     h.exchange_expectation(psi.device(s * nk + k).data(), nb,
-                                                            occ.f.data() + (s * nk + k) * bands);
-                }
-            }
-            fresh_exchange = build_exchange(occ.f.data(), nullptr);
-            last_exchange = fresh_exchange;
-            sum(&held_exchange, 1);
-            sum(&fresh_exchange, 1);
-        }
         // the output density and the energy
         rho_out.zero();
         if (two_grids) rho_s.zero();
@@ -2101,11 +2131,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             hubbard_energy = result.hubbard - hubbard_vn;
         }
-        // of a hybrid the band energy counts the exact exchange twice
+        // of a hybrid the band energy counts the exact exchange twice. With
+        // the operator of other bands P0, 1/2 Tr P V[P] of these is Tr P V[P0]
+        // - 1/2 Tr P0 V[P0] to second order in P - P0
         double exchange_ace = hybrid ? xc::kHseFraction * 0.5 * f_max * ace : 0.0;
-        result.exchange_ace = exchange_ace;
-        if (hybrid && options.exchange_each_step)  // the band energy holds that of the operator it was solved in
-            exchange_ace = xc::kHseFraction * f_max * (held_exchange - 0.5 * fresh_exchange);
+        if (hybrid && options.exchange_each_step) exchange_ace = xc::kHseFraction * 0.5 * f_max * operator_exchange;
+        // what the energy of the step holds as the exchange energy
+        result.exchange_ace = hybrid ? xc::kHseFraction * f_max * ace - exchange_ace : 0.0;
         const double energy = band - exchange_ace - e.hxc_density + e.hartree + e.xc + e.dipole_energy + e.constraint_energy +
                               input.ewald + occ.entropy + paw_energy + hubbard_energy;
         if (two_grids) {
@@ -2338,6 +2370,35 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 single_phase = false;
                 release_single();
                 if (std::getenv("MDAPY_DFT_KEEP_HISTORY") == nullptr) mixer.reset();
+            }
+        }
+        // of a hybrid whose exchange is made again from its bands: the density
+        // converged in the field of one operator, its residual a tenth of that
+        // of the first step with it (or ten steps), before the next one is
+        // made. Made at each step instead, it took more operators, by far the
+        // most expensive part, as the residuals that the mixing combines were
+        // then of different operators (64 atoms of diamond with a vacancy: 8
+        // against 5). Done at the first step of an operator in double
+        // precision, whose bands then hardly differ from those it is made of
+        bool renew = false;
+        if (hybrid && options.exchange_each_step) {
+            result.steps.back().exchange_single = operator_single;
+            if (++operator_steps == 1) {
+                // the residual that the next operator is expected to leave
+                expected_accuracy =
+                    accuracy * (operator_accuracy > 0.0 ? std::clamp(accuracy / operator_accuracy, 0.01, 1.0) : 0.1);
+                operator_accuracy = accuracy;
+            }
+            if (done && (operator_steps > 1 || operator_single)) {
+                renew = true;
+                done = false;
+            } else if (!done) {
+                renew = accuracy < 0.1 * operator_accuracy || operator_steps >= 10;
+            }
+            if (input.ranks > 1) {  // every pool makes it together
+                double count = renew ? 1.0 : 0.0;
+                sum(&count, 1);
+                renew = count > 0.5;
             }
         }
         if (input.ranks > 1) {  // all pools stop together, when every one has converged
@@ -2666,6 +2727,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (std::size_t i = 0; i < delta_becsum[s].size(); ++i) delta_becsum[s][i] -= taken_becsum[s][i];
         }
         result.times.mixing += clock.lap();
+        if (renew) {
+            // in double precision once it is expected to be the last
+            if (accuracy < options.density_tolerance || expected_accuracy < 3.0 * options.density_tolerance)
+                exchange_single = false;
+            operator_exchange = build_exchange(occ.f.data(), nullptr);
+            sum(&operator_exchange, 1);
+            operator_steps = 0;
+            operator_single = exchange_single;
+            mixer.reset();  // its residuals were of the operator before
+            result.times.bands += clock.lap();
+        }
         density_in();
         // the occupations and the tolerance of the next step
         held = occ.f;
@@ -2690,6 +2762,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         worker->single.reset();
     }
     release_single();
+    exchange_single = false;  // the energy and the stress of the last bands in double
     clock.lap();
     // the densities of the last step on the host: for the forces, the stress
     // and the state of the next run
@@ -2740,7 +2813,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // the forces of the pairs moving with the atoms, and the strengths of
         // the projectors in it, which the nonlocal forces take
         if (hybrid && ultrasoft) {
-            build_exchange(result.occupations.data(), nullptr, true);
+            last_exchange = build_exchange(result.occupations.data(), nullptr, true);
             auto f = pair_augmentation->forces();
             pair_augmentation->set_forces(0.0);
             for (std::size_t i = 0; i < f.size(); ++i) nonlocal[i] += f[i];
@@ -2961,6 +3034,21 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         double exact = last_exchange;
         sum(&exact, 1);
         result.exchange_energy = xc::kHseFraction * 0.5 * f_max * exact;
+        result.exchange_builds = exchange_builds;
+        if (state != nullptr) {
+            state->exchange.clear();
+            // of augmentation the operator depends on where the atoms are
+            if (!ultrasoft && !options.bands_on_host) {
+                state->exchange_sum = exact;
+                state->lattice = input.lattice;
+                state->exchange.resize(spins * nk);
+                for (std::size_t k = 0; k < nk; ++k)
+                    for (std::size_t s = 0; s < spins; ++s)
+                        if (mine(s, k))
+                            state->exchange[static_cast<std::size_t>(exchange_slot(s, k))] =
+                                h.take_exchange(exchange_slot(s, k));
+            }
+        }
     }
     if (state != nullptr) {
         state->valid = result.converged;
@@ -2997,6 +3085,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
         state->past = std::move(past);
         state->occupations = result.occupations;
+        state->hybrid = hybrid;
         state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
         state->hubbard_imaginary = imaginary_out;
     }

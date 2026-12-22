@@ -51,7 +51,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "max_iterations", "davidson_iterations", "davidson_basis", "seed", "magnetic_beta",
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
-    "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
+    "kernels", "hold_steps", "kinetic", "exchange_each_step", "exchange_single", "dielectric", "spin_orbit",
     "bands_on_host", "charge", "spiral_centred",
 })  # fmt: skip
 

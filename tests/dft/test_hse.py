@@ -415,6 +415,197 @@ def test_kpoints_with_spin_against_a_supercell():
     )
 
 
+def test_the_blocks_of_the_exchange():
+    """The bands taken in blocks, each pair of bands made once: with blocks
+    of 1, 3 and 5 of the held bands and the empty ones the same exchange,
+    forces and strain derivative as with one block of all: silicon with 16
+    held bands of 21, aluminium with many bands of part of an electron, and
+    triplet O2."""
+    cell, positions = silicon()
+    fcc = np.array([[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0]]) / 4
+    fcc = fcc + np.random.default_rng(1).normal(scale=0.01, size=fcc.shape)
+    box, pair, *_ = restart_case("spin")
+    common = dict(gamma=True, symmetry=False, stress=True, functional="hse", energy_tolerance=1e-10,
+                  density_tolerance=1e-13)  # fmt: skip
+    cases = [
+        ("Si", cell, positions, 10.0, dict(bands=21)),
+        (
+            "Al",
+            np.eye(3) * 4.05 / BOHR,
+            fcc,
+            10.0,
+            dict(bands=14, smearing="gaussian", sigma=0.05),
+        ),
+        (
+            "O",
+            box,
+            pair,
+            20.0,
+            dict(bands=11, smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0]),
+        ),
+    ]
+    try:
+        for element, cell, positions, cutoff, case in cases:
+            pp = read_upf(espresso.pseudo(f"{element}_std.upf"))
+            results = []
+            for block in (0, 1, 3, 5):
+                _dft.set_exchange_block(block)
+                r = scf.run(
+                    cell,
+                    positions,
+                    [0] * len(positions),
+                    [pp],
+                    cutoff,
+                    **common,
+                    **case,
+                )
+                assert r["converged"], element
+                results.append(r)
+            for r in results[1:]:
+                print(element, r["energy"] - results[0]["energy"],
+                      np.abs(np.subtract(r["forces"], results[0]["forces"])).max(),
+                      np.abs(np.subtract(r["strain_derivative"], results[0]["strain_derivative"])).max())  # fmt: skip
+                assert r["energy"] == pytest.approx(results[0]["energy"], abs=1e-9)
+                for key in ("forces", "strain_derivative"):
+                    np.testing.assert_allclose(r[key], results[0][key], atol=2e-6)
+    finally:
+        _dft.set_exchange_block(0)
+
+
+def restart_case(case):
+    """The arguments of scf.run of a hybrid: diamond of eight atoms at Gamma,
+    triplet O2, and silicon on k-points, norm-conserving and PAW."""
+    options = dict(symmetry=False, stress=False, energy_tolerance=1e-9, density_tolerance=1e-12,
+                   functional="hse")  # fmt: skip
+    cell, positions = silicon()
+    if case == "gamma":
+        cell, file, cutoff = cell * 3.567 / 5.431, "C_std.upf", 25.0
+        options.update(gamma=True, bands=21)
+    elif case == "spin":
+        cell, positions = (
+            np.diag([11.0, 9.0, 9.5]),
+            np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]]),
+        )
+        file, cutoff = "O_std.upf", 25.0
+        options.update(gamma=True, smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0])
+    else:
+        cell, positions = (
+            cell / 2 @ (np.ones((3, 3)) - np.eye(3)),
+            np.array([[0, 0, 0], [0.26, 0.25, 0.24]]),
+        )
+        options.update(kgrid=(2, 2, 2))
+        file, cutoff = "Si_std.upf", 10.0
+        if case == "paw":
+            file, cutoff = "pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF", 12.0
+            options.update(density_cutoff=8 * cutoff)
+    pp = read_upf(espresso.pseudo(file))
+    return cell, positions, ([0] * len(positions), [pp], cutoff), options
+
+
+@pytest.mark.parametrize("case", ["gamma", "spin", "kpoints", "paw"])
+def test_a_restart_from_the_last_hybrid_field(case, monkeypatch):
+    """With the state of a field of HSE06 the next one starts from its bands
+    and exchange, without a field of PBE, when the atoms moved little (0.02
+    angstrom), and from a field of PBE when they moved more (0.2 angstrom):
+    the energy and the forces of a cold start either way. From other bands, or
+    a state of PBE, likewise."""
+    cell, positions, rest, options = restart_case(case)
+    real, fields = scf.run, []
+
+    def run(*args, **kwargs):
+        r = real(*args, **kwargs)
+        if (
+            kwargs["functional"] == "pbe_pw"
+            or kwargs.get("exchange_occupations") is not None
+        ):
+            fields.append(
+                (kwargs["functional"], len(r["energies"]), r.get("exchange_builds"))
+            )
+        return r
+
+    monkeypatch.setattr(scf, "run", run)
+    state = _dft.State()
+    assert not state.hybrid
+    assert run(cell, positions, *rest, state=state, **options)["converged"]
+    assert state.hybrid
+    for step, direct in ((0.0, True), (0.02, True), (0.2, False)):
+        moved = positions.copy()
+        moved[1] += step / BOHR / 3**0.5 * np.linalg.inv(cell).sum(axis=0)
+        fields.clear()
+        warm = run(cell, moved, *rest, state=state, **options)
+        assert [f[0] for f in fields] == (["hse"] if direct else ["pbe_pw", "hse"])
+        assert warm["converged"] and warm["restarted"]
+        first = list(fields)
+        fields.clear()
+        cold = run(cell, moved, *rest, **options)
+        assert [f[0] for f in fields] == ["pbe_pw", "hse"] and not cold["restarted"]
+        print(f"\n{case}, {step} angstrom: (steps, exchanges) {first}, cold {fields}, "
+              f"energy {warm['energy'] - cold['energy']:.1e}, "
+              f"forces {np.abs(np.subtract(warm['forces'], cold['forces'])).max():.1e}")  # fmt: skip
+        if step == 0.0 and case != "paw":  # the bands and the exchange of now
+            assert first[0][1] <= 3 and first[0][2] <= 2
+        assert warm["energy"] == pytest.approx(cold["energy"], abs=1e-8)
+        np.testing.assert_allclose(warm["forces"], cold["forces"], atol=5e-6)
+    # no state that fits: PBE first
+    fields.clear()
+    r = run(
+        cell,
+        moved,
+        *rest,
+        state=state,
+        **dict(options, bands=options.get("bands", 12) + 1),
+    )
+    assert [f[0] for f in fields] == ["pbe_pw", "hse"] and r["converged"]
+    run(cell, moved, *rest, state=state, **dict(options, functional="pbe_pw"))
+    assert state.valid and not state.hybrid
+
+
+def test_the_exchange_in_single_precision():
+    """The products of the bands of all exchanges but the last ones in single
+    precision, those in double: the energy, forces and strain derivative of
+    double alone, in as many steps, of an insulator, a metal, triplet O2 and a
+    charged cell."""
+    cell, positions, rest, options = restart_case("gamma")
+    box, pair, molecule, spin = restart_case("spin")
+    fcc = np.array([[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0]]) / 4
+    fcc = fcc + np.random.default_rng(1).normal(scale=0.01, size=fcc.shape)
+    aluminium = read_upf(espresso.pseudo("Al_std.upf"))
+    metal = dict(options, bands=16, smearing="gaussian", sigma=0.01)
+    cases = {
+        "diamond": ((cell, positions, *rest), options),
+        "aluminium": (
+            (np.eye(3) * 4.05 / BOHR, fcc, [0] * 4, [aluminium], 10.0),
+            metal,
+        ),
+        "O2": ((box, pair, *molecule), spin),
+        "O2-": ((box, pair, *molecule), dict(spin, charge=-1.0, magmoms=[0.5, 0.5])),
+    }
+    for name, (args, case) in cases.items():
+        case = dict(case, stress=True)
+        double = scf.run(*args, exchange_single=False, **case)
+        single = scf.run(*args, exchange_single=True, **case)
+        flags = np.asarray(single["exchange_single"])
+        assert (
+            single["converged"]
+            and double["converged"]
+            and flags.any()
+            and not flags[-1]
+        )
+        assert "exchange_single" not in double
+        off = {
+            k: np.abs(np.subtract(single[k], double[k])).max()
+            for k in ("energy", "forces", "strain_derivative")
+        }
+        print(name, "steps", len(double["energies"]), len(single["energies"]), "single", flags.sum(),
+              "exchanges", double["exchange_builds"], single["exchange_builds"], off)  # fmt: skip
+        assert single["exchange_builds"] <= double["exchange_builds"] + 1
+        assert (
+            off["energy"] < 1e-9
+            and off["forces"] < 2e-6
+            and off["strain_derivative"] < 2e-6
+        )
+
+
 def test_spinors_are_two_spins():
     """Spinors without spin-orbit coupling: the crystal of triplet O2 on 2 x
     1 x 1 with its moments along z and along a slanted axis, each band of two

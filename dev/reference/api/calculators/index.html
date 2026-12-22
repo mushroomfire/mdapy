@@ -19786,8 +19786,10 @@ for the steps of a relaxation or of molecular dynamics. True, or
 plus the free atoms where they are now. "second_order": that
 difference extrapolated from the last three computations (Arias,
 Payne and Joannopoulos), which saves iterations along a smooth path
-such as molecular dynamics. Default False: each computation starts
-cold, as the labels of a training set should.</p>
+such as molecular dynamics. A computation starts cold when an atom
+is more than 0.25 Å from where it was in the last one, and starts
+again cold when it does not converge from it. Default False: each
+computation starts cold, as the labels of a training set should.</p>
               </div>
             </td>
             <td>

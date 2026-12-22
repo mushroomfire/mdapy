@@ -1675,6 +1675,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     double operator_accuracy = 0.0, earlier_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
            expected_accuracy = std::numeric_limits<double>::infinity();
     bool settled = false;
+    // and the density of the bands of the operator, or of the mixture it is
+    // made of (V_x is linear in their projector), the difference of the last
+    // output density from it, and the share of the new bands taken last
+    DeviceArray<Complex> operator_density, operator_residual, next_residual;
+    double operator_share = 1.0;
+    bool swings = false;
     // of a hybrid the sum of build_exchange over the last bands, of this pool
     double last_exchange = std::numeric_limits<double>::quiet_NaN();
     // the single-precision phase, of complex bands and of the real ones of
@@ -2682,6 +2688,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 const double root = std::sqrt(q), left = std::clamp(root / std::max(1.0 - root, 1e-3), 1.0, 20.0);
                 settled = accuracy * left * left < options.density_tolerance &&
                           std::abs(energy - operator_energy) < options.energy_tolerance;
+                // the operator, of one or of several fields, that of the bands
+                if (settled && swings)
+                    settled = mixer.residual_energy(operator_density.data(), out_d.data()) < options.density_tolerance;
                 expected_accuracy = accuracy * left * left * q;  // of the next operator
                 earlier_accuracy = operator_accuracy;
                 operator_accuracy = accuracy;
@@ -3029,8 +3038,56 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // in double precision once it is expected to be the last
             if (accuracy < options.density_tolerance || expected_accuracy < 3.0 * options.density_tolerance)
                 exchange_single = false;
-            operator_exchange = build_exchange(occ.f.data(), nullptr);
-            sum(&operator_exchange, 1);
+            // Aitken's relaxation (Irons and Tuck 1969): where the density
+            // answers a change of the operator by one of the other sign and
+            // about its size or more, as with a hole and an electron in
+            // levels close to each other, whole operators swing between two
+            // fields for ever. The residuals of the last two give the share
+            // that takes most of such a change away (0.05 to 0.6 of the fields
+            // seen), the whole where it says nothing. Whole operators as long
+            // as no share is below 0.8, the quicker way where the field does
+            // not swing. Changes that grow without turning, as next to a
+            // crossing of the two levels, no share stops
+            const std::size_t size = out_d.size();
+            const bool first = operator_density.size() == 0;
+            double share = 1.0;
+            if (first) {
+                operator_density.resize(size);
+            } else {
+                next_residual.resize(size);
+                step_along_kernel<<<blocks(size), kThreads>>>(size, out_d.data(), -1.0, operator_density.data(),
+                                                              next_residual.data());
+                check_cuda(cudaGetLastError(), "the residual of the exchange");
+                if (operator_residual.size() > 0) {
+                    DeviceArray<Complex> none(size);
+                    none.zero();
+                    const double before = mixer.residual_energy(none.data(), operator_residual.data()),
+                                 now = mixer.residual_energy(none.data(), next_residual.data()),
+                                 change = mixer.residual_energy(operator_residual.data(), next_residual.data());
+                    if (change > 0.0) share = 0.5 * operator_share * (before + change - now) / change;
+                    swings = swings || (share > 0.0 && share < 0.8);
+                    share = !swings || share <= 0.0 ? 1.0 : std::clamp(share, 0.02, 1.0);
+                }
+                std::swap(operator_residual, next_residual);
+            }
+            sum(&share, 1);  // the same in every pool
+            share /= static_cast<double>(input.ranks);
+            h.keep_exchange(1.0 - share);
+            double made = build_exchange(occ.f.data(), nullptr);
+            sum(&made, 1);
+            h.keep_exchange(0.0);
+            if (first) {
+                check_cuda(cudaMemcpy(operator_density.data(), out_d.data(), size * sizeof(Complex),
+                                      cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy");
+            } else {
+                step_along_kernel<<<blocks(size), kThreads>>>(size, operator_density.data(), share,
+                                                              operator_residual.data(), operator_density.data());
+                check_cuda(cudaGetLastError(), "the density of the exchange");
+            }
+            operator_share = share;
+            // of a mixture with its own exchange: its square in the projectors
+            operator_exchange = share * made + (1.0 - share) * (1.0 - share) * operator_exchange;
             operator_steps = 0;
             operator_single = exchange_single;
             mixer.reset();  // its residuals were of the operator before

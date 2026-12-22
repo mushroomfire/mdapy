@@ -13,6 +13,9 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.
+- An excited state with HSE06 whose field swings between two states now converges, as the
+  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
+  nitrogen-vacancy centre in diamond.
 
 ## 2.4.0a2
 

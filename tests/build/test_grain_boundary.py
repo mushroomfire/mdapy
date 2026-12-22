@@ -14,6 +14,7 @@ import pytest
 import mdapy
 from mdapy.build import (
     GrainBoundary,
+    TwinBoundary,
     add_vacuum,
     build_bicrystal,
     build_crystal,
@@ -374,7 +375,8 @@ def test_thickness_repeat_and_vacuum():
 @pytest.mark.parametrize(
     "change, message",
     [
-        ({"boundary": "sigma 5"}, "must be a GrainBoundary"),
+        ({"boundary": "sigma 5"}, "must be a GrainBoundary or a TwinBoundary"),
+        ({"boundary": TwinBoundary((1, 0, -1, 2))}, "the hexagonal cell"),
         ({"crystal": mdapy.System(np.zeros((0, 3)), mdapy.Box(3.0))}, "with atoms"),
         ({"crystal": build_crystal("hcp", 3.2, elements="Mg")}, "the cubic cell"),
         ({"repeat": (0, 1)}, "two positive integers"),
@@ -393,3 +395,134 @@ def test_bicrystals_that_are_not(change, message):
     }
     with pytest.raises(InvalidParameter, match=message):
         build_bicrystal(**{**arguments, **change})
+
+
+# ----- hexagonal crystals -------------------------------------------------------
+
+# the twins of magnesium, titanium and zirconium, and a tilt boundary about [0001]
+TWINS = [(1, 0, -1, 2), (1, 1, -2, 1), (1, 0, -1, 1), (1, 1, -2, 2), (2, 1, -3, 0)]
+
+
+def magnesium(ratio=1.624):
+    return build_crystal("hcp", 3.2, c=3.2 * ratio, elements="Mg")
+
+
+@pytest.mark.parametrize("plane", TWINS)
+@pytest.mark.parametrize("ratio", [1.587, 1.6243, 1.86])
+def test_the_grains_of_a_twin(plane, ratio):
+    """At any c/a, the first grain turned back is the crystal, and the second is its
+    mirror image in the boundary; the box is periodic for both."""
+    unit = magnesium(ratio)
+    boundary = TwinBoundary(plane)
+    system = build_bicrystal(
+        unit, boundary, thickness=15.0, translation=(0.4, 1.1), repeat=(2, 1)
+    )
+    x, grain, box = system["positions"], system["grain"], system.box
+    density = len(unit) / unit.box.volume
+    assert len(system) / box.volume == pytest.approx(density, rel=1e-12)
+    h, k, _, l = plane  # noqa: E741
+    normal = np.linalg.inv(unit.box.matrix) @ (h, k, l)
+    turn = _Bicrystal(unit, boundary).grains[0].turn
+    np.testing.assert_allclose(
+        turn @ normal / np.linalg.norm(normal), [0, 0, 1], atol=1e-12
+    )
+    basis = unit.box.to_fractional(unit["positions"])
+
+    def whole(off):
+        return np.abs(off - np.round(off)).max(axis=-1) < 1e-8
+
+    for g, sign in ((0, 1), (1, -1)):
+        back = np.diag([1, 1, sign]) @ turn  # seen in the mirror, the second grain
+        sites = unit.box.to_fractional(x[grain == g] @ back)
+        assert whole(unit.box.to_fractional(box.matrix[:2] @ back)).all()
+        assert any(
+            whole((sites - sites[0] + b)[:, None] - basis).any(axis=1).all()
+            for b in basis
+        )
+        assert np.ptp(x[grain == g, 2]) > 10.0
+
+
+@pytest.mark.parametrize(
+    "plane, ratio, angle",
+    [
+        ((1, 0, -1, 2), 1.624, 86.3),  # Mg
+        ((1, 0, -1, 1), 1.624, 56.2),
+        ((1, 0, -1, 2), 1.587, 85.0),  # Ti
+        ((1, 1, -2, 1), 1.587, 35.0),
+        ((1, 1, -2, 2), 1.587, 64.4),
+        ((1, 0, -1, 1), 1.587, 57.2),
+    ],
+)
+def test_the_angles_of_the_twins_of_the_literature(plane, ratio, angle):
+    """The angle between the c axes of the grains, about the box vector along x."""
+    one, two = (g.turn[:, 2] for g in _Bicrystal(magnesium(ratio), TwinBoundary(plane)).grains)  # fmt: skip
+    assert one[0] == pytest.approx(0.0, abs=1e-12)
+    between = np.degrees(np.arccos(abs(one @ two)))
+    assert min(between, 180 - between) == pytest.approx(
+        min(angle, 180 - angle), abs=0.35
+    )
+
+
+@pytest.mark.parametrize("plane", TWINS)
+def test_the_symmetry_of_twins(plane):
+    """The inversion that makes the two boundaries alike, and the energies on a grid of
+    translations, those of the distinct ones."""
+    potential = EAM.zhou(["Mg"])
+    geometry = _Bicrystal(magnesium(), TwinBoundary(plane))
+    assert geometry.central and geometry.pure and len(geometry.operations) == 24
+    lattice, count = geometry.period[:, :2], (4, 4)
+    for cuts in itertools.product(*(range(len(g.cuts)) for g in geometry.grains)):
+        table, box, center = geometry._Bicrystal__stacked(12.0, (0.31, -0.73), cuts)
+        assert same_atoms(2 * center - table[0], table[0], box.matrix)
+        distinct = geometry.distinct(count, cuts)
+        assert len(distinct) < 16
+        i, j = np.meshgrid(*map(np.arange, count), indexing="ij")
+        grid = distinct[0] + np.stack([i.ravel() / 4, j.ravel() / 4], 1) @ lattice
+
+        def energy(shift, cuts=cuts):
+            system = geometry.build(16.0, shift, 0, cuts)
+            return potential.compute(system, ("energy",)).energy
+
+        few = np.array([energy(t) for t in distinct])
+        for t in grid:
+            assert np.abs(energy(t) - few).min() < 1e-7
+        assert energy(grid[1] + lattice[0] - 2 * lattice[1]) == pytest.approx(
+            energy(grid[1]), abs=1e-7
+        )
+
+
+def test_the_cell_of_a_twin_is_the_net_of_its_plane():
+    unit = magnesium()
+    for plane in TWINS:
+        geometry = _Bicrystal(unit, TwinBoundary(plane))
+        h, k, _, l = plane  # noqa: E741
+        steps = np.array(list(itertools.product(range(-4, 5), repeat=3)))
+        inside = steps[(steps @ (h, k, l) == 0) & steps.any(axis=1)] @ unit.box.matrix
+        lengths = np.linalg.norm(inside, axis=1)
+        inside = inside[np.argsort(lengths)]
+        across = np.linalg.norm(np.cross(inside[0], inside), axis=1)
+        assert geometry.area == pytest.approx(across[across > 1e-6].min())
+        ours = np.linalg.norm(geometry.cell, axis=1)
+        assert ours.min() == pytest.approx(lengths.min())
+        # the translations that change nothing are the same net
+        same = geometry.period[:, :2] @ np.linalg.inv(geometry.cell[:, :2])
+        np.testing.assert_allclose(same, np.round(same), atol=1e-9)
+        assert abs(np.linalg.det(same)) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(
+    "plane, message",
+    [
+        ((1, 0, 2), "four integers"),
+        ("twin", "four integers"),
+        ((0, 0, 0, 0), "four integers"),
+        ((1, 0, 1, 2), "i must be"),
+        ((0, 0, 0, 1), "its own mirror image"),
+        ((0, 1, -1, 0), "its own mirror image"),
+        ((2, -1, -1, 0), "its own mirror image"),
+    ],
+)
+def test_twins_that_are_not(plane, message):
+    with pytest.raises(InvalidParameter, match=message):
+        TwinBoundary(plane)
+    assert TwinBoundary((2, 0, -2, 4)) == TwinBoundary((1, 0, -1, 2))

@@ -1,7 +1,7 @@
 # Grain boundary energy
 
 `grain_boundary_energy` finds the structure of a [grain boundary](../structures/build/grain-boundaries.md)
-of a cubic crystal and its energy. The two grains can slide along each other and the boundary
+of a cubic or a hexagonal crystal and its energy. The two grains can slide along each other and the boundary
 can hold more or fewer atoms, and each choice relaxes to a structure of its own; the function tries
 many, relaxes each with the calculator, and keeps the lowest.
 
@@ -63,7 +63,22 @@ from mdapy.simulation import minimize
 crystal = minimize(crystal, copper, cell="isotropic", max_stress=1e-4).system
 ```
 
-A stress of the crystal above 0.1 GPa gives a warning.
+For a hexagonal crystal use `cell="axes"`, which relaxes c/a too. A stress of the crystal above
+0.1 GPa gives a warning.
+
+## Twins of hexagonal crystals
+
+```python
+from mdapy.build import TwinBoundary
+
+potential = EAM.zhou(["Mg"])
+magnesium = build_crystal("hcp", 3.209, c=5.211, elements="Mg")
+magnesium = minimize(magnesium, potential, cell="axes", max_stress=1e-4).system
+twin = grain_boundary_energy(
+    magnesium, TwinBoundary((1, 1, -2, 2)), potential, thickness=20, spacing=1.0
+)
+twin.energy  # J/m², about 0.106
+```
 
 ## Parameters
 
@@ -71,8 +86,8 @@ A stress of the crystal above 0.1 GPa gives a warning.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `crystal` | `System` | | | the cubic cell, its vectors along x, y and z, with an inversion center |
-| `boundary` | `GrainBoundary` | | | the [boundary](../structures/build/grain-boundaries.md#which-boundary) |
+| `crystal` | `System` | | | the cubic or hexagonal cell, as for [`build_bicrystal`](../structures/build/grain-boundaries.md#parameters), with an inversion center |
+| `boundary` | `GrainBoundary` or `TwinBoundary` | | | the [boundary](../structures/build/grain-boundaries.md) |
 | `calculator` | `Calculator` | | | any [calculator](../simulation/potentials/calculators.md) with energies, forces and the virial |
 | `spacing` | float64 | `0.7` | Å | the largest distance between the translations tried |
 | `repeat` | 2 int32 | `(1, 1)` | | periods of the boundary in the cell |
@@ -126,8 +141,10 @@ With `converged` false there is a warning: raise `thickness`.
 - Some boundaries rebuild over several periods, which a cell of one period cannot hold. With
   `repeat` the cell is larger, and a part of a plane of atoms can be removed; the starts with
   whole planes still repeat with the period, and so do the structures they relax to.
-- In thin grains the two boundaries can meet and vanish, or lower each other's energy. The relaxation with
-  twice the thickness guards against it for the lowest starts.
+- In thin grains the two boundaries of the box can lower each other's energy, or move, meet and leave
+  the perfect crystal or one slab, as those of the twin {10-12} of magnesium do in grains of 15 Å.
+  `energies` then holds values that are too low, down to zero. The result does not: a structure
+  in which a boundary has swept over the center of a grain is not taken.
 - The temperature is 0 K.
 - The potentials of `EAM.zhou` end near the fifth shell of fcc without going to zero, so the energies carry steps
   of some 0.1 mJ/m².
@@ -149,20 +166,31 @@ the kites of [Frolov et al. 2013](../reference/references.md#frolov2013):
 | Σ5 (310) | 0.9048 | 0.9047 | 0.316 | 0.316 |
 | Σ5 (210) | 0.9511 | 0.951 | 0.322 | 0.322 |
 
+The twins of zirconium with the potential of Mendelev and Ackland (2007), a = 3.234 Å and c/a = 1.598,
+against [MacKain et al. 2017](../reference/references.md#mackain2017):
+
+| Twin | Energy (J/m²) | Published |
+|---|---|---|
+| {10-11} | 0.150 | 0.150 |
+| {11-22} | 0.210 | 0.209 |
+| {10-12} | 0.265 | 0.264 |
+| {11-21} | 0.144 | 0.144 |
+
 Σ5 (310) of silicon with the potential of Tersoff (1988) gives 0.632 J/m² with a `spacing` of
 0.35 Å, where Lazebnykh and Mysovsky ([arXiv:1308.3802](https://arxiv.org/abs/1308.3802)) give
 0.63. For Σ3 (211) and Σ29 (520) they give 0.69 and 0.77 J/m², and the search in the cell of one period
 0.96 and 1.02 at 0.7 Å: it does not find their structures.
 
 From the same start and with the same potential, LAMMPS (`fix box/relax` along z, xz and yz) relaxes
-copper and silicon to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
+boundaries of copper and silicon and the four twins in an hcp crystal to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
 [`twin_lamellae`](../structures/build/polycrystals.md) relaxed.
 
 ## Errors
 
-It raises `InvalidParameter` for a crystal that is not a cubic cell or has no inversion center, for
+It raises `InvalidParameter` for a crystal that is not the cell the boundary needs or has no inversion center, for
 a compound whose composition no cut keeps, and for a `spacing`, `thickness` or `max_force`
-that is not positive; `CalculationFailed` when no start relaxes, such as with too few `max_steps`.
+that is not positive; `CalculationFailed` when no start relaxes, such as with too few `max_steps`, or when the two
+boundaries met in all of them.
 
 ## Definition
 

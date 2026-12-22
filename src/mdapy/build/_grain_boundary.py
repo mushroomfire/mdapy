@@ -31,6 +31,15 @@ _CUBE = [
     for order in itertools.permutations(range(3))
     for signs in itertools.product((1, -1), repeat=3)
 ]
+# the 24 of a hexagonal lattice, in fractions of its cell: they keep the lengths in the
+# plane, u² - uv + v²
+_HEXAGON = [
+    np.array([[p, q, 0], [r, s, 0], [0, 0, t]])
+    for p, q, r, s in itertools.product((1, 0, -1), repeat=4)
+    if p * p - p * r + r * r == q * q - q * s + s * s == 1
+    and 2 * p * q - p * s - q * r + 2 * r * s == -1
+    for t in (1, -1)
+]
 
 
 # ----- integers -----------------------------------------------------------------
@@ -63,15 +72,19 @@ def _echelon(rows: Any, columns: int) -> list[list[int]]:
     return rows
 
 
-def _shortest(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The two shortest vectors that span the lattice of a and b, exactly."""
+def _shortest(
+    a: np.ndarray, b: np.ndarray, metric: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """The two shortest vectors that span the lattice of a and b, their products by the
+    metric of the cell; lengths equal to rounding are equal."""
     while True:
-        if a @ a > b @ b:
-            a, b = b, a
-        times = (2 * (a @ b) + a @ a) // (2 * (a @ a))
-        if times == 0 or abs(2 * (a @ b)) == a @ a:
+        square, other, product = a @ metric @ a, b @ metric @ b, a @ metric @ b
+        if square > other * (1 + 1e-9):
+            a, b, square = b, a, other
+        times = (2 * product + square) // (2 * square)
+        if times == 0 or abs(abs(2 * product) - square) <= 1e-9 * square:
             return a, b
-        b = b - times * a
+        b = b - int(times) * a
 
 
 # ----- boundaries ---------------------------------------------------------------
@@ -211,6 +224,46 @@ class GrainBoundary:
         return "symmetric tilt" if alike else "asymmetric tilt"
 
 
+@dataclass(frozen=True)
+class TwinBoundary:
+    """A boundary in a hexagonal crystal between two grains that are mirror images of
+    each other in its plane, at any ratio c/a.
+
+    Attributes
+    ----------
+    plane : tuple of 4 int32
+        The plane (hkil) of the boundary, such as (1, 0, -1, 2), the same in both grains.
+    """
+
+    plane: tuple[int, int, int, int]
+
+    # A turn by 180° about the normal gives the mirror image, as the lattice has an
+    # inversion center, and takes the vectors of the plane to their negatives: as if of
+    # sigma 1, whatever c/a.
+    sigma = 1
+    _integers = -np.eye(3, dtype=int).astype(object)
+
+    def __post_init__(self):
+        try:
+            v = np.array(self.plane, dtype=float)
+        except (TypeError, ValueError):
+            v = np.zeros(0)
+        if v.shape != (4,) or not np.array_equal(v, np.round(v)) or not v.any():
+            raise InvalidParameter(
+                f"plane must be four integers (hkil), not {self.plane!r}"
+            )
+        if v[:3].sum() != 0:
+            raise InvalidParameter(f"i must be -(h + k) in {self.plane!r}")
+        plane = tuple(int(x) for x in _coprime(v))
+        basal, prismatic = not any(plane[:3]), plane[3] == 0
+        if basal or (prismatic and _family(plane) in ([0, 0, 1, 1], [0, 1, 1, 2])):
+            raise InvalidParameter(
+                f"the crystal is its own mirror image in the plane {plane}: "
+                "there is no boundary"
+            )
+        object.__setattr__(self, "plane", plane)
+
+
 def coincidence_boundaries(
     axis: Sequence[int], *, max_sigma: int = 30
 ) -> tuple[GrainBoundary, ...]:
@@ -313,24 +366,48 @@ class _Bicrystal:
     """The geometry of a boundary in a crystal, for every translation of its grains."""
 
     def __init__(
-        self, crystal: System, boundary: GrainBoundary, repeat: Sequence[int] = (1, 1)
+        self,
+        crystal: System,
+        boundary: GrainBoundary | TwinBoundary,
+        repeat: Sequence[int] = (1, 1),
     ):
-        if not isinstance(boundary, GrainBoundary):
-            raise InvalidParameter(f"boundary must be a GrainBoundary: {boundary!r}")
+        if not isinstance(boundary, (GrainBoundary, TwinBoundary)):
+            raise InvalidParameter(
+                f"boundary must be a GrainBoundary or a TwinBoundary: {boundary!r}"
+            )
         if not isinstance(crystal, System) or len(crystal) == 0:
             raise InvalidParameter("crystal must be a system with atoms")
+        twin = isinstance(boundary, TwinBoundary)
         matrix, a = crystal.box.matrix, crystal.box.matrix[0, 0]
+        # the cell over a, the products of its vectors, and the plane and the tilt axis
+        # by it
+        shape, metric = np.eye(3), np.eye(3, dtype=int).astype(object)
+        if twin:
+            h, k, _, l = boundary.plane  # noqa: E741
+            axis, normal = (k, -h, 0), (h, k, l)
+            shape = np.array(
+                [[1, 0, 0], [-0.5, sqrt(0.75), 0], [0, 0, matrix[2, 2] / a]]
+            )
+            metric = np.array([[1, -0.5, 0], [-0.5, 1, 0], [0, 0, shape[2, 2] ** 2]])
+        else:
+            axis, normal = boundary.axis, boundary.plane
         if not crystal.box.pbc.all() or not np.allclose(
-            matrix, a * np.eye(3), rtol=0, atol=_SAME * abs(a)
+            matrix, a * shape, rtol=0, atol=_SAME * abs(a)
         ):
+            cell = "hexagonal" if twin else "cubic"
+            vectors = "a along x, b at 120° to it and c along z"
             raise InvalidParameter(
-                "crystal must be the cubic cell, periodic, its vectors along x, y and z"
+                f"crystal must be the {cell} cell, periodic, "
+                f"{vectors if twin else 'its vectors along x, y and z'}"
             )
         times = np.array(repeat)
         if times.shape != (2,) or times.dtype.kind != "i" or (times < 1).any():
             raise InvalidParameter(f"repeat must be two positive integers: {repeat!r}")
         self.crystal, self.boundary = crystal, boundary
-        self.__set_symmetry(crystal)
+        self.__set_symmetry(crystal, _HEXAGON if twin else _CUBE)
+        # in the axes of the box, by which the operations turn
+        back = np.linalg.inv(shape)
+        self.__turns = [(shape.T @ w @ back.T, s @ shape) for w, s in self.operations]
 
         # the lattice in integers, scale times shorter than the cell
         generators = np.vstack([np.eye(3), self.__shifts])
@@ -343,8 +420,9 @@ class _Bicrystal:
         # the planes of each grain: a step to the next and the two vectors in it
         sigma, turned = boundary.sigma, boundary._integers
         steps, planes = [], []
-        for normal in (_coprime(boundary.plane), _coprime(boundary.other_plane)):
-            rows = [[row @ normal, *unit] for row, unit in zip(lattice, np.eye(3))]
+        for face in (normal, normal if twin else boundary.other_plane):
+            face = _coprime(face)
+            rows = [[row @ face, *unit] for row, unit in zip(lattice, np.eye(3))]
             rows = np.array(_echelon(rows, 1), dtype=object)[:, 1:] @ lattice
             steps.append(rows[0])
             planes.append(rows[1:])
@@ -362,41 +440,44 @@ class _Bicrystal:
             [0, whole, 0, 0],
         ]
         inside = np.array(_echelon(rows, 2), dtype=object)[2:, 2:]
-        first, second = _shortest(*(inside @ planes[0]))
-        axis = _coprime(boundary.axis)
+        first, second = _shortest(*(inside @ planes[0]), metric)
+        axis = _coprime(axis)
         if not np.cross(second, axis).any():  # a tilt axis along x
             first, second = second, first
-        normal = _coprime(boundary.plane)
+        normal = _coprime(normal)
         if np.cross(first, second) @ normal < 0:
             second = -second
         # the translations of the second grain that change nothing
         both = np.vstack([sigma * planes[0], planes[1] @ turned.T])
-        same = _shortest(*np.array(_echelon(both, 3), dtype=object)[:2])
+        same = _shortest(*np.array(_echelon(both, 3), dtype=object)[:2], metric)
 
-        x, z = (v.astype(float) / sqrt(v @ v) for v in (first, normal))
+        x, z = first.astype(float) @ shape, normal.astype(float) @ back.T
+        x, z = (v / sqrt(v @ v) for v in (x, z))
         turn = np.array([x, np.cross(z, x), z])
-        turns = (turn, turn @ boundary.rotation)
+        rotation = 2 * np.outer(z, z) - np.eye(3) if twin else boundary.rotation
+        turns = (turn, turn @ rotation)
         unit = a / scale
-        cell = np.array([first, second], dtype=float) @ turn.T * unit
+        cell = np.array([first, second], dtype=float) @ shape @ turn.T * unit
         cell[0, 1:] = cell[1, 2] = 0.0
         self.cell = cell * times[:, None]
-        period = np.array(same, dtype=float) @ turn.T * unit / sigma
+        period = np.array(same, dtype=float) @ shape @ turn.T * unit / sigma
         for row in period:  # each toward x, or along y
             if row[np.abs(row) > _SAME * a][0] < 0:
                 row *= -1
         self.period = period
         self.area = float(abs(np.linalg.det(self.cell[:, :2])))
-        sites = crystal.box.to_fractional(crystal["positions"])[self.basis] * a
+        sites = crystal.box.to_fractional(crystal["positions"])[self.basis]
+        sites = sites @ shape * a
         self.grains = tuple(
-            _Grain(t, s * unit, p * unit, self.cell, sites)
+            _Grain(t, s @ shape * unit, p @ shape * unit, self.cell, sites)
             for t, s, p in zip(turns, steps, planes)
         )
         #: atoms of one lattice plane, after which removing atoms repeats
         self.layer = gcd(*(g.count for g in self.grains)) * len(sites)
-        pairs = self.__distances(sites, a * lattice.astype(float) / scale)
+        pairs = self.__distances(sites, a * lattice.astype(float) @ shape / scale)
         self.nearest = float(pairs.min())
 
-    def __set_symmetry(self, crystal: System) -> None:
+    def __set_symmetry(self, crystal: System, candidates: list) -> None:
         # the kinds of atoms, by all their columns, and the operations {W | w}, in
         # fractions of the cell, that map the crystal on itself
         carried = [c for c in crystal.table.columns if c not in _NOT_CARRIED]
@@ -428,7 +509,7 @@ class _Bicrystal:
         self.operations = []
         joined = x[self.basis]
         first = np.flatnonzero(np.isin(self.basis, rare))
-        for w in _CUBE:
+        for w in candidates:
             turned = joined @ w.T
             for j in first:
                 shift = joined[j] - turned[first[0]]
@@ -479,7 +560,7 @@ class _Bicrystal:
             # the operations of the crystal from the grain source to the grain target,
             # those that take the cut at height to the cut wanted, by their matrix
             out = {}
-            for w, shift in self.operations:
+            for w, shift in self.__turns:
                 turned = target.turn @ w @ source.turn.T
                 if abs(abs(turned[2, 2]) - 1) > 1e-9:
                     continue
@@ -581,7 +662,7 @@ class _Bicrystal:
         # above, and one boundary on the other.
         a = self.crystal.box.matrix[0, 0]
         inversion = next(
-            (s for w, s in self.operations if (w == -np.eye(3)).all()), None
+            (s for w, s in self.__turns if np.allclose(w, -np.eye(3))), None
         )
         parts, centers, faces = [], [], []
         for side, grain, cut in zip((1, -1), self.grains, cuts):
@@ -620,22 +701,23 @@ class _Bicrystal:
 
 def build_bicrystal(
     crystal: System,
-    boundary: GrainBoundary,
+    boundary: GrainBoundary | TwinBoundary,
     *,
     thickness: float = 30.0,
     repeat: Sequence[int] = (1, 1),
     translation: ArrayLike = (0.0, 0.0),
     removed: int = 0,
 ) -> System:
-    """Two grains of a cubic crystal in a periodic box, with two like boundaries normal
-    to z.
+    """Two grains of a cubic or a hexagonal crystal in a periodic box, with two like
+    boundaries normal to z.
 
     Parameters
     ----------
     crystal : System
-        The cubic cell with any atoms in it, its vectors along x, y and z. Its other
-        columns, such as charges, are kept, but for what a calculator gives.
-    boundary : GrainBoundary
+        The cell with any atoms in it: a cubic one, its vectors along x, y and z, or for
+        a TwinBoundary a hexagonal one as build_crystal makes it, a along x and c along
+        z. Its other columns, such as charges, are kept, but for what a calculator gives.
+    boundary : GrainBoundary or TwinBoundary
         The boundary.
     thickness : float64, optional
         Thickness of each grain along z in Å, to a whole number of lattice planes.

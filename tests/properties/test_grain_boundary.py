@@ -15,6 +15,7 @@ import pytest
 from mdapy import units
 from mdapy.build import (
     GrainBoundary,
+    TwinBoundary,
     build_bicrystal,
     build_crystal,
     twin_lamellae,
@@ -335,3 +336,99 @@ def test_copper_as_published(plane, energy, volume):
     result = grain_boundary_energy(unit, boundary, calculator, max_force=1e-4)
     assert result.energy == pytest.approx(energy, abs=6e-4)
     assert result.excess_volume == pytest.approx(volume, abs=3e-3)
+
+
+@pytest.mark.skipif(
+    not (POTENTIALS / "Zr_mm.eam.fs").exists(),
+    reason="needs LAMMPS_POTENTIALS, the folder of the potentials of LAMMPS",
+)
+@pytest.mark.parametrize(
+    "plane, energy",
+    [
+        ((1, 0, -1, 1), 0.150),
+        ((1, 1, -2, 2), 0.209),
+        ((1, 0, -1, 2), 0.264),
+        ((1, 1, -2, 1), 0.144),
+    ],
+)
+def test_the_twins_of_zirconium_as_published(plane, energy):
+    """MacKain et al., arXiv:1705.02196, table I, with the potential 3 of Mendelev and
+    Ackland, Philos. Mag. Lett. 87, 349 (2007)."""
+    calculator = EAM(POTENTIALS / "Zr_mm.eam.fs")
+    unit = minimize(
+        build_crystal("hcp", 3.232, c=5.16, elements="Zr"),
+        calculator,
+        cell="axes",
+        max_stress=1e-5,
+    ).system
+    result = grain_boundary_energy(
+        unit, TwinBoundary(plane), calculator, thickness=20, spacing=1.0
+    )
+    assert result.energy == pytest.approx(energy, abs=1.5e-3)
+    assert result.converged
+
+
+@pytest.mark.skipif(
+    not (POTENTIALS / "Mg_mm.eam.fs").exists(),
+    reason="needs LAMMPS_POTENTIALS, the folder of the potentials of LAMMPS",
+)
+def test_twin_boundaries_that_vanish_in_thin_grains():
+    """The boundaries {10-12} of magnesium move so easily that in thin grains some meet,
+    and leave the perfect crystal or one thin slab, of 0.090 J/m² with grains of both 15
+    and 30 Å: not the energy of a boundary."""
+    calculator = EAM(POTENTIALS / "Mg_mm.eam.fs")
+    unit = minimize(
+        build_crystal("hcp", 3.18, c=5.18, elements="Mg"),
+        calculator,
+        cell="axes",
+        max_stress=1e-5,
+    ).system
+    boundary = TwinBoundary((1, 0, -1, 2))
+    with pytest.warns(UserWarning, match="raise the thickness"):
+        thin = grain_boundary_energy(
+            unit, boundary, calculator, thickness=15, spacing=1.4
+        )
+    thick = grain_boundary_energy(unit, boundary, calculator, spacing=1.4)
+    assert np.nanmin(thin.energies) < 1e-3 < 0.1 < np.nanmin(thick.energies)
+    assert thick.converged and not thin.converged
+    assert thin.energy == pytest.approx(thick.energy, abs=2e-3)
+
+
+def test_grains_swept_by_a_boundary(copper, monkeypatch):
+    calculator, unit = copper
+    start = build_bicrystal(unit, KITES, thickness=20)
+    x, grain = start["positions"], np.asarray(start["grain"])
+    whole = _grain_boundary._whole
+    nearest = unit.box.matrix[0, 0] / np.sqrt(2)
+    # grains that slide, over a box vector too, are whole
+    shift = np.outer(grain == 1, [0.7, 40.0, 0.4])
+    slid = start.with_columns(positions=start.box.wrap(x + shift)[0])
+    assert whole(start, slid, nearest)
+    # as a boundary turns the crystal it passes
+    z = x[grain == 1, 2]
+    for upto, left in ((0.3, True), (0.8, False)):
+        passed = (grain == 1) & (x[:, 2] < z.min() + upto * np.ptp(z))
+        shear = np.outer(passed * (x[:, 2] - z.min()), [0.0, 0.3, 0.0])
+        swept = start.with_columns(positions=x + shear)
+        assert whole(start, swept, nearest) is left
+    monkeypatch.setattr(_grain_boundary, "_whole", lambda *_: False)
+    with pytest.raises(CalculationFailed, match="two boundaries of the box met"):
+        grain_boundary_energy(unit, TWIN, calculator, thickness=12, spacing=3.0)
+
+
+def test_a_twin_of_magnesium():
+    calculator = EAM.zhou(["Mg"])
+    unit = minimize(
+        build_crystal("hcp", 3.2, c=5.2, elements="Mg"),
+        calculator,
+        cell="axes",
+        max_stress=1e-5,
+    ).system
+    result = grain_boundary_energy(
+        unit, TwinBoundary((1, 0, -1, 2)), calculator, thickness=16, spacing=1.5
+    )
+    assert result.converged and 0.05 < result.energy < 0.3
+    assert result.area == pytest.approx(
+        unit.box.matrix[0, 0]
+        * np.hypot(np.sqrt(3) * unit.box.matrix[0, 0], unit.box.matrix[2, 2])
+    )

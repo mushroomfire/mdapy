@@ -1,8 +1,8 @@
 # Grain boundaries
 
-`build_bicrystal` puts two grains of a cubic crystal in a periodic box, with a chosen boundary
-between them; `coincidence_boundaries` lists the boundaries about an axis at which the lattices
-of the two grains coincide in part. [Grain boundary energy](../../properties/grain-boundary-energy.md)
+`build_bicrystal` puts two grains of a cubic or a hexagonal crystal in a periodic box, with a chosen
+boundary between them; `coincidence_boundaries` lists the boundaries of cubic crystals about an axis
+at which the lattices of the two grains coincide in part, and `TwinBoundary` names those of hexagonal ones. [Grain boundary energy](../../properties/grain-boundary-energy.md)
 finds the structure of lowest energy of a boundary.
 
 ```python
@@ -52,7 +52,45 @@ write_png("images/grain-boundaries.png", np.hstack([from_the_side, from_above]))
 *Left: the symmetric tilt boundary Σ5 (310) of copper as built, before it relaxes, seen along
 [001]. Right: the two planes of atoms that meet at the twist boundary Σ5 (001).*
 
-## Which boundary
+## Twins of hexagonal crystals
+
+In a hexagonal crystal such as magnesium, titanium or zirconium, a `TwinBoundary` is given by its plane
+alone, (hkil): the grains are mirror images of each other in it.
+
+```python
+from mdapy.build import TwinBoundary
+
+magnesium = build_crystal("hcp", 3.209, c=5.211, elements="Mg")
+planes = [(1, 0, -1, 2), (1, 1, -2, 1), (1, 0, -1, 1), (1, 1, -2, 2)]
+size = {"width": 400, "height": 500, "color": "grain", "colormap": "labels"}
+write_png(
+    "images/twin-boundaries.png",
+    np.hstack(
+        [
+            render(
+                build_bicrystal(
+                    magnesium, TwinBoundary(p), thickness=15, repeat=(2, 3)
+                ),
+                view="right",
+                **size,
+            )
+            for p in planes
+        ]
+    ),
+)
+```
+
+![The four twins of magnesium](images/twin-boundaries.png)
+
+*The twin boundaries {10-12}, {11-21}, {10-11} and {11-22} of magnesium as built, seen along the
+direction that both grains share.*
+
+The plane is any but those in which the crystal is its own mirror image: (0001), {10-10} and {11-20}. It
+fits both grains whatever the ratio c/a, so neither is strained. With l = 0 the boundary is a symmetric tilt
+boundary about [0001], such as (2, 1, -3, 0). Twist and asymmetric boundaries of hexagonal
+crystals are not supported, nor are twins whose plane has irrational indices.
+
+## Which boundary of a cubic crystal
 
 A `GrainBoundary` is given by the rotation from one grain to the other and by the plane:
 
@@ -83,8 +121,8 @@ such as `GrainBoundary((0, 0, 1), 5, (1, 0, 0))`.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `crystal` | `System` | | | the cubic cell, its vectors along x, y and z, with any atoms in it: fcc, bcc, diamond, rock salt, an ordered alloy |
-| `boundary` | `GrainBoundary` | | | the boundary |
+| `crystal` | `System` | | | the cell with any atoms in it: a cubic one, its vectors along x, y and z (fcc, bcc, diamond, rock salt, an ordered alloy), or for a `TwinBoundary` a hexagonal one as `build_crystal` makes it, a along x and c along z |
+| `boundary` | `GrainBoundary` or `TwinBoundary` | | | the boundary |
 | `thickness` | float64 | `30.0` | Å | the thickness of each grain, to a whole number of lattice planes |
 | `repeat` | 2 int32 | `(1, 1)` | | periods of the boundary along the first two box vectors |
 | `translation` | (2,) float64 | `(0, 0)` | Å | the shift of the second grain along x and y |
@@ -107,9 +145,10 @@ relax it, with `minimize(system, calculator, cell="c")`, before anything else.
 
 They raise `InvalidParameter` for a `sigma` that is even or below 3, one that no rotation about
 the axis has, an `angle` that is none of its own, an axis or a plane that is not three integers or
-is zero, a crystal that is not a periodic cubic cell along x, y and z, a thickness that is not
+is zero, a twin plane without four indices or with h + k + i not zero, one in which the crystal is its
+own mirror image, a crystal that is not the periodic cubic or hexagonal cell the boundary needs, a thickness that is not
 positive, and `removed` for a crystal with several kinds of atoms or without an inversion center, or
-in grains too thin for it. Hexagonal crystals are not supported.
+in grains too thin for it.
 
 ## Definition
 
@@ -123,6 +162,10 @@ $$
 with integers $m$ and $n$. The sites in common form the coincidence site lattice, and
 $\Sigma$, the odd part of $m^2 + n^2 |\mathbf u|^2$, is the ratio of its cell to that of the
 crystal ([Ranganathan 1966](../../reference/references.md#ranganathan1966)).
+
+In a hexagonal crystal the second grain is the first turned by 180° about the normal of the plane. As the
+lattice has inversion centers, this is its mirror image in the plane, and every lattice vector in the
+plane is one of both grains, whatever the ratio c/a.
 
 ## See also
 

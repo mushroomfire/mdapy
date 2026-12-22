@@ -698,6 +698,17 @@ class _HostAtoms:
         self.electrons = spec
         self.electronic_cells = None
 
+    def electron_counts(self, coupled: bool = False) -> np.ndarray:
+        """(cells,) flat, the number of all the atoms in each cell of the
+        electrons, or of those coupled to them."""
+        mask, _, _, cells = self.electrons
+        x = self._x
+        if coupled and mask is not None:
+            x = x[mask[self._rows]]
+        return self._total(
+            np.bincount(self.__cells(x), minlength=int(np.prod(cells))).astype(float)
+        )
+
     def electron_bath(
         self, c1: np.ndarray, c2: np.ndarray, kt: np.ndarray, seed: int, draws: int
     ) -> np.ndarray:
@@ -1575,14 +1586,14 @@ class _Native:
             return {}
         electrons = self.__electrons
         return {
-            "electron_temperature": float(electrons.temperatures.mean()),
+            "electron_temperature": electrons.mean(),
             "electron_energy": electrons.energy(),
         }
 
     @property
     def electron_temperatures(self) -> np.ndarray | None:
         """(nx, ny, nz) the temperatures of the electrons of the last
-        TwoTemperature in K, or None."""
+        TwoTemperature in K, NaN in the cells without electrons, or None."""
         if self.__electrons is None:
             return None
         return self.__electrons.temperatures
@@ -1603,14 +1614,16 @@ class _Native:
             raise InvalidParameter(
                 "a TwoTemperature needs an orthogonal box, its vectors along x, y and z"
             )
-        mask = control.mask
-        coupled = self.__n if mask is None else int(mask.sum())
+        lo = np.array(self.__lo, dtype=float)
+        step = np.diag(h).astype(float) / np.array(control.cells)
+        self.__atoms.set_electrons((control.mask, lo, step, tuple(control.cells)))
+        # the atoms of each cell now: the cells with atoms hold the electrons
         self.__electrons = _electrons.Electrons(
-            control, h, self.__lo, coupled,
+            control, h, lo, self.__atoms.electron_counts(),
+            self.__atoms.electron_counts(coupled=True),
             start if start is not None else self.electron_temperatures,
+            self.__electrons,
         )  # fmt: skip
-        e = self.__electrons
-        self.__atoms.set_electrons((mask, e.lo.copy(), e.step.copy(), e.cells))
         self.__electron_seed, self.__electron_draws = self.__stream(
             _ELECTRON_STREAM, control.seed
         )
@@ -1624,7 +1637,7 @@ class _Native:
         if start:
             self.__electron_rates = _electrons.mean_rate(e.rates(), self.__dt)
         c1, c2 = self.__electron_rates
-        kt = _KB * _FTM2V * e.temperatures.ravel()
+        kt = _KB * _FTM2V * e.felt()
         gained = self.__atoms.electron_bath(
             c1, c2, kt, self.__electron_seed, self.__electron_draws
         )
@@ -2376,6 +2389,8 @@ class _Native:
             self.__bathe(step)
         if self.__exchanging:  # then the heat of the electrons, as fix ttm
             self.__exchange(False)
+            # the cells that hold electrons, of the atoms where they are now
+            self.__electrons.switch(self.__atoms.electron_counts())
             self.__electrons.diffuse(dt)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1

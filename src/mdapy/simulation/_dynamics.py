@@ -720,13 +720,6 @@ create_box {len(potential.elements)} box
                 "in LAMMPS a TwoTemperature couples atoms of one mass: fix ttm gives "
                 f"every atom the same friction; {_ENGINE_MDAPY} couples any"
             )
-        volume = float(np.prod(np.subtract(hi, lo)))
-        rate = (
-            control.coupling * _electrons.COUPLING
-            / (3.0 * len(coupled) / volume * units.BOLTZMANN)
-        )  # fmt: skip
-        capacity = control.heat_capacity * _electrons.HEAT_CAPACITY
-        kappa = control.conductivity * _electrons.CONDUCTIVITY
         start = control.temperature
         if start is None:
             start = self.__electron_start
@@ -737,6 +730,32 @@ create_box {len(potential.elements)} box
                 else f"the electrons of the last run are on {np.shape(start)} cells, "
                 f"not {control.cells}: give temperature"
             )
+        volume = float(np.prod(np.subtract(hi, lo)))
+        # fix ttm gives every cell electrons: only for atoms in every cell
+        n = lmp.get_natoms()
+        x = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(n, 3)
+        cells = np.array(control.cells)
+        at = np.floor((x - lo) / (np.subtract(hi, lo) / cells)).astype(np.int64) % cells
+        at = (at[:, 0] * cells[1] + at[:, 1]) * cells[2] + at[:, 2]
+        counts = np.bincount(at, minlength=int(cells.prod()))
+        extent, least = _electrons.material(
+            counts, volume, volume / int(cells.prod()), control.density
+        )
+        if not (counts >= least).all():
+            raise InvalidParameter(
+                "a TwoTemperature in a box with cells that hold too few atoms for "
+                f"electrons needs {_ENGINE_MDAPY}: fix ttm gives every cell electrons"
+            )
+        number = counts
+        if mask is not None:
+            number = np.bincount(at[mask], minlength=int(cells.prod()))
+        number = _electrons.coupled_number(counts, number)
+        rate = (
+            control.coupling * _electrons.COUPLING
+            / (3.0 * number / extent * units.BOLTZMANN)
+        )  # fmt: skip
+        capacity = control.heat_capacity * _electrons.HEAT_CAPACITY
+        kappa = control.conductivity * _electrons.CONDUCTIVITY
         seed = self.__seed(_ELECTRON_STREAM, control.seed)
         folder = tempfile.mkdtemp(prefix="mdapy_ttm_")
         initial = os.path.join(folder, "initial.txt")

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop) took
+  the density, the magnetization and the bands of the old places: the moments could come
+  out reversed, or the field not converge. It now starts cold when an atom is more than
+  0.25 Å from where it was. A computation that does not converge from the last ground
+  state starts again from the free atoms, as past a crossing of two spin states, where the
+  state it followed is a solution no more
+  ([Relaxing a defect with spin](../dft/charged-cells.md#relaxing-a-defect-with-spin)).
+  `last["restarted"]` of HSE06 was True on a cold start too.
+- `DFT(restart=True)` keeps the occupations of the bands with them: without, the first
+  step from the last ground state converged the empty bands as tightly as the occupied
+  ones, in more iterations of the eigensolver than the steps a restart saves. A step of
+  the relaxation of a vacancy in 216 or 512 atoms of diamond takes 15 to 50 % less time,
+  with the same accuracy.
+- HSE06 no longer makes the exact exchange of its last bands a second time for the
+  energy, nor a third with the stress, and the moments of the atoms of large cells take
+  a tenth of the time; the results of both are the same.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -18,6 +35,23 @@
   numbers, without being one sequence. The results of scripts that give one seed to
   several runs change from the second run on; a single run, runs with different seeds
   and runs without a seed are as before.
+- [`TwoTemperature`](../simulation/two-temperature.md#in-a-box-with-vacuum) in boxes with
+  vacuum: only the cells with atoms hold electrons, from a tenth of the atoms of a cell of
+  the material on (the rule of Ivanov and Zhigilei), no heat crosses into the others, and
+  cells gain and lose their electrons as the atoms move, the energy of the atoms and the
+  electrons kept to rounding. The coupling is that of the density of the material, found
+  from the cells the atoms fill or given by the new `density`, and with a `mask` of a
+  region that of the atoms there. `md.electron_temperatures` is NaN in cells without
+  electrons. On the processor, on many processes and on the GPU; the LAMMPS engine
+  refuses such a box and says how to run it. **Results that change:** before, the
+  vacuum conducted and stored heat as the metal does, and a film relaxed too fast by the
+  volume of the box over its own: scripts that multiplied `coupling` by the part of the
+  box that is filled must drop that factor. A `mask` that leaves out a region of the
+  material made the others relax too fast by all the atoms over the coupled ones, in
+  full boxes too. Other runs of a box with atoms in every cell are as before, bit for
+  bit. Checked against the exact recursion of the mean exchange, the decay of the modes
+  of a film, the temperature a film and its electrons come to, and LAMMPS's
+  `fix ttm/mod`.
 - [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
   and with any potential that gives the fields of the moments:
   `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,

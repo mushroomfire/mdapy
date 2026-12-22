@@ -53,8 +53,8 @@ gives any pair style of LAMMPS what the LAMMPS engine does not do:
 - [`Switch`](switching.md);
 - a [`TwoTemperature`](two-temperature.md) whose heat capacity, conductivity or
   coupling changes with the temperature, that takes the energy of an
-  [`ElectronicStopping`](electronic-stopping.md), or that couples atoms of several
-  masses;
+  [`ElectronicStopping`](electronic-stopping.md), that couples atoms of several
+  masses, or that is in [a box with vacuum](two-temperature.md#in-a-box-with-vacuum);
 - [walls](walls.md) and atoms [held](controls.md) along some directions in a box of
   any orientation, a moving wall on any side, and more than 24 controls in a run;
 - [restart files](restart.md).

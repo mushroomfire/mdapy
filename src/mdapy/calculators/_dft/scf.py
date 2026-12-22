@@ -379,6 +379,53 @@ def full_double() -> bool:
     return tuple(_dft.device_capability()) in _FULL_DOUBLE
 
 
+def _fixed_moment(
+    moment, electrons, smearing, magmoms, spin_orbit, spiral, constraint, dielectric, phonon
+) -> float:  # fmt: skip
+    """The total moment a run holds, in Bohr magnetons, checked: ValueError
+    for one that is not a finite number of at most the electrons, with fixed
+    occupations for electrons of a spin that do not fill whole bands, and for
+    what does not take a fixed moment (see run)."""
+    if (
+        isinstance(moment, bool)
+        or not isinstance(moment, (int, float, np.integer, np.floating))
+        or not math.isfinite(moment)
+    ):
+        raise ValueError(
+            f"total_magnetization must be a number of Bohr magnetons, not {moment!r}"
+        )
+    moment = float(moment)
+    refused = {
+        "noncollinear spin (magmoms of vectors)": magmoms is not None and np.ndim(magmoms) == 2,
+        "spin_orbit": bool(spin_orbit), "spin_spiral": spiral is not None,
+        "constraint": constraint is not None, "dielectric": bool(dielectric),
+        "phonon": phonon is not None,
+    }  # fmt: skip
+    if any(refused.values()):
+        raise ValueError(
+            "total_magnetization takes none of "
+            + ", ".join(k for k, v in refused.items() if v)
+            + ": it counts the electrons of spin up and down of collinear spins, "
+            "each with its own Fermi level"
+        )
+    if abs(moment) > electrons + 1e-9:
+        raise ValueError(
+            f"total_magnetization of {moment:g} Bohr magnetons is more than the "
+            f"{electrons:g} electrons hold"
+        )
+    up = 0.5 * (electrons + moment)
+    if smearing == "fixed" and (
+        abs(up - round(up)) > 1e-9 or abs(electrons - up - round(electrons - up)) > 1e-9
+    ):
+        raise ValueError(
+            f"fixed occupations fill whole bands of each spin: {electrons:g} electrons "
+            f"with total_magnetization {moment:g} are {up:g} of spin up and "
+            f"{electrons - up:g} of spin down; use a smearing, or a moment that leaves "
+            "whole numbers"
+        )
+    return moment
+
+
 def mixed_precision(precision: str) -> bool:
     """Whether a run of this precision ("double", "mixed" or "auto") takes
     the single-precision steps on the current GPU: "auto" on GPUs whose double
@@ -458,6 +505,7 @@ def run(
     constraint=None,
     spin_spiral=None,
     spiral_centred: bool = False,
+    total_magnetization: float | None = None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -664,7 +712,19 @@ def run(
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
     cutoff by default the reach of the products of the bands, (sqrt(8
-    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none."""
+    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none.
+    total_magnetization, the moment M of the cell in Bohr magnetons, held:
+    collinear spins with (electrons + M) / 2 electrons of spin up and
+    (electrons - M) / 2 of spin down, each spin with its own Fermi level and
+    its own term of the smearing in the free energy (with fixed occupations
+    whole bands of each); magmoms still give the first moments, M / N on
+    every atom without them, and M = 0 without them is the field without
+    spin, both spins alike; by default the bands that hold the spin with
+    more electrons. The result then holds spin_fermi_levels (2,), those of spin up
+    and down (NaN of a spin without electrons), and fermi is their mean, the
+    derivative of the free energy by the electrons at that moment, with
+    fixed occupations the higher of the two; not with noncollinear spin,
+    spin_orbit, spin_spiral, constraint, dielectric or phonon."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
@@ -727,13 +787,25 @@ def run(
             magmoms, magnetized = np.zeros((len(kinds), 3)), False
         elif np.ndim(magmoms) == 1:
             magmoms = np.outer(np.asarray(magmoms, dtype=float), [0.0, 0.0, 1.0])
+    # of a fixed total moment the bands hold the spin with more electrons
+    most = electrons
+    if total_magnetization is not None:
+        total_magnetization = _fixed_moment(
+            total_magnetization, electrons, smearing, magmoms, spin_orbit, spiral,
+            constraint, dielectric, phonon,
+        )  # fmt: skip
+        most = electrons + abs(total_magnetization)
+        if magmoms is None:
+            # collinear spins, the moment spread over the atoms: two spins
+            # for a moment of zero too, the functional that of every moment
+            magmoms = np.full(len(kinds), total_magnetization / len(kinds))
     default_bands = bands is None
     if bands is None:
-        occupied = math.ceil(electrons / 2)
+        occupied = math.ceil(most / 2 - 1e-9)
         if smearing == "fixed":
             bands = occupied + max(4, math.ceil(0.1 * occupied))
         else:
-            bands = max(math.ceil(1.2 * electrons / 2), occupied + 4)
+            bands = max(math.ceil(1.2 * most / 2), occupied + 4)
     spins = 1
     if magmoms is not None:
         magmoms = np.asarray(magmoms, dtype=float)
@@ -1172,6 +1244,7 @@ def run(
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
+        total_magnetization=total_magnetization,
         )  # fmt: skip
     finally:
         for c in split:

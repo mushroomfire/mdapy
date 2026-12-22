@@ -498,6 +498,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.ranks > 1 && count > 0) input.allreduce(x, count);
     };
     if (options.max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
+    if (options.fixed_magnetization && (ns != 2 || options.phonon || options.dielectric))
+        throw std::invalid_argument("a fixed total moment takes collinear spins, without the response");
     const double f_max = ns == 1 ? 2.0 : 1.0;
     const Lattice* basis = input.has_basis ? &input.basis : nullptr;
     Clock clock;
@@ -1630,7 +1632,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (most < 1) return 0;
         if (held.empty()) {
             if (!cold) return 0;
-            const int occupied = static_cast<int>(std::ceil(options.electrons / f_max - 1e-9));
+            // of a fixed total moment the electrons of the spin of the row
+            double filled = options.electrons / f_max;
+            if (options.fixed_magnetization)
+                filled = 0.5 * (options.electrons + (row < nk ? 1.0 : -1.0) * options.total_magnetization);
+            const int occupied = static_cast<int>(std::ceil(filled - 1e-9));
             const int above = first_held > 0 ? nb - static_cast<int>(first_held) : nb - occupied - 4;
             return std::max(0, std::min(most, above));
         }
@@ -1894,8 +1900,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             step.unconverged = static_cast<int>(std::lround(count));
         }
         result.times.bands += clock.lap();
+        // one Fermi level, or with a fixed total moment one of each spin
         const Occupation occ =
-            occupy(eigenvalues, weights, nb, options.electrons, f_max, options.smearing, options.sigma);
+            options.fixed_magnetization
+                ? occupy_fixed_moment(eigenvalues, weights, nb, options.electrons, options.total_magnetization,
+                                      options.smearing, options.sigma)
+                : occupy(eigenvalues, weights, nb, options.electrons, f_max, options.smearing, options.sigma);
         // of a hybrid made again each step: the exchange the bands were solved
         // in, then that of these bands, exact on them
         double held_exchange = 0.0, fresh_exchange = 0.0;
@@ -2204,6 +2214,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.entropy = occ.entropy;
         result.fermi = occ.fermi;
         result.lowest_empty = occ.lowest_empty;
+        result.fermi_levels = occ.levels;
         result.eigenvalues = eigenvalues;
         result.occupations = occ.f;
         if (adaptive && any_taken) {
@@ -2409,8 +2420,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 for (std::size_t s = 0; s < spins; ++s) {
                     if (!mine(s, k)) continue;
                     const std::size_t row = (s * nk + k) * bands;
+                    // the level of the spin, one of each with a fixed total
+                    // moment; a spin without electrons has no states there
+                    const double level = options.fixed_magnetization ? occ.levels[s] : occ.fermi;
+                    if (std::isnan(level)) continue;
                     for (std::size_t b = 0; b < bands; ++b) {
-                        const double x = (eigenvalues[row + b] - occ.fermi) / width;
+                        const double x = (eigenvalues[row + b] - level) / width;
                         wd[b] = weights[s * nk + k] * f_max * std::exp(-x * x) / (std::sqrt(3.14159265358979323846) * width);
                     }
                     h.add_density(bands_of(s * nk + k), share_count, wd.data() + share_first, acc.data());

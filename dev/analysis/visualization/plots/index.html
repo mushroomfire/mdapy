@@ -8537,6 +8537,8 @@
       
         
       
+        
+      
     
     
     
@@ -8684,6 +8686,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -13597,6 +13627,10 @@ from its center.</em></p>
 <td>a map of the <a href="../../dynamic-structure-factor/">dynamic structure factor</a>, or of its <code>"incoherent"</code>, <code>"longitudinal"</code> or <code>"transverse"</code> spectrum, or of the <code>"transverse"</code>, <code>"longitudinal"</code> or <code>"total"</code> one of <a href="../../spin-structure-factor/">moments</a>, against the path, the length or the number of the wave vector; <code>unit="meV"</code> for energies, <code>log</code> for colors over four decades, <code>vmax</code> the value of the last color</td>
 </tr>
 <tr>
+<td><code>van_hove(result, *, ax=None, element=None, gaussian=False)</code></td>
+<td>the density of the displacements of the <a href="../../van-hove/">self Van Hove function</a>, a curve for each time, of all the atoms or of an <code>element</code>; <code>gaussian</code> adds, dashed, that of a Gaussian motion of the same mean squared displacement</td>
+</tr>
+<tr>
 <td><code>stacking_fault(result, *, ax=None, **options)</code></td>
 <td>a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
 </tr>
@@ -13674,7 +13708,7 @@ in inches.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>style</code> raises <code>InvalidParameter</code> for a <code>font_size</code> or <code>line_width</code> that is not
 positive, no colors, and a color or a setting that matplotlib does not know, with
-matplotlib's message. <code>dynamic_structure_factor</code> raises <code>InvalidParameter</code> for
+matplotlib's message. <code>van_hove</code> raises it for an <code>element</code> without atoms. <code>dynamic_structure_factor</code> raises <code>InvalidParameter</code> for
 another <code>quantity</code>, one that was not computed, or another <code>unit</code>. <code>figure</code> raises it for a width that is neither single,
 double nor a positive number, <code>parity</code> for values of different sizes,
 <code>scatter</code> for a column of several components or <code>max_points</code> below 1, and

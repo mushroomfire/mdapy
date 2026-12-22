@@ -8517,6 +8517,8 @@
       
         
       
+        
+      
     
     
     
@@ -8661,6 +8663,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -14987,6 +15017,18 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>SelfVanHove</code>, the <a href="../../analysis/van-hove/">self part of the Van Hove function</a>: the
+  distribution of the distances that atoms go in given times, the mean squared displacement and
+  the non-Gaussian parameter, of all the atoms and of each element (<code>SelfVanHoveResult</code>), drawn
+  by <code>plot.van_hove</code>.</li>
+<li>Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
+  energies: <code>build_bicrystal</code> and <code>grain_boundary_energy</code> take a <code>TwinBoundary</code>, given by its
+  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
+  LAMMPS. See <a href="../../structures/build/grain-boundaries/">Grain boundaries</a>.</li>
+<li><code>grain_boundary_energy</code> does not take a structure in which the two boundaries of the box
+  met, as mobile ones do in thin grains: its energy is not that of a boundary.</li>
+<li><code>build_polycrystal</code> no longer copies the energies and virials per atom of the unit, as
+  <code>minimize</code> leaves them, to the atoms of the grains.</li>
 <li>New: <code>SpinStructureFactor</code>, the <a href="../../analysis/spin-structure-factor/">dynamic structure factor of the magnetic moments</a>
   of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
   antiferromagnet at a temperature. The result is a <code>SpinStructureFactorResult</code>, which

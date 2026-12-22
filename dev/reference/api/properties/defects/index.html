@@ -8519,6 +8519,8 @@
       
         
       
+        
+      
     
     
     
@@ -8663,6 +8665,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -16438,8 +16468,9 @@ grains shifted along the boundary and atoms removed at it.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The cubic cell with any atoms in it, its vectors along x, y and z, at the
-lattice constant of the calculator. It has an inversion center.</p>
+                <p>The cell with any atoms in it, cubic or for a TwinBoundary hexagonal, as for
+build_bicrystal, at the lattice constants of the calculator. It has an inversion
+center.</p>
               </div>
             </td>
             <td>
@@ -16456,7 +16487,12 @@ lattice constant of the calculator. It has an inversion center.</p>
 
   
       dataclass
-   (mdapy.build._grain_boundary.GrainBoundary)" href="../../build/#mdapy.build.GrainBoundary">GrainBoundary</a></code>
+   (mdapy.build._grain_boundary.GrainBoundary)" href="../../build/#mdapy.build.GrainBoundary">GrainBoundary</a> or <a class="autorefs autorefs-internal" title="TwinBoundary
+
+
+  
+      dataclass
+   (mdapy.build._grain_boundary.TwinBoundary)" href="../../build/#mdapy.build.TwinBoundary">TwinBoundary</a></code>
             </td>
             <td>
               <div class="doc-md-description">

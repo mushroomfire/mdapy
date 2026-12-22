@@ -8519,6 +8519,8 @@
       
         
       
+        
+      
     
     
     
@@ -8663,6 +8665,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -12212,6 +12242,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.build.TwinBoundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TwinBoundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.build.coincidence_boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14163,6 +14204,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.build.TwinBoundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TwinBoundary
+      
+    </span>
+  </a>
   
 </li>
         
@@ -17259,6 +17311,83 @@ with the axis normal to it, else "mixed".</p>
 
 </div>
 
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.build.TwinBoundary" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TwinBoundary</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.build.TwinBoundary" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">TwinBoundary</span><span class="p">(</span><span class="n">plane</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>A boundary in a hexagonal crystal between two grains that are mirror images of
+each other in its plane, at any ratio c/a.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.build.TwinBoundary.plane">plane</span></code></td>
+            <td>
+                  <code>tuple of 4 int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The plane (hkil) of the boundary, such as (1, 0, -1, 2), the same in both grains.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
 <div class="doc doc-object doc-function">
 
 
@@ -17364,8 +17493,8 @@ symmetry of the crystal makes alike.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Two grains of a cubic crystal in a periodic box, with two like boundaries normal
-to z.</p>
+        <p>Two grains of a cubic or a hexagonal crystal in a periodic box, with two like
+boundaries normal to z.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -17388,8 +17517,9 @@ to z.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The cubic cell with any atoms in it, its vectors along x, y and z. Its other
-columns, such as charges, are kept, but for what a calculator gives.</p>
+                <p>The cell with any atoms in it: a cubic one, its vectors along x, y and z, or for
+a TwinBoundary a hexagonal one as build_crystal makes it, a along x and c along
+z. Its other columns, such as charges, are kept, but for what a calculator gives.</p>
               </div>
             </td>
             <td>
@@ -17406,7 +17536,12 @@ columns, such as charges, are kept, but for what a calculator gives.</p>
 
   
       dataclass
-   (mdapy.build._grain_boundary.GrainBoundary)" href="#mdapy.build.GrainBoundary">GrainBoundary</a></code>
+   (mdapy.build._grain_boundary.GrainBoundary)" href="#mdapy.build.GrainBoundary">GrainBoundary</a> or <a class="autorefs autorefs-internal" title="TwinBoundary
+
+
+  
+      dataclass
+   (mdapy.build._grain_boundary.TwinBoundary)" href="#mdapy.build.TwinBoundary">TwinBoundary</a></code>
             </td>
             <td>
               <div class="doc-md-description">

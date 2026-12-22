@@ -8519,6 +8519,8 @@
       
         
       
+        
+      
     
     
     
@@ -8663,6 +8665,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -13758,6 +13788,10 @@ the top of the page finds any name.</p>
 <td>tilt and twist boundary</td>
 <td>A grain boundary with the rotation axis in its plane, or normal to it: <code>GrainBoundary.kind</code>; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains.</td>
 </tr>
+<tr>
+<td>twin boundary</td>
+<td>The boundary between two grains that are mirror images of each other in its plane: <code>TwinBoundary</code> in hexagonal crystals, <code>twin_lamellae</code> in fcc.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="potentials">Potentials<a class="headerlink" href="#potentials" title="Permanent link">&para;</a></h2>
@@ -14784,6 +14818,14 @@ the top of the page finds any name.</p>
 <tr>
 <td>magnon, spin wave</td>
 <td>a wave of moments that turn about their axis one after the other, of energy hν; <code>Exchange.magnons</code> in linear theory, <code>SpinStructureFactor</code> from a run</td>
+</tr>
+<tr>
+<td>self Van Hove function</td>
+<td>G<sub>s</sub>(r, t), the density of the places atoms reach a time t after their start, given as the distribution of the distances, 4πr² G<sub>s</sub> (1/Å); <code>SelfVanHove</code></td>
+</tr>
+<tr>
+<td>non-Gaussian parameter</td>
+<td>α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1 of the displacements in a time, 0 when they are Gaussian and larger the more unevenly the atoms move; <code>SelfVanHoveResult.non_gaussian</code></td>
 </tr>
 <tr>
 <td>current</td>

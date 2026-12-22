@@ -6164,6 +6164,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Twins of hexagonal crystals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8685,6 +8696,8 @@
       
         
       
+        
+      
     
     
     
@@ -8829,6 +8842,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -13458,6 +13499,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Twins of hexagonal crystals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13567,7 +13619,7 @@
 
 <h1 id="grain-boundary-energy">Grain boundary energy<a class="headerlink" href="#grain-boundary-energy" title="Permanent link">&para;</a></h1>
 <p><code>grain_boundary_energy</code> finds the structure of a <a href="../../structures/build/grain-boundaries/">grain boundary</a>
-of a cubic crystal and its energy. The two grains can slide along each other and the boundary
+of a cubic or a hexagonal crystal and its energy. The two grains can slide along each other and the boundary
 can hold more or fewer atoms, and each choice relaxes to a structure of its own; the function tries
 many, relaxes each with the calculator, and keeps the lowest.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">GrainBoundary</span><span class="p">,</span> <span class="n">build_crystal</span>
@@ -13614,7 +13666,19 @@ the strain to that of the boundary. Relax the cell first:</p>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<p>A stress of the crystal above 0.1 GPa gives a warning.</p>
+<p>For a hexagonal crystal use <code>cell="axes"</code>, which relaxes c/a too. A stress of the crystal above
+0.1 GPa gives a warning.</p>
+<h2 id="twins-of-hexagonal-crystals">Twins of hexagonal crystals<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwinBoundary</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Mg"</span><span class="p">])</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.209</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">5.211</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">magnesium</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"axes"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">twin</span> <span class="o">=</span> <span class="n">grain_boundary_energy</span><span class="p">(</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">magnesium</span><span class="p">,</span> <span class="n">TwinBoundary</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mf">1.0</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">twin</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m², about 0.106</span>
+</code></pre></div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>grain_boundary_energy(crystal, boundary, calculator, *, spacing=0.7, repeat=(1, 1), thickness=30.0, max_force=1e-3, max_steps=10000)</code></p>
 <table>
@@ -13633,14 +13697,14 @@ the strain to that of the boundary. Relax the cell first:</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cubic cell, its vectors along x, y and z, with an inversion center</td>
+<td>the cubic or hexagonal cell, as for <a href="../../structures/build/grain-boundaries/#parameters"><code>build_bicrystal</code></a>, with an inversion center</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
-<td><code>GrainBoundary</code></td>
+<td><code>GrainBoundary</code> or <code>TwinBoundary</code></td>
 <td></td>
 <td></td>
-<td>the <a href="../../structures/build/grain-boundaries/#which-boundary">boundary</a></td>
+<td>the <a href="../../structures/build/grain-boundaries/">boundary</a></td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
@@ -13806,8 +13870,10 @@ structures without broken bonds: Σ5 (310) of silicon with the potential of Ters
 <li>Some boundaries rebuild over several periods, which a cell of one period cannot hold. With
   <code>repeat</code> the cell is larger, and a part of a plane of atoms can be removed; the starts with
   whole planes still repeat with the period, and so do the structures they relax to.</li>
-<li>In thin grains the two boundaries can meet and vanish, or lower each other's energy. The relaxation with
-  twice the thickness guards against it for the lowest starts.</li>
+<li>In thin grains the two boundaries of the box can lower each other's energy, or move, meet and leave
+  the perfect crystal or one slab, as those of the twin {10-12} of magnesium do in grains of 15 Å.
+  <code>energies</code> then holds values that are too low, down to zero. The result does not: a structure
+  in which a boundary has swept over the center of a grain is not taken.</li>
 <li>The temperature is 0 K.</li>
 <li>The potentials of <code>EAM.zhou</code> end near the fifth shell of fcc without going to zero, so the energies carry steps
   of some 0.1 mJ/m².</li>
@@ -13847,17 +13913,51 @@ the kites of <a href="../../reference/references/#frolov2013">Frolov et al. 2013
 </tr>
 </tbody>
 </table>
+<p>The twins of zirconium with the potential of Mendelev and Ackland (2007), a = 3.234 Å and c/a = 1.598,
+against <a href="../../reference/references/#mackain2017">MacKain et al. 2017</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Twin</th>
+<th>Energy (J/m²)</th>
+<th>Published</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>{10-11}</td>
+<td>0.150</td>
+<td>0.150</td>
+</tr>
+<tr>
+<td>{11-22}</td>
+<td>0.210</td>
+<td>0.209</td>
+</tr>
+<tr>
+<td>{10-12}</td>
+<td>0.265</td>
+<td>0.264</td>
+</tr>
+<tr>
+<td>{11-21}</td>
+<td>0.144</td>
+<td>0.144</td>
+</tr>
+</tbody>
+</table>
 <p>Σ5 (310) of silicon with the potential of Tersoff (1988) gives 0.632 J/m² with a <code>spacing</code> of
 0.35 Å, where Lazebnykh and Mysovsky (<a href="https://arxiv.org/abs/1308.3802">arXiv:1308.3802</a>) give
 0.63. For Σ3 (211) and Σ29 (520) they give 0.69 and 0.77 J/m², and the search in the cell of one period
 0.96 and 1.02 at 0.7 Å: it does not find their structures.</p>
 <p>From the same start and with the same potential, LAMMPS (<code>fix box/relax</code> along z, xz and yz) relaxes
-copper and silicon to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
+boundaries of copper and silicon and the four twins in an hcp crystal to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
 <a href="../../structures/build/polycrystals/"><code>twin_lamellae</code></a> relaxed.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>It raises <code>InvalidParameter</code> for a crystal that is not a cubic cell or has no inversion center, for
+<p>It raises <code>InvalidParameter</code> for a crystal that is not the cell the boundary needs or has no inversion center, for
 a compound whose composition no cut keeps, and for a <code>spacing</code>, <code>thickness</code> or <code>max_force</code>
-that is not positive; <code>CalculationFailed</code> when no start relaxes, such as with too few <code>max_steps</code>.</p>
+that is not positive; <code>CalculationFailed</code> when no start relaxes, such as with too few <code>max_steps</code>, or when the two
+boundaries met in all of them.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>With <span class="arithmatex">\(E\)</span> and <span class="arithmatex">\(V\)</span> the energy and the volume of the relaxed box of <span class="arithmatex">\(N\)</span> atoms and two boundaries of
 area <span class="arithmatex">\(A\)</span>, and <span class="arithmatex">\(e\)</span> and <span class="arithmatex">\(v\)</span> the energy and the volume per atom of the crystal,</p>

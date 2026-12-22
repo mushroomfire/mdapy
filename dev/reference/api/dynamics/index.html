@@ -8519,6 +8519,8 @@
       
         
       
+        
+      
     
     
     
@@ -8663,6 +8665,34 @@
     
   
     Spin structure factor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/van-hove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self Van Hove function
   
 
     
@@ -12764,6 +12794,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#self-van-hove-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self Van Hove function
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Self Van Hove function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfVanHove
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SelfVanHove">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHove.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHoveResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfVanHoveResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lindemann-index" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14338,6 +14424,62 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-van-hove-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self Van Hove function
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Self Van Hove function">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfVanHove
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SelfVanHove">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHove.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.SelfVanHoveResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfVanHoveResult
+      
+    </span>
+  </a>
   
 </li>
         
@@ -17364,6 +17506,469 @@ common direction, their mean below a tenth of their size.</p>
     </div>
 
 </div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="self-van-hove-function">Self Van Hove function<a class="headerlink" href="#self-van-hove-function" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.SelfVanHove" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SelfVanHove</span>
+
+
+<a href="#mdapy.analysis.SelfVanHove" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SelfVanHove</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">r_max</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unwrap</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The self part of the Van Hove function of a trajectory: the
+distribution of the distances that atoms go in given times, with the
+mean squared displacement and the non-Gaussian parameter.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>times</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>float64 or (T,) float64 the times in ps, each taken to the nearest
+multiple of the time between frames.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>r_max</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest displacement of the bins in Å. Default 10.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bins</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of bins. Default 200.</p>
+              </div>
+            </td>
+            <td>
+                  <code>200</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>unwrap</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Follow the atoms through the periodic boundaries (True, default), or
+take the positions as they are, already unwrapped (False).</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.analysis.SelfVanHove.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.analysis.SelfVanHove.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="o">*</span><span class="n">runs</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The displacements over the frames of a run, or of several runs,
+every frame a time origin.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>*runs</code>
+            </td>
+            <td>
+                  <code>iterable of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The frames of a run, such as a Trajectory, a list, or what
+<code>MolecularDynamics.iterate</code> gives, read once; or several
+independent runs of the same atoms. The atoms are matched by the
+<code>id</code> column where the first frame has one, else in the same
+order. With <code>unwrap</code> and without an <code>image</code> column, atoms must
+move less than half the box between frames.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>atoms</code>
+            </td>
+            <td>
+                  <code>array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A boolean mask or indices of the atoms of the first frame of each
+run to take. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>interval</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The time between frames in ps. Default that of the <code>time</code> in
+the information of the frames, as MDAPY's dynamics gives it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the frames read; total
+is 0 when their number is not known.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the calculation, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SelfVanHoveResult
+
+
+  
+      dataclass
+   (mdapy.analysis._van_hove.SelfVanHoveResult)" href="#mdapy.analysis.SelfVanHoveResult">SelfVanHoveResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density of the displacements and its moments at each time.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Without frames or atoms, for frames of other atoms, not equally
+apart in time or without a time and no <code>interval</code>, for a time
+less than half that between frames, or a run not longer than the
+longest time.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.SelfVanHoveResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SelfVanHoveResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.analysis.SelfVanHoveResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SelfVanHoveResult</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">msd</span><span class="p">,</span> <span class="n">non_gaussian</span><span class="p">,</span> <span class="n">partial_density</span><span class="o">=</span><span class="nb">dict</span><span class="p">(),</span> <span class="n">partial_msd</span><span class="o">=</span><span class="nb">dict</span><span class="p">(),</span> <span class="n">partial_non_gaussian</span><span class="o">=</span><span class="nb">dict</span><span class="p">(),</span> <span class="n">num_frames</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The displacements of the atoms after each of T times.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.times">times</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the times in ps, the shortest first: the multiples of
+the time between frames nearest to those asked for, each once.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.r">r</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(B,) float64 the middles of the bins of the displacement, Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.density">density</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, B) float64 the density of the displacements 4πr² G(r, t), in 1/Å;
+its integral is the fraction of the atoms that went less than the
+last bin.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.msd">msd</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the mean squared displacement in Å², of any length.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.non_gaussian">non_gaussian</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 the non-Gaussian parameter, 0 for a Gaussian motion; NaN
+where no atom moved.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.partial_density, partial_msd, partial_non_gaussian">partial_density, partial_msd, partial_non_gaussian</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The same of the atoms of each element; empty without an element
+column.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.SelfVanHoveResult.num_frames">num_frames</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of frames read.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
 
 
 

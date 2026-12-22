@@ -257,6 +257,13 @@ time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
 [doi:10.1063/1.1774980](https://doi.org/10.1063/1.1774980)
 { #castro2004 }
 
+**Cereceda et al. (2013).** D. Cereceda, A. Stukowski, M. R. Gilbert, S. Queyreau,
+L. Ventelon, M.-C. Marinica, J. M. Perlado and J. Marian, Assessment of interatomic
+potentials for atomistic analysis of static and dynamic properties of screw dislocations
+in W, *J. Phys.: Condens. Matter* **25**, 085702 (2013).
+[doi:10.1088/0953-8984/25/8/085702](https://doi.org/10.1088/0953-8984/25/8/085702)
+{ #cereceda2013 }
+
 **Ceriotti et al. (2010).** M. Ceriotti, M. Parrinello, T. E. Markland and D. E.
 Manolopoulos, Efficient stochastic thermostatting of path integral molecular dynamics,
 *J. Chem. Phys.* **133**, 124104 (2010).
@@ -584,6 +591,12 @@ based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); er
 *Proc. Phys. Soc. A* **65**, 349 (1952).
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
 { #hill1952 }
+
+**Hartley and Mishin (2005).** C. S. Hartley and Y. Mishin, Characterization and
+visualization of the lattice misfit associated with dislocation cores, *Acta Mater.*
+**53**, 1313–1321 (2005).
+[doi:10.1016/j.actamat.2004.11.027](https://doi.org/10.1016/j.actamat.2004.11.027)
+{ #hartley2005 }
 
 **Hellman et al. (2011).** O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
 dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 180301
@@ -1459,6 +1472,12 @@ Temperature effects on the universal equation of state of solids, *Phys. Rev. B*
 rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
 [doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
 { #vineyard1957 }
+
+**Vitek, Perrin and Bowen (1970).** V. Vitek, R. C. Perrin and D. K. Bowen, The core
+structure of ½(111) screw dislocations in b.c.c. crystals, *Philos. Mag.* **21**,
+1049–1073 (1970).
+[doi:10.1080/14786437008238490](https://doi.org/10.1080/14786437008238490)
+{ #vitek1970 }
 
 **Voronoi (1908).** G. Voronoi, Nouvelles applications des paramètres
 continus à la théorie des formes quadratiques. Deuxième mémoire. Recherches

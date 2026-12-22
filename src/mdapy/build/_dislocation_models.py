@@ -255,6 +255,7 @@ def dislocation_cylinder(
     length: int = 1,
     fixed: float = 6.0,
     dissociation: float = 0.0,
+    displaced: bool = True,
 ) -> System:
     """A cylinder of crystal around a straight dislocation along its axis,
     displaced as anisotropic elasticity predicts, the atoms of its outer
@@ -282,6 +283,9 @@ def dislocation_cylinder(
         Distance in Å between the two Shockley partials of an fcc or diamond
         dislocation, rounded to whole rows of atoms; 0 for a perfect one.
         Default 0.
+    displaced : bool, optional
+        False leaves the atoms where the perfect crystal has them: the same
+        atoms in the same order, the reference of the core. Default True.
 
     Returns
     -------
@@ -313,7 +317,7 @@ def dislocation_cylinder(
     crystal = crystal.filter(keep)
     reference = crystal["positions"]
     positions = reference.copy()
-    for point, burgers in lines:
+    for point, burgers in lines if displaced else ():
         x = reference[:, :2] - point
         positions += setup.field(x[:, 0], x[:, 1], burgers)
     movable = np.repeat((distance[keep] <= radius - float(fixed))[:, None], 3, axis=1)
@@ -358,6 +362,7 @@ def dislocation_quadrupole(
     *,
     elements: str | tuple = "X",
     dissociation: float = 0.0,
+    displaced: bool = True,
 ) -> System:
     """A periodic crystal with a dipole of straight dislocations of opposite
     Burgers vectors, whose periodic images make a quadrupolar lattice,
@@ -382,6 +387,10 @@ def dislocation_quadrupole(
         Distance in Å between the two Shockley partials of each fcc or
         diamond dislocation, rounded to whole rows of atoms; 0 for perfect
         ones. Default 0.
+    displaced : bool, optional
+        False leaves the atoms and the box as the perfect crystal has them:
+        the same atoms in the same order, without the slab an edge part
+        takes away, the reference of the cores. Default True.
 
     Returns
     -------
@@ -438,6 +447,8 @@ def dislocation_quadrupole(
             (reference[:, 1] - low) % c2[1] < high - low
         )
         crystal = crystal.filter(~inside)
+    if not displaced:
+        return crystal
     area = c1[0] * c2[1]
     # the box takes the plastic strain of the cuts, crossed counterclockwise
     tilts = []

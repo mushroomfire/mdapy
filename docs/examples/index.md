@@ -93,6 +93,12 @@ a laptop, which the tests of the documentation run.
 
     The energy of every slip vector in a plane, as a map. *laptop*
 
+-   **[Peierls stress of a screw dislocation in iron](peierls-stress.md)**
+
+    [![Peierls stress of a screw dislocation in iron](images/peierls-stress.png)](peierls-stress.md)
+
+    A dislocation sheared until its core leaves its place. *laptop*
+
 -   **[Elastic anisotropy of copper and titanium](elastic-anisotropy.md)**
 
     [![Elastic anisotropy of copper and titanium](images/elastic-young-sections.png)](elastic-anisotropy.md)

@@ -46,6 +46,14 @@ $E + pV$, so the stress of the relaxed box is $-p$ on the diagonal.
 | `"isotropic"` | is scaled by one factor | the mean of the diagonal |
 | `"axes"` | is scaled along each Cartesian axis by its own factor | the diagonal |
 | `"full"` | takes any strain without rotation | all |
+| `"c"` | keeps its first two vectors, and the third changes in length and direction | the traction on the plane of the first two: along its normal and the two shears |
+
+`"c"` is for an interface between two crystals, such as a
+[grain boundary](../properties/grain-boundary-energy.md): the plane keeps the lattice of the
+crystals, while they move apart and slide along each other. The `pressure` then acts on that
+plane only: at the minimum the stress along its normal is $-p$ and the two shears on it are
+zero, and `max_stress` judges these three; the stresses along the plane are what its fixed
+vectors make them. The box must be periodic along its third vector.
 
 It returns a `MinimizeResult`:
 
@@ -130,7 +138,7 @@ calculators on every process whole. Only the main process writes the log.
 
 `minimize` raises `InvalidParameter` for a non-positive `max_force`,
 `max_step`, `timestep`, `max_stress`, `save_every` or `log_every`, a negative
-`max_steps`, an unknown `cell`, a calculator that does not compute energies
+`max_steps`, an unknown `cell`, `"c"` in a box not periodic along its third vector, a calculator that does not compute energies
 and forces, and the virial when the box relaxes, or a `log` that is neither
 a path nor a stream, or that cannot be written, and
 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) for a

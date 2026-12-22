@@ -256,7 +256,7 @@ following.
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
     symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
-    torch torchnep pymirap==1.0.0 dftd3==1.7.0
+    torch torchnep pymirap==1.0.0 dftd3==1.7.0 dynasor==2.5
 ```
 
 | Package | Tested with it |
@@ -273,6 +273,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | [torchnep](https://github.com/mushroomfire/torchnep), with [PyTorch](https://pytorch.org) | the files of training and of predictions |
 | [pymirap](https://github.com/mushroomfire/mirap), with PyTorch | MIRAP, against mirap's own evaluator |
 | [dftd3](https://dftd3.readthedocs.io), the Python package of s-dftd3 | DFT-D3, against s-dftd3 |
+| [dynasor](https://dynasor.materialsmodeling.org) | dynamic structure factors and currents, against dynasor; not in CI |
 
 [LAMMPS](https://www.lammps.org) stable_30Sep2026 is built from source, with
 its Python module installed from the wheel that the build leaves:

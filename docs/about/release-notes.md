@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
+  distribution of the distances that atoms go in given times, the mean squared displacement and
+  the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
+  by `plot.van_hove`.
+- Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
+  energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
+  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
+  LAMMPS. See [Grain boundaries](../structures/build/grain-boundaries.md).
+- `grain_boundary_energy` does not take a structure in which the two boundaries of the box
+  met, as mobile ones do in thin grains: its energy is not that of a boundary.
+- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
+  `minimize` leaves them, to the atoms of the grains.
+- New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
+  of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
+  antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which
+  `plot.dynamic_structure_factor` draws too.
+- New: time correlations of trajectories. `VelocityAutocorrelation` gives the
+  [velocity autocorrelation](../analysis/velocity-autocorrelation.md), the vibrational density
+  of states and the diffusion coefficient, of all the atoms and of each element;
+  `DynamicStructureFactor` the [dynamic structure factor](../analysis/dynamic-structure-factor.md)
+  S(q, ν) with its parts by pairs of elements, the spectra of the longitudinal and transverse
+  currents and the incoherent part, at the wave vectors that `WaveVectors` takes from the box:
+  on the path of a band structure, in shells, or given. They read the frames once, also as a
+  run makes them, broaden by one resolution, average several runs and give standard errors.
+  The results are a `VelocityAutocorrelationResult` and a `DynamicStructureFactorResult`;
+  `plot.velocity_autocorrelation`, `plot.vibrational_dos` and `plot.dynamic_structure_factor`
+  draw them.
+- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
+  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
+  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
+  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
+  iron with a stress, atom by atom.
 - New: [dislocation cores](../analysis/dislocation-cores.md). `DifferentialDisplacement`
   gives the differential displacements between the columns of atoms along a line, as Vitek
   maps them; `NyeTensor` the Nye tensor of each atom, in any crystal, and
@@ -11,6 +45,17 @@
   `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
   `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
   the perfect crystal of the same atoms.
+- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
+  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
+  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
+  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
+  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
+- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
+  `cell="full"` change in the last bit, from the order of a sum.
 - `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
   radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
   PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization

@@ -44,6 +44,10 @@ from mdapy.analysis._distribution import (
     StructureFactor,
     StructureFactorResult,
 )
+from mdapy.analysis._dynamic_scattering import (
+    DynamicStructureFactor,
+    DynamicStructureFactorResult,
+)
 from mdapy.analysis._dynamics import (
     DisplacementResult,
     FrameDifference,
@@ -75,6 +79,10 @@ from mdapy.analysis._scattering import (
     TotalScatteringResult,
 )
 from mdapy.analysis._species import ChemicalSpecies, SpeciesResult
+from mdapy.analysis._spin_scattering import (
+    SpinStructureFactor,
+    SpinStructureFactorResult,
+)
 from mdapy.analysis._statistics import OPERATIONS, Histogram, HistogramResult, reduce
 from mdapy.analysis._steinhardt import SteinhardtParameters, SteinhardtResult
 from mdapy.analysis._strain import AtomicStrain, StrainResult
@@ -86,11 +94,17 @@ from mdapy.analysis._sublattice import (
 from mdapy.analysis._surface_mesh import SurfaceMesh, SurfaceMeshResult, SurfaceRegions
 from mdapy.analysis._symmetry import SpaceGroup, SpaceGroupResult
 from mdapy.analysis._temperature import AtomicTemperature, TemperatureResult
+from mdapy.analysis._van_hove import SelfVanHove, SelfVanHoveResult
+from mdapy.analysis._vibrations import (
+    VelocityAutocorrelation,
+    VelocityAutocorrelationResult,
+)
 from mdapy.analysis._voronoi import (
     VoronoiAnalysis,
     VoronoiPolyhedra,
     VoronoiResult,
 )
+from mdapy.analysis._waves import WaveVectors
 from mdapy.analysis._wigner_seitz import WignerSeitz, WignerSeitzResult
 from mdapy.core.mesh import TriangleMesh
 
@@ -120,6 +134,15 @@ __all__ = [
     "TimeSeries",
     "TimeSeriesResult",
     "trajectory_lines",
+    "DynamicStructureFactor",
+    "DynamicStructureFactorResult",
+    "SelfVanHove",
+    "SelfVanHoveResult",
+    "SpinStructureFactor",
+    "SpinStructureFactorResult",
+    "VelocityAutocorrelation",
+    "VelocityAutocorrelationResult",
+    "WaveVectors",
     "AtomicStrain",
     "AtomicTemperature",
     "BondAngleDistribution",

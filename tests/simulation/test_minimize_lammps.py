@@ -150,3 +150,66 @@ minimize 0.0 1.0e-10 100000 1000000
     ours = relaxed.system.box.matrix
     np.testing.assert_allclose(ours @ ours.T, matrix @ matrix.T, rtol=1e-6, atol=1e-6)
     assert relaxed.system.box.volume < system.box.volume * 0.9  # it shrank
+
+
+@pytest.mark.parametrize("pressure", [0.0, 3.0])
+def test_the_third_vector_as_lammps(tmp_path, pressure):
+    """``cell="c"`` and LAMMPS fix box/relax of z, xz and yz alone, from the same
+    sheared alloy, with and without pressure; and minimize with the forces of
+    LAMMPS."""
+    potential_file = write_setfl(tmp_path / "CuNi.eam.alloy")
+    system = alloy(seed=16, repeat=3, jitter=0.03, a=3.35)
+    matrix = system.box.matrix.copy()
+    matrix[2] += [0.4, -0.3, 0.2]
+    system = system.with_box(mdapy.Box(matrix), scale_positions=True)
+    data = tmp_path / "in.data"
+    mdapy.io.write(data, system, elements=["Cu", "Ni"])
+    bars = 1e4 * pressure
+    lmp = lammps.lammps(cmdargs=["-log", "none", "-screen", "none", "-nocite"])
+    try:
+        # again and again: fix box/relax keeps the strain energy of its first box
+        relax = f"fix relax all box/relax z {bars} xz 0.0 yz 0.0 vmax 0.001 nreset 100"
+        lmp.commands_string(
+            f"""
+units metal
+atom_style atomic
+boundary p p p
+box tilt large
+read_data {data}
+pair_style eam/alloy
+pair_coeff * * {potential_file} Cu Ni
+{relax}
+min_style cg
+min_modify norm max
+"""
+        )
+        for _ in range(4):
+            lmp.command("minimize 0.0 1.0e-10 100000 1000000")
+        energy = lmp.get_thermo("pe")
+        lo, hi, xy, yz, xz, _, _ = lmp.extract_box()
+    finally:
+        lmp.close()
+    options = {
+        "cell": "c",
+        "pressure": pressure,
+        "max_force": 1e-7,
+        "max_stress": 1e-6,
+        "max_steps": 50000,
+    }
+    relaxed = minimize(system, EAM(potential_file), **options)
+    assert relaxed.converged
+    assert relaxed.energy == pytest.approx(energy, abs=1e-6)
+    np.testing.assert_allclose(
+        relaxed.system.box.matrix[2], [xz, yz, hi[2] - lo[2]], atol=1e-4
+    )
+    from mdapy.calculators import LAMMPS
+
+    calculator = LAMMPS(
+        f"pair_style eam/alloy\npair_coeff * * {potential_file} Cu Ni", ["Cu", "Ni"]
+    )
+    theirs = minimize(system, calculator, **options)
+    assert theirs.converged
+    assert theirs.energy == pytest.approx(relaxed.energy, abs=1e-8)
+    np.testing.assert_allclose(
+        theirs.system.box.matrix, relaxed.system.box.matrix, atol=1e-6
+    )

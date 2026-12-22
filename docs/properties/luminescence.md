@@ -22,7 +22,7 @@ from mdapy.io import write
 from mdapy.properties.phonons import phonons
 from mdapy.simulation import minimize
 
-# center: the 63 atoms, options and halves: the parameters of both states
+# center: the 63 atoms; options and halves: the parameters of both states
 ground_state = DFT(800.0, **options)
 excited_state = DFT(800.0, excitation=halves, **options)
 ground = minimize(center, ground_state, max_force=0.002).system

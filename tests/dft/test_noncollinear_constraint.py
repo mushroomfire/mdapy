@@ -230,7 +230,8 @@ def test_the_calculator_reaches_the_targets(case, tmp_path):
     assert dft.last["constraint_steps"] > 1
     assert abs(dft.last["constraint_energy"]) < 1e-5
     write(tmp_path / "held.xyz", result.attach(system))
-    assert "magmoms:R:3:mforces:R:3" in (tmp_path / "held.xyz").read_text()
+    header = (tmp_path / "held.xyz").read_text().splitlines()[1]
+    assert "magmoms:R:3" in header and "mforces:R:3" in header
     frame = read(tmp_path / "held.xyz")
     np.testing.assert_array_equal(frame["magmoms"], dft.last["magnetic_moments"])
     np.testing.assert_array_equal(frame["mforces"], dft.last["constraint_fields"])

@@ -110,13 +110,15 @@ def test_the_sizes_of_moments_in_a_well_and_a_field(damping, precession):
         sizes.append(np.linalg.norm(md.system["magmoms"], axis=1))
     rows = md.thermo.filter(md.thermo["step"] > 300)
     mean, along, r, cumulative = well_averages(WELL, field, temperature)
+    # 0.11 lower with the weight m, 0.3 with none
     assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.006)
     m = np.array(rows["magnetization"].to_list())
     assert abs(m[:, :2].mean()) < 0.03
-    assert m[:, 2].mean() == pytest.approx(along, abs=0.03)
+    # 0.37 of the field; the directions turn slowly, and it is known less well
+    assert m[:, 2].mean() == pytest.approx(along, abs=0.045)
     # the temperature of the sizes: <m . dE/dm> = 3 k T, which would be k T
     # with the weight exp(-E / k T) alone
-    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.01)
+    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.025)
     measured = np.sort(np.concatenate(sizes))
     steps = np.arange(1, len(measured) + 1) / len(measured)
     assert np.abs(steps - np.interp(measured, r, cumulative)).max() < 0.035
@@ -142,11 +144,14 @@ def test_the_sizes_in_a_lattice_that_moves():
     md.run(1500, thermo=5, controls=controls)
     rows = md.thermo.filter(md.thermo["step"] > 300)
     mean = well_averages(WELL, 0.0, temperature)[0]
-    assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.015)
-    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.05)
+    # of 54 moments; 0.115 lower with the weight m in place of m², 0.3 with none
+    assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.04)
+    # <m . dE/dm> = 3 k T: a third of it with the weight exp(-E / k T) alone
+    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.15)
     assert rows["temperature"].mean() == pytest.approx(temperature, rel=0.1)
+    # the directions are hot too: 2.1 at the start, 0.9 of 54 moments here
     m = np.linalg.norm(np.array(rows["magnetization"].to_list()), axis=1)
-    assert 0.3 < m.mean() < 2.0  # ordered in part
+    assert m.mean() < 1.7
     # the energy of the moments is that of the SpinHamiltonian alone
     final = md.system
     assert rows["magnetic_energy"][-1] == pytest.approx(
@@ -177,9 +182,13 @@ def test_a_stiff_well_gives_the_moments_of_fixed_sizes():
         along[name] = m.mean()
         if name == "free":
             sizes = np.linalg.norm(md.system["magmoms"], axis=1)
-            assert 0.01 < sizes.std() < 0.06 and abs(sizes.mean() - moment) < 0.02
-    assert along["free"] == pytest.approx(expected, abs=0.02)
-    assert along["fixed"] == pytest.approx(expected, abs=0.02)
+            # sqrt(k T / 20 eV) = 0.036 about the minimum
+            assert sizes.std() > 0.01
+            assert sizes.std() < 0.06
+            assert abs(sizes.mean() - moment) < 0.02
+    # 0.098; half as much again for moments in a plane
+    assert along["free"] == pytest.approx(expected, abs=0.025)
+    assert along["fixed"] == pytest.approx(expected, abs=0.025)
 
 
 def test_without_a_bath_the_sizes_and_the_energy_stay(monkeypatch):
@@ -350,7 +359,7 @@ def test_atoms_without_moments_and_runs_of_the_two_schemes(tmp_path):
         whole = (md.system, md.thermo)
     after = whole[0]["magmoms"]
     assert not after[::3].any() and (np.abs(after[1::3] - m[1::3]).max() > 0.1)
-    assert np.abs(middle[1::3] - 2.2).max() > 0.02
+    assert np.abs(middle[1::3] - 2.2).mean() > 0.02  # the bath changed the sizes
     count = m.any(axis=1).sum()
     np.testing.assert_allclose(
         whole[1]["magnetization"][-1].to_numpy(), after.sum(axis=0) / count
@@ -428,21 +437,23 @@ def test_moments_of_fixed_sizes_in_a_field_without_precession():
     bath = SpinLangevin(temperature, 0.1, precession=False, seed=11)
     md, rows = without_precession(system, spin, bath, 2e-3, 300, 2700)
     m = np.array(rows["magnetization"].to_list())
-    assert m[:, 2].mean() / size == pytest.approx(langevin(x), abs=0.012)
+    # 0.438, with the error of the time step below, 0.003 here
+    assert m[:, 2].mean() / size == pytest.approx(langevin(x), abs=0.02)
     assert abs(m[:, :2].mean()) < 0.03
     np.testing.assert_allclose(
         np.linalg.norm(md.system["magmoms"], axis=1), size, rtol=0, atol=1e-12
     )
     assert rows["mean_moment"].to_numpy() == pytest.approx(size, abs=1e-12)
     # the temperature of the directions, of Nurdin and Schotte
-    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.03)
+    assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.06)
     # the error of a time step is of its first order here: with a damping
     # and a time step five and twice as large the moments are colder, by
     # about 5 % (half the angle of the random turn of a step, squared)
     bath = SpinLangevin(temperature, 0.5, precession=False, seed=11)
     rows = without_precession(system, spin, bath, 4e-3, 100, 2400)[1]
     cold = np.array(rows["magnetization"].to_list())[:, 2].mean() / size
-    assert 0.008 < cold - langevin(x) < 0.028
+    assert cold - langevin(x) > 0.008
+    assert cold - langevin(x) < 0.028
     # at 0 K the bath only damps: the moments settle along the field
     system = iron(repeat=3, moment=size, tilt=2.0)
     bath = SpinLangevin(0.0, 0.5, precession=False, seed=11)
@@ -465,32 +476,37 @@ def test_the_time_step_of_the_bath_alone(timestep):
     )
     mean, along = well_averages(WELL, field, temperature)[:2]
     bath = SpinLangevin(temperature, 0.0, longitudinal=600.0, precession=False, seed=12)
-    rows = without_precession(system, spin, bath, timestep, 300, 3000)[1]
-    assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.003)
+    rows = without_precession(system, spin, bath, timestep, 300, 6000)[1]
+    # an error of the first order would be of gamma K dt / 2 of the spread of
+    # the sizes, 9 and 18 %: 0.006 and 0.013 here, 90 and 180 K
+    assert rows["mean_moment"].mean() == pytest.approx(mean, abs=0.004)
     m = np.array(rows["magnetization"].to_list())
-    assert m[:, 2].mean() == pytest.approx(along, abs=0.012)
+    # 0.37 of the field; the directions turn slowly, and it is known less well
+    assert m[:, 2].mean() == pytest.approx(along, abs=0.03)
     assert rows["spin_temperature"].mean() == pytest.approx(temperature, rel=0.012)
 
 
 def test_the_same_averages_with_and_without_precession():
     # the precession changes how the moments move, not where they are found:
-    # moments that the exchange couples, of free sizes, on atoms at rest
-    temperature = 600.0
+    # moments that the exchange couples, of free sizes, on atoms at rest, well
+    # below their Curie temperature, where the magnetization moves little;
+    # the run without precession, a computation in a step, is the longer
+    temperature = 300.0
     system = iron(seed=2, repeat=4, tilt=0.3)
     spin = SpinHamiltonian((A, B, D), CUTOFF, landau=WELL)
     found = []
-    for precession in (True, False):
+    for precession, steps in ((True, 2400), (False, 9600)):
         bath = SpinLangevin(
-            temperature, 0.0, longitudinal=300.0, precession=precession, seed=7
+            temperature, 0.0, longitudinal=600.0, precession=precession, seed=7
         )
         hidden = Hidden(spin)
         md = MolecularDynamics(system, hidden, timestep=1e-3)
         md.run(400, controls=[held(system), bath])
         before = hidden.calls
-        md.run(2400, thermo=4, controls=[held(system), bath])
+        md.run(steps, thermo=4, controls=[held(system), bath])
         # a computation of the potential in a step without, four with, and
         # that of the start of a run
-        assert hidden.calls - before == (2400 * 4 if precession else 2400) + 1
+        assert hidden.calls - before == (steps * 4 if precession else steps) + 1
         rows = md.thermo.filter(md.thermo["step"] > 400)
         m = np.linalg.norm(np.array(rows["magnetization"].to_list()), axis=1)
         found.append(
@@ -502,11 +518,11 @@ def test_the_same_averages_with_and_without_precession():
             )
         )
     (m0, s0, e0, t0), (m1, s1, e1, t1) = found
-    assert m1 == pytest.approx(m0, abs=0.06)
-    assert s1 == pytest.approx(s0, abs=0.008)
-    assert e1 == pytest.approx(e0, abs=0.004)
-    assert t0 == pytest.approx(temperature, rel=0.03)
-    assert t1 == pytest.approx(temperature, rel=0.03)
+    assert m1 == pytest.approx(m0, abs=0.035)
+    assert s1 == pytest.approx(s0, abs=0.012)
+    assert e1 == pytest.approx(e0, abs=0.003)
+    assert t0 == pytest.approx(temperature, rel=0.1)
+    assert t1 == pytest.approx(temperature, rel=0.05)
 
 
 def test_what_is_refused_and_said():

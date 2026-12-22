@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Fixed: every run with a `seed` started the random numbers of that seed again, so
+  that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
+  runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
+  `"langevin"` thermostat of `run` with one `seed`, path integrals included, or an
+  equilibration and a production run with the same seed) drew the same noise in each:
+  a noise that repeats, and averages over the runs that are correlated, with errors
+  larger than their independent parts would give. In MDAPY's dynamics the runs with a
+  seed now draw [one sequence](../simulation/ensembles.md#seeds-over-several-runs),
+  each going on where the last stopped, on the processor, the GPU and many processes,
+  and restart files keep how far each seed has come: `run(k)` then `run(n - k)` is
+  `run(n)`. With the LAMMPS engine, where the fixes of a run are defined anew, the
+  first run with a seed gives LAMMPS the seed itself and each later run another, made
+  from the seed, the kind of noise and the number of the run: the runs draw different
+  numbers, without being one sequence. The results of scripts that give one seed to
+  several runs change from the second run on; a single run, runs with different seeds
+  and runs without a seed are as before.
 - [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
   and with any potential that gives the fields of the moments:
   `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,
@@ -47,6 +63,14 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- `Torch` takes magnetic models: a model that says it is magnetic (an attribute
+  `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
+  `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as
+  a fifth input and gives the derivative of the energy with them; `mforces` is its
+  negative and adds to those of a `SpinHamiltonian` in an `Overlay`. The sizes of the
+  moments are free, and in spin-lattice dynamics they move in its field as in that of
+  any calculator that gives `mforces`. See
+  [Magnetic models](../simulation/potentials/torch.md#magnetic-models).
 
 ## 2.4.0a1
 

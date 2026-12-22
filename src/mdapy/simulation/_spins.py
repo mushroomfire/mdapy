@@ -283,16 +283,24 @@ class Spins:
         seed: int,
         longitudinal: float = 0.0,
         precession: bool = True,
+        draws: int = 0,
+        kicks: int = 0,
     ) -> None:
         """The damping of a bath, the seed of its random fields, the
-        constant of the bath of the sizes, 0 for none, and whether the
-        moments precess."""
+        constant of the bath of the sizes, 0 for none, whether the moments
+        precess, and the random fields and the random motions of the sizes
+        already drawn of the seed."""
         self.damping = float(damping)
         self.longitudinal = float(longitudinal)
         self.precession = bool(precession)
         self.__seed = int(seed)
-        self.__draws = 0
-        self.__kicks = 0
+        self.__draws = int(draws)
+        self.__kicks = int(kicks)
+
+    def drawn(self) -> tuple[int, int, int]:
+        """The seed of the bath, and the random fields and the random
+        motions of the sizes drawn of it so far."""
+        return self.__seed, self.__draws, self.__kicks
 
     def set_order(self, order: np.ndarray | None) -> None:
         """The order in which a sweep turns the moments, (N,) int64; None

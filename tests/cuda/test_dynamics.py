@@ -5,7 +5,7 @@ Skipped without the GPU part of MDAPY or a device."""
 
 import numpy as np
 import pytest
-from simulation.two_temperature_cases import Before, filled_run, flying, slab
+from simulation.two_temperature_cases import Before, filled_run, flying, in_parts, slab
 
 import mdapy
 from mdapy.build import build_crystal
@@ -1199,6 +1199,21 @@ def test_two_temperature_with_vacuum_keeps_the_energy():
     host, _, _, th = flying("cpu", 1e16)
     np.testing.assert_array_equal(held, host)
     np.testing.assert_allclose(electrons, th["electron_energy"].to_numpy(), rtol=1e-8)
+
+
+@pytest.mark.parametrize("masked", [False, True])
+def test_two_temperature_with_vacuum_in_parts_is_the_run(masked):
+    """With one seed three runs on the GPU are the one run, cells gaining and
+    losing their electrons on the way, and the run of the processor."""
+    a, ga, _ = in_parts("cuda", masked, [200])
+    b, gb, held = in_parts("cuda", masked, [70, 30, 100])
+    changed = np.diff(np.array(held).astype(int), axis=0)
+    assert (changed == 1).any() and (changed == -1).any()
+    np.testing.assert_allclose(b["velocities"], a["velocities"], rtol=0, atol=1e-9)
+    np.testing.assert_allclose(gb, ga, rtol=1e-9)
+    c, gc, _ = in_parts("cpu", masked, [200])
+    np.testing.assert_allclose(c["velocities"], a["velocities"], rtol=0, atol=1e-6)
+    np.testing.assert_allclose(gc, ga, rtol=1e-8)
 
 
 def test_two_temperature_of_a_part_of_a_film():

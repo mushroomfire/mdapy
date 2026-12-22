@@ -196,3 +196,23 @@ def flying(device, coupling, controls=()):
             if controls:
                 lost.append(md.thermo["electronic_loss"][-1])
         return np.array(held), np.array(counts), lost, md.thermo
+
+
+def in_parts(device, masked, parts):
+    """A slab of gas that spreads into the vacuum and drifts, in runs of so
+    many steps with one seed, each from the grid of the last, all its atoms
+    coupled or those of its lower half: the atoms and the grid at the end,
+    and the cells with electrons after each run."""
+    system, argon = slab(600, (20.0, 20.0, 50.0), [(10.0, 25.0)], 20000.0,
+                         drifts=[40.0], device=device)  # fmt: skip
+    mask = system["positions"][:, 2] < 17.5 if masked else None
+    held = []
+    with MolecularDynamics(system, argon, timestep=0.002) as md:
+        for k, steps in enumerate(parts):
+            control = TwoTemperature(
+                (1, 1, 10), 3e5, 20.0, 2e17, mask=mask, seed=6,
+                temperature=1000.0 if k == 0 else None,
+            )  # fmt: skip
+            md.run(steps, controls=[control])
+            held.append(np.isfinite(md.electron_temperatures).ravel())
+        return md.system, md.electron_temperatures, held

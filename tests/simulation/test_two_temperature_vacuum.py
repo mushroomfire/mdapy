@@ -32,6 +32,7 @@ from simulation.two_temperature_cases import (
     counts_of,
     filled_run,
     flying,
+    in_parts,
     slab,
 )
 
@@ -575,24 +576,8 @@ def test_a_film_run_in_parts_with_one_seed_is_the_run(monkeypatch, device, maske
     and the cells, the density of the material and that of the coupled atoms,
     those of half of the slab with a mask, too."""
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    system, argon = slab(600, (20.0, 20.0, 50.0), [(10.0, 25.0)], 20000.0,
-                         drifts=[40.0], device=device)  # fmt: skip
-    mask = system["positions"][:, 2] < 17.5 if masked else None
-
-    def finish(parts):
-        held = []
-        with MolecularDynamics(system, argon, timestep=0.002) as md:
-            for k, steps in enumerate(parts):
-                control = TwoTemperature(
-                    (1, 1, 10), 3e5, 20.0, 2e17, mask=mask, seed=6,
-                    temperature=1000.0 if k == 0 else None,
-                )  # fmt: skip
-                md.run(steps, controls=[control])
-                held.append(np.isfinite(md.electron_temperatures).ravel())
-            return md.system, md.electron_temperatures, held
-
-    a, ga, _ = finish([200])
-    b, gb, held = finish([70, 30, 100])
+    a, ga, _ = in_parts(device, masked, [200])
+    b, gb, held = in_parts(device, masked, [70, 30, 100])
     changed = np.diff(np.array(held).astype(int), axis=0)
     assert (changed == 1).any() and (changed == -1).any()
     np.testing.assert_allclose(b["velocities"], a["velocities"], rtol=0, atol=1e-9)

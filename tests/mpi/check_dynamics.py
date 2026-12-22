@@ -251,7 +251,7 @@ for name in names:
 # run, of the thermostat, of a bath and of the electrons (without the
 # stopping, whose force the setup of a run leaves out)
 if not sys.argv[1:]:
-    for name in ("langevin", "groups", "two temperature"):
+    for name in ("langevin", "groups", "two temperature", "electrons of a film"):
         crystal, potential, options = everything[name]
         both = [dict(options), dict(options)]
         if name == "two temperature":  # the grid of the first part goes on
@@ -261,6 +261,10 @@ if not sys.argv[1:]:
                                              mask=electrons.mask, temperature=start)]}
                 for start in (1500.0, None)
             ]  # fmt: skip
+        if name == "electrons of a film":
+            both[1] = {"controls": [options["controls"][0],
+                                    TwoTemperature((2, 3, 28), 3e6, 100.0, 5e17,
+                                                   seed=8)]}  # fmt: skip
         ends = []
         for parts in ((40,), (15, 25)):
             with MolecularDynamics(crystal, potential, timestep=0.002) as md:

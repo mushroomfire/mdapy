@@ -37,6 +37,7 @@
 #include "analysis/strain.h"
 #include "analysis/surface_mesh.h"
 #include "analysis/voronoi.h"
+#include "analysis/wave_modes.h"
 #include "bindings/control.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
@@ -914,6 +915,50 @@ nb::object es_spread(Positions3 fractional, Values strength, Int3 shift, Int3 gr
     return result;
 }
 
+using Frames3 = nb::ndarray<const double, nb::shape<-1, -1, 3>, nb::c_contig, nb::device::cpu>;
+using FrameValues = nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
+using Indices3 = nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+
+// The modes of frames, (frames, waves, types, strengths, 2) doubles.
+nb::object wave_modes(Frames3 fractional, Types type, int types, Indices3 hkl,
+                      std::optional<FrameValues> strengths, bool density, nb::handle progress,
+                      const CancelToken* cancel) {
+    const auto frames = static_cast<std::int64_t>(fractional.shape(0));
+    const auto n = static_cast<std::int64_t>(fractional.shape(1));
+    const auto count = static_cast<std::int64_t>(hkl.shape(0));
+    if (type.shape(0) != fractional.shape(1) || types < 1 ||
+        (strengths && (strengths->shape(0) != fractional.shape(0) ||
+                       strengths->shape(1) != fractional.shape(1)))) {
+        throw std::invalid_argument("invalid arguments to the wave modes");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (type.data()[i] < 0 || type.data()[i] >= types) {
+            throw std::invalid_argument("a type is outside the range");
+        }
+    }
+    for (std::int64_t i = 0; i < 3 * count; ++i) {
+        // indices whose tables of phases fit in memory
+        if (std::abs(static_cast<std::int64_t>(hkl.data()[i])) > 100000) {
+            throw std::invalid_argument("an index of a wave vector is too large");
+        }
+    }
+    const int given = strengths ? static_cast<int>(strengths->shape(2)) : 0;
+    const std::size_t shape[5] = {fractional.shape(0), hkl.shape(0),
+                                  static_cast<std::size_t>(types),
+                                  static_cast<std::size_t>(given + (density ? 1 : 0)), 2};
+    auto* values = new double[shape[0] * shape[1] * shape[2] * shape[3] * shape[4]];
+    nb::capsule owner(values, [](void* p) noexcept { delete[] static_cast<double*>(p); });
+    nb::object result = nb::ndarray<nb::numpy, double>(values, 5, shape, owner).cast();
+    run_released(
+        [&](const Control& control) {
+            analysis::wave_modes(fractional.data(), frames, n, type.data(), types, hkl.data(),
+                                 count, strengths ? strengths->data() : nullptr, given, density,
+                                 values, control);
+        },
+        progress, cancel);
+    return result;
+}
+
 nb::tuple structure_factor(Positions3 positions, Matrix3 matrix, Types type, int types,
                            double q_max, int bins, std::int64_t block, std::optional<Values> weight,
                            nb::handle progress, const CancelToken* cancel) {
@@ -1291,6 +1336,9 @@ void bind_analysis(nb::module_& m) {
     m.def("wave_densities_at", &wave_densities_at, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("hkl"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
+    m.def("wave_modes", &wave_modes, nb::arg("fractional"), nb::arg("type"), nb::arg("types"),
+          nb::arg("hkl"), nb::arg("strengths").none() = nb::none(), nb::arg("density") = true,
+          nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
           nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);

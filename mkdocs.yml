@@ -525,6 +525,8 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Velocity autocorrelation: analysis/velocity-autocorrelation.md
+          - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Lindemann index: analysis/lindemann.md
           - Atomic temperature: analysis/temperature.md
           - Center-of-mass drift: analysis/drift.md

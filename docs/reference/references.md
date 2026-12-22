@@ -135,6 +135,12 @@ calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
 { #bengtsson1999 }
 
+**Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
+Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
+*Comput. Phys. Commun.* **316**, 109759 (2025).
+[doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
+{ #berger2025 }
+
 **Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
 decontamination for magnetic dipolar coupling calculations: Application to high-spin
 molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
@@ -359,6 +365,11 @@ based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 (2017).
 [doi:10.1103/PhysRevB.95.094203](https://doi.org/10.1103/PhysRevB.95.094203)
 { #deringer2017 }
+
+**Dickey and Paskin (1969).** J. M. Dickey and A. Paskin, Computer simulation of the lattice
+dynamics of solids, *Phys. Rev.* **188**, 1407 (1969).
+[doi:10.1103/PhysRev.188.1407](https://doi.org/10.1103/PhysRev.188.1407)
+{ #dickey1969 }
 
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
@@ -837,6 +848,12 @@ and electron heat capacity of metals under conditions of strong electron-phonon
 nonequilibrium, *Phys. Rev. B* **77**, 075133 (2008).
 [doi:10.1103/PhysRevB.77.075133](https://doi.org/10.1103/PhysRevB.77.075133)
 { #lin2008b }
+
+**Lin et al. (2003).** S.-T. Lin, M. Blanco and W. A. Goddard, The two-phase model for
+calculating thermodynamic properties of liquids from molecular dynamics: Validation for the
+phase diagram of Lennard-Jones fluids, *J. Chem. Phys.* **119**, 11792 (2003).
+[doi:10.1063/1.1624057](https://doi.org/10.1063/1.1624057)
+{ #lin2003 }
 
 **Lindemann (1910).** F. A. Lindemann, Über die Berechnung molekularer
 Eigenfrequenzen, *Phys. Z.* **11**, 609 (1910).
@@ -1437,6 +1454,11 @@ training and grading a 85 element optimized norm-conserving pseudopotential
 table, *Comput. Phys. Commun.* **226**, 39 (2018).
 [doi:10.1016/j.cpc.2018.01.012](https://doi.org/10.1016/j.cpc.2018.01.012)
 { #vansetten2018 }
+
+**Van Hove (1954).** L. Van Hove, Correlations in space and time and Born approximation
+scattering in systems of interacting particles, *Phys. Rev.* **95**, 249 (1954).
+[doi:10.1103/PhysRev.95.249](https://doi.org/10.1103/PhysRev.95.249)
+{ #vanhove1954 }
 
 **Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
 defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).

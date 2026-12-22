@@ -43,6 +43,7 @@ The groups are those of the navigation.
 | which molecules are there? | [chemical species](species.md) |
 | **Dynamics** | |
 | how fast do atoms diffuse, and when does a solid melt? | [mean squared displacement](msd.md), [Lindemann index](lindemann.md) |
+| how do the atoms vibrate at a temperature, and what do inelastic neutrons and X-rays see? | [velocity autocorrelation](velocity-autocorrelation.md), [dynamic structure factor](dynamic-structure-factor.md) |
 | how hot is each region? | [atomic temperature](temperature.md), [center-of-mass drift](drift.md) |
 | **Along a trajectory** | |
 | a value averaged, followed or compared over the frames | [time averages](time-average.md), [time series](time-series.md), [differences](frame-difference.md), [frozen values](freeze.md), [smoothing](smooth-trajectory.md), [lines](trajectory-lines.md) |

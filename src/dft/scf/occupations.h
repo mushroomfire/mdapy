@@ -21,10 +21,17 @@
 // own level mu_s and its own smearing term: F is then the free energy at
 // fixed (N_up, N_down), dF/dM = (mu_up - mu_down) / 2 and dF/dN = (mu_up +
 // mu_down) / 2.
+//
+// An excited state (occupy_followed) gives some orbitals, each a band of one
+// spin, occupations of their own; the other electrons of each spin fill the
+// lowest of its other bands. The energy of the bands so filled is stationary
+// for the eigenvectors of the Hamiltonian of their density, whatever the
+// occupations, so that dE/df of an orbital is its eigenvalue.
 
 #pragma once
 
 #include <array>
+#include <complex>
 #include <string>
 #include <vector>
 
@@ -59,6 +66,64 @@ Occupation occupy(const std::vector<double>& eigenvalues, const std::vector<doub
 // without electrons has empty bands and no level.
 Occupation occupy_fixed_moment(const std::vector<double>& eigenvalues, const std::vector<double>& weights, int bands,
                                double electrons, double moment, Smearing smearing, double sigma);
+
+// An orbital of collinear spins with an occupation of its own: its spin (0 up,
+// 1 down), its band where the bands are filled from the lowest (which names it),
+// its occupation from 0 to 1, and the band that is this orbital now.
+struct FollowedOrbital {
+    int spin = 0, name = 0;
+    double occupation = 0.0;
+    int band = 0;
+};
+
+// Collinear spins at one k-point, eigenvalues (2, bands): each spin has the
+// electrons of the total moment (occupy_fixed_moment, whole numbers), those of
+// its orbitals of name below that number replaced by the occupations of its
+// orbitals, the others in its lowest other bands. levels are the highest
+// band of each spin that holds electrons, fermi the higher of them and
+// lowest_empty the lowest band that is not full.
+Occupation occupy_followed(const std::vector<double>& eigenvalues, int bands, double electrons, double moment,
+                           const std::vector<FollowedOrbital>& orbitals);
+
+// The band of each orbital among the bands: weights (orbitals, bands) are
+// |<r|S|psi_b>|^2 of the reference r of each orbital with the bands of its
+// spin. The orbitals of one spin and occupation are one subspace, the
+// weight of a band in it the sum over them; the largest weights are taken
+// first. The bands of a subspace go to its orbitals in the order of their
+// names. overlaps gets the weight of the band of each orbital in its subspace.
+std::vector<int> assign_followed(const std::vector<FollowedOrbital>& orbitals, const std::vector<double>& weights,
+                                 int bands, std::vector<double>& overlaps);
+
+// The bands of one spin turned so that the orbitals followed go on from the
+// step before. Within kPartners (hartree) of an orbital, partners such as the
+// e level of a defect, one of them filled, cross as the atoms move: the energy
+// the electron feels from itself holds the filled one up, the Jahn-Teller
+// distortion lowers it. There the eigenvectors of H turn into each other at any
+// perturbation, and with them the density. So the bands of such a level are
+// taken from H and a number times the projector on the orbitals of the step
+// before, below zero for those that hold electrons moved up and above for those
+// left, another number for each occupation: an orbital stays at least kApart
+// (hartree) away from the others, and turns to where the energy is lower. Once the
+// orbitals no longer turn they are eigenvectors of H as before, as the
+// projector is a number on each of them.
+// Partners farther apart keep their order, and their field settles in fewer
+// steps without the projector.
+constexpr double kPartners = 0.005, kApart = 0.02;
+// The bands first ... first + count - 1 as combinations of themselves, turn
+// (count, count) by columns
+struct TurnedBands {
+    int first = 0, count = 0;
+    std::vector<std::complex<double>> turn;
+};
+// energies (bands) ascending and products (orbitals, bands), <r|S|psi_b> of the
+// orbitals r of the step before, both replaced by those of the turned bands,
+// their energies <H>, ascending; the orbitals of the spin, electrons of which
+// fill its lowest bands in the ground state: those of equal occupation are one
+// subspace, and a level that holds one subspace alone is not turned.
+// in_level (orbitals): 1 of those whose level was turned.
+std::vector<TurnedBands> turn_partners(std::vector<double>& energies, std::vector<std::complex<double>>& products,
+                                       const std::vector<FollowedOrbital>& orbitals, int electrons,
+                                       std::vector<char>& in_level);
 
 // f(u) and e(u) of a smearing
 double smeared_occupation(Smearing smearing, double u);

@@ -250,10 +250,13 @@ def test_a_field_that_ran_away(folder, monkeypatch):
 
     def runaway(*args, **options):
         r = real(*args, **options)
-        return {**r, "absolute_magnetization": 9.0}  # silicon: 8 electrons
+        return {**r, "absolute_magnetization": found}  # silicon: 8 electrons
 
     monkeypatch.setattr(scf, "run", runaway)
     dft = calculator(folder, magmoms={"Si": 1.0}, smearing="gaussian")
+    found = 8.0001  # all spins parallel, and the density below zero somewhere
+    dft.compute(silicon())
+    found = 9.0
     with pytest.raises(
         CalculationFailed, match="absolute magnetization of 9.0 Bohr magnetons for 8"
     ):

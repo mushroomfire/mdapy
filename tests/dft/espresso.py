@@ -590,8 +590,9 @@ def eigenvalues(xml: str, nk: int) -> tuple[np.ndarray, np.ndarray, list[int]]:
 
 def parse(out: str, xml: str, nk: int) -> dict:
     """The energies (hartree, full precision from the XML data file), the Fermi
-    level, the eigenvalues and occupations (K, bands), the plane waves of each
-    k-point and the density grid."""
+    level (with tot_magnetization fermi_levels, those of spin up and down,
+    instead), the eigenvalues and occupations (K, bands), the plane waves of
+    each k-point and the density grid."""
     root = ElementTree.fromstring(xml)
     energy = root.find("output/total_energy")
 
@@ -615,7 +616,11 @@ def parse(out: str, xml: str, nk: int) -> dict:
     level = bs.find("fermi_energy")
     if level is None:
         level = bs.find("highestOccupiedLevel")
-    result["fermi"] = float(level.text)
+    two = bs.find("two_fermi_energies")
+    if two is not None:  # tot_magnetization: a level of spin up and of spin down
+        result["fermi_levels"] = np.array([float(x) for x in two.text.split()])
+    else:
+        result["fermi"] = float(level.text)
     eigen, occ, pws = eigenvalues(xml, nk)
     if bs.find("lsda").text.strip() == "true":
         magnet = root.find("output/magnetization")

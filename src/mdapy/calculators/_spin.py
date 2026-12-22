@@ -3,17 +3,19 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The energy of magnetic moments of fixed sizes: exchange between the
-moments of pairs of atoms, an easy axis and a magnetic field.
+"""The energy of magnetic moments: exchange between the moments of pairs of
+atoms, an easy axis, a magnetic field and the energy of the size of each
+moment.
 
 The moments are the column ``magmoms`` of a system, in Bohr magnetons; e_i is
 the direction of the moment of atom i and m_i its size. The energy is
 
     -sum_{i != j} J(r_ij) (e_i . e_j - c) - K sum_i (e_i . n)^2
-    - mu_B sum_i m_i e_i . B
+    - mu_B sum_i m_i e_i . B + sum_i (A m_i^2 + B m_i^4 + C m_i^6)
 
 every pair counted twice, as ``mdapy.properties`` gives the exchange of
-shells; c is 1 with ``offset``, 0 without. The exchange of LAMMPS's pair
+shells; c is 1 with ``offset``, 0 without; the last sum, the Landau energy
+of the sizes, only when given. The exchange of LAMMPS's pair
 style spin/exchange counts a pair once: its J is twice this one. The field
 on a moment, -dE/dm_i, is what turns it in the dynamics
 (simulation/_spins.py)."""
@@ -42,7 +44,8 @@ class _Terms(NamedTuple):
     full list with the exchange J of each in eV, zero beyond the cutoff and
     with an atom without a moment, and its derivative with the distance; the
     vectors and distances of the pairs; the field each moment feels by
-    itself, m mu_B B in eV; the anisotropy in eV and its axis."""
+    itself, m mu_B B in eV; the anisotropy in eV and its axis; the three
+    coefficients of the energy of the sizes."""
 
     directions: np.ndarray
     sizes: np.ndarray
@@ -55,6 +58,7 @@ class _Terms(NamedTuple):
     fields: np.ndarray
     anisotropy: float
     axis: np.ndarray
+    landau: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
     def pulls(self, directions: np.ndarray | None = None) -> np.ndarray:
         """(N, 3) eV, -dE/de of each moment as if e were free: twice the
@@ -85,11 +89,22 @@ class _Terms(NamedTuple):
         i = np.repeat(np.arange(len(e)), np.diff(self.offsets))
         aligned = np.einsum("ij,ij->i", e[i], e[self.j])
         along = e @ self.axis
-        return float(
+        energy = float(
             -(self.couplings * (aligned - offset)).sum()
             - self.anisotropy * (along * along).sum()
             - np.einsum("ij,ij->", e, self.fields)
         )
+        if any(self.landau):
+            energy += float(self.well()[0].sum())
+        return energy
+
+    def well(self) -> tuple[np.ndarray, np.ndarray]:
+        """(N,) the energy of the size of each moment in eV, and its
+        derivative with the size over the size, in eV per squared Bohr
+        magneton."""
+        a, b, c = self.landau
+        m2 = self.sizes * self.sizes
+        return m2 * (a + m2 * (b + m2 * c)), 2.0 * a + m2 * (4.0 * b + 6.0 * c * m2)
 
 
 def _split(magmoms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -102,12 +117,14 @@ def _split(magmoms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 class SpinHamiltonian(Calculator):
-    """The energy of the magnetic moments of atoms, of fixed sizes: a
-    Heisenberg exchange between pairs, an easy axis and a magnetic field.
-    Added to the potential of the atoms with ``Overlay``, it makes the
-    moments precess in ``mdapy.simulation.MolecularDynamics``, coupled to
-    the motion of the atoms through the change of the exchange with
-    distance.
+    """The energy of the magnetic moments of atoms: a Heisenberg exchange
+    between the directions of pairs, an easy axis, a magnetic field and,
+    with ``landau``, the energy of the size of each moment. Added to the
+    potential of the atoms with ``Overlay``, it makes the moments precess in
+    ``mdapy.simulation.MolecularDynamics``, coupled to the motion of the
+    atoms through the change of the exchange with distance; their sizes
+    stay unless the bath of the run changes them
+    (``mdapy.simulation.controls.SpinLangevin`` with ``longitudinal``).
 
     The systems need the column ``magmoms``, (N, 3) float64, the moments in
     Bohr magnetons; an atom with a zero moment takes no part.
@@ -137,6 +154,12 @@ class SpinHamiltonian(Calculator):
         The axis n of the anisotropy, any length. Default (0, 0, 1).
     field : (float64, float64, float64), optional
         The magnetic field B in tesla. Default none.
+    landau : (float64, float64) or (float64, float64, float64), optional
+        The coefficients A, B and C (0 when two are given) of the energy of
+        the size m of each moment, A m² + B m⁴ + C m⁶, in eV per Bohr
+        magneton to the power 2, 4 and 6; the last that is not 0 must be
+        positive, so that the energy holds the size. Default none: the
+        energy does not change with the sizes, but for the field.
     device : {"cpu", "cuda"}, optional
         Where molecular dynamics computes it and turns the moments: on the
         processor, or on an NVIDIA GPU, with the potentials of an
@@ -160,7 +183,8 @@ class SpinHamiltonian(Calculator):
     InvalidParameter
         If the exchange is neither form, a number is not finite, d or the
         cutoff is not positive, the distances of the shells are not positive
-        and different, or the axis is zero.
+        and different, the axis is zero, or ``landau`` is not two or three
+        finite numbers the last of which, of those not 0, is positive.
     """
 
     implemented = frozenset({"energy", "forces", "virial", MFORCES})
@@ -178,6 +202,7 @@ class SpinHamiltonian(Calculator):
         anisotropy: float = 0.0,
         axis: Any = (0.0, 0.0, 1.0),
         field: Any = (0.0, 0.0, 0.0),
+        landau: Any = None,
         device: str = "cpu",
         precision: str | None = None,
     ):
@@ -238,6 +263,24 @@ class SpinHamiltonian(Calculator):
                 f"field must be three finite numbers, in tesla, not {field!r}"
             )
         self.__field = b.copy()
+        well = np.zeros(3)
+        if landau is not None:
+            try:
+                given = np.atleast_1d(np.asarray(landau, dtype=float))
+            except (TypeError, ValueError):
+                given = np.zeros(0)
+            last = given[np.flatnonzero(given)[-1:]]
+            if (
+                given.shape not in ((2,), (3,))
+                or not np.isfinite(given).all()
+                or (len(last) and last[0] < 0.0)
+            ):
+                raise InvalidParameter(
+                    "landau must be two or three finite numbers, the last that "
+                    f"is not 0 positive, not {landau!r}"
+                )
+            well[: len(given)] = given
+        self.__landau = (float(well[0]), float(well[1]), float(well[2]))
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             none = np.zeros(0)
@@ -253,6 +296,7 @@ class SpinHamiltonian(Calculator):
                     self.__anisotropy,
                     self.__axis,
                     MU_B * self.__field,
+                    np.array(self.__landau),
                 ),
                 self.cutoff,
             )
@@ -318,6 +362,7 @@ class SpinHamiltonian(Calculator):
             MU_B * sizes[:, None] * self.__field,
             self.__anisotropy,
             self.__axis,
+            self.__landau,
         )
 
     def compute(
@@ -355,6 +400,9 @@ class SpinHamiltonian(Calculator):
             mforces = np.zeros((n, 3))
             has = m > 0
             mforces[has] = (across[has] + terms.fields[has]) / m[has, None]
+            if any(self.__landau):
+                # the energy of the size pulls along the moment
+                mforces -= terms.well()[1][:, None] * (m[:, None] * e)
         return CalculatorResult(
             energy=terms.energy(self.__offset) if "energy" in wanted else None,
             forces=forces,
@@ -372,6 +420,7 @@ class SpinHamiltonian(Calculator):
             f"SpinHamiltonian({exchange}, cutoff={self.cutoff!r}, "
             f"offset={bool(self.__offset)!r}, anisotropy={self.__anisotropy!r}, "
             f"axis={self.__axis.tolist()!r}, field={self.__field.tolist()!r}"
+            + (f", landau={self.__landau!r}" if any(self.__landau) else "")
             + ("" if self.device == "cpu" else f", device={self.device!r}")
             + ")"
         )

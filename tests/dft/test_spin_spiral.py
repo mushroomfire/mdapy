@@ -33,16 +33,17 @@ def _cell():
     return np.array([[0, half, half], [half, 0, half], [half, half, 0]])
 
 
-def _hamiltonian(a, grid, positions, dij, spiral=None):
+def _hamiltonian(a, grid, positions, dij, spiral=None, centred=False):
     """The Hamiltonian of spinors of the Gaussian projectors on the atoms at
-    positions (fractions of a), with a spiral of wave vector spiral."""
+    positions (fractions of a), with a spiral of wave vector spiral; centred,
+    both spins on the plane waves of k."""
     volume = abs(np.linalg.det(a))
     table = radial.projector_table(Gaussians, math.sqrt(2 * CUTOFF) + 1, volume)
     kinds = np.zeros(len(positions), dtype=np.int32)
     h = _dft.Hamiltonian(a, list(grid), CUTOFF, [table], [Gaussians.angular], [dij], radial.DQ,
                          np.ascontiguousarray(positions, dtype=float), kinds, spinor=True)  # fmt: skip
     if spiral is not None:
-        h.set_spiral(list(spiral))
+        h.set_spiral(list(spiral), centred)
     return h, table
 
 
@@ -68,22 +69,23 @@ def _matrix(h, a, grid, table, dij, positions, v, k, q):
     return np.block([[up + bz, bx - 1j * by], [bx + 1j * by, down - bz]])
 
 
-def _expected_mask(h, a, k, q):
+def _expected_mask(h, a, k, q, centred=False):
     b = 2 * math.pi * np.linalg.inv(a).T
     parts = []
     for sign in (-0.5, 0.5):
-        g = (np.asarray(k) + sign * np.asarray(q) + h.miller) @ b
+        g = (np.asarray(k) + (0.0 if centred else sign) * np.asarray(q) + h.miller) @ b
         parts.append(0.5 * (g * g).sum(axis=1) <= CUTOFF)
     return np.concatenate(parts)
 
 
+@pytest.mark.parametrize("centred", [False, True])
 @pytest.mark.parametrize("k", [[0, 0, 0], [0.125, -0.25, 0.375]])
-def test_spiral_against_the_matrix_of_numpy(k):
+def test_spiral_against_the_matrix_of_numpy(k, centred):
     a, q = _cell(), [0.1, -0.2, 0.3]
     grid = _grid(a, q)
     positions = np.array([[0.0, 0.0, 0.0], [0.27, 0.25, 0.25]])
     dij = _dij()
-    h, table = _hamiltonian(a, grid, positions, dij, q)
+    h, table = _hamiltonian(a, grid, positions, dij, q, centred)
     h.set_k(k)
     rng = np.random.default_rng(1)
     v = rng.normal(size=(4, *grid))
@@ -91,9 +93,16 @@ def test_spiral_against_the_matrix_of_numpy(k):
     n = len(h.miller)
     assert h.rows == 2 * n
     mask = h.spiral_mask.astype(bool)
-    np.testing.assert_array_equal(mask, _expected_mask(h, a, k, q))
-    # the union of the two spheres: each row within the cutoff of one of them
-    assert (mask[:n] | mask[n:]).all() and not mask.all()
+    np.testing.assert_array_equal(mask, _expected_mask(h, a, k, q, centred))
+    if centred:
+        # both spins on the plane waves of k, those without a spiral
+        bare, _ = _hamiltonian(a, grid, positions, dij)
+        bare.set_k(k)
+        np.testing.assert_array_equal(h.miller, bare.miller)
+        assert mask.all()
+    else:
+        # the union of the two spheres: each row within the cutoff of one
+        assert (mask[:n] | mask[n:]).all() and not mask.all()
     matrix = _matrix(h, a, grid, table, dij, positions, v, k, q)
     psi = rng.normal(size=(5, 2 * n)) + 1j * rng.normal(size=(5, 2 * n))
     psi[:, ~mask] = 0.0

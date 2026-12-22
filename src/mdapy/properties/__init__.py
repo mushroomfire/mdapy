@@ -4,8 +4,8 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The properties of materials, each family in a module of its own, by any
-method: ``defects``, ``elastic``, ``phonons``, ``transport`` and
-``thermodynamics``.
+method: ``defects``, ``elastic``, ``electronic``, ``magnetism``, ``phonons``,
+``transport`` and ``thermodynamics``.
 
 >>> from mdapy.properties.elastic import elastic_constants
 """

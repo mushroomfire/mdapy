@@ -39,8 +39,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # the night's run has a group of its own, so that a push does not cancel it
-  group: tests-${{ github.ref }}-${{ github.event_name == 'schedule' && 'night' || 'change' }}
+  # a new push to a pull request cancels its older run; every run of master, of
+  # the night and by hand has a group of its own and finishes, so that a push to
+  # master does not cancel the whole matrix that a change of the build started
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:

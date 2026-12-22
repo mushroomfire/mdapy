@@ -10,21 +10,31 @@ import numpy as np
 import pytest
 
 import mdapy
+from mdapy import Box, System
 from mdapy.analysis import (
     BondAngleDistribution,
+    DifferentialDisplacement,
     MeanSquaredDisplacement,
     RadialDistributionFunction,
     StructureFactor,
     WarrenCowley,
+    disregistry,
 )
-from mdapy.build import add_vacancies, build_crystal, random_alloy
+from mdapy.build import (
+    add_vacancies,
+    build_crystal,
+    dislocation_cylinder,
+    random_alloy,
+)
 from mdapy.errors import InvalidParameter
 from mdapy.identify import CommonNeighborAnalysis
 from mdapy.properties.defects import (
     StackingFaultResult,
     charge_transition_levels,
+    configuration_coordinate,
     defect_formation_energy,
     finite_size_correction,
+    huang_rhys,
 )
 from mdapy.properties.thermodynamics import pressure_temperature_diagram
 
@@ -195,6 +205,43 @@ def test_results():
     assert len(bars.patches) == len(structures.names)
 
 
+def test_dislocation_cores():
+    """The three columns about a screw dislocation of bcc joined by arrows, one
+    after the other around it, and the disregistry from 0 to b."""
+    a, elastic = 2.87, (243.3, 145.0, 116.1)
+    system = dislocation_cylinder("bcc screw", a, elastic, 15.0)
+    reference = dislocation_cylinder("bcc screw", a, elastic, 15.0, displaced=False)
+    b = [0, 0, -a * np.sqrt(3) / 2]
+    result = DifferentialDisplacement(reference, b, 1.2 * a).compute(system)
+    _, ax = plt.subplots()
+    assert plot.differential_displacement(result, ax=ax) is ax
+    columns, arrows = ax.collections
+    assert len(columns.get_offsets()) == len(reference)  # one atom to a column
+    assert len(np.unique(np.round(columns.get_array(), 2))) == 3
+    size = np.hypot(arrows.U, arrows.V)
+    longest = np.argsort(size)[-3:]
+    step = a * np.sqrt(6) / 3
+    np.testing.assert_allclose(size[longest], step, rtol=1e-3)
+    tails = arrows.XY[longest]
+    heads = tails + np.stack([arrows.U, arrows.V], axis=1)[longest]
+    for head in heads:  # a closed triangle
+        assert np.linalg.norm(tails - head, axis=1).min() < 0.01
+    half = plot.differential_displacement(result, scale=2 / 3, color="k")
+    assert np.hypot(half.collections[1].U, half.collections[1].V).max() < step / 1.9
+    plt.close("all")
+    edge = plot.differential_displacement(result, component="edge")
+    # the anisotropic crystal moves a little across the line too
+    assert np.hypot(edge.collections[1].U, edge.collections[1].V).max() < step / 8
+    assert edge.get_xlabel() == "x (Å)" and edge.get_ylabel() == "y (Å)"
+    with pytest.raises(InvalidParameter, match="component"):
+        plot.differential_displacement(result, component="z")
+    with pytest.raises(InvalidParameter, match="scale"):
+        plot.differential_displacement(result, scale=0)
+    line = plot.disregistry(disregistry(system, reference, b), label="Fe").lines[0]
+    assert line.get_label() == "Fe" and line.get_marker() == "o"
+    assert line.get_ydata()[0] < 0.1 and line.get_ydata()[-1] > 0.9
+
+
 def test_a_charged_defect():
     crystal = build_crystal("diamond", 3.567, elements="C", repeat=(2, 2, 2))
     vacancy = add_vacancies(crystal, atoms=[0])
@@ -237,6 +284,39 @@ def test_a_charged_defect():
     np.testing.assert_allclose(ax.lines[0].get_ydata(), [5.0, 6.0, 6.0, 5.0])
     assert [t.get_text() for t in ax.texts] == ["+1", "0", "-1"]
     assert len(ax.lines) == 2 + 3
+
+
+def test_the_lineshape_of_a_defect():
+    molecule = System([[5, 5, 5], [5, 5, 6.2]], Box([20, 20, 20]), elements=["C", "O"])
+    springs = np.diag([2.0, 3.0, 40.0])
+    constants = np.array([[springs, -springs], [-springs, springs]])
+    longer = molecule.with_columns(positions=[[5, 5, 5], [5, 5, 6.3]])
+    modes = huang_rhys(molecule, constants, excited=longer)
+    ax = plot.huang_rhys_factors(modes, smearing=0.004, label="C–O")
+    x, y = ax.lines[0].get_data()
+    # of phonon energies in meV, the area the whole factor
+    assert np.trapezoid(y, x) == pytest.approx(modes.total, rel=1e-3)
+    bars = [a for a in ax.figure.axes if a is not ax][0]
+    (segment,) = bars.collections[0].get_segments()
+    np.testing.assert_allclose(segment[:, 0], 1000 * modes.energies[-1])
+    assert segment[1, 1] == modes.total
+
+    emission, absorption = modes.luminescence(2.0), modes.absorption(2.0)
+    ax = plot.lineshape(emission, label="emission")
+    np.testing.assert_array_equal(ax.lines[0].get_ydata(), emission.intensity)
+    low, high = ax.get_xlim()
+    assert low < 2.0 < high < 2.2
+    assert ax.get_ylabel().startswith("luminescence")
+    plot.lineshape(absorption, ax=ax)
+    assert ax.get_xlim()[0] == low and ax.get_xlim()[1] > high
+
+    q = np.linspace(-0.2, 0.4, 7)
+    result = configuration_coordinate(q, 3 * q**2 - 5, 2 * (q - 0.2) ** 2 - 3)
+    ax = plot.configuration_coordinate(result)
+    points = [line.get_ydata() for line in ax.lines[1::2]]
+    np.testing.assert_allclose(points[0], 3 * q**2, atol=1e-12)
+    np.testing.assert_allclose(points[1], 2 * (q - 0.2) ** 2 + 2, atol=1e-12)
+    np.testing.assert_allclose(ax.lines[2].get_ydata().min(), 2, atol=1e-4)
 
 
 def test_curves_of_few_points_show_them():
@@ -762,3 +842,77 @@ def test_elastic_section_dashes_negative_values():
 def test_elastic_section_errors(options, message):
     with pytest.raises(InvalidParameter, match=message):
         plot.elastic_section(elastic_result(), **options)
+
+
+def test_time_correlations():
+    from mdapy.analysis import (
+        DynamicStructureFactor,
+        SelfVanHove,
+        SpinStructureFactor,
+        VelocityAutocorrelation,
+        WaveVectors,
+    )
+
+    rng = np.random.default_rng(0)
+    crystal = random_alloy(
+        build_crystal("fcc", 4.0, repeat=(3, 3, 3)), {"Cu": 1, "Ni": 1}, seed=1
+    )
+    frames = [
+        crystal.with_columns(velocities=rng.normal(size=(108, 3))) for _ in range(80)
+    ]
+    result = VelocityAutocorrelation(10.0).compute(frames, interval=0.01)
+    ax = plot.velocity_autocorrelation(result)
+    assert ax.lines[0].get_ydata()[0] == 1.0 and ax.get_legend() is None
+    ax = plot.velocity_autocorrelation(result, partial=True)
+    assert len(ax.get_legend().get_texts()) == 3
+    ax = plot.vibrational_dos(result, partial=True)
+    assert len(ax.lines) == 3 and len(ax.collections) == 1
+    few = VelocityAutocorrelation(10.0).compute(frames[:20], interval=0.01)
+    assert few.dos_error is None and not plot.vibrational_dos(few).collections
+
+    cell = build_crystal("fcc", 4.0, elements="Cu")
+    path = WaveVectors.path(crystal, cell, "fcc")
+    shells = WaveVectors.shells(crystal, 3.0, 4, most=5)
+    points = WaveVectors.points(crystal, [[1 / 3, 0, 0], [0, 1, 0]], cell=cell)
+    one = WaveVectors.points(crystal, [1 / 3, 0, 0], cell=cell)
+    for waves, label in (
+        (path, ""),
+        (shells, "q (1/Å)"),
+        (points, "wave vector"),
+        (one, "wave vector"),
+    ):
+        found = DynamicStructureFactor(waves, 10.0, currents=True).compute(
+            frames, interval=0.01
+        )
+        ax = plot.dynamic_structure_factor(found, "transverse", log=waves is shells)
+        assert ax.get_xlabel() == label and ax.get_ylabel() == "frequency (THz)"
+        assert ax.collections[0].get_array().size == found.s.size
+    ax = plot.dynamic_structure_factor(found, unit="meV", vmax=2.0)
+    assert ax.get_ylabel() == "energy (meV)" and ax.collections[0].get_clim()[1] == 2.0
+    with pytest.raises(InvalidParameter, match="quantity"):
+        plot.dynamic_structure_factor(found, "f")
+    with pytest.raises(InvalidParameter, match="unit"):
+        plot.dynamic_structure_factor(found, unit="K")
+    with pytest.raises(InvalidParameter, match="without"):
+        plot.dynamic_structure_factor(found, "incoherent")
+
+    magnet = [f.with_columns(magmoms=rng.normal(size=(108, 3))) for f in frames]
+    found = SpinStructureFactor(path, 10.0, axis=(0, 0, 1)).compute(
+        magnet, interval=0.01
+    )
+    ax = plot.dynamic_structure_factor(found, "transverse")
+    assert "mu_B" in ax.figure.axes[-1].get_ylabel()
+    with pytest.raises(InvalidParameter, match="total"):
+        plot.dynamic_structure_factor(found)
+
+    found = SelfVanHove([0.01, 0.05]).compute(frames, interval=0.01)
+    assert len(plot.van_hove(found).lines) == 2  # atoms at rest
+    moving = [
+        f.with_columns(positions=f["positions"] + 0.1 * rng.normal(size=(108, 3)))
+        for f in frames
+    ]
+    found = SelfVanHove([0.01, 0.05]).compute(moving, interval=0.01)
+    ax = plot.van_hove(found, element="Ni", gaussian=True)
+    assert len(ax.lines) == 4 and ax.get_legend().get_texts()[1].get_text() == "0.05 ps"
+    with pytest.raises(InvalidParameter, match="element"):
+        plot.van_hove(found, element="Fe")

@@ -35,6 +35,7 @@ The groups are those of the navigation.
 | what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md), [electron diffraction](electron-diffraction.md) |
 | **Defects and deformation** | |
 | where are the dislocations and what are their Burgers vectors? | [dislocation analysis](dislocations.md) |
+| what does the core of a dislocation look like? | [dislocation cores](dislocation-cores.md) |
 | where are the vacancies and interstitials? | [Wigner–Seitz analysis](wigner-seitz.md) |
 | how far did each atom move, and how strained is its neighborhood? | [displacement](displacement.md), [atomic strain](atomic-strain.md), [elastic strain](elastic-strain.md) |
 | **Clusters, surfaces and molecules** | |
@@ -43,6 +44,9 @@ The groups are those of the navigation.
 | which molecules are there? | [chemical species](species.md) |
 | **Dynamics** | |
 | how fast do atoms diffuse, and when does a solid melt? | [mean squared displacement](msd.md), [Lindemann index](lindemann.md) |
+| do all the atoms move alike, or do some jump while others stay? | [self Van Hove function](van-hove.md) |
+| how do the atoms vibrate at a temperature, and what do inelastic neutrons and X-rays see? | [velocity autocorrelation](velocity-autocorrelation.md), [dynamic structure factor](dynamic-structure-factor.md) |
+| what are the spin waves of moving moments at a temperature? | [spin structure factor](spin-structure-factor.md) |
 | how hot is each region? | [atomic temperature](temperature.md), [center-of-mass drift](drift.md) |
 | **Along a trajectory** | |
 | a value averaged, followed or compared over the frames | [time averages](time-average.md), [time series](time-series.md), [differences](frame-difference.md), [frozen values](freeze.md), [smoothing](smooth-trajectory.md), [lines](trajectory-lines.md) |

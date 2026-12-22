@@ -6,6 +6,32 @@
 
 ::: mdapy.analysis.DisplacementResult
 
+## Velocity autocorrelation
+
+::: mdapy.analysis.VelocityAutocorrelation
+
+::: mdapy.analysis.VelocityAutocorrelationResult
+
+## Dynamic structure factor
+
+::: mdapy.analysis.DynamicStructureFactor
+
+::: mdapy.analysis.DynamicStructureFactorResult
+
+::: mdapy.analysis.WaveVectors
+
+## Spin structure factor
+
+::: mdapy.analysis.SpinStructureFactor
+
+::: mdapy.analysis.SpinStructureFactorResult
+
+## Self Van Hove function
+
+::: mdapy.analysis.SelfVanHove
+
+::: mdapy.analysis.SelfVanHoveResult
+
 ## Lindemann index
 
 ::: mdapy.analysis.LindemannIndex

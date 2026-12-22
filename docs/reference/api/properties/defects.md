@@ -16,6 +16,22 @@
 
 ::: mdapy.properties.defects.StackingFaultResult
 
+::: mdapy.properties.defects.gamma_surface
+
+::: mdapy.properties.defects.GammaSurfaceResult
+
+## Peierls–Nabarro model
+
+::: mdapy.properties.defects.peierls_nabarro
+
+::: mdapy.properties.defects.PeierlsNabarroResult
+
+## Grain boundaries
+
+::: mdapy.properties.defects.grain_boundary_energy
+
+::: mdapy.properties.defects.GrainBoundaryResult
+
 ## Charged defects
 
 ::: mdapy.properties.defects.finite_size_correction
@@ -33,6 +49,22 @@
 ::: mdapy.properties.defects.band_filling
 
 ::: mdapy.properties.defects.BandFillingResult
+
+## Luminescence of defects
+
+::: mdapy.properties.defects.configuration_displacement
+
+::: mdapy.properties.defects.DisplacementResult
+
+::: mdapy.properties.defects.huang_rhys
+
+::: mdapy.properties.defects.HuangRhysResult
+
+::: mdapy.properties.defects.configuration_coordinate
+
+::: mdapy.properties.defects.ConfigurationCoordinateResult
+
+::: mdapy.properties.defects.LineshapeResult
 
 ## Elastic dipoles
 

@@ -65,14 +65,14 @@ flowchart TB
     G -- "compute" --> C["<b>a calculator</b>"]
     C --> CL["minimization · molecular dynamics · NEB<br/>phonons · elastic constants<br/>equations of state<br/>labels of training sets"]
     G -- "electronic_structure" --> E["<b>ElectronicStructure</b>"]
-    E --> EL["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature<br/><b>fields</b>: density · magnetization<br/>potential · ELF · work function<br/><b>atoms</b>: Bader · populations · COHP of bonds<br/><b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy · zero-field splitting"]
+    E --> EL["<b>energies</b>: bands · DOS · projected DOS<br/>unfolded bands · electrons at a temperature<br/><b>fields</b>: density · magnetization<br/>potential · ELF · work function<br/><b>atoms</b>: Bader · populations · COHP of bonds<br/><b>responses</b>: dielectric tensor · phonons<br/>magnetic anisotropy · zero-field splitting · hyperfine tensors"]
 ```
 
 The pages: [bands and densities of states](bands.md),
 [projected densities of states](projections.md), [bonds](bonding.md), [unfolded bands](unfolding.md),
 [fields on the grid](fields.md), [charges and moments of the atoms](charges.md),
 [dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md),
-[magnetic anisotropy](magnetic-anisotropy.md), [zero-field splitting](zero-field-splitting.md); the [electronic structure](electronic-structure.md)
+[magnetic anisotropy](magnetic-anisotropy.md), [zero-field splitting](zero-field-splitting.md), [hyperfine tensors](hyperfine.md); the [electronic structure](electronic-structure.md)
 gives the whole interface.
 
 ## What it can do
@@ -96,6 +96,7 @@ gives the whole interface.
 | correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |
 | compute a defect in a charge state: a cell with electrons added or removed | `charge` | [Charged cells](charged-cells.md) |
 | absorption, emission and the zero-phonon line of a defect: an electron moved to another level | `excitation` | [Excited states](excited-states.md) |
+| the luminescence and absorption bands of a defect, with its phonons | `huang_rhys` | [Luminescence of defects](../properties/luminescence.md) |
 | the formation energy of a charged defect and its transition levels, corrected for the size of the cell | `finite_size_correction`, `defect_formation_energy` | [Charged defects](../properties/charged-defects.md) |
 | the charges and moments of the atoms by Hirshfeld and Bader | `hirshfeld`, `bader` | [Charges and moments](charges.md) |
 | **Electronic structure** | | |
@@ -105,6 +106,7 @@ gives the whole interface.
 | the energy a fast atom loses to the electrons, by time-dependent DFT in real time: tables for `ElectronicStopping` | `electronic_stopping` | [Electronic stopping](electronic-stopping.md) |
 | densities of states and populations of the orbitals of the atoms | `projected_dos`, `populations` | [Projected densities of states](projections.md) |
 | the bonds of pairs of atoms: COHP, COOP and their integrals | `cohp` | [Bonds, COHP and COOP](bonding.md) |
+| the hyperfine tensors of the nuclei of a defect or a radical | `hyperfine` | [Hyperfine tensors](hyperfine.md) |
 | the zero-field splitting of the triplet of a defect or a molecule, D and E in MHz | `zero_field_splitting` | [Zero-field splitting](zero-field-splitting.md) |
 | the bands of a supercell unfolded onto a primitive cell | `unfold` | [Unfolded bands](unfolding.md) |
 | the density, the magnetization, the potential and the ELF on the grid | `density`, `magnetization`, `elf` | [Densities and potentials](fields.md) |

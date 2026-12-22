@@ -30,10 +30,28 @@ local crystal structure measures in experiment and simulation, *Phys. Rev. B*
 [doi:10.1103/PhysRevB.73.054104](https://doi.org/10.1103/PhysRevB.73.054104)
 { #ackland2006 }
 
+**Adam et al. (2015).** A. Y. Adam, A. Yachmenev, S. N. Yurchenko and P. Jensen, Ro-vibrational
+averaging of the isotropic hyperfine coupling constant for the methyl radical, *J. Chem.
+Phys.* **143**, 244306 (2015).
+[doi:10.1063/1.4938253](https://doi.org/10.1063/1.4938253)
+{ #adam2015 }
+
 **Allen (1987).** P. B. Allen, Theory of thermal relaxation of electrons in metals,
 *Phys. Rev. Lett.* **59**, 1460 (1987).
 [doi:10.1103/PhysRevLett.59.1460](https://doi.org/10.1103/PhysRevLett.59.1460)
 { #allen1987 }
+
+**Alkauskas et al. (2014).** A. Alkauskas, B. B. Buckley, D. D. Awschalom and C. G. Van
+de Walle, First-principles theory of the luminescence lineshape for the triplet
+transition in diamond NV centres, *New J. Phys.* **16**, 073026 (2014).
+[doi:10.1088/1367-2630/16/7/073026](https://doi.org/10.1088/1367-2630/16/7/073026)
+{ #alkauskas2014 }
+
+**Alkauskas, McCluskey and Van de Walle (2016).** A. Alkauskas, M. D. McCluskey and C. G.
+Van de Walle, Tutorial: Defects in semiconductors — Combining experiment and theory,
+*J. Appl. Phys.* **119**, 181101 (2016).
+[doi:10.1063/1.4948245](https://doi.org/10.1063/1.4948245)
+{ #alkauskas2016 }
 
 **Alvarez (2013).** S. Alvarez, A cartography of the van der Waals
 territories, *Dalton Trans.* **42**, 8617 (2013).
@@ -65,6 +83,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 **Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
 University Press, Oxford, 1990).
 { #bader1990 }
+
+**Bahramy et al. (2007).** M. S. Bahramy, M. H. F. Sluiter and Y. Kawazoe, Pseudopotential
+hyperfine calculations through perturbative core-level polarization, *Phys. Rev. B* **76**,
+035124 (2007).
+[doi:10.1103/PhysRevB.76.035124](https://doi.org/10.1103/PhysRevB.76.035124)
+{ #bahramy2007 }
 
 **Barca, Gilbert and Gill (2018).** G. M. J. Barca, A. T. B. Gilbert and P. M. W.
 Gill, Simple models for difficult electronic excitations, *J. Chem. Theory Comput.*
@@ -111,6 +135,12 @@ calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
 { #bengtsson1999 }
 
+**Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
+Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
+*Comput. Phys. Commun.* **316**, 109759 (2025).
+[doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
+{ #berger2025 }
+
 **Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
 decontamination for magnetic dipolar coupling calculations: Application to high-spin
 molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
@@ -128,11 +158,26 @@ P. Gumbsch, Structural relaxation made simple, *Phys. Rev. Lett.* **97**,
 [doi:10.1103/PhysRevLett.97.170201](https://doi.org/10.1103/PhysRevLett.97.170201)
 { #bitzek2006 }
 
+**Bloch (1962).** M. Bloch, Magnon renormalization in ferromagnets near the Curie point,
+*Phys. Rev. Lett.* **9**, 286 (1962).
+[doi:10.1103/PhysRevLett.9.286](https://doi.org/10.1103/PhysRevLett.9.286)
+{ #bloch1962 }
+
+**Blöchl (2000).** P. E. Blöchl, First-principles calculations of defects in oxygen-deficient
+silica exposed to hydrogen, *Phys. Rev. B* **62**, 6158 (2000).
+[doi:10.1103/PhysRevB.62.6158](https://doi.org/10.1103/PhysRevB.62.6158)
+{ #blochl2000 }
+
 **Blöchl et al. (1994).** P. E. Blöchl, O. Jepsen and O. K. Andersen,
 Improved tetrahedron method for Brillouin-zone integrations, *Phys. Rev. B*
 **49**, 16223 (1994).
 [doi:10.1103/PhysRevB.49.16223](https://doi.org/10.1103/PhysRevB.49.16223)
 { #blochl1994 }
+
+**Blügel et al. (1987).** S. Blügel, H. Akai, R. Zeller and P. H. Dederichs, Hyperfine fields of 3d
+and 4d impurities in nickel, *Phys. Rev. B* **35**, 3271 (1987).
+[doi:10.1103/PhysRevB.35.3271](https://doi.org/10.1103/PhysRevB.35.3271)
+{ #blugel1987 }
 
 **Bochkarev et al. (2026).** A. Bochkarev, Y. Lysogorskiy, A. Subramanyam,
 R. Drautz and D. Perez, Exploring the extremes: atomic basis for multi-elemental
@@ -205,6 +250,12 @@ Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)
 { #bulatov2006 }
 
+**Bulatov and Kaxiras (1997).** V. V. Bulatov and E. Kaxiras, Semidiscrete variational
+Peierls framework for dislocation core properties, *Phys. Rev. Lett.* **78**, 4221–4224
+(1997).
+[doi:10.1103/PhysRevLett.78.4221](https://doi.org/10.1103/PhysRevLett.78.4221)
+{ #bulatov1997 }
+
 **Bussi and Parrinello (2007).** G. Bussi and M. Parrinello, Accurate sampling
 using Langevin dynamics, *Phys. Rev. E* **75**, 056707 (2007).
 [doi:10.1103/PhysRevE.75.056707](https://doi.org/10.1103/PhysRevE.75.056707)
@@ -228,6 +279,13 @@ functions, *École thématique de la Société Française de la Neutronique*
 time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
 [doi:10.1063/1.1774980](https://doi.org/10.1063/1.1774980)
 { #castro2004 }
+
+**Cereceda et al. (2013).** D. Cereceda, A. Stukowski, M. R. Gilbert, S. Queyreau,
+L. Ventelon, M.-C. Marinica, J. M. Perlado and J. Marian, Assessment of interatomic
+potentials for atomistic analysis of static and dynamic properties of screw dislocations
+in W, *J. Phys.: Condens. Matter* **25**, 085702 (2013).
+[doi:10.1088/0953-8984/25/8/085702](https://doi.org/10.1088/0953-8984/25/8/085702)
+{ #cereceda2013 }
 
 **Ceriotti et al. (2010).** M. Ceriotti, M. Parrinello, T. E. Markland and D. E.
 Manolopoulos, Efficient stochastic thermostatting of path integral molecular dynamics,
@@ -332,6 +390,11 @@ based interatomic potential for amorphous carbon, *Phys. Rev. B* **95**, 094203
 [doi:10.1103/PhysRevB.95.094203](https://doi.org/10.1103/PhysRevB.95.094203)
 { #deringer2017 }
 
+**Dickey and Paskin (1969).** J. M. Dickey and A. Paskin, Computer simulation of the lattice
+dynamics of solids, *Phys. Rev.* **188**, 1407 (1969).
+[doi:10.1103/PhysRev.188.1407](https://doi.org/10.1103/PhysRev.188.1407)
+{ #dickey1969 }
+
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
 solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
@@ -414,6 +477,11 @@ D. Fisher, D. J. Twitchen and J. M. Baker, Hyperfine interaction in the ground s
 negatively charged nitrogen vacancy center in diamond, *Phys. Rev. B* **79**, 075203 (2009).
 [doi:10.1103/PhysRevB.79.075203](https://doi.org/10.1103/PhysRevB.79.075203)
 { #felton2009 }
+
+**Fessenden (1967).** R. W. Fessenden, Electron spin resonance spectra of some isotopically
+substituted hydrocarbon radicals, *J. Phys. Chem.* **71**, 74 (1967).
+[doi:10.1021/j100860a009](https://doi.org/10.1021/j100860a009)
+{ #fessenden1967 }
 
 **Filion et al. (2010).** L. Filion, M. Hermes, R. Ni and M. Dijkstra,
 Crystal nucleation of hard spheres using molecular dynamics, umbrella
@@ -511,6 +579,11 @@ Electrostatic interactions between charged defects in supercells, *Phys. Status 
 [doi:10.1002/pssb.201046289](https://doi.org/10.1002/pssb.201046289)
 { #freysoldt2011 }
 
+**Frolov et al. (2013).** T. Frolov, D. L. Olmsted, M. Asta and Y. Mishin, Structural phase
+transformations in metallic grain boundaries, *Nat. Commun.* **4**, 1899 (2013).
+[doi:10.1038/ncomms2919](https://doi.org/10.1038/ncomms2919)
+{ #frolov2013 }
+
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
 density-functional perturbation theory, *Phys. Rev. B* **55**, 10355 (1997).
@@ -551,6 +624,12 @@ based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); er
 *Proc. Phys. Soc. A* **65**, 349 (1952).
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
 { #hill1952 }
+
+**Hartley and Mishin (2005).** C. S. Hartley and Y. Mishin, Characterization and
+visualization of the lattice misfit associated with dislocation cores, *Acta Mater.*
+**53**, 1313–1321 (2005).
+[doi:10.1016/j.actamat.2004.11.027](https://doi.org/10.1016/j.actamat.2004.11.027)
+{ #hartley2005 }
 
 **Hellman et al. (2011).** O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
 dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 180301
@@ -631,6 +710,11 @@ clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 [doi:10.1021/j100303a014](https://doi.org/10.1021/j100303a014)
 { #honeycutt1987 }
 
+**Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
+non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
+[doi:10.1098/rspa.1950.0184](https://doi.org/10.1098/rspa.1950.0184)
+{ #huang1950 }
+
 **Hughbanks and Hoffmann (1983).** T. Hughbanks and R. Hoffmann, Chains of
 trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
 *J. Am. Chem. Soc.* **105**, 3528 (1983).
@@ -660,6 +744,11 @@ Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
 [doi:10.1142/9789812839664_0016](https://doi.org/10.1142/9789812839664_0016)
 { #jonsson1998 }
 
+**Joós and Duesbery (1997).** B. Joós and M. S. Duesbery, The Peierls stress of
+dislocations: an analytic formula, *Phys. Rev. Lett.* **78**, 266–269 (1997).
+[doi:10.1103/PhysRevLett.78.266](https://doi.org/10.1103/PhysRevLett.78.266)
+{ #joos1997 }
+
 **Jost and van Wüllen (2013).** P. Jost and C. van Wüllen, Why spin contamination is a
 major problem in the calculation of spin–spin coupling in triplet biradicals, *Phys. Chem.
 Chem. Phys.* **15**, 16426 (2013).
@@ -683,17 +772,34 @@ self-consistent pseudopotential calculations, *Phys. Rev. B* **23**, 3082
 [doi:10.1103/PhysRevB.23.3082](https://doi.org/10.1103/PhysRevB.23.3082)
 { #kerker1981 }
 
+**Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
+spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
+[doi:10.1088/0022-3719/10/16/019](https://doi.org/10.1088/0022-3719/10/16/019)
+{ #koelling1977 }
+
 **Komsa et al. (2012).** H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
 supercell correction schemes for charged defect calculations, *Phys. Rev. B* **86**,
 045112 (2012).
 [doi:10.1103/PhysRevB.86.045112](https://doi.org/10.1103/PhysRevB.86.045112)
 { #komsa2012 }
 
+**Körner et al. (2021).** W. Körner, D. F. Urban and C. Elsässer, Influence of extended defects on
+the formation energy, hyperfine structure, and zero-field splitting of NV centers in diamond,
+*Phys. Rev. B* **103**, 085305 (2021).
+[doi:10.1103/PhysRevB.103.085305](https://doi.org/10.1103/PhysRevB.103.085305)
+{ #korner2021 }
+
 **Kresse and Furthmüller (1996).** G. Kresse and J. Furthmüller, Efficient
 iterative schemes for ab initio total-energy calculations using a
 plane-wave basis set, *Phys. Rev. B* **54**, 11169 (1996).
 [doi:10.1103/PhysRevB.54.11169](https://doi.org/10.1103/PhysRevB.54.11169)
 { #kresse1996 }
+
+**Kubo and Toyozawa (1955).** R. Kubo and Y. Toyozawa, Application of the method of
+generating function to radiative and non-radiative transitions of a trapped electron in a
+crystal, *Prog. Theor. Phys.* **13**, 160 (1955).
+[doi:10.1143/PTP.13.160](https://doi.org/10.1143/PTP.13.160)
+{ #kubo1955 }
 
 **Kumagai and Oba (2014).** Y. Kumagai and F. Oba, Electrostatics-based finite-size
 corrections for first-principles point defect calculations, *Phys. Rev. B* **89**,
@@ -725,6 +831,11 @@ environment—a Python library for working with atoms, *J. Phys.: Condens.
 Matter* **29**, 273002 (2017).
 [doi:10.1088/1361-648X/aa680e](https://doi.org/10.1088/1361-648X/aa680e)
 { #larsen2017 }
+
+**Lax (1952).** M. Lax, The Franck-Condon principle and its application to crystals,
+*J. Chem. Phys.* **20**, 1752 (1952).
+[doi:10.1063/1.1700283](https://doi.org/10.1063/1.1700283)
+{ #lax1952 }
 
 **Lechner and Dellago (2008).** W. Lechner and C. Dellago, Accurate
 determination of crystal structures based on averaged local bond order
@@ -778,6 +889,12 @@ nonequilibrium, *Phys. Rev. B* **77**, 075133 (2008).
 [doi:10.1103/PhysRevB.77.075133](https://doi.org/10.1103/PhysRevB.77.075133)
 { #lin2008b }
 
+**Lin et al. (2003).** S.-T. Lin, M. Blanco and W. A. Goddard, The two-phase model for
+calculating thermodynamic properties of liquids from molecular dynamics: Validation for the
+phase diagram of Lennard-Jones fluids, *J. Chem. Phys.* **119**, 11792 (2003).
+[doi:10.1063/1.1624057](https://doi.org/10.1063/1.1624057)
+{ #lin2003 }
+
 **Lindemann (1910).** F. A. Lindemann, Über die Berechnung molekularer
 Eigenfrequenzen, *Phys. Z.* **11**, 609 (1910).
 { #lindemann1910 }
@@ -805,6 +922,12 @@ radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (19
 [doi:10.1088/0022-3719/2/2/305](https://doi.org/10.1088/0022-3719/2/2/305)
 { #lorch1969 }
 
+**Lu et al. (2000).** G. Lu, N. Kioussis, V. V. Bulatov and E. Kaxiras,
+Generalized-stacking-fault energy surface and dislocation properties of aluminum, *Phys.
+Rev. B* **62**, 3099–3108 (2000).
+[doi:10.1103/PhysRevB.62.3099](https://doi.org/10.1103/PhysRevB.62.3099)
+{ #lu2000 }
+
 **Löwdin (1950).** P.-O. Löwdin, On the non-orthogonality problem connected with the
 use of atomic wave functions in the theory of molecules and crystals,
 *J. Chem. Phys.* **18**, 365 (1950).
@@ -826,6 +949,11 @@ fluctuations in Langevin spin dynamics, *Phys. Rev. B* **86**, 054416 (2012).
 first-principles calculations of zero-field splitting tensors, *J. Open Source Softw.*
 **5**, 2160 (2020). [doi:10.21105/joss.02160](https://doi.org/10.21105/joss.02160)
 { #ma2020 }
+
+**MacKain et al. (2017).** O. MacKain, M. Cottura, D. Rodney and E. Clouet, Atomic-scale
+modeling of twinning disconnections in zirconium, *Phys. Rev. B* **95**, 134102 (2017).
+[doi:10.1103/PhysRevB.95.134102](https://doi.org/10.1103/PhysRevB.95.134102)
+{ #mackain2017 }
 
 **Maintz et al. (2013).** S. Maintz, V. L. Deringer, A. L. Tchougréeff and
 R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
@@ -899,6 +1027,12 @@ analysis of disordered particulate matter, *J. Chem. Phys.* **138**, 044501
 (2013).
 [doi:10.1063/1.4774084](https://doi.org/10.1063/1.4774084)
 { #mickel2013 }
+
+**Mishin et al. (2001).** Y. Mishin, M. J. Mehl, D. A. Papaconstantopoulos, A. F. Voter and
+J. D. Kress, Structural stability and lattice defects in copper: *Ab initio*, tight-binding,
+and embedded-atom calculations, *Phys. Rev. B* **63**, 224106 (2001).
+[doi:10.1103/PhysRevB.63.224106](https://doi.org/10.1103/PhysRevB.63.224106)
+{ #mishin2001 }
 
 **Mishin, Mehl and Papaconstantopoulos (2005).** Y. Mishin, M. J. Mehl and
 D. A. Papaconstantopoulos, Phase stability in the Fe–Ni system: investigation by
@@ -1059,6 +1193,16 @@ Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* *
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
 { #pyykko2009 }
+
+**Rahman (1964).** A. Rahman, Correlations in the motion of atoms in liquid argon,
+*Phys. Rev.* **136**, A405 (1964).
+[doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
+{ #rahman1964 }
+
+**Ranganathan (1966).** S. Ranganathan, On the geometry of coincidence-site lattices, *Acta
+Crystallogr.* **21**, 197 (1966).
+[doi:10.1107/S0365110X66002615](https://doi.org/10.1107/S0365110X66002615)
+{ #ranganathan1966 }
 
 **Ranganathan and Ostoja-Starzewski (2008).** S. I. Ranganathan and M.
 Ostoja-Starzewski, Universal elastic anisotropy index, *Phys. Rev. Lett.* **101**,
@@ -1226,6 +1370,11 @@ simulation of local order in condensed phases of silicon, *Phys. Rev. B* **31**,
 [doi:10.1103/PhysRevB.31.5262](https://doi.org/10.1103/PhysRevB.31.5262)
 { #stillinger1985 }
 
+**Stone (2025).** N. J. Stone, Table of recommended nuclear magnetic dipole moments,
+INDC(NDS)-0915 (International Atomic Energy Agency, Vienna, 2025).
+[doi:10.61092/iaea.qs1q-27sa](https://doi.org/10.61092/iaea.qs1q-27sa)
+{ #stone2025 }
+
 **Stroh (1958).** A. N. Stroh, Dislocations and cracks in anisotropic
 elasticity, *Philos. Mag.* **3**, 625 (1958).
 [doi:10.1080/14786435808565804](https://doi.org/10.1080/14786435808565804)
@@ -1267,11 +1416,22 @@ machine-learning interatomic potentials, *npj Comput. Mater.* **11**, 218 (2025)
 [doi:10.1038/s41524-025-01602-9](https://doi.org/10.1038/s41524-025-01602-9)
 { #subramanyam2025 }
 
+**Sun et al. (2020).** Q. Sun, X. Zhang, S. Banerjee et al., Recent developments in the PySCF
+program package, *J. Chem. Phys.* **153**, 024109 (2020).
+[doi:10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
+{ #sun2020 }
+
 **Surblys et al. (2019).** D. Surblys, H. Matsubara, G. Kikugawa and T. Ohara,
 Application of atomic stress to compute heat flux via molecular dynamics for systems
 with many-body interactions, *Phys. Rev. E* **99**, 051301 (2019).
 [doi:10.1103/PhysRevE.99.051301](https://doi.org/10.1103/PhysRevE.99.051301)
 { #surblys2019 }
+
+**Szász et al. (2013).** K. Szász, T. Hornos, M. Marsman and A. Gali, Hyperfine coupling of point
+defects in semiconductors by hybrid density functional calculations: The role of core spin
+polarization, *Phys. Rev. B* **88**, 075202 (2013).
+[doi:10.1103/PhysRevB.88.075202](https://doi.org/10.1103/PhysRevB.88.075202)
+{ #szasz2013 }
 
 **Tal-Ezer and Kosloff (1984).** H. Tal-Ezer and R. Kosloff, An accurate and efficient
 scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.* **81**,
@@ -1289,6 +1449,12 @@ Frenkel, Numerical calculation of the rate of crystal nucleation in a
 Lennard-Jones system at moderate undercooling, *J. Chem. Phys.* **104**,
 9932 (1996). [doi:10.1063/1.471721](https://doi.org/10.1063/1.471721)
 { #tenwolde1996 }
+
+**Tawfik and Russo (2022).** S. A. Tawfik and S. P. Russo, PyPhotonics: A python package
+for the evaluation of luminescence properties of defects, *Comput. Phys. Commun.* **273**,
+108222 (2022).
+[doi:10.1016/j.cpc.2021.108222](https://doi.org/10.1016/j.cpc.2021.108222)
+{ #tawfik2022 }
 
 **Tersoff (1988).** J. Tersoff, New empirical approach for the structure and
 energy of covalent systems, *Phys. Rev. B* **37**, 6991 (1988).
@@ -1347,6 +1513,13 @@ ensemble, *J. Phys. A: Math. Gen.* **39**, 5629 (2006).
 [doi:10.1088/0305-4470/39/19/S18](https://doi.org/10.1088/0305-4470/39/19/S18)
 { #tuckerman2006 }
 
+**Turiansky et al. (2021).** M. E. Turiansky, A. Alkauskas, M. Engel, G. Kresse, D.
+Wickramaratne, J.-X. Shen, C. E. Dreyer and C. G. Van de Walle, Nonrad: Computing
+nonradiative capture coefficients from first principles, *Comput. Phys. Commun.* **267**,
+108056 (2021).
+[doi:10.1016/j.cpc.2021.108056](https://doi.org/10.1016/j.cpc.2021.108056)
+{ #turiansky2021 }
+
 **van de Walle and Ceder (2002).** A. van de Walle and G. Ceder, The effect of
 lattice vibrations on substitutional alloy thermodynamics, *Rev. Mod. Phys.* **74**,
 11 (2002).
@@ -1359,6 +1532,16 @@ training and grading a 85 element optimized norm-conserving pseudopotential
 table, *Comput. Phys. Commun.* **226**, 39 (2018).
 [doi:10.1016/j.cpc.2018.01.012](https://doi.org/10.1016/j.cpc.2018.01.012)
 { #vansetten2018 }
+
+**Van Hove (1954).** L. Van Hove, Correlations in space and time and Born approximation
+scattering in systems of interacting particles, *Phys. Rev.* **95**, 249 (1954).
+[doi:10.1103/PhysRev.95.249](https://doi.org/10.1103/PhysRev.95.249)
+{ #vanhove1954 }
+
+**Van Hove (1954b).** L. Van Hove, Time-dependent correlations between spins and neutron
+scattering in ferromagnetic crystals, *Phys. Rev.* **95**, 1374 (1954).
+[doi:10.1103/PhysRev.95.1374](https://doi.org/10.1103/PhysRev.95.1374)
+{ #vanhove1954b }
 
 **Varvenne and Clouet (2017).** C. Varvenne and E. Clouet, Elastic dipoles of point
 defects from atomistic simulations, *Phys. Rev. B* **96**, 224103 (2017).
@@ -1381,6 +1564,12 @@ Temperature effects on the universal equation of state of solids, *Phys. Rev. B*
 rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
 [doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
 { #vineyard1957 }
+
+**Vitek, Perrin and Bowen (1970).** V. Vitek, R. C. Perrin and D. K. Bowen, The core
+structure of ½(111) screw dislocations in b.c.c. crystals, *Philos. Mag.* **21**,
+1049–1073 (1970).
+[doi:10.1080/14786437008238490](https://doi.org/10.1080/14786437008238490)
+{ #vitek1970 }
 
 **Voronoi (1908).** G. Voronoi, Nouvelles applications des paramètres
 continus à la théorie des formes quadratiques. Deuxième mémoire. Recherches
@@ -1486,6 +1675,12 @@ model across elements, temperatures and pressures (2024).
 and Fermi surface properties from Wannier interpolation, *Phys. Rev. B* **75**, 195121
 (2007). [doi:10.1103/PhysRevB.75.195121](https://doi.org/10.1103/PhysRevB.75.195121)
 { #yates2007 }
+
+**Yazyev et al. (2005).** O. V. Yazyev, I. Tavernelli, L. Helm and U. Röthlisberger, Core
+spin-polarization correction in pseudopotential-based electronic structure calculations,
+*Phys. Rev. B* **71**, 115110 (2005).
+[doi:10.1103/PhysRevB.71.115110](https://doi.org/10.1103/PhysRevB.71.115110)
+{ #yazyev2005 }
 
 **Ying et al. (2025).** P. Ying, W. Zhou, L. Svensson, E. Berger, E. Fransson, F.
 Eriksson, K. Xu, T. Liang, J. Xu, B. Song, S. Chen, P. Erhart and Z. Fan, Highly

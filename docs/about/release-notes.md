@@ -26,6 +26,8 @@
   the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.
+- Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
+  **k** and −**k** as one, half of the k-points they took.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
   (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
 

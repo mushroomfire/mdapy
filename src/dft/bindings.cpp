@@ -1429,7 +1429,7 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred,
+           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object total_magnetization, nb::object followed, bool follow) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
@@ -1731,6 +1731,7 @@ NB_MODULE(_dft, m) {
             opt.magnetization = magnetization;
             if (!spiral.is_none()) opt.spiral = nb::cast<std::array<double, 3>>(spiral);
             opt.spiral_centred = spiral_centred;
+            opt.spiral_flat = spiral_flat;
             opt.dielectric_tolerance = dielectric_tolerance;
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
@@ -1981,6 +1982,7 @@ NB_MODULE(_dft, m) {
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
         nb::arg("spiral").none() = nb::none(), nb::arg("spiral_centred") = false,
+        nb::arg("spiral_flat") = false,
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true);
 

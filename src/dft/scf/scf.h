@@ -300,6 +300,12 @@ struct ScfOptions {
     // of a spiral: both components on the plane waves of k
     // (Hamiltonian::set_spiral)
     bool spiral_centred = false;
+    // of a flat spiral on half of the k-points, one of each k and -k: the
+    // moments stay in the plane normal to z. Time reversal and half a turn of
+    // the spins about z take the spinor (u, d) of k into (d*, u*) at -k, of
+    // the same n, mx and my and the opposite mz, so that the mz of the half
+    // is taken as the zero that both give together
+    bool spiral_flat = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;

@@ -541,6 +541,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.symmetry.any()) throw std::invalid_argument("a spin spiral without the symmetry of the crystal");
         if (options.phonon || options.dielectric) throw std::invalid_argument("the response of a spin spiral");
         h.set_spiral(options.spiral, options.spiral_centred);
+    } else if (options.spiral_flat) {
+        throw std::invalid_argument("k and -k as one of a flat spin spiral");
     }
     // of a spiral its Cartesian wave vector, for the covariant gradients of GGA
     Vec3 spiral_cartesian{};
@@ -2340,6 +2342,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             double* target = two_grids ? rho_s.data() : rho_out.data();
             const std::size_t at = two_grids ? points_s : points;
             check_cuda(cudaMemset(target + at, 0, 3 * at * sizeof(double)), "no magnetization");
+        }
+        if (options.spiral_flat) {  // that of k and -k together
+            double* target = two_grids ? rho_s.data() : rho_out.data();
+            const std::size_t at = two_grids ? points_s : points;
+            check_cuda(cudaMemset(target + 3 * at, 0, at * sizeof(double)), "no magnetization along z");
         }
         if (hubbard) {
             // the occupations of the orbitals, symmetric; on a cold start the

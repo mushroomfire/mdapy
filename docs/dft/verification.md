@@ -1519,6 +1519,7 @@ check, each time they run:
 | flat, **q** = **b**₃/2, one atom | the collinear antiferromagnet of the cell twice as long | energy 6e-14 hartree, dE/dε 5e-9 |
 | flat, **q** = 0.137 **b**₃, two atoms, PBE | central differences of its own energy | forces 7e-8 hartree/bohr, dE/dε 1.1e-7 |
 | the same | the spiral of −**q** with its moments mirrored | energy 2e-13 hartree, forces 1e-14 hartree/bohr, dE/dε 1e-13 |
+| flat, **k** and −**k** as one | the whole mesh of k-points | energy 1e-13 hartree, forces 7e-13 hartree/bohr, dE/dε 2e-12; `exchange` 5e-10 meV |
 
 The energy of a spiral and of its supercell agree to the last digits once the supercell
 takes the density cutoff of the spiral, about (√(8 E<sub>cut</sub>) + |**q**|)²/2,

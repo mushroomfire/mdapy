@@ -76,9 +76,11 @@ frame. The density cutoff is by default the reach of the products of the bands i
 frame, (√(8 E<sub>cut</sub>) + |**q**|)²/2 in hartree, a little above the 4 `encut` of a
 cell without a spiral; `ecutrho` sets another.
 
-The k-points are those of the whole mesh, without symmetry: no operation of the crystal
-keeps a spiral in general, and time reversal turns its moments over. `symmetry=True`
-raises. Energies of different **q** compare best on the same mesh and the same density
+No operation of the crystal keeps a spiral in general, so that the k-points are those
+of the mesh without the symmetry of the crystal; `symmetry=True` raises. Of a flat spiral,
+all `magmoms` normal to z, **k** and −**k** are one: time reversal turns the moments over and half
+a turn of the spins about z turns them back, which leaves half of the mesh. A cone takes the
+whole mesh. Energies of different **q** compare best on the same mesh and the same density
 cutoff, that of the largest **q** given to all as `ecutrho`: the default grows with |**q**|,
 and the cores of the pseudopotentials, cut on different spheres, would shift the spirals
 against each other. The differences of spirals are milli-electronvolts per atom, and

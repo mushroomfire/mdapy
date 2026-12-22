@@ -28,7 +28,9 @@ dft = DFT(500.0, kpoints=(16, 16, 16), sigma=0.27, tolerance=1e-10)
 structure = electronic_structure(aluminium, dft)
 coupled = structure.electron_phonon(4)  # the phonons of 4 × 4 × 4 cells
 
-@RESULTS@
+coupled.coupling([1000.0, 5000.0, 20000.0])  # W/(m³ K): 5.5e17, 5.5e17, 5.8e17
+coupled.coupling_constant  # λ: 0.42
+coupled.coupling_moment  # meV²: 344
 
 # the table of the two-temperature model
 temperatures = np.linspace(300.0, 20000.0, 60)
@@ -109,7 +111,12 @@ falls with the square of the number of cells along a side.
 [`hot_electrons`](hot-electrons.md#the-coupling) makes G from the density of states and
 one number, `coupling_moment`, with one matrix element for all states. `electron_phonon`
 computes that number, and beyond it the matrix elements at every energy. Where the s and
-the d electrons couple alike the two give the same; @DBAND@
+the d electrons couple alike the two give the same: within 4 % for aluminium up to
+20 000 K. In copper and gold the electrons of the d bands couple more weakly than those
+at the Fermi level: the constant matrix element, right at 1000 K, gives @CU@ times the
+coupling of copper at 10 000 K and @AU@ times that of gold. Take `table` of
+`electron_phonon`, not `coupling_moment`, for a metal whose d bands the hot electrons
+reach.
 
 G changes with the temperature of the electrons through their occupations alone: the
 bands, the matrix elements and the phonons are those of the field, by default of the

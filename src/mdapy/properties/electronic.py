@@ -10,8 +10,7 @@ the energy from the mesh of wave vectors, and the energy of magnetic
 anisotropy by the force theorem, the crystal orbital Hamilton and
 overlap populations of pairs of atoms, the coupling of the electrons to the
 phonons, the zero-field splitting of a high spin, and the electrons at a
-temperature of
-their own for the two-temperature model.
+temperature of their own for the two-temperature model.
 
 >>> from mdapy.properties.electronic import electronic_structure
 """

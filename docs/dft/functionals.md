@@ -142,10 +142,15 @@ result = dft.compute(silicon, ("energy", "virial"))  # the whole mesh, 64 k-poin
 
 The exact exchange of the occupied bands is built from the products of every pair of
 them on the grid of the density, compressed as
-[Lin (2016)](../reference/references.md#lin2016) does, and built again from the bands
-of every step of the self-consistent field, which a first field of PBE starts. Quantum
-ESPRESSO keeps it fixed through each field and builds it again between fields; the two
-reach the same ground state, this one in about a fifth of the steps for silicon. Should
+[Lin (2016)](../reference/references.md#lin2016) does. A first field of PBE starts it.
+The density then converges in the field of this exchange, until its residual is a tenth of
+that of the first step, and the exchange is built again from the bands, until bands and
+exchange agree: some five to eight times for an insulator. At Γ with norm-conserving
+pseudopotentials the products and their potentials are made in single precision, but in
+double precision for the last exchange of the field and for the energy and the stress,
+which then agree with those of double precision alone to 1e-12 hartree. With
+`restart=True` a computation whose atoms moved by at most 0.03 Å (root mean square) since
+the last starts from its bands and exchange, without the field of PBE. Should
 one field not reach it, more follow, each with the exact exchange of the last bands held
 fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
 with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces

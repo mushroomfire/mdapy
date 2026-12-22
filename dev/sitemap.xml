@@ -297,6 +297,10 @@
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/dft/exchange/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/dft/fields/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
@@ -742,6 +746,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/properties/electronic/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/properties/magnetism/</loc>
          <lastmod>2026-12-22</lastmod>
     </url>
     <url>

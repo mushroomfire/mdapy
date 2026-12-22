@@ -4889,6 +4889,8 @@
       
         
       
+        
+      
     
     
     
@@ -5033,6 +5035,34 @@
     
   
     Spin spirals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/exchange/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exchange interactions
   
 
     
@@ -11433,6 +11463,8 @@
       
         
       
+        
+      
     
     
     
@@ -11549,6 +11581,34 @@
     
   
     Electronic structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/properties/magnetism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetism
   
 
     
@@ -13674,6 +13734,14 @@ the top of the page finds any name.</p>
 <tr>
 <td>spin spiral, generalized Bloch theorem</td>
 <td>moments that turn by 2π <strong>q</strong> · <strong>R</strong> about z from the cell at the origin to the cell at <strong>R</strong>, flat or in a cone; without spin-orbit coupling its spinors take the spin up on the plane waves <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> and the spin down on <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>, so that the spiral of any <strong>q</strong> is computed in the cell of its atoms, the density and the fields in the frame that turns with it; <code>DFT(spin_spiral=q)</code>. See <a href="../../dft/spin-spirals/">Spin spirals</a></td>
+</tr>
+<tr>
+<td>exchange interactions, Heisenberg model</td>
+<td>the J of H = −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> over the unit vectors of the moments, every pair counted twice, J &gt; 0 ferromagnetic; of a ferromagnet from the energies of flat spin spirals on a mesh by their Fourier sum, with the spin-wave stiffness and the Curie temperature in the mean field and random phase approximations; <code>mdapy.properties.magnetism.exchange</code>. See <a href="../../dft/exchange/">Exchange interactions</a></td>
+</tr>
+<tr>
+<td>spin-wave stiffness</td>
+<td>D of the energy of a spin wave of small <strong>q</strong>, ħω = <strong>q</strong> · D <strong>q</strong>, in meV Å²; <code>Exchange.stiffness</code>. See <a href="../../dft/exchange/">Exchange interactions</a></td>
 </tr>
 <tr>
 <td>small components</td>

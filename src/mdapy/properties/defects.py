@@ -3,8 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The energies of defects: of a vacancy, a surface and a stacking fault at 0 K,
-and the free energy of a stacking fault at a temperature; the elastic dipole of a
+"""The energies of defects: of a vacancy, a surface, a stacking fault and a grain
+boundary at 0 K, and the free energy of a stacking fault at a temperature; the elastic dipole of a
 point defect and its relaxation volume, and the activation volume of an event;
 the formation energies of charged point defects and their transition levels; the
 luminescence and absorption lineshapes of a defect from its phonons; the gamma
@@ -42,6 +42,10 @@ from mdapy.properties._fault_free_energy import (
     FaultFreeEnergyResult,
     stacking_fault_free_energy,
 )
+from mdapy.properties._grain_boundary import (
+    GrainBoundaryResult,
+    grain_boundary_energy,
+)
 from mdapy.properties._luminescence import (
     ConfigurationCoordinateResult,
     DisplacementResult,
@@ -66,6 +70,7 @@ __all__ = [
     "FaultFreeEnergyResult",
     "FiniteSizeResult",
     "GammaSurfaceResult",
+    "GrainBoundaryResult",
     "HuangRhysResult",
     "LineshapeResult",
     "PeierlsNabarroResult",
@@ -82,6 +87,7 @@ __all__ = [
     "elastic_dipole",
     "finite_size_correction",
     "gamma_surface",
+    "grain_boundary_energy",
     "huang_rhys",
     "peierls_nabarro",
     "stacking_fault_energy",

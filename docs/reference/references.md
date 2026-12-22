@@ -573,6 +573,11 @@ Electrostatic interactions between charged defects in supercells, *Phys. Status 
 [doi:10.1002/pssb.201046289](https://doi.org/10.1002/pssb.201046289)
 { #freysoldt2011 }
 
+**Frolov et al. (2013).** T. Frolov, D. L. Olmsted, M. Asta and Y. Mishin, Structural phase
+transformations in metallic grain boundaries, *Nat. Commun.* **4**, 1899 (2013).
+[doi:10.1038/ncomms2919](https://doi.org/10.1038/ncomms2919)
+{ #frolov2013 }
+
 **Gonze and Lee (1997).** X. Gonze and C. Lee, Dynamical matrices, Born effective
 charges, dielectric permittivity tensors, and interatomic force constants from
 density-functional perturbation theory, *Phys. Rev. B* **55**, 10355 (1997).
@@ -1007,6 +1012,12 @@ analysis of disordered particulate matter, *J. Chem. Phys.* **138**, 044501
 [doi:10.1063/1.4774084](https://doi.org/10.1063/1.4774084)
 { #mickel2013 }
 
+**Mishin et al. (2001).** Y. Mishin, M. J. Mehl, D. A. Papaconstantopoulos, A. F. Voter and
+J. D. Kress, Structural stability and lattice defects in copper: *Ab initio*, tight-binding,
+and embedded-atom calculations, *Phys. Rev. B* **63**, 224106 (2001).
+[doi:10.1103/PhysRevB.63.224106](https://doi.org/10.1103/PhysRevB.63.224106)
+{ #mishin2001 }
+
 **Mishin, Mehl and Papaconstantopoulos (2005).** Y. Mishin, M. J. Mehl and
 D. A. Papaconstantopoulos, Phase stability in the Fe–Ni system: investigation by
 first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
@@ -1171,6 +1182,11 @@ covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 *Phys. Rev.* **136**, A405 (1964).
 [doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
 { #rahman1964 }
+
+**Ranganathan (1966).** S. Ranganathan, On the geometry of coincidence-site lattices, *Acta
+Crystallogr.* **21**, 197 (1966).
+[doi:10.1107/S0365110X66002615](https://doi.org/10.1107/S0365110X66002615)
+{ #ranganathan1966 }
 
 **Ranganathan and Ostoja-Starzewski (2008).** S. I. Ranganathan and M.
 Ostoja-Starzewski, Universal elastic anisotropy index, *Phys. Rev. Lett.* **101**,

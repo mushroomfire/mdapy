@@ -136,3 +136,7 @@ NULL` does. In fcc along $[11\bar2]$ the curve has the unstable stacking
 fault energy as its first maximum and the intrinsic stacking fault energy
 at $\tfrac16[11\bar2]$. The gamma surface is the same energy for every slip vector in the
 plane.
+
+## See also
+
+- [Grain boundary energy](grain-boundary-energy.md).

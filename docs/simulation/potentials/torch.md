@@ -155,9 +155,11 @@ iron = iron.with_columns(magmoms=up)
 result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
 ```
 
-In [molecular dynamics](../running.md) the moments of a magnetic model stay as they
-are and the atoms move in their field; the moments themselves turn in the dynamics
-of a [`SpinHamiltonian`](../spin-lattice.md).
+In [spin-lattice dynamics](../spin-lattice.md) the moments of a magnetic model move
+in its field as in that of any calculator that gives `mforces`, with
+`SpinLangevin(..., longitudinal=...)` for [moments of free sizes](../spin-lattice.md#moments-of-free-sizes)
+and `precession=False` for [averages at a temperature](../spin-lattice.md#averages-without-precession),
+as a Curie temperature.
 
 ## Packages
 

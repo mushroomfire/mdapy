@@ -125,21 +125,26 @@ def bethe_slater(r):
 class Heisenberg(torch.nn.Module):
     """SpinHamiltonian's exchange of directions with the Bethe-Slater curve,
     counted from aligned moments, -sum_{i != j} J(r_ij) (e_i . e_j - 1),
-    every pair twice; the gradients by autograd."""
+    every pair twice, and its Landau energy of the sizes, a |m|^2 + b |m|^4
+    of each atom; the gradients by autograd."""
 
     elements = ("Fe", "Co")
     cutoff = 4.0
     magnetic = True
 
+    def __init__(self, landau=(0.0, 0.0)):
+        super().__init__()
+        self.landau = landau
+
     def forward(self, rij, i, j, types, magmoms):
         rij = rij.detach().requires_grad_(True)
         m = magmoms.detach().requires_grad_(True)
-        e = m / torch.linalg.vector_norm(m, dim=1, keepdim=True)
+        size2 = (m * m).sum(dim=1)
+        e = m / torch.sqrt(size2)[:, None]
         r = torch.linalg.vector_norm(rij, dim=1)
         aligned = (e[i] * e[j]).sum(dim=1) - 1.0
-        energies = torch.zeros(types.shape[0], dtype=rij.dtype).index_add(
-            0, i, -bethe_slater(r) * aligned
-        )
+        energies = self.landau[0] * size2 + self.landau[1] * size2**2
+        energies = energies.index_add(0, i, -bethe_slater(r) * aligned)
         gradient, dm = torch.autograd.grad(energies.sum(), [rij, m])
         return energies.detach(), gradient, dm
 
@@ -633,3 +638,36 @@ def test_the_reach_among_processes():
 
     assert _reach(Torch(Smooth())) == (9.0, 4.5)
     assert _reach(Torch(Message())) == (16.0, 12.0)
+
+
+def test_a_magnetic_model_moves_the_moments_as_the_spin_hamiltonian():
+    """In spin-lattice dynamics the moments of a magnetic model, of free
+    sizes in a bath on their whole vectors, and the atoms of a potential
+    beside it move as those of the SpinHamiltonian that the model is."""
+    from mdapy.calculators import Overlay, SpinHamiltonian
+    from mdapy.simulation.controls import SpinLangevin
+
+    well = (-0.075, 0.075 / (2 * 2.2**2))  # lowest at 2.2 Bohr magnetons
+    lattice = Morse({"Fe": (0.4174, 1.3885, 2.845)}, 4.5)
+    rng = np.random.default_rng(4)
+    base = build_crystal("bcc", 2.8665, elements="Fe", repeat=3)
+    u = np.tile([0.0, 0.0, 1.0], (len(base), 1)) + 0.6 * rng.normal(size=(len(base), 3))
+    system = base.with_columns(
+        magmoms=2.2 * u / np.linalg.norm(u, axis=1, keepdims=True),
+        velocities=rng.normal(scale=0.02, size=(len(base), 3)),
+    )
+    ends = []
+    for spin in (
+        Torch(Heisenberg(landau=well)),
+        SpinHamiltonian((A, B, DJ), Heisenberg.cutoff, landau=well),
+    ):
+        bath = SpinLangevin(300.0, 0.05, longitudinal=100.0, seed=5)
+        with MolecularDynamics(system, Overlay([lattice, spin]), timestep=1e-3) as md:
+            md.run(40, thermo=10, controls=[bath])
+            ends.append(md.system)
+    model, reference = ends
+    np.testing.assert_allclose(model["magmoms"], reference["magmoms"], atol=1e-10)
+    np.testing.assert_allclose(model["positions"], reference["positions"], atol=1e-10)
+    assert np.abs(model["magmoms"] - system["magmoms"]).max() > 0.1
+    sizes = np.linalg.norm(model["magmoms"], axis=1)
+    assert np.ptp(sizes) > 0.05  # the bath changed the sizes

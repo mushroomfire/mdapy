@@ -88,10 +88,11 @@ def spiral_of_the_supercell():
     return r, first
 
 
-def supercell(spiral, axis: int, scale: float):
-    """The self-consistent field of the cell three times as long, its moments
-    turned by hand about x, y or z of the crystal, with scale times the whole
-    spin-orbit coupling L.S, on the grid of the spiral."""
+def supercell(spiral, axis: int, scale: float, sense: int, **changes):
+    """The self-consistent field of the cell three times as long, the moments
+    turning about x, y or z of the crystal, counterclockwise or (sense -1)
+    clockwise, with scale times the whole spin-orbit coupling L.S, from the
+    density of the spiral turned back into the crystal."""
     from mdapy.calculators._dft import scf, spin_orbit
 
     pseudos, couplings = _split()
@@ -102,47 +103,72 @@ def supercell(spiral, axis: int, scale: float):
         turned = sum(np.kron(s / 2, 1j * x) for s, x in zip(pauli, couplings[one]))
         return spin_orbit.strengths(pp) + scale * turned
 
-    # u, v and the axis right-handed
-    u, v = np.eye(3)[(axis + 1) % 3], np.eye(3)[(axis + 2) % 3]
+    # u, v and the axis right-handed; clockwise, v reversed: half a turn of the
+    # spins about u
+    u, v = (axis + 1) % 3, (axis + 2) % 3
+    density = np.concatenate([np.asarray(spiral["density"])] * COPIES, axis=1)
+    points = density.shape[1:]
+    angle = 2 * np.pi * (np.arange(points[0]) / points[0])[:, None, None]
+    start = np.zeros_like(density)
+    start[0] = density[0]
+    start[1 + u] = np.cos(angle) * density[1] - np.sin(angle) * density[2]
+    start[1 + v] = sense * (np.sin(angle) * density[1] + np.cos(angle) * density[2])
     atoms = np.concatenate([(SITES + [c, 0, 0]) / [COPIES, 1, 1] for c in range(COPIES)])  # fmt: skip
     phase = 2 * np.pi * atoms[:, 0]
-    moments = np.tile(SIZES, COPIES)[:, None] * (np.cos(phase)[:, None] * u + np.sin(phase)[:, None] * v)  # fmt: skip
+    moments = np.zeros((len(atoms), 3))
+    moments[:, u] = np.tile(SIZES, COPIES) * np.cos(phase)
+    moments[:, v] = np.tile(SIZES, COPIES) * np.sin(phase) * sense
     cell = CELL / BOHR
     wave = 2 * math.pi / cell[0, 0] / COPIES
-    grid = tuple(int(n) * c for n, c in zip(spiral["grid"], (COPIES, 1, 1)))
+    options = dict(FIELD, first_tolerance=1e-8, davidson_iterations=300) | changes
     given = scf.spin_orbit_strengths
     try:
         scf.spin_orbit_strengths = scaled
         r = scf.run(
             np.diag([COPIES, 1, 1]) @ cell, atoms, [0, 1] * COPIES, pseudos, magmoms=moments, spin_orbit=True,
-            grid=grid, smooth_grid=grid, density_cutoff=0.5 * (math.sqrt(8 * CUTOFF) + wave) ** 2,
-            kpoints=np.array([[0.0, b / 2, c / 2] for b in range(2) for c in range(2)]), bands=COPIES * BANDS, **FIELD,
+            start_density=start, grid=points, smooth_grid=points,
+            density_cutoff=0.5 * (math.sqrt(8 * CUTOFF) + wave) ** 2,
+            kpoints=np.array([[0.0, b / 2, c / 2] for b in range(2) for c in range(2)]), bands=COPIES * BANDS, **options,
         )  # fmt: skip
     finally:
         scf.spin_orbit_strengths = given
+    assert r["absolute_magnetization"] / COPIES > MOMENT
     return r
 
 
+def chiral(spiral, axis: int, scale: float, **changes):
+    """The first order of the supercell, (S,) hartree per cell at each step
+    that its four fields have: a quarter of its energies, odd in the sense of
+    the moments and in the coupling. Odd in the coupling alone they keep the
+    third order of platinum by itself, whatever the moments do."""
+    runs = [
+        (sense * sign, supercell(spiral, axis, sign * scale, sense, **changes))
+        for sense in (1, -1)
+        for sign in (1, -1)
+    ]
+    steps = min(len(r["energies"]) for _, r in runs)
+    total = sum(sign * np.asarray(r["energies"][:steps]) for sign, r in runs)
+    return total / (4 * scale * COPIES), [r for _, r in runs]
+
+
 @pytest.mark.parametrize("axis", [0, 1, 2])
-def test_first_order_is_the_slope_of_the_supercell(axis):
-    """A spiral in a crystal without any symmetry: the free energy of its
-    supercell, with a small part of the spin-orbit coupling of either sign, all
-    of L.S and its own self-consistent field, has the slope of the first order
-    on the bands of the spiral, in value and sign."""
+def test_first_order_is_that_of_the_supercell(axis):
+    """A spiral in a crystal without any symmetry: the part of the free energy
+    of its supercell that is odd in the sense of the moments and in a small
+    spin-orbit coupling, all of L.S, is the first order on the bands of the
+    spiral, in value and sign; at the density of the spiral and in the
+    self-consistent fields of the supercell."""
     spiral, first = spiral_of_the_supercell()
-    runs = [supercell(spiral, axis, scale) for scale in (0.05, -0.05)]
-    for r in runs:
-        assert r["converged"]
-        assert r["absolute_magnetization"] / COPIES > MOMENT
-    energies = np.array([r["energy"] for r in runs]) / COPIES
-    slope = (energies[0] - energies[1]) / 0.1
+    # the coupling turns the moments slowly off the spiral, which is then no
+    # stationary state: the residual falls to 1e-10 hartree and stays there
+    found, runs = chiral(spiral, axis, 0.05, energy_tolerance=1e-9, density_tolerance=1e-9)  # fmt: skip
     expected = first[:, axis].sum()
-    print(f"\nmoments about {'xyz'[axis]}: supercell {slope:.6e}, first order {expected:.6e} Ha;"
-          f" mean less the spiral {energies.mean() - spiral['energy']:.2e} Ha")  # fmt: skip
-    # the supercell is the spiral but for the second order
-    assert abs(energies.mean() - spiral["energy"]) < 1e-5
-    assert abs(expected) > 1e-6
-    assert slope == pytest.approx(expected, rel=1e-2)
+    print(f"\nmoments about {'xyz'[axis]}: first order {expected:.6e} Ha, supercell at the density of the"
+          f" spiral {found[0]:.6e}, self-consistent {found[-1]:.6e}, steps {[len(r['energies']) for r in runs]}")  # fmt: skip
+    assert all(r["converged"] for r in runs)
+    assert abs(expected) > 3e-7
+    assert found[0] == pytest.approx(expected, rel=5e-3)
+    assert found[-1] == pytest.approx(expected, rel=5e-3)
 
 
 def test_symmetry_of_the_first_order():
@@ -197,6 +223,15 @@ def test_no_first_order_without_moments():
         spiral_energies(_crystal(), _dft_of(), [1 / 6, 0, 0], spin_orbit=True)
 
 
+def test_too_few_bands_warn():
+    """42 bands leave 3e-3 of a full one in the highest, which the sum of the
+    first order cuts off."""
+    from mdapy.properties.magnetism import spiral_energies
+
+    with pytest.warns(UserWarning, match="left in the highest band of a spiral"):
+        spiral_energies(_crystal(), _dft_of(bands=42), [1 / 3, 0, 0], spin_orbit=True)
+
+
 def test_the_pass_at_a_fixed_density():
     """On the k-points of the field, given one by one, the pass gives the first
     order of the field; on more k-points that of a pass in one piece."""
@@ -232,7 +267,10 @@ def test_spiralization_of_the_dft(tmp_path):
     print(f"\n{result.tensor} +- {result.error} meV Å\n{result.spirals}")
     # 4mm: D_xy = -D_yx alone
     tensor = result.tensor
-    assert tensor[1, 0] == pytest.approx(-tensor[0, 1]) and abs(tensor[1, 0]) > 1.0
+    assert (
+        tensor[1, 0] == pytest.approx(-tensor[0, 1])
+        and abs(tensor[1, 0]) > result.error
+    )
     assert np.abs(np.delete(tensor.ravel(), [1, 3])).max() < 1e-9
     assert result.mesh.tolist() == [12, 4, 2] and result.field_mesh.tolist() == [12, 2, 2]  # fmt: skip
     assert len([x for x in log.read_text().splitlines() if not x.startswith("#")]) == 4

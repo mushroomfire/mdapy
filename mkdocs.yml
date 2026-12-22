@@ -515,6 +515,7 @@ nav:
           - Electron diffraction: analysis/electron-diffraction.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
+          - Dislocation cores: analysis/dislocation-cores.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md
           - Atomic displacement: analysis/displacement.md
           - Atomic strain: analysis/atomic-strain.md

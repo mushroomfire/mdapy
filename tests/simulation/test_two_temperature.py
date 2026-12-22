@@ -36,9 +36,12 @@ from calculators.gpu_stand_in import stand_in
 KB = 8.617333262e-5  # eV/K
 
 
-def grid_of(control, lengths, n=1, start=None):
+def grid_of(control, lengths, n=None, start=None):
+    """The electrons of n atoms spread evenly over the cells, all coupled."""
     h = np.diag(np.asarray(lengths, dtype=float))
-    return _electrons.Electrons(control, h, np.zeros(3), n, start)
+    cells = int(np.prod(control.cells))
+    counts = np.full(cells, 100.0 if n is None else n / cells)
+    return _electrons.Electrons(control, h, np.zeros(3), counts, counts, start)
 
 
 def gas(count, length, temperature, seed=0, device="cpu"):

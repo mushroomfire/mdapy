@@ -118,3 +118,7 @@ column keeps the atoms still along the plane, as LAMMPS `fix setforce 0 0
 NULL` does. In fcc along $[11\bar2]$ the curve has the unstable stacking
 fault energy as its first maximum and the intrinsic stacking fault energy
 at $\tfrac16[11\bar2]$.
+
+## See also
+
+- [Grain boundary energy](grain-boundary-energy.md).

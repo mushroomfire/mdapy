@@ -183,6 +183,7 @@ are not on equally spaced planes, or for fewer than two layers.
 
 ## See also
 
+- [Grain boundaries](grain-boundaries.md), one boundary at a time.
 - [Graphene on grain boundaries](graphene.md).
 - [A gradient polycrystal](../../examples/gradient-polycrystals.md),
   [a polycrystal of graphene](../../examples/graphene-polycrystal.md) and

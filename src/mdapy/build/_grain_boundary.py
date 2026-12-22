@@ -20,6 +20,9 @@ from mdapy.core.box import Box
 from mdapy.core.system import VECTOR, System
 from mdapy.errors import InvalidParameter
 
+# what a calculator gives, as in a crystal out of minimize, is no property of the atoms:
+# its last digits would tell them apart
+_NOT_KEPT = _NOT_CARRIED | {"atomic_energies", "atomic_virials"}
 # positions of a crystal that agree within this, in cells, are one
 _SAME = 1e-6
 # atoms this near the boundary, in nearest distances, may be merged
@@ -123,11 +126,11 @@ class GrainBoundary:
 
     Attributes
     ----------
-    axis : tuple of 3 int
+    axis : tuple of 3 int32
         The rotation axis [hkl] from one grain to the other, the same in both.
-    sigma : int
+    sigma : int32
         One in sigma lattice sites belongs to both grains; odd, from 3.
-    plane : tuple of 3 int
+    plane : tuple of 3 int32
         The plane (hkl) of the boundary, in the axes of the first grain.
     angle : float64, optional
         The angle of the rotation in degrees, to 0.01. By default the one that makes
@@ -219,7 +222,7 @@ def coincidence_boundaries(
 
     Parameters
     ----------
-    axis : sequence of 3 int
+    axis : sequence of 3 int32
         The rotation axis [hkl].
     max_sigma : int32, optional
         The largest sigma. Default 30.
@@ -294,12 +297,6 @@ class _Grain:
         gaps = np.diff(np.append(heights, heights[0] + self.spacing))
         order = np.argsort(-np.round(gaps, 6), kind="stable")
         self.cuts = (heights + gaps / 2)[order]
-
-    def gap(self, height: float) -> int:
-        """The number of the cut at a height, or -1."""
-        off = (self.cuts - height) / self.spacing
-        same = np.flatnonzero(np.abs(off - np.round(off)) * self.spacing < 1e-4)
-        return int(same[0]) if len(same) else -1
 
     def between(self, low: float, high: float) -> tuple[np.ndarray, np.ndarray]:
         """The atoms between two cuts: their positions and the site of each."""
@@ -387,7 +384,9 @@ class _Bicrystal:
         cell[0, 1:] = cell[1, 2] = 0.0
         self.cell = cell * times[:, None]
         period = np.array(same, dtype=float) @ turn.T * unit / sigma
-        period *= np.where(period[:, [0]] < -_SAME * a, -1, 1)
+        for row in period:  # each toward x, or along y
+            if row[np.abs(row) > _SAME * a][0] < 0:
+                row *= -1
         self.period = period
         self.area = float(abs(np.linalg.det(self.cell[:, :2])))
         sites = crystal.box.to_fractional(crystal["positions"])[self.basis] * a
@@ -403,7 +402,7 @@ class _Bicrystal:
     def __set_symmetry(self, crystal: System) -> None:
         # the kinds of atoms, by all their columns, and the operations {W | w}, in
         # fractions of the cell, that map the crystal on itself
-        carried = [c for c in crystal.table.columns if c not in _NOT_CARRIED]
+        carried = [c for c in crystal.table.columns if c not in _NOT_KEPT]
         if "element" in crystal.table.columns:
             carried.append("element")
         kinds = np.zeros(len(crystal), dtype=int)
@@ -573,7 +572,7 @@ class _Bicrystal:
         source = self.crystal.table[self.basis[site]]
         columns = {"positions": pl.Series(box.wrap(x)[0], dtype=VECTOR)}
         for name in source.columns:
-            if name == "element" or name not in _NOT_CARRIED:
+            if name == "element" or name not in _NOT_KEPT:
                 columns[name] = source[name]
         columns["grain"] = pl.Series(grain, dtype=pl.Int64)
         return System(table=pl.DataFrame(columns), box=box)
@@ -638,7 +637,7 @@ def build_bicrystal(
     ----------
     crystal : System
         The cubic cell with any atoms in it, its vectors along x, y and z. Its other
-        columns, such as charges, are kept.
+        columns, such as charges, are kept, but for what a calculator gives.
     boundary : GrainBoundary
         The boundary.
     thickness : float64, optional

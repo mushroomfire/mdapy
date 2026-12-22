@@ -139,6 +139,21 @@ def test_the_search(copper):
     assert energy <= result.energy_ev + 1e-3
 
 
+def test_a_crystal_out_of_minimize(copper):
+    """The energies and virials that minimize leaves on the atoms, alike but for their
+    last digits, do not tell them apart."""
+    calculator, unit = copper
+    cell = minimize(unit, calculator, cell="isotropic").system
+    assert "atomic_virials" in cell.table.columns
+    options = {"thickness": 12, "spacing": 2.0}
+    one = grain_boundary_energy(unit, KITES, calculator, **options)
+    other = grain_boundary_energy(cell, KITES, calculator, **options)
+    assert len(other.energies) == len(one.energies) and other.removals.any()
+    assert other.energy == pytest.approx(one.energy, abs=1e-6)
+    built = build_bicrystal(cell, KITES)
+    assert set(built.table.columns) == {"positions", "element", "grain"}
+
+
 def test_the_energy_is_smooth_in_the_translation(copper):
     """The potentials of Zhou end near the fifth shell of fcc: the energy of the grains
     apart, against the translation and their distance, has no steps."""

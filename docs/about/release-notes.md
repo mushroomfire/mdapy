@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
+  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
+  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
+  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
+  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
 - `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
   interface between two crystals needs. See
   [Energy minimization](../simulation/minimize.md). The minimizations and bands with

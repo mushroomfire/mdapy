@@ -21,6 +21,7 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
+| charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree (PAW carbon 2e-6, as in the neutral cell), forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 
 ## Its own derivatives
 
@@ -1520,3 +1521,54 @@ temperature are those of every smearing, checked with the rest of the calculator
 [against Quantum ESPRESSO](#the-calculator-against-quantum-espresso); what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
+
+## Charged cells
+
+[A cell with a charge](charged-cells.md) is checked in four ways, in the tests.
+
+**Against `pw.x` with `tot_charge`**, on the same input and grids: the vacancy in the
+cubic cell of diamond (seven atoms, moved off their sites) and of silicon at Γ, with
+spin, one electron more and one less. V⁻ of diamond is the quartet of 3 Bohr magnetons
+in both programs, V⁺ the doublet.
+
+| Cell | charge | energy (hartree) | forces (hartree/bohr) | stress (kbar) | occupied levels (hartree) |
+|---|---|---|---|---|---|
+| diamond, norm-conserving | −1 | 1.3e-7 | 7e-8 | 0.010 | 3e-8 |
+| | +1 | 1.3e-7 | 5e-8 | 0.006 | 4e-8 |
+| diamond, PAW | −1 | 2.3e-6 | 2e-8 | 0.024 | 3e-8 |
+| | +1 | 2.3e-6 | 1e-7 | 0.007 | 6e-8 |
+| silicon, ultrasoft | −1 | 4e-9 | 8e-8 | 0.017 | 3e-8 |
+| | +1 | 4e-9 | 3e-8 | 0.005 | 3e-8 |
+
+The 1.3e-7 hartree of the norm-conserving cells is the Ewald energy, which `pw.x` sums
+less far; it is the same number at both charges and in the neutral cell, as the Ewald
+energy is that of the ions in a background of their own charge, whatever the electrons.
+The 2.3e-6 hartree of PAW carbon is there in the neutral cell too (2.30e-6), so it does
+not come from the charge. With HSE06, the quartet of V⁻ at Γ with `exxdiv_treatment =
+'none'` and `x_gamma_extrapolation = .false.`: what the exact exchange adds to PBE,
+−1.7142287991 hartree, agrees to 1e-12 hartree, the occupied levels to 5e-8 hartree and
+the forces to 3e-7 hartree/bohr.
+
+**Against the Madelung energy.** Be²⁺ (norm-conserving) and Li⁺ (ultrasoft), the 1s
+shell alone, in cubes of 10 to 24 bohr: a fit E(L) = E∞ + a/L + c/L³ gives a over
+−αq²/2 of a point charge in its background, with α = 2.8372975, as 0.99999 and
+0.99998, and c within 0.2 % of 2πqQ/3, with Q the second moment of the charge of the
+electrons in the largest cube ([Makov and Payne 1995](../reference/references.md#makov1995)).
+The pressure of the largest cube is that of the Madelung energy, −αq²/(6L⁴), within
+0.4 % and 0.8 %. The same α comes from the Ewald sum of one point charge, to 1e-12.
+
+**Against differences of the energy**, in the quartet of V⁻ of diamond,
+norm-conserving and PAW: the forces and the strain derivative, of the energy at the
+charge of the cell with the background following the volume, within 2e-6 hartree/bohr
+and 2e-6 hartree.
+
+**The Fermi level as the derivative by the charge.** At a charge that is not a whole
+number, −dE/dq of the free energy is the Fermi level (Janak's theorem) only if every
+term that holds the electrons follows their number and the zero of the potential is that
+of the levels. It holds within 2e-5 hartree, by central differences of ±0.02 e at the
+charges 0.3 and −0.2, for each kind of field: norm-conserving, ultrasoft and PAW; with
+symmetry; collinear and noncollinear spin, spin-orbit coupling and a spin spiral; DFT+U;
+held moments; an electron temperature; r2SCAN; HSE06; mixed precision. In each the
+occupations and the density hold the electrons of the cell. With `charge=0` the field is
+that of a neutral cell bit for bit, and every atom of a charged cell moved by a step of
+the grid leaves the energy within 1e-10 hartree.

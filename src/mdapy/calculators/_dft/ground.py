@@ -99,10 +99,18 @@ def check(
     cell: np.ndarray,
     positions: np.ndarray,
     digests: dict[str, str],
+    charge: float = 0.0,
 ) -> None:
-    """Raises unless a computation is of the atoms, the cell and the
-    pseudopotentials (by their SHA-256) of a ground state."""
+    """Raises unless a computation is of the atoms, the cell, the
+    pseudopotentials (by their SHA-256) and the charge of a ground state (0
+    in a file that names none)."""
     where = f"the ground state of {os.fspath(path)}"
+    taken = float(ground["parameters"].get("arguments", {}).get("charge", 0.0))
+    if taken != charge:
+        raise InvalidParameter(
+            f"{where} is of the charge {taken:g}, this computation of {charge:g}: "
+            "its density holds other electrons"
+        )
     if list(elements) != ground["elements"]:
         raise InvalidParameter(f"{where} is of other atoms, or in another order")
     cell = np.asarray(cell, dtype=float)

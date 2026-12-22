@@ -457,6 +457,7 @@ def run(
     dipole=None,
     constraint=None,
     spin_spiral=None,
+    charge: float = 0.0,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -661,7 +662,13 @@ def run(
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
     cutoff by default the reach of the products of the bands, (sqrt(8
-    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none."""
+    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none. charge, in e,
+    positive with electrons removed: the cell holds the valence of its atoms
+    less the charge, in a uniform background that makes it neutral; the
+    energy is that of the ions, the electrons and the background (the terms
+    of G = 0 of the Hartree energy and of the Ewald sum left out as for a
+    neutral cell, that of the local potential with the electrons of the
+    cell); not with dipole."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
@@ -709,7 +716,11 @@ def run(
         if products is not None:
             density_cutoff = max(density_cutoff, 0.5 * products**2)
     volume = abs(np.linalg.det(cell))
-    electrons = float(sum(pseudos[s].valence for s in kinds))
+    # of a charged cell the valence less the charge; a uniform background
+    # makes it neutral, in the terms of G = 0 left out (Hartree, Ewald)
+    electrons = float(sum(pseudos[s].valence for s in kinds)) - charge
+    if not electrons > 0:
+        raise ValueError("the charge leaves no electrons")
     relativistic = [pseudos[s].spin_orbit for s in sorted(set(kinds))]
     if any(relativistic) and not spin_orbit:
         raise ValueError(
@@ -943,6 +954,8 @@ def run(
     charges = np.array([pseudos[s].valence for s in kinds])
     dipole_arguments = {}
     if dipole is not None:
+        if charge != 0.0:
+            raise ValueError("dipole takes no charge: a slab in a background")
         axis, start, width = int(dipole[0]), float(dipole[1]), float(dipole[2])
         dipole_arguments = dict(
             dipole_axis=axis, dipole_start=start, dipole_width=width,

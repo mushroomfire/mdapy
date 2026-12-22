@@ -1344,7 +1344,8 @@ class ElectronicStructure:
         InvalidParameter
             For a mesh that is not positive, or with the settings the
             response does not take yet (ultrasoft or PAW pseudopotentials,
-            spinors, r2SCAN, HSE06, the dipole correction).
+            spinors, r2SCAN, HSE06, the dipole correction), or for a
+            cell with a charge.
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """
@@ -1412,7 +1413,8 @@ class ElectronicStructure:
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
             or with the settings the response does not take yet (spinors,
-            constrained moments, r2SCAN, HSE06, the dipole correction).
+            constrained moments, r2SCAN, HSE06, the dipole correction), or
+            for a cell with a charge.
         CalculationFailed
             If a band or the response does not converge.
         """
@@ -1796,12 +1798,17 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For an axis that is not 0, 1, 2, x, y or z, or another than that
-            of the dipole correction.
+            of the dipole correction, or for a cell with a charge.
         """
         from mdapy.build._defects import _axis
         from mdapy.calculators._dft import dipole as dipoles
 
         fixed = self.__fixed
+        if fixed["charge"] != 0.0:
+            raise InvalidParameter(
+                "no work function of a charged cell: with its uniform background "
+                "the potential has no level in the vacuum"
+            )
         if axis is not None:
             axis = _axis(axis)
         if fixed["dipole"] is not None:

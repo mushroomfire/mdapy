@@ -431,6 +431,7 @@ nav:
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
+          - Charged cells: dft/charged-cells.md
           - Charges and moments of the atoms: dft/charges.md
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md

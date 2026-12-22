@@ -52,7 +52,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host",
+    "bands_on_host", "charge",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -151,6 +151,18 @@ def _electron_sigma(temperature: Any) -> float:
             stacklevel=3,
         )
     return kt
+
+
+def _electrons(pseudos, kinds, charge: float) -> float:
+    """The electrons of a cell of the charge given, in e: the valence of its
+    atoms less the charge; InvalidParameter if the charge leaves none."""
+    electrons = float(sum(pseudos[k].valence for k in kinds)) - charge
+    if not electrons > 0:
+        raise InvalidParameter(
+            f"charge = {charge:g} leaves no electrons: the atoms have "
+            f"{electrons + charge:g} valence electrons"
+        )
+    return electrons
 
 
 def _hot_bands(electrons: float, volume: float, kt: float) -> int:
@@ -267,6 +279,14 @@ class DFT(Calculator):
         band in the highest, more solved until they do. At most 116 045 K
         (k_B T of 10 eV). The energy, the forces and the virial are those of
         the free energy of the electrons at this temperature. Default None.
+    charge : float64, optional
+        The charge of the cell in elementary charges, positive with electrons
+        removed: the cell holds the valence electrons of its atoms less the
+        charge, which need not be a whole number, and a uniform background
+        of the opposite charge makes it neutral. The energy is that of the
+        ions, the electrons and the background, without a correction for the
+        size of the cell; the forces and the virial are its derivatives at
+        this charge. Not with ``dipole_correction``. Default 0.
     magmoms : mapping or sequence of float64, optional
         The first magnetic moments in Bohr magnetons, by element or one per
         atom; with them the spins are collinear. The magnetization stays
@@ -491,7 +511,8 @@ class DFT(Calculator):
         Of the last computation: ``iterations``, ``operations`` (of the
         symmetry used, 1 without), ``davidson`` (the
         iterations of the eigensolver over all steps, k-points and spins),
-        ``restarted`` (from the one before), ``fermi`` (eV), ``entropy`` (eV,
+        ``restarted`` (from the one before), ``fermi`` (eV), ``charge`` (e,
+        that of the cell) and ``electrons`` (those it holds), ``entropy`` (eV,
         the term of the smearing in the energy, with Fermi-Dirac occupations
         minus the temperature times the entropy of the electrons), ``bands``
         (those solved at each k-point and spin),
@@ -591,6 +612,7 @@ class DFT(Calculator):
         smearing: str = "gaussian",
         sigma: float = 0.1,
         electron_temperature: float | None = None,
+        charge: float = 0.0,
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
         spin_orbit: bool = False,
@@ -752,6 +774,21 @@ class DFT(Calculator):
 
             dipole_correction = _axis(dipole_correction)
         self.dipole_correction = dipole_correction
+        if (
+            isinstance(charge, bool)
+            or not isinstance(charge, (int, float, np.integer, np.floating))
+            or not math.isfinite(charge)
+        ):
+            raise InvalidParameter(
+                f"charge is a number of elementary charges, not {charge!r}"
+            )
+        self.charge = float(charge)
+        if self.charge != 0.0 and dipole_correction is not None:
+            raise InvalidParameter(
+                "dipole_correction takes no charge: the sawtooth cancels the field of "
+                "the dipole of a neutral slab, and a charged one in a uniform background "
+                "has a field of its own across the vacuum"
+            )
         if precision not in ("double", "mixed", "auto"):
             raise InvalidParameter("precision must be 'double', 'mixed' or 'auto'")
         self.precision = precision
@@ -816,6 +853,7 @@ class DFT(Calculator):
         # the bands an electron temperature took, by the atoms and electrons
         self.__hot_bands: dict[tuple[int, float], int] = {}
         self.__state = None
+        self.__state_charge = self.charge  # that of the fields the state holds
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
@@ -925,6 +963,7 @@ class DFT(Calculator):
             "smearing": self.smearing,
             "sigma": self.sigma,
             "electron_temperature": self.electron_temperature,
+            "charge": self.charge,
             "magmoms": magmoms,
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
             "functional": self.functional or scf.functional_of(pseudos),
@@ -1019,7 +1058,9 @@ class DFT(Calculator):
     def __restart_state(self):
         if not self.restart:
             return None
-        if self.__state is None:
+        # the density of a state holds its electrons: none of another charge
+        if self.__state is None or self.__state_charge != self.charge:
+            self.__state_charge = self.charge
             self.__state = loader.module().State()
             self.__state.steps = 3 if self.restart == "second_order" else 1
         return self.__state
@@ -1182,7 +1223,7 @@ class DFT(Calculator):
             energy_tolerance=self.tolerance / HARTREE,
             density_tolerance=self.tolerance / HARTREE,
             max_iterations=self.max_iterations, seed=self.seed,
-            functional=self.functional, magmoms=moments,
+            functional=self.functional, magmoms=moments, charge=self.charge,
             hubbard={species.index(e): (label, u / HARTREE)
                      for e, (label, u) in self.hubbard.items() if e in species} or None,
             stress=stress, state=self.__restart_state(),
@@ -1193,7 +1234,7 @@ class DFT(Calculator):
         # computation of as many atoms and electrons took, or a first count
         hot = self.electron_temperature is not None and self.bands is None
         spinors = self.spin_orbit or np.ndim(moments) == 2
-        electrons = float(sum(pseudos[k].valence for k in kinds))
+        electrons = _electrons(pseudos, kinds, self.charge)
         volume = float(abs(np.linalg.det(cell)))
         if hot:
             count = self.__hot_bands.get((len(kinds), electrons))
@@ -1247,7 +1288,7 @@ class DFT(Calculator):
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
-                         {e: pp.digest for e, pp in zip(species, pseudos)})  # fmt: skip
+                         {e: pp.digest for e, pp in zip(species, pseudos)}, self.charge)  # fmt: skip
             options["start_density"] = started["density"] * BOHR**3
             if moments is None and not self.spin_orbit:  # spinors keep (n, m)
                 options["start_density"] = options["start_density"][0]
@@ -1463,6 +1504,8 @@ class DFT(Calculator):
             "restarted": bool(r["restarted"]),
             "operations": int(r["operations"]),
             "fermi": float(r["fermi"]) * HARTREE,
+            "charge": self.charge,
+            "electrons": float(r["electrons"]),
             "entropy": float(r["entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
@@ -1504,6 +1547,7 @@ class DFT(Calculator):
             # the files as read, fully relativistic ones with their j
             "files": files,
             "moments": moments,
+            "charge": self.charge,
             "spin_orbit": self.spin_orbit,
             "density": r["density"],
             "kinetic_density": r.get("kinetic_density"),
@@ -1833,7 +1877,7 @@ class DFT(Calculator):
         memory."""
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
-        electrons = float(sum(pseudos[k].valence for k in kinds))
+        electrons = float(sum(pseudos[k].valence for k in kinds)) - self.charge
         count = self.bands or max(
             math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
         )
@@ -1873,6 +1917,15 @@ class DFT(Calculator):
             "; a larger kspacing, a lower encut, several GPUs sharing the k-points "
             "(comm) or fewer calculations sharing the GPU bring it down"
         )
+
+    @staticmethod
+    def __no_charge(ground: dict[str, Any], what: str) -> None:
+        if ground["charge"] != 0.0:
+            raise InvalidParameter(
+                f"{what} of a charged cell is not computed: the response of the "
+                "electrons in a uniform background is not that of the charged "
+                "defect or ion"
+            )
 
     def __no_spiral(self) -> None:
         """InvalidParameter for what a spin spiral does not compute."""
@@ -2098,7 +2151,7 @@ class DFT(Calculator):
         high = min(largest, max(high, 20 * bands))
         low = max(bands, int(round(0.75 * high)))
         reduced = [_dft.Reduced(h, basis) for h in hamiltonians]
-        electrons = float(sum(ground["pseudos"][k].valence for k in ground["kinds"]))
+        electrons = _electrons(ground["pseudos"], ground["kinds"], ground["charge"])
         sigma = self.sigma / HARTREE if self.smearing != "fixed" else 0.0
         corrections = []
         for rank in (low, high):
@@ -2150,6 +2203,7 @@ class DFT(Calculator):
             If a band or the response does not converge, or for a metal.
         """
         self.__no_spiral()
+        self.__no_charge(ground, "the dielectric response")
         from mdapy.calculators._dft import scf
 
         occupied = math.ceil(
@@ -2250,6 +2304,7 @@ class DFT(Calculator):
             If a band or the response does not converge.
         """
         self.__no_spiral()
+        self.__no_charge(ground, "the phonons by perturbation theory")
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
@@ -2409,7 +2464,7 @@ class DFT(Calculator):
         # bands above those asked for, and above those that hold the electrons
         # (one each of spinors, else two) for the occupations of the step,
         # converge last: solved loosely and dropped
-        electrons = sum(ground["pseudos"][k].valence for k in ground["kinds"])
+        electrons = _electrons(ground["pseudos"], ground["kinds"], ground["charge"])
         least = math.ceil(electrons / (1 if ground["spins"] == 4 else 2) - 1e-9)
         base = max(count, least)
         solved = base + max(4, math.ceil(0.1 * base))
@@ -2441,7 +2496,7 @@ class DFT(Calculator):
                 start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
                 start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
                 first_held=count, state=state, dipole=ground["dipole"],
-                hubbard=ground.get("hubbard"),
+                hubbard=ground.get("hubbard"), charge=ground["charge"],
             )  # fmt: skip
             if int(r["unconverged"][0]) > 0:
                 failure = (
@@ -2550,7 +2605,7 @@ class DFT(Calculator):
                     magmoms=np.outer(moments, u), spin_orbit=True, stress=False,
                     symmetry=self.symmetry, start_density=start, first_tolerance=_BAND_TOLERANCE,
                     dipole=ground["dipole"], comm=self.comm, precision="double", kernels=self.kernels,
-                    bands_on_host=self.bands_on_host,
+                    bands_on_host=self.bands_on_host, charge=ground["charge"],
                 )  # fmt: skip
             except ValueError as error:
                 raise InvalidParameter(str(error)) from None

@@ -42,8 +42,8 @@ NVIDIA's libraries. Without it, `DFT` raises an error that says what to install.
 
 ```text
 DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
-    smearing="gaussian", sigma=0.1, electron_temperature=None, magmoms=None,
-    hubbard=None, spin_orbit=False,
+    smearing="gaussian", sigma=0.1, electron_temperature=None, charge=0.0,
+    magmoms=None, hubbard=None, spin_orbit=False,
     functional=None, tolerance=1e-6, max_iterations=100, mixing=None,
     magnetic_mixing=1.0, kerker=1.5, preconditioner="kerker", bands=None, seed=0,
     gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
@@ -64,6 +64,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `electron_temperature` | float64 | `None` | K | the temperature of the electrons: Fermi-Dirac occupations of the width k<sub>B</sub>T, with the bands they need; `smearing` and `sigma` are left out ([hot electrons](hot-electrons.md)) |
+| `charge` | float64 | `0.0` | e | the charge of the cell, positive with electrons removed: the valence electrons less the charge, in a uniform background that makes the cell neutral; the energy is that of the cell as it is, without a correction for its size ([charged cells](charged-cells.md)) |
 | `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons |
 | `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; the default `None` means `True` |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([the Pulay stress](convergence.md#the-pulay-stress)) |
@@ -133,6 +134,8 @@ The keys of `last`:
 | `davidson` | int32 | | the iterations of the eigensolver, summed over the steps, k-points and spins |
 | `restarted` | bool | | whether it started from the last computation |
 | `fermi` | float64 | eV | the Fermi level |
+| `charge` | float64 | e | the charge of the cell ([charged cells](charged-cells.md)) |
+| `electrons` | float64 | | the electrons of the cell, the valence of its atoms less the charge |
 | `top_occupation` | float64 | | the largest occupation of the highest band, a fraction of a full band: above about 1e-3 the bands are too few, more with `bands` |
 | `bands` | int32 | | the bands of each k-point and spin; of spinors, of each k-point |
 | `entropy` | float64 | eV | −TS of the occupations: the free energy that `compute` gives less the energy ([hot electrons](hot-electrons.md)) |

@@ -1,5 +1,15 @@
 # Release notes
 
+## Unreleased
+
+- [Charged cells](../dft/charged-cells.md) in the DFT: `DFT(charge=q)` computes a cell
+  with electrons added or removed, in a uniform background that makes it neutral, for the
+  charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
+  The energy, the forces and the virial are those of the charged cell as it is, without a
+  correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
+  `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
+  dielectric response, phonons by perturbation theory or work functions.
+
 ## 2.4.0a1
 
 The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a `SpinHamiltonian`

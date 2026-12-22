@@ -171,6 +171,12 @@ distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (19
 [doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
 { #brown1963 }
 
+**Bruneval et al. (2015).** F. Bruneval, C. Varvenne, J.-P. Crocombette and E. Clouet,
+Pressure, relaxation volume, and elastic interactions in charged simulation cells,
+*Phys. Rev. B* **91**, 024107 (2015).
+[doi:10.1103/PhysRevB.91.024107](https://doi.org/10.1103/PhysRevB.91.024107)
+{ #bruneval2015 }
+
 **Bulatov and Cai (2006).** V. Bulatov and W. Cai, *Computer Simulations of
 Dislocations* (Oxford University Press, Oxford, 2006).
 [doi:10.1093/oso/9780198526148.001.0001](https://doi.org/10.1093/oso/9780198526148.001.0001)
@@ -696,6 +702,11 @@ application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2
 (2013).
 [doi:10.1002/jcc.23424](https://doi.org/10.1002/jcc.23424)
 { #maintz2013 }
+
+**Makov and Payne (1995).** G. Makov and M. C. Payne, Periodic boundary conditions
+in ab initio calculations, *Phys. Rev. B* **51**, 4014 (1995).
+[doi:10.1103/PhysRevB.51.4014](https://doi.org/10.1103/PhysRevB.51.4014)
+{ #makov1995 }
 
 **Maras et al. (2016).** E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
 and H. Jónsson, Global transition path search for dislocation formation in Ge

@@ -93,6 +93,7 @@ gives the whole interface.
 | the energy of the direction of the magnetization | `magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 | **Surfaces and charges** | | |
 | correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |
+| compute a defect in a charge state: a cell with electrons added or removed | `charge` | [Charged cells](charged-cells.md) |
 | the charges and moments of the atoms by Hirshfeld and Bader | `hirshfeld`, `bader` | [Charges and moments](charges.md) |
 | **Electronic structure** | | |
 | the energies at any wave vectors; what follows from one field | `electronic_structure`, `energies` | [Electronic structure](electronic-structure.md) |

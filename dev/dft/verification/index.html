@@ -13607,8 +13607,8 @@ functional, where what remains is the error of the pseudopotentials.</p>
 </tr>
 <tr>
 <td>the correction of a charged defect for the size of its cell</td>
-<td>a charge in a dielectric medium, whose energy alone is an integral; two cells of diamond; pydefect</td>
-<td>1e-6 eV for the charge; 64 and 216 sites 0.03 eV apart for N⁺ and 0.09 eV for V⁻, 0.15 and 0.26 eV without it</td>
+<td>a charge in a dielectric medium, whose energy alone is an integral; pydefect</td>
+<td>1e-6 eV for the charge; the term of the point charges 1e-6 eV</td>
 <td><a href="#charged-defects">Charged defects</a></td>
 </tr>
 </tbody>
@@ -22245,84 +22245,63 @@ the second to 1e-6 eV, for charges of −2 and +1, where the raw energies are of
 and 0.3 eV. A constant added to the potential of either cell, with the energy and the
 valence band maximum that go with it, another origin, other images and another order of the
 atoms leave the formation energy within 1e-10 eV.</p>
-<p><strong>Defects of diamond in two cells</strong>, atoms at their sites, PseudoDojo at 700 eV, with 2 × 2 × 2
-k-points for 64 sites and Γ for 216, a dielectric constant of 5.78 and the valence band
-maximum of the primitive cell; formation energies in eV with the Fermi level there, those of
-the nitrogen relative to its last value:</p>
+<p><strong>Defects of diamond and the k-points</strong>, 64 sites, atoms at their sites, PseudoDojo at 700 eV, a
+dielectric constant of 5.78 and the valence band maximum of the primitive cell; formation
+energies in eV with the Fermi level there, the chemical potential that of the perfect crystal
+in the same cell with the same k-points, those of the nitrogen relative to its last value:</p>
 <table>
 <thead>
 <tr>
 <th>Defect</th>
-<th style="text-align: right;">Sites</th>
-<th style="text-align: right;">As computed</th>
-<th style="text-align: right;">With the point charges</th>
-<th style="text-align: right;">Corrected</th>
-<th style="text-align: right;"><code>scatter</code></th>
-<th style="text-align: right;"><code>localization</code></th>
+<th></th>
+<th style="text-align: right;">Γ</th>
+<th style="text-align: right;">2 × 2 × 2</th>
+<th style="text-align: right;">3 × 3 × 3</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>N⁺</td>
-<td style="text-align: right;">64</td>
-<td style="text-align: right;">−0.472</td>
-<td style="text-align: right;">0.024</td>
-<td style="text-align: right;">−0.026</td>
-<td style="text-align: right;">0.031</td>
-<td style="text-align: right;">0.82</td>
+<td>as computed</td>
+<td style="text-align: right;">−0.408</td>
+<td style="text-align: right;">−0.446</td>
+<td style="text-align: right;">−0.446</td>
 </tr>
 <tr>
 <td>N⁺</td>
-<td style="text-align: right;">216</td>
-<td style="text-align: right;">−0.322</td>
-<td style="text-align: right;">0.009</td>
+<td>corrected</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">0.010</td>
-<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td>V⁻, three unpaired electrons</td>
+<td>as computed</td>
+<td style="text-align: right;">7.400</td>
+<td style="text-align: right;">8.038</td>
+<td style="text-align: right;">8.041</td>
 </tr>
 <tr>
 <td>V⁻</td>
-<td style="text-align: right;">64</td>
-<td style="text-align: right;">8.046</td>
-<td style="text-align: right;">8.541</td>
-<td style="text-align: right;">8.803</td>
-<td style="text-align: right;">0.017</td>
-<td style="text-align: right;">1.10</td>
+<td>corrected</td>
+<td style="text-align: right;">8.181</td>
+<td style="text-align: right;">8.795</td>
+<td style="text-align: right;">8.798</td>
 </tr>
 <tr>
-<td>V⁻</td>
-<td style="text-align: right;">216</td>
-<td style="text-align: right;">8.301</td>
-<td style="text-align: right;">8.632</td>
-<td style="text-align: right;">8.716</td>
-<td style="text-align: right;">0.006</td>
-<td style="text-align: right;">1.02</td>
-</tr>
-<tr>
-<td>V, neutral</td>
-<td style="text-align: right;">64</td>
-<td style="text-align: right;">7.123</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>V, neutral</td>
-<td style="text-align: right;">216</td>
-<td style="text-align: right;">7.119</td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td>V, neutral, two unpaired electrons</td>
+<td>as computed</td>
+<td style="text-align: right;">6.259</td>
+<td style="text-align: right;">7.118</td>
+<td style="text-align: right;">7.167</td>
 </tr>
 </tbody>
 </table>
-<p>The two cells of the nitrogen differ by 0.15 eV as computed and by 0.03 eV corrected; those
-of V⁻ by 0.26 and 0.09 eV. The neutral vacancy, which needs no correction, changes by 0.004 eV,
-so that what is left of V⁻ is of its charge; it is not resolved further here. The point charges take
-away most of the difference; the alignment does not bring these two cells closer, but it is
-what makes the energies of the Gaussian charge above exact.</p>
+<p>Γ alone is wrong by 0.6 eV for V⁻ in this cell and by 0.9 eV for the neutral vacancy, which with
+a level partly filled still moves by 0.05 eV from 2 × 2 × 2 to 3 × 3 × 3. The error of the k-points
+has to be removed before that of the size is looked at: Γ in 216 sites and 2 × 2 × 2 in 64 are not an
+equal comparison, and how far the corrected energies still depend on the size of the cell is
+not settled by the numbers here.</p>
 <p>The site potentials of the PAW and of the norm-conserving pseudopotential of carbon give
 the alignment of V⁻ in 64 sites at Γ within 0.2 meV, 0.2850 and 0.2848 eV. Averages with a
 Gaussian of 0.3, 0.5 and 0.7 Å change the alignment by up to 14 meV in 64 sites and 3 meV in 216:

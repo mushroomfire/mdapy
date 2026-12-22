@@ -289,6 +289,9 @@ Bohr magneton, the field that turns the moment.
   [(Ma and Dudarev 2012)](../reference/references.md#ma2012). It moves the three
   components of a moment alike, so that the moments are kept at exp(−E / k<sub>B</sub>T)
   in the volume of their vectors, in which a size m has the weight m² of its shell. The
+  same γ sets how fast the sizes and the directions settle. For iron Ma and Dudarev took
+  the damping that fits the loss of magnetization of films after a laser pulse, which is
+  γ = 59 μ<sub>B</sub>²/(eV ps); averages at a temperature do not depend on it. The
   random motion of a step is shared between two steps
   [(Leimkuhler and Matthews 2013)](../reference/references.md#leimkuhler2013), which
   makes the averages right to the second order of the time step.

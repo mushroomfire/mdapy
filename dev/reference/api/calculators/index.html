@@ -18223,7 +18223,7 @@ l and n, then the four-body and five-body ones by n.</p>
 
 
 <a href="#mdapy.calculators.Torch" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Torch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reach</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Torch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reach</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">magnetic</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -18245,13 +18245,23 @@ dtype of the model, <code>i</code> and <code>j</code> (P,) int64, every pair bot
 derivative of their sum with <code>rij</code> in eV/Å. The forces are
 F_i = sum g_ij - sum g_ji and the virial -sum rij (x) g_ij; half of the
 virial of each pair goes to each of its atoms.</p>
+<p>A magnetic model takes the magnetic moments of the atoms too and gives
+the derivative of the energy with them::</p>
+<div class="highlight"><pre><span></span><code>energies, gradient, dm = model(rij, i, j, types, magmoms)
+</code></pre></div>
+<p><code>magmoms</code> (N, 3) the column <code>magmoms</code> of the system in Bohr
+magnetons, in the dtype of the model, and <code>dm</code> (N, 3) the derivative
+of the sum of the energies with them in eV per Bohr magneton; the
+calculator gives <code>mforces</code>, -dm. The energy depends on the moments as
+the model makes it, their directions and their sizes.</p>
 <p>A package holds what the calculator needs in its metadata
 (<code>inductor_configs={"aot_inductor.metadata": {...}}</code> of
 <code>torch._inductor.aoti_compile_and_package</code>), all strings: <code>elements</code>,
 the symbols separated by spaces; <code>cutoff</code> in Å; optionally <code>reach</code>,
 in Å, how far the energy of an atom reaches through message layers (by
-default the cutoff), and <code>dtype</code>, <code>float32</code> or <code>float64</code> (by
-default). It runs on the device it was compiled for. A module holds them
+default the cutoff), <code>dtype</code>, <code>float32</code> or <code>float64</code> (by
+default), and <code>magnetic</code>, <code>1</code> for a magnetic model (by default
+<code>0</code>). It runs on the device it was compiled for. A module holds them
 as attributes of the same names, or they are given.</p>
 
 
@@ -18352,6 +18362,23 @@ own.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>magnetic</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the model takes the magnetic moments of the atoms, in place
+of its own.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>device</code>
             </td>
             <td>
@@ -18423,6 +18450,18 @@ must be if given.</p>
             <td>
               <div class="doc-md-description">
                 <p><code>"float32"</code> or <code>"float64"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.Torch.magnetic">magnetic</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the model takes the magnetic moments: the systems then need
+the column <code>magmoms</code>, (N, 3) float64, and <code>mforces</code> is computed.</p>
               </div>
             </td>
           </tr>

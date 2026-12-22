@@ -14453,6 +14453,14 @@
   the symmetry of the crystal, <code>restart</code>, an electron temperature and several GPUs; not
   with noncollinear spins, spin-orbit coupling, spin spirals, <code>constrain_moments</code>, or the
   responses by perturbation theory. See <a href="../../dft/fixed-moment/">Fixed total moment</a>.</li>
+<li><code>Torch</code> takes magnetic models: a model that says it is magnetic (an attribute
+  <code>magnetic</code> of a module, <code>magnetic</code> <code>"1"</code> in the metadata of a package, or
+  <code>Torch(..., magnetic=True)</code>) takes the moments of the atoms, the column <code>magmoms</code>, as
+  a fifth input and gives the derivative of the energy with them; <code>mforces</code> is its
+  negative and adds to those of a <code>SpinHamiltonian</code> in an <code>Overlay</code>. The sizes of the
+  moments are free, and in spin-lattice dynamics they move in its field as in that of
+  any calculator that gives <code>mforces</code>. See
+  <a href="../../simulation/potentials/torch/#magnetic-models">Magnetic models</a>.</li>
 </ul>
 <h2 id="240a1">2.4.0a1<a class="headerlink" href="#240a1" title="Permanent link">&para;</a></h2>
 <p>The first preview of MDAPY 2.4: spin-lattice dynamics, the moments of a <code>SpinHamiltonian</code>

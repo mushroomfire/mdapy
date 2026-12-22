@@ -26,6 +26,7 @@
 
 #include "dft/core/device.h"
 #include "dft/core/profile.h"
+#include "dft/hamiltonian/gamma.h"
 #include "dft/response/dielectric.h"
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
@@ -500,6 +501,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (options.max_iterations < 1) throw std::invalid_argument("max_iterations must be positive");
     if (options.fixed_magnetization && (ns != 2 || options.phonon || options.dielectric))
         throw std::invalid_argument("a fixed total moment takes collinear spins, without the response");
+    const bool excited = !options.followed.empty();
+    if (excited && (!options.fixed_magnetization || options.smearing != Smearing::Fixed || nk != 1 ||
+                    input.symmetry.any()))
+        throw std::invalid_argument("an excited state takes fixed occupations and a fixed total moment at one "
+                                    "k-point, without the symmetry of the crystal");
     const double f_max = ns == 1 ? 2.0 : 1.0;
     const Lattice* basis = input.has_basis ? &input.basis : nullptr;
     Clock clock;
@@ -1110,6 +1116,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         return group.shared() ? shares[row].data() : psi.open(row, slot);
     };
     const bool restart = fits(state, input, ns, nb);
+    if (excited && !restart) throw std::invalid_argument("an excited state follows the bands of a run before it");
+    // whether the last run had the same orbitals with the same occupations, or
+    // as this one none
+    const bool same_orbitals =
+        restart && std::equal(state->followed.begin(), state->followed.end(), options.followed.begin(),
+                              options.followed.end(), [](const FollowedOrbital& a, const FollowedOrbital& b) {
+                                  return a.spin == b.spin && a.name == b.name && a.occupation == b.occupation;
+                              });
     std::vector<std::vector<Int3>> millers(nk);
     for (std::size_t k = 0; k < nk; ++k) {
         if (!any_mine(k)) continue;
@@ -1397,7 +1411,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     if (restart) {
         // the last output density less its free atoms plus these; with more
         // runs kept, their differences extrapolated to the new positions
-        const std::size_t used = std::min<std::size_t>(state->past.size(), static_cast<std::size_t>(state->steps));
+        // (the runs before that of an excited state are of other electrons)
+        const std::size_t used = same_orbitals ? std::min<std::size_t>(state->past.size(),
+                                                                       static_cast<std::size_t>(state->steps))
+                                               : 1;
         double alpha = 0.0, beta = 0.0;
         if (used >= 2) {
             alpha = 1.0;
@@ -1657,7 +1674,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     int threads = options.kpoint_threads;
     if (threads == 0) threads = (input.gamma || tasks.size() < 4 || largest * bands > 500000) ? 1 : 8;
     threads = static_cast<int>(std::min<std::size_t>(static_cast<std::size_t>(std::max(threads, 1)), tasks.size()));
-    if (input.gamma || nc || group.shared() || hybrid) threads = 1;
+    if (input.gamma || nc || group.shared() || hybrid || excited) threads = 1;
     struct Worker {
         Hamiltonian h;
         Davidson davidson;
@@ -1730,6 +1747,75 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (auto& worker : workers)
             if (worker->error) std::rethrow_exception(worker->error);
     };
+    // the orbitals of an excited state, their bands those of now, and of each
+    // spin S times their references, (rows of this process, its orbitals)
+    std::vector<FollowedOrbital> followed = options.followed;
+    std::vector<double> followed_overlaps(followed.size(), 1.0);
+    std::vector<DeviceArray<Complex>> references(spins);
+    Blas blas_followed(input.kernels);
+    const std::size_t followed_rows = excited ? group.rows(h.plane_waves()) : 0;
+    auto take_references = [&]() {  // the bands of now
+        for (std::size_t s = 0; s < spins; ++s) {
+            std::vector<int> columns;
+            for (const auto& o : followed)
+                if (o.spin == static_cast<int>(s)) columns.push_back(o.band);
+            if (columns.empty() || !mine(s, 0)) continue;
+            const std::size_t n = followed_rows, m = columns.size();
+            h.set_k(input.kpoints[0]);
+            DeviceArray<Complex> taken(n * m);
+            const Complex* of_s = psi.open(s, slot);
+            for (std::size_t c = 0; c < m; ++c)
+                check_cuda(cudaMemcpy(taken.data() + c * n, of_s + static_cast<std::size_t>(columns[c]) * n,
+                                      n * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy of the orbitals followed");
+            references[s].resize(n * m);
+            if (!group.shared()) {
+                h.apply_overlap(taken.data(), references[s].data(), static_cast<int>(m));
+                continue;
+            }
+            copy_device(references[s], taken.data(), n * m);
+            if (!h.has_overlap()) continue;
+            const std::size_t np = static_cast<std::size_t>(h.projections());
+            DeviceArray<Complex> p(np * m);
+            h.project_part(taken.data(), static_cast<int>(m), p.data());
+            group.sum(reinterpret_cast<double*>(p.data()), np * m * (input.gamma ? 1 : 2));
+            h.add_overlap_part(p.data(), static_cast<int>(m), references[s].data());
+        }
+    };
+    // the bands of now of largest overlap with the references
+    auto follow_orbitals = [&]() {
+        std::vector<double> squares(followed.size() * bands, 0.0);
+        for (std::size_t s = 0; s < spins; ++s) {
+            std::vector<std::size_t> own;
+            for (std::size_t i = 0; i < followed.size(); ++i)
+                if (followed[i].spin == static_cast<int>(s)) own.push_back(i);
+            if (own.empty() || !mine(s, 0)) continue;
+            const std::size_t n = followed_rows, m = own.size(), parts_ = input.gamma ? 1 : 2;
+            DeviceArray<double> products(parts_ * m * bands);
+            const Complex* of_s = psi.open(s, slot);
+            const int ni = static_cast<int>(n), mi = static_cast<int>(m);
+            if (input.gamma)
+                gamma_inner(blas_followed, n, references[s].data(), mi, of_s, nb, products.data(), mi, 0.0,
+                            group.first(h.plane_waves()) == 0);
+            else
+                blas_followed.gemm(Op::C, Op::N, mi, nb, ni, make_cuDoubleComplex(1.0, 0.0), references[s].data(), ni,
+                                   of_s, ni, make_cuDoubleComplex(0.0, 0.0),
+                                   reinterpret_cast<Complex*>(products.data()), mi);
+            if (group.shared()) group.sum(products.data(), products.size());
+            std::vector<double> host(products.size());
+            products.download(host.data(), host.size());
+            for (std::size_t b = 0; b < bands; ++b)
+                for (std::size_t c = 0; c < m; ++c)
+                    for (std::size_t x = 0; x < parts_; ++x) {
+                        const double v = host[parts_ * (b * m + c) + x];
+                        squares[own[c] * bands + b] += v * v;
+                    }
+        }
+        sum(squares.data(), squares.size());
+        const auto found = assign_followed(followed, squares, nb, followed_overlaps);
+        for (std::size_t i = 0; i < followed.size(); ++i) followed[i].band = found[i];
+    };
+    if (excited && options.follow) take_references();
     double last_field = 0.0;  // of the dipole correction, of the last rho_in
     // the checks of the window of bands once converged (check_window), each
     // run at most so many times
@@ -1900,9 +1986,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             step.unconverged = static_cast<int>(std::lround(count));
         }
         result.times.bands += clock.lap();
+        if (excited && options.follow) {
+            follow_orbitals();
+            // the references of the later steps: orthonormal at the atoms of now
+            if (iteration == 1) take_references();
+        }
         // one Fermi level, or with a fixed total moment one of each spin
         const Occupation occ =
-            options.fixed_magnetization
+            excited ? occupy_followed(eigenvalues, nb, options.electrons, options.total_magnetization, followed)
+            : options.fixed_magnetization
                 ? occupy_fixed_moment(eigenvalues, weights, nb, options.electrons, options.total_magnetization,
                                       options.smearing, options.sigma)
                 : occupy(eigenvalues, weights, nb, options.electrons, f_max, options.smearing, options.sigma);
@@ -2652,6 +2744,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         density_in();
         // the occupations and the tolerance of the next step
         held = occ.f;
+        // the empty orbitals of an excited state as tight as the full ones
+        for (const auto& o : followed)
+            held[static_cast<std::size_t>(o.spin) * bands + static_cast<std::size_t>(o.band)] = 1.0;
         tolerance = std::clamp(0.01 * std::sqrt(reached), 1e-9, tolerance);
         // single precision no further than its bands can go: the next step
         // in double once it asks for residuals below the floor; Pulay's
@@ -2972,14 +3067,17 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (const auto& atom : input.atoms) latest.positions.push_back(atom.position);
         std::vector<ScfState::Past> past;
         past.push_back(std::move(latest));
-        if (restart)
+        if (restart && same_orbitals)
             for (auto& earlier : state->past)
                 if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
         state->past = std::move(past);
         state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
         state->hubbard_imaginary = imaginary_out;
+        state->followed = followed;
     }
     result.onecenter = e1;
+    for (const auto& o : followed) result.followed_bands.push_back(o.band);
+    result.followed_overlaps = followed_overlaps;
     if (mixes_occupations) result.becsum = becsum;
     result.hubbard_imaginary = imaginary_out;
     result.density.resize(parts * points);

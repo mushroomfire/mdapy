@@ -52,7 +52,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host", "charge", "spiral_centred",
+    "bands_on_host", "charge", "spiral_centred", "follow",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -310,6 +310,20 @@ class DFT(Calculator):
         ``magmoms``, ``spin_orbit``, ``spin_spiral``, ``constrain_moments``
         or ``relax_moments``. Default None: the moment is free, one Fermi
         level.
+    excitation : mapping of (str, int32) to float64, optional
+        An excited state: orbitals of the ground state, each with the change
+        of its occupation, such as ``{("down", 0): -1, ("down", 1): 1}`` for
+        an electron of spin down taken from the highest occupied band to the
+        lowest empty one. An orbital is a spin, ``"up"`` or ``"down"``, and
+        the place of its band counted from the highest occupied one of that
+        spin, 0, the bands above it 1, 2, ... and those below -1, -2, ...
+        The changes add up to zero and leave every occupation between 0 and
+        1. The bands that hold them are followed by their overlap; the other
+        electrons fill the lowest of the other bands. The energy, the forces
+        and the virial are those of the excited state. With
+        ``smearing="fixed"``, ``total_magnetization`` (of the ground state)
+        and ``kpoints=(1, 1, 1)``, without symmetry; not with
+        ``basis_correction=True``. Default None: the ground state.
     hubbard : mapping of str to (str, float64), optional
         DFT+U of Dudarev: for an element the label of one of the
         pseudo-orbitals of its file (such as ``"3d"``) and U in eV, on
@@ -534,7 +548,13 @@ class DFT(Calculator):
         and ``electrons`` (those it holds), with ``total_magnetization``
         ``fermi_levels`` ((2,) float64 eV, those of spin up and down, NaN of
         a spin without electrons) and ``total_magnetization`` (Bohr
-        magnetons), ``entropy`` (eV,
+        magnetons), with ``excitation`` ``excitation`` (a list of a dict of
+        each orbital: ``spin``, ``orbital`` and ``change`` as given,
+        ``occupation``, ``band`` (its index at the end, from 0), ``energy``
+        (eV) and ``overlap``, the weight of the band in the orbitals followed
+        that hold as much, 1 at most) and, where the ground state at these positions
+        was computed too, ``ground_energy`` and ``excitation_energy`` (eV,
+        the energy less that of the ground state), ``entropy`` (eV,
         the term of the smearing in the energy, with Fermi-Dirac occupations
         minus the temperature times the entropy of the electrons), ``bands``
         (those solved at each k-point and spin),
@@ -637,6 +657,7 @@ class DFT(Calculator):
         charge: float = 0.0,
         magmoms: Mapping[str, float] | Sequence[float] | None = None,
         total_magnetization: float | None = None,
+        excitation: Mapping[tuple[str, int], float] | None = None,
         hubbard: Mapping[str, tuple[str, float]] | None = None,
         spin_orbit: bool = False,
         spin_spiral: Sequence[float] | None = None,
@@ -850,6 +871,9 @@ class DFT(Calculator):
                     "and the moments of the atoms are then free"
                 )
             self.total_magnetization = float(total_magnetization)
+        self.excitation = excitation
+        if excitation is not None:
+            self.__check_excitation(self.kpoints or (1, 1, 1))
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -918,6 +942,24 @@ class DFT(Calculator):
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
+
+    def __check_excitation(self, mesh: tuple[int, int, int]) -> list:
+        """The orbitals of excitation (excited.normalized), InvalidParameter
+        for one that is none and for what an excited state does not take."""
+        from mdapy.calculators._dft import excited
+
+        try:
+            excited.check(self.smearing, self.total_magnetization, mesh, self.symmetry)
+            rows = excited.normalized(self.excitation)
+        except ValueError as error:
+            raise InvalidParameter(str(error)) from None
+        if self.basis_correction is True:
+            raise InvalidParameter(
+                "excitation takes no basis_correction=True, whose fields at lower "
+                "cutoffs do not follow its orbitals: give the derivative of the ground "
+                "state, last['basis_derivative'], as basis_correction"
+            )
+        return rows
 
     def _moment_sizes(self, system: System) -> np.ndarray:
         """(N,) float64 the size of the moment that magmoms gives each atom of
@@ -1121,7 +1163,7 @@ class DFT(Calculator):
         MDAPY_DFT_* of the environment and the radii of a constraint."""
         from mdapy import __version__, _core
         from mdapy.calculators._dft import constraint as constraints
-        from mdapy.calculators._dft import scf
+        from mdapy.calculators._dft import excited, scf
         from mdapy.calculators._dft import symmetry as symmetries
 
         if self.constrain_moments:
@@ -1148,6 +1190,12 @@ class DFT(Calculator):
             "charge": self.charge,
             "magmoms": magmoms,
             "total_magnetization": self.total_magnetization,
+            "excitation": None
+            if self.excitation is None
+            else [
+                [excited.SPINS[spin], n, change]
+                for spin, n, change in excited.normalized(self.excitation)
+            ],
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
             "functional": self.functional or scf.functional_of(pseudos),
             "tolerance": self.tolerance,
@@ -1159,7 +1207,7 @@ class DFT(Calculator):
             "bands": int(setup["bands"]),
             "seed": self.seed,
             "restart": self.restart,
-            "symmetry": symmetries.wanted(self.symmetry),
+            "symmetry": self.excitation is None and symmetries.wanted(self.symmetry),
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
             "bader": self.bader,
@@ -1341,7 +1389,7 @@ class DFT(Calculator):
         """
         from mdapy.calculators._dft import constraint as constraints
         from mdapy.calculators._dft import dipole as dipoles
-        from mdapy.calculators._dft import ground, scf, upf
+        from mdapy.calculators._dft import excited, ground, scf, upf
         from mdapy.calculators._dft import moments as moments_of
 
         properties = tuple(properties)
@@ -1381,6 +1429,12 @@ class DFT(Calculator):
             # for a moment of zero too
             if moments is None:
                 moments = np.full(len(elements), fixed_moment / len(elements))
+        if self.excitation is not None:
+            rows = self.__check_excitation(mesh)
+            try:
+                excited.orbitals(rows, electrons, fixed_moment)
+            except ValueError as error:
+                raise InvalidParameter(str(error)) from None
         # with spin-orbit coupling, S of an overlap mixes the spins of the
         # Hubbard orbitals
         if self.spin_orbit and self.hubbard and any(pp.ultrasoft for pp in pseudos):
@@ -1437,6 +1491,8 @@ class DFT(Calculator):
         most = electrons + abs(fixed_moment or 0.0)
         if fixed_moment is not None:
             options["total_magnetization"] = fixed_moment
+        if self.excitation is not None:
+            options["excitation"] = self.excitation
         if hot:
             count = self.__hot_bands.get((len(kinds), most))
             if count is None:
@@ -1706,6 +1762,17 @@ class DFT(Calculator):
                     f"; total magnetization {fixed_moment:g} Bohr magnetons, Fermi "
                     f"levels {up:.6f} eV of spin up and {down:.6f} eV of spin down"
                 )
+            if "excitation" in r:
+                summary += "; excited state"
+                if "ground_energy" in r:
+                    above = energy - float(r["ground_energy"]) * HARTREE
+                    summary += f", {above:.6f} eV above the ground state"
+                summary += ", orbitals " + ", ".join(
+                    f"{o['orbital']} of spin {o['spin']} in band {o['band']} "
+                    f"(occupation {o['occupation']:g}, {o['energy'] * HARTREE:.6f} eV, "
+                    f"overlap {o['overlap']:.3f})"
+                    for o in r["excitation"]
+                )
             if lost:
                 summary += "; the moments it started with are gone"
             writer.end(summary)
@@ -1785,6 +1852,7 @@ class DFT(Calculator):
             "bands": int(r["bands"]),
             "fermi": float(r["fermi"]) * HARTREE,
             "total_magnetization": fixed_moment,
+            "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
         }
@@ -1803,6 +1871,13 @@ class DFT(Calculator):
                 np.asarray(r["spin_fermi_levels"], dtype=float) * HARTREE
             )
             self.last["total_magnetization"] = fixed_moment
+        if "excitation" in r:
+            self.last["excitation"] = [
+                dict(o, energy=o["energy"] * HARTREE) for o in r["excitation"]
+            ]
+            if "ground_energy" in r:
+                self.last["ground_energy"] = float(r["ground_energy"]) * HARTREE
+                self.last["excitation_energy"] = energy - self.last["ground_energy"]
         if basis is not None:
             self.last["basis_derivative"], self.last["basis_correction"] = basis
         if "dipole" in options:
@@ -1956,6 +2031,19 @@ class DFT(Calculator):
                     "the plane waves no longer hold them well: a higher encut does",
                     stacklevel=2,
                 )
+        weak = [o for o in self.last.get("excitation", ()) if o["overlap"] < 0.5]
+        if weak:
+            warnings.warn(
+                "the excited state no longer has the orbitals it was given: "
+                + ", ".join(
+                    f"orbital {o['orbital']} of spin {o['spin']} is {o['overlap']:.2f} "
+                    f"of band {o['band']}"
+                    for o in weak
+                )
+                + ". It has mixed with other bands, and the energy is that of the band "
+                "nearest to it",
+                stacklevel=2,
+            )
         if lost:
             warnings.warn(
                 f"the magnetic moments are gone: {magnetic} atoms started with moments "

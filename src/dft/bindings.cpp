@@ -436,6 +436,17 @@ void bind_blas(nb::module_& m) {
         nb::arg("a").noconvert(), nb::arg("kernels") = "mdapy", nb::arg("host_limit") = -1);
 }
 
+// the orbitals of an excited state, each (spin, name, occupation, band)
+std::vector<mdapy::dft::FollowedOrbital> followed_of(const nb::list& rows) {
+    std::vector<mdapy::dft::FollowedOrbital> out;
+    for (const auto& row : rows) {
+        const auto [spin, name, occupation, band] = nb::cast<std::tuple<int, int, double, int>>(row);
+        if (spin != 0 && spin != 1) throw std::invalid_argument("an orbital of spin 0 or 1");
+        out.push_back({spin, name, occupation, band});
+    }
+    return out;
+}
+
 }  // namespace
 
 NB_MODULE(_dft, m) {
@@ -1344,6 +1355,30 @@ NB_MODULE(_dft, m) {
         },
         nb::arg("eigenvalues"), nb::arg("weights"), nb::arg("electrons"), nb::arg("moment"),
         nb::arg("smearing") = "gaussian", nb::arg("sigma") = 0.0);
+    // those of an excited state, eigenvalues (2, bands) and its orbitals (spin,
+    // name, occupation, band); and the band of each orbital of the largest
+    // weights (orbitals, bands), with its weight
+    m.def(
+        "occupy_followed",
+        [](Rows eigenvalues, double electrons, double moment, nb::list orbitals) {
+            const auto occ = mdapy::dft::occupy_followed(
+                std::vector<double>(eigenvalues.data(), eigenvalues.data() + eigenvalues.size()),
+                static_cast<int>(eigenvalues.shape(1)), electrons, moment, followed_of(orbitals));
+            return nb::make_tuple(array_of(occ.f, {eigenvalues.shape(0), eigenvalues.shape(1)}), occ.fermi,
+                                  occ.lowest_empty,
+                                  array_of(std::vector<double>(occ.levels.begin(), occ.levels.end()), {2}));
+        },
+        nb::arg("eigenvalues"), nb::arg("electrons"), nb::arg("moment"), nb::arg("orbitals"));
+    m.def(
+        "assign_followed",
+        [](nb::list orbitals, Rows weights) {
+            std::vector<double> overlaps;
+            const auto bands = mdapy::dft::assign_followed(
+                followed_of(orbitals), std::vector<double>(weights.data(), weights.data() + weights.size()),
+                static_cast<int>(weights.shape(1)), overlaps);
+            return nb::make_tuple(bands, overlaps);
+        },
+        nb::arg("orbitals"), nb::arg("weights"));
     m.def("smeared_delta", [](const std::string& smearing, double u) {
         return mdapy::dft::smeared_delta(mdapy::dft::smearing_of(smearing), u);
     });
@@ -1378,7 +1413,7 @@ NB_MODULE(_dft, m) {
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred,
-           nb::object total_magnetization) {
+           nb::object total_magnetization, nb::object followed, bool follow) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1661,6 +1696,8 @@ NB_MODULE(_dft, m) {
                 opt.fixed_magnetization = true;
                 opt.total_magnetization = nb::cast<double>(total_magnetization);
             }
+            if (!followed.is_none()) opt.followed = followed_of(nb::cast<nb::list>(followed));
+            opt.follow = follow;
             opt.mixing.beta = beta;
             opt.mixing.kerker = kerker;
             opt.mixing.minimum = minimum;
@@ -1817,6 +1854,10 @@ NB_MODULE(_dft, m) {
             if (opt.fixed_magnetization)  // of spin up and down
                 out["spin_fermi_levels"] =
                     array_of(std::vector<double>(r.fermi_levels.begin(), r.fermi_levels.end()), {2});
+            if (!r.followed_bands.empty()) {  // of an excited state, the band of each of its orbitals
+                out["followed_bands"] = nb::cast(r.followed_bands);
+                out["followed_overlaps"] = nb::cast(r.followed_overlaps);
+            }
             out["magnetization"] = r.magnetization;
             out["absolute_magnetization"] = r.absolute_magnetization;
             out["eigenvalues"] = array_of(r.eigenvalues, {sets, nk, nbands});
@@ -1923,7 +1964,8 @@ NB_MODULE(_dft, m) {
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
         nb::arg("spiral").none() = nb::none(), nb::arg("spiral_centred") = false,
-        nb::arg("total_magnetization").none() = nb::none());
+        nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
+        nb::arg("follow") = true);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each
@@ -2014,6 +2056,13 @@ NB_MODULE(_dft, m) {
     nb::class_<mdapy::dft::ScfState>(m, "State")
         .def(nb::init<>())
         .def_prop_ro("valid", [](const mdapy::dft::ScfState& s) { return s.valid; })
+        // the orbitals of an excited state, (spin, name, occupation, band)
+        .def_prop_ro("followed",
+                     [](const mdapy::dft::ScfState& s) {
+                         nb::list out;
+                         for (const auto& o : s.followed) out.append(nb::make_tuple(o.spin, o.name, o.occupation, o.band));
+                         return out;
+                     })
         .def_prop_rw(
             "steps", [](const mdapy::dft::ScfState& s) { return s.steps; },
             [](mdapy::dft::ScfState& s, int steps) {

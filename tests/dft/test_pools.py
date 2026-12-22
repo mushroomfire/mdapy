@@ -16,7 +16,8 @@ processes, a group of three at three), r2SCAN (silicon at Gamma), HSE06
 (silicon at Gamma and at a k-point, oxygen with spin at Gamma), spinors
 (triplet CH2 of noncollinear spin, tilted, and gold with spin-orbit
 coupling), and a
-second run of silicon from the bands of a first, kept in a state; their data passing device to device (by
+second run of silicon from the bands of a first, kept in a state, and excited states, whose
+orbitals are followed by overlaps summed over the processes; their data passing device to device (by
 MDAPY's mailboxes, also with every sum of three processes in two passes or the eigenvectors of every
 Rayleigh-Ritz made in parts, one by each process, and by NCCL where there are as many GPUs as processes), and
 through the host. The energy, the eigenvalues, the forces, the stress and the
@@ -131,6 +132,11 @@ def groups():
         / 4
     )
     cubic = cubic + np.random.default_rng(0).normal(scale=0.01, size=cubic.shape)
+    excited = dict(
+        cell=np.diag([14.0, 8.0, 8.0]), positions=[[0.25, 0.5, 0.4], [0.25, 0.5, 0.6], [0.75, 0.5, 0.4125], [0.75, 0.5, 0.5875]],
+        kinds=[0] * 4, pseudos=[hydrogen], cutoff=15.0, smearing="fixed", total_magnetization=0.0,
+        functional="pbe_pw", excitation={("down", 0): -1.0, ("down", 1): 1.0},
+    )  # fmt: skip
     return {
         "silicon at Gamma": dict(
             cell=np.eye(3) * a, positions=cubic, kinds=[0] * 8, pseudos=[si], cutoff=8.0, gamma=True,
@@ -200,6 +206,21 @@ def groups():
             cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
             sigma=0.02, magmoms=[2.5], total_magnetization=2.0,
         ),
+        # an excited state: the overlaps with the orbitals followed, the hole
+        # below the level of the other molecule, real bands and complex ones
+        "two hydrogen molecules, one excited": dict(
+            excited, gamma=True,
+        ),
+        "two hydrogen molecules, one excited, of complex bands": dict(
+            excited, gamma=False,
+        ),
+        "carbon monoxide of PAW, excited": dict(
+            cell=np.diag([8.0, 8.5, 9.5]), positions=[[0.5, 0.49, 0.38], [0.51, 0.5, 0.61]], kinds=[0, 1],
+            pseudos=[read_upf(espresso.pseudo("sssp/C.pbe-n-kjpaw_psl.1.0.0.UPF")),
+                     read_upf(espresso.pseudo("sssp/O.pbe-n-kjpaw_psl.0.1.UPF"))],
+            cutoff=20.0, density_cutoff=160.0, smearing="fixed", total_magnetization=0.0,
+            excitation={("down", 0): -1.0, ("down", 1): 0.5, ("down", 2): 0.5},
+        ),
     }  # fmt: skip
 
 
@@ -254,6 +275,8 @@ def run(case, comm=None):
         "iterations",
         "occupations",
         "spin_fermi_levels",
+        "followed_bands",
+        "followed_overlaps",
     )
     if "dielectric" in r:
         keys += ("dielectric", "born_charges")
@@ -416,6 +439,11 @@ def test_pools_agree_with_one_process(tmp_path, ranks, which):
         if "spin_fermi_levels" in one:
             np.testing.assert_allclose(many["spin_fermi_levels"], one["spin_fermi_levels"],
                                        rtol=0, atol=first, err_msg=f"{name} Fermi levels")  # fmt: skip
+        assert ("followed_bands" in one) == ("excitation" in case), name
+        if "followed_bands" in one:
+            assert many["followed_bands"] == one["followed_bands"], name
+            np.testing.assert_allclose(many["followed_overlaps"], one["followed_overlaps"],
+                                       rtol=0, atol=1e-6, err_msg=f"{name} overlaps")  # fmt: skip
 
 
 def test_the_electronic_structure(tmp_path):

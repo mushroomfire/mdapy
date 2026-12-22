@@ -1057,6 +1057,11 @@ class ElectronicStructure:
 
         if self.spinors:
             raise InvalidParameter("cohp takes no spinors")
+        if self.__fixed.get("excited"):
+            raise InvalidParameter(
+                "cohp takes no excited state: its integrals fill every band up to the "
+                "Fermi level"
+            )
         if not cutoff > 0:
             raise InvalidParameter(f"cutoff must be positive, not {cutoff!r}")
         if sigma is not None and not sigma > 0:

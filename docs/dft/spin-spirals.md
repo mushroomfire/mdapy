@@ -88,7 +88,8 @@ they need meshes as dense as those of a magnetic anisotropy.
 
 Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
 vectors. Spin-orbit coupling turns with the lattice, not with the spiral, so that the
-cell would not be periodic: spirals take no `spin_orbit`. Not with DFT+U, `"r2scan"`,
+cell would not be periodic: spirals take no `spin_orbit`. Its first order is the
+[Dzyaloshinskii–Moriya interaction](dmi.md). Not with DFT+U, `"r2scan"`,
 `"hse"`, `constrain_moments`, `relax_moments` or `precision="mixed"` either.
 
 ## Results

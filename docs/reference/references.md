@@ -185,6 +185,14 @@ A. Hollocou, Hierarchical graph clustering using node pair sampling,
 Crystal Lattices* (Oxford University Press, Oxford, 1954).
 { #born1954 }
 
+**Borisov et al. (2021).** V. Borisov, Y. O. Kvashnin, N. Ntallis, D. Thonig,
+P. Thunström, M. Pereiro, A. Bergman, E. Sjöqvist, A. Delin, L. Nordström and
+O. Eriksson, Heisenberg and anisotropic exchange interactions in magnetic materials with
+correlated electronic structure and significant spin-orbit coupling, *Phys. Rev. B*
+**103**, 174422 (2021).
+[doi:10.1103/PhysRevB.103.174422](https://doi.org/10.1103/PhysRevB.103.174422)
+{ #borisov2021 }
+
 **Bortz et al. (1975).** A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
 algorithm for Monte Carlo simulation of Ising spin systems, *J. Comput. Phys.* **17**,
 10 (1975).
@@ -384,6 +392,11 @@ application to bulk Fe, Co and Ni, *J. Phys.: Condens. Matter* **35**, 105802 (2
 [doi:10.1088/1361-648X/acab4b](https://doi.org/10.1088/1361-648X/acab4b)
 { #durhuus2023 }
 
+**Dzyaloshinsky (1958).** I. Dzyaloshinsky, A thermodynamic theory of "weak"
+ferromagnetism of antiferromagnetics, *J. Phys. Chem. Solids* **4**, 241 (1958).
+[doi:10.1016/0022-3697(58)90076-3](https://doi.org/10.1016/0022-3697(58)90076-3)
+{ #dzyaloshinsky1958 }
+
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
@@ -512,6 +525,12 @@ Self-consistent field calculations of excited states using the maximum overlap m
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
 { #gilka2008 }
 
+**Grytsiuk et al. (2019).** S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
+Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
+prototype B20 chiral magnet FeGe, *Phys. Rev. B* **100**, 214406 (2019).
+[doi:10.1103/PhysRevB.100.214406](https://doi.org/10.1103/PhysRevB.100.214406)
+{ #grytsiuk2019 }
+
 **Guénolé et al. (2020).** J. Guénolé, W. G. Nöhring, A. Vaid, F. Houllé,
 Z. Xie, A. Prakash and E. Bitzek, Assessment and optimization of the fast
 inertial relaxation engine (FIRE) for energy minimization in atomistic
@@ -584,6 +603,12 @@ based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); er
 *Proc. Phys. Soc. A* **65**, 349 (1952).
 [doi:10.1088/0370-1298/65/5/307](https://doi.org/10.1088/0370-1298/65/5/307)
 { #hill1952 }
+
+**Heide et al. (2009).** M. Heide, G. Bihlmayer and S. Blügel, Describing
+Dzyaloshinskii–Moriya spirals from first principles, *Physica B* **404**, 2678
+(2009).
+[doi:10.1016/j.physb.2009.06.070](https://doi.org/10.1016/j.physb.2009.06.070)
+{ #heide2009 }
 
 **Hellman et al. (2011).** O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
 dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 180301
@@ -966,6 +991,11 @@ first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
 some molecular crystals, *J. Phys. Chem. C* **118**, 7615 (2014).
 [doi:10.1021/jp501237c](https://doi.org/10.1021/jp501237c)
 { #moellmann2014 }
+
+**Moriya (1960).** T. Moriya, Anisotropic superexchange interaction and weak
+ferromagnetism, *Phys. Rev.* **120**, 91 (1960).
+[doi:10.1103/PhysRev.120.91](https://doi.org/10.1103/PhysRev.120.91)
+{ #moriya1960 }
 
 **Morris et al. (1994).** J. R. Morris, C. Z. Wang, K. M. Ho and C. T. Chan, Melting
 line of aluminum from simulations of coexisting phases, *Phys. Rev. B* **49**, 3109

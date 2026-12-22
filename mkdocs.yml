@@ -430,6 +430,7 @@ nav:
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
           - Exchange interactions: dft/exchange.md
+          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md

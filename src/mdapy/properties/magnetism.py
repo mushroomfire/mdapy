@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Magnetic interactions from the DFT calculator: the energies of flat spin
-spirals, and from those of a mesh the exchange interactions of a
-ferromagnet, the stiffness of its spin waves and its Curie temperature.
+spirals, from those of a mesh the exchange interactions of a ferromagnet,
+the stiffness of its spin waves and its Curie temperature, and from the first
+order of the spin-orbit coupling its Dzyaloshinskii-Moriya interaction.
 
 >>> from mdapy.properties.magnetism import exchange
 """
@@ -13,8 +14,17 @@ ferromagnet, the stiffness of its spin waves and its Curie temperature.
 from mdapy.properties._magnetism import (
     Exchange,
     SpiralEnergies,
+    Spiralization,
     exchange,
     spiral_energies,
+    spiralization,
 )
 
-__all__ = ["Exchange", "SpiralEnergies", "exchange", "spiral_energies"]
+__all__ = [
+    "Exchange",
+    "SpiralEnergies",
+    "Spiralization",
+    "exchange",
+    "spiral_energies",
+    "spiralization",
+]

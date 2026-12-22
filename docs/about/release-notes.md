@@ -26,6 +26,12 @@
   the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.
+- New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
+  inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
+  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
+  cell and per volume, the error of its fit and the exchange stiffness (`Spiralization`);
+  `spiral_energies(..., spin_orbit=True)` gives the first order of any spiral and the part of
+  each atom. Fully relativistic norm-conserving pseudopotentials.
 - Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
   **k** and −**k** as one, half of the k-points they took.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo

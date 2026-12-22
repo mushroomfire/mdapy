@@ -515,6 +515,7 @@ def run(
     constraint=None,
     spin_spiral=None,
     spiral_centred: bool = False,
+    spin_couplings=None,
     total_magnetization: float | None = None,
     charge: float = 0.0,
     excitation=None,
@@ -729,7 +730,12 @@ def run(
     cutoff) + |q|)^2 / 2, on one grid; of a flat spiral (no z of magmoms or
     of start_density) k and -k of the mesh of kgrid are one, whose spinors
     time reversal and half a turn of the spins about z take into each other;
-    None or zeros for none. charge, in e,
+    None or zeros for none. spin_couplings,
+    spin_orbit.couplings of each pseudopotential, of magmoms vectors without
+    spin_orbit: the result then holds band_couplings (K, bands, N, 3), of
+    each band the expectation value on each atom of L_a S_z of the
+    spin-orbit coupling, a = x, y, z of the crystal and S along the z of the
+    spins (hartree, of one electron, whatever the occupation). charge, in e,
     positive with electrons removed: the cell holds the valence of its atoms
     less the charge, in a uniform background that makes it neutral; the
     energy is that of the ions, the electrons and the background (the terms
@@ -1292,6 +1298,9 @@ def run(
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
         spiral_flat=flat,
+        spin_couplings=None
+        if spin_couplings is None
+        else [np.ascontiguousarray(x, dtype=float) for x in spin_couplings],
         total_magnetization=total_magnetization,
         followed=followed,
         follow=bool(follow),

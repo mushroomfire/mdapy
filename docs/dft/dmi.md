@@ -48,11 +48,14 @@ The function chooses the spirals. They run along as few reciprocal lattice vecto
 symmetry of the crystal needs for the whole tensor: one in a cubic crystal or in a film of
 threefold or fourfold symmetry. Of equal ones it takes the vector with the most
 k-points. Along a vector with N k-points the wave vectors are 2/N, 4/N and 6/N of it, so N sets how
-small q is; it is at least 12. **q**/2 is then a k-point, which the spin-orbit coupling
-needs: the two spins of a spiral lie at **k** − **q**/2 and **k** + **q**/2, and where
-those are not the same mesh, their sums differ even in a crystal without moments, by an
-amount linear in q that looks like the interaction. An elongated mesh, as in the example,
-gives a small q at the cost of a short one.
+small q is; it is at least 12. An elongated mesh, as in the example, gives a small q
+with few k-points.
+
+**q**/2 is then a k-point. The two spins of a spiral lie at **k** − **q**/2 and
+**k** + **q**/2. Unless those are one set of points, their sums differ even in a crystal
+without moments, by an amount linear in q that looks like the interaction. For that it is enough
+that **q** is a k-point; with **q**/2 one, the set is also the mesh of the ferromagnet, so
+that the energies of the spirals compare with its energy.
 
 Three numbers need convergence, and `error` holds none of them:
 
@@ -62,7 +65,9 @@ Three numbers need convergence, and `error` holds none of them:
 - **The k-points of the field**, `kpoints` of the calculator. The interaction is of first
   order in what the field lacks, unlike the energy, so its error stays however dense
   `mesh` is. Compare two field meshes at one `mesh`.
-- **The smearing and the tolerance.** Take 1e-8 eV for the tolerance.
+- **The smearing and the tolerance.** Take 1e-8 eV for the tolerance. With a wide smearing
+  give more `bands`: a highest band that still holds electrons may be one of a pair of spins,
+  whose other half is left out. A warning comes above 1e-4 of a full band.
 
 `spirals` gives the first order on both meshes, `dmi_x` and `field_x`, which shows at once
 how far the k-points are from converged.

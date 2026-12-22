@@ -102,6 +102,9 @@ _BAND_TOLERANCE = 1e-6
 # the bytes that the bands of the k-points solved together take in the pass of
 # the first order of spin-orbit coupling
 _FIRST_ORDER_MEMORY = 4.0e9
+# the electrons in the highest band of spinors above which it warns: 3e-3 left
+# 8e-8 hartree of first order in a cell without moments, 1e-7 less than 1e-10
+_FIRST_ORDER_OCCUPATION = 1e-4
 
 # of the response to displacements: the residual norm (hartree) of the bands
 # it starts from, whose errors enter the dynamical matrix to first order, and
@@ -1087,6 +1090,7 @@ class DFT(Calculator):
             self.restart,
         )
         rows: list[dict[str, Any]] = []
+        top = 0.0
         try:
             self.ecutrho, self.symmetry, self.restart = float(ecutrho), False, False
             self._first_order = spin_orbit
@@ -1114,6 +1118,7 @@ class DFT(Calculator):
                     of_field = first = np.zeros((len(elements), 3))
                     if q.any():
                         of_field = first = self.last["first_order"]
+                        top = max(top, self.last["top_occupation"])
                         if counts is not None and tuple(counts) != self._kpoint_mesh(
                             system
                         ):
@@ -1131,6 +1136,13 @@ class DFT(Calculator):
                 self.symmetry,
                 self.restart,
             ) = saved
+        if top > _FIRST_ORDER_OCCUPATION:
+            warnings.warn(
+                f"{top:.1e} of a full band is left in the highest band of a spiral: the "
+                "first order of the spin-orbit coupling lacks the bands above it, give more bands",
+                UserWarning,
+                stacklevel=2,
+            )
         return rows
 
     def __first_order_pass(self, counts: tuple[int, int, int]) -> np.ndarray:

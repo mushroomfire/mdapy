@@ -364,8 +364,9 @@ def _run_spirals(
     half = 0.5 * q * steps
     apart = np.abs(half - np.round(half)).max(axis=1) > 1e-9
     if spin_orbit and apart.any():
-        # the k-points k - q / 2 of the spin up and k + q / 2 of the spin down
-        # would not be one mesh, and even without moments their sums differ
+        # with q off the mesh the k-points k - q / 2 of the spin up and k + q / 2
+        # of the spin down are not one set, and even without moments their sums
+        # differ; with q / 2 on it they are the mesh of the ferromagnet too
         raise InvalidParameter(
             f"with spin_orbit, q / 2 of every spiral is a k-point: q {q[apart][0].tolist()} "
             f"is not, of the k-points {tuple(int(n) for n in steps)}"

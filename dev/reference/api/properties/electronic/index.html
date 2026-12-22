@@ -5353,6 +5353,8 @@
       
         
       
+        
+      
     
     
     
@@ -5469,6 +5471,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -5881,6 +5911,8 @@
       
         
       
+        
+      
     
     
     
@@ -5969,6 +6001,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -12284,6 +12344,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.electronic_stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        electronic_stopping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StoppingPower
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="StoppingPower">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower.averaged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        averaged
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -14000,6 +14110,56 @@
     <span class="md-ellipsis">
       
         table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.electronic_stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        electronic_stopping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StoppingPower
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="StoppingPower">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower.table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.StoppingPower.averaged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        averaged
       
     </span>
   </a>
@@ -18925,6 +19085,693 @@ each.</p>
                 <p>For another name, a coupling that was not computed, fewer than two
 temperatures, or values that are not positive, which
 <code>TwoTemperature</code> does not take.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.electronic_stopping" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">electronic_stopping</span>
+
+
+<a href="#mdapy.properties.electronic.electronic_stopping" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">electronic_stopping</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">projectile</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">5e-06</span><span class="p">,</span> <span class="n">corrections</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The electronic stopping power of an atom that crosses a crystal at
+constant velocity, by time-dependent density-functional theory in real
+time.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The crystal and the projectile where its path starts, periodic along
+a, b and c, with an <code>element</code> column; the mass of the projectile is
+that of its element, or of a <code>mass</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dft</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The calculator <code>DFT</code> of the ground state, with norm-conserving
+pseudopotentials and LDA, PBE or PBEsol, without spin or with
+collinear moments.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>energies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) kinetic energies of the projectile in eV, positive and ascending.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) the direction of its velocity, of any length.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>projectile</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The index of the projectile among the atoms. Default -1, the last.</p>
+              </div>
+            </td>
+            <td>
+                  <code>-1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The length of its path in Å. Default 20.</p>
+              </div>
+            </td>
+            <td>
+                  <code>20.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>skip</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The length in Å at the start of the path that the averages leave out.
+Default 4.</p>
+              </div>
+            </td>
+            <td>
+                  <code>4.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>step</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest step of the path in Å. Default 0.05.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.05</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>timestep</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest time step in ps. Default 5e-6.</p>
+              </div>
+            </td>
+            <td>
+                  <code>5e-06</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>corrections</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How often each step is taken again from the potential of its own end.
+Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>restart</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A folder, made if it is not there, that keeps the ground state and,
+every five minutes, the state of the run: the same call goes on from
+there. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, <span title="os.PathLike">PathLike</span> or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where a line of every step goes. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="StoppingPower
+
+
+  
+      dataclass
+   (mdapy.properties._stopping.StoppingPower)" href="#mdapy.properties.electronic.StoppingPower">StoppingPower</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The stopping power at each energy, with the energy and the force
+along each path.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the path comes back to a line it took before, through the periodic
+cell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For another calculator or one with what the propagation lacks,
+parameters that are not as above, or a <code>restart</code> of another run.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the self-consistent field does not converge or the bands lose
+their norm.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="MemoryError">MemoryError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the GPU has too little memory.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.electronic.StoppingPower" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">StoppingPower</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.electronic.StoppingPower" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">StoppingPower</span><span class="p">(</span><span class="n">projectile</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">stopping</span><span class="p">,</span> <span class="n">force_stopping</span><span class="p">,</span> <span class="n">skip</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">gains</span><span class="p">,</span> <span class="n">forces</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The electronic stopping power of a projectile along one line through a
+crystal.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.projectile">projectile</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element of the projectile.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.direction">direction</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64 unit vector of its velocity.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.energies">energies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 its kinetic energies in eV, ascending.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.velocities">velocities</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 its speeds in Å/ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.stopping">stopping</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 the stopping power in eV/Å at each energy, from the
+energy the electrons gained.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.force_stopping">force_stopping</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(E,) float64 the same from the force on the projectile.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.skip">skip</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The length in Å at the start of the path that the averages leave out.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.paths">paths</span></code></td>
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For each energy the (T,) float64 lengths of the path in Å at the steps
+of the run, from 0.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.gains">gains</span></code></td>
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For each energy the (T,) float64 energy in eV that the electrons and
+the atoms gained since the start.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.electronic.StoppingPower.forces">forces</span></code></td>
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For each energy the (T,) float64 force on the projectile against its
+velocity in eV/Å.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.StoppingPower.table" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">table</span>
+
+
+<a href="#mdapy.properties.electronic.StoppingPower.table" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">table</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The table that <code>ElectronicStopping</code> takes for the element of the
+projectile.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>tuple of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>energies</code> in eV and <code>stopping</code> in eV/Å, each (E,) float64; a
+stopping power below 0, as the rest of the averages of an
+insulator below its threshold, as 0.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.StoppingPower.averaged" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">averaged</span>
+
+
+<a href="#mdapy.properties.electronic.StoppingPower.averaged" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">averaged</span><span class="p">(</span><span class="n">skip</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The stopping power averaged over another part of the paths.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>skip</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The length in Å at the start of the path to leave out.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The length of the path in Å at which the average ends. Default its
+end.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="StoppingPower
+
+
+  
+      dataclass
+   (mdapy.properties._stopping.StoppingPower)" href="#mdapy.properties.electronic.StoppingPower">StoppingPower</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The same runs with other averages.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a part of the path that is empty or beyond its end.</p>
               </div>
             </td>
           </tr>

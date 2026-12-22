@@ -5493,6 +5493,8 @@
       
         
       
+        
+      
     
     
     
@@ -5609,6 +5611,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -6021,6 +6051,8 @@
       
         
       
+        
+      
     
     
     
@@ -6109,6 +6141,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -13353,7 +13413,8 @@ comment. <code>options</code> are <code>min_energy</code>, <code>min_neighbors</
 <li>The forces at the start of a run, before its first step, have none, as in LAMMPS.</li>
 <li><code>electronic_loss</code> adds <span class="arithmatex">\(S_e |\mathbf{v}|\, \Delta t\)</span> of each atom at each step.</li>
 <li>The stopping of a table is that of an atom in the material, usually from
-  <a href="http://www.srim.org">SRIM</a> with its stopping in eV/Å; at the energies of the atoms
+  <a href="http://www.srim.org">SRIM</a> with its stopping in eV/Å, or computed by
+  <a href="../../dft/electronic-stopping/"><code>electronic_stopping</code></a>, whose <code>table()</code> is one; at the energies of the atoms
   of a cascade it is about proportional to the speed, as in the example.</li>
 <li>On the <a href="../gpu/">GPU</a> it acts on the device. On <a href="../processes/">many processes</a> each
   process slows its own atoms, and the runs are those of one process, to the rounding

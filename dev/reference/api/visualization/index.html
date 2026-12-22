@@ -5353,6 +5353,8 @@
       
         
       
+        
+      
     
     
     
@@ -5469,6 +5471,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -5881,6 +5911,8 @@
       
         
       
+        
+      
     
     
     
@@ -5969,6 +6001,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -12675,6 +12735,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.huang_rhys_factors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        huang_rhys_factors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.lineshape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lineshape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.configuration_coordinate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configuration_coordinate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.visualization.plot.band_structure" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14193,6 +14286,39 @@
     <span class="md-ellipsis">
       
         formation_energies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.huang_rhys_factors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        huang_rhys_factors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.lineshape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lineshape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.configuration_coordinate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configuration_coordinate
       
     </span>
   </a>
@@ -18784,6 +18910,76 @@ the dashed line, the full line, aligns the two cells.</p>
 line, the stable one at each Fermi level a thick line with a point at each
 transition. <code>options</code> go to <code>ax.plot</code> of the thick line, such as
 <code>label</code> or <code>color</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.huang_rhys_factors" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">huang_rhys_factors</span>
+
+
+<a href="#mdapy.visualization.plot.huang_rhys_factors" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">huang_rhys_factors</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="mf">0.006</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The Huang-Rhys factors of a
+<code>mdapy.properties.defects.HuangRhysResult</code> against the phonon energy: the
+spectral function, each mode a Gaussian of <code>smearing</code> eV, as a line on the
+left axis, and the factor of each mode as a bar on the right one.
+<code>options</code> go to <code>ax.plot</code> of the line, such as <code>label</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.lineshape" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">lineshape</span>
+
+
+<a href="#mdapy.visualization.plot.lineshape" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">lineshape</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The luminescence or absorption band of a
+<code>mdapy.properties.defects.LineshapeResult</code> against the photon energy, over
+the part that holds 99.8 % of it. <code>options</code> go to <code>ax.plot</code>, such as
+<code>label</code>; several bands on the same axes share the range of all.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.configuration_coordinate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">configuration_coordinate</span>
+
+
+<a href="#mdapy.visualization.plot.configuration_coordinate" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">configuration_coordinate</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The energies of two electronic states of a
+<code>mdapy.properties.defects.ConfigurationCoordinateResult</code> along the path
+between their structures, relative to the minimum of the ground state: the
+points given and the curves fitted.</p>
 
 
     </div>

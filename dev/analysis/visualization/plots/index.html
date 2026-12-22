@@ -5351,6 +5351,8 @@
       
         
       
+        
+      
     
     
     
@@ -5467,6 +5469,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -5879,6 +5909,8 @@
       
         
       
+        
+      
     
     
     
@@ -5967,6 +5999,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -13265,6 +13325,18 @@ from its center.</em></p>
 <tr>
 <td><code>formation_energies(result, *, ax=None, **options)</code></td>
 <td>the formation energy of a defect against the Fermi level: a thin line for each charge, a thick one along the stable charges with a point at each transition; <code>options</code> go to its <code>ax.plot</code></td>
+</tr>
+<tr>
+<td><code>huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)</code></td>
+<td>the coupling of an optical transition of a <a href="../../../properties/luminescence/">defect</a> to the phonons: the spectral function against the phonon energy, each mode a Gaussian of <code>smearing</code> eV, and a bar for the factor of each mode, on the axis at the right; <code>options</code> go to its <code>ax.plot</code></td>
+</tr>
+<tr>
+<td><code>lineshape(result, *, ax=None, **options)</code></td>
+<td>a luminescence or absorption band of a defect against the photon energy; <code>options</code> go to <code>ax.plot</code>, such as <code>label</code></td>
+</tr>
+<tr>
+<td><code>configuration_coordinate(result, *, ax=None)</code></td>
+<td>the energies of the two states of a defect along the path between their structures, the points given and the curves fitted</td>
 </tr>
 <tr>
 <td><code>structure_counts(result, *, ax=None)</code></td>

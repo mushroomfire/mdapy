@@ -5365,6 +5365,8 @@
       
         
       
+        
+      
     
     
     
@@ -5484,6 +5486,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -5899,6 +5929,8 @@
       
         
       
+        
+      
     
     
     
@@ -5987,6 +6019,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -13053,7 +13113,7 @@ such as those of <a href="http://www.pseudo-dojo.org">PseudoDojo</a> or
 hundred atoms run on one GPU; one cell can also share several.</p>
 <p><strong>What it does not do.</strong> It does not run without a GPU. A molecule or a slab is
 computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
-response, such as GW or time-dependent DFT, are not computed.</p>
+response, such as GW or spectra from time-dependent DFT, are not computed.</p>
 <p><strong>Start here:</strong> <a href="first/">A first calculation</a> goes from installing to the bands of
 silicon; <a href="dft/">The DFT calculator</a> lists every parameter.</p>
 <h2 id="a-self-consistent-field">A self-consistent field<a class="headerlink" href="#a-self-consistent-field" title="Permanent link">&para;</a></h2>
@@ -13188,6 +13248,11 @@ gives the whole interface.</p>
 <td><a href="excited-states/">Excited states</a></td>
 </tr>
 <tr>
+<td>the luminescence and absorption bands of a defect, with its phonons</td>
+<td><code>huang_rhys</code></td>
+<td><a href="../properties/luminescence/">Luminescence of defects</a></td>
+</tr>
+<tr>
 <td>the formation energy of a charged defect and its transition levels, corrected for the size of the cell</td>
 <td><code>finite_size_correction</code>, <code>defect_formation_energy</code></td>
 <td><a href="../properties/charged-defects/">Charged defects</a></td>
@@ -13216,6 +13281,11 @@ gives the whole interface.</p>
 <td>electrons far hotter than the atoms: their heat capacity, pressure and coupling to the atoms</td>
 <td><code>electron_temperature</code>, <code>hot_electrons</code></td>
 <td><a href="hot-electrons/">Hot electrons</a></td>
+</tr>
+<tr>
+<td>the energy a fast atom loses to the electrons, by time-dependent DFT in real time: tables for <code>ElectronicStopping</code></td>
+<td><code>electronic_stopping</code></td>
+<td><a href="electronic-stopping/">Electronic stopping</a></td>
 </tr>
 <tr>
 <td>densities of states and populations of the orbitals of the atoms</td>

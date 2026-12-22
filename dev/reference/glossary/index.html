@@ -5353,6 +5353,8 @@
       
         
       
+        
+      
     
     
     
@@ -5469,6 +5471,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/electronic-stopping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic stopping from TDDFT
   
 
     
@@ -5881,6 +5911,8 @@
       
         
       
+        
+      
     
     
     
@@ -5969,6 +6001,34 @@
     
   
     Charged defects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/luminescence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Luminescence of defects
   
 
     
@@ -13858,6 +13918,18 @@ the top of the page finds any name.</p>
 <td>G, the power per volume that hot electrons give to the atoms for each kelvin between their temperatures, W/(m³ K): <code>HotElectrons.coupling</code>, <code>TwoTemperature(coupling=...)</code>; of <code>hot_electrons</code> from the density of states and λ⟨ω²⟩, the second moment of the electron-phonon spectral function, given as <code>coupling_moment</code> in meV². See <a href="../../dft/hot-electrons/#the-coupling">Hot electrons</a></td>
 </tr>
 <tr>
+<td>electronic stopping power</td>
+<td>the energy a moving atom gives the electrons per length of its path, eV/Å: <code>StoppingPower.stopping</code>, from <code>electronic_stopping</code>, by time-dependent density functional theory in real time. See <a href="../../dft/electronic-stopping/">Electronic stopping from TDDFT</a></td>
+</tr>
+<tr>
+<td>projectile</td>
+<td>the atom that <code>electronic_stopping</code> takes through the others at a constant velocity</td>
+</tr>
+<tr>
+<td>real time</td>
+<td>of the electrons: their bands carried step by step by the time-dependent equations of Kohn and Sham, from the ground state on, while an atom moves</td>
+</tr>
+<tr>
 <td>consistency</td>
 <td>of <code>HotElectrons</code>: the relative difference of the heat capacity from the energies of the fields and that from their entropies, small for converged fields with enough bands</td>
 </tr>
@@ -13987,6 +14059,26 @@ the top of the page finds any name.</p>
 <tr>
 <td>charge transition level</td>
 <td>the Fermi level at which two charge states of a defect have the same formation energy (eV above the valence band maximum): <code>TransitionLevelsResult.level</code>, from <code>charge_transition_levels</code></td>
+</tr>
+<tr>
+<td>Huang–Rhys factor</td>
+<td>of an optical transition of a defect: the mean number of phonons it makes at 0 K, the sum over the modes of E q²/2ħ²: <code>HuangRhysResult.total</code>, from <code>huang_rhys</code>, that of each mode <code>partial</code>. See <a href="../../properties/luminescence/">Luminescence of defects</a></td>
+</tr>
+<tr>
+<td>Debye–Waller factor</td>
+<td>of an optical transition: the part of the zero-phonon line in the spectral function, exp(−S) at 0 K with the Huang–Rhys factor S: <code>HuangRhysResult.debye_waller()</code>; its part in the luminescence, where each photon counts with the cube of its energy, is larger, <code>LineshapeResult.zero_phonon_weight</code></td>
+</tr>
+<tr>
+<td>zero-phonon line</td>
+<td>the line of an optical transition that makes no phonon (eV)</td>
+</tr>
+<tr>
+<td>ΔQ, ΔR</td>
+<td>between the structures of two electronic states: the root of the sum of the squares of the displacements, with (amu<sup>1/2</sup> Å) and without (Å) the mass of each atom as weight: <code>DisplacementResult.delta_q</code> and <code>delta_r</code>, from <code>configuration_displacement</code></td>
+</tr>
+<tr>
+<td>configuration coordinate diagram</td>
+<td>the energies of two electronic states along the straight path between their structures, against the mass-weighted distance Q (amu<sup>1/2</sup> Å): <code>ConfigurationCoordinateResult</code>, from <code>configuration_coordinate</code></td>
 </tr>
 <tr>
 <td>activation volume</td>

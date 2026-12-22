@@ -17,10 +17,15 @@ from mdapy.analysis import (
     StructureFactor,
     WarrenCowley,
 )
-from mdapy.build import build_crystal, random_alloy
+from mdapy.build import add_vacancies, build_crystal, random_alloy
 from mdapy.errors import InvalidParameter
 from mdapy.identify import CommonNeighborAnalysis
-from mdapy.properties.defects import StackingFaultResult
+from mdapy.properties.defects import (
+    StackingFaultResult,
+    charge_transition_levels,
+    defect_formation_energy,
+    finite_size_correction,
+)
 from mdapy.properties.thermodynamics import pressure_temperature_diagram
 
 matplotlib.use("Agg")
@@ -188,6 +193,50 @@ def test_results():
     structures = CommonNeighborAnalysis().compute(crystal)
     bars = plot.structure_counts(structures)
     assert len(bars.patches) == len(structures.names)
+
+
+def test_a_charged_defect():
+    crystal = build_crystal("diamond", 3.567, elements="C", repeat=(2, 2, 2))
+    vacancy = add_vacancies(crystal, atoms=[0])
+    with pytest.warns(UserWarning, match="spread over the cell"):
+        flat = finite_size_correction(
+            crystal, vacancy, 1, 5.7, np.zeros(64), np.zeros(63)
+        )
+    states = []
+    for charge, energy in ((1, 5.0), (0, 6.0), (-1, 9.0)):
+        correction = finite_size_correction(
+            crystal, vacancy, charge, 5.7, np.zeros(64), charge * flat.model + 0.1
+        )
+        states.append(
+            defect_formation_energy(
+                crystal,
+                vacancy,
+                0.0,
+                energy - correction.energy,
+                {"C": 0.0},
+                vbm=0.0,
+                correction=correction,
+            )  # fmt: skip
+        )
+    ax = plot.site_potentials(correction)
+    difference, model, rest = (line.get_ydata() for line in ax.lines[:3])
+    assert len(difference) == len(model) == 63
+    np.testing.assert_allclose(difference - model, rest)
+    assert ax.lines[4].get_ydata()[0] == correction.shift
+    # an atom at the defect itself, where the point charge has no value
+    here = finite_size_correction(
+        crystal, crystal, 1, 5.7, np.zeros(64), np.append(-5.0, flat.model),
+        position=[0.0] * 3,
+    )  # fmt: skip
+    assert np.isneginf(here.model).sum() == 1
+    ax = plot.site_potentials(here)
+    assert [len(line.get_ydata()) for line in ax.lines[:3]] == [64, 63, 63]
+    levels = charge_transition_levels(states, 4.0)
+    ax = plot.formation_energies(levels, color="C2")
+    np.testing.assert_allclose(ax.lines[0].get_xdata(), [0.0, 1.0, 3.0, 4.0])
+    np.testing.assert_allclose(ax.lines[0].get_ydata(), [5.0, 6.0, 6.0, 5.0])
+    assert [t.get_text() for t in ax.texts] == ["+1", "0", "-1"]
+    assert len(ax.lines) == 2 + 3
 
 
 def test_curves_of_few_points_show_them():

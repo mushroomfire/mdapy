@@ -83,6 +83,7 @@ without the core electrons, are smooth.*
 | `unit` | str | `"e/Å^3"`, `"muB/Å^3"` or `"eV"` |
 | `integral()` | float64 | the integral over the box, the mean of the values times the volume |
 | `isosurface(level)` | `TriangleMesh` | the surface where the field crosses the level, across the periodic boundaries, for [`render`](../analysis/visualization/rendering.md) (`mesh=`) |
+| `at(positions, width=0.5)` | (P,) float64 | the field at points in Å, averaged around each with a Gaussian of the standard deviation `width` in Å, 0 for the field itself: the [site potentials](../properties/charged-defects.md) of the atoms |
 | `planar_average(axis=2)` | tuple of (n,) float64 | the distance in Å of each plane of the grid spanned by the other two box vectors, and the mean of the field on it |
 
 ## Definition

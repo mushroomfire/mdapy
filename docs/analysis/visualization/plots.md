@@ -88,6 +88,8 @@ from its center.*
 | `bond_angles(result, *, ax=None)` | the density of bond angles |
 | `msd(result, *, timestep=1.0, ax=None, fit=None)` | the MSD against time in ps; `fit=(first, last)` fits a line over those lags, its slope over 6 the diffusion coefficient in the legend |
 | `stacking_fault(result, *, ax=None, **options)` | a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; `options` go to `ax.plot`, such as `label` |
+| `site_potentials(result, *, ax=None)` | the potential around a [charged defect](../../properties/charged-defects.md) at each atom against the distance, that of point charges and the difference, whose mean beyond the dashed line aligns the cell |
+| `formation_energies(result, *, ax=None, **options)` | the formation energy of a defect against the Fermi level: a thin line for each charge, a thick one along the stable charges with a point at each transition; `options` go to its `ax.plot` |
 | `structure_counts(result, *, ax=None)` | the atoms of each structure type, in its color |
 | `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, the special points marked; a color for each branch, or one for all |
 | `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states, frequencies upward to stand beside a band structure, and that of each atom of the cell |

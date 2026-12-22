@@ -5,7 +5,8 @@
 
 """The energies of defects: of a vacancy, a surface and a stacking fault at 0 K,
 and the free energy of a stacking fault at a temperature; the elastic dipole of a
-point defect and its relaxation volume, and the activation volume of an event.
+point defect and its relaxation volume, and the activation volume of an event;
+the formation energies of charged point defects and their transition levels.
 
 >>> from mdapy.properties.defects import vacancy_formation_energy
 """
@@ -13,6 +14,16 @@ point defect and its relaxation volume, and the activation volume of an event.
 from mdapy.properties._activation_volume import (
     ActivationVolumeResult,
     activation_volume,
+)
+from mdapy.properties._charged_defects import (
+    BandFillingResult,
+    DefectFormationResult,
+    FiniteSizeResult,
+    TransitionLevelsResult,
+    band_filling,
+    charge_transition_levels,
+    defect_formation_energy,
+    finite_size_correction,
 )
 from mdapy.properties._defect_energies import (
     StackingFaultResult,
@@ -30,13 +41,21 @@ from mdapy.properties._fault_free_energy import (
 
 __all__ = [
     "ActivationVolumeResult",
+    "BandFillingResult",
+    "DefectFormationResult",
     "ElasticDipoleResult",
     "FaultFreeEnergyResult",
+    "FiniteSizeResult",
     "StackingFaultResult",
     "SurfaceResult",
+    "TransitionLevelsResult",
     "VacancyResult",
     "activation_volume",
+    "band_filling",
+    "charge_transition_levels",
+    "defect_formation_energy",
     "elastic_dipole",
+    "finite_size_correction",
     "stacking_fault_energy",
     "stacking_fault_free_energy",
     "surface_energy",

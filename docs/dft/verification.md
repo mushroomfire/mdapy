@@ -2093,3 +2093,11 @@ ground structure it is 1.884, as the excited state is 10 % stiffer along the pat
 82.3 meV): 1.503 times the square of that ratio is 1.83. The two modes that couple most
 have 58.0 and 76.3 meV; published for the same cell are 60.4 and 77.8 meV
 ([Alkauskas et al. 2014](../reference/references.md#alkauskas2014)).
+
+With 215 atoms in the same way, 250 displacements: the quantum along the path is 65.59 meV from the
+force constants and 65.63 meV from the energies, the energy given to the phonons 0.1705 and
+0.1681 eV, 1.4 % apart by the anharmonicity over the longer path. The factor is 2.46 from the
+displacement, 2.35 from the forces at the excited structure and 3.09 from those at the ground
+structure, where the stiffness of the excited state, 12.7 % larger, lets one expect 3.13. ΔQ is
+0.414 amu<sup>1/2</sup> Å in the smaller cell and 0.576 in the larger one, S 1.50 and 2.46; the
+published values of PBE are 0.62 with 512 sites and 2.78 converged.

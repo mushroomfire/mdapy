@@ -183,8 +183,8 @@ energies of the two states, which differ, are in neither function.
 
 The phonons are those of the cell of the defect at Γ, the same in every image. Long
 acoustic waves are missing: the slowest mode of 64 sites of diamond with the centre has
-58 meV, and there is nothing between it and the zero-phonon line, where the measured
-band has its rise. `smearing` hides the gaps between the modes; it does not fill this one.
+58 meV, that of 216 sites 44 meV, and there is nothing between it and the zero-phonon line,
+where the measured band has its rise. `smearing` hides the gaps between the modes; it does not fill this one.
 
 The factor grows with the cell as well, since the displacements reach further than its
 sides:
@@ -192,6 +192,7 @@ sides:
 | Nitrogen-vacancy centre, luminescence | ΔQ, amu<sup>1/2</sup> Å | S |
 |---|---:|---:|
 | 64 sites, PBE, Γ, as above | 0.414 | 1.50 |
+| 216 sites, PBE, Γ, computed in the same way | 0.576 | 2.46 |
 | 64 sites, HSE06, 2 × 2 × 2 k-points ([Alkauskas et al. 2014](../reference/references.md#alkauskas2014)) | | 3.02 |
 | 216 sites, HSE06 (the same) | | 3.27 |
 | 512 sites, PBE and HSE06 (the same) | 0.62, 0.71 | |

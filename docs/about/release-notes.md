@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
+  `minimize` leaves them, to the atoms of the grains.
 - New: time correlations of trajectories. `VelocityAutocorrelation` gives the
   [velocity autocorrelation](../analysis/velocity-autocorrelation.md), the vibrational density
   of states and the diffusion coefficient, of all the atoms and of each element;

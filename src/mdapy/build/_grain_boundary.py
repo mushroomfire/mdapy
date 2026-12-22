@@ -20,9 +20,6 @@ from mdapy.core.box import Box
 from mdapy.core.system import VECTOR, System
 from mdapy.errors import InvalidParameter
 
-# what a calculator gives, as in a crystal out of minimize, is no property of the atoms:
-# its last digits would tell them apart
-_NOT_KEPT = _NOT_CARRIED | {"atomic_energies", "atomic_virials"}
 # positions of a crystal that agree within this, in cells, are one
 _SAME = 1e-6
 # atoms this near the boundary, in nearest distances, may be merged
@@ -402,7 +399,7 @@ class _Bicrystal:
     def __set_symmetry(self, crystal: System) -> None:
         # the kinds of atoms, by all their columns, and the operations {W | w}, in
         # fractions of the cell, that map the crystal on itself
-        carried = [c for c in crystal.table.columns if c not in _NOT_KEPT]
+        carried = [c for c in crystal.table.columns if c not in _NOT_CARRIED]
         if "element" in crystal.table.columns:
             carried.append("element")
         kinds = np.zeros(len(crystal), dtype=int)
@@ -572,7 +569,7 @@ class _Bicrystal:
         source = self.crystal.table[self.basis[site]]
         columns = {"positions": pl.Series(box.wrap(x)[0], dtype=VECTOR)}
         for name in source.columns:
-            if name == "element" or name not in _NOT_KEPT:
+            if name == "element" or name not in _NOT_CARRIED:
                 columns[name] = source[name]
         columns["grain"] = pl.Series(grain, dtype=pl.Int64)
         return System(table=pl.DataFrame(columns), box=box)

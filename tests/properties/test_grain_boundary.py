@@ -19,7 +19,7 @@ from mdapy.build import (
     build_crystal,
     twin_lamellae,
 )
-from mdapy.calculators import EAM
+from mdapy.calculators import EAM, Tersoff
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _grain_boundary
 from mdapy.properties.defects import grain_boundary_energy, stacking_fault_energy
@@ -291,6 +291,32 @@ def test_what_is_refused(change, message):
 
 
 # ----- published energies -------------------------------------------------------
+
+
+def test_silicon_as_published(tmp_path):
+    """Sigma 5 (310) of silicon with the potential of Tersoff, Phys. Rev. B 38, 9902
+    (1988): 0.63 J/m² for the zigzag structure, Lazebnykh and Mysovsky, arXiv:1308.3802,
+    table I, from the start with which a search with a spacing of 0.35 Å finds it."""
+    path = tmp_path / "Si.tersoff"
+    path.write_text(
+        "Si Si Si 3.0 1.0 1.7322 1.0039e5 16.218 -0.59826 0.78734 1.0999e-6 1.7322 "
+        "471.18 2.85 0.15 2.4799 1830.8\n"
+    )
+    calculator = Tersoff(path)
+    unit = relaxed("diamond", "Si", calculator, 5.43)
+    a = unit.box.matrix[0, 0]
+    start = build_bicrystal(
+        unit,
+        KITES,
+        thickness=20,
+        translation=(a / 2, a * np.sqrt(2.5) / 4),
+        removed=2,
+    )
+    result = minimize(start, calculator, cell="c", max_force=1e-3, max_stress=2e-3)
+    assert result.converged
+    bulk = calculator.compute(unit).energy / len(unit)
+    energy = (result.energy - len(start) * bulk) / (2 * a**2 * np.sqrt(2.5))
+    assert energy * units.EV_PER_A2_TO_J_PER_M2 == pytest.approx(0.63, abs=5e-3)
 
 
 @pytest.mark.skipif(

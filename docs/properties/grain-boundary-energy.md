@@ -89,8 +89,10 @@ while the plane keeps the lattice of the crystal. The lowest relax again with gr
 thickness, to `max_force`, and the least of these is the result.
 
 The number of starts grows with the period of the boundary, `repeat` and the atoms of a plane.
-The energies of four boundaries of copper, iron and tungsten were the same to 0.1 mJ/m² with
-a `spacing` of 0.7 and 0.35 Å.
+The energies of six boundaries of copper, iron and tungsten were the same to 0.1 mJ/m² with
+a `spacing` of 0.7 and 0.35 Å. Covalent crystals need a finer grid, as few starts reach the
+structures without broken bonds: Σ5 (310) of silicon with the potential of Tersoff (1988) gives
+1.09, 0.654 and 0.632 J/m² at 1.0, 0.7 and 0.35 Å. Lower the `spacing` until the energy stays.
 
 ## Results
 
@@ -117,11 +119,13 @@ With `converged` false there is a warning: raise `thickness`.
 
 ## Limits
 
-- The energy is the least of the structures tried, so an upper bound of the true one. Some
-  boundaries rebuild over several periods, and a cell of one period cannot hold those structures:
-  try `repeat=(2, 1)` and `(1, 2)`. For copper, Frolov et al. found with simulations at high
-  temperature structures of Σ5 (310) and (210), the split kites, whose energies are close to those
-  of the kites found here; this search does not find them.
+- The energy is the least of the structures tried, so an upper bound of the true one. For copper,
+  Frolov et al. found with simulations at high temperature the split kites of Σ5 (310) and
+  (210), at 0.911 and 0.936 J/m²: that of (210) is lower than the kites found here, and this
+  search does not find it.
+- Some boundaries rebuild over several periods, which a cell of one period cannot hold. With
+  `repeat` the cell is larger, and a part of a plane of atoms can be removed; the starts with
+  whole planes still repeat with the period, and so do the structures they relax to.
 - In thin grains the two boundaries can meet and vanish, or lower each other's energy. The relaxation with
   twice the thickness guards against it for the lowest starts.
 - The temperature is 0 K.
@@ -144,6 +148,11 @@ the kites of [Frolov et al. 2013](../reference/references.md#frolov2013):
 |---|---|---|---|---|
 | Σ5 (310) | 0.9048 | 0.9047 | 0.316 | 0.316 |
 | Σ5 (210) | 0.9511 | 0.951 | 0.322 | 0.322 |
+
+Σ5 (310) of silicon with the potential of Tersoff (1988) gives 0.632 J/m² with a `spacing` of
+0.35 Å, where Lazebnykh and Mysovsky ([arXiv:1308.3802](https://arxiv.org/abs/1308.3802)) give
+0.63. For Σ3 (211) and Σ29 (520) they give 0.69 and 0.77 J/m², and the search in the cell of one period
+0.96 and 1.02 at 0.7 Å: it does not find their structures.
 
 From the same start and with the same potential, LAMMPS (`fix box/relax` along z, xz and yz) relaxes
 copper and silicon to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of

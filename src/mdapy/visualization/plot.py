@@ -574,6 +574,89 @@ def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     return ax
 
 
+def differential_displacement(
+    result: Any,
+    *,
+    component: str = "screw",
+    scale: float = 1 / 3,
+    ax: Any = None,
+    color: str | None = None,
+) -> Any:
+    """The differential displacements of a
+    ``mdapy.analysis.DifferentialDisplacementResult``, seen along the line:
+    the columns of atoms as circles, lighter the higher along the line, and
+    between neighbors an arrow, toward the one that moved farther along the line
+    (or, with ``component="edge"``, along the edge part of the Burgers vector),
+    which joins the two where the displacement is ``scale`` of the Burgers
+    vector and is shorter in proportion."""
+    if component not in ("screw", "edge"):
+        raise InvalidParameter(f"component must be screw or edge, not {component!r}")
+    if not scale > 0:
+        raise InvalidParameter(f"scale must be positive, not {scale!r}")
+    ax = _axes(ax)
+    first, second = (result.line + 1) % 3, (result.line + 2) % 3
+    start = result.start[:, [first, second]]
+    step = result.end[:, [first, second]] - start
+    values = result.screw if component == "screw" else result.edge
+    part = values / (scale * float(np.linalg.norm(result.burgers)))
+    # the columns, each once, by the height of an atom of it
+    atoms = np.concatenate([result.start, result.end])
+    period = result.spacing
+    places, rows = np.unique(
+        np.round(atoms[:, [first, second]], 1), axis=0, return_index=True
+    )
+    columns = atoms[rows]
+    ax.scatter(
+        columns[:, first],
+        columns[:, second],
+        c=(columns[:, result.line] + 0.01) % period,
+        cmap="gray",
+        vmin=-0.5 * period,
+        vmax=period,
+        s=8,
+        edgecolors="0.2",
+        linewidths=0.4,
+        zorder=3,
+    )
+    shown = np.abs(part) > 0.02
+    arrow = step[shown] * part[shown, None]
+    tail = start[shown] + step[shown] / 2 - arrow / 2
+    ax.quiver(
+        tail[:, 0],
+        tail[:, 1],
+        arrow[:, 0],
+        arrow[:, 1],
+        angles="xy",
+        scale_units="xy",
+        scale=1,
+        units="inches",
+        width=0.8 / 72,
+        headwidth=4,
+        headlength=5,
+        headaxislength=4.5,
+        color=COLORS[0] if color is None else color,
+        zorder=2,
+    )
+    ax.set_aspect("equal")
+    ax.set_xlabel(f"{'xyz'[first]} (Å)")
+    ax.set_ylabel(f"{'xyz'[second]} (Å)")
+    return ax
+
+
+def disregistry(result: Any, *, ax: Any = None, **options: Any) -> Any:
+    """The part along the Burgers vector of the disregistry of a
+    ``mdapy.analysis.DisregistryResult``, over the Burgers vector, against
+    the position across the line. ``options`` go to ``ax.plot``, such as
+    ``label``."""
+    ax = _axes(ax)
+    b = result.burgers
+    part = result.disregistry @ b / (b @ b)
+    ax.plot(result.x, part, **({"marker": "o"} | options))
+    ax.set_xlabel("x (Å)")
+    ax.set_ylabel("disregistry / b")
+    return ax
+
+
 def site_potentials(result: Any, *, ax: Any = None) -> Any:
     """The potential around a charged defect of a
     ``mdapy.properties.defects.FiniteSizeResult`` against the distance: at

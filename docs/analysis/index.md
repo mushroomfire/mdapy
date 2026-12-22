@@ -35,6 +35,7 @@ The groups are those of the navigation.
 | what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md), [electron diffraction](electron-diffraction.md) |
 | **Defects and deformation** | |
 | where are the dislocations and what are their Burgers vectors? | [dislocation analysis](dislocations.md) |
+| what does the core of a dislocation look like? | [dislocation cores](dislocation-cores.md) |
 | where are the vacancies and interstitials? | [Wigner–Seitz analysis](wigner-seitz.md) |
 | how far did each atom move, and how strained is its neighborhood? | [displacement](displacement.md), [atomic strain](atomic-strain.md), [elastic strain](elastic-strain.md) |
 | **Clusters, surfaces and molecules** | |

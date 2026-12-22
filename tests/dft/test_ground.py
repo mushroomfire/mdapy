@@ -122,6 +122,18 @@ def test_a_computation_must_be_of_the_ground_state():
     for arguments, message in cases:
         with pytest.raises(InvalidParameter, match=message):
             ground.check(state, "al.npz", *arguments)
+    # a file that names no charge is of a neutral cell
+    ground.check(state, "al.npz", ["Al", "Al"], CELL, POSITIONS, digests, 0.0)
+    with pytest.raises(
+        InvalidParameter, match="is of the charge 0, this computation of -1"
+    ):
+        ground.check(state, "al.npz", ["Al", "Al"], CELL, POSITIONS, digests, -1.0)
+    charged = dict(state, parameters=dict(state["parameters"], arguments={"charge": 1.0}))  # fmt: skip
+    ground.check(charged, "al.npz", ["Al", "Al"], CELL, POSITIONS, digests, 1.0)
+    with pytest.raises(
+        InvalidParameter, match="is of the charge 1, this computation of 0"
+    ):
+        ground.check(charged, "al.npz", ["Al", "Al"], CELL, POSITIONS, digests)
     ground.check_grid(state, "al.npz", 1, (6, 6, 6))
     with pytest.raises(
         InvalidParameter, match="1 spin channels on the grid 6 6 6, this computation 2"

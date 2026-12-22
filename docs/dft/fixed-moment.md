@@ -4,7 +4,8 @@
 
 With `total_magnetization`, the magnetic moment of the cell is held at a value M, in Bohr
 magnetons. The spins are collinear, and of the N electrons (N + M) / 2 have spin up and
-(N − M) / 2 spin down. The energy, the forces and the virial are those of the cell at that
+(N − M) / 2 spin down; in a [cell with a charge](charged-cells.md) q, N is the valence of
+the atoms less q. The energy, the forces and the virial are those of the cell at that
 moment:
 
 <!-- skip-test -->

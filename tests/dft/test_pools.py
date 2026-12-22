@@ -5,7 +5,7 @@
 
 """Pools of processes over the pairs of spin and k-point, run by mpirun with
 mpi4py (all on one GPU here), against one process: silicon without spin,
-iron of PAW with spin (free and at a fixed total moment), the dielectric response of silicon carbide, HSE06 of
+iron of PAW with spin (free, at a fixed total moment and in a charged cell), the dielectric response of silicon carbide, HSE06 of
 silicon on four k-points and of oxygen with spin on two, two and three
 pools, the three of them holding different numbers of pairs. Band groups, where the processes are more than
 the pairs: the processes of a pool share the plane waves of its bands, with
@@ -68,6 +68,11 @@ def cases():
         "iron": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
             cutoff=15.0, density_cutoff=120.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02, magmoms=[2.5],
+        ),
+        "iron of a charged cell": dict(
+            cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
+            cutoff=15.0, density_cutoff=120.0, kgrid=(2, 2, 2), smearing="gaussian", sigma=0.02, magmoms=[2.5],
+            charge=0.6,
         ),
         "iron at a fixed total moment": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
@@ -184,6 +189,11 @@ def groups():
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
             cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
             sigma=0.02, magmoms=[2.5],
+        ),
+        "iron of a charged cell at one k-point": dict(
+            cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],
+            cutoff=15.0, density_cutoff=120.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], smearing="gaussian",
+            sigma=0.02, magmoms=[2.5], charge=-0.4,
         ),
         "iron at one k-point at a fixed total moment": dict(
             cell=[[-b, b, b], [b, -b, b], [b, b, -b]], positions=[[0, 0, 0]], kinds=[0], pseudos=[fe],

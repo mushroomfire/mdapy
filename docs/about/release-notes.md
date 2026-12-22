@@ -56,6 +56,13 @@
   the symmetry of the crystal, `restart`, an electron temperature and several GPUs; not
   with noncollinear spins, spin-orbit coupling, spin spirals, `constrain_moments`, or the
   responses by perturbation theory. See [Fixed total moment](../dft/fixed-moment.md).
+- [Charged cells](../dft/charged-cells.md) in the DFT: `DFT(charge=q)` computes a cell
+  with electrons added or removed, in a uniform background that makes it neutral, for the
+  charge states of point defects (energies, relaxations, barriers by `neb` and `dimer`).
+  The energy, the forces and the virial are those of the charged cell as it is, without a
+  correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
+  `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
+  dielectric response, phonons by perturbation theory or work functions.
 - `Torch` takes magnetic models: a model that says it is magnetic (an attribute
   `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
   `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as

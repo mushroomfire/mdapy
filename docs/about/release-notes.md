@@ -80,6 +80,14 @@
   correction for its size, and agree with Quantum ESPRESSO's `tot_charge`;
   `last["charge"]` and `last["electrons"]` record it. Not with `dipole_correction`, the
   dielectric response, phonons by perturbation theory or work functions.
+- `ElectronicStructure.zero_field_splitting()`: the zero-field splitting of the triplet
+  (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
+  electrons, from the orbitals of a collinear field at Γ with norm-conserving
+  pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
+  unpaired electrons alone, free of spin contamination. Each electron acts on those within half the
+  thickness of the box and on none of the images. Without the part of spin-orbit
+  coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
+  [Zero-field splitting](../dft/zero-field-splitting.md).
 - `Torch` takes magnetic models: a model that says it is magnetic (an attribute
   `magnetic` of a module, `magnetic` `"1"` in the metadata of a package, or
   `Torch(..., magnetic=True)`) takes the moments of the atoms, the column `magmoms`, as

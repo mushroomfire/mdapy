@@ -181,6 +181,12 @@ def phonon_operations(
     )
 
 
+def _pairs(values) -> np.ndarray:
+    """Complex values as pairs (re, im) along the last axis, one row of the
+    grid after another."""
+    return np.ascontiguousarray(values, dtype=complex).view(float)
+
+
 def first_density(atom_f, positions, kinds, pseudos, miller, magmoms=None):
     """rho_atom(G) and the magnetization of the atoms (None without magmoms) on
     the sphere of the density, from the form factors of the free atoms (species,
@@ -618,7 +624,15 @@ def run(
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual, phonon_converged and, of PAW,
     phonon_one_center_asymmetry (how far the change of the one-center
-    strengths with the occupations is from symmetric); without spin
+    strengths with the occupations is from symmetric); with keep in phonon
+    also phonon_potential (3 N, spins, grid) complex, the periodic part of the
+    change of the Hartree and exchange-correlation potential of every
+    displacement, hartree / bohr, at q = 0 less the shift of the Fermi level.
+    With that array as screened in phonon no response is solved: the result
+    holds phonon_elements (spins, k-points, 3 N, bands, bands) complex,
+    <psi_k+q,m|dV^p|psi_k,n> of the whole change of the potential, hartree /
+    bohr, the bands n of k before the m of k + q, the first_held lowest of
+    each (all without), norm-conserving on one grid; without spin
     or with collinear spins (magmoms (N,)), and with what dielectric takes,
     ultrasoft pseudopotentials and PAW datasets (without operations) and a
     second grid too. bands_on_host: the bands of every spin
@@ -1198,7 +1212,9 @@ def run(
                 max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
                 *phonon["operations"], cell,
             ),
-            int(phonon.get("together", -1)),
+            int(phonon.get("together", -1)), bool(phonon.get("keep", False)),
+            None if phonon.get("screened") is None
+            else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one
@@ -1276,6 +1292,18 @@ def run(
         result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
             :, None, None
         ] * np.eye(3)
+    if "phonon_potential" in result:
+        kept = np.asarray(result["phonon_potential"])
+        result["phonon_potential"] = (kept[..., 0] + 1j * kept[..., 1]).reshape(
+            3 * len(kinds), spins, *grid
+        )
+    if "phonon_elements" in result:
+        flat = np.asarray(result["phonon_elements"]).view(complex)
+        solved = int(first_held) or bands
+        half = len(kpoints) // (2 if np.any(phonon["q"]) else 1)
+        result["phonon_elements"] = flat.reshape(
+            spins, half, 3 * len(kinds), solved, solved
+        )
     if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
         electrons_part = np.asarray(result.pop("dynamical"))
         result["dynamical_electrons"] = (

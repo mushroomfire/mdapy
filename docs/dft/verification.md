@@ -1940,3 +1940,31 @@ cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a G
 medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
 corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
 larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.
+
+## Electron-phonon coupling
+
+The [coupling of the electrons to the phonons](electron-phonon.md) is checked from its
+matrix elements up: they are derivatives of energy levels, which displaced crystals give
+without any perturbation theory; the sums over them have closed forms in two limits; and
+Quantum ESPRESSO's `ph.x` 7.6 gives the coupling of each phonon. The tests check each
+time, with aluminium at 272 eV unless said otherwise:
+
+| What | Against | Agreement |
+|---|---|---|
+| the elements between k and k + **q**, **q** = L | half the splitting per displacement of the two levels in a doubled cell with the wave frozen in, 1.8 eV/bohr | 1e-6 hartree/bohr |
+| the elements of a level with itself at Γ, two atoms off their sites | the derivative of the level from the Fermi level, by differences | 1e-7 hartree/bohr |
+| a translation of the crystal | no element between a level and itself; the others an energy difference times a momentum | 1e-6 of 1e-2 hartree/bohr |
+| the squares summed over a degenerate level | the same with other random numbers in the eigensolver, which change each element | 1e-8 |
+| λ of the six phonons of two wave vectors of two atoms, four broadenings each, 6 × 6 × 6 wave vectors | `ph.x` with the same cutoff, mesh and Gaussians | 1e-4 + 2e-4 of the largest |
+| the sum over pairs of states of free electrons | π / 2q, its closed form | 3 % on 40 × 40 × 40 |
+| G with one matrix element for every state | the expression of [`hot_electrons`](hot-electrons.md#the-coupling); Allen's constant at 300 K | 1e-5; 1e-4 |
+| Σ λω² over the phonons | the trace that needs no phonon, at the Fermi level | 0.2 % |
+| with the operations of the crystal, each star from one wave vector | every wave vector by itself, on a mesh of its own | within the error of the mesh |
+
+`ph.x` prints λ with four decimals. It takes its double sum with two Gaussians, but the
+density of states that divides it, and the Fermi level, with the first order of
+[Methfessel and Paxton (1989)](../reference/references.md#methfessel1989), whatever its
+output says; the test does the same with the levels of MDAPY and finds its density of
+states to 1e-4. Two processes give the coupling of one.
+
+@TABLES@

@@ -1688,9 +1688,11 @@ NB_MODULE(_dft, m) {
                 // maps (operations, n) int64, the turns (operations, 13), the
                 // sources (operations, atoms) int32 and the phases
                 // (operations, 2 atoms); last the k-points solved in one
-                // launch (PhononOptions::together)
+                // launch (PhononOptions::together), whether to keep the changes
+                // of the potential, and None or those of every displacement
+                // (3 N spins, 2 points): the elements of the coupling instead
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
+                if (given.size() != 13) throw std::invalid_argument("phonon takes thirteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1706,6 +1708,11 @@ NB_MODULE(_dft, m) {
                 opt.phonon_history = nb::cast<int>(given[7]);
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
                 opt.phonon_together = nb::cast<int>(given[10]);
+                opt.phonon_keep = nb::cast<bool>(given[11]);
+                if (!given[12].is_none()) {
+                    const auto screened = nb::cast<Rows>(given[12]);
+                    opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
+                }
                 if (!given[9].is_none()) {
                     using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
                     using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
@@ -1852,6 +1859,13 @@ NB_MODULE(_dft, m) {
                 out["phonon_converged"] = r.phonon_converged;
                 out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;
             }
+            if (!r.phonon_potential.empty()) {  // (3 N spins, points, 2)
+                const std::size_t fields = 3 * in.atoms.size() * static_cast<std::size_t>(spins);
+                out["phonon_potential"] =
+                    array_of(r.phonon_potential, {fields, r.phonon_potential.size() / (2 * fields), std::size_t{2}});
+            }
+            if (!r.phonon_elements.empty())  // flat: (spins, k-points, 3 N, bands, bands, 2)
+                out["phonon_elements"] = array_of(r.phonon_elements, {r.phonon_elements.size()});
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});

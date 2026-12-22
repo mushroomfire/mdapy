@@ -22,6 +22,8 @@
 
 ::: mdapy.properties.electronic.UnfoldedBandStructure
 
+::: mdapy.properties.electronic.ElectronPhononCoupling
+
 ::: mdapy.properties.electronic.hot_electrons
 
 ::: mdapy.properties.electronic.HotElectrons

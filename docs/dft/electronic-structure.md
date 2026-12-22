@@ -143,6 +143,7 @@ occupied level.
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
+| `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | the coupling of the electrons of a metal to its phonons ([page](electron-phonon.md)) |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | of collinear spins, the energy of magnetic anisotropy by the force theorem |
 
@@ -180,6 +181,6 @@ periodic in every direction, an atom without a mass, and
 with what the response does not take yet (spinors, constrained moments, r2SCAN,
 HSE06, the dipole correction) and for a
 metal with `smearing="fixed"`, and `CalculationFailed` when a band or the response
-does not converge. `mesh_error` raises `InvalidParameter` for a
+does not converge; `electron_phonon` raises what its [page](electron-phonon.md#errors) lists. `mesh_error` raises `InvalidParameter` for a
 `fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
 PAW datasets of some species only, r2SCAN, HSE06, DFT+U and the dipole correction.

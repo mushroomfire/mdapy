@@ -52,6 +52,14 @@
   bit. Checked against the exact recursion of the mean exchange, the decay of the modes
   of a film, the temperature a film and its electrons come to, and LAMMPS's
   `fix ttm/mod`.
+- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
+  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
+  of a metal and its phonons from the potentials that its phonons by perturbation theory
+  already make. The new `ElectronPhononCoupling` gives the coupling G of the
+  two-temperature model with the temperature of the electrons, whose `table` goes into
+  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
+  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
 - [Spin-lattice dynamics](../simulation/spin-lattice.md) with moments of free sizes
   and with any potential that gives the fields of the moments:
   `SpinLangevin(..., longitudinal=...)` is a bath on the whole vector of each moment,

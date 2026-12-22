@@ -166,6 +166,12 @@ distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (19
 [doi:10.1103/PhysRevLett.72.3439](https://doi.org/10.1103/PhysRevLett.72.3439)
 { #braunstein1994 }
 
+**Brown et al. (2016).** A. M. Brown, R. Sundararaman, P. Narang, W. A. Goddard and
+H. A. Atwater, Ab initio phonon coupling and optical response of hot electrons in
+plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
+[doi:10.1103/PhysRevB.94.075120](https://doi.org/10.1103/PhysRevB.94.075120)
+{ #brown2016 }
+
 **Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
 *Phys. Rev.* **130**, 1677 (1963).
 [doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
@@ -794,6 +800,11 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 [doi:10.1103/PhysRevLett.82.3296](https://doi.org/10.1103/PhysRevLett.82.3296)
 { #marzari1999 }
 
+**Medvedev and Milov (2020).** N. Medvedev and I. Milov, Electron-phonon coupling in
+metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
+[doi:10.1103/PhysRevB.102.064302](https://doi.org/10.1103/PhysRevB.102.064302)
+{ #medvedev2020 }
+
 **Meija et al. (2016).** J. Meija et al., Atomic weights of the elements 2013
 (IUPAC Technical Report), *Pure Appl. Chem.* **88**, 265 (2016).
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
@@ -1036,6 +1047,12 @@ the diamond structure, *Angew. Chem. Int. Ed. Engl.* **31**, 187 (1992).
 [doi:10.1002/anie.199201871](https://doi.org/10.1002/anie.199201871)
 { #savin1992 }
 
+**Savrasov and Savrasov (1996).** S. Y. Savrasov and D. Y. Savrasov, Electron-phonon
+interactions and related physical properties of metals from linear-response theory,
+*Phys. Rev. B* **54**, 16487 (1996).
+[doi:10.1103/PhysRevB.54.16487](https://doi.org/10.1103/PhysRevB.54.16487)
+{ #savrasov1996 }
+
 **Schelling et al. (2002).** P. K. Schelling, S. R. Phillpot and P. Keblinski,
 Comparison of atomic-level simulation methods for computing thermal conductivity,
 *Phys. Rev. B* **65**, 144306 (2002).
@@ -1277,6 +1294,12 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 [doi:10.1107/S0108767394013292](https://doi.org/10.1107/S0108767394013292)
 { #waasmaier1995 }
 
+**Waldecker et al. (2016).** L. Waldecker, R. Bertoni, R. Ernstorfer and J. Vorberger,
+Electron-phonon coupling and energy flow in a simple metal beyond the two-temperature
+approximation, *Phys. Rev. X* **6**, 021003 (2016).
+[doi:10.1103/PhysRevX.6.021003](https://doi.org/10.1103/PhysRevX.6.021003)
+{ #waldecker2016 }
+
 **Wallace (1972).** D. C. Wallace, *Thermodynamics of Crystals* (Wiley,
 New York, 1972).
 { #wallace1972 }
@@ -1357,6 +1380,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 model across elements, temperatures and pressures (2024).
 [arXiv:2405.04967](https://arxiv.org/abs/2405.04967)
 { #yang2024 }
+
+**Yates et al. (2007).** J. R. Yates, X. Wang, D. Vanderbilt and I. Souza, Spectral
+and Fermi surface properties from Wannier interpolation, *Phys. Rev. B* **75**, 195121
+(2007). [doi:10.1103/PhysRevB.75.195121](https://doi.org/10.1103/PhysRevB.75.195121)
+{ #yates2007 }
 
 **Ying et al. (2025).** P. Ying, W. Zhou, L. Svensson, E. Berger, E. Fransson, F.
 Eriksson, K. Xu, T. Liang, J. Xu, B. Song, S. Chen, P. Erhart and Z. Fan, Highly

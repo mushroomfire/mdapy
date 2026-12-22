@@ -3127,6 +3127,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        response.screened = options.phonon_screened;
         if (ultrasoft) {
             response.augmentation = &augmented;
             response.pair_offsets = pair_offsets;
@@ -3145,7 +3146,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         settings.mixing = options.phonon_mixing;
         settings.history = options.phonon_history;
         settings.together = options.phonon_together;
-        const PhononResult r = phonon(response, settings);
+        settings.keep = options.phonon_keep;
+        PhononResult r = phonon(response, settings);
+        result.phonon_potential = std::move(r.potential);
+        result.phonon_elements = std::move(r.elements);
         result.dynamical = r.dynamical;
         result.phonon_iterations = r.iterations;
         result.phonon_solver_iterations = r.solver_iterations;

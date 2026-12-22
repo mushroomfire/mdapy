@@ -139,8 +139,11 @@ def supercell(spiral, axis: int, scale: float, sense: int, **changes):
 def chiral(spiral, axis: int, scale: float, **changes):
     """The first order of the supercell, (S,) hartree per cell at each step
     that its four fields have: a quarter of its energies, odd in the sense of
-    the moments and in the coupling. Odd in the coupling alone they keep the
-    third order of platinum by itself, whatever the moments do."""
+    the moments and in the coupling. The Dzyaloshinskii-Moriya energy is by
+    definition the part odd in the sense. The part odd in the coupling alone
+    has one more term, of third order: the spins leave of the product of three
+    L.S the scalar i L.(L x L), as in the unequal splitting of the two j of a
+    shell, without the moments, their axis or their sense."""
     runs = [
         (sense * sign, supercell(spiral, axis, sign * scale, sense, **changes))
         for sense in (1, -1)
@@ -267,10 +270,13 @@ def test_spiralization_of_the_dft(tmp_path):
     print(f"\n{result.tensor} +- {result.error} meV Å\n{result.spirals}")
     # 4mm: D_xy = -D_yx alone
     tensor = result.tensor
-    assert (
-        tensor[1, 0] == pytest.approx(-tensor[0, 1])
-        and abs(tensor[1, 0]) > result.error
-    )
+    assert tensor[1, 0] == pytest.approx(-tensor[0, 1])
+    assert abs(tensor[1, 0]) > 2 * result.error
+    # sign and value from the first order of the spirals, odd in q
+    q, first = result.spirals["qx"].to_numpy(), result.spirals["dmi_y"].to_numpy()
+    assert np.sign(tensor[1, 0]) == np.sign(first[0])
+    slope = np.linalg.solve(np.column_stack([q, q**3, q**5]), first)[0]
+    assert tensor[1, 0] == pytest.approx(slope, rel=1e-6)
     assert np.abs(np.delete(tensor.ravel(), [1, 3])).max() < 1e-9
     assert result.mesh.tolist() == [12, 4, 2] and result.field_mesh.tolist() == [12, 2, 2]  # fmt: skip
     assert len([x for x in log.read_text().splitlines() if not x.startswith("#")]) == 4

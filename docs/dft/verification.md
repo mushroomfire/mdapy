@@ -1889,6 +1889,75 @@ stiffness two to a job on six GH200, each job with its own ferromagnet, whose en
 agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.
 
+## Dzyaloshinskii–Moriya interaction
+
+The [Dzyaloshinskii–Moriya interaction](dmi.md) is the first order of the spin-orbit
+coupling on flat spin spirals. The checks run on a small crystal of iron and platinum, 3.1 × 3.1 × 4.2 Å with
+the platinum off the centre, in the tests: LDA, 20 hartree, 2.7 to 3.1 μ<sub>B</sub> per iron in every
+field. It is a test crystal, not a material; platinum makes the coupling strong.
+
+### The supercell with the whole coupling
+
+A spiral of **q** = 1/3 fits a cell three times as long. There ordinary spinors carry the moments,
+turning about x, y or z, and the whole λ **L** · **S** enters the self-consistent field; the
+generalized Bloch theorem and the first order are not used. The interaction is the part of the energy that is odd in the
+sense of the moments. The table holds that part, also odd in λ, over λ times the first order
+**n** · **A** of the spiral, which is 0.0155, 0.2560 and −0.0858 meV per cell. No symmetry is left in the crystal:
+
+| λ | About x, y, z at the density of the spiral | Self-consistent |
+|---:|---|---|
+| 0.02 | 0.9999, 0.9999, 0.9999 | 0.9999, 0.9999, 1.0000 |
+| 0.05 | 0.9998, 0.9996, 0.9996 | 0.9997, 0.9996, 0.9999 |
+| 0.25 | 0.995, 0.991, 0.991 | 0.992, 0.990, 0.996 |
+| 1 | 0.93, 0.86, 0.85 | 0.90, 0.85, 0.93 |
+
+Value and sign agree for all three axes, and at the density of the spiral what is left falls as λ².
+**At the full coupling, λ = 1, the first order is 7 to 18 % larger than the supercell.**
+That is the limit of a first-order method in a crystal with platinum; it was not measured for
+other crystals. The self-consistent fields are read at their eighth step. With λ the spiral is no
+stationary state, and after about ten steps some of them drift from it, by up to 1.6 %.
+
+The part odd in λ alone would not do: it holds a term λ³ of −0.12 eV per cell, the same for the
+three axes, from the coupling of platinum without regard to the moments.
+
+### Symmetry and the k-points
+
+| Check | Result |
+|---|---|
+| **A**(−**q**) = −**A**(**q**), at ±1/3 along x with the symmetry 4mm | ±0.337726 meV about y, equal to 1e-4 of it; none about x and z |
+| the mirror image of the crystal; the crystal with inversion | −**A**; zero, to 1e-4 of **A** |
+| no moments, six k-points along **q** | 1e-11 and 1e-10 hartree at q = 1/3 and 1/6, 1e-5 at q = 0.1, no k-point: an artefact of the mesh |
+| the pass at a fixed density against the field, on the same k-points | 1e-4 of **A** |
+| k and −k as one: energy, forces, density; `exchange` | 1e-13 hartree, 1e-12, 4e-11; 5e-10 meV |
+
+### FeGe: published values
+
+D of FeGe in meV Å per cell of four formula units, as
+[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) compute and collect them:
+
+| Method | LDA | GGA |
+|---|---|---|
+| spin spirals, first order, as here | −4.5, −4.7 | −5.9, −5.5, −6.5 |
+| Green functions, small rotations | −4.5, −9 | |
+| Berry phase | −5.3 | −6.5 |
+| spin currents; spin susceptibility | | −7; −1 (another work with the susceptibility gives −10.1) |
+
+Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional. The sign belongs to one hand
+of the crystal, iron at (u, u, u), (½ − u, −u, ½ + u) and so on with u = 0.134 and
+germanium with 0.842, and to a convention: their energy is D (∇ × **m**) · **m**
+(their Eq. 2), ours −D **e** · (∇ × **e**), so that **their D is minus ours**.
+
+[Borisov et al. (2021)](../reference/references.md#borisov2021) find 0.18 mJ/m² where
+−5.9 meV Å per cell is 0.93 mJ/m², **a factor of five that is not explained here**. The
+definitions do not make it. Their Hamiltonian lacks the factor ½ of Grytsiuk et al., their
+sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the prefactor, and the two cancel. Both are per
+cell of four iron atoms, over a volume that differs by 2 %.
+Per formula unit −5.9 meV Å would be 0.23 mJ/m², but the exchange stiffness of the two
+works, 10 and 7.9 pJ/m, leaves no room for a factor of four in the volume.
+
+Experiment gives the pitch of the helix, 700 Å, half of what the spirals of
+Grytsiuk et al. give (1390 to 1560 Å); agreement with it is no check of a calculation.
+
 ## Charged cells
 
 [A cell with a charge](charged-cells.md) is checked in four ways, in the tests.

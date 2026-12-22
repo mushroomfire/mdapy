@@ -152,8 +152,12 @@ w = \sum_{aj} \frac{D_{aj}}{V} \left( \mathbf e \times \partial_j \mathbf e \rig
 $$
 
 in a B20 crystal −(D/V) **e** · (∇ × **e**): the D of the usual w = D **e** · (∇ × **e**) has the
-opposite sign.
+opposite sign, and so has that of
+[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019).
 
-The first order holds where the spin-orbit coupling is weak against the exchange
-splitting. Not computed are the second order, the interactions D<sub>ij</sub> between
-pairs of atoms, and the tilt of the moments of the sublattices out of the plane of the spiral.
+**This is a first-order method.** It holds where the spin-orbit coupling is weak against
+the exchange splitting. In a test crystal of iron and platinum it is
+[7 to 18 % larger](verification.md#the-supercell-with-the-whole-coupling) than a supercell
+with the whole coupling; for FeGe the difference is not measured. Not computed are the
+second order, the interactions D<sub>ij</sub> between pairs of atoms, and the tilt of the
+moments of the sublattices out of the plane of the spiral.

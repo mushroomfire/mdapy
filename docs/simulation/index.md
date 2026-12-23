@@ -126,8 +126,8 @@ included, and take their steps in MDAPY.
 | turn a barrier and the vibrations into the rate of an event | [`vineyard_rate`](transition-rates.md) | ✓ | | |
 | find the events out of a state, and walk from event to event over long times | [`find_events`, `kinetic_monte_carlo`](kinetic-monte-carlo.md) | ✓ | forces | — |
 | **Order of alloys** | | | | |
-| bring the arrangement of the elements to equilibrium by swaps of atoms | [`swap_monte_carlo`](swap-monte-carlo.md) | ✓ | — | — |
-| do so during molecular dynamics, the atoms relaxing between the swaps | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | ✓ | — | — |
+| bring the arrangement of the elements to equilibrium by swaps of atoms | [`swap_monte_carlo`](swap-monte-carlo.md) | ✓ | ✓ | — |
+| do so during molecular dynamics, the atoms relaxing between the swaps | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | ✓ | ✓ | — |
 
 [Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU
 part of MDAPY: see [Installation](../getting-started/installation.md).

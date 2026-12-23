@@ -293,7 +293,7 @@ _native = _core.core
 # the streams of the counter-based noise (core/philox.h), the same on the GPU
 _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
-_SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/swap.cpp
+_SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
 
 

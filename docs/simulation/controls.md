@@ -22,7 +22,7 @@ an [`Indenter`](indentation.md) pushes the atoms that reach it, an
 that heats and cools the atoms, a [`SpinLangevin`](spin-lattice.md) is the bath of
 magnetic moments, and a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
 lets atoms of different elements trade places by Monte Carlo. All of them act in
-MDAPY, on the processor and, but for `SwapAtoms`, on the [GPU](gpu.md); all but the
+MDAPY, on the processor and on the [GPU](gpu.md); all but the
 `Switch`, `SpinLangevin` and `SwapAtoms` act in LAMMPS too. They live in their own module, beside `MolecularDynamics`:
 `from mdapy.simulation.controls import Hold, Move`.
 

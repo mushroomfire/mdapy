@@ -202,6 +202,8 @@ no bonds.
 
 ## See also
 
+- [Bond-orientational correlation](bond-orientational-correlation.md), how far the orientations
+  of the bonds are alike.
 - OVITO [Steinhardt parameters](https://docs.ovito.org/reference/pipelines/modifiers/steinhardt_parameters.html).
 - LAMMPS [`compute orientorder/atom`](https://docs.lammps.org/compute_orientorder_atom.html).
 - freud [`SolidLiquid`](https://freud.readthedocs.io/en/latest/modules/order.html#freud.order.SolidLiquid),

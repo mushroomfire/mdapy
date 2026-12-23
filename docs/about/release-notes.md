@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
+  of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
+  `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order
+  reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
+  addition theorem of the harmonics, and freud.
 - New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make

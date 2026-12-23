@@ -6,6 +6,10 @@
 """Analyses of the properties of systems."""
 
 from mdapy.analysis._binning import REDUCTIONS, SpatialBinning, SpatialBinningResult
+from mdapy.analysis._bond_correlation import (
+    BondOrientationalCorrelation,
+    BondOrientationalCorrelationResult,
+)
 from mdapy.analysis._bonds import (
     BondAngleDistribution,
     BondAngleResult,
@@ -202,6 +206,8 @@ __all__ = [
     "VoronoiAnalysis",
     "VoronoiPolyhedra",
     "VoronoiResult",
+    "BondOrientationalCorrelation",
+    "BondOrientationalCorrelationResult",
     "VoronoiConnections",
     "VoronoiConnectionsResult",
     "WarrenCowley",

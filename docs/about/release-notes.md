@@ -90,6 +90,14 @@
   **k** and −**k** as one, half of the k-points they took.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
   (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
+- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
+  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
+  of a metal and its phonons from the potentials that its phonons by perturbation theory
+  already make. The new `ElectronPhononCoupling` gives the coupling G of the
+  two-temperature model with the temperature of the electrons, whose `table` goes into
+  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
+  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
 
 ## 2.4.0a2
 

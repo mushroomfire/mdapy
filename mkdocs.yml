@@ -451,6 +451,7 @@ nav:
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md
           - Phonons by perturbation theory: dft/dfpt.md
+          - Electron-phonon coupling: dft/electron-phonon.md
       - How it was checked:
           - Verification: dft/verification.md
   - Properties:

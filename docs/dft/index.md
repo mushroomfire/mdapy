@@ -112,6 +112,7 @@ gives the whole interface.
 | the density, the magnetization, the potential and the ELF on the grid | `density`, `magnetization`, `elf` | [Densities and potentials](fields.md) |
 | the dielectric tensor and Born effective charges of an insulator | `dielectric` | [Dielectric response](dielectric.md) |
 | phonons by density-functional perturbation theory | `phonons` | [Phonons by perturbation theory](dfpt.md) |
+| how strongly the electrons of a metal couple to its phonons: G of the two-temperature model, λ, α²F | `electron_phonon` | [Electron-phonon coupling](electron-phonon.md) |
 | **Checks** | | |
 | the comparison with Quantum ESPRESSO and all-electron codes | | [How it was checked](verification.md) |
 | its speed | | [Performance](../performance/dft.md) |

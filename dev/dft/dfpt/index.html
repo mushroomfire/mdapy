@@ -14024,8 +14024,11 @@ each process finds the dynamical matrices of its turn, and every process gets th
 <code>Phonons</code>. See <a href="../gpus/#the-electronic-structure-on-several-gpus">The electronic structure on several GPUs</a>.</p>
 <p>For now the response takes norm-conserving and ultrasoft pseudopotentials and PAW
 datasets, LDA or GGA functionals, without spin or with collinear spins, and a box
-periodic in every direction; spinors (noncollinear <code>magmoms</code> or <code>spin_orbit</code>),
-constrained moments, r2SCAN, HSE06 and the dipole correction are refused.</p>
+periodic in every direction. It refuses, by name and before anything is computed,
+spinors (noncollinear <code>magmoms</code>, <code>spin_orbit</code> or <code>spin_spiral</code>), r2SCAN, HSE06, DFT+U
+(<code>hubbard</code>), <code>constrain_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and
+<code>dipole_correction</code>. The phonons of <a href="../../properties/phonons/">displaced atoms</a> take any
+setting that gives forces.</p>
 <p><a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does
 not relate, 3 for 2 × 2 × 2 cells of an fcc crystal, 8 for 4 × 4 × 4 and 16 for

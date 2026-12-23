@@ -13973,8 +13973,10 @@ vector. The charges of the atoms add up to zero only as the mesh and the cutoff 
 (−0.007 above).</p>
 <p>With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
 and a small smearing finds the moment. For now the response takes norm-conserving
-pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
-correction.</p>
+pseudopotentials and LDA or GGA functionals. It refuses, by name and before anything is
+computed, ultrasoft pseudopotentials and PAW datasets, spinors (noncollinear <code>magmoms</code>,
+<code>spin_orbit</code> or <code>spin_spiral</code>), r2SCAN, HSE06, DFT+U (<code>hubbard</code>), <code>constrain_moments</code>,
+<code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and <code>dipole_correction</code>.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The dielectric response follows
 <a href="../../reference/references/#baroni2001">Baroni et al. (2001)</a> and

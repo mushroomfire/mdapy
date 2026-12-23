@@ -1119,7 +1119,7 @@ struct FeatureRange {
 struct Group {
     std::int64_t first = 0, last = 0;  // atoms
     std::vector<std::int32_t> elements;
-    std::vector<double> fractions, alpha;
+    std::vector<double> fractions;
 };
 
 // Groups one after the other of as many atoms each.
@@ -1128,70 +1128,51 @@ struct Bundle {
     std::int64_t groups = 0, atoms = 0;
 };
 
-// The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) and its reverse.
-struct Gate {
-    const Architecture& a;
-    const Layout& at;
-    const double* p;
-
-    void inner(const std::vector<double>& c, std::vector<double>& e, std::vector<double>& z) const {
-        e.assign(a.gate_embedding, 0.0);
-        z.assign(p + at.gate_b1, p + at.gate_b1 + a.gate_hidden);
-        for (int t = 0; t < a.types; ++t) {
-            for (int k = 0; k < a.gate_embedding; ++k) {
-                e[k] += c[t] * p[at.gate_emb + t * a.gate_embedding + k];
-            }
-        }
-        for (int k = 0; k < a.gate_embedding; ++k) {
-            for (int h = 0; h < a.gate_hidden; ++h) z[h] += e[k] * p[at.gate_w1 + k * a.gate_hidden + h];
-        }
+// The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) of each group, and its reverse:
+// what is between the products of the matrices.
+template <class Real>
+struct GateActivate {
+    Real *z, *h;
+    const Real* bias;
+    int width;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        z[t] += bias[t % width];
+        h[t] = silu(z[t]);
     }
-
-    std::vector<double> forward(const std::vector<double>& c) const {
-        if (a.experts == 0) return {1.0};
-        std::vector<double> e, z, y(p + at.gate_b2, p + at.gate_b2 + a.experts);
-        inner(c, e, z);
-        for (int h = 0; h < a.gate_hidden; ++h) {
-            for (int x = 0; x < a.experts; ++x) y[x] += silu(z[h]) * p[at.gate_w2 + h * a.experts + x];
+};
+template <class Real>
+struct GateShares {
+    Real* alpha;
+    const Real* bias;
+    int experts;
+    MDAPY_HD void operator()(std::int64_t g) const {
+        Real *y = alpha + g * experts, top = y[0] + bias[0], sum = 0;
+        for (int x = 0; x < experts; ++x) {
+            y[x] += bias[x];
+            top = y[x] > top ? y[x] : top;
         }
-        const double top = *std::max_element(y.begin(), y.end());
-        double sum = 0;
-        for (double& x : y) sum += x = std::exp(x - top);
-        for (double& x : y) x /= sum;
-        return y;
+        for (int x = 0; x < experts; ++x) sum += y[x] = std::exp(y[x] - top);
+        for (int x = 0; x < experts; ++x) y[x] /= sum;
     }
-
-    // adds the gradient by the gate's parameters, bar = dL/dalpha
-    void reverse(const std::vector<double>& c, const std::vector<double>& alpha,
-                 const std::vector<double>& bar, double* g) const {
-        std::vector<double> e, z, y(a.experts), z_bar(a.gate_hidden), e_bar(a.gate_embedding);
-        inner(c, e, z);
-        double mean = 0;
-        for (int x = 0; x < a.experts; ++x) mean += alpha[x] * bar[x];
-        for (int x = 0; x < a.experts; ++x) {
-            y[x] = alpha[x] * (bar[x] - mean);
-            g[at.gate_b2 + x] += y[x];
-        }
-        for (int h = 0; h < a.gate_hidden; ++h) {
-            for (int x = 0; x < a.experts; ++x) {
-                g[at.gate_w2 + h * a.experts + x] += silu(z[h]) * y[x];
-                z_bar[h] += p[at.gate_w2 + h * a.experts + x] * y[x];
-            }
-            z_bar[h] *= silu_slope(z[h]);
-            g[at.gate_b1 + h] += z_bar[h];
-        }
-        for (int k = 0; k < a.gate_embedding; ++k) {
-            for (int h = 0; h < a.gate_hidden; ++h) {
-                g[at.gate_w1 + k * a.gate_hidden + h] += e[k] * z_bar[h];
-                e_bar[k] += p[at.gate_w1 + k * a.gate_hidden + h] * z_bar[h];
-            }
-        }
-        for (int t = 0; t < a.types; ++t) {
-            for (int k = 0; k < a.gate_embedding; ++k) {
-                g[at.gate_emb + t * a.gate_embedding + k] += c[t] * e_bar[k];
-            }
-        }
+};
+// dL/dy from dL/dalpha, in its place
+template <class Real>
+struct GateSharesReverse {
+    const Real* alpha;
+    Real* bar;
+    int experts;
+    MDAPY_HD void operator()(std::int64_t g) const {
+        const Real* a = alpha + g * experts;
+        Real *b = bar + g * experts, mean = 0;
+        for (int x = 0; x < experts; ++x) mean += a[x] * b[x];
+        for (int x = 0; x < experts; ++x) b[x] = a[x] * (b[x] - mean);
     }
+};
+template <class Real>
+struct GateActivateReverse {
+    const Real* z;
+    Real* bar;
+    MDAPY_HD void operator()(std::int64_t t) const { bar[t] *= silu_slope(z[t]); }
 };
 
 // C^b_kc of the radial (s = 0) or angular (1) functions, (types, basis, width).
@@ -1360,6 +1341,7 @@ private:
         const Piece* pieces = nullptr;
         const Real* piece_types = nullptr;  // (pieces, types), 1 at the element of its slot
         const Real* ones = nullptr;
+        const Real* fractions = nullptr;  // (groups, types)
         std::int64_t piece_count = 0;
         std::vector<std::int64_t> frames;
         std::vector<double> energy, virial, weight;
@@ -1384,21 +1366,15 @@ private:
     Real *net_ = nullptr, *net_bar_ = nullptr;           // the mixed weights and biases of a bundle
     Real* piece_sums_ = nullptr;
     Real *alphas_ = nullptr, *alpha_bars_ = nullptr;     // (groups, experts)
+    Real *gate_e_ = nullptr, *gate_z_ = nullptr, *gate_h_ = nullptr;  // of the gate, by group
     Real *seed_ = nullptr, *q_ = nullptr;
     std::int64_t net_size_ = 0, layer_w_[kMaxLayers] = {}, layer_b_[kMaxLayers] = {};
     int inputs_[kMaxLayers] = {};
     Pair<Real> z_[kMaxLayers], h_[kMaxLayers], z_bar_[kMaxLayers];
     Real* h_bar_[kMaxLayers] = {};
-    // the parameters behind the coefficients and the gate, and their gradient,
-    // in the places of the Layout; the rest of both is not used
+    // the parameters behind the coefficients, the first of the Layout, and their
+    // gradient
     std::vector<double> host_, host_bar_;
-
-    // the ranges of the Layout that host_ holds
-    std::vector<std::pair<std::int64_t, std::int64_t>> host_ranges() const {
-        std::vector<std::pair<std::int64_t, std::int64_t>> out{{0, at_.mix[1]}};
-        if (a_.experts) out.emplace_back(at_.gate_emb, at_.size);
-        return out;
-    }
 
     // energies, forces, virials and the loss
     void values() {
@@ -1490,8 +1466,6 @@ private:
         w_.e_ref = e_ref_ = fixed_.template take<double>(a_.types);
         w_.q_mean = q_mean_ = fixed_.template take<Real>(a_.features);
         w_.q_inv_std = q_inv_std_ = fixed_.template take<Real>(a_.features);
-        host_.assign(at_.size, 0.0);
-        host_bar_.assign(at_.size, 0.0);
         for (int s = 0; s < 2; ++s) {
             const std::int64_t size = std::int64_t(a_.types) * a_.basis * a_.widths[s];
             c_[s] = fixed_.template take<Real>(size);
@@ -1650,6 +1624,11 @@ private:
         make_pieces(in);
         const std::vector<double> ones(static_cast<std::size_t>(n), 1.0);
         in.ones = numbers(in.memory, ones.data(), n);
+        std::vector<double> fractions;
+        for (const Group& group : in.groups) {
+            fractions.insert(fractions.end(), group.fractions.begin(), group.fractions.end());
+        }
+        in.fractions = numbers(in.memory, fractions.data(), static_cast<std::int64_t>(fractions.size()));
     }
 
     // the memory of the steps on the batch
@@ -1695,9 +1674,12 @@ private:
         net_ = batch_.template take<Real>(largest * net_size_);
         net_bar_ = batch_.template take<Real>(largest * net_size_);
         piece_sums_ = batch_.template take<Real>(input_->piece_count * a_.basis * (a_.widths[0] + a_.widths[1]));
-        const std::int64_t count = static_cast<std::int64_t>(input_->groups.size()) * experts();
-        alphas_ = batch_.template take<Real>(count);
-        alpha_bars_ = batch_.template take<Real>(count);
+        const std::int64_t groups = group_count();
+        alphas_ = batch_.template take<Real>(groups * experts());
+        alpha_bars_ = batch_.template take<Real>(groups * experts());
+        gate_e_ = batch_.template take<Real>(groups * a_.gate_embedding);
+        gate_z_ = batch_.template take<Real>(groups * a_.gate_hidden);
+        gate_h_ = batch_.template take<Real>(groups * a_.gate_hidden);
     }
 
     // the nets of a bundle take at most 256 MB in single precision, or are of one group
@@ -1735,24 +1717,52 @@ private:
     // C and the weights of the experts of each group, from the parameters as
     // they are now
     void coefficients_of_model() {
-        for (const auto& [first, last] : host_ranges()) {
-            const std::vector<double> x = fetch(parameters_ + first, last - first);
-            std::copy(x.begin(), x.end(), host_.begin() + first);
-        }
+        host_ = fetch(parameters_, at_.mix[1]);
         for (int s = 0; s < 2; ++s) {
             const std::vector<double> c = coefficients(a_, at_, host_.data(), s);
             put_numbers(c_[s], c.data(), static_cast<std::int64_t>(c.size()));
         }
-        const Gate gate{a_, at_, host_.data()};
-        std::vector<double> alphas;
-        for (Group& g : input_->groups) {
-            g.alpha = gate.forward(g.fractions);
-            alphas.insert(alphas.end(), g.alpha.begin(), g.alpha.end());
+        const std::int64_t groups = group_count();
+        on_.fill_zero(alpha_bars_, groups * experts());
+        if (a_.experts == 0) {
+            const std::vector<double> ones(static_cast<std::size_t>(groups), 1.0);
+            put_numbers(alphas_, ones.data(), groups);
+            return;
         }
-        put_numbers(alphas_, alphas.data(), static_cast<std::int64_t>(alphas.size()));
-        on_.fill_zero(alpha_bars_, static_cast<std::int64_t>(alphas.size()));
+        const int embedding = a_.gate_embedding, hidden = a_.gate_hidden, x = a_.experts;
+        on_.multiply(false, false, groups, embedding, a_.types, input_->fractions, a_.types,
+                     parameters_ + at_.gate_emb, embedding, gate_e_, embedding, false);
+        on_.multiply(false, false, groups, hidden, embedding, gate_e_, embedding, parameters_ + at_.gate_w1,
+                     hidden, gate_z_, hidden, false);
+        on_.each(groups * hidden, GateActivate<Real>{gate_z_, gate_h_, parameters_ + at_.gate_b1, hidden});
+        on_.multiply(false, false, groups, x, hidden, gate_h_, hidden, parameters_ + at_.gate_w2, x, alphas_, x,
+                     false);
+        on_.each(groups, GateShares<Real>{alphas_, parameters_ + at_.gate_b2, x});
     }
 
+    // adds the gradient by the parameters of the gate, from alpha_bars_
+    void gate_gradients() {
+        const std::int64_t groups = group_count();
+        const int embedding = a_.gate_embedding, hidden = a_.gate_hidden, x = a_.experts;
+        const Real* ones = input_->ones;
+        on_.each(groups, GateSharesReverse<Real>{alphas_, alpha_bars_, x});
+        on_.multiply(true, false, hidden, x, groups, gate_h_, hidden, alpha_bars_, x, gradient_ + at_.gate_w2, x,
+                     true);
+        on_.multiply(true, false, 1, x, groups, ones, 1, alpha_bars_, x, gradient_ + at_.gate_b2, x, true);
+        // gate_h_ and gate_e_ take the slopes by z and by e once they are used
+        on_.multiply(false, true, groups, hidden, x, alpha_bars_, x, parameters_ + at_.gate_w2, x, gate_h_, hidden,
+                     false);
+        on_.each(groups * hidden, GateActivateReverse<Real>{gate_z_, gate_h_});
+        on_.multiply(true, false, embedding, hidden, groups, gate_e_, embedding, gate_h_, hidden,
+                     gradient_ + at_.gate_w1, hidden, true);
+        on_.multiply(true, false, 1, hidden, groups, ones, 1, gate_h_, hidden, gradient_ + at_.gate_b1, hidden, true);
+        on_.multiply(false, true, groups, embedding, hidden, gate_h_, hidden, parameters_ + at_.gate_w1, hidden,
+                     gate_e_, embedding, false);
+        on_.multiply(true, false, a_.types, embedding, groups, input_->fractions, a_.types, gate_e_, embedding,
+                     gradient_ + at_.gate_emb, embedding, true);
+    }
+
+    std::int64_t group_count() const { return static_cast<std::int64_t>(input_->groups.size()); }
     int experts() const { return std::max(a_.experts, 1); }
 
     // the weights of the nets of a bundle, sum_x alpha_x W_x
@@ -1930,23 +1940,14 @@ private:
                                 w_.at_p(l, 0, 0), rank, gradient_ + at_.probe[l], rank);
             }
         }
-        // the chain to the parameters behind C and the gate
-        double* g = host_bar_.data();
-        for (const auto& [first, last] : host_ranges()) std::fill(g + first, g + last, 0.0);
+        if (a_.experts > 0) gate_gradients();
+        // the chain to the parameters behind C
+        host_bar_.assign(host_.size(), 0.0);
         for (int s = 0; s < 2; ++s) {
             const std::int64_t size = std::int64_t(a_.types) * a_.basis * a_.widths[s];
-            coefficients_reverse(a_, at_, host_.data(), s, fetch(c_bar_[s], size), g);
+            coefficients_reverse(a_, at_, host_.data(), s, fetch(c_bar_[s], size), host_bar_.data());
         }
-        if (a_.experts > 0) {
-            const Gate gate{a_, at_, host_.data()};
-            const std::int64_t count = static_cast<std::int64_t>(input_->groups.size()) * a_.experts;
-            const std::vector<double> bars = fetch(alpha_bars_, count);
-            for (std::size_t k = 0; k < input_->groups.size(); ++k) {
-                const auto from = bars.begin() + static_cast<std::ptrdiff_t>(k) * a_.experts;
-                gate.reverse(input_->groups[k].fractions, input_->groups[k].alpha, {from, from + a_.experts}, g);
-            }
-        }
-        for (const auto& [first, last] : host_ranges()) put_numbers(gradient_ + first, g + first, last - first);
+        put_numbers(gradient_, host_bar_.data(), at_.mix[1]);
     }
 };
 

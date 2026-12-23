@@ -212,7 +212,7 @@ seed=None, name=None)`:
   brake them. A run with a `Deposit` takes no thermostat or barostat of all the atoms, only
   `ensemble="nve"`: they would brake the atoms in flight.
 - **The cost** of an arrival is a neighbor list and the forces once more: the time of two or
-  three steps on the processor and of five to seven on the GPU, however many `atoms` arrive
+  three steps on the processor and of three to six on the GPU, however many `atoms` arrive
   at it.
 - **The atoms that arrive** are in no `Hold`, `Move`, `AddForce` or `Langevin` of the run.
   They feel an `ElectronicStopping`, and a `SwapAtoms` moves them, whatever its mask.

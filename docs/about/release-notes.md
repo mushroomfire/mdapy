@@ -17,6 +17,8 @@
   `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor and on the GPU.
   Checked by the energy and momentum that the atoms bring, the distributions they are
   drawn from, and LAMMPS with the same atoms.
+- `AdaptiveTimestep` finds its time step on the GPU, without copying the atoms back: with
+  1 000 000 atoms and an EAM potential on an A100, 5.7 ms a step in place of 63 ms.
 - `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
   too, on the processor and on the GPU. Only the atoms around a swap are computed again.
   Checked against whole energies and the exact probabilities of small systems.

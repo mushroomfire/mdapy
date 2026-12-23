@@ -1058,20 +1058,18 @@ struct ActivateReverse {
     }
 };
 
+// dE/dq by the linear part, the number t of all atoms and features
 template <class Num, class Real>
 struct LinearReverse {
     Work<Real> w;
-    std::int64_t first;
     MDAPY_HD void operator()(std::int64_t t) const {
-        const std::int64_t i = first + t, row = i * (w.features + w.embedding);
+        const std::int64_t i = t / w.features, f = t % w.features;
         const Num seed = get<Num>(w.one_hot, i * w.types + w.species[i]);
-        const Real* linear = w.linear + std::int64_t(w.species[i]) * w.features;
-        for (int f = 0; f < w.features; ++f) {
-            if constexpr (std::is_same_v<Num, Real>) {
-                w.input_bar.p[row + f] += seed * linear[f];
-            } else {
-                w.input_bar.p[w.input_bar.half + row + f] += seed.d[0] * linear[f];
-            }
+        const Real slope = w.linear[std::int64_t(w.species[i]) * w.features + f];
+        if constexpr (std::is_same_v<Num, Real>) {
+            w.input_bar.p[i * (w.features + w.embedding) + f] += seed * slope;
+        } else {
+            w.input_bar.p[w.input_bar.half + i * (w.features + w.embedding) + f] += seed.d[0] * slope;
         }
     }
 };
@@ -1080,14 +1078,22 @@ template <class Real>
 struct Energies {
     Work<Real> w;
     const Real* h;
-    std::int64_t first;
     int width;
-    MDAPY_HD void operator()(std::int64_t t) const {
-        const std::int64_t i = first + t, row = i * (w.features + w.embedding);
+    static int scratch() { return kTeam; }
+
+    MDAPY_HD void operator()(std::int64_t i, const Team<Real>& team) const {
         const std::int64_t type = w.species[i];
+        Real sum = 0;
+        for (int t = team.rank; t < width + w.features; t += team.size) {
+            const int f = t - width;
+            sum += f < 0 ? h[i * width + t] * w.w_out[type * width + t]
+                         : w.input.p[i * (w.features + w.embedding) + f] * w.linear[type * w.features + f];
+        }
+        team.scratch[team.rank] = sum;
+        team.barrier();
+        if (team.rank != 0) return;
         Real e = 0;
-        for (int c = 0; c < width; ++c) e += h[i * width + c] * w.w_out[type * width + c];
-        for (int f = 0; f < w.features; ++f) e += w.input.p[row + f] * w.linear[type * w.features + f];
+        for (int k = 0; k < team.size; ++k) e += team.scratch[k];
         w.energies[i] = w.e_ref[type] + e;
     }
 };
@@ -1806,7 +1812,6 @@ private:
                                                           net_size_, out});
             }
             const int last = layers - 1, width = a_.neurons[last];
-            if constexpr (!second) on_.each(count, Energies<Real>{w_, h_[last].p, first, width});
             on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], first, width});
             for (int i = last; i >= 0; --i) {
                 const int in = inputs_[i], out = a_.neurons[i];
@@ -1817,9 +1822,13 @@ private:
                                   part<Num>(z_bar_[i]) + first * out, out, net_ + layer_w_[i], out,
                                   to + first * in, in, false);
             }
-            on_.each(count, LinearReverse<Num, Real>{w_, first});
             if constexpr (second) net_gradients(bundle);
         }
+        if constexpr (!second) {
+            on_.template teams<Real>(w_.n, Energies<Real>::scratch(),
+                                     Energies<Real>{w_, h_[layers - 1].p, a_.neurons[layers - 1]});
+        }
+        on_.each(w_.n * w_.features, LinearReverse<Num, Real>{w_});
         if constexpr (second) element_gradients();
         using Reverse = MomentsReverse<Num, Real>;
         on_.template teams<Real>(w_.n, Reverse::scratch(w_), Reverse{w_, Reverse::half(w_)});

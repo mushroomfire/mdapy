@@ -14,7 +14,7 @@ import numpy as np
 
 from mdapy.core._together import together
 
-from . import augmentation, excited, loader, paw, radial
+from . import augmentation, core_kinetic, excited, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
 from . import ewald as ewalds
@@ -911,14 +911,20 @@ def run(
     if history < 1:
         raise ValueError("history must be positive, or 0 for that of the spins")
     if functional == "r2scan":  # the meta-GGA, of the kinetic energy densities
-        refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
-                   "noncollinear spin": spins == 4}  # fmt: skip
-        if any(refused.values()):
+        if spins == 4:
+            raise ValueError("r2scan takes none of noncollinear spin yet")
+        bare = [pp.element for pp in pseudos if pp.ultrasoft and pp.paw is None]
+        if bare:
             raise ValueError(
-                "r2scan takes none of "
-                + ", ".join(k for k, v in refused.items() if v)
-                + " yet"
+                f"the ultrasoft pseudopotential of {', '.join(bare)} does not hold the "
+                "partial waves of the atom, whose kinetic energy density r2scan takes "
+                "with the charge they stand for: give a PAW dataset, such as the kjpaw "
+                "files of pslibrary, or a norm-conserving pseudopotential"
             )
+        pseudos = [
+            core_kinetic.dataset(pp, functional_of([pp])) if pp.paw is not None else pp
+            for pp in pseudos
+        ]
     if spiral is not None and spins != 4:
         raise ValueError(
             "spin_spiral takes the moments of the atoms as vectors (magmoms (N, 3))"
@@ -1750,8 +1756,11 @@ def _paw(pseudos, kinds, paw_atoms, spins, magmoms, functional, onecenter):
     species, None for those without PAW."""
     widths = [sum(2 * p.angular + 1 for p in pseudos[s].projectors) for s in kinds]
     offsets = np.cumsum([0] + [w * (w + 1) // 2 for w in widths])
-    gga = functional.startswith("pbe") or functional == "hse"
-    data = [paw.onecenter(pp, gga) if pp.paw is not None else None for pp in pseudos]
+    meta = functional == "r2scan"
+    gga = functional.startswith("pbe") or functional == "hse" or meta
+    data = [
+        paw.onecenter(pp, gga, meta) if pp.paw is not None else None for pp in pseudos
+    ]
     if functional == "hse":  # the exact exchange inside the spheres
         for d in data:
             if d is not None:

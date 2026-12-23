@@ -2097,8 +2097,8 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For a field without collinear spin or of less than half an unpaired
-            electron, with a pseudopotential that is no PAW dataset, for an
-            unknown isotope, or an element without one.
+            electron, with a pseudopotential that is no PAW dataset, of r2SCAN,
+            for an unknown isotope, or an element without one.
         CalculationFailed
             When the spin density of the core of an element does not converge.
         """

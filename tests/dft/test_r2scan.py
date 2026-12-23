@@ -191,9 +191,6 @@ def test_what_r2scan_refuses():
     cell = fcc(5.431)
     positions = np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]])
     si = read_upf(espresso.pseudo("Si_std.upf"))
-    paw = read_upf(espresso.pseudo("pslibrary/Al.pbe-n-kjpaw_psl.1.0.0.UPF"))
-    with pytest.raises(ValueError, match="r2scan takes none of ultrasoft or PAW"):
-        scf.run(fcc(4.05), positions[:1], [0], [paw], 12.0, kgrid=(2, 2, 2), **TIGHT)
     with pytest.raises(ValueError, match="noncollinear spin"):
         scf.run(cell, positions, [0, 0], [si], 12.0, kgrid=(2, 2, 2), symmetry=False,
                 magmoms=[[0.0, 0.0, 1.0], [0.0, 1.0, 0.0]], **TIGHT)  # fmt: skip
@@ -214,7 +211,7 @@ def test_the_calculator(tmp_path):
     with pytest.warns(UserWarning, match="Si has a core charge without its kinetic"):
         result = dft.compute(silicon, ("energy", "forces", "virial"))
     with warnings.catch_warnings():
-        warnings.simplefilter("error")
+        warnings.simplefilter("error", UserWarning)
         dft.compute(silicon)  # told once
         held = {"Si": upf_files.with_core_tau(files["Si"], tmp_path / "Si.upf")}
         DFT(

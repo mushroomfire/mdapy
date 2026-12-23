@@ -13802,7 +13802,7 @@
 
 
 <h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, with an <a href="../potentials/eam/">EAM</a> or a <a href="../potentials/nep/">NEP</a> potential, and on the <a href="../gpu/">GPU</a> with an EAM potential</p>
+<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> or a <a href="../potentials/nep/">NEP</a> potential</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
 progress=None, cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
@@ -14034,16 +14034,19 @@ seed=None, name=None)</code>:</p>
   swaps.</li>
 <li>With <code>"nve"</code> or <code>"nph"</code> the swaps exchange heat with the atoms: they are a thermostat,
   and the energy is no longer constant. The temperature they hold lies a little below
-  their own, by an error that falls with the square of the time step: use a thermostat,
-  or a small time step. A temperature of the swaps other than that of the thermostat gives no
-  equilibrium.</li>
+  their own, by an error that falls with the square of the time step. In a test of 32
+  atoms with masses of 64 and 16 at 900 K it was 16 K at 3 fs, 8 K at 2 fs and 2 K at
+  1 fs; at 0.5 fs none was seen within the statistical error of 0.3 K. Use a thermostat,
+  or a time step half of the usual one or less; light atoms and stiff bonds, which
+  vibrate faster, need a smaller one.</li>
+<li>A temperature of the swaps other than that of the thermostat gives no equilibrium.</li>
 <li>They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own <code>fix atom/swap</code>
   a <code>md.command</code> defines, nor with <code>beads</code>, magnetic moments,
   <code>"nphug"</code>, <code>"msst"</code>, a <code>Switch</code>, an <code>ElectronicStopping</code> or a <code>TwoTemperature</code>. Atoms
   that are held, moved or not free along some direction must be outside <code>mask</code>.</li>
 </ul>
 <h2 id="with-a-nep-potential">With a NEP potential<a class="headerlink" href="#with-a-nep-potential" title="Permanent link">&para;</a></h2>
-<p>A <a href="../potentials/nep/"><code>NEP</code></a> on the processor is given in place of the EAM potential:</p>
+<p>A <a href="../potentials/nep/"><code>NEP</code></a> is given in place of the EAM potential:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
@@ -14065,17 +14068,24 @@ atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on 
 thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
 round, which is <code>swaps</code> of about N/5, and make rounds less often instead.</p>
 <h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
-<p>An EAM potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code>, makes the swaps
-there, of <code>swap_monte_carlo</code> and of <code>SwapAtoms</code> alike. They are always computed in double
-precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
-one <code>seed</code> the swaps are those of the processor, but for the rounding of the energy
-changes, and a run on the GPU repeats itself to the last bit in a box more than twice the
-cutoff of the potential wide.</p>
-<p>It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
-in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
+<p>A potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> or
+<code>NEP("nep.txt", device="cuda")</code>, makes the swaps there, of <code>swap_monte_carlo</code> and of
+<code>SwapAtoms</code> alike. They are always computed in double precision, also with a potential in
+mixed precision, whose dynamics stay in mixed: with one <code>seed</code> the swaps are those of the
+processor, but for the rounding of the energy changes, and a run on the GPU repeats itself
+to the last bit in a box more than twice the cutoff of the potential wide.</p>
+<p>With EAM it pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a
+second in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
 million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
 dynamics each round of swaps costs, besides the swaps, about as much as four to seven
 steps there: make many swaps at a time rather than a few very often.</p>
+<p>With NEP it pays from some thousand atoms. For the CrCoNi above a V100 attempts 21 000
+swaps a second in 6912 atoms, four times as many as the Xeon Gold 6230 with up to 20
+threads; in 55 296 atoms 120 000, seven times, and in 442 368 atoms 290 000, sixteen times.
+A round costs, besides its swaps, as much as 7 to 10 steps, or N/40 to N/13 attempts among N
+atoms: the <code>swaps</code> of about N/5 above are right here too. One million atoms take 3.9 GB of
+the GPU's memory in <code>swap_monte_carlo</code>, and in mixed molecular dynamics 9.4 GB with the
+swaps, 6.6 GB without.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>Of <code>swap_monte_carlo</code>:</p>
 <table>
@@ -14101,7 +14111,7 @@ steps there: make many swaps at a time rather than a few very often.</p>
 <td><code>EAM</code> or <code>NEP</code></td>
 <td></td>
 <td></td>
-<td>the potential; an <code>EAM</code> with <code>device="cuda"</code> makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
+<td>the potential; with <code>device="cuda"</code> it makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
@@ -14230,12 +14240,12 @@ there. Forces, energies and virials per atom of the system given are dropped.</p
 leave out the rows before.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>InvalidParameter</code> for an option out of range, a potential that is neither an EAM nor a
-NEP one, a NEP on the GPU, an average-atom EAM, an <code>Overlay</code> of potentials, fewer than two elements among the atoms that may
-move, a pair of which an element has no atom among them, a <code>max_distance</code> beyond the
-cutoff of the potential, or no two atoms closer than it; <code>MissingProperty</code> if the
-system has no elements; <code>CalculationFailed</code> if the energy is not finite; <code>Cancelled</code> if
-cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an option out of range, and <code>run</code>
-and <code>iterate</code> for what it does not go with.</p>
+NEP one, an average-atom EAM, an <code>Overlay</code> of potentials, fewer than two elements among
+the atoms that may move, a pair of which an element has no atom among them, a
+<code>max_distance</code> beyond the cutoff of the potential, or no two atoms closer than it;
+<code>MissingProperty</code> if the system has no elements; <code>CalculationFailed</code> if the energy is
+not finite; <code>Cancelled</code> if cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an
+option out of range, and <code>run</code> and <code>iterate</code> for what it does not go with.</p>
 <h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
 <p><strong>One swap.</strong> A pair of elements is drawn, then an atom of each. The swap is accepted
 with the probability <span class="arithmatex">\(\min(1, \exp(-\Delta E / k_\mathrm{B} T))\)</span> and else undone, which

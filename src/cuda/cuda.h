@@ -643,8 +643,11 @@ std::unique_ptr<Potential> make_meam(const calculators::MeamPotential& potential
                                      Precision precision);
 // model prepared (NepModel::prepare)
 std::unique_ptr<Potential> make_nep(const calculators::NepModel& model, Precision precision);
-// experts merged (read_mirap, merge_mirap_experts)
-std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision);
+// experts merged (read_mirap, merge_mirap_experts); team, for the tests, the most
+// atoms whose readouts share a block of threads (32, 16 in double, 0 for a thread
+// for each atom)
+std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision,
+                                      int team = 32);
 // The generated readouts that make_mirap's mixed precision runs for model on
 // the current device, of the local descriptor, then of each message layer
 // ("" where none); none at all in a build without them or under a driver that

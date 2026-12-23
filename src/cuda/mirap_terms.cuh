@@ -413,9 +413,9 @@ __device__ inline void features_forward(const Program<Real>& p, V a0, V z, V int
     }
 }
 
-// The readout of a team of kLanes atoms, a lane for each, by kTeamWarps
-// warps that share its values in shared memory, a row of kLanes numbers
-// each, entry (row, lane) at row * kLanes + lane: Z (the mixed moments, then
+// The readout of a team of Lanes atoms, a lane for each, by team_warps<Lanes>()
+// warps that share its values in shared memory, a row of Lanes numbers
+// each, entry (row, lane) at row * Lanes + lane: Z (the mixed moments, then
 // the probes), the coupled components and a row of ones. The coupled
 // components and the features are lists of products of three rows (Team),
 // each warp summing those of the targets it owns. Backwards each warp owns
@@ -425,10 +425,9 @@ __device__ inline void features_forward(const Program<Real>& p, V a0, V z, V int
 // a time, then by the coupled components, whose derivatives are summed
 // first. No atomics. A readout that does not fit runs a thread per atom
 // (mirap_readout).
-constexpr int kTeamWarps = 16;
-constexpr int kTeamThreads = kTeamWarps * kLanes;
-// Where the values of kLanes atoms are more than the shared memory holds, a
-// team may be of Lanes atoms, fewer, by more groups of as many threads, still
+constexpr int kTeamThreads = 16 * kLanes;
+// A team is of kLanes atoms, or where their values are more than the shared
+// memory holds, of half as many, by twice the groups of as many threads, still
 // called warps.
 template <int Lanes>
 constexpr int team_warps() {
@@ -471,31 +470,47 @@ constexpr int kTeamShapes = 6;
 constexpr int kTeamShapeSlots[kTeamShapes] = {8, 16, 24, 32, 32, 40};
 constexpr int kTeamShapeWidth[kTeamShapes] = {16, 16, 16, 16, 32, 32};
 
+// Whether teams of Lanes atoms have kernels of shape k. Those of half a warp have
+// three: they own twice the rows with the slots of a shape, serve readouts of
+// many, and each shape is compiled again for them.
+template <int Lanes>
+constexpr bool team_has_shape(int k) {
+    return Lanes == kLanes || k == 1 || k == 2 || k == 4;
+}
+
 // Calls f(shape) with shape k as a type.
-template <class F>
+template <int Lanes = kLanes, class F>
 void with_team_shape(int k, F&& f) {
-    switch (k) {
-        case 0: f(TeamShape<8, 16>{}); break;
-        case 1: f(TeamShape<16, 16>{}); break;
-        case 2: f(TeamShape<24, 16>{}); break;
-        case 3: f(TeamShape<32, 16>{}); break;
-        case 4: f(TeamShape<32, 32>{}); break;
-        default: f(TeamShape<40, 32>{}); break;
+    if constexpr (Lanes < kLanes) {
+        switch (k) {
+            case 1: f(TeamShape<16, 16>{}); break;
+            case 2: f(TeamShape<24, 16>{}); break;
+            default: f(TeamShape<32, 32>{}); break;
+        }
+    } else {
+        switch (k) {
+            case 0: f(TeamShape<8, 16>{}); break;
+            case 1: f(TeamShape<16, 16>{}); break;
+            case 2: f(TeamShape<24, 16>{}); break;
+            case 3: f(TeamShape<32, 16>{}); break;
+            case 4: f(TeamShape<32, 32>{}); break;
+            default: f(TeamShape<40, 32>{}); break;
+        }
     }
 }
 
 // A readout of a team on the device. An entry of its lists is four ints:
 // the places in shared memory of the three rows whose product, times the
-// coefficient, it adds, in bytes from the lane's first value (row * kLanes *
+// coefficient, it adds, in bytes from the lane's first value (row * Lanes *
 // sizeof(Real)), then the coefficient, a float; in double the coefficients
 // are apart, at the places of the entries. Forwards the entries are in
-// segments, one for each target.
+// segments, one for each target. W is team_warps<Lanes>().
 template <class Real>
 struct Team {
     int rows;             // the values: Z, the coupled components, the row of ones
     int one;              // the row of ones
     int phases;           // of the features, backwards
-    const int* fwd_at;    // (2, kTeamWarps + 1): the segments of each warp, the coupled
+    const int* fwd_at;    // (2, W + 1): the segments of each warp, the coupled
                           // components', then the features'
     const int2* segs;     // the target of each and the end of its entries, which begin
                           // where those of the one before end
@@ -503,12 +518,12 @@ struct Team {
     const Real* fwd_c;
     const int* stage_at;  // (phases + 1): the features each phase stages, in stage_f
     const int* stage_f;
-    const int* bwd_at;    // ((phases + 1) kTeamWarps + 1): the runs of each warp in each
+    const int* bwd_at;    // ((phases + 1) W + 1): the runs of each warp in each
                           // phase, the last phase that of the coupled components
     const int2* runs;     // the slot of each and the end of its entries, as segs
     const int4* bwd;
     const Real* bwd_c;
-    const int* slot_row;  // (kTeamWarps, slots): the row each slot sums, -1 for none
+    const int* slot_row;  // (W, slots): the row each slot sums, -1 for none
 };
 
 // The first of items numbered from base, dealt to the warps in turn, that
@@ -1101,7 +1116,8 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
     const int z = p.z_size, one = z + p.inter_size, rows = one + 1;
     int shape = 0;
     while (shape < kTeamShapes &&
-           (W * kTeamShapeSlots[shape] < one || kTeamShapeWidth[shape] < wide)) {
+           (!team_has_shape<Lanes>(shape) || W * kTeamShapeSlots[shape] < one ||
+            kTeamShapeWidth[shape] < wide)) {
         ++shape;
     }
     if (shape == kTeamShapes) return;

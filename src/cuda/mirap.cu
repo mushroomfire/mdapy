@@ -807,30 +807,31 @@ __global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of
 }
 
 // The entries of phase phase of the slots of this warp into their sums.
-template <int S, class Real>
+template <int S, int Lanes, class Real>
 __device__ __forceinline__ void team_adjoints(const Team<Real>& tm, int phase,
                                               const unsigned char* vb, int warp, int lane,
                                               const TeamStream<Real>& st, Real (&sums)[S]) {
-    const int* at = tm.bwd_at + phase * kTeamWarps + warp;
+    const int* at = tm.bwd_at + phase * team_warps<Lanes>() + warp;
     const int r0 = at[0], r1 = at[1];
     const int q = r0 == 0 ? 0 : __ldg(tm.runs + r0 - 1).y;
-    team_stream<true>(tm.bwd, tm.bwd_c, tm.runs, r0, r1, q, vb, lane, st, [&](int slot, Real sum) {
+    const auto store = [&](int slot, Real sum) {
 #pragma unroll
         for (int s = 0; s < S; ++s) {
             if (s == slot) sums[s] += sum;
         }
-    });
+    };
+    team_stream<true, Lanes>(tm.bwd, tm.bwd_c, tm.runs, r0, r1, q, vb, lane, st, store);
 }
 
 // The sums of this warp's slots whose rows pick takes into their rows.
-template <int S, class Real, class Pick>
+template <int S, int Lanes, class Real, class Pick>
 __device__ __forceinline__ void team_place(const Team<Real>& tm, Real* vl, int warp,
                                            const Real (&sums)[S], Pick&& pick) {
     const int* rows = tm.slot_row + warp * S;
 #pragma unroll
     for (int s = 0; s < S; ++s) {
         const int row = rows[s];
-        if (row >= 0 && pick(row)) vl[row * kLanes] = sums[s];
+        if (row >= 0 && pick(row)) vl[row * Lanes] = sums[s];
     }
 }
 
@@ -838,31 +839,32 @@ __device__ __forceinline__ void team_place(const Team<Real>& tm, Real* vl, int w
 // (feature f) to dE / dZ in the rows of Z (the values of Z and of the
 // coupled components replaced), staged after the values. Ends with the
 // block's barrier.
-template <int S, class Real, class Bar>
+template <int S, int Lanes, class Real, class Bar>
 __device__ inline void team_backward(const Program<Real>& p, const Team<Real>& tm, Real* v,
                                      int warp, int lane, const TeamStream<Real>& st, Bar&& bar) {
+    constexpr int warps = team_warps<Lanes>();
     Real sums[S];
 #pragma unroll
     for (int s = 0; s < S; ++s) sums[s] = 0;
     Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    Real* stage = vl + tm.rows * kLanes;
+    Real* stage = vl + tm.rows * Lanes;
     for (int phase = 0; phase < tm.phases; ++phase) {
         const int f0 = tm.stage_at[phase], f1 = tm.stage_at[phase + 1];
 #pragma unroll 4
-        for (int j = f0 + warp; j < f1; j += kTeamWarps) {
-            stage[(j - f0) * kLanes] = bar(__ldg(tm.stage_f + j));
+        for (int j = f0 + warp; j < f1; j += warps) {
+            stage[(j - f0) * Lanes] = bar(__ldg(tm.stage_f + j));
         }
         MDAPY_SYNC_BLOCK();
-        team_adjoints(tm, phase, vb, warp, lane, st, sums);
+        team_adjoints<S, Lanes>(tm, phase, vb, warp, lane, st, sums);
         MDAPY_SYNC_BLOCK();
     }
     const int coupled = p.z_size;
-    team_place(tm, vl, warp, sums, [&](int row) { return row >= coupled; });
+    team_place<S, Lanes>(tm, vl, warp, sums, [&](int row) { return row >= coupled; });
     MDAPY_SYNC_BLOCK();
-    team_adjoints(tm, tm.phases, vb, warp, lane, st, sums);
+    team_adjoints<S, Lanes>(tm, tm.phases, vb, warp, lane, st, sums);
     MDAPY_SYNC_BLOCK();
-    team_place(tm, vl, warp, sums, [&](int row) { return row < coupled; });
+    team_place<S, Lanes>(tm, vl, warp, sums, [&](int row) { return row < coupled; });
     MDAPY_SYNC_BLOCK();
     // through the probes into the mixed moments
     int at = 0;
@@ -871,13 +873,13 @@ __device__ inline void team_backward(const Program<Real>& p, const Team<Real>& t
         const int w = p.widths[l], k_count = p.ranks[l], zo = p.mixed_offset[l];
         const int po = p.probe_offset[l], items = (2 * l + 1) * w;
         const Real* probe = p.probe + p.probe_start[l];
-        for (int t = team_first(at, warp); t < items; t += kTeamWarps) {
+        for (int t = team_first<Lanes>(at, warp); t < items; t += warps) {
             const int m = t / w, c = t - m * w;
             Real s = 0;
             for (int k = 0; k < k_count; ++k) {
-                s += vl[(po + m * k_count + k) * kLanes] * __ldg(probe + c * k_count + k);
+                s += vl[(po + m * k_count + k) * Lanes] * __ldg(probe + c * k_count + k);
             }
-            vl[(zo + m * w + c) * kLanes] += s;
+            vl[(zo + m * w + c) * Lanes] += s;
         }
         at += items;
     }
@@ -887,19 +889,20 @@ __device__ inline void team_backward(const Program<Real>& p, const Team<Real>& t
 // Through the mix of the degrees: dE / dx(k) of the lane's atom from dE /
 // d (mixed moments) in their rows, each (l, m) by a warp, to emit(k, dE /
 // dx(k)).
-template <class Real, class Emit>
+template <int Lanes, class Real, class Emit>
 __device__ inline void team_unmix(const Program<Real>& p, const Real* v, int warp, int lane,
                                   Emit&& emit) {
+    constexpr int warps = team_warps<Lanes>();
     int group = 0;
     for (int l = 1; l <= p.l_max; ++l) {
         const int w = p.widths[l], zo = p.mixed_offset[l], xo = p.angular_offset[l];
         const Real* mix = p.mix + p.mix_start[l];
-        for (int m = team_first(group, warp); m < 2 * l + 1; m += kTeamWarps) {
-            const Real* row = v + (zo + m * w) * kLanes + lane;
+        for (int m = team_first<Lanes>(group, warp); m < 2 * l + 1; m += warps) {
+            const Real* row = v + (zo + m * w) * Lanes + lane;
             for (int c = 0; c < w; ++c) {
-                Real s = row[c * kLanes];
+                Real s = row[c * Lanes];
                 const Real* mc = mix + c * w;
-                for (int c2 = 0; c2 < w; ++c2) s += __ldg(mc + c2) * row[c2 * kLanes];
+                for (int c2 = 0; c2 < w; ++c2) s += __ldg(mc + c2) * row[c2 * Lanes];
                 emit(xo + m * w + c, s);
             }
         }
@@ -908,29 +911,29 @@ __device__ inline void team_unmix(const Program<Real>& p, const Real* v, int war
 }
 
 // The sum of a number of each warp of a team, for each lane, through the
-// rows from scratch (kTeamWarps of them). Ends with the block's barrier
+// rows from scratch (as many). Ends with the block's barrier
 // before and after.
-template <class Real>
+template <int Lanes, class Real>
 __device__ inline Real team_total(Real value, Real* scratch, int warp, int lane) {
-    scratch[warp * kLanes + lane] = value;
+    scratch[warp * Lanes + lane] = value;
     MDAPY_SYNC_BLOCK();
     Real total = 0;
-    for (int w = 0; w < kTeamWarps; ++w) total += scratch[w * kLanes + lane];
+    for (int w = 0; w < team_warps<Lanes>(); ++w) total += scratch[w * Lanes + lane];
     MDAPY_SYNC_BLOCK();
     return total;
 }
 
 // mirap_readout by teams.
-template <class Real, int Width>
+template <class Real, int Width, int Lanes>
 __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     mirap_team_readout(Run<Real> r, Tables<Real> m, Team<Real> tm) {
     extern __shared__ __align__(16) unsigned char shared[];
-    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
-    const int lane = static_cast<int>(threadIdx.x) % kLanes;
-    const int warp = static_cast<int>(threadIdx.x) / kLanes;
-    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real, Lanes>());
+    const int lane = static_cast<int>(threadIdx.x) % Lanes;
+    const int warp = static_cast<int>(threadIdx.x) / Lanes;
+    const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = m.p;
     const int size = p.angular_size;
     const Column<Real> raw = column(r.raw, n, i), input = column(r.input, r.pitch, i);
@@ -938,8 +941,8 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     const int ti = r.species[i];
     Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    if (warp == 0) vl[tm.one * kLanes] = 1;
-    for (int c = warp; c < p.scalars; c += kTeamWarps) {
+    if (warp == 0) vl[tm.one * Lanes] = 1;
+    for (int c = warp; c < p.scalars; c += team_warps<Lanes>()) {
         const Real a0 = radial_channel(m, ti, raw, c) / s0;
         if (here) input[c] = (a0 - m.q_mean[c]) * m.q_inv_std[c];
     }
@@ -947,26 +950,26 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
         input[p.f_s0] = (s0 - m.q_mean[p.f_s0]) * m.q_inv_std[p.f_s0];
         input[p.f_sa] = (sa - m.q_mean[p.f_sa]) * m.q_inv_std[p.f_sa];
     }
-    team_mix<Width>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
-    team_products(tm, 0, vb, warp, lane, st,
-                  [&](int k, Real s) { vl[(p.z_size + k) * kLanes] = s; });
+    team_mix<Width, Lanes>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
+    team_products<Lanes>(tm, 0, vb, warp, lane, st,
+                         [&](int k, Real s) { vl[(p.z_size + k) * Lanes] = s; });
     MDAPY_SYNC_BLOCK();
-    team_products(tm, 1, vb, warp, lane, st, [&](int f, Real s) {
+    team_products<Lanes>(tm, 1, vb, warp, lane, st, [&](int f, Real s) {
         if (here) input[f] = (s - m.q_mean[f]) * m.q_inv_std[f];
     });
 }
 
 // mirap_readout_backward by teams.
-template <class Real, class Shape>
+template <class Real, class Shape, int Lanes>
 __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     mirap_team_readout_backward(Run<Real> r, Tables<Real> m, Team<Real> tm, Real* bar_of) {
     extern __shared__ __align__(16) unsigned char shared[];
-    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
-    const int lane = static_cast<int>(threadIdx.x) % kLanes;
-    const int warp = static_cast<int>(threadIdx.x) / kLanes;
-    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real, Lanes>());
+    const int lane = static_cast<int>(threadIdx.x) % Lanes;
+    const int warp = static_cast<int>(threadIdx.x) / Lanes;
+    const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = m.p;
     const int size = p.angular_size, types = m.types, kr = m.basis, w0 = p.widths[0];
     const Column<Real> raw = column(r.raw, n, i), bar = column(bar_of, r.pitch, i);
@@ -975,33 +978,33 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     const int ti = r.species[i];
     Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    if (warp == 0) vl[tm.one * kLanes] = 1;
-    team_mix<Shape::width>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
-    team_products(tm, 0, vb, warp, lane, st,
-                  [&](int k, Real s) { vl[(p.z_size + k) * kLanes] = s; });
+    if (warp == 0) vl[tm.one * Lanes] = 1;
+    team_mix<Shape::width, Lanes>(p, v, warp, lane, [&](int k) { return raw[k] / sa; });
+    team_products<Lanes>(tm, 0, vb, warp, lane, st,
+                         [&](int k, Real s) { vl[(p.z_size + k) * Lanes] = s; });
     MDAPY_SYNC_BLOCK();
-    team_backward<Shape::slots>(p, tm, v, warp, lane, st,
-                                [&](int f) { return bar[f] * m.q_inv_std[f]; });
+    team_backward<Shape::slots, Lanes>(p, tm, v, warp, lane, st,
+                                       [&](int f) { return bar[f] * m.q_inv_std[f]; });
     Real ta = 0;
-    team_unmix(p, v, warp, lane, [&](int k, Real xb) {
+    team_unmix<Lanes>(p, v, warp, lane, [&](int k, Real xb) {
         ta += xb * (raw[k] / sa);
         if (here) abar[k] = xb / sa;
     });
     // the scalars: dE / d a0 of each channel, over s0, into rows from the
     // stage for the radial sums
-    Real* scratch = v + tm.rows * kLanes;
-    Real* scalars = scratch + kTeamWarps * kLanes;
+    Real* scratch = v + tm.rows * Lanes;
+    Real* scalars = scratch + team_warps<Lanes>() * Lanes;
     Real t0 = 0;
-    for (int c = warp; c < w0; c += kTeamWarps) {
+    for (int c = warp; c < w0; c += team_warps<Lanes>()) {
         Real a0b = 0;
         if (c < p.scalars) {
             a0b = bar[c] * m.q_inv_std[c];
             t0 += a0b * (radial_channel(m, ti, raw, c) / s0);
         }
-        scalars[c * kLanes + lane] = a0b / s0;
+        scalars[c * Lanes + lane] = a0b / s0;
     }
-    ta = team_total(ta, scratch, warp, lane);
-    t0 = team_total(t0, scratch, warp, lane);
+    ta = team_total<Lanes>(ta, scratch, warp, lane);
+    t0 = team_total<Lanes>(t0, scratch, warp, lane);
     Real s0b = p.f_s0 >= 0 ? bar[p.f_s0] * m.q_inv_std[p.f_s0] : Real(0);
     Real sab = p.f_sa >= 0 ? bar[p.f_sa] * m.q_inv_std[p.f_sa] : Real(0);
     s0b -= t0 / s0;
@@ -1010,30 +1013,30 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     const Real d0b = Real(0.5) * s0b / s0;
     const int rp = radj_pitch(kr);
     Real* radj = r.radj + i * types * rp;
-    for (int o = warp; o < types * (kr + 1); o += kTeamWarps) {
+    for (int o = warp; o < types * (kr + 1); o += team_warps<Lanes>()) {
         const int b = o / (kr + 1), k = o % (kr + 1) - 1;
         Real s = d0b;
         if (k >= 0) {
             const Real* coef =
                 m.coef_radial + static_cast<std::int64_t>(ti * types + b) * kr * w0 + k * w0;
             s = 0;
-            for (int c = 0; c < w0; ++c) s += scalars[c * kLanes + lane] * coef[c];
+            for (int c = 0; c < w0; ++c) s += scalars[c * Lanes + lane] * coef[c];
         }
         if (here) radj[b * rp + k + 1] = s;
     }
 }
 
 // mirap_message_readout by teams.
-template <class Real, int Width>
+template <class Real, int Width, int Lanes>
 __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     mirap_team_message_readout(Run<Real> r, Message<Real> s, Layer<Real> layer, Team<Real> tm) {
     extern __shared__ __align__(16) unsigned char shared[];
-    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
-    const int lane = static_cast<int>(threadIdx.x) % kLanes;
-    const int warp = static_cast<int>(threadIdx.x) / kLanes;
-    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real, Lanes>());
+    const int lane = static_cast<int>(threadIdx.x) % Lanes;
+    const int warp = static_cast<int>(threadIdx.x) / Lanes;
+    const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = s.p;
     const int w0 = p.widths[0];
     const Column<Real> raw = column(layer.raw, n, i);
@@ -1041,31 +1044,31 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
     Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    if (warp == 0) vl[tm.one * kLanes] = 1;
-    for (int c = warp; c < p.scalars; c += kTeamWarps) {
+    if (warp == 0) vl[tm.one * Lanes] = 1;
+    for (int c = warp; c < p.scalars; c += team_warps<Lanes>()) {
         if (here) input[c] = (raw[c] * is - s.mean[c]) * s.inv_std[c];
     }
-    team_mix<Width>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
-    team_products(tm, 0, vb, warp, lane, st,
-                  [&](int k, Real sum) { vl[(p.z_size + k) * kLanes] = sum; });
+    team_mix<Width, Lanes>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
+    team_products<Lanes>(tm, 0, vb, warp, lane, st,
+                         [&](int k, Real sum) { vl[(p.z_size + k) * Lanes] = sum; });
     MDAPY_SYNC_BLOCK();
-    team_products(tm, 1, vb, warp, lane, st, [&](int f, Real sum) {
+    team_products<Lanes>(tm, 1, vb, warp, lane, st, [&](int f, Real sum) {
         if (here) input[f] = (sum - s.mean[f]) * s.inv_std[f];
     });
 }
 
 // mirap_message_readout_backward by teams.
-template <class Real, class Shape>
+template <class Real, class Shape, int Lanes>
 __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     mirap_team_message_readout_backward(Run<Real> r, Message<Real> s, Layer<Real> layer,
                                         Team<Real> tm) {
     extern __shared__ __align__(16) unsigned char shared[];
-    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real>());
-    const int lane = static_cast<int>(threadIdx.x) % kLanes;
-    const int warp = static_cast<int>(threadIdx.x) / kLanes;
-    const TeamStream<Real> st = team_stream_of<Real>(shared, warp);
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real, Lanes>());
+    const int lane = static_cast<int>(threadIdx.x) % Lanes;
+    const int warp = static_cast<int>(threadIdx.x) / Lanes;
+    const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom(n, lane, here);
+    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = s.p;
     const int w0 = p.widths[0];
     const Column<Real> raw = column(layer.raw, n, i);
@@ -1074,26 +1077,61 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     const Real is = Real(1) / sqrt(raw[s.raw] + Real(0.25));
     Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    if (warp == 0) vl[tm.one * kLanes] = 1;
-    team_mix<Shape::width>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
-    team_products(tm, 0, vb, warp, lane, st,
-                  [&](int k, Real sum) { vl[(p.z_size + k) * kLanes] = sum; });
+    if (warp == 0) vl[tm.one * Lanes] = 1;
+    team_mix<Shape::width, Lanes>(p, v, warp, lane, [&](int k) { return raw[w0 + k] * is; });
+    team_products<Lanes>(tm, 0, vb, warp, lane, st,
+                         [&](int k, Real sum) { vl[(p.z_size + k) * Lanes] = sum; });
     MDAPY_SYNC_BLOCK();
-    team_backward<Shape::slots>(p, tm, v, warp, lane, st,
-                                [&](int f) { return qbar[f] * s.inv_std[f]; });
+    team_backward<Shape::slots, Lanes>(p, tm, v, warp, lane, st,
+                                       [&](int f) { return qbar[f] * s.inv_std[f]; });
     Real total = 0;
-    team_unmix(p, v, warp, lane, [&](int k, Real xb) {
+    team_unmix<Lanes>(p, v, warp, lane, [&](int k, Real xb) {
         total += xb * (raw[w0 + k] * is);
         if (here) out[w0 + k] = xb * is;
     });
-    for (int c = warp; c < w0; c += kTeamWarps) {
+    for (int c = warp; c < w0; c += team_warps<Lanes>()) {
         const Real ab = c < p.scalars ? qbar[c] * s.inv_std[c] : Real(0);
         total += ab * (raw[c] * is);
         if (here) out[c] = ab * is;
     }
-    total = team_total(total, v + tm.rows * kLanes, warp, lane);
+    total = team_total<Lanes>(total, v + tm.rows * Lanes, warp, lane);
     if (warp == 0 && here) out[s.raw] = -Real(0.5) * total * is * is;
 }
+
+#if !defined(MDAPY_GPU_HIP)
+// The team readout of a program: of kLanes atoms, or in double, whose values
+// may be more than the shared memory holds, of half as many; at most largest.
+// (In float the smaller team has no kernels: the released models fit.)
+// A readout that just fits stages its features in many phases, each with two
+// barriers. On a V100 such models, of up to 31 phases, are still the faster the
+// larger the team, and two to three times as fast as by a thread per atom at 6912
+// atoms; on an RTX A2000, slow in double, at worst 7 % slower.
+template <class Real>
+void plan_team(const MirapProgram& p, bool local, int largest, std::size_t shared,
+               std::size_t most, TeamReadout<Real>& out) {
+    if (largest >= kLanes) team_readout<Real>(p, local, shared, most, out);
+    if constexpr (!std::is_same_v<Real, float>) {
+        if (!out.ok && largest >= kLanes / 2) {
+            team_readout<Real, kLanes / 2>(p, local, shared, most, out);
+        }
+    }
+}
+
+// Calls f(shape, lanes) with the shape and the atoms of a team as constants.
+template <class Real, class F>
+void with_team(const TeamReadout<Real>& t, F&& f) {
+    if constexpr (!std::is_same_v<Real, float>) {
+        if (t.lanes != kLanes) {
+            with_team_shape<kLanes / 2>(t.shape, [&](auto shape) {
+                f(shape, std::integral_constant<int, kLanes / 2>{});
+            });
+            return;
+        }
+    }
+    with_team_shape(t.shape,
+                    [&](auto shape) { f(shape, std::integral_constant<int, kLanes>{}); });
+}
+#endif
 
 // The radial functions of a pair at length r under the cutoff rc and the
 // takeover of the pair (the table, none null): the envelope chi, its slope, f
@@ -3190,7 +3228,8 @@ std::size_t stage_bytes(int stride, int chunk) {
 template <class Real>
 class Mirap final : public Potential {
 public:
-    explicit Mirap(MirapModel model)
+    // team as of make_mirap
+    Mirap(MirapModel model, int team)
         : model_(std::move(model)), local_(geometric(model_)) {
         const MirapModel& m = model_;
         if (m.basis > kMaxBasis) {
@@ -3258,7 +3297,7 @@ public:
         moment_tables();
         packed_.upload();
         layers_ = std::make_unique<LayerBuffers[]>(m.messages.size());
-        plan_teams();
+        plan_teams(team);
         plan_generated();
     }
 
@@ -3705,8 +3744,8 @@ private:
 #endif
 
     // The team readouts that fit in the shared memory of a block of the
-    // device; none on HIP.
-    void plan_teams() {
+    // device, of at most team atoms; none on HIP.
+    void plan_teams(int team) {
         const std::size_t count = 1 + model_.messages.size();
         teams_ = std::make_unique<TeamReadout<Real>[]>(count);
 #if !defined(MDAPY_GPU_HIP)
@@ -3719,25 +3758,30 @@ private:
             cudaDeviceGetAttribute(&reserved, cudaDevAttrReservedSharedMemoryPerBlock, device));
         const auto most = static_cast<std::size_t>(optin);
         const auto shared = static_cast<std::size_t>(std::max(sm / 2 - reserved, 0));
-        team_readout<Real>(local_, true, shared, most, teams_[0]);
+        plan_team<Real>(local_, true, team, shared, most, teams_[0]);
         for (std::size_t k = 0; k < model_.messages.size(); ++k) {
-            team_readout<Real>(model_.messages[k].readout, false, shared, most, teams_[1 + k]);
+            plan_team<Real>(model_.messages[k].readout, false, team, shared, most, teams_[1 + k]);
         }
         for (std::size_t k = 0; k < count; ++k) {
             const TeamReadout<Real>& t = teams_[k];
             if (!t.ok) continue;
-            with_team_shape(t.shape, [&](auto shape) {
+            with_team<Real>(t, [&](auto shape, auto lanes) {
                 using Shape = decltype(shape);
+                constexpr int Lanes = decltype(lanes)::value;
                 if (k == 0) {
-                    allow_shared(mirap_team_readout<Real, Shape::width>, t.forward_bytes);
-                    allow_shared(mirap_team_readout_backward<Real, Shape>, t.backward_bytes);
+                    allow_shared(mirap_team_readout<Real, Shape::width, Lanes>, t.forward_bytes);
+                    allow_shared(mirap_team_readout_backward<Real, Shape, Lanes>,
+                                 t.backward_bytes);
                 } else {
-                    allow_shared(mirap_team_message_readout<Real, Shape::width>, t.forward_bytes);
-                    allow_shared(mirap_team_message_readout_backward<Real, Shape>,
+                    allow_shared(mirap_team_message_readout<Real, Shape::width, Lanes>,
+                                 t.forward_bytes);
+                    allow_shared(mirap_team_message_readout_backward<Real, Shape, Lanes>,
                                  t.backward_bytes);
                 }
             });
         }
+#else
+        (void)team;
 #endif
         threads_ = false;
         for (std::size_t k = 0; k < count; ++k) threads_ = threads_ || !teams_[k].ok;
@@ -3797,8 +3841,8 @@ private:
         packed_.add(&t.xb_pad, pad);
     }
 
-    static unsigned teams_of(std::int64_t n) {
-        return static_cast<unsigned>((n + kLanes - 1) / kLanes);
+    static unsigned teams_of(std::int64_t n, int lanes) {
+        return static_cast<unsigned>((n + lanes - 1) / lanes);
     }
 
     // The readout of the local descriptor into the input.
@@ -3819,9 +3863,9 @@ private:
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
         if (t.ok) {
-            with_team_shape(t.shape, [&](auto shape) {
-                mirap_team_readout<Real, decltype(shape)::width>
-                    <<<teams_of(r.n), kTeamThreads, t.forward_bytes>>>(r, tables_, t.view);
+            with_team<Real>(t, [&](auto shape, auto lanes) {
+                mirap_team_readout<Real, decltype(shape)::width, decltype(lanes)::value>
+                    <<<teams_of(r.n, t.lanes), kTeamThreads, t.forward_bytes>>>(r, tables_, t.view);
             });
             MDAPY_LAUNCHED();
             return;
@@ -3916,9 +3960,9 @@ private:
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
         if (t.ok) {
-            with_team_shape(t.shape, [&](auto shape) {
-                mirap_team_message_readout<Real, decltype(shape)::width>
-                    <<<teams_of(n), kTeamThreads, t.forward_bytes>>>(r, s, v, t.view);
+            with_team<Real>(t, [&](auto shape, auto lanes) {
+                mirap_team_message_readout<Real, decltype(shape)::width, decltype(lanes)::value>
+                    <<<teams_of(n, t.lanes), kTeamThreads, t.forward_bytes>>>(r, s, v, t.view);
             });
             MDAPY_LAUNCHED();
             return;
@@ -3954,9 +3998,9 @@ private:
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
         if (!team && t.ok) {
-            with_team_shape(t.shape, [&](auto shape) {
-                mirap_team_message_readout_backward<Real, decltype(shape)>
-                    <<<teams_of(n), kTeamThreads, t.backward_bytes>>>(r, s, v, t.view);
+            with_team<Real>(t, [&](auto shape, auto lanes) {
+                mirap_team_message_readout_backward<Real, decltype(shape), decltype(lanes)::value>
+                    <<<teams_of(n, t.lanes), kTeamThreads, t.backward_bytes>>>(r, s, v, t.view);
             });
             team = true;
         }
@@ -4044,9 +4088,10 @@ private:
 #if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
         if (!team && t.ok) {
-            with_team_shape(t.shape, [&](auto shape) {
-                mirap_team_readout_backward<Real, decltype(shape)>
-                    <<<teams_of(r.n), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view, bar);
+            with_team<Real>(t, [&](auto shape, auto lanes) {
+                mirap_team_readout_backward<Real, decltype(shape), decltype(lanes)::value>
+                    <<<teams_of(r.n, t.lanes), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view,
+                                                                                 bar);
             });
             team = true;
         }
@@ -4217,11 +4262,12 @@ private:
 
 }  // namespace
 
-std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision) {
+std::unique_ptr<Potential> make_mirap(const calculators::MirapModel& model, Precision precision,
+                                      int team) {
     if (precision == Precision::Mixed) {
-        return std::make_unique<Mirap<float>>(model);
+        return std::make_unique<Mirap<float>>(model, team);
     }
-    return std::make_unique<Mirap<double>>(model);
+    return std::make_unique<Mirap<double>>(model, team);
 }
 
 std::vector<std::string> mirap_generated_readouts(const calculators::MirapModel& model) {

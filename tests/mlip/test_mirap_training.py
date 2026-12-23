@@ -8,7 +8,9 @@ it is installed, the folder, and going on. On the processor in double precision;
 with a GPU, on it too."""
 
 import json
+import os
 import re
+import sys
 import threading
 import time
 import tomllib
@@ -720,6 +722,34 @@ def test_rejects_arguments(frames, tmp_path, monkeypatch):
     assert len(radii) < 103
     with pytest.raises(InvalidParameter, match="the radii of H to Pu"):
         settings.zbl_table(model)
+
+
+@pytest.mark.parametrize(
+    "allowed, moves", [({2, 5, 7}, [{2, 7}, {2, 5, 7}]), ({5}, []), ({2, 7}, [])]
+)
+def test_step_aside(monkeypatch, tmp_path, allowed, moves):
+    """Off the processor of the other thread, here 5, then free as before."""
+    made = []
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(training, "_THREADS", tmp_path)
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _: set(allowed), raising=False)
+    monkeypatch.setattr(
+        os, "sched_setaffinity", lambda _, to: made.append(to), raising=False
+    )
+    training._step_aside(41)  # no such thread
+    assert made == []
+    (tmp_path / "41").mkdir()
+    fields = ["R", *map(str, range(4, 39)), "5", "0"]
+    (tmp_path / "41" / "stat").write_text(f"41 (a (b) c) {' '.join(fields)}\n")
+    training._step_aside(41)
+    assert made == moves
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="moves threads on Linux alone")
+def test_step_aside_leaves_the_processors():
+    before = os.sched_getaffinity(0)
+    training._step_aside(threading.get_native_id())
+    assert os.sched_getaffinity(0) == before
 
 
 def test_console_without_angstrom(tmp_path, monkeypatch):

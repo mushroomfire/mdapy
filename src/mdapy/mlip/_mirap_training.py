@@ -9,6 +9,8 @@ import functools
 import json
 import math
 import os
+import sys
+import threading
 import time
 from collections import deque
 from collections.abc import Callable, Iterator, Sequence
@@ -54,6 +56,7 @@ _COLUMNS = (
     *(f"{part}_{error}" for part in ("train", "valid") for error in _ERRORS),
 )
 _MODEL, _STATE, _RESULT = "mirap.txt", "training.npz", "result.json"
+_THREADS = Path("/proc/self/task")  # of Linux
 
 
 @dataclass(frozen=True)
@@ -119,6 +122,27 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
             value = random.normal(size=shape) / math.sqrt(shape[0])
         values.append(value.ravel())
     return np.concatenate(values)
+
+
+def _step_aside(thread: int) -> None:
+    """Moves the calling thread off the processor that another thread runs on.
+
+    Linux may leave a thread for long on the processor of the one that woke it: the
+    batches then compete with the steps of the session while others are idle. The
+    calling thread may run anywhere again afterwards, since MDAPY takes the
+    number of its threads from the processors allowed. Does nothing elsewhere."""
+    if sys.platform != "linux":
+        return
+    try:
+        # field 39 of proc_pid_stat(5); the second, a name, may hold spaces
+        stat = (_THREADS / str(thread) / "stat").read_text()
+        taken = int(stat.rpartition(")")[2].split()[36])
+        allowed = os.sched_getaffinity(0)
+        if len(allowed) > 1 and taken in allowed:
+            os.sched_setaffinity(0, allowed - {taken})
+            os.sched_setaffinity(0, allowed)
+    except OSError:  # not allowed in some containers, and only slower without
+        pass
 
 
 class _Training:
@@ -260,7 +284,10 @@ class _Training:
         """The frames of each list, their arrays and the batch of the session, made
         ahead by another thread."""
 
+        steps = threading.get_native_id()
+
         def make(k: int) -> tuple[np.ndarray, dict[str, Any], Any]:
+            _step_aside(steps)
             chosen, batch = frames.batch(lists[k])
             return chosen, batch, self.session.prepare(batch, weights(k))
 

@@ -10,12 +10,13 @@ import json
 import math
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, NamedTuple
 
 import numpy as np
 import polars as pl
 
 from mdapy import units
+from mdapy.core._frames import Frames
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.elements import ATOMIC_MASSES, ELEMENT_DTYPE, SYMBOLS
@@ -73,7 +74,7 @@ _WRITE_NAMES = {
     "atomic_energies": "energies",
 }
 
-_SYMBOLS = frozenset(SYMBOLS)
+_NUMBERS = {symbol: number for number, symbol in enumerate(SYMBOLS)}
 _COUNT = re.compile(r"\s*([0-9]+)\s*\Z")
 _INT = re.compile(r"[+-]?[0-9]+\Z")
 _FLOAT = re.compile(
@@ -211,10 +212,10 @@ def _value(raw: str | None) -> Any:
 
 def _numbers(key: str, raw: str | None, sizes: tuple[int, ...]) -> np.ndarray:
     tokens = _tokens(raw or "")
-    if len(tokens) not in sizes or not all(_FLOAT.match(t) for t in tokens):
+    if len(tokens) not in sizes or not all(map(_FLOAT.match, tokens)):
         expected = " or ".join(str(s) for s in sizes)
         raise ValueError(f"{key} must have {expected} numbers")
-    return np.array([float(t) for t in tokens])
+    return np.array(list(map(float, tokens)))
 
 
 def _tensor(key: str, raw: str | None) -> np.ndarray:
@@ -271,16 +272,51 @@ def _parse_comment(reader: TextReader, line: str) -> dict[str, Any]:
     return fields
 
 
-def _parse_properties(reader: TextReader, text: str) -> list[tuple[str, str, int]]:
+class _Property(NamedTuple):
+    """A property of the atoms: its name, type and width in the file, and the column
+    that it gives."""
+
+    name: str
+    type: str
+    width: int
+    target: str
+
+
+@functools.lru_cache(maxsize=256)
+def _parse_properties(text: str) -> tuple[_Property, ...]:
+    """The properties of a comment line: the same few in every frame of a file.
+    ValueError says what is wrong."""
     fields = text.split(":")
     if len(fields) % 3 != 0:
-        raise reader.error(f"Properties must be name:type:width triples, not {text!r}")
+        raise ValueError(f"Properties must be name:type:width triples, not {text!r}")
     properties = []
     for name, ptype, width in zip(fields[::3], fields[1::3], fields[2::3]):
         if ptype not in _KINDS or not width.isdigit() or int(width) < 1 or not name:
-            raise reader.error(f"invalid property {name}:{ptype}:{width}")
+            raise ValueError(f"invalid property {name}:{ptype}:{width}")
         properties.append((name, ptype, int(width)))
-    return properties
+    # The column of each property: a property named as its column, such as
+    # forces, takes it; otherwise the first property that gives a known column
+    # does; the others keep their own names.
+    named = {
+        name for name, _, _ in properties if _READ_NAMES.get(name, ("",))[0] == name
+    }
+    targets: list[str] = []
+    for name, ptype, width in properties:
+        target = name
+        known = _READ_NAMES.get(name)
+        taken = known is not None and known[0] != name and known[0] in named
+        if known is not None and not taken and known[0] not in targets:
+            widths = known[2] if isinstance(known[2], tuple) else (known[2],)
+            if ptype != known[1] or width not in widths:
+                forms = " or ".join(f"{name}:{known[1]}:{w}" for w in widths)
+                raise ValueError(f"property {name!r} must be {forms}")
+            target = known[0]
+        if target in targets:
+            raise ValueError(f"property {target!r} appears twice")
+        targets.append(target)
+    if "positions" not in targets:
+        raise ValueError("Properties has no pos property")
+    return tuple(_Property(*p, target) for p, target in zip(properties, targets))
 
 
 def _atom_count(reader: TextReader, text: str) -> int:
@@ -295,7 +331,7 @@ def _elements(
 ) -> pl.Series:
     symbols = tuple(c.capitalize() for c in categories)
     for code, symbol in enumerate(symbols):
-        if symbol not in _SYMBOLS:
+        if symbol not in _NUMBERS:
             row = int(np.flatnonzero(codes == code)[0])
             raise reader.error(
                 f"unknown element {categories[code]!r}", first_line + row
@@ -337,49 +373,50 @@ def _column(
     return pl.Series(target, values)
 
 
+def _header(
+    reader: TextReader,
+) -> tuple[int, dict[str, Any], tuple[_Property, ...] | None]:
+    """The number of atoms, the fields of the comment line, and the properties of
+    the atoms, None for a plain XYZ file."""
+    count = _atom_count(reader, reader.readline())
+    fields = _parse_comment(reader, reader.readline())
+    text = fields.pop("properties", None)
+    try:
+        return count, fields, None if text is None else _parse_properties(text)
+    except ValueError as e:
+        raise reader.error(str(e)) from None
+
+
+def _table(
+    reader: TextReader, count: int, properties: tuple[_Property, ...]
+) -> list[Any]:
+    """The values of each property, as TextReader.table gives them."""
+    return reader.table(
+        count,
+        [
+            # vel is in Å/fs; the shift converts it to Å/ps exactly.
+            (
+                _KINDS[p.type],
+                p.width,
+                3 if (p.name, p.target) == ("vel", "velocities") else 0,
+            )
+            for p in properties
+        ],
+    )
+
+
 def _read(source: Source, position: FramePosition) -> System:
     reader = source.reader(*position)
-    count = _atom_count(reader, reader.readline())
-    comment_line = reader.line + 1
-    fields = _parse_comment(reader, reader.readline())
-    plain = "properties" not in fields
-    properties = _parse_properties(
-        reader, fields.pop("properties", _DEFAULT_PROPERTIES)
-    )
-    # The column of each property: a property named as its column, such as
-    # forces, takes it; otherwise the first property that gives a known column
-    # does; the others keep their own names.
-    named = {
-        name for name, _, _ in properties if _READ_NAMES.get(name, ("",))[0] == name
-    }
-    targets: list[str] = []
-    for name, ptype, width in properties:
-        target = name
-        known = _READ_NAMES.get(name)
-        taken = known is not None and known[0] != name and known[0] in named
-        if known is not None and not taken and known[0] not in targets:
-            widths = known[2] if isinstance(known[2], tuple) else (known[2],)
-            if ptype != known[1] or width not in widths:
-                forms = " or ".join(f"{name}:{known[1]}:{w}" for w in widths)
-                raise reader.error(f"property {name!r} must be {forms}", comment_line)
-            target = known[0]
-        if target in targets:
-            raise reader.error(f"property {target!r} appears twice", comment_line)
-        targets.append(target)
-    if "positions" not in targets:
-        raise reader.error("Properties has no pos property", comment_line)
+    count, fields, properties = _header(reader)
+    comment_line = reader.line
+    plain = properties is None
+    if properties is None:
+        properties = _parse_properties(_DEFAULT_PROPERTIES)
     columns: dict[str, pl.Series | None] = {}
     momenta = None
     try:
-        arrays = reader.table(
-            count,
-            [
-                # vel is in Å/fs; the shift converts it to Å/ps exactly.
-                (_KINDS[t], w, 3 if (name, target) == ("vel", "velocities") else 0)
-                for (name, t, w), target in zip(properties, targets)
-            ],
-        )
-        for (name, ptype, width), target, values in zip(properties, targets, arrays):
+        arrays = _table(reader, count, properties)
+        for (name, ptype, width, target), values in zip(properties, arrays):
             if name == "momenta" and target == "velocities":
                 columns[target] = None  # filled in below, once masses are known
                 momenta = values
@@ -460,6 +497,140 @@ def _scan(source: Source) -> Iterator[FramePosition]:
                 e.line,
             ) from None
         yield position
+
+
+# The columns that _read_quickly keeps, and those that only _read checks.
+_QUICK = ("element", "positions", "forces")
+_CHECKED = frozenset(
+    {"velocities", "type", "id", "molecule", "mass", "charge", "image", "movable"}
+)
+
+
+class PackedFrames(NamedTuple):
+    """The frames of files as arrays: the atoms, the forces on them, zero in a frame
+    without, whether each frame has them, and the values asked for of each comment
+    line."""
+
+    atoms: Frames
+    forces: np.ndarray
+    has_forces: np.ndarray
+    info: list[dict[str, Any]]
+
+
+def _read_quickly(source: Source, position: FramePosition) -> tuple | None:
+    """The atomic numbers, positions, forces, lattice, origin, pbc and fields of a
+    frame in the common form, or None: then _read has it, or says what is wrong."""
+    reader = source.reader(*position)
+    count, fields, properties = _header(reader)
+    lattice = fields.pop("lattice", None)
+    if properties is None or lattice is None or not count:
+        return None
+    for p in properties:
+        # a column under its own name may hold anything
+        if p.target in _CHECKED or (p.target in _QUICK and p.name not in _READ_NAMES):
+            return None
+    found = dict.fromkeys(_QUICK)
+    for p, values in zip(properties, _table(reader, count, properties)):
+        if p.target in _QUICK:
+            found[p.target] = values
+    numbers = found["element"]
+    if isinstance(numbers, tuple):
+        codes, categories = numbers
+        known = [_NUMBERS.get(c.capitalize(), -1) for c in categories]
+        numbers = np.array(known, dtype=np.int64)[codes]
+    if numbers is None or numbers.min() < 0 or numbers.max() >= len(SYMBOLS):
+        return None
+    origin, pbc = fields.pop("origin", None), fields.pop("pbc", None)
+    return (
+        numbers,
+        found["positions"],
+        found["forces"],
+        lattice,
+        np.zeros(3) if origin is None else origin,
+        np.ones(3, dtype=bool) if pbc is None else pbc,
+        fields,
+    )
+
+
+def _doubtful(starts: np.ndarray, atoms: np.ndarray, boxes: np.ndarray) -> np.ndarray:
+    """The frames with a number that is not finite, or with a box that may be none."""
+    fine = np.logical_and.reduceat(np.isfinite(atoms).all(axis=1), starts[:-1])
+    fine &= np.isfinite(boxes).all(axis=(1, 2))
+    with np.errstate(all="ignore"):
+        lengths = np.linalg.norm(boxes[:, :3], axis=2)
+        a, b, c = np.moveaxis(boxes[:, :3] / lengths[:, :, None], 1, 0)
+        shape = np.abs((a * np.cross(b, c)).sum(axis=1))
+        fine &= (shape > 1e-11) & (np.abs(np.log10(lengths)) < 50).all(axis=1)
+    return np.flatnonzero(~fine)
+
+
+def read_packed(paths: Sequence[str], names: Sequence[str]) -> PackedFrames:
+    """The frames of files as arrays, the same as from read_trajectory but without a
+    System for each, for sets of so many small frames that making them takes longer
+    than reading.
+
+    Parameters
+    ----------
+    paths : sequence of str
+        The files, extended XYZ.
+    names : sequence of str
+        The values to keep of the comment lines, such as energy.
+    """
+    frames, info = [], []
+    for path in paths:
+        with Source(path) as source:
+            positions = list(_scan(source))
+            first = len(frames)
+            for position in positions:
+                found = _read_quickly(source, position)
+                if found is None:
+                    system = _read(source, position)
+                    table, box = system.table, system.box
+                    if "element" not in table.columns or not len(table):
+                        raise source.reader(*position).error(
+                            "the frame has no atoms or no elements", position[1] + 1
+                        )
+                    found = (
+                        table["element"].to_physical().to_numpy(),
+                        table["positions"].to_numpy(),
+                        table["forces"].to_numpy()
+                        if "forces" in table.columns
+                        else None,
+                        *(box.matrix, box.origin, box.pbc, system.info),
+                    )
+                *arrays, fields = found
+                frames.append(arrays)
+                info.append({name: fields[name] for name in names if name in fields})
+            read = frames[first:]
+            if not read:
+                continue
+            starts = np.cumsum([0] + [len(f[0]) for f in read])
+            atoms = np.concatenate([f[1] for f in read])
+            boxes = np.array([[*f[3], f[4]] for f in read])
+            forces = [np.zeros((0, 3)) if f[2] is None else f[2] for f in read]
+            odd = set(_doubtful(starts, atoms, boxes).tolist())
+            if not np.isfinite(np.concatenate(forces)).all():
+                odd |= {k for k, f in enumerate(forces) if not np.isfinite(f).all()}
+            for k in sorted(odd):
+                _read(source, positions[k])  # raises, or the frame is right after all
+    numbers, atoms, forces, matrices, origins, pbc = (
+        zip(*frames) if frames else [()] * 6
+    )
+    packed = Frames.from_arrays(
+        [len(n) for n in numbers], atoms, matrices, origins, pbc, numbers
+    )
+    return PackedFrames(
+        packed,
+        np.concatenate(
+            [np.zeros((0, 3))]
+            + [
+                np.zeros((len(n), 3)) if f is None else f
+                for n, f in zip(numbers, forces)
+            ]
+        ),
+        np.array([f is not None for f in forces], dtype=bool),
+        info,
+    )
 
 
 # ------------------------------------------------------------------ writing

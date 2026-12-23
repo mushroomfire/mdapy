@@ -9,7 +9,7 @@ of a model on them."""
 
 import hashlib
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -22,8 +22,12 @@ from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
 from mdapy.errors import InvalidParameter
 from mdapy.io import read_trajectory
+from mdapy.io._extxyz import PackedFrames, read_packed
+from mdapy.io._trajectory import _formats, _paths
 from mdapy.neighbor._neighbor_list import _run
 
+# what is read of the frames beside the atoms and forces
+_LABELS = ("energy", "virial", "stress", "weight")
 # the largest weight of a frame, as in mirap
 _MAX_WEIGHT = 100.0
 # the six components of a virial that mirap counts
@@ -32,23 +36,46 @@ _SIX = [0, 4, 8, 1, 5, 6]
 _SMALL, _MEDIUM, _FEWEST = 4, 15, 20
 
 
-def _label(frame: System, name: str, shape: tuple[int, ...]) -> np.ndarray | None:
-    """A label of a frame, or None: forces from the table, the rest from info."""
-    if name == "forces":
-        value = frame["forces"] if "forces" in frame.table.columns else None
-    else:
-        value = frame.info.get(name)
-    if value is None:
-        return None
-    value = np.asarray(value, dtype=np.float64)
-    if value.shape != shape or not np.isfinite(value).all():
-        raise InvalidParameter(f"{name} must be finite numbers of shape {shape}")
-    return value
+def _labels(
+    info: Sequence[Mapping[str, Any]], name: str, shape: tuple[int, ...]
+) -> tuple[np.ndarray, np.ndarray]:
+    """A label of the frames, zero where a frame lacks it, and which have it."""
+    given = [values.get(name) for values in info]
+    has = np.array([value is not None for value in given], dtype=bool)
+    labels = np.zeros((len(given), *shape))
+    try:
+        labels[has] = np.array(
+            [value for value in given if value is not None], dtype=np.float64
+        ).reshape(-1, *shape)
+        wrong = ~np.isfinite(labels.reshape(len(given), -1)).all(axis=1)
+        wrong |= [value is not None and np.shape(value) != shape for value in given]
+    except (TypeError, ValueError):  # not numbers, or not as many in each
+        wrong = np.array([not _is_label(value, shape) for value in given], dtype=bool)
+    if wrong.any():
+        raise InvalidParameter(
+            f"frame {np.argmax(wrong)}: {name} must be finite numbers of shape {shape}"
+        )
+    return labels, has
 
 
-def read_frames(source: Any, name: str) -> list[System]:
-    """Frames given as such or as a file, checked."""
+def _is_label(value: Any, shape: tuple[int, ...]) -> bool:
+    """Whether a value is a label or none."""
+    try:
+        value = np.zeros(shape) if value is None else np.asarray(value, np.float64)
+    except (TypeError, ValueError):
+        return False
+    return value.shape == shape and bool(np.isfinite(value).all())
+
+
+def read_frames(source: Any, name: str) -> PackedFrames:
+    """Frames given as such or as a file, checked, as arrays."""
     if isinstance(source, (str, os.PathLike)):
+        paths = _paths(source)[1]
+        if all(found.name == "extxyz" for found in _formats(paths, None)):
+            packed = read_packed(paths, _LABELS)
+            if not packed.atoms.count:
+                raise InvalidParameter(f"{name} has no frames")
+            return packed
         with read_trajectory(source) as found:
             frames = list(found)
     elif isinstance(source, Sequence):
@@ -66,7 +93,18 @@ def read_frames(source: Any, name: str) -> list[System]:
             )
         if len(frame) == 0 or "element" not in frame.table.columns:
             raise InvalidParameter(f"{name} frame {k} has no atoms or no elements")
-    return frames
+    forces = [
+        frame.table["forces"].to_numpy() if "forces" in frame.table.columns else None
+        for frame in frames
+    ]
+    return PackedFrames(
+        Frames(frames),
+        np.concatenate(
+            [np.zeros((len(s), 3)) if f is None else f for s, f in zip(frames, forces)]
+        ),
+        np.array([f is not None for f in forces], dtype=bool),
+        [frame.info for frame in frames],
+    )
 
 
 class FrameSet:
@@ -74,56 +112,57 @@ class FrameSet:
 
     Parameters
     ----------
-    frames : sequence of System
+    source : sequence of System, or path of a file
         The frames, their labels as ``predict`` reads them, or the stress (GPa)
         instead of the virial, and their weights in ``info``.
     name : str
         What they are, for the errors: train, valid or test.
     """
 
-    def __init__(self, frames: Sequence[System], name: str):
-        self.name = name
-        self.packed = Frames(frames)
-        self.count = len(frames)
-        self.frames = self.packed.starts
-        self.sizes = np.diff(self.frames)
-        self.volumes = np.abs(np.linalg.det(self.packed.matrices))
-        atoms = int(self.frames[-1])
-        self.energy = np.zeros(self.count)
-        self.forces = np.zeros((atoms, 3))
-        self.virial = np.zeros((self.count, 9))
-        self.weight = np.ones(self.count)
-        self.has_energy = np.zeros(self.count, dtype=np.uint8)
-        self.has_forces = np.zeros(atoms, dtype=np.uint8)
-        self.has_virial = np.zeros(self.count, dtype=np.uint8)
-        for k, frame in enumerate(frames):
-            try:
-                self.__read(k, frame)
-            except InvalidParameter as error:
-                raise InvalidParameter(f"{name} frame {k}: {error}") from None
-
-    def __read(self, k: int, frame: System) -> None:
-        energy = _label(frame, "energy", ())
-        if energy is not None:
-            self.energy[k], self.has_energy[k] = energy, 1
-        forces = _label(frame, "forces", (len(frame), 3))
-        if forces is not None:
-            atoms = slice(self.frames[k], self.frames[k + 1])
-            self.forces[atoms], self.has_forces[atoms] = forces, 1
-        virial = _label(frame, "virial", (3, 3))
-        if virial is None:
-            stress = _label(frame, "stress", (3, 3))
-            if stress is not None:
-                virial = -stress * (self.volumes[k] * units.GPA_TO_EV_PER_A3)
-        if virial is not None:
-            self.virial[k], self.has_virial[k] = virial.ravel(), 1
-        weight = _label(frame, "weight", ())
-        if weight is not None:
-            if not 0 < weight <= _MAX_WEIGHT:
+    def __init__(self, source: Any, name: str):
+        packed = read_frames(source, name)
+        self.__set(packed.atoms)
+        self.forces = packed.forces
+        self.has_forces = np.repeat(packed.has_forces, self.sizes).astype(np.uint8)
+        try:
+            self.energy, energy = _labels(packed.info, "energy", ())
+            self.virial, virial = _labels(packed.info, "virial", (3, 3))
+            stress, stressed = _labels(packed.info, "stress", (3, 3))
+            self.weight, weighted = _labels(packed.info, "weight", ())
+            self.weight[~weighted] = 1.0
+            wrong = ~((self.weight > 0) & (self.weight <= _MAX_WEIGHT))
+            if wrong.any():
+                k = np.argmax(wrong)
                 raise InvalidParameter(
-                    f"the weight must be in (0, {_MAX_WEIGHT:g}], not {weight:g}"
+                    f"frame {k}: the weight must be in (0, {_MAX_WEIGHT:g}], not "
+                    f"{self.weight[k]:g}"
                 )
-            self.weight[k] = weight
+        except InvalidParameter as error:
+            raise InvalidParameter(f"{name} {error}") from None
+        stressed &= ~virial
+        scale = self.volumes[stressed] * units.GPA_TO_EV_PER_A3
+        self.virial[stressed] = -stress[stressed] * scale[:, None, None]
+        self.virial = self.virial.reshape(-1, 9)
+        self.has_energy = energy.astype(np.uint8)
+        self.has_virial = (virial | stressed).astype(np.uint8)
+
+    def __set(self, packed: Frames) -> None:
+        self.packed = packed
+        self.count = packed.count
+        self.frames = packed.starts
+        self.sizes = np.diff(self.frames)
+        self.volumes = np.abs(np.linalg.det(packed.matrices))
+
+    def take(self, chosen: np.ndarray) -> "FrameSet":
+        """Some of the frames, in the order given."""
+        part = FrameSet.__new__(FrameSet)
+        part.__set(self.packed.take(chosen))
+        atoms = self.packed.atoms_of(chosen)
+        for name in ("energy", "virial", "weight", "has_energy", "has_virial"):
+            setattr(part, name, getattr(self, name)[chosen])
+        for name in ("forces", "has_forces"):
+            setattr(part, name, getattr(self, name)[atoms])
+        return part
 
     @property
     def elements(self) -> set[str]:
@@ -234,19 +273,23 @@ def _held_out(share: float, n: int) -> int:
     return max(1, round(share * n))
 
 
-def split(
-    frames: Sequence[System], share: float, seed: int
-) -> tuple[np.ndarray, np.ndarray]:
+def split(frames: FrameSet, share: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
     """The frames of the training and of the validation, split as mirap does: the
     share of each stratum, the frames of the same elements and size class, but for
     small frames and rare strata, which all stay in the training. Where that leaves
     less than half of the share, frames at random."""
+    # which elements each frame has, and the name of each such set
+    has = np.zeros((frames.count, len(SYMBOLS)), dtype=bool)
+    has[np.repeat(np.arange(frames.count), frames.sizes), frames.packed.numbers] = True
+    kinds, kind = np.unique(np.packbits(has, axis=1), axis=0, return_inverse=True)
+    names = [
+        "-".join(sorted(SYMBOLS[z] for z in np.flatnonzero(bits)))
+        for bits in np.unpackbits(kinds, axis=1)
+    ]
+    size = (frames.sizes > _SMALL).astype(int) + (frames.sizes > _MEDIUM)
     strata: dict[tuple[str, int], list[int]] = {}
-    for k, frame in enumerate(frames):
-        present = frame.table["element"].to_physical().unique().to_list()
-        size = 0 if len(frame) <= _SMALL else 1 if len(frame) <= _MEDIUM else 2
-        key = "-".join(sorted(SYMBOLS[z] for z in present))
-        strata.setdefault((key, size), []).append(k)
+    for k, key in enumerate(zip(kind.ravel().tolist(), size.tolist())):
+        strata.setdefault((names[key[0]], key[1]), []).append(k)
     random = np.random.RandomState(seed)
     held: list[int] = []
     for key in sorted(strata):
@@ -255,15 +298,15 @@ def split(
             continue
         count = min(_held_out(share, len(of)), len(of) - 1)
         held += [of[p] for p in _permutation(random, len(of))[:count]]
-    if len(held) < _held_out(0.5 * share, len(frames)):
-        count = _held_out(share, len(frames))
-        if count >= len(frames):
+    if len(held) < _held_out(0.5 * share, frames.count):
+        count = _held_out(share, frames.count)
+        if count >= frames.count:
             raise InvalidParameter(
-                f"valid={share:g} leaves none of the {len(frames)} frames for the training"
+                f"valid={share:g} leaves none of the {frames.count} frames for the training"
             )
-        held = _permutation(np.random.RandomState(seed), len(frames))[:count].tolist()
+        held = _permutation(np.random.RandomState(seed), frames.count)[:count].tolist()
     valid = np.sort(np.array(held, dtype=np.int64))
-    return np.setdiff1d(np.arange(len(frames)), valid), valid
+    return np.setdiff1d(np.arange(frames.count), valid), valid
 
 
 class Measured:

@@ -35,7 +35,6 @@ from mdapy.mlip._mirap_data import (
     Measured,
     energy_references,
     last_shift,
-    read_frames,
     split,
 )
 from mdapy.mlip._mirap_settings import Default
@@ -744,16 +743,15 @@ def train_mirap(
     train, valid, share, test = _sources(given, table)
     folder = Path(folder)
     table["out_dir"] = str(folder)
-    frames = {"train": read_frames(train, "train")}
+    sets = {"train": FrameSet(train, "train")}
     if share is not None:
-        kept, held = split(frames["train"], share, table["seed"])
-        whole = frames["train"]
-        frames = {"train": [whole[k] for k in kept], "valid": [whole[k] for k in held]}
+        whole = sets["train"]
+        kept, held = split(whole, share, table["seed"])
+        sets = {"train": whole.take(kept), "valid": whole.take(held)}
     else:
-        frames["valid"] = read_frames(valid, "valid")
+        sets["valid"] = FrameSet(valid, "valid")
     if test is not None:
-        frames["test"] = read_frames(test, "test")
-    sets = {name: FrameSet(of, name) for name, of in frames.items()}
+        sets["test"] = FrameSet(test, "test")
     labels = sets["train"]
     if not any(
         has.any() for has in (labels.has_energy, labels.has_forces, labels.has_virial)

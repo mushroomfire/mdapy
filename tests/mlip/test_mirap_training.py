@@ -99,10 +99,10 @@ def test_split_as_mirap():
     for seed in (0, 5):
         for share, part in ((0.1, 120), (0.3, 120), (0.1, 30), (0.4, 12)):
             train, valid, _ = stratified_split_indices(metas[-part:], share, seed)
-            found = data.split(frames[-part:], share, seed)
+            found = data.split(data.FrameSet(frames[-part:], "train"), share, seed)
             assert found[0].tolist() == train and found[1].tolist() == valid
     with pytest.raises(InvalidParameter, match="leaves none"):
-        data.split(frames[:1], 0.5, 0)
+        data.split(data.FrameSet(frames[:1], "train"), 0.5, 0)
 
 
 def test_batches_as_mirap(frames):
@@ -172,7 +172,13 @@ def test_labels(frames):
         len(b),
         0,
     ]
-    for name, value in (("weight", 0.0), ("energy", np.nan), ("virial", np.ones(6))):
+    for name, value in (
+        ("weight", 0.0),
+        ("energy", np.nan),
+        ("virial", np.ones(6)),
+        ("virial", "none"),
+        ("energy", np.ones(1)),
+    ):
         with pytest.raises(InvalidParameter, match=f"train frame 1: .*{name}"):
             data.FrameSet([a, b.with_info(**{name: value})], "train")
     for wrong, match in ((3, "not int"), ([], "no frames"), ([1], "not int")):
@@ -180,6 +186,26 @@ def test_labels(frames):
             data.read_frames(wrong, "train")
     with pytest.raises(InvalidParameter, match="no atoms or no elements"):
         data.read_frames([a.drop("element")], "train")
+
+
+def test_file_as_systems(frames, tmp_path):
+    """A set from files is that of their Systems, and so are some of its frames."""
+    mdapy.io.write(tmp_path / "part.1.xyz", frames[:5])
+    mdapy.io.write(tmp_path / "part.2.xyz.gz", frames[5:9])
+    mdapy.io.write(tmp_path / "part.1.mdapy", frames[:5])
+    for name in ("part.1.xyz", "part.*.xyz*", "part.1.mdapy"):
+        systems = list(mdapy.io.read_trajectory(tmp_path / name))
+        of = data.FrameSet(tmp_path / name, "train")
+        assert of.count == len(systems)
+        assert of.fingerprint() == data.FrameSet(systems, "train").fingerprint()
+    of = data.FrameSet(frames, "train")
+    chosen = np.array([7, 2, 30])
+    expected = data.FrameSet([frames[k] for k in chosen], "train")
+    assert of.take(chosen).fingerprint() == expected.fingerprint()
+    assert of.take(chosen[:0]).count == 0
+    (tmp_path / "none.xyz").write_text("")
+    with pytest.raises(InvalidParameter, match="train has no frames"):
+        data.FrameSet(tmp_path / "none.xyz", "train")
 
 
 def test_energy_references(frames):
@@ -216,7 +242,7 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
 
     mdapy.io.write(tmp_path / "train.xyz", frames)
     # what both read: the file holds fewer digits
-    frames = data.read_frames(tmp_path / "train.xyz", "train")
+    frames = list(mdapy.io.read_trajectory(tmp_path / "train.xyz"))
     mdapy.io.write(tmp_path / "test.xyz", frames[:5])
     monkeypatch.setattr(torch.Tensor, "float", torch.Tensor.double)
     recipe = {"epochs": 3, "stage2_start": stage2, "warmup_epochs": 0.5}

@@ -11,6 +11,7 @@ import pytest
 
 import mdapy
 from mdapy import units
+from mdapy.core._frames import Frames
 from mdapy.elements import ELEMENT_DTYPE
 from mdapy.errors import (
     FileFormatError,
@@ -18,7 +19,7 @@ from mdapy.errors import (
     MissingProperty,
     UnsupportedFormat,
 )
-from mdapy.io._extxyz import _split_items, _split_slowly, _value
+from mdapy.io._extxyz import _split_items, _split_slowly, _value, read_packed
 
 ASE_TIME_IN_PS = (
     1e-10 * math.sqrt(units.ATOMIC_MASS_UNIT_SI / units.ELEMENTARY_CHARGE) * 1e12
@@ -556,6 +557,25 @@ def test_trailing_blank_lines(tmp_path):
         ('1\npbc="T T T"\nH 0 0 0\n', 2, "pbc and Origin need a Lattice"),
         ('1\nLattice="1 0 0 1 0 0 0 0 1"\nH 0 0 0\n', 2, "linearly dependent"),
         ("1\n\nH 0 0 nan\n", 2, "finite"),
+        ('1\nLattice="3 0 0 0 3 0 0 0 3"\nH 0 0 inf\n', 2, "positions must be finite"),
+        ('1\nLattice="3 0 0 0 3 0 0 0 nan"\nH 0 0 0\n', 2, "matrix must be finite"),
+        ('1\nLattice="3 0 0 0 3 0 0 0 3"\nQq 0 0 0\n', 3, "unknown element 'Qq'"),
+        (
+            '1\nLattice="1 0 0 1 0 0 0 0 1" Properties=species:S:1:pos:R:3\nH 0 0 0\n',
+            2,
+            "linearly dependent",
+        ),
+        (
+            '1\nLattice="3 0 0 0 3 0 0 0 3" Properties=Z:I:1:pos:R:3\n-1 0 0 0\n',
+            3,
+            "unknown atomic number -1",
+        ),
+        (
+            '1\nLattice="3 0 0 0 3 0 0 0 3" '
+            "Properties=species:S:1:pos:R:3:force:R:3\nH 0 0 0 0 nan 0\n",
+            2,
+            "forces must be finite",
+        ),
     ],
 )
 def test_errors_name_the_line(tmp_path, text, line, message):
@@ -563,6 +583,61 @@ def test_errors_name_the_line(tmp_path, text, line, message):
         read_text(tmp_path, text, frame=-1)
     assert info.value.line == line
     assert str(info.value).startswith(f"{tmp_path / 't.xyz'}:{line}: ")
+    with pytest.raises(FileFormatError) as packed:
+        read_packed([str(tmp_path / "t.xyz")], ["energy"])
+    assert str(packed.value) == str(info.value)
+
+
+def test_packed_frames_are_those_of_the_trajectory(tmp_path):
+    """The arrays of frames in all forms, in two files."""
+    lattice = 'Lattice="3 0 0 1 4 0 0 0 5"'
+    first = [
+        f"{lattice} Properties=species:S:1:pos:R:3 energy=-1.5\nh 0 0 0\nHe 1 1 1",
+        f'{lattice} Properties=Z:I:1:pos:R:3:force:R:3 pbc="T F T" Energy=2 '
+        'virial="1 2 3 4 5 6"\n3 0 0 0 1 2 3\n1 1 1 1 4 5 6',
+        f'{lattice} Properties=pos:R:3:species:S:1:forces:R:3:force:R:3 Origin="1 2 3" '
+        'stress="1 2 3 4 5 6 7 8 9" weight=2\n0 0 0 C 1 2 3 0 0 0\n0 0 1 O 4 5 6 0 0 0',
+        f"{lattice} Properties=species:S:1:pos:R:3:momenta:R:3\nH 0 0 0 1 1 1\nO 0 0 1 1 1 1",
+        f"{lattice} Properties=species:S:1:pos:R:3:tag:I:1\nH 0 0 0 1\nO 0 0 1 2",
+        f"{lattice} Properties=element:S:1:positions:I:3\nH 0 0 0\nO 0 0 1",
+        f"{lattice} Properties=species:S:1:pos:R:3:type:I:1\nH 0 0 0 1\nO 0 0 1 2",
+    ]
+    second = [
+        "plain\nH 0 0 0\nO 0 0 1",
+        'Lattice="0 0 0 0 0 0 0 0 0"\nH 0 0 0\nO 0 0 1',
+    ]
+    paths = [str(tmp_path / name) for name in ("a.xyz", "b.xyz")]
+    for path, frames in zip(paths, (first, second)):
+        with open(path, "w") as out:
+            out.write("".join(f"2\n{frame}\n" for frame in frames))
+    names = ("energy", "virial", "stress", "weight")
+    found = read_packed(paths, names)
+    systems = list(mdapy.io.read_trajectory(paths))
+    assert found.atoms.count == len(systems) == 9
+    expected = Frames(systems)
+    for a, b in zip(
+        (*found.atoms.arrays(), found.atoms.numbers),
+        (*expected.arrays(), expected.numbers),
+    ):
+        assert a.dtype == b.dtype
+        np.testing.assert_array_equal(a, b)
+    for k, system in enumerate(systems):
+        assert found.has_forces[k] == ("forces" in system.table.columns)
+        forces = system["forces"] if found.has_forces[k] else 0.0
+        np.testing.assert_array_equal(found.forces[2 * k : 2 * k + 2], forces)
+        assert set(found.info[k]) == set(system.info) & set(names)
+        for name, value in found.info[k].items():
+            np.testing.assert_array_equal(value, system.info[name])
+
+
+def test_packed_frames_need_elements_and_atoms(tmp_path):
+    path = tmp_path / "t.xyz"
+    for text in ("1\nProperties=pos:R:3\n0 0 0\n", "0\n\n"):
+        path.write_text(text)
+        with pytest.raises(FileFormatError, match="no atoms or no elements"):
+            read_packed([str(path)], [])
+    path.write_text("")
+    assert read_packed([str(path)], []).atoms.count == 0
 
 
 @pytest.mark.parametrize("shape", [(3,), (3, 3)], ids=["collinear", "vectors"])

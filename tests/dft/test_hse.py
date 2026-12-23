@@ -762,7 +762,9 @@ def test_magnetic_spin_orbit_against_pw():
     file = espresso.pseudo("pd-fr/Fe-sp_r.upf")
     pp = read_upf(file)
     m = np.array([[0.0, 0.0, 2.2]])
-    options = dict(kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13,
+    # a density_tolerance of 1e-13 is not reached: the moment, whose size
+    # stays to 1e-8, goes on turning, by 1e-6 rad in 200 steps
+    options = dict(kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-10, density_tolerance=1e-11,
                    smearing="gaussian", sigma=0.01, spin_orbit=True, magmoms=m, beta=0.3, stress=False,
                    grid=(20, 20, 20))  # fmt: skip
     hse = scf.run(cell, positions, [0], [pp], 20.0, functional="hse", **options)

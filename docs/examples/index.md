@@ -30,7 +30,7 @@ a laptop, which the tests of the documentation run.
 
     [![A polycrystal of graphene](images/graphene-polycrystal.png)](graphene-polycrystal.md)
 
-    Seven grains of graphene, their boundaries relaxed with NEP. *laptop*
+    Four grains of graphene, their boundaries relaxed with NEP. *laptop*
 
 -   **[A molecular polycrystal](molecular-polycrystal.md)**
 

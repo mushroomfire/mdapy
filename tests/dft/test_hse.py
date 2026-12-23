@@ -196,6 +196,38 @@ def test_oxygen_with_spin_against_pw():
     np.testing.assert_allclose(hse["forces"], qe_hse["forces"], atol=2e-6)
 
 
+@pytest.mark.parametrize("gamma", [True, False])
+def test_a_spin_without_electrons(gamma):
+    """The hydrogen atom, whose spin down holds no electron and has no exact
+    exchange. That of its one electron is its Hartree energy of the screened
+    kernel, 4 pi / G^2 (1 - exp(-G^2 / 4 w^2)), here by the density in NumPy;
+    with the electron in the other spin all is the same."""
+    pp = read_upf(espresso.pseudo("H_std.upf"))
+    box = np.array([8.0, 8.5, 9.0])
+    options = dict(functional="hse", smearing="fixed", symmetry=False, stress=True, gamma=gamma,
+                   energy_tolerance=1e-10, density_tolerance=1e-12, preconditioner="ldos")  # fmt: skip
+    up, down = (scf.run(np.diag(box), [[0.5, 0.49, 0.5]], [0], [pp], 15.0,
+                        total_magnetization=m, **options) for m in (1.0, -1.0))  # fmt: skip
+    assert up["converged"] and down["converged"]
+    assert not up["occupations"][1].any()
+    n = np.fft.fftn(up["density"].sum(axis=0))
+    n /= n.size
+    g = np.meshgrid(*(2 * np.pi * np.fft.fftfreq(k, 1 / k) / a for k, a in zip(n.shape, box)),
+                    indexing="ij")  # fmt: skip
+    g2 = sum(x * x for x in g)
+    w = 0.106
+    kernel = np.full(g2.shape, np.pi / w**2)
+    held = g2 > 0
+    kernel[held] = 4 * np.pi / g2[held] * (1 - np.exp(-g2[held] / (4 * w * w)))
+    kernel[0.5 * g2 > 60.0] = 0.0
+    expected = -0.25 * 0.5 * np.prod(box) * float((kernel * np.abs(n) ** 2).sum())
+    assert up["exchange_energy"] == pytest.approx(expected, abs=1e-8)
+    assert down["energy"] == pytest.approx(up["energy"], abs=1e-9)
+    np.testing.assert_allclose(
+        down["strain_derivative"], up["strain_derivative"], atol=1e-6
+    )
+
+
 def oxygen(mdapy=None, pw=None):
     """Triplet O2 in a box at Gamma: HSE06 and PBE of MDAPY and of pw.x, with
     the options of MDAPY and of pw.x given."""

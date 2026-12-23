@@ -120,6 +120,11 @@ class CalculatorResult(Result):
     per_atom : dict or None
         Other values of each atom by column name, (N,) or (N, ...) arrays,
         such as ``hirshfeld_charge`` of a DFT.
+    entropy_term : float64 or None
+        Minus the temperature times the entropy of the electrons in eV, which
+        ``energy`` holds where it is a free energy of electrons at a
+        temperature, as of a DFT with ``electron_temperature``: the internal
+        energy is ``energy`` less it. None where ``energy`` holds no such term.
     """
 
     energy: float | None = None
@@ -131,6 +136,7 @@ class CalculatorResult(Result):
     mforces: np.ndarray | None = None
     info: dict | None = None
     per_atom: dict | None = None
+    entropy_term: float | None = None
 
     @property
     def stress(self) -> np.ndarray:
@@ -153,12 +159,13 @@ class CalculatorResult(Result):
         """The system with these values as columns and information.
 
         ``forces``, ``atomic_energies``, ``atomic_virials``, ``mforces`` and
-        the entries of ``per_atom`` become columns; ``energy``, ``virial`` and the
-        entries of ``info`` become entries of the system's ``info``.
+        the entries of ``per_atom`` become columns; ``energy``, ``virial``,
+        ``entropy_term`` and the entries of ``info`` become entries of the
+        system's ``info``.
         """
         info = {
             name: getattr(self, name)
-            for name in ("energy", "virial")
+            for name in ("energy", "virial", "entropy_term")
             if getattr(self, name) is not None
         }
         info.update(self.info or {})

@@ -114,7 +114,7 @@ class _RingPolymer:
         self.__info = {
             k: v
             for k, v in system.info.items()
-            if k not in ("energy", "virial", "stress")
+            if k not in ("energy", "virial", "stress", "entropy_term")
         }
         self.__box = system.box
         p = self.__p
@@ -129,6 +129,8 @@ class _RingPolymer:
         self.__v = np.repeat(v[None], p, axis=0)
         self.__f = np.zeros((p, n, 3))
         self.__energies = np.zeros(p)  # of the potential at each bead
+        # the entropy term in each, or None
+        self.__entropies: list[float | None] = [None] * p
         self.__virials = np.full((p, 3, 3), np.nan)
         # the atoms of each bead, with its neighbor lists, for its forces
         self.__beads = [
@@ -302,16 +304,20 @@ class _RingPolymer:
                 energy, virial = bead.compute(self.__table, box, True, full)
                 self.__f[k] = bead.forces
                 self.__energies[k] = energy
+                self.__entropies[k] = bead.entropy_term
                 self.__virials[k] = virial
         if self.__comm is not None:
             # the forces, energies and virials of every bead, on every process
             mine = self.__mine
             parts = self.__comm.allgather(
-                (mine, self.__f[mine], self.__energies[mine], self.__virials[mine])
-            )
-            for beads, f, e, w in parts:
+                (mine, self.__f[mine], self.__energies[mine], self.__virials[mine],
+                 [self.__entropies[k] for k in mine])
+            )  # fmt: skip
+            for beads, f, e, w, terms in parts:
                 self.__f[beads], self.__energies[beads] = f, e
                 self.__virials[beads] = w
+                for k, term in zip(beads, terms):
+                    self.__entropies[k] = term
 
     def __compute_direct(self, full: bool) -> None:
         """Each bead from arrays, as a process of MPI computes its atoms,
@@ -602,7 +608,10 @@ class _RingPolymer:
             "ring_polymer_energy": 0.5 * float(
                 np.einsum("i,kia,kia->", self.__masses, self.__v, self.__v)
             ) * _integrator._MVV2E + float(self.__energies.sum()) + spring,
-        }  # fmt: skip
+        } | (
+            {"internal_energy": potential + kinetic - sum(self.__entropies) / p}
+            if None not in self.__entropies else {}
+        )  # fmt: skip
 
     def temperature(self) -> float:
         return self.temperature_of(self.__v)

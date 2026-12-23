@@ -54,15 +54,15 @@ stopped once the twelve, and the 56 searches that found them, reached the confid
 0.99. The barriers of the twelve differ by less than a meV, as far as the saddle points
 converge at `max_force` of 0.01 eV/Å.
 
-A walk of 20 events, the vacancy wandering through the crystal; the centers, a function
+A walk of 8 events, the vacancy wandering through the crystal; the centers, a function
 here, follow it from state to state:
 
 ```python
 walk = kinetic_monte_carlo(
-    system, copper, temperature=600.0, steps=20, centers=around_the_vacancy
+    system, copper, temperature=600.0, steps=8, centers=around_the_vacancy
 )
-len(walk.catalogs)  # 16 states, those visited again searched once
-walk.times[-1]  # 7960 ps
+len(walk.catalogs)  # 6 states, those visited again searched once
+walk.times[-1]  # 2858 ps
 
 # the path of the vacancy: at each step, back along the hop of the atom that moved,
 # the vector of the lattice nearest it
@@ -90,9 +90,10 @@ with plot.style():
 
 ![The squared displacement of a vacancy in copper](images/kinetic-monte-carlo.png)
 
-*The squared displacement of the vacancy along one walk of 20 events at 600 K, each step
-a hop of a / √2, and the line of its diffusion coefficient from the rate of a hop. One
-walk scatters about the line; the mean of many follows it.*
+*The squared displacement of the vacancy along one walk of 8 events at 600 K, each step
+a hop of a / √2, and the line of its diffusion coefficient from the rate of a hop. Eight
+hops in 2.9 ns are as many as the rates of the twelve make on average; this walk went back
+several times and stays below the line, which the mean of many walks follows.*
 
 ## Parameters
 

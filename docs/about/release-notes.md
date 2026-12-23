@@ -7,6 +7,8 @@
   next frames by mirap's extrapolation grade, a part of them at random to measure the
   errors. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
+- New: `Phonons.infrared_intensities(born_charges)`, the
+  [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
@@ -16,6 +18,13 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.
+- Fixed: `kinetic_energy_density` and `elf` of `electronic_structure` were wrong with
+  ultrasoft pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times
+  `encut`: the values of the coarser grid of the bands stood in the array of the grid of the
+  density. Since 2.3.0. Energies, forces and stresses were not affected.
+- Fixed: PAW datasets that atompaw writes in the UPF format were read only up to the
+  `mesh_size` of their header, which is smaller than the radial grid of the file; the
+  functions are now read whole.
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
@@ -36,6 +45,8 @@
   0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
   `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
   from 2.3.1.
+- Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
+  one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
@@ -50,8 +61,8 @@
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.
 - `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
-  models without message layers too, on the processor. Only the atoms around a swap are
-  computed again. Checked against whole energies, for cutoffs that depend on the elements,
+  models without message layers too, on the processor and on the GPU. Only the atoms around
+  a swap are computed again. Checked against whole energies, for cutoffs that depend on the elements,
   the ZBL repulsion and composition experts too, and the exact probabilities of a small
   system.
 - New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)
@@ -194,6 +205,19 @@
   the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.
+- [`shock_hugoniot`](../properties/shock-hugoniot.md) in
+  `mdapy.properties.thermodynamics` finds the Hugoniot of a shock, as `ShockHugoniot`,
+  from finished runs at constant volume and temperature: density, temperature, pressure and
+  the velocities of the shock and of the matter behind it, with the errors of the runs from
+  their autocorrelation times. [Shocks and warm dense matter](../dft/warm-dense-matter.md)
+  shows it with DFT.
+- Fixed: the Hugoniostat (`"nphug"`) and the distance from the Hugoniot of `"msst"` took the
+  free energy of a `DFT` with an `electron_temperature` for its internal energy. The result of
+  such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
+  of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
+  without it are as before.
+- `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
+  `last["core_overlap"]`, and warns once where they do too much.
 - New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
   inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
   coupling in first order on flat spin spirals of small wave vector and gives the tensor per

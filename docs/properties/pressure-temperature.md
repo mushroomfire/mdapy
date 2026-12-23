@@ -9,14 +9,12 @@ stable one, and where this changes is a boundary.
 ```python
 import numpy as np
 from mdapy.build import build_crystal
-from mdapy.calculators import LAMMPS
+from mdapy.calculators import EAM
 from mdapy.simulation import minimize
 from mdapy.properties.thermodynamics import free_energy, pressure_temperature_diagram
 from mdapy.visualization import plot
 
-potential = LAMMPS(
-    "pair_style eam/alloy\npair_coeff * * Cu_mishin1.eam.alloy Cu", elements=["Cu"]
-)
+potential = EAM("Cu_mishin1.eam.alloy")
 crystal = minimize(
     build_crystal("fcc", 3.615, elements="Cu", repeat=(16, 16, 16)),
     potential,
@@ -58,7 +56,8 @@ with plot.style():
 
 ![The melting line of copper](images/pressure-temperature.png)
 
-*The melting line of copper with the EAM potential of Mishin et al., 16384 atoms: 1326 K at
+*The melting line of copper with the EAM potential of Mishin et al., 16384 atoms, computed
+with the same potential in LAMMPS: 1326 K at
 0 GPa, 1526 K at 5 GPa, 1709 K at 10 GPa and 2040 K at 20 GPa, with slopes of 43, 38, 35 and
 31 K/GPa. The [two-phase method](melting-point.md) gives 1326, 1525, 1708 and 2035 K at
 these pressures, with 16456 atoms.*

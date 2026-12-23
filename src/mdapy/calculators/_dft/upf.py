@@ -174,6 +174,13 @@ class Pseudopotential:
         return max(n, self.paw.augmentation_points) if self.paw is not None else n
 
     @property
+    def core_radius(self) -> float:
+        """The radius in Bohr within which the pseudopotential is not that of
+        the atom: where the longest of its projectors ends, 0 without any."""
+        ends = [min(p.cutoff_index, len(self.r)) - 1 for p in self.projectors]
+        return float(self.r[max(ends)]) if ends else 0.0
+
+    @property
     def lmax(self) -> int:
         return max((p.angular for p in self.projectors), default=-1)
 
@@ -255,7 +262,13 @@ def read_upf(path: str | Path) -> Pseudopotential:
             f"are supported, not {kind or 'this kind'}"
         )
     relativistic = _flag(head.get("has_so", "F"))
-    mesh = int(head["mesh_size"])
+    # the points of PP_MESH: files of atompaw give their arrays whole and a
+    # smaller mesh_size, some of them inside the first bohr
+    tag = re.search(r"<PP_MESH\b(.*?)>", text, re.S)
+    mesh = int(
+        (dict(_ATTRIBUTE.findall(tag.group(1))) if tag else {}).get("mesh", 0)
+        or head["mesh_size"]
+    )
 
     def radial(tag: str) -> np.ndarray:
         found = _block(text, tag)

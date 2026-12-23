@@ -10,11 +10,11 @@ free energies.
 import numpy as np
 
 from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import LAMMPS
+from mdapy.calculators import NEP
 from mdapy.simulation import minimize
 from mdapy.properties.thermodynamics import binary_phase_diagram, free_energy
 
-potential = LAMMPS("pair_style nep\npair_coeff * * nep.txt Cu Ni", ["Cu", "Ni"])
+potential = NEP("nep.txt")
 temperatures = np.arange(900.0, 2101.0, 25.0)
 solid, liquid = {}, {}
 for x in (0.0, 0.25, 0.5, 0.75, 1.0):
@@ -79,8 +79,8 @@ with plot.style():
 
 *Copper and nickel with the UNEP16 model
 ([Song et al. (2024)](../reference/references.md#song2024);
-[Wu et al. (2026)](../reference/references.md#wu2026torchnep)) through the LAMMPS
-interface of NEP, 2048 atoms at five compositions: a solid solution at all
+[Wu et al. (2026)](../reference/references.md#wu2026torchnep)), 2048 atoms at five
+compositions, computed with the same model in LAMMPS: a solid solution at all
 compositions below a lens, as in the experiments. The model melts its elements lower
 than the experiments do: copper at 1220 K against 1358 K, nickel at 1590 K against
 1728 K.*

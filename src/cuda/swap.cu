@@ -419,6 +419,14 @@ SwapChain::SwapChain(const calculators::NepModel& model,
     impl_->energy = make_nep_swaps(model);
 }
 
+SwapChain::SwapChain(const calculators::MirapModel& model,
+                     const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+                     double max_distance, std::int64_t at_once, int team)
+    : impl_(std::make_unique<Impl>()) {
+    impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance);
+    impl_->energy = make_mirap_swaps(model, at_once, team);
+}
+
 SwapChain::~SwapChain() = default;
 
 void SwapChain::place(std::int64_t n, const std::int32_t* species, const double* positions,

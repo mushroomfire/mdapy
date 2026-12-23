@@ -3435,8 +3435,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // tau of the last bands: that of the last step with a meta-GGA, made
         // now otherwise, a share of the bands on each process of a group
         if (!meta) {  // of spinors that of the charge
+            // the bands are on the smooth grid with two: tau made there, then
+            // on the dense grid through the sphere of the smooth one, as the density
+            const std::size_t points_b = two_grids ? points_s : points;
             tau_out.resize(spins * points);
-            tau_out.zero();
+            DeviceArray<double> tau_s(two_grids ? spins * points_s : 0);
+            DeviceArray<double>& tau = two_grids ? tau_s : tau_out;
+            tau.zero();
             for (std::size_t k = 0; k < nk; ++k) {
                 if (!any_mine(k)) continue;
                 h.set_k(input.kpoints[k]);
@@ -3445,21 +3450,32 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     const std::size_t row = (s * nk + k) * bands;
                     for (std::size_t b = 0; b < bands; ++b)
                         w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_out.data() + s * points);
+                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau.data() + s * points_b);
                 }
             }
-            if (group.shared()) group.sum(tau_out.data(), spins * points);
+            if (group.shared()) group.sum(tau.data(), spins * points_b);
             if (input.ranks > 1) {
-                std::vector<double> kinetic(spins * points);
-                tau_out.download(kinetic.data(), kinetic.size());
+                std::vector<double> kinetic(spins * points_b);
+                tau.download(kinetic.data(), kinetic.size());
                 sum(kinetic.data(), kinetic.size());
-                tau_out.upload(kinetic.data(), kinetic.size());
+                tau.upload(kinetic.data(), kinetic.size());
             }
-            if (symmetrizer.active()) {
+            if (two_grids || symmetrizer.active()) {
+                const int c = static_cast<int>(spins);
                 DeviceArray<Complex> tau_g(spins * ng);
-                pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
-                symmetrizer.density(tau_g.data(), static_cast<int>(spins));
-                pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
+                if (two_grids) {
+                    DeviceArray<Complex> coarse(spins * ng_s);
+                    pot_s->to_sphere(tau_s.data(), coarse.data(), c);
+                    tau_g.zero();
+                    for (std::size_t s = 0; s < spins; ++s)
+                        check_cuda(cudaMemcpy(tau_g.data() + s * ng, coarse.data() + s * ng_s, ng_s * sizeof(Complex),
+                                              cudaMemcpyDeviceToDevice),
+                                   "cudaMemcpy");
+                } else {
+                    pot.to_sphere(tau_out.data(), tau_g.data(), c);
+                }
+                symmetrizer.density(tau_g.data(), c);
+                pot.from_sphere(tau_g.data(), tau_out.data(), c);
             }
         }
         result.kinetic_density.resize(spins * points);

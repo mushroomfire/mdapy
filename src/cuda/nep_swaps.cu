@@ -31,7 +31,6 @@ namespace mdapy::cuda {
 namespace {
 
 constexpr int kTeam = 512;  // threads of a swap
-constexpr int kWarps = kTeam / kLanes;
 constexpr int kAtOnce = 1 << 16;  // atoms whose invariants are held together in refresh
 
 struct NepView {
@@ -286,38 +285,11 @@ __global__ void count_near(SwapView v, double distance, double* counts) {
 
 // -- the swaps -----------------------------------------------------------------
 
-// The next pair of the same atom after pair e of count, -1 for none.
-__device__ inline std::int32_t next_of(const std::int32_t* atoms, int e, int count) {
-    for (int f = e + 1; f < count; ++f) {
-        if (atoms[f] == atoms[e]) return f;
-    }
-    return -1;
-}
-
-// The place in a list of each thread of a block whose flag is set, in their
-// order, after the count there; the count with them. For all threads at once;
-// masks a word of shared memory for each group of lanes.
-__device__ inline int listed(bool flag, unsigned* masks, int& count) {
-    const int lane = static_cast<int>(threadIdx.x) % kLanes;
-    const int warp = static_cast<int>(threadIdx.x) / kLanes;
-    const unsigned mine = MDAPY_BALLOT(flag);
-    if (lane == 0) masks[warp] = mine;
-    MDAPY_SYNC_BLOCK();
-    int place = count + __popc(mine & ((1u << lane) - 1u));
-    for (int w = 0; w < kWarps; ++w) {
-        const int more = __popc(masks[w]);
-        if (w < warp) place += more;
-        count += more;
-    }
-    MDAPY_SYNC_BLOCK();
-    return place;
-}
-
 template <int L>
 __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t round,
                            bool claimed) {
     __shared__ double parts[kTeam];
-    __shared__ unsigned masks[kWarps];
+    __shared__ unsigned masks[kTeam / kLanes];
     __shared__ int lost, shared_atoms;
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
     const std::int32_t a = v.first[index], b = v.second[index];
@@ -344,8 +316,8 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
             const bool inside =
                 from + t < rows[side].end && vector_at(v, rows[side], from + t, j, d, r);
             const bool near = inside && r < m.nearest;
-            const int place = listed(inside, masks, pairs);
-            const int near_place = listed(near, masks, nears);
+            const int place = listed<kTeam>(inside, masks, pairs);
+            const int near_place = listed<kTeam>(near, masks, nears);
             if (inside) {
                 atoms[place] = j;
                 distances[place] = r;
@@ -428,7 +400,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
         const int e = from + t;
         const std::int32_t j = e < nears ? near_atoms[e] : a;
         const bool owns = around(j) && m.near_owner[j] == e;
-        const int place = listed(owns, masks, wholes);
+        const int place = listed<kTeam>(owns, masks, wholes);
         if (owns) {
             whole_atoms[place] = j;
             whole_pairs[place] = e;
@@ -440,7 +412,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
         const bool there = around(j);
         if (there && m.owner[j] != e) shared_atoms = 1;
         const bool owns = there && m.owner[j] == e && m.near_owner[j] == kNoOwner;
-        const int place = listed(owns, masks, fars);
+        const int place = listed<kTeam>(owns, masks, fars);
         if (owns) {
             far_atoms[place] = j;
             far_pairs[place] = e;

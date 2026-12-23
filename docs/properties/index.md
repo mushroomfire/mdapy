@@ -53,6 +53,7 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | thermal expansion, bulk modulus, heat capacity and Gibbs energy | `quasi_harmonic` | | [Quasi-harmonic approximation](quasi-harmonic.md) |
 | the free energy of a solid or a liquid | `free_energy` | MD | [Free energy](free-energy.md) |
 | the melting point by two phases in one box | `melting_point` | MD | [Melting point](melting-point.md) |
+| the Hugoniot of a shock, from runs at constant volume | `shock_hugoniot` | MD | [Hugoniot of a shock](shock-hugoniot.md) |
 | the phase diagram of two elements | `binary_phase_diagram` | | [Phase diagrams of two elements](phase-diagram.md) |
 | the phase diagram against pressure and temperature | `pressure_temperature_diagram` | | [Pressure-temperature diagrams](pressure-temperature.md) |
 

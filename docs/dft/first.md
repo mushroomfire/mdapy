@@ -75,30 +75,19 @@ that converges shows the change falling by about a factor of ten every step or t
 ## The bands
 
 The same calculator gives the electronic structure: one more self-consistent field, then
-the bands at any wave vectors in its potential.
+the bands and the density of states at any wave vectors in its potential.
 
 <!-- skip-test -->
 ```python
 from mdapy.properties.electronic import electronic_structure
-from mdapy.visualization import plot
 
 structure = electronic_structure(silicon, dft)
 bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
 dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
-
-with plot.style():
-    fig, (left, right) = plot.figure(
-        "single", ncols=2, sharey=True, width_ratios=[3, 1]
-    )
-    plot.electronic_bands(bands, ax=left)
-    plot.electronic_dos(dos, ax=right)
-    plot.save(fig, "silicon-bands", formats=("png",))
 ```
 
-![Electronic structure of silicon](images/electronic-silicon.png)
-
-*The bands of silicon with PBE, and the density of states beside them: four valence
-bands below the top of the valence bands at Γ, the gap, and four conduction bands.*
+[Bands and densities of states](bands.md) draws both for this silicon and explains the
+paths and the meshes.
 
 ## Where next
 

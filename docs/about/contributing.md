@@ -337,7 +337,9 @@ The rest are programs and conditions of the machine:
   `progress` and `cancel`.
 - Code compiles without warnings with `-Wall -Wextra -Wpedantic -Wshadow`; CI
   builds with warnings as errors and also runs the tests under
-  AddressSanitizer and UndefinedBehaviorSanitizer.
+  AddressSanitizer and UndefinedBehaviorSanitizer. Long runs for the statistics of a
+  result, marked `long_dynamics`, are left out there: short tests must reach the same
+  kernels.
 - `tests/cpp/thread_checks.cpp` checks the thread pool and the parallel
   kernels without Python; CI runs it under ThreadSanitizer. New parallel
   kernels get a check there.

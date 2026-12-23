@@ -40,7 +40,6 @@
 #include <limits>
 #include <map>
 #include <memory>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -1095,24 +1094,6 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     total = team_total(total, v + tm.rows * kLanes, warp, lane);
     if (warp == 0 && here) out[s.raw] = -Real(0.5) * total * is * is;
 }
-
-#if !defined(MDAPY_GPU_HIP)
-// Lets a kernel have bytes of dynamic shared memory, or the most asked for
-// it on this device before: the models of a process share their kernels.
-template <class Kernel>
-void allow_shared(Kernel* kernel, std::size_t bytes) {
-    static std::mutex mutex;
-    static std::map<std::pair<int, const void*>, std::size_t> allowed;
-    int device = 0;
-    MDAPY_CUDA(cudaGetDevice(&device));
-    const std::lock_guard<std::mutex> lock(mutex);
-    std::size_t& most = allowed[{device, reinterpret_cast<const void*>(kernel)}];
-    if (bytes <= most) return;
-    MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
-                                    static_cast<int>(bytes)));
-    most = bytes;
-}
-#endif
 
 // The radial functions of a pair at length r under the cutoff rc and the
 // takeover of the pair (the table, none null): the envelope chi, its slope, f

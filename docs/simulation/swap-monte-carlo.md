@@ -1,6 +1,6 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](gpu.md), with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential; on the processor with a [MIRAP](potentials/mirap.md) model</p>
+<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](gpu.md), with an [EAM](potentials/eam.md), a [NEP](potentials/nep.md) or a [MIRAP](potentials/mirap.md) potential</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
@@ -236,7 +236,7 @@ round, which is `swaps` of about N/5, and make rounds less often instead.
 ## With a MIRAP potential
 
 A [`MIRAP`](potentials/mirap.md) model without message layers, one of mirap's sizes S, M
-and L, is given in the same way, on the processor:
+and L, is given in the same way:
 
 <!-- skip-test -->
 ```python
@@ -254,8 +254,7 @@ and forces of all the atoms take as long as some 500 to 700 attempts in 32 000 a
 35 to 90 in 4000.
 
 A model with message layers, such as the size XL, is refused: through them a swap
-reaches atoms twice as far away. So is a [magnetic model](potentials/mirap.md#magnetic-models),
-and one with `device="cuda"`. The [composition experts](potentials/mirap.md#the-model-of-a-system)
+reaches atoms twice as far away. So is a [magnetic model](potentials/mirap.md#magnetic-models). The [composition experts](potentials/mirap.md#the-model-of-a-system)
 of a model are mixed for the whole box, whose composition the swaps keep.
 
 ## On the GPU
@@ -281,6 +280,20 @@ atoms: the `swaps` of about N/5 above are right here too. One million atoms take
 the GPU's memory in `swap_monte_carlo`, and in mixed molecular dynamics 9.4 GB with the
 swaps, 6.6 GB without.
 
+With MIRAP it pays from some thousand atoms too. For a random CrCoNi, the V100 against the
+Xeon Gold 6248 with 20 threads, in swaps attempted a second:
+
+| Atoms | S, GPU | S, processor | M, GPU | M, processor |
+|---|---|---|---|---|
+| 6912 | 8 700 | 5 800 | 4 400 | 2 100 |
+| 55 296 | 54 000 | 9 600 | 26 000 | 3 100 |
+| 442 368 | 120 000 | 8 300 | 41 000 | 2 300 |
+
+A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
+the GPU's memory with S and 4.6 GB with M in `swap_monte_carlo`; in mixed molecular dynamics
+the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential read the model again,
+which takes about a second.
+
 ## Parameters
 
 Of `swap_monte_carlo`:
@@ -288,7 +301,7 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM`, `NEP` or `MIRAP` | | | the potential; an `EAM` or a `NEP` with `device="cuda"` makes the swaps [on the GPU](#on-the-gpu) |
+| `calculator` | `EAM`, `NEP` or `MIRAP` | | | the potential; with `device="cuda"` it makes the swaps [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
@@ -324,7 +337,7 @@ leave out the rows before.
 ## Errors
 
 `InvalidParameter` for an option out of range, a potential other than EAM, NEP and
-MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an
+MIRAP, a MIRAP model with message layers or magnetic, an average-atom EAM, an
 `Overlay` of potentials, fewer than two elements among the atoms that may move, a pair of
 which an element has no atom among them, a `max_distance` beyond the cutoff of the
 potential, or no two atoms closer than it;

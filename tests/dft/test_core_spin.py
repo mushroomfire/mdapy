@@ -453,6 +453,8 @@ def test_cores_of_datasets(name, z, contact):
         z - pp.valence, rel=1e-4
     )
     assert core @ inner.contact == pytest.approx(inner.core @ inner.contact, rel=3e-3)
+    off = 4 * math.pi * (np.abs(core - inner.core) * r * r * rab).sum()
+    assert off < 5e-5 * (z - pp.valence)  # 1e-4 and more without v_xc in the mass
     if contact is None:
         return
     # three 2p electrons up: the 1s shell of an all-electron radial atom, in

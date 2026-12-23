@@ -191,6 +191,9 @@ class _Swaps:
                     f"no atom of {missing} may move; there are {present}"
                 )
         species = calculator._species(system)  # the elements the potential has
+        # which of its models that is, where the potential has several: the
+        # chain on the GPU is made later, after other systems perhaps
+        self.__model = getattr(calculator, "_swap_model", ())
         if self.__mask is not None:
             species = species[self.__mask]
         first = {
@@ -237,7 +240,7 @@ class _Swaps:
         its list; species: (N,) int32, of the atoms now."""
         if self.__placed is None:
             self.__placed = self.__calculator._swap_chain_on_device(
-                self.__indices, self.__seed, self.__max_distance or 0.0
+                *self.__model, self.__indices, self.__seed, self.__max_distance or 0.0
             )
         self.__placed.place_atoms(atoms, neighbors, *box, species, self.__mask)
         return self.__checked(self.__placed)
@@ -310,9 +313,8 @@ def swap_monte_carlo(
     system : System
         The atoms, with an ``element`` column.
     calculator : EAM, NEP or MIRAP
-        The potential, an EAM or a NEP on the processor or on the GPU, a MIRAP
-        without message layers and magnetic moments on the processor. The
-        swaps are computed in double precision.
+        The potential, on the processor or on the GPU, a MIRAP without message
+        layers and magnetic moments. The swaps are computed in double precision.
     temperature : float64
         Temperature in K, positive.
     swaps : int64

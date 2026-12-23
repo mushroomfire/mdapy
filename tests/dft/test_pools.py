@@ -179,6 +179,8 @@ def groups():
             cell=np.diag([8.5, 8.0, 8.5]), positions=[[0.3, 0.5, 0.5], [0.3 + 2.28 / 8.5, 0.52, 0.49]], kinds=[0, 0],
             pseudos=[o], cutoff=25.0, gamma=True, functional="hse", smearing="gaussian", sigma=0.005,
             magmoms=[1.0, 1.0], stress=False,
+            # the rounding of the exchange holds the residual at some 1e-14
+            energy_tolerance=1e-10, density_tolerance=1e-11,
         ),
         "triplet CH2 of noncollinear spin, tilted, at one k-point": dict(
             cell=box, positions=ch2, kinds=[0, 1, 1], pseudos=[c, hydrogen], cutoff=20.0, kpoints=[[0.25, 0.0, 0.0]],

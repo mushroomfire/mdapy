@@ -594,6 +594,7 @@ nav:
           - Radiation damage in tungsten and MoNbTaVW: examples/radiation-cascade.md
           - Isotopes of lithium hydride: examples/lih-isotopes.md
           - Shock and spall in copper: examples/shock.md
+          - A metallic glass film: examples/glass-film.md
           - A crystal hidden in a glass: examples/crystal-in-glass.md
           - Running LAMMPS from MDAPY: examples/molecular-dynamics.md
       - Properties:

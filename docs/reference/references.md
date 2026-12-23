@@ -301,6 +301,11 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 [doi:10.1063/1.3489925](https://doi.org/10.1063/1.3489925)
 { #ceriotti2010 }
 
+**Cheng et al. (2009).** Y. Q. Cheng, E. Ma and H. W. Sheng, Atomic level structure in
+multicomponent bulk metallic glass, *Phys. Rev. Lett.* **102**, 245501 (2009).
+[doi:10.1103/PhysRevLett.102.245501](https://doi.org/10.1103/PhysRevLett.102.245501)
+{ #cheng2009 }
+
 **Chill et al. (2014).** S. T. Chill, M. Welborn, R. Terrell, L. Zhang,
 J.-C. Berthet, A. Pedersen, H. Jónsson and G. Henkelman, EON: software for long time
 simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**, 055002

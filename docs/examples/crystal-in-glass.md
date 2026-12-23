@@ -14,7 +14,9 @@ nothing. This page hides a small Laves crystal in a glass and finds it again wit
 The Laves phase C15 of Cu<sub>2</sub>Zr, 4 × 4 × 4 cells. All of its atoms are scrambled,
 melted at 2500 K and quenched in 10 ps for the first glass. For the second, a sphere of
 radius 9 Å in the middle is kept still until the rest is a glass around it; then the energy of
-both is minimized with every atom free:
+both is minimized with every atom free. The potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
+is not fitted to this alloy and stands here for the use of the functions:
 
 ```python
 import numpy as np

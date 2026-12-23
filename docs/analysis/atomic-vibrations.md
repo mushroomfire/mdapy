@@ -7,6 +7,10 @@ and which firmly, and so where it is likely to rearrange first under load. For a
 [mean squared displacement](msd.md); for the spectrum of the vibrations, the
 [velocity autocorrelation](velocity-autocorrelation.md).
 
+The potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
+is not fitted to this alloy and stands here for the use of the functions.
+
 ```python
 import numpy as np
 from mdapy.analysis import AtomicVibrations

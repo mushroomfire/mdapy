@@ -69,6 +69,13 @@ a laptop, which the tests of the documentation run.
 
     A piston drives a shock; the reflected wave spalls the crystal. *GPU, minutes*
 
+-   **[A metallic glass film](glass-film.md)**
+
+    [![A metallic glass film](images/glass-film.png)](glass-film.md)
+
+    Zr-Cu-Al deposited on copper from its vapour, and compared with the quenched glass.
+    *GPU, 30 minutes*
+
 -   **[A crystal hidden in a glass](crystal-in-glass.md)**
 
     [![A crystal hidden in a glass](images/crystal-in-glass.png)](crystal-in-glass.md)

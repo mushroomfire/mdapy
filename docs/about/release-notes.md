@@ -50,6 +50,8 @@
   with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
   the exact probabilities of small systems, swaps over any distance and a random walk.
+- New example: [a metallic glass film](../examples/glass-film.md), Zr-Cu-Al deposited on copper
+  from its vapour and compared with the quenched glass.
 - New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)

@@ -11,7 +11,9 @@ atom by its form factor, about its number of electrons, and neutrons by the
 scattering length of its nucleus, which differs from isotope to isotope and can
 be negative.
 
-Liquid Cu–Zr seen by X-rays and by neutrons:
+Liquid Cu–Zr seen by X-rays and by neutrons. The potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
+is not fitted to this alloy and stands here for the use of the functions:
 
 ```python
 import numpy as np

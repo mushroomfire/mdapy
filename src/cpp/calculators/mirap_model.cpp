@@ -562,7 +562,19 @@ void parse_message(Tokens& tokens, MirapMessage& message, int t, int types) {
     tokens.reals(message.inv_std, static_cast<std::size_t>(readout.dim));
 }
 
-MirapPanels panels_of(const std::vector<double>& weights, int in, int out) {
+// The panels of the fitting net, after its weights changed.
+void pack_net(MirapModel& m) {
+    for (int n = 0; n < m.layers; ++n) {
+        m.panels[n] = mirap_panels(m.weights[n], n ? m.neurons[n - 1] : m.net_inputs, m.neurons[n]);
+    }
+}
+
+// The expert layers merged for the amounts of the elements; the weights alpha.
+std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amount);
+
+}  // namespace
+
+MirapPanels mirap_panels(const std::vector<double>& weights, int in, int out) {
     const auto pack = [&](int from, int to, int from_step, int to_step) {
         const auto count = static_cast<std::size_t>((to + kMirapPanel - 1) / kMirapPanel);
         std::vector<double> packed(count * from * kMirapPanel, 0.0);
@@ -578,18 +590,6 @@ MirapPanels panels_of(const std::vector<double>& weights, int in, int out) {
     };
     return {in, out, pack(in, out, out, 1), pack(out, in, 1, out)};
 }
-
-// The panels of the fitting net, after its weights changed.
-void pack_net(MirapModel& m) {
-    for (int n = 0; n < m.layers; ++n) {
-        m.panels[n] = panels_of(m.weights[n], n ? m.neurons[n - 1] : m.net_inputs, m.neurons[n]);
-    }
-}
-
-// The expert layers merged for the amounts of the elements; the weights alpha.
-std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amount);
-
-}  // namespace
 
 double MirapModel::cutoff() const {
     double rc = std::max(rc_radial, rc_angular);
@@ -760,9 +760,9 @@ MirapModel read_mirap(const std::string& path) {
     pack_net(m);
     for (MirapMessage& message : m.messages) {
         const int first = message.hidden > 0 ? message.hidden : message.features;
-        message.panels1 = panels_of(message.w1, message.inputs, first);
+        message.panels1 = mirap_panels(message.w1, message.inputs, first);
         if (message.hidden > 0) {
-            message.panels2 = panels_of(message.w2, message.hidden, message.features);
+            message.panels2 = mirap_panels(message.w2, message.hidden, message.features);
         }
     }
     return m;

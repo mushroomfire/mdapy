@@ -314,6 +314,40 @@ double sum_of(const double* R a, const double* R b, int n) {
     return rest;
 }
 
+double mirap_effective(const double* window, double r, double& dq) {
+    dq = 1.0;
+    const double high = window[1];
+    if (r >= high) {
+        return r;
+    }
+    const double w = 0.5 * (high - window[0]), t = (high - r) / w;
+    if (t >= 1.0) {
+        dq = 0.0;
+        return high - 0.5 * w;
+    }
+    const double t2 = t * t;
+    dq = 1.0 - t2 * (3.0 - 2.0 * t);
+    return high - w * (t - t2 * (t - 0.5 * t2));
+}
+
+double mirap_zbl(const double* z, double r, double& slope) {
+    const double zz = z[0], inverse_length = z[1], inner = z[2], outer = z[3];
+    double phi = 0.0, dphi = 0.0;
+    for (int k = 0; k < 4; ++k) {
+        const double c = z[5 + 2 * k];
+        const double ex = z[4 + 2 * k] * std::exp(-c * r * inverse_length);
+        phi += ex;
+        dphi -= c * ex;
+    }
+    dphi *= inverse_length;
+    const double width = 1.0 / (outer - inner);
+    const double u = std::clamp((r - inner) * width, 0.0, 1.0);
+    const double fc = 0.5 * std::cos(kPi * u) + 0.5;
+    const double dfc = -0.5 * kPi * std::sin(kPi * u) * width;
+    slope = 0.5 * zz * (dphi * fc + phi * dfc - phi * fc / r) / r;
+    return 0.5 * zz * phi * fc / r;
+}
+
 void mirap_mix(const MirapProgram& p, const double* x, double* z, double* inter) {
     for (int l = 1; l <= p.l_max; ++l) {
         const int w = p.widths[l], k = p.ranks[l];

@@ -39,6 +39,7 @@
 #include "neighbor/frames.h"
 #include "core/index.h"
 #include "core/parallel.h"
+#include "monte_carlo/mirap_swaps.h"
 #include "monte_carlo/nep_swaps.h"
 #include "monte_carlo/swap.h"
 
@@ -261,7 +262,10 @@ void make_eam_swaps(monte_carlo::SwapChain* chain, const calculators::EamPotenti
         bytes_of(mask), seed, max_distance);
 }
 
-void make_nep_swaps(monte_carlo::SwapChain* chain, const calculators::NepModel& model,
+// The chain of a model whose energy, a Swaps, also takes the list. model: a
+// NepModel or a MirapModel.
+template <class Swaps, class Model>
+void make_model_swaps(monte_carlo::SwapChain* chain, const Model& model,
                     Species species, Positions positions, Matrix matrix, Offsets offsets,
                     Neighbors neighbors, Shifts shifts, std::vector<std::pair<int, int>> pairs,
                     std::optional<Mask> mask, std::uint64_t seed, double max_distance) {
@@ -270,7 +274,7 @@ void make_nep_swaps(monte_carlo::SwapChain* chain, const calculators::NepModel& 
     new (chain) monte_carlo::SwapChain(
         model.types, model.cutoff(),
         [&](const monte_carlo::Rows& rows) {
-            return std::make_unique<monte_carlo::NepSwaps>(
+            return std::make_unique<Swaps>(
                 model, rows, positions.data(), matrix.data(), offsets.data(), neighbors.data(),
                 shifts.data());
         },
@@ -1393,7 +1397,13 @@ void bind_calculators(nb::module_& m) {
              nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
              nb::arg("neighbors"), nb::arg("shifts"), nb::arg("pairs"), nb::arg("mask").none(),
              nb::arg("seed"), nb::arg("max_distance") = 0.0)
-        .def("__init__", &make_nep_swaps, nb::keep_alive<1, 2>(), nb::arg("model"),
+        .def("__init__", &make_model_swaps<monte_carlo::NepSwaps, calculators::NepModel>,
+             nb::keep_alive<1, 2>(), nb::arg("model"),
+             nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
+             nb::arg("neighbors"), nb::arg("shifts"), nb::arg("pairs"), nb::arg("mask").none(),
+             nb::arg("seed"), nb::arg("max_distance") = 0.0)
+        .def("__init__", &make_model_swaps<monte_carlo::MirapSwaps, calculators::MirapModel>,
+             nb::keep_alive<1, 2>(), nb::arg("model"),
              nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
              nb::arg("neighbors"), nb::arg("shifts"), nb::arg("pairs"), nb::arg("mask").none(),
              nb::arg("seed"), nb::arg("max_distance") = 0.0)

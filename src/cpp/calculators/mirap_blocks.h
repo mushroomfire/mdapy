@@ -93,6 +93,16 @@ void mirap_harmonics(int l_max, const Columns& u, int n, int stride, Columns& y,
 double sum_of(const double* a, int n);
 double sum_of(const double* a, const double* b, int n);
 
+// The ZBL takeover: below r_out of the window of the pair its radial
+// functions see r_eff = r_out - w q(t), q = t - t^3 + t^4 / 2,
+// t = min((r_out - r) / w, 1), w = (r_out - r_in) / 2; dq = dr_eff / dr. window:
+// r_in, r_out. r_eff is never below r.
+double mirap_effective(const double* window, double r, double& dq);
+
+// Half the ZBL energy of a pair at r below the outer radius, z its 12 numbers
+// (MirapModel::zbl), and the derivative of it by r.
+double mirap_zbl(const double* z, double r, double& slope);
+
 // The readout of a block, all in lanes: from the normalized moments a0
 // (widths[0]) and x (angular_size), the mixed moments and probes z (z_size)
 // and the coupled components inter (inter_size); from these the features out

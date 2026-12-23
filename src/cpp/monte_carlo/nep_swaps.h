@@ -56,9 +56,7 @@ private:
     // last of stride_
     std::size_t sums_, inputs_, stride_;
     double near_;  // the largest angular cutoff
-    // the unit vectors of the pairs closer than near_, by their order in the rows
-    std::vector<std::int64_t> unit_offsets_;
-    std::vector<double> units_;
+    Directions directions_;  // of the pairs closer than near_
     std::vector<double> kept_;
     std::vector<std::int32_t> slot_;  // of an atom in a trial, else -1
 };

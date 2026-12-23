@@ -228,6 +228,43 @@ class MIRAP(Calculator):
         return self.__prepared(system)[0]
 
     @property
+    def _no_swaps(self) -> str | None:
+        """Why the Monte Carlo of swaps does not take this model, or None."""
+        if self.magnetic:
+            return "swaps do not take a magnetic MIRAP model"
+        if self.__full.messages:
+            return "swaps need a MIRAP model without message layers"
+        if self.__gpu is not None:
+            return 'swaps with a MIRAP model run on the processor only: device="cpu"'
+        return None
+
+    def _swap_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        pairs: list[tuple[int, int]],
+        mask: np.ndarray | None,
+        seed: int,
+        max_distance: float = 0.0,
+    ) -> Any:
+        """The Monte Carlo of swaps, as that of EAM."""
+        species, model = self.__prepared(system)
+        with neighbors._reading():
+            return _native.SwapChain(
+                model,
+                species,
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                pairs,
+                mask,
+                seed,
+                max_distance,
+            )
+
+    @property
     def _on_device(self) -> _gpu.OnDevice | None:
         """The potential on the GPU, for its molecular dynamics there; it
         holds the model of a system once _species has seen it."""

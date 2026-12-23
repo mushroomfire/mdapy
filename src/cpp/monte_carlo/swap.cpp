@@ -65,6 +65,38 @@ Rows rows_within(double cutoff, std::int64_t n, const double* positions, const d
     return rows;
 }
 
+Directions directions_within(double near, const Rows& rows, const double* positions,
+                             const double* matrix, const std::int64_t* offsets,
+                             const index_t* neighbors, const std::int8_t* shifts) {
+    const auto n = static_cast<std::int64_t>(rows.offsets.size()) - 1;
+    Directions directions;
+    directions.offsets.assign(rows.offsets.size(), 0);
+    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            for (auto p = rows.offsets[i]; p < rows.offsets[i + 1]; ++p) {
+                directions.offsets[i + 1] += rows.distances[p] < near;
+            }
+        }
+    });
+    prefix_sum(directions.offsets.data(), n + 1);
+    directions.units.resize(3 * static_cast<std::size_t>(directions.offsets[n]));
+    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            double* unit = directions.units.data() + 3 * directions.offsets[i];
+            for (auto p = offsets[i]; p < offsets[i + 1]; ++p) {
+                double v[3];
+                const double r = std::sqrt(neighbor::pair_vector(
+                    positions + 3 * i, positions + 3 * static_cast<std::int64_t>(neighbors[p]),
+                    shifts + 3 * p, matrix, v));
+                if (r < near) {
+                    for (int c = 0; c < 3; ++c) *unit++ = v[c] / r;
+                }
+            }
+        }
+    });
+    return directions;
+}
+
 std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n) {
     // About half of the swaps drawn are kept, and of the most that a batch can
     // keep some four fifths.

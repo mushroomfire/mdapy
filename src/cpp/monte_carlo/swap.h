@@ -53,6 +53,18 @@ struct Rows {
 Rows rows_within(double cutoff, std::int64_t n, const double* positions, const double* matrix,
                  const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts);
 
+// The unit vectors from each atom to the neighbors of its row nearer than near,
+// in the order of the row: of atom i from offsets[i] on.
+struct Directions {
+    std::vector<std::int64_t> offsets;
+    std::vector<double> units;
+};
+
+// The directions of rows made of the same list.
+Directions directions_within(double near, const Rows& rows, const double* positions,
+                             const double* matrix, const std::int64_t* offsets,
+                             const index_t* neighbors, const std::int8_t* shifts);
+
 // The number of swaps drawn in a batch, for movable atoms that may move among
 // n of so many pairs in their rows: of these numbers only, never of the species.
 std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n);

@@ -317,9 +317,10 @@ leave out the rows before.
 ## Errors
 
 `InvalidParameter` for an option out of range, a potential other than EAM, NEP and
-MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among
-the atoms that may move, a pair of which an element has no atom among them, a
-`max_distance` beyond the cutoff of the potential, or no two atoms closer than it;
+MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an
+`Overlay` of potentials, fewer than two elements among the atoms that may move, a pair of
+which an element has no atom among them, a `max_distance` beyond the cutoff of the
+potential, or no two atoms closer than it;
 `MissingProperty` if the system has no elements; `CalculationFailed` if the energy is
 not finite; `Cancelled` if cancelled. `SwapAtoms` raises `InvalidParameter` for an
 option out of range, and `run` and `iterate` for what it does not go with.

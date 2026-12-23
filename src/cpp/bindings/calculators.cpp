@@ -265,10 +265,10 @@ void make_eam_swaps(monte_carlo::SwapChain* chain, const calculators::EamPotenti
 // The chain of a model whose energy, a Swaps, also takes the list. model: a
 // NepModel or a MirapModel.
 template <class Swaps, class Model>
-void make_model_swaps(monte_carlo::SwapChain* chain, const Model& model,
-                    Species species, Positions positions, Matrix matrix, Offsets offsets,
-                    Neighbors neighbors, Shifts shifts, std::vector<std::pair<int, int>> pairs,
-                    std::optional<Mask> mask, std::uint64_t seed, double max_distance) {
+void make_model_swaps(monte_carlo::SwapChain* chain, const Model& model, Species species,
+                      Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
+                      Shifts shifts, std::vector<std::pair<int, int>> pairs,
+                      std::optional<Mask> mask, std::uint64_t seed, double max_distance) {
     check_swaps(model.types, species, positions, offsets, neighbors, shifts, mask);
     nb::gil_scoped_release release;
     new (chain) monte_carlo::SwapChain(

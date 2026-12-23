@@ -32,9 +32,9 @@ namespace mdapy::monte_carlo {
 // The composition of the model's experts is that of all the atoms, which
 // swaps keep.
 //
-// The nets take nine tenths of the time, in blocks of kMirapLanes atoms, and
-// one swap has some twenty blocks: the threads share those of all the swaps
-// at hand.
+// Most of the time goes into the nets, about two thirds for a small model and
+// more for a large one, in blocks of kMirapLanes atoms. One swap has some twenty
+// blocks: the threads share those of all the swaps at hand.
 class MirapSwaps final : public SwapEnergy {
 public:
     // The list the rows were made from, for the directions of the pairs.

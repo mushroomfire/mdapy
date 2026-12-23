@@ -13627,6 +13627,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#231" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#230" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14622,6 +14633,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#231" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.1
+      
+    </span>
+  </a>
   
 </li>
       
@@ -15964,6 +15986,37 @@ details may still change before 2.4.0.</p>
   <code>vacancy_formation_energy</code> with their results. Import them from
   <code>mdapy.properties.phonons</code>, <code>.elastic</code>, <code>.transport</code>, <code>.thermodynamics</code> and <code>.defects</code>,
   where their warnings pointed. See <a href="../compatibility/">Compatibility</a>.</li>
+</ul>
+<h2 id="231">2.3.1<a class="headerlink" href="#231" title="Permanent link">&para;</a></h2>
+<p>Four fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a
+neighbor list that an analysis has sorted, a DFT calculation that could wait forever, and an
+error with two MIRAP models on one GPU.
+Restart files are read only by the version that wrote them: finish runs from files of 2.3.0
+with 2.3.0.</p>
+<ul>
+<li>Fixed: <strong>a noise that repeats.</strong> Every run with a <code>seed</code> started the random numbers of that
+  seed again, so that consecutive runs of one <code>MolecularDynamics</code> with the same seed (a loop
+  of short runs with one seeded <code>Langevin</code>, the <code>"langevin"</code> thermostat of <code>run</code> with one
+  <code>seed</code>, path integrals included, or an equilibration and a production run with the same
+  seed) drew the same noise in each. Averages over such runs are correlated and their errors
+  larger than they look; please run them again. In MDAPY's dynamics the runs with a seed now
+  draw <a href="../../simulation/ensembles/#seeds-over-several-runs">one sequence</a>, each going on
+  where the last stopped, on the processor, the GPU and many processes: <code>run(k)</code> then
+  <code>run(n - k)</code> is <code>run(n)</code>. With the LAMMPS engine each later run with a seed draws other
+  numbers than the runs before. The results of scripts that give one seed to several runs
+  change from the second run on; a single run, runs with different seeds and runs without a
+  seed are as before.</li>
+<li>Fixed: <strong>wrong forces</strong>, without an error, of <code>NEP</code>, <code>MIRAP</code>, <code>MEAM</code>, <code>Tersoff</code> and
+  <code>StillingerWeber</code> on the processor from a <code>NeighborList</code> given to them, then to an
+  analysis that sorts the nearest neighbors, such as polyhedral template matching or common
+  neighbor analysis, and then to the potential again. Molecular dynamics and minimization,
+  which keep lists of their own, were not affected.</li>
+<li>Fixed: a <code>DFT</code> calculation could, rarely, wait forever when the memory of an earlier
+  pseudopotential was freed while the tables of another were kept.</li>
+<li>Fixed: a <code>MIRAP</code> model on the GPU stopped with <code>CUDA: invalid argument (kernel launch)</code> when
+  another model that needs less memory was made after it in the same process: in double
+  precision, and in mixed precision for models of other sizes than mirap's own. No result
+  was wrong.</li>
 </ul>
 <h2 id="230">2.3.0<a class="headerlink" href="#230" title="Permanent link">&para;</a></h2>
 <p>MDAPY 2.3: its own plane-wave density functional theory on NVIDIA and AMD GPUs,

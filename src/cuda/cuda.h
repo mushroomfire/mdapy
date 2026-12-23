@@ -557,9 +557,10 @@ void end_turn(Atoms& atoms);
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs: the species that trade places, each pair drawn as often as any other.
+    // pairs and max_distance as of monte_carlo::SwapChain.
     SwapChain(const calculators::EamPotential& potential,
-              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed);
+              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+              double max_distance);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the
@@ -577,6 +578,7 @@ public:
     void trade(Atoms& atoms);
     std::int64_t atoms() const;
     // As monte_carlo::SwapChain.
+    std::int64_t near() const;
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);

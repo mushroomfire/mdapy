@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cmath>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 
 #include "core/philox.h"
@@ -161,13 +162,16 @@ SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
                      const std::int32_t* species, const double* positions, const double* matrix,
                      const std::int64_t* offsets, const index_t* neighbors,
                      const std::int8_t* shifts, std::vector<std::pair<int, int>> pairs,
-                     const std::uint8_t* mask, std::uint64_t seed)
+                     const std::uint8_t* mask, std::uint64_t seed, double max_distance)
     : seed_(seed),
       rows_(rows_within(potential.cutoff, n, positions, matrix, offsets, neighbors, shifts)),
       energy_(std::make_unique<EamSwaps>(potential, rows_)),
       species_(species, species + n),
       origin_(static_cast<std::size_t>(n)),
       pairs_(std::move(pairs)),
+      trade_(static_cast<std::size_t>(potential.elements) *
+             static_cast<std::size_t>(potential.elements)),
+      neighbors_only_(max_distance != 0.0),
       lists_(static_cast<std::size_t>(potential.elements)),
       place_(static_cast<std::size_t>(n), 0),
       claims_(new std::atomic<std::uint64_t>[static_cast<std::size_t>(n)]),
@@ -190,6 +194,24 @@ SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
         if (one < 0 || other < 0 || one >= potential.elements || other >= potential.elements ||
             one == other || lists_[one].empty() || lists_[other].empty()) {
             throw std::invalid_argument("a pair of species has no atoms to swap");
+        }
+        trade_[one * potential.elements + other] = trade_[other * potential.elements + one] = 1;
+    }
+    if (neighbors_only_) {
+        if (!(max_distance > 0.0 && max_distance <= potential.cutoff)) {
+            throw std::invalid_argument("the distance of neighbors is beyond the cutoff");
+        }
+        for (std::int64_t i = 0; i < n; ++i) {
+            if (mask != nullptr && mask[i] == 0) continue;
+            const auto start = near_.size();
+            for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+                const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
+                if (j > i && rows_.distances[p] < max_distance &&
+                    (mask == nullptr || mask[j] != 0)) {
+                    near_.emplace_back(i, j);
+                }
+            }
+            std::sort(near_.begin() + static_cast<std::ptrdiff_t>(start), near_.end());
         }
     }
     set_size(batch_size(movable, rows_.offsets.back(), n));
@@ -217,10 +239,14 @@ void SwapChain::each_claimed(const Swap& swap, Body&& body) const {
 void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     const random::Block words = words_of(seed_, static_cast<std::uint64_t>(index),
                                          static_cast<std::uint64_t>(batch));
-    const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
     Swap& swap = swaps_[index];
-    swap.a = lists_[one][below(words.v[1], lists_[one].size())];
-    swap.b = lists_[other][below(words.v[2], lists_[other].size())];
+    if (neighbors_only_) {
+        std::tie(swap.a, swap.b) = near_[below(words.v[1], near_.size())];
+    } else {
+        const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
+        swap.a = lists_[one][below(words.v[1], lists_[one].size())];
+        swap.b = lists_[other][below(words.v[2], lists_[other].size())];
+    }
     swap.uniform = random::open_uniform(words.v[3]);
     if (size_ == 1) {
         return;
@@ -240,7 +266,7 @@ void SwapChain::draw(std::int64_t index, std::int64_t batch) {
 void SwapChain::decide(std::int64_t index, double beta) {
     Swap& swap = swaps_[index];
     swap.kept = true;
-    swap.accepted = false;
+    swap.attempted = swap.accepted = false;
     if (size_ > 1) {
         const std::uint64_t claim = claim_of(round_, index);
         each_claimed(swap, [&](std::int64_t j) {
@@ -250,6 +276,11 @@ void SwapChain::decide(std::int64_t index, double beta) {
             return;
         }
     }
+    const auto elements = static_cast<std::int64_t>(lists_.size());
+    if (trade_[species_[swap.a] * elements + species_[swap.b]] == 0) {
+        return;
+    }
+    swap.attempted = true;
     thread_local Trial trial;
     swap.change = energy_->change(species_.data(), swap.a, swap.b, trial);
     // also false for a change that is not a number
@@ -276,6 +307,9 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
     if (!(kt > 0.0) || batches < 0) {
         throw std::invalid_argument("swaps need a positive temperature");
     }
+    if (neighbors_only_ && near_.empty()) {
+        throw std::invalid_argument("no two atoms are near enough to swap");
+    }
     if (!fresh_) {
         energy();
     }
@@ -298,7 +332,8 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
         }
         counts.drawn += size_;
         for (const Swap& swap : swaps_) {
-            counts.attempted += swap.kept;
+            counts.kept += swap.kept;
+            counts.attempted += swap.attempted;
             if (swap.accepted) {
                 ++counts.accepted;
                 counts.energy += swap.change;

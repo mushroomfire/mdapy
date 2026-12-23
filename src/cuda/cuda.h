@@ -148,6 +148,21 @@ public:
     // The fields on the moments that SpinModel::fields computed last, (n, 3)
     // eV per Bohr magneton.
     void get_spin_fields(double* fields) const;
+    // Atoms that come and go between two steps (simulation/_controls.py,
+    // Deposit), the others where they are with what the controls set on
+    // them; the forces, energies and virials computed are gone, and the next
+    // update of a neighbor list builds it. chosen: which 0, the atoms with
+    // x . normal > offset that move along the normal, 1 those with
+    // |x . normal - offset| < reach, in the order of the caller, (count, 7)
+    // the position, the velocity and the index of each. erase takes out the
+    // atoms of ascending indices (count,), the later ones moved up. insert puts count
+    // atoms after the others, their ids from first on, free, with no force
+    // added and in the groups of the bits.
+    std::vector<double> chosen(int which, const double* normal, double offset, double reach);
+    void erase(const std::int32_t* gone, std::int64_t count);
+    void insert(std::int64_t count, const double* positions, const double* velocities,
+                const double* masses, const std::int32_t* species, std::int64_t first,
+                std::int32_t groups);
     void kick(double c);                            // v += c f / m
     void drift(double dt);                          // x += dt v
     void kick_drift(double c, double dt);           // kick(c), then drift(dt)
@@ -255,6 +270,9 @@ public:
     // d t, with c = ftm2v f / m and d = base / m, less axial along the axis,
     // kept unless trial; the sum of their squares.
     double speed_squares() const;
+    // The largest time step in which no atom moves farther than distance by
+    // its velocity and its force, as LAMMPS's fix dt/reset.
+    double step_limit(double distance, double ftm2v) const;
     // A virtual indenter (LAMMPS's fix indent): kind 0 a sphere about at, 1 a
     // cylinder through at along the axis, 2 the region beyond the plane at[0]
     // across the axis; K (R - r)^2 out of a sphere or a cylinder (sign 1) or

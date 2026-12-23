@@ -26,6 +26,7 @@ struct Neighbors::Impl {
     Buffer<double4a> x_built;
     Box box_built{};
     std::uint64_t atoms_version = 0;
+    std::uint64_t layout = 0;  // of the atoms: others may have come for those that left
     // the cells
     Buffer<std::int32_t> keys, keys_sorted, order, order_sorted;
     Buffer<std::int32_t> cell_begin, cell_end;

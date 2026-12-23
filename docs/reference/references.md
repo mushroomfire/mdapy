@@ -1554,6 +1554,11 @@ pseudopotentials, *Phys. Rev. B* **64**, 073106 (2001).
 [doi:10.1103/PhysRevB.64.073106](https://doi.org/10.1103/PhysRevB.64.073106)
 { #theurich2001 }
 
+**Thompson (1968).** M. W. Thompson, II. The energy spectrum of ejected atoms during the
+high energy sputtering of gold, *Philos. Mag.* **18**, 377 (1968).
+[doi:10.1080/14786436808227358](https://doi.org/10.1080/14786436808227358)
+{ #thompson1968 }
+
 **Thompson et al. (2022).** A. P. Thompson et al., LAMMPS - a flexible
 simulation tool for particle-based materials modeling at the atomic, meso,
 and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).

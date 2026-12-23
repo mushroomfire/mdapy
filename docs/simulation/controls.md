@@ -20,10 +20,11 @@ an [`Indenter`](indentation.md) pushes the atoms that reach it, an
 [`ElectronicStopping`](electronic-stopping.md) slows the fast atoms, a
 [`TwoTemperature`](two-temperature.md) gives the electrons a temperature of their own
 that heats and cools the atoms, a [`SpinLangevin`](spin-lattice.md) is the bath of
-magnetic moments, and a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
-lets atoms of different elements trade places by Monte Carlo. All of them act in
+magnetic moments, a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
+lets atoms of different elements trade places by Monte Carlo, and with a
+[`Deposit`](deposition.md) atoms arrive at a surface. All of them act in
 MDAPY, on the processor and on the [GPU](gpu.md); all but the
-`Switch`, `SpinLangevin` and `SwapAtoms` act in LAMMPS too. They live in their own module, beside `MolecularDynamics`:
+`Switch`, `SpinLangevin`, `SwapAtoms` and `Deposit` act in LAMMPS too. They live in their own module, beside `MolecularDynamics`:
 `from mdapy.simulation.controls import Hold, Move`.
 
 Copper sheared between two walls at 300 K: the bottom wall held, the top
@@ -105,6 +106,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, seed=None)` | the bath of the magnetic moments of a `SpinHamiltonian`, damping and random fields at a temperature: see [Spin-lattice dynamics](spin-lattice.md) |
 | `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | Monte Carlo of swaps every so many steps: atoms of different elements trade places, accepted by the change of the energy: see [Monte Carlo of swaps](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | atoms that arrive at a surface every so many steps, and those that leave it taken out: see [Deposition](deposition.md) |
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -168,7 +170,7 @@ control acts in a step.
 
 `run` and `iterate` raise `InvalidParameter` for a control that is not a
 `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`,
-`Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin` or `SwapAtoms`, a group of another number of atoms,
+`Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`, a group of another number of atoms,
 an atom both held and moved, moved by two controls, moved and in a bath, or
 in two baths, two controls of one name, held or moved atoms with a barostat or a `Deform`,
 a bath with the thermostat of `"nvt"` or `"npt"`, on the GPU more than 31

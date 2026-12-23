@@ -43,6 +43,7 @@ is not made for, and how to run it on several threads or a GPU;
 | [`Indenter`](indentation.md) | `fix indent` |
 | [`Switch`](switching.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none: MDAPY's dynamics with an `EAM`, a `NEP` or a `MIRAP` of MDAPY only; `md.command` defines LAMMPS's own `fix atom/swap` |
+| [`Deposit`](deposition.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
 
 ## A LAMMPS potential in MDAPY's dynamics
 

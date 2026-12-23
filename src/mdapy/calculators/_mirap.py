@@ -270,6 +270,12 @@ class MIRAP(Calculator):
         holds the model of a system once _species has seen it."""
         return self.__gpu
 
+    @property
+    def _by_composition(self) -> bool:
+        """Whether the energy of an atom depends on the composition of the
+        whole system, by which the experts of the model are merged."""
+        return self.__experts > 0
+
     def _for_parts_of(self, whole: Any) -> "MIRAP":
         """This potential for the parts of a system, its System or table
         whole, that processes compute, a brick of atoms with its ghosts each:

@@ -358,6 +358,11 @@ create_box {len(potential.elements)} box
         return self.__holder[0]
 
     @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
+
+    @property
     def closed(self) -> bool:
         return not self.__holder
 
@@ -1007,6 +1012,11 @@ create_box {len(potential.elements)} box
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
                 )
+            elif isinstance(control, _controls.Deposit):
+                raise InvalidParameter(
+                    "a Deposit needs MDAPY's own dynamics, which a potential of LAMMPS "
+                    'runs in too: MolecularDynamics(..., engine="mdapy")'
+                )
             elif isinstance(control, _controls.SpinLangevin):
                 raise InvalidParameter(
                     "a SpinLangevin needs MDAPY's own dynamics, where the magnetic "
@@ -1159,7 +1169,6 @@ class MolecularDynamics:
         if isinstance(beads, bool) or int(beads) != beads or beads < 1:
             raise InvalidParameter(f"beads must be a positive integer, not {beads!r}")
         self.timestep = float(timestep)
-        self.__n = len(system)
         self.__pbc = system.box.pbc
         self.__rows: list[dict] = []
         self.__frames: list[System] = []
@@ -1247,7 +1256,8 @@ class MolecularDynamics:
         periodic = " ".join("abc"[k] for k in range(3) if box.pbc[k]) or "none"
         self.__log.title("molecular dynamics")
         self.__log.comment(
-            f"{self.__n} atoms; box vectors {lengths} Å long, periodic along {periodic}",
+            f"{self.__engine.count} atoms; box vectors {lengths} Å long, "
+            f"periodic along {periodic}",
             f"engine: {self.__engine.describe()}",
             f"machine: {_machine()}",
             f"potential: {potential!r}",
@@ -1262,7 +1272,7 @@ class MolecularDynamics:
 
     def __repr__(self) -> str:
         state = "closed" if self.__engine.closed else f"step {self.step}"
-        return f"MolecularDynamics({self.__n} atoms, {state})"
+        return f"MolecularDynamics({self.__engine.count} atoms, {state})"
 
     def command(self, commands: str) -> None:
         """Runs LAMMPS commands, one or several lines (with a LAMMPS
@@ -1318,6 +1328,20 @@ class MolecularDynamics:
         return None if grid is None else np.array(grid, dtype=float)
 
     @property
+    def departed(self) -> pl.DataFrame:
+        """The atoms that the ``Deposit`` controls of the runs took out, in
+        that order: id (int64), element, step (int64), when they were taken
+        out, positions ((3,) float64, Å) and velocities ((3,) float64, Å/ps)
+        then; no rows without."""
+        if isinstance(self.__engine, _Native):
+            return self.__engine.departed
+        vectors = pl.Array(pl.Float64, 3)
+        return pl.DataFrame(
+            schema={"id": pl.Int64, "element": pl.String, "step": pl.Int64,
+                    "positions": vectors, "velocities": vectors}
+        )  # fmt: skip
+
+    @property
     def thermo(self) -> pl.DataFrame:
         """The thermodynamic state every ``thermo`` steps of the runs: step,
         time (ps), temperature (K), potential, kinetic and total energy
@@ -1329,11 +1353,14 @@ class MolecularDynamics:
         ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
         run began and the energy they added, with its ``max_distance`` also
         ``<name>_sweeps``, how often each pair of neighbors was tried in the
-        mean; with magnetic moments that move, magnetization ((3,) Bohr
-        magnetons, the mean magnetic moment of the atoms that have one),
-        mean_moment (Bohr magnetons, the mean size of those moments),
-        magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
-        spin_temperature (K)."""
+        mean; with a ``Deposit`` atoms (int64), their number, and of a named
+        one ``<name>_arrived``, ``<name>_left`` (int64) and
+        ``<name>_energy`` (eV), the atoms that arrived and those taken out
+        since its run began and the energy both added; with magnetic moments
+        that move, magnetization ((3,) Bohr magnetons, the mean magnetic
+        moment of the atoms that have one), mean_moment (Bohr magnetons, the
+        mean size of those moments), magnetic_energy (eV, with a
+        ``SpinHamiltonian`` alone) and spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,
@@ -1512,11 +1539,8 @@ class MolecularDynamics:
             comm=comm,
             engine="mdapy",  # restart files are those of MDAPY's own dynamics
         )
-        if state["pending"] is not None:
-            # the controls of the run set up, on the GPU too, as at its start;
-            # its variables then as the file kept them
-            md.__engine.start(state["pending"][0])
-        md.__engine.restore(state["engine"])
+        pending = state["pending"]
+        md.__engine.restore(state["engine"], None if pending is None else pending[0])
         md.__rows = list(state["rows"])
         md.__runs = state["runs"]
         md.__saved = state["saved"]
@@ -1900,6 +1924,8 @@ class MolecularDynamics:
         while they are being read, from the first to the last or until they
         are closed."""
         self.__idle()
+        # a run since then may have changed the number of atoms
+        _controls.checked(spec["controls"], self.__engine.count)
         frames = self.__steps(spec, progress, cancel)
         try:
             first = next(frames)
@@ -1933,7 +1959,7 @@ class MolecularDynamics:
         msst: dict[str, float] | None = None,
     ) -> dict[str, Any]:
         """The checked options of a run."""
-        checked = _controls.checked(controls, self.__n)
+        checked = _controls.checked(controls, self.__engine.count)
         electrons = next(
             (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
         )
@@ -1941,6 +1967,11 @@ class MolecularDynamics:
             raise InvalidParameter(
                 "a TwoTemperature takes the place of the thermostat and needs a box "
                 'that does not change: use it with "nve"'
+            )
+        if ensemble != "nve" and any(isinstance(c, _controls.Deposit) for c in checked):
+            raise InvalidParameter(
+                'a Deposit needs "nve": a thermostat or a barostat of every atom acts on '
+                "those in flight. Langevin controls hold the temperature of a layer"
             )
         if ensemble in ("nvt", "npt", "nphug") and any(
             isinstance(c, _controls.Langevin) for c in checked
@@ -2174,7 +2205,8 @@ class MolecularDynamics:
                     log.comment(
                         f"run {self.__runs}: {done} steps in {seconds:.2f} s; "
                         f"{done / seconds:.1f} steps/s, "
-                        f"{self.__n * done / seconds / 1e6:.4g} million atom-steps/s, "
+                        f"{engine.count * done / seconds / 1e6:.4g} million "
+                        f"atom-steps/s, "
                         f"{simulated * 86.4 / seconds:.4g} ns/day"
                     )
 

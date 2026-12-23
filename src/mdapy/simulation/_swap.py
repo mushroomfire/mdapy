@@ -129,6 +129,24 @@ def _pairs_of(pairs: Any) -> tuple[tuple[str, str], ...] | None:
     return tuple(out)
 
 
+def _check_potential(calculator: Calculator, max_distance: float | None) -> None:
+    """Refuses a potential that swaps do not take, or a distance beyond its
+    cutoff."""
+    if not hasattr(calculator, "_swap_chain"):
+        raise InvalidParameter(
+            "swaps need an EAM, a NEP or a MIRAP potential, not "
+            f"{type(calculator).__name__}"
+        )
+    refused = getattr(calculator, "_no_swaps", None)
+    if refused is not None:
+        raise InvalidParameter(refused)
+    if max_distance is not None and max_distance > calculator.cutoff:
+        raise InvalidParameter(
+            f"max_distance is {max_distance} Å, beyond the cutoff of the "
+            f"potential, {calculator.cutoff} Å"
+        )
+
+
 class _Swaps:
     """The swaps of a system, which may be done in several phases: what trades
     places, and the batches drawn so far."""
@@ -142,27 +160,16 @@ class _Swaps:
         seed: int,
         max_distance: float | None = None,
     ):
-        if not hasattr(calculator, "_swap_chain"):
-            raise InvalidParameter(
-                "swaps need an EAM, a NEP or a MIRAP potential, not "
-                f"{type(calculator).__name__}"
-            )
-        refused = getattr(calculator, "_no_swaps", None)
-        if refused is not None:
-            raise InvalidParameter(refused)
+        _check_potential(calculator, max_distance)
         self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
         self.__calculator = calculator
         self.__mask = _mask_of(mask, len(system))
         self.__seed = seed
-        if max_distance is not None and max_distance > calculator.cutoff:
-            raise InvalidParameter(
-                f"max_distance is {max_distance} Å, beyond the cutoff of the "
-                f"potential, {calculator.cutoff} Å"
-            )
         self.__max_distance = max_distance
         self.batches = 0
+        self.scattered = False  # whether there may be no pair of neighbors to swap
         self.__placed: Any = None  # the chain of a run on the GPU, used again
         names = _pairs_of(pairs)
         elements = system.table["element"].to_physical().to_numpy()
@@ -216,7 +223,7 @@ class _Swaps:
         return self.__checked(chain)
 
     def __checked(self, chain: Any) -> Any:
-        if self.__max_distance is not None and chain.near == 0:
+        if self.__max_distance is not None and chain.near == 0 and not self.scattered:
             raise InvalidParameter(
                 "no two atoms that may move are closer than max_distance, "
                 f"{self.__max_distance} Å"

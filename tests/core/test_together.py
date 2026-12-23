@@ -6,6 +6,7 @@
 """The work of several processes ends on all of them when it fails on one:
 with a communicator that answers for the others, and under mpirun."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mdapy.calculators._dft import scf
+from mdapy.core import _together
+from mdapy.core._together import together
 
 
 class Others:
@@ -52,13 +54,13 @@ class Others:
 
 
 def test_one_process():
-    with pytest.raises(MemoryError, match="mine"), scf.together(None):
+    with pytest.raises(MemoryError, match="mine"), together(None):
         raise MemoryError("mine")
 
 
 def test_no_failure():
     comm = Others(0)
-    with scf.together(comm):
+    with together(comm):
         pass
     assert comm.freed
 
@@ -67,7 +69,7 @@ def test_the_failure_of_another():
     comm = Others(2)
     with (
         pytest.raises(RuntimeError, match="failed on 2 of 3 processes"),
-        scf.together(comm),
+        together(comm),
     ):
         pass
     assert comm.freed
@@ -75,36 +77,79 @@ def test_the_failure_of_another():
 
 def test_the_failure_of_all():
     comm = Others(2)
-    with pytest.raises(MemoryError, match="mine"), scf.together(comm):
+    with pytest.raises(MemoryError, match="mine"), together(comm):
         raise MemoryError("mine")
     assert comm.freed and comm.aborted is None
 
 
 def test_the_others_wait(monkeypatch, capsys):
-    monkeypatch.setattr(scf, "_FAILURE_WAIT", 0.05)
+    monkeypatch.setattr(_together, "_FAILURE_WAIT", 0.05)
     comm = Others(None)
-    with pytest.raises(SystemExit), scf.together(comm):
+    with pytest.raises(SystemExit), together(comm):
         raise MemoryError("mine")
     assert comm.aborted == 1
     error = capsys.readouterr().err
     assert "MemoryError: mine" in error and "process 0 of 3 failed" in error
 
 
-@pytest.mark.parametrize("case", ["alone", "every", "late", "phonons"])
-def test_under_mpirun(case):
+def test_a_generator_that_is_closed():
+    """No failure, and nothing to the others, who may close theirs later."""
+    comm = Others(None)
+
+    def frames():
+        with together(comm):
+            yield 1
+            yield 2
+
+    reading = frames()
+    assert next(reading) == 1
+    reading.close()
+    assert comm.aborted is None and not comm.freed
+
+
+def mpirun(case):
     if shutil.which("mpirun") is None:
         pytest.skip("no mpirun")
     pytest.importorskip("mpi4py")
     script = Path(__file__).resolve().parents[1] / "mpi" / "check_failure.py"
-    done = subprocess.run(["mpirun", "-np", "3", "--oversubscribe", sys.executable, str(script), case],
-                          capture_output=True, text=True, timeout=120)  # fmt: skip
-    if case == "alone":
-        assert done.returncode != 0
-        assert "process 1 of 3 failed" in done.stderr
-        return
+    return subprocess.run(["mpirun", "-np", "3", "--oversubscribe", sys.executable, str(script), case],
+                          capture_output=True, text=True, timeout=120,
+                          env={**os.environ, "MDAPY_NUM_THREADS": "1"})  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["alone"]
+    + [
+        f"{what} {when}"
+        for what in ("dynamics", "beads", "minimize", "neb")
+        for when in ("start", "middle")
+    ],
+)
+def test_one_fails_while_the_others_wait(case):
+    done = mpirun(case)
+    assert done.returncode != 0 and done.stdout == ""
+    assert "MemoryError: no memory on process 1" in done.stderr
+    assert "process 1 of 3 failed" in done.stderr
+
+
+OWN = [f"no memory on process {rank}" for rank in range(3)]
+
+
+@pytest.mark.parametrize(
+    "case", ["every"] + [f"{w} every" for w in ("dynamics", "beads", "minimize", "neb")]
+)
+def test_all_fail(case):
+    done = mpirun(case)
     assert done.returncode == 0, done.stderr
+    assert done.stdout.splitlines() == OWN
+
+
+@pytest.mark.parametrize(("case", "failing"), [("late", 1), ("phonons", 1), ("log", 0)])
+def test_one_fails_and_the_others_hear_of_it(case, failing):
+    done = mpirun(case)
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
     known = "the computation failed on 1 of 3 processes; see their errors"
-    lines = [f"no memory on process {rank}" for rank in range(3)]
-    assert done.stdout.splitlines() == (
-        lines if case == "every" else [known, lines[1], known]
-    )
+    assert [k for k, line in enumerate(lines) if line != known] == [failing]
+    assert ("cannot write" if case == "log" else OWN[1]) in lines[failing]

@@ -88,6 +88,13 @@ differs every process raises `InvalidParameter`. Without this check, a
 temperature of its own on each process would give one system made of the atoms
 of each process, each part at its own temperature.
 
+When one process fails during a run, every process ends: where all reach the end or fail
+too, each raises its own error, and those without one a `RuntimeError`; where the others
+wait for the one that failed, it prints its error after 30 s and ends the job, which would
+otherwise wait until the queue stops it. The same holds for `minimize`, `neb` and
+[path-integral dynamics](pimd.md). The frames of `iterate` are read by all to the same
+one: a process that stops reading alone leaves the others waiting.
+
 ## A simulation on each process
 
 For many independent simulations, such as a temperature or a seed on each

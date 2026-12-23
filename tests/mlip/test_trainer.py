@@ -20,6 +20,8 @@ from mdapy.errors import InvalidParameter
 from mdapy.mlip import _trainer
 
 RADIAL, ANGULAR = 5.0, 4.0
+TIERS = ("S", "M", "L")
+PLAIN = ("S0", "M0", "L0")  # without experts
 WEIGHTS = (20.0, 20.0, 5.0)  # of the energies, forces and virials
 
 
@@ -143,12 +145,15 @@ def ordered(batch, types, single=False, chosen=None):
 
 
 class Model:
-    """A tier with random parameters."""
+    """A tier with random parameters; a 0 after its name: without experts."""
 
     def __init__(self, tier, types, zbl=True, seed=2):
         rng = np.random.default_rng(seed)
         table = zbl_table(types) if zbl else None
-        self.architecture = _trainer.architecture(tier, types, RADIAL, ANGULAR, table)
+        of = _trainer._TIERS[tier.rstrip("0")]
+        if tier.endswith("0"):
+            of = {**of, "experts": 0}
+        self.architecture = _trainer.architecture(of, types, RADIAL, ANGULAR, table)
         self.shapes = dict(_core.testing.mirap_parameters(self.architecture))
         values = []
         for name, shape in self.shapes.items():
@@ -197,7 +202,14 @@ def difference(found, expected):
 
 @pytest.mark.parametrize(
     "tier, types, zbl",
-    [("S", 1, True), ("S", 3, True), ("S", 3, False), ("M", 3, True), ("L", 3, True)],
+    [
+        ("S", 1, True),
+        ("S", 3, True),
+        ("S", 3, False),
+        ("M", 3, True),
+        ("L", 3, True),
+        *((tier, 3, True) for tier in PLAIN),
+    ],
 )
 def test_gradient_central_differences(compute, tier, types, zbl):
     batch, model = make_batch(types), Model(tier, types, zbl)
@@ -257,7 +269,7 @@ def test_zero_errors_have_no_slope(compute):
         assert not gradient.any()
 
 
-@pytest.mark.parametrize("tier", ["S", "M", "L"])
+@pytest.mark.parametrize("tier", [*TIERS, *PLAIN])
 def test_gpu_as_processor(tier):
     batch, model = make_batch(3), Model(tier, 3)
     expected = model.run(_core.testing.mirap_session, batch)
@@ -280,8 +292,10 @@ def mirap_model(tier, types, zbl=True):
         "type_names": ["Al", "Ni", "Zr"][:types],
         "cutoff_radial": RADIAL,
         "cutoff_angular": ANGULAR,
-        "preset": tier,
+        "preset": tier.rstrip("0"),
     }
+    if tier.endswith("0"):
+        settings["mole_experts"] = False
     if not zbl:
         settings["zbl"] = False
     theirs = MIRAPModel(MIRAPConfig.from_dict(settings), dtype=torch.float64)
@@ -344,7 +358,12 @@ def mirap_loss(theirs, batch):
 
 @pytest.mark.parametrize(
     "tier, types, zbl",
-    [(tier, types, zbl) for tier in "SML" for types in (1, 3) for zbl in (True, False)],
+    [
+        (tier, types, zbl)
+        for tier in (*TIERS, *PLAIN)
+        for types in (1, 3)
+        for zbl in (True, False)
+    ],
 )
 def test_gradient_as_mirap(compute, tier, types, zbl):
     model, theirs, trained = mirap_model(tier, types, zbl)
@@ -363,7 +382,8 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
 
 
 @pytest.mark.parametrize(
-    "tier, types, steps", [(t, n, 1) for t in "SML" for n in (1, 3)] + [("S", 3, 20)]
+    "tier, types, steps",
+    [(t, n, 1) for t in (*TIERS, *PLAIN) for n in (1, 3)] + [("S", 3, 20)],
 )
 def test_optimizer_as_mirap(compute, monkeypatch, tier, types, steps):
     """The optimizer and the schedule of mirap, its orthogonalization in double
@@ -480,7 +500,7 @@ def test_feature_ranges(compute):
         np.testing.assert_allclose(found, expected, rtol=1e-11, atol=1e-12)
 
 
-@pytest.mark.parametrize("tier", ["S", "M", "L"])
+@pytest.mark.parametrize("tier", [*TIERS, *PLAIN])
 def test_single_precision(compute, tier):
     batch, model = make_batch(3), Model(tier, 3)
     expected = model.run(_core.testing.mirap_session, batch)

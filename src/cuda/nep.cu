@@ -1243,7 +1243,7 @@ private:
     }
 
     // The pairs of NEP, made again after a build of the list; those by species
-    // after a change of the species too, with the order of the centres.
+    // after a change of the species or of the centres too, with their order.
     // x and images are those of now.
     void make_pairs(const Atoms::Impl& a, const Neighbors::Impl& l, std::int64_t centers,
                     const Real4<Real>* x, const Images<Real>& images) {
@@ -1283,7 +1283,7 @@ private:
             pairs_.nearby_counts = nearby_counts_.data();
             pairs_.reverse = reverse_.data();
         }
-        if (built || species_version_ != a.species_version) {
+        if (built || species_version_ != a.species_version || centers_ != centers) {
             const auto types = static_cast<std::size_t>(model_.types);
             std::vector<std::int32_t> there(types), kinds, rank(types, 0);
             rank_.resize(types);
@@ -1331,6 +1331,7 @@ private:
                 pairs_.atoms = atoms_.data();
             }
             species_version_ = a.species_version;
+            centers_ = centers;
         }
         serial_ = l.serial;
     }
@@ -1449,9 +1450,11 @@ private:
     int together_ = 0;            // angular functions computed together
     Buffer<Real> rc_radial_, rc_angular_, c_angular_, w0_swapped_, b0_, w1_, zbl_;
     Buffer<Real4<Real>> c_radial_, w0_;
-    // the pairs, of the build serial_ and the species species_version_
+    // the pairs, of the build serial_, the species species_version_ and the
+    // first centers_ atoms
     NepPairs pairs_{};
     std::uint64_t serial_ = 0, species_version_ = 0;
+    std::int64_t centers_ = 0;
     int nearby_most_ = 32;  // columns of the nearby pairs
     Buffer<std::int32_t> kinds_, rank_, sorted_, ends_, nearby_, near_, nearby_counts_, reverse_;
     Buffer<std::int32_t> order_, atoms_, sorted_species_;

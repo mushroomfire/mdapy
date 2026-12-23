@@ -13526,14 +13526,16 @@ the non-analytic correction from its dielectric response, both from the same ban
 </code></pre></div>
 <p>The density of the self-consistent field stays fixed, so converge it well (<code>tolerance</code>
 of the calculator): what it lacks enters the frequencies directly. The wave vectors of
-the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>. With
-<code>symmetry</code> the operations of the crystal that keep <strong>q</strong>, its
-<a href="../../reference/glossary/">small group</a>, and those that take it to −<strong>q</strong>, which
-time reversal brings back, leave only the wave vectors of the electrons that they do not
-relate, and only the atoms that they do not relate are displaced, each in its three
-directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
-atom instead of two. The perturbations are solved together where the memory of the GPU
-holds them.</p>
+the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>. For a metal
+the <code>mesh</code> must be a multiple of <code>supercell</code>, else the two meshes differ and can turn
+frequencies imaginary, of which <code>phonons</code> warns
+(<a href="../electron-phonon/#convergence">Convergence</a>). With <code>symmetry</code> the operations of the
+crystal that keep <strong>q</strong>, its <a href="../../reference/glossary/">small group</a>, and those that
+take it to −<strong>q</strong>, which time reversal brings back, leave only the wave vectors of the
+electrons that they do not relate, and only the atoms that they do not relate are
+displaced, each in its three directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4
+mesh instead of 64, and one atom instead of two. The perturbations are solved together
+where the memory of the GPU holds them.</p>
 <p>A magnetic crystal takes its collinear spins, the <code>magmoms</code> of the calculator as numbers:
 each spin responds in its own potential, both to the change of the whole density and
 of the magnetization, and the Fermi level of a metal is one for the two. Of the

@@ -15134,7 +15134,9 @@
   two-temperature model with the temperature of the electrons, whose <code>table</code> goes into
   <code>TwoTemperature</code>, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
   function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
-  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's <code>ph.x</code>.</li>
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's <code>ph.x</code>.
+  It and <code>ElectronicStructure.phonons</code> warn for a metal whose k-points are not a multiple
+  of the supercell of the phonons, which can turn frequencies imaginary.</li>
 </ul>
 <h2 id="240a2">2.4.0a2<a class="headerlink" href="#240a2" title="Permanent link">&para;</a></h2>
 <p>The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with

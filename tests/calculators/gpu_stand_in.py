@@ -194,6 +194,46 @@ class Atoms:
     def total_virial(self):
         return self.result[2][: self.m].sum(axis=0)
 
+    # -- atoms that come and go ----------------------------------------------
+
+    layout = 0
+
+    def chosen(self, which, normal, offset, reach=0.0):
+        past = self.x @ normal - offset
+        rows = np.flatnonzero(
+            (past > 0) & (self.v @ normal > 0) if which == 0 else np.abs(past) < reach
+        )
+        return np.column_stack([self.x[rows], self.v[rows], rows.astype(float)])
+
+    def __each(self, change):
+        """change(values, fill of new atoms) of what each atom keeps."""
+        for name, fill in (("x", None), ("species", None), ("masses", None), ("v", None),
+                           ("index", None), ("image", 0), ("movable", True),
+                           ("prescribed", 0.0), ("added", 0.0), ("groups", None)):  # fmt: skip
+            if getattr(self, name) is not None:
+                setattr(self, name, change(name, getattr(self, name), fill))
+        self.size = self.m = len(self.x)
+        self.result = None
+        self.layout += 1
+
+    def erase(self, gone):
+        assert gone.dtype == np.int32 and (np.diff(gone) > 0).all()
+        self.__each(lambda name, values, fill: np.delete(values, gone, axis=0))
+
+    def insert(self, positions, velocities, masses, species, first, groups):
+        count = len(positions)
+        new = {"x": positions, "v": velocities, "masses": masses, "species": species,
+               "index": np.arange(first, first + count),
+               "groups": np.full(count, groups, dtype=np.int32)}  # fmt: skip
+
+        def longer(name, values, fill):
+            more = new.get(name)
+            if more is None:
+                more = np.full((count, *values.shape[1:]), fill, dtype=values.dtype)
+            return np.concatenate([values, more])
+
+        self.__each(longer)
+
     def kick(self, c):
         m = self.m
         self.v[:m] += c * self.result[1][:m] / self.masses[:m, None]
@@ -473,11 +513,12 @@ class Neighbors:
         if (
             last is None
             or len(last[0]) != atoms.size
+            or last[2] != atoms.layout
             or not np.array_equal(last[1], h)
             or 2.0 * np.sqrt(((atoms.x - last[0]) ** 2).sum(axis=1).max()) > self.skin
         ):
             self.builds += 1
-            self.__counted = (atoms.x.copy(), np.array(h))
+            self.__counted = (atoms.x.copy(), np.array(h), atoms.layout)
         self.build(atoms, h, lo, pbc)
         return True
 

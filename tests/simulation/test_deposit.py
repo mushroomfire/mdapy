@@ -122,20 +122,25 @@ def same(a, b, tolerance=1e-9):
     assert dx < tolerance and dv < 10 * tolerance
 
 
-@pytest.mark.parametrize(
-    "of, stop", [(growing, 25), (growing, 60), (growing, 75), (energetic, 150)]
-)
-def test_a_restart_while_atoms_fly(tmp_path, of, stop):
-    """Stopped at an arrival and between two, after an atom left: the rows of
-    the atoms are then not their places in the system."""
+def tables_equal(a, b, tolerance=1e-8):
+    assert a.columns == b.columns
+    for name in a.columns:
+        x, y = (np.stack(t[name].to_numpy()) for t in (a, b))
+        np.testing.assert_allclose(y, x, rtol=tolerance, atol=tolerance, err_msg=name)
+
+
+def restarted(tmp_path, of, stop, potential):
+    """A run whole and one stopped at a step and resumed from its restart, the
+    same, and the run after both; the system, the records and the atoms that
+    left of the whole one."""
     system = shooting(slab(), 23.0)
     options = {"thermo": 5, "controls": of(system)}
     steps = 100 if of is growing else 250
-    with dynamics(system) as md:
+    with dynamics(system, potential) as md:
         md.run(steps, **options)
         whole, thermo, gone = md.system, md.thermo, md.departed
     path = tmp_path / "md.restart"
-    with dynamics(system) as md:
+    with dynamics(system, potential) as md:
         frames = md.iterate(
             steps, save_every=5, restart=path, restart_every=stop, **options
         )
@@ -143,7 +148,7 @@ def test_a_restart_while_atoms_fly(tmp_path, of, stop):
             if frame.info["timestep"] > stop:
                 break
         frames.close()
-    again = MolecularDynamics.load(path, ZHOU)
+    again = MolecularDynamics.load(path, potential)
     assert again.step == stop and len(again.departed) == (stop > 25)
     again.resume()
     same(again.system, whole)
@@ -151,18 +156,61 @@ def test_a_restart_while_atoms_fly(tmp_path, of, stop):
     assert again.departed.drop("positions", "velocities").equals(
         gone.drop("positions", "velocities")
     )
-    assert again.thermo.columns == thermo.columns
-    for name in thermo.columns:
-        x, y = (np.stack(t[name].to_numpy()) for t in (thermo, again.thermo))
-        np.testing.assert_allclose(y, x, rtol=1e-8, atol=1e-8, err_msg=name)
+    tables_equal(thermo, again.thermo)
     # a restart of the restart, and a run after it with masks of the atoms now
     again.save(path)
-    third = MolecularDynamics.load(path, ZHOU)
+    third = MolecularDynamics.load(path, potential)
     for md in (again, third):
         md.run(30, controls=of(md.system))
     same(third.system, again.system)
     arrived = 8 + 4 if of is growing else 5 + 1
     assert third.system["id"].max() == len(system) + arrived
+    return whole, thermo, gone, third.system
+
+
+CASES = [(growing, 25), (growing, 60), (growing, 75), (energetic, 150)]
+
+
+@pytest.mark.parametrize("of, stop", CASES)
+def test_a_restart_while_atoms_fly(tmp_path, of, stop):
+    """Stopped at an arrival and between two, after an atom left: the rows of
+    the atoms are then not their places in the system."""
+    restarted(tmp_path, of, stop, ZHOU)
+
+
+def as_on_the_processor(tmp_path, of, stop, potential, tolerance=1e-7):
+    """The same with a potential on the GPU in double precision, and the
+    results of the processor."""
+    folders = [tmp_path / "cpu", tmp_path / "gpu"]
+    for folder in folders:
+        folder.mkdir()
+    one, two = (
+        restarted(folder, of, stop, p) for folder, p in zip(folders, (ZHOU, potential))
+    )
+    same(one[0], two[0], tolerance)
+    tables_equal(one[1], two[1], 100 * tolerance)
+    assert (
+        one[2]
+        .drop("positions", "velocities")
+        .equals(two[2].drop("positions", "velocities"))
+    )
+    for name in ("positions", "velocities"):
+        np.testing.assert_allclose(
+            np.stack(two[2][name].to_numpy()), np.stack(one[2][name].to_numpy()),
+            rtol=0, atol=tolerance,
+        )  # fmt: skip
+    same(one[3], two[3], tolerance)
+
+
+@pytest.mark.parametrize("of, stop", CASES)
+def test_the_steps_on_the_gpu(tmp_path, monkeypatch, of, stop):
+    """With a stand-in for the device, which computes on the processor."""
+    from mdapy.calculators import _gpu
+
+    from calculators.gpu_stand_in import stand_in
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    as_on_the_processor(tmp_path, of, stop, EAM.zhou(["Al", "Cu", "Zr"], device="cuda"))
 
 
 def test_the_masks_of_a_run_for_the_atoms_now():
@@ -249,7 +297,7 @@ STOPPING = {
 }
 
 
-def drift(energy, timestep, scale, **options):
+def drift(energy, timestep, scale, potential=ZHOU, **options):
     """How far the energy strays from what arrived and was lost, over 600
     steps with four arrivals, scale times as many of a shorter step."""
     controls = [
@@ -260,7 +308,7 @@ def drift(energy, timestep, scale, **options):
         controls.append(AdaptiveTimestep(options["max_distance"]))
     if options.get("stopping"):
         controls.append(ElectronicStopping(STOPPING, min_energy=1.0))
-    with dynamics(slab(layers=4, height=30.0), timestep=timestep) as md:
+    with dynamics(slab(layers=4, height=30.0), potential, timestep=timestep) as md:
         md.run(600 * scale, thermo=30 * scale, controls=controls)
         thermo = md.thermo
     np.testing.assert_allclose(thermo["film_energy"][-1], 4 * energy, rtol=1e-9)
@@ -743,11 +791,10 @@ def test_refusals():
     refused("needs an element column", unnamed, lj)
 
 
-def test_refused_potentials(monkeypatch):
-    """What moves elsewhere, or has no cutoff, or depends on the composition."""
-    from mdapy.calculators import MIRAP, Springs, _gpu
+def test_refused_potentials():
+    """What has no cutoff, or depends on the composition."""
+    from mdapy.calculators import MIRAP, Springs
 
-    from calculators.gpu_stand_in import stand_in
     from calculators.test_mirap import FILES
 
     system = slab(3)
@@ -757,8 +804,6 @@ def test_refused_potentials(monkeypatch):
     element = model.elements[0]
     refused("experts", slab(3, element=element), model,
             deposit=Deposit(element, every=5, energy=1.0))  # fmt: skip
-    monkeypatch.setattr(_gpu, "cuda", stand_in)
-    refused('device="cpu"', system, EAM.zhou(["Cu"], device="cuda"))
 
 
 def test_refused_in_lammps_and_under_mpi(monkeypatch):
@@ -801,26 +846,57 @@ def test_nep(tmp_path):
     assert np.abs(e - e[0]).max() < 1e-2
 
 
-def test_mirap():
+def with_mirap(device):
     """An element that is not there at the start arrives: the model, made for
-    the elements of the atoms, is made again, and gives the others the
-    energy it gave before."""
+    the elements of the atoms, is made again, and gives the others the energy
+    it gave before; the last elements of the file first, so that the species
+    of the atoms change, and with them the tables of the stopping."""
     from mdapy.calculators import MIRAP
 
     from calculators.test_mirap import FILES
 
-    potential = MIRAP(FILES / "plain.txt")
-    a, b = potential.elements[:2]
-    system = slab(3, element=a)
-    alone = mdapy.System(np.zeros((1, 3)), mdapy.Box([50.0] * 3), elements=b)
-    own = float(potential.compute(alone, ("energy",)).energy)
-    with dynamics(system, potential, timestep=0.0005) as md:
-        md.run(10, thermo=5, controls=[Deposit(b, every=5, energy=10.0, seed=1,
-                                               name="film")])  # fmt: skip
-        thermo, after = md.thermo, md.system
-    assert (after["element"] == b).sum() == 2
-    np.testing.assert_allclose(
-        thermo["film_energy"], [0.0, 10 + own, 20 + 2 * own], atol=1e-7
+    options = {} if device == "cpu" else {"device": device, "precision": "double"}
+    potential = MIRAP(FILES / "plain.txt", **options)
+    c, b, a = potential.elements
+    system = slab(4, element=a)
+    alone = [
+        float(potential.compute(mdapy.System(
+            np.zeros((1, 3)), mdapy.Box([50.0] * 3), elements=e), ("energy",)).energy)
+        for e in (b, c)
+    ]  # fmt: skip
+    energies = np.geomspace(1.0, 1000.0, 40)
+    stopping = ElectronicStopping(
+        {
+            e: (energies, k * np.sqrt(energies))
+            for e, k in ((a, 0.2), (b, 0.1), (c, 0.4))
+        },
+        min_energy=5.0,
+        min_neighbors=0,
     )
-    e = (thermo["total_energy"] - thermo["film_energy"]).to_numpy()
-    assert np.abs(e - e[0]).max() < 1e-2 * np.ptp(thermo["kinetic_energy"].to_numpy())
+    with dynamics(system, potential, timestep=0.0005) as md:
+        start = None  # the energy where a run began
+        for element, own in zip((b, c), alone):
+            md.run(20, thermo=10, controls=[stopping, Deposit(
+                element, every=10, energy=20.0, seed=1, name="film")])  # fmt: skip
+            start = md.thermo["total_energy"][0] if start is None else start
+            thermo = md.thermo.tail(2)
+            film, lost, total = (
+                thermo[k].to_numpy()
+                for k in ("film_energy", "electronic_loss", "total_energy")
+            )
+            np.testing.assert_allclose(film, (20 + own) * np.array([1, 2]), atol=1e-7)
+            np.testing.assert_allclose(total - film + lost, start, atol=0.12)
+            assert lost[-1] > 0.1
+            start = total[-1]
+        assert (md.system["element"] == b).sum() == 2
+        return md.system
+
+
+def test_mirap(monkeypatch):
+    from mdapy.calculators import _gpu
+
+    from calculators.gpu_stand_in import stand_in
+
+    one = with_mirap("cpu")
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    same(one, with_mirap("cuda"))

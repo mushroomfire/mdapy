@@ -482,7 +482,7 @@ bool Neighbors::stale(Atoms& atoms, const Box& box) {
     double thick[3];
     check_thickness(box, reach, thick);
     const std::int64_t n = a.n;
-    bool build = l.builds == 0 || l.n != n;
+    bool build = l.builds == 0 || l.n != n || l.layout != a.layout;
     if (!build && l.atoms_version == a.version &&
         std::memcmp(&l.box_built, &box, sizeof(Box)) == 0) {
         return false;  // nothing moved
@@ -647,6 +647,7 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
                           cudaMemcpyDeviceToDevice));
     l.box_built = box;
     l.atoms_version = a.version;
+    l.layout = a.layout;
     l.n = n;
     ++l.builds;
     static std::atomic<std::uint64_t> serials{0};

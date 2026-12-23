@@ -114,12 +114,16 @@ void reordered(std::int64_t n, int width, const std::int32_t* order, Buffer<T>& 
 
 }  // namespace
 
+void Atoms::Impl::ordered() {
+    if (original.size() == static_cast<std::size_t>(n)) return;
+    original.resize(static_cast<std::size_t>(n));
+    identity<<<blocks(n), kBlock>>>(n, original.data());
+    MDAPY_LAUNCHED();
+    stale = true;
+}
+
 void Atoms::Impl::permute(const std::int32_t* order) {
-    if (original.size() != static_cast<std::size_t>(n)) {
-        original.resize(static_cast<std::size_t>(n));
-        identity<<<blocks(n), kBlock>>>(n, original.data());
-        MDAPY_LAUNCHED();
-    }
+    ordered();
     reordered(n, 1, order, x, spare);
     reordered(n, 1, order, images, spare);
     reordered(n, 1, order, species, spare);

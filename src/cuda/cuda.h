@@ -148,6 +148,21 @@ public:
     // The fields on the moments that SpinModel::fields computed last, (n, 3)
     // eV per Bohr magneton.
     void get_spin_fields(double* fields) const;
+    // Atoms that come and go between two steps (simulation/_controls.py,
+    // Deposit), the others where they are with what the controls set on
+    // them; the forces, energies and virials computed are gone, and the next
+    // update of a neighbor list builds it. chosen: which 0, the atoms with
+    // x . normal > offset that move along the normal, 1 those with
+    // |x . normal - offset| < reach, in the order of the caller, (count, 7)
+    // the position, the velocity and the index of each. erase takes out the
+    // atoms of ascending indices (count,), the later ones moved up. insert puts count
+    // atoms after the others, their ids from first on, free, with no force
+    // added and in the groups of the bits.
+    std::vector<double> chosen(int which, const double* normal, double offset, double reach);
+    void erase(const std::int32_t* gone, std::int64_t count);
+    void insert(std::int64_t count, const double* positions, const double* velocities,
+                const double* masses, const std::int32_t* species, std::int64_t first,
+                std::int32_t groups);
     void kick(double c);                            // v += c f / m
     void drift(double dt);                          // x += dt v
     void kick_drift(double c, double dt);           // kick(c), then drift(dt)

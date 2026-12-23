@@ -434,10 +434,13 @@ class _HostAtoms:
 
     # -- atoms that arrive and leave ---------------------------------------
 
-    def beyond(self, normal: np.ndarray, offset: float) -> np.ndarray:
+    def beyond(
+        self, normal: np.ndarray, offset: float
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """The indices of the atoms with x . normal > offset that move along
-        the normal."""
-        return np.flatnonzero((self._x @ normal > offset) & (self._v @ normal > 0.0))
+        the normal, their positions and their velocities."""
+        gone = np.flatnonzero((self._x @ normal > offset) & (self._v @ normal > 0.0))
+        return gone, self._x[gone], self._v[gone]
 
     def beside(self, normal: np.ndarray, offset: float, reach: float) -> np.ndarray:
         """The positions of this process's atoms closer than reach to the
@@ -445,7 +448,7 @@ class _HostAtoms:
         return self._x[np.abs(self._x @ normal - offset) < reach]
 
     def erase(self, kept: np.ndarray) -> None:
-        """The atoms of those indices alone, in their rows."""
+        """The atoms of the mask kept alone, in their rows."""
         self._x, self._v = self._x[kept], self._v[kept]
         self._masses = self._masses[kept]
         self.__settle(self._ids[kept])
@@ -457,10 +460,12 @@ class _HostAtoms:
         masses: np.ndarray,
         first: int,
         kinds: np.ndarray | None,
+        system: System,
     ) -> None:
         """New atoms after the others, in the rows from first on, after every
         row there has been: no force added and in no group; kinds: of each
-        in the tables of an electronic stopping, which they may feel."""
+        in the tables of an electronic stopping, which they may feel; system:
+        the elements of all the atoms, for the species on the GPU."""
         count = len(x)
         self._x = np.concatenate([self._x, x])
         self._v = np.concatenate([self._v, v])
@@ -1881,7 +1886,7 @@ class _Native:
                 return
         self.__swaps = _Swaps(
             self.__calculator,
-            self.system,
+            self.__elements(),
             pairs,
             mask,
             self.__swap_seed,
@@ -1957,10 +1962,6 @@ class _Native:
         calculator = self.__calculator
         if self.__comm is not None:
             raise InvalidParameter("a Deposit runs in one process, not under MPI")
-        if not isinstance(self.__atoms, _HostAtoms):
-            raise InvalidParameter(
-                'a Deposit does not run on the GPU yet: give the potential device="cpu"'
-            )
         if self.__spins is not None:
             raise InvalidParameter("a Deposit with magnetic moments is not supported")
         parts = getattr(calculator, "calculators", (calculator,))
@@ -2063,11 +2064,10 @@ class _Native:
         """The atoms beyond the plane that move away taken out and kept in the
         list of those that left."""
         atoms = self.__atoms
-        gone = atoms.beyond(*self.__plane)
+        gone, x, v = atoms.beyond(*self.__plane)
         if not len(gone):
             return
-        x = self.__from_frame(atoms.positions[gone])
-        v = self.__from_frame(atoms.velocities[gone])
+        x, v = self.__from_frame(x), self.__from_frame(v)
         vectors = pl.Array(pl.Float64, 3)
         self.__departed.append(
             self.__table[gone].select(
@@ -2078,10 +2078,11 @@ class _Native:
                 pl.Series("velocities", v, dtype=vectors),
             )
         )
-        kept = np.setdiff1d(np.arange(self.__n), gone)
+        kept = np.ones(self.__n, dtype=bool)
+        kept[gone] = False
         self.__rows = self.__rows[kept]
-        self.__n = len(kept)
-        self.__table = self.__table[kept]
+        self.__n = len(self.__rows)
+        self.__table = self.__table.filter(kept)
         self.__masses = self.__masses[kept]
         if self.__swap_mask is not None:
             self.__swap_mask = self.__swap_mask[kept]
@@ -2153,7 +2154,14 @@ class _Native:
         kinds = None
         if self.__stopping is not None:
             kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
-        atoms.insert(x, self.__to_frame(v), masses, first, kinds)
+        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements())
+
+    def __elements(self) -> System:
+        """The atoms there are now for their elements alone, all at the origin."""
+        origin = pl.Series(
+            "positions", np.zeros((self.__n, 3)), dtype=pl.Array(pl.Float64, 3)
+        )
+        return System(table=self.__table.with_columns(origin), box=self.__box())
 
     def __deposit_record(self) -> dict[str, Any]:
         """The atoms of a run with a Deposit, and of a named one those that

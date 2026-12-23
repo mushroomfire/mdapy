@@ -316,6 +316,36 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                  a.get_spin_fields(data);
                  return out;
              })
+        .def(
+            "chosen",
+            [](Atoms& a, int which, Vector normal, double offset, double reach) {
+                const std::vector<double> rows = a.chosen(which, normal.data(), offset, reach);
+                double* data;
+                nb::object out = new_array({rows.size() / 7, 7}, data);
+                std::copy(rows.begin(), rows.end(), data);
+                return out;
+            },
+            nb::arg("which"), nb::arg("normal"), nb::arg("offset"), nb::arg("reach") = 0.0)
+        .def(
+            "erase",
+            [](Atoms& a, Species gone) {
+                a.erase(gone.data(), static_cast<std::int64_t>(gone.shape(0)));
+            },
+            nb::arg("gone"))
+        .def(
+            "insert",
+            [](Atoms& a, Positions positions, Positions velocities, Masses masses,
+               Species species, std::int64_t first, std::int32_t groups) {
+                const std::size_t count = positions.shape(0);
+                if (velocities.shape(0) != count || masses.shape(0) != count ||
+                    species.shape(0) != count) {
+                    throw std::invalid_argument("a velocity, a mass and a species per atom");
+                }
+                a.insert(static_cast<std::int64_t>(count), positions.data(), velocities.data(),
+                         masses.data(), species.data(), first, groups);
+            },
+            nb::arg("positions"), nb::arg("velocities"), nb::arg("masses"), nb::arg("species"),
+            nb::arg("first"), nb::arg("groups"))
         .def("kick", &Atoms::kick, nb::arg("c"))
         .def("drift", &Atoms::drift, nb::arg("dt"))
         .def("kick_drift", &Atoms::kick_drift, nb::arg("c"), nb::arg("dt"))

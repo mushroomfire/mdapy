@@ -19,12 +19,14 @@ from mdapy.calculators._dft import loader, scf
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import ElectronicStructure, electronic_structure
 
-EVERY = ("dielectric", "phonons", "electron_phonon")
+EVERY = ("dielectric", "phonons", "electron_phonon", "dielectric_function")
+TO_FIRST_ORDER = EVERY[:3]
 HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
 TABLE = [
-    ({"hubbard": {"Al": ("3p", 3.0)}}, "hubbard", EVERY),
+    ({"hubbard": {"Al": ("3p", 3.0)}}, "hubbard", TO_FIRST_ORDER),
+    ({"hubbard": {"Al": ("3p", 3.0)}, "ultrasoft": True}, "hubbard", EVERY),
     ({"functional": "hse"}, 'functional="hse"', EVERY),
     ({"functional": "r2scan"}, 'functional="r2scan"', EVERY),
     ({"functional": "lda_gdsmfb", **HOT}, 'functional="lda_gdsmfb"', EVERY),
@@ -63,6 +65,7 @@ def structure(monkeypatch, ultrasoft=False, **settings):
         "fermi": 0.0, "spins": 4 if spinors else 2 if collinear else 1, "bands": 8, "moments": moments,
         "pseudos": [types.SimpleNamespace(ultrasoft=ultrasoft, functional="PBE")],
         "hubbard": {0: ("3p", 0.1)} if dft.hubbard else None, "mesh": np.array([2, 2, 2]),
+        "occupations": np.ones((1, 1, 8)), "symmetric": False,
         "reciprocal": np.eye(3), "positions": np.zeros((1, 3)), "kinds": [0], "grid": (8, 8, 8),
     }  # fmt: skip
     monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: field)
@@ -81,7 +84,10 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         words = str(caught.value)
         assert words.startswith(f"{response} does not take ") and name in words
         # nor do the passes themselves, for those that call them without it
-        if response != "electron_phonon":
+        if response == "dielectric_function":
+            with pytest.raises(InvalidParameter, match="does not take"):
+                dft._velocities(field, np.zeros((1, 3)), 8)
+        elif response != "electron_phonon":
             run = dft._dielectric if response == "dielectric" else dft._dynamical
             with pytest.raises(InvalidParameter, match="does not take"):
                 run(field, np.ones(3, dtype=int), np.zeros(3)) if response == "phonons" else run(field, np.ones(3, dtype=int))  # fmt: skip
@@ -93,6 +99,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         # the first that each response computes
         monkeypatch.setattr(DFT, "_dielectric", computes)
         monkeypatch.setattr(DFT, "_dynamical", computes)
+        monkeypatch.setattr(DFT, "_bands", computes)
         monkeypatch.setattr(
             ElectronicStructure, "_ElectronicStructure__level", computes
         )
@@ -210,3 +217,29 @@ def test_the_spheres_of_a_label(monkeypatch):
     dft.comm = types.SimpleNamespace(Get_size=lambda: 2)
     with pytest.raises(InvalidParameter, match="relax_moments, comm yet"):
         check(*given)
+
+
+def test_the_velocities_of_several_passes(monkeypatch):
+    """Put together from the passes of the bands, in eV Å."""
+    dft, field, _ = structure(monkeypatch)
+    rng = np.random.default_rng(0)
+    v = rng.normal(size=(1, 5, 3, 4, 4)) + 1j * rng.normal(size=(1, 5, 3, 4, 4))
+
+    def passes(self, ground, kpoints, bands, *, on_result, shared, extra):
+        assert extra == {"velocities": True} and shared[0].shape == v.shape
+        on_result(0, {"velocities": v[:, :3]})
+        on_result(3, {"velocities": v[:, 3:]})
+        return np.zeros((1, 5, 4))
+
+    monkeypatch.setattr(DFT, "_bands", passes)
+    e, out = dft._velocities(field, np.zeros((5, 3)), 4)
+    assert e.shape == (1, 5, 4)
+    np.testing.assert_allclose(out, v * 27.211386245988 * 0.529177210903, rtol=1e-12)
+
+
+@pytest.mark.parametrize("held", [None, {"kpoints": np.zeros((1, 3))}])
+def test_the_velocities_refuse_hse(held):
+    """In the exchange that is held too, whose part of dH/dk they lack."""
+    pseudo = types.SimpleNamespace(ultrasoft=False)
+    with pytest.raises(ValueError, match="hse takes none of velocities"):
+        scf.run(np.eye(3), np.zeros((1, 3)), [0], [pseudo], 10.0, functional="hse", velocities=True, held_exchange=held)  # fmt: skip

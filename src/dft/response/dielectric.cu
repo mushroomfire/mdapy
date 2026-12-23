@@ -7,6 +7,7 @@
 #include "dft/response/anderson.h"
 #include "dft/response/dielectric.h"
 #include "dft/response/sternheimer.h"
+#include "dft/response/velocity.h"
 
 #include <algorithm>
 #include <cmath>
@@ -123,21 +124,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
         for (std::size_t s = 0; s < ns; ++s)
             strengths[s] = screened(in.bare, veff.data() + s * points, paw ? in.one_center_strengths[s].data() : nullptr);
         h.set_overlaps(in.overlaps);
-        std::vector<double> dipoles;  // those of each atom for x, y and z, zero without augmentation
-        for (std::size_t d = 0; d < 3; ++d)
-            for (std::size_t i = 0; i < atoms; ++i) {
-                const auto& sp = (*in.augmentation)[static_cast<std::size_t>(in.atoms[i].species)];
-                const std::size_t w = static_cast<std::size_t>(of[2 * i + 1]), size = w * w;
-                if (sp.pairs() <= 0) {
-                    dipoles.insert(dipoles.end(), size, 0.0);
-                    continue;
-                }
-                if (sp.dipoles.size() != 3 * size)
-                    throw std::invalid_argument("the dipoles of the augmentation of each species");
-                const auto first = sp.dipoles.begin() + static_cast<std::ptrdiff_t>(d * size);
-                dipoles.insert(dipoles.end(), first, first + static_cast<std::ptrdiff_t>(size));
-            }
-        h.set_dipoles(dipoles);
+        set_atom_dipoles(h, *in.augmentation, in.atoms);
     }
     auto use_spin = [&](std::size_t s) {
         h.set_potential(veff_h + s * points_h);

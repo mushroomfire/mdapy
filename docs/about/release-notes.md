@@ -89,6 +89,12 @@
   a core charge without it.
 - New: the [dielectric response](../dft/dielectric.md) of a `DFT`, ε∞ and the Born effective
   charges, with ultrasoft pseudopotentials and PAW datasets.
+- New: `ElectronicStructure.dielectric_function`, [optical spectra](../dft/dielectric-function.md)
+  of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
+  independent electrons, with the refractive index, reflectivity, absorption, conductivity and
+  energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
+  ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
+  norm-conserving ones.
 - Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
   `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
   [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh

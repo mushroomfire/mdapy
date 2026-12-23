@@ -446,6 +446,7 @@ nav:
           - Phonons by perturbation theory: dft/dfpt.md
           - Hessian labels: dft/hessian-labels.md
           - Dielectric response: dft/dielectric.md
+          - Optical spectra: dft/dielectric-function.md
           - Electron-phonon coupling: dft/electron-phonon.md
       - Surfaces and defects:
           - Slabs, dipoles and work functions: dft/slabs.md

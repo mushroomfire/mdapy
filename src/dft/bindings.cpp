@@ -1456,7 +1456,7 @@ NB_MODULE(_dft, m) {
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow, nb::object core_tau,
-           nb::object core_tau_slopes, nb::object held_exchange) {
+           nb::object core_tau_slopes, nb::object held_exchange, bool velocities) {
             mdapy::dft::ScfInput in;
             // of a hybrid on irreducible k-points: the whole mesh
             const auto read_mesh = [](nb::object given, mdapy::dft::ScfInput::ExchangeMesh& whole) {
@@ -1807,6 +1807,7 @@ NB_MODULE(_dft, m) {
                     opt.spin_couplings.emplace_back(x.data(), x.data() + x.size());
                 }
             opt.dielectric_tolerance = dielectric_tolerance;
+            opt.velocities = velocities;
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
                 // of the core charge or None, the tolerance, the batch, the share
@@ -2061,6 +2062,8 @@ NB_MODULE(_dft, m) {
                 out["hubbard_imaginary"] = array_of(r.hubbard_imaginary, {r.hubbard_imaginary.size()});
             if (!opt.spin_couplings.empty())
                 out["band_couplings"] = array_of(r.band_couplings, {nk, nbands, in.atoms.size(), 3});
+            if (opt.velocities)  // flat: (spins, k-points, 3, held, held, 2)
+                out["velocities"] = array_of(r.velocities, {r.velocities.size()});
             if (r.has_strain) {
                 const auto& e = r.strain;  // xx yy zz yz xz xy
                 out["strain_derivative"] =
@@ -2103,7 +2106,8 @@ NB_MODULE(_dft, m) {
         nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true, nb::arg("core_tau").none() = nb::none(),
-        nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none());
+        nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none(),
+        nb::arg("velocities") = false);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

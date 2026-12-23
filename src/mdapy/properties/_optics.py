@@ -30,12 +30,18 @@ _LIGHT_SI = 299792458.0
 _DEGENERATE = 1e-5
 # eV, the step of the line through the spectrum
 _STEP = 0.01
-# the integrals of -df/de reach this many kT from the chemical potential, and
-# the highest band may hold _HELD of an electron of each state
+# the integrals of -df/de reach this many kT from the chemical potential;
+# states _FILLED kT above it hold less than 1e-5 of an electron
 _REACH = 20.0
-_HELD = 1e-5
+_FILLED = 11.5
 # widths of a Gaussian that the line reaches beyond the last transition
 _WIDTHS = 6.0
+_NEEDS_DAMPING = (
+    "a metal needs damping, the energy ħ/τ in eV that its free carriers lose their "
+    "momentum with, which these bands do not give: 0.03 to 0.08 eV fit the measured "
+    "spectra of Ag, Al, Au, Cr, Cu, Ni, Pt, Ti and W at room temperature (Rakić et "
+    "al. 1998); it grows with the temperature"
+)
 # eV^2, a squared plasma frequency taken as that of an insulator
 _NO_CARRIERS = 1e-6
 # the share of the transitions that the points of the line may miss
@@ -337,6 +343,7 @@ def _dielectric_function(
     electrons: float,
     occupancy: float,
     *,
+    operations: np.ndarray | None = None,
     kt: float = 0.0,
     sigma: float | None = None,
     damping: float | None = None,
@@ -364,6 +371,10 @@ def _dielectric_function(
         1/Å.
     electrons, occupancy : float64
         The electrons of the cell, and those that one state holds.
+    operations : numpy.ndarray, optional
+        (O, 3, 3) float64 the Cartesian rotations of the crystal: the result is
+        the mean over them, which the tetrahedra, all cut along the same
+        diagonal of the mesh, do not keep by themselves.
     kt, sigma, damping, scissors : float64
         In eV: the temperature of the electrons, the width of a Gaussian for
         each transition (None for tetrahedra), the damping of the free
@@ -385,6 +396,7 @@ def _dielectric_function(
     volume = (2.0 * math.pi) ** 3 / abs(np.linalg.det(reciprocal))
     tetrahedra = _tetrahedra(counts, reciprocal)
     turns = _turns(rotations)
+    group = np.eye(6) if operations is None else _turns(operations).mean(axis=0)
     mu, gapped = _chemical_potential(
         energies, where, tetrahedra, electrons / occupancy, kt
     )
@@ -396,10 +408,8 @@ def _dielectric_function(
     # every transition below the highest band less the highest filled state is
     # among the bands
     ceiling = energies[..., -1].min()
-    filled = energies[energies <= mu].max() + _REACH * kt
+    filled = energies[energies <= mu].max() if kt == 0 else mu + _FILLED * kt
     if ceiling - filled + scissors < photons.max():
-        raise _Short
-    if kt > 0 and _occupation((ceiling - mu) / kt) > _HELD:
         raise _Short
     unit = 4.0 * math.pi * _COULOMB / volume * occupancy
     sets = _same_set(energies)
@@ -408,14 +418,11 @@ def _dielectric_function(
     if not (gapped and kt == 0):
         for given in zip(energies, sets, products):
             plasma += _free_carriers(*given, where, turns, tetrahedra, mu, kt)
-    plasma *= unit
+    plasma = unit * group @ plasma
     if plasma[:3].max() < _NO_CARRIERS:
         plasma = np.zeros(6)
     if plasma.any() and damping is None:
-        raise InvalidParameter(
-            "a metal needs damping, the energy ħ/τ in eV at which its free "
-            "carriers lose their momentum: no result of these bands"
-        )
+        raise InvalidParameter(_NEEDS_DAMPING)
 
     f = (energies < mu).astype(float) if kt == 0 else _occupation((energies - mu) / kt)
     weights = np.bincount(where, minlength=energies.shape[1]) / len(where)
@@ -463,7 +470,8 @@ def _dielectric_function(
         line[1:] /= nodes[1:, None] ** 2
     else:
         line /= sigma * math.sqrt(2.0 * math.pi)
-    line *= math.pi * unit
+    line = math.pi * unit * line @ group.T
+    static = group @ static
     # odd, so zero at zero energy, and after the last transition
     line[0] = line[-1] = 0.0
     if scissors:

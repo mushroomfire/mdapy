@@ -349,6 +349,11 @@ struct ScfOptions {
     // hartree, of an operator sum_a sum_ij |p_i> i x_a,ij S_a <p_j|, for
     // ScfResult::band_couplings of the last bands
     std::vector<std::vector<double>> spin_couplings;
+    // the matrix elements of the velocity between the first_held lowest of the
+    // last bands (all with 0), ScfResult::velocities: without spin or with
+    // collinear spins, not of a meta-GGA, a hybrid, the real bands of Gamma
+    // nor of DFT+U with an overlap
+    bool velocities = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -426,6 +431,10 @@ struct ScfResult {
     // expectation value of |p_i> i x_a,ij S_z <p_j|, hartree, (k-points,
     // bands, atoms, 3); the bands of zero weight too
     std::vector<double> band_couplings;
+    // with ScfOptions::velocities: <n|v_a|m> (dft/response/velocity.h),
+    // (spins, k-points, 3, held, held) complex as pairs (re, im), hartree
+    // atomic units
+    std::vector<double> velocities;
     // of a hybrid: its share of the exact exchange energy of the last bands,
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)

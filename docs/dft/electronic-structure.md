@@ -144,6 +144,7 @@ occupied level.
 | `bader()` | `BaderResult` | Bader's charge, volume and with spin moment of each atom ([page](charges.md#bader-charges-of-a-ground-state)) |
 | `work_function(axis=None)` | (2,) float64 | of a slab, the work functions of its upper and lower surfaces, eV ([page](slabs.md#work-functions)) |
 | `dielectric(mesh=None)` | `DielectricResponse` | of an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
+| `dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)` | [`DielectricFunction`](dielectric-function.md#results) | the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | the coupling of the electrons of a metal to its phonons ([page](electron-phonon.md)) |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy of the field from its mesh of wave vectors, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
@@ -185,7 +186,8 @@ a supercell of the primitive cell and what `band_structure` raises; `spectral` r
 another than that of the dipole correction; `planar_average` for an axis that is not one
 of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
 the response does not take yet ([its page](dielectric.md) lists it), and `CalculationFailed` for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
+empty, and when a band or the response does not converge; `dielectric_function` raises what its
+[page](dielectric-function.md#errors) lists. `phonons` raises `InvalidParameter` for a
 supercell or a mesh that is not one or three positive integers, a box that is not
 periodic in every direction, an atom without a mass, and
 with what the response does not take yet ([its page](dfpt.md) lists it) and for a

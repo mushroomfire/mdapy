@@ -14,16 +14,20 @@ electrons, and what is refused."""
 
 import itertools
 import math
+import types
 
 import numpy as np
 import pytest
 
+import mdapy
 from mdapy import units
-from mdapy.calculators._dft import symmetry
-from mdapy.errors import InvalidParameter
-from mdapy.properties import _optics
+from mdapy.calculators import DFT
+from mdapy.calculators._dft import loader, symmetry
+from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.properties import _electronic, _optics
 from mdapy.properties._hot_electrons import _Short
 from mdapy.properties._phonons import _mesh, _tetrahedra, _tetrahedron_density
+from mdapy.properties.electronic import electronic_structure
 
 HARTREE = 27.211386245981  # eV
 BOHR = 0.529177210544  # Å
@@ -74,6 +78,20 @@ class Model:
         h = self.potential[np.ix_(kept, kept)] + np.diag(0.5 * (q**2).sum(axis=1))
         return q, h
 
+    def bands(self, k, bands):
+        """The bands at k (K, 3) in eV, and their velocities in eV Å."""
+        e = np.empty((len(k), bands))
+        v = np.zeros((len(k), 3, bands, bands))
+        for i, one in enumerate(k):
+            q, h = self.hamiltonian(one)
+            values, c = np.linalg.eigh(h)
+            count = min(bands, len(values))
+            c = c[:, :count]
+            # above a basis that is not that large, bands without transitions
+            e[i, :count], e[i, count:] = values[:count], values[-1] + 2
+            v[i, :, :count, :count] = np.einsum("gn,ga,gm->anm", c, q, c, optimize=True)
+        return e[None] * HARTREE, v[None].astype(complex) * HARTREE * BOHR
+
     def given(self, n, bands, symmetric=True):
         """The arguments of _dielectric_function after the photon energies."""
         counts = np.array([n] * 3)
@@ -85,19 +103,10 @@ class Model:
         rotations = np.rint(turned.transpose(0, 2, 1)).astype(np.int32)
         owner, index, _ = symmetry.star_operations(k, rotations, symmetric)
         first, where = np.unique(owner, return_inverse=True)
-        e = np.empty((len(first), bands))
-        v = np.zeros((len(first), 3, bands, bands))
-        for i, one in enumerate(first):
-            q, h = self.hamiltonian(k[one])
-            values, c = np.linalg.eigh(h)
-            count = min(bands, len(values))
-            c = c[:, :count]
-            # above a basis that is not that large, bands without transitions
-            e[i, :count], e[i, count:] = values[:count], values[-1] + 2
-            v[i, :, :count, :count] = np.einsum("gn,ga,gm->anm", c, q, c, optimize=True)
+        e, v = self.bands(k[first], bands)
         return (
-            e[None] * HARTREE,
-            v[None].astype(complex) * HARTREE * BOHR,
+            e,
+            v,
             where,
             operations[index],
             counts,
@@ -410,3 +419,129 @@ def test_what_follows_from_epsilon():
     for name in ("refractive_index", "reflectivity", "absorption"):
         with pytest.raises(InvalidParameter, match="turn the crystal"):
             getattr(r, name)
+
+
+FERMI = 3.0  # eV: the calculator gives energies from another zero
+
+
+def structure(monkeypatch, model, bands, **settings):
+    """The ElectronicStructure of a model: a calculator whose bands are its."""
+    atoms = 2 if model.electrons == 8 else 1
+    cell = 2 * np.pi * np.linalg.inv(model.reciprocal).T
+    fractions = (
+        np.array([[0.125] * 3, [-0.125] * 3]) if atoms == 2 else np.zeros((1, 3))
+    )
+    corners, _ = model.bands(np.array([[0.0, 0.0, 0.0], [0.5, 0.0, 0.0]]), bands)
+    level = _level(model)
+    field = {
+        "fermi": FERMI + level, "spins": 1, "bands": bands, "moments": None, "hubbard": None,
+        "pseudos": [types.SimpleNamespace(ultrasoft=False, functional="PBE", valence=model.electrons // atoms)],
+        "kinds": [0] * atoms, "positions": fractions, "cell": cell, "symmetric": True,
+        "reciprocal": model.reciprocal / BOHR, "occupations": (corners < level).astype(float),
+    }  # fmt: skip
+    calls = []
+
+    def solved(self, ground, k, count, **options):
+        calls.append((len(k), count))
+        return model.bands(np.asarray(k), count)[0] + FERMI
+
+    def velocities(self, ground, k, count):
+        calls.append((len(k), count))
+        e, v = model.bands(np.asarray(k), count)
+        return e + FERMI, v
+
+    monkeypatch.setattr(loader, "module", lambda: types.SimpleNamespace())
+    monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: field)
+    monkeypatch.setattr(DFT, "_bands", solved)
+    monkeypatch.setattr(DFT, "_velocities", velocities)
+    name = "Si" if atoms == 2 else "Al"
+    system = mdapy.System(
+        fractions @ cell * BOHR, mdapy.Box(cell * BOHR), elements=[name] * atoms
+    )
+    options = settings or {"smearing": "gaussian", "sigma": 0.1}
+    dft = DFT(300.0, pseudopotentials={name: "x.upf"}, kpoints=(1, 1, 1), **options)
+    return electronic_structure(system, dft), calls
+
+
+def _level(model):
+    """The Fermi level, in eV: the top of the valence bands of silicon."""
+    if model.electrons == 8:
+        return model.bands(np.zeros((1, 3)), 8)[0][0, 0, 3] + 1e-6
+    return 11.6
+
+
+def test_the_function_of_a_structure(monkeypatch):
+    model = silicon(cutoff=3.0)
+    bands, calls = structure(monkeypatch, model, 8)
+    r = bands.dielectric_function(W, mesh=8)
+    given = model.given(8, r.bands)
+    direct = _optics._dielectric_function(W, *given, operations=cube())
+    np.testing.assert_allclose(r.epsilon, direct.epsilon, atol=1e-8)
+    np.testing.assert_allclose(r.epsilon_static, direct.epsilon_static, atol=1e-8)
+    assert r.mesh.tolist() == [8, 8, 8] and not r.plasma_frequency.any()
+    # more bands than the field's, found at few wave vectors, and the stars alone
+    assert calls[0] == (8, 8) and calls[-1] == (given[0].shape[1], r.bands)
+    assert r.bands > 8 and sum(count > 8 for count, _ in calls) == 1
+    # with its own photon energies and mesh, a shift and a width
+    monkeypatch.setattr(_electronic, "_OPTICAL_SPACING", 0.5)
+    monkeypatch.setattr(_optics, "_MISSED", 1.0)
+    r = bands.dielectric_function(sigma=0.2, scissors=0.6, bands=60)
+    np.testing.assert_allclose(r.energies, np.linspace(0.01, 20, 2000), rtol=1e-12)
+    assert r.mesh.tolist() == [5, 5, 5] and r.bands == 60
+    with pytest.raises(CalculationFailed, match="8 bands reach .* give more bands"):
+        bands.dielectric_function([30.0], mesh=2, bands=8)
+
+
+def test_a_metal_of_a_structure(monkeypatch):
+    bands, calls = structure(monkeypatch, aluminium(), 6)
+    with pytest.raises(InvalidParameter, match="0.03 to 0.08 eV"):
+        bands.dielectric_function(1.5, mesh=8)
+    assert not calls  # before any band is solved
+    cold = bands.dielectric_function(1.5, mesh=12, damping=0.05)
+    assert cold.epsilon.shape == (1, 3, 3) and cold.plasma_frequency[0, 0] > 100
+    # that of a cubic crystal, though the tetrahedra lie along one diagonal
+    for tensor in (cold.epsilon[0], cold.plasma_frequency, cold.epsilon_static):
+        np.testing.assert_allclose(tensor, tensor[0, 0] * np.eye(3), atol=1e-9 * abs(tensor[0, 0]))  # fmt: skip
+    assert 0.5 < cold.reflectivity[0, 0] < 1.0
+    # with another basis of the reciprocal lattice, as spglib's primitive cell
+    # has, they are not cubic themselves
+    skewed = aluminium()
+    skewed.reciprocal = np.array([[0, 1, 1], [0, 1, 0], [-1, 0, 0]]) @ skewed.reciprocal
+    given = skewed.given(12, 6)
+    tilted, turned = (
+        _optics._dielectric_function(
+            np.array([1.5]), *given, damping=0.05, operations=x
+        )
+        for x in (None, cube())
+    )
+    diagonal = np.diag(tilted.epsilon[0].imag)
+    assert diagonal.max() > 1.5 * diagonal.min()
+    with pytest.raises(InvalidParameter, match="not principal axes"):
+        _ = tilted.reflectivity
+    np.testing.assert_allclose(turned.epsilon[0], np.trace(tilted.epsilon[0]) / 3 * np.eye(3), atol=1e-7)  # fmt: skip
+    np.testing.assert_allclose(turned.plasma_frequency, np.trace(tilted.plasma_frequency) / 3 * np.eye(3), atol=1e-7)  # fmt: skip
+    hot, _ = structure(monkeypatch, aluminium(), 6, electron_temperature=10000.0)
+    r = hot.dielectric_function(1.5, mesh=12, damping=0.05)
+    assert r.bands > cold.bands
+    assert math.sqrt(r.plasma_frequency[0, 0]) == pytest.approx(13.39, rel=0.02)
+
+
+@pytest.mark.parametrize(
+    ("given", "words"),
+    [
+        ({"energies": [1.0, 0.0]}, "energies must be positive"),
+        ({"energies": [np.nan]}, "energies must be positive"),
+        ({"energies": []}, "energies must be positive"),
+        ({"energies": [[1.0]]}, "energies must be positive"),
+        ({"sigma": 0.0}, "sigma must be positive"),
+        ({"damping": -0.1}, "damping must be positive"),
+        ({"scissors": -0.1}, "scissors must not be negative"),
+        ({"bands": 0}, "bands must be at least 1"),
+        ({"mesh": 0}, "mesh"),
+    ],
+)
+def test_refused_by_a_structure(monkeypatch, given, words):
+    bands, calls = structure(monkeypatch, silicon(cutoff=2.0), 8)
+    with pytest.raises(InvalidParameter, match=words):
+        bands.dielectric_function(**given)
+    assert not calls

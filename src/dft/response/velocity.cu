@@ -40,4 +40,23 @@ std::vector<Complex> velocity_matrices(Hamiltonian& h, Blas& blas, const Complex
     return v;
 }
 
+void set_atom_dipoles(Hamiltonian& h, const std::vector<SpeciesAugmentation>& species, const std::vector<Atom>& atoms) {
+    const std::vector<int>& blocks = h.atom_blocks();
+    std::vector<double> dipoles;  // of each atom for x, then y and z, zero without augmentation
+    for (std::size_t d = 0; d < 3; ++d)
+        for (std::size_t i = 0; i < atoms.size(); ++i) {
+            const auto& sp = species[static_cast<std::size_t>(atoms[i].species)];
+            const std::size_t w = static_cast<std::size_t>(blocks[2 * i + 1]), size = w * w;
+            if (sp.pairs() <= 0) {
+                dipoles.insert(dipoles.end(), size, 0.0);
+                continue;
+            }
+            if (sp.dipoles.size() != 3 * size)
+                throw std::invalid_argument("the dipoles of the augmentation of each species");
+            const auto first = sp.dipoles.begin() + static_cast<std::ptrdiff_t>(d * size);
+            dipoles.insert(dipoles.end(), first, first + static_cast<std::ptrdiff_t>(size));
+        }
+    h.set_dipoles(dipoles);
+}
+
 }  // namespace mdapy::dft

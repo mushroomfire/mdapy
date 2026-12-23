@@ -91,6 +91,9 @@
   and a tighter `tolerance` did not help; energies were right. The correction for a field that is not
   fully converged took the potential of the empty spin, which nothing converges; each atom's
   density now takes the polarization of the field around it. Since 2.3.0.
+- Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
+  invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
+  version that takes two spins.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

@@ -16,7 +16,8 @@ aluminium on one grid and with the bands on a smooth one, and of iron with
 two spins against the energy; with PAW datasets, of silicon, of aluminium
 and of iron with two spins, and of iron with a gradient correction against
 MDAPY's own forces; against central differences of MDAPY's own forces with
-a wave frozen in a supercell;
+a wave frozen in a supercell; atoms whose electrons are all of one spin,
+against their forces;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
 refuses."""
@@ -27,7 +28,7 @@ import pytest
 from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import espresso, gpu
+from dft import espresso, gpu, public
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -564,6 +565,85 @@ def test_the_bands_kept_for_a_restart():
     plain = response("si", (0.0, 0.0, 0.0), functional="lda_pw")[0]
     assert len(state.bands(0, 0)[1]) == kept["bands"]
     np.testing.assert_allclose(kept["dynamical"], plain["dynamical"], atol=1e-9)
+
+
+def one_spin(atoms, sign=1, q=(0.0, 0.0, 0.0), n=1, together=-1, paw=False):
+    """The response of one or three hydrogen atoms in a box (the three in a
+    triangle without symmetry, far enough apart that their electrons all have
+    one spin), up or down as sign, and a function of the forces (with the
+    mean that the field takes off) of other positions; with paw a PAW dataset,
+    the density at 12 times the cutoff of the bands."""
+    cell = np.diag([12.0, 12.4, 9.0])
+    positions = np.array([[3.4, 3.6, 4.4], [8.1, 4.2, 4.7], [5.3, 8.3, 4.1]])[:atoms]
+    file = (
+        public.path("H.pbe-kjpaw_psl.1.0.0.UPF")
+        if paw
+        else espresso.pseudo("H_std.upf")
+    )
+    pps, cutoff = [read_upf(file)], 20.0
+    common = dict(bands=atoms + 3, stress=False, functional="lda_pw", smearing="gaussian", sigma=0.002,
+                  density_cutoff=(12 if paw else 4) * cutoff, magmoms=[float(sign)] * atoms)  # fmt: skip
+
+    def field(x):
+        r = scf.run(cell, x @ np.linalg.inv(cell), [0] * atoms, pps, cutoff, kgrid=(n, 1, 1), symmetry=False,
+                    energy_tolerance=1e-10 if paw else 1e-12, density_tolerance=1e-11 if paw else 1e-14,
+                    **common)  # fmt: skip
+        assert r["converged"]
+        assert r["magnetization"] == pytest.approx(sign * atoms, abs=1e-9)
+        return r
+
+    def forces(x):
+        r = field(x)
+        return np.asarray(r["forces"]) + np.asarray(r["net_force"])
+
+    ground = field(positions)
+    k, w = _dft.monkhorst_pack([n, 1, 1], [0.0, 0.0, 0.0], False)
+    k, w = np.asarray(k), np.asarray(w)
+    if np.any(q):
+        k, w = np.concatenate([k, k + np.asarray(q)]), np.concatenate([w, 0 * w])
+    r = scf.run(cell, positions @ np.linalg.inv(cell), [0] * atoms, pps, cutoff, kpoints=k, weights=w,
+                max_iterations=1, davidson_iterations=300, start_density=ground["density"],
+                start_becsum=ground.get("becsum"),
+                first_tolerance=1e-11, first_held=atoms + 1,
+                phonon={"q": q, "tolerance": 1e-11, "together": together}, **common)  # fmt: skip
+    assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
+    assert abs(r["magnetization"]) == pytest.approx(atoms, abs=1e-9)
+    return np.asarray(r["dynamical"]), positions, forces
+
+
+@pytest.mark.parametrize("paw", [False, True])
+@pytest.mark.parametrize("atoms", [1, 3])
+def test_a_spin_without_electrons_against_the_forces(atoms, paw):
+    """One hydrogen atom, and three with parallel spins: the other spin holds
+    no electron. The matrix at Gamma against central differences of MDAPY's
+    own forces; of one atom it is what the grid leaves of the sum rule. With
+    norm-conserving pseudopotentials and with PAW."""
+    d, positions, forces = one_spin(atoms, paw=paw)
+    expected = np.zeros((3 * atoms, 3))
+    for axis in range(3):
+        slopes = []
+        for h in (0.02, 0.04):
+            there, back = positions.copy(), positions.copy()
+            there[0, axis] += h
+            back[0, axis] -= h
+            slopes.append(-(forces(there) - forces(back)).ravel() / (2 * h))
+        expected[:, axis] = slopes[0] + (slopes[0] - slopes[1]) / 3
+    assert np.abs(d.imag).max() < 1e-9
+    if atoms == 3:
+        assert np.abs(expected).max() > 1e-3
+    np.testing.assert_allclose(d.real[:, :3], expected, atol=1e-7)
+
+
+@pytest.mark.parametrize("q", [(0.0, 0.0, 0.0), (0.5, 0.0, 0.0)])
+def test_the_spin_without_electrons_may_be_either(q):
+    """All spins up or all down, the wave vectors one after the other or
+    several together: the same matrix, Hermitian."""
+    up = one_spin(3, 1, q, n=2, together=1)[0]
+    assert np.abs(up).max() > 1e-3
+    np.testing.assert_allclose(up, up.conj().T, atol=1e-8)
+    for sign, together in [(-1, 1), (1, 8)]:
+        other = one_spin(3, sign, q, n=2, together=together)[0]
+        np.testing.assert_allclose(other, up, atol=1e-8)
 
 
 def test_what_it_refuses():

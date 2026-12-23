@@ -5,7 +5,8 @@
 //
 // The backend of calculators/mirap_gradient.h on the GPU: a kernel of a thread
 // for each item, and the matrix products of cuBLAS, loaded at its first use as
-// the DFT does (dft/core/vendor.h). On the default stream of the calling thread.
+// the DFT does (dft/core/vendor.h). On the default stream of the calling
+// thread, as which this file is compiled (--default-stream per-thread).
 
 #include "train/gradient.h"
 
@@ -31,8 +32,14 @@ __global__ void run_each(F f, std::int64_t n) {
 
 class Gpu {
 public:
-    template <class T>
-    using Array = dft::DeviceArray<T>;
+    class Memory {
+    public:
+        void reserve(std::size_t bytes) { data_.reserve((bytes + 7) / 8); }
+        void* address() { return data_.data(); }
+
+    private:
+        dft::DeviceArray<double> data_;
+    };
 
     Gpu() {
         check(cublasCreate(&blas_), "cublasCreate");
@@ -42,24 +49,21 @@ public:
     Gpu(const Gpu&) = delete;
     Gpu& operator=(const Gpu&) = delete;
 
+    // cudaMemcpy, not its Async: it returns once the memory of the host may be
+    // used again
     template <class T>
-    Array<T> make(std::int64_t n) {
-        Array<T> array(static_cast<std::size_t>(n));
-        array.zero();
-        return array;
+    void upload(T* p, const T* from, std::int64_t n) {
+        if (n > 0) check_cuda(cudaMemcpy(p, from, n * sizeof(T), cudaMemcpyHostToDevice), "cudaMemcpy");
     }
     template <class T>
-    Array<T> upload(const T* from, std::int64_t n) {
-        Array<T> array;
-        array.upload(from, static_cast<std::size_t>(n));
-        return array;
+    void download(const T* p, T* to, std::int64_t n) {
+        if (n > 0) check_cuda(cudaMemcpy(to, p, n * sizeof(T), cudaMemcpyDeviceToHost), "cudaMemcpy");
     }
-    void fill_zero(double* p, std::int64_t n) {
-        if (n > 0) check_cuda(cudaMemset(p, 0, n * sizeof(double)), "cudaMemset");
+    template <class T>
+    void fill_zero(T* p, std::int64_t n) {
+        if (n > 0) check_cuda(cudaMemsetAsync(p, 0, n * sizeof(T), cudaStreamPerThread), "cudaMemsetAsync");
     }
-    void download(const double* p, double* to, std::int64_t n) {
-        if (n > 0) check_cuda(cudaMemcpy(to, p, n * sizeof(double), cudaMemcpyDeviceToHost), "cudaMemcpy");
-    }
+    void wait() { check_cuda(cudaStreamSynchronize(cudaStreamPerThread), "cudaStreamSynchronize"); }
 
     template <class F>
     void each(std::int64_t n, const F& f) {
@@ -73,19 +77,22 @@ public:
     }
 
     // row-major: the transposed product of the column-major matrices
-    void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth,
-                  const double* a, std::int64_t a_row, const double* b, std::int64_t b_row, double* c,
-                  std::int64_t c_row) {
+    template <class T>
+    void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,
+                  std::int64_t a_row, const T* b, std::int64_t b_row, T* c, std::int64_t c_row, bool add) {
         if (rows < 1 || columns < 1 || depth < 1) return;
         for (const std::int64_t n : {rows, columns, depth, a_row, b_row, c_row}) {
             if (n > INT_MAX) throw std::runtime_error("a matrix product beyond 2^31 - 1 rows");
         }
-        const double one = 1.0;
-        check(cublasDgemm(blas_, tb ? CUBLAS_OP_T : CUBLAS_OP_N, ta ? CUBLAS_OP_T : CUBLAS_OP_N,
-                          static_cast<int>(columns), static_cast<int>(rows), static_cast<int>(depth), &one, b,
-                          static_cast<int>(b_row), a, static_cast<int>(a_row), &one, c,
-                          static_cast<int>(c_row)),
-              "cublasDgemm");
+        const T one = 1, factor = add ? 1 : 0;
+        const auto op_b = tb ? CUBLAS_OP_T : CUBLAS_OP_N, op_a = ta ? CUBLAS_OP_T : CUBLAS_OP_N;
+        const int m = static_cast<int>(columns), n = static_cast<int>(rows), k = static_cast<int>(depth);
+        const int lb = static_cast<int>(b_row), la = static_cast<int>(a_row), lc = static_cast<int>(c_row);
+        if constexpr (std::is_same_v<T, float>) {
+            check(cublasSgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc), "cublasSgemm");
+        } else {
+            check(cublasDgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc), "cublasDgemm");
+        }
     }
 
 private:
@@ -101,11 +108,16 @@ private:
 
 }  // namespace
 
-calculators::training::Outcome gradient(const calculators::training::Architecture& a,
-                                        const calculators::training::Numbers& numbers,
-                                        const calculators::training::Batch& batch) {
-    Gpu gpu;
-    return calculators::training::Gradient<double, Gpu>(gpu, a, numbers, batch).run();
+std::unique_ptr<calculators::training::Session> session(const calculators::training::Architecture& a,
+                                                        bool single) {
+    if (single) return std::make_unique<calculators::training::Gradient<float, Gpu>>(a);
+    return std::make_unique<calculators::training::Gradient<double, Gpu>>(a);
+}
+
+std::size_t memory_peak(bool reset) {
+    const std::size_t peak = dft::pool_memory().in_use_peak;
+    if (reset) dft::reset_pool_peaks();
+    return peak;
 }
 
 }  // namespace mdapy::train

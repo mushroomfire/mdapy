@@ -225,7 +225,7 @@ def architecture(
     Returns
     -------
     dict
-        The architecture as mirap_gradient takes it.
+        The architecture as mirap_session takes it.
     """
     if tier not in _TIERS:
         raise InvalidParameter(
@@ -249,6 +249,54 @@ def architecture(
         "zbl": [] if zbl is None else np.asarray(zbl, dtype=float).ravel().tolist(),
         **_readout(of),
     }
+
+
+def by_composition(
+    batch: dict[str, np.ndarray],
+) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """A batch with the frames of one composition one after the other: they
+    share the mixed weights of the net, and with them its matrix products.
+
+    Parameters
+    ----------
+    batch : dict
+        The arrays of a batch as mirap_session loads it.
+
+    Returns
+    -------
+    dict
+        The batch with its frames, and the atoms with them, in the new order.
+    np.ndarray
+        The place in the batch given of each frame of the new one.
+    """
+    frames, offsets = batch["frames"], batch["offsets"]
+    sizes = np.diff(frames)
+    counts = np.zeros((len(sizes), batch["species"].max() + 1))
+    np.add.at(counts, (np.repeat(np.arange(len(sizes)), sizes), batch["species"]), 1)
+    _, composition = np.unique(counts / sizes[:, None], axis=0, return_inverse=True)
+    order = np.argsort(composition.ravel(), kind="stable")
+
+    def gather(first: np.ndarray, count: np.ndarray) -> np.ndarray:
+        """The integers of the ranges first .. first + count - 1, one after the
+        other."""
+        start = np.cumsum(count) - count
+        return np.arange(count.sum()) + np.repeat(first - start, count)
+
+    atoms = gather(frames[:-1][order], sizes[order])
+    place = np.empty(len(atoms), dtype=np.int64)
+    place[atoms] = np.arange(len(atoms))
+    counts = np.diff(offsets)[atoms]
+    pairs = gather(offsets[:-1][atoms], counts)
+    new = {k: batch[k][order] for k in ("energy", "weight", "has_energy", "has_virial")}
+    new["virial"] = batch["virial"].reshape(-1, 9)[order]
+    new["species"] = batch["species"][atoms]
+    new["forces"] = batch["forces"].reshape(-1, 3)[atoms]
+    new["has_forces"] = batch["has_forces"][atoms]
+    new["frames"] = np.concatenate([[0], np.cumsum(sizes[order])])
+    new["offsets"] = np.concatenate([[0], np.cumsum(counts)])
+    new["neighbors"] = place[batch["neighbors"][pairs]]
+    new["vectors"] = batch["vectors"].reshape(-1, 3)[pairs]
+    return new, order
 
 
 def module() -> Any:

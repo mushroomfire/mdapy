@@ -5,13 +5,19 @@
 
 #pragma once
 
+#include <cstddef>
+#include <memory>
+
 #include "calculators/mirap_gradient.h"
 
 namespace mdapy::train {
 
-// calculators::training::mirap_gradient on the GPU, in double.
-calculators::training::Outcome gradient(const calculators::training::Architecture& a,
-                                        const calculators::training::Numbers& numbers,
-                                        const calculators::training::Batch& batch);
+// calculators::training::mirap_session on the GPU.
+std::unique_ptr<calculators::training::Session> session(const calculators::training::Architecture& a,
+                                                        bool single);
+
+// The most memory of the GPU, bytes, that arrays of this process held at once
+// since the last reset.
+std::size_t memory_peak(bool reset);
 
 }  // namespace mdapy::train

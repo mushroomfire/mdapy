@@ -35,7 +35,7 @@ def gpu():
 
 @pytest.fixture(params=["processor", "gpu"])
 def compute(request):
-    return (_core.testing if request.param == "processor" else gpu()).mirap_gradient
+    return (_core.testing if request.param == "processor" else gpu()).mirap_session
 
 
 def zbl_table(types):
@@ -151,16 +151,16 @@ class Model:
         return out
 
     def run(self, compute, batch, parameters=None):
+        session = self.session(compute, parameters)
+        session.load(batch, WEIGHTS)
+        session.step()
+        return session.outcome()
+
+    def session(self, compute, parameters=None, single=False):
+        session = compute(self.architecture, single)
         p = self.parameters if parameters is None else parameters
-        return compute(
-            self.architecture,
-            p,
-            self.e_ref,
-            self.q_mean,
-            self.q_inv_std,
-            batch,
-            WEIGHTS,
-        )
+        session.set_model(p, self.e_ref, self.q_mean, self.q_inv_std)
+        return session
 
 
 def difference(found, expected):
@@ -225,7 +225,7 @@ def test_zero_errors_have_no_slope(compute):
     loss, *_, gradient = model.run(compute, exact)
     # forces summed in another order on a GPU differ in their last digits
     assert loss < 1e-10
-    if compute is _core.testing.mirap_gradient:
+    if compute is _core.testing.mirap_session:
         assert loss == 0
         assert not gradient.any()
 
@@ -233,8 +233,8 @@ def test_zero_errors_have_no_slope(compute):
 @pytest.mark.parametrize("tier", ["S", "M", "L"])
 def test_gpu_as_processor(tier):
     batch, model = make_batch(3), Model(tier, 3)
-    expected = model.run(_core.testing.mirap_gradient, batch)
-    found = model.run(gpu().mirap_gradient, batch)
+    expected = model.run(_core.testing.mirap_session, batch)
+    found = model.run(gpu().mirap_session, batch)
     assert found[0] == pytest.approx(expected[0], rel=1e-12)
     for a, b in zip(found[1:4], expected[1:4]):
         assert difference(a, b) < 1e-10
@@ -325,9 +325,70 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
         assert difference(ours[name], g.numpy()) < 1e-10, name
 
 
+@pytest.mark.parametrize("tier", ["S", "M", "L"])
+def test_single_precision(compute, tier):
+    batch, model = make_batch(3), Model(tier, 3)
+    expected = model.run(_core.testing.mirap_session, batch)
+    session = model.session(compute, single=True)
+    session.load(batch, WEIGHTS)
+    assert session.step() == pytest.approx(expected[0], rel=1e-5)
+    found = session.outcome()
+    for a, b in zip(found[1:4], expected[1:4]):
+        assert 0 < difference(a, b) < 1e-5
+    expected = model.split(expected[4])
+    for name, g in model.split(found[4]).items():
+        assert difference(g, expected[name]) < 1e-4, name
+
+
+def test_session_of_many_steps(compute):
+    """Batches of other sizes and other parameters leave nothing behind."""
+    big, model = make_batch(3), Model("S", 3)
+    small = make_batch(1, seed=5)
+    session = model.session(compute)
+    for batch, scale in ((big, 1.0), (small, 1.0), (big, 1.1), (big, 1.1), (big, 1.0)):
+        p = scale * model.parameters
+        session.set_model(p, model.e_ref, model.q_mean, model.q_inv_std)
+        session.load(batch, WEIGHTS)
+        for _ in range(2):
+            session.step()
+        for a, b in zip(session.outcome(), model.run(compute, batch, p)):
+            np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-13)
+
+
+def test_by_composition(compute):
+    """The order of the frames changes nothing but the order of the results."""
+    batch, model = make_batch(3), Model("S", 3)
+    shuffled = make_batch(3)
+    parts = [0, 3, 1, 4, 2]  # the two frames of one composition apart
+    sizes = np.diff(batch["frames"])
+    atoms = np.concatenate([np.arange(*batch["frames"][f : f + 2]) for f in parts])
+    place = np.argsort(atoms)
+    counts = np.diff(batch["offsets"])
+    pairs = np.concatenate([np.arange(*batch["offsets"][i : i + 2]) for i in atoms])
+    for name in ("energy", "virial", "weight", "has_energy", "has_virial"):
+        shuffled[name] = batch[name][parts]
+    for name in ("species", "forces", "has_forces"):
+        shuffled[name] = batch[name][atoms]
+    shuffled["frames"] = np.cumsum([0, *sizes[parts]])
+    shuffled["offsets"] = np.cumsum([0, *counts[atoms]])
+    shuffled["neighbors"] = place[batch["neighbors"][pairs]]
+    shuffled["vectors"] = batch["vectors"][pairs]
+
+    ordered, order = _trainer.by_composition(shuffled)
+    at = [parts[k] for k in order]
+    assert abs(at.index(0) - at.index(1)) == 1
+    np.testing.assert_array_equal(ordered["energy"], batch["energy"][at])
+    expected, apart = model.run(compute, batch), model.run(compute, shuffled)
+    found = model.run(compute, ordered)
+    assert found[0] == pytest.approx(expected[0], rel=1e-13)
+    np.testing.assert_allclose(found[1], expected[1][at], rtol=1e-12)
+    for gradient in (found[4], apart[4]):
+        assert difference(gradient, expected[4]) < 1e-12
+
+
 def test_rejects_what_does_not_fit():
     batch, model = make_batch(1), Model("S", 1)
-    compute = _core.testing.mirap_gradient
+    compute = _core.testing.mirap_session
     with pytest.raises(InvalidParameter, match='"S", "M" or "L"'):
         _trainer.architecture("XL", 1, RADIAL, ANGULAR)
     with pytest.raises(ValueError, match="the size of parameters"):
@@ -336,6 +397,10 @@ def test_rejects_what_does_not_fit():
         model.run(compute, batch | {"species": batch["species"] + 1})
     with pytest.raises(ValueError, match="another frame"):
         model.run(compute, batch | {"neighbors": 0 * batch["neighbors"] + 9})
+    session = model.session(compute)
+    for call in (session.step, session.outcome):
+        with pytest.raises(ValueError, match="needs a model and a batch"):
+            call()
 
 
 @pytest.mark.parametrize("built", [False, True])

@@ -5,37 +5,56 @@
 
 #include "calculators/mirap_gradient.h"
 
+#include <cstddef>
+
 namespace mdapy::calculators::training {
 namespace {
 
 // Plain loops on one thread.
 struct Processor {
-    template <class T>
-    using Array = std::vector<T>;
+    class Memory {
+    public:
+        void reserve(std::size_t bytes) {
+            const std::size_t size = (bytes + sizeof(std::max_align_t) - 1) / sizeof(std::max_align_t);
+            if (size > size_) {
+                data_ = std::make_unique<std::max_align_t[]>(size);
+                size_ = size;
+            }
+        }
+        void* address() { return data_.get(); }
+
+    private:
+        std::unique_ptr<std::max_align_t[]> data_;
+        std::size_t size_ = 0;
+    };
 
     template <class T>
-    std::vector<T> make(std::int64_t n) {
-        return std::vector<T>(static_cast<std::size_t>(n));
+    void upload(T* p, const T* from, std::int64_t n) {
+        if (n > 0) std::copy_n(from, n, p);
     }
     template <class T>
-    std::vector<T> upload(const T* from, std::int64_t n) {
-        return std::vector<T>(from, from + n);
+    void download(const T* p, T* to, std::int64_t n) {
+        if (n > 0) std::copy_n(p, n, to);
     }
-    void fill_zero(double* p, std::int64_t n) { std::fill(p, p + n, 0.0); }
-    void download(const double* p, double* to, std::int64_t n) { std::copy(p, p + n, to); }
+    template <class T>
+    void fill_zero(T* p, std::int64_t n) {
+        for (std::int64_t i = 0; i < n; ++i) p[i] = T(0);
+    }
+    void wait() {}
 
     template <class F>
     void each(std::int64_t n, const F& f) {
         for (std::int64_t i = 0; i < n; ++i) f(i);
     }
 
-    void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth,
-                  const double* a, std::int64_t a_row, const double* b, std::int64_t b_row, double* c,
-                  std::int64_t c_row) {
+    template <class T>
+    void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,
+                  std::int64_t a_row, const T* b, std::int64_t b_row, T* c, std::int64_t c_row, bool add) {
         for (std::int64_t i = 0; i < rows; ++i) {
+            if (!add) fill_zero(c + i * c_row, columns);
             for (std::int64_t k = 0; k < depth; ++k) {
-                const double x = ta ? a[k * a_row + i] : a[i * a_row + k];
-                if (x == 0.0) continue;
+                const T x = ta ? a[k * a_row + i] : a[i * a_row + k];
+                if (x == T(0)) continue;
                 for (std::int64_t j = 0; j < columns; ++j) {
                     c[i * c_row + j] += x * (tb ? b[j * b_row + k] : b[k * b_row + j]);
                 }
@@ -46,9 +65,9 @@ struct Processor {
 
 }  // namespace
 
-Outcome mirap_gradient(const Architecture& a, const Numbers& numbers, const Batch& batch) {
-    Processor processor;
-    return Gradient<double, Processor>(processor, a, numbers, batch).run();
+std::unique_ptr<Session> mirap_session(const Architecture& a, bool single) {
+    if (single) return std::make_unique<Gradient<float, Processor>>(a);
+    return std::make_unique<Gradient<double, Processor>>(a);
 }
 
 }  // namespace mdapy::calculators::training

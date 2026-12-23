@@ -137,7 +137,8 @@ name=None)`:
   their own, by an error that falls with the square of the time step: use a thermostat,
   or a small time step. A temperature of the swaps other than that of the thermostat gives no
   equilibrium.
-- They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own `fix atom/swap` a `md.command` defines, nor with `beads`, magnetic moments,
+- They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own `fix atom/swap`
+  a `md.command` defines, nor with `beads`, magnetic moments,
   `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
   that are held, moved or not free along some direction must be outside `mask`.
 
@@ -147,7 +148,8 @@ A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes t
 there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
 precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
 one `seed` the swaps are those of the processor, but for the rounding of the energy
-changes, and a run on the GPU repeats itself to the last bit.
+changes, and a run on the GPU repeats itself to the last bit in a box more than twice the
+cutoff of the potential wide.
 
 It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
 in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8

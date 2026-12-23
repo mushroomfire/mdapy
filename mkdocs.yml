@@ -510,6 +510,7 @@ nav:
           - Warren–Cowley parameters: analysis/warren-cowley.md
           - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md
+          - Connected clusters: analysis/voronoi-connections.md
           - Ring statistics: analysis/rings.md
           - Entropy fingerprint: analysis/entropy.md
       - Scattering and diffraction:

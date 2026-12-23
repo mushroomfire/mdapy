@@ -224,5 +224,6 @@ with no atom inside.
 
 ## See also
 
+- [Connected clusters](voronoi-connections.md), how the icosahedra of a glass share atoms.
 - OVITO [Voronoi analysis](https://docs.ovito.org/reference/pipelines/modifiers/voronoi_analysis.html).
 - LAMMPS [`compute voronoi/atom`](https://docs.lammps.org/compute_voronoi_atom.html).

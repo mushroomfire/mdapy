@@ -170,7 +170,7 @@
 "tests/properties/test_elastic_lammps.py": 2.2,
 "tests/properties/test_electron_phonon.py": 0.3,
 "tests/properties/test_electronic.py": 1.0,
-"tests/properties/test_fault_free_energy.py": 150.7,
+"tests/properties/test_fault_free_energy.py": 68.0,
 "tests/properties/test_force_constants.py": 0.1,
 "tests/properties/test_force_constants_cutoff.py": 10.9,
 "tests/properties/test_force_constants_fit.py": 2.6,

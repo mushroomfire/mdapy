@@ -155,6 +155,39 @@ def test_exchange_from_a_mesh_of_two(tmp_path):
     assert dft.spin_spiral is None and dft.restart is False
 
 
+def test_exchange_on_half_of_the_kpoints(monkeypatch):
+    """The spirals, k and -k as one, give the exchange interactions of the
+    whole mesh."""
+    from mdapy.calculators._dft import scf
+    from mdapy.properties.magnetism import exchange
+
+    results, points = [], []
+    run = scf.run
+
+    def counted(*args, **options):
+        out = run(*args, **options)
+        points.append(len(out["kpoints"]))
+        return out
+
+    monkeypatch.setattr(scf, "run", counted)
+    for half in (True, False):
+        if not half:
+            monkeypatch.setattr(scf, "_in_plane", lambda *_: False)
+        dft = _dft_of()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # the moment at H falls
+            results.append(exchange(_iron(), dft, mesh=2, stiffness=False))
+    # the ferromagnet and two spirals of each
+    assert points == [64, 36, 36, 64, 64, 64]
+    one, two = results
+    de = np.abs(one.spirals["energy"].to_numpy() - two.spirals["energy"].to_numpy())
+    print(f"\nexchange, half - whole mesh: {de.max():.2e} meV")
+    # the tolerance of the field is 1e-6 meV per cell
+    assert de.max() < 1e-5
+    np.testing.assert_allclose(one.couplings, two.couplings, rtol=0, atol=1e-5)
+    assert one.curie_mean_field == pytest.approx(two.curie_mean_field, abs=1e-3)
+
+
 def test_what_exchange_refuses():
     from mdapy.properties.magnetism import exchange, spiral_energies
 

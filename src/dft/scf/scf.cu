@@ -541,6 +541,20 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (input.symmetry.any()) throw std::invalid_argument("a spin spiral without the symmetry of the crystal");
         if (options.phonon || options.dielectric) throw std::invalid_argument("the response of a spin spiral");
         h.set_spiral(options.spiral, options.spiral_centred);
+    } else if (options.spiral_flat) {
+        throw std::invalid_argument("k and -k as one of a flat spin spiral");
+    }
+    if (!options.spin_couplings.empty()) {
+        if (!nc || h.spin_orbit() || h.split())
+            throw std::invalid_argument("spin_couplings of whole spinors without spin-orbit coupling");
+        const std::vector<int>& blocks = h.atom_blocks();
+        if (options.spin_couplings.size() != input.species.size() || blocks.size() != 2 * input.atoms.size())
+            throw std::invalid_argument("spin_couplings of every species");
+        for (std::size_t a = 0; a < input.atoms.size(); ++a) {
+            const std::size_t width = static_cast<std::size_t>(blocks[2 * a + 1]);
+            if (options.spin_couplings[static_cast<std::size_t>(input.atoms[a].species)].size() != 3 * width * width)
+                throw std::invalid_argument("spin_couplings (3, w, w) of the projector columns of each species");
+        }
     }
     // of a spiral its Cartesian wave vector, for the covariant gradients of GGA
     Vec3 spiral_cartesian{};
@@ -2341,6 +2355,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             const std::size_t at = two_grids ? points_s : points;
             check_cuda(cudaMemset(target + at, 0, 3 * at * sizeof(double)), "no magnetization");
         }
+        if (options.spiral_flat) {  // that of k and -k together
+            double* target = two_grids ? rho_s.data() : rho_out.data();
+            const std::size_t at = two_grids ? points_s : points;
+            check_cuda(cudaMemset(target + 3 * at, 0, at * sizeof(double)), "no magnetization along z");
+        }
         if (hubbard) {
             // the occupations of the orbitals, symmetric; on a cold start the
             // first output ones are taken as input, as Quantum ESPRESSO does
@@ -3281,6 +3300,37 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         result.kinetic_density.resize(spins * points);
         tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());
+    }
+    if (!options.spin_couplings.empty()) {
+        const std::vector<int>& blocks = h.atom_blocks();
+        const std::size_t np = static_cast<std::size_t>(h.projectors()), atoms = input.atoms.size();
+        result.band_couplings.assign(nk * bands * atoms * 3, 0.0);
+        DeviceArray<Complex> p(2 * np * bands);
+        std::vector<Complex> host(2 * np * bands);
+        for (std::size_t k = 0; k < nk && np > 0; ++k) {
+            if (!any_mine(k)) continue;
+            h.set_k(input.kpoints[k]);
+            h.project(psi.open(k, slot), nb, p.data());
+            p.download(host.data(), host.size());
+            for (std::size_t b = 0; b < bands; ++b) {
+                const Complex *up = host.data() + 2 * np * b, *down = up + np;
+                for (std::size_t a = 0; a < atoms; ++a) {
+                    const std::size_t first = static_cast<std::size_t>(blocks[2 * a]),
+                                      width = static_cast<std::size_t>(blocks[2 * a + 1]);
+                    const double* x = options.spin_couplings[static_cast<std::size_t>(input.atoms[a].species)].data();
+                    double* out = result.band_couplings.data() + 3 * (atoms * (bands * k + b) + a);
+                    // (1/2) sum_ij i x_ij conj(p_i) p_j = sum_{i<j} x_ij Im(p_i conj(p_j)), up less down
+                    for (std::size_t i = 0; i < width; ++i)
+                        for (std::size_t j = i + 1; j < width; ++j) {
+                            const Complex ui = up[first + i], uj = up[first + j];
+                            const Complex di = down[first + i], dj = down[first + j];
+                            const double t = ui.y * uj.x - ui.x * uj.y - (di.y * dj.x - di.x * dj.y);
+                            for (std::size_t c = 0; c < 3; ++c) out[c] += x[(c * width + i) * width + j] * t;
+                        }
+                }
+            }
+        }
+        sum(result.band_couplings.data(), result.band_couplings.size());
     }
     if (state != nullptr) {
         state->valid = result.converged;

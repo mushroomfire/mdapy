@@ -107,6 +107,20 @@ def strengths(pseudo) -> np.ndarray:
     return out
 
 
+def couplings(pseudo) -> np.ndarray:
+    """x (3, w, w) float64 in hartree, real and antisymmetric, of the
+    projector columns of a species: its spin-orbit coupling is the operator
+    sum_a sum_ij |p_i> i x_a,ij S_a <p_j|, the part of ``strengths`` that
+    turns the spins; the rest acts alike on both spins, that of
+    upf.scalar_part. Zeros of a scalar-relativistic one."""
+    d = strengths(pseudo)
+    w = len(d) // 2
+    up_down, down_up = d[:w, w:], d[w:, :w]
+    # D = D_0 1 + sum_a X_a sigma_a / 2
+    x = np.array([up_down + down_up, 1j * (up_down - down_up), d[:w, :w] - d[w:, w:]])
+    return x.imag.copy()
+
+
 def spin_angles(pseudo) -> np.ndarray:
     """F (2 w, 2 w) complex of a fully relativistic species, rows and columns
     as those of strengths: on the columns of each projector of l and j the

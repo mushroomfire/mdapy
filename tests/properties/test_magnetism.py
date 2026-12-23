@@ -21,7 +21,7 @@ import pytest
 from mdapy import Box, System, units
 from mdapy.errors import InvalidParameter
 from mdapy.properties import _dynamical, _magnetism
-from mdapy.properties.magnetism import exchange, spiral_energies
+from mdapy.properties.magnetism import exchange, spiral_energies, spiralization
 
 MRY = 13.605693123  # meV
 # Pajda et al., Phys. Rev. B 64, 174402 (2001), Table I: bcc iron, mRy, by
@@ -439,3 +439,205 @@ def test_refusals_without_the_dft():
     )
     with pytest.raises(InvalidParameter, match="periodic"):
         spiral_energies(slab, model, [0.1, 0, 0])
+
+
+# -- the Dzyaloshinskii-Moriya interaction ------------------------------------
+
+
+def _b20(a=4.67, metal=0.134, other=0.842):
+    """The cell of FeGe, P2_1 3: only the rotations of the tetrahedron."""
+    rows, names = [], []
+    for u, name in ((metal, "Fe"), (other, "Ge")):
+        rows += [[u, u, u], [0.5 - u, -u, 0.5 + u], [-u, 0.5 + u, 0.5 - u], [0.5 + u, 0.5 - u, -u]]  # fmt: skip
+        names += [name] * 4
+    return System((np.array(rows) % 1.0) * a, Box(np.eye(3) * a), elements=names)
+
+
+def _polar(shift=0.05, a=2.73, c=3.71, aside=0.0):
+    """Two atoms, tetragonal: 4mm with the second moved along z, the inversion
+    without, one mirror with it moved aside too."""
+    x = np.array([[0.0, 0.0, 0.0], [0.5 + aside, 0.5, 0.5 + shift]])
+    return System(x * [a, a, c], Box(np.diag([a, a, c])), elements=["Fe", "Pt"])
+
+
+def _rotation(axis, angle):
+    n = np.array(axis, dtype=float) / np.linalg.norm(axis)
+    k = np.array([[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]])
+    return np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * k @ k
+
+
+def _closed(*generators):
+    group = [np.eye(3)]
+    grown = True
+    while grown:
+        grown = False
+        for g in list(group):
+            for h in generators:
+                new = g @ h
+                if not any(np.allclose(new, x) for x in group):
+                    group.append(new)
+                    grown = True
+    return np.array(group)
+
+
+FOUR, THREE = _rotation([0, 0, 1], np.pi / 2), _rotation([1, 1, 1], 2 * np.pi / 3)
+TWO_X, TWO_Z = _rotation([1, 0, 0], np.pi), _rotation([0, 0, 1], np.pi)
+MIRROR = np.diag([1.0, -1.0, 1.0])
+
+
+@pytest.mark.parametrize(
+    ("generators", "order", "independent"),
+    [
+        ((), 1, 9),
+        ((-np.eye(3),), 2, 0),
+        ((TWO_Z, THREE), 12, 1),  # T, the B20 crystals
+        ((FOUR,), 4, 3),
+        ((FOUR, TWO_X), 8, 2),  # D4
+        ((FOUR, MIRROR), 8, 1),  # C4v, an interface
+        ((-FOUR, TWO_X), 8, 1),  # D2d
+        ((-FOUR, THREE), 24, 0),  # T_d, no inversion and yet none
+    ],
+)
+def test_the_tensors_a_crystal_allows(generators, order, independent):
+    group = _closed(*generators)
+    assert len(group) == order
+    basis = _magnetism._allowed(group, True)
+    assert len(basis) == independent
+    for t in basis:
+        for g in group:
+            np.testing.assert_allclose(np.linalg.det(g) * g @ t @ g.T, t, atol=1e-12)
+    for t in _magnetism._allowed(group, False):
+        np.testing.assert_allclose(t, t.T, atol=1e-12)
+    if order == 12:
+        np.testing.assert_allclose(basis[0] * basis[0][0, 0] * 3, np.eye(3), atol=1e-12)
+    if order == 8 and generators[1] is MIRROR:
+        np.testing.assert_allclose(np.abs(basis[0][0, 1]), 2**-0.5)
+        assert basis[0][0, 1] == pytest.approx(-basis[0][1, 0])
+
+
+class _Chiral:
+    """A calculator of flat spirals of a known energy S q^2 + stiffer q^4 and
+    first order of the spin-orbit coupling A = D q (1 + b q^2 + c q^4 + e q^6),
+    of the cell: of the mesh of the first order, and off by a tenth on that of
+    the field."""
+
+    def __init__(self, system, tensor, terms=(0.0, 0.0, 0.0), kpoints=(12, 12, 12), atoms=4):  # fmt: skip
+        self.reciprocal = 2 * np.pi * np.linalg.inv(system.box.matrix).T
+        self.tensor, self.terms, self.kpoints = np.asarray(tensor), terms, kpoints
+        self.atoms, self.counts = atoms, None
+
+    def _moment_sizes(self, system):
+        return np.array([1.2] * self.atoms + [0.0] * (len(system) - self.atoms))
+
+    def _kpoint_mesh(self, system):
+        return self.kpoints
+
+    def _spirals(self, system, waves, on_each=None, centred=None, *, spin_orbit=False, counts=None):  # fmt: skip
+        self.counts, self.waves = counts, np.array(waves)
+        assert spin_orbit and not np.any(centred)
+        rows = []
+        for i, q in enumerate(waves @ self.reciprocal):
+            s = q @ q
+            b, c, e = self.terms
+            first = np.zeros((len(system), 3))
+            total = self.tensor @ q * (1 + b * s + c * s**2 + e * s**3) * 1e-3
+            first[0], first[-1] = 0.25 * total, 0.75 * total
+            moments = np.zeros((len(system), 3))
+            moments[: self.atoms, 0] = 1.1
+            rows.append({"energy": -8.0 + 1e-3 * (700.0 * s + 90.0 * s**2), "sizes": self._moment_sizes(system),
+                         "magnetization": np.array([4.4, 0.0, 0.0]), "moments": moments, "iterations": 9,
+                         "first_order": first, "of_field": 0.9 * first})  # fmt: skip
+            on_each(i, rows[-1])
+        return rows
+
+
+def test_spiralization_of_a_cubic_crystal(tmp_path):
+    """The tensor of a B20 crystal is D 1, from spirals along one vector; per
+    volume in mJ/m^2, and the stiffness."""
+    crystal = _b20()
+    calculator = _Chiral(crystal, -5.9 * np.eye(3), (0.6, 0.0, 0.0), (8, 8, 24))
+    log = tmp_path / "spirals.log"
+    result = spiralization(crystal, calculator, mesh=(16, 16, 24), log=log)
+    # q along the vector of the most k-points, q / 2 on the mesh
+    np.testing.assert_allclose(
+        result.spirals.select("q1", "q2", "q3").to_numpy(),
+        [[0, 0, 1 / 12], [0, 0, 1 / 6], [0, 0, 1 / 4]],
+    )
+    assert calculator.counts == (16, 16, 24)
+    np.testing.assert_allclose(result.tensor, -5.9 * np.eye(3), atol=1e-9)
+    assert result.error < 1e-9  # two terms are the whole of it
+    np.testing.assert_allclose(result.stiffness, 700.0 * np.eye(3), atol=1e-6)
+    # 5.9 meV Å over 4.67^3 Å^3
+    assert result.density[0, 0] == pytest.approx(-5.9 / 4.67**3 * 16.02176634, rel=1e-9)
+    assert result.mesh.tolist() == [16, 16, 24]
+    assert result.field_mesh.tolist() == [8, 8, 24]
+    rows = result.spirals
+    q = rows["qz"].to_numpy()
+    np.testing.assert_allclose(rows["dmi_z"].to_numpy(), -5.9 * q * (1 + 0.6 * q**2))
+    np.testing.assert_allclose(rows["field_z"].to_numpy(), 0.9 * rows["dmi_z"].to_numpy())  # fmt: skip
+    np.testing.assert_allclose(rows["dmi_x"].to_numpy(), 0.0, atol=1e-12)
+    np.testing.assert_allclose(rows["energy"].to_numpy(), 700 * q**2 + 90 * q**4, rtol=1e-9)  # fmt: skip
+    assert rows["iterations"].dtype == pl.Int32
+    lines = [x.split() for x in log.read_text().splitlines() if not x.startswith("#")]
+    assert len(lines) == 4 and len(lines[1]) == 11
+    # of the log, per magnetic atom
+    assert float(lines[1][9]) == pytest.approx(rows["dmi_z"][0] / 4, abs=1e-6)
+
+
+def test_the_error_of_the_spiralization_covers_the_fit():
+    """Higher terms than the fit takes: the error is more than what D is off."""
+    crystal = _b20()
+    for terms in ((3.0, -8.0, 0.0), (3.0, -8.0, 9.0), (-3.0, 5.0, -4.0)):
+        result = spiralization(
+            crystal, _Chiral(crystal, 4.0 * np.eye(3), terms, (12, 12, 12))
+        )
+        off = np.abs(result.tensor - 4.0 * np.eye(3)).max()
+        assert off < result.error
+        assert (off < 1e-9) == (terms[2] == 0.0)
+    # energies that the symmetry of the crystal forbids are in the error
+    skew = np.array([[4.0, 0, 0], [0, 4.0, 0], [0.5, 0, 4.0]])
+    result = spiralization(crystal, _Chiral(crystal, skew))
+    assert result.error == pytest.approx(0.5, abs=1e-9)
+
+
+def test_spiralization_of_a_polar_crystal():
+    """4mm leaves D_xy = -D_yx, from spirals along one vector in the plane,
+    which do not give the stiffness along z; without symmetry three vectors."""
+    crystal = _polar()
+    tensor = np.array([[0, 7.0, 0], [-7.0, 0, 0], [0, 0, 0]])
+    calculator = _Chiral(crystal, tensor, kpoints=(12, 16, 32), atoms=1)
+    result = spiralization(crystal, calculator)
+    assert not calculator.waves[:, [0, 2]].any() and calculator.waves[:, 1].any()
+    np.testing.assert_allclose(result.tensor, tensor, atol=1e-9)
+    assert result.stiffness is None
+    assert result.mesh.tolist() == [12, 16, 32]
+    # one mirror, normal to y: four components, along two vectors
+    crystal = _polar(aside=0.03)
+    tensor = np.array([[0, 7.0, 0], [-6.0, 0, 2.0], [0, 1.0, 0]])
+    calculator = _Chiral(crystal, tensor, kpoints=(12, 12, 12), atoms=1)
+    result = spiralization(crystal, calculator)
+    np.testing.assert_allclose(result.tensor, tensor, atol=1e-9)
+    assert len(result.spirals) in (6, 9)
+
+
+def test_what_spiralization_refuses():
+    crystal = _b20()
+    calculator = _Chiral(crystal, np.eye(3))
+    centred = _polar(0.0)
+    with pytest.raises(InvalidParameter, match="leaves no Dzyaloshinskii"):
+        spiralization(centred, _Chiral(centred, np.eye(3), atoms=1))
+    with pytest.raises(InvalidParameter, match="at least 12"):
+        spiralization(crystal, _Chiral(crystal, np.eye(3), kpoints=(8, 8, 8)))
+    with pytest.raises(InvalidParameter, match="is a multiple of the k-points"):
+        spiralization(crystal, calculator, mesh=18)
+    for wrong in (0, 24.0, (24, 24)):
+        with pytest.raises(InvalidParameter, match="one or three positive integers"):
+            spiralization(crystal, calculator, mesh=wrong)
+    # q / 2 = 1/24 is no k-point of 12
+    with pytest.raises(InvalidParameter, match="q / 2 of every spiral is a k-point"):
+        spiral_energies(crystal, calculator, [[0, 0, 1 / 12]], spin_orbit=True)
+    result = spiral_energies(crystal, calculator, [[0, 0, 1 / 6]], spin_orbit=True)
+    assert result.dmi.shape == (1, 3) and result.dmi_atoms.shape == (1, 8, 3)
+    np.testing.assert_allclose(result.dmi_atoms.sum(axis=1), result.dmi)
+    # per magnetic atom, of which there are four
+    assert result.dmi[0, 2] == pytest.approx(result.cartesian[0, 2] / 4)

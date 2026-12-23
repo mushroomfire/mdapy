@@ -5,8 +5,9 @@
 
 """Machine-learned potentials: descriptors such as SOAP, the predictions of
 models against training sets, the coverage of descriptor space, the choice
-of frames and perturbed structures."""
+of frames, perturbed structures and active learning."""
 
+from mdapy.mlip._active import ActiveLearning
 from mdapy.mlip._coverage import QUESTS, entropy, information_gain
 from mdapy.mlip._generation import GeneratedStructures, generate_structures
 from mdapy.mlip._selection import (
@@ -16,6 +17,7 @@ from mdapy.mlip._selection import (
     principal_components,
     structure_descriptors,
 )
+from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._soap import SOAP
 from mdapy.mlip._training import (
     CommitteeResult,
@@ -30,6 +32,8 @@ from mdapy.mlip._training import (
 __all__ = [
     "QUESTS",
     "SOAP",
+    "ActiveLearning",
+    "Slurm",
     "CommitteeResult",
     "Predictions",
     "check_frames",

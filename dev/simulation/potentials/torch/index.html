@@ -13839,7 +13839,9 @@
 potential written in PyTorch: a model compiled ahead of time by AOTInductor into a
 <code>.pt2</code> package, which runs without Python code of the model, or a
 <code>torch.nn.Module</code>. It needs PyTorch, <code>pip install mdapy[torch]</code>, or the build of
-<a href="https://pytorch.org">pytorch.org</a> for your GPU.</p>
+<a href="https://pytorch.org">pytorch.org</a> for your GPU.
+The PyTorch of PyPI is built with CUDA 13 on Linux and no longer computes on a V100, which
+needs a build with CUDA 12.6: <code>torch.cuda.get_arch_list()</code> must name <code>sm_70</code>.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Torch</span>

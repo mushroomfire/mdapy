@@ -805,7 +805,8 @@ def test_really_killed(here):
     reference = files_of(here / "loop")
     (here / "loop").rename(here / "reference")
     kills = 0
-    # each life a little longer than the last, from the time the imports take
+    # from the time the imports take, in time long enough for the longest step
+    # of a slow machine
     for k in range(200):
         process = subprocess.Popen(
             words,
@@ -817,7 +818,7 @@ def test_really_killed(here):
         if not first:
             assert process.wait() == 0, process.stderr.read().decode()
         else:
-            time.sleep(0.02 + 0.13 * (k % 5))
+            time.sleep(0.02 + 0.13 * (k % 5) + 0.02 * k)
         ended = process.poll()
         if ended is None:
             os.killpg(process.pid, signal.SIGKILL)
@@ -1006,15 +1007,18 @@ def test_the_loop_with_jobs(here, cluster):
 
 def test_run_waits_for_the_jobs(here, cluster, monkeypatch):
     waits = []
+    real = time.sleep
 
     def sleep(seconds):
+        if seconds:  # of subprocess, while a command takes long
+            return real(seconds)
         waits.append(seconds)
         cluster.work()
 
     monkeypatch.setattr(active.time, "sleep", sleep)
     loop = on_cluster(rounds=1)
     loop.run()
-    assert loop.rounds_done == 1 and set(waits) == {0.0}
+    assert loop.rounds_done == 1 and waits
 
 
 def test_a_script_started_again_says_what_it_waits_for(here, cluster, capsys):

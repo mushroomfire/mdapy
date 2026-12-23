@@ -598,12 +598,18 @@ def test_tiers_as_mirap():
     from mirap.train import TrainConfig
 
     ours = settings._TRAIN | {"batch_atoms": None}
-    assert ours == dataclasses.asdict(TrainConfig())
-    assert list(ours) == [f.name for f in dataclasses.fields(TrainConfig)]
+    theirs = dataclasses.asdict(TrainConfig())
+    # the losses of models with spins or charges, which mirap alone trains
+    for key in ("lambda_m", "lambda_host"):
+        theirs.pop(key, None)
+    assert ours == theirs
+    assert list(ours) == list(theirs)
     for tier in "SML":
         given = {"type_names": ["Al"], **CUTOFFS, "preset": tier}
         full, _, _ = settings.resolve({}, {}, {"model": given})
         theirs = dataclasses.asdict(resolve_config(MIRAPConfig.from_dict(given)))
+        for key in ("spin", "charge"):  # no such model here
+            assert theirs.pop(key, None) is None
         assert full == theirs | {"preset": None}
         assert list(full) == list(theirs)
         MIRAPModel(MIRAPConfig.from_dict(full))

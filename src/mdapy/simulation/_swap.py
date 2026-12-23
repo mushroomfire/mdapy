@@ -144,7 +144,13 @@ class _Swaps:
     ):
         if not hasattr(calculator, "_swap_chain"):
             raise InvalidParameter(
-                f"swaps need an EAM potential, not {type(calculator).__name__}"
+                f"swaps need an EAM or a NEP potential, not {type(calculator).__name__}"
+            )
+        self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
+        if self.__on_gpu and not hasattr(calculator, "_swap_chain_on_device"):
+            raise InvalidParameter(
+                f"swaps with {type(calculator).__name__} run on the processor: use "
+                'device="cpu"'
             )
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
@@ -158,7 +164,6 @@ class _Swaps:
             )
         self.__max_distance = max_distance
         self.batches = 0
-        self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
         self.__placed: Any = None  # the chain of a run on the GPU, used again
         names = _pairs_of(pairs)
         elements = system.table["element"].to_physical().to_numpy()
@@ -298,9 +303,9 @@ def swap_monte_carlo(
     ----------
     system : System
         The atoms, with an ``element`` column.
-    calculator : EAM
-        The potential, on the processor or on the GPU, which computes the
-        swaps in double precision.
+    calculator : EAM or NEP
+        The potential, an EAM on the processor or on the GPU, a NEP on the
+        processor. The swaps are computed in double precision.
     temperature : float64
         Temperature in K, positive.
     swaps : int64
@@ -340,8 +345,8 @@ def swap_monte_carlo(
     Raises
     ------
     InvalidParameter
-        For invalid options, a potential other than EAM, fewer than two
-        elements, a pair without atoms, or no two atoms closer than
+        For invalid options, a potential other than EAM and NEP, fewer
+        than two elements, a pair without atoms, or no two atoms closer than
         ``max_distance``.
     MissingProperty
         If the system has no elements.

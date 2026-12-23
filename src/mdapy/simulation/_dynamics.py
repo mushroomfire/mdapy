@@ -1001,8 +1001,8 @@ create_box {len(potential.elements)} box
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.SwapAtoms):
                 raise InvalidParameter(
-                    "a SwapAtoms needs MDAPY's own dynamics with an EAM potential of "
-                    "MDAPY, mdapy.calculators.EAM; in LAMMPS, "
+                    "a SwapAtoms needs MDAPY's own dynamics with an EAM or a NEP "
+                    "potential of MDAPY, of mdapy.calculators; in LAMMPS, "
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
                 )

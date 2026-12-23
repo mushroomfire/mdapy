@@ -217,7 +217,7 @@ class Exact:
             if near:
                 draws, chance = self.neighbors(state, pairs)
             clash = {
-                (p, q): self.clash(p, q, overlap)
+                (p, q): self.clash(p, q, overlap, state)
                 and not (
                     overlap == "unlike"
                     and (state[p[0]] == state[p[1]] or state[q[0]] == state[q[1]])
@@ -245,7 +245,7 @@ class Exact:
                     out[k, self.index[s]] += w
         return out
 
-    def clash(self, p, q, overlap):
+    def clash(self, p, q, overlap, state):
         if overlap == "atoms":
             return bool({*p} & {*q})
         near = self.around[p[0]] | self.around[p[1]]
@@ -853,7 +853,9 @@ def test_potentials_and_systems_refused(potentials):
     system = alloy((3, 3, 3))
     options = {"temperature": 300.0, "swaps": 10}
     potential = potentials["alloy"]
-    with pytest.raises(InvalidParameter, match="need an EAM potential, not Lennard"):
+    with pytest.raises(
+        InvalidParameter, match="an EAM or a NEP potential, not Lennard"
+    ):
         swap_monte_carlo(system, LennardJones([0.1, 2.5], 5.0), **options)
     with pytest.raises(InvalidParameter, match="average"):
         swap_monte_carlo(system, potential.average([0.5, 0.5]), **options)

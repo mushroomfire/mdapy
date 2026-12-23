@@ -72,6 +72,11 @@
   holds the moments, up to 0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0
   and the previews of 2.4; `mesh_error` and `magnetic_anisotropy` left it out too. With
   `constrain_moments` all now raise `InvalidParameter`, as from 2.3.1.
+- Fixed: HSE06 of `DFT` with `smearing="methfessel-paxton"` left the bands of negative
+  occupation out of the exact exchange but not out of the rest of the energy: aluminium came
+  out too low by some 6 meV per atom at a `sigma` of 0.54 eV and 1.3 meV at 0.27 eV (estimated
+  to first order). Since 2.3.0. The two now raise `InvalidParameter`; the other smearings,
+  whose occupations are never negative, were not affected.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its

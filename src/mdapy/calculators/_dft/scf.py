@@ -851,7 +851,10 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
+        # negative occupations: the matrix of the exchange that is compressed
+        # would lose its sign where a spin holds no other band
         refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "smearing 'methfessel-paxton'": smearing == "methfessel-paxton",
                    "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
                    "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip

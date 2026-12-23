@@ -106,6 +106,13 @@ void Ions::structure(const DeviceArray<double>& factors, Complex* out) const {
     check_cuda(cudaGetLastError(), "the structure factors");
 }
 
+void Ions::move_atoms(const std::vector<Vec3>& positions) {
+    if (positions.size() != static_cast<std::size_t>(atoms_)) throw std::invalid_argument("a position for every atom");
+    std::vector<double> tau;
+    for (const Vec3& p : positions) tau.insert(tau.end(), p.begin(), p.end());
+    tau_.upload(tau.data(), tau.size());
+}
+
 void Ions::local_components(Complex* out) const { structure(local_, out); }
 
 void Ions::core_components(Complex* out) const {

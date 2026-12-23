@@ -9,3 +9,7 @@
 ::: mdapy.properties.magnetism.spiral_energies
 
 ::: mdapy.properties.magnetism.SpiralEnergies
+
+::: mdapy.properties.magnetism.spiralization
+
+::: mdapy.properties.magnetism.Spiralization

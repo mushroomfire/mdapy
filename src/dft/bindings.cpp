@@ -43,6 +43,8 @@
 #include "dft/reduced/reduced.h"
 #include "dft/lapack/lapack.h"
 #include "dft/lattice/lattice.h"
+#include "dft/propagation/chebyshev.h"
+#include "dft/propagation/propagation.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/potentials.h"
@@ -1430,7 +1432,8 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool exchange_single, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred,
+           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
+           nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
@@ -1733,6 +1736,12 @@ NB_MODULE(_dft, m) {
             opt.magnetization = magnetization;
             if (!spiral.is_none()) opt.spiral = nb::cast<std::array<double, 3>>(spiral);
             opt.spiral_centred = spiral_centred;
+            opt.spiral_flat = spiral_flat;
+            if (!spin_couplings.is_none())
+                for (nb::handle item : nb::cast<nb::list>(spin_couplings)) {  // (3, w, w) of each species
+                    const auto x = nb::cast<nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>>(item);
+                    opt.spin_couplings.emplace_back(x.data(), x.data() + x.size());
+                }
             opt.dielectric_tolerance = dielectric_tolerance;
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
@@ -1744,9 +1753,11 @@ NB_MODULE(_dft, m) {
                 // maps (operations, n) int64, the turns (operations, 13), the
                 // sources (operations, atoms) int32 and the phases
                 // (operations, 2 atoms); last the k-points solved in one
-                // launch (PhononOptions::together)
+                // launch (PhononOptions::together), whether to keep the changes
+                // of the potential, and None or those of every displacement
+                // (3 N spins, 2 points): the elements of the coupling instead
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
+                if (given.size() != 13) throw std::invalid_argument("phonon takes thirteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1762,6 +1773,11 @@ NB_MODULE(_dft, m) {
                 opt.phonon_history = nb::cast<int>(given[7]);
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
                 opt.phonon_together = nb::cast<int>(given[10]);
+                opt.phonon_keep = nb::cast<bool>(given[11]);
+                if (!given[12].is_none()) {
+                    const auto screened = nb::cast<Rows>(given[12]);
+                    opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
+                }
                 if (!given[9].is_none()) {
                     using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
                     using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
@@ -1915,6 +1931,13 @@ NB_MODULE(_dft, m) {
                 out["phonon_converged"] = r.phonon_converged;
                 out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;
             }
+            if (!r.phonon_potential.empty()) {  // (3 N spins, points, 2)
+                const std::size_t fields = 3 * in.atoms.size() * static_cast<std::size_t>(spins);
+                out["phonon_potential"] =
+                    array_of(r.phonon_potential, {fields, r.phonon_potential.size() / (2 * fields), std::size_t{2}});
+            }
+            if (!r.phonon_elements.empty())  // flat: (spins, k-points, 3 N, bands, bands, 2)
+                out["phonon_elements"] = array_of(r.phonon_elements, {r.phonon_elements.size()});
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});
@@ -1949,6 +1972,8 @@ NB_MODULE(_dft, m) {
             }
             if (!r.hubbard_imaginary.empty())
                 out["hubbard_imaginary"] = array_of(r.hubbard_imaginary, {r.hubbard_imaginary.size()});
+            if (!opt.spin_couplings.empty())
+                out["band_couplings"] = array_of(r.band_couplings, {nk, nbands, in.atoms.size(), 3});
             if (r.has_strain) {
                 const auto& e = r.strain;  // xx yy zz yz xz xy
                 out["strain_derivative"] =
@@ -1988,6 +2013,7 @@ NB_MODULE(_dft, m) {
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
         nb::arg("spiral").none() = nb::none(), nb::arg("spiral_centred") = false,
+        nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true);
 
@@ -2132,6 +2158,141 @@ NB_MODULE(_dft, m) {
                 return nb::make_tuple(indices, coefficients);
             },
             nb::arg("spin"), nb::arg("k"));
+
+    // the factors of the Chebyshev expansion of exp(-i z x), (2 - delta_k0) J_k(|z|)
+    m.def("chebyshev_factors", [](double z, double tolerance) {
+        const auto f = mdapy::dft::chebyshev_factors(z, tolerance);
+        return array_of(f, {f.size()});
+    });
+
+    // The bands of a ground state in real time, the atoms moving at constant
+    // velocities (dft/propagation/propagation.h): the cell, the grid, the
+    // cutoffs, the species and the form factors as scf takes them, charges (N,)
+    // the valence of the atoms, velocities (N, 3) in fractions of the cell
+    // vectors per atomic unit of time, occupations a list of (count,) for each
+    // spin and k-point, (s, k) at s nk + k; and the bands: those of state, a State
+    // of a run of the same cell, k-points and spins, the first count of each,
+    // which it then no longer holds, or bands, a list of (count, plane waves)
+    // complex. advance(dt, corrections) takes a step; measure() gives the
+    // energies and the forces.
+    nb::class_<mdapy::dft::Propagation>(m, "Propagation")
+        .def("__init__",
+             [](mdapy::dft::Propagation* self, Matrix a, std::array<int, 3> grid, double cutoff, double density_cutoff,
+                nb::list tables, nb::list angular, nb::list dij, double dq, Rows positions, Kinds species,
+                nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> charges, Rows velocities,
+                Rows kpoints, nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights, Rows local,
+                nb::object core, const std::string& functional, int spins, nb::list occupations, nb::object state,
+                nb::object bands, double tolerance, bool carried, const std::string& kernels) {
+                 mdapy::dft::PropagationInput in;
+                 in.carried = carried;
+                 in.lattice = lattice_of(a);
+                 in.grid = grid_of(grid);
+                 in.cutoff = cutoff;
+                 in.density_cutoff = density_cutoff;
+                 in.species = species_of(tables, angular, dij, dq);
+                 in.atoms = atoms_of(positions, species);
+                 in.charges.assign(charges.data(), charges.data() + charges.size());
+                 if (velocities.shape(1) != 3 || kpoints.shape(1) != 3 || weights.shape(0) != kpoints.shape(0))
+                     throw std::invalid_argument("velocities (N, 3), k-points (K, 3) and weights (K,)");
+                 for (std::size_t i = 0; i < velocities.shape(0); ++i)
+                     in.velocities.push_back(Vec3{velocities(i, 0), velocities(i, 1), velocities(i, 2)});
+                 for (std::size_t k = 0; k < kpoints.shape(0); ++k) {
+                     in.kpoints.push_back(Vec3{kpoints(k, 0), kpoints(k, 1), kpoints(k, 2)});
+                     in.weights.push_back(weights.data()[k]);
+                 }
+                 in.local_factors.assign(local.data(), local.data() + local.size());
+                 if (!core.is_none()) {
+                     auto c = nb::cast<Rows>(core);
+                     in.core_factors.assign(c.data(), c.data() + c.size());
+                 }
+                 in.functional = functional_of(functional);
+                 in.spins = spins;
+                 in.tolerance = tolerance;
+                 in.kernels = mdapy::dft::kernels_of(kernels);
+                 std::vector<std::vector<double>> filled;
+                 for (nb::handle item : occupations) filled.push_back(doubles_of(item));
+                 std::vector<DeviceArray<Complex>> psi;
+                 if (state.is_none() == bands.is_none()) throw std::invalid_argument("the bands of a state, or bands");
+                 if (!bands.is_none()) {
+                     for (nb::handle item : nb::cast<nb::list>(bands)) {
+                         auto c = nb::cast<Coefficients>(item);
+                         psi.emplace_back();
+                         psi.back().upload(as_device(c.data()), c.size());
+                     }
+                 } else {
+                     auto& kept = *nb::cast<mdapy::dft::ScfState*>(state);
+                     if (!kept.valid || kept.gamma || kept.spins != spins || kept.kpoints != in.kpoints ||
+                         kept.ranks != 1 || kept.psi.rows() != filled.size())
+                         throw std::invalid_argument("the state holds no complex bands of these spins and k-points");
+                     for (std::size_t r = 0; r < filled.size(); ++r) {
+                         const std::size_t n = kept.millers[r % in.kpoints.size()].size(), size = n * filled[r].size();
+                         if (size > kept.psi.size(r)) throw std::invalid_argument("more occupations than bands");
+                         DeviceArray<Complex> slot, own(size);
+                         const Complex* from = kept.psi.open(r, slot);
+                         if (size > 0)
+                             mdapy::dft::check_cuda(cudaMemcpy(own.data(), from, size * sizeof(Complex), cudaMemcpyDeviceToDevice),
+                                                    "cudaMemcpy of the bands");
+                         psi.push_back(std::move(own));
+                         kept.psi.set(r, DeviceArray<Complex>());
+                     }
+                     const int steps = kept.steps;
+                     kept = mdapy::dft::ScfState();
+                     kept.steps = steps;
+                 }
+                 new (self) mdapy::dft::Propagation(std::move(in), std::move(psi), std::move(filled));
+             },
+             nb::arg("a"), nb::arg("grid"), nb::arg("cutoff"), nb::arg("density_cutoff"), nb::arg("tables"),
+             nb::arg("angular"), nb::arg("dij"), nb::arg("dq"), nb::arg("positions"), nb::arg("species"),
+             nb::arg("charges"), nb::arg("velocities"), nb::arg("kpoints"), nb::arg("weights"), nb::arg("local"),
+             nb::arg("core").none(), nb::arg("functional"), nb::arg("spins"), nb::arg("occupations"),
+             nb::arg("state").none() = nb::none(), nb::arg("bands").none() = nb::none(), nb::arg("tolerance") = 1e-10,
+             nb::arg("carried") = true, nb::arg("kernels") = "mdapy")
+        .def("advance", &mdapy::dft::Propagation::advance, nb::arg("dt"), nb::arg("corrections") = 0,
+             nb::call_guard<nb::gil_scoped_release>())
+        // hartree and hartree / bohr
+        .def("measure", [](mdapy::dft::Propagation& p) {
+            mdapy::dft::PropagationEnergies e;
+            {
+                nb::gil_scoped_release release;
+                e = p.measure();
+            }
+            nb::dict out;
+            out["energy"] = e.energy;
+            out["one_electron"] = e.one_electron;
+            out["hartree"] = e.hartree;
+            out["xc"] = e.xc;
+            out["ewald"] = e.ewald;
+            out["electrons"] = e.electrons;
+            out["norm_error"] = e.norm_error;
+            out["forces"] = array_of(e.forces, {e.forces.size() / 3, 3});
+            return out;
+        })
+        .def_prop_ro("time", &mdapy::dft::Propagation::time)
+        .def_prop_ro("applications", &mdapy::dft::Propagation::applications)
+        .def_prop_ro("density", [](mdapy::dft::Propagation& p) {  // (spins, points)
+            const auto& n = p.density();
+            const std::size_t points = p.points();
+            return array_of(n, {n.size() / points, points});
+        })
+        .def_prop_ro("rows", &mdapy::dft::Propagation::rows)
+        // the bands of a spin and k-point, (count, plane waves)
+        .def("bands", [](const mdapy::dft::Propagation& p, std::size_t row) {
+            const std::size_t n = p.plane_waves(row), count = p.bands(row).size() / std::max<std::size_t>(n, 1);
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({count, n}, out);
+            p.bands(row).download(reinterpret_cast<Complex*>(out), p.bands(row).size());
+            return result;
+        })
+        // (V_Hxc (known, values), the step behind them), for restore
+        .def_prop_ro("history", [](const mdapy::dft::Propagation& p) {
+            const auto h = p.history();
+            const std::size_t known = static_cast<std::size_t>(p.known());
+            return nb::make_tuple(array_of(h, {known, h.size() / known}), p.history_step());
+        })
+        .def("restore", [](mdapy::dft::Propagation& p, double time, double step, Rows history) {
+            p.restore(time, step, static_cast<int>(history.shape(0)),
+                      std::vector<double>(history.data(), history.data() + history.size()));
+        });
 
     // the coefficients of the second-order extrapolation from the positions
     // (n, 3) in fractions of the cell (3, 3) at the last three steps and the next

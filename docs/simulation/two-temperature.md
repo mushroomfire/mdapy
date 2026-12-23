@@ -257,7 +257,8 @@ without electrons, `None` before; a restart file keeps it.
   ([Lin et al. (2008b)](../reference/references.md#lin2008b)).
   [`hot_electrons`](../dft/hot-electrons.md) computes the tables of the heat capacity
   and of the coupling of a crystal with the DFT calculator, and its `table` gives them
-  in these units.
+  in these units; [`electron_phonon`](../dft/electron-phonon.md) computes the coupling
+  of a metal from first principles.
 - The box must be orthogonal and periodic in every direction, and its volume fixed:
   only the ensemble `"nve"`, without a `Deform`.
 - On the [GPU](gpu.md) it acts on the device, which sums the energies of each cell in

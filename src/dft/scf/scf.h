@@ -295,6 +295,8 @@ struct ScfOptions {
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
     int phonon_history = 8;
     int phonon_together = -1;  // PhononOptions::together
+    bool phonon_keep = false;  // PhononOptions::keep
+    std::vector<double> phonon_screened;  // PhononInput::screened
     // of noncollinear spinors: false holds the magnetization at zero (the
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism
@@ -307,6 +309,17 @@ struct ScfOptions {
     // of a spiral: both components on the plane waves of k
     // (Hamiltonian::set_spiral)
     bool spiral_centred = false;
+    // of a flat spiral on half of the k-points, one of each k and -k: the
+    // moments stay in the plane normal to z. Time reversal and half a turn of
+    // the spins about z take the spinor (u, d) of k into (d*, u*) at -k, of
+    // the same n, mx and my and the opposite mz, so that the mz of the half
+    // is taken as the zero that both give together
+    bool spiral_flat = false;
+    // of noncollinear spinors without spin-orbit coupling: of each species of
+    // w projector columns the real antisymmetric x_a, (3, w, w) row by row in
+    // hartree, of an operator sum_a sum_ij |p_i> i x_a,ij S_a <p_j|, for
+    // ScfResult::band_couplings of the last bands
+    std::vector<std::vector<double>> spin_couplings;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -377,6 +390,10 @@ struct ScfResult {
     // with ScfOptions::kinetic or a meta-GGA, tau_s = (1/2) sum_b f_b |grad
     // psi_b|^2 of the last bands, (spins, points), made symmetric as the density
     std::vector<double> kinetic_density;
+    // with ScfOptions::spin_couplings: of each k-point, band, atom and a the
+    // expectation value of |p_i> i x_a,ij S_z <p_j|, hartree, (k-points,
+    // bands, atoms, 3); the bands of zero weight too
+    std::vector<double> band_couplings;
     // of a hybrid: its share of the exact exchange energy of the last bands,
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)
@@ -403,6 +420,7 @@ struct ScfResult {
     bool phonon_converged = false;
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric
     double phonon_one_center_asymmetry = 0.0;
+    std::vector<double> phonon_potential, phonon_elements;  // PhononResult::potential and elements
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

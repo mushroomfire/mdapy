@@ -73,21 +73,27 @@ def irreducible(counts: np.ndarray, rotations: np.ndarray) -> np.ndarray:
     numpy.ndarray
         (F,) int64 their indices in ``mesh_points``.
     """
+    return np.unique(stars(counts, rotations))
+
+
+def stars(counts: np.ndarray, rotations: np.ndarray) -> np.ndarray:
+    """(Q,) int64 of each wave vector of ``mesh_points`` the first one that
+    the operations of the crystal and time reversal, as ``irreducible`` takes
+    them, relate it to."""
     counts = np.asarray(counts, dtype=int)
     points = mesh_points(counts)
-    reached = np.zeros(len(points), dtype=bool)
-    first = []
+    first = np.full(len(points), -1, dtype=np.int64)
     for i, q in enumerate(points):
-        if reached[i]:
+        if first[i] >= 0:
             continue
-        first.append(i)
+        first[i] = i
         for r in rotations:
             image = r.T @ q
             for sign in (1.0, -1.0):
                 j = _place(sign * image, counts)
                 if j is not None:
-                    reached[j] = True
-    return np.array(first, dtype=np.int64)
+                    first[j] = i
+    return first
 
 
 def small_group(

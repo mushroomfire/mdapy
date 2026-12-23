@@ -999,6 +999,13 @@ create_box {len(potential.elements)} box
                 )
             elif isinstance(control, _controls.Switch):
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
+            elif isinstance(control, _controls.SwapAtoms):
+                raise InvalidParameter(
+                    "a SwapAtoms needs MDAPY's own dynamics with an EAM potential of "
+                    "MDAPY, mdapy.calculators.EAM; in LAMMPS, "
+                    'md.command("fix ... atom/swap ...") swaps atoms, with its '
+                    "package MC"
+                )
             elif isinstance(control, _controls.SpinLangevin):
                 raise InvalidParameter(
                     "a SpinLangevin needs MDAPY's own dynamics, where the magnetic "
@@ -1314,7 +1321,9 @@ class MolecularDynamics:
         positive under tension), ``<name>_force``, (3,) eV/Å, for each named
         group a ``Move`` moved, and ``<name>_energy`` (eV), the heat each
         named ``Langevin`` bath gave since its run began, null in the other
-        runs; with magnetic moments that move, magnetization ((3,) Bohr
+        runs; ``<name>_attempted``, ``<name>_accepted`` (int64) and
+        ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
+        run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
         magnetons, the mean magnetic moment of the atoms that have one),
         mean_moment (Bohr magnetons, the mean size of those moments),
         magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
@@ -1332,6 +1341,8 @@ class MolecularDynamics:
                     schema[key] = (
                         pl.Array(pl.Float64, 3)
                         if isinstance(value, list)
+                        else pl.Int64  # the swaps of a SwapAtoms
+                        if isinstance(value, int)
                         else pl.Float64
                     )
         rows = [{key: row.get(key) for key in schema} for row in self.__rows]
@@ -1647,11 +1658,12 @@ class MolecularDynamics:
             Keeps the atoms every this many steps, in ``frames``. Default
             None, keeping none.
         controls : sequence of controls, optional
-            Hold, Move, AddForce, Langevin, Deform or AdaptiveTimestep: what
-            is done to groups of atoms, the box or the time step during the
-            run: atoms held, moved at a velocity, pushed, or kept at a
-            temperature, the box deformed at constant rates, the time step
-            set by the fastest atom. Held and
+            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
+            SwapAtoms: what is done to groups of atoms, the box or the time
+            step during the run: atoms held, moved at a velocity, pushed, or
+            kept at a temperature, the box deformed at constant rates, the
+            time step set by the fastest atom, atoms of different elements
+            that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; held or moved atoms not
             with a barostat or a deformation, baths not with the thermostat
@@ -1799,11 +1811,12 @@ class MolecularDynamics:
             Records the thermodynamic state every this many steps, and at
             the start and the end. Default 100.
         controls : sequence of controls, optional
-            Hold, Move, AddForce, Langevin, Deform or AdaptiveTimestep: what
-            is done to groups of atoms, the box or the time step during the
-            run: atoms held, moved at a velocity, pushed, or kept at a
-            temperature, the box deformed at constant rates, the time step
-            set by the fastest atom. Held and
+            Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
+            SwapAtoms: what is done to groups of atoms, the box or the time
+            step during the run: atoms held, moved at a velocity, pushed, or
+            kept at a temperature, the box deformed at constant rates, the
+            time step set by the fastest atom, atoms of different elements
+            that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
             counts the directions that move freely; held or moved atoms not
             with a barostat or a deformation, baths not with the thermostat
@@ -1916,6 +1929,17 @@ class MolecularDynamics:
                 "Langevin controls take the place of the thermostat: use them with "
                 "nve or nph"
             )
+        swaps = next((c for c in checked if isinstance(c, _controls.SwapAtoms)), None)
+        if swaps is not None:
+            if ensemble in ("nphug", "msst"):
+                raise InvalidParameter(
+                    f"a SwapAtoms needs a temperature, which {ensemble} does not hold"
+                )
+            if ensemble in ("nve", "nph") and swaps.temperature is None:
+                raise InvalidParameter(
+                    f"a SwapAtoms needs a temperature with {ensemble}, which has no "
+                    "thermostat to follow"
+                )
         reference = _hugoniot(hugoniot, ensemble)
         steps = int(steps)
         if steps < 0:

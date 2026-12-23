@@ -37,6 +37,9 @@ from mdapy.simulation._minimize import (
     _rows_times,
 )
 
+# How the boxes of a band may change: the strains without rotation of minimize.
+_STRAINS = tuple(mode for mode in CELL_MODES if mode != "c")
+
 #: How the images between the two states start.
 INTERPOLATIONS = ("linear", "idpp")
 
@@ -440,8 +443,8 @@ def neb(
     CalculationFailed
         If an energy or a force is not finite.
     """
-    if cell not in CELL_MODES:
-        raise InvalidParameter(f"cell must be one of {CELL_MODES}, not {cell!r}")
+    if cell not in _STRAINS:
+        raise InvalidParameter(f"cell must be one of {_STRAINS}, not {cell!r}")
     _check_states(initial, final, cell)
     if isinstance(images, int) and not isinstance(images, bool):
         if images < 1:

@@ -80,6 +80,7 @@ struct ProjectorColumn {
     std::int64_t table;
     int l, m;
     double tau[3];  // fractions of the cell vectors
+    double velocity[3] = {0.0, 0.0, 0.0};  // of the atom, bohr per atomic unit of time
 };
 // what the kernels of the projectors take of the cell and the k-point
 struct ReciprocalCell {
@@ -240,6 +241,17 @@ public:
     // The plane waves of k (fractions of the reciprocal vectors) and their
     // projectors.
     void set_k(const Vec3& k);
+    // The atoms moved to positions (fractions of the cell vectors), in their
+    // order: the next set_k makes the projectors again.
+    void move_atoms(const std::vector<Vec3>& positions);
+    // The atoms at velocities (Cartesian, bohr per atomic unit of time), for a
+    // propagation in real time: the projectors of an atom that moves are those
+    // of the atom at rest times exp(i v.r), which see an electron with the
+    // momentum it has beside the atom, k + G - v; without the factor an atom and
+    // the electrons that move along with it would not be the atom at rest
+    // (Galilei). From the next set_k on; not in the stress or the velocity
+    // operator.
+    void set_velocities(const std::vector<Vec3>& velocities);
     // From the next set_k on, one set of plane waves for every k: those of
     // |G| <= sqrt(2 cutoff) + k_max (bohr^-1), the sphere of Gamma widened to
     // hold that of each k within k_max of Gamma; set_k then renews only |k+G|^2
@@ -534,6 +546,7 @@ private:
     double cutoff_;
     std::vector<SpeciesProjectors> species_;
     std::vector<Atom> atoms_;
+    std::vector<Vec3> velocities_;  // of the atoms; empty at rest
     Fft fft_;
     Blas blas_;
     int projectors_ = 0;

@@ -28,7 +28,11 @@ _FUNCTIONALS = {
     "SLA PW PSX PSC": "pbesol_pw",
     "PW": "lda_pw",
     "LDA": "lda_pw",
+    "SLA PW NOGX NOGC": "lda_pw",
 }
+# the occupation below which the highest bands do not enter a propagation:
+# together less than 1e-8 of an electron
+_LEFT_OUT = 1e-10
 
 
 def functional_of(pseudos) -> str:
@@ -179,6 +183,12 @@ def phonon_operations(
         np.ascontiguousarray(sources, dtype=np.int32),
         np.ascontiguousarray(phases, dtype=float),
     )
+
+
+def _pairs(values) -> np.ndarray:
+    """Complex values as pairs (re, im) along the last axis, one row of the
+    grid after another."""
+    return np.ascontiguousarray(values, dtype=complex).view(float)
 
 
 def first_density(atom_f, positions, kinds, pseudos, miller, magmoms=None):
@@ -435,6 +445,12 @@ def mixed_precision(precision: str) -> bool:
     return not full_double()
 
 
+def _in_plane(magmoms: np.ndarray, density: np.ndarray) -> bool:
+    """Whether the moments (N, 3) and the density (n, mx, my, mz) of spinors
+    have nothing along z."""
+    return not np.any(magmoms[:, 2]) and not np.any(density[3])
+
+
 def run(
     cell,
     positions,
@@ -506,6 +522,7 @@ def run(
     constraint=None,
     spin_spiral=None,
     spiral_centred: bool = False,
+    spin_couplings=None,
     total_magnetization: float | None = None,
     charge: float = 0.0,
     excitation=None,
@@ -622,7 +639,15 @@ def run(
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual, phonon_converged and, of PAW,
     phonon_one_center_asymmetry (how far the change of the one-center
-    strengths with the occupations is from symmetric); without spin
+    strengths with the occupations is from symmetric); with keep in phonon
+    also phonon_potential (3 N, spins, grid) complex, the periodic part of the
+    change of the Hartree and exchange-correlation potential of every
+    displacement, hartree / bohr, at q = 0 less the shift of the Fermi level.
+    With that array as screened in phonon no response is solved: the result
+    holds phonon_elements (spins, k-points, 3 N, bands, bands) complex,
+    <psi_k+q,m|dV^p|psi_k,n> of the whole change of the potential, hartree /
+    bohr, the bands n of k before the m of k + q, the first_held lowest of
+    each (all without), norm-conserving on one grid; without spin
     or with collinear spins (magmoms (N,)), and with what dielectric takes,
     ultrasoft pseudopotentials and PAW datasets (without operations) and a
     second grid too. bands_on_host: the bands of every spin
@@ -720,7 +745,15 @@ def run(
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
     cutoff by default the reach of the products of the bands, (sqrt(8
-    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none. charge, in e,
+    cutoff) + |q|)^2 / 2, on one grid; of a flat spiral (no z of magmoms or
+    of start_density) k and -k of the mesh of kgrid are one, whose spinors
+    time reversal and half a turn of the spins about z take into each other;
+    None or zeros for none. spin_couplings,
+    spin_orbit.couplings of each pseudopotential, of magmoms vectors without
+    spin_orbit: the result then holds band_couplings (K, bands, N, 3), of
+    each band the expectation value on each atom of L_a S_z of the
+    spin-orbit coupling, a = x, y, z of the crystal and S along the z of the
+    spins (hartree, of one electron, whatever the occupation). charge, in e,
     positive with electrons removed: the cell holds the valence of its atoms
     less the charge, in a uniform background that makes it neutral; the
     energy is that of the ions, the electrons and the background (the terms
@@ -1096,7 +1129,7 @@ def run(
         np.ascontiguousarray(positions @ cell),
         np.ascontiguousarray(charges, dtype=float),
     )
-    mesh = None
+    mesh, flat = None, False
     if kpoints is not None:
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
@@ -1109,8 +1142,13 @@ def run(
     elif weights is not None:
         raise ValueError("weights come with kpoints")
     elif ops is None:
-        # noncollinear moments are not those of -k: no time reversal
-        kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
+        # noncollinear moments are not those of -k: no time reversal, but of a
+        # flat spiral, whose bands at -k are those of k with the spins turned
+        # by half a turn about z after it
+        flat = spiral is not None and _in_plane(magmoms, density)
+        kpoints, weights = _dft.monkhorst_pack(
+            list(kgrid), list(offset), spins != 4 or flat
+        )
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
         # magnetized spinors: k as tau R^T k, without time reversal
@@ -1218,7 +1256,9 @@ def run(
                 max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
                 *phonon["operations"], cell,
             ),
-            int(phonon.get("together", -1)),
+            int(phonon.get("together", -1)), bool(phonon.get("keep", False)),
+            None if phonon.get("screened") is None
+            else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one
@@ -1280,6 +1320,10 @@ def run(
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
+        spiral_flat=flat,
+        spin_couplings=None
+        if spin_couplings is None
+        else [np.ascontiguousarray(x, dtype=float) for x in spin_couplings],
         total_magnetization=total_magnetization,
         followed=followed,
         follow=bool(follow),
@@ -1301,6 +1345,18 @@ def run(
         result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
             :, None, None
         ] * np.eye(3)
+    if "phonon_potential" in result:
+        kept = np.asarray(result["phonon_potential"])
+        result["phonon_potential"] = (kept[..., 0] + 1j * kept[..., 1]).reshape(
+            3 * len(kinds), spins, *grid
+        )
+    if "phonon_elements" in result:
+        flat = np.asarray(result["phonon_elements"]).view(complex)
+        solved = int(first_held) or bands
+        half = len(kpoints) // (2 if np.any(phonon["q"]) else 1)
+        result["phonon_elements"] = flat.reshape(
+            spins, half, 3 * len(kinds), solved, solved
+        )
     if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
         electrons_part = np.asarray(result.pop("dynamical"))
         result["dynamical_electrons"] = (
@@ -1386,6 +1442,65 @@ def run(
 # exchange are made in single precision: below, their rounding costs exchanges
 # where the field is hard to converge (O2- in vacuum)
 _SINGLE_EXCHANGE = 1e-9
+
+
+def propagation(
+    cell,
+    positions,
+    kinds,
+    pseudos,
+    velocities,
+    ground: dict,
+    cutoff: float,
+    density_cutoff: float,
+    bands=None,
+    state=None,
+    functional: str | None = None,
+    tolerance: float = 1e-10,
+    carried: bool = True,
+    kernels: str = "mdapy",
+):
+    """The electrons of a ground state in real time, the atoms moving at
+    velocities (N, 3), bohr per atomic unit of time: a Propagation of the GPU
+    part (src/dft/propagation) of the result ground of run (its grid, kpoints,
+    weights and occupations) of the same cell, atoms, pseudopotentials and
+    cutoffs, without symmetry and with complex bands. The bands are arrays
+    (count or more, plane waves) for each spin and k-point, or those of state, the
+    State that the run filled, which is left empty. Bands of an occupation
+    below _LEFT_OUT above the last fuller one stay behind. carried False: the
+    projectors of an atom that moves without the phase of its motion."""
+    _dft = loader.module()
+    cell = np.ascontiguousarray(cell, dtype=float)
+    grid = [int(n) for n in ground["grid"]]
+    volume = abs(np.linalg.det(cell))
+    miller, _, _, _ = _dft.sphere(cell, [0.0, 0.0, 0.0], density_cutoff, grid)
+    local, core, _ = form_factors(cell, pseudos, miller)
+    velocities = np.asarray(velocities, dtype=float)
+    # the projectors of a moving atom reach |k + G| + |v|
+    qmax = math.sqrt(2 * cutoff) + 1.0 + np.linalg.norm(velocities, axis=1).max()
+    occupations = np.asarray(ground["occupations"], dtype=float)
+    occupations = occupations.reshape(-1, len(ground["kpoints"]), occupations.shape[-1])
+    filled = []
+    for row in occupations.reshape(-1, occupations.shape[-1]):
+        some = np.flatnonzero(row > _LEFT_OUT)
+        filled.append(np.ascontiguousarray(row[: some[-1] + 1 if len(some) else 0]))
+    if bands is not None:
+        bands = [np.ascontiguousarray(b[: len(f)]) for b, f in zip(bands, filled)]
+    kinds = np.ascontiguousarray(kinds, dtype=np.int32)
+    return _dft.Propagation(
+        cell, grid, cutoff, density_cutoff,
+        [radial.projector_table(pp, qmax, volume) for pp in pseudos],
+        [[p.angular for p in pp.projectors] for pp in pseudos],
+        [np.ascontiguousarray(pp.dij, dtype=float) for pp in pseudos], radial.DQ,
+        np.ascontiguousarray(positions, dtype=float), kinds,
+        np.array([float(pseudos[s].valence) for s in kinds]),
+        np.ascontiguousarray(velocities @ np.linalg.inv(cell)),
+        np.ascontiguousarray(ground["kpoints"], dtype=float),
+        np.ascontiguousarray(ground["weights"], dtype=float),
+        np.ascontiguousarray(local), None if core is None else np.ascontiguousarray(core),
+        functional or functional_of(pseudos), len(occupations), filled,
+        state=state, bands=bands, tolerance=tolerance, carried=carried, kernels=kernels,
+    )  # fmt: skip
 
 
 def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:

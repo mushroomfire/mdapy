@@ -32,11 +32,16 @@ shaken = crystal.with_columns(
 matrix = shaken.box.matrix.copy()
 matrix[2, 2] *= 2.0
 film = shaken.with_box(Box(matrix))
+# a box whose third vector leans, and leans otherwise at the minimum
+matrix = shaken.box.matrix.copy()
+matrix[2] += [3.0, -2.0, 0.5]
+leaning = shaken.with_box(Box(matrix), scale_positions=True)
 eam = EAM.zhou(["Cu"])
 for system, options in (
     (shaken, {}),
     (shaken, {"cell": "full", "pressure": 1.0}),
     (film, {}),
+    (leaning, {"cell": "c", "pressure": 1.0}),
 ):
     shared = minimize(system, eam, max_force=1e-4, max_steps=400, **options)
     if rank == 0:
@@ -49,6 +54,8 @@ for system, options in (
         np.testing.assert_allclose(shared.system["positions"], alone.system["positions"],
                                    atol=1e-7)  # fmt: skip
         np.testing.assert_allclose(shared.energy, alone.energy, rtol=1e-11)
+        np.testing.assert_allclose(shared.system.box.matrix, alone.system.box.matrix,
+                                   atol=1e-7)  # fmt: skip
     comm.Barrier()
 if rank == 0:
     print("ok", comm.Get_size(), "processes")

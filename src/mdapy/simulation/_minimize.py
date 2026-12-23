@@ -46,8 +46,8 @@ _TMAX, _TMIN = 10.0, 0.02
 _FTM2V = 1.0 / units.AMU_A2_PER_PS2_TO_EV
 
 #: How the box may change: not at all, by one scale factor, along its
-#: Cartesian axes, or by any strain without rotation.
-CELL_MODES = (None, "isotropic", "axes", "full")
+#: Cartesian axes, by any strain without rotation, or its third vector alone.
+CELL_MODES = (None, "isotropic", "axes", "full", "c")
 
 
 @dataclass(frozen=True)
@@ -108,7 +108,7 @@ def _dot(a: np.ndarray, b: np.ndarray) -> float:
 
 def _rows_times(rows: np.ndarray, matrix: np.ndarray) -> np.ndarray:
     """``rows @ matrix``, for rows of positions and a (3, 3) matrix."""
-    return np.einsum("ij,kj->ik", rows, matrix)
+    return np.einsum("ij,jk->ik", rows, matrix)
 
 
 class _Neighbors:
@@ -209,9 +209,13 @@ class _Fire:
         self.__reset = False
 
 
-def _projector(cell: str | None, pbc: np.ndarray):
-    """The projection of a (3, 3) tensor onto the strains the mode allows."""
+def _projector(cell: str | None, pbc: np.ndarray, normal: np.ndarray | None = None):
+    """The projection of a (3, 3) tensor onto the strains the mode allows; normal,
+    of length 1, to the first two box vectors, for the mode "c"."""
     periodic = np.outer(pbc, pbc)
+    if cell == "c":
+        # F = 1 + d n: the first two vectors stay, and the third moves by any d
+        return lambda m: np.outer(m @ normal, normal)
     if cell == "full":
         return lambda m: np.where(periodic, m, 0.0)
     if cell == "axes":
@@ -261,16 +265,19 @@ def minimize(
         Default 0.1.
     timestep : float64, optional
         First time step of the dynamics, in ps. Default 0.001.
-    cell : {None, "isotropic", "axes", "full"}, optional
+    cell : {None, "isotropic", "axes", "full", "c"}, optional
         How the box may change along its periodic directions: not at all
         (default), by one scale factor, by a scale factor along each
-        Cartesian axis, or by any strain without rotation.
+        Cartesian axis, by any strain without rotation, or its third vector
+        alone, in length and direction, as for an interface between two crystals.
     pressure : float64, optional
         External hydrostatic pressure in GPa when the box relaxes; the
-        enthalpy is minimized. Default 0.
+        enthalpy is minimized. With ``cell="c"`` it acts on the plane of the
+        first two box vectors only, without shear. Default 0.
     max_stress : float64, optional
         Convergence when the box relaxes: the largest deviation of a relaxed
-        stress component from the target, in GPa. Default 0.01.
+        stress component from the target, in GPa; with ``cell="c"``, of the
+        traction on the plane of the first two box vectors. Default 0.01.
     save_every : int32, optional
         Keeps the configuration every this many steps, with the first and
         the last, in ``frames`` of the result. Default None, keeping none.
@@ -320,6 +327,8 @@ def minimize(
         raise InvalidParameter(
             f"log_every must be a positive integer, not {log_every!r}"
         )
+    if cell == "c" and not system.box.pbc[2]:
+        raise InvalidParameter('cell "c" needs a box periodic along its third vector')
     if cell is not None and not max_stress > 0:
         raise InvalidParameter("max_stress must be positive")
     if save_every is not None and (
@@ -348,15 +357,18 @@ def minimize(
         else None
     )
 
-    # The box relaxes by a symmetric deformation gradient F of the starting
-    # box, a strain without rotation; the atoms move with it, so the
+    # The box relaxes by a deformation gradient F of the starting box, symmetric
+    # for a strain without rotation, or 1 + d n for "c", with any vector d and
+    # n normal to the first two box vectors; the atoms move with it, so the
     # variables are the positions u in the starting box (x = origin + u F^T)
     # and s F. With s = sqrt(N) (V/N)^(1/3) in Å, the rows of s F move like
     # atoms of the mean mass, about as stiff as the atoms whatever the size
     # of the system.
     n = len(system)
     box0, origin = system.box, system.box.origin
-    project = _projector(cell, box0.pbc)
+    normal = np.cross(box0.matrix[0], box0.matrix[1])
+    normal /= np.linalg.norm(normal)
+    project = _projector(cell, box0.pbc, normal)
     scale = float(max(n, 1)) ** (1 / 6) * float(box0.volume) ** (1 / 3)
     if cell:
         cell_mass = float(masses.mean()) if n else 1.0
@@ -367,7 +379,10 @@ def minimize(
         if not cell:
             return system.with_columns(positions=variables)
         deformation = variables[n:] / scale
-        box = Box(box0.matrix @ deformation.T, origin=origin, pbc=box0.pbc)
+        matrix = box0.matrix @ deformation.T
+        if cell == "c":
+            matrix[:2] = box0.matrix[:2]  # to the last bit
+        box = Box(matrix, origin=origin, pbc=box0.pbc)
         return system.with_box(box).with_columns(
             positions=origin + _rows_times(variables[:n], deformation.T)
         )
@@ -418,14 +433,19 @@ def minimize(
         if cell:
             deformation = variables[n:] / scale
             volume = current.box.volume
-            deviation = float(np.abs(project(stress + pressure * np.eye(3))).max())
+            excess = stress + pressure * np.eye(3)
             target = (
                 result.virial - pressure * units.GPA_TO_EV_PER_A3 * volume * np.eye(3)
             )
-            on_box = project(target) @ np.linalg.inv(deformation).T / scale
-            generalized = np.vstack(
-                [_rows_times(forces, deformation), 0.5 * (on_box + on_box.T)]
-            )
+            inverse = np.linalg.inv(deformation).T
+            if cell == "c":
+                deviation = float(np.abs(excess @ normal).max())
+                on_box = project(target @ inverse) / scale
+            else:
+                deviation = float(np.abs(project(excess)).max())
+                on_box = project(target) @ inverse / scale
+                on_box = 0.5 * (on_box + on_box.T)
+            generalized = np.vstack([_rows_times(forces, deformation), on_box])
         return current, result, largest, stress, generalized, deviation
 
     variables = system["positions"].copy()

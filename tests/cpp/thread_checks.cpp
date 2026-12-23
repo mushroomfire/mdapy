@@ -32,6 +32,7 @@
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
 #include "analysis/nufft.h"
+#include "analysis/wave_modes.h"
 #include "analysis/quests.h"
 #include "analysis/scaled_basis.h"
 #include "analysis/steinhardt.h"
@@ -54,6 +55,7 @@
 #include "identify/ptm.h"
 #include "identify/structure.h"
 #include "io/text.h"
+#include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
 #include "neighbor/kd_tree.h"
@@ -538,6 +540,32 @@ Pairs alloy_pairs(double cutoff) {
 void many_frames(const mdapy::calculators::NepModel& nep);
 void classic_potentials(const Pairs& p, const mdapy::calculators::EamPotential& eam);
 
+// The Monte Carlo of swaps: the same atoms and energies for any thread count,
+// the energy kept that of the species.
+void swaps(const mdapy::calculators::EamPotential& eam, const Pairs& p) {
+    std::vector<std::int32_t> first;
+    std::int64_t first_accepted = 0;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::SwapChain chain(
+            eam, p.n, p.species.data(), p.positions.data(), p.matrix, p.pairs.offsets.data(),
+            p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}}, nullptr, 3);
+        chain.set_size(64);  // many overlap, so that the claims are contested
+        const double before = chain.energy();
+        const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
+        check(counts.attempted < counts.drawn && counts.accepted > 0,
+              "swaps are dropped, and some accepted");
+        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+              "the changes of the swaps add up to that of the energy");
+        if (first.empty()) {
+            first = chain.species();
+            first_accepted = counts.accepted;
+        }
+        check(chain.species() == first && counts.accepted == first_accepted,
+              "swaps are the same for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -568,6 +596,7 @@ void calculators() {
         }
         eam.pair.emplace_back(z.data(), nr, dr);
     }
+    swaps(eam, p);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -919,7 +948,8 @@ void structure_identification() {
     std::vector<double> first_temperature, first_searched, first_searched_temperature;
     std::vector<std::int8_t> first_types, first_water, first_aja;
     std::vector<std::int32_t> first_solid;
-    std::vector<double> first_csp, first_q, first_entropy, first_factor;
+    std::vector<double> first_turned;
+    std::vector<double> first_csp, first_q, first_entropy, first_factor, first_modes;
     std::vector<double> first_cnp;
     std::vector<double> first_volumes, first_areas, first_vertices;
     std::vector<double> first_strain;
@@ -1014,6 +1044,16 @@ void structure_identification() {
                                             found_q.data());
         check(found_q == listed_q,
               "Steinhardt parameters find the nearest neighbors as the list has them");
+        std::vector<double> turned(degrees.size() * 20), squares(degrees.size());
+        std::vector<std::int64_t> apart(20);
+        mdapy::analysis::bond_correlation(nearest(12), n, nullptr, degrees, positions.data(),
+                                          matrix, origin, pbc, 8.0, 20, turned.data(),
+                                          apart.data(), squares.data());
+        if (threads == kThreads[0]) {
+            first_turned = turned;
+        }
+        check(turned == first_turned,
+              "the correlation of bond orientations is the same for any thread count");
         std::vector<std::int32_t> solid(static_cast<std::size_t>(n));
         mdapy::analysis::solid_bonds(nearest(12), n, nullptr, 6, 0.7, solid.data());
         if (threads == kThreads[0]) {
@@ -1155,6 +1195,16 @@ void structure_identification() {
             first_factor = factor;
         }
         check(factor == first_factor, "the structure factor is the same for any thread count");
+        // the modes of two frames, the second the first with its atoms as strengths
+        const std::int32_t waves[6] = {1, 0, 0, -2, 1, 3};
+        std::vector<double> twice(positions), modes(2 * 2 * 4 * 2);
+        twice.insert(twice.end(), positions.begin(), positions.end());
+        mdapy::analysis::wave_modes(twice.data(), 2, n, species.data(), 1, waves, 2, twice.data(),
+                                    3, true, modes.data());
+        if (threads == kThreads[0]) {
+            first_modes = modes;
+        }
+        check(modes == first_modes, "the wave modes are the same for any thread count");
         // the strain of the crystal against itself moved by its jitter again
         std::vector<double> current(positions.size()), inverse(9, 0.0);
         for (std::size_t k = 0; k < positions.size(); ++k) {

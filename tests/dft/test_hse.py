@@ -619,7 +619,9 @@ def test_the_exchange_in_single_precision():
                 charge=-1.0,
                 magmoms=[1.5, 1.5],
                 total_magnetization=3.0,
-                density_tolerance=1e-11,
+                # the field in the vacuum around the ion stops at a residual of
+                # 1e-12 to 1e-11, where rounding alone decides the steps
+                density_tolerance=1e-10,
             ),
         ),
     }
@@ -642,12 +644,8 @@ def test_the_exchange_in_single_precision():
         print(name, "steps", len(double["energies"]), len(single["energies"]), "single", flags.sum(),
               "exchanges", double["exchange_builds"], single["exchange_builds"], off)  # fmt: skip
         assert single["exchange_builds"] <= double["exchange_builds"] + 1
-        # in the vacuum around O2- the field, that of PBE too, stops at a
-        # residual of 1e-12 to 1e-11 hartree, its energy within 5e-9 and its
-        # forces, of first order, within the root of the residual
-        energy, first = (1e-8, 1e-5) if name == "O2-" else (1e-9, 2e-6)
-        assert off["energy"] < energy
-        assert off["forces"] < first and off["strain_derivative"] < first
+        assert off["energy"] < 1e-9
+        assert off["forces"] < 2e-6 and off["strain_derivative"] < 2e-6
 
 
 def test_whole_exchanges_where_the_field_ends():
@@ -789,7 +787,9 @@ def test_magnetic_spin_orbit_against_pw():
     file = espresso.pseudo("pd-fr/Fe-sp_r.upf")
     pp = read_upf(file)
     m = np.array([[0.0, 0.0, 2.2]])
-    options = dict(kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-11, density_tolerance=1e-13,
+    # a density_tolerance of 1e-13 is not reached: the moment, whose size
+    # stays to 1e-8, goes on turning, by 1e-6 rad in 200 steps
+    options = dict(kgrid=(2, 2, 2), symmetry=False, energy_tolerance=1e-10, density_tolerance=1e-11,
                    smearing="gaussian", sigma=0.01, spin_orbit=True, magmoms=m, beta=0.3, stress=False,
                    grid=(20, 20, 20))  # fmt: skip
     hse = scf.run(cell, positions, [0], [pp], 20.0, functional="hse", **options)

@@ -41,6 +41,19 @@ FILES = {
         _QE,
         "a8c4ca198bc91c217b6b05670605b6d0c7865e8d36eb0d2154e9c33ba58e279a",
     ),
+    # PAW, UPF 2: pslibrary 1.0.0, of light atoms for the hyperfine tensors
+    "C.pbe-n-kjpaw_psl.1.0.0.UPF": (
+        _QE,
+        "8a25fbf64c4fa257c68c01dc9a96e5b23c6a5ac0b09f45f271e1c946a65ed657",
+    ),
+    "H.pbe-kjpaw_psl.1.0.0.UPF": (
+        _QE,
+        "dd48be99c7a91c4163ed123cdac938af189a9f62f382c41e3f664d00a586839d",
+    ),
+    "N.pbe-n-kjpaw_psl.1.0.0.UPF": (
+        _QE,
+        "abe5bd581a36b8873ea610a60244f5609cc3c8f2044ae382b8bff0142616fd2c",
+    ),
     # ultrasoft, UPF 1: GBRV 1.0, the charges pseudized inside rinner
     "al_pbe_v1.uspp.F.UPF": (
         _GBRV,

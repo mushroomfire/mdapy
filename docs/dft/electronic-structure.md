@@ -159,7 +159,11 @@ field does not converge. `energies`, `band_structure` and `dos` raise
 that are not three numbers each, `band_structure` for a path as the phonons raise
 it, and `dos` for a mesh that is not one or three positive integers or a `sigma`
 that is not positive; all three raise `CalculationFailed` when a band does not
-converge, on every process of a communicator. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
+converge, on every process of a communicator. The bands of a field of HSE06 are not
+computed yet, nor those of [constrained moments](constraints.md), whose field the pass at
+the density would leave out: these three, `unfold`, `projected_dos`, `populations`,
+`thermal`, `mesh_error` and `magnetic_anisotropy` raise `InvalidParameter` with them, while
+the fields on the grid, `bader` and `work_function` are given. `thermal` raises `InvalidParameter` for a negative temperature and a mesh as
 `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. `magnetization` raises
 `InvalidParameter` for a field without magnetization, a `direction` of collinear spins
@@ -172,12 +176,12 @@ a supercell of the primitive cell and what `band_structure` raises; `spectral` r
 another than that of the dipole correction; `planar_average` for an axis that is not one
 of those. `dielectric` raises `InvalidParameter` for a mesh as `dos` does and with what
 the response does not take yet (spinors, ultrasoft or PAW pseudopotentials,
-r2SCAN, HSE06, the dipole correction), and `CalculationFailed` for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
+r2SCAN, HSE06, DFT+U, constrained moments, the dipole correction), and
+`CalculationFailed` for a metal, whose bands are not all full or empty, and when a band or the response does not converge. `phonons` raises `InvalidParameter` for a
 supercell or a mesh that is not one or three positive integers, a box that is not
 periodic in every direction, an atom without a mass, and
 with what the response does not take yet (spin, spinors, ultrasoft or PAW
-pseudopotentials, r2SCAN, HSE06, the dipole correction, several processes) and for a
+pseudopotentials, r2SCAN, HSE06, DFT+U, the dipole correction, several processes) and for a
 metal with `smearing="fixed"`, and `CalculationFailed` when a band or the response
 does not converge. `mesh_error` raises `InvalidParameter` for a
 `fold` that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or

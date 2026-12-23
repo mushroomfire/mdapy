@@ -2542,42 +2542,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         sum(&exact, 1);
         result.exchange_energy = xc::kHseFraction * 0.5 * f_max * exact;
     }
-    if (state != nullptr) {
-        state->valid = result.converged;
-        state->atoms = input.atoms.size();
-        state->spins = ns;
-        state->bands = nb;
-        state->gamma = input.gamma;
-        state->rank = input.rank;
-        state->ranks = input.ranks;
-        state->kpoints = input.kpoints;
-        if (group.shared())  // whole on every process of the group
-            for (std::size_t k = 0; k < nk; ++k)
-                for (std::size_t s = 0; s < spins; ++s) {
-                    if (!mine(s, k)) continue;
-                    const std::size_t n = millers[k].size();
-                    DeviceArray<Complex> whole((nc ? 2 : 1) * n * bands);
-                    group.gather(psi[s * nk + k].data(), n, nb, whole.data(), nc ? 2 : 1);
-                    psi[s * nk + k] = std::move(whole);
-                }
-        state->millers = std::move(millers);
-        state->psi = std::move(psi);
-        // this run's difference first, then those kept from the runs before
-        // it when this one started from them
-        ScfState::Past latest;
-        latest.miller = pot.sphere().miller;
-        latest.difference.resize(out_g.size());
-        for (std::size_t i = 0; i < out_g.size(); ++i)
-            latest.difference[i] = make_cuDoubleComplex(out_g[i].x - atoms_g[i].x, out_g[i].y - atoms_g[i].y);
-        for (const auto& atom : input.atoms) latest.positions.push_back(atom.position);
-        std::vector<ScfState::Past> past;
-        past.push_back(std::move(latest));
-        if (restart)
-            for (auto& earlier : state->past)
-                if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
-        state->past = std::move(past);
-        state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
-    }
     result.onecenter = e1;
     if (mixes_occupations) result.becsum = becsum;
     result.density.resize(parts * points);
@@ -2732,6 +2696,44 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             result.magnetization += m * dv;
             result.absolute_magnetization += std::abs(m) * dv;
         }
+    }
+    // last, as the bands move into it: the kinetic energy density and the
+    // responses above take them
+    if (state != nullptr) {
+        state->valid = result.converged;
+        state->atoms = input.atoms.size();
+        state->spins = ns;
+        state->bands = nb;
+        state->gamma = input.gamma;
+        state->rank = input.rank;
+        state->ranks = input.ranks;
+        state->kpoints = input.kpoints;
+        if (group.shared())  // whole on every process of the group
+            for (std::size_t k = 0; k < nk; ++k)
+                for (std::size_t s = 0; s < spins; ++s) {
+                    if (!mine(s, k)) continue;
+                    const std::size_t n = millers[k].size();
+                    DeviceArray<Complex> whole((nc ? 2 : 1) * n * bands);
+                    group.gather(psi[s * nk + k].data(), n, nb, whole.data(), nc ? 2 : 1);
+                    psi[s * nk + k] = std::move(whole);
+                }
+        state->millers = std::move(millers);
+        state->psi = std::move(psi);
+        // this run's difference first, then those kept from the runs before
+        // it when this one started from them
+        ScfState::Past latest;
+        latest.miller = pot.sphere().miller;
+        latest.difference.resize(out_g.size());
+        for (std::size_t i = 0; i < out_g.size(); ++i)
+            latest.difference[i] = make_cuDoubleComplex(out_g[i].x - atoms_g[i].x, out_g[i].y - atoms_g[i].y);
+        for (const auto& atom : input.atoms) latest.positions.push_back(atom.position);
+        std::vector<ScfState::Past> past;
+        past.push_back(std::move(latest));
+        if (restart)
+            for (auto& earlier : state->past)
+                if (past.size() < static_cast<std::size_t>(state->steps)) past.push_back(std::move(earlier));
+        state->past = std::move(past);
+        state->becsum = mixes_occupations ? becsum : std::vector<std::vector<double>>{};
     }
     return result;
 }

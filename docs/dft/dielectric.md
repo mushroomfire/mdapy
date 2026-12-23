@@ -51,7 +51,7 @@ vector. The charges of the atoms add up to zero only as the mesh and the cutoff 
 
 With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
 and a small smearing finds the moment. For now the response takes norm-conserving
-pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
+pseudopotentials and LDA or GGA functionals, not noncollinear spins, constrained moments, DFT+U or the dipole
 correction.
 
 ## Definition

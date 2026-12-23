@@ -1100,7 +1100,8 @@ class ElectronicStructure:
         InvalidParameter
             For a mesh that is not positive, or with the settings the
             response does not take yet (ultrasoft or PAW pseudopotentials,
-            spinors, r2SCAN, HSE06, the dipole correction).
+            spinors, r2SCAN, HSE06, DFT+U, constrained moments, the dipole
+            correction).
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """
@@ -1167,8 +1168,8 @@ class ElectronicStructure:
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
             or with the settings the response does not take yet (spin,
-            spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
-            dipole correction, several processes).
+            spinors, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, DFT+U,
+            the dipole correction, several processes).
         CalculationFailed
             If a band or the response does not converge.
         """

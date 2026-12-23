@@ -1665,8 +1665,8 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For spinors, ultrasoft pseudopotentials or PAW datasets of some
-            species only, r2SCAN, HSE06, DFT+U, the dipole correction or a fold below
-            2.
+            species only, r2SCAN, HSE06, DFT+U, constrained moments, the dipole
+            correction or a fold below 2.
         """
         from mdapy.calculators._dft import kref, scf
 
@@ -1684,6 +1684,7 @@ class DFT(Calculator):
             raise InvalidParameter("the error of the mesh takes no dipole correction")
         if ground.get("hubbard"):
             raise InvalidParameter("the error of the mesh takes no DFT+U yet")
+        self.__check_bands(ground, "the error of the mesh")
         if isinstance(fold, bool) or not isinstance(fold, int | np.integer) or fold < 2:
             raise InvalidParameter(
                 f"fold must be an integer of 2 or more, not {fold!r}"
@@ -1765,6 +1766,69 @@ class DFT(Calculator):
             "mesh": mesh.astype(np.int32), "denser": denser.astype(np.int32),
         }  # fmt: skip
 
+    def __check_response(self, ground: dict[str, Any], response: str) -> None:
+        """Refuses the settings that the pass of a response would leave out
+        in silence.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        response : str
+            ``"dielectric"`` or ``"phonons"``.
+
+        Raises
+        ------
+        InvalidParameter
+            With the names of the settings that it does not take.
+        """
+        from mdapy.calculators._dft import scf
+
+        functional = self.functional or scf.functional_of(ground["pseudos"])
+        settings = {
+            "hubbard": bool(self.hubbard),
+            'functional="hse"': functional == "hse",
+            "constrain_moments": bool(self.constrain_moments),
+        }
+        refused = [name for name, given in settings.items() if given]
+        if refused:
+            instead = "; mdapy.properties.phonons.phonons displaces the atoms instead"
+            raise InvalidParameter(
+                f"{response} does not take {', '.join(refused)} yet"
+                + (instead if response == "phonons" else "")
+            )
+
+    def __check_bands(self, ground: dict[str, Any], what: str) -> None:
+        """Refuses the settings whose part of the Hamiltonian a pass at the
+        density of the field leaves out: the exact exchange, for which it would
+        solve the bands of PBE, and the field that holds the moments.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        what : str
+            What the pass gives, for the message.
+
+        Raises
+        ------
+        InvalidParameter
+            With HSE06 or constrained moments.
+        """
+        from mdapy.calculators._dft import scf
+
+        functional = self.functional or scf.functional_of(ground["pseudos"])
+        if functional == "hse":
+            raise InvalidParameter(
+                f'{what} does not take functional="hse" yet; the eigenvalues at the '
+                "k-points of the field are in the file that DFT.save(path) writes"
+            )
+        if self.constrain_moments:
+            raise InvalidParameter(
+                f"{what} does not take constrain_moments yet: it would leave out the "
+                "field that holds the moments"
+            )
+
     def _dielectric(
         self, ground: dict[str, Any], counts: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray]:
@@ -1788,10 +1852,12 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With ultrasoft or PAW pseudopotentials, r2SCAN or HSE06.
+            With ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, DFT+U or
+            constrained moments.
         CalculationFailed
             If a band or the response does not converge, or for a metal.
         """
+        self.__check_response(ground, "dielectric")
         from mdapy.calculators._dft import scf
 
         occupied = math.ceil(
@@ -1885,8 +1951,8 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06, the
-            dipole correction or several processes.
+            With spin, ultrasoft or PAW pseudopotentials, r2SCAN, HSE06,
+            DFT+U, the dipole correction or several processes.
         CalculationFailed
             If a band or the response does not converge.
         """
@@ -1897,6 +1963,7 @@ class DFT(Calculator):
             raise InvalidParameter(
                 "phonons by perturbation theory take no spin (magmoms or spin_orbit) yet"
             )
+        self.__check_response(ground, "phonons")
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)
         mesh, weights = _dft.monkhorst_pack(
@@ -2028,12 +2095,14 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For k-points that are not (K, 3) or bands that are not positive.
+            For k-points that are not (K, 3) or bands that are not positive, with
+            HSE06 or constrained moments.
         CalculationFailed
             If a band does not converge, on every process.
         """
         from mdapy.calculators._dft import scf
 
+        self.__check_bands(ground, "the pass of the bands at the density")
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")
@@ -2130,8 +2199,8 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For a field without collinear spin, without fully relativistic
-            pseudopotentials, with ultrasoft or PAW ones, DFT+U or HSE06, or
-            with settings spinors do not take.
+            pseudopotentials, with ultrasoft or PAW ones, DFT+U, HSE06 or
+            constrained moments, or with settings spinors do not take.
         CalculationFailed
             If a band does not converge.
         """
@@ -2159,6 +2228,7 @@ class DFT(Calculator):
             raise InvalidParameter("spin-orbit coupling takes no DFT+U yet")
         if (self.functional or scf.functional_of(ground["pseudos"])) == "hse":
             raise InvalidParameter("the force theorem takes no HSE06 yet")
+        self.__check_bands(ground, "the force theorem")
         density = np.asarray(ground["density"], dtype=float)
         charge, magnetization = density[0] + density[1], density[0] - density[1]
         moments = np.asarray(ground["moments"], dtype=float)

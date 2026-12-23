@@ -148,6 +148,10 @@ spin and k-point are shared among pools as for PBE ([many GPUs](gpus.md#many-gpu
 holding the occupied bands of every k-point on the grid for the exchange of its own, and
 the processes of a band group, as for a large cell at Γ, share the exchange of the bands,
 each process that of its part of them, each holding every occupied band whole.
+The [electronic structure](electronic-structure.md) gives the fields of HSE06 on the grid,
+not yet its bands at other wave vectors, densities of states or responses. The eigenvalues and
+occupations at the k-points of the field are in the file that
+[`DFT.save`](logs.md#the-ground-state-in-a-file) writes.
 
 ## Definition
 

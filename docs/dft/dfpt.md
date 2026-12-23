@@ -73,7 +73,7 @@ relate, and only the atoms that they do not relate are displaced, each in its th
 directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
 atom instead of two. The perturbations are solved together where the memory of the GPU
 holds them. For now the response takes norm-conserving pseudopotentials and LDA or GGA
-functionals without spin, a box periodic in every direction and one process.
+functionals without DFT+U or spin, a box periodic in every direction and one process.
 
 <a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does

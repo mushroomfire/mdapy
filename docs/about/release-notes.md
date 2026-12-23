@@ -1,5 +1,32 @@
 # Release notes
 
+## 2.3.2
+
+Fixes of the DFT's [electronic structure](../dft/electronic-structure.md) and nothing else.
+Some of its results were wrong without an error in 2.3.0 and 2.3.1; the energies, forces,
+stresses and moments of `DFT.compute` were not affected.
+
+- Fixed: **wrong phonons and dielectric tensors with DFT+U.** `phonons` and `dielectric` of
+  `electronic_structure` left out the U of a `DFT(hubbard=...)` in the response: the optical
+  mode of silicon with U = 4 eV came out at 17.49 THz, where displaced atoms give 17.71 THz,
+  and its ε∞ and Born effective charges were wrong too. Both now raise `InvalidParameter`.
+  Please compute phonons with DFT+U again from displaced atoms, with
+  [`phonons(system, DFT(...))`](../properties/phonons.md), and do not use ε∞ and charges
+  computed with DFT+U.
+- Fixed: **wrong bands with constrained moments.** `energies`, `band_structure`, `dos`,
+  `projected_dos`, `populations`, `unfold`, `thermal`, `mesh_error`, `magnetic_anisotropy` and
+  `dielectric` of a `DFT(constrain_moments=...)`, `True` or `"penalty"`, left out the field
+  that holds the moments: bands of silicon held at 0.3 Bohr magneton an atom were wrong by up
+  to 0.8 eV. They now raise `InvalidParameter`; please do not use such results of 2.3.0 and
+  2.3.1. The density, the magnetization, Bader's charges and the other fields on the grid are
+  those of the held state, as before.
+- Fixed: `electronic_structure` ended the process with a segmentation fault with
+  `DFT(functional="hse")`, and failed with `DFT(restart=...)` for every functional. The
+  density, `elf`, `bader`, the potential and the work function of a field of HSE06 are now
+  given. Its bands at other wave vectors, the densities of states and the phonons and
+  dielectric tensors by perturbation theory are not computed yet and raise
+  `InvalidParameter`.
+
 ## 2.3.1
 
 Four fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a

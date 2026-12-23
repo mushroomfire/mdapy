@@ -117,6 +117,9 @@ public:
     // periodic directions, their images counted.
     void wrap(const double* h, const double* lo, const bool* pbc);
     void set_species(const std::int32_t* species);  // (n,)
+    // After a kernel wrote other species on the device: what is kept by species
+    // is made again.
+    void species_changed();
     void set_positions(const double* positions);    // (n, 3)
     // In the box along its periodic directions after a neighbor list was
     // built, which wraps them; images counts the boxes they were moved by.

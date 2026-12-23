@@ -3,21 +3,29 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// NEP on the device, the terms of calculators/nep.cpp in four kernels:
-//   descriptors: each atom its radial descriptors, the list of its angular
-//     pairs, then for a few angular functions n at a time the sums of
-//     harmonics s_n of its pairs, kept, and the angular descriptors of n;
+// NEP on the device, the terms of calculators/nep.cpp. At a build of the
+// neighbor list NEP makes its own: the pairs of each atom by the species of the
+// neighbor, for the radial functions, and those that can come within the
+// angular cutoff, with the place of the reverse of each. Then four kernels:
+//   descriptors: each atom the pairs within the cutoffs now, kept; the sums of
+//     the radial basis over its neighbors of each species, whose products with
+//     the coefficients are its radial descriptors; for a few angular functions n
+//     at a time the sums of harmonics s_n of its angular pairs, kept, and the
+//     angular descriptors of n;
 //   network: each atom on a warp, its energy and the derivatives of the
 //     energy by its descriptors, in place of the descriptors;
-//   angular: for the same functions n at a time the derivatives of the energy
-//     by s_n, then by the vector of each angular pair, kept per pair;
-//   forces: each atom the radial forces of its pairs from both ends, the ZBL
-//     forces, and the angular derivatives of its pairs and of their
-//     reverses; its virial from the derivatives of its neighbors' energies.
-// The sums of each atom are held in registers: unrolled to 4, 8, 12 or 20
-// functions of each kind and to harmonics up to l = 4 or l = 8, the basis
-// functions and the harmonics of a pair computed once for the functions n
-// taken together (kTogether).
+//   angular: each atom the derivatives of its energy by the sums of the radial
+//     basis over its neighbors of each species, its radial weights; for the same
+//     functions n at a time the derivatives of the energy by s_n, then by the
+//     vector of each angular pair, kept per pair and summed;
+//   forces: each atom the radial forces of its pairs, from its own weights and
+//     those of the neighbor, the ZBL forces and the angular derivatives of the
+//     reverses of its pairs; its virial from the derivatives of its neighbors'
+//     energies.
+// The sums of each atom are held in registers: unrolled to 8, 12, 16 or 20
+// radial functions and Chebyshev polynomials and to harmonics up to l = 4 or
+// l = 8, the basis functions and the harmonics of a pair computed once for the
+// functions n taken together (kTogether).
 
 #include <algorithm>
 #include <stdexcept>
@@ -43,10 +51,10 @@ template <class Real>
 struct NepTables {
     int types, nr, na, kr, ka, l_max, harmonics, dim, neurons;
     bool four_body, five_body, zbl;
-    const Real* rc_radial;   // (types)
-    const Real* rc_angular;  // (types)
-    const Real* c_radial;    // (types, types, kr, nr)
-    const Real* c_angular;   // (types, types, ka, na)
+    const Real* rc_radial;        // (types)
+    const Real* rc_angular;       // (types)
+    const Real4<Real>* c_radial;  // (types, types, kr, nr), nr filled up to fours
+    const Real* c_angular;        // (types, types, ka, na)
     const Real* w0;          // (types, neurons, dim)
     const Real* w0_swapped;  // (types, dim, neurons)
     const Real* b0;          // (types, neurons)
@@ -56,52 +64,146 @@ struct NepTables {
     const Real* zbl_rows;  // (types, types, 12)
 };
 
+// The pairs of the last build, columns as the neighbor list has them, packed
+// as there: by the species of the neighbor, those of kinds[s] up to
+// ends[s * n + i], for the species there are; and the nearby ones, which can come
+// within the angular cutoff before the next build, with the places of their
+// reverses.
+struct NepPairs {
+    int species;                // how many of the types there are
+    const std::int32_t* kinds;  // (species) the type of each
+    const std::int32_t* rank;   // (types) the place of a type in kinds
+    const std::int32_t* sorted;
+    const std::int32_t* ends;  // (species, n)
+    const std::int32_t* nearby;
+    const std::int32_t* nearby_counts;
+    const std::int32_t* reverse;  // of the nearby pairs
+};
+
 // The buffers of a computation: the descriptors and then the derivatives
 // of the energy by them, (n, dim); the sums of harmonics, (na, harmonics,
-// n); the angular pairs of each atom as the neighbor list packs them,
-// (most, n), and their counts; the place of each pair of the list among
-// the angular pairs of its atom, or -1, (most, n); the derivatives by the
-// vectors of the angular pairs, 3 planes of (most, n).
+// n); the pairs of each atom within the radial cutoff, packed, and their
+// counts; its angular pairs, the vector and as w the place among the nearby
+// pairs and the species of the neighbor (kPlaceBits), and their counts; the
+// radial weights, (n, species, kr), kr filled up to fours; the derivatives by
+// the vectors of the angular pairs, at their places among the nearby pairs.
 template <class Real>
 struct NepWork {
     Real* q;
     Real* s;
-    std::int32_t* angular;
+    std::int32_t* radial;
+    std::int32_t* radial_counts;
+    Real4<Real>* angular;
     std::int32_t* angular_counts;
-    std::int32_t* angular_of;
-    Real* derivative;
+    Real4<Real>* weights;
+    Real4<Real>* derivative;
 };
 
-// use(k, f_k, f'_k) for k = 0..k_max: f_k(r) = (T_k(x) + 1) fc(r) / 2 with
-// x = 2 (r / rc - 1)^2 - 1 and the cosine cutoff fc, and its derivative by r.
+// w = place + species 2^kPlaceBits, a whole number that single precision holds.
+constexpr int kPlaceBits = 12;
+
+__host__ __device__ constexpr int fours(int count) { return (count + 3) / 4; }
+
+// A distance r on the scale of the Chebyshev polynomials,
+// x = 2 (r / rc - 1)^2 - 1, and the cosine cutoff fc, with their derivatives.
+template <class Real>
+struct Radial {
+    Real x, dx, fc, fcp;
+
+    __device__ __forceinline__ Radial(Real r, Real rc) {
+        const Real pi = Real(3.14159265358979323846);
+        const Real u = r / rc - Real(1);
+        x = Real(2) * u * u - Real(1);
+        dx = Real(4) * u / rc;
+        Real sine, cosine;
+        if constexpr (sizeof(Real) == 4) {
+            sincosf(pi * r / rc, &sine, &cosine);
+        } else {
+            sincos(pi * r / rc, &sine, &cosine);
+        }
+        fc = Real(0.5) * cosine + Real(0.5);
+        fcp = Real(-0.5) * pi / rc * sine;
+    }
+};
+
+// use(k, f_k, f'_k) for k = 0..k_max: f_k(r) = (T_k(x) + 1) fc(r) / 2, f_0 = fc,
+// and its derivative by r.
 template <class Real, class Use>
 __device__ inline void for_chebyshev(Real r, Real rc, int k_max, Use&& use) {
-    const Real pi = Real(3.14159265358979323846);
-    const Real u = r / rc - Real(1);
-    const Real x = Real(2) * u * u - Real(1);
-    const Real dx = Real(4) * u / rc;
-    Real sine, cosine;
-    if constexpr (sizeof(Real) == 4) {
-        sincosf(pi * r / rc, &sine, &cosine);
-    } else {
-        sincos(pi * r / rc, &sine, &cosine);
-    }
-    const Real fc = Real(0.5) * cosine + Real(0.5);
-    const Real fcp = Real(-0.5) * pi / rc * sine;
-    use(0, fc, fcp);
-    Real t0 = 1, t1 = x, d0 = 0, d1 = 1;
+    const Radial<Real> at(r, rc);
+    use(0, at.fc, at.fcp);
+    Real t0 = 1, t1 = at.x, d0 = 0, d1 = 1;
     for (int k = 1; k <= k_max; ++k) {
         if (k >= 2) {
-            const Real t2 = Real(2) * x * t1 - t0;
-            const Real d2 = Real(2) * t1 + Real(2) * x * d1 - d0;
+            const Real t2 = Real(2) * at.x * t1 - t0;
+            const Real d2 = Real(2) * t1 + Real(2) * at.x * d1 - d0;
             t0 = t1;
             t1 = t2;
             d0 = d1;
             d1 = d2;
         }
-        use(k, Real(0.5) * (t1 + Real(1)) * fc,
-            Real(0.5) * (d1 * dx * fc + (t1 + Real(1)) * fcp));
+        use(k, Real(0.5) * (t1 + Real(1)) * at.fc,
+            Real(0.5) * (d1 * at.dx * at.fc + (t1 + Real(1)) * at.fcp));
     }
+}
+
+// sums[k] += f_k(r) for k < count <= N.
+template <class Real, int N>
+__device__ __forceinline__ void add_basis(const Radial<Real>& at, int count, Real* sums) {
+    const Real half = Real(0.5) * at.fc;
+    sums[0] += at.fc;
+    Real t0 = 1, t1 = at.x;
+#pragma unroll
+    for (int k = 1; k < N; ++k) {
+        if (k >= count) break;
+        if (k >= 2) {
+            const Real t2 = Real(2) * at.x * t1 - t0;
+            t0 = t1;
+            t1 = t2;
+        }
+        sums[k] += half * (t1 + Real(1));
+    }
+}
+
+// The sum over k < count <= N of weights[k] f'_k(r).
+template <class Real, int N>
+__device__ __forceinline__ Real basis_slope(const Radial<Real>& at, int count,
+                                            const Real* weights) {
+    Real value = 0, slope = 0;
+    Real t0 = 1, t1 = at.x, d0 = 0, d1 = 1;
+#pragma unroll
+    for (int k = 1; k < N; ++k) {
+        if (k >= count) break;
+        if (k >= 2) {
+            const Real t2 = Real(2) * at.x * t1 - t0;
+            const Real d2 = Real(2) * t1 + Real(2) * at.x * d1 - d0;
+            t0 = t1;
+            t1 = t2;
+            d0 = d1;
+            d1 = d2;
+        }
+        value += weights[k] * (t1 + Real(1));
+        slope += weights[k] * d1;
+    }
+    return at.fcp * (weights[0] + Real(0.5) * value) + Real(0.5) * at.fc * at.dx * slope;
+}
+
+template <class Real>
+__device__ __forceinline__ void read_four(const Real4<Real>& from, Real* to) {
+    to[0] = from.x;
+    to[1] = from.y;
+    to[2] = from.z;
+    to[3] = from.w;
+}
+
+template <class Real>
+__device__ __forceinline__ Real4<Real> make_four(Real x, Real y, Real z, Real w) {
+    Real4<Real> out;
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    out.w = w;
+    return out;
 }
 
 constexpr double factorial(int n) {
@@ -272,16 +374,80 @@ __device__ inline Pair<Real> pair_of(std::int32_t entry, const Real4<Real>* __re
     return p;
 }
 
+// An angular pair as the descriptors keep it.
+template <class Real>
+struct AngularPair {
+    Real v[3];
+    Real r;
+    int place, species;
+
+    __device__ __forceinline__ explicit AngularPair(const Real4<Real>& kept)
+        : v{kept.x, kept.y, kept.z},
+          r(sqrt(kept.x * kept.x + kept.y * kept.y + kept.z * kept.z)) {
+        const int code = static_cast<int>(kept.w);
+        place = code & ((1 << kPlaceBits) - 1);
+        species = code >> kPlaceBits;
+    }
+};
+
 template <class Real>
 __device__ inline Real mean(const Real* a, int ti, int tj) {
     return Real(0.5) * (a[ti] + a[tj]);
 }
 
+// The types there are among the atoms.
+__global__ void nep_species(std::int64_t n, const std::int32_t* species, std::int32_t* there) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) there[species[i]] = 1;
+}
+
+// The pairs of each atom by the species of the neighbor, else in their order.
+__global__ void nep_sort(std::int64_t n, const std::int32_t* species, const std::int32_t* indices,
+                         const std::int32_t* counts, int there, const std::int32_t* kinds,
+                         std::int32_t* sorted, std::int32_t* ends) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const int count = counts[i];
+    int m = 0;
+    for (int s = 0; s < there; ++s) {
+        const std::int32_t kind = kinds[s];
+        for (int k = 0; k < count; ++k) {
+            const std::int32_t entry = indices[static_cast<std::int64_t>(k) * n + i];
+            if (species[static_cast<std::uint32_t>(entry) & kIndexMask] != kind) continue;
+            sorted[static_cast<std::int64_t>(m) * n + i] = entry;
+            ++m;
+        }
+        ends[s * n + i] = m;
+    }
+}
+
+// The pairs of each atom that were within reach at the build of the list, in
+// their order: x and images are those of the build.
+template <class Real>
+__global__ void nep_nearby(std::int64_t n, const Real4<Real>* x, Images<Real> images, Real reach,
+                           const std::int32_t* indices, const std::int32_t* counts, int most,
+                           std::int32_t* nearby, std::int32_t* nearby_counts, int* found) {
+    __shared__ Real steps[81];
+    fill_steps(images, steps);
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const Real4<Real> xi = x[i];
+    const int count = counts[i];
+    int m = 0;
+    for (int k = 0; k < count; ++k) {
+        const std::int32_t entry = indices[static_cast<std::int64_t>(k) * n + i];
+        if (!(pair_of(entry, x, xi, steps).r < reach)) continue;
+        if (m < most) nearby[static_cast<std::int64_t>(m) * n + i] = entry;
+        ++m;
+    }
+    nearby_counts[i] = m < most ? m : most;
+    atomicMax(found, m);
+}
+
 template <class Real, int N, int L>
 __global__ void nep_descriptors(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
-                                Images<Real> images, const std::int32_t* indices,
-                                const std::int32_t* counts, NepTables<Real> t, NepWork<Real> w,
-                                double* energies) {
+                                Images<Real> images, NepTables<Real> t, NepPairs pairs,
+                                NepWork<Real> w, double* energies) {
     constexpr int kH = (L + 1) * (L + 1) - 1;
     const Real alpha = Real(0.11952286093343936);  // 1 / sqrt(70)
     const Real beta = Real(0.6210590034081188);    // 3 sqrt(210) / 70
@@ -290,59 +456,83 @@ __global__ void nep_descriptors(std::int64_t n, std::int64_t centers, const Real
     fill_steps(images, steps);
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    if (i >= centers) {
-        // a ghost under MPI, the centre of no energy here: no angular pairs,
-        // its slopes zero, so that the forces take only the energies of the
-        // atoms of the process
-        for (int k = 0; k < counts[i]; ++k) w.angular_of[static_cast<std::int64_t>(k) * n + i] = -1;
-        w.angular_counts[i] = 0;
-        for (int d = 0; d < t.dim; ++d) w.q[i * t.dim + d] = Real(0);
-        energies[i] = 0.0;
-        return;
-    }
+    // a ghost under MPI is the centre of no energy here: it has its pairs, for
+    // the forces of the energies of the atoms of the process, and no sums
+    const bool centre = i < centers;
     const Real4<Real> xi = x[i];
     const int ti = static_cast<int>(xi.w);
     const int nr = t.nr, na = t.na, l_max = t.l_max, H = t.harmonics;
     Real q[N];
 #pragma unroll
     for (int m = 0; m < N; ++m) q[m] = 0;
+    int radial = 0;
+    int k = 0;
+    for (int s = 0; s < pairs.species; ++s) {
+        const int end = pairs.ends[s * n + i];
+        const int kind = pairs.kinds[s];
+        const Real rc = mean(t.rc_radial, ti, kind);
+        Real sums[N];
+#pragma unroll
+        for (int b = 0; b < N; ++b) sums[b] = 0;
+        for (;;) {
+            // the next pair within the cutoff, so that the atoms of a warp
+            // compute their basis together
+            Real r = 0;
+            std::int32_t entry = -1;
+            bool inside = false;
+            while (k < end && !inside) {
+                entry = pairs.sorted[static_cast<std::int64_t>(k) * n + i];
+                r = pair_of(entry, x, xi, steps).r;
+                inside = r < rc;
+                ++k;
+            }
+            if (!inside) break;
+            w.radial[static_cast<std::int64_t>(radial) * n + i] = entry;
+            ++radial;
+            if (centre) add_basis<Real, N>(Radial<Real>(r, rc), t.kr, sums);
+        }
+        if (!centre) continue;
+        const int width = fours(nr);
+        const Real4<Real>* c = t.c_radial + (ti * t.types + kind) * t.kr * width;
+#pragma unroll
+        for (int b = 0; b < N; ++b) {
+            if (b >= t.kr) break;
+#pragma unroll
+            for (int m = 0; m < N / 4; ++m) {
+                if (m >= width) break;
+                Real four[4];
+                read_four<Real>(c[b * width + m], four);
+#pragma unroll
+                for (int e = 0; e < 4; ++e) q[4 * m + e] += four[e] * sums[b];
+            }
+        }
+    }
+    w.radial_counts[i] = radial;
     double repulsion = 0.0;
     int angular = 0;
-    const int count = counts[i];
-    for (int k = 0; k < count; ++k) {
-        const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
-        const std::int32_t entry = indices[slot];
-        const Pair<Real> p = pair_of(entry, x, xi, steps);
-        const Real rc_r = mean(t.rc_radial, ti, p.species);
-        if (p.r < rc_r) {
-            const Real* c = t.c_radial + (ti * t.types + p.species) * nr * t.kr;
-            for_chebyshev(p.r, rc_r, t.kr - 1, [&](int b, Real f, Real) {
-#pragma unroll
-                for (int m = 0; m < N; ++m) {
-                    if (m < nr) q[m] += c[b * nr + m] * f;
-                }
-            });
-        }
-        if (p.r < mean(t.rc_angular, ti, p.species)) {
-            w.angular[static_cast<std::int64_t>(angular) * n + i] = entry;
-            w.angular_of[slot] = angular;
-            ++angular;
-            if (t.zbl) {
-                Real e, de;
-                zbl_pair(t.zbl_rows + (ti * t.types + p.species) * 12, p.r, e, de);
-                repulsion += 0.5 * static_cast<double>(e);
-            }
-        } else {
-            w.angular_of[slot] = -1;
+    const int nearby = pairs.nearby_counts[i];
+    for (int place = 0; place < nearby; ++place) {
+        const Pair<Real> p =
+            pair_of(pairs.nearby[static_cast<std::int64_t>(place) * n + i], x, xi, steps);
+        if (!(p.r < mean(t.rc_angular, ti, p.species))) continue;
+        w.angular[static_cast<std::int64_t>(angular) * n + i] =
+            make_four<Real>(p.v[0], p.v[1], p.v[2],
+                            static_cast<Real>(place + (p.species << kPlaceBits)));
+        ++angular;
+        if (t.zbl && centre) {
+            Real e, de;
+            zbl_pair(t.zbl_rows + (ti * t.types + p.species) * 12, p.r, e, de);
+            repulsion += 0.5 * static_cast<double>(e);
         }
     }
     w.angular_counts[i] = angular;
+    energies[i] = repulsion;
+    if (!centre) return;
     Real* qi = w.q + i * t.dim;
 #pragma unroll
     for (int m = 0; m < N; ++m) {
         if (m < nr) qi[m] = q[m] * t.q_scaler[m];
     }
-    energies[i] = repulsion;
     constexpr int M = kTogether<Real, L>;
     for (int from = 0; from < na; from += M) {  // functions from to from + M - 1
         Real sums[M][kH];
@@ -352,7 +542,7 @@ __global__ void nep_descriptors(std::int64_t n, std::int64_t centers, const Real
             for (int h = 0; h < kH; ++h) sums[e][h] = 0;
         }
         for (int a = 0; a < angular; ++a) {
-            const Pair<Real> p = pair_of(w.angular[static_cast<std::int64_t>(a) * n + i], x, xi, steps);
+            const AngularPair<Real> p(w.angular[static_cast<std::int64_t>(a) * n + i]);
             const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + from;
             Real g[M];
 #pragma unroll
@@ -451,22 +641,52 @@ __global__ void nep_network(std::int64_t n, std::int64_t centers, const Real4<Re
 }
 
 template <class Real, int N, int L>
-__global__ void nep_angular(std::int64_t n, std::int64_t centers, std::int64_t plane,
-                            const Real4<Real>* x, Images<Real> images, NepTables<Real> t,
-                            NepWork<Real> w) {
+__global__ void nep_angular(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
+                            NepTables<Real> t, NepPairs pairs, NepWork<Real> w, double* forces) {
     constexpr int kH = (L + 1) * (L + 1) - 1;
     const Real alpha = Real(0.11952286093343936);
     const Real beta = Real(0.6210590034081188);
     const Real five = Real(7.0 / 15.0);
-    __shared__ Real steps[81];
-    fill_steps(images, steps);
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (i >= centers) return;
-    const Real4<Real> xi = x[i];
-    const int ti = static_cast<int>(xi.w);
+    if (i >= n) return;
+    const int basis = fours(t.kr);
+    Real4<Real>* weights = w.weights + i * pairs.species * basis;
+    if (i >= centers) {  // no energy, no derivatives
+        for (int b = 0; b < pairs.species * basis; ++b) weights[b] = make_four<Real>(0, 0, 0, 0);
+        for (int a = 0; a < 3; ++a) forces[3 * i + a] = 0.0;
+        return;
+    }
+    const int ti = static_cast<int>(x[i].w);
     const int nr = t.nr, na = t.na, l_max = t.l_max, H = t.harmonics;
     const Real* slope = w.q + i * t.dim;
+    {
+        Real own[N];
+#pragma unroll
+        for (int m = 0; m < N; ++m) own[m] = m < nr ? slope[m] : Real(0);
+        const int width = fours(nr);
+        for (int s = 0; s < pairs.species; ++s) {
+            const Real4<Real>* c =
+                t.c_radial + (ti * t.types + pairs.kinds[s]) * t.kr * width;
+            for (int b = 0; b < basis; ++b) {
+                Real sum[4] = {0, 0, 0, 0};
+#pragma unroll
+                for (int e = 0; e < 4; ++e) {
+                    if (4 * b + e >= t.kr) break;
+#pragma unroll
+                    for (int m = 0; m < N / 4; ++m) {
+                        if (m >= width) break;
+                        Real four[4];
+                        read_four<Real>(c[(4 * b + e) * width + m], four);
+#pragma unroll
+                        for (int f = 0; f < 4; ++f) sum[e] += four[f] * own[4 * m + f];
+                    }
+                }
+                weights[s * basis + b] = make_four<Real>(sum[0], sum[1], sum[2], sum[3]);
+            }
+        }
+    }
     const int angular = w.angular_counts[i];
+    double force[3] = {0.0, 0.0, 0.0};
     constexpr int M = kTogether<Real, L>;
     for (int from = 0; from < na; from += M) {  // functions from to from + M - 1
         // dE / ds of the sums of harmonics of each
@@ -515,8 +735,7 @@ __global__ void nep_angular(std::int64_t n, std::int64_t centers, std::int64_t p
         }
         // the derivatives by the vectors of the angular pairs
         for (int a = 0; a < angular; ++a) {
-            const std::int64_t place = static_cast<std::int64_t>(a) * n + i;
-            const Pair<Real> p = pair_of(w.angular[place], x, xi, steps);
+            const AngularPair<Real> p(w.angular[static_cast<std::int64_t>(a) * n + i]);
             const Real* c = t.c_angular + (ti * t.types + p.species) * na * t.ka + from;
             Real gn[M], gp[M];
 #pragma unroll
@@ -548,108 +767,117 @@ __global__ void nep_angular(std::int64_t n, std::int64_t centers, std::int64_t p
                 along, side);
             // the part across u, over r
             const Real radial = side[0] * u[0] + side[1] * u[1] + side[2] * u[2];
-            for (int a3 = 0; a3 < 3; ++a3) {
-                const Real d = along * u[a3] + (side[a3] - radial * u[a3]) * inverse;
-                if (from == 0) {
-                    w.derivative[a3 * plane + place] = d;
-                } else {
-                    w.derivative[a3 * plane + place] += d;
-                }
+            Real d[3];
+            for (int c3 = 0; c3 < 3; ++c3) {
+                d[c3] = along * u[c3] + (side[c3] - radial * u[c3]) * inverse;
+            }
+            Real4<Real>& kept = w.derivative[static_cast<std::int64_t>(p.place) * n + i];
+            if (from > 0) {
+                const Real4<Real> before = kept;
+                d[0] += before.x;
+                d[1] += before.y;
+                d[2] += before.z;
+            }
+            kept = make_four<Real>(d[0], d[1], d[2], 0);
+            if (from + M >= na) {  // whole, as the neighbor will read it
+                for (int c3 = 0; c3 < 3; ++c3) force[c3] += static_cast<double>(d[c3]);
             }
         }
     }
+    for (int a = 0; a < 3; ++a) forces[3 * i + a] = force[a];
 }
 
-// The force on each atom: the radial terms of its pairs from both ends, the
-// ZBL ones, and the angular derivatives of its pairs and of their reverses;
-// its virial from the derivatives of its neighbors' energies.
+// The force on each atom: to the derivatives by its own angular pairs, summed
+// before, the radial terms of its pairs from both ends, the ZBL ones and the
+// angular derivatives of the reverses of its pairs; its virial from the
+// derivatives of its neighbors' energies. Both ends of a pair compute the same
+// numbers with opposite signs.
 // Under MPI only the first centers atoms have energies here: the forces of
 // the energies of the ghosts come back from their processes.
 template <class Real, int N, bool Virial>
-__global__ void nep_forces(std::int64_t n, std::int64_t centers, std::int64_t plane,
-                           const Real4<Real>* x,
-                           Images<Real> images, const std::int32_t* indices,
-                           const std::int32_t* counts, const std::int32_t* reverse,
-                           NepTables<Real> t, NepWork<Real> w, double* forces, double* virials) {
+__global__ void nep_forces(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
+                           Images<Real> images, NepTables<Real> t, NepPairs pairs,
+                           NepWork<Real> w, double* forces, double* virials) {
     __shared__ Real steps[81];
     fill_steps(images, steps);
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
     const Real4<Real> xi = x[i];
     const int ti = static_cast<int>(xi.w);
-    const int nr = t.nr;
-    Real own[N];
-#pragma unroll
-    for (int m = 0; m < N; ++m) own[m] = m < nr ? w.q[i * t.dim + m] : Real(0);
-    double force[3] = {0.0, 0.0, 0.0};
+    const int basis = fours(t.kr);
+    const int row = pairs.species * basis;  // of the weights of an atom
+    const int back = pairs.rank[ti] * basis;
+    double force[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
     double virial[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    const int count = counts[i];
-    for (int k = 0; k < count; ++k) {
-        const std::int64_t slot = static_cast<std::int64_t>(k) * n + i;
-        const Pair<Real> p = pair_of(indices[slot], x, xi, steps);
-        const int tj = p.species;
-        const Real rc_r = mean(t.rc_radial, ti, tj);
-        const bool angular = p.r < mean(t.rc_angular, ti, tj);
-        if (p.r >= rc_r && !angular) continue;
+    // v from i to j, the derivative of the energy of j by the vector from it to i
+    const auto add_virial = [&](const Real* v, const Real* tji) {
+#pragma unroll
+        for (int a = 0; a < 3; ++a) {
+#pragma unroll
+            for (int b = 0; b < 3; ++b) {
+                virial[3 * a + b] += static_cast<double>(v[a]) * static_cast<double>(tji[b]);
+            }
+        }
+    };
+    const int radial = w.radial_counts[i];
+    for (int k = 0; k < radial; ++k) {
+        const Pair<Real> p =
+            pair_of(w.radial[static_cast<std::int64_t>(k) * n + i], x, xi, steps);
         const Real inverse = Real(1) / p.r;
-        const Real u[3] = {p.v[0] * inverse, p.v[1] * inverse, p.v[2] * inverse};
-        // the derivatives of the energy of i by r_ij along u, and of that of
-        // j by r_ji along -u
-        Real along_ij = 0, along_ji = 0;
-        if (p.r < rc_r) {
-            Real other[N];
+        const Real4<Real>* mine = w.weights + i * row + pairs.rank[p.species] * basis;
+        const Real4<Real>* other = w.weights + p.j * row + back;
+        Real both[N], theirs[N];
 #pragma unroll
-            for (int m = 0; m < N; ++m) other[m] = m < nr ? w.q[p.j * t.dim + m] : Real(0);
-            const Real* cij = t.c_radial + (ti * t.types + tj) * nr * t.kr;
-            const Real* cji = t.c_radial + (tj * t.types + ti) * nr * t.kr;
-            for_chebyshev(p.r, rc_r, t.kr - 1, [&](int b, Real, Real fp) {
-                Real sij = 0, sji = 0;
+        for (int b = 0; b < N / 4; ++b) {
+            if (b >= basis) break;
+            Real own[4];
+            read_four<Real>(mine[b], own);
+            read_four<Real>(other[b], theirs + 4 * b);
 #pragma unroll
-                for (int m = 0; m < N; ++m) {
-                    if (m < nr) {
-                        sij += cij[b * nr + m] * own[m];
-                        sji += cji[b * nr + m] * other[m];
-                    }
-                }
-                along_ij += fp * sij;
-                along_ji += fp * sji;
-            });
+            for (int e = 0; e < 4; ++e) both[4 * b + e] = own[e] + theirs[4 * b + e];
         }
-        if (angular && t.zbl) {
-            Real e, de;  // the rows of i j and of j i are the same
-            zbl_pair(t.zbl_rows + (ti * t.types + tj) * 12, p.r, e, de);
-            if (i < centers) along_ij += Real(0.5) * de;
-            if (p.j < centers) along_ji += Real(0.5) * de;
-        }
-        Real tij[3], tji[3];
-        for (int a = 0; a < 3; ++a) {
-            tij[a] = along_ij * u[a];
-            tji[a] = -along_ji * u[a];
-        }
-        if (angular) {
-            // the reverse is angular too, unless rounding put its length
-            // on the other side of the cutoff
-            const int mine = w.angular_of[slot];  // -1 for a ghost
-            const int back = w.angular_of[static_cast<std::int64_t>(reverse[slot]) * n + p.j];
-            if (mine >= 0) {
-                const std::int64_t own = static_cast<std::int64_t>(mine) * n + i;
-                for (int a = 0; a < 3; ++a) tij[a] += w.derivative[a * plane + own];
-            }
-            if (back >= 0) {
-                const std::int64_t place = static_cast<std::int64_t>(back) * n + p.j;
-                for (int a = 0; a < 3; ++a) tji[a] += w.derivative[a * plane + place];
-            }
-        }
-        for (int a = 0; a < 3; ++a) {
-            force[a] += static_cast<double>(tij[a]) - static_cast<double>(tji[a]);
-        }
+        const Radial<Real> at(p.r, mean(t.rc_radial, ti, p.species));
+        const Real along = basis_slope<Real, N>(at, t.kr, both);
+#pragma unroll
+        for (int a = 0; a < 3; ++a) force[a] += static_cast<double>(along * (p.v[a] * inverse));
         if (Virial) {
+            const Real along_ji = basis_slope<Real, N>(at, t.kr, theirs);
+            Real tji[3];
+#pragma unroll
+            for (int a = 0; a < 3; ++a) tji[a] = -along_ji * (p.v[a] * inverse);
+            add_virial(p.v, tji);
+        }
+    }
+    const int angular = w.angular_counts[i];
+    for (int k = 0; k < angular; ++k) {
+        const AngularPair<Real> p(w.angular[static_cast<std::int64_t>(k) * n + i]);
+        const std::int64_t slot = static_cast<std::int64_t>(p.place) * n + i;
+        const std::int64_t j = static_cast<std::uint32_t>(pairs.nearby[slot]) & kIndexMask;
+        Real tji[3] = {0, 0, 0};
+        if (j < centers) {
+            const Real4<Real> d =
+                w.derivative[static_cast<std::int64_t>(pairs.reverse[slot]) * n + j];
+            tji[0] = d.x;
+            tji[1] = d.y;
+            tji[2] = d.z;
+        }
+#pragma unroll
+        for (int a = 0; a < 3; ++a) force[a] -= static_cast<double>(tji[a]);
+        if (t.zbl) {
+            Real e, de;  // the rows of i j and of j i are the same
+            zbl_pair(t.zbl_rows + (ti * t.types + p.species) * 12, p.r, e, de);
+            const Real half = Real(0.5) * de / p.r;
+#pragma unroll
             for (int a = 0; a < 3; ++a) {
-                for (int b = 0; b < 3; ++b) {
-                    virial[3 * a + b] += static_cast<double>(p.v[a]) * static_cast<double>(tji[b]);
+                const Real f = half * p.v[a];
+                if (i < centers) force[a] += static_cast<double>(f);
+                if (j < centers) {
+                    force[a] += static_cast<double>(f);
+                    tji[a] -= f;
                 }
             }
         }
+        if (Virial) add_virial(p.v, tji);
     }
     for (int a = 0; a < 3; ++a) forces[3 * i + a] = force[a];
     if (Virial) {
@@ -677,7 +905,15 @@ public:
         };
         up(rc_radial_, m.rc_radial);
         up(rc_angular_, m.rc_angular);
-        up(c_radial_, m.c_radial_swapped);
+        const std::size_t nr = m.n_radial + 1, width = 4 * fours(m.n_radial + 1);
+        std::vector<Real> filled(m.c_radial_swapped.size() / nr * width);
+        for (std::size_t k = 0; k < m.c_radial_swapped.size(); ++k) {
+            filled[k / nr * width + k % nr] = static_cast<Real>(m.c_radial_swapped[k]);
+        }
+        c_radial_.resize(filled.size() / 4);
+        MDAPY_CUDA(cudaMemcpy(c_radial_.data(), filled.data(), filled.size() * sizeof(Real),
+                              cudaMemcpyHostToDevice));
+        angular_reach_ = *std::max_element(m.rc_angular.begin(), m.rc_angular.end());
         up(c_angular_, m.c_angular_swapped);
         up(w0_, m.w0);
         up(w0_swapped_, m.w0_swapped);
@@ -718,15 +954,16 @@ private:
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
         const std::int64_t n = a.n;
-        const std::int64_t plane = static_cast<std::int64_t>(l.most) * n;
-        const std::int32_t* reverse = l.reversed();
+        make_pairs(a, l);
         const int na = model_.n_angular + 1, harmonics = model_.harmonic_count();
         q_.resize(static_cast<std::size_t>(n * model_.dim));
         s_.resize(static_cast<std::size_t>(n * na * harmonics));
-        angular_.resize(static_cast<std::size_t>(plane));
+        radial_.resize(static_cast<std::size_t>(n * l.most));
+        radial_counts_.resize(static_cast<std::size_t>(n));
+        angular_.resize(static_cast<std::size_t>(n * nearby_most_));
         angular_counts_.resize(static_cast<std::size_t>(n));
-        angular_of_.resize(static_cast<std::size_t>(plane));
-        derivative_.resize(static_cast<std::size_t>(3 * plane));
+        weights_.resize(static_cast<std::size_t>(n * pairs_.species * fours(model_.k_radial + 1)));
+        derivative_.resize(static_cast<std::size_t>(n * nearby_most_));
         if (virial) a.virials.resize(static_cast<std::size_t>(9 * n));
         const Real4<Real>* x = l.local<Real>(a, box);
         const Images<Real> b = l.steps<Real>(box);
@@ -753,24 +990,98 @@ private:
                                 static_cast<Real>(model_.b1),
                                 q_scaler_.data(),
                                 zbl_.data()};
-        const NepWork<Real> w{q_.data(),           s_.data(),           angular_.data(),
-                              angular_counts_.data(), angular_of_.data(), derivative_.data()};
-        const Launch launch{n, centred ? a.active() : n, plane, x, b, l, reverse, t, w, a,
-                            virial};
-        const int most = model_.n_radial + 1;
+        const NepWork<Real> w{q_.data(),       s_.data(),
+                              radial_.data(),  radial_counts_.data(),
+                              angular_.data(), angular_counts_.data(),
+                              weights_.data(), derivative_.data()};
+        const Launch launch{n, centred ? a.active() : n, x, b, t, w, a, virial};
+        const int most = std::max(model_.n_radial, model_.k_radial) + 1;
         if (model_.l_max > 4) {
             most <= 8 ? run<8, 8>(launch) : run<kMaxFunctions, 8>(launch);
-        } else if (most <= 4) {
-            run<4, 4>(launch);
         } else if (most <= 8) {
             run<8, 4>(launch);
         } else if (most <= 12) {
             run<12, 4>(launch);
+        } else if (most <= 16) {
+            run<16, 4>(launch);
         } else {
             run<kMaxFunctions, 4>(launch);
         }
         a.has_energies = true;
         a.has_virials = virial;
+    }
+
+    // The pairs of NEP, made again after a build of the list; those by species
+    // after a change of the species too.
+    void make_pairs(const Atoms::Impl& a, const Neighbors::Impl& l) {
+        const auto n = static_cast<std::size_t>(l.n);
+        const bool built = serial_ != l.serial;
+        if (built) {
+            serial_ = 0;
+            l.local_built<Real>(built_);
+            // a pair farther at the build cannot come within the cutoff before
+            // the next one; the margin is for the rounding
+            const Real reach = static_cast<Real>(angular_reach_ + l.skin + 1e-3);
+            flag_.resize(1);
+            nearby_counts_.resize(n);
+            for (;;) {
+                nearby_.resize(n * static_cast<std::size_t>(nearby_most_));
+                flag_.zero();
+                nep_nearby<Real><<<blocks(l.n), kBlock>>>(
+                    l.n, built_.data(), l.steps<Real>(l.box_built), reach, l.indices.data(),
+                    l.counts.data(), nearby_most_, nearby_.data(), nearby_counts_.data(),
+                    flag_.data());
+                MDAPY_LAUNCHED();
+                int found = 0;
+                flag_.download(&found, 1);
+                if (found > 1 << kPlaceBits) {
+                    throw std::invalid_argument(
+                        "on the GPU, NEP takes at most 4096 pairs of an atom within the "
+                        "angular cutoff");
+                }
+                if (found <= nearby_most_) break;
+                nearby_most_ = found + found / 8 + 1;
+            }
+            reverse_.resize(nearby_.size());
+            reverse_pairs(l.n, l.with_cells, nearby_.data(), nearby_counts_.data(),
+                          reverse_.data(), flag_);
+            pairs_.nearby = nearby_.data();
+            pairs_.nearby_counts = nearby_counts_.data();
+            pairs_.reverse = reverse_.data();
+        }
+        if (built || species_version_ != a.species_version) {
+            const auto types = static_cast<std::size_t>(model_.types);
+            std::vector<std::int32_t> there(types), kinds, rank(types, 0);
+            rank_.resize(types);
+            rank_.zero();
+            nep_species<<<blocks(l.n), kBlock>>>(l.n, a.species.data(), rank_.data());
+            MDAPY_LAUNCHED();
+            rank_.download(there.data(), types);
+            for (std::size_t s = 0; s < types; ++s) {
+                if (there[s] == 0) continue;
+                rank[s] = static_cast<std::int32_t>(kinds.size());
+                kinds.push_back(static_cast<std::int32_t>(s));
+            }
+            rank_.upload(rank.data(), types);
+            kinds_.upload(kinds.data(), kinds.size());
+            pairs_.species = static_cast<int>(kinds.size());
+            pairs_.kinds = kinds_.data();
+            pairs_.rank = rank_.data();
+            pairs_.sorted = l.indices.data();  // of one species, the list as it is
+            pairs_.ends = l.counts.data();
+            if (kinds.size() > 1) {
+                sorted_.resize(n * static_cast<std::size_t>(l.most));
+                ends_.resize(n * kinds.size());
+                nep_sort<<<blocks(l.n), kBlock>>>(l.n, a.species.data(), l.indices.data(),
+                                                  l.counts.data(), pairs_.species, kinds_.data(),
+                                                  sorted_.data(), ends_.data());
+                MDAPY_LAUNCHED();
+                pairs_.sorted = sorted_.data();
+                pairs_.ends = ends_.data();
+            }
+            species_version_ = a.species_version;
+        }
+        serial_ = l.serial;
     }
 
     static constexpr int kPerBlock = kBlock / kWarp;  // atoms of a block of the network
@@ -780,11 +1091,9 @@ private:
     }
 
     struct Launch {
-        std::int64_t n, centers, plane;
+        std::int64_t n, centers;
         const Real4<Real>* x;
         Images<Real> b;
-        Neighbors::Impl& l;
-        const std::int32_t* reverse;
         NepTables<Real> t;
         NepWork<Real> w;
         Atoms::Impl& a;
@@ -794,24 +1103,21 @@ private:
     template <int N, int L>
     void run(const Launch& r) const {
         const unsigned g = blocks(r.n);
-        const auto* idx = r.l.indices.data();
-        const auto* cnt = r.l.counts.data();
-        nep_descriptors<Real, N, L>
-            <<<g, kBlock>>>(r.n, r.centers, r.x, r.b, idx, cnt, r.t, r.w, r.a.energies.data());
+        nep_descriptors<Real, N, L><<<g, kBlock>>>(r.n, r.centers, r.x, r.b, r.t, pairs_, r.w,
+                                                   r.a.energies.data());
         MDAPY_LAUNCHED();
         const auto network_blocks = static_cast<unsigned>((r.n + kPerBlock - 1) / kPerBlock);
         nep_network<Real><<<network_blocks, kBlock, network_shared(model_)>>>(
             r.n, r.centers, r.x, r.t, r.w.q, r.a.energies.data());
         MDAPY_LAUNCHED();
-        nep_angular<Real, N, L><<<g, kBlock>>>(r.n, r.centers, r.plane, r.x, r.b, r.t, r.w);
+        nep_angular<Real, N, L><<<g, kBlock>>>(r.n, r.centers, r.x, r.t, pairs_, r.w,
+                                               r.a.forces.data());
         MDAPY_LAUNCHED();
         if (r.virial) {
-            nep_forces<Real, N, true><<<g, kBlock>>>(r.n, r.centers, r.plane, r.x, r.b, idx, cnt,
-                                                     r.reverse, r.t, r.w, r.a.forces.data(),
-                                                     r.a.virials.data());
+            nep_forces<Real, N, true><<<g, kBlock>>>(r.n, r.centers, r.x, r.b, r.t, pairs_, r.w,
+                                                     r.a.forces.data(), r.a.virials.data());
         } else {
-            nep_forces<Real, N, false><<<g, kBlock>>>(r.n, r.centers, r.plane, r.x, r.b, idx,
-                                                      cnt, r.reverse, r.t, r.w,
+            nep_forces<Real, N, false><<<g, kBlock>>>(r.n, r.centers, r.x, r.b, r.t, pairs_, r.w,
                                                       r.a.forces.data(), nullptr);
         }
         MDAPY_LAUNCHED();
@@ -819,10 +1125,20 @@ private:
 
     calculators::NepModel model_;
     double cutoff_;
-    Buffer<Real> rc_radial_, rc_angular_, c_radial_, c_angular_, w0_, w0_swapped_, b0_, w1_,
-        q_scaler_, zbl_;
-    Buffer<Real> q_, s_, derivative_;
-    Buffer<std::int32_t> angular_, angular_counts_, angular_of_;
+    double angular_reach_ = 0.0;  // the largest angular cutoff
+    Buffer<Real> rc_radial_, rc_angular_, c_angular_, w0_, w0_swapped_, b0_, w1_, q_scaler_, zbl_;
+    Buffer<Real4<Real>> c_radial_;
+    // the pairs, of the build serial_ and the species species_version_
+    NepPairs pairs_{};
+    std::uint64_t serial_ = 0, species_version_ = 0;
+    int nearby_most_ = 32;  // columns of the nearby pairs
+    Buffer<std::int32_t> kinds_, rank_, sorted_, ends_, nearby_, nearby_counts_, reverse_;
+    Buffer<int> flag_;
+    Buffer<Real4<Real>> built_;
+    // of a computation
+    Buffer<Real> q_, s_;
+    Buffer<std::int32_t> radial_, radial_counts_, angular_counts_;
+    Buffer<Real4<Real>> angular_, weights_, derivative_;
 };
 
 }  // namespace

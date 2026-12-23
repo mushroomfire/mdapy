@@ -915,7 +915,13 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                                       counts.energy);
             },
             nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
-        .def("trade", &SwapChain::trade, nb::arg("atoms"))
+        .def(
+            "trade",
+            [](SwapChain& c, Atoms& a) {
+                c.trade(a);
+                a.species_changed();
+            },
+            nb::arg("atoms"))
         .def("energy",
              [](SwapChain& c) {
                  nb::gil_scoped_release release;

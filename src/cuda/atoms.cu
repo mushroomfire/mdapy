@@ -179,6 +179,8 @@ Atoms::~Atoms() = default;
 
 std::int64_t Atoms::size() const { return impl_->n; }
 
+void Atoms::species_changed() { ++impl_->species_version; }
+
 void Atoms::set_species(const std::int32_t* species) {
     Impl& a = *impl_;
     std::vector<std::int32_t> placed(static_cast<std::size_t>(a.n));
@@ -187,6 +189,7 @@ void Atoms::set_species(const std::int32_t* species) {
     set_w<<<blocks(a.n), kBlock>>>(a.n, a.species.data(), a.x.data());
     MDAPY_LAUNCHED();
     ++a.version;
+    ++a.species_version;
 }
 
 void Atoms::set_positions(const double* positions) {

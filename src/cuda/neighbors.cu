@@ -352,18 +352,23 @@ __global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* i
 
 }  // namespace
 
+void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
+                   const std::int32_t* counts, std::int32_t* reverse, Buffer<int>& flag) {
+    flag.resize(1);
+    flag.zero();
+    find_reverse<<<blocks(n), kBlock>>>(n, ordered, indices, counts, reverse, flag.data());
+    MDAPY_LAUNCHED();
+    int missing = 0;
+    flag.download(&missing, 1);
+    if (missing) {
+        throw std::logic_error("the neighbor list is not symmetric");
+    }
+}
+
 const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
-        found.zero();
-        find_reverse<<<blocks(n), kBlock>>>(n, with_cells, indices.data(), counts.data(),
-                                            reverse.data(), found.data());
-        MDAPY_LAUNCHED();
-        int missing = 0;
-        found.download(&missing, 1);
-        if (missing) {
-            throw std::logic_error("the neighbor list is not symmetric");
-        }
+        reverse_pairs(n, with_cells, indices.data(), counts.data(), reverse.data(), found);
         reverse_build = builds;
     }
     return reverse.data();
@@ -394,6 +399,17 @@ const Real4<Real>* Neighbors::Impl::local(const Atoms::Impl& atoms, const Box& b
 }
 
 template <class Real>
+void Neighbors::Impl::local_built(Buffer<Real4<Real>>& out) const {
+    out.resize(static_cast<std::size_t>(n));
+    Matrix h{};
+    std::memcpy(h.m, box_built.h, sizeof(h.m));
+    to_local<Real><<<blocks(n), kBlock>>>(
+        n, x_built.data(), keys_sorted.data(), cells, with_cells ? 1 : 0, h,
+        make_double3(box_built.lo[0], box_built.lo[1], box_built.lo[2]), out.data());
+    MDAPY_LAUNCHED();
+}
+
+template <class Real>
 Images<Real> Neighbors::Impl::steps(const Box& box) const {
     Images<Real> out{};
     const int count[3] = {cells.x, cells.y, cells.z};
@@ -406,6 +422,8 @@ Images<Real> Neighbors::Impl::steps(const Box& box) const {
 
 template const float4* Neighbors::Impl::local<float>(const Atoms::Impl&, const Box&);
 template const double4a* Neighbors::Impl::local<double>(const Atoms::Impl&, const Box&);
+template void Neighbors::Impl::local_built<float>(Buffer<float4>&) const;
+template void Neighbors::Impl::local_built<double>(Buffer<double4a>&) const;
 template Images<float> Neighbors::Impl::steps<float>(const Box&) const;
 template Images<double> Neighbors::Impl::steps<double>(const Box&) const;
 

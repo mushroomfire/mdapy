@@ -289,7 +289,8 @@ public:
     // of density_cutoff (hartree), V_x phi = -sum_b w_b psi_b (v * (psi_b
     // phi)), in the adaptively compressed form of Lin (J. Chem. Theory
     // Comput. 12, 2242 (2016)) exact on the bands given: W = V_x psi, -psi^T W
-    // = L L^T, xi = W L^-T, V_x = -xi xi^T. H then holds fraction V_x. Returns
+    // = L L^T, xi = W L^-T, V_x = -xi xi^T; none where no w_b is above zero (a
+    // spin without electrons). H then holds fraction V_x. Returns
     // sum_b w_b <psi_b|V_x|psi_b> of the bands given, exact (twice the
     // exchange energy of a spin without the fraction).
     // The operator is kept for spin (0 or 1), and use_exchange chooses the

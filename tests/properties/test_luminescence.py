@@ -349,6 +349,19 @@ def test_the_diagram_of_two_parabolas(degree):
     assert len(result.ground_curve) == degree + 1
 
 
+def test_the_minimum_of_a_parabola_fitted_by_higher_degrees():
+    """The coefficients beyond the parabola are rounding, whatever their size;
+    the minimum keeps its digits beside the far roots that they make."""
+    rng = np.random.default_rng(3)
+    x = np.linspace(-0.3, 1.0, 9)
+    for degree in (3, 4, 5):
+        for _ in range(100):
+            at, noise = rng.uniform(0.2, 0.8), rng.normal(size=9) * 1e-14
+            energies = 0.3 * (x - at) ** 2 - 7.0 + noise
+            result = configuration_coordinate(x, 0.4 * x**2, energies, degree=degree)
+            assert result.excited_minimum == pytest.approx(at, abs=1e-10)
+
+
 def test_the_curvature_at_the_minimum_of_an_anharmonic_curve():
     x = np.linspace(-0.4, 1.0, 12)
     ground = 0.4 * x**2 + 0.1 * x**3 + 0.05 * x**4

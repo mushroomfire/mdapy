@@ -91,8 +91,26 @@
   the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.
+- New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
+  inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
+  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
+  cell and per volume, the error of its fit and the exchange stiffness (`Spiralization`);
+  `spiral_energies(..., spin_orbit=True)` gives the first order of any spiral and the part of
+  each atom. Fully relativistic norm-conserving pseudopotentials.
+- Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
+  **k** and −**k** as one, half of the k-points they took.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
   (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
+- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
+  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
+  of a metal and its phonons from the potentials that its phonons by perturbation theory
+  already make. The new `ElectronPhononCoupling` gives the coupling G of the
+  two-temperature model with the temperature of the electrons, whose `table` goes into
+  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
+  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
+  It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
+  of the supercell of the phonons, which can turn frequencies imaginary.
 
 ## 2.4.0a2
 

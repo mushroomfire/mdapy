@@ -196,6 +196,14 @@ A. Hollocou, Hierarchical graph clustering using node pair sampling,
 Crystal Lattices* (Oxford University Press, Oxford, 1954).
 { #born1954 }
 
+**Borisov et al. (2021).** V. Borisov, Y. O. Kvashnin, N. Ntallis, D. Thonig,
+P. Thunström, M. Pereiro, A. Bergman, E. Sjöqvist, A. Delin, L. Nordström and
+O. Eriksson, Heisenberg and anisotropic exchange interactions in magnetic materials with
+correlated electronic structure and significant spin-orbit coupling, *Phys. Rev. B*
+**103**, 174422 (2021).
+[doi:10.1103/PhysRevB.103.174422](https://doi.org/10.1103/PhysRevB.103.174422)
+{ #borisov2021 }
+
 **Bortz et al. (1975).** A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
 algorithm for Monte Carlo simulation of Ising spin systems, *J. Comput. Phys.* **17**,
 10 (1975).
@@ -227,6 +235,12 @@ long-range dispersion correction, *Phys. Rev. B* **94**, 115144 (2016).
 distance and the geometry of quantum states, *Phys. Rev. Lett.* **72**, 3439 (1994).
 [doi:10.1103/PhysRevLett.72.3439](https://doi.org/10.1103/PhysRevLett.72.3439)
 { #braunstein1994 }
+
+**Brown et al. (2016).** A. M. Brown, R. Sundararaman, P. Narang, W. A. Goddard and
+H. A. Atwater, Ab initio phonon coupling and optical response of hot electrons in
+plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
+[doi:10.1103/PhysRevB.94.075120](https://doi.org/10.1103/PhysRevB.94.075120)
+{ #brown2016 }
 
 **Brown (1963).** W. F. Brown, Thermal fluctuations of a single-domain particle,
 *Phys. Rev.* **130**, 1677 (1963).
@@ -413,6 +427,11 @@ application to bulk Fe, Co and Ni, *J. Phys.: Condens. Matter* **35**, 105802 (2
 [doi:10.1088/1361-648X/acab4b](https://doi.org/10.1088/1361-648X/acab4b)
 { #durhuus2023 }
 
+**Dzyaloshinsky (1958).** I. Dzyaloshinsky, A thermodynamic theory of "weak"
+ferromagnetism of antiferromagnetics, *J. Phys. Chem. Solids* **4**, 241 (1958).
+[doi:10.1016/0022-3697(58)90076-3](https://doi.org/10.1016/0022-3697(58)90076-3)
+{ #dzyaloshinsky1958 }
+
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
@@ -541,6 +560,12 @@ Self-consistent field calculations of excited states using the maximum overlap m
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
 { #gilka2008 }
 
+**Grytsiuk et al. (2019).** S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
+Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
+prototype B20 chiral magnet FeGe, *Phys. Rev. B* **100**, 214406 (2019).
+[doi:10.1103/PhysRevB.100.214406](https://doi.org/10.1103/PhysRevB.100.214406)
+{ #grytsiuk2019 }
+
 **Guénolé et al. (2020).** J. Guénolé, W. G. Nöhring, A. Vaid, F. Houllé,
 Z. Xie, A. Prakash and E. Bitzek, Assessment and optimization of the fast
 inertial relaxation engine (FIRE) for energy minimization in atomistic
@@ -624,6 +649,12 @@ visualization of the lattice misfit associated with dislocation cores, *Acta Mat
 **53**, 1313–1321 (2005).
 [doi:10.1016/j.actamat.2004.11.027](https://doi.org/10.1016/j.actamat.2004.11.027)
 { #hartley2005 }
+
+**Heide et al. (2009).** M. Heide, G. Bihlmayer and S. Blügel, Describing
+Dzyaloshinskii–Moriya spirals from first principles, *Physica B* **404**, 2678
+(2009).
+[doi:10.1016/j.physb.2009.06.070](https://doi.org/10.1016/j.physb.2009.06.070)
+{ #heide2009 }
 
 **Hellman et al. (2011).** O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
 dynamics of anharmonic solids from first principles, *Phys. Rev. B* **84**, 180301
@@ -987,6 +1018,11 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 [doi:10.1103/PhysRevLett.82.3296](https://doi.org/10.1103/PhysRevLett.82.3296)
 { #marzari1999 }
 
+**Medvedev and Milov (2020).** N. Medvedev and I. Milov, Electron-phonon coupling in
+metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
+[doi:10.1103/PhysRevB.102.064302](https://doi.org/10.1103/PhysRevB.102.064302)
+{ #medvedev2020 }
+
 **Meija et al. (2016).** J. Meija et al., Atomic weights of the elements 2013
 (IUPAC Technical Report), *Pure Appl. Chem.* **88**, 265 (2016).
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
@@ -1045,6 +1081,11 @@ first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
 some molecular crystals, *J. Phys. Chem. C* **118**, 7615 (2014).
 [doi:10.1021/jp501237c](https://doi.org/10.1021/jp501237c)
 { #moellmann2014 }
+
+**Moriya (1960).** T. Moriya, Anisotropic superexchange interaction and weak
+ferromagnetism, *Phys. Rev.* **120**, 91 (1960).
+[doi:10.1103/PhysRev.120.91](https://doi.org/10.1103/PhysRev.120.91)
+{ #moriya1960 }
 
 **Morris et al. (1994).** J. R. Morris, C. Z. Wang, K. M. Ho and C. T. Chan, Melting
 line of aluminum from simulations of coexisting phases, *Phys. Rev. B* **49**, 3109
@@ -1267,6 +1308,12 @@ H. G. von Schnering, Electron localization in solid-state structures of the elem
 the diamond structure, *Angew. Chem. Int. Ed. Engl.* **31**, 187 (1992).
 [doi:10.1002/anie.199201871](https://doi.org/10.1002/anie.199201871)
 { #savin1992 }
+
+**Savrasov and Savrasov (1996).** S. Y. Savrasov and D. Y. Savrasov, Electron-phonon
+interactions and related physical properties of metals from linear-response theory,
+*Phys. Rev. B* **54**, 16487 (1996).
+[doi:10.1103/PhysRevB.54.16487](https://doi.org/10.1103/PhysRevB.54.16487)
+{ #savrasov1996 }
 
 **Schelling et al. (2002).** P. K. Schelling, S. R. Phillpot and P. Keblinski,
 Comparison of atomic-level simulation methods for computing thermal conductivity,
@@ -1584,6 +1631,12 @@ scattering-factor functions for free atoms and ions, *Acta Cryst.* **A51**, 416
 [doi:10.1107/S0108767394013292](https://doi.org/10.1107/S0108767394013292)
 { #waasmaier1995 }
 
+**Waldecker et al. (2016).** L. Waldecker, R. Bertoni, R. Ernstorfer and J. Vorberger,
+Electron-phonon coupling and energy flow in a simple metal beyond the two-temperature
+approximation, *Phys. Rev. X* **6**, 021003 (2016).
+[doi:10.1103/PhysRevX.6.021003](https://doi.org/10.1103/PhysRevX.6.021003)
+{ #waldecker2016 }
+
 **Wallace (1972).** D. C. Wallace, *Thermodynamics of Crystals* (Wiley,
 New York, 1972).
 { #wallace1972 }
@@ -1664,6 +1717,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 model across elements, temperatures and pressures (2024).
 [arXiv:2405.04967](https://arxiv.org/abs/2405.04967)
 { #yang2024 }
+
+**Yates et al. (2007).** J. R. Yates, X. Wang, D. Vanderbilt and I. Souza, Spectral
+and Fermi surface properties from Wannier interpolation, *Phys. Rev. B* **75**, 195121
+(2007). [doi:10.1103/PhysRevB.75.195121](https://doi.org/10.1103/PhysRevB.75.195121)
+{ #yates2007 }
 
 **Yazyev et al. (2005).** O. V. Yazyev, I. Tavernelli, L. Helm and U. Röthlisberger, Core
 spin-polarization correction in pseudopotential-based electronic structure calculations,

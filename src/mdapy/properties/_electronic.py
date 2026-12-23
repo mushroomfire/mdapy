@@ -24,9 +24,11 @@ from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.properties import _bonding, _dynamical, _paths
+from mdapy.properties import _bonding, _dynamical, _electron_phonon, _paths
 from mdapy.properties._bonding import CrystalOrbitalPopulations
+from mdapy.properties._electron_phonon import ElectronPhononCoupling
 from mdapy.properties._hot_electrons import (
+    _LEAST,
     HotElectrons,
     _cold_fermi,
     _coupling,
@@ -77,6 +79,11 @@ _THERMAL_SPACING = 0.05
 # that of the dielectric response, whose sums over the occupied bands converge
 # sooner: 9 x 9 x 9 for silicon
 _DIELECTRIC_SPACING = 0.25
+# 1/Å between the wave vectors of the pairs of states of the electron-phonon
+# coupling
+_COUPLING_SPACING = 0.2
+# eV below the Fermi level: a band that ends there is full
+_WELL_BELOW = 5.0
 # number of energies of the density of states by default
 _ENERGIES = 1001
 # the largest number of pairs of a tetrahedron and an energy inside it at a
@@ -613,6 +620,20 @@ class BaderResult(Result):
         if self.moments is not None:
             out["bader_moment"] = self.moments
         return out
+
+
+def _warn_apart(counts: np.ndarray, repeats: np.ndarray, level: int) -> None:
+    """Warn, at the caller level frames up, that the wave vectors (3,) counts
+    of the electrons of a metal do not hold those of the phonons of a
+    supercell (3,) repeats."""
+    if (counts % repeats).any():
+        warnings.warn(
+            f"the k-points of the electrons, {tuple(counts.tolist())}, are not a "
+            f"multiple of the supercell {tuple(repeats.tolist())}: the phonons take "
+            "the electrons on two different meshes, k and k + q, whose difference "
+            "can turn frequencies imaginary",
+            stacklevel=level,
+        )
 
 
 class ElectronicStructure:
@@ -1464,6 +1485,22 @@ class ElectronicStructure:
         CalculationFailed
             If a band or the response does not converge.
         """
+        return self.__respond(supercell, mesh, symmetry)[0]
+
+    def __respond(
+        self,
+        supercell: int | ArrayLike,
+        mesh: int | ArrayLike | None,
+        symmetry: bool | None,
+        tensors: Any = None,
+    ) -> tuple[Phonons, np.ndarray | None]:
+        """``phonons``, and with a callable tensors a (3 N, 3 N) matrix of
+        each wave vector of the supercell that turns as the dynamical matrix
+        does, (Q, 3 N, 3 N) complex in the order of ``_dynamical.mesh_points``,
+        else None: tensors(place, count, index, q, potential) gives that of
+        the wave vector q, the place-th of count that the symmetry does not
+        relate and the index-th of the mesh, from the change of the potential
+        that the calculator's ``_dynamical`` keeps."""
         fixed = self.__fixed
         if self.spinors:
             raise InvalidParameter(
@@ -1480,6 +1517,9 @@ class ElectronicStructure:
             if mesh is None
             else _repeat(mesh, "mesh")
         )
+        # electron_phonon, which gives tensors, has warned before its bands
+        if tensors is None and self.__calculator.smearing != "fixed":
+            _warn_apart(counts, repeats, 4)
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
         operations = _symmetry(self.system, symmetry)
@@ -1499,14 +1539,25 @@ class ElectronicStructure:
         # of several processes each takes the wave vectors of its turn, on its GPU
         comm = self.__calculator.comm
         size, rank = (1, 0) if comm is None else (comm.Get_size(), comm.Get_rank())
-        known, failure = {}, None
-        for place, index in enumerate(_dynamical.irreducible(repeats, rotations)):
+        known, failure, coupled = {}, None, {}
+        first = _dynamical.irreducible(repeats, rotations)
+
+        def response(place: int, index: int, q: np.ndarray, **given: Any) -> np.ndarray:
+            if tensors is None:
+                return self.__calculator._dynamical(fixed, counts, q, **given)
+            matrix, potential = self.__calculator._dynamical(
+                fixed, counts, q, keep=True, **given
+            )
+            coupled[int(index)] = tensors(place, len(first), int(index), q, potential)
+            return matrix
+
+        for place, index in enumerate(first):
             if place % size != rank:
                 continue
             q = points[index] - np.rint(points[index])
             try:
                 if operations is None or whole:
-                    known[int(index)] = self.__calculator._dynamical(fixed, counts, q)
+                    known[int(index)] = response(place, index, q)
                     continue
                 # the operations that keep q, and the grid of the density: the
                 # displacements of the atoms they do not relate, on the wave
@@ -1516,8 +1567,9 @@ class ElectronicStructure:
                 )
                 known[int(index)] = [
                     (
-                        self.__calculator._dynamical(
-                            fixed, counts, q, atoms=moved,
+                        response(
+                            place, index, q,
+                            **({} if tensors else {"atoms": moved}),
                             operations=(
                                 rotations[group[keeping]],
                                 operations.translations[group[keeping]],
@@ -1526,7 +1578,9 @@ class ElectronicStructure:
                         ),
                         moved,
                     )
-                    for moved, keeping in _dynamical.unrelated_atoms(atoms[group])
+                    for moved, keeping in _dynamical.unrelated_atoms(
+                        atoms[group], together=tensors is not None
+                    )
                 ]  # fmt: skip
             except (CalculationFailed, InvalidParameter) as error:
                 if size == 1:
@@ -1539,12 +1593,208 @@ class ElectronicStructure:
                 kind, _, message = failure.partition(": ")
                 raise (InvalidParameter if kind == "InvalidParameter" else CalculationFailed)(message)  # fmt: skip
             known = {i: m for part in comm.allgather(known) for i, m in part.items()}
+            coupled = {i: m for part in comm.allgather(coupled) for i, m in part.items()}  # fmt: skip
         matrices = _dynamical.complete(
             repeats, fractions, rotations, cartesian, atoms, known
         )
         matrix = np.diag(repeats)
         constants = _dynamical.force_constants(repeats, matrices)
-        return Phonons(self.system, matrix, _symmetrized(constants, matrix), masses)
+        whole_mesh = None
+        if tensors is not None:
+            whole_mesh = _dynamical.complete(
+                repeats, fractions, rotations, cartesian, atoms, coupled
+            )
+        return (
+            Phonons(self.system, matrix, _symmetrized(constants, matrix), masses),
+            whole_mesh,
+        )
+
+    def electron_phonon(
+        self,
+        supercell: int | ArrayLike,
+        *,
+        mesh: int | ArrayLike | None = None,
+        temperature: float = 20000.0,
+        sigma: float | None = None,
+        symmetry: bool | None = None,
+    ) -> ElectronPhononCoupling:
+        """The coupling of the electrons of a metal to its phonons by
+        density-functional perturbation theory: the elements of the
+        first-order potentials between the states of equal energy, their
+        spectral function at the Fermi level, and the electron-phonon
+        coupling of the two-temperature model at any temperature of the
+        electrons up to a highest.
+
+        Parameters
+        ----------
+        supercell : int32 or array_like
+            Repeats of the cell along its vectors, one count or (3,) int32,
+            whose wave vectors are those of the phonons, as in ``phonons``.
+        mesh : int32 or array_like, optional
+            Wave vectors of the electrons along each reciprocal lattice
+            vector, one count or (3,) int32, of the sums over pairs of states;
+            the mesh starts off Γ, elsewhere for each phonon. The density of
+            states takes twice as many. Default the fewest that leave at most
+            0.2 1/Å between neighbours along each.
+        temperature : float64, optional
+            The highest temperature of the electrons in K that the bands
+            reach. Default 20000.
+        sigma : float64, optional
+            Width in eV of the Gaussian exp(-(e / sigma)²) that stands for
+            each of the two delta functions of the energies. Default a width
+            for each pair of states, the change of their energies over a step
+            of the mesh.
+        symmetry : bool, optional
+            As in ``phonons``. Default None, which means True.
+
+        Returns
+        -------
+        ElectronPhononCoupling
+            The phonons with the coupling of each, the coupling constant and
+            moment, the spectral function, and the coupling at temperatures
+            of the electrons with its table for ``TwoTemperature``.
+
+        Raises
+        ------
+        InvalidParameter
+            For an insulator (``smearing="fixed"``, or no states at the Fermi
+            level), spin, ultrasoft pseudopotentials or PAW datasets, a
+            supercell, mesh, temperature or sigma that is not positive, or
+            what ``phonons`` refuses.
+        CalculationFailed
+            If a band or the response does not converge.
+        """
+        fixed = self.__fixed
+        if self.__calculator.smearing == "fixed":
+            raise InvalidParameter(
+                "the electron-phonon coupling is that of a metal, with states at its "
+                "Fermi level: not with smearing='fixed'"
+            )
+        if self.spinors or self.spins == 2:
+            raise InvalidParameter("the electron-phonon coupling takes no spin yet")
+        if any(pp.ultrasoft for pp in fixed["pseudos"]):
+            raise InvalidParameter(
+                "the electron-phonon coupling takes norm-conserving "
+                "pseudopotentials, not ultrasoft ones or PAW datasets yet"
+            )
+        if np.ndim(temperature) or not 0 < temperature < np.inf:
+            raise InvalidParameter(f"temperature must be positive, not {temperature!r}")
+        if sigma is not None and not (np.ndim(sigma) == 0 and 0 < sigma < np.inf):
+            raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+        repeats = _repeat(supercell, "supercell")
+        _warn_apart(np.asarray(fixed["mesh"], dtype=int), repeats, 3)
+        if mesh is None:
+            lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
+            counts = np.maximum(3, np.ceil(lengths / _COUPLING_SPACING - 1e-9)).astype(int)  # fmt: skip
+        else:
+            counts = _repeat(mesh, "mesh")
+
+        # the density of states, its energies from the level that holds the
+        # electrons on its own mesh, and how far the bands must reach
+        shift = self.__level(2 * counts)
+
+        def reached(energies: np.ndarray, density: np.ndarray) -> tuple:
+            energies = energies - shift
+            potential = _thermal(energies, density, np.array([float(temperature)]))[3]
+            return energies, density, float(potential[0])
+
+        dos_energies, dos, potential = self._excitations(
+            float(temperature), 2 * counts, reached
+        )
+        at_fermi = float(np.interp(0.0, dos_energies, dos, left=0.0))
+        if not at_fermi > 0:
+            raise InvalidParameter(
+                "the density of states is zero at the Fermi level: the "
+                "electron-phonon coupling is that of a metal"
+            )
+        kt = units.BOLTZMANN * float(temperature)
+        top = max(potential, 0.0) + (_LEAST + 1.0) * kt
+        below = dos_energies <= top
+        states = float(np.trapezoid(dos[below], dos_energies[below])) / 2.0
+        masses = _masses(self.system)
+        starts = _electron_phonon.offsets(int(np.prod(repeats)))
+        base = _mesh(counts)
+        inverse_masses = np.repeat(_electron_phonon._HBAR2 / (2.0 * masses), 3)
+        # at q = 0, the border of the cell of a wave vector of the phonons in
+        # steps of the mesh of the electrons: of balls of their volumes
+        ratio = float(np.prod(counts) / np.prod(repeats)) ** (1.0 / 3.0)
+        ball = (3.0 / (4.0 * math.pi)) ** (1.0 / 3.0) * ratio
+        grid = _electron_phonon._STEP * np.arange(
+            math.floor(float(dos_energies[0]) / _electron_phonon._STEP),
+            math.ceil(top / _electron_phonon._STEP) + 1,
+        )
+        rows: dict[int, np.ndarray] = {}
+        bands = max(self.bands, math.ceil(1.1 * states) + 1)
+
+        def tensors(place, count, index, q, screened):
+            nonlocal bands
+            k = base + starts[place] / counts
+            while True:
+                first, second, elements = self.__calculator._coupling_elements(
+                    fixed, k, q, screened, bands
+                )
+                first, second = (x - self.fermi - shift for x in (first, second))
+                if min(first[:, -1].min(), second[:, -1].min()) >= top:
+                    break
+                bands += max(2, bands // 5)
+            apart, middle = _electron_phonon.widths(
+                _electron_phonon.slopes(first, counts),
+                _electron_phonon.slopes(second, counts),
+                sigma, 0.0 if q.any() else ball,
+            )  # fmt: skip
+            if not q.any():
+                elements = _electron_phonon.without_translations(elements, masses)
+            squares = np.einsum(
+                "p,kpnm->knm", inverse_masses, elements.real**2 + elements.imag**2
+            )
+            rows[index] = _electron_phonon.strength(
+                first, second, squares, apart, middle, grid
+            )
+            return _electron_phonon.fermi_tensor(first, second, elements, apart, middle)
+
+        phonons, whole = self.__respond(supercell, None, symmetry, tensors)
+        comm = self.__calculator.comm
+        if comm is not None and comm.Get_size() > 1:
+            rows = {i: r for part in comm.allgather(rows) for i, r in part.items()}
+        # each wave vector stands for its star
+        points = _dynamical.mesh_points(repeats)
+        operations = _symmetry(self.system, symmetry)
+        rotations = np.eye(3, dtype=int)[None] if operations is None else operations.rotations  # fmt: skip
+        stars = _dynamical.stars(repeats, rotations)
+        strengths = sum(np.mean(stars == i) * row for i, row in rows.items())
+        modes = [
+            _electron_phonon.mode_couplings(
+                tensor,
+                _dynamical.from_force_constants(repeats, phonons.force_constants, q),
+                masses, 0.5 * at_fermi,
+            )
+            for q, tensor in zip(points, whole)
+        ]  # fmt: skip
+        return ElectronPhononCoupling(
+            phonons=phonons, wave_vectors=points,
+            frequencies=np.array([f for f, _ in modes]),
+            mode_couplings=np.array([c for _, c in modes]),
+            fermi_density=at_fermi, energies=grid, strengths=strengths,
+            dos_energies=dos_energies, dos=dos,
+            volume=float(self.system.box.volume), mesh=counts.astype(np.int32),
+        )  # fmt: skip
+
+    def __level(self, mesh: np.ndarray) -> float:
+        """The energy in eV from the Fermi level of the field up to which the
+        density of states of a mesh holds the electrons."""
+        counts, e, where = self.__on_mesh(mesh, None)
+        electrons = sum(
+            self.__fixed["pseudos"][k].valence for k in self.__fixed["kinds"]
+        )
+        # the bands that end well below hold two electrons each, however narrow
+        full = int((e.max(axis=(0, 1)) < -_WELL_BELOW).sum())
+        e = e[..., full:]
+        grid = _DOS_STEP * np.arange(
+            np.floor((e.min() - 0.1) / _DOS_STEP), np.floor(e[..., -1].min() / _DOS_STEP) + 1
+        )  # fmt: skip
+        density = self.__dos(counts, e, where, grid, None).dos.sum(axis=0)
+        held = np.concatenate([[0.0], np.cumsum(0.5 * (density[1:] + density[:-1]))])
+        return float(np.interp(electrons - 2.0 * full, _DOS_STEP * held, grid))
 
     def mesh_error(self, fold: int = 2) -> MeshError:
         """The error of the energy of the self-consistent field from its mesh

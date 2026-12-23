@@ -6,13 +6,17 @@
 """The spin-angle coefficients of fully relativistic projectors, on the
 processor: F^{l j} against L.S built from the real spherical harmonics of the
 GPU by differences, (l + 1 + 2 L.S) / (2l + 1) for j = l + 1/2 and
-(l - 2 L.S) / (2l + 1) for j = l - 1/2; and D on spinors of a species."""
+(l - 2 L.S) / (2l + 1) for j = l - 1/2; and D on spinors of a species, and
+its split into a part alike on both spins and the spin-orbit coupling."""
+
+import dataclasses
 
 import numpy as np
 import pytest
 
 from mdapy.calculators._dft import spin_orbit
-from mdapy.calculators._dft.upf import Projector, read_upf
+from mdapy.calculators._dft.upf import Projector, read_upf, scalar_part
+from mdapy.errors import InvalidParameter
 
 from dft import hamiltonians, upf_files
 
@@ -175,3 +179,44 @@ def test_strengths_of_a_species(tmp_path):
     np.testing.assert_allclose(
         d[np.ix_(other, other)], -0.4 * spin_orbit.spin_angle(1, 1.5), atol=1e-15
     )
+
+
+def test_the_split_of_a_relativistic_species(tmp_path):
+    """The strengths on spinors of a fully relativistic species are exactly
+    those of its scalar part, alike on both spins, and of its spin-orbit
+    coupling i x_a S_a: x_a real and antisymmetric, between projectors of
+    j = l + 1/2 and l - 1/2 the angular momentum L_a times 2 D / (2l + 1) and
+    -2 D / (2l + 1); of a scalar-relativistic species no coupling."""
+    pp = read_upf(upf_files.write(tmp_path / "X.upf", "NC"))
+    angular = [p.angular for p in pp.projectors]
+    js = [0.5, 0.5, 1.5, 1.5]  # of l = 0 0 1 2
+    dij = np.array([[0.7, 0.2, 0, 0], [0.2, -0.3, 0, 0], [0, 0, 0.9, 0], [0, 0, 0, -1.1]])  # fmt: skip
+    pp = dataclasses.replace(pp, dij=dij, orbitals=(), projectors=tuple(
+        Projector(p.angular, p.r_beta, p.cutoff_index, j) for p, j in zip(pp.projectors, js)))  # fmt: skip
+    x = spin_orbit.couplings(pp)
+    scalar = scalar_part(pp)
+    assert not scalar.spin_orbit and len(scalar.projectors) == len(pp.projectors)
+    alike = spin_orbit.strengths(scalar)
+    pauli = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
+    whole = alike + sum(np.kron(s / 2, 1j * c) for s, c in zip(pauli, x))
+    np.testing.assert_allclose(whole, spin_orbit.strengths(pp), atol=1e-15)
+    assert x.dtype == float
+    np.testing.assert_array_equal(x, -x.transpose(0, 2, 1))
+    first = np.cumsum([0] + [2 * ell + 1 for ell in angular])
+    np.testing.assert_array_equal(x[:, :2, :2], 0.0)
+    for a, factor in ((2, 2 * 0.9 / 3), (3, 2 * 1.1 / 5)):
+        rows = slice(first[a], first[a + 1])
+        for c, momentum in enumerate(angular_momentum(angular[a])):
+            np.testing.assert_allclose(
+                1j * x[c, rows, rows], factor * momentum, atol=1e-8
+            )
+    plain = dataclasses.replace(scalar)
+    assert scalar_part(plain) is plain
+    assert not spin_orbit.couplings(plain).any()
+
+
+def test_the_scalar_part_is_of_norm_conserving_files(tmp_path):
+    path = upf_files.write(tmp_path / "X.upf", "US")
+    path.write_text(upf_files.relativistic(path.read_text(encoding="utf-8")))
+    with pytest.raises(InvalidParameter, match="norm-conserving"):
+        scalar_part(read_upf(path))

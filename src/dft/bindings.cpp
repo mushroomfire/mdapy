@@ -1429,7 +1429,8 @@ NB_MODULE(_dft, m) {
            nb::object spin_axis, nb::object band_axis, nb::object atom_axes, nb::object group, nb::object start_tau,
            bool kinetic, nb::object exchange_occupations, bool exchange_each_step, bool dielectric,
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
-           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred,
+           nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
+           nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
@@ -1731,6 +1732,12 @@ NB_MODULE(_dft, m) {
             opt.magnetization = magnetization;
             if (!spiral.is_none()) opt.spiral = nb::cast<std::array<double, 3>>(spiral);
             opt.spiral_centred = spiral_centred;
+            opt.spiral_flat = spiral_flat;
+            if (!spin_couplings.is_none())
+                for (nb::handle item : nb::cast<nb::list>(spin_couplings)) {  // (3, w, w) of each species
+                    const auto x = nb::cast<nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>>(item);
+                    opt.spin_couplings.emplace_back(x.data(), x.data() + x.size());
+                }
             opt.dielectric_tolerance = dielectric_tolerance;
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
@@ -1742,9 +1749,11 @@ NB_MODULE(_dft, m) {
                 // maps (operations, n) int64, the turns (operations, 13), the
                 // sources (operations, atoms) int32 and the phases
                 // (operations, 2 atoms); last the k-points solved in one
-                // launch (PhononOptions::together)
+                // launch (PhononOptions::together), whether to keep the changes
+                // of the potential, and None or those of every displacement
+                // (3 N spins, 2 points): the elements of the coupling instead
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 11) throw std::invalid_argument("phonon takes eleven values");
+                if (given.size() != 13) throw std::invalid_argument("phonon takes thirteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1760,6 +1769,11 @@ NB_MODULE(_dft, m) {
                 opt.phonon_history = nb::cast<int>(given[7]);
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
                 opt.phonon_together = nb::cast<int>(given[10]);
+                opt.phonon_keep = nb::cast<bool>(given[11]);
+                if (!given[12].is_none()) {
+                    const auto screened = nb::cast<Rows>(given[12]);
+                    opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
+                }
                 if (!given[9].is_none()) {
                     using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
                     using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
@@ -1910,6 +1924,13 @@ NB_MODULE(_dft, m) {
                 out["phonon_converged"] = r.phonon_converged;
                 out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;
             }
+            if (!r.phonon_potential.empty()) {  // (3 N spins, points, 2)
+                const std::size_t fields = 3 * in.atoms.size() * static_cast<std::size_t>(spins);
+                out["phonon_potential"] =
+                    array_of(r.phonon_potential, {fields, r.phonon_potential.size() / (2 * fields), std::size_t{2}});
+            }
+            if (!r.phonon_elements.empty())  // flat: (spins, k-points, 3 N, bands, bands, 2)
+                out["phonon_elements"] = array_of(r.phonon_elements, {r.phonon_elements.size()});
             out["energies"] = array_of(energies, {ns});
             out["accuracy"] = array_of(accuracy, {ns});
             out["fermi_levels"] = array_of(fermi, {ns});
@@ -1943,6 +1964,8 @@ NB_MODULE(_dft, m) {
             }
             if (!r.hubbard_imaginary.empty())
                 out["hubbard_imaginary"] = array_of(r.hubbard_imaginary, {r.hubbard_imaginary.size()});
+            if (!opt.spin_couplings.empty())
+                out["band_couplings"] = array_of(r.band_couplings, {nk, nbands, in.atoms.size(), 3});
             if (r.has_strain) {
                 const auto& e = r.strain;  // xx yy zz yz xz xy
                 out["strain_derivative"] =
@@ -1981,6 +2004,7 @@ NB_MODULE(_dft, m) {
         nb::arg("magnetization") = true, nb::arg("exchange_mesh").none() = nb::none(),
         nb::arg("phonon").none() = nb::none(), nb::arg("bands_on_host") = false,
         nb::arg("spiral").none() = nb::none(), nb::arg("spiral_centred") = false,
+        nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true);
 

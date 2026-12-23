@@ -11,14 +11,24 @@ ESPRESSO in tests/dft/test_dos.py, through the calculator in
 tests/dft/test_electronic.py. The thermal properties of the electrons of a
 density of states against Sommerfeld's results, their thermodynamic
 identities, and a gap; against the self-consistent Fermi-Dirac occupations
-of the DFT in tests/dft/test_electronic.py."""
+of the DFT in tests/dft/test_electronic.py. The warning of the phonons of a
+metal whose wave vectors the mesh of the electrons does not hold, with a
+calculator that computes nothing."""
+
+import warnings
 
 import numpy as np
 import pytest
 
 from mdapy import units
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.calculators._dft import loader
+from mdapy.errors import InvalidParameter
 from mdapy.properties import _electronic
 from mdapy.properties._phonons import _mesh, _tetrahedra, _tetrahedron_dos
+from mdapy.properties.electronic import ElectronicStructure
+from mdapy.properties.phonons import primitive_cell
 
 COUNTS = np.array([5, 4, 6])
 RECIPROCAL = np.array([[0.0, 1.0, 1.0], [1.0, 0.0, 1.0], [1.0, 1.0, 0.0]])
@@ -162,3 +172,33 @@ def test_states_missing_above_the_bands():
     e = np.linspace(-5.0, 1.0, 100)
     with pytest.raises(_electronic._Short):
         _electronic._thermal(e, np.ones(100), np.array([1000.0]))
+
+
+def test_a_mesh_that_does_not_hold_the_phonons(monkeypatch, tmp_path):
+    monkeypatch.setenv("MDAPY_PSEUDO_DIR", str(tmp_path))
+    monkeypatch.setattr(loader, "module", lambda: None)  # no GPU: nothing runs
+    system = primitive_cell(build_crystal("fcc", 3.615, elements="Cu"))
+    fixed = {"fermi": 0.0, "spins": 1, "bands": 10, "moments": None, "pseudos": [],
+             "mesh": (4, 4, 4), "positions": np.zeros((1, 3)), "grid": (8, 8, 8)}  # fmt: skip
+    monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: fixed)
+    monkeypatch.setattr(DFT, "_dynamical", lambda *a, **k: np.zeros((3, 3), complex))
+    metal = ElectronicStructure(
+        system, DFT(500.0, kpoints=(4, 4, 4), smearing="gaussian", sigma=0.1)
+    )
+    insulator = ElectronicStructure(
+        system, DFT(500.0, kpoints=(4, 4, 4), smearing="fixed")
+    )
+    for repeats, mesh in ((3, None), ((2, 2, 3), None), (2, 3), (8, None)):
+        with pytest.warns(UserWarning, match="not a multiple") as caught:
+            metal.phonons(repeats, mesh=mesh, symmetry=False)
+        # one warning, at the line of the caller
+        assert [w.filename for w in caught] == [__file__]
+    with pytest.warns(UserWarning, match="not a multiple") as caught:
+        with pytest.raises(InvalidParameter, match="mesh must be"):
+            metal.electron_phonon(3, mesh=0)  # stops after the warning
+    assert [w.filename for w in caught] == [__file__]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for repeats, mesh in ((2, None), ((4, 1, 2), None), (3, 6)):
+            metal.phonons(repeats, mesh=mesh, symmetry=False)
+        insulator.phonons(3, symmetry=False)

@@ -13846,12 +13846,34 @@
 
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="231">2.3.1<a class="headerlink" href="#231" title="Permanent link">&para;</a></h2>
-<p>Four fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a
-neighbor list that an analysis has sorted, a DFT calculation that could wait forever, and an
-error with two MIRAP models on one GPU.
+<p>Fixes of 2.3.0 and nothing else. Some results of 2.3.0 were wrong without an error: phonons
+and dielectric tensors of the DFT with DFT+U, its bands with constrained moments, averages
+over runs of molecular dynamics that repeat one seed, and forces from a neighbor list that an
+analysis has sorted. Please read whether yours are among them.
 Restart files are read only by the version that wrote them: finish runs from files of 2.3.0
 with 2.3.0.</p>
 <ul>
+<li>Fixed: <strong>wrong phonons and dielectric tensors with DFT+U.</strong> <code>phonons</code> and <code>dielectric</code> of
+  <code>electronic_structure</code> left out the U of a <code>DFT(hubbard=...)</code> in the response: the optical
+  mode of silicon with U = 4 eV came out at 17.49 THz, where displaced atoms give 17.71 THz,
+  and its ε∞ and Born effective charges lacked the U too. Both now raise <code>InvalidParameter</code>.
+  Please compute phonons with DFT+U again from displaced atoms, with
+  <a href="../../properties/phonons/"><code>phonons(system, DFT(...))</code></a>, and do not use ε∞ and charges
+  computed with DFT+U.</li>
+<li>Fixed: <strong>wrong bands with constrained moments.</strong> <code>energies</code>, <code>band_structure</code>, <code>dos</code>,
+  <code>projected_dos</code>, <code>populations</code>, <code>unfold</code>, <code>thermal</code>, <code>mesh_error</code>, <code>magnetic_anisotropy</code> and
+  <code>dielectric</code> of a <code>DFT(constrain_moments=...)</code>, <code>True</code> or <code>"penalty"</code>, left out the field
+  that holds the moments: bands of silicon held at 0.3 Bohr magneton an atom were wrong by up
+  to 0.8 eV. They now raise <code>InvalidParameter</code>; please do not use such results of 2.3.0. The
+  density, the magnetization, Bader's charges and the other fields on the grid are
+  those of the held state, as before.</li>
+<li>Fixed: <code>electronic_structure</code> ended the process with a segmentation fault with
+  <code>DFT(functional="hse")</code>, and failed with <code>DFT(restart=...)</code> for every functional. The
+  density, <code>elf</code>, <code>bader</code>, the potential and the work function of a field of HSE06 are now
+  given. Its bands at other wave vectors, the densities of states and the phonons and
+  dielectric tensors by perturbation theory are not computed yet and raise
+  <code>InvalidParameter</code>; the eigenvalues at the k-points of the field are in the file of
+  <a href="../../dft/logs/#the-ground-state-in-a-file"><code>DFT.save</code></a>.</li>
 <li>Fixed: <strong>a noise that repeats.</strong> Every run with a <code>seed</code> started the random numbers of that
   seed again, so that consecutive runs of one <code>MolecularDynamics</code> with the same seed (a loop
   of short runs with one seeded <code>Langevin</code>, the <code>"langevin"</code> thermostat of <code>run</code> with one

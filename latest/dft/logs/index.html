@@ -12850,6 +12850,12 @@ is written whole or not at all, by the first process under MPI. It holds:</p>
 </tr>
 </tbody>
 </table>
+<p>The eigenvalues are those of the last step of the field, which solves the bands that hold
+electrons tightly and the empty ones loosely, as they do not enter the density: in a sheet of
+aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
+4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
+error of its empty band. The <a href="../electronic-structure/">electronic structure</a> solves every
+band to the end, but does not take HSE06 and constrained moments yet.</p>
 <p><code>spins</code> is 1 without spin and 2 with. The wave functions are not kept: the density
 takes a computation back to its ground state in a few steps.</p>
 <p>A computation started from a file must be of its elements, in the same order, its cell

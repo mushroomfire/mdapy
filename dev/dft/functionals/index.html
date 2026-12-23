@@ -13868,7 +13868,8 @@ the bands by nearly as much as the last; <code>last["hybrid_steps"]</code> count
 that has not converged after three times <code>max_iterations</code> steps raises
 <code>CalculationFailed</code> with its last energies: raise <code>max_iterations</code>, or <code>tolerance</code> where
 it lies below the noise of the energy, some 5e-8 eV for an O₂⁻ ion in vacuum, which no
-number of steps reaches. At Γ with norm-conserving pseudopotentials and a <code>tolerance</code> of
+number of steps reaches. A <code>tolerance</code> below about 3e-10 eV (1e-11 hartree) can
+reach the rounding of the exchange, and then only costs steps. At Γ with norm-conserving pseudopotentials and a <code>tolerance</code> of
 3e-8 eV or more the products and their potentials are made in single precision, but in
 double precision for the last exchange of the field and for the energy and the stress,
 which then agree with those of double precision alone within the tolerance of the field.

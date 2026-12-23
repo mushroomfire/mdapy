@@ -13955,13 +13955,19 @@ where it was, or the cell has changed, it starts from the ground state again.</p
 electron has mixed with other bands, such as those of the valence band the level has sunk
 into, and the state is no longer the one named. A larger cell, or HSE06, which holds the
 levels in a wider gap, can bring it back.</p>
-<p>With HSE06 a field may not converge at all, whatever <code>tolerance</code> is, where the hole and the
-electron share the same few atoms and their levels come close: each exact exchange made from
-the bands of the last changes them by as much again, and the field swings between two states
-for ever. The computation then ends in <code>CalculationFailed</code>. Two cases are known: the lowest
-excitation of formaldehyde, where PBE converges, and the negative nitrogen-vacancy centre in
-63 atoms of diamond with a whole electron in one of the two e orbitals; with half an electron
-in each it converges.</p>
+<p>With HSE06, where the hole and the electron share the same few atoms and their levels come
+close, the exact exchange made from the last bands can overshoot, so that the field swings
+between two states. MDAPY then takes only a part of each new exchange, as much as the last two
+changes ask for (<a href="../../reference/references/#irons1969">Irons and Tuck 1969</a>); at the end the
+exchange is that of the bands themselves, as in every other field. Such a field takes more
+steps: 30 to 277 for the negative nitrogen-vacancy centre in 63 atoms of diamond with a whole
+electron in one of the two e orbitals, the most at the symmetric positions of the ground
+state, against 16 with half an electron in each. HSE06 may take three times <code>max_iterations</code>
+steps, 300 by default; raise <code>max_iterations</code> where the changes of the density still fall at
+the end. Where they do not, the computation ends in <code>CalculationFailed</code> whatever
+<code>max_iterations</code> is. One case is known: the lowest excitation of formaldehyde, whose hole and
+electron are 0.26 eV apart, converges near the positions of the ground state, but not with the
+C–O bond 0.03 Å longer.</p>
 <p><code>last["ground_energy"]</code> and <code>last["excitation_energy"]</code> (eV) are there whenever the ground
 state was computed too, at the same positions.</p>
 <h2 id="what-the-energy-is">What the energy is<a class="headerlink" href="#what-the-energy-is" title="Permanent link">&para;</a></h2>

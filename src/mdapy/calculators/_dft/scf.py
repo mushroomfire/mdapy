@@ -581,6 +581,8 @@ def run(
     excitation=None,
     followed=None,
     follow: bool = True,
+    keep_exchange: bool = False,
+    held_exchange=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -832,7 +834,15 @@ def run(
     bands of state takes followed, the orbitals (spin, band in the ground
     state, occupation, band of the state), whose bands it follows by their
     overlap, or by their index without follow, and gives followed_bands and
-    followed_overlaps."""
+    followed_overlaps. keep_exchange, of a converged field of "hse", keeps the
+    occupied bands of its mesh in the result as held_exchange (_held_exchange;
+    None where several processes share the bands of a k-point). Given to a run
+    of one step at the density of that field, held_exchange is the exact
+    exchange of those bands, a fixed operator, in which the run finds its
+    bands at any kpoints: every eigenvalue of the first first_held bands to
+    4e-8 hartree in the rounds of the operator compressed on the bands
+    (held_rounds, the most a k-point took); the energy and the forces of such
+    a run leave the exact exchange out."""
     if excitation is not None:
         arguments = dict(locals())
         return excited.field(run, arguments)
@@ -853,7 +863,7 @@ def run(
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
-        if exchange_occupations is None:
+        if exchange_occupations is None and held_exchange is None:
             return _hybrid(arguments)
     spiral = None
     if spin_spiral is not None:
@@ -1223,6 +1233,10 @@ def run(
             # the pairs of bands at k - k' + G, k - k' within the reciprocal vectors
             b = 2 * math.pi * np.linalg.inv(cell)
             reach = float(np.linalg.norm(b, axis=0).sum())
+            if held_exchange is not None:  # and with those held
+                held = held_exchange["mesh"] or held_exchange
+                apart = kpoints[:, None] - np.asarray(held["kpoints"])[None]
+                reach = float(np.linalg.norm(apart @ b.T, axis=-1).max())
         augmented = [
             augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
@@ -1376,6 +1390,13 @@ def run(
         follow=bool(follow),
         core_tau=core_tau_f,
         core_tau_slopes=core_tau_s,
+        held_exchange=None if held_exchange is None else {
+            "kpoints": held_exchange["kpoints"], "weights": held_exchange["weights"],
+            "mesh": held_exchange["mesh"],
+            "occupations": [f for each in held_exchange["occupations"] for f in each],
+            "bands": [(m, c.reshape(len(c), c.size // max(len(c), 1)))
+                      for each in held_exchange["bands"] for m, c in each],
+        },
         )  # fmt: skip
     finally:
         for c in split:
@@ -1605,6 +1626,47 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     }
 
 
+def _held_exchange(arguments: dict, r: dict) -> dict | None:
+    """The occupied bands of the converged field r of a hybrid, whose exact
+    exchange acts on the bands of other k-points (held_exchange of run), on
+    the processor and on every process: kpoints (K, 3) and weights (K,) of the
+    field, mesh the whole mesh of its irreducible k-points (_exchange_mesh,
+    None without), spinors, and of each spin the lists over the k-points of
+    occupations (B,), of one state each, and of bands, the Miller indices (n,
+    3) and the coefficients (B, n), of spinors (B, 2, n). None where the
+    processes share the plane waves of the bands (band groups)."""
+    state, comm = arguments["state"], arguments["comm"]
+    kpoints = np.ascontiguousarray(r["kpoints"], dtype=float)
+    occupations = np.asarray(r["occupations"], dtype=float)
+    occupations = occupations.reshape(-1, len(kpoints), occupations.shape[-1])
+    held = {
+        "kpoints": kpoints,
+        "weights": np.ascontiguousarray(r["weights"], dtype=float),
+        "mesh": arguments["exchange_mesh"],
+        "spinors": int(r["spins"]) == 4,
+        "occupations": [],
+        "bands": [],
+    }
+    for s, of_spin in enumerate(occupations):
+        held["occupations"].append([])
+        held["bands"].append([])
+        for k, f in enumerate(of_spin):
+            count = int(np.flatnonzero(f > 0.0)[-1]) + 1 if (f > 0.0).any() else 0
+            try:
+                miller, c = state.bands(s, k)
+                pair = (np.ascontiguousarray(miller, np.int32), c[:count].copy())
+            except ValueError:  # those of another process
+                pair = None
+            if comm is not None and comm.Get_size() > 1:
+                owners = comm.allgather(pair is not None)
+                if not any(owners):
+                    return None
+                pair = comm.bcast(pair, root=owners.index(True))
+            held["occupations"][s].append(f[:count].copy())
+            held["bands"][s].append(pair)
+    return held
+
+
 def _hybrid(arguments: dict) -> dict:
     """The loop of HSE06 (see run): PBE, then a field of the exact exchange
     made again from its bands, or, from the state of such a field, at once
@@ -1644,6 +1706,8 @@ def _hybrid(arguments: dict) -> dict:
         r["hybrid_steps"] = r["exchange_builds"]
         r["restarted"] = restarted
         r["converged"] = bool(r["converged"]) and abs(change) < tolerance
+        if arguments["keep_exchange"] and r["converged"]:
+            r["held_exchange"] = _held_exchange(arguments, r)
         return r
 
     each = dict(

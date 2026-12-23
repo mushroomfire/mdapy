@@ -109,15 +109,22 @@ def test_every_setting_is_named(monkeypatch):
     [{"functional": "hse"}, {"magmoms": [1.0], "constrain_moments": True}, {"magmoms": [1.0], "constrain_moments": "penalty"}],
 )  # fmt: skip
 def test_the_bands_at_the_density(monkeypatch, settings):
-    """The pass of the bands would solve those of PBE, or without the field
-    that holds the moments; so would the Hamiltonians of the error of the mesh
-    and of the force theorem."""
+    """The pass of the bands would solve them without the field that holds the
+    moments; so would the Hamiltonians of the error of the mesh and of the
+    force theorem, and these without the exact exchange of HSE06. The bands
+    take it from those of the field, where a process has them whole."""
     name = "constrain_moments" if "magmoms" in settings else 'functional="hse"'
     dft, field, bands = structure(monkeypatch, **settings)
     field.update(
         files=[types.SimpleNamespace(spin_orbit=True, ultrasoft=False)], dipole=None
     )
-    for call in (lambda: bands.energies([0.0, 0.0, 0.0]), bands.mesh_error,
+    hse = "functional" in settings
+    with pytest.raises(
+        InvalidParameter,
+        match=f"does not take {name} " + ("with more processes" if hse else "yet"),
+    ):
+        bands.energies([0.0, 0.0, 0.0])
+    for call in (bands.mesh_error,
                  lambda: dft._force_theorem({**field, "spins": 2}, np.eye(3)[2:], np.ones(3, dtype=int))):  # fmt: skip
         with pytest.raises(InvalidParameter, match=f"does not take {name} yet"):
             call()

@@ -155,6 +155,10 @@ def _field(run, arguments: dict, followed, wholes) -> dict:
     r["energy"] = r["energy"] + change
     r["hybrid_steps"] = r["exchange_builds"]
     r["converged"] = r["converged"] and abs(change) < arguments["energy_tolerance"]
+    if arguments.get("keep_exchange") and r["converged"]:
+        from mdapy.calculators._dft import scf
+
+        r["held_exchange"] = scf._held_exchange(arguments, r)
     return r
 
 

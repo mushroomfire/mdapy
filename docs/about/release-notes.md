@@ -18,6 +18,10 @@
   on where it was stopped.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+- New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with
+  the densities of states and projections: `electronic_structure` takes
+  `DFT(functional="hse")`, with norm-conserving, ultrasoft and PAW pseudopotentials, spin,
+  and spinors with norm-conserving ones.
 - `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
   without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
   structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
@@ -63,10 +67,11 @@
   `zero_field_splitting`), were with `functional="hse"` those of PBE at the density of HSE06,
   in silence: silicon had a gap of 0.61 eV on a 2 × 2 × 2 mesh, that of its HSE06 field is
   1.81 eV. In 2.4.0a2; 2.4.0a1 stopped with an `IndexError`, 2.3.0 with a segmentation
-  fault. With `constrain_moments` the bands left out the field that holds the moments, up to
-  0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
-  `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
-  from 2.3.1.
+  fault. They are now those of HSE06 (above); 2.3.1 refuses them, as `mesh_error` and
+  `magnetic_anisotropy` still do. With `constrain_moments` the bands left out the field that
+  holds the moments, up to 0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0
+  and the previews of 2.4; `mesh_error` and `magnetic_anisotropy` left it out too. With
+  `constrain_moments` all now raise `InvalidParameter`, as from 2.3.1.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its

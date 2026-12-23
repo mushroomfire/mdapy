@@ -280,7 +280,7 @@ class ActiveLearning:
         The most frames to label in a round. Default 60.
     random : float64, optional
         The share of them drawn at random, whatever their grade, on which the
-        errors are measured. Default 0.25.
+        errors are measured; the others are chosen by their grade. Default 1.
     closest : float64, optional
         A run ends when two atoms are closer than this fraction of the sum of their
         covalent radii. Default 0.5.
@@ -323,7 +323,7 @@ class ActiveLearning:
         train: str | os.PathLike,
         test: Callable[[], Iterable[System]] | None = None,
         labels: int = 60,
-        random: float = 0.25,
+        random: float = 1.0,
         closest: float = 0.5,
         max_grade: float = 10.0,
         target: Mapping[str, float] | None = None,

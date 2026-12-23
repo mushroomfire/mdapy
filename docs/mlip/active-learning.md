@@ -2,8 +2,7 @@
 
 `ActiveLearning` improves a [MIRAP](../simulation/potentials/mirap.md) potential in rounds:
 it labels frames, trains a model with [mirap](https://github.com/mushroomfire/mirap), runs
-molecular dynamics with that model, finds the frames the model is unsure of and labels
-those next. It takes a script of functions that would be written anyway, in this process or
+molecular dynamics with that model, and labels frames of these runs next. It takes a script of functions that would be written anyway, in this process or
 as jobs of a cluster, and goes on where it was stopped. For a set that is made once, without
 a model, see [Generated structures](generation.md); to choose from frames that are
 there, see [Choosing frames](selection.md).
@@ -90,8 +89,8 @@ then starts from that model.
 4. **Grade.** mirap gives each frame its [extrapolation grade](#the-choice-of-frames). A run
    gives frames up to and including its first above `max_grade`: beyond it the model may
    drive the atoms to states that no real material visits.
-5. **Choose.** The share `random` of the `labels` is drawn from these frames whatever their
-   grade; the others are taken from the highest grade down, each only if it is still new
+5. **Choose.** The share `random` of the `labels`, by default all, is drawn from these frames
+   whatever their grade; the others are taken from the highest grade down, each only if it is still new
    after those taken before it. When fewer are new, fewer are labelled.
 6. **Measure.** The chosen frames are labelled, and the errors of the model on them, which it
    was not trained on, go into the [table](#the-table). They join the training set of
@@ -187,7 +186,7 @@ computes itself. It may be killed at any time and started again.
 | `train` | str or path | | | the input file of mirap, without `train_xyz`, `epochs`, `resume` and `out_dir` |
 | `test` | function | `None` | | gives frames that are labelled but never trained on; called once |
 | `labels` | int32 | 60 | | the most frames to label in a round |
-| `random` | float64 | 0.25 | | the share of them drawn at random |
+| `random` | float64 | 1 | | the share of them drawn at random; the others are [chosen by their grade](#the-choice-of-frames) |
 | `closest` | float64 | 0.5 | | two atoms closer than this fraction of the sum of their covalent radii end a run, as in [`check_frames`](checks.md) |
 | `max_grade` | float64 | 10 | | a run gives no frames after its first of a higher grade |
 | `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or one of them, at which the loop ends |
@@ -230,7 +229,7 @@ What a property makes of the rounds needs no more than a loop over them, such as
 | `frames`, `atoms` | | of the training set |
 | `random_energy`, `random_forces` | eV per atom, eV/Å | root mean square errors on the random frames |
 | `random_energy_error`, `random_forces_error` | eV per atom, eV/Å | their standard errors |
-| `chosen_energy`, `chosen_forces` | eV per atom, eV/Å | the errors on the frames chosen by grade |
+| `chosen_energy`, `chosen_forces` | eV per atom, eV/Å | the errors on the frames chosen by grade, with `random` below 1 |
 | `test_energy`, `test_forces` | eV per atom, eV/Å | the errors on the frames of `test` |
 | `rank` | | the rank correlation of the grade and the force error of the new frames |
 | `runs`, `broken` | | the runs, and those that ended early |
@@ -286,6 +285,21 @@ known one. Its scale depends on the model and its training, so that no `max_grad
 `loop.log` lists the errors of each round by grade, and `chosen.csv` those of each frame.
 Raise the limit when the frames just above it still have small errors, and lower it when
 frames below it are far off.
+
+**Random or by grade.** With `random=0.25` three quarters of the frames are chosen by their
+grade. It did not make a better model than frames drawn at random where we compared them:
+liquids and glasses of Al-Zr-Cu with labels of an [EAM potential](../simulation/potentials/eam.md),
+five rounds of up to 40 labels, five loops of each kind that share the first model, tier S, errors on 300 other cells:
+
+| Frames | Forces (eV/Å) | Energy (meV per atom) |
+|---|---:|---:|
+| before the first round | 0.0607 ± 0.0011 | 16.5 ± 3.4 |
+| at random | 0.0242 ± 0.0005 | 8.1 ± 1.7 |
+| three quarters by grade | 0.0242 ± 0.0004 | 8.4 ± 2.0 |
+
+So all are drawn at random by default, which also measures the errors on more frames. This is one
+case, with runs in which most frames are alike in kind; where rare states matter, such as a
+reaction or a defect that forms in few runs, the grade may find what chance misses.
 
 ## Errors
 

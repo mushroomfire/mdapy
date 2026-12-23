@@ -78,6 +78,7 @@ def settings(**changed):
         train="input.toml",
         atom_energies={"Ni": 1.5},
         labels=4,
+        random=0.25,
         rounds=2,
         steps=10,
         mirap=os.path.abspath("bin/mirap"),
@@ -305,6 +306,18 @@ def test_a_run_gives_frames_up_to_its_first_beyond_the_limit():
     # infinite, of an element without training atoms: above every limit, no error
     kept = mirap_steps.candidates(np.array([1.0, np.inf, 1.0]), np.zeros(3), np.inf)
     assert kept.tolist() == [0, 1]
+
+
+def test_all_frames_are_drawn_at_random_by_default(here, in_process):
+    given = NAMES["settings"](rounds=1, labels=8)
+    del given["random"]
+    loop = ActiveLearning("loop", **given)
+    loop.run()
+    kinds = [f.info["kind"] for f in loop.frames()]
+    assert kinds == ["initial"] * 4 + ["random"] * 8
+    row = loop.table.row(0, named=True)
+    assert row["labels"] == 8 and np.isfinite(row["random_forces"])
+    assert row["chosen_forces"] is None or np.isnan(row["chosen_forces"])
 
 
 def test_random_frames_do_not_look_at_the_grade(here, in_process):

@@ -13,9 +13,8 @@
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
-  potentials: rounds of labels, training by mirap, molecular dynamics, and the choice of the
-  next frames by mirap's extrapolation grade, a part of them at random to measure the
-  errors. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
+  potentials: rounds of labels, training by mirap, molecular dynamics, and the next
+  frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.

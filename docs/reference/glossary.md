@@ -398,7 +398,7 @@ the top of the page finds any name.
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |
 | model deviation | The largest over the atoms of a frame of the spread of the forces of a committee, as DP-GEN chooses frames by it. |
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
-| active learning | Rounds of labels, training and molecular dynamics with the model, in which the frames the model is unsure of are labelled next: `ActiveLearning`. |
+| active learning | Rounds of labels, training and molecular dynamics with the model, in which frames of these runs are labelled next: `ActiveLearning`. |
 | extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
 | `max_grade` | The extrapolation grade above which a run of active learning gives no more frames. |
 | `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |

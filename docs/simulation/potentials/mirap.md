@@ -70,7 +70,7 @@ do not, and those two refuse it.
 ## Monte Carlo of swaps
 
 The models without message layers, mirap's sizes S, M and L, also drive the
-[Monte Carlo of swaps](../swap-monte-carlo.md#with-a-mirap-potential), on the processor:
+[Monte Carlo of swaps](../swap-monte-carlo.md#with-a-mirap-potential):
 atoms of different elements trade places until the arrangement of an alloy is that of
 equilibrium.
 

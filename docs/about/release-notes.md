@@ -35,8 +35,8 @@
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.
 - `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
-  models without message layers too, on the processor. Only the atoms around a swap are
-  computed again. Checked against whole energies, for cutoffs that depend on the elements,
+  models without message layers too, on the processor and on the GPU. Only the atoms around
+  a swap are computed again. Checked against whole energies, for cutoffs that depend on the elements,
   the ZBL repulsion and composition experts too, and the exact probabilities of a small
   system.
 - New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)

@@ -587,6 +587,10 @@ public:
     // model prepared (NepModel::prepare)
     SwapChain(const calculators::NepModel& model, const std::vector<std::pair<int, int>>& pairs,
               std::uint64_t seed, double max_distance);
+    // model of the elements and of the composition of the atoms; at_once and team
+    // as make_mirap_swaps (cuda/swap.cuh) takes them
+    SwapChain(const calculators::MirapModel& model, const std::vector<std::pair<int, int>>& pairs,
+              std::uint64_t seed, double max_distance, std::int64_t at_once, int team);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the

@@ -1601,7 +1601,33 @@ to 87 GPa: `shock_hugoniot` on two runs of 20 ps at each volume, against the mea
 runs of 120 ps with `"nphug"` at the pressures it found. The temperatures differ by 1.1, 1.7,
 1.0 and 0.3 K, with errors of 0.8, 1.0, 1.5 and 2.6 K of both together, and the volumes by at most 1e-4.
 
-@@VOVERLAP@@
+**Overlapping cores.** Two pseudopotentials of carbon with four electrons, PBE, against one with all six and
+a core radius of 0.7 bohr, made for this with [ONCVPSP](https://github.com/oncvpsp/oncvpsp) and
+converged at 10 000 eV (0.01 GPa from 12 000 eV): the norm-conserving one of PseudoDojo (NC, radius 1.31 bohr,
+2500 eV) and `C.pbe-n-kjpaw_psl.1.0.0` (PAW, 1.58 bohr, 1600 eV). Cold diamond, 6 × 6 × 6 k-points,
+the energy from that at 3.515 g/cm³:
+
+| Density (g/cm³) | P, six electrons (GPa) | NC | PAW | E, six electrons (eV per atom) | NC | PAW |
+|---|---|---|---|---|---|---|
+| 3.515 | 2.91 | −1.03 | −0.81 | 0 | 0 | 0 |
+| 4.174 | 106.70 | −1.67 | −0.73 | 0.270 | −0.007 | −0.004 |
+| 5.000 | 295.06 | −2.52 | +0.05 | 1.205 | −0.017 | −0.006 |
+| 6.458 | 785.54 | −4.87 | +3.32 | 4.032 | −0.037 | +0.001 |
+| 7.500 | 1257.96 | −6.99 | +8.39 | 6.715 | −0.054 | +0.015 |
+| 8.500 | 1803.81 | −7.18 | +18.99 | 9.668 | −0.067 | +0.041 |
+| 10.333 | 3040.25 | −8.42 | +51.51 | 15.789 | −0.088 | +0.125 |
+
+Eight atoms off their sites by 0.08 and 0.14 Å in each direction, electrons at 10 000 K, 3 × 3 × 3
+k-points; the errors of the forces are root mean squares over that of the forces:
+
+| Density (g/cm³) | Closest pair (Å) | Overlap, NC | Forces | Pressure | Overlap, PAW | Forces | Pressure |
+|---|---|---|---|---|---|---|---|
+| 4.174 | 1.317 | 0.05 | 0.2 % | −1.2 % | 0.21 | 0.2 % | −0.5 % |
+| 4.174 | 1.149 | 0.17 | 0.3 % | −0.7 % | 0.31 | 0.5 % | −0.1 % |
+| 6.458 | 1.095 | 0.21 | 0.5 % | −0.5 % | 0.35 | 1.1 % | +0.6 % |
+| 8.500 | 0.944 | 0.32 | 0.8 % | −0.2 % | 0.44 | 2.8 % | +1.6 % |
+| 8.500 | 0.941 | 0.32 | 0.5 % | −0.3 % | 0.44 | 2.5 % | +1.4 % |
+| 6.458 | 0.864 | 0.38 | 0.8 % | −0.6 % | 0.48 | 2.7 % | +1.3 % |
 
 @@VCARBON@@
 

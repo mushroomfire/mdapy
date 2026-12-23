@@ -74,7 +74,11 @@ sum of their radii. `last["core_overlap"]` tells how deep, 1 − d/(r₁ + r₂)
 pair, with the radii where the projectors in the files end, and the calculator warns once above
 0.35.
 
-@@OVERLAP@@
+Measured on carbon, eight atoms off their sites at 4.2 to 8.5 g/cm³ and 10 000 K, against a
+pseudopotential with all six electrons and a core radius of 0.7 bohr
+([the numbers](verification.md#the-hugoniot-of-a-shock)): the forces of the norm-conserving file of PseudoDojo
+(1.31 bohr) and of a PAW file (1.58 bohr) are within 1.1 % up to an overlap of 0.35, and 2.5 to 2.8 % off at 0.44 to 0.48. The
+threshold is a sign to check, not a limit of the error: it was measured on carbon alone.
 
 Prefer the file with the smallest radii, listed at the top of most files, and check the pressure and
 the forces at the highest density with a harder one, or one with more electrons in the valence.

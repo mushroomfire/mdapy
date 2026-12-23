@@ -14195,6 +14195,12 @@ and L, is given in the same way, on the processor:</p>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-matpes-r2scan.txt.xz"</span><span class="p">)</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">)</span>
 </code></pre></div>
+<p>In 32 000 atoms of CrCoNi a Xeon Gold 6248 attempts 630 swaps a second with the size S, 180
+with M and 60 with L on one thread, and 11 000, 3900 and 1500 on all its 40 cores, the best
+number there. In 4000 atoms, where few swaps are far enough apart to be tried at once, it
+is 4800, 1700 and 690 on 20 threads, and more threads help L alone, by a quarter. The energy
+and forces of all the atoms take as long as some 500 to 700 attempts in 32 000 atoms, and
+35 to 90 in 4000.</p>
 <p>A model with message layers, such as the size XL, is refused: through them a swap
 reaches atoms twice as far away. So is a <a href="../potentials/mirap/#magnetic-models">magnetic model</a>,
 and one with <code>device="cuda"</code>. The <a href="../potentials/mirap/#the-model-of-a-system">composition experts</a>

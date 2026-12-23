@@ -16,6 +16,7 @@ Langevin steps follow Bussi and Parrinello, Phys. Rev. E 75, 056707 (2007).
 The work runs in the frame of the LAMMPS box (a along x, b in the xy plane),
 where the barostat acts on the lengths and tilts of the box."""
 
+import itertools
 import math
 import secrets
 from typing import Any, NamedTuple
@@ -295,6 +296,13 @@ _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
 _SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
+_DEPOSIT_STREAM = 8  # of a Deposit (5 and 6 are those of magnetic moments)
+# the places drawn for an atom that arrives before the film counts as grown to
+# the plane
+_PLACES = 100
+# what the systems of a run with a Deposit may tell of each atom, besides what
+# the dynamics gives: what an atom that arrives has too
+_OF_ARRIVALS = ("element", "id", "mass", "movable")
 
 
 def _fused(*arrays: np.ndarray) -> bool:
@@ -305,6 +313,18 @@ def _fused(*arrays: np.ndarray) -> bool:
         isinstance(a, np.ndarray) and a.dtype == np.float64 and a.flags.c_contiguous
         for a in arrays
     )
+
+
+def _nearest(x: np.ndarray, place: np.ndarray, sides: np.ndarray) -> float:
+    """The distance from a place to the nearest of the atoms at x and their
+    images along the two sides of a box; inf without atoms."""
+    if not len(x):
+        return math.inf
+    d = x - place
+    d = d - np.round(d @ np.linalg.pinv(sides)) @ sides
+    around = np.array([[i, j] for i in (-1, 0, 1) for j in (-1, 0, 1)]) @ sides
+    d = d[:, None, :] + around
+    return math.sqrt(float(np.einsum("ijk,ijk->ij", d, d).min()))
 
 
 def _counted(
@@ -411,6 +431,63 @@ class _HostAtoms:
     def _least(self, value: Any) -> Any:
         """The smallest over the processes, of each element of an array."""
         return value
+
+    # -- atoms that arrive and leave ---------------------------------------
+
+    def beyond(self, normal: np.ndarray, offset: float) -> np.ndarray:
+        """The indices of the atoms with x . normal > offset that move along
+        the normal."""
+        return np.flatnonzero((self._x @ normal > offset) & (self._v @ normal > 0.0))
+
+    def beside(self, normal: np.ndarray, offset: float, reach: float) -> np.ndarray:
+        """The positions of this process's atoms closer than reach to the
+        plane x . normal = offset."""
+        return self._x[np.abs(self._x @ normal - offset) < reach]
+
+    def erase(self, kept: np.ndarray) -> None:
+        """The atoms of those indices alone, in their rows."""
+        self._x, self._v = self._x[kept], self._v[kept]
+        self._masses = self._masses[kept]
+        self.__settle(self._ids[kept])
+
+    def insert(
+        self,
+        x: np.ndarray,
+        v: np.ndarray,
+        masses: np.ndarray,
+        first: int,
+        kinds: np.ndarray | None,
+    ) -> None:
+        """New atoms after the others, in the rows from first on, after every
+        row there has been: no force added and in no group; kinds: of each
+        in the tables of an electronic stopping, which they may feel."""
+        count = len(x)
+        self._x = np.concatenate([self._x, x])
+        self._v = np.concatenate([self._v, v])
+        self._masses = np.concatenate([self._masses, masses])
+
+        def longer(values: Any, fill: Any) -> Any:
+            if values is None:
+                return None
+            shape = (count, *values.shape[1:])
+            return np.concatenate([values, np.full(shape, fill, dtype=values.dtype)])
+
+        self.added = longer(self.added, 0.0)
+        self.prescribed = longer(self.prescribed, 0.0)
+        self.watched = tuple(longer(mask, False) for mask in self.watched)
+        self.__baths = [(longer(m, False), *rest) for m, *rest in self.__baths]
+        if self.stopping is not None:
+            energies, values, old, least, needed, mask, cutoff = self.stopping
+            self.stopping = (energies, values, np.concatenate([old, kinds]), least,
+                             needed, longer(mask, True), cutoff)  # fmt: skip
+        self.__settle(np.append(self._ids, np.arange(first, first + count)))
+
+    def __settle(self, rows: np.ndarray) -> None:
+        """The atoms in those rows of the arrays of all; their neighbors are
+        found again."""
+        self._ids = self._rows = rows
+        self._count = len(rows)
+        self._lists = {}
 
     def _mean(self, values: np.ndarray) -> np.ndarray:
         """The mean over all the atoms of (n, ...) values of this process's."""
@@ -988,6 +1065,12 @@ class _Native:
                 "molecular dynamics needs the masses: a mass or an element column"
             )
         self.__n = n
+        # an atom keeps its row in the arrays of all the atoms of the session
+        # (movable, free, and those the controls set) and in the random numbers
+        # while others leave and arrive: the rows of the atoms there are now, in
+        # their order, and how many rows there have been
+        self.__rows = np.arange(n, dtype=np.int64)
+        self.__ever = n
         self.__calculator = calculator
         self.__masses = masses
         self.__table = table.drop([c for c in _MOVING if c in table.columns])
@@ -1055,7 +1138,22 @@ class _Native:
         self.__swapping: Any = None
         self.__swaps: Any = None
         self.__swap_counts: tuple[int, int, float, float] = (0, 0, 0.0, 0.0)
-        self.__swap_seed = 0
+        self.__swap_seed = self.__swap_drawn = 0
+        self.__swap_mask: np.ndarray | None = None  # of the atoms there are now
+        # the Deposit of the run, its plane (normal, offset) and the two sides
+        # it repeats along, in the frame, its box in the axes of the system, the
+        # events drawn of its seed, the atoms arrived and left and the energy
+        # they added since the run began; the rows of the atoms at its start,
+        # which its masks are of; the atoms that left in every run, and the last id
+        self.__depositing: Any = None
+        self.__plane: tuple[np.ndarray, float] = (np.zeros(3), 0.0)
+        self.__sides = np.zeros((2, 3))
+        self.__deposit_box: Box | None = None
+        self.__deposit_seed = self.__deposit_events = 0
+        self.__deposit_counts: tuple[int, int, float] = (0, 0, 0.0)
+        self.__rows_at_start = self.__rows
+        self.__departed: list[pl.DataFrame] = []
+        self.__last_id = 0
         # the random numbers: the draws made so far of each (stream, seed)
         # whose seed was given, from which the next run with that seed goes
         # on, and those of the run
@@ -1158,8 +1256,15 @@ class _Native:
             "atoms": self.__atoms.state(),
         }
 
-    def restore(self, state: dict[str, Any]) -> None:
-        """The dynamics as a restart kept it, with the calculator given."""
+    def restore(self, state: dict[str, Any], run: dict[str, Any] | None = None) -> None:
+        """The dynamics as a restart kept it, with the calculator given; run:
+        the settings of the run it stopped in, whose controls are set up, on
+        the GPU too, as at its start, but for the atoms there are now."""
+        if run is not None:
+            native = state["native"]
+            before, now = native["_Native__rows_at_start"], native["_Native__rows"]
+            controls = _controls.of_atoms(run["controls"], before, now)
+            self.start(run | {"controls": controls}, again=True)
         vars(self).update(state["native"])
         self.__atoms.restore(state["atoms"])
         self.__spin_fresh = False
@@ -1337,7 +1442,7 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record() | self.__deposit_record()  # fmt: skip
 
     # -- magnetic moments --------------------------------------------------
 
@@ -1582,7 +1687,10 @@ class _Native:
         elements = self.__table["element"].cast(pl.String).to_numpy()
         names = sorted(control.stopping)
         mask = control.mask
-        missing = sorted(set(elements if mask is None else elements[mask]) - set(names))
+        feel = set(elements if mask is None else elements[mask])
+        if self.__depositing is not None:
+            feel |= set(self.__depositing.elements)
+        missing = sorted(feel - set(names))
         if missing:
             raise InvalidParameter(
                 f"the stopping has no table for {', '.join(missing)}"
@@ -1597,8 +1705,9 @@ class _Native:
         kinds = np.searchsorted(names, elements).clip(0, len(names) - 1)
         values = np.stack([control.stopping[e] for e in names])
         self.__atoms.set_stopping((
-            control.energies, values, kinds.astype(np.int64), control.min_energy,
-            control.min_neighbors, mask, cutoff,
+            control.energies, values, self.__spread(kinds.astype(np.int64), 0),
+            control.min_energy, control.min_neighbors,
+            None if mask is None else self.__spread(mask), cutoff,
         ))  # fmt: skip
         self.__stopping = control
 
@@ -1735,31 +1844,51 @@ class _Native:
         self.__swapping = self.__swaps = None
         if control is None:
             return
-        from mdapy.simulation._swap import _Swaps
-
         if self.__comm is not None:
             raise InvalidParameter("a SwapAtoms runs in one process, not under MPI")
         if self.__spins is not None:
             raise InvalidParameter("a SwapAtoms with magnetic moments is not supported")
         if self.__free is not None:
-            still = ~self.__free.all(axis=1)
+            still = ~self.__free[self.__rows].all(axis=1)
             if (still if control.mask is None else still & control.mask).any():
                 raise InvalidParameter(
                     "atoms that do not move freely do not swap: leave them out of the "
                     "mask of the SwapAtoms"
                 )
         self.__swap_seed, drawn = self.__stream(_SWAP_STREAM, control.seed)
+        self.__swap_drawn = drawn
+        self.__swap_mask = control.mask
+        self.__swapping = control
+        self.__swap_counts = (0, 0, 0.0, 0.0)
+        self.__make_swaps()
+
+    def __make_swaps(self) -> None:
+        """The swaps of the atoms there are now, going on with the draws; none
+        while a Deposit has not brought two elements that trade places."""
+        from mdapy.simulation._swap import _Swaps
+
+        control, mask = self.__swapping, self.__swap_mask
+        if self.__swaps is not None:
+            self.__swap_drawn, self.__swaps = self.__swaps.batches, None
+        pairs = control.pairs
+        if self.__depositing is not None:
+            elements = self.__table["element"].cast(pl.String)
+            there = sorted(set(elements if mask is None else elements.filter(mask)))
+            if pairs is None:
+                pairs = tuple(itertools.combinations(there, 2))
+            pairs = tuple(p for p in pairs if set(p) <= set(there))
+            if not pairs:
+                return
         self.__swaps = _Swaps(
             self.__calculator,
             self.system,
-            control.pairs,
-            control.mask,
+            pairs,
+            mask,
             self.__swap_seed,
             control.max_distance,
         )
-        self.__swaps.batches = drawn
-        self.__swap_counts = (0, 0, 0.0, 0.0)
-        self.__swapping = control
+        self.__swaps.batches = self.__swap_drawn
+        self.__swaps.scattered = self.__depositing is not None
 
     def __swap(self, step: int, full: bool) -> None:
         """Swaps of the atoms where they are, at the end of a step, when the
@@ -1772,7 +1901,11 @@ class _Native:
         else:
             t0, t1 = control.temperature
             temperature = t0 + self.__fraction(step) * (t1 - t0)
+        if self.__swaps is None:
+            return
         chain = self.__atoms.swap_chain(self.__swaps, self.__table, self.__box())
+        if control.max_distance is not None and chain.near == 0:
+            return
         _, tried, made, energy, sweeps = self.__swaps.advance(
             chain, -(-control.swaps // chain.size), temperature
         )
@@ -1802,6 +1935,242 @@ class _Native:
             record[f"{control.name}_sweeps"] = sweeps
         return record
 
+    # -- atoms that arrive and leave ---------------------------------------------
+
+    @property
+    def departed(self) -> pl.DataFrame:
+        """The atoms that left, in the order they were taken out."""
+        vectors = pl.Array(pl.Float64, 3)
+        kinds = self.__table.schema.get("element", pl.String)
+        none = pl.DataFrame(
+            schema={"id": pl.Int64, "element": kinds, "step": pl.Int64,
+                    "positions": vectors, "velocities": vectors}
+        )  # fmt: skip
+        return pl.concat([none, *self.__departed])
+
+    def __set_deposit(self, control: Any, again: bool) -> None:
+        """The atoms that arrive in a run; again: in its middle, when atoms
+        that go away may be above the plane."""
+        self.__depositing = control
+        if control is None:
+            return
+        calculator = self.__calculator
+        if self.__comm is not None:
+            raise InvalidParameter("a Deposit runs in one process, not under MPI")
+        if not isinstance(self.__atoms, _HostAtoms):
+            raise InvalidParameter(
+                'a Deposit does not run on the GPU yet: give the potential device="cpu"'
+            )
+        if self.__spins is not None:
+            raise InvalidParameter("a Deposit with magnetic moments is not supported")
+        parts = getattr(calculator, "calculators", (calculator,))
+        if any(getattr(part, "_by_composition", False) for part in parts):
+            raise InvalidParameter(
+                "a Deposit changes the composition, by which the experts of this MIRAP "
+                "model are merged, and with it the energy of every atom: use a model "
+                "without experts"
+            )
+        cutoff = float(calculator.cutoff)
+        if not 0.0 < cutoff < np.inf:
+            raise InvalidParameter(
+                "a Deposit needs a potential with a cutoff, beyond which the atoms "
+                f"start: {type(calculator).__name__} has none"
+            )
+        columns = self.__table.columns
+        if "element" not in columns:
+            raise InvalidParameter("a Deposit needs an element column")
+        extra = [c for c in columns if c not in _OF_ARRIVALS]
+        if extra:
+            raise InvalidParameter(
+                f"atoms that arrive have no values for the columns {extra}: leave them "
+                f"out, system.drop({', '.join(map(repr, extra))})"
+            )
+        known = calculator.elements
+        unknown = [e for e in control.elements if known is not None and e not in known]
+        if unknown:
+            raise InvalidParameter(
+                f"the potential has no {', '.join(unknown)}; it has {list(known)}"
+            )
+        r, pbc = self.__rotation, np.asarray(self.__frame_pbc, dtype=bool)
+        matrix, origin = self.__h @ r.T, self.__lo @ r.T  # in the axes of the system
+        sides = matrix[pbc]
+        flat = np.abs(sides[:, 2]) <= 1e-9 * np.linalg.norm(sides, axis=1)
+        if len(sides) != 2 or not flat.all():
+            raise InvalidParameter(
+                "a Deposit needs a box periodic along two vectors normal to z, and "
+                "open along the third"
+            )
+        position = control.position
+        if position is None:
+            position = float(origin[2] + max(matrix[~pbc][0, 2], 0.0))
+        self.__plane = (self.__to_frame(np.array([[0.0, 0.0, 1.0]]))[0], position)
+        self.__sides = self.__h[pbc]
+        self.__deposit_box = Box(matrix, origin=origin, pbc=pbc)
+        heights = self.__atoms.positions @ self.__plane[0]
+        if not again and (heights > position).any():
+            raise InvalidParameter(
+                f"atoms are above the plane of the Deposit, z = {position} Å"
+            )
+        if "id" in columns:
+            self.__last_id = max(self.__last_id, int(self.__table["id"].max() or 0))
+        else:
+            self.__table = self.__table.with_columns(
+                pl.Series("id", self.__rows + 1, dtype=pl.Int64)
+            )
+            self.__last_id = self.__ever
+        self.__deposit_seed, self.__deposit_events = self.__stream(
+            _DEPOSIT_STREAM, control.seed
+        )
+        self.__deposit_counts = (0, 0, 0.0)
+
+    def __arriving(self, step: int) -> bool:
+        """Whether atoms arrive when this step is done, before the next."""
+        deposit = self.__depositing
+        return deposit is not None and (step - self.__first) % deposit.every == 0
+
+    def __deposit(self, arrive: bool = True) -> None:
+        """Between two steps, the atoms beyond the plane taken out and others
+        put on it; then the forces again, and the time step of an
+        AdaptiveTimestep."""
+        arrived, left, added = self.__deposit_counts
+        before = self.__energy + 0.5 * self.__twice_kinetic()
+        n = self.__n
+        self.__leave()
+        left += n - self.__n
+        if arrive:
+            self.__arrive()
+            arrived += self.__depositing.atoms
+        elif self.__n == n:
+            return
+        self.__dof = self.__freedoms()
+        if self.__swapping is not None:
+            self.__make_swaps()
+        # the friction of the electrons counted when the forces before were
+        # computed, for the half steps on both sides: that of the half to come
+        # is of the forces now
+        lost = self.__electronic_loss
+        counted = self.__atoms.electronic_power * self.__dt
+        self.__compute()
+        if self.__adaptive is not None:
+            self.__reset_dt()
+        if self.__stopping is not None:
+            power = self.__atoms.electronic_power * self.__dt
+            self.__electronic_loss = lost + 0.5 * (power - counted)
+        added += self.__energy + 0.5 * self.__twice_kinetic() - before
+        self.__deposit_counts = (arrived, left, added)
+
+    def __leave(self) -> None:
+        """The atoms beyond the plane that move away taken out and kept in the
+        list of those that left."""
+        atoms = self.__atoms
+        gone = atoms.beyond(*self.__plane)
+        if not len(gone):
+            return
+        x = self.__from_frame(atoms.positions[gone])
+        v = self.__from_frame(atoms.velocities[gone])
+        vectors = pl.Array(pl.Float64, 3)
+        self.__departed.append(
+            self.__table[gone].select(
+                pl.col("id").cast(pl.Int64),
+                "element",
+                pl.lit(self.__step, dtype=pl.Int64).alias("step"),
+                pl.Series("positions", self.__deposit_box.wrap(x)[0], dtype=vectors),
+                pl.Series("velocities", v, dtype=vectors),
+            )
+        )
+        kept = np.setdiff1d(np.arange(self.__n), gone)
+        self.__rows = self.__rows[kept]
+        self.__n = len(kept)
+        self.__table = self.__table[kept]
+        self.__masses = self.__masses[kept]
+        if self.__swap_mask is not None:
+            self.__swap_mask = self.__swap_mask[kept]
+        atoms.erase(kept)
+
+    def __arrive(self) -> None:
+        """New atoms on the plane, farther than the cutoff from the others and
+        from each other. Their random numbers are counted by the event, the
+        atom and the places tried, and the nearest atom is that of every
+        process, so that any number of processes, and a restart, draw the
+        same."""
+        control, atoms = self.__depositing, self.__atoms
+        normal, offset = self.__plane
+        cutoff = float(self.__calculator.cutoff)
+        beside = atoms.beside(normal, offset, cutoff)
+        event = self.__deposit_events
+        self.__deposit_events += 1
+
+        def numbers(atom: int, drawn: int, count: int) -> np.ndarray:
+            key = (self.__deposit_seed, _DEPOSIT_STREAM)
+            counter = (0, drawn, atom, event)
+            return np.random.Generator(
+                np.random.Philox(counter=counter, key=key)
+            ).random(count)
+
+        corner = self.__lo + (offset - self.__lo @ normal) * normal
+        x, v = np.empty((control.atoms, 3)), np.empty((control.atoms, 3))
+        elements = []
+        for k in range(control.atoms):
+            element, energy, along = control._drawn(numbers(k, 0, 4))
+            elements.append(element)
+            speed = math.sqrt(2.0 * energy / (_MVV2E * atomic_masses([element])[0]))
+            v[k] = speed * along
+            for tried in range(_PLACES):
+                place = corner + numbers(k, tried + 1, 2) @ self.__sides
+                near = min(
+                    _nearest(beside, place, self.__sides),
+                    _nearest(x[:k], place, self.__sides),
+                )
+                if float(atoms._least(near)) > cutoff:
+                    break
+            else:
+                raise CalculationFailed(
+                    f"no place was found on the plane of the Deposit, z = {offset} Å, "
+                    f"farther than the cutoff of the potential, {cutoff} Å, from the "
+                    "other atoms: the film may have grown to the plane, or too many "
+                    "atoms arrive at a time"
+                )
+            x[k] = place
+        masses = atomic_masses(elements)
+        count, first = control.atoms, self.__ever
+        ids = np.arange(self.__last_id + 1, self.__last_id + count + 1)
+        self.__last_id += count
+        new = pl.DataFrame({"element": elements, "id": ids, "mass": masses,
+                            "movable": [[True] * 3] * count})  # fmt: skip
+        schema = self.__table.schema
+        self.__table = pl.concat([self.__table, new.select(list(schema)).cast(schema)])
+        self.__rows = np.append(self.__rows, np.arange(first, first + count))
+        self.__ever += count
+        self.__n += count
+        self.__masses = np.concatenate([self.__masses, masses])
+        for name in ("_Native__movable", "_Native__free"):
+            values = getattr(self, name)
+            if values is not None:
+                free = np.ones((count, 3), dtype=bool)
+                setattr(self, name, np.concatenate([values, free]))
+        if self.__swap_mask is not None:
+            self.__swap_mask = np.append(self.__swap_mask, np.ones(count, dtype=bool))
+        kinds = None
+        if self.__stopping is not None:
+            kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
+        atoms.insert(x, self.__to_frame(v), masses, first, kinds)
+
+    def __deposit_record(self) -> dict[str, Any]:
+        """The atoms of a run with a Deposit, and of a named one those that
+        arrived and left since it began."""
+        control = self.__depositing
+        if control is None:
+            return {}
+        record: dict[str, Any] = {"atoms": self.__n}
+        if control.name is not None:
+            arrived, left, energy = self.__deposit_counts
+            record |= {
+                f"{control.name}_arrived": arrived,
+                f"{control.name}_left": left,
+                f"{control.name}_energy": energy,
+            }
+        return record
+
     # -- velocities -------------------------------------------------------------
 
     def velocities(self, temperature: float, seed: int) -> None:
@@ -1812,7 +2181,7 @@ class _Native:
         if self.__movable is None:
             v -= (self.__masses @ v) / self.__masses.sum()
         else:
-            v *= self.__movable
+            v *= self.__movable[self.__rows]
         self.__atoms.velocities = self.__to_frame(v)
         now = self.temperature()
         if temperature == 0.0 or not now > 0.0:
@@ -1857,9 +2226,10 @@ class _Native:
 
     # -- a run ---------------------------------------------------------------------
 
-    def start(self, run: dict[str, Any]) -> None:
+    def start(self, run: dict[str, Any], again: bool = False) -> None:
         """Sets up a run: the forces, and the variables and masses of the
-        thermostat and barostat, as the fixes of LAMMPS do at its start."""
+        thermostat and barostat, as the fixes of LAMMPS do at its start;
+        again: in its middle, for a restart."""
         ensemble = run["ensemble"]
         self.__run = run
         hugoniostat = ensemble == "nphug"
@@ -1879,6 +2249,10 @@ class _Native:
                 f"{type(self.__calculator).__name__} does not compute"
             )
         controls = run.get("controls", ())
+        self.__rows_at_start = self.__rows
+        self.__set_deposit(
+            next((c for c in controls if isinstance(c, _controls.Deposit)), None), again
+        )
         self.__set_deform(
             next((c for c in controls if isinstance(c, _controls.Deform)), None),
             barostat,
@@ -2245,7 +2619,7 @@ class _Native:
         """The free components, prescribed velocities, added forces and
         watched groups of the controls of a run; the velocities of the
         components they set, set now."""
-        n = self.__n
+        n = self.__ever
         if not controls:
             self.__reset_controls()
             return
@@ -2256,11 +2630,14 @@ class _Native:
         )
         prescribed = np.zeros((n, 3))
         added = np.zeros((n, 3))
-        moves, watched, baths = [], [], []
+        moves, watched, baths, bathed = [], [], [], []
         constrained = adds = False
         for control in controls:
+            mask = getattr(control, "mask", None)
+            if mask is not None:
+                mask = self.__spread(mask)
             if isinstance(control, _controls.Hold):
-                free[control.mask] &= ~control.axes
+                free[mask] &= ~control.axes
                 constrained = constrained or bool(control.mask.any())
             elif isinstance(control, _controls.Langevin):
                 damping = (
@@ -2269,6 +2646,7 @@ class _Native:
                     else 100 * self.timestep
                 )
                 baths.append((control, damping))
+                bathed.append(mask)
             elif isinstance(
                 control,
                 (
@@ -2281,29 +2659,26 @@ class _Native:
                     _controls.TwoTemperature,
                     _controls.SpinLangevin,
                     _controls.SwapAtoms,
+                    _controls.Deposit,
                     _controls._HeatField,
                 ),
             ):
                 continue
             elif isinstance(control, _controls.Move):
-                free[control.mask] = False
-                prescribed[control.mask] = control.velocity
+                free[mask] = False
+                prescribed[mask] = control.velocity
                 constrained = constrained or bool(control.mask.any())
                 moves.append(control.name)
-                watched.append(control.mask)
+                watched.append(mask)
             else:
-                added[control.mask] += control.force
+                added[mask] += control.force
                 adds = True
         if barostat and constrained:
             raise InvalidParameter(
                 "a barostat with held or moved atoms is not supported"
             )
         self.__free = None if free.all() else free
-        self.__dof = (
-            3 * n - 3
-            if self.__free is None and self.__movable is None
-            else int(free.sum())
-        )
+        self.__dof = self.__freedoms()
         atoms = self.__atoms
         atoms.set_controls(
             self.__free,
@@ -2311,8 +2686,8 @@ class _Native:
             self.__to_frame(added) if adds else None,
             tuple(watched),
             tuple(
-                (control.mask, *self.__stream(_BATH_STREAM, control.seed))
-                for control, _ in baths
+                (mask, *self.__stream(_BATH_STREAM, control.seed))
+                for mask, (control, _) in zip(bathed, baths)
             ),
         )
         self.__prescribed = bool(prescribed.any())
@@ -2323,11 +2698,26 @@ class _Native:
         self.__computed = False
         self.__controlled = True
 
+    def __freedoms(self) -> int:
+        """The directions in which the atoms move freely, less 3 for the
+        center of mass when all do."""
+        if self.__free is None:
+            return 3 * self.__n - 3
+        return int(self.__free[self.__rows].sum())
+
+    def __spread(self, values: np.ndarray, fill: Any = False) -> np.ndarray:
+        """Values of the atoms, in their rows of an array of all the atoms
+        there have been, fill for those that left."""
+        if self.__ever == self.__n:
+            return values
+        out = np.full((self.__ever, *values.shape[1:]), fill, dtype=values.dtype)
+        out[self.__rows] = values
+        return out
+
     def __reset_controls(self) -> None:
         self.__controlled = False
         self.__free = self.__movable
-        n = self.__n
-        self.__dof = 3 * n - 3 if self.__movable is None else int(self.__movable.sum())
+        self.__dof = self.__freedoms()
         self.__moves = ()
         self.__baths = ()
         self.__heat = []
@@ -2360,8 +2750,13 @@ class _Native:
                 (_spins._SPIN_STREAM, seed, draws),
                 (_spins._SIZE_STREAM, seed, kicks),
             ]
-        if self.__swaps is not None:
-            made.append((_SWAP_STREAM, self.__swap_seed, self.__swaps.batches))
+        if self.__swapping is not None:
+            batches = (
+                self.__swap_drawn if self.__swaps is None else self.__swaps.batches
+            )
+            made.append((_SWAP_STREAM, self.__swap_seed, batches))
+        if self.__depositing is not None:
+            made.append((_DEPOSIT_STREAM, self.__deposit_seed, self.__deposit_events))
         for stream, seed, draws in made:
             if (stream, seed) in self.__given:
                 self.__noise[stream, seed] = max(
@@ -2392,14 +2787,16 @@ class _Native:
             self.__atoms.set_electrons(None)
             self.__exchanging = False
         self.__spin_bath = None
-        self.__swapping = self.__swaps = None
+        self.__swapping = self.__swaps = self.__swap_mask = None
+        self.__depositing = None
         if self.__controlled:
             self.__reset_controls()
 
     def advance(self, count: int) -> None:
-        # the energy and the virial at the last step, for a record after it
+        # the energy and the virial at the last step, for a record after it, and
+        # before atoms arrive, for what they add
         for k in range(count):
-            self.__one_step(k == count - 1)
+            self.__one_step(k == count - 1 or self.__arriving(self.__step + 1))
 
     # -- one step ------------------------------------------------------------------
 
@@ -2412,6 +2809,8 @@ class _Native:
         return t0 + self.__fraction(step) * (t1 - t0)
 
     def __one_step(self, full: bool = True) -> None:
+        if self.__arriving(self.__step):
+            self.__deposit()
         self.__step += 1
         step = self.__step
         dt = self.__dt
@@ -2510,6 +2909,8 @@ class _Native:
         self.__time = self.__atime + (step - self.__atimestep) * dt
         if self.__adaptive is not None and step % self.__adaptive.every == 0:
             self.__reset_dt()
+        if self.__depositing is not None and step == self.__first + self.__steps:
+            self.__deposit(arrive=False)
 
     def __reset_dt(self) -> None:
         """The time step of the fastest atom within the bounds, as fix

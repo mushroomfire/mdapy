@@ -184,7 +184,9 @@ class _RingPolymer:
         )
         return {"pimd": {k: v for k, v in vars(self).items() if k not in skip}}
 
-    def restore(self, state: dict[str, Any]) -> None:
+    def restore(self, state: dict[str, Any], run: dict[str, Any] | None = None) -> None:
+        if run is not None:
+            self.start(run)
         vars(self).update(state["pimd"])
         self.__lists = [None] * self.__p
         for k, bead in enumerate(self.__beads):

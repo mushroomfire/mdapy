@@ -163,6 +163,7 @@ class _Swaps:
             )
         self.__max_distance = max_distance
         self.batches = 0
+        self.scattered = False  # whether there may be no pair of neighbors to swap
         self.__placed: Any = None  # the chain of a run on the GPU, used again
         names = _pairs_of(pairs)
         elements = system.table["element"].to_physical().to_numpy()
@@ -216,7 +217,7 @@ class _Swaps:
         return self.__checked(chain)
 
     def __checked(self, chain: Any) -> Any:
-        if self.__max_distance is not None and chain.near == 0:
+        if self.__max_distance is not None and chain.near == 0 and not self.scattered:
             raise InvalidParameter(
                 "no two atoms that may move are closer than max_distance, "
                 f"{self.__max_distance} Å"

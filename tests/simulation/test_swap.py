@@ -572,7 +572,7 @@ def test_invalid_options(potentials, options, message):
         )
 
 
-def test_potentials_and_systems_refused(potentials, monkeypatch):
+def test_potentials_and_systems_refused(potentials):
     system = alloy((3, 3, 3))
     options = {"temperature": 300.0, "swaps": 10}
     potential = potentials["alloy"]
@@ -590,9 +590,6 @@ def test_potentials_and_systems_refused(potentials, monkeypatch):
     x[1] = x[0]
     with pytest.raises(CalculationFailed, match="not finite"):
         swap_monte_carlo(system.with_columns(positions=x), potential, **options)
-    monkeypatch.setattr(potential, "device", "cuda")
-    with pytest.raises(InvalidParameter, match="on the processor"):
-        swap_monte_carlo(system, potential, **options)
 
 
 def test_the_kernel_checks_what_it_is_given(potentials):

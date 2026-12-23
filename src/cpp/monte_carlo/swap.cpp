@@ -8,32 +8,23 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 #include <utility>
 
 #include "core/philox.h"
+#include "monte_carlo/draw.h"
 #include "neighbor/frame.h"
 
 namespace mdapy::monte_carlo {
 
 namespace {
 
-constexpr std::uint64_t kStream = 7;  // of the random numbers, besides those of the dynamics
-constexpr std::uint64_t kUnclaimed = std::numeric_limits<std::uint64_t>::max();
-constexpr std::uint64_t kLastRound = 0xfffffffeu;
 constexpr std::int64_t kGrain = 8;  // swaps of a chunk
 
-// A number from 0 to count - 1 from a random word.
-std::int64_t below(std::uint64_t word, std::size_t count) {
-    std::uint64_t high, low;
-    random::multiply(word, static_cast<std::uint64_t>(count), high, low);
-    return static_cast<std::int64_t>(high);
-}
+}  // namespace
 
 Rows rows_within(double cutoff, std::int64_t n, const double* positions, const double* matrix,
-                 const std::int64_t* offsets, const index_t* neighbors,
-                 const std::int8_t* shifts) {
+                 const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts) {
     const double cutoff2 = cutoff * cutoff;
     const auto within = [&](std::int64_t i, std::int64_t p, double& r2) {
         double v[3];
@@ -73,7 +64,13 @@ Rows rows_within(double cutoff, std::int64_t n, const double* positions, const d
     return rows;
 }
 
-}  // namespace
+std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n) {
+    // About half of the swaps drawn are kept, and of the most that a batch can
+    // keep some four fifths.
+    const double around = static_cast<double>(pairs) / static_cast<double>(n) + 1.0;
+    return std::max<std::int64_t>(
+        1, static_cast<std::int64_t>(static_cast<double>(movable) / (16.0 * around)));
+}
 
 EamSwaps::EamSwaps(const calculators::EamPotential& potential, const Rows& rows)
     : potential_(potential),
@@ -195,11 +192,7 @@ SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
             throw std::invalid_argument("a pair of species has no atoms to swap");
         }
     }
-    // About half of the swaps drawn are kept, and of the most that a batch can
-    // keep some four fifths.
-    const double around = static_cast<double>(rows_.offsets.back()) / static_cast<double>(n) + 1.0;
-    set_size(std::max<std::int64_t>(
-        1, static_cast<std::int64_t>(static_cast<double>(movable) / (16.0 * around))));
+    set_size(batch_size(movable, rows_.offsets.back(), n));
 }
 
 void SwapChain::set_size(std::int64_t size) {
@@ -222,10 +215,8 @@ void SwapChain::each_claimed(const Swap& swap, Body&& body) const {
 
 // Swap index of a batch: its atoms and its random number, and its claims.
 void SwapChain::draw(std::int64_t index, std::int64_t batch) {
-    const random::Block words =
-        random::philox({{static_cast<std::uint64_t>(index), static_cast<std::uint64_t>(batch),
-                         kStream, 0}},
-                       seed_, kStream);
+    const random::Block words = words_of(seed_, static_cast<std::uint64_t>(index),
+                                         static_cast<std::uint64_t>(batch));
     const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
     Swap& swap = swaps_[index];
     swap.a = lists_[one][below(words.v[1], lists_[one].size())];
@@ -234,7 +225,7 @@ void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     if (size_ == 1) {
         return;
     }
-    const std::uint64_t claim = round_ << 32 | static_cast<std::uint64_t>(index);
+    const std::uint64_t claim = claim_of(round_, index);
     each_claimed(swap, [&](std::int64_t j) {
         std::uint64_t held = claims_[j].load(std::memory_order_relaxed);
         while (claim < held && !claims_[j].compare_exchange_weak(held, claim,
@@ -251,7 +242,7 @@ void SwapChain::decide(std::int64_t index, double beta) {
     swap.kept = true;
     swap.accepted = false;
     if (size_ > 1) {
-        const std::uint64_t claim = round_ << 32 | static_cast<std::uint64_t>(index);
+        const std::uint64_t claim = claim_of(round_, index);
         each_claimed(swap, [&](std::int64_t j) {
             swap.kept = swap.kept && claims_[j].load(std::memory_order_relaxed) == claim;
         });

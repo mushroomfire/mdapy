@@ -15,6 +15,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "calculators/adp.h"
@@ -26,6 +27,7 @@
 #include "calculators/pair.h"
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
+#include "monte_carlo/swap.h"
 
 namespace mdapy::cuda {
 
@@ -549,6 +551,40 @@ void turn_moments(Atoms& atoms, bool start, double half, double rate, double dam
 void mix_moments(Atoms& atoms, const double* weights);
 // The moments at the end of the turn whose middle is the last one found.
 void end_turn(Atoms& atoms);
+
+// The Monte Carlo of swaps of monte_carlo/swap.h with the embedded atom method
+// on the device, in double precision: from the same places, species and seed
+// the draws of the processor, and its decisions but for rounding.
+class SwapChain {
+public:
+    // pairs: the species that trade places, each pair drawn as often as any other.
+    SwapChain(const calculators::EamPotential& potential,
+              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed);
+    ~SwapChain();
+    // The atoms where they are, which start the chain again with the batches of
+    // batch_size: from a list of the host that holds every pair within the
+    // cutoff, or from the atoms and the list of the dynamics. species and mask
+    // (the atoms that may move, null for all) are in the order of the caller.
+    // Throws std::invalid_argument when a pair of species has no atoms.
+    void place(std::int64_t n, const std::int32_t* species, const double* positions,
+               const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
+               const std::int8_t* shifts, const std::uint8_t* mask);
+    void place(const Atoms& atoms, Neighbors& neighbors, const Box& box,
+               const std::int32_t* species, const std::uint8_t* mask);
+    std::int64_t atoms() const;
+    // As monte_carlo::SwapChain.
+    std::int64_t size() const;
+    void set_size(std::int64_t size);
+    monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);
+    double energy();
+    // (n,) each, in the order of the caller.
+    void species(std::int32_t* out) const;
+    void origin(std::int64_t* out) const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
 
 // Potentials added together: each computes in turn, its forces, energies
 // and virials added to those of the ones before; the parts must outlive it.

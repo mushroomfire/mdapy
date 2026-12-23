@@ -400,6 +400,20 @@ class DeviceAtoms:
             flux = flux + np.asarray(self._atoms.energy_flux(_MVV2E), dtype=float)
         return self._total(flux)
 
+    def swap_chain(self, swaps: Any, table: pl.DataFrame, box: Box) -> Any:
+        """As on the processor, of the atoms and the list on the device."""
+        sub = self._update(box, *_gpu.box_arguments(box))
+        return swaps.chain_on_device(self._atoms, self._neighbors, sub, self._species)
+
+    def trade(self, origin: np.ndarray) -> None:
+        """At each place the atom that was at the place origin, with its
+        species, mass and velocity."""
+        self._species = self._species[origin]
+        self._masses = self._masses[origin]
+        self._atoms.set_species(self._species)
+        self._atoms.set_masses(self._masses)
+        self._atoms.set_velocities(self._atoms.velocities()[origin])
+
     # -- the magnetic moments -----------------------------
 
     def set_spins(self, spins: Any) -> None:

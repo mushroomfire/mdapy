@@ -798,10 +798,10 @@ def test_what_the_calculator_refuses(folder):
     one = "with one Fermi level, and total_magnetization holds one of each spin"
     with pytest.raises(InvalidParameter, match="the error of the mesh .*" + one):
         calc._mesh_error(ground, 2)
-    with pytest.raises(InvalidParameter, match="the dielectric response .*" + one):
+    with pytest.raises(InvalidParameter, match="dielectric does not take total_"):
         calc._dielectric(ground, np.array([2, 2, 2]))
     with pytest.raises(
-        InvalidParameter, match="phonons by perturbation theory .*" + one
+        InvalidParameter, match="phonons does not take total_magnetization"
     ):
         calc._dynamical(ground, np.array([2, 2, 2]), np.zeros(3))
     with pytest.raises(InvalidParameter, match="the force theorem .*" + one):

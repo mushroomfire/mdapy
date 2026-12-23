@@ -51,8 +51,10 @@ vector. The charges of the atoms add up to zero only as the mesh and the cutoff 
 
 With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
 and a small smearing finds the moment. For now the response takes norm-conserving
-pseudopotentials and LDA or GGA functionals, not noncollinear spins, DFT+U or the dipole
-correction.
+pseudopotentials and LDA or GGA functionals. It refuses, by name and before anything is
+computed, ultrasoft pseudopotentials and PAW datasets, spinors (noncollinear `magmoms`,
+`spin_orbit` or `spin_spiral`), r2SCAN, HSE06, DFT+U (`hubbard`), `constrain_moments`,
+`total_magnetization`, `excitation`, `charge` and `dipole_correction`.
 
 ## Definition
 

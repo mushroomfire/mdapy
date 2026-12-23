@@ -255,7 +255,7 @@ def test_tilted_iron_against_projwfc(irons):
 
 def test_what_spinors_refuse(irons, gold):
     turned, plain, _, _ = irons
-    with pytest.raises(InvalidParameter, match="takes no spinors"):
+    with pytest.raises(InvalidParameter, match="dielectric does not take"):
         turned.dielectric(2)
     with pytest.raises(InvalidParameter, match="no direction to choose"):
         plain.magnetization([0.0, 0.0, 1.0])

@@ -36,6 +36,23 @@
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
+- Fixed: phonons by perturbation theory and the dielectric response of a `DFT` with `hubbard`
+  left out U in silence, as did the phonons and the electron-phonon coupling with
+  `functional="hse"` the exact exchange, and the dielectric response with
+  `constrain_moments` the field of the constraint: the results were wrong. The optical mode
+  of silicon with U = 4 eV on 3p came out at 17.49 THz in place of 17.71. All responses now
+  refuse every setting that they do not take, by name. Compute such phonons from
+  [displaced atoms](../properties/phonons.md). In 2.3.0 `hubbard` and
+  `constrain_moments` are concerned, refused from 2.3.1.
+- Fixed: the bands of `electronic_structure`, and what is made of them (`energies`,
+  `band_structure`, `dos`, `projected_dos`, `populations`, `unfold`, `thermal`,
+  `zero_field_splitting`), were with `functional="hse"` those of PBE at the density of HSE06,
+  in silence: silicon had a gap of 0.61 eV on a 2 × 2 × 2 mesh, that of its HSE06 field is
+  1.81 eV. In 2.4.0a2; 2.4.0a1 stopped with an `IndexError`, 2.3.0 with a segmentation
+  fault. With `constrain_moments` the bands left out the field that holds the moments, up to
+  0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
+  `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
+  from 2.3.1.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its

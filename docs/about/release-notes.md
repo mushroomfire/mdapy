@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
+  processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
+  neighbors, such as polyhedral template matching or common neighbor analysis, and then to
+  the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
+  their own, were not affected.
 - `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.

@@ -191,7 +191,7 @@ void bind_testing(nb::module_& m) {
     m.def("fail_at", &fail_at, nb::arg("n"), nb::arg("index"), nb::arg("grain") = 1);
     m.def("nested_sum", &nested_sum, nb::arg("n_outer"), nb::arg("n_inner"));
     m.def("count_threads", &count_threads, nb::arg("n"), nb::arg("seconds_per_item"));
-    bind_training_gradient(m, &calculators::training::mirap_session);
+    bind_training_gradient<struct OnProcessor>(m, &calculators::training::mirap_session);
 }
 
 }  // namespace mdapy::bindings

@@ -4,7 +4,7 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // The backend of calculators/mirap_gradient.h on the GPU: a kernel of a thread
-// for each item, and the matrix products of cuBLAS, loaded at its first use as
+// for each item or a block for the team of an atom, and the matrix products of cuBLAS, loaded at its first use as
 // the DFT does (dft/core/vendor.h). On the default stream of the calling
 // thread, as which this file is compiled (--default-stream per-thread).
 
@@ -28,6 +28,13 @@ template <class F>
 __global__ void run_each(F f, std::int64_t n) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i < n) f(i);
+}
+
+template <class Real, class F>
+__global__ void run_teams(F f) {
+    extern __shared__ Real scratch[];
+    f(static_cast<std::int64_t>(blockIdx.x),
+      calculators::training::Team<Real>{static_cast<int>(threadIdx.x), calculators::training::kTeam, scratch});
 }
 
 class Gpu {
@@ -73,6 +80,16 @@ public:
         if (n > static_cast<std::int64_t>(INT_MAX) * threads) throw std::runtime_error("too many items");
         if (n < 1) return;
         run_each<F><<<static_cast<unsigned>((n + threads - 1) / threads), threads, 0, cudaStreamPerThread>>>(f, n);
+        check_cuda(cudaGetLastError(), "kernel launch");
+    }
+
+    template <class Real, class F>
+    void teams(std::int64_t n, int scratch, const F& f) {
+        static_assert(sizeof(F) <= 4096, "the parameters of a kernel");
+        if (n > INT_MAX) throw std::runtime_error("too many items");
+        if (n < 1) return;
+        const std::size_t bytes = static_cast<std::size_t>(scratch) * sizeof(Real);
+        run_teams<Real, F><<<static_cast<unsigned>(n), calculators::training::kTeam, bytes, cudaStreamPerThread>>>(f);
         check_cuda(cudaGetLastError(), "kernel launch");
     }
 

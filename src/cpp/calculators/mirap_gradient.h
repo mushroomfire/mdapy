@@ -29,6 +29,9 @@
 //                  large enough, its values lost where not; address()
 //   upload(p, from, n), download(p, to, n), fill_zero(p, n), wait()
 //   each(n, f)     f(i) for i < n, in any order and at once
+//   teams<Real>(n, scratch, f)
+//                  f(i, team) for i < n on every thread of a Team with scratch
+//                  numbers in common
 //   multiply(ta, tb, rows, columns, depth, a, a_row, b, b_row, c, c_row, add)
 //                  C = op(A) op(B), or C += with add, row-major, the rows a_row,
 //                  b_row, c_row apart
@@ -222,6 +225,92 @@ struct Session {
     virtual Outcome outcome() = 0;   // of the last step
 };
 
+// 1 of Real, 2 of Jet<Real, 1>
+template <class Num>
+constexpr int numbers_in = sizeof(Num) / sizeof(real_of<Num>);
+
+// The threads that share the work on one atom, or one thread for all of it.
+template <class Real>
+struct Team {
+    int rank, size;
+    Real* scratch;
+    // the numbers the threads wrote before it can be read by all after it
+    MDAPY_HD void barrier() const {
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
+        __syncthreads();
+#endif
+    }
+};
+constexpr int kLanes = 32, kCrews = 4, kTeam = kLanes * kCrews;  // threads of a warp, warps, threads
+
+// Sums of products of three numbers, sum_t c_t x[a_t] x[b_t] x[d_t], for a team:
+// a long sum is cut into parts, the parts sorted by their length and dealt in
+// slices of 32, one for each lane of a warp, to its four warps. Term t of the
+// lane is at start[slice] + 32 t + lane.
+struct ProductList {
+    struct Term {
+        std::uint16_t a, b, d, unused;
+    };
+    std::vector<Term> terms;
+    std::vector<double> c;
+    std::vector<int> crews, start, length, part;  // slices of a warp; of a slice; of a lane; its part or -1
+    std::vector<int> parts;                       // the parts of sum u: parts[u] .. parts[u + 1] - 1
+
+    struct Product {
+        int a, b, d;
+        double c;
+    };
+    explicit ProductList(const std::vector<std::vector<Product>>& sums) {
+        std::size_t total = 0;
+        for (const auto& sum : sums) total += sum.size();
+        const std::size_t most = std::max<std::size_t>(16, total / (2 * kTeam));
+        struct Part {
+            std::size_t sum, first, size;
+            int id;
+        };
+        std::vector<Part> all;
+        for (std::size_t u = 0; u < sums.size(); ++u) {
+            parts.push_back(static_cast<int>(all.size()));
+            for (std::size_t first = 0; first < sums[u].size(); first += most) {
+                all.push_back({u, first, std::min(most, sums[u].size() - first), static_cast<int>(all.size())});
+            }
+        }
+        parts.push_back(static_cast<int>(all.size()));
+        std::stable_sort(all.begin(), all.end(), [](const Part& x, const Part& y) { return x.size > y.size; });
+        std::vector<std::vector<std::size_t>> dealt(kCrews);
+        std::vector<std::size_t> load(kCrews);
+        for (std::size_t first = 0; first < all.size(); first += kLanes) {
+            const auto crew = std::min_element(load.begin(), load.end()) - load.begin();
+            dealt[crew].push_back(first);
+            load[crew] += all[first].size;
+        }
+        crews.push_back(0);
+        for (const auto& mine : dealt) {
+            for (const std::size_t first : mine) {
+                const std::size_t at = terms.size();
+                start.push_back(static_cast<int>(at));
+                terms.resize(at + kLanes * all[first].size);
+                c.resize(terms.size());
+                for (std::size_t lane = 0; lane < static_cast<std::size_t>(kLanes); ++lane) {
+                    const bool used = first + lane < all.size();
+                    length.push_back(used ? static_cast<int>(all[first + lane].size) : 0);
+                    part.push_back(used ? all[first + lane].id : -1);
+                    if (!used) continue;
+                    const Part& p = all[first + lane];
+                    for (std::size_t t = 0; t < p.size; ++t) {
+                        const Product& x = sums[p.sum][p.first + t];
+                        terms[at + kLanes * t + lane] = {static_cast<std::uint16_t>(x.a),
+                                                         static_cast<std::uint16_t>(x.b),
+                                                         static_cast<std::uint16_t>(x.d), 0};
+                        c[at + kLanes * t + lane] = x.c;
+                    }
+                }
+            }
+            crews.push_back(static_cast<int>(start.size()));
+        }
+    }
+};
+
 // A sum that several atoms may add to at once.
 template <class Real>
 MDAPY_HD inline void add_shared(Real* to, Real x) {
@@ -260,6 +349,40 @@ MDAPY_HD inline void put(const Pair<Real>& a, std::int64_t i, const Num& x) {
     }
 }
 
+// A ProductList where the threads read it.
+template <class Real>
+struct Products {
+    const ProductList::Term* terms;
+    const Real* c;
+    const int *crews, *start, *length, *part, *parts;
+
+    // the parts of the sums over x, to out
+    template <class Num>
+    MDAPY_HD void run(const Team<Real>& team, const Pair<Real>& x, const Pair<Real>& out) const {
+        const bool alone = team.size == 1;
+        const int crew = alone ? 0 : team.rank / kLanes, own = alone ? 0 : team.rank % kLanes;
+        const int last = alone ? kCrews : crew + 1, lanes = alone ? kLanes : own + 1;
+        for (int slice = crews[crew]; slice < crews[last]; ++slice) {
+            for (int lane = own; lane < lanes; ++lane) {
+                const int at = start[slice] + lane, count = length[slice * kLanes + lane];
+                Num sum(Real(0));
+                for (int t = 0; t < count; ++t) {
+                    const ProductList::Term term = terms[at + kLanes * t];
+                    sum = sum + get<Num>(x, term.a) * get<Num>(x, term.b) * (get<Num>(x, term.d) * c[at + kLanes * t]);
+                }
+                if (part[slice * kLanes + lane] >= 0) put<Num>(out, part[slice * kLanes + lane], sum);
+            }
+        }
+    }
+    // sum u from its parts
+    template <class Num>
+    MDAPY_HD Num total(const Pair<Real>& out, int u) const {
+        Num sum(Real(0));
+        for (int p = parts[u]; p < parts[u + 1]; ++p) sum = sum + get<Num>(out, p);
+        return sum;
+    }
+};
+
 // What the steps read and write. Blocks of a degree l lie one after the other,
 // each over all atoms, so that a matrix product can sum over the atoms and m:
 // S at ((slot n + i) (2l + 1) + m) basis + k from n slots (l^2 - 1) basis;
@@ -270,12 +393,18 @@ struct Work {
     std::int64_t n, frames_count;
     int types, slots, basis, l_max, features, embedding, z_size, inter_size;
     int widths[kMaxL + 1], ranks[kMaxL + 1], mixed[kMaxL + 1], probes[kMaxL + 1];
-    int quads, cubics, inters, squares;
     Real rc_radial, rc_angular;
-    const int *quad, *cubic, *inter, *square;
-    const Real *quad_c, *cubic_c, *inter_c, *zbl;
-    // of each entry of Z the block, its entries for an atom, the place in them
-    const int *z_block, *z_stride, *z_place;
+    const Real* zbl;
+    // The products of the readout over the entries of Z, then 1, then the
+    // coupled components (z_all in number): these from Z, the features from all;
+    // and their reverse to dE/dZ, over those entries and then the derivatives by
+    // the features and by the coupled components.
+    Products<Real> coupling, invariants, reverse;
+    int z_all, forward_parts, reverse_parts;
+    const int* square;  // the feature of each coupled component
+    // of each entry of Z its degree, m and channel, its block, the entries of the
+    // block for an atom, the place in them
+    const int *z_l, *z_m, *z_c, *z_block, *z_stride, *z_place;
     const Real *c_radial, *c_angular;  // (types, basis, width)
     const Real *mix[kMaxL + 1], *probe[kMaxL + 1];
     const Real *emb, *w_out, *linear, *q_mean, *q_inv_std;
@@ -294,6 +423,7 @@ struct Work {
     Real* v;
     Pair<Real> r, s, count_r, count_a;           // R, S, the sums of chi^2
     Pair<Real> a0, x, z, coupled, input;         // moments and the input of the net
+    int moments;
     Pair<Real> a0_bar, x_bar, z_bar, input_bar;  // a0_bar, x_bar: of the sums before the norm
     Pair<Real> one_hot;
     Real *r_bar, *s_bar, *count_r_bar, *count_a_bar;
@@ -372,21 +502,25 @@ struct PairSums {
     }
 };
 
-// The moments of an atom, its invariants and the input of the net.
+// The moments of an atom, its invariants and the input of the net. In the
+// scratch: the entries of the products, then x, then the parts of the sums.
 template <class Num, class Real>
 struct Moments {
     Work<Real> w;
-    MDAPY_HD void operator()(std::int64_t i) const {
+    static int scratch(const Work<Real>& w) { return numbers_in<Num> * (w.z_all + w.moments + w.forward_parts); }
+
+    MDAPY_HD void operator()(std::int64_t i, const Team<Real>& team) const {
+        const Pair<Real> z{team.scratch, w.z_all + w.moments + w.forward_parts};
+        const Pair<Real> x{team.scratch + w.z_all, z.half}, sums{x.p + w.moments, z.half};
         const std::int32_t* elements = w.elements + std::int64_t(w.frame[i]) * w.slots;
         const Num s0 = root(get<Num>(w.count_r, i) + Real(0.25));
         const Num sa = root(get<Num>(w.count_a, i) + Real(0.25));
         const Num inverse_0 = inverse(s0), inverse_a = inverse(sa);
         const std::int64_t row = i * (w.features + w.embedding);
-        const auto feature = [&](int f, const Num& x) {
-            put<Num>(w.input, row + f, get<Num>(w.input, row + f) + x);
+        const auto feature = [&](int f, const Num& value) {
+            put<Num>(w.input, row + f, (value - w.q_mean[f]) * w.q_inv_std[f]);
         };
-        for (int f = 0; f < w.features; ++f) put<Num>(w.input, row + f, Num(Real(0)));
-        for (int c = 0; c < w.widths[0]; ++c) {
+        for (int c = team.rank; c < w.widths[0]; c += team.size) {
             Num sum(Real(0));
             for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
                 const Real* coef = w.c_radial + std::int64_t(elements[b]) * w.basis * w.widths[0] + c;
@@ -398,168 +532,164 @@ struct Moments {
             put<Num>(w.a0, i * w.widths[0] + c, sum);
             feature(c, sum);
         }
-        for (int l = 1; l <= w.l_max; ++l) {
-            const int width = w.widths[l];
-            for (int m = 0; m < 2 * l + 1; ++m) {
-                const std::int64_t at = w.at_x(l, i, m);
-                for (int c = 0; c < width; ++c) {
-                    Num sum(Real(0));
-                    for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
-                        const Real* coef =
-                            w.c_angular + std::int64_t(elements[b]) * w.basis * w.widths[1] + c;
-                        const std::int64_t from = w.at_s(l, b, i, m);
-                        for (int k = 0; k < w.basis; ++k) {
-                            sum = sum + get<Num>(w.s, from + k) * coef[k * w.widths[1]];
-                        }
-                    }
-                    put<Num>(w.x, at + c, sum * inverse_a);
-                }
-                for (int c = 0; c < width; ++c) {
-                    Num sum = get<Num>(w.x, at + c);
-                    for (int a = 0; a < width; ++a) {
-                        sum = sum + get<Num>(w.x, at + a) * w.mix[l][a * width + c];
-                    }
-                    put<Num>(w.z, at + c, sum);
-                }
-                if (w.probe[l] == nullptr) continue;
-                for (int k = 0; k < w.ranks[l]; ++k) {
-                    Num sum(Real(0));
-                    for (int c = 0; c < width; ++c) {
-                        sum = sum + get<Num>(w.z, at + c) * w.probe[l][c * w.ranks[l] + k];
-                    }
-                    put<Num>(w.z, w.at_p(l, i, m) + k, sum);
+        for (int u = team.rank; u < w.moments; u += team.size) {
+            const int l = w.z_l[u], m = w.z_m[u], c = w.z_c[u];
+            Num sum(Real(0));
+            for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
+                const Real* coef = w.c_angular + std::int64_t(elements[b]) * w.basis * w.widths[1] + c;
+                const std::int64_t from = w.at_s(l, b, i, m);
+                for (int k = 0; k < w.basis; ++k) {
+                    sum = sum + get<Num>(w.s, from + k) * coef[k * w.widths[1]];
                 }
             }
+            sum = sum * inverse_a;
+            put<Num>(x, u, sum);
+            put<Num>(w.x, w.at_z(u, i), sum);
         }
-        const auto z = [&](int u) { return get<Num>(w.z, w.at_z(u, i)); };
-        for (int t = 0; t < w.quads; ++t) {
-            const int* q = w.quad + 3 * t;
-            feature(q[0], z(q[1]) * z(q[2]) * w.quad_c[t]);
+        if (team.rank == 0) put<Num>(z, w.z_size, Num(Real(1)));
+        team.barrier();
+        for (int u = team.rank; u < w.moments; u += team.size) {
+            const int l = w.z_l[u], c = w.z_c[u], width = w.widths[l];
+            Num sum = get<Num>(x, u);
+            for (int a = 0; a < width; ++a) sum = sum + get<Num>(x, u - c + a) * w.mix[l][a * width + c];
+            put<Num>(z, u, sum);
+            put<Num>(w.z, w.at_z(u, i), sum);
         }
-        for (int t = 0; t < w.cubics; ++t) {
-            const int* q = w.cubic + 4 * t;
-            feature(q[0], z(q[1]) * z(q[2]) * z(q[3]) * w.cubic_c[t]);
+        team.barrier();
+        for (int u = w.moments + team.rank; u < w.z_size; u += team.size) {
+            const int l = w.z_l[u], width = w.widths[l], first = w.mixed[l] + w.z_m[u] * width;
+            Num sum(Real(0));
+            for (int a = 0; a < width; ++a) {
+                sum = sum + get<Num>(z, first + a) * w.probe[l][a * w.ranks[l] + w.z_c[u]];
+            }
+            put<Num>(z, u, sum);
+            put<Num>(w.z, w.at_z(u, i), sum);
         }
-        const std::int64_t first = i * w.inter_size;
-        for (int k = 0; k < w.inter_size; ++k) put<Num>(w.coupled, first + k, Num(Real(0)));
-        for (int t = 0; t < w.inters; ++t) {
-            const int* q = w.inter + 3 * t;
-            put<Num>(w.coupled, first + q[0],
-                     get<Num>(w.coupled, first + q[0]) + z(q[1]) * z(q[2]) * w.inter_c[t]);
+        team.barrier();
+        w.coupling.template run<Num>(team, z, sums);
+        team.barrier();
+        for (int k = team.rank; k < w.inter_size; k += team.size) {
+            const Num sum = w.coupling.template total<Num>(sums, k);
+            put<Num>(z, w.z_size + 1 + k, sum);
+            put<Num>(w.coupled, i * w.inter_size + k, sum);
         }
-        for (int t = 0; t < w.squares; ++t) {
-            const Num x = get<Num>(w.coupled, first + w.square[2 * t + 1]);
-            feature(w.square[2 * t], x * x);
+        team.barrier();
+        w.invariants.template run<Num>(team, z, sums);
+        team.barrier();
+        for (int f = w.widths[0] + team.rank; f < w.features - 2; f += team.size) {
+            feature(f, w.invariants.template total<Num>(sums, f));
         }
-        feature(w.features - 2, s0);
-        feature(w.features - 1, sa);
-        for (int f = 0; f < w.features; ++f) {
-            put<Num>(w.input, row + f, (get<Num>(w.input, row + f) - w.q_mean[f]) * w.q_inv_std[f]);
+        if (team.rank == 0) {
+            feature(w.features - 2, s0);
+            feature(w.features - 1, sa);
         }
         const Real* emb = w.emb + std::int64_t(w.species[i]) * w.embedding;
-        for (int e = 0; e < w.embedding; ++e) {
+        for (int e = team.rank; e < w.embedding; e += team.size) {
             put<Num>(w.input, row + w.features + e, Num(emb[e]));
         }
     }
 };
 
-// The reverse of Moments, from input_bar; with Real, to dE/dR, dE/dS too.
+// The reverse of Moments, from input_bar; with Real, to dE/dR, dE/dS too. In
+// the scratch: the entries of the products, then the parts of the sums; at the
+// end dE/dZ, then dE/dx.
 template <class Num, class Real>
 struct MomentsReverse {
     Work<Real> w;
-    MDAPY_HD void operator()(std::int64_t i) const {
+    static int half(const Work<Real>& w) {
+        return std::max(w.z_all + w.features + w.inter_size + w.reverse_parts, w.z_size + w.moments + 2 * kTeam);
+    }
+    static int scratch(const Work<Real>& w) { return numbers_in<Num> * half(w); }
+    int half_size;
+
+    MDAPY_HD void operator()(std::int64_t i, const Team<Real>& team) const {
+        const Pair<Real> z{team.scratch, half_size}, bar{team.scratch + w.z_all, half_size};
+        const Pair<Real> sums{bar.p + w.features + w.inter_size, half_size};
         const std::int32_t* elements = w.elements + std::int64_t(w.frame[i]) * w.slots;
-        const std::int64_t row = i * (w.features + w.embedding), first = i * w.inter_size;
-        const auto bar = [&](int f) { return get<Num>(w.input_bar, row + f) * w.q_inv_std[f]; };
-        const auto z = [&](int u) { return get<Num>(w.z, w.at_z(u, i)); };
-        const auto add = [&](int u, const Num& x) {
-            const std::int64_t at = w.at_z(u, i);
-            put<Num>(w.z_bar, at, get<Num>(w.z_bar, at) + x);
-        };
-        for (int u = 0; u < w.z_size; ++u) put<Num>(w.z_bar, w.at_z(u, i), Num(Real(0)));
-        for (int t = 0; t < w.quads; ++t) {
-            const int* q = w.quad + 3 * t;
-            const Num y = bar(q[0]) * w.quad_c[t];
-            add(q[1], y * z(q[2]));
-            add(q[2], y * z(q[1]));
+        const std::int64_t row = i * (w.features + w.embedding);
+        for (int u = team.rank; u < w.z_size; u += team.size) put<Num>(z, u, get<Num>(w.z, w.at_z(u, i)));
+        for (int f = team.rank; f < w.features; f += team.size) {
+            put<Num>(bar, f, get<Num>(w.input_bar, row + f) * w.q_inv_std[f]);
         }
-        for (int t = 0; t < w.cubics; ++t) {
-            const int* q = w.cubic + 4 * t;
-            const Num y = bar(q[0]) * w.cubic_c[t];
-            const Num a = z(q[1]), b = z(q[2]), c = z(q[3]);
-            add(q[1], y * b * c);
-            add(q[2], y * a * c);
-            add(q[3], y * a * b);
+        if (team.rank == 0) put<Num>(z, w.z_size, Num(Real(1)));
+        for (int k = team.rank; k < w.inter_size; k += team.size) {
+            const Num value = get<Num>(w.coupled, i * w.inter_size + k);
+            const int f = w.square[k];
+            put<Num>(bar, w.features + k, get<Num>(w.input_bar, row + f) * w.q_inv_std[f] * value * Real(2));
         }
-        // the coupled components in place: each value by its derivative
-        for (int t = 0; t < w.squares; ++t) {
-            const std::int64_t at = first + w.square[2 * t + 1];
-            put<Num>(w.coupled, at, get<Num>(w.coupled, at) * bar(w.square[2 * t]) * Real(2));
-        }
-        for (int t = 0; t < w.inters; ++t) {
-            const int* q = w.inter + 3 * t;
-            const Num y = get<Num>(w.coupled, first + q[0]) * w.inter_c[t];
-            add(q[1], y * z(q[2]));
-            add(q[2], y * z(q[1]));
-        }
+        team.barrier();
+        w.reverse.template run<Num>(team, z, sums);
         const Num inverse_0 = inverse(root(get<Num>(w.count_r, i) + Real(0.25)));
         const Num inverse_a = inverse(root(get<Num>(w.count_a, i) + Real(0.25)));
         Num along_0(Real(0)), along_a(Real(0));  // sum A dE/dA
-        for (int c = 0; c < w.widths[0]; ++c) {
-            const Num y = bar(c);
+        for (int c = team.rank; c < w.widths[0]; c += team.size) {
+            const Num y = get<Num>(w.input_bar, row + c) * w.q_inv_std[c];
             along_0 = along_0 + y * get<Num>(w.a0, i * w.widths[0] + c);
             put<Num>(w.a0_bar, i * w.widths[0] + c, y * inverse_0);
         }
-        for (int l = 1; l <= w.l_max; ++l) {
-            const int width = w.widths[l];
-            for (int m = 0; m < 2 * l + 1; ++m) {
-                const std::int64_t at = w.at_x(l, i, m);
-                if (w.probe[l] != nullptr) {
-                    for (int c = 0; c < width; ++c) {
-                        Num sum = get<Num>(w.z_bar, at + c);
-                        for (int k = 0; k < w.ranks[l]; ++k) {
-                            sum = sum + get<Num>(w.z_bar, w.at_p(l, i, m) + k) *
-                                            w.probe[l][c * w.ranks[l] + k];
-                        }
-                        put<Num>(w.z_bar, at + c, sum);
-                    }
-                }
-                for (int c = 0; c < width; ++c) {
-                    Num sum = get<Num>(w.z_bar, at + c);
-                    for (int a = 0; a < width; ++a) {
-                        sum = sum + get<Num>(w.z_bar, at + a) * w.mix[l][c * width + a];
-                    }
-                    along_a = along_a + sum * get<Num>(w.x, at + c);
-                    put<Num>(w.x_bar, at + c, sum * inverse_a);
-                }
+        team.barrier();
+        // from the parts at the end of the scratch to dE/dZ at its beginning: by
+        // way of the memory of the atoms, where they may overlap
+        for (int u = team.rank; u < w.z_size; u += team.size) {
+            put<Num>(w.z_bar, w.at_z(u, i), w.reverse.template total<Num>(sums, u));
+        }
+        team.barrier();
+        for (int u = team.rank; u < w.z_size; u += team.size) put<Num>(z, u, get<Num>(w.z_bar, w.at_z(u, i)));
+        team.barrier();
+        for (int u = team.rank; u < w.moments; u += team.size) {
+            const int l = w.z_l[u], rank = w.ranks[l];
+            if (w.probe[l] == nullptr) continue;
+            Num sum = get<Num>(z, u);
+            for (int k = 0; k < rank; ++k) {
+                sum = sum + get<Num>(z, w.probes[l] + w.z_m[u] * rank + k) * w.probe[l][w.z_c[u] * rank + k];
             }
+            put<Num>(z, u, sum);
+            put<Num>(w.z_bar, w.at_z(u, i), sum);
+        }
+        team.barrier();
+        const Pair<Real> x_bar{team.scratch + w.z_size, half_size};
+        for (int u = team.rank; u < w.moments; u += team.size) {
+            const int l = w.z_l[u], c = w.z_c[u], width = w.widths[l];
+            Num sum = get<Num>(z, u);
+            for (int a = 0; a < width; ++a) sum = sum + get<Num>(z, u - c + a) * w.mix[l][c * width + a];
+            along_a = along_a + sum * get<Num>(w.x, w.at_z(u, i));
+            sum = sum * inverse_a;
+            put<Num>(x_bar, u, sum);
+            put<Num>(w.x_bar, w.at_z(u, i), sum);
         }
         if constexpr (std::is_same_v<Num, Real>) {
-            w.count_r_bar[i] =
-                Real(0.5) * inverse_0 * (bar(w.features - 2) - along_0 * inverse_0);
-            w.count_a_bar[i] =
-                Real(0.5) * inverse_a * (bar(w.features - 1) - along_a * inverse_a);
+            Real* along = x_bar.p + w.moments;
+            along[team.rank] = along_0;
+            along[kTeam + team.rank] = along_a;
+            team.barrier();
+            if (team.rank == 0) {
+                for (int t = 1; t < team.size; ++t) {
+                    along_0 += along[t];
+                    along_a += along[kTeam + t];
+                }
+                const auto last = [&](int f) { return w.input_bar.p[row + f] * w.q_inv_std[f]; };
+                w.count_r_bar[i] = Real(0.5) * inverse_0 * (last(w.features - 2) - along_0 * inverse_0);
+                w.count_a_bar[i] = Real(0.5) * inverse_a * (last(w.features - 1) - along_a * inverse_a);
+            }
+            const int harmonics = (w.l_max + 1) * (w.l_max + 1) - 1;
             for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
                 const Real* c0 = w.c_radial + std::int64_t(elements[b]) * w.basis * w.widths[0];
                 const Real* c1 = w.c_angular + std::int64_t(elements[b]) * w.basis * w.widths[1];
-                for (int k = 0; k < w.basis; ++k) {
+                for (int k = team.rank; k < w.basis; k += team.size) {
                     Real sum = 0;
                     for (int c = 0; c < w.widths[0]; ++c) {
                         sum += w.a0_bar.p[i * w.widths[0] + c] * c0[k * w.widths[0] + c];
                     }
                     w.r_bar[(b * w.n + i) * w.basis + k] = sum;
                 }
-                for (int l = 1; l <= w.l_max; ++l) {
-                    for (int m = 0; m < 2 * l + 1; ++m) {
-                        const Real* from = w.x_bar.p + w.at_x(l, i, m);
-                        for (int k = 0; k < w.basis; ++k) {
-                            Real sum = 0;
-                            for (int c = 0; c < w.widths[l]; ++c) {
-                                sum += from[c] * c1[k * w.widths[1] + c];
-                            }
-                            w.s_bar[w.at_s(l, b, i, m) + k] = sum;
-                        }
-                    }
+                for (int t = team.rank; t < harmonics * w.basis; t += team.size) {
+                    const int lm = t / w.basis + 1, k = t % w.basis;
+                    int l = 1;
+                    while ((l + 1) * (l + 1) <= lm) ++l;
+                    const int m = lm - l * l, first = w.mixed[l] + m * w.widths[l];
+                    Real sum = 0;
+                    for (int c = 0; c < w.widths[l]; ++c) sum += x_bar.p[first + c] * c1[k * w.widths[1] + c];
+                    w.s_bar[w.at_s(l, b, i, m) + k] = sum;
                 }
             }
         }
@@ -1037,17 +1167,8 @@ private:
         w_.inter_size = a_.inter_size;
         w_.rc_radial = static_cast<Real>(a_.rc_radial);
         w_.rc_angular = static_cast<Real>(a_.rc_angular);
-        w_.quads = static_cast<int>(a_.quad_c.size());
-        w_.cubics = static_cast<int>(a_.cubic_c.size());
-        w_.inters = static_cast<int>(a_.inter_c.size());
-        w_.squares = static_cast<int>(a_.square.size() / 2);
-        w_.quad = keep(fixed_, a_.quad);
-        w_.cubic = keep(fixed_, a_.cubic);
-        w_.inter = keep(fixed_, a_.inter);
-        w_.square = keep(fixed_, a_.square);
-        w_.quad_c = numbers(fixed_, a_.quad_c.data(), w_.quads);
-        w_.cubic_c = numbers(fixed_, a_.cubic_c.data(), w_.cubics);
-        w_.inter_c = numbers(fixed_, a_.inter_c.data(), w_.inters);
+        w_.moments = a_.moments;
+        readout();
         if (!a_.zbl.empty()) {
             w_.zbl = numbers(fixed_, a_.zbl.data(), static_cast<std::int64_t>(a_.zbl.size()));
         }
@@ -1067,6 +1188,7 @@ private:
         w_.c_angular = c_[1];
 
         std::vector<int> block(a_.z_size), stride(a_.z_size), place(a_.z_size);
+        std::vector<int> degree(a_.z_size), order(a_.z_size), channel(a_.z_size);
         for (int l = 0; l <= a_.l_max; ++l) {
             w_.widths[l] = a_.widths[l];
             w_.ranks[l] = a_.ranks[l];
@@ -1078,14 +1200,20 @@ private:
             if (own) w_.probe[l] = parameters_ + at_.probe[l];
             for (int k = 0; k < (own ? 2 : 1); ++k) {
                 const int from = k == 0 ? a_.mixed[l] : a_.probes[l];
-                const int size = (2 * l + 1) * (k == 0 ? a_.widths[l] : a_.ranks[l]);
+                const int channels = k == 0 ? a_.widths[l] : a_.ranks[l], size = (2 * l + 1) * channels;
                 for (int u = 0; u < size; ++u) {
+                    degree[from + u] = l;
+                    order[from + u] = u / channels;
+                    channel[from + u] = u % channels;
                     block[from + u] = from;
                     stride[from + u] = size;
                     place[from + u] = u;
                 }
             }
         }
+        w_.z_l = keep(fixed_, degree);
+        w_.z_m = keep(fixed_, order);
+        w_.z_c = keep(fixed_, channel);
         w_.z_block = keep(fixed_, block);
         w_.z_stride = keep(fixed_, stride);
         w_.z_place = keep(fixed_, place);
@@ -1105,6 +1233,59 @@ private:
         net_ = fixed_.template take<Real>(net_size_);
         net_bar_ = fixed_.template take<Real>(net_size_);
         on_.wait();
+    }
+
+    Products<Real> products(const ProductList& list) {
+        return {keep(fixed_, list.terms), numbers(fixed_, list.c.data(), static_cast<std::int64_t>(list.c.size())),
+                keep(fixed_, list.crews), keep(fixed_, list.start), keep(fixed_, list.length),
+                keep(fixed_, list.part),  keep(fixed_, list.parts)};
+    }
+
+    // the lists of the readout and their reverse
+    void readout() {
+        using Sums = std::vector<std::vector<ProductList::Product>>;
+        const int one = a_.z_size, coupled = one + 1;
+        w_.z_all = coupled + a_.inter_size;
+        const int bars = w_.z_all, coupled_bars = bars + a_.features;
+        if (coupled_bars + a_.inter_size > 65535) throw std::invalid_argument("the size of the readout");
+        Sums coupling(a_.inter_size), features(a_.features), reverse(a_.z_size);
+        const auto turn = [&](int y, double c, int u, int v, int w) {
+            reverse[u].push_back({y, v, w, c});
+            reverse[v].push_back({y, u, w, c});
+            if (w != one) reverse[w].push_back({y, u, v, c});
+        };
+        for (std::size_t t = 0; t < a_.quad_c.size(); ++t) {
+            const int* q = a_.quad.data() + 3 * t;
+            features[q[0]].push_back({q[1], q[2], one, a_.quad_c[t]});
+            turn(bars + q[0], a_.quad_c[t], q[1], q[2], one);
+        }
+        for (std::size_t t = 0; t < a_.cubic_c.size(); ++t) {
+            const int* q = a_.cubic.data() + 4 * t;
+            features[q[0]].push_back({q[1], q[2], q[3], a_.cubic_c[t]});
+            turn(bars + q[0], a_.cubic_c[t], q[1], q[2], q[3]);
+        }
+        for (std::size_t t = 0; t < a_.inter_c.size(); ++t) {
+            const int* q = a_.inter.data() + 3 * t;
+            coupling[q[0]].push_back({q[1], q[2], one, a_.inter_c[t]});
+            turn(coupled_bars + q[0], a_.inter_c[t], q[1], q[2], one);
+        }
+        std::vector<int> square(a_.inter_size, -1);
+        for (std::size_t t = 0; t < a_.square.size(); t += 2) {
+            const int f = a_.square[t], k = a_.square[t + 1];
+            if (square[k] >= 0) throw std::invalid_argument("a coupled component in two features");
+            square[k] = f;
+            features[f].push_back({coupled + k, coupled + k, one, 1.0});
+        }
+        if (std::count(square.begin(), square.end(), -1) > 0) {
+            throw std::invalid_argument("a coupled component in no feature");
+        }
+        w_.square = keep(fixed_, square);
+        const ProductList first(coupling), second(features), back(reverse);
+        w_.coupling = products(first);
+        w_.invariants = products(second);
+        w_.reverse = products(back);
+        w_.forward_parts = std::max(first.parts.back(), second.parts.back());
+        w_.reverse_parts = back.parts.back();
     }
 
     void fill(const Batch& b) {
@@ -1232,7 +1413,7 @@ private:
         constexpr int halves = std::is_same_v<Num, Real> ? 1 : 2;
         constexpr bool second = halves == 2;
         on_.each(w_.n, PairSums<Num, Real>{w_});
-        on_.each(w_.n, Moments<Num, Real>{w_});
+        on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
         on_.each(w_.n, OneHot<Num, Real>{w_});
         const int layers = static_cast<int>(a_.neurons.size());
         for (std::size_t group = 0; group < groups_.size(); ++group) {
@@ -1265,7 +1446,8 @@ private:
             on_.each(count, LinearReverse<Num, Real>{w_, g.first});
             if constexpr (second) net_gradients(group);
         }
-        on_.each(w_.n, MomentsReverse<Num, Real>{w_});
+        using Reverse = MomentsReverse<Num, Real>;
+        on_.template teams<Real>(w_.n, Reverse::scratch(w_), Reverse{w_, Reverse::half(w_)});
     }
 
     // out += the part in eps of x^T y over rows of x (depth) and y (columns)

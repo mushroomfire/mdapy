@@ -16,5 +16,5 @@ NB_MODULE(_train, m) {
     m.doc() = "The training of MIRAP models on the GPU (internal; use the Python API).";
     m.def("device_count", &mdapy::dft::device_count);
     m.def("memory_peak", &mdapy::train::memory_peak, nanobind::arg("reset") = false);
-    mdapy::bindings::bind_training_gradient(m, &mdapy::train::session);
+    mdapy::bindings::bind_training_gradient<struct OnGpu>(m, &mdapy::train::session);
 }

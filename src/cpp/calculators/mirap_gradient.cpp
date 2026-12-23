@@ -46,6 +46,11 @@ struct Processor {
     void each(std::int64_t n, const F& f) {
         for (std::int64_t i = 0; i < n; ++i) f(i);
     }
+    template <class Real, class F>
+    void teams(std::int64_t n, int scratch, const F& f) {
+        std::vector<Real> numbers(static_cast<std::size_t>(scratch));
+        for (std::int64_t i = 0; i < n; ++i) f(i, Team<Real>{0, 1, numbers.data()});
+    }
 
     template <class T>
     void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,

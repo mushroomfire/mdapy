@@ -87,7 +87,9 @@ inline void training_size(std::size_t size, std::size_t expected, const char* na
     if (size != expected) throw std::invalid_argument(std::string("the size of ") + name);
 }
 
-// A training::Session with the sizes of what Python gives it checked.
+// A training::Session with the sizes of what Python gives it checked. Module: a
+// type of the module it is for, since nanobind knows a type once.
+template <class Module>
 class TrainingSession {
 public:
     TrainingSession(const training::Architecture& a, std::unique_ptr<training::Session> session)
@@ -192,20 +194,21 @@ private:
 
 using MakeTrainingSession = std::unique_ptr<training::Session> (*)(const training::Architecture&, bool);
 
-// the class is local to its module: both modules have one
-inline void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
+template <class Module>
+void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
     m.def("mirap_parameters", &training_parameters, nb::arg("architecture"));
-    nb::class_<TrainingSession>(m, "MirapSession")
-        .def("set_model", &TrainingSession::set_model, nb::arg("parameters"), nb::arg("e_ref"),
+    using Session = TrainingSession<Module>;
+    nb::class_<Session>(m, "MirapSession")
+        .def("set_model", &Session::set_model, nb::arg("parameters"), nb::arg("e_ref"),
              nb::arg("q_mean"), nb::arg("q_inv_std"))
-        .def("load", &TrainingSession::load, nb::arg("batch"), nb::arg("weights"))
-        .def("step", &TrainingSession::step)
-        .def("outcome", &TrainingSession::outcome);
+        .def("load", &Session::load, nb::arg("batch"), nb::arg("weights"))
+        .def("step", &Session::step)
+        .def("outcome", &Session::outcome);
     m.def(
         "mirap_session",
         [make](const nb::dict& architecture, bool single) {
             const training::Architecture a = training_architecture(architecture);
-            return std::make_unique<TrainingSession>(a, make(a, single));
+            return std::make_unique<Session>(a, make(a, single));
         },
         nb::arg("architecture"), nb::arg("single") = false);
 }

@@ -24,6 +24,7 @@ import numpy as np
 from mdapy import units
 from mdapy.calculators._base import WITHOUT_VIRIAL, Calculator, CalculatorResult
 from mdapy.calculators._dft import loader
+from mdapy.core._together import together
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 
@@ -3027,7 +3028,7 @@ class DFT(Calculator):
         # the block of k-points of this process
         lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
         parts, failure = [np.zeros((sets, 0, count))], None
-        with scf.together(self.comm):
+        with together(self.comm):
             self.__select_device()
             for first in range(lo, hi, step):
                 last = min(first + step, hi)

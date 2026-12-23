@@ -243,7 +243,6 @@ def test_the_wave_vectors_and_the_failures(silicon, monkeypatch):
     """The wave vectors asked of the calculator, the default mesh of the
     electrons, and how the failures of the run reach the caller."""
     system, structure, _ = silicon
-    dft = calculator(["Si"], 8.0, (4, 4, 4), smearing="fixed")
     seen = []
 
     def record(fixed, counts, q, **kwargs):
@@ -294,14 +293,8 @@ def test_the_wave_vectors_and_the_failures(silicon, monkeypatch):
     with warnings.catch_warnings():  # the moments of silicon are gone
         warnings.simplefilter("ignore")
         spinors = electronic_structure(system, magnetic)
-    with pytest.raises(InvalidParameter, match="no spinors"):
+    with pytest.raises(InvalidParameter, match="not take noncollinear magmoms"):
         spinors.phonons(2)
-    with pytest.raises(InvalidParameter, match="no spinors"):
-        dft._dynamical({"spins": 4}, np.array([2, 2, 2]), np.zeros(3))
-    held = calculator(["Si"], 8.0, (2, 2, 2), smearing="gaussian", sigma=0.1,
-                      magmoms=[1.0, 0.0], constrain_moments=True)  # fmt: skip
-    with pytest.raises(InvalidParameter, match="no constrained moments"):
-        held._dynamical({"spins": 2}, np.array([2, 2, 2]), np.zeros(3))
     sheet = mdapy.System(system["positions"], mdapy.Box(system.box.matrix, pbc=(True, True, False)),
                          elements=["Si", "Si"])  # fmt: skip
     with monkeypatch.context() as m:

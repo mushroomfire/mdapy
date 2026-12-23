@@ -618,13 +618,11 @@ def test_the_electronic_structure():
     energies = structure.energies([[0.0, 0.0, 0.0]])
     assert np.isfinite(energies).all()
     assert np.isfinite(structure.electrostatic_potential().values).all()
-    with pytest.raises(
-        InvalidParameter, match="the dielectric response of a charged cell is not"
-    ):
+    with pytest.raises(InvalidParameter, match="dielectric does not take charge"):
         structure.dielectric()
     with pytest.raises(
         InvalidParameter,
-        match="the phonons by perturbation theory of a charged cell is not",
+        match="phonons does not take charge",
     ):
         structure.phonons(1)
     with pytest.raises(InvalidParameter, match="no work function of a charged cell"):

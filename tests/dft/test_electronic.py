@@ -258,6 +258,39 @@ def test_a_calculator_with_restart(folder, restart):
         assert np.array_equal(kept[key], plain[key]), key
 
 
+@pytest.mark.parametrize("mesh", [(1, 1, 1), (2, 2, 2)])
+def test_hse(folder, tmp_path, mesh):
+    """The fields of HSE06, whose bands are always kept, near those of PBE;
+    no bands, whose pass would be one of PBE."""
+    options = dict(encut=12 * HARTREE, kpoints=mesh, smearing="fixed", tolerance=1e-8,
+                   pseudopotentials=folder, symmetry=False)  # fmt: skip
+    dft = DFT(**options, functional="hse")
+    hse = electronic_structure(silicon(), dft)
+    pbe = electronic_structure(silicon(), DFT(**options, functional="pbe_pw"))
+    assert dft.last["hybrid_steps"] >= 1
+    electrons = hse.density().integral()
+    assert electrons == pytest.approx(8.0, abs=1e-8)
+    kinetic = [s.kinetic_energy_density().values for s in (hse, pbe)]
+    assert not np.array_equal(*kinetic)
+    np.testing.assert_allclose(kinetic[0].mean(), kinetic[1].mean(), rtol=0.03)
+    assert np.corrcoef(kinetic[0].ravel(), kinetic[1].ravel())[0, 1] > 0.99
+    elf = hse.elf().values
+    assert elf.min() >= 0.0 and elf.max() <= 1.0
+    with pytest.raises(InvalidParameter, match=r"DFT.save\(path\)"):
+        hse.dos(2)
+    # the eigenvalues of the field, where the message says, with the wider gap
+    dft.save(tmp_path / "hse.npz")
+    with np.load(tmp_path / "hse.npz") as saved:
+        e = saved["eigenvalues"]
+        assert e.shape[:2] == (1, len(saved["kpoints"]))
+        assert e[0, :, :4].max() == pytest.approx(hse.fermi, abs=1e-6)
+    of_pbe = pbe.energies(np.asarray([[0.0, 0.0, 0.0]]), bands=5)[0, 0]
+    if mesh == (1, 1, 1):
+        assert e[0, 0, 4] - e[0, 0, 3] > of_pbe[4] - of_pbe[3] + 0.3
+    with pytest.raises(InvalidParameter, match='functional="hse"'):
+        hse.phonons(1)
+
+
 def test_errors(dft, structure, folder, monkeypatch):
     with pytest.raises(InvalidParameter, match="needs the calculator DFT"):
         electronic_structure(silicon(), LennardJones({"Si": (0.4, 2.3)}, 5.0))

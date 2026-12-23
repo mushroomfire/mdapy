@@ -45,6 +45,7 @@ struct MirapPanels {
     int in = 0, out = 0;
     std::vector<double> forward, backward;
 };
+MirapPanels mirap_panels(const std::vector<double>& weights, int in, int out);
 
 // One feature block of a readout, as the model file lists it: its kind, its
 // degrees, its first feature and size, and its Gaunt coefficients (for the

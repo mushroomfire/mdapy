@@ -1,6 +1,6 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](gpu.md), with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential</p>
+<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](gpu.md), with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential; on the processor with a [MIRAP](potentials/mirap.md) model</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
@@ -233,6 +233,24 @@ atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on 
 thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
 round, which is `swaps` of about N/5, and make rounds less often instead.
 
+## With a MIRAP potential
+
+A [`MIRAP`](potentials/mirap.md) model without message layers, one of mirap's sizes S, M
+and L, is given in the same way, on the processor:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import MIRAP
+
+potential = MIRAP("mirap-m-matpes-r2scan.txt.xz")
+result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
+```
+
+A model with message layers, such as the size XL, is refused: through them a swap
+reaches atoms twice as far away. So is a [magnetic model](potentials/mirap.md#magnetic-models),
+and one with `device="cuda"`. The [composition experts](potentials/mirap.md#the-model-of-a-system)
+of a model are mixed for the whole box, whose composition the swaps keep.
+
 ## On the GPU
 
 A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")` or
@@ -263,7 +281,7 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM` or `NEP` | | | the potential; with `device="cuda"` it makes the swaps [on the GPU](#on-the-gpu) |
+| `calculator` | `EAM`, `NEP` or `MIRAP` | | | the potential; an `EAM` or a `NEP` with `device="cuda"` makes the swaps [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
@@ -298,10 +316,11 @@ leave out the rows before.
 
 ## Errors
 
-`InvalidParameter` for an option out of range, a potential that is neither an EAM nor a
-NEP one, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among
-the atoms that may move, a pair of which an element has no atom among them, a
-`max_distance` beyond the cutoff of the potential, or no two atoms closer than it;
+`InvalidParameter` for an option out of range, a potential other than EAM, NEP and
+MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an
+`Overlay` of potentials, fewer than two elements among the atoms that may move, a pair of
+which an element has no atom among them, a `max_distance` beyond the cutoff of the
+potential, or no two atoms closer than it;
 `MissingProperty` if the system has no elements; `CalculationFailed` if the energy is
 not finite; `Cancelled` if cancelled. `SwapAtoms` raises `InvalidParameter` for an
 option out of range, and `run` and `iterate` for what it does not go with.
@@ -330,6 +349,13 @@ a swap changes the energies of the same atoms as with EAM: the two and their nei
 within the largest cutoff of the model. The sums over the neighbors that make the
 descriptors of each atom, and the inputs of its neurons, are kept: around a swap only the
 pairs with its two atoms are computed again, not all those of their neighbors.
+
+**With MIRAP.** The same holds for a model without message layers. Kept of each atom are its
+moments and their normalizers, the inputs of its first layer of neurons and its energy.
+The two atoms of a swap are computed anew, and of those around them the change by their
+pairs with the two. An atom that sees both beyond the angular cutoff keeps its angular
+moments, and few of its descriptors change: its neurons are corrected for these alone.
+The net takes most of the time, so the threads share the atoms of each swap.
 
 **Swaps of neighbors.** The pairs of places closer than `max_distance` are listed once and
 one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one

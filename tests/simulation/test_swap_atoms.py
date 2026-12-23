@@ -409,7 +409,7 @@ def test_refusals(potential):
     movable = system.with_columns(movable=np.repeat(~some[:, None], 3, axis=1))
     refused("do not move freely", [swaps], dynamics(movable, potential))
     refused(
-        "an EAM or a NEP potential",
+        "an EAM, a NEP or a MIRAP potential",
         [swaps],
         dynamics(system, LennardJones([0.1, 2.3], 5.0)),
     )

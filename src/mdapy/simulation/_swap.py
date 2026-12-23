@@ -144,8 +144,12 @@ class _Swaps:
     ):
         if not hasattr(calculator, "_swap_chain"):
             raise InvalidParameter(
-                f"swaps need an EAM or a NEP potential, not {type(calculator).__name__}"
+                "swaps need an EAM, a NEP or a MIRAP potential, not "
+                f"{type(calculator).__name__}"
             )
+        refused = getattr(calculator, "_no_swaps", None)
+        if refused is not None:
+            raise InvalidParameter(refused)
         self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
@@ -298,9 +302,10 @@ def swap_monte_carlo(
     ----------
     system : System
         The atoms, with an ``element`` column.
-    calculator : EAM or NEP
-        The potential, an EAM on the processor or on the GPU, a NEP on the
-        processor. The swaps are computed in double precision.
+    calculator : EAM, NEP or MIRAP
+        The potential, an EAM or a NEP on the processor or on the GPU, a MIRAP
+        without message layers and magnetic moments on the processor. The
+        swaps are computed in double precision.
     temperature : float64
         Temperature in K, positive.
     swaps : int64
@@ -340,7 +345,7 @@ def swap_monte_carlo(
     Raises
     ------
     InvalidParameter
-        For invalid options, a potential other than EAM and NEP, fewer
+        For invalid options, a potential that swaps do not take, fewer
         than two elements, a pair without atoms, or no two atoms closer than
         ``max_distance``.
     MissingProperty

@@ -33,28 +33,7 @@ namespace mdapy::calculators {
 namespace {
 
 constexpr int V = kMirapLanes;
-constexpr double kPi = 3.14159265358979323846;
 constexpr double kSqrt2 = 1.41421356237309504880;
-
-// The ZBL takeover: below r_out of the window of the pair its radial
-// functions see r_eff = r_out - w q(t), q = t - t^3 + t^4 / 2,
-// t = min((r_out - r) / w, 1), w = (r_out - r_in) / 2; dq = dr_eff / dr. window:
-// r_in, r_out. r_eff is never below r.
-double effective(const double* window, double r, double& dq) {
-    dq = 1.0;
-    const double high = window[1];
-    if (r >= high) {
-        return r;
-    }
-    const double w = 0.5 * (high - window[0]), t = (high - r) / w;
-    if (t >= 1.0) {
-        dq = 0.0;
-        return high - 0.5 * w;
-    }
-    const double t2 = t * t;
-    dq = 1.0 - t2 * (3.0 - 2.0 * t);
-    return high - w * (t - t2 * (t - 0.5 * t2));
-}
 
 // The upper triangle of the products of w vectors of size components, x [c]
 // apart by stride and their components by step: features g x_c . x_c' and,
@@ -452,26 +431,13 @@ public:
             const Pairs& pairs = w.pairs[b];
             for (const MirapGroup& group : pairs.angular_groups) {
                 const double* z = &m.zbl[12 * pair_of(species_[first + b], group.element)];
-                const double zz = z[0], inverse_length = z[1], inner = z[2], outer = z[3];
                 for (int p = group.begin; p < group.end; ++p) {
                     const double r = pairs.r[0][p];
-                    if (r >= outer) {
+                    if (r >= z[3]) {
                         continue;
                     }
-                    double phi = 0.0, dphi = 0.0;
-                    for (int k = 0; k < 4; ++k) {
-                        const double c = z[5 + 2 * k];
-                        const double ex = z[4 + 2 * k] * std::exp(-c * r * inverse_length);
-                        phi += ex;
-                        dphi -= c * ex;
-                    }
-                    dphi *= inverse_length;
-                    const double width = 1.0 / (outer - inner);
-                    const double u = std::clamp((r - inner) * width, 0.0, 1.0);
-                    const double fc = 0.5 * std::cos(kPi * u) + 0.5;
-                    const double dfc = -0.5 * kPi * std::sin(kPi * u) * width;
-                    energies[first + b] += 0.5 * zz * phi * fc / r;
-                    const double s = 0.5 * zz * (dphi * fc + phi * dfc - phi * fc / r) / r;
+                    double s;
+                    energies[first + b] += mirap_zbl(z, r, s);
                     for (int a = 0; a < 3; ++a) {
                         t[3 * pairs.index[static_cast<std::size_t>(p)] + a] += s * pairs.unit[a][p];
                     }
@@ -810,7 +776,7 @@ private:
             for (const MirapGroup& group : pairs.groups) {
                 const double* window = &m_.takeover[2 * pair_of(species_[i], group.element)];
                 for (int p = group.begin; p < group.end; ++p) {
-                    pairs.seen[0][p] = effective(window, r[p], pairs.dseen[0][p]);
+                    pairs.seen[0][p] = mirap_effective(window, r[p], pairs.dseen[0][p]);
                 }
             }
         }

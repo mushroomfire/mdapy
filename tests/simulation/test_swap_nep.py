@@ -279,9 +279,11 @@ def test_what_is_refused(potentials, tmp_path):
     options = {"temperature": 300.0, "swaps": 10}
     # an energy that is not the model's alone, though each part is a sum
     both = Overlay([potential, LennardJones([0.1, 2.5], 5.0)])
-    with pytest.raises(InvalidParameter, match="an EAM or a NEP potential, not Over"):
+    with pytest.raises(
+        InvalidParameter, match="an EAM, a NEP or a MIRAP potential, not Over"
+    ):
         swap_monte_carlo(system, both, **options)
-    with pytest.raises(InvalidParameter, match="NEP potential, not Overlay"):
+    with pytest.raises(InvalidParameter, match="MIRAP potential, not Overlay"):
         MolecularDynamics(system.with_columns(mass=60.0), both, timestep=0.001).run(
             1,
             ensemble="nve",

@@ -10,7 +10,6 @@
 #include <cmath>
 
 #include "calculators/nep_terms.h"
-#include "neighbor/frame.h"
 
 namespace mdapy::monte_carlo {
 
@@ -90,34 +89,9 @@ NepSwaps::NepSwaps(const NepModel& model, const Rows& rows, const double* positi
       inputs_(sums_ + static_cast<std::size_t>(angular_) * static_cast<std::size_t>(harmonics_)),
       stride_(inputs_ + static_cast<std::size_t>(neurons_) + 1),
       near_(*std::max_element(model.rc_angular.begin(), model.rc_angular.end())),
-      unit_offsets_(rows.offsets.size(), 0),
+      directions_(directions_within(near_, rows, positions, matrix, offsets, neighbors, shifts)),
       kept_((rows.offsets.size() - 1) * stride_),
-      slot_(rows.offsets.size() - 1, -1) {
-    const auto n = static_cast<std::int64_t>(slot_.size());
-    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
-        for (std::int64_t i = begin; i < end; ++i) {
-            for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
-                unit_offsets_[i + 1] += rows_.distances[p] < near_;
-            }
-        }
-    });
-    prefix_sum(unit_offsets_.data(), n + 1);
-    units_.resize(3 * static_cast<std::size_t>(unit_offsets_[n]));
-    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
-        for (std::int64_t i = begin; i < end; ++i) {
-            double* unit = units_.data() + 3 * unit_offsets_[i];
-            for (auto p = offsets[i]; p < offsets[i + 1]; ++p) {
-                double v[3];
-                const double r = std::sqrt(neighbor::pair_vector(
-                    positions + 3 * i, positions + 3 * static_cast<std::int64_t>(neighbors[p]),
-                    shifts + 3 * p, matrix, v));
-                if (r < near_) {
-                    for (int c = 0; c < 3; ++c) *unit++ = v[c] / r;
-                }
-            }
-        }
-    });
-}
+      slot_(rows.offsets.size() - 1, -1) {}
 
 double NepSwaps::repulsion(int a, int b, double r) const {
     if (model_.zbl.empty() || r >= angular_cutoff(a, b)) {
@@ -164,7 +138,7 @@ void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t
             }
         }
     };
-    const double* unit = units_.data() + 3 * unit_offsets_[i];
+    const double* unit = directions_.units.data() + 3 * directions_.offsets[i];
     for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
         const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
         const double r = rows_.distances[p];

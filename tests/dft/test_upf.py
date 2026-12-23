@@ -20,7 +20,7 @@ from xml.etree import ElementTree
 import numpy as np
 import pytest
 
-from mdapy.calculators._dft import radial
+from mdapy.calculators._dft import radial, scf
 from mdapy.calculators._dft.upf import Orbital, Projector, read_upf, scalar_relativistic
 from mdapy.errors import InvalidParameter
 
@@ -67,6 +67,58 @@ def test_norm_conserving(tmp_path, core):
     for o in pp.orbitals:
         assert radial.simpson(o.r_chi**2, pp.rab) == pytest.approx(1.0, abs=1e-8)
     assert radial.simpson(pp.atom, pp.rab) == pytest.approx(VALENCE, abs=1e-8)
+
+
+def test_the_mesh_of_an_atompaw_file(tmp_path):
+    """Their header has a mesh_size below the points of the arrays, which
+    PP_MESH counts: the radial functions whole."""
+    whole = read_upf(upf_files.write(tmp_path / "X.upf", "PAW"))
+    path = tmp_path / "X.upf"
+    text = path.read_text()
+    size = f'mesh_size="{len(whole.r)}"'
+    assert text.count(size) == 1
+    path.write_text(text.replace(size, f'mesh_size="{len(whole.r) // 3}"'))
+    found = read_upf(path)
+    for name in ("r", "rab", "local", "core", "atom"):
+        np.testing.assert_array_equal(getattr(found, name), getattr(whole, name))
+    np.testing.assert_array_equal(
+        found.projectors[0].r_beta, whole.projectors[0].r_beta
+    )
+    # without a count in PP_MESH, that of the header
+    path.write_text(text.replace(f' mesh="{len(whole.r)}"', ""))
+    np.testing.assert_array_equal(read_upf(path).r, whole.r)
+
+
+def test_core_kinetic_energy_density(tmp_path):
+    """PP_TAUMOD as it stands, in hartree, and its form factors: those of a
+    Gaussian in closed form, zeros for a species without it."""
+    path = upf_files.write(tmp_path / "X.upf", "NC")
+    plain = read_upf(path)
+    pp = read_upf(upf_files.with_core_tau(path, tmp_path / "Y.upf"))
+    assert plain.core_tau is None
+    expected = 0.3 * (3 * math.pi**2) ** (2 / 3) * plain.core ** (5 / 3)
+    np.testing.assert_allclose(pp.core_tau, expected, rtol=1e-12)
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("<PP_HEADER", '<PP_HEADER with_metagga_info="T"', 1))
+    with pytest.raises(InvalidParameter, match="no PP_TAUMOD"):
+        read_upf(path)
+    cell = np.diag([7.0, 8.0, 9.0])
+    miller = np.array([[0, 0, 0], [1, 0, 0], [1, 2, 0], [2, 1, 3]])
+    assert scf.core_tau_factors(cell, [plain], miller, True) == (None, None)
+    width = 0.6
+    r = np.geomspace(1e-4, 12.0, 1201)
+    gaussian = dataclasses.replace(
+        pp, r=r, rab=r * math.log(r[1] / r[0]), core_tau=np.exp(-((r / width) ** 2))
+    )
+    factors, slopes = scf.core_tau_factors(cell, [plain, gaussian], miller, True)
+    assert not factors[0].any() and not slopes[0].any()
+    q = np.linalg.norm(2 * math.pi * miller / np.diag(cell), axis=1)
+    exact = (
+        math.pi**1.5 * width**3 * np.exp(-((q * width) ** 2) / 4) / np.linalg.det(cell)
+    )
+    np.testing.assert_allclose(factors[1], exact, rtol=1e-5)
+    np.testing.assert_allclose(slopes[1], -q * width**2 / 2 * exact, atol=1e-6)
+    assert scf.core_tau_factors(cell, [gaussian], miller)[1] is None
 
 
 def test_spin_orbit(tmp_path):
@@ -385,6 +437,22 @@ def test_a_projector_of_zeros(tmp_path):
                   path.read_text(encoding="utf-8"), flags=re.S)  # fmt: skip
     path.write_text(text)
     assert read_upf(path).projectors[3].cutoff_index == 1
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_orbitals_of_zeros(tmp_path, version):
+    """A pseudo-orbital that the file holds as zeros alone is none."""
+    path = (upf_files.write if version == 2 else upf_files.write_v1)(
+        tmp_path / "X.upf", "NC"
+    )
+    before = read_upf(path).orbitals
+    pattern = (r"(<PP_CHI\.1[^>]*>).*?(</PP_CHI\.1>)" if version == 2
+               else r"(<PP_PSWFC>\n[^\n]*Wavefunction)\n.*?(\n[^\n]*Wavefunction)")  # fmt: skip
+    text = re.sub(pattern, lambda m: m[1] + "\n" + " ".join(["0.0"] * MESH) + m[2],
+                  path.read_text(encoding="utf-8"), count=1, flags=re.S)  # fmt: skip
+    path.write_text(text)
+    after = read_upf(path).orbitals
+    assert [o.label for o in after] == [o.label for o in before[1:]]
 
 
 def xml_parts(path):

@@ -6,6 +6,10 @@ that they share, or by interpenetrating; and the networks that the connections
 make. For the Voronoi cells themselves use [Voronoi analysis](voronoi.md), for
 atoms joined by the distance between them [cluster analysis](clusters.md).
 
+The potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
+is not fitted to this alloy and stands here for the use of the functions.
+
 ```python
 import numpy as np
 from mdapy.analysis import VoronoiConnections

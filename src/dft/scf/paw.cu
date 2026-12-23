@@ -25,12 +25,12 @@ void launched(const char* what) { check_cuda(cudaGetLastError(), what); }
 
 // df/dr at point i of f on the mesh r: the parabola through i - 1, i and
 // i + 1, zero at the last point and extrapolated linearly to the first
-__device__ double slope3(const double* f, const double* r, int i) {
+__host__ __device__ double slope3(const double* f, const double* r, int i) {
     const double a = r[i + 1] - r[i], b = r[i - 1] - r[i];
     return (a * a * (f[i - 1] - f[i]) - b * b * (f[i + 1] - f[i])) / (a * b * (r[i + 1] - r[i - 1]));
 }
 
-__device__ double radial_slope(const double* f, const double* r, int i, int mesh) {
+__host__ __device__ double radial_slope(const double* f, const double* r, int i, int mesh) {
     if (i == mesh - 1) return 0.0;
     if (i == 0) {
         const double g1 = slope3(f, r, 1), g2 = slope3(f, r, 2);
@@ -206,6 +206,19 @@ __global__ void assemble_kernel(std::size_t total, int mesh, int nx, int spins, 
     sigma[3 * p + 2] = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
 }
 
+// the kinetic energy densities of the points, both halves without spin
+__global__ void assemble_tau_kernel(std::size_t total, int mesh, int nx, int spins, const double* t, double* tau) {
+    const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (p >= total) return;
+    const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
+    if (spins == 1) {
+        tau[2 * p] = tau[2 * p + 1] = 0.5 * t[p];
+    } else {
+        tau[2 * p] = t[((a * 2) * nx + x) * m + k];
+        tau[2 * p + 1] = t[((a * 2 + 1) * nx + x) * m + k];
+    }
+}
+
 // exc[(a, x)] = ww[x] sum_r whole r^2 f
 __global__ void energy_kernel(int count, int mesh, int nx, const double* ww, const double* whole, const double* r,
                               const double* f, double* exc) {
@@ -227,9 +240,10 @@ __global__ void scatter_kernel(std::size_t total, int mesh, int nx, int spins, c
     out[i] = v[2 * p + s];
 }
 
-// the flux of GGA h[(as, c, x, r)] times r^2, its theta part over sin(theta)
+// the flux of GGA h[(as, c, x, r)] times r^2, its theta part over sin(theta);
+// weak: as it is, its phi and theta parts over r
 __global__ void flux_kernel(std::size_t total, int mesh, int nx, int spins, const double* r, const double* sin_theta,
-                            const double* vs, Gradient g, double* h) {
+                            const double* vs, Gradient g, bool weak, double* h) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= total) return;
     const std::size_t m = static_cast<std::size_t>(mesh);
@@ -253,6 +267,7 @@ __global__ void flux_kernel(std::size_t total, int mesh, int nx, int spins, cons
     for (int c = 0; c < 3; ++c) {
         double value = out[c] * r2;
         if (c == 2) value /= sin_theta[x];
+        if (weak) value = c == 0 ? out[c] : out[c] / r[k];
         h[((as * 3 + c) * nx + x) * m + k] = value;
     }
 }
@@ -271,7 +286,8 @@ __global__ void divergence_kernel(std::size_t total, int mesh, int l2, int lh, c
 }
 
 // I[(as, LM, q)] = sum_r inner (v_LM + v_H,LM) F[q, L(LM), r], v_H on the
-// first set alone with charge_only (n of noncollinear spins)
+// first set alone with charge_only (n of noncollinear spins); v_LM or v_H may
+// be missing
 __global__ void integral_kernel(std::size_t total, int mesh, int spins, int l2, int radial, int lcount,
                                 const int* ell, const double* v_lm, const double* vh, const double* f,
                                 const double* inner, bool charge_only, double* out) {
@@ -281,7 +297,7 @@ __global__ void integral_kernel(std::size_t total, int mesh, int spins, int l2, 
     const int q = static_cast<int>(i % radial);
     const std::size_t aslm = i / radial, lm = aslm % l2, as = aslm / l2, a = as / spins;
     const int L = lcount == 1 ? 0 : ell[lm];
-    const double* v = v_lm + aslm * m;
+    const double* v = v_lm == nullptr ? nullptr : v_lm + aslm * m;
     const double* fq = f + (static_cast<std::size_t>(q) * lcount + L) * m;
     double x = 0.0;
     if (vh == nullptr) {  // no Hartree
@@ -289,7 +305,10 @@ __global__ void integral_kernel(std::size_t total, int mesh, int spins, int l2, 
     } else {
         const double* w = vh + (a * l2 + lm) * m;
         const double h = charge_only && as % spins != 0 ? 0.0 : 1.0;
-        for (std::size_t k = 0; k < m; ++k) x += inner[k] * (v[k] + h * w[k]) * fq[k];
+        if (v == nullptr)
+            for (std::size_t k = 0; k < m; ++k) x += inner[k] * h * w[k] * fq[k];
+        else
+            for (std::size_t k = 0; k < m; ++k) x += inner[k] * (v[k] + h * w[k]) * fq[k];
     }
     out[i] = x;
 }
@@ -473,17 +492,19 @@ Functional local_part(Functional f) {
 }  // namespace
 
 OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> atom_species, std::vector<int> widths,
-                     int spins, Functional functional, double threshold, Kernels kernels)
+                     int spins, Functional functional, double threshold, Kernels kernels, bool weak)
     : species_(std::move(species)),
       atom_species_(std::move(atom_species)),
       spins_(spins),
       functional_(functional),
       threshold_(threshold),
       gga_(xc::gradient(functional)),
+      meta_(xc::meta(functional)),
+      weak_(weak || meta_),
       blas_(kernels) {
     if (spins_ != 1 && spins_ != 2 && spins_ != 4) throw std::invalid_argument("one, two or four sets of spin");
     if (spins_ == 4) local_part(functional_);  // refuses the others
-    if (xc::meta(functional)) throw std::invalid_argument("PAW takes no meta-GGA yet");
+    if (weak_ && spins_ == 4) throw std::invalid_argument("the weak form takes collinear spins");
     if (widths.size() != atom_species_.size()) throw std::invalid_argument("the width of each atom");
     offsets_.push_back(0);
     for (const int w : widths) offsets_.push_back(offsets_.back() + static_cast<std::size_t>(w) * (w + 1) / 2);
@@ -503,6 +524,9 @@ OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> ato
             sp.ps_core.size() != m || sp.l2 != (sp.lmax_rho + 1) * (sp.lmax_rho + 1) ||
             (!sp.small.empty() && (sp.small.size() != sp.ae.size() || sp.phi.size() != nx)))
             throw std::invalid_argument("the one-center data of a PAW species");
+        if (meta_ && (sp.ae_tau.size() != sp.ps.size() || sp.ps_tau.size() != sp.ps.size() ||
+                      sp.ae_core_tau.size() != m || sp.ps_core_tau.size() != m))
+            throw std::invalid_argument("a meta-GGA takes the kinetic energy densities of a PAW species");
         for (std::size_t a = 0; a < atom_species_.size(); ++a)
             if (atom_species_[a] == static_cast<int>(t) && widths[a] != sp.functions)
                 throw std::invalid_argument("the projector functions of a PAW atom");
@@ -534,6 +558,35 @@ OneCenter::OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> ato
         d.ell.assign(ell.data(), ell.size());
         d.ae_core.assign(sp.ae_core.data(), m);
         d.ps_core.assign(sp.ps_core.data(), m);
+        if (weak_) {
+            std::vector<double> by_phi(nx * lh), by_theta(nx * lh);
+            for (std::size_t x = 0; x < nx; ++x)
+                for (std::size_t l = 0; l < lh; ++l) {
+                    by_phi[x * lh + l] = sp.ww[x] * sp.dylmp[x * lh + l];
+                    by_theta[x * lh + l] = sp.ww[x] * sp.dylmt[x * lh + l];
+                }
+            d.wdylmp.assign(by_phi.data(), by_phi.size());
+            d.wdylmt.assign(by_theta.data(), by_theta.size());
+            const auto slopes = [&](const std::vector<double>& f) {
+                std::vector<double> row(m), out(f.size());
+                for (std::size_t at = 0; at < f.size(); at += m) {
+                    for (std::size_t k = 0; k < m; ++k) row[k] = f[at + k] / (sp.r[k] * sp.r[k]);
+                    for (std::size_t k = 0; k < m; ++k)
+                        out[at + k] = sp.r[k] * sp.r[k] *
+                                      radial_slope(row.data(), sp.r.data(), static_cast<int>(k), sp.mesh);
+                }
+                return out;
+            };
+            const std::vector<double> of_ae = slopes(sp.ae), of_ps = slopes(sp.ps);
+            d.ae_slope.assign(of_ae.data(), of_ae.size());
+            d.ps_slope.assign(of_ps.data(), of_ps.size());
+        }
+        if (meta_) {
+            d.ae_tau.assign(sp.ae_tau.data(), sp.ae_tau.size());
+            d.ps_tau.assign(sp.ps_tau.data(), sp.ps_tau.size());
+            d.ae_core_tau.assign(sp.ae_core_tau.data(), m);
+            d.ps_core_tau.assign(sp.ps_core_tau.data(), m);
+        }
         if (!sp.small.empty()) {
             std::vector<double> hat(3 * nx);
             for (std::size_t x = 0; x < nx; ++x) {
@@ -584,6 +637,7 @@ double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::v
         if (spins_ == 4 && gga_ && terms_ < 0)  // the multi-collinear gradient correction
             per_atom = std::max(per_atom, m * (28 * static_cast<std::size_t>(sp.l2) + 92 * nx +
                                                12 * static_cast<std::size_t>(sp.lh)));
+        if (meta_) per_atom += 4 * m * nx;  // tau and V_tau of the points
         const std::size_t size = std::max<std::size_t>(1, kBudget / per_atom);
         for (std::size_t first = 0; first < atoms.size(); first += size) {
             const std::vector<int> part(atoms.begin() + static_cast<std::ptrdiff_t>(first),
@@ -636,9 +690,13 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
         gp_.reserve(rad_size);
         gt_.reserve(rad_size);
         h_.reserve(3 * rad_size);
-        hlm_.reserve(3 * cs * static_cast<std::size_t>(lh) * m);
-        div_.reserve(rad_size);
+        if (!weak_) hlm_.reserve(3 * cs * static_cast<std::size_t>(lh) * m);
+        if (!weak_) div_.reserve(rad_size);
         div_lm_.reserve(lm_size);
+    }
+    if (meta_) {
+        tau_.reserve(2 * points);
+        vt_.reserve(2 * points);
     }
     check_cuda(cudaMemset(d_.data(), 0, cs * static_cast<std::size_t>(P) * sizeof(double)), "cudaMemset");
     std::vector<double> eh(C * static_cast<std::size_t>(l2)), exc(C * static_cast<std::size_t>(nx));
@@ -680,8 +738,24 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
         assemble_kernel<<<blocks(points), kThreads>>>(points, M, nx, S, gga_, dev.r.data(), n_rad_.data(), g,
                                                      rho_xc_.data(), sigma_.data());
         launched("the one-center points of XC");
-        evaluate_xc(functional_, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(),
-                    S == 2, S == 2);
+        const double* t = ae ? dev.ae_tau.data() : dev.ps_tau.data();
+        if (meta_) {
+            // their kinetic energy densities; v_lm_ and v_rad_ are free here
+            density_kernel<<<blocks(lm_size), kThreads>>>(lm_size, M, l2, Q, sp.lmax_rho + 1, dev.ell.data(),
+                                                         cq_.data(), t, v_lm_.data());
+            launched("the one-center kinetic energy densities");
+            gemm(false, M, nx, l2, v_lm_.data(), M, lm_stride, dev.ylm.data(), lh, 0.0, v_rad_.data(), M, rad_stride,
+                 batch);
+            finish_density_kernel<<<blocks(rad_size), kThreads>>>(
+                rad_size, M, S, dev.r.data(), ae ? dev.ae_core_tau.data() : dev.ps_core_tau.data(), v_rad_.data());
+            assemble_tau_kernel<<<blocks(points), kThreads>>>(points, M, nx, S, v_rad_.data(), tau_.data());
+            launched("the one-center kinetic energy densities on the directions");
+            evaluate_meta(functional_, points, rho_xc_.data(), sigma_.data(), tau_.data(), f_.data(), v_.data(),
+                          vs_.data(), vt_.data(), S == 2);
+        } else {
+            evaluate_xc(functional_, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(),
+                        vs_.data(), S == 2, S == 2);
+        }
         const int rows = static_cast<int>(C) * nx;
         energy_kernel<<<blocks(static_cast<std::size_t>(rows)), kThreads>>>(rows, M, nx, dev.ww.data(),
                                                                            dev.whole.data(), dev.r.data(), f_.data(),
@@ -692,10 +766,33 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
         launched("the one-center XC potential");
         gemm(true, M, l2, nx, v_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, v_lm_.data(), M, lm_stride,
              batch);
-        if (gga_) {
+        // D of v_LM in F, or of one of the weak form in other functions of the pairs
+        const auto add_strengths = [&](const double* v, const double* vh, const double* of, int count_l,
+                                       const DeviceArray<double>& weights) {
+            const std::size_t size = cs * static_cast<std::size_t>(l2 * Q), pairs = cs * static_cast<std::size_t>(P);
+            integral_kernel<<<blocks(size), kThreads>>>(size, M, S, l2, Q, count_l, dev.ell.data(), v, vh, of,
+                                                       weights.data(), false, integral_.data());
+            launched("the one-center integrals");
+            strengths_kernel<<<blocks(pairs), kThreads>>>(pairs, P, l2, Q, ae ? 1.0 : -1.0, dev.coef.data(),
+                                                         dev.pair.data(), integral_.data(), d_.data());
+            launched("the one-center strengths");
+        };
+        if (weak_ && gga_) {
+            // the flux in the gradients of the densities of the pairs
+            flux_kernel<<<blocks(rad_size), kThreads>>>(rad_size, M, nx, S, dev.r.data(), dev.sin_theta.data(),
+                                                       vs_.data(), g, true, h_.data());
+            launched("the one-center flux of the weak form");
+            gemm(true, M, l2, nx, h_.data() + rad_stride, M, 3 * rad_stride, dev.wdylmp.data(), lh, 1.0, v_lm_.data(),
+                 M, lm_stride, batch);
+            gemm(true, M, l2, nx, h_.data() + 2 * rad_stride, M, 3 * rad_stride, dev.wdylmt.data(), lh, 1.0,
+                 v_lm_.data(), M, lm_stride, batch);
+            gemm(true, M, l2, nx, h_.data(), M, 3 * rad_stride, dev.wwylm.data(), lh, 0.0, div_lm_.data(), M,
+                 lm_stride, batch);
+            add_strengths(div_lm_.data(), nullptr, ae ? dev.ae_slope.data() : dev.ps_slope.data(), lcount, dev.whole);
+        } else if (gga_) {
             // less the divergence of the flux, expanded to lh
             flux_kernel<<<blocks(rad_size), kThreads>>>(rad_size, M, nx, S, dev.r.data(), dev.sin_theta.data(),
-                                                       vs_.data(), g, h_.data());
+                                                       vs_.data(), g, false, h_.data());
             launched("the one-center flux of GGA");
             const long long hl_stride = static_cast<long long>(lh) * M;
             gemm(true, M, lh, nx, h_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, hlm_.data(), M, hl_stride,
@@ -710,15 +807,20 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
                                                             div_lm_.data(), v_lm_.data());
             launched("the one-center divergence of GGA");
         }
-        // D of this kind
-        work = cs * static_cast<std::size_t>(l2 * Q);
-        integral_kernel<<<blocks(work), kThreads>>>(work, M, S, l2, Q, lcount, dev.ell.data(), v_lm_.data(),
-                                                   vh_.data(), f, dev.inner.data(), false, integral_.data());
-        launched("the one-center integrals");
-        work = cs * static_cast<std::size_t>(P);
-        strengths_kernel<<<blocks(work), kThreads>>>(work, P, l2, Q, ae ? 1.0 : -1.0, dev.coef.data(),
-                                                    dev.pair.data(), integral_.data(), d_.data());
-        launched("the one-center strengths");
+        // D of this kind; the weak form over the whole mesh, as the energy
+        if (weak_) {
+            add_strengths(v_lm_.data(), nullptr, f, lcount, dev.whole);
+            add_strengths(nullptr, vh_.data(), f, lcount, dev.inner);
+        } else {
+            add_strengths(v_lm_.data(), vh_.data(), f, lcount, dev.inner);
+        }
+        if (meta_) {
+            scatter_kernel<<<blocks(rad_size), kThreads>>>(rad_size, M, nx, S, vt_.data(), v_rad_.data());
+            launched("the one-center V_tau");
+            gemm(true, M, l2, nx, v_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, v_lm_.data(), M, lm_stride,
+                 batch);
+            add_strengths(v_lm_.data(), nullptr, t, sp.lmax_rho + 1, dev.whole);
+        }
         eh_.download(eh.data(), eh.size());
         exc_.download(exc.data(), exc.size());
         double e_h = 0.0, e_xc = 0.0;
@@ -968,7 +1070,7 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
             gemm(true, M, l2, nx, v_rad_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, vout_lm_.data(), M,
                  lm_stride, b2);
             flux_kernel<<<blocks(rad2), kThreads>>>(rad2, M, nx, 2, dev.r.data(), dev.sin_theta.data(), vs_.data(), g,
-                                                   h_.data());
+                                                   false, h_.data());
             launched("the one-center flux of GGA");
             gemm(true, M, lh, nx, h_.data(), M, rad_stride, dev.wwylm.data(), lh, 0.0, hlm_.data(), M, hl_stride,
                  3 * b2);

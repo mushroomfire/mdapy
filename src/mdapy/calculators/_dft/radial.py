@@ -232,7 +232,7 @@ def density_table(
 ) -> np.ndarray:
     """(nq,) int f(r) j0(qr) dr / Omega every DQ from 0, times r^2 4 pi when
     weight_r2; kept for the densities of the pseudopotential, pp.atom,
-    pp.core and neutral_atom(pp)."""
+    pp.core, pp.core_tau and neutral_atom(pp)."""
 
     def make():
         n = reach(pp.r)
@@ -240,7 +240,9 @@ def density_table(
         g = f[:n] * (4 * math.pi * r * r if weight_r2 else 1.0)
         return transforms(g[None], [0], r, simpson_weights(rab), DQ * np.arange(nq))[0]
 
-    which = next((a for a in ("atom", "core") if getattr(pp, a, None) is f), None)
+    which = next(
+        (a for a in ("atom", "core", "core_tau") if getattr(pp, a, None) is f), None
+    )
     if which is None and _TABLES.get(id(pp), {}).get(("neutral atom", 0)) is f:
         which = "neutral"
     if which is None:
@@ -257,10 +259,15 @@ def neutral_atom(pp) -> np.ndarray:
     of the density 10^4 eV and more. Here they go into the most diffuse s
     pseudo-orbital, r chi(r)^2 normalized, as in the neutral atom. pp.atom
     itself, the same array, when it holds the valence to 0.05 or more, or
-    the file has no s pseudo-orbital."""
+    the file has no s pseudo-orbital. A file without a density of the free
+    atom, zeros alone (the analytical pseudopotentials of Goedecker, Teter and
+    Hutter), starts from the valence in a Gaussian exp(-r^2 / 4), of about
+    the width of an atom."""
 
     def make():
         n = reach(pp.r)
+        if not np.any(pp.atom):
+            return pp.valence * pp.r**2 * np.exp(-0.25 * pp.r**2) / (2 * math.sqrt(math.pi))  # fmt: skip
         missing = pp.valence - simpson(pp.atom, pp.rab, n)
         shells = [o.r_chi**2 for o in pp.orbitals if o.angular == 0]
         if missing < 0.05 or not shells:

@@ -581,18 +581,18 @@ class EAM(Calculator):
         virial = WITHOUT_VIRIAL not in properties or heat
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         with neighbors._reading():
+            pairs, once = neighbors._summed()
             energies, forces, virials = _native.compute_eam(
                 self.__potential,
                 species,
                 np.ascontiguousarray(system["positions"]),
                 np.ascontiguousarray(system.box.matrix),
-                neighbors.offsets,
-                neighbors.j,
-                neighbors.shifts,
+                *pairs,
                 progress,
                 _native_token(cancel),
                 heat,
                 virial,
+                once,
             )
         return CalculatorResult(
             energy=float(energies.sum()),

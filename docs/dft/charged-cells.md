@@ -135,15 +135,16 @@ Each with `InvalidParameter` and its reason:
 - `dipole_correction` with a charge: a charged slab in a uniform background has a field
   of its own across the vacuum, which the sawtooth of a dipole does not describe.
 - `ElectronicStructure.dielectric()` and `phonons()`: the response of the electrons of
-  a charged cell is that of the cell with its background, not that of the defect.
+  a charged cell is that of the cell with its background, not that of the defect;
+  `electron_phonon()`, which takes the same response, and `electronic_stopping`.
 - `ElectronicStructure.work_function()`: with the background the potential has no flat
   level in the vacuum.
 - `DFT(start=...)` from the file of a ground state of another charge: its density holds
   other electrons. With `restart`, a computation after a change of `charge` starts anew.
 - A charge that leaves no electrons.
 
-Everything else takes a charge: PBE, LDA, r2SCAN and HSE06 (the screened exchange has no
-divergence at G = 0, so nothing in it depends on the charge); no spin, collinear and
+The self-consistent field takes a charge with everything else: PBE, LDA, r2SCAN and
+HSE06 (the screened exchange has no divergence at G = 0, so nothing in it depends on the charge); no spin, collinear and
 noncollinear spin, spin-orbit coupling and spin spirals; norm-conserving, ultrasoft and
 PAW pseudopotentials; symmetry; DFT+U; constrained moments; an electron temperature;
 mixed precision; several GPUs. With `smearing="fixed"` and no spin, an odd number of

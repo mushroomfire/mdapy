@@ -416,6 +416,7 @@ nav:
           - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
+      - Order of alloys:
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - DFT:
@@ -446,6 +447,7 @@ nav:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
           - Hot electrons: dft/hot-electrons.md
+          - Shocks and warm dense matter: dft/warm-dense-matter.md
           - Electronic stopping from TDDFT: dft/electronic-stopping.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
@@ -488,6 +490,7 @@ nav:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md
           - Melting point: properties/melting-point.md
+          - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md
           - Pressure-temperature diagrams: properties/pressure-temperature.md
   - Analysis:
@@ -581,6 +584,7 @@ nav:
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
+      - Active learning: mlip/active-learning.md
   - Examples:
       - examples/index.md
       - Building structures:
@@ -594,6 +598,7 @@ nav:
           - Radiation damage in tungsten and MoNbTaVW: examples/radiation-cascade.md
           - Isotopes of lithium hydride: examples/lih-isotopes.md
           - Shock and spall in copper: examples/shock.md
+          - A metallic glass film: examples/glass-film.md
           - A crystal hidden in a glass: examples/crystal-in-glass.md
           - Running LAMMPS from MDAPY: examples/molecular-dynamics.md
       - Properties:

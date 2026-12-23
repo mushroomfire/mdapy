@@ -162,7 +162,8 @@ ground state. A calculator with an `electron_temperature` gives those of hot ele
 |---|---|
 | `InvalidParameter` | `smearing="fixed"`, or no states at the Fermi level: an insulator |
 | `InvalidParameter` | spin (`magmoms`), spinors, ultrasoft pseudopotentials or PAW datasets, which the matrix elements do not take yet |
-| `InvalidParameter` | a `supercell`, `mesh`, `temperature` or `sigma` that is not positive, and what [`phonons`](dfpt.md) refuses |
+| `InvalidParameter` | what [`phonons`](dfpt.md) refuses: r2SCAN, HSE06, DFT+U (`hubbard`), `constrain_moments`, `total_magnetization`, `charge`, `dipole_correction` and the like |
+| `InvalidParameter` | a `supercell`, `mesh`, `temperature` or `sigma` that is not positive |
 | `InvalidParameter` | `coupling` and `table`: temperatures that are not positive, or above what the bands reach; fewer than two different ones in a `table` |
 | `CalculationFailed` | a band or the response does not converge |
 | a warning | the `kpoints` of the calculator are not a multiple of `supercell` ([Convergence](#convergence)) |

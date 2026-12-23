@@ -163,21 +163,24 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `elements` takes the fraction of each element. The substrate may be of another one, as
 long as the potential has all of them. With [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
-neighbors of the film trade places while it grows:
+neighbors of the film trade places while it grows. The potential, that of
+[Cheng et al. (2009)](../reference/references.md#cheng2009), is fitted to the alloy;
+[A metallic glass film](../examples/glass-film.md) tells where to get it and grows a film
+with it:
 
 <!-- skip-test -->
 ```python
 from mdapy.simulation.controls import SwapAtoms
 
-potential = EAM.zhou(["Al", "Cu", "Zr"])
+potential = EAM("ZrCuAl.lammps.eam")
 arrivals = Deposit(
-    {"Al": 0.10, "Cu": 0.45, "Zr": 0.45}, every=500, energy=vapour, seed=1, name="film"
+    {"Zr": 0.47, "Cu": 0.46, "Al": 0.07}, every=500, energy=vapour, seed=1, name="film"
 )
 swaps = SwapAtoms(every=100, swaps=2000, temperature=500.0, max_distance=3.6,
                   mask=~bottom, seed=1)  # fmt: skip
 with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     md.velocities(600, seed=1)
-    md.run(2_000_000, thermo=5000, controls=[*layers, arrivals, swaps],
+    md.run(200_000, thermo=5000, controls=[*layers, arrivals, swaps],
            restart="film.restart", restart_every=50_000)  # fmt: skip
 ```
 

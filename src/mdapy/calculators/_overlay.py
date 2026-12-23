@@ -207,6 +207,8 @@ class Overlay(Calculator):
             for part in parts
         ]
         fields = [r.mforces for r in results if r.mforces is not None]
+        # of the parts whose energy is a free energy of hot electrons
+        terms = [r.entropy_term for r in results if r.entropy_term is not None]
 
         def total(name: str) -> Any:
             values = [getattr(r, name) for r in results]
@@ -225,6 +227,7 @@ class Overlay(Calculator):
             atomic_virials=total("atomic_virials"),
             volume=system.box.volume,
             mforces=sum(fields[1:], fields[0]) if fields else None,
+            entropy_term=float(sum(terms)) if terms else None,
         )
 
     def __repr__(self) -> str:

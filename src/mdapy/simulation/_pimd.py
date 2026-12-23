@@ -31,6 +31,7 @@ from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
+from mdapy.neighbor._neighbor_list import _nearer
 from mdapy.simulation import _integrator
 from mdapy.simulation._log import _on_gpu
 
@@ -113,7 +114,7 @@ class _RingPolymer:
         self.__info = {
             k: v
             for k, v in system.info.items()
-            if k not in ("energy", "virial", "stress")
+            if k not in ("energy", "virial", "stress", "entropy_term")
         }
         self.__box = system.box
         p = self.__p
@@ -128,6 +129,8 @@ class _RingPolymer:
         self.__v = np.repeat(v[None], p, axis=0)
         self.__f = np.zeros((p, n, 3))
         self.__energies = np.zeros(p)  # of the potential at each bead
+        # the entropy term in each, or None
+        self.__entropies: list[float | None] = [None] * p
         self.__virials = np.full((p, 3, 3), np.nan)
         # the atoms of each bead, with its neighbor lists, for its forces
         self.__beads = [
@@ -301,16 +304,20 @@ class _RingPolymer:
                 energy, virial = bead.compute(self.__table, box, True, full)
                 self.__f[k] = bead.forces
                 self.__energies[k] = energy
+                self.__entropies[k] = bead.entropy_term
                 self.__virials[k] = virial
         if self.__comm is not None:
             # the forces, energies and virials of every bead, on every process
             mine = self.__mine
             parts = self.__comm.allgather(
-                (mine, self.__f[mine], self.__energies[mine], self.__virials[mine])
-            )
-            for beads, f, e, w in parts:
+                (mine, self.__f[mine], self.__energies[mine], self.__virials[mine],
+                 [self.__entropies[k] for k in mine])
+            )  # fmt: skip
+            for beads, f, e, w, terms in parts:
                 self.__f[beads], self.__energies[beads] = f, e
                 self.__virials[beads] = w
+                for k, term in zip(beads, terms):
+                    self.__entropies[k] = term
 
     def __compute_direct(self, full: bool) -> None:
         """Each bead from arrays, as a process of MPI computes its atoms,
@@ -323,20 +330,17 @@ class _RingPolymer:
             x = np.ascontiguousarray(self.__x[k])
             kept = self.__lists[k]
             if kept is not None:
-                step = x - kept[1]
-                moved = math.sqrt(float((step * step).sum(axis=1).max(initial=0.0)))
-                if not 2.0 * moved < _integrator._SKIN or not np.array_equal(
-                    kept[2], matrix
-                ):
-                    kept = None  # moved too far, or the barostat changed the box
+                reach = cutoff + _integrator._SKIN
+                nearer = _nearer(x, matrix, box.origin, kept[1], reach)
+                if not cutoff + nearer < reach:
+                    kept = None  # the atoms or the box moved too far
             if kept is None:
                 current = System(table=self.__table.with_columns(
                     pl.Series("positions", x.copy(), dtype=pl.Array(pl.Float64, 3))
                 ), box=box)  # fmt: skip
                 kept = self.__lists[k] = (
                     NeighborList.build(current, cutoff + _integrator._SKIN),
-                    x.copy(),
-                    matrix.copy(),
+                    (x.copy(), matrix.copy(), np.array(box.origin)),
                 )
             part = calculator._split((self.__species, x, matrix), wanted, kept[0],
                                      self.__n, _same, _same, self.__ids)  # fmt: skip
@@ -604,7 +608,10 @@ class _RingPolymer:
             "ring_polymer_energy": 0.5 * float(
                 np.einsum("i,kia,kia->", self.__masses, self.__v, self.__v)
             ) * _integrator._MVV2E + float(self.__energies.sum()) + spring,
-        }  # fmt: skip
+        } | (
+            {"internal_energy": potential + kinetic - sum(self.__entropies) / p}
+            if None not in self.__entropies else {}
+        )  # fmt: skip
 
     def temperature(self) -> float:
         return self.temperature_of(self.__v)

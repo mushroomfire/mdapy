@@ -7,7 +7,8 @@ calculator will do: a potential of MDAPY, a machine-learned model, the
 [DFT](../dft/index.md) or LAMMPS; but the heat flux of `green_kubo` and `hnemd` needs a
 potential that gives the stress of each atom, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff (or LAMMPS for
 `green_kubo`). The calls live in `mdapy.properties.defects`,
-`.elastic`, `.phonons`, `.transport` and `.thermodynamics`, named by what they give.
+`.elastic`, `.phonons`, `.transport` and `.thermodynamics`, named by what they give;
+those of the electrons, in `.electronic` and `.magnetism`, are in [DFT](../dft/index.md).
 
 Some properties come from static calculations: relaxations and the forces on displaced
 atoms, at 0 K or in the quasi-harmonic approximation. Others run
@@ -31,6 +32,7 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | the Huang–Rhys factors of an optical transition of a defect, and its luminescence and absorption bands | `huang_rhys`, `configuration_coordinate` | | [Luminescence of defects](luminescence.md) |
 | the elastic dipole and relaxation volume of a point defect | `elastic_dipole` | | [Elastic dipoles](elastic-dipole.md) |
 | how a stress changes the barrier of an event | `activation_volume` | | [Activation volumes](activation-volume.md) |
+| the rate of a thermally activated event, such as the jump of a vacancy | `vineyard_rate` | | [Rates from transition state theory](../simulation/transition-rates.md) |
 | the free energy of a stacking fault at temperatures | `stacking_fault_free_energy` | MD | [Stacking faults at finite temperature](stacking-fault-temperature.md) |
 | **Elasticity** | | | |
 | elastic constants at 0 K | `elastic_constants` | | [Elastic constants](elastic-constants.md) |
@@ -51,6 +53,7 @@ two most used; the electronic properties are in [DFT](../dft/index.md).
 | thermal expansion, bulk modulus, heat capacity and Gibbs energy | `quasi_harmonic` | | [Quasi-harmonic approximation](quasi-harmonic.md) |
 | the free energy of a solid or a liquid | `free_energy` | MD | [Free energy](free-energy.md) |
 | the melting point by two phases in one box | `melting_point` | MD | [Melting point](melting-point.md) |
+| the Hugoniot of a shock, from runs at constant volume | `shock_hugoniot` | MD | [Hugoniot of a shock](shock-hugoniot.md) |
 | the phase diagram of two elements | `binary_phase_diagram` | | [Phase diagrams of two elements](phase-diagram.md) |
 | the phase diagram against pressure and temperature | `pressure_temperature_diagram` | | [Pressure-temperature diagrams](pressure-temperature.md) |
 

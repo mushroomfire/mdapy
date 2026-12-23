@@ -90,7 +90,9 @@ struct EamPotential {
 // (n x 3) in a box with lattice vectors as rows of matrix (3 x 3), with a
 // full neighbor list in CSR form whose pair vectors are those of
 // neighbor::pair_vector. The virial of each pair is shared equally by its
-// two atoms.
+// two atoms. With once the list is a half of later_halves (calculators/once.h),
+// for one thread, and the results are those of the list of rows_in_order to
+// the bit.
 // The potential of tables: embedding (elements, nrho); density (densities,
 // nr), one per element or per element and element of the neighbour; pair
 // (elements * (elements + 1) / 2, nr), the lower triangle by rows. rho_max:
@@ -104,7 +106,8 @@ EamPotential make_eam_potential(const double* embedding, int elements, int nrho,
 void compute_eam(const EamPotential& potential, std::int64_t n, const std::int32_t* species,
                  const double* positions, const double* matrix, const std::int64_t* offsets,
                  const index_t* neighbors, const std::int8_t* shifts, double* energies,
-                 double* forces, double* virials, const Control& control = {}, bool heat = false);
+                 double* forces, double* virials, const Control& control = {}, bool heat = false,
+                 bool once = false);
 
 // The two passes of compute_eam for the first centers atoms of n, as the
 // processes of MPI split them: the electron density of each centre, its
@@ -133,7 +136,8 @@ void eam_forces(const EamPotential& potential, std::int64_t centers, const std::
 void eam_densities_once(const EamPotential& potential, std::int64_t centers,
                         const std::int32_t* species, const double* positions,
                         const double* matrix, const std::int64_t* offsets,
-                        const index_t* neighbors, const std::int8_t* shifts, double* rho);
+                        const index_t* neighbors, const std::int8_t* shifts, double* rho,
+                        const Control& control = {});
 void eam_embedding(const EamPotential& potential, std::int64_t centers,
                    const std::int32_t* species, const double* rho, double* energies,
                    double* slopes);
@@ -141,6 +145,7 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
                      const std::int32_t* species, const double* positions, const double* matrix,
                      const std::int64_t* offsets, const index_t* neighbors,
                      const std::int8_t* shifts, const double* slopes, double* energies,
-                     double* forces, double* virials, bool heat);
+                     double* forces, double* virials, bool heat,
+                     const Control& control = {});
 
 }  // namespace mdapy::calculators

@@ -26,6 +26,12 @@
 
 ::: mdapy.properties.thermodynamics.MeltingAttempt
 
+## Hugoniot of a shock
+
+::: mdapy.properties.thermodynamics.shock_hugoniot
+
+::: mdapy.properties.thermodynamics.ShockHugoniot
+
 ## Phase diagrams
 
 ::: mdapy.properties.thermodynamics.binary_phase_diagram

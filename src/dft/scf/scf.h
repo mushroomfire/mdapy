@@ -123,6 +123,9 @@ struct ScfInput {
     std::vector<double> local_factors, core_factors;
     // their slopes d/d|G| at a fixed volume, for the stress; empty for none
     std::vector<double> local_slopes, core_slopes;
+    // of a meta-GGA, the same of the kinetic energy density of the cores; empty
+    // for none
+    std::vector<double> core_tau_factors, core_tau_slopes;
     // the form factors of the free atoms, for the correction of the forces;
     // empty for none
     std::vector<double> atom_factors;

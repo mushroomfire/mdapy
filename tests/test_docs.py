@@ -175,6 +175,20 @@ def test_the_gallery_of_the_readme_links_each_picture_to_its_page():
         assert (README.parent / picture).exists(), picture
 
 
+def test_the_number_of_analyses_the_front_pages_name():
+    """More than 50: the classes of mdapy.analysis and mdapy.identify that compute."""
+    classes = {
+        thing
+        for module in ("mdapy.analysis", "mdapy.identify")
+        for name in importlib.import_module(module).__all__
+        if inspect.isclass(thing := getattr(sys.modules[module], name))
+        and hasattr(thing, "compute")
+    }
+    for page in (README, DOCS / "index.md"):
+        named = re.search(r"More than (\d+)", page.read_text(encoding="utf-8"))
+        assert named and len(classes) > int(named[1]), page.name
+
+
 def test_the_files_the_readme_points_to_exist():
     paths = IN_REPOSITORY.findall(README.read_text(encoding="utf-8"))
     assert paths

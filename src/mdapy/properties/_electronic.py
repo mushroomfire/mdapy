@@ -1412,17 +1412,14 @@ class ElectronicStructure:
         InvalidParameter
             For a mesh that is not positive, or with the settings the
             response does not take yet (ultrasoft or PAW pseudopotentials,
-            spinors, r2SCAN, HSE06, the dipole correction), or for a
-            cell with a charge.
+            spinors, r2SCAN, HSE06, DFT+U, constrained moments, a total
+            magnetization, the dipole correction), or for an excited state
+            or a cell with a charge.
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """
         fixed = self.__fixed
-        if self.spinors:
-            raise InvalidParameter(
-                "the dielectric response takes no spinors (spin_orbit or noncollinear "
-                "magmoms) yet"
-            )
+        self.__calculator._check_response(fixed, "dielectric")
         if mesh is None:
             # the same count along the three vectors: the mesh of q / n of the
             # reciprocal lattice, whatever basis the cell has, keeps its symmetry
@@ -1481,8 +1478,9 @@ class ElectronicStructure:
             For a supercell or mesh that is not positive integers, a box
             that is not periodic in every direction, an atom without a mass,
             or with the settings the response does not take yet (spinors,
-            constrained moments, r2SCAN, HSE06, the dipole correction), or
-            for a cell with a charge.
+            r2SCAN, HSE06, DFT+U, constrained moments, a total
+            magnetization, the dipole correction), or for an excited state
+            or a cell with a charge.
         CalculationFailed
             If a band or the response does not converge.
         """
@@ -1503,11 +1501,7 @@ class ElectronicStructure:
         relate and the index-th of the mesh, from the change of the potential
         that the calculator's ``_dynamical`` keeps."""
         fixed = self.__fixed
-        if self.spinors:
-            raise InvalidParameter(
-                "phonons by perturbation theory take no spinors (noncollinear "
-                "magmoms or spin_orbit) yet"
-            )
+        self.__calculator._check_response(fixed, "phonons")
         if not self.system.box.pbc.all():
             raise InvalidParameter(
                 "phonons by perturbation theory need a box periodic in every direction"
@@ -1667,17 +1661,11 @@ class ElectronicStructure:
             If a band or the response does not converge.
         """
         fixed = self.__fixed
+        self.__calculator._check_response(fixed, "electron_phonon")
         if self.__calculator.smearing == "fixed":
             raise InvalidParameter(
                 "the electron-phonon coupling is that of a metal, with states at its "
                 "Fermi level: not with smearing='fixed'"
-            )
-        if self.spinors or self.spins == 2:
-            raise InvalidParameter("the electron-phonon coupling takes no spin yet")
-        if any(pp.ultrasoft for pp in fixed["pseudos"]):
-            raise InvalidParameter(
-                "the electron-phonon coupling takes norm-conserving "
-                "pseudopotentials, not ultrasoft ones or PAW datasets yet"
             )
         if np.ndim(temperature) or not 0 < temperature < np.inf:
             raise InvalidParameter(f"temperature must be positive, not {temperature!r}")
@@ -2097,8 +2085,8 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For a field without collinear spin or of less than half an unpaired
-            electron, with a pseudopotential that is no PAW dataset, for an
-            unknown isotope, or an element without one.
+            electron, with a pseudopotential that is no PAW dataset, of r2SCAN,
+            for an unknown isotope, or an element without one.
         CalculationFailed
             When the spin density of the core of an element does not converge.
         """

@@ -20,7 +20,7 @@ any kind goes wherever another does.
 | **Added together** | | | | |
 | `Overlay` | the sum of several calculators, such as EAM and ZBL | calculators | ✓ | [Overlaid potentials](overlay.md) |
 | `D3` | the dispersion of Grimme's DFT-D3, added to a model or a DFT | parameters of the functional | ✓ | [DFT-D3 dispersion](d3.md) |
-| `SpinHamiltonian` | magnetic moments on the atoms: exchange, an easy axis and a magnetic field, added to the potential of the atoms | parameters | | [Spin-lattice dynamics](../spin-lattice.md) |
+| `SpinHamiltonian` | magnetic moments on the atoms: exchange, an easy axis and a magnetic field, added to the potential of the atoms | parameters | ✓ | [Spin-lattice dynamics](../spin-lattice.md) |
 | **Machine-learned** | | | | |
 | `MIRAP` | 89 elements with mirap's universal models, or any material a model was trained for | the model file of mirap | ✓ | [MIRAP](mirap.md) |
 | `NEP` | any material a model was trained for | `nep.txt` of GPUMD | ✓ | [NEP](nep.md) |
@@ -63,7 +63,8 @@ Every calculator has these members:
 
 `properties` is any of `"energy"`, `"atomic_energies"`, `"forces"`,
 `"virial"` and `"atomic_virials"` (`mdapy.calculators.PROPERTIES`); a
-calculator may compute more than requested. `neighbors` is a
+calculator may compute more than requested. One of magnetic moments also gives
+`"mforces"`: see [Spin-lattice dynamics](../spin-lattice.md). `neighbors` is a
 [`NeighborList`](../../structures/neighbor.md) of the same system built with a cutoff of at
 least `calculator.cutoff`, so that several calculators and analyses share
 one search; it is built when not given.

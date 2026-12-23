@@ -52,7 +52,7 @@ seekpath.**
 
     ---
 
-    Close to 50 analyses of structure, local order, scattering, defects and dynamics;
+    More than 50 analyses of structure, local order, scattering, defects and dynamics;
     ray-traced pictures, movies and plots.
 
 -   :brain:{ .lg .middle } **[MLIP](mlip/index.md)**
@@ -218,7 +218,7 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
   NVIDIA and AMD GPUs and over many processes, and the [plane-wave DFT](dft/index.md) runs
   whole on NVIDIA and AMD GPUs, with magnetism, spin–orbit coupling and hybrid
   functionals.
-- **Rich.** Close to 50 [analyses](analysis/index.md); defect energies, elastic
+- **Rich.** More than 50 [analyses](analysis/index.md); defect energies, elastic
   constants, phonons, thermal conductivity, free energies, melting points and phase
   diagrams ([Properties](properties/index.md)); potentials from EAM to MIRAP; training sets
   of [machine-learned potentials](mlip/index.md). Each is one call, and nearly every

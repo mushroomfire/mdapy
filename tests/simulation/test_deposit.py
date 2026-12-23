@@ -652,7 +652,8 @@ def test_columns_and_names(tmp_path):
         mass=np.full(n, 64.0),
     )  # fmt: skip
     log = tmp_path / "md.log"
-    deposit = Deposit({"Al": 1, "Cu": 3}, every=20, energy=[30.0, 40.0], name="film")
+    deposit = Deposit({"Al": 1, "Cu": 3}, every=20, energy=[30.0, 40.0], name="film",
+                      seed=2)  # fmt: skip
     with dynamics(system, timestep=0.001, log=log) as md:
         md.run(5)
         assert md.thermo.columns[-1] == "stress" and md.departed.height == 0
@@ -933,7 +934,7 @@ def coming_back(tmp_path, device):
         return md.system
 
 
-def test_swaps_with_mirap():
+def swaps_with_mirap(**options):
     """Elements that are not there at the start arrive and trade places, each
     renumbering the species of the model: the energy is that of the arrivals
     and of the swaps, and of the system at the end."""
@@ -941,7 +942,7 @@ def test_swaps_with_mirap():
 
     from calculators.test_mirap import FILES
 
-    potential = MIRAP(FILES / "plain.txt")
+    potential = MIRAP(FILES / "plain.txt", **options)
     c, b, a = potential.elements
     system = slab(4, element=a, height=18.0)
     swaps = SwapAtoms(every=10, swaps=200, temperature=20000.0, max_distance=3.4,
@@ -964,6 +965,11 @@ def test_swaps_with_mirap():
     np.testing.assert_allclose(
         thermo["potential_energy"][-1], potential.compute(final).energy, atol=1e-7
     )
+    return final
+
+
+def test_swaps_with_mirap():
+    swaps_with_mirap()
 
 
 def runs_after(potential):

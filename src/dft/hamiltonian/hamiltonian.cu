@@ -2644,6 +2644,11 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     for (int b = 0; b < count; ++b)
         if (weights[b] > 0.0) order.push_back(b);
     const std::size_t c = static_cast<std::size_t>(count), h = order.size();
+    if (h == 0 && share == 0.0) {  // a spin without electrons: no exchange
+        exchange_fraction_ = fraction;
+        use_exchange(spin);
+        return 0.0;
+    }
     for (int b = 0; b < count; ++b)
         if (!(weights[b] > 0.0)) order.push_back(b);
     // 4 GiB of boxes at most, from 16 to 128 bands; of a band group small
@@ -3041,6 +3046,13 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     const std::size_t s_ = static_cast<std::size_t>(slot);
     const int kept_count = spin_count_[s_];
     const double share = strain == nullptr && kept_count > 0 ? exchange_kept_ : 0.0;
+    if (h == 0 && share == 0.0) {  // a spin without electrons: no exchange
+        spin_xi_[s_] = DeviceArray<Complex>();
+        spin_count_[s_] = 0;
+        exchange_fraction_ = fraction;
+        use_exchange(slot);
+        return 0.0;
+    }
     double of_kept = 0.0;
     if (share != 0.0) {  // W = (1 - share) W - share xi (xi^H psi) of the operator before
         DeviceArray<Complex> y_d(static_cast<std::size_t>(kept_count) * c);

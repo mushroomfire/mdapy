@@ -58,8 +58,10 @@ step, and the free energy against that of MDAPY on the H100.
 | Si216 | MDAPY, GH200 | 12 | 6.5 | 0.54 | 0.000 |
 | W54 | Quantum ESPRESSO 7.2, 128 cores | 34 | 833.2 | 24.51 | -0.003 |
 | W54 | Quantum ESPRESSO 7.6, A100 | 34 | 254.0 | 7.47 | 0.000 |
+| W54 | Quantum ESPRESSO 7.6, local-TF 0.3, A100 | 12 | 99.8 | 8.31 | 0.000 |
 | W54 | MDAPY, A100 | 10 | 72.7 | 7.27 | 0.000 |
 | W54 | Quantum ESPRESSO 7.6, H100 | 34 | 170.5 | 5.02 | 0.000 |
+| W54 | Quantum ESPRESSO 7.6, local-TF 0.3, H100 | 12 | 66.4 | 5.53 | 0.000 |
 | W54 | MDAPY, H100 | 10 | 38.6 | 3.86 | 0.000 |
 | W54 | MDAPY, GH200 | 10 | 32.2 | 3.22 | 0.000 |
 | Fe54 | Quantum ESPRESSO 7.2, 128 cores | 30 | 867.5 | 28.92 | +0.220 |
@@ -71,14 +73,16 @@ step, and the free energy against that of MDAPY on the H100.
 
 ### What they show
 
-- **On the same GPU** MDAPY reaches the ground state 1.3 to 4.4 times as fast as
-  Quantum ESPRESSO 7.6: 1.8 times for Si64 on the A100 and on the H100, 1.6 and 1.3 for
-  Si216, 3.5 and 4.4 for W54, 1.5 and 2.1 for Fe54.
+- **On the same GPU** MDAPY reaches the ground state 1.3 to 2.1 times as fast as
+  Quantum ESPRESSO 7.6 with the faster of its mixings tried here: 1.8 times for Si64 on the
+  A100 and on the H100, 1.6 and 1.3 for Si216, 1.4 and 1.7 for W54, 1.5 and 2.1 for Fe54.
+  With the default mixing of `pw.x`, which the figure shows for W54, it is 3.5 and 4.4 times there.
 - **A step** of `pw.x` takes 0.9 to 1.3 times as long as one of MDAPY for silicon and
   tungsten, 1.5 to 2.1 times as long for the PAW iron with spin.
 - **Fewer steps**: MDAPY mixes the densities by Pulay's method in the metric of Kresse
   and Furthmüller with Kerker's preconditioner, and converges W54 in 10 steps where
-  `pw.x` takes 34 with its defaults, Si64 in 9 against 13, Si216 in 12 against 18. For
+  `pw.x` takes 34 with its defaults and 12 with `mixing_mode = 'local-TF'` and
+  `mixing_beta = 0.3`, Si64 in 9 against 13, Si216 in 12 against 18. For
   Fe54 both take 31 steps, `pw.x` once given its local Thomas–Fermi screening: its plain
   mixing of 0.7 diverges and that of 0.3 is not converged after 100 steps.
 - **Against a node of processors**, 128 cores running Quantum ESPRESSO 7.2, one A100

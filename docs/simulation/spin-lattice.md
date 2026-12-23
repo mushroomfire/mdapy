@@ -215,6 +215,8 @@ Bohr magneton, the field that turns the moment.
 
 ## How it acts
 
+### The energy
+
 - With e<sub>i</sub> the direction of the moment of atom i and m<sub>i</sub> its size,
   the energy is
   $E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
@@ -223,109 +225,89 @@ Bohr magneton, the field that turns the moment.
   every pair counted twice, as the exchange of shells from spin spirals is given; without
   `offset` the −1 is left out, and the last sum is that of `landau`. An atom whose moment
   is zero takes no part.
+- With the exchange of shells no force comes from the moments, and every atom must be
+  held by a [`Hold`](controls.md): the dynamics is that of the moments alone.
+- The box needs its first vector along x and its second in the xy plane, so that the
+  axis and the field are those of the system.
+- The moments are classical: at low temperature they lose their order faster than the
+  moments of a real magnet, whose spin waves follow the statistics of Bose and Einstein.
+
+### The motion and the time step
+
 - A moment turns as
   $d\mathbf e_i / dt = \boldsymbol\omega_i \times \mathbf e_i$ with
   $\boldsymbol\omega_i = -(g / \hbar)\, \partial E / \partial \mathbf m_i$, g = 2: the
   Larmor precession, 27.99 GHz in a field of a tesla whatever the size of the moment. A
   spin wave of wave vector q in a ferromagnet turns at 4 (J(0) − J(q)) / (m ħ), J(q) the
   sum of J cos(q·r) over the neighbors.
-- A step takes half a step of the velocities, half a step of the moments, the step of
-  the positions, half a step of the moments at the new positions, the forces, and half a
-  step of the velocities [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001).
-  Half a step of the moments turns them one after the other in the order of the atoms for
-  a quarter of the time step, then again in the opposite order, each about the field of
-  the others as they are at that moment, as LAMMPS's `fix nve/spin`
-  [(Tranchida et al. 2018)](../reference/references.md#tranchida2018). The thermostats,
-  barostats and controls of the atoms act as without moments.
-- On the GPU the moments turn cell by cell: the box is cut into cells wider than the
-  cutoff and the skin of the neighbor list, of eight colors, the cells of a color are
-  swept together and the colors one after the other, the atoms of a cell in their order;
-  the order is found again whenever the neighbor list is built. It is another order of
-  the same sweep, with the same accuracy and the same kept quantities, so that a run on
-  the GPU and a run on the processor follow the same dynamics but not the same
-  trajectory, and neither does a run on the GPU continued from a restart, whose first
-  step builds the list anew.
-- Each turn keeps the size of the moment and, with atoms that do not move, the energy.
-  With atoms that move, the total energy of the atoms and the moments is kept to the
-  second order of the time step. The sum of the moments, which the exchange alone keeps,
-  is kept to the second order too. Exchange fields turn the moments of iron by a radian in
-  a few femtoseconds: a time step of 0.1 to 1 fs follows them.
-- The exchange alone passes energy between the moments and the atoms but leaves the sum
-  of the moments as it is: the moments lose their order to a bath, or to an easy axis.
-- The bath turns each moment about
+- **Time step**: exchange fields turn the moments of iron by a radian in a few
+  femtoseconds; 0.1 to 1 fs follows them. With the fields of another calculator, or with
+  `longitudinal`, take 0.5 fs near the Curie temperature.
+- **With a `SpinHamiltonian`** and moments of fixed sizes, the moments turn one after the
+  other, each about the field of the others as they are at that moment, in the middle of
+  the step of the atoms
+  [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001), as LAMMPS's
+  `fix nve/spin` [(Tranchida et al. 2018)](../reference/references.md#tranchida2018). The
+  GPU takes the atoms in another order, cell by cell: the same dynamics with the same
+  accuracy, but not the same trajectory as on the processor or after a restart.
+- **With the fields of another calculator, or with `longitudinal`**, all the moments turn
+  together about the field at the middle of their turn
+  [(Mentink et al. 2010)](../reference/references.md#mentink2010), found by two to six
+  computations of the fields in a step besides that of the forces, mixed as by
+  [Anderson (1965)](../reference/references.md#anderson1965). A warning says when it is
+  not found in 20.
+- **What is kept**: a turn keeps the size of the moment. The total energy of the atoms and
+  the moments, and the sum of the moments under exchange alone, are kept to the second
+  order of the time step. The exchange passes energy between the moments and the atoms but
+  leaves their sum as it is: the moments lose their order to a bath, or to an easy axis.
+- The thermostats, barostats and controls of the atoms act as without moments.
+
+### The bath
+
+- **`damping`** turns each moment about
   $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$:
-  the damping turns it toward its field, and the random field η, of variance
-  2α (1 + α²) k<sub>B</sub>T g / (m ħ) over the time of a turn, keeps the moments at the
+  toward its field, with a random field η, of variance
+  2α (1 + α²) k<sub>B</sub>T g / (m ħ) over the time of a turn, that keeps the moments at the
   temperature T [(Brown 1963)](../reference/references.md#brown1963). At 0 K it only damps,
   and the moments settle into a state of low energy.
-- `spin_temperature` is the mean square of the torques over the mean curvature of the
-  energy on the spheres of the moments
-  [(Nurdin and Schotte 2000)](../reference/references.md#nurdin2000), which is the
-  temperature of moments in equilibrium. In a small system without magnetic order its
-  value of one frame scatters and its mean lies high: the mean torque and the mean
-  curvature of many atoms give it.
-- The moments are classical: at low temperature they lose their order faster than the
-  moments of a real magnet, whose spin waves follow the statistics of Bose and Einstein.
-  Without `longitudinal` their sizes do not change, which leaves out the change of the
-  moments of metals near the Curie temperature.
-- The sweeps above need the energy as pairs of moments, which a `SpinHamiltonian`
-  gives. With the fields of another calculator, or with `longitudinal`, all the moments
-  move together once in a step: half a step of the velocities, half a step of the
-  positions, the step of the moments, half a step of the positions, the forces, and half
-  a step of the velocities. The moments turn about the field at the middle of their
-  turn, which a first turn about the field at its start finds
-  [(Mentink et al. 2010)](../reference/references.md#mentink2010) and further turns
-  about the field at the middle found so far settle, to 10⁻⁵ μ<sub>B</sub> of every
-  moment: a computation of the fields for each, two to six in a step by how far the
-  moments turn, besides that of the forces. Each starts from the last three middles mixed
-  [(Anderson 1965)](../reference/references.md#anderson1965). Only the part of a field
-  across its moment turns it. The total energy is kept to the second order of the time
-  step. Moments without order turn fast, those of iron near its Curie temperature by a
-  quarter of a radian in a femtosecond and some by twice that: take a time step of 0.5 fs
-  there. A warning says when the turn does not settle in 20 computations.
-- With `longitudinal` each moment moves as
+- **`longitudinal`** moves each moment as
   $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ besides its turn, with
   $\mathbf h_i = -\partial E / \partial \mathbf m_i$ and a random motion ξ of variance
   2γ k<sub>B</sub>T in a unit of time along each direction
-  [(Ma and Dudarev 2012)](../reference/references.md#ma2012). It moves the three
-  components of a moment alike, so that the moments are kept at exp(−E / k<sub>B</sub>T)
-  in the volume of their vectors, in which a size m has the weight m² of its shell. The
-  same γ sets how fast the sizes and the directions settle. For iron Ma and Dudarev took
-  the damping that fits the loss of magnetization of films after a laser pulse, which is
-  γ = 59 μ<sub>B</sub>²/(eV ps); averages at a temperature do not depend on it. The
-  random motion of a step is shared between two steps
-  [(Leimkuhler and Matthews 2013)](../reference/references.md#leimkuhler2013), which
-  makes the averages right to the second order of the time step.
-- Without `precession` a step is that of the bath alone: half a step of the
-  velocities, the step of the positions with that of the moments at its middle, the
-  forces and the fields, and half a step of the velocities. With `longitudinal` it is
-  the motion above without the turn, whose averages are right to the second order of
-  the time step: those of a well of curvature 0.3 eV/μ<sub>B</sub>² stay within their
-  errors of 0.1 % at 1 and at 2 fs with γ = 600 μ<sub>B</sub>²/(eV ps), and the
-  temperature of the moments is 1.5 % high at 4 fs. Without `longitudinal` each moment
-  moves on its sphere by the damping of Gilbert, the constant α g m / ħ, along the great
-  circle of its step; there the error is of the first order of the time step: the
-  moments are colder by about α g k<sub>B</sub>T Δt / (2 ħ m), 0.2 % for α = 0.1, 1 fs,
-  2 μ<sub>B</sub> and 300 K.
-- `spin_temperature` of moments of free sizes is the mean of
-  $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$ over 3 k<sub>B</sub>, which is
-  the temperature of moments in equilibrium; it needs an energy that rises with the
-  sizes, as that of `landau`.
-- For averages of moments that move together, as a magnetization at a temperature, take
-  `longitudinal` alone or with a small `damping`: the damping of Gilbert shifts them in
-  proportion to α and the time step in that scheme, by 1 to 2 % of the energy of the
-  moments at α = 0.1 and 1 fs, and `longitudinal` does not. The sweeps of a
-  `SpinHamiltonian` alone with moments of fixed sizes have no such shift.
-- With the exchange of shells no force comes from the moments, and every atom must be
-  held by a [`Hold`](controls.md): the dynamics is that of the moments alone.
-- The box needs its first vector along x and its second in the xy plane, so that the
-  axis and the field are those of the system.
-- LAMMPS's SPIN package counts a pair once, so that its a of `spin/exchange` is twice
-  this one; `offset` is its `offset yes`. It turns unit spins of angular momentum ħ,
-  which are moments of 2 μ<sub>B</sub>: with those, and without an easy axis or damping,
-  its runs are MDAPY's step by step. It takes the pull of an easy axis and the damping at
-  the start of each turn, which loses energy in proportion to the time step; MDAPY takes
-  them at the middle of the turn, which keeps it.
+  [(Ma and Dudarev 2012)](../reference/references.md#ma2012). The moments are then found at
+  exp(−E / k<sub>B</sub>T) in the volume of their vectors, in which a size m has the weight
+  m² of its shell. The averages do not depend on γ, which sets how fast the sizes and the
+  directions settle; for iron Ma and Dudarev fitted 59 μ<sub>B</sub>²/(eV ps) to the loss of
+  magnetization of films after a laser pulse.
+- **Without `precession`** the bath alone moves the moments, in one computation of the
+  potential a step. With `longitudinal` the averages are right to the second order of the
+  time step; the temperature of the moments is 1.5 % high at 4 fs with
+  γ = 600 μ<sub>B</sub>²/(eV ps). With `damping` the moments are colder by about
+  α g k<sub>B</sub>T Δt / (2 ħ m), 0.2 % for α = 0.1, 1 fs, 2 μ<sub>B</sub> and 300 K.
+- **For averages** of moments that turn together, such as a magnetization at a temperature,
+  take `longitudinal` alone or with a small `damping`: the damping shifts them in
+  proportion to α and the time step, by 1 to 2 % of the energy of the moments at α = 0.1 and
+  1 fs. A `SpinHamiltonian` with moments of fixed sizes has no such shift.
+
+### The temperature of the moments
+
+- **Fixed sizes**: `spin_temperature` is the mean square of the torques over the mean
+  curvature of the energy on the spheres of the moments
+  [(Nurdin and Schotte 2000)](../reference/references.md#nurdin2000). In a small system
+  without magnetic order its value of one frame scatters and its mean lies high: the mean
+  torque and the mean curvature of many atoms give it.
+- **Free sizes**: it is the mean of
+  $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$ over 3 k<sub>B</sub>, which needs an
+  energy that rises with the sizes, as that of `landau`.
+
+### Against LAMMPS
+
+LAMMPS's SPIN package counts a pair once, so that its a of `spin/exchange` is twice this
+one; `offset` is its `offset yes`. It turns unit spins of angular momentum ħ, which are
+moments of 2 μ<sub>B</sub>: with those, and without an easy axis or damping, its runs are
+MDAPY's step by step. It takes the pull of an easy axis and the damping at the start of each
+turn, which loses energy in proportion to the time step; MDAPY takes them at the middle of
+the turn, which keeps it.
 
 ## Errors
 

@@ -151,16 +151,25 @@ is written whole or not at all, by the first process under MPI. It holds:
 | `eigenvalues` | (spins, K, bands) float64 | eV | the bands |
 | `occupations` | (spins, K, bands) float64 | | of each band, from 0 to 1 (Methfessel–Paxton and Marzari–Vanderbilt a little beyond); a band holds 2 electrons without spin, 1 with |
 | `becsum` | (spins, pairs) float64 | | with PAW or DFT+U, the occupations of the projectors |
-| `magnetic_moments` | (N,) float64 | Bohr magneton | with spin, as `last["magnetic_moments"]` |
+| `magnetic_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, as `last["magnetic_moments"]` |
 | `fermi_levels` | (2,) float64 | eV | with `total_magnetization`, the Fermi levels of spin up and down |
 
-`spins` is 1 without spin and 2 with. The wave functions are not kept: the density
+The eigenvalues are those of the last step of the field, which solves the bands that hold
+electrons tightly and the empty ones loosely, as they do not enter the density: in a sheet of
+aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
+4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
+error of its empty band. The [electronic structure](electronic-structure.md) solves every
+band to the end, but does not take HSE06 and constrained moments yet.
+
+`spins` is 1 without spin and 2 with; of spinors ([noncollinear magnetism](noncollinear.md))
+the density and `becsum` have four parts, that of the electrons and those of the magnetization
+along x, y and z, and the bands one. The wave functions are not kept: the density
 takes a computation back to its ground state in a few steps.
 
 A computation started from a file must be of its elements, in the same order, its cell
-and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), and its
-pseudopotentials by their SHA-256; and, as the density is on its grid, of its cutoffs,
-symmetry and spin. `InvalidParameter` says which differs. `save` before a computation
+and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), its
+pseudopotentials by their SHA-256, and its charge; and, as the density is on its
+grid, of its cutoffs, symmetry and spin. `InvalidParameter` says which differs. `save` before a computation
 raises `InvalidParameter`, as does a file that is not a ground state or one of a later
 version.
 

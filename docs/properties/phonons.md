@@ -102,6 +102,7 @@ otherwise.
 | `force_constants` | (n, nS, 3, 3) float64 | force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell (S cells, the cell itself first); read-only; [`ForceConstants`](force-constants.md) writes them for phonopy |
 | `frequencies(q, *, direction=None)` | (3n,) or (K, 3n) float64 | frequencies in THz at one or K wave vectors, ascending; imaginary ones negative; with the non-analytic correction, at Γ those of the direction from which it is approached |
 | `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the (3n, n, 3) or (K, 3n, n, 3) complex polarization vector of each mode |
+| `infrared_intensities(born_charges)` | (3n,) float64 | the infrared intensity of each mode at Γ in e²/amu, in the order of the frequencies ([below](#results)) |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the group velocity of each mode in Å/ps (THz Å), in the order of the frequencies |
 | `band_structure(path, *, points=51, connected=False)` | `BandStructure` | the frequencies along a path |
 | `dos(mesh=20, *, frequencies=None, sigma=None, projected=False)` | `PhononDOS` | the density of states |
@@ -160,6 +161,21 @@ sheet, which does not depend on the height. Of it and of the charges only what b
 to fields in the plane counts. The supercell's forces hold the sheets above and below
 less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
 them small.
+
+**Infrared intensities.** Light excites the modes at Γ that change the dipole of the
+cell. `infrared_intensities` gives the strength of each from the Born effective charges,
+with `polar` and `response` from above:
+
+<!-- skip-test -->
+```python
+frequencies = polar.frequencies([0, 0, 0])  # THz
+intensities = polar.infrared_intensities(response.born_charges)  # e²/amu
+```
+
+One e²/amu is 974.9 km/mol, the unit of molecular spectra. The modes are the transverse
+ones, whose frequencies infrared absorption shows. Of modes of one frequency only the sum
+of the intensities has a meaning. The translations have none when the charges add up to
+zero over the cell; what they show is the error of that sum.
 
 **Group velocities.** The velocity of a mode is the derivative of its angular
 frequency with respect to the wave vector, from the derivative of the dynamical
@@ -305,8 +321,8 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 
 ## Errors
 
-`phonons` raises `InvalidParameter` for a box that is not periodic in every
-direction or has no atoms, an atom with neither element nor mass, a
+`phonons` raises `InvalidParameter` for a box that is neither periodic in every
+direction nor that of a [sheet](sheets.md), or has no atoms, an atom with neither element nor mass, a
 calculator that does not compute forces, a supercell that is not positive
 integers or a matrix of integers with a positive determinant, and a
 displacement that is not positive;
@@ -319,7 +335,8 @@ two wave vectors, or fewer than two points; `dos`, `thermal` and `thermal_displa
 positive, and `thermal` and `thermal_displacements` for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. `with_dielectric` raises `InvalidParameter` for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3).
+tensor that is not (3, 3) or charges that are not (n, 3, 3), and `infrared_intensities`
+for such charges.
 
 ## Definition
 
@@ -356,6 +373,16 @@ are the polarization vectors, so that atom $b$ in the cell at the lattice transl
 $\mathbf R$ moves with the time $t$ as
 $\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}$, with
 $\mathbf e_b$ the three components of $\mathbf e$ of atom $b$.
+
+The infrared intensity of the mode $s$ at Γ is
+
+$$
+I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
+\frac{e_{a\beta}(s)}{\sqrt{m_a}} \right|^2,
+$$
+
+$Z^*_{a,\alpha\beta}$ the change of the dipole of the cell along $\alpha$ as atom $a$
+moves along $\beta$ ([Gonze and Lee (1997)](../reference/references.md#gonze1997)).
 
 The density of states per atom of a cell of $n$ atoms, over $K$ wave
 vectors, is

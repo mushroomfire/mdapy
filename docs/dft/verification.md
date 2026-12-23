@@ -310,7 +310,52 @@ With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin i
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
 magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
-forces with them before their mean is taken out to 1e-9 hartree/bohr.
+forces with them before their mean is taken out to 1e-9 hartree/bohr. Compare with
+libxc 7 or newer: older ones cap the gradient where τ is below the bound of von Weizsäcker, which `pw.x`
+turns off only from 7 on, and its stress of iron is then off by 3e-6 hartree/bohr³ (0.9 kbar).
+
+**r2SCAN with PAW datasets**, which `pw.x` does not take, is checked otherwise:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the one-center energies and their derivatives by the occupations, C and Fe, without and with spin | a NumPy implementation of the tests | 6e-12 of the largest |
+| the kinetic energy density of the core of C, Fe and Cu, of the JTH datasets | the program `atompaw` 4.2, which made them | 1e-5 to 3e-3 |
+| forces of diamond and of iron with spin, sheared cells | central differences of the energy | 5e-9 hartree/bohr |
+| the strain derivative of the same | the same | 3e-8 hartree |
+| the same with DFT+U on iron | the same | 2e-8 hartree/bohr, 1e-7 hartree |
+| the bands on their own grid, coarser than that of the density | both on the finer grid | 1e-9 hartree |
+
+Spin polarization of free atoms, the energy without spin less that with it, in
+millihartree. The all-electron atoms, scalar-relativistic with the same occupations, are of a radial
+program of our own, once with every electron relaxed and once with the core of PBE without spin, as in a
+dataset; MDAPY with pslibrary's datasets in a cube of 9 Å, `ecutrho` 14 times `encut`:
+
+| | PBE: relaxed, frozen core | MDAPY | r2SCAN: relaxed, frozen core | MDAPY |
+|---|---:|---:|---:|---:|
+| C, 4 unpaired electrons | −108.94, −109.05 | −109.11 | −59.62, −59.64 | −59.74 |
+| N, 3 | 106.29, 106.21 | 106.28 | 150.33, 150.01 | 150.20 |
+| Si, 4 | −132.59, −132.70 | −132.57 | −94.83, −95.37 | −95.07 |
+
+Lattice constants (Å) of the equation of state from five volumes, within 4 % of the middle one. MDAPY with
+pslibrary's datasets, for copper that with 3s and 3p in the core and that with them in the valence; GPAW 24.6
+with its own datasets at 800 eV; ABINIT 10.4.7 with the JTH datasets, to which the kinetic energy
+densities of the core made by MDAPY were added:
+
+| | PBE: MDAPY | GPAW | ABINIT | r2SCAN: MDAPY | GPAW | ABINIT |
+|---|---:|---:|---:|---:|---:|---:|
+| C | 3.573 | 3.573 | 3.573 | 3.562 | 3.561 | 3.561 |
+| Al | 4.043 | 4.047 | | 3.993 | 3.998 | |
+| Si | 5.470 | 5.477 | | 5.441 | 5.451 | |
+| Cu | 3.630, 3.633 | 3.643 | 3.628 | 3.576, 3.581 | 3.591 | 3.582 |
+
+Silicon with a norm-conserving pseudopotential made with r2SCAN, whose file holds the kinetic energy
+density of its core, has 5.440 Å. Such a file agrees with `pw.x` as those without it: silicon and iron with
+spin to 2e-8 hartree.
+
+The JTH datasets are made to leave their compensation charge out of the exchange-correlation
+energy, as ABINIT does; MDAPY has it in, as Quantum ESPRESSO. With them MDAPY finds 3.642 Å for copper with PBE
+and 3.555 Å with r2SCAN, off by 0.014 and 0.027 Å, but 3.572 and 3.559 Å for
+carbon. The field of JTH's silicon does not converge with r2SCAN; that of pslibrary's does.
 
 !!! quote "Please cite"
     The pseudopotentials ([van Setten et al. 2018](../reference/references.md#vansetten2018)
@@ -1578,6 +1623,118 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+## The Hugoniot of a shock
+
+[Shocks and warm dense matter](warm-dense-matter.md) rest on the internal energy of hot
+electrons, on dynamics that use it, and on
+[`shock_hugoniot`](../properties/shock-hugoniot.md). The tests check, each time:
+
+| What | Against | Agreement |
+|---|---|---|
+| the conserved quantity of [`"nphug"`](../simulation/hugoniostat.md) with electrons whose free energy is a closed form of the volume and of T, 6.2 eV of heat exchanged | a constant | drifts by 0.011, 0.0025 and 0.0008 eV at steps of 4, 2 and 1 fs, by a factor of 4.5 and 3.0 for half the step |
+| the mean temperature of the same run | the one where the internal energy is on the Hugoniot | 5 K; with the free energy in its place it would be 604 K away |
+| the states of `shock_hugoniot` on series drawn from a closed equation of state | the root of that equation | within the errors given: over many draws the deviations over the errors have a standard deviation of 1.04 in the temperature and 1.03 in the pressure |
+
+The entropy term itself is a derivative of the free energy, −TS = T dF/dT at fixed volume.
+Eight atoms of carbon off their sites, 1000 eV, central differences in T:
+
+| T (K) | `entropy_term` (eV) | T dF/dT (eV) | bands |
+|---|---|---|---|
+| 10 000 | −0.38810 | −0.38817 | 28 |
+| 20 000 | −4.01258 | −4.01321 | 33 |
+| 50 000 | −55.81123 | −55.81128 | 57 |
+
+Copper with an EAM potential, the [example of the page](../properties/shock-hugoniot.md), from 19
+to 87 GPa: `shock_hugoniot` on two runs of 20 ps at each volume, against the mean of three
+runs of 120 ps with `"nphug"` at the pressures it found. The temperatures differ by 1.1, 1.7,
+1.0 and 0.3 K, with errors of 0.8, 1.0, 1.5 and 2.6 K of both together, and the volumes by at most 1e-4.
+
+**Overlapping cores.** Two pseudopotentials of carbon with four electrons, PBE, against one with all six and
+a core radius of 0.7 bohr, made for this with [ONCVPSP](https://github.com/oncvpsp/oncvpsp) and
+converged at 10 000 eV (0.01 GPa from 12 000 eV): the norm-conserving one of PseudoDojo (NC, radius 1.31 bohr,
+2500 eV) and `C.pbe-n-kjpaw_psl.1.0.0` (PAW, 1.58 bohr, 1600 eV). Cold diamond, 6 × 6 × 6 k-points,
+the energy from that at 3.515 g/cm³:
+
+| Density (g/cm³) | P, six electrons (GPa) | NC | PAW | E, six electrons (eV per atom) | NC | PAW |
+|---|---|---|---|---|---|---|
+| 3.515 | 2.91 | −1.03 | −0.81 | 0 | 0 | 0 |
+| 4.174 | 106.70 | −1.67 | −0.73 | 0.270 | −0.007 | −0.004 |
+| 5.000 | 295.06 | −2.52 | +0.05 | 1.205 | −0.017 | −0.006 |
+| 6.458 | 785.54 | −4.87 | +3.32 | 4.032 | −0.037 | +0.001 |
+| 7.500 | 1257.96 | −6.99 | +8.39 | 6.715 | −0.054 | +0.015 |
+| 8.500 | 1803.81 | −7.18 | +18.99 | 9.668 | −0.067 | +0.041 |
+| 10.333 | 3040.25 | −8.42 | +51.51 | 15.789 | −0.088 | +0.125 |
+
+Eight atoms off their sites by 0.08 and 0.14 Å in each direction, electrons at 10 000 K, 3 × 3 × 3
+k-points; the errors of the forces are root mean squares over that of the forces:
+
+| Density (g/cm³) | Closest pair (Å) | Overlap, NC | Forces | Pressure | Overlap, PAW | Forces | Pressure |
+|---|---|---|---|---|---|---|---|
+| 4.174 | 1.317 | 0.05 | 0.2 % | −1.2 % | 0.21 | 0.2 % | −0.5 % |
+| 4.174 | 1.149 | 0.17 | 0.3 % | −0.7 % | 0.31 | 0.5 % | −0.1 % |
+| 6.458 | 1.095 | 0.21 | 0.5 % | −0.5 % | 0.35 | 1.1 % | +0.6 % |
+| 8.500 | 0.944 | 0.32 | 0.8 % | −0.2 % | 0.44 | 2.8 % | +1.6 % |
+| 8.500 | 0.941 | 0.32 | 0.5 % | −0.3 % | 0.44 | 2.5 % | +1.4 % |
+| 6.458 | 0.864 | 0.38 | 0.8 % | −0.6 % | 0.48 | 2.7 % | +1.3 % |
+
+**Shocked diamond.** 64 atoms of carbon, PBE, the norm-conserving pseudopotential of PseudoDojo, 1000 eV, Γ,
+Langevin dynamics of 3000 steps of 0.5 fs (0.25 fs above 20 000 K), the first 500 left out, the electrons at the
+temperature of the thermostat. On 26 frames of each run the energy and the pressure were computed again with
+2 × 2 × 2 k-points and with 1600 eV, and the mean differences added. E₀ is the energy at 3.515 g/cm³ with the
+vibrations at 300 K, 0.186 eV per atom, P₀ zero. Three temperatures at each density, their parabola within 40 K of the line:
+
+| Density (g/cm³) | T (K) | P (GPa) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) |
+|---|---|---|---|---|
+| 5.5, diamond | 4570 ± 60 | 471.5 ± 0.2 | 19.28 | 6.96 |
+| 7.5, liquid | 16 750 ± 80 | 1365.9 ± 2.2 | 27.04 ± 0.02 | 14.37 |
+| 8.0, liquid | 31 830 ± 90 | 1827.9 ± 7.7 | 30.46 ± 0.06 | 17.07 |
+| 8.5, liquid | 50 830 ± 80 | 2418.5 ± 4.6 | 34.25 ± 0.03 | 20.09 |
+
+These errors are of the length of the runs. At 5.5 g/cm³ two of the three runs are only 16 and 18 correlation times
+long, and theirs may be larger. What else moves the states:
+
+| | 5.5 | 7.5 | 8.0 | 8.5 g/cm³ |
+|---|---|---|---|---|
+| the frames of Γ weighted as 2 × 2 × 2 would | +25 K, +0.2 GPa | −150 K, −6 GPa | +10 K, −4 GPa | 0 K, −1 GPa |
+| the errors of the pseudopotential on cold diamond, above | −40 K, +3 GPa | +130 K, +9 GPa | +200 K, +12 GPa | +240 K, +14 GPa |
+| E₀ without vibrations | −850 K, −6 GPa | −1370 K, −19 GPa | −1490 K, −25 GPa | −1350 K, −27 GPa |
+
+Not checked are larger cells and longer runs. In the runs at 50 000 and 56 000 K the closest atoms overlap by up to 0.44 and 0.50,
+beyond the 0.38 to which the pseudopotential was measured.
+
+*Against measurements.* [Gregor et al. (2017)](../reference/references.md#gregor2017), diamond along ⟨110⟩, the table of the paper:
+
+| u<sub>p</sub> (km/s) | U<sub>s</sub> (km/s) | P (GPa) | Density (g/cm³) |
+|---|---|---|---|
+| 15.98 ± 0.16 | 28.47 ± 0.10 | 1600 ± 16 | 8.02 ± 0.11 |
+| 16.85 ± 0.16 | 29.56 ± 0.10 | 1751 ± 17 | 8.17 ± 0.12 |
+| 20.00 ± 0.16 | 33.84 ± 0.06 | 2379 ± 19 | 8.59 ± 0.10 |
+| 20.16 ± 0.15 | 34.07 ± 0.06 | 2415 ± 18 | 8.61 ± 0.10 |
+
+On the line between the neighboring measurements, U<sub>s</sub> of MDAPY is 2.0 % higher at u<sub>p</sub> = 17.07 km/s, about
+2.5 of the measured errors, and 0.8 % higher at 20.09 km/s, about one. The calculated Hugoniot is the stiffer one.
+
+*Against FPEOS*, the tables of [Militzer et al. (2021)](../reference/references.md#militzer2021), made with DFT molecular dynamics
+at these temperatures; energies per atom from diamond at rest without vibrations:
+
+| Density (g/cm³), T (K) | P, FPEOS (GPa) | P, MDAPY | E, FPEOS (eV) | E, MDAPY |
+|---|---|---|---|---|
+| 6.46, 10 000 | 819.7 | 848.9 ± 1.6 | 8.36 | 8.74 |
+| 8.50, 10 000 | 1715.3 | 1768.0 ± 1.7 | 13.31 | 13.85 |
+| 8.50, 50 000 | 2398.3 | 2402.1 ± 4.8 | 25.36 | 25.02 |
+
+The pressures at 10 000 K are 3 to 4 % higher here. The tables do not say whether carbon was computed with LDA or
+PBE. On the same frames LDA is 9 to 10 GPa lower than PBE, a third of the difference at 6.46 g/cm³ and a fifth
+at 8.50. The rest is not explained, nor is the energy between 10 000 and 50 000 K, 12.0 eV there and 11.2 eV here. A line
+between their points at 10 000 and 50 000 K crosses the Hugoniot of 8.50 g/cm³ at 46 200 K and 2334 GPa, with their own E₀.
+
+*Where it melts.* At 6.46 g/cm³ there is no state of one phase. The energy less that of the Hugoniot is −1.04 eV per atom at 7000 K and
+−0.14 ± 0.05 eV at 10 000 K in the solid, which melted by itself at 11 000 K, and +1.22 and +1.70 eV in the liquid
+at 8000 and 10 000 K. The equilibrium state is a mixture of the two if diamond melts there below about 10 000 K.
+MDAPY's runs do not give the melting temperature. [Eggert et al. (2010)](../reference/references.md#eggert2010) measured the melting on
+the Hugoniot from 650 ± 60 GPa and 9000 ± 800 K to 1090 ± 50 GPa and 8400 ± 800 K; the runs at this density are at 830 to 870 GPa, between the two.
+The atoms of every run called liquid moved apart without end, and those of every solid but the one that melted stayed at their sites.
+
 ## Electronic stopping
 
 The electrons in real time of [`electronic_stopping`](electronic-stopping.md) are
@@ -2147,14 +2304,14 @@ spheres and one of the core, each checked by itself in the tests, without a GPU:
 | the finite elements of the core | the energies of the hydrogen-like atoms of Schrödinger and, for silicon and gold, of Dirac; the density at the nucleus | 2e-6; 1e-4 |
 | the exact exchange of the core | ⟨1s1s\|1s1s⟩ = 5Z/8 and ⟨1s2p\|2p1s⟩ = 112Z/6561 | 1e-6 |
 | the polarized core of a model atom, LDA, PBE and HSE06 | solvers of the tests in Laguerre functions and in linear elements | 0.6 % of the sum of the shells |
-| the core densities of the datasets of N and Fe | those the files hold | 0.3 % at the nucleus |
+| the core densities of the datasets of N and Fe | those the files hold | 0.05 % at the nucleus |
 
 The trace of the dipolar part is zero to rounding. A field with the spin down gives the
 same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
 800 eV, which is what the grid changes.
 
 **Atoms.** The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
-contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and `ld1.x` of Quantum
+contributes −47.97 MHz; an all-electron radial calculation with PBE −47.66 MHz, and `ld1.x` of Quantum
 ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
 all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
 the change of the orbital with the spin, while outside the density is that of the atom to
@@ -2199,7 +2356,7 @@ core of `gipaw.x` cannot be compared: with these files it finds the 1s level of 
 near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
 
 **HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
-gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.6 in CN, the all-electron HSE06 74.8,
 225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
 606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
 core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with

@@ -36,6 +36,12 @@
 
 ::: mdapy.mlip.information_gain
 
+## Active learning
+
+::: mdapy.mlip.ActiveLearning
+
+::: mdapy.mlip.Slurm
+
 ## Checking, perturbing and generating frames
 
 ::: mdapy.mlip.check_frames

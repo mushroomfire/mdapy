@@ -453,6 +453,8 @@ def test_cores_of_datasets(name, z, contact):
         z - pp.valence, rel=1e-4
     )
     assert core @ inner.contact == pytest.approx(inner.core @ inner.contact, rel=3e-3)
+    off = 4 * math.pi * (np.abs(core - inner.core) * r * r * rab).sum()
+    assert off < 5e-5 * (z - pp.valence)  # 1e-4 and more without v_xc in the mass
     if contact is None:
         return
     # three 2p electrons up: the 1s shell of an all-electron radial atom, in
@@ -495,3 +497,11 @@ def test_many_atoms_of_a_heavy_core_stand_still():
             becsum[:, 1, pairs.index((i, i))] = 0.5 * rng.random(12)
     contact = inner.spin_density(becsum) @ inner.contact
     assert np.isfinite(contact).all() and (contact < 0).all()
+
+
+def test_hyperfine_refuses_r2scan():
+    from mdapy.errors import InvalidParameter
+    from mdapy.properties._hyperfine import _hyperfine
+
+    with pytest.raises(InvalidParameter, match="take no r2scan yet"):
+        _hyperfine({}, [], "r2scan")

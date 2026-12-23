@@ -86,7 +86,7 @@ the top of the page finds any name.
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |
-| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
+| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
 | wall | of `Wall`: a plane across an axis that reflects the atoms that pass it, each put back by as far as it passed with its velocity across the plane turned to 2u − v, u that of the wall; a still wall is a momentum mirror, a moving one a piston |
 | piston, momentum mirror | a wall that moves into a crystal and drives a shock wave into it, and a still wall that a crystal moving towards it hits, the same shock seen from the piston |
 | electronic stopping | of `ElectronicStopping`: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/|v| on the atoms of a kinetic energy E above a threshold, S_e the stopping power in eV/Å, from a table of each element as LAMMPS's `fix electron/stopping`; `electronic_loss` is the energy the electrons took |
@@ -106,6 +106,7 @@ the top of the page finds any name.
 | primary knock-on atom, PKA | the atom a neutron or an ion strikes first, which starts a cascade of collisions in the crystal; `set_pka` gives one atom its energy |
 | indenter | of `Indenter`: a sphere, a cylinder or the region beyond a plane that pushes the atoms inside it out with a force K d², d how far inside, as LAMMPS's `fix indent`; the force of the atoms on it is the load of an indentation |
 | Hugoniot | the states a steady shock wave can leave behind it from a reference state of energy E₀, volume V₀ and pressure P₀: those with E − E₀ = ½(P + P₀)(V₀ − V) |
+| `shock_hugoniot` | the Hugoniot from finished runs at constant volume and temperature: at each volume the temperature between the runs where the internal energy is that of the Hugoniot, as `ShockHugoniot`. See [Hugoniot of a shock](../properties/shock-hugoniot.md) |
 | Hugoniostat, `"nphug"` | molecular dynamics at a pressure, along one axis or alike along every axis, whose thermostat drives the energy to the Hugoniot, as LAMMPS's `fix nphug`: a point of the Hugoniot without a shock wave |
 | MSST, `"msst"` | the multiscale shock technique: the box compressed along one axis by an equation of motion of its length that drives the stress to the Rayleigh line of a shock velocity, as LAMMPS's `fix msst`; the matter behind a steady shock, without the front |
 | Rayleigh line | the states a steady shock of velocity U_s reaches from a reference: P − P₀ = ρ₀U_s²(1 − V/V₀) |
@@ -123,6 +124,7 @@ the top of the page finds any name.
 | replica | of parallel tempering: one of the copies of the atoms, which keeps its atoms while its temperature changes; `replica` counts them from 0, by the temperature each started at |
 | round trip | of parallel tempering: a replica's way from the lowest temperature to the highest and back; `round_trips` |
 | acceptance (of an exchange) | of parallel tempering: the share of the attempts in which two neighboring temperatures traded; `exchanges` |
+| dimer | two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; `dimer` |
 | kinetic Monte Carlo | a walk from state to state, one thermally activated event at a time, drawn with the probability of its rate, the time advancing by a random time of waiting in the state of mean 1 / Σ k; adaptive when the events of each state are found by searches, not listed beforehand; `kinetic_monte_carlo` |
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
 | confidence (of searches for events) | of `find_events`: the expected share of the relevant events found, each weighted by how often a search finds it, from the number of events found and of searches that found them; not the probability that all were found |
@@ -172,6 +174,9 @@ the top of the page finds any name.
 | electronic density of states | states per eV of the cell at each energy relative to the Fermi level, (S, F), from the energies on a mesh by the linear tetrahedron method or Gaussians: `ElectronicDOS` |
 | electronic thermal properties | the free energy, energy, entropy and heat capacity per atom of the electrons excited across the Fermi level at a temperature, at a fixed density of states, with the chemical potential that keeps their number: `ElectronicThermalProperties`, from `ElectronicStructure.thermal`, and in `quasi_harmonic(electrons=True)` at each volume (`electronic_free_energies`) |
 | electron temperature, hot electrons | electrons at a temperature of their own, far above that of the atoms, as after a femtosecond laser pulse: `DFT(electron_temperature=...)`, Fermi-Dirac occupations of the width k_B T with the bands they need, whose energy is the free energy of Mermin, E − TS; `hot_electrons` gives their heat capacity, pressure and coupling as `HotElectrons`. See [Hot electrons](../dft/hot-electrons.md) |
+| `entropy_term`, `internal_energy` | −TS of electrons at a temperature in eV, which the `energy` of a `DFT` with an `electron_temperature` holds, as it is their free energy; the internal energy is `energy` less it, in `thermo` with the kinetic energy of the atoms as `internal_energy`. None for every other calculator. See [Shocks and warm dense matter](../dft/warm-dense-matter.md#free-energy-and-internal-energy) |
+| warm dense matter | matter as dense as a solid or denser at thousands to hundreds of thousands of kelvin, its electrons excited with its atoms |
+| `core_overlap` | how deep the core spheres of two pseudopotentials overlap, 1 less the distance over the sum of the radii where their projectors end |
 | electron-phonon coupling, `coupling_moment` | G, the power per volume that hot electrons give to the atoms for each kelvin between their temperatures, W/(m³ K): `HotElectrons.coupling`, `TwoTemperature(coupling=...)`; of `hot_electrons` from the density of states and λ⟨ω²⟩, the second moment of the electron-phonon spectral function, given as `coupling_moment` in meV² or computed by `ElectronicStructure.electron_phonon`, which gives G with the matrix elements of each energy as `ElectronPhononCoupling.coupling`. See [Hot electrons](../dft/hot-electrons.md#the-coupling) and [Electron-phonon coupling](../dft/electron-phonon.md) |
 | coupling constant λ, `mode_couplings`, `coupling_constant` | of the electrons of a metal and one of its phonons: the double sum of the squared matrix elements between the states at the Fermi level over the energy of the phonon and the density of states; `mode_couplings` holds it for each phonon, `coupling_constant` its sum over the branches averaged over the wave vectors. See [Electron-phonon coupling](../dft/electron-phonon.md#definition) |
 | Eliashberg spectral function, α²F, `spectral_function` | the couplings λ of the phonons of each frequency, times half that frequency; its integral 2∫α²F/ω dω is λ: `ElectronPhononCoupling.spectral_function`. See [Electron-phonon coupling](../dft/electron-phonon.md#definition) |
@@ -185,9 +190,9 @@ the top of the page finds any name.
 | phonons by perturbation theory, DFPT | the dynamical matrices of a crystal from the response of the electrons to displacements of the atoms of each wave vector, by density-functional perturbation theory, in the cell itself: `ElectronicStructure.phonons(supercell)` finds them at the wave vectors of a supercell and gives the `Phonons` of its force constants. See [Phonons by perturbation theory](../dft/dfpt.md#definition) |
 | ELF | the electron localization function of Becke and Edgecombe, from the kinetic energy density of the bands, near 1 where electrons pair, ½ in the uniform gas: `ElectronicStructure.elf()`. See [Densities and potentials on the grid](../dft/fields.md#definition) |
 | HSE06 | the hybrid of Heyd, Scuseria and Ernzerhof, `DFT(functional="hse")`: a quarter of the exchange of short range exact, screened by erfc(0.106 r)/r, the rest PBE. See [The HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid) |
-| r2SCAN | the meta-GGA of Furness et al. (2020), `DFT(functional="r2scan")`: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f \|∇ψ\|² of each spin. See [The r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
+| r2SCAN | the meta-GGA of Furness et al. (2020), `DFT(functional="r2scan")`: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f \|∇ψ\|² of each spin; with norm-conserving pseudopotentials and PAW datasets. See [The r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
 | relaxation of the moments | of the DFT with spin, `relax_moments`: proximal steps, fields that hold each moment near that of the field before by a penalty whose strength adapts, until minus the derivative of the energy by the moments vanishes, for fields that wander among magnetic arrangements of nearly one energy. See [DFT](../dft/dft.md) |
-| reduced Hamiltonian | the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; `ElectronicStructure.mesh_error` takes it. See [Electronic structure](../dft/electronic-structure.md) |
+| reduced Hamiltonian | the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; `ElectronicStructure.mesh_error` takes it. See [Cutoffs, k-points and their errors](../dft/convergence.md) |
 | spinor | a band of noncollinear spins or of spin-orbit coupling, of a spin-up and a spin-down part, holding one electron; `ElectronicStructure.spinors`. See [Electronic structure](../dft/electronic-structure.md) |
 | magnetic group | of the DFT with noncollinear spin or spin-orbit coupling: the operations of the crystal that take the moment of each atom, an axial vector, to that of the atom it moves to, and those that reverse it joined with time reversal; `DFT(symmetry=True)` reduces the k-points by them and makes the magnetization symmetric as an axial vector. See [Noncollinear magnetism](../dft/noncollinear.md#noncollinear-magnetism) |
 | magnetic anisotropy, force theorem | the energy of a magnet with its magnetization along one direction less that along another, by spin-orbit coupling; by the force theorem, `ElectronicStructure.magnetic_anisotropy`, the difference of the band free energies of spinors with spin-orbit coupling in the potential of one collinear field, its magnetization turned along each direction. See [Magnetic anisotropy](../dft/magnetic-anisotropy.md) |
@@ -214,6 +219,7 @@ the top of the page finds any name.
 | grain boundary energy | the energy a grain boundary adds to the crystal per area (J/m²), least over the translations of the grains and the atoms at the boundary: `GrainBoundaryResult.energy`, from `grain_boundary_energy`. See [Grain boundary energy](../properties/grain-boundary-energy.md) |
 | excess volume | of a grain boundary: the volume it adds to the crystal per area (Å): `GrainBoundaryResult.excess_volume` |
 | finite-size correction | of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: `FiniteSizeResult`, from `finite_size_correction`. See [Charged defects](../properties/charged-defects.md) |
+| band filling | of a charged defect: the electrons of the cell above the conduction band minimum of the crystal and the holes below its valence band maximum, which are no charge of the defect; `band_filling` |
 | site potential | the electrostatic potential energy of an electron averaged around an atom with a narrow Gaussian, `VolumetricField.at(positions)` (eV); its difference between a cell with a defect and the perfect crystal shows the potential of the defect |
 | formation energy | of a point defect in a charge state, the energy to make it from the perfect crystal with atoms from their reservoirs and electrons at the Fermi level (eV): `DefectFormationResult`, from `defect_formation_energy` |
 | charge transition level | the Fermi level at which two charge states of a defect have the same formation energy (eV above the valence band maximum): `TransitionLevelsResult.level`, from `charge_transition_levels` |
@@ -261,6 +267,7 @@ the top of the page finds any name.
 | `errors` | standard errors of the means of a molecular dynamics result, from block averages, in its units |
 | about the center of mass | of the moving reductions of `SpatialBinning`: the velocities of the atoms of a bin less the velocity of its center of mass, so that the motion of the bin as a whole counts as no heat and no stress |
 | non-analytic correction, LO-TO splitting | the long-range dipole-dipole forces of a polar crystal added to its phonons from the Born effective charges and the dielectric tensor, which part the longitudinal from the transverse optical modes at Γ (`Phonons.with_dielectric`). See [Phonons](../properties/phonons.md#results) |
+| infrared intensity | of a mode at Γ: the square of the change of the dipole of the cell along its normal coordinate, from the Born effective charges, e²/amu (`Phonons.infrared_intensities`). See [Phonons](../properties/phonons.md#results) |
 | dielectric tensor, Born effective charges | the response of the electrons of an insulator to a homogeneous electric field by density-functional perturbation theory: ε∞ with the ions held fixed, and the force on each atom per unit of the field, in e (`DielectricResponse`, from `ElectronicStructure.dielectric`). See [Dielectric response](../dft/dielectric.md#definition) |
 | dynamical matrix | the second derivatives of the energy of a cell by the displacements of two of its atoms that turn from cell to cell with a wave vector **q**, the Fourier sum of the force constants; divided by the masses, its eigenvalues are the squares of the frequencies of the phonons at **q** |
 | small group of a wave vector | the operations of a crystal that take a wave vector **q** to itself to within a reciprocal lattice vector; with those that take it to −**q**, which time reversal brings back, they relate the wave vectors of the electrons and the displaced atoms of the response at **q**, so that `ElectronicStructure.phonons` solves only those they do not relate. See [Electronic structure](../dft/electronic-structure.md#results). |
@@ -385,11 +392,16 @@ the top of the page finds any name.
 | descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` and `MIRAP.descriptors` |
 | structure descriptor | The mean of the descriptors of the atoms of a frame, one point per frame. |
 | farthest point sampling | Choosing points one by one, each the farthest from those chosen before. |
+| principal components | The directions along which a set of points, such as structure descriptors, spreads most; `principal_components` projects the points onto them. |
 | label (of a training set) | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |
 | parity plot | The predictions of a model against the labels, one point each; on the diagonal where they agree. |
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |
 | model deviation | The largest over the atoms of a frame of the spread of the forces of a committee, as DP-GEN chooses frames by it. |
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
+| active learning | Rounds of labels, training and molecular dynamics with the model, in which the frames the model is unsure of are labelled next: `ActiveLearning`. |
+| extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
+| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames. |
+| `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | QUESTS | A descriptor of the neighborhood of an atom from the distances to its nearest neighbors and between them, whatever their elements, and the measures of a set of descriptors made for it: entropy and information gain. |
 | entropy of a set | How much of descriptor space a set of points covers, such as the descriptors of the atoms of a training set: zero when all are the same, the logarithm of their number when no two are close. |
 | information gain | What a point adds to a set of reference points in descriptor space, the differential entropy of QUESTS: negative among them, positive away from them, where a model trained on them extrapolates. |
@@ -555,8 +567,8 @@ Boolean options are named positively, for example `include_self=True`.
 - **Analyses** are classes named after what they compute, such as
   `CommonNeighborAnalysis`. Parameters are given to the constructor and
   validated there; `compute(system, ...)` returns a result object.
-- **Changing a `System`** uses `with_*` methods and `select`, which return a
-  new `System`; a `System` itself has no other methods. Geometric
+- **Changing a `System`** uses its methods, such as `with_columns`, `select`, `filter`
+  and `sort`, which return a new `System`. Geometric
   transformations such as `replicate` and `wrap` are functions in
   `mdapy.transform`.
 - **Building structures** uses `build_*` functions.
@@ -569,8 +581,8 @@ Boolean options are named positively, for example `include_self=True`.
   `thermal_velocities`, `set_pka`, and the controls of a run in
   `mdapy.simulation.controls`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
-  they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`
-  and `thermodynamics`, such as
+  they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
+  `thermodynamics`, `electronic` and `magnetism`, such as
   `mdapy.properties.elastic.elastic_constants`.
 - `get_*` only reads a value; it never starts a computation.
 

@@ -111,7 +111,7 @@ The dimer finds the saddle point nearest its start, along its first direction. S
 along the displacement that leads away from the minimum, as the hop above, it finds the
 saddle point of that event. Started from random pushes of the atoms near a defect, each
 search finds a way out, which is how the events of a state whose neighbors are not
-known are found:
+known are found, and what [`find_events`](kinetic-monte-carlo.md) does by itself:
 
 ```python
 # the twelve atoms around the empty site, each pushed at random

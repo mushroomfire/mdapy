@@ -183,16 +183,17 @@ __global__ void spin_densities(std::size_t points, int spins, const double* rho,
     }
 }
 
-// the kinetic energy densities of the spins, interleaved: halves of tau
-// without spin
-__global__ void spin_taus(std::size_t points, int spins, const double* tau, double* out) {
+// the kinetic energy densities of the spins with half the core's each,
+// interleaved: halves of tau without spin
+__global__ void spin_taus(std::size_t points, int spins, const double* tau, const double* core, double* out) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= points) return;
+    const double c = core == nullptr ? 0.0 : 0.5 * core[i];
     if (spins == 1) {
-        out[2 * i] = out[2 * i + 1] = 0.5 * tau[i];
+        out[2 * i] = out[2 * i + 1] = 0.5 * tau[i] + c;
     } else {
-        out[2 * i] = tau[i];
-        out[2 * i + 1] = tau[points + i];
+        out[2 * i] = tau[i] + c;
+        out[2 * i + 1] = tau[points + i] + c;
     }
 }
 
@@ -645,6 +646,8 @@ void Potentials::set_core(const double* core) {
     core_.upload(core, fft_.points());
 }
 
+void Potentials::set_core_tau(const double* tau) { core_tau_.upload(tau, fft_.points()); }
+
 void Potentials::set_dipole(int axis, double start, double width, double ions) {
     if (axis < 0) {
         dipole_axis_ = -1;
@@ -1092,7 +1095,8 @@ PotentialEnergies Potentials::compute_parts(const double* rho, double* hxc, cons
         if (tau == nullptr || vtau == nullptr) throw std::invalid_argument("a meta-GGA takes tau and gives V_tau");
         taus_.resize(2 * points);
         vt_.resize(2 * points);
-        spin_taus<<<blocks(points), kThreads>>>(points, spins_, tau, taus_.data());
+        spin_taus<<<blocks(points), kThreads>>>(points, spins_, tau, core_tau_.size() ? core_tau_.data() : nullptr,
+                                                taus_.data());
         launched("the kinetic energy densities");
         evaluate_meta(functional_, points, rho_.data(), sigma_.data(), taus_.data(), f_.data(), v_.data(), vs_.data(),
                       vt_.data(), spins_ == 2);

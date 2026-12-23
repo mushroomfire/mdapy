@@ -45,6 +45,7 @@
 #include "calculators/adp.h"
 #include "calculators/eam.h"
 #include "calculators/meam.h"
+#include "calculators/once.h"
 #include "calculators/nep.h"
 #include "calculators/pair.h"
 #include "calculators/stillinger_weber.h"
@@ -695,6 +696,27 @@ void calculators() {
                   c == 0 ? "EAM gives the same results for any thread count"
                          : "NEP gives the same results for any thread count");
         }
+    }
+    // each pair once on one thread, and rows in its order on any number
+    const auto summed = [&](const mdapy::calculators::OncePairs& q, bool once) {
+        std::vector<double> e(n), f(3 * n), w(9 * n);
+        mdapy::calculators::compute_eam(eam, p.n, p.species.data(), p.positions.data(), p.matrix,
+                                        q.offsets.data(), q.neighbors.data(), q.shifts.data(),
+                                        e.data(), f.data(), w.data(), {}, false, once);
+        e.insert(e.end(), f.begin(), f.end());
+        e.insert(e.end(), w.begin(), w.end());
+        return e;
+    };
+    const auto half = summed(
+        mdapy::calculators::later_halves(p.n, p.pairs.offsets.data(), p.pairs.neighbors.data(),
+                                         p.pairs.shifts.data()),
+        true);
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        const auto rows =
+            mdapy::calculators::rows_in_order(p.n, p.pairs.offsets.data(),
+                                              p.pairs.neighbors.data(), p.pairs.shifts.data());
+        check(summed(rows, false) == half, "EAM of each pair once is that of the rows in order");
     }
     many_frames(nep);
     classic_potentials(p, eam);

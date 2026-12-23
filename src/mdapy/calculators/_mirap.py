@@ -135,6 +135,8 @@ class MIRAP(Calculator):
         self.__selected: tuple[tuple, Any] = ((), self.__full)
         self.__model = self.__full
         self.__lock = threading.Lock()
+        # the model of the last swaps on the GPU, of (keep, amount)
+        self.__swapped: tuple[tuple, Any] | None = None
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             _gpu.cuda()  # the GPU part is installed
@@ -234,8 +236,6 @@ class MIRAP(Calculator):
             return "swaps do not take a magnetic MIRAP model"
         if self.__full.messages:
             return "swaps need a MIRAP model without message layers"
-        if self.__gpu is not None:
-            return 'swaps with a MIRAP model run on the processor only: device="cpu"'
         return None
 
     def _swap_chain(
@@ -249,20 +249,43 @@ class MIRAP(Calculator):
     ) -> Any:
         """The Monte Carlo of swaps, as that of EAM."""
         species, model = self.__prepared(system)
+        place = (
+            species,
+            np.ascontiguousarray(system["positions"]),
+            np.ascontiguousarray(system.box.matrix),
+        )
         with neighbors._reading():
-            return _native.SwapChain(
-                model,
-                species,
-                np.ascontiguousarray(system["positions"]),
-                np.ascontiguousarray(system.box.matrix),
-                neighbors.offsets,
-                neighbors.j,
-                neighbors.shifts,
-                pairs,
-                mask,
-                seed,
-                max_distance,
+            rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+            if self.__gpu is None:
+                return _native.SwapChain(
+                    model, *place, *rows, pairs, mask, seed, max_distance
+                )
+            chain = self._swap_chain_on_device(
+                *self._swap_model, pairs, seed, max_distance
             )
+            chain.place(*place, *rows, mask)
+            return chain
+
+    @property
+    def _swap_model(self) -> tuple:
+        """The elements and their amounts that the model was last built for, for
+        _swap_chain_on_device."""
+        return self.__key
+
+    def _swap_chain_on_device(
+        self,
+        keep: tuple,
+        amount: tuple,
+        pairs: list[tuple[int, int]],
+        seed: int,
+        max_distance: float = 0.0,
+    ) -> Any:
+        """The same on the GPU, as that of EAM, with the model of _swap_model."""
+        cuda, held = _gpu.cuda(), self.__swapped
+        if held is None or held[0] != (keep, amount):
+            model = cuda.SwapMirap(self.__file, list(keep), [float(a) for a in amount])
+            self.__swapped = held = ((keep, amount), model)
+        return cuda.SwapChain(held[1], pairs, seed, max_distance)
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

@@ -17,6 +17,7 @@ of each run, and at its start and end.
 | `time` | float64 | ps | time |
 | `temperature` | float64 | K | temperature, from the kinetic energy of 3N − 3 directions, or of those the `movable` column frees |
 | `potential_energy`, `kinetic_energy`, `total_energy` | float64 | eV | energies of all the atoms |
+| `internal_energy` | float64 | eV | with electrons at a temperature, a [DFT with an `electron_temperature`](../dft/warm-dense-matter.md#free-energy-and-internal-energy): `total_energy`, which holds their free energy, less their −TS |
 | `pressure` | float64 | GPa | pressure; NaN in MDAPY with a calculator without virials |
 | `volume` | float64 | Å³ | volume of the box |
 | `stress` | (6,) float64 | GPa | stress in Voigt order xx, yy, zz, yz, xz, xy, positive under tension, in the axes of `system` |
@@ -28,7 +29,7 @@ of each run, and at its start and end.
 | `primitive_kinetic_energy`, `spring_energy`, `ring_polymer_energy` | float64 | eV | with `beads`: see [Path integrals](pimd.md#results), whose energies, temperature and pressure are those of the quantum estimators |
 | `electronic_loss` | float64 | eV | with an [`ElectronicStopping`](electronic-stopping.md), the energy the atoms gave the electrons since the run began |
 | `electron_temperature`, `electron_energy` | float64 | K, eV | with a [`TwoTemperature`](two-temperature.md#results), the mean temperature of the electrons over the cells that hold them and their energy |
-| `magnetization`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64 | μ<sub>B</sub>, eV, K | with a [`SpinHamiltonian`](spin-lattice.md#results) in the potential, the mean magnetic moment of the atoms, the energy of the moments and their temperature |
+| `magnetization`, `mean_moment`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64, float64 | μ<sub>B</sub>, μ<sub>B</sub>, eV, K | with [magnetic moments that move](spin-lattice.md#results), the mean moment of the atoms, the mean size of the moments, the energy of the moments and their temperature |
 | `<name>_attempted`, `<name>_accepted` | int64 | | with a named [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), the swaps attempted and accepted since the run began; its `<name>_energy` is the potential energy they added |
 | `<name>_sweeps` | float64 | | with a named `SwapAtoms` that has a `max_distance`, how often each [pair of neighbors](swap-monte-carlo.md#swaps-of-neighbors) was tried in the mean since the run began |
 | `atoms`, `<name>_arrived`, `<name>_left` | int64 | | with a [`Deposit`](deposition.md#results), the number of atoms; of a named one, those that arrived and those taken out since the run began; its `<name>_energy` is the energy both added |

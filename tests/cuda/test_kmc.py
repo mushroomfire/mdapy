@@ -7,7 +7,6 @@
 on the processor. Skipped without the GPU part of MDAPY or a device."""
 
 import numpy as np
-import polars as pl
 import pytest
 
 from mdapy.analysis import CoordinationNumber
@@ -37,15 +36,26 @@ def vacancy():
 
 
 def test_the_events_on_the_gpu_are_those_on_the_processor():
+    """The same searches, from the same displacements: the same hops, over the
+    same barriers. That the searches find all twelve hops is checked on the
+    processor (tests/simulation/test_kmc.py)."""
     system, near = vacancy()
-    barriers = []
-    for potential in (EAM.zhou(["Cu"]), EAM.zhou(["Cu"], device="cuda")):
-        catalog = find_events(system, potential, temperature=500.0, centers=near)
-        relevant = catalog.events.filter(pl.col("relevant"))
-        assert len(relevant) == 12 and catalog.confidence >= 0.99
-        barriers.append(np.sort(relevant["barrier"].to_numpy()))
+    cpu, gpu = (
+        find_events(system, potential, temperature=500.0, centers=near, max_searches=5)
+        for potential in (EAM.zhou(["Cu"]), EAM.zhou(["Cu"], device="cuda"))
+    )
+    assert gpu.outcomes == cpu.outcomes and gpu.searches == cpu.searches == 5
+    assert len(gpu.events) == len(cpu.events) >= 3
+    barriers = [np.sort(catalog.events["barrier"].to_numpy()) for catalog in (cpu, gpu)]
     np.testing.assert_allclose(barriers[1], barriers[0], atol=2e-3)
     assert barriers[1].mean() == pytest.approx(barriers[0].mean(), abs=2e-4)
+    # each saddle point of the processor is one of the GPU, whatever the order
+    for saddle in cpu.saddles:
+        apart = [
+            np.abs(system.box.minimum_image(other["positions"] - saddle["positions"]))
+            for other in gpu.saddles
+        ]
+        assert min(d.max() for d in apart) < 0.05
 
 
 def test_a_walk_on_the_gpu():
@@ -58,7 +68,9 @@ def test_a_walk_on_the_gpu():
         centers=lambda state: (
             CoordinationNumber(cutoff=3.0).compute(state).coordination < 12
         ),
+        max_searches=3,
     )
     # every state a vacancy: the same energy, over a hop of the same barrier
+    assert len(walk.catalogs) >= 2
     np.testing.assert_allclose(walk.energies, walk.energies[0], atol=1e-3)
     np.testing.assert_allclose(walk.barriers, 0.5505, atol=2e-3)

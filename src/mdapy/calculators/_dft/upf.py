@@ -83,6 +83,9 @@ class Paw:
     relativistic : bool
         Whether the partial waves solve a relativistic equation, scalar or
         full, by the header of the file.
+    ae_core_tau : numpy.ndarray or None
+        (M,) float64 the kinetic energy density of the core in hartree/bohr^3,
+        for a meta-GGA; no file holds it (core_kinetic.dataset).
     """
 
     lmax_rho: int
@@ -99,6 +102,7 @@ class Paw:
     core_energy: float
     ae_small_waves: np.ndarray | None = None
     relativistic: bool = True
+    ae_core_tau: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -122,6 +126,9 @@ class Pseudopotential:
     core : numpy.ndarray or None
         (M,) float64 the core charge density of the nonlinear core correction,
         rho_core(r), or None without it.
+    core_tau : numpy.ndarray or None
+        (M,) float64 the kinetic energy density of that core in hartree /
+        bohr^3 (PP_TAUMOD), for a meta-GGA, or None without it.
     atom : numpy.ndarray
         (M,) float64 the charge of the free atom, 4 pi r^2 rho(r), which
         integrates to the valence.
@@ -154,6 +161,7 @@ class Pseudopotential:
     q: np.ndarray | None = None
     augmentation: dict | None = None
     paw: Paw | None = None
+    core_tau: np.ndarray | None = None
 
     @property
     def ultrasoft(self) -> bool:
@@ -172,6 +180,13 @@ class Pseudopotential:
         PAW at least the augmentation points."""
         n = max((p.cutoff_index for p in self.projectors), default=1)
         return max(n, self.paw.augmentation_points) if self.paw is not None else n
+
+    @property
+    def core_radius(self) -> float:
+        """The radius in Bohr within which the pseudopotential is not that of
+        the atom: where the longest of its projectors ends, 0 without any."""
+        ends = [min(p.cutoff_index, len(self.r)) - 1 for p in self.projectors]
+        return float(self.r[max(ends)]) if ends else 0.0
 
     @property
     def lmax(self) -> int:
@@ -255,7 +270,13 @@ def read_upf(path: str | Path) -> Pseudopotential:
             f"are supported, not {kind or 'this kind'}"
         )
     relativistic = _flag(head.get("has_so", "F"))
-    mesh = int(head["mesh_size"])
+    # the points of PP_MESH: files of atompaw give their arrays whole and a
+    # smaller mesh_size, some of them inside the first bohr
+    tag = re.search(r"<PP_MESH\b(.*?)>", text, re.S)
+    mesh = int(
+        (dict(_ATTRIBUTE.findall(tag.group(1))) if tag else {}).get("mesh", 0)
+        or head["mesh_size"]
+    )
 
     def radial(tag: str) -> np.ndarray:
         found = _block(text, tag)
@@ -310,10 +331,15 @@ def read_upf(path: str | Path) -> Pseudopotential:
             count, count
         )  # Ry to Ha
     core = radial("PP_NLCC") if _flag(head.get("core_correction", "F")) else None
+    # as Quantum ESPRESSO reads it: of sum f |grad psi|^2 / 2, in hartree
+    core_tau = (
+        radial("PP_TAUMOD") if _flag(head.get("with_metagga_info", "F")) else None
+    )
     orbitals = tuple(
         Orbital(attributes.get("label", ""), int(attributes["l"]),
                 _float(attributes.get("occupation", "0")), _numbers(body)[:mesh], j_chi.get(i))
         for i, (attributes, body) in enumerate(_indexed(text, "PP_CHI"))
+        if _numbers(body)[:mesh].any()  # some files hold orbitals of zeros alone
     )  # fmt: skip
     q = augmentation = None
     if ultrasoft:
@@ -383,6 +409,7 @@ def read_upf(path: str | Path) -> Pseudopotential:
         q=q,
         augmentation=augmentation,
         paw=paw,
+        core_tau=core_tau,
     )
 
 
@@ -661,9 +688,9 @@ def _read_v1(path: Path, raw: bytes, text: str) -> Pseudopotential:
         wavefunctions, re.M | re.S,
     ):  # fmt: skip
         label, angular, occupation, body = found.groups()
-        orbitals.append(
-            Orbital(label, int(angular), _float(occupation), _numbers(body)[:mesh])
-        )
+        chi = _numbers(body)[:mesh]
+        if chi.any():
+            orbitals.append(Orbital(label, int(angular), _float(occupation), chi))
     q = augmentation = None
     if kind == "US":
         q, augmentation = _augmentation_v1(

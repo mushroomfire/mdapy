@@ -17,6 +17,10 @@
 //     gradients of GGA from the radial derivative of three points and the
 //     angular derivatives of the harmonics, the potential of GGA by the
 //     divergence of its flux expanded to two more l;
+//     of a meta-GGA (or weak) without a divergence, D as the exact derivative
+//     of E_xc as it is summed on the points,
+//       dE = sum w (v dn + dE/d(grad n) . grad(dn) + V_tau dtau),
+//     the kinetic energy densities tau_LM of the pairs as the densities;
 //   - D_ab = sum_LM G(LM, a, b) int (v_H + v_xc,s)_LM F_ab,L dr up to kkbeta.
 // E^1 = E_H + E_xc of AE less PS, and D^1 - D~^1 likewise. Integrals by
 // Simpson's rule of the weights given. The atoms of a species go in chunks
@@ -68,6 +72,9 @@ struct SpeciesOneCenter {
     // the small components m_s turns to m_s - 2 (m_s . r^) r^, as Quantum
     // ESPRESSO's add_small_mag and compute_g (PRB 82, 075116); empty for none
     std::vector<double> small, phi;
+    // of a meta-GGA, r^2 times the kinetic energy densities of the pairs, (Q,
+    // lmax_rho + 1, mesh), and those of the cores (mesh); else empty
+    std::vector<double> ae_tau, ps_tau, ae_core_tau, ps_core_tau;
     // of a hybrid functional, (pairs, pairs) the one-center Fock kernel of the
     // pairs a <= b (paw.fock_kernel); empty for none
     std::vector<double> fock;
@@ -82,9 +89,11 @@ struct OneCenterEnergies {
 class OneCenter {
 public:
     // species by index, mesh 0 without PAW; the species of each atom and the
-    // projector functions of each atom, whose pairs pack becsum and D
+    // projector functions of each atom, whose pairs pack becsum and D; weak: D
+    // of LDA and GGA too as the derivative of the sum over the points, for the
+    // tests
     OneCenter(std::vector<SpeciesOneCenter> species, std::vector<int> atom_species, std::vector<int> widths,
-              int spins, Functional functional, double threshold, Kernels kernels = Kernels::Mdapy);
+              int spins, Functional functional, double threshold, Kernels kernels = Kernels::Mdapy, bool weak = false);
     ~OneCenter();
     OneCenter(const OneCenter&) = delete;
     OneCenter& operator=(const OneCenter&) = delete;
@@ -108,6 +117,9 @@ private:
         DeviceArray<int> pair, ell;
         DeviceArray<double> ae_core, ps_core;
         DeviceArray<double> small, hat;  // of SpeciesOneCenter::small, and r^ (nx, 3)
+        // of the weak form: w dY/dphi / sin(theta) and w dY/dtheta (nx, lh), r^2 d(F / r^2)/dr of ae and ps,
+        // and of a meta-GGA the kinetic energy densities
+        DeviceArray<double> wdylmp, wdylmt, ae_slope, ps_slope, ae_tau, ps_tau, ae_core_tau, ps_core_tau;
     };
     void chunk(int species, const std::vector<int>& atoms, const std::vector<std::vector<double>>& becsum,
                std::vector<std::vector<double>>& d, OneCenterEnergies& energies);
@@ -125,11 +137,11 @@ private:
     int terms_ = -1;
     Functional functional_;
     double threshold_;
-    bool gga_;
+    bool gga_, meta_, weak_;
     Blas blas_;
     std::vector<Device> device_;
     DeviceArray<double> bec_, cq_, rho_lm_, vh_, scratch_, eh_, n_rad_, gr_, gp_, gt_, rho_xc_, sigma_, f_, v_,
-        vs_, exc_, v_rad_, v_lm_, h_, hlm_, div_, div_lm_, integral_, d_;
+        vs_, exc_, v_rad_, v_lm_, h_, hlm_, div_, div_lm_, integral_, d_, tau_, vt_;
     // of noncollinear spins: the four densities on the directions; of
     // spin-orbit coupling up and down on the directions and in harmonics, the
     // LDA part of the gradient correction, the potentials of up and down

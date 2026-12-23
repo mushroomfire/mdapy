@@ -28,6 +28,7 @@ import math
 import numpy as np
 
 from mdapy.calculators._dft import paw, radial
+from mdapy.calculators._dft.paw import slope
 from mdapy.errors import CalculationFailed
 
 LIGHT = 137.035999177  # the speed of light, CODATA 2022
@@ -133,17 +134,6 @@ def contact_weights(r: np.ndarray, rab: np.ndarray, z: float, relativistic: bool
         * np.exp(-power * x) * (1 + 2 * z * (r[0] - inner))
     ).sum()  # fmt: skip
     return out
-
-
-def slope(f: np.ndarray, r: np.ndarray) -> np.ndarray:
-    """df/dr of the rows of f on a logarithmic mesh, by differences of fourth
-    order in log r, of second at its ends."""
-    step = math.log(r[1] / r[0])
-    out = np.gradient(f, step, axis=-1)
-    out[..., 2:-2] = (
-        f[..., :-4] - 8 * f[..., 1:-3] + 8 * f[..., 3:-1] - f[..., 4:]
-    ) / (12 * step)
-    return out / r
 
 
 def elements(r: np.ndarray, z: float, reach: float, power: float) -> tuple:
@@ -271,6 +261,8 @@ class CoreSpin:
         v, _, w, _ = potentials(
             self.functional, half, half, *[slope(half, r)] * 2
         )  # fmt: skip
+        # the potential in the mass holds that of exchange and correlation too
+        whole = potential + v - slope(w * r * r, r) / (r * r)
         for n, ell in self.shells:
             power = (
                 math.sqrt(1 - (z / LIGHT) ** 2) - 1
@@ -279,13 +271,13 @@ class CoreSpin:
             )
             points, weights, values, slopes = elements(r, z, 12.0, power)
             self.points, self.measure = points, weights * r[points] ** 2
-            measure, local = self.measure, potential[points]
+            measure, local, full = self.measure, potential[points], whole[points]
             make = np.linalg.inv(np.linalg.cholesky((values * measure) @ values.T))
             values, slopes = make @ values, make @ slopes
             energy = 0.0
             mean = self.elements(values, slopes, v, w)
             for _ in range(12 if relativistic else 1):
-                mass = 1 + (energy - local) / (2 * LIGHT**2) if relativistic else 1.0
+                mass = 1 + (energy - full) / (2 * LIGHT**2) if relativistic else 1.0
                 fixed = 0.5 * (slopes * measure / mass) @ slopes.T
                 fixed += 0.5 * ell * (ell + 1) * (values * weights / mass) @ values.T
                 fixed += (values * measure * local) @ values.T

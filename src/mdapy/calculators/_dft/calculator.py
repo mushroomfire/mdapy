@@ -126,6 +126,8 @@ _HYBRID_HINT = (
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
 # more bands at most, and k_B T in eV above which it warns and is refused
 _TOP_OCCUPATION = 1e-5
+# the overlap of two cores, 1 - d / (r_i + r_j), above which it warns
+_CORE_OVERLAP = 0.35
 _HOT_TRIES = 6
 _HOT_WARN = 5.0
 _HOT_MOST = 10.0
@@ -193,6 +195,32 @@ def _hot_bands(electrons: float, volume: float, kt: float) -> int:
     depth = (0.5 * electrons / states) ** (2.0 / 3.0)
     reach = kt * math.log(1.0 / _TOP_OCCUPATION)
     return math.ceil(states * (depth + reach) ** 1.5) + 2
+
+
+def _core_overlap(
+    system: System, kinds: Sequence[int], radii: Sequence[float]
+) -> tuple[float, tuple[int, int, float] | None]:
+    """How deep the cores of two atoms overlap at most, 1 - d / (r_i + r_j) of
+    their distance d and the radii in Å of their kinds, 0 where none do; and
+    the two atoms with their distance in Å, or None."""
+    from mdapy.neighbor import NeighborList
+
+    reach = 2.0 * max(radii)
+    if not reach > 0.0:
+        return 0.0, None
+    pairs = NeighborList.build(system, reach)
+    if not len(pairs):
+        return 0.0, None
+    each = np.asarray(radii, dtype=float)[np.asarray(kinds)]
+    both = each[pairs.i] + each[pairs.j]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        depth = np.where(both > 0.0, 1.0 - pairs.distances / both, 0.0)
+    k = int(np.argmax(depth))
+    if not depth[k] > 0.0:
+        return 0.0, None
+    return float(depth[k]), (
+        int(pairs.i[k]), int(pairs.j[k]), float(pairs.distances[k])
+    )  # fmt: skip
 
 
 def _more_hot_bands(
@@ -380,9 +408,9 @@ class DFT(Calculator):
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
-        norm-conserving pseudopotentials of another functional and collinear
-        spins) or ``"hse"`` (the hybrid HSE06, at Γ or on a mesh of
-        k-points, the irreducible ones with symmetry; of spinors, every
+        norm-conserving pseudopotentials or PAW datasets of another
+        functional, not on ultrasoft ones, and collinear spins) or ``"hse"``
+        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible ones with symmetry; of spinors, every
         k-point of the mesh). Default that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
@@ -580,6 +608,9 @@ class DFT(Calculator):
         (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
         fraction of a full band: above about 1e-3 the bands are too few),
+        ``core_overlap`` (how deep the cores of the two closest atoms overlap,
+        1 less their distance over the sum of the radii where the projectors of
+        their pseudopotentials end; 0 where none do),
         ``magnetization`` and ``absolute_magnetization`` (Bohr magnetons, with
         spin), ``magnetic_moments`` ((N,) float64 Bohr magnetons, with spin:
         the magnetization density, spin up minus spin down of the density on
@@ -638,7 +669,8 @@ class DFT(Calculator):
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
-    ``energy``, ``virial``, ``charge``, ``fermi``, where computed ``fermi_levels``,
+    ``energy``, ``virial``, with ``electron_temperature`` ``entropy_term``
+    (eV, ``last["entropy"]``), ``charge``, ``fermi``, where computed ``fermi_levels``,
     ``magnetization``, ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
     the parameters with the steps of the field, its last residual and what
@@ -941,6 +973,7 @@ class DFT(Calculator):
         self.__calculations = [0]  # shared with the copies of _heated
         # the bands an electron temperature took, by the atoms and electrons
         self.__hot_bands: dict[tuple[int, float], int] = {}
+        self.__overlap_told = False  # whether it has warned of cores that overlap
         self.__state = None
         self.__state_charge = self.charge  # that of the fields the state holds
         # what a pass at the density of the last computation needs (_fixed_density)
@@ -950,6 +983,7 @@ class DFT(Calculator):
         self.elements = None
         self.last: dict[str, Any] = {}
         self.__read: dict[str, Any] = {}
+        self.__told_core = False  # of core charges without tau, once
         self.__files: dict[str, str] = {}
 
     def _check_spirals(self, symmetry: bool = False) -> None:
@@ -1198,6 +1232,10 @@ class DFT(Calculator):
             if pp.element != element:
                 raise InvalidParameter(
                     f"{path} is a pseudopotential of {pp.element}, not {element}"
+                )
+            if self.hirshfeld and not pp.atom.any():
+                raise InvalidParameter(
+                    f"{path} holds no density of the free atom, which hirshfeld needs"
                 )
             self.__read[element] = pp
             self.__files[element] = Path(path).name
@@ -1515,6 +1553,21 @@ class DFT(Calculator):
                 for pp in files
             ]
         )
+        if self.functional == "r2scan" and not self.__told_core:
+            without = [
+                pp.element
+                for pp in files
+                if pp.core is not None and pp.core_tau is None and not pp.ultrasoft
+            ]
+            if without:
+                self.__told_core = True
+                warnings.warn(
+                    f"the pseudopotential of {', '.join(without)} has a core charge "
+                    "without its kinetic energy density (PP_TAUMOD): r2SCAN then takes "
+                    "the two of different electrons where the core is, which is not "
+                    "consistent. A file made with a meta-GGA holds it",
+                    stacklevel=2,
+                )
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0
@@ -1898,6 +1951,21 @@ class DFT(Calculator):
             if lost:
                 summary += "; the moments it started with are gone"
             writer.end(summary)
+        overlap, closest = _core_overlap(
+            system, kinds, [pp.core_radius * BOHR for pp in pseudos]
+        )
+        if overlap > _CORE_OVERLAP and not self.__overlap_told:
+            self.__overlap_told = True  # once, not at each step of a dynamics
+            i, j, d = closest
+            a, b = elements[i], elements[j]
+            warnings.warn(
+                f"atoms {i} ({a}) and {j} ({b}) are {d:.3f} Å apart, and the cores of "
+                f"their pseudopotentials reach {d / (1.0 - overlap):.3f} Å: they overlap "
+                f"by {100 * overlap:.0f} %, where forces and pressures may be wrong; "
+                "pseudopotentials with smaller core radii hold closer atoms. This "
+                "calculator tells it once, last['core_overlap'] each time",
+                stacklevel=2,
+            )
         self.last = {
             "calculation": number,
             "iterations": int(r["iterations"]),
@@ -1910,6 +1978,7 @@ class DFT(Calculator):
             "entropy": float(r["entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
+            "core_overlap": overlap,
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
             "grid": tuple(r["grid"]),
@@ -2187,6 +2256,10 @@ class DFT(Calculator):
             volume=system.box.volume,
             info=info,
             per_atom=per_atom,
+            # of electrons at a temperature; that of a smearing is numerical
+            entropy_term=(
+                None if self.electron_temperature is None else self.last["entropy"]
+            ),
         )
 
     def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:
@@ -2354,15 +2427,6 @@ class DFT(Calculator):
             "(comm) or fewer calculations sharing the GPU bring it down"
         )
 
-    @staticmethod
-    def __no_charge(ground: dict[str, Any], what: str) -> None:
-        if ground.get("charge", 0.0) != 0.0:
-            raise InvalidParameter(
-                f"{what} of a charged cell is not computed: the response of the "
-                "electrons in a uniform background is not that of the charged "
-                "defect or ion"
-            )
-
     def __no_spiral(self) -> None:
         """InvalidParameter for what a spin spiral does not compute."""
         if self.spin_spiral is not None:
@@ -2407,6 +2471,82 @@ class DFT(Calculator):
         finally:
             self.__kinetic = False
         return dict(self.__fixed)
+
+    def _check_response(self, ground: dict[str, Any], response: str) -> None:
+        """Refuses what a response does not take: the one place that knows.
+        What a response leaves out of its pass it would leave out in silence.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        response : str
+            ``"dielectric"``, ``"phonons"`` or ``"electron_phonon"``.
+
+        Raises
+        ------
+        InvalidParameter
+            With the names of the settings that it does not take.
+        """
+        from mdapy.calculators._dft import scf
+
+        functional = self.functional or scf.functional_of(ground["pseudos"])
+        settings = {
+            "hubbard": bool(ground["hubbard"]),
+            f'functional="{functional}"': functional in ("hse", "r2scan"),
+            "excitation": self.excitation is not None,
+            "total_magnetization": self.total_magnetization is not None,
+            "constrain_moments": bool(self.constrain_moments),
+            "charge": self.charge != 0.0,
+            "dipole_correction": self.dipole_correction is not None,
+            "spin_orbit": self.spin_orbit,
+            "spin_spiral": self.spin_spiral is not None,
+            "noncollinear magmoms": ground["spins"] == 4 and not self.spin_orbit,
+        }
+        if response == "electron_phonon":
+            settings["magmoms"] = ground["spins"] == 2
+        if response != "phonons":
+            settings["ultrasoft pseudopotentials or PAW datasets"] = any(
+                pp.ultrasoft for pp in ground["pseudos"]
+            )
+        refused = [name for name, given in settings.items() if given]
+        if refused:
+            instead = "; mdapy.properties.phonons.phonons displaces the atoms instead"
+            raise InvalidParameter(
+                f"{response} does not take {', '.join(refused)} yet"
+                + (instead if response == "phonons" else "")
+            )
+
+    def __check_bands(self, ground: dict[str, Any], what: str) -> None:
+        """Refuses the settings whose part of the Hamiltonian a pass at the
+        density of the field leaves out: the exact exchange, for which it would
+        solve the bands of PBE, and the field that holds the moments.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        what : str
+            What the pass gives, for the message.
+
+        Raises
+        ------
+        InvalidParameter
+            With HSE06 or constrained moments.
+        """
+        from mdapy.calculators._dft import scf
+
+        functional = self.functional or scf.functional_of(ground["pseudos"])
+        if functional == "hse":
+            raise InvalidParameter(
+                f'{what} does not take functional="hse" yet; the eigenvalues at the '
+                "k-points of the field are in the file that DFT.save(path) writes"
+            )
+        if self.constrain_moments:
+            raise InvalidParameter(
+                f"{what} does not take constrain_moments yet: it would leave out the "
+                "field that holds the moments"
+            )
 
     def __relax_moments(self, r, options, cell, fractional, kinds, pseudos, on_step):
         """The relaxation of the moments of a field r that did not converge,
@@ -2519,8 +2659,8 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For spinors, ultrasoft pseudopotentials or PAW datasets of some
-            species only, r2SCAN, HSE06, DFT+U, the dipole correction or a fold below
-            2.
+            species only, r2SCAN, HSE06, DFT+U, constrained moments, the dipole
+            correction or a fold below 2.
         """
         self.__no_spiral()
         self.__one_level("the error of the mesh takes the band free energy")
@@ -2534,8 +2674,9 @@ class DFT(Calculator):
                 "the error of the mesh takes ultrasoft or PAW pseudopotentials for every species or none"
             )
         functional = self.functional or scf.functional_of(ground["pseudos"])
-        if functional in ("r2scan", "hse"):
-            raise InvalidParameter(f"the error of the mesh takes no {functional} yet")
+        self.__check_bands(ground, "the error of the mesh")
+        if functional == "r2scan":
+            raise InvalidParameter("the error of the mesh does not take r2scan yet")
         if ground["dipole"] is not None:
             raise InvalidParameter("the error of the mesh takes no dipole correction")
         if ground.get("hubbard"):
@@ -2644,13 +2785,11 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With ultrasoft or PAW pseudopotentials, r2SCAN or HSE06.
+            With what ``_check_response`` refuses.
         CalculationFailed
             If a band or the response does not converge, or for a metal.
         """
-        self.__no_spiral()
-        self.__no_charge(ground, "the dielectric response")
-        self.__one_level("the dielectric response fills the bands")
+        self._check_response(ground, "dielectric")
         from mdapy.calculators._dft import scf
 
         occupied = math.ceil(
@@ -2752,26 +2891,14 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            With spinors (noncollinear moments or spin-orbit coupling),
-            constrained moments, r2SCAN, HSE06 or the dipole correction.
+            With what ``_check_response`` refuses.
         CalculationFailed
             If a band or the response does not converge.
         """
-        self.__no_spiral()
-        self.__no_charge(ground, "the phonons by perturbation theory")
-        self.__one_level("phonons by perturbation theory shift the bands")
+        self._check_response(ground, "phonons")
         from mdapy.calculators._dft import scf
         from mdapy.calculators._dft import symmetry as symmetries
 
-        if ground["spins"] == 4:
-            raise InvalidParameter(
-                "phonons by perturbation theory take no spinors (noncollinear "
-                "magmoms or spin_orbit) yet"
-            )
-        if self.constrain_moments:
-            raise InvalidParameter(
-                "phonons by perturbation theory take no constrained moments yet"
-            )
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)
         mesh, weights = _dft.monkhorst_pack(
@@ -2996,12 +3123,14 @@ class DFT(Calculator):
         Raises
         ------
         InvalidParameter
-            For k-points that are not (K, 3) or bands that are not positive.
+            For k-points that are not (K, 3) or bands that are not positive, with
+            HSE06 or constrained moments.
         CalculationFailed
             If a band does not converge, on every process.
         """
         from mdapy.calculators._dft import scf
 
+        self.__check_bands(ground, "the pass of the bands at the density")
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")
@@ -3296,8 +3425,8 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For a field without collinear spin, without fully relativistic
-            pseudopotentials, with ultrasoft or PAW ones, DFT+U or HSE06, or
-            with settings spinors do not take.
+            pseudopotentials, with ultrasoft or PAW ones, DFT+U, HSE06 or
+            constrained moments, or with settings spinors do not take.
         CalculationFailed
             If a band does not converge.
         """
@@ -3325,8 +3454,7 @@ class DFT(Calculator):
             )
         if ground.get("hubbard"):
             raise InvalidParameter("spin-orbit coupling takes no DFT+U yet")
-        if (self.functional or scf.functional_of(ground["pseudos"])) == "hse":
-            raise InvalidParameter("the force theorem takes no HSE06 yet")
+        self.__check_bands(ground, "the force theorem")
         density = np.asarray(ground["density"], dtype=float)
         charge, magnetization = density[0] + density[1], density[0] - density[1]
         moments = np.asarray(ground["moments"], dtype=float)

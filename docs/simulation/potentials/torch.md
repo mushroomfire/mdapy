@@ -8,6 +8,8 @@ potential written in PyTorch: a model compiled ahead of time by AOTInductor into
 `.pt2` package, which runs without Python code of the model, or a
 `torch.nn.Module`. It needs PyTorch, `pip install mdapy[torch]`, or the build of
 [pytorch.org](https://pytorch.org) for your GPU.
+The PyTorch of PyPI is built with CUDA 13 on Linux and no longer computes on a V100, which
+needs a build with CUDA 12.6: `torch.cuda.get_arch_list()` must name `sm_70`.
 
 <!-- skip-test -->
 ```python

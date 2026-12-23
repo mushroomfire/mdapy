@@ -58,7 +58,7 @@ and seekpath.**
   other programs: molecular dynamics runs on the processor, on NVIDIA and AMD GPUs and
   over many processes, and the plane-wave DFT runs whole on NVIDIA and AMD GPUs, with
   magnetism, spin–orbit coupling and hybrid functionals.
-- **Rich.** Close to 50 analyses; defect energies, elastic constants, phonons, thermal
+- **Rich.** More than 50 analyses; defect energies, elastic constants, phonons, thermal
   conductivity, free energies, melting points and phase diagrams; potentials from EAM to
   MIRAP; training sets of machine-learned potentials. Each is one call, and nearly every
   property runs with any calculator.
@@ -92,7 +92,7 @@ comes back as a calculator.
 <tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP, universal or trained on your own data, on processors and GPUs; training sets of machine-learned potentials: structures made, labelled by the DFT, checked and chosen; the errors and the uncertainty of a model</td></tr>
 <tr><td><b>Simulate</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/"><b>Simulation</b></a></td><td>Energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths</td></tr>
 <tr><td rowspan="2"><b>Results</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/properties/"><b>Properties</b></a></td><td>Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator</td></tr>
-<tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>Close to 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
+<tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>More than 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
 </table>
 
 ## 🚀 Molecular dynamics

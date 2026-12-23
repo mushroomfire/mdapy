@@ -79,6 +79,20 @@ def test_quadrature(lmax_rho, gga):
     np.testing.assert_allclose(q["dylmp"], diff(0, h) / q["sin"][:, None], atol=1e-8)
 
 
+def test_quadrature_of_a_meta_gga():
+    """Exact for the products of harmonics of l up to 7 together; those of the
+    density alone are given."""
+    q = paw.quadrature(2, True, True)
+    assert q["ylm"].shape == (120, 9) and q["lh"] == q["l2"] == 9
+    y = paw._harmonics(7, q["theta"], q["phi"]).T
+    np.testing.assert_allclose((q["ww"][:, None] * y).T @ y, np.eye(64), atol=1e-13)
+    assert paw.quadrature(4, True, True)["ylm"].shape == (435, 25)
+    assert (
+        paw.quadrature(0, True, True)["ylm"].shape
+        == paw.quadrature(0, True)["ylm"].shape
+    )
+
+
 def test_the_harmonics_of_angles():
     """Those of complex angles, taken real, are the real harmonics of the
     directions."""

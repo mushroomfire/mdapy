@@ -262,3 +262,63 @@ def rounded_gamma_spinors(data: dict, becsum: np.ndarray, axis) -> float:
         values[keep] = gamma_difference(n[keep], m[keep], grad2[keep])
         total += sign * float((weights * values).sum())
     return total
+
+
+def weak(data: dict, becsum: np.ndarray, xc) -> tuple[dict, np.ndarray]:
+    """The exchange and correlation of one atom of occupations becsum (S, P)
+    and D (S, P), AE less PS, as the exact derivatives of that energy as it is
+    summed on the mesh and the directions: of f(n, sigma, tau) at each point
+
+      dE / d becsum = sum w (v dn + dE/d(grad n) . grad(dn) + V_tau dtau),
+
+    grad by the parabola of radial_gradient along r and the derivatives of the
+    harmonics across, without a divergence. xc(rho, sigma, tau) gives f, v, vs
+    and vt of the points; the kinetic energy densities are those of
+    paw.onecenter of a meta-GGA, else none (a GGA)."""
+    spins, r = becsum.shape[0], data["r"]
+    l2, pairs = data["l2"], data["pair"]
+    ells = [_ell(lm) for lm in range(l2)]
+    y, yp, yt = (data[k][:, :l2] for k in ("ylm", "dylmp", "dylmt"))
+    points = data["ww"][:, None] * data["whole"][None, :] * r**2
+    c = np.zeros((spins, l2, data["ae"].shape[0]))
+    for p in range(len(pairs)):
+        c[:, :, pairs[p]] += becsum[:, p, None] * data["coef"][p][None, :]
+    energies, d = {}, np.zeros(becsum.shape)
+    for kind, sign in (("ae", 1.0), ("ps", -1.0)):
+        raw = data["ae"][:, None, :] if kind == "ae" else data["ps"][:, ells, :]
+        f = np.broadcast_to(raw, (raw.shape[0], l2, len(r))) / r**2  # (Q, l2, M)
+        df = radial_gradient(f, r)
+        meta = "ae_tau" in data
+        t = data[kind + "_tau"][:, ells, :] / r**2 if meta else np.zeros_like(f)
+        core = data[kind + "_core"]
+        n = np.einsum("xl,slq,qlr->sxr", y, c, f, optimize=True) + core / spins
+        grads = np.stack([
+            np.einsum("xl,slq,qlr->sxr", y, c, df, optimize=True)
+            + radial_gradient(core, r) / spins,
+            np.einsum("xl,slq,qlr->sxr", yp, c, f, optimize=True) / r,
+            np.einsum("xl,slq,qlr->sxr", yt, c, f, optimize=True) / r,
+        ], 1)  # fmt: skip
+        tau = np.einsum("xl,slq,qlr->sxr", y, c, t, optimize=True)
+        if meta:
+            tau = tau + data[kind + "_core_tau"] / spins
+        if spins == 1:  # halves of each
+            n, grads, tau = (np.repeat(0.5 * a, 2, axis=0) for a in (n, grads, tau))
+        shape = n.shape[1:]
+        sigma = [(grads[a] * grads[b]).sum(0).ravel() for a, b in ((0, 0), (0, 1), (1, 1))]  # fmt: skip
+        e, v, vs, vt = xc(n.reshape(2, -1).T, np.stack(sigma, 1), tau.reshape(2, -1).T)
+        energies["xc_" + kind] = float((points * e.reshape(shape)).sum())
+        vs = vs.reshape(*shape, 3)
+        for s in range(spins):
+            # of halves both spins have the same derivatives, whose mean it is
+            same = vs[..., 0] if s == 0 else vs[..., 2]
+            h = 2 * same * grads[s] + vs[..., 1] * grads[1 - s]
+            a = np.einsum("xl,xr->lr", y, points * v[:, s].reshape(shape))
+            a += np.einsum("xl,xr->lr", yp, points * h[1] / r)
+            a += np.einsum("xl,xr->lr", yt, points * h[2] / r)
+            b = np.einsum("xl,xr->lr", y, points * h[0])
+            k = np.einsum("xl,xr->lr", y, points * vt[:, s].reshape(shape))
+            integral = (np.einsum("lr,qlr->lq", a, f) + np.einsum("lr,qlr->lq", b, df)
+                        + np.einsum("lr,qlr->lq", k, t))  # fmt: skip
+            d[s] += sign * np.einsum("pl,lp->p", data["coef"], integral[:, pairs])
+    energies["total"] = energies["xc_ae"] - energies["xc_ps"]
+    return energies, d

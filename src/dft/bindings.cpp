@@ -219,6 +219,12 @@ mdapy::dft::SpeciesOneCenter paw_of(nb::handle item) {
     sp.ae_core = doubles_of(d["ae_core"]);
     sp.ps_core = doubles_of(d["ps_core"]);
     if (d.contains("fock")) sp.fock = doubles_of(d["fock"]);  // of a hybrid functional
+    if (d.contains("ae_tau")) {  // of a meta-GGA
+        sp.ae_tau = doubles_of(d["ae_tau"]);
+        sp.ps_tau = doubles_of(d["ps_tau"]);
+        sp.ae_core_tau = doubles_of(d["ae_core_tau"]);
+        sp.ps_core_tau = doubles_of(d["ps_core_tau"]);
+    }
     if (d.contains("small")) {  // of a fully relativistic dataset
         sp.small = doubles_of(d["small"]);
         sp.phi = doubles_of(d["phi"]);
@@ -1434,7 +1440,8 @@ NB_MODULE(_dft, m) {
            double dielectric_tolerance, nb::object spin_orbit, bool magnetization, nb::object exchange_mesh,
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object spin_couplings,
-           nb::object total_magnetization, nb::object followed, bool follow) {
+           nb::object total_magnetization, nb::object followed, bool follow, nb::object core_tau,
+           nb::object core_tau_slopes) {
             mdapy::dft::ScfInput in;
             if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
                 nb::dict d = nb::cast<nb::dict>(exchange_mesh);
@@ -1609,6 +1616,14 @@ NB_MODULE(_dft, m) {
             if (!core_slopes.is_none()) {
                 auto c = nb::cast<Rows>(core_slopes);
                 in.core_slopes.assign(c.data(), c.data() + c.size());
+            }
+            if (!core_tau.is_none()) {
+                auto c = nb::cast<Rows>(core_tau);
+                in.core_tau_factors.assign(c.data(), c.data() + c.size());
+            }
+            if (!core_tau_slopes.is_none()) {
+                auto c = nb::cast<Rows>(core_tau_slopes);
+                in.core_tau_slopes.assign(c.data(), c.data() + c.size());
             }
             if (!atom_factors.is_none()) {
                 auto c = nb::cast<Rows>(atom_factors);
@@ -2015,7 +2030,8 @@ NB_MODULE(_dft, m) {
         nb::arg("spiral").none() = nb::none(), nb::arg("spiral_centred") = false,
         nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
-        nb::arg("follow") = true);
+        nb::arg("follow") = true, nb::arg("core_tau").none() = nb::none(),
+        nb::arg("core_tau_slopes").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each
@@ -2024,15 +2040,15 @@ NB_MODULE(_dft, m) {
     nb::class_<mdapy::dft::OneCenter>(m, "OneCenter")
         .def("__init__",
              [](mdapy::dft::OneCenter* self, nb::list species, std::vector<int> kinds, std::vector<int> widths,
-                int spins, const std::string& functional, double threshold, const std::string& kernels) {
+                int spins, const std::string& functional, double threshold, const std::string& kernels, bool weak) {
                  std::vector<mdapy::dft::SpeciesOneCenter> all;
                  for (nb::handle item : species) all.push_back(paw_of(item));
                  new (self) mdapy::dft::OneCenter(std::move(all), std::move(kinds), std::move(widths), spins,
                                                   functional_of(functional), threshold,
-                                                  mdapy::dft::kernels_of(kernels));
+                                                  mdapy::dft::kernels_of(kernels), weak);
              },
              nb::arg("species"), nb::arg("kinds"), nb::arg("widths"), nb::arg("spins"), nb::arg("functional"),
-             nb::arg("threshold") = 1e-10, nb::arg("kernels") = "mdapy")
+             nb::arg("threshold") = 1e-10, nb::arg("kernels") = "mdapy", nb::arg("weak") = false)
         .def("compute", [](mdapy::dft::OneCenter& x, Rows becsum) {
             std::vector<std::vector<double>> d;
             mdapy::dft::OneCenterEnergies parts;

@@ -9858,6 +9858,8 @@
       
         
       
+        
+      
     
     
     
@@ -10425,6 +10427,34 @@
           </ul>
         </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mlip/active-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -15400,6 +15430,22 @@ the top of the page finds any name.</p>
 <tr>
 <td>novelty</td>
 <td>The distance of a frame from the nearest frame of a training set in the space of descriptors.</td>
+</tr>
+<tr>
+<td>active learning</td>
+<td>Rounds of labels, training and molecular dynamics with the model, in which the frames the model is unsure of are labelled next: <code>ActiveLearning</code>.</td>
+</tr>
+<tr>
+<td>extrapolation grade</td>
+<td>Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom.</td>
+</tr>
+<tr>
+<td><code>max_grade</code></td>
+<td>The extrapolation grade above which a run of active learning gives no more frames.</td>
+</tr>
+<tr>
+<td><code>explore</code>, <code>starts</code></td>
+<td>Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from.</td>
 </tr>
 <tr>
 <td>QUESTS</td>

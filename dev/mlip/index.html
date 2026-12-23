@@ -9858,6 +9858,8 @@
       
         
       
+        
+      
     
     
     
@@ -10440,6 +10442,34 @@
           </ul>
         </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="active-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -13695,7 +13725,8 @@ train too, such as <a href="https://github.com/mushroomfire/torchnep">torchnep</
 <a href="https://gpumd.org">GPUMD</a>, whose models MDAPY reads as <a href="../simulation/potentials/nep/">NEP</a>.</p>
 <p><strong>Start here:</strong> <a href="../examples/dft-potential/">A potential from DFT</a> goes around the whole
 loop below for aluminium; <a href="../examples/aluminium-training/">Generated training sets for aluminium</a>
-compares ways of making the structures.</p>
+compares ways of making the structures. <a href="active-learning/">Active learning</a> runs the loop by
+itself, on a cluster too.</p>
 <h2 id="the-loop-of-a-training-set">The loop of a training set<a class="headerlink" href="#the-loop-of-a-training-set" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart TB
@@ -13713,7 +13744,7 @@ flowchart TB
     class Train outside</code></pre>
 <p>Each turn of the loop adds the frames the last model knew least about, until its errors
 on new frames are as small as those on the set it was trained on. The dashed box is the
-step MDAPY does not do.</p>
+step MDAPY leaves to mirap. <code>ActiveLearning</code> goes around the loop by itself.</p>
 <h2 id="what-it-can-do">What it can do<a class="headerlink" href="#what-it-can-do" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -13803,6 +13834,16 @@ step MDAPY does not do.</p>
 <td>frames a model is unsure of, without labels</td>
 <td><code>committee</code>, <code>novelty</code></td>
 <td><a href="uncertainty/">Uncertainty and novelty</a></td>
+</tr>
+<tr>
+<td><strong>The whole loop</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>labels, training, molecular dynamics and the choice of frames in rounds, here or as jobs of a cluster</td>
+<td><code>ActiveLearning</code>, <code>Slurm</code></td>
+<td><a href="active-learning/">Active learning</a></td>
 </tr>
 </tbody>
 </table>

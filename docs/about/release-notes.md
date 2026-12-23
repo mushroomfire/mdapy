@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
   of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
   `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order

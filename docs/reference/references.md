@@ -1302,6 +1302,12 @@ time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
 [doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)
 { #runge1984 }
 
+**Ryltsev et al. (2018).** R. E. Ryltsev, B. A. Klumov, N. M. Chtchelkatchev and
+K. Yu. Shunyaev, Nucleation instability in supercooled Cu-Zr-Al glass-forming
+liquids, *J. Chem. Phys.* **149**, 164502 (2018).
+[doi:10.1063/1.5054631](https://doi.org/10.1063/1.5054631)
+{ #ryltsev2018 }
+
 **Sadigh et al. (2012).** B. Sadigh, P. Erhart, A. Stukowski, A. Caro, E. Martinez and
 L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulations of
 precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).

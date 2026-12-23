@@ -377,6 +377,37 @@ def test_analyses_sort_a_shared_list_once():
     assert NeighborList.build(system, num_neighbors=12)._sorted == 12
 
 
+def test_a_potential_after_an_analysis_sorted_the_list(tmp_path):
+    """The reverse of each pair, which potentials keep with a list, is found
+    again when an analysis has put the nearest pairs of the list first, for
+    the lists that reuse its pairs too; a list that took copies to sort leaves
+    the others as they were."""
+    from mdapy.calculators import NEP
+    from mdapy.identify import PolyhedralTemplateMatching
+
+    from calculators.nep_files import write_nep
+
+    potential = NEP(write_nep(tmp_path / "nep.txt"))
+    system = mdapy.build.build_crystal("fcc", 4.0, repeat=(3, 3, 3))
+    noise = np.random.default_rng(1).normal(0, 0.1, (len(system), 3))
+    system = mdapy.System(
+        system["positions"] + noise, system.box, elements=potential.elements[0]
+    )
+    expected = potential.compute(system).forces
+    for read_only in (False, True):
+        nl = NeighborList.build(system, potential.cutoff + 0.5)
+        if read_only:
+            nl.j = np.frombuffer(nl.j.tobytes(), nl.j.dtype)
+        reused = nl._reuse(system, potential.cutoff)
+        for pairs in (nl, reused):
+            forces = potential.compute(system, neighbors=pairs).forces
+            np.testing.assert_allclose(forces, expected, atol=1e-9)
+        PolyhedralTemplateMatching().compute(system, neighbors=nl)
+        for pairs in (nl, reused):
+            forces = potential.compute(system, neighbors=pairs).forces
+            np.testing.assert_allclose(forces, expected, atol=1e-9)
+
+
 def test_read_only_arrays_of_a_list_are_copied_to_sort():
     system = jittered("fcc", 3.6, 2, seed=2)
     built = NeighborList.build(system, 5.0)

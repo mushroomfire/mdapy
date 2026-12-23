@@ -109,8 +109,8 @@ class NeighborList:
         # the first _sorted pairs of each atom are its nearest, nearest first
         self._sorted = 0 if num_neighbors is None else num_neighbors
         self.__lock = threading.RLock()
-        # what is found from the pairs alone, shared by the lists that reuse
-        # them as they are
+        # what is found from the pairs alone, in their order, shared by the
+        # lists that reuse them as they are
         self.__derived: dict[str, np.ndarray] = {}
 
     @classmethod
@@ -380,9 +380,12 @@ class NeighborList:
             try:
                 for array in arrays:
                     array.flags.writeable = True
+                # the lists that reuse the pairs have them in the new order too
+                self.__derived.clear()
             except ValueError:  # arrays given read-only: the list takes copies
                 arrays = [np.array(array) for array in arrays]
                 self.j, self.shifts, self.distances = arrays
+                self.__derived = {}
             try:
                 _native.sort_nearest(
                     np.ascontiguousarray(self.system["positions"]),

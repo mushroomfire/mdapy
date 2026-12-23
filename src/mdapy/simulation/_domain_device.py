@@ -190,12 +190,8 @@ class DomainDeviceAtoms(DeviceAtoms):
         return self.__gather(self._atoms.forces()[: self._local])
 
     def step_limit(self, distance: float) -> float:
-        from mdapy.simulation._integrator import _step_limit
-
-        m = self._local
-        mine = _step_limit(self._atoms.velocities()[:m], self._atoms.forces()[:m],
-                           self._masses[self._ids], distance)  # fmt: skip
-        return float(np.min(self._comm.allgather(float(mine))))
+        mine = super().step_limit(distance) if self._local else np.inf
+        return float(np.min(self._comm.allgather(mine)))
 
     def extent(self, lo: np.ndarray, h: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         s = (self.__unwrapped() - lo) @ np.linalg.inv(h)

@@ -156,6 +156,30 @@ __global__ void squares_kernel(std::int64_t n, const double* v, double* out) {
     out[i] = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
 }
 
+// The largest time step in which each atom moves no farther than distance, as
+// _step_limit of simulation/_integrator.py, its negative in out.
+__global__ void step_kernel(std::int64_t n, double distance, double ftm2v, const double* v,
+                            const double* f, const double* m, double* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const double* u = v + 3 * i;
+    const double* g = f + 3 * i;
+    const double inverse = 1.0 / m[i];
+    const double vsq = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
+    const double fsq = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+    const double dtv = vsq > 0.0 ? distance / sqrt(vsq) : 1.0e20;
+    const double dtf = fsq > 0.0 ? sqrt(2.0 * distance / (ftm2v * sqrt(fsq) * inverse)) : 1.0e20;
+    double dt = dtv < dtf ? dtv : dtf;
+    double square = 0.0;
+    for (int k = 0; k < 3; ++k) {
+        const double move = dt * u[k] + 0.5 * dt * dt * inverse * g[k] * ftm2v;
+        square += move * move;
+    }
+    const double length = sqrt(square);
+    if (length > distance) dt *= distance / length;
+    out[i] = -dt;
+}
+
 __global__ void msst_kernel(std::int64_t n, double half, double base, double axial, int axis,
                             bool trial, double ftm2v, const double* f, const double* m,
                             double* v, double* out) {
@@ -633,6 +657,16 @@ double Atoms::speed_squares() const {
     double out = 0.0;
     sum_columns(a.scratch.data(), 1, m, &out);
     return out;
+}
+
+double Atoms::step_limit(double distance, double ftm2v) const {
+    Impl& a = *impl_;
+    const std::int64_t m = a.active();
+    a.scratch.resize(static_cast<std::size_t>(a.n));
+    step_kernel<<<blocks(m), kBlock>>>(m, distance, ftm2v, a.velocities.data(), a.forces.data(),
+                                       a.masses.data(), a.scratch.data());
+    MDAPY_LAUNCHED();
+    return -largest(a.scratch.data(), m);
 }
 
 double Atoms::msst_kick(double half, double base, double axial, int axis, bool trial,

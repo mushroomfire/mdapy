@@ -26,6 +26,7 @@ from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 
 _MVV2E = units.AMU_A2_PER_PS2_TO_EV
+_FTM2V = 1.0 / _MVV2E
 _NOT_FINITE = "the energy or the forces are not finite: atoms may overlap"
 
 
@@ -305,10 +306,9 @@ class DeviceAtoms:
         return float(np.trace(self._total(self._atoms.kinetic()))) * _MVV2E
 
     def step_limit(self, distance: float) -> float:
-        """As on the processor, from the velocities and forces copied back."""
-        from mdapy.simulation._integrator import _step_limit
-
-        return _step_limit(self.velocities, self.forces, self._masses, distance)
+        """As on the processor."""
+        self._potential.check()
+        return self._atoms.step_limit(float(distance), _FTM2V)
 
     def extent(self, lo: np.ndarray, h: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """As on the processor, from the positions copied back."""

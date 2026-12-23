@@ -270,6 +270,9 @@ public:
     // d t, with c = ftm2v f / m and d = base / m, less axial along the axis,
     // kept unless trial; the sum of their squares.
     double speed_squares() const;
+    // The largest time step in which no atom moves farther than distance by
+    // its velocity and its force, as LAMMPS's fix dt/reset.
+    double step_limit(double distance, double ftm2v) const;
     // A virtual indenter (LAMMPS's fix indent): kind 0 a sphere about at, 1 a
     // cylinder through at along the axis, 2 the region beyond the plane at[0]
     // across the axis; K (R - r)^2 out of a sphere or a cylinder (sign 1) or

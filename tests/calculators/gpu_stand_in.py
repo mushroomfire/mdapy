@@ -263,6 +263,13 @@ class Atoms:
         v = self.v[: self.m]
         return float((v * v).sum())
 
+    def step_limit(self, distance, ftm2v):
+        from mdapy.simulation._integrator import _FTM2V, _step_limit
+
+        assert ftm2v == _FTM2V
+        m = self.m
+        return _step_limit(self.v[:m], self.result[1][:m], self.masses[:m], distance)
+
     def msst_kick(self, half, base, axial, axis, trial, ftm2v):
         n = self.m
         m = self.masses[:n, None]

@@ -418,6 +418,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             },
             nb::arg("mvv2e"))
         .def("speed_squares", &Atoms::speed_squares)
+        .def("step_limit", &Atoms::step_limit, nb::arg("distance"), nb::arg("ftm2v"))
         .def(
             "indent",
             [](Atoms& a, int kind, int axis, double sign, double k, double radius, Vector at,

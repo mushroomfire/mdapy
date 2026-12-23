@@ -26,6 +26,7 @@
 #include "analysis/tessellation.h"
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
+#include "analysis/level_surfaces.h"
 #include "analysis/nufft.h"
 #include "analysis/nye_tensor.h"
 #include "analysis/phonon_scattering.h"
@@ -620,6 +621,7 @@ nb::tuple nye_tensor(Positions3 positions, Matrix3 matrix, Offsets offsets, Neig
 }
 
 using Doubles = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
+using Tetrahedra = nb::ndarray<const std::int64_t, nb::shape<-1, 4>, nb::c_contig, nb::device::cpu>;
 
 // The complex numbers of an array of float64 pairs, real and imaginary.
 const std::complex<double>* complex_data(const Doubles& values) {
@@ -673,6 +675,32 @@ nb::object three_phonon_rates(Doubles first, Doubles second, Doubles third, Doub
         [&](const Control& control) { analysis::three_phonon_rates(input, rates.data(), control); },
         progress, cancel);
     return as_array(std::move(rates));
+}
+
+// The integrals of parts (points, channels) over the surfaces where values
+// (points) are start + i step, by the tetrahedra (t, 4); flat, count first.
+nb::object level_surfaces(Values values, Doubles parts, Tetrahedra tetrahedra, double start,
+                          double step, std::int64_t count) {
+    const auto points = static_cast<std::int64_t>(values.shape(0));
+    if (parts.ndim() != 2 || parts.shape(0) != values.shape(0) || !(step > 0.0) || count < 0) {
+        throw std::invalid_argument("level_surfaces: arrays of inconsistent sizes");
+    }
+    for (std::size_t i = 0; i < tetrahedra.size(); ++i) {
+        if (tetrahedra.data()[i] < 0 || tetrahedra.data()[i] >= points) {
+            throw std::invalid_argument("level_surfaces: a corner is no point of the mesh");
+        }
+    }
+    std::vector<double> out;
+    run_released(
+        [&](const Control& control) {
+            out = analysis::level_surfaces(values.data(), parts.data(),
+                                           static_cast<std::int64_t>(parts.shape(1)),
+                                           tetrahedra.data(),
+                                           static_cast<std::int64_t>(tetrahedra.shape(0)), start,
+                                           step, count, control);
+        },
+        nb::none(), nullptr);
+    return as_array(std::move(out));
 }
 
 // The weights of linear tetrahedra in the conservation of energy of three
@@ -1363,6 +1391,8 @@ void bind_analysis(nb::module_& m) {
           nb::arg("frequencies2"), nb::arg("occupation1"), nb::arg("occupation2"),
           nb::arg("joined").none(), nb::arg("parted").none(), nb::arg("sigma"), nb::arg("live"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("level_surfaces", &level_surfaces, nb::arg("values"), nb::arg("parts"),
+          nb::arg("tetrahedra"), nb::arg("start"), nb::arg("step"), nb::arg("count"));
     m.def("tetrahedron_triplet_weights", &tetrahedron_triplet_weights, nb::arg("first"),
           nb::arg("second"), nb::arg("levels"), nb::arg("same"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);

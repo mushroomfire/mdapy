@@ -13956,11 +13956,12 @@ electron has mixed with other bands, such as those of the valence band the level
 into, and the state is no longer the one named. A larger cell, or HSE06, which holds the
 levels in a wider gap, can bring it back.</p>
 <p>With HSE06 a field may not converge at all, whatever <code>tolerance</code> is, where the hole and the
-electron share the same few atoms and their levels come close: the exact exchange, made again
-from the bands of each step, then mixes the two more at every step. The lowest excitation of
-formaldehyde does so, and the computation ends in <code>CalculationFailed</code>; PBE converges there.
-For the negative nitrogen-vacancy centre in 63 atoms of diamond HSE06 converges with half an
-electron in each of the two e orbitals, and not with a whole one in one of them.</p>
+electron share the same few atoms and their levels come close: each exact exchange made from
+the bands of the last changes them by as much again, and the field swings between two states
+for ever. The computation then ends in <code>CalculationFailed</code>. Two cases are known: the lowest
+excitation of formaldehyde, where PBE converges, and the negative nitrogen-vacancy centre in
+63 atoms of diamond with a whole electron in one of the two e orbitals; with half an electron
+in each it converges.</p>
 <p><code>last["ground_energy"]</code> and <code>last["excitation_energy"]</code> (eV) are there whenever the ground
 state was computed too, at the same positions.</p>
 <h2 id="what-the-energy-is">What the energy is<a class="headerlink" href="#what-the-energy-is" title="Permanent link">&para;</a></h2>

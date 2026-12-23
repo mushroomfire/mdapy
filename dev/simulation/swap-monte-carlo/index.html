@@ -13981,7 +13981,7 @@
 
 
 <h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> or a <a href="../potentials/nep/">NEP</a> potential; on the processor with a <a href="../potentials/mirap/">MIRAP</a> model</p>
+<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a>, a <a href="../potentials/nep/">NEP</a> or a <a href="../potentials/mirap/">MIRAP</a> potential</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
 progress=None, cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
@@ -14248,7 +14248,7 @@ thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 
 round, which is <code>swaps</code> of about N/5, and make rounds less often instead.</p>
 <h2 id="with-a-mirap-potential">With a MIRAP potential<a class="headerlink" href="#with-a-mirap-potential" title="Permanent link">&para;</a></h2>
 <p>A <a href="../potentials/mirap/"><code>MIRAP</code></a> model without message layers, one of mirap's sizes S, M
-and L, is given in the same way, on the processor:</p>
+and L, is given in the same way:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -14262,8 +14262,7 @@ is 4800, 1700 and 690 on 20 threads, and more threads help L alone, by a quarter
 and forces of all the atoms take as long as some 500 to 700 attempts in 32 000 atoms, and
 35 to 90 in 4000.</p>
 <p>A model with message layers, such as the size XL, is refused: through them a swap
-reaches atoms twice as far away. So is a <a href="../potentials/mirap/#magnetic-models">magnetic model</a>,
-and one with <code>device="cuda"</code>. The <a href="../potentials/mirap/#the-model-of-a-system">composition experts</a>
+reaches atoms twice as far away. So is a <a href="../potentials/mirap/#magnetic-models">magnetic model</a>. The <a href="../potentials/mirap/#the-model-of-a-system">composition experts</a>
 of a model are mixed for the whole box, whose composition the swaps keep.</p>
 <h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
 <p>A potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> or
@@ -14284,6 +14283,46 @@ A round costs, besides its swaps, as much as 7 to 10 steps, or N/40 to N/13 atte
 atoms: the <code>swaps</code> of about N/5 above are right here too. One million atoms take 3.9 GB of
 the GPU's memory in <code>swap_monte_carlo</code>, and in mixed molecular dynamics 9.4 GB with the
 swaps, 6.6 GB without.</p>
+<p>With MIRAP it pays from some thousand atoms too. For a random CrCoNi, the V100 against the
+Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
+<table>
+<thead>
+<tr>
+<th>Atoms</th>
+<th>S, GPU</th>
+<th>S, processor</th>
+<th>M, GPU</th>
+<th>M, processor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6912</td>
+<td>8 700</td>
+<td>5 800</td>
+<td>4 400</td>
+<td>2 100</td>
+</tr>
+<tr>
+<td>55 296</td>
+<td>54 000</td>
+<td>9 600</td>
+<td>26 000</td>
+<td>3 100</td>
+</tr>
+<tr>
+<td>442 368</td>
+<td>120 000</td>
+<td>8 300</td>
+<td>41 000</td>
+<td>2 300</td>
+</tr>
+</tbody>
+</table>
+<p>A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
+the GPU's memory with S and 4.6 GB with M in <code>swap_monte_carlo</code>; in mixed molecular dynamics
+the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential read the model again,
+which takes about a second.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>Of <code>swap_monte_carlo</code>:</p>
 <table>
@@ -14309,7 +14348,7 @@ swaps, 6.6 GB without.</p>
 <td><code>EAM</code>, <code>NEP</code> or <code>MIRAP</code></td>
 <td></td>
 <td></td>
-<td>the potential; an <code>EAM</code> or a <code>NEP</code> with <code>device="cuda"</code> makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
+<td>the potential; with <code>device="cuda"</code> it makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
@@ -14438,7 +14477,7 @@ there. Forces, energies and virials per atom of the system given are dropped.</p
 leave out the rows before.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>InvalidParameter</code> for an option out of range, a potential other than EAM, NEP and
-MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an
+MIRAP, a MIRAP model with message layers or magnetic, an average-atom EAM, an
 <code>Overlay</code> of potentials, fewer than two elements among the atoms that may move, a pair of
 which an element has no atom among them, a <code>max_distance</code> beyond the cutoff of the
 potential, or no two atoms closer than it;

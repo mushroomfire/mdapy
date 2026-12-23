@@ -1332,7 +1332,6 @@ class MolecularDynamics:
         that order: id (int64), element, step (int64), when they were taken
         out, positions ((3,) float64, Å) and velocities ((3,) float64, Å/ps)
         then; no rows without."""
-        self.__open()
         if isinstance(self.__engine, _Native):
             return self.__engine.departed
         vectors = pl.Array(pl.Float64, 3)

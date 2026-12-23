@@ -93,7 +93,7 @@ stopped, so that `run(300)` then `run(700)` with the same seed is `run(1000)`, a
 noise of a loop of short runs or of an equilibration and the run after it never
 repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
 of a script. This holds for the `seed` of `run` and for those of the `Langevin`,
-`TwoTemperature`, `SpinLangevin` and `SwapAtoms` controls, on the processor, the GPU and
+`TwoTemperature`, `SpinLangevin`, `SwapAtoms` and `Deposit` controls, on the processor, the GPU and
 [many processes](processes.md), and through a [restart file](restart.md), which keeps
 how far each seed has come. Each kind of noise counts its own seeds, and a seed that
 comes for the first time starts at its first numbers; baths of one seed in the same run
@@ -129,7 +129,7 @@ One step of a run, in the order MDAPY takes it ([MSST](msst.md) has its own):
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
-    A["<b>start of the step</b>: the weight of a Switch"] --> B
+    A["<b>start of the step</b>: a Deposit takes atoms out and puts others in, then the forces again · the weight of a Switch"] --> B
     B["<b>first half of the thermostats</b><br/>Langevin and heat baths: friction and noise for half a step<br/>Nosé–Hoover chains of the barostat and of the atoms; the barostat's velocity"] --> C
     C["<b>half kick</b>: the velocities, by half a step of the forces"] --> D
     D["<b>drift</b>: the positions, by a whole step; the box too under a barostat"] --> E

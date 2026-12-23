@@ -39,7 +39,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SwapAtoms<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SwapAtoms · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]
@@ -120,6 +120,7 @@ included, and take their steps in MDAPY.
 | move magnetic moments with the atoms, coupled by their exchange | [`SpinHamiltonian`, `SpinLangevin`](spin-lattice.md) | ✓ | — | — |
 | **Quantum nuclei** | | | | |
 | treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
+| let atoms arrive at a surface: films, sputtering, implantation | [`Deposit`](deposition.md) | ✓ | — | — |
 | **Paths and barriers** | | | | |
 | find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
 | find a saddle point from one state, without the final one | [`dimer`](dimer.md) | ✓ | forces | — |

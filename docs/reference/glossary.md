@@ -400,7 +400,7 @@ the top of the page finds any name.
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
 | active learning | Rounds of labels, training and molecular dynamics with the model, in which frames of these runs are labelled next: `ActiveLearning`. |
 | extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
-| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames. |
+| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames; None for a loop without grades. |
 | `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | QUESTS | A descriptor of the neighborhood of an atom from the distances to its nearest neighbors and between them, whatever their elements, and the measures of a set of descriptors made for it: entropy and information gain. |
 | entropy of a set | How much of descriptor space a set of points covers, such as the descriptors of the atoms of a training set: zero when all are the same, the logarithm of their number when no two are close. |

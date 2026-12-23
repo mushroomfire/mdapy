@@ -77,21 +77,26 @@ def training_notes(train):
             f"validation errors {valid['E_rmse']:.1f} meV/atom and "
             f"{valid['F_rmse']:.0f} meV/Å"
         )
-    try:
-        report = json.loads((train / "active.json").read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return notes
-    if not report["converged"]:
-        notes.append(
-            "the active set did not converge: grades of its own training frames "
-            f"reach {report['train_gamma_max']:.3g}"
-        )
     return notes
 
 
+def active_set_notes(train):
+    """What mirap 1.1 says of an active set that the user should read."""
+    try:
+        report = json.loads((train / "active.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    if report["converged"]:
+        return []
+    return [
+        "the active set did not converge: grades of its own training frames "
+        f"reach {report['train_gamma_max']:.3g}"
+    ]
+
+
 def train(folder, mirap):
-    """Trains, or goes on from the checkpoint, and builds the active set of the
-    model. active.pt is written last and tells that all is done."""
+    """Trains, or goes on from the checkpoint. The file trained is written last and
+    tells that all is done."""
     result = read_result(folder)
     if not (result and result["finished"]):
         _run([mirap, "train", folder / "input.toml"])
@@ -104,17 +109,23 @@ def train(folder, mirap):
         # mirap 1.0 says nowhere that the file is whole: it is written again
         _run([mirap, "export", final, folder / "part-mirap.txt"])
         os.replace(folder / "part-mirap.txt", folder / "mirap.txt")
+    (folder / "part-trained").touch()
+    os.replace(folder / "part-trained", folder / "trained")
+
+
+def build_active_set(folder, mirap):
+    """The environments that the grades of a model refer to: active.pt."""
     part = folder / "part-active.pt"
     build = [
         mirap,
         "extrapolation",
         "build",
-        final,
+        folder / "mirap_final.pt",
         folder / "train.xyz",
         "--out",
         part,
     ]
-    if result is not None:
+    if read_result(folder) is not None:
         build += ["--out-report", folder / "active.json"]
     _run(build)
     os.replace(part, folder / "active.pt")
@@ -164,6 +175,8 @@ def grade(folder, mirap):
     options = json.loads((folder / "input.json").read_text(encoding="utf-8"))
     trained = folder.parent / "train"
     model, active = trained / "mirap_final.pt", trained / "active.pt"
+    if not active.exists():
+        build_active_set(trained, mirap)
     part = folder / "part-grades.npz"
     _run([mirap, "extrapolation", "grade", model, active, folder / "runs.xyz", "--out", part])  # fmt: skip
     os.replace(part, folder / "grades.npz")

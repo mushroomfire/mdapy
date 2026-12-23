@@ -188,7 +188,7 @@ computes itself. It may be killed at any time and started again.
 | `labels` | int32 | 60 | | the most frames to label in a round |
 | `random` | float64 | 1 | | the share of them drawn at random; the others are [chosen by their grade](#the-choice-of-frames) |
 | `closest` | float64 | 0.5 | | two atoms closer than this fraction of the sum of their covalent radii end a run, as in [`check_frames`](checks.md) |
-| `max_grade` | float64 | 10 | | a run gives no frames after its first of a higher grade |
+| `max_grade` | float64 | 10 | | a run gives no frames after its first of a higher grade; `None`, only with `random=1`, for a [loop without grades](#without-grades) |
 | `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or one of them, at which the loop ends |
 | `rounds` | int32 | 10 | | the most rounds |
 | `steps` | int32 | 20000 | | the optimizer steps of each training |
@@ -297,9 +297,18 @@ five rounds of up to 40 labels, five loops of each kind that share the first mod
 | at random | 0.0242 ± 0.0005 | 8.1 ± 1.7 |
 | three quarters by grade | 0.0242 ± 0.0004 | 8.4 ± 2.0 |
 
-So all are drawn at random by default, which also measures the errors on more frames. This is one
-case, with runs in which most frames are alike in kind; where rare states matter, such as a
-reaction or a defect that forms in few runs, the grade may find what chance misses.
+So all are drawn at random by default, which also measures the errors on more frames. But the
+energy surface of an EAM potential is much simpler than that of DFT, so this comparison may not
+show what a better choice gives with DFT labels.
+
+### Without grades
+
+With `max_grade=None` step 4 and its job are left out: the frames to label are drawn from all
+frames of the runs, which only `closest`, the volume and errors end early. `rank`, `beyond` and `cut`
+are then empty in the table, the log lists no errors by grade, and `target` asks only that no
+run was broken. The limit protects when the first model is weak: in a loop for aluminium that
+began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å, and one
+of these runs went on to twice its volume.
 
 ## Errors
 

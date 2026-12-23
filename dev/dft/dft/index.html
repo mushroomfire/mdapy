@@ -13908,7 +13908,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>str</td>
 <td><code>"gaussian"</code></td>
 <td></td>
-<td><code>"gaussian"</code>, <code>"fermi-dirac"</code>, <code>"methfessel-paxton"</code> (first order), <code>"marzari-vanderbilt"</code>, or <code>"fixed"</code> for insulators</td>
+<td><code>"gaussian"</code>, <code>"fermi-dirac"</code>, <code>"methfessel-paxton"</code> (first order; not with <code>functional="hse"</code>), <code>"marzari-vanderbilt"</code>, or <code>"fixed"</code> for insulators</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
@@ -14741,7 +14741,7 @@ as they were. The <a href="../charges/#bader-charges-of-a-ground-state">Bader ch
 <tr>
 <td><code>DFT</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a cutoff, width, tolerance or mesh that is not positive; an unknown smearing; a folder that does not exist</td>
+<td>a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or <code>"methfessel-paxton"</code> with <code>functional="hse"</code>; a folder that does not exist</td>
 </tr>
 <tr>
 <td><code>compute</code></td>

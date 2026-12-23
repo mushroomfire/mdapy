@@ -13898,13 +13898,15 @@ field does not converge. <code>energies</code>, <code>band_structure</code> and 
 that are not three numbers each, <code>band_structure</code> for a path as the phonons raise
 it, and <code>dos</code> for a mesh that is not one or three positive integers or a <code>sigma</code>
 that is not positive; all three raise <code>CalculationFailed</code> when a band does not
-converge, on every process of a communicator. The bands of a field of HSE06 are not
-computed yet, nor those of <a href="../constraints/">constrained moments</a>, whose field the pass at
-the density would leave out: these three, <code>unfold</code>, <code>projected_dos</code>, <code>populations</code>,
+converge, on every process of a communicator. The bands of <a href="../constraints/">constrained
+moments</a> are not computed yet, as the pass at the density would leave out
+the field that holds the moments: these three, <code>unfold</code>, <code>projected_dos</code>, <code>populations</code>,
 <code>thermal</code>, <code>mesh_error</code>, <code>magnetic_anisotropy</code> and <code>zero_field_splitting</code> raise
 <code>InvalidParameter</code> with them, while the fields on the grid, <code>bader</code> and <code>work_function</code>
-are given. <code>thermal</code> raises <code>InvalidParameter</code> for a negative temperature and a mesh as
-<code>dos</code> does, and <code>CalculationFailed</code> when a band does not converge or the bands do not
+are given. With <a href="../functionals/#hse06-bands">HSE06</a> <code>mesh_error</code> and <code>magnetic_anisotropy</code>
+raise it, and the bands where several processes share those of one k-point (more
+processes than k-points of the field, of each spin). <code>thermal</code> raises <code>InvalidParameter</code> for
+a negative temperature and a mesh as <code>dos</code> does, and <code>CalculationFailed</code> when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. <code>magnetization</code> raises
 <code>InvalidParameter</code> for a field without magnetization, a <code>direction</code> of collinear spins
 and a <code>direction</code> of zero length;

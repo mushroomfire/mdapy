@@ -159,6 +159,19 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 - Do not take the yield from atoms that leave slowly or after the run: those still
   below the plane at the end are not counted.
 
+Checked against `fix deposit` and `fix electron/stopping` of LAMMPS: single copper atoms
+falling straight on copper (001), 10 000 impacts with each code and energy, with the same
+potential, stopping, time step rule, held layer and bath. The atoms sputtered per impact,
+with their standard errors:
+
+| Energy | MDAPY | LAMMPS |
+|---|---|---|
+| 100 eV | 0.203 ± 0.004 | 0.195 ± 0.004 |
+| 200 eV | 0.511 ± 0.007 | 0.503 ± 0.007 |
+
+The crystal is five cells thick and the stopping a simple function: the numbers compare the
+codes and are not the yields of an experiment.
+
 ## An alloy film
 
 `elements` takes the fraction of each element. The substrate may be of another one, as

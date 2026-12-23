@@ -84,14 +84,14 @@ def mesh(n, q=(0.0, 0.0, 0.0)):
 
 def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
              shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11, magmoms=None,
-             ultrasoft=False, density=4.0):  # fmt: skip
+             ultrasoft=False, density=4.0, state=None):  # fmt: skip
     """MDAPY's dynamical matrix (hartree / bohr^2) of a test crystal at q on
     the mesh of n a side, the atoms moved together by shift and the crystal
     turned by the matrix turn, with two spins from the first moments magmoms,
     and what ph.x takes for the same; with ultrasoft the pseudopotentials of
     pslibrary (its PAW datasets with "paw") at their cutoff, the cutoff of
     the density density times that of the bands (above 4 the bands on a
-    smooth grid of their own)."""
+    smooth grid of their own); the bands kept in state."""
     cell, positions, symbols, cutoff, bands = crystal(name)
     positions = positions + np.asarray(shift)
     if turn is not None:
@@ -119,7 +119,7 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     r = scf.run(cell, positions, kinds, pps, cutoff, kpoints=kk, weights=ww, max_iterations=1,
                 davidson_iterations=300, start_density=ground["density"],
                 start_becsum=ground.get("becsum"), first_tolerance=1e-11, first_held=bands,
-                phonon={"q": q, "tolerance": tolerance, "batch": batch},
+                phonon={"q": q, "tolerance": tolerance, "batch": batch}, state=state,
                 **{**common, "bands": bands + 4})  # fmt: skip
     assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
     assert r["phonon_residual"] < tolerance
@@ -497,6 +497,16 @@ def test_invariances():
     # the perturbations solved four and two, not the six together
     again = response("si", q, functional="lda_pw", batch=4)[0]["dynamical"]
     np.testing.assert_allclose(again, d, atol=1e-8)
+
+
+def test_the_bands_kept_for_a_restart():
+    """The response is made of the last bands, also when they are kept in a
+    state for the next run."""
+    state = _dft.State()
+    kept = response("si", (0.0, 0.0, 0.0), functional="lda_pw", state=state)[0]
+    plain = response("si", (0.0, 0.0, 0.0), functional="lda_pw")[0]
+    assert len(state.bands(0, 0)[1]) == kept["bands"]
+    np.testing.assert_allclose(kept["dynamical"], plain["dynamical"], atol=1e-9)
 
 
 def test_what_it_refuses():

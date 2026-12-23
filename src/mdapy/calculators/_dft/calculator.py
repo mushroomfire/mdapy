@@ -113,6 +113,13 @@ _FIRST_ORDER_OCCUPATION = 1e-4
 _PHONON_BANDS = 1e-8
 _PHONON_TOLERANCE = 1e-8
 
+# what a field of HSE06 that does not converge can do about it
+_HYBRID_HINT = (
+    ". HSE06 takes up to three times max_iterations steps, many for metals with few "
+    "k-points and degenerate levels partly filled: raise max_iterations, or tolerance "
+    "where it is under the noise of the energy (5e-8 eV, or 2e-9 hartree, for an ion "
+    "in vacuum), which cannot be reached"
+)
 # with an electron temperature: the largest occupation left in the highest
 # band (a heat capacity within 0.3 % of that of all the bands, the chemical
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
@@ -1805,6 +1812,7 @@ class DFT(Calculator):
             raise CalculationFailed(
                 f"the self-consistent field did not converge in {steps} steps; the last "
                 f"energies (and the Hartree energies of the change of the density): {tail}"
+                + (_HYBRID_HINT if "hybrid_steps" in r else "")
             )
         # a field that ran away and settled where no density can be: more
         # magnetization in absolute value than there are electrons (a density that
@@ -1998,7 +2006,7 @@ class DFT(Calculator):
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
-        # the fields of the outer loop of a hybrid, and its exact exchange
+        # of a hybrid the exact exchanges made, and the energy of the last
         if "hybrid_steps" in r:
             self.last["hybrid_steps"] = int(r["hybrid_steps"])
             self.last["exchange_energy"] = float(r["exchange_energy"]) * HARTREE

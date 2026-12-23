@@ -66,8 +66,10 @@ def with_and_without(*args, **options):
 
 def test_silicon():
     pp = read_upf(espresso.pseudo("Si_std.upf"))
+    # the strain derivative is of first order in the bands, off by some 1e-8
+    # at a residual of 1e-15, by 1e-11 where both runs are at 1e-16
     a, b = with_and_without(silicon(), DIAMOND, [0, 0], [pp], 10.0, kgrid=(3, 3, 3), stress=True,
-                            energy_tolerance=1e-12, density_tolerance=1e-14)  # fmt: skip
+                            energy_tolerance=1e-12, density_tolerance=1e-15)  # fmt: skip
     print(f"\nSi: {a['operations']} operations, {len(a['kpoints'])} of {len(b['kpoints'])} k-points, "
           f"E {a['energy'] - b['energy']:.1e} Ha, exchange {a['exchange_energy'] - b['exchange_energy']:.1e}, "
           f"strain derivative {np.abs(a['strain_derivative'] - b['strain_derivative']).max():.1e}")  # fmt: skip

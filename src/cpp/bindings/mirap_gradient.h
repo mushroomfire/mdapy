@@ -170,7 +170,52 @@ public:
         return loss;
     }
 
-    // loss, energies, forces, virials and gradient of the last step
+    // the loss alone
+    double evaluate() {
+        check();
+        nb::gil_scoped_release release;
+        return session_->evaluate();
+    }
+
+    double update(double rate, double decay) {
+        nb::gil_scoped_release release;
+        const double norm = session_->update(rate, decay);
+        session_->wait();
+        return norm;
+    }
+
+    nb::object parameters() {
+        if (!model_) throw std::invalid_argument("a session without a model");
+        return training_array(session_->parameters());
+    }
+
+    void set_references(const TrainingArray<double>& e_ref) {
+        training_size(e_ref.size(), types_, "e_ref");
+        session_->set_references(e_ref.data());
+    }
+
+    // three arrays in the places of the parameters, and the steps done
+    nb::tuple optimizer_state() {
+        const training::OptimizerState s = session_->optimizer_state();
+        return nb::make_tuple(training_array(s.states[0]), training_array(s.states[1]), training_array(s.states[2]),
+                              s.steps);
+    }
+    void set_optimizer_state(const TrainingArray<double>& first, const TrainingArray<double>& second,
+                             const TrainingArray<double>& highest, std::int64_t steps) {
+        for (const auto* x : {&first, &second, &highest}) training_size(x->size(), parameters_, "the state");
+        const double* states[3] = {first.data(), second.data(), highest.data()};
+        session_->set_optimizer_state(states, steps);
+    }
+
+    // mean, least and largest value of each feature over the atoms of the batch
+    nb::tuple feature_ranges() {
+        check();
+        const training::FeatureRanges r = session_->feature_ranges();
+        return nb::make_tuple(training_array(r.mean), training_array(r.least), training_array(r.most));
+    }
+
+    // loss, energies, forces, virials and gradient of the last step, the
+    // gradient empty where there is none
     nb::tuple outcome() {
         check();
         training::Outcome out;
@@ -203,6 +248,14 @@ void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
              nb::arg("q_mean"), nb::arg("q_inv_std"))
         .def("load", &Session::load, nb::arg("batch"), nb::arg("weights"))
         .def("step", &Session::step)
+        .def("evaluate", &Session::evaluate)
+        .def("update", &Session::update, nb::arg("rate"), nb::arg("decay"))
+        .def("parameters", &Session::parameters)
+        .def("set_references", &Session::set_references, nb::arg("e_ref"))
+        .def("optimizer_state", &Session::optimizer_state)
+        .def("set_optimizer_state", &Session::set_optimizer_state, nb::arg("first"), nb::arg("second"),
+             nb::arg("highest"), nb::arg("steps"))
+        .def("feature_ranges", &Session::feature_ranges)
         .def("outcome", &Session::outcome);
     m.def(
         "mirap_session",

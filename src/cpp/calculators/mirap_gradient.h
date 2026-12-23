@@ -52,6 +52,7 @@
 #include <vector>
 
 #include "calculators/mirap_gradient_terms.h"
+#include "calculators/mirap_optimizer.h"
 
 namespace mdapy::calculators::training {
 
@@ -217,6 +218,37 @@ struct Outcome {
     std::vector<double> gradient;                   // as the parameters
 };
 
+// The matrices of the parameters, which Muon trains, and the ranges of the
+// rest: the modulation by the element, the embeddings, the gate, the biases, the
+// linear term, and what has a single row or column.
+inline void parameter_groups(const Layout& at, std::vector<Matrices>& matrices, std::vector<Range>& rest) {
+    for (const Parameter& p : at.list) {
+        bool matrix = p.shape.size() > 1 && p.shape.back() > 1 && p.shape[p.shape.size() - 2] > 1;
+        for (const char* start : {"gamma_", "beta_", "u_", "type_emb", "b_hidden", "lin_w", "mole_"}) {
+            if (p.name.rfind(start, 0) == 0) matrix = false;
+        }
+        if (matrix) {
+            const int rows = static_cast<int>(p.shape[p.shape.size() - 2]), columns = static_cast<int>(p.shape.back());
+            matrices.push_back({p.offset, static_cast<int>(p.size / rows / columns), rows, columns});
+        } else if (!rest.empty() && rest.back().last == p.offset) {
+            rest.back().last += p.size;
+        } else {
+            rest.push_back({p.offset, p.offset + p.size});
+        }
+    }
+}
+
+// The state of the optimizer in the places of the parameters.
+struct OptimizerState {
+    std::vector<double> states[3];
+    std::int64_t steps = 0;
+};
+
+// The mean, the least and the largest value of each feature over the atoms.
+struct FeatureRanges {
+    std::vector<double> mean, least, most;
+};
+
 // The gradients of one architecture, its memory and tables kept from step to
 // step.
 struct Session {
@@ -224,8 +256,17 @@ struct Session {
     virtual void set_model(const Numbers& numbers) = 0;
     virtual void load(const Batch& batch) = 0;
     virtual double step() = 0;       // the loss of the batch; its gradient stays in the session
+    virtual double evaluate() = 0;   // the loss without its gradient, of which outcome has none then
     virtual void wait() = 0;         // until the work of step is done
     virtual Outcome outcome() = 0;   // of the last step
+    // changes the parameters by the gradient of the last step; its norm before it
+    // was scaled down
+    virtual double update(double rate, double decay) = 0;
+    virtual std::vector<double> parameters() = 0;
+    virtual void set_references(const double* e_ref) = 0;
+    virtual OptimizerState optimizer_state() = 0;
+    virtual void set_optimizer_state(const double* const* states, std::int64_t steps) = 0;
+    virtual FeatureRanges feature_ranges() = 0;  // of the batch, not standardized
 };
 
 // 1 of Real, 2 of Jet<Real, 1>
@@ -1039,6 +1080,28 @@ struct Energies {
     }
 };
 
+// The sum, the least and the largest value of a feature over the atoms, its
+// standardization undone.
+template <class Real>
+struct FeatureRange {
+    Work<Real> w;
+    double* out;
+    MDAPY_HD void operator()(std::int64_t f) const {
+        const std::int64_t row = w.features + w.embedding;
+        double sum = 0, least = w.input.p[f], most = least;
+        for (std::int64_t i = 0; i < w.n; ++i) {
+            const double x = w.input.p[i * row + f];
+            sum += x;
+            least = x < least ? x : least;
+            most = x > most ? x : most;
+        }
+        out[3 * f] = sum / static_cast<double>(w.n);
+        out[3 * f + 1] = least;
+        out[3 * f + 2] = most;
+        for (int k = 0; k < 3; ++k) out[3 * f + k] = out[3 * f + k] / double(w.q_inv_std[f]) + double(w.q_mean[f]);
+    }
+};
+
 // Frames one after the other of one composition: they share the weights of
 // the net, mixed from the experts, and the elements of the slots.
 struct Group {
@@ -1204,24 +1267,67 @@ public:
     }
 
     double step() override {
-        if (groups_.empty()) throw std::invalid_argument("a step without a batch");
-        coefficients_of_model();
+        values();
         on_.fill_zero(gradient_, at_.size);
-        on_.fill_zero(w_.forces, 3 * w_.n);
-        pass<Real>();
-        on_.template teams<Real>(w_.n, PairForces<Real>::scratch(), PairForces<Real>{w_});
-        on_.each(w_.frames_count, FrameSums<Real>{w_});
-        slopes();
         pass<Jet<Real, 1>>();
         gradients();
+        ready_ = true;
         return out_.loss;
+    }
+
+    double evaluate() override {
+        values();
+        return out_.loss;
+    }
+
+    double update(double rate, double decay) override {
+        if (!ready_) throw std::invalid_argument("an update without a gradient");
+        ready_ = false;
+        return optimizer().step(parameters_, gradient_, rate, decay);
+    }
+
+    std::vector<double> parameters() override { return fetch(parameters_, at_.size); }
+
+    void set_references(const double* e_ref) override {
+        on_.upload(e_ref_, e_ref, a_.types);
+        on_.wait();
+    }
+
+    OptimizerState optimizer_state() override {
+        OptimizerState out;
+        for (int k = 0; k < 3; ++k) out.states[k] = fetch(optimizer().state(k), at_.size);
+        out.steps = optimizer().steps;
+        return out;
+    }
+    void set_optimizer_state(const double* const* states, std::int64_t steps) override {
+        for (int k = 0; k < 3; ++k) put_numbers(optimizer().state(k), states[k], at_.size);
+        optimizer().steps = steps;
+        on_.wait();
+    }
+
+    FeatureRanges feature_ranges() override {
+        if (groups_.empty()) throw std::invalid_argument("a step without a batch");
+        coefficients_of_model();
+        using Sums = PairSums<Real, Real>;
+        on_.template teams<Real>(w_.n, Sums::scratch(w_), Sums{w_, Sums::half(w_)});
+        on_.template teams<Real>(w_.n, Moments<Real, Real>::scratch(w_), Moments<Real, Real>{w_});
+        on_.each(a_.features, FeatureRange<Real>{w_, ranges_});
+        const std::vector<double> x = fetch(ranges_, 3 * std::int64_t(a_.features));
+        FeatureRanges out;
+        for (int f = 0; f < a_.features; ++f) {
+            out.mean.push_back(x[3 * f]);
+            out.least.push_back(x[3 * f + 1]);
+            out.most.push_back(x[3 * f + 2]);
+        }
+        return out;
     }
 
     void wait() override { on_.wait(); }
 
     Outcome outcome() override {
         out_.forces = fetch(w_.forces, 3 * w_.n);
-        out_.gradient = fetch(gradient_, at_.size);
+        out_.gradient.clear();
+        if (ready_) out_.gradient = fetch(gradient_, at_.size);
         return out_;
     }
 
@@ -1250,6 +1356,9 @@ private:
     std::vector<Bundle> bundles_;
     Work<Real> w_{};
     Outcome out_;
+    bool ready_ = false;  // the gradient is that of the last step
+    std::unique_ptr<Optimizer<Real, Backend>> optimizer_;
+    double* ranges_ = nullptr;
     // the labels of the batch by the frames
     std::vector<std::int64_t> frames_;
     std::vector<double> energy_, virial_, weight_;
@@ -1279,6 +1388,28 @@ private:
         std::vector<std::pair<std::int64_t, std::int64_t>> out{{0, at_.mix[1]}};
         if (a_.experts) out.emplace_back(at_.gate_emb, at_.size);
         return out;
+    }
+
+    // energies, forces, virials and the loss
+    void values() {
+        if (groups_.empty()) throw std::invalid_argument("a step without a batch");
+        ready_ = false;
+        coefficients_of_model();
+        on_.fill_zero(w_.forces, 3 * w_.n);
+        pass<Real>();
+        on_.template teams<Real>(w_.n, PairForces<Real>::scratch(), PairForces<Real>{w_});
+        on_.each(w_.frames_count, FrameSums<Real>{w_});
+        slopes();
+    }
+
+    Optimizer<Real, Backend>& optimizer() {
+        if (optimizer_ == nullptr) {
+            std::vector<Matrices> matrices;
+            std::vector<Range> rest;
+            parameter_groups(at_, matrices, rest);
+            optimizer_ = std::make_unique<Optimizer<Real, Backend>>(on_, at_.size, matrices, rest);
+        }
+        return *optimizer_;
     }
 
     void make_groups(const Batch& b) {
@@ -1350,6 +1481,7 @@ private:
             c_[s] = fixed_.template take<Real>(size);
             c_bar_[s] = fixed_.template take<Real>(size);
         }
+        ranges_ = fixed_.template take<double>(3 * std::int64_t(a_.features));
         w_.c_radial = c_[0];
         w_.c_angular = c_[1];
 

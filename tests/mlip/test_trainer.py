@@ -243,20 +243,11 @@ def test_gpu_as_processor(tier):
         assert difference(g, expected[name]) < 1e-10, name
 
 
-@pytest.mark.parametrize(
-    "tier, types, zbl",
-    [(tier, types, zbl) for tier in "SML" for types in (1, 3) for zbl in (True, False)],
-)
-def test_gradient_as_mirap(compute, tier, types, zbl):
+def mirap_model(tier, types, zbl=True):
+    """A tier with random parameters, and the same model in mirap."""
     pytest.importorskip("mirap")
     import torch
-    from mirap.model import (
-        MIRAPConfig,
-        MIRAPModel,
-        energy_forces_virial,
-        frame_composition,
-    )
-    from mirap.train import batch_terms, loss_from_terms
+    from mirap.model import MIRAPConfig, MIRAPModel
 
     settings = {
         "type_names": ["Al", "Ni", "Zr"][:types],
@@ -284,8 +275,15 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
         for name, scale in theirs.readout.named_buffers():
             if name.startswith("gram_scale"):
                 scale[scale > 1] = 2**0.5
+    return model, theirs, trained
 
-    batch = make_batch(types)
+
+def mirap_loss(theirs, batch):
+    """The loss of mirap, and the energies, forces and virials."""
+    import torch
+    from mirap.model import energy_forces_virial, frame_composition
+    from mirap.train import batch_terms, loss_from_terms
+
     t = {k: torch.from_numpy(np.asarray(v)) for k, v in batch.items()}
     species = t["species"].long()
     natoms = torch.diff(t["frames"])
@@ -294,7 +292,7 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
     j, vectors = t["neighbors"], t["vectors"]
     near = vectors.norm(dim=1) < ANGULAR
     pairs = (vectors, vectors[near], i, j, i[near], j[near], species)
-    share = frame_composition(species, index, 5, types, torch.float64)
+    share = frame_composition(species, index, 5, theirs.num_types, torch.float64)
     e, f, w = energy_forces_virial(
         theirs, lambda a, b: theirs(a, b, *pairs[2:], comp=share), *pairs, True
     )
@@ -312,17 +310,147 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
         "volumes": torch.ones(5, dtype=torch.float64),
     }
     loss = loss_from_terms(batch_terms(e, f, w, labels), WEIGHTS)
-    gradient = torch.autograd.grad(loss, list(trained.values()))
-
-    found = model.run(compute, batch)
-    assert found[0] == pytest.approx(loss.item(), rel=1e-12)
     energies = torch.zeros(5, dtype=torch.float64).index_add(0, index, e.detach())
     virials = torch.zeros(5, 9, dtype=torch.float64).index_add(0, index, w.detach())
-    for ours, their in zip(found[1:4], (energies, f.detach(), virials)):
+    return loss, (energies, f.detach(), virials)
+
+
+@pytest.mark.parametrize(
+    "tier, types, zbl",
+    [(tier, types, zbl) for tier in "SML" for types in (1, 3) for zbl in (True, False)],
+)
+def test_gradient_as_mirap(compute, tier, types, zbl):
+    model, theirs, trained = mirap_model(tier, types, zbl)
+    import torch
+
+    batch = make_batch(types)
+    loss, values = mirap_loss(theirs, batch)
+    gradient = torch.autograd.grad(loss, list(trained.values()))
+    found = model.run(compute, batch)
+    assert found[0] == pytest.approx(loss.item(), rel=1e-12)
+    for ours, their in zip(found[1:4], values):
         assert difference(ours, their.numpy().ravel()) < 1e-10
     ours = model.split(found[4])
     for name, g in zip(trained, gradient):
         assert difference(ours[name], g.numpy()) < 1e-10, name
+
+
+@pytest.mark.parametrize(
+    "tier, types, steps", [(t, n, 1) for t in "SML" for n in (1, 3)] + [("S", 3, 20)]
+)
+def test_optimizer_as_mirap(compute, monkeypatch, tier, types, steps):
+    """The optimizer and the schedule of mirap, its orthogonalization in double
+    as the rest, over two batches in turn."""
+    model, theirs, trained = mirap_model(tier, types)
+    import torch
+    from mirap.optim import HybridMuon
+
+    monkeypatch.setattr(torch.Tensor, "float", torch.Tensor.double)
+    named = [
+        (n + ".bias" if n.startswith("b_hidden.") else n, p)
+        for n, p in theirs.named_parameters()
+    ]
+    keep = ("gamma_", "beta_", "u_", "type_emb", "mole_", "bias", "xs_", "lin_w")
+    optimizer = HybridMuon(named, 4e-3, 1e-3, adam_names=keep)
+    batches = [make_batch(types), make_batch(types, seed=7)]
+    session = model.session(compute)
+    for step in range(steps):
+        rate = _trainer.learning_rate(step, 4, 5, 4e-3, 2e-6, 1.0)
+        for group in optimizer.param_groups:
+            group["lr"] = rate
+        optimizer.zero_grad()
+        loss, _ = mirap_loss(theirs, batches[step % 2])
+        loss.backward()
+        norm = torch.nn.utils.clip_grad_norm_(theirs.parameters(), 10.0)
+        assert norm > 10
+        optimizer.step()
+        session.load(batches[step % 2], WEIGHTS)
+        assert session.step() == pytest.approx(loss.item(), rel=1e-7)
+        assert session.update(rate, 1e-3) == pytest.approx(float(norm), rel=1e-6)
+    found = model.split(session.parameters())
+    start = model.split(model.parameters)
+    for name, p in trained.items():
+        change = p.detach().numpy() - start[name]
+        # rounding grows from step to step, in mirap as here
+        limit = 1e-9 if steps == 1 else 1e-5
+        assert difference(found[name] - start[name], change) < limit, name
+
+
+def test_schedule():
+    rates = [_trainer.learning_rate(s, 10, 5, 4e-3, 2e-6, 1.0) for s in range(51)]
+    assert rates[0] == pytest.approx(4e-4)
+    assert max(rates) == rates[10] == pytest.approx(4e-3)
+    assert rates[30] == pytest.approx((4e-3 + 2e-6) / 2)
+    assert rates[50] == pytest.approx(2e-6)
+
+
+@pytest.mark.parametrize("single", [False, True])
+def test_optimizer_state(compute, single):
+    """A session that goes on from the state of another takes the same steps."""
+    batch, model = make_batch(3), Model("S", 3)
+
+    def steps(session, count):
+        for _ in range(count):
+            session.load(batch, WEIGHTS)
+            session.step()
+            session.update(1e-3, 1e-3)
+
+    whole = model.session(compute, single=single)
+    steps(whole, 3)
+    state = whole.optimizer_state()
+    assert state[3] == 3
+    other = model.session(compute, whole.parameters(), single)
+    other.set_optimizer_state(*state)
+    np.testing.assert_array_equal(other.parameters(), whole.parameters())
+    steps(whole, 2)
+    steps(other, 2)
+    # sums by several threads of a GPU depend on their order
+    limit = 0 if compute is _core.testing.mirap_session else (1e-3 if single else 1e-9)
+    assert difference(other.parameters(), whole.parameters()) <= limit
+    with pytest.raises(ValueError, match="an update without a gradient"):
+        whole.update(1e-3, 1e-3)
+    with pytest.raises(ValueError, match="the size of the state"):
+        whole.set_optimizer_state(state[0][1:], state[1], state[2], 1)
+
+
+def test_evaluate_and_references(compute):
+    batch, model = make_batch(3), Model("S", 3)
+    session = model.session(compute)
+    session.load(batch, WEIGHTS)
+    loss = session.step()
+    expected = session.outcome()
+    assert session.evaluate() == pytest.approx(loss, rel=1e-13)
+    found = session.outcome()
+    assert len(found[4]) == 0
+    np.testing.assert_allclose(found[2], expected[2], rtol=1e-9, atol=1e-12)
+    session.set_references(model.e_ref + 1.0)
+    session.evaluate()
+    sizes = np.diff(batch["frames"])
+    np.testing.assert_allclose(session.outcome()[1], expected[1] + sizes, rtol=1e-12)
+
+
+def test_feature_ranges(compute):
+    """Against mirap, the standardization of the session undone."""
+    model, theirs, _ = mirap_model("S", 3)
+    import torch
+
+    batch = make_batch(3)
+    session = model.session(compute)
+    session.load(batch, WEIGHTS)
+    vectors = torch.from_numpy(batch["vectors"])
+    i = torch.from_numpy(
+        np.repeat(np.arange(len(batch["species"])), np.diff(batch["offsets"]))
+    )
+    j, near = torch.from_numpy(batch["neighbors"]), vectors.norm(dim=1) < ANGULAR
+    species = torch.from_numpy(batch["species"]).long()
+    with torch.no_grad():
+        q = theirs.descriptor(
+            vectors, vectors[near], i, j, i[near], j[near], species
+        ).numpy()
+    for found, expected in zip(
+        session.feature_ranges(), (q.mean(0), q.min(0), q.max(0))
+    ):
+        np.testing.assert_allclose(found, expected, rtol=1e-11, atol=1e-12)
 
 
 @pytest.mark.parametrize("tier", ["S", "M", "L"])

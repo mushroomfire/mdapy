@@ -303,6 +303,23 @@ def by_composition(
     return new, order
 
 
+def learning_rate(
+    step: int,
+    steps_per_epoch: int,
+    epochs: int,
+    lr: float,
+    lr_min: float,
+    warmup_epochs: float,
+) -> float:
+    """The rate of a step, counted from 0: a tenth of `lr` rising to `lr` over
+    `warmup_epochs`, then a half cosine down to `lr_min` at the end."""
+    warm = warmup_epochs * steps_per_epoch
+    if step < warm:
+        return lr * (0.1 + 0.9 * step / max(warm, 1))
+    x = (step - warm) / max(epochs * steps_per_epoch - warm, 1)
+    return lr_min + 0.5 * (lr - lr_min) * (1.0 + math.cos(math.pi * x))
+
+
 def module() -> Any:
     """The module _train of the GPU part, loaded.
 

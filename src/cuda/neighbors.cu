@@ -318,8 +318,10 @@ __global__ void moved(std::int64_t n, const double4a* x, const double4a* x0, dou
 // The place of (j, i) in the list of j for each pair (i, j): the code of the
 // reverse pair is 26 minus that of the pair, the cell around and the image
 // of the box both reversed; -1 where it is missing, which a list built from
-// the same distances both ways never has.
-__global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
+// the same distances both ways never has. A list built with cells holds the
+// pairs of an atom in the order of their packed values, by the cell around and
+// then the place, so that the place is found by halves.
+__global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* indices,
                              const std::int32_t* counts, std::int32_t* reverse, int* missing) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -329,10 +331,16 @@ __global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
         const std::int64_t j = packed & kIndexMask;
         const std::uint32_t wanted =
             static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
-        int found = -1;
-        const int others = counts[j];
-        for (int m = 0; m < others; ++m) {
-            if (static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]) == wanted) {
+        const auto entry = [&](int m) {
+            return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]);
+        };
+        int found = -1, low = 0, high = counts[j];
+        while (ordered && low + 1 < high) {  // wanted is in [low, high)
+            const int middle = (low + high) / 2;
+            (entry(middle) <= wanted ? low : high) = middle;
+        }
+        for (int m = low; m < high; ++m) {
+            if (entry(m) == wanted) {
                 found = m;
                 break;
             }
@@ -348,8 +356,8 @@ const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
         found.zero();
-        find_reverse<<<blocks(n), kBlock>>>(n, indices.data(), counts.data(), reverse.data(),
-                                            found.data());
+        find_reverse<<<blocks(n), kBlock>>>(n, with_cells, indices.data(), counts.data(),
+                                            reverse.data(), found.data());
         MDAPY_LAUNCHED();
         int missing = 0;
         found.download(&missing, 1);

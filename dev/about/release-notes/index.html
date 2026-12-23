@@ -15227,6 +15227,10 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>swap_monte_carlo</code> and <code>SwapAtoms</code> swap only <a href="../../simulation/swap-monte-carlo/#swaps-of-neighbors">neighbors</a>
+  with <code>max_distance</code>, on the processor and on the GPU: the same equilibrium, reached by
+  local exchanges, with the <code>sweeps</code> over the pairs of neighbors recorded. Checked against
+  the exact probabilities of small systems, swaps over any distance and a random walk.</li>
 <li>Fixed: <code>MolecularDynamics.load</code> refused the restart files of runs with a <code>DFT</code>, or with a
   calculator of your own without a <code>__repr__</code>. Files already written load too.</li>
 <li>New example: <a href="../../examples/crystal-in-glass/">a crystal hidden in a glass</a>, a small Laves

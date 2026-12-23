@@ -4643,6 +4643,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#swaps-of-neighbors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Swaps of neighbors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#swaps-in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13672,6 +13683,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#swaps-of-neighbors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Swaps of neighbors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#swaps-in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13760,8 +13782,8 @@
 <h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
 <p class="runs-on"><strong>Runs on</strong> the processor and the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> potential</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
-pairs=None, mask=None, record_every=None, seed=0, log=None, progress=None,
-cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
+pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
+progress=None, cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
 temperature: atoms of different elements trade places, and each trade is accepted or
 rejected by the change of the energy, the rule of
 <a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a>. The composition
@@ -13832,6 +13854,60 @@ atoms of this alloy; in small systems, as here, all of them. <code>attempted</co
 number of swaps whose energy was computed, the one to compare with the attempts of
 other programs.</p>
 </div>
+<h2 id="swaps-of-neighbors">Swaps of neighbors<a class="headerlink" href="#swaps-of-neighbors" title="Permanent link">&para;</a></h2>
+<p>With <code>max_distance</code> only atoms closer than this trade places. The equilibrium is the same;
+the way there is another one: atoms no longer jump across the box, so the composition
+is conserved locally and moves by diffusion, as when layers mix or precipitates grow. A
+layer of gold in copper, on fixed places at 1500 K:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">24</span><span class="p">))</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">z</span> <span class="o">&gt;</span> <span class="mf">33.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">z</span> <span class="o">&lt;</span> <span class="mf">56.0</span><span class="p">),</span> <span class="s2">"Au"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">layered</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">layer</span><span class="p">))</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">near</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"temperature"</span><span class="p">:</span> <span class="mf">1500.0</span><span class="p">,</span> <span class="s2">"max_distance"</span><span class="p">:</span> <span class="mf">3.2</span><span class="p">,</span> <span class="s2">"seed"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>  <span class="c1"># Å</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">short</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">longer</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">100_000</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">far</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1500.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">short</span><span class="o">.</span><span class="n">sweeps</span><span class="p">,</span> <span class="n">longer</span><span class="o">.</span><span class="n">sweeps</span>  <span class="c1"># 0.88 and 4.4: how often each pair of neighbors was tried</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">gold</span><span class="p">(</span><span class="n">system</span><span class="p">):</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="c1"># the fraction of gold in slabs of one lattice constant</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">slab</span> <span class="o">=</span> <span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="mf">3.75</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">system</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Au"</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">slab</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">height</span> <span class="o">=</span> <span class="mf">3.75</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">gold</span><span class="p">(</span><span class="n">layered</span><span class="p">),</span> <span class="s2">"k:"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"start"</span><span class="p">)</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">gold</span><span class="p">(</span><span class="n">short</span><span class="o">.</span><span class="n">system</span><span class="p">),</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"neighbors, 20 000 swaps"</span><span class="p">)</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">gold</span><span class="p">(</span><span class="n">longer</span><span class="o">.</span><span class="n">system</span><span class="p">),</span> <span class="s2">"s-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"neighbors, 100 000 swaps"</span><span class="p">)</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">gold</span><span class="p">(</span><span class="n">far</span><span class="o">.</span><span class="n">system</span><span class="p">),</span> <span class="s2">"^-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"any distance, 20 000 swaps"</span><span class="p">)</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"z (Å)"</span><span class="p">)</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Fraction of gold"</span><span class="p">)</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">1.45</span><span class="p">)</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/swap-neighbors"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="A layer of gold in copper spreads by swaps of neighbors" src="../images/swap-neighbors.png" /></p>
+<p><em>The gold spreads from its layer when neighbors swap, and is found everywhere at once
+when atoms at any distance do.</em></p>
+<ul>
+<li><code>max_distance</code> belongs between the first and the second shell of neighbors, whose
+  distances depend on the crystal; there is no default. It is at most the cutoff of the
+  potential.</li>
+<li>Every pair of places closer than <code>max_distance</code> is drawn as often as any other, whatever
+  its atoms. Pairs of elements are then tried as often as they are neighbors, not alike.
+  A pair with nothing to swap, two atoms of one element or of a pair not in <code>pairs</code>, is
+  drawn but not <code>attempted</code>. In a dilute alloy that is nearly every draw, 98 of 100 with 1 % of an
+  element: where only the equilibrium counts, swap atoms at any distance.</li>
+<li>Compare runs by <code>sweeps</code>, not by the swaps drawn: the draws that were not dropped, those
+  with nothing to swap too, over the number of pairs. A sweep is no time in seconds.
+  Real alloys mostly diffuse by vacancies, over barriers that the swaps do not know.</li>
+<li><code>fix neighbor/swap</code> of LAMMPS draws an atom and then one of its neighbors, with
+  weights, a different choice of the pairs, and so it gives other averages.</li>
+</ul>
 <h2 id="swaps-in-molecular-dynamics">Swaps in molecular dynamics<a class="headerlink" href="#swaps-in-molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p><code>SwapAtoms</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a>, makes
 the same swaps every so many steps. Between them the atoms move, relax around their new
@@ -13839,24 +13915,24 @@ neighbors, vibrate, and the box expands: the elements and the positions reach
 equilibrium together (<a href="../../reference/references/#sadigh2012">Sadigh et al. 2012</a>
 combine the two so). The same alloy at 600 K and no pressure, from the random and from
 the ordered arrangement:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.85</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">random</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">swaps</span> <span class="o">=</span> <span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"swaps"</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="p">(</span><span class="n">random</span><span class="p">,</span> <span class="n">ordered</span><span class="p">):</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">swaps</span><span class="p">])</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">]</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="c1"># -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># those accepted so far, at each record</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.85</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">random</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">swaps</span> <span class="o">=</span> <span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"swaps"</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="p">(</span><span class="n">random</span><span class="p">,</span> <span class="n">ordered</span><span class="p">):</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">swaps</span><span class="p">])</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># those accepted so far, at each record</span>
 </code></pre></div>
 <p>Without the swaps, 4 ps of dynamics leave the two as they were.</p>
-<p><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None,
-name=None)</code>:</p>
+<p><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
+seed=None, name=None)</code>:</p>
 <table>
 <thead>
 <tr>
@@ -13904,6 +13980,13 @@ name=None)</code>:</p>
 <td>the places whose atoms may trade; by default all</td>
 </tr>
 <tr>
+<td><code>max_distance</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>only atoms closer than this, where they are when the swaps are made, trade places: <a href="#swaps-of-neighbors">swaps of neighbors</a></td>
+</tr>
+<tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td><code>None</code></td>
@@ -13915,7 +13998,7 @@ name=None)</code>:</p>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td>with a name, <code>thermo</code> records <code>&lt;name&gt;_attempted</code> and <code>&lt;name&gt;_accepted</code> (int64), the swaps attempted and accepted since the run began, and <code>&lt;name&gt;_energy</code> (float64, eV), the potential energy they added</td>
+<td>with a name, <code>thermo</code> records <code>&lt;name&gt;_attempted</code> and <code>&lt;name&gt;_accepted</code> (int64), the swaps attempted and accepted since the run began, and <code>&lt;name&gt;_energy</code> (float64, eV), the potential energy they added; with <code>max_distance</code> also <code>&lt;name&gt;_sweeps</code> (float64)</td>
 </tr>
 </tbody>
 </table>
@@ -14005,6 +14088,13 @@ steps there: make many swaps at a time rather than a few very often.</p>
 <td>the atoms that may move; by default all</td>
 </tr>
 <tr>
+<td><code>max_distance</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>only atoms closer than this trade places: <a href="#swaps-of-neighbors">swaps of neighbors</a></td>
+</tr>
+<tr>
 <td><code>record_every</code></td>
 <td>int64</td>
 <td><code>None</code></td>
@@ -14060,7 +14150,7 @@ steps there: make many swaps at a time rather than a few very often.</p>
 <tr>
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>the start, then a row every <code>record_every</code> swaps drawn: <code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the swaps so far) and <code>energy</code> (float64, eV)</td>
+<td>the start, then a row every <code>record_every</code> swaps drawn: <code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the swaps so far) and <code>energy</code> (float64, eV); with <code>max_distance</code> also <code>sweeps</code> (float64)</td>
 </tr>
 <tr>
 <td><code>drawn</code></td>
@@ -14080,7 +14170,12 @@ steps there: make many swaps at a time rather than a few very often.</p>
 <tr>
 <td><code>acceptance</code></td>
 <td>float64</td>
-<td><code>accepted</code> over <code>attempted</code></td>
+<td><code>accepted</code> over <code>attempted</code>, NaN if none was attempted</td>
+</tr>
+<tr>
+<td><code>sweeps</code></td>
+<td>float64 or <code>None</code></td>
+<td>with <code>max_distance</code>, how often each pair of neighbors was tried in the mean</td>
 </tr>
 </tbody>
 </table>
@@ -14092,7 +14187,8 @@ leave out the rows before.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>InvalidParameter</code> for an option out of range, a potential that is not an EAM one or is an
 average-atom one, fewer than two elements among the atoms that may
-move, or a pair of which an element has no atom among them; <code>MissingProperty</code> if the
+move, a pair of which an element has no atom among them, a <code>max_distance</code> beyond the
+cutoff of the potential, or no two atoms closer than it; <code>MissingProperty</code> if the
 system has no elements; <code>CalculationFailed</code> if the energy is not finite; <code>Cancelled</code> if
 cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an option out of range, and <code>run</code>
 and <code>iterate</code> for what it does not go with.</p>
@@ -14112,6 +14208,10 @@ rejected on its own, on any thread. The number drawn at once depends on the numb
 atoms and of their neighbors only, and the swaps dropped are the same after a batch as
 before it: every batch keeps detailed balance, and the distribution is that of swaps
 made one by one.</p>
+<p><strong>Swaps of neighbors.</strong> The pairs of places closer than <code>max_distance</code> are listed once and
+one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one
+with nothing to swap: which swaps are dropped then depends on the draws and the places
+only, not on the elements, and the balance holds.</p>
 <p><strong>What is held fixed.</strong> The atoms do not relax around their new neighbors. Elements of
 very different size then trade places less often than they would with room to relax, and
 order and segregation differ. <code>SwapAtoms</code> in molecular dynamics lets them relax;

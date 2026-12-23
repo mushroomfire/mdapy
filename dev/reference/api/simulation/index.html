@@ -17935,7 +17935,7 @@ visits; <code>catalogs[i].system</code> is state i.</p>
 
 
 <a href="#mdapy.simulation.swap_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">swap_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">swap_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_distance</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -18051,6 +18051,25 @@ other. Default every two elements of the atoms that may move.</p>
             <td>
               <div class="doc-md-description">
                 <p>(N,) bool, the atoms that may move. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Only atoms closer than this, in Å, trade places, at most the cutoff
+of the potential. Every two such places are then drawn alike, also
+when their atoms have nothing to swap, and so each pair of elements
+as often as it is found there. Default None, atoms at any distance.</p>
               </div>
             </td>
             <td>
@@ -18188,7 +18207,8 @@ stream. Default None, writing none.</p>
             <td>
               <div class="doc-md-description">
                 <p>For invalid options, a potential other than EAM, fewer than two
-elements, or a pair without atoms.</p>
+elements, a pair without atoms, or no two atoms closer than
+<code>max_distance</code>.</p>
               </div>
             </td>
           </tr>
@@ -18243,7 +18263,7 @@ elements, or a pair without atoms.</p>
   </span>
 
 <a href="#mdapy.simulation.SwapMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">drawn</span><span class="p">,</span> <span class="n">attempted</span><span class="p">,</span> <span class="n">accepted</span><span class="p">,</span> <span class="n">acceptance</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">drawn</span><span class="p">,</span> <span class="n">attempted</span><span class="p">,</span> <span class="n">accepted</span><span class="p">,</span> <span class="n">acceptance</span><span class="p">,</span> <span class="n">sweeps</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -18293,7 +18313,8 @@ with the place.</p>
               <div class="doc-md-description">
                 <p>The start and then one row every <code>record_every</code> swaps drawn:
 <code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the swaps so far)
-and <code>energy</code> (float64, eV).</p>
+and <code>energy</code> (float64, eV); with <code>max_distance</code> also <code>sweeps</code>
+(float64).</p>
               </div>
             </td>
           </tr>
@@ -18317,7 +18338,8 @@ and <code>energy</code> (float64, eV).</p>
               <div class="doc-md-description">
                 <p>Number of swaps attempted: of those drawn, the ones that did not
 overlap an earlier one of their batch, whose energy change was
-computed.</p>
+computed. With <code>max_distance</code>, those of two atoms with nothing to
+swap, such as two of one element, do not count.</p>
               </div>
             </td>
           </tr>
@@ -18339,7 +18361,21 @@ computed.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>accepted</code> over <code>attempted</code>.</p>
+                <p><code>accepted</code> over <code>attempted</code>, NaN if none was attempted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.sweeps">sweeps</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With <code>max_distance</code>, how often each pair of neighbors was tried in
+the mean: the swaps drawn that did not overlap an earlier one of
+their batch, those with nothing to swap too, over the number of
+pairs. None without.</p>
               </div>
             </td>
           </tr>
@@ -18790,7 +18826,9 @@ group a <code>Move</code> moved, and <code>&lt;name&gt;_energy</code> (eV), the 
 named <code>Langevin</code> bath gave since its run began, null in the other
 runs; <code>&lt;name&gt;_attempted</code>, <code>&lt;name&gt;_accepted</code> (int64) and
 <code>&lt;name&gt;_energy</code> (eV), the swaps of a named <code>SwapAtoms</code> since its
-run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
+run began and the energy they added, with its <code>max_distance</code> also
+<code>&lt;name&gt;_sweeps</code>, how often each pair of neighbors was tried in the
+mean; with magnetic moments that move, magnetization ((3,) Bohr
 magnetons, the mean magnetic moment of the atoms that have one),
 mean_moment (Bohr magnetons, the mean size of those moments),
 magnetic_energy (eV, with a <code>SpinHamiltonian</code> alone) and
@@ -22625,7 +22663,7 @@ stopped.</p>
 
 
 <a href="#mdapy.simulation.controls.SwapAtoms" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapAtoms</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">every</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapAtoms</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">every</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_distance</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -22740,6 +22778,25 @@ other. Default every two elements of the atoms that may move.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>max_distance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Only atoms closer than this, in Å, where they are when the swaps are
+made, trade places, at most the cutoff of the potential. Every two
+such places are then drawn alike, also when their atoms have nothing
+to swap. Default None, atoms at any distance.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>seed</code>
             </td>
             <td>
@@ -22767,8 +22824,9 @@ numbers, each run going on where the last with that seed stopped.</p>
               <div class="doc-md-description">
                 <p>With a name, <code>thermo</code> records <code>&lt;name&gt;_attempted</code> and
 <code>&lt;name&gt;_accepted</code>, the swaps attempted and accepted since the run
-began, and <code>&lt;name&gt;_energy</code>, the potential energy they added in eV.
-Default None, recording none.</p>
+began, and <code>&lt;name&gt;_energy</code>, the potential energy they added in eV;
+with <code>max_distance</code> also <code>&lt;name&gt;_sweeps</code>, how often each pair of
+neighbors was tried in the mean. Default None, recording none.</p>
               </div>
             </td>
             <td>

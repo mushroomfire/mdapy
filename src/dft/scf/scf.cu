@@ -1046,7 +1046,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
     if (options.phonon &&
-        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || input.ranks > 1 ||
+        (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
          (ultrasoft && options.phonon_symmetry.operations > 0)))
         throw std::invalid_argument("the response to displacements takes norm-conserving or ultrasoft "

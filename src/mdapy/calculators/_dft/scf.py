@@ -856,6 +856,8 @@ def run(
         # negative occupations: the matrix of the exchange that is compressed
         # would lose its sign where a spin holds no other band
         refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   # nor with held_exchange, whose change with the atoms it lacks
+                   "phonon": phonon is not None,
                    "smearing 'methfessel-paxton'": smearing == "methfessel-paxton",
                    "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),

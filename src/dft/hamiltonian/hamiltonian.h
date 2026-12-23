@@ -307,6 +307,14 @@ public:
     double set_exchange(const Complex* psi, int count, const double* weights, double fraction, double screening,
                         double density_cutoff, int spin = 0, std::array<double, 6>* strain = nullptr,
                         bool single_pairs = false);
+    // The share k, from 0 to below 1, of the operator that a slot holds in those
+    // set_exchange and set_exchange_k make from now on: V = (1 - k) V_x + k
+    // V_held, V_x being linear in the bands' projector the exchange of a
+    // mixture of both. What they return is then (1 - k) sum w <V_x> + 2 k sum
+    // w <V_held>: 1 - k times it, and k^2 times that of the operator held, is
+    // the sum of the mixture with its own exchange. Not with strain, whose
+    // exchange is that of the bands.
+    void keep_exchange(double share) noexcept { exchange_kept_ = share; }
     // The compressed operator xi of a slot moved out, for a later run of the
     // same bands in the same cell, and one given back: of count columns.
     DeviceArray<Complex> take_exchange(int slot);
@@ -645,6 +653,7 @@ private:
     int exchange_count_ = 0;
     std::vector<DeviceArray<Complex>> spin_xi_;  // of each slot: a spin, or a spin and a k-point
     std::vector<int> spin_count_;
+    double exchange_kept_ = 0.0;  // keep_exchange
     const Complex* exchange_xi() const noexcept { return spin_xi_[static_cast<std::size_t>(exchange_slot_)].data(); }
     void reserve_slot(int slot) {
         if (slot < 0) throw std::invalid_argument("a slot of the exchange is not negative");

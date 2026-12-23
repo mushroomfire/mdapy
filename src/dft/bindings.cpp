@@ -1906,6 +1906,7 @@ NB_MODULE(_dft, m) {
                 out["exchange_energy"] = r.exchange_energy;
                 out["exchange_ace"] = r.exchange_ace;
                 out["exchange_builds"] = r.exchange_builds;
+                out["exchange_shares"] = array_of(r.exchange_shares, {r.exchange_shares.size()});
             }
             if (!r.kinetic_density.empty())
                 out["kinetic_density"] = array_of(r.kinetic_density,

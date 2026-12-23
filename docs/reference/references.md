@@ -752,6 +752,11 @@ trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems
 [doi:10.1021/ja00349a027](https://doi.org/10.1021/ja00349a027)
 { #hughbanks1983 }
 
+**Irons and Tuck (1969).** B. M. Irons and R. C. Tuck, A version of the Aitken
+accelerator for computer iteration, *Int. J. Numer. Methods Eng.* **1**, 275 (1969).
+[doi:10.1002/nme.1620010306](https://doi.org/10.1002/nme.1620010306)
+{ #irons1969 }
+
 **Ivanov and Zhigilei (2003).** D. S. Ivanov and L. V. Zhigilei, Combined
 atomistic-continuum modeling of short-pulse laser melting and disintegration of metal
 films, *Phys. Rev. B* **68**, 064114 (2003).

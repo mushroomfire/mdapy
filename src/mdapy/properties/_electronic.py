@@ -622,6 +622,20 @@ class BaderResult(Result):
         return out
 
 
+def _warn_apart(counts: np.ndarray, repeats: np.ndarray, level: int) -> None:
+    """Warn, at the caller level frames up, that the wave vectors (3,) counts
+    of the electrons of a metal do not hold those of the phonons of a
+    supercell (3,) repeats."""
+    if (counts % repeats).any():
+        warnings.warn(
+            f"the k-points of the electrons, {tuple(counts.tolist())}, are not a "
+            f"multiple of the supercell {tuple(repeats.tolist())}: the phonons take "
+            "the electrons on two different meshes, k and k + q, whose difference "
+            "can turn frequencies imaginary",
+            stacklevel=level,
+        )
+
+
 class ElectronicStructure:
     """The electronic structure of a crystal at the density of its
     self-consistent field.
@@ -1503,6 +1517,9 @@ class ElectronicStructure:
             if mesh is None
             else _repeat(mesh, "mesh")
         )
+        # electron_phonon, which gives tensors, has warned before its bands
+        if tensors is None and self.__calculator.smearing != "fixed":
+            _warn_apart(counts, repeats, 4)
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
         operations = _symmetry(self.system, symmetry)
@@ -1665,15 +1682,7 @@ class ElectronicStructure:
         if sigma is not None and not (np.ndim(sigma) == 0 and 0 < sigma < np.inf):
             raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
         repeats = _repeat(supercell, "supercell")
-        held = np.asarray(fixed["mesh"], dtype=int)
-        if (held % repeats).any():
-            warnings.warn(
-                f"the k-points of the field, {tuple(held.tolist())}, are not a multiple "
-                f"of the supercell {tuple(repeats.tolist())}: the phonons take the "
-                "electrons on two different meshes, k and k + q, whose difference can "
-                "turn frequencies imaginary",
-                stacklevel=2,
-            )
+        _warn_apart(np.asarray(fixed["mesh"], dtype=int), repeats, 3)
         if mesh is None:
             lengths = np.linalg.norm(fixed["reciprocal"], axis=1)
             counts = np.maximum(3, np.ceil(lengths / _COUPLING_SPACING - 1e-9)).astype(int)  # fmt: skip

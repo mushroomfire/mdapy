@@ -90,6 +90,8 @@
   `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
   function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
   the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
+  It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
+  of the supercell of the phonons, which can turn frequencies imaginary.
 
 ## 2.4.0a2
 

@@ -65,14 +65,16 @@ polar = structure.phonons(4).with_dielectric(response.epsilon, response.born_cha
 
 The density of the self-consistent field stays fixed, so converge it well (`tolerance`
 of the calculator): what it lacks enters the frequencies directly. The wave vectors of
-the electrons are those of `mesh` and, for each **q**, those moved by **q**. With
-`symmetry` the operations of the crystal that keep **q**, its
-[small group](../reference/glossary.md), and those that take it to −**q**, which
-time reversal brings back, leave only the wave vectors of the electrons that they do not
-relate, and only the atoms that they do not relate are displaced, each in its three
-directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4 mesh instead of 64, and one
-atom instead of two. The perturbations are solved together where the memory of the GPU
-holds them.
+the electrons are those of `mesh` and, for each **q**, those moved by **q**. For a metal
+the `mesh` must be a multiple of `supercell`, else the two meshes differ and can turn
+frequencies imaginary, of which `phonons` warns
+([Convergence](electron-phonon.md#convergence)). With `symmetry` the operations of the
+crystal that keep **q**, its [small group](../reference/glossary.md), and those that
+take it to −**q**, which time reversal brings back, leave only the wave vectors of the
+electrons that they do not relate, and only the atoms that they do not relate are
+displaced, each in its three directions: at Γ of silicon 8 wave vectors of a 4 × 4 × 4
+mesh instead of 64, and one atom instead of two. The perturbations are solved together
+where the memory of the GPU holds them.
 
 A magnetic crystal takes its collinear spins, the `magmoms` of the calculator as numbers:
 each spin responds in its own potential, both to the change of the whole density and

@@ -1,0 +1,271 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""What a training writes as mirap does: the model for MIRAP and for LAMMPS, the
+input with every key, the errors of each epoch, and the lines of its log."""
+
+import itertools
+import json
+import math
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from mdapy._core import training as _native
+from mdapy.calculators._nep import _UNIVERSAL
+from mdapy.io._files import open_output
+from mdapy.mlip._trainer import _COUPLING, _gaunt, _orbits, _triples
+
+# the errors in the order of the columns of loss.out, and the units there in ours
+_COLUMNS = (("energy", 1000.0), ("forces", 1000.0), ("stress", 1.0))
+_LOSS_HEADER = (
+    "# mirap loss.out 3 · MAE: E meV/atom, F meV/Å, S GPa\n"
+    "# epoch lr loss train_E train_F train_S valid_E valid_F valid_S time_s\n"
+)
+
+
+def _numbers(values: Any) -> bytes:
+    return _native.model_numbers(np.ascontiguousarray(values, dtype=np.float64).ravel())
+
+
+def _entries(rows: Any) -> list[bytes]:
+    """Lines of indices and a last number, exact."""
+    return [f"{' '.join(map(str, row[:-1]))} {row[-1]:.17g}".encode() for row in rows]
+
+
+def _features(tier: dict[str, Any]) -> list[bytes]:
+    """The invariants of a tier, a block for each kind and degree."""
+    widths, ranks = tier["widths"], (0, *tier["ranks"])
+    blocks: list[list[bytes]] = [[f"scalar {widths[0]}".encode()]]
+    for l in tier["gram"]:  # noqa: E741
+        pairs = itertools.combinations_with_replacement(range(widths[l]), 2)
+        rows = [(a, b, 1.0 if a == b else math.sqrt(2)) for a, b in pairs]
+        blocks.append([f"gram {l} {len(rows)}".encode(), *_entries(rows)])
+    for t in _triples(len(widths) - 1):
+        found = _orbits(t, [ranks[l] for l in t])  # noqa: E741
+        head = f"triple {t[0]} {t[1]} {t[2]} {len(_gaunt(*t))} {len(found)}"
+        orbits = _entries([(*channels, scale) for channels, scale in found])
+        blocks.append([head.encode(), *_entries(_gaunt(*t)), *orbits])
+    l1, l2, l3 = _COUPLING
+    found = _orbits((l1, l2), (ranks[l1], ranks[l2]))
+    block = [f"coupling {l1} {l2} {l3} {len(found)}".encode()]
+    block += [f"{a} {b}".encode() for (a, b), _ in found]
+    for m in range(2 * l3 + 1):
+        rows = [(m1, m2, g) for m1, m2, m3, g in _gaunt(l1, l2, l3) if m3 == m]
+        block += [str(len(rows)).encode(), *_entries(rows)]
+    blocks.append(block)
+    for l in tier["diagonal"]:  # noqa: E741
+        blocks.append([f"diag {l} {widths[l]}".encode()])
+    for t in tier["diagonal_triples"]:
+        channels = min(widths[l] for l in t)  # noqa: E741
+        head = f"diag_triple {t[0]} {t[1]} {t[2]} {channels} {len(_gaunt(*t))}"
+        blocks.append([head.encode(), *_entries(_gaunt(*t))])
+    blocks.append([b"norm"])
+    return [f"features {len(blocks)}".encode(), *itertools.chain(*blocks)]
+
+
+def write_model(
+    path: Path,
+    elements: Sequence[str],
+    tier: dict[str, Any],
+    architecture: dict[str, Any],
+    p: dict[str, np.ndarray],
+    e_ref: np.ndarray,
+    q_mean: np.ndarray,
+    q_inv_std: np.ndarray,
+) -> None:
+    """Writes a model as mirap export does, whole or not at all.
+
+    Parameters
+    ----------
+    path : Path
+        The file, mirap.txt.
+    elements : sequence of str
+        The elements of the model.
+    tier, architecture : dict
+        What it is, as in ``_trainer``.
+    p : dict
+        The parameters by their names.
+    e_ref, q_mean, q_inv_std : np.ndarray
+        The energies of the elements, and the scaling of the features.
+    """
+    types, widths = len(elements), tier["widths"]
+    lines = [
+        b"mirap 4",
+        f"types {types} {' '.join(elements)}".encode(),
+        f"cutoff {architecture['rc_radial']} {architecture['rc_angular']}".encode(),
+        f"basis {architecture['basis']}".encode(),
+        f"widths {len(widths)} {' '.join(map(str, widths))}".encode(),
+    ]
+    for tag in ("rad", "ang"):
+        # by the element of the neighbor (types, basis, width), one for any center
+        c = (1.0 + p[f"gamma_{tag}"])[:, None, :] * p[f"w_{tag}"]
+        c = c + np.einsum("tcr,kr->tkc", p[f"u_{tag}"], p[f"v_{tag}"])
+        c[:, 0] += p[f"beta_{tag}"]
+        c = np.broadcast_to(c, (types, *c.shape))
+        lines.append(f"coef_{tag} ".encode() + _numbers(c))
+    for l in range(1, len(widths)):  # noqa: E741
+        mix = p[f"readout.mix.{l}"]
+        lines.append(f"mix {l} {widths[l]} ".encode() + _numbers(mix))
+    for l in range(1, len(widths)):  # noqa: E741
+        probe = p.get(f"readout.probe.{l}")
+        head = f"probe {l} {widths[l]} {tier['ranks'][l - 1]}".encode()
+        lines.append(head if probe is None else head + b" " + _numbers(probe))
+    lines += _features(tier)
+    size = architecture["features"]
+    lines += [
+        f"descriptor {size}".encode(),
+        b"q_mean " + _numbers(q_mean),
+        b"q_inv_std " + _numbers(q_inv_std),
+    ]
+    neurons, experts = tier["neurons"], tier["experts"]
+    layers = f"{len(neurons)} {' '.join(map(str, range(len(neurons))))}"
+    if experts:
+        lines.append(f"experts {experts} {layers}".encode())
+    lines.append(f"fitting {len(neurons)} {' '.join(map(str, neurons))}".encode())
+    for n in range(len(neurons)):
+        weights, biases = p[f"w_hidden.{n}"], p[f"b_hidden.{n}"]
+        for w, b in zip(weights, biases) if experts else [(weights, biases)]:
+            if n == 0:  # the embedding of an element is part of its bias
+                w, b = w[:size], p["type_emb"] @ w[size:] + b
+            lines += [_numbers(w), _numbers(b)]
+    lines += [
+        _numbers(p["w_out"]),
+        _numbers(e_ref),
+        b"linear " + _numbers(p["lin_w"]),
+    ]
+    if experts:
+        gate = [p[f"mole_{name}"] for name in ("emb", "w1", "b1", "w2", "b2")]
+        head = f"gate {gate[0].shape[1]} {gate[1].shape[1]} ".encode()
+        lines.append(head + b" ".join(map(_numbers, gate)))
+    if architecture["zbl"]:
+        zbl = np.reshape(architecture["zbl"], (types * types, 4))
+        screening = np.tile(_UNIVERSAL, (types * types, 1))
+        lines.append(b"zbl " + _numbers(np.hstack([zbl, screening])))
+    lines.append(b"end\n")
+    with open_output(path) as file:
+        file.write(b"\n".join(lines))
+
+
+def _value(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(map(_value, value)) + "]"
+    if isinstance(value, dict):
+        items = (f"{json.dumps(k)} = {_value(v)}" for k, v in value.items())
+        return "{" + ", ".join(items) + "}"
+    return repr(value)
+
+
+def write_input(path: Path, tables: dict[str, dict[str, Any]]) -> None:
+    """Writes the input of a training for mirap train, a comment for each key that
+    is not set."""
+    text = "# A training by mdapy.mlip.train_mirap, every key at the value used.\n"
+    for name, table in tables.items():
+        text += f"\n[{name}]\n"
+        for key, value in table.items():
+            unset = value is None
+            text += f"# {key} = (unset)\n" if unset else f"{key} = {_value(value)}\n"
+    with open_output(path) as file:
+        file.write(text.encode())
+
+
+def write_loss(path: Path, history: Sequence[dict[str, float]]) -> None:
+    """Writes the mean absolute errors after each epoch, as mirap in loss.out."""
+    text = _LOSS_HEADER
+    for row in history:
+        errors = (
+            f"{unit * row[f'{part}_{name}_mae']:.5g}"
+            for part in ("train", "valid")
+            for name, unit in _COLUMNS
+        )
+        text += (
+            f"{row['epoch']:.0f} {row['lr']:.4e} {row['loss']:.6e} "
+            f"{' '.join(errors)} {row['seconds']:.2f}\n"
+        )
+    with open_output(path) as file:
+        file.write(text.encode())
+
+
+class Log:
+    """The lines of a training, on the screen as they come and in a file, after
+    those of the calls before."""
+
+    def __init__(self, path: Path, screen: bool):
+        self.path, self.screen = path, screen
+        if path.exists() and path.stat().st_size > 0:
+            self.__write("")
+
+    def __write(self, line: str) -> None:
+        with open(self.path, "a", encoding="utf-8", newline="\n") as file:
+            file.write(line + "\n")
+
+    def __call__(self, line: str) -> None:
+        self.__write(line)
+        if self.screen:
+            try:
+                print(line, flush=True)
+            except UnicodeEncodeError:  # a console without Å
+                print(line.encode("ascii", "replace").decode(), flush=True)
+
+
+def clock(seconds: float) -> str:
+    s = round(seconds)
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
+
+
+TABLE_HEAD = (
+    "MAE: E meV/atom, F meV/Å, S GPa",
+    f"{'epoch':>5} {'lr':>8} {'loss':>9}  "
+    + "".join(
+        f"{s + '_E':>8} {s + '_F':>8} {s + '_S':>8}  " for s in ("train", "valid")
+    )
+    + f"{'time':>8}",
+)
+
+
+def table_row(row: Mapping[str, float]) -> str:
+    """An epoch in the table of the log."""
+    cells = ""
+    for part in ("train", "valid"):
+        for (name, unit), digits in zip(_COLUMNS, (2, 1, 4)):
+            value = unit * row[f"{part}_{name}_mae"]
+            cells += f"{'–':>8} " if math.isnan(value) else f"{value:8.{digits}f} "
+        cells += " "
+    return (
+        f"{row['epoch']:5.0f} {row['lr']:8.1e} {row['loss']:9.4g}  {cells}"
+        f"{clock(row['seconds']):>8}"
+    )
+
+
+def errors_line(errors: Mapping[str, float]) -> str:
+    """The mean absolute errors of a set in a line of the log."""
+    e, f, s = (unit * errors[f"{name}_mae"] for name, unit in _COLUMNS)
+    return f"MAE E {e:.2f} meV/atom · F {f:.1f} meV/Å · S {s:.4f} GPa"
+
+
+def to_mirap(errors: dict[str, float]) -> dict[str, float | None]:
+    """The errors of a set by mirap's names and in its units, None for none."""
+    found = {}
+    for kind in ("mae", "rmse"):
+        for name, unit in _COLUMNS:
+            value = unit * errors[f"{name}_{kind}"]
+            found[f"{name[0].upper()}_{kind}"] = value if math.isfinite(value) else None
+    return found
+
+
+def from_mirap(errors: dict[str, float | None]) -> dict[str, float]:
+    """The errors of a set as ``to_mirap`` took them."""
+    found = {}
+    for name, unit in _COLUMNS:
+        for kind in ("rmse", "mae"):
+            value = errors[f"{name[0].upper()}_{kind}"]
+            found[f"{name}_{kind}"] = math.nan if value is None else value / unit
+    return found

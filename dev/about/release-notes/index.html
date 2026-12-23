@@ -8669,6 +8669,8 @@
       
         
       
+        
+      
     
     
     
@@ -8729,6 +8731,34 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/atomic-vibrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomic vibrations
   
 
     
@@ -10621,6 +10651,8 @@
       
         
       
+        
+      
     
     
     
@@ -10765,6 +10797,34 @@
     
   
     Shock and spall in copper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/crystal-in-glass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A crystal hidden in a glass
   
 
     
@@ -15167,11 +15227,17 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New example: <a href="../../examples/crystal-in-glass/">a crystal hidden in a glass</a>, a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.</li>
 <li>New: <code>BondOrientationalCorrelation</code>, the <a href="../../analysis/bond-orientational-correlation/">correlation of the bond orientations</a>
   of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
   <code>SteinhardtParameters</code> (<code>BondOrientationalCorrelationResult</code>): how far crystalline order
   reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
   addition theorem of the harmonics, and freud.</li>
+<li>New: <code>AtomicVibrations</code>, the <a href="../../analysis/atomic-vibrations/">vibration of each atom</a> about
+  its mean position over a run (<code>AtomicVibrationsResult</code>): Debye–Waller factors, and which
+  atoms of a glass are held loosely. Checked against the phonons in the classical limit, by the modes of
+  the Hessian and by molecular dynamics.</li>
 <li>New: <code>VoronoiConnections</code>, the <a href="../../analysis/voronoi-connections/">connections between the clusters</a>
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make

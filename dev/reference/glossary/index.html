@@ -8671,6 +8671,8 @@
       
         
       
+        
+      
     
     
     
@@ -8731,6 +8733,34 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/atomic-vibrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomic vibrations
   
 
     
@@ -10623,6 +10653,8 @@
       
         
       
+        
+      
     
     
     
@@ -10767,6 +10799,34 @@
     
   
     Shock and spall in copper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/crystal-in-glass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A crystal hidden in a glass
   
 
     
@@ -15014,6 +15074,14 @@ the top of the page finds any name.</p>
 <td>G<sub>l</sub>(r), how far the bonds of two atoms at a distance r are turned alike, by the harmonics q<sub>lm</sub> of the Steinhardt parameters: 1 in one crystal, 0 between environments that know nothing of each other; <code>BondOrientationalCorrelation</code>.</td>
 </tr>
 <tr>
+<td>vibrality</td>
+<td>The sum over the vibrations of a solid of the squared part of an atom in each, over the squared frequency: the mean square displacement of the atom at low temperature over k<sub>B</sub>T. Large where a glass is soft; <code>AtomicVibrations</code> measures it in a run.</td>
+</tr>
+<tr>
+<td>athermal quasistatic shear</td>
+<td>Shear in small steps with the energy minimized after each: deformation at 0 K, slower than any motion of the atoms.</td>
+</tr>
+<tr>
 <td>current</td>
 <td>Σ <strong>v</strong><sub>j</sub> exp(−i<strong>q</strong> · <strong>r</strong><sub>j</sub>), longitudinal along <strong>q</strong> and transverse across it, whose spectra show the phonons of a crystal; <code>DynamicStructureFactor(currents=True)</code></td>
 </tr>
@@ -15479,6 +15547,12 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td>float64</td>
 <td></td>
 <td>Lindemann index of an atom over a trajectory</td>
+</tr>
+<tr>
+<td><code>vibration</code></td>
+<td>float64</td>
+<td>Å²</td>
+<td>mean square displacement of an atom from its mean position over a run (<code>AtomicVibrations</code>)</td>
 </tr>
 <tr>
 <td><code>displacement</code>, <code>displacement_magnitude</code></td>

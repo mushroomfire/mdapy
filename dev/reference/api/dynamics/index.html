@@ -8671,6 +8671,8 @@
       
         
       
+        
+      
     
     
     
@@ -8731,6 +8733,34 @@
     
   
     Mean squared displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/atomic-vibrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atomic vibrations
   
 
     
@@ -10623,6 +10653,8 @@
       
         
       
+        
+      
     
     
     
@@ -10767,6 +10799,34 @@
     
   
     Shock and spall in copper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../examples/crystal-in-glass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A crystal hidden in a glass
   
 
     
@@ -12653,6 +12713,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#atomic-vibrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic vibrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Atomic vibrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AtomicVibrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AtomicVibrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrations.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrationsResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AtomicVibrationsResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#velocity-autocorrelation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14292,6 +14408,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#atomic-vibrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic vibrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Atomic vibrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AtomicVibrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AtomicVibrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrations.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.AtomicVibrationsResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AtomicVibrationsResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#velocity-autocorrelation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15217,6 +15389,288 @@ the box between frames.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T, 3) float64, its x, y and z parts.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="atomic-vibrations">Atomic vibrations<a class="headerlink" href="#atomic-vibrations" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.AtomicVibrations" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">AtomicVibrations</span>
+
+
+<a href="#mdapy.analysis.AtomicVibrations" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">AtomicVibrations</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">unwrap</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The mean square displacement of each atom from its mean position over
+the frames of a trajectory, in a box of fixed shape and size.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>unwrap</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Follow the atoms through the periodic boundaries (True, default), or
+take the positions as they are, already unwrapped (False).</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.analysis.AtomicVibrations.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.analysis.AtomicVibrations.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The vibrations over frames, which are read once.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frames</code>
+            </td>
+            <td>
+                  <code>iterable of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Two or more frames in one box, with the same atoms in each: matched
+by the <code>id</code> column where the first frame has one, else in the
+same order. With <code>unwrap</code> and without an <code>image</code> column, atoms
+must move less than half the box between frames.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="AtomicVibrationsResult
+
+
+  
+      dataclass
+   (mdapy.analysis._atomic_vibrations.AtomicVibrationsResult)" href="#mdapy.analysis.AtomicVibrationsResult">AtomicVibrationsResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The vibration of each atom. The motion of the center of mass is
+taken off each frame.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.AtomicVibrationsResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">AtomicVibrationsResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.analysis.AtomicVibrationsResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">AtomicVibrationsResult</span><span class="p">(</span><span class="n">amplitude</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">mean_positions</span><span class="p">,</span> <span class="n">num_frames</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The vibration of each atom, the atoms in the order of the first frame.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.AtomicVibrationsResult.amplitude">amplitude</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) float64 mean square displacement of each atom from its mean
+position in Å², along the three axes together.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.AtomicVibrationsResult.tensor">tensor</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3, 3) float64 mean products of the displacements of each atom along
+each pair of axes, in Å².</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.AtomicVibrationsResult.mean_positions">mean_positions</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N, 3) float64 mean position of each atom in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.AtomicVibrationsResult.num_frames">num_frames</span></code></td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of frames.</p>
               </div>
             </td>
           </tr>

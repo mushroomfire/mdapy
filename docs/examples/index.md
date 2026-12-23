@@ -69,6 +69,12 @@ a laptop, which the tests of the documentation run.
 
     A piston drives a shock; the reflected wave spalls the crystal. *GPU, minutes*
 
+-   **[A crystal hidden in a glass](crystal-in-glass.md)**
+
+    [![A crystal hidden in a glass](images/crystal-in-glass.png)](crystal-in-glass.md)
+
+    A Laves crystal in a Cu-Zr glass, found by its neighborhoods. *laptop*
+
 -   **[Running LAMMPS from MDAPY](molecular-dynamics.md)**
 
     [![Running LAMMPS from MDAPY](images/md-melting.png)](molecular-dynamics.md)

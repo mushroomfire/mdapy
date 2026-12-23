@@ -15382,6 +15382,9 @@
   share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
   the <a href="../../simulation/ensembles/#thermostats">equilibrium</a>. This concerns also <code>free_energy</code>
   of solids of several elements. Runs of equal masses are unchanged but for the rounding.</li>
+<li>NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
+  fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
+  too, from a faster step after each build of the neighbor list.</li>
 </ul>
 <h2 id="240a2">2.4.0a2<a class="headerlink" href="#240a2" title="Permanent link">&para;</a></h2>
 <p>The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with

@@ -216,6 +216,11 @@ class _RingPolymer:
         return value if self.__comm is None else self.__comm.bcast(value, root=0)
 
     @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
+
+    @property
     def closed(self) -> bool:
         return self.__closed
 

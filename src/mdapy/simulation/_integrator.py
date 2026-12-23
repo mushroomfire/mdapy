@@ -1243,6 +1243,11 @@ class _Native:
     # -- reading the state -------------------------------------------------
 
     @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
+
+    @property
     def closed(self) -> bool:
         return self.__closed
 

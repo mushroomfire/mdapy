@@ -358,6 +358,11 @@ create_box {len(potential.elements)} box
         return self.__holder[0]
 
     @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
+
+    @property
     def closed(self) -> bool:
         return not self.__holder
 
@@ -1159,7 +1164,6 @@ class MolecularDynamics:
         if isinstance(beads, bool) or int(beads) != beads or beads < 1:
             raise InvalidParameter(f"beads must be a positive integer, not {beads!r}")
         self.timestep = float(timestep)
-        self.__n = len(system)
         self.__pbc = system.box.pbc
         self.__rows: list[dict] = []
         self.__frames: list[System] = []
@@ -1247,7 +1251,7 @@ class MolecularDynamics:
         periodic = " ".join("abc"[k] for k in range(3) if box.pbc[k]) or "none"
         self.__log.title("molecular dynamics")
         self.__log.comment(
-            f"{self.__n} atoms; box vectors {lengths} Å long, periodic along {periodic}",
+            f"{self.__engine.count} atoms; box vectors {lengths} Å long, periodic along {periodic}",
             f"engine: {self.__engine.describe()}",
             f"machine: {_machine()}",
             f"potential: {potential!r}",
@@ -1262,7 +1266,7 @@ class MolecularDynamics:
 
     def __repr__(self) -> str:
         state = "closed" if self.__engine.closed else f"step {self.step}"
-        return f"MolecularDynamics({self.__n} atoms, {state})"
+        return f"MolecularDynamics({self.__engine.count} atoms, {state})"
 
     def command(self, commands: str) -> None:
         """Runs LAMMPS commands, one or several lines (with a LAMMPS
@@ -1933,7 +1937,7 @@ class MolecularDynamics:
         msst: dict[str, float] | None = None,
     ) -> dict[str, Any]:
         """The checked options of a run."""
-        checked = _controls.checked(controls, self.__n)
+        checked = _controls.checked(controls, self.__engine.count)
         electrons = next(
             (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
         )
@@ -2174,7 +2178,7 @@ class MolecularDynamics:
                     log.comment(
                         f"run {self.__runs}: {done} steps in {seconds:.2f} s; "
                         f"{done / seconds:.1f} steps/s, "
-                        f"{self.__n * done / seconds / 1e6:.4g} million atom-steps/s, "
+                        f"{engine.count * done / seconds / 1e6:.4g} million atom-steps/s, "
                         f"{simulated * 86.4 / seconds:.4g} ns/day"
                     )
 

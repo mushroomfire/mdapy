@@ -15,9 +15,10 @@ import mdapy
 from mdapy.calculators import EAM, LAMMPS, Springs, UhlenbeckFord, _gpu
 from mdapy.errors import InvalidParameter
 from mdapy.properties._free_energy import _switch
-from mdapy.simulation import MolecularDynamics
+from mdapy.simulation import MolecularDynamics, _integrator
 from mdapy.simulation._controls import smoothstep
 from mdapy.simulation.controls import Hold, Move, Switch
+from simulation import kept_momentum
 from simulation.test_controls import (  # noqa: F401
     gap,
     lammps_constants,
@@ -168,6 +169,31 @@ def test_the_kept_momentum(potentials):  # noqa: F811
             masses = np.asarray(end["mass"], dtype=float)
             momenta.append(np.abs(masses @ end["velocities"]).max())
         assert momenta[1] < 1e-9 < momenta[0]
+
+
+def test_the_kept_momentum_leaves_the_equilibrium():
+    """The covariance of the velocities at zero momentum, kT (1/m_i on the
+    diagonal, less 1/M everywhere), stays through a step of the noise, for
+    atoms of unequal masses; equal shares of the momentum change it."""
+    m = kept_momentum.MASSES
+
+    def draw(c1, c2, kt, counter, keep, v):
+        atoms = _integrator._HostAtoms(
+            Springs(np.zeros((len(m), 3)), 1.0), np.zeros((len(m), 3)), v.copy(), m,
+            lambda vectors, rows: vectors,
+        )  # fmt: skip
+        atoms.seed(7, counter)
+        atoms.langevin(c1, c2, kt, keep)
+        return atoms._v
+
+    kept_momentum.check(draw)
+
+
+@pytest.mark.parametrize("halves", [False, True])
+def test_the_stand_in_leaves_the_equilibrium(halves):
+    """The atoms that stand in for those of the GPU, and the two halves of the
+    noise, which the processes of a split run take."""
+    kept_momentum.check(kept_momentum.on_device(stand_in(), halves))
 
 
 def test_errors(potentials, monkeypatch):  # noqa: F811

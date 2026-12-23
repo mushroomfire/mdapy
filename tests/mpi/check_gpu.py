@@ -76,7 +76,10 @@ CASES = {
     "nve": (crystal, eam, {}),
     "film": (film, eam, {"ensemble": "nvt", "temperature": 300}),
     "npt": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0}),
-    "langevin": (crystal, eam, {"ensemble": "nvt", "temperature": 400,
+    # atoms of two masses, whose noise gives up shares by mass
+    "langevin": (crystal.with_columns(
+                     mass=np.where(np.arange(len(crystal)) % 3 == 0, 254.184, 63.546)),
+                 eam, {"ensemble": "nvt", "temperature": 400,
                                 "thermostat": "langevin", "seed": 5,
                                 "keep_momentum": True}),
     "groups": (crystal, eam, {"controls": [Hold(bottom), Move(top, (0, 0, 0.5)),

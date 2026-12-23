@@ -150,6 +150,12 @@
   the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
   It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
   of the supercell of the phonons, which can turn frequencies imaginary.
+- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
 
 ## 2.4.0a2
 

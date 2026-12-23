@@ -445,6 +445,43 @@ def test_forces_and_stress_of_a_spiral_against_differences():
         assert r["strain_derivative"][a, b] == pytest.approx(fd, abs=2e-7)
 
 
+def test_a_flat_spiral_takes_k_and_minus_k_as_one():
+    """Time reversal and half a turn of the spins about z take the spinors of
+    a flat spiral at k into those at -k: half of the mesh gives the energy,
+    the forces, the stress and the density of the whole one, that of no
+    magnetization along z; a cone takes the whole mesh."""
+    from mdapy.calculators._dft import scf
+
+    pp = _iron_pseudo()
+    cell, x = _iron_pair()
+    q = np.array([0.0, 0.0, 0.137])
+    m = _turned(np.array([[2.2, 0.0, 0.0], [2.2, 0.0, 0.0]]), 2 * np.pi * (x @ q))
+    # with 2 x 2 x 3 neither the half nor the whole mesh converges
+    counts = (2, 2, 4)
+    options = dict(kinds=[0, 0], pseudos=[pp], spin_spiral=q, functional="pbe_pw", **OPTIONS)  # fmt: skip
+    k, w = _dft.monkhorst_pack(list(counts), [0, 0, 0], False)
+    whole = scf.run(cell, x, magmoms=m, kpoints=k, weights=w, **options)
+    half = scf.run(cell, x, magmoms=m, kgrid=counts, **options)
+    assert whole["converged"] and half["converged"]
+    # of 2 x 2 x 4 the eight of time reversal and half of the others
+    assert len(whole["kpoints"]) == 16 and len(half["kpoints"]) == 12
+    de = half["energy"] - whole["energy"]
+    df = np.abs(half["forces"] - whole["forces"]).max()
+    ds = np.abs(half["strain_derivative"] - whole["strain_derivative"]).max()
+    dn = np.abs(half["density"] - whole["density"]).max()
+    along = np.abs(whole["density"][3]).max()
+    print(f"\nhalf - whole mesh: E {de:.2e} Ha, F {df:.2e} Ha/bohr, dE/de {ds:.2e} Ha,"
+          f" density {dn:.2e} of {np.abs(whole['density']).max():.2e}, mz of the whole {along:.2e}")  # fmt: skip
+    assert abs(de) < 1e-11
+    assert df < 1e-9 and ds < 1e-9 and dn < 1e-8
+    assert not np.any(half["density"][3])
+    cone = m + np.array([0.0, 0.0, 0.5])
+    short = dict(options, energy_tolerance=1e-3, density_tolerance=1e-3)
+    of_cone = scf.run(cell, x, magmoms=cone, kgrid=counts, **short)
+    assert len(of_cone["kpoints"]) == 16
+    assert np.abs(of_cone["density"][3]).max() > 1e-3
+
+
 def test_the_calculator_with_a_spiral():
     """DFT(spin_spiral=q): the moments of the atoms in the frame that turns
     about each, the magnetization along z, what it refuses."""

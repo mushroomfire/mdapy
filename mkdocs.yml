@@ -431,6 +431,7 @@ nav:
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
           - Exchange interactions: dft/exchange.md
+          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
@@ -450,6 +451,7 @@ nav:
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md
           - Phonons by perturbation theory: dft/dfpt.md
+          - Electron-phonon coupling: dft/electron-phonon.md
       - How it was checked:
           - Verification: dft/verification.md
   - Properties:

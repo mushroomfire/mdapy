@@ -180,6 +180,12 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                     sym.sources.size() != ops * atoms || sym.phases.size() != 2 * ops * atoms))
         throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
     const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
+    const bool elements = !in.screened.empty();
+    if (elements && (in.screened.size() != 2 * modes * spins * points || solved != modes || in.augmentation || in.smooth))
+        throw std::invalid_argument("the elements of the electron-phonon coupling take the change of the potential of "
+                                    "every displacement on the grid, and norm-conserving pseudopotentials");
+    if (options.keep && solved != modes)
+        throw std::invalid_argument("the changes of the potential are kept of every displacement");
     if (nk == 0 || (!at_gamma && all != 2 * nk) || in.weights.size() < nk || in.psi->size() != spins * all ||
         in.eigenvalues.size() != spins * all * bands)
         throw std::invalid_argument("the bands and eigenvalues of every k and k+q, and the weights of the k");
@@ -310,7 +316,9 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     std::vector<int> held(spins * all, 0);
     double low = in.eigenvalues[0], high = low;
     for (double e : in.eigenvalues) low = std::min(low, e);
-    if (smeared) {
+    if (elements) {  // those of every band converged
+        std::fill(held.begin(), held.end(), tight);
+    } else if (smeared) {
         // as Quantum ESPRESSO's setup_nbnd_occ: the bands below the level
         // where the smeared occupation falls under 7e-5
         const double small = 6.9626525973374e-5;
@@ -471,7 +479,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
 
     // with a smearing at q = 0, the local density of states at the Fermi
     // level and its integral, of both spins
-    const bool shift = smeared && at_gamma;
+    const bool shift = smeared && at_gamma && !elements;
     std::vector<double> ldos;  // (spins, points)
     double dos = 0.0;
     std::vector<double> wv;
@@ -580,6 +588,48 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         masked_d.assign(masked.data(), masked.size());
         h.add_nonlocal(masked_d.data(), static_cast<int>(count * v), out);
     };
+
+    if (elements) {
+        MDAPY_SPAN_NEXT(stages, "phonon_elements");
+        const std::size_t nb = static_cast<std::size_t>(tight), block = nb * nb;
+        const std::size_t width = options.batch > 0 ? std::min<std::size_t>(static_cast<std::size_t>(options.batch), modes) : modes;
+        std::vector<std::size_t> every(modes);
+        for (std::size_t p = 0; p < modes; ++p) every[p] = p;
+        result.elements.resize(2 * spins * nk * modes * block);
+        DeviceArray<Complex> whole_change(modes * points), changed, product;
+        std::vector<Complex> given(points);
+        for (std::size_t s = 0; s < spins; ++s) {
+            use_spin(s);
+            for (std::size_t p = 0; p < modes; ++p) {  // dV_loc^p + dV_Hxc^p
+                std::memcpy(given.data(), in.screened.data() + 2 * (p * spins + s) * points, points * sizeof(Complex));
+                check_cuda(cudaMemcpy(whole_change.data() + p * points, given.data(), points * sizeof(Complex),
+                                      cudaMemcpyHostToDevice),
+                           "cudaMemcpy to the GPU");
+                axpy_complex<<<blocks(points), kThreads>>>(points, one, dvloc.data() + p * points,
+                                                           whole_change.data() + p * points);
+                launched("the change of the potential");
+            }
+            for (std::size_t k = 0; k < nk; ++k) {
+                hk.set_k(in.kpoints[k]);
+                h.set_k(in.kpoints[partner(k)]);
+                const int nq = static_cast<int>(h.plane_waves());
+                changed.reserve(h.plane_waves() * width * nb);
+                product.reserve(width * block);
+                for (std::size_t first = 0; first < modes; first += width) {
+                    const std::size_t count = std::min(width, modes - first);
+                    bare(state(s, k), every.data() + first, count, whole_change.data() + first * points, changed.data());
+                    blas.gemm(Op::C, Op::N, tight, static_cast<int>(count * nb), nq, one,
+                              (*in.psi)[state(s, partner(k))].data(), nq, changed.data(), nq, zero, product.data(), tight);
+                    check_cuda(cudaMemcpy(result.elements.data() + 2 * ((s * nk + k) * modes + first) * block,
+                                          product.data(), count * block * sizeof(Complex), cudaMemcpyDeviceToHost),
+                               "cudaMemcpy from the GPU");
+                }
+            }
+        }
+        use_spin(0);
+        result.converged = true;
+        return result;
+    }
 
     // Ultrasoft. The projections of the bands of each spin and k, <beta|psi>
     // and <beta|(k+G)_d psi> (4, projectors, held), on the host
@@ -1412,6 +1462,18 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
         result.residual = std::max(result.residual, residual);
         result.converged = result.converged && converged;
+        if (options.keep) {
+            result.potential.resize(2 * modes * spins * points);
+            for (std::size_t p = 0; p < count; ++p)
+                for (std::size_t s = 0; s < spins; ++s) {
+                    double* to = result.potential.data() + 2 * (list[p] * spins + s) * points;
+                    std::memcpy(to, v_in[p].data() + s * span, span * sizeof(double));
+                    for (std::size_t i = 0; i < points && shift; ++i) {
+                        to[2 * i] -= shifts_fermi[p].x;
+                        to[2 * i + 1] -= shifts_fermi[p].y;
+                    }
+                }
+        }
         MDAPY_SPAN_NEXT(stages, "phonon_rows");
         // Ultrasoft: the changes of the augmentation with the bands fixed in
         // the changes of the potential, int conj(dV_loc^p + dV_Hxc^p) dn^p'

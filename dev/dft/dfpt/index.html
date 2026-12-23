@@ -13675,8 +13675,12 @@ the non-analytic correction from its dielectric response, both from the same ban
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">polar</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>
 </code></pre></div>
-<p>The density of the self-consistent field stays fixed, so converge it well (<code>tolerance</code>
-of the calculator): what it lacks enters the frequencies directly. The wave vectors of
+<p>The density of the self-consistent field stays fixed, and what it lacks enters the force
+constants to first order, where the energy feels it only to second. So <code>phonons</code> first
+goes on with the field from its density until the density changes by less than 1e-12 eV,
+whatever the <code>tolerance</code> of the calculator is; the structure keeps that field for all
+that is asked of it afterwards. The steps are few, 0.3 to 3 s for two atoms. The wave
+vectors of
 the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>. For a metal
 the <code>mesh</code> must be a multiple of <code>supercell</code>, else the two meshes differ and can turn
 frequencies imaginary, of which <code>phonons</code> warns

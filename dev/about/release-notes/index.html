@@ -15543,6 +15543,13 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.</li>
+<li>Fixed: <code>kinetic_energy_density</code> and <code>elf</code> of <code>electronic_structure</code> were wrong with
+  ultrasoft pseudopotentials and PAW datasets, and wherever <code>ecutrho</code> is above four times
+  <code>encut</code>: the values of the coarser grid of the bands stood in the array of the grid of the
+  density. Since 2.3.0. Energies, forces and stresses were not affected.</li>
+<li>Fixed: PAW datasets that atompaw writes in the UPF format were read only up to the
+  <code>mesh_size</code> of their header, which is smaller than the radial grid of the file; the
+  functions are now read whole.</li>
 <li>Fixed: <code>DFT</code> stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; <code>hirshfeld</code> refuses such a file.</li>

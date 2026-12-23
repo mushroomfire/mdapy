@@ -24489,7 +24489,7 @@ spheres and one of the core, each checked by itself in the tests, without a GPU:
 <tr>
 <td>the core densities of the datasets of N and Fe</td>
 <td>those the files hold</td>
-<td>0.3 % at the nucleus</td>
+<td>0.05 % at the nucleus</td>
 </tr>
 </tbody>
 </table>
@@ -24497,7 +24497,7 @@ spheres and one of the core, each checked by itself in the tests, without a GPU:
 same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
 800 eV, which is what the grid changes.</p>
 <p><strong>Atoms.</strong> The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
-contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and <code>ld1.x</code> of Quantum
+contributes −47.97 MHz; an all-electron radial calculation with PBE −47.66 MHz, and <code>ld1.x</code> of Quantum
 ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
 all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
 the change of the orbital with the spin, while outside the density is that of the atom to
@@ -24647,7 +24647,7 @@ own, GPAW has its own datasets. For the bent CH₃ GPAW has 339.6 MHz with its c
 core of <code>gipaw.x</code> cannot be compared: with these files it finds the 1s level of carbon
 near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.</p>
 <p><strong>HSE06</strong>, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
-gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.6 in CN, the all-electron HSE06 74.8,
 225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
 606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
 core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with

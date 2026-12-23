@@ -302,6 +302,17 @@ struct ScfOptions {
     // of a spiral: both components on the plane waves of k
     // (Hamiltonian::set_spiral)
     bool spiral_centred = false;
+    // of a flat spiral on half of the k-points, one of each k and -k: the
+    // moments stay in the plane normal to z. Time reversal and half a turn of
+    // the spins about z take the spinor (u, d) of k into (d*, u*) at -k, of
+    // the same n, mx and my and the opposite mz, so that the mz of the half
+    // is taken as the zero that both give together
+    bool spiral_flat = false;
+    // of noncollinear spinors without spin-orbit coupling: of each species of
+    // w projector columns the real antisymmetric x_a, (3, w, w) row by row in
+    // hartree, of an operator sum_a sum_ij |p_i> i x_a,ij S_a <p_j|, for
+    // ScfResult::band_couplings of the last bands
+    std::vector<std::vector<double>> spin_couplings;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -371,6 +382,10 @@ struct ScfResult {
     // with ScfOptions::kinetic or a meta-GGA, tau_s = (1/2) sum_b f_b |grad
     // psi_b|^2 of the last bands, (spins, points), made symmetric as the density
     std::vector<double> kinetic_density;
+    // with ScfOptions::spin_couplings: of each k-point, band, atom and a the
+    // expectation value of |p_i> i x_a,ij S_z <p_j|, hartree, (k-points,
+    // bands, atoms, 3); the bands of zero weight too
+    std::vector<double> band_couplings;
     // of a hybrid: its share of the exact exchange energy of the last bands,
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)

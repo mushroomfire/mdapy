@@ -445,6 +445,12 @@ def mixed_precision(precision: str) -> bool:
     return not full_double()
 
 
+def _in_plane(magmoms: np.ndarray, density: np.ndarray) -> bool:
+    """Whether the moments (N, 3) and the density (n, mx, my, mz) of spinors
+    have nothing along z."""
+    return not np.any(magmoms[:, 2]) and not np.any(density[3])
+
+
 def run(
     cell,
     positions,
@@ -515,6 +521,7 @@ def run(
     constraint=None,
     spin_spiral=None,
     spiral_centred: bool = False,
+    spin_couplings=None,
     total_magnetization: float | None = None,
     charge: float = 0.0,
     excitation=None,
@@ -734,7 +741,15 @@ def run(
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
     cutoff by default the reach of the products of the bands, (sqrt(8
-    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none. charge, in e,
+    cutoff) + |q|)^2 / 2, on one grid; of a flat spiral (no z of magmoms or
+    of start_density) k and -k of the mesh of kgrid are one, whose spinors
+    time reversal and half a turn of the spins about z take into each other;
+    None or zeros for none. spin_couplings,
+    spin_orbit.couplings of each pseudopotential, of magmoms vectors without
+    spin_orbit: the result then holds band_couplings (K, bands, N, 3), of
+    each band the expectation value on each atom of L_a S_z of the
+    spin-orbit coupling, a = x, y, z of the crystal and S along the z of the
+    spins (hartree, of one electron, whatever the occupation). charge, in e,
     positive with electrons removed: the cell holds the valence of its atoms
     less the charge, in a uniform background that makes it neutral; the
     energy is that of the ions, the electrons and the background (the terms
@@ -1110,7 +1125,7 @@ def run(
         np.ascontiguousarray(positions @ cell),
         np.ascontiguousarray(charges, dtype=float),
     )
-    mesh = None
+    mesh, flat = None, False
     if kpoints is not None:
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
@@ -1123,8 +1138,13 @@ def run(
     elif weights is not None:
         raise ValueError("weights come with kpoints")
     elif ops is None:
-        # noncollinear moments are not those of -k: no time reversal
-        kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
+        # noncollinear moments are not those of -k: no time reversal, but of a
+        # flat spiral, whose bands at -k are those of k with the spins turned
+        # by half a turn about z after it
+        flat = spiral is not None and _in_plane(magmoms, density)
+        kpoints, weights = _dft.monkhorst_pack(
+            list(kgrid), list(offset), spins != 4 or flat
+        )
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
         # magnetized spinors: k as tau R^T k, without time reversal
@@ -1293,6 +1313,10 @@ def run(
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
+        spiral_flat=flat,
+        spin_couplings=None
+        if spin_couplings is None
+        else [np.ascontiguousarray(x, dtype=float) for x in spin_couplings],
         total_magnetization=total_magnetization,
         followed=followed,
         follow=bool(follow),

@@ -209,6 +209,6 @@ $$
 with means over the Brillouin zone. The first is the mean of the spirals of the mesh. For
 the second, ΔE is interpolated onto meshes of 32, 64 and 128 wave vectors along each
 vector, off Γ, and extrapolated to the infinite mesh. Several magnetic atoms per cell,
-cones, and moments held at a fixed size are not computed. Neither are the
-Dzyaloshinskii–Moriya interaction of spin-orbit coupling or corrections to the Curie
-temperature beyond the random phase approximation.
+cones, and moments held at a fixed size are not computed. Neither are corrections to the
+Curie temperature beyond the random phase approximation. The
+[Dzyaloshinskii–Moriya interaction](dmi.md) of spin-orbit coupling has its own page.

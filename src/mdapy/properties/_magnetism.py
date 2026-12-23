@@ -6,7 +6,8 @@
 """Exchange interactions of a ferromagnet from the energies of flat spin
 spirals: their Fourier sum on a mesh of wave vectors through Γ, the stiffness
 of its spin waves from spirals of small q, and its Curie temperature in the
-mean field and the random phase approximations.
+mean field and the random phase approximations; and its Dzyaloshinskii-Moriya
+interaction from the first order of the spin-orbit coupling on flat spirals.
 
 One convention throughout: H = -sum_{i != j} J_ij e_i . e_j over the unit
 vectors e of the moments, every pair counted twice and the moments inside J,
@@ -15,7 +16,14 @@ dE(q) = J(0) - J(q) with J(q) = sum_{j != 0} J_0j cos(q . R_0j); a spin wave
 has the energy 4 dE(q) / m, m the moment per magnetic atom in Bohr
 magnetons; k_B T_C is 2/3 of the mean of dE over the Brillouin zone in the
 mean field approximation and 2/3 of its harmonic mean in the random phase
-approximation (classical spins)."""
+approximation (classical spins).
+
+The energy of a spiral whose moments turn about the unit vector n, by q . r
+counterclockwise, has in first order of the spin-orbit coupling the part
+n . A(q), A(-q) = -A(q), and for small q A_a = sum_j D_aj q_j: per volume the
+energy density sum_aj (D_aj / V) (e x de/dr_j)_a of a slowly varying unit
+magnetization e. An operation g of the crystal takes A(q) to A(g q) =
+det(g) g A(q)."""
 
 import itertools
 import warnings
@@ -41,6 +49,10 @@ _RPA_MESHES = (32, 64, 128)
 # reciprocal lattice vector, in as many equal steps
 _STIFFNESS_REACH = 0.15
 _STIFFNESS_POINTS = 6
+# the spirals of the spiralization along a reciprocal lattice vector of N
+# k-points: q = 2 m / N for m up to this, and the least N
+_SPIRALS = 3
+_LEAST_KPOINTS = 12
 # a warning when the moment of the magnetic atom changes by more than this
 # fraction over the spirals of the mesh
 _MOMENT_CHANGE = 0.1
@@ -54,6 +66,7 @@ _SPIRAL_COLUMNS = (
     ("moment", "{:.4f}", 10),
     ("iterations", "{:d}", 12),
 )
+_DMI_COLUMNS = tuple((f"dmi_{x}", "{:.6f}", 12) for x in "xyz")
 
 
 @dataclass(frozen=True)
@@ -82,6 +95,14 @@ class SpiralEnergies(Result):
         (N,) bool the atoms given a moment, the magnetic ones.
     iterations : numpy.ndarray
         (Q,) int32 the steps of the self-consistent field of each spiral.
+    dmi : numpy.ndarray or None
+        (Q, 3) float64 with ``spin_orbit``, the energy of each spiral in first
+        order of the spin-orbit coupling if its moments turn about x, y or z
+        of the crystal, meV per magnetic atom; about a unit vector n it is
+        n . dmi. None otherwise.
+    dmi_atoms : numpy.ndarray or None
+        (Q, N, 3) float64 the part of the spin-orbit coupling of each atom in
+        ``dmi``, meV per magnetic atom.
     """
 
     waves: np.ndarray
@@ -92,6 +113,59 @@ class SpiralEnergies(Result):
     magnetization: float
     magnetic: np.ndarray
     iterations: np.ndarray
+    dmi: np.ndarray | None = None
+    dmi_atoms: np.ndarray | None = None
+
+
+@dataclass(frozen=True)
+class Spiralization(Result):
+    """The Dzyaloshinskii-Moriya interaction of a ferromagnet for slowly
+    varying moments, from flat spin spirals of small q.
+
+    A spiral of wave vector q whose moments turn about the unit vector n, by
+    q . r counterclockwise seen against n, has the energy n . D q per cell in
+    first order of q and of the spin-orbit coupling, D the tensor here.
+
+    Attributes
+    ----------
+    tensor : numpy.ndarray
+        (3, 3) float64 D in meV Å per cell, rows the axis n about which the
+        moments turn, columns the direction of q, Cartesian.
+    density : numpy.ndarray
+        (3, 3) float64 D over the volume of the cell, mJ/m².
+    error : float64
+        The largest change of D along a direction between fits of different
+        ranges and orders in q, or what the tensor misses of the energies of
+        the spirals if that is more, meV Å per cell. Not the errors of the
+        k-points, the smearing, the cutoff or the functional.
+    stiffness : numpy.ndarray or None
+        (3, 3) float64 the exchange stiffness S in meV Å² per cell, the energy
+        of a flat spiral without spin-orbit coupling being q . S q; None
+        where the directions of the spirals do not determine it.
+    spirals : polars.DataFrame
+        One row per spiral: ``q1``, ``q2``, ``q3`` (float64, fractions of the
+        reciprocal lattice vectors), ``qx``, ``qy``, ``qz`` (float64, 1/Å),
+        ``energy`` (float64, meV per cell, without spin-orbit coupling against
+        the ferromagnet), ``dmi_x``, ``dmi_y``, ``dmi_z`` (float64, meV per
+        cell, the energy in first order of the spin-orbit coupling of the
+        moments turning about x, y and z), ``field_x``, ``field_y``,
+        ``field_z`` (float64, the same on the k-points of the field alone),
+        ``moment`` (float64, Bohr magnetons, the largest moment of the
+        spheres of the atoms) and ``iterations`` (int32).
+    mesh : numpy.ndarray
+        (3,) int32 the k-points of the spin-orbit coupling along each
+        reciprocal lattice vector.
+    field_mesh : numpy.ndarray
+        (3,) int32 those of the self-consistent fields.
+    """
+
+    tensor: np.ndarray
+    density: np.ndarray
+    error: float
+    stiffness: np.ndarray | None
+    spirals: pl.DataFrame
+    mesh: np.ndarray
+    field_mesh: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -214,6 +288,7 @@ def spiral_energies(
     calculator: Calculator,
     waves: ArrayLike,
     *,
+    spin_orbit: bool = False,
     log: Any = None,
 ) -> SpiralEnergies:
     """The energies of flat spin spirals of a crystal against its ferromagnet.
@@ -237,6 +312,10 @@ def spiral_energies(
     waves : array_like
         (3,) or (Q, 3) float64 the wave vectors q, fractions of the reciprocal
         lattice vectors of the cell.
+    spin_orbit : bool, optional
+        Also the first order of the spin-orbit coupling in the energy of each
+        spiral, ``dmi``, from fully relativistic pseudopotentials; q / 2 of
+        every spiral is then a k-point. Default False.
     log : str, os.PathLike or stream, optional
         One flushed line per spiral. Default none.
 
@@ -251,11 +330,27 @@ def spiral_energies(
         If the calculator is not the DFT, takes no spirals (spin-orbit
         coupling, DFT+U, ``"r2scan"``, ``"hse"``, ultrasoft or PAW
         pseudopotentials, mixed precision, constrained moments), has no
-        ``magmoms``, or waves are not (Q, 3).
+        ``magmoms``, or waves are not (Q, 3); with ``spin_orbit`` if no
+        pseudopotential is fully relativistic or q / 2 of a spiral is not a
+        k-point.
     """
     q = np.atleast_2d(np.asarray(waves, dtype=float))
     if q.ndim != 2 or q.shape[1] != 3 or not np.isfinite(q).all():
         raise InvalidParameter("waves are (3,) or (Q, 3) finite fractions")
+    return _run_spirals(system, calculator, q, spin_orbit, None, log)[0]
+
+
+def _run_spirals(
+    system: System,
+    calculator: Calculator,
+    q: np.ndarray,
+    spin_orbit: bool,
+    counts: tuple[int, int, int] | None,
+    log: Any,
+) -> tuple[SpiralEnergies, np.ndarray | None]:
+    """spiral_energies, with the first order of the spin-orbit coupling on
+    the mesh counts, and that on the mesh of the field, (Q, 3) in meV per
+    magnetic atom."""
     _magnetic_rows(system, calculator)
     from mdapy.simulation._log import _apart, _Log, _machine
 
@@ -268,6 +363,14 @@ def spiral_energies(
     steps = np.asarray(calculator._kpoint_mesh(system), dtype=float)
     half = 0.5 * q * steps
     apart = np.abs(half - np.round(half)).max(axis=1) > 1e-9
+    if spin_orbit and apart.any():
+        # with q off the mesh the k-points k - q / 2 of the spin up and k + q / 2
+        # of the spin down are not one set, and even without moments their sums
+        # differ; with q / 2 on it they are the mesh of the ferromagnet too
+        raise InvalidParameter(
+            f"with spin_orbit, q / 2 of every spiral is a k-point: q {q[apart][0].tolist()} "
+            f"is not, of the k-points {tuple(int(n) for n in steps)}"
+        )
     try:
         if writer.on:
             writer.title("flat spin spirals")
@@ -278,9 +381,17 @@ def spiral_energies(
                 f"machine: {_machine()}",
                 "energy in meV per magnetic atom against the ferromagnet; moment the "
                 "largest of the spheres in Bohr magnetons",
+                *(
+                    [
+                        "dmi_x, dmi_y, dmi_z the first order of the spin-orbit coupling, the "
+                        "moments turning about x, y, z, in meV per magnetic atom"
+                    ]
+                    if spin_orbit
+                    else []
+                ),
                 "",
             )
-            writer.columns(_SPIRAL_COLUMNS)
+            writer.columns(_SPIRAL_COLUMNS + (_DMI_COLUMNS if spin_orbit else ()))
         rows: list[dict] = []
 
         def on_each(i: int, row: dict) -> None:
@@ -291,13 +402,19 @@ def spiral_energies(
             energy = (row["energy"] - rows[0]["energy"]) * per_atom
             size = np.linalg.norm(row["moments"], axis=1).max()
             wave = np.zeros(3) if i == 0 else q[i - 1]
-            writer.row(i, *wave, energy, size, row["iterations"])
+            first = (
+                (row["first_order"].sum(axis=0) * per_atom).tolist()
+                if spin_orbit
+                else []
+            )
+            writer.row(i, *wave, energy, size, row["iterations"], *first)
 
         calculator._spirals(
             system,
             np.vstack([np.zeros((1, 3)), q]),
             on_each,
             centred=np.concatenate([[False], apart]),
+            **(dict(spin_orbit=True, counts=counts) if spin_orbit else {}),
         )
     finally:
         writer.close()
@@ -305,7 +422,13 @@ def spiral_energies(
     magnetic = first["sizes"] > 0
     count = int(magnetic.sum())
     spirals = rows[1:]
-    return SpiralEnergies(
+    dmi = {}
+    of_field = None
+    if spin_orbit:
+        atoms = np.array([r["first_order"] for r in spirals]) * 1e3 / count
+        dmi = {"dmi": atoms.sum(axis=1), "dmi_atoms": atoms}
+        of_field = np.array([r["of_field"].sum(axis=0) for r in spirals]) * 1e3 / count
+    result = SpiralEnergies(
         waves=q,
         cartesian=q @ reciprocal,
         energies=np.array(
@@ -316,7 +439,200 @@ def spiral_energies(
         magnetization=float(np.linalg.norm(first["magnetization"]) / count),
         magnetic=magnetic,
         iterations=np.array([r["iterations"] for r in spirals], dtype=np.int32),
+        **dmi,
     )
+    return result, of_field
+
+
+def spiralization(
+    system: System,
+    calculator: Calculator,
+    *,
+    mesh: int | ArrayLike | None = None,
+    log: Any = None,
+) -> Spiralization:
+    """The Dzyaloshinskii-Moriya interaction of a ferromagnet without
+    inversion symmetry, the spin-orbit coupling in first order on flat spin
+    spirals of small q.
+
+    The spirals lie along as few reciprocal lattice vectors as the symmetry of
+    the crystal needs for the whole tensor, those with the most k-points: along
+    one with N, q is 2/N, 4/N and 6/N of it, so that q / 2 is a k-point.
+
+    Parameters
+    ----------
+    system : System
+        The cell, periodic, with an ``element`` column.
+    calculator : DFT
+        The calculator of the ferromagnet, with ``magmoms``, without
+        ``spin_spiral`` and ``spin_orbit``; norm-conserving pseudopotentials,
+        of the atoms with spin-orbit coupling fully relativistic ones. Its
+        k-points are at least 12 along the reciprocal lattice vectors of the
+        spirals.
+    mesh : int32 or (3,) int32, optional
+        The k-points of the spin-orbit coupling along each reciprocal lattice
+        vector, in one pass at the density of each spiral; a multiple of
+        those of the calculator along the vectors of the spirals. Default
+        those of the calculator.
+    log : str, os.PathLike or stream, optional
+        One flushed line per spiral. Default none.
+
+    Returns
+    -------
+    Spiralization
+        The tensor per cell and per volume, its error of the fit, the
+        exchange stiffness and the spirals.
+
+    Raises
+    ------
+    InvalidParameter
+        If the symmetry of the crystal leaves no such interaction, as with
+        inversion; if the k-points are too few or ``mesh`` is not a multiple
+        of them; or if the calculator takes no spirals or has no fully
+        relativistic pseudopotential (see ``spiral_energies``).
+    """
+    _magnetic_rows(system, calculator)
+    field_mesh = tuple(int(n) for n in calculator._kpoint_mesh(system))
+    counts = field_mesh
+    if mesh is not None:
+        given = np.asarray(mesh)
+        if (
+            given.shape not in ((), (3,))
+            or not np.issubdtype(given.dtype, np.integer)
+            or (given < 1).any()
+        ):
+            raise InvalidParameter(
+                f"mesh is one or three positive integers, not {mesh!r}"
+            )
+        counts = tuple(int(n) for n in np.broadcast_to(given, (3,)))
+    cell = np.asarray(system.box.matrix, dtype=float)
+    reciprocal = 2 * np.pi * np.linalg.inv(cell).T
+    _, cartesian = _point_group(system, calculator._moment_sizes(system))
+    units_of = reciprocal / np.linalg.norm(reciprocal, axis=1)[:, None]
+    axes = _spiral_axes(units_of, cartesian, field_mesh)
+    if min(field_mesh[i] for i in axes) < _LEAST_KPOINTS:
+        raise InvalidParameter(
+            f"the spirals along the reciprocal lattice vectors {[i + 1 for i in axes]} need at "
+            f"least {_LEAST_KPOINTS} k-points along each, not those of {field_mesh}"
+        )
+    if any(counts[i] % field_mesh[i] for i in axes):
+        raise InvalidParameter(
+            f"mesh {counts} is a multiple of the k-points {field_mesh} along the reciprocal "
+            f"lattice vectors {[i + 1 for i in axes]} of the spirals, so that q / 2 is on both"
+        )
+    waves = np.zeros((len(axes) * _SPIRALS, 3))
+    for a, i in enumerate(axes):
+        for m in range(_SPIRALS):
+            waves[a * _SPIRALS + m, i] = 2 * (m + 1) / field_mesh[i]
+    result, of_field = _run_spirals(system, calculator, waves, True, counts, log)
+    per_cell = int(result.magnetic.sum())
+    energies, first = result.energies * per_cell, result.dmi * per_cell
+    parts = _spiralization_of(
+        units_of[axes],
+        np.linalg.norm(result.cartesian, axis=1).reshape(len(axes), _SPIRALS),
+        first.reshape(len(axes), _SPIRALS, 3),
+        energies.reshape(len(axes), _SPIRALS),
+        cartesian,
+    )
+    columns = {f"q{i + 1}": result.waves[:, i] for i in range(3)}
+    columns |= {f"q{x}": result.cartesian[:, i] for i, x in enumerate("xyz")}
+    columns["energy"] = energies
+    columns |= {f"dmi_{x}": first[:, i] for i, x in enumerate("xyz")}
+    columns |= {f"field_{x}": of_field[:, i] * per_cell for i, x in enumerate("xyz")}
+    columns["moment"] = result.moments.max(axis=1)
+    columns["iterations"] = result.iterations
+    return Spiralization(
+        density=parts["tensor"]
+        / abs(np.linalg.det(cell))
+        * units.EV_PER_A2_TO_J_PER_M2,
+        spirals=pl.DataFrame(columns, schema_overrides={"iterations": pl.Int32}),
+        mesh=np.array(counts, dtype=np.int32),
+        field_mesh=np.array(field_mesh, dtype=np.int32),
+        **parts,
+    )
+
+
+def _allowed(cartesian: np.ndarray, axial: bool) -> np.ndarray:
+    """(K, 3, 3) an orthonormal basis of the tensors that the operations of
+    the crystal keep: T = det(g) g T g^T of an axial vector (rows) and a polar
+    one (columns), or symmetric tensors T = g T g^T."""
+    average = np.zeros((9, 9))
+    for g in cartesian:
+        average += np.kron(g, g) * (np.linalg.det(g) if axial else 1.0)
+    average /= len(cartesian)
+    if not axial:
+        swap = np.eye(9).reshape(3, 3, 9).transpose(1, 0, 2).reshape(9, 9)
+        average = average @ (np.eye(9) + swap) / 2
+    values, vectors = np.linalg.eigh((average + average.T) / 2)
+    return vectors[:, values > 0.5].T.reshape(-1, 3, 3)
+
+
+def _spiral_axes(
+    directions: np.ndarray, cartesian: np.ndarray, counts: tuple[int, int, int]
+) -> list[int]:
+    """The fewest of the three directions (unit vectors) along which spirals
+    determine every tensor D that the operations of the crystal keep, of as
+    few those with the most k-points."""
+    basis = _allowed(cartesian, True)
+    if len(basis) == 0:
+        raise InvalidParameter(
+            "the symmetry of the crystal leaves no Dzyaloshinskii-Moriya interaction of "
+            "slowly varying moments (inversion, or mirrors and rotations together)"
+        )
+    choices = [c for n in (1, 2, 3) for c in itertools.combinations(range(3), n)]
+    # the sort keeps the order of what is alike
+    choices.sort(key=lambda c: (len(c), -float(np.prod([counts[i] for i in c]))))
+    for chosen in choices:
+        seen = np.einsum("kaj,dj->kda", basis, directions[list(chosen)])
+        if np.linalg.matrix_rank(seen.reshape(len(basis), -1), tol=1e-6) == len(basis):
+            break
+    return list(chosen)
+
+
+def _fits(steps: np.ndarray, values: np.ndarray, power: int) -> tuple[Any, Any]:
+    """The first coefficient of values (S, ...) = c_1 q^p + c_2 q^(p + 2) +
+    c_3 q^(p + 4), p the power, through the three sizes q of steps, and its
+    largest change to the fits of two terms to the first two and to all."""
+    flat = values.reshape(len(steps), -1)
+    found = []
+    for points, order in ((3, 3), (2, 2), (3, 2)):
+        design = np.column_stack(
+            [steps[:points] ** (power + 2 * p) for p in range(order)]
+        )
+        found.append(np.linalg.lstsq(design, flat[:points], rcond=None)[0][0])
+    change = np.abs(np.array(found[1:]) - found[0]).max(axis=0)
+    return found[0].reshape(values.shape[1:]), change.reshape(values.shape[1:])
+
+
+def _spiralization_of(
+    directions: np.ndarray,
+    steps: np.ndarray,
+    first: np.ndarray,
+    energies: np.ndarray,
+    cartesian: np.ndarray,
+) -> dict[str, Any]:
+    """The tensor D (meV Å), its error and the stiffness from the spirals of
+    sizes steps (A, 3) along the directions (A, 3): their first order of the
+    spin-orbit coupling (A, 3, 3), the last the axis of the moments, and
+    their energies without it (A, 3), meV per cell."""
+    basis = _allowed(cartesian, True)
+    along, errors = zip(*(_fits(s, x, 1) for s, x in zip(steps, first)))
+    seen = np.einsum("kaj,dj->kda", basis, directions).reshape(len(basis), -1)
+    found = np.linalg.lstsq(seen.T, np.ravel(along), rcond=None)[0]
+    tensor = np.einsum("k,kaj->aj", found, basis)
+    missed = np.abs(directions @ tensor.T - np.array(along)).max()
+    stiffness = None
+    basis = _allowed(cartesian, False)
+    seen = np.einsum("kij,di,dj->kd", basis, directions, directions)
+    if np.linalg.matrix_rank(seen, tol=1e-6) == len(basis):
+        curvature = [float(_fits(s, e, 2)[0]) for s, e in zip(steps, energies)]
+        found = np.linalg.lstsq(seen.T, np.array(curvature), rcond=None)[0]
+        stiffness = np.einsum("k,kij->ij", found, basis)
+    return {
+        "tensor": tensor,
+        "error": float(max(np.max(errors), missed)),
+        "stiffness": stiffness,
+    }
 
 
 def exchange(
@@ -703,4 +1019,11 @@ def _curie_rpa(vectors: np.ndarray, couplings: np.ndarray) -> float | None:
     return 2.0 / 3.0 * harmonic * 1e-3 / units.BOLTZMANN
 
 
-__all__ = ["Exchange", "SpiralEnergies", "exchange", "spiral_energies"]
+__all__ = [
+    "Exchange",
+    "SpiralEnergies",
+    "Spiralization",
+    "exchange",
+    "spiral_energies",
+    "spiralization",
+]

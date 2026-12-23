@@ -14089,6 +14089,8 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
 <th>S, processor</th>
 <th>M, GPU</th>
 <th>M, processor</th>
+<th>L, GPU</th>
+<th>L, processor</th>
 </tr>
 </thead>
 <tbody>
@@ -14098,6 +14100,8 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
 <td>5 800</td>
 <td>4 400</td>
 <td>2 100</td>
+<td>2 600</td>
+<td>820</td>
 </tr>
 <tr>
 <td>55 296</td>
@@ -14105,6 +14109,8 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
 <td>9 600</td>
 <td>26 000</td>
 <td>3 100</td>
+<td>12 000</td>
+<td>990</td>
 </tr>
 <tr>
 <td>442 368</td>
@@ -14112,13 +14118,15 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
 <td>8 300</td>
 <td>41 000</td>
 <td>2 300</td>
+<td>17 000</td>
+<td>570</td>
 </tr>
 </tbody>
 </table>
 <p>A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
-the GPU's memory with S and 4.6 GB with M in <code>swap_monte_carlo</code>; in mixed molecular dynamics
-the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential read the model again,
-which takes about a second.</p>
+the GPU's memory with S, 4.6 GB with M and 6.1 GB with L in <code>swap_monte_carlo</code>; in mixed
+molecular dynamics the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential
+read the model again, which takes 0.6 s with S and 2.4 s with L.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>Of <code>swap_monte_carlo</code>:</p>
 <table>

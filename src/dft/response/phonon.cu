@@ -37,6 +37,11 @@ __global__ void add_real_kernel(std::size_t n, const double* a, const double* b,
     if (i < n) out[i] = a[i] + b[i];
 }
 
+__global__ void real_part_kernel(std::size_t n, Complex* a) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i < n) a[i].y = 0.0;
+}
+
 // what the kernel of a displacement takes of the cell, the wave vector and
 // the atom
 struct Displaced {
@@ -179,6 +184,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     if (ops > 0 && (sym.miller.size() != 3 * kept || sym.maps.size() != ops * kept || sym.turns.size() != 13 * ops ||
                     sym.sources.size() != ops * atoms || sym.phases.size() != 2 * ops * atoms))
         throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
+    if (in.time_reversal && (!at_gamma || ops > 0 || !in.screened.empty()))
+        throw std::invalid_argument("the k-points with their opposites: of the response at q = 0, without operations");
     const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
     const bool elements = !in.screened.empty();
     if (elements && (in.screened.size() != 2 * modes * spins * points || solved != modes || in.augmentation || in.smooth))
@@ -1346,6 +1353,9 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                         h.add_transition_densities(hk, psi, changed, nv, periods, wv.data(), dn_h + s * field_h);
                     }
                 }
+                if (in.time_reversal)
+                    for (std::size_t p = 0; p < count && us; ++p)
+                        for (Complex& x : pairs_change[s * count + p]) x.y = 0.0;
                 for (std::size_t p = 0; p < count && smooth; ++p)
                     add_to_dense(dn_s.data() + (s * count + p) * points_h, dn.data() + (s * count + p) * points);
                 // the augmentation of the changed bands, and that of the bands fixed
@@ -1358,6 +1368,10 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                                                to);
                     launched("the change of the augmentation");
                 }
+            }
+            if (in.time_reversal) {
+                real_part_kernel<<<blocks(spins * field), kThreads>>>(spins * field, dn.data());
+                launched("the change of the density with that of the opposite k-points");
             }
             if (spins > 1) use_spin(0);
             if (ops > 0)
@@ -1770,7 +1784,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     for (std::size_t i = 0; i < modes * modes; ++i) {
         if (!rows_solved[i / modes]) continue;
         result.dynamical[2 * i] = matrix[i].x;
-        result.dynamical[2 * i + 1] = matrix[i].y;
+        result.dynamical[2 * i + 1] = in.time_reversal ? 0.0 : matrix[i].y;
     }
     return result;
 }

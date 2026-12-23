@@ -1803,10 +1803,11 @@ NB_MODULE(_dft, m) {
                 // sources (operations, atoms) int32 and the phases
                 // (operations, 2 atoms); last the k-points solved in one
                 // launch (PhononOptions::together), whether to keep the changes
-                // of the potential, and None or those of every displacement
-                // (3 N spins, 2 points): the elements of the coupling instead
+                // of the potential, None or those of every displacement (3 N
+                // spins, 2 points): the elements of the coupling instead, and
+                // whether the k-points stand for their opposites too
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 13) throw std::invalid_argument("phonon takes thirteen values");
+                if (given.size() != 14) throw std::invalid_argument("phonon takes fourteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1823,6 +1824,7 @@ NB_MODULE(_dft, m) {
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
                 opt.phonon_together = nb::cast<int>(given[10]);
                 opt.phonon_keep = nb::cast<bool>(given[11]);
+                opt.phonon_time_reversal = nb::cast<bool>(given[13]);
                 if (!given[12].is_none()) {
                     const auto screened = nb::cast<Rows>(given[12]);
                     opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());

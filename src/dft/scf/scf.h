@@ -313,6 +313,7 @@ struct ScfOptions {
     std::vector<double> phonon_local, phonon_core;
     std::vector<int> phonon_atoms;
     PhononSymmetry phonon_symmetry;
+    bool phonon_time_reversal = false;  // PhononInput::time_reversal
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver

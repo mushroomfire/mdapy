@@ -3750,6 +3750,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        response.time_reversal = options.phonon_time_reversal;
         response.screened = options.phonon_screened;
         if (ultrasoft) {
             response.augmentation = &augmented;

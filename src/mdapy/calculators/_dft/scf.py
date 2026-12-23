@@ -673,11 +673,13 @@ def run(
     dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
-    the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
+    the potential its bands are solved to, 0.001), mixing (0.7) and history (30,
     of Anderson's mixing of the potential of each perturbation), together
     (the k-points whose equations are solved in one launch: by default as
     many as fit when those of one do not fill the GPU, 1 for one), atoms (those
-    displaced, all by default: the rows of the others are zero) and
+    displaced, all by default: the rows of the others are zero),
+    time_reversal (at q = 0 without operations: kpoints hold one of k and -k,
+    with the weight of both, and the response is that of the two) and
     operations (rotations (S, 3, 3) and translations (S, 3) of operations x
     -> R x + t on the fractional coordinates, and reversals (S,) bool: a
     group that takes q to itself, or with a true reversal to -q, joined then
@@ -1322,6 +1324,7 @@ def run(
             int(phonon.get("together", -1)), bool(phonon.get("keep", False)),
             None if phonon.get("screened") is None
             else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
+            bool(phonon.get("time_reversal", False)),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one

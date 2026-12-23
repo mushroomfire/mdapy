@@ -68,10 +68,9 @@ constants to first order, where the energy feels it only to second. So `phonons`
 goes on with the field from its density until the density changes by less than 1e-12 eV,
 whatever the `tolerance` of the calculator is; the structure keeps that field for all
 that is asked of it afterwards. The steps are few, 0.3 to 3 s for two atoms. The wave
-vectors of
-the electrons are those of `mesh` and, for each **q**, those moved by **q**. For a metal
-the `mesh` must be a multiple of `supercell`, else the two meshes differ and can turn
-frequencies imaginary, of which `phonons` warns
+vectors of the electrons are those of `mesh` and, for each **q**, those moved by **q**.
+For a metal the `mesh` must be a multiple of `supercell`, else the two meshes differ and
+can turn frequencies imaginary, of which `phonons` warns
 ([Convergence](electron-phonon.md#convergence)). With `symmetry` the operations of the
 crystal that keep **q**, its [small group](../reference/glossary.md), and those that
 take it to −**q**, which time reversal brings back, leave only the wave vectors of the
@@ -104,7 +103,8 @@ With ultrasoft pseudopotentials and PAW datasets the density takes its own cutof
 (`ecutrho` of the calculator) and the bands respond on their smooth grid; `symmetry`
 then reduces the wave vectors of the phonons alone: the dynamical matrix of each still
 comes from the whole mesh of the electrons and every atom, which costs more and gives
-the same.
+the same. At Γ it comes from half of the mesh, one of $\mathbf k$ and $-\mathbf k$, whose
+bands are complex conjugates.
 
 The same response gives the matrix elements between the electrons and the phonons of a
 metal: [Electron-phonon coupling](electron-phonon.md).

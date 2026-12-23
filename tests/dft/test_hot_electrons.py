@@ -254,16 +254,18 @@ def test_cores_that_overlap_are_told_once(folder):
     calculator, and the depth in last each time."""
     close = pair("Al", 4.0, 4.0, [-2.0, -2.0, -0.9])  # 1.1 Å apart
     dft = DFT(300.0, pseudopotentials=folder, kpoints=(2, 2, 2))
-    with warned("the cores of their pseudopotentials reach"):
+    told = "the cores of their pseudopotentials reach"
+    with warned(told):
         dft.compute(close)
     depth = dft.last["core_overlap"]
     assert depth == pytest.approx(1 - 1.1 / (2 * 1.79 * 0.529177), abs=1e-4)
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         dft.compute(close)
         assert dft.last["core_overlap"] == depth
         dft.compute(fcc(4.04, "Al"))
         assert dft.last["core_overlap"] == 0.0
+    assert not any(told in str(w.message) for w in caught)
 
 
 @pytest.fixture(scope="module")

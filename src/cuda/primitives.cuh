@@ -19,3 +19,7 @@ namespace cub = hipcub;
 #else
 #include <cub/cub.cuh>
 #endif
+
+// cub brings in windows.h, which defines these words as nothing
+#undef near
+#undef far

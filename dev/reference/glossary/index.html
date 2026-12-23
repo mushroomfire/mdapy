@@ -5387,6 +5387,8 @@
       
         
       
+        
+      
     
     
     
@@ -5755,6 +5757,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/electron-phonon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron-phonon coupling
   
 
     
@@ -14239,7 +14269,19 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>electron-phonon coupling, <code>coupling_moment</code></td>
-<td>G, the power per volume that hot electrons give to the atoms for each kelvin between their temperatures, W/(m³ K): <code>HotElectrons.coupling</code>, <code>TwoTemperature(coupling=...)</code>; of <code>hot_electrons</code> from the density of states and λ⟨ω²⟩, the second moment of the electron-phonon spectral function, given as <code>coupling_moment</code> in meV². See <a href="../../dft/hot-electrons/#the-coupling">Hot electrons</a></td>
+<td>G, the power per volume that hot electrons give to the atoms for each kelvin between their temperatures, W/(m³ K): <code>HotElectrons.coupling</code>, <code>TwoTemperature(coupling=...)</code>; of <code>hot_electrons</code> from the density of states and λ⟨ω²⟩, the second moment of the electron-phonon spectral function, given as <code>coupling_moment</code> in meV² or computed by <code>ElectronicStructure.electron_phonon</code>, which gives G with the matrix elements of each energy as <code>ElectronPhononCoupling.coupling</code>. See <a href="../../dft/hot-electrons/#the-coupling">Hot electrons</a> and <a href="../../dft/electron-phonon/">Electron-phonon coupling</a></td>
+</tr>
+<tr>
+<td>coupling constant λ, <code>mode_couplings</code>, <code>coupling_constant</code></td>
+<td>of the electrons of a metal and one of its phonons: the double sum of the squared matrix elements between the states at the Fermi level over the energy of the phonon and the density of states; <code>mode_couplings</code> holds it for each phonon, <code>coupling_constant</code> its sum over the branches averaged over the wave vectors. See <a href="../../dft/electron-phonon/#definition">Electron-phonon coupling</a></td>
+</tr>
+<tr>
+<td>Eliashberg spectral function, α²F, <code>spectral_function</code></td>
+<td>the couplings λ of the phonons of each frequency, times half that frequency; its integral 2∫α²F/ω dω is λ: <code>ElectronPhononCoupling.spectral_function</code>. See <a href="../../dft/electron-phonon/#definition">Electron-phonon coupling</a></td>
+</tr>
+<tr>
+<td>coupling strength, <code>strengths</code></td>
+<td>of <code>ElectronPhononCoupling</code>: H, the squared matrix elements between the states of one energy times ħ²/(2M), whose average over −∂f/∂ε is the coupling G. See <a href="../../dft/electron-phonon/#definition">Electron-phonon coupling</a></td>
 </tr>
 <tr>
 <td>electronic stopping power</td>

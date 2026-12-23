@@ -5401,6 +5401,8 @@
       
         
       
+        
+      
     
     
     
@@ -5863,6 +5865,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-phonon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron-phonon coupling
   
 
     
@@ -13823,13 +13853,14 @@ and platinum. With <code>"self-consistent"</code> the density of states is that 
 each temperature, and ε<sub>F</sub> the level that would hold its electrons at zero
 temperature.</p>
 <p><code>coupling_moment</code> is λ⟨ω²⟩, the second moment of the electron-phonon spectral function,
-as an energy squared: MDAPY does not compute it. It comes from a measurement of the
-relaxation of the electrons, from λ of the superconductor with a mean square frequency
-of the phonons, or from a calculation of the electron-phonon matrix elements, and it
-scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
+as an energy squared. <a href="../electron-phonon/"><code>electron_phonon</code></a> computes it from first
+principles for the metals it takes; else it comes from a measurement of the relaxation
+of the electrons, or from λ of the superconductor with a mean square frequency of the
+phonons. It scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
 185.9 meV², with 16.6 Å³ per atom. The expression takes one matrix element for all
 states, of whatever band, which is its known weakness where s and d electrons couple
-differently.</p>
+differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling</code> of
+<a href="../electron-phonon/"><code>electron_phonon</code></a> has the matrix elements of each energy.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

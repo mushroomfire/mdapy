@@ -5537,6 +5537,8 @@
       
         
       
+        
+      
     
     
     
@@ -5908,6 +5910,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-phonon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron-phonon coupling
   
 
     
@@ -13832,7 +13862,7 @@ perturbation theory) solve their own field with the bands on the GPU.</p>
 wave vectors (<code>energies</code>, <code>band_structure</code>, <code>dos</code>, <code>projected_dos</code>, <code>populations</code>,
 <code>unfold</code>, <code>thermal</code>) are shared among the processes, one GPU each, each solving a block of
 the wave vectors, and <code>dielectric</code> shares the wave vectors of its mesh (and the spins) as
-the pools of the field do; <code>phonons</code> shares the wave vectors of the phonons that the
+the pools of the field do; <code>phonons</code> and <code>electron_phonon</code> share the wave vectors of the phonons that the
 symmetry does not relate, each process finding the dynamical matrices of its turn on its
 GPU, so that more processes than those wave vectors gain nothing; every process gets the
 whole result. The fields of the density

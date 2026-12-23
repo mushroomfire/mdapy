@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/dft/verification/">
       
       
-        <link rel="prev" href="../dfpt/">
+        <link rel="prev" href="../electron-phonon/">
       
       
         <link rel="next" href="../../properties/">
@@ -5399,6 +5399,8 @@
       
         
       
+        
+      
     
     
     
@@ -5770,6 +5772,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-phonon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electron-phonon coupling
   
 
     
@@ -6255,6 +6285,17 @@
     <span class="md-ellipsis">
       
         Charged defects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#electron-phonon-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electron-phonon coupling
       
     </span>
   </a>
@@ -14068,6 +14109,17 @@
     <span class="md-ellipsis">
       
         Charged defects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#electron-phonon-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electron-phonon coupling
       
     </span>
   </a>
@@ -23716,6 +23768,212 @@ cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a G
 medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
 corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
 larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.</p>
+<h2 id="electron-phonon-coupling">Electron-phonon coupling<a class="headerlink" href="#electron-phonon-coupling" title="Permanent link">&para;</a></h2>
+<p>The <a href="../electron-phonon/">coupling of the electrons to the phonons</a> is checked from its
+matrix elements up: they are derivatives of energy levels, which displaced crystals give
+without any perturbation theory; the sums over them have closed forms in two limits; and
+Quantum ESPRESSO's <code>ph.x</code> 7.6 gives the coupling of each phonon. The tests check each
+time, with aluminium at 272 eV unless said otherwise:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the elements between k and k + <strong>q</strong>, <strong>q</strong> = L</td>
+<td>half the splitting per displacement of the two levels in a doubled cell with the wave frozen in, 1.8 eV/bohr</td>
+<td>1e-6 hartree/bohr</td>
+</tr>
+<tr>
+<td>the elements of a level with itself at Γ, two atoms off their sites</td>
+<td>the derivative of the level from the Fermi level, by differences</td>
+<td>1e-7 hartree/bohr</td>
+</tr>
+<tr>
+<td>a translation of the crystal</td>
+<td>no element between a level and itself; the others an energy difference times a momentum</td>
+<td>1e-6 of 1e-2 hartree/bohr</td>
+</tr>
+<tr>
+<td>the squares summed over a degenerate level</td>
+<td>the same with other random numbers in the eigensolver, which change each element</td>
+<td>1e-8</td>
+</tr>
+<tr>
+<td>λ of the six phonons of two wave vectors of two atoms, four broadenings each, 6 × 6 × 6 wave vectors</td>
+<td><code>ph.x</code> with the same cutoff, mesh and Gaussians</td>
+<td>1e-4 + 2e-4 of the largest</td>
+</tr>
+<tr>
+<td>the sum over pairs of states of free electrons</td>
+<td>π / 2q, its closed form</td>
+<td>3 % on 40 × 40 × 40</td>
+</tr>
+<tr>
+<td>G with one matrix element for every state</td>
+<td>the expression of <a href="../hot-electrons/#the-coupling"><code>hot_electrons</code></a>; Allen's constant at 300 K</td>
+<td>1e-5; 1e-4</td>
+</tr>
+<tr>
+<td>Σ λω² over the phonons</td>
+<td>the trace that needs no phonon, at the Fermi level</td>
+<td>0.2 %</td>
+</tr>
+<tr>
+<td>with the operations of the crystal, each star from one wave vector</td>
+<td>every wave vector by itself, on a mesh of its own</td>
+<td>within the error of the mesh</td>
+</tr>
+</tbody>
+</table>
+<p><code>ph.x</code> prints λ with four decimals. It takes its double sum with two Gaussians, but the
+density of states that divides it, and the Fermi level, with the first order of
+<a href="../../reference/references/#methfessel1989">Methfessel and Paxton (1989)</a>, whatever its
+output says; the test does the same with the levels of MDAPY and finds its density of
+states to 1e-4. Two processes give the coupling of one.</p>
+<p><strong>The width of the Gaussians.</strong> Each of the two delta functions is a Gaussian as wide as
+0.7 times what its argument changes over a step of the mesh. The factor is chosen by
+convergence alone. H(ε<sub>F</sub>), which G at low temperature is proportional to, in µeV with
+4<sup>3</sup> wave vectors of the phonons:</p>
+<table>
+<thead>
+<tr>
+<th>Metal</th>
+<th>Factor</th>
+<th><code>mesh</code> 8</th>
+<th>12</th>
+<th>16</th>
+<th>24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aluminium</td>
+<td>0.7</td>
+<td>33.7</td>
+<td>33.2</td>
+<td>34.1</td>
+<td>34.4</td>
+</tr>
+<tr>
+<td></td>
+<td>1.0</td>
+<td>35.7</td>
+<td>35.1</td>
+<td>35.1</td>
+<td>34.5</td>
+</tr>
+<tr>
+<td>copper</td>
+<td>0.7</td>
+<td>4.73</td>
+<td>4.22</td>
+<td>4.04</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>1.0</td>
+<td>6.43</td>
+<td>5.15</td>
+<td>4.49</td>
+<td>4.09</td>
+</tr>
+</tbody>
+</table>
+<p>Both factors go to one limit, 34.4 in aluminium and 4.0 to 4.1 in copper; 0.7 is within
+5 % of it from 12<sup>3</sup> on in both. With 1.0 the Gaussians of copper reach its d bands,
+1.5 eV below the Fermi level, and the error at 12<sup>3</sup> is 26 %. Narrower ones than 0.7 lose
+the smooth sum first in aluminium, 8 % low at 12<sup>3</sup> with 0.5.</p>
+<p><strong>The meshes</strong> of the phonons and the electrons are converged on
+<a href="../electron-phonon/#convergence">the page</a>: with PBE G at 300 K is
+5.6 × 10<sup>17</sup> W/(m³ K) in aluminium, 0.90 in copper and 0.21 in gold, each within 5 %,
+and λ 0.45 ± 0.03, 0.12 ± 0.01 and 0.15 ± 0.01.</p>
+<p><strong>Other first-principles values.</strong> G in
+10<sup>17</sup> W/(m³ K); those of <a href="../../reference/references/#brown2016">Brown et al. (2016)</a> are read
+from the curves of their Fig. 7, to about 1 %, not from a table:</p>
+<table>
+<thead>
+<tr>
+<th>Metal</th>
+<th>T<sub>e</sub> (K)</th>
+<th>MDAPY</th>
+<th>Brown et al.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aluminium</td>
+<td>1000</td>
+<td>5.62</td>
+<td>5.56</td>
+</tr>
+<tr>
+<td></td>
+<td>5000</td>
+<td>5.63</td>
+<td>5.74</td>
+</tr>
+<tr>
+<td></td>
+<td>7900</td>
+<td>5.66</td>
+<td>5.80</td>
+</tr>
+<tr>
+<td>copper</td>
+<td>1000</td>
+<td>0.89</td>
+<td>1.08</td>
+</tr>
+<tr>
+<td></td>
+<td>5000</td>
+<td>1.62</td>
+<td>1.51</td>
+</tr>
+<tr>
+<td></td>
+<td>7900</td>
+<td>2.73</td>
+<td>2.64</td>
+</tr>
+<tr>
+<td>gold</td>
+<td>1000</td>
+<td>0.21</td>
+<td>0.26</td>
+</tr>
+<tr>
+<td></td>
+<td>5000</td>
+<td>0.28</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td></td>
+<td>7900</td>
+<td>0.49</td>
+<td>0.49</td>
+</tr>
+</tbody>
+</table>
+<p>They take the same expansion in matrix elements with spin-orbit coupling, PBEsol, and a U on
+the d electrons of the noble metals; MDAPY here PBE without spin-orbit coupling or U.
+The lower values at 1000 K in copper and gold, by a fifth, are beyond the error of the meshes, and which of these
+differences makes them was not separated. The LDA values of λ of
+<a href="../../reference/references/#savrasov1996">Savrasov and Savrasov (1996)</a>, 0.44 for aluminium
+and 0.14 for copper, are 0.45 and 0.12 here. The first-principles coupling of aluminium
+of <a href="../../reference/references/#waldecker2016">Waldecker et al. (2016)</a> is 5.1 to 5.9.
+The tables of <a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a> hold 2.5 for
+aluminium at 300 K: their λ⟨ω²⟩ comes from an experiment, in which, as
+<a href="../../reference/references/#brown2016">Brown et al.</a> argue, the electrons were still coming to
+one temperature among themselves. For copper at 10 000 K they hold 5.3, with one matrix element for
+all states, against 3.3 with those of each energy.</p>
 <h2 id="luminescence-of-defects">Luminescence of defects<a class="headerlink" href="#luminescence-of-defects" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../properties/luminescence/">bands of a defect with its phonons</a> are mathematics on
 given structures and force constants, and the tests check them where the answer is known.</p>
@@ -23798,7 +24056,7 @@ published values of PBE are 0.62 with 512 sites and 2.78 converged.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../dfpt/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Phonons by perturbation theory">
+          <a href="../electron-phonon/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Electron-phonon coupling">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -23808,7 +24066,7 @@ published values of PBE are 0.62 with 512 sites and 2.78 converged.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Phonons by perturbation theory
+                Electron-phonon coupling
               </div>
             </div>
           </a>

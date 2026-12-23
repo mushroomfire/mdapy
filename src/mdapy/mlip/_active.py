@@ -502,7 +502,6 @@ class ActiveLearning:
             if missing := self.__missing(0, "label"):
                 return self.__work(0, "label", missing)
         if not (here / "train" / "active.pt").exists():
-            self.__prepare_training(k)
             return self.__work(k, "train", None)
         if missing := self.__missing(k, "explore"):
             if self.__once(f"trained {k}"):
@@ -511,7 +510,6 @@ class ActiveLearning:
             return self.__work(k, "explore", missing)
         if not (after / "to-label.xyz").exists():
             if not (here / "grade" / "choice.json").exists():
-                self.__prepare_grades(k)
                 return self.__work(k, "grade", None)
             self.__choose(k)
             return _GO
@@ -632,6 +630,7 @@ class ActiveLearning:
         if items is not None:
             self.__do(k, step, items)
             return _GO
+        self.__prepare(k, step)
         executable = shutil.which(self.mirap)
         if executable is None:
             raise InvalidParameter(
@@ -792,6 +791,8 @@ class ActiveLearning:
             n += 1
         progress = self.__progress(k, step, items)
         self.__must_progress(jobs, k, step, progress)
+        if items is None:
+            self.__prepare(k, step)
         script = jobs / f"{step}-{n}.sh"
         path = jobs / f"{step}-{n}.json"
         tasks = 0
@@ -960,6 +961,13 @@ class ActiveLearning:
             raise InvalidParameter(f"atom_energies has no {', '.join(sorted(unknown))}")
         shift = math.fsum(self.atom_energies[e] for e in elements)
         return frame.with_info(energy=frame.info["energy"] - shift)
+
+    def __prepare(self, k: int, step: str) -> None:
+        """Writes what the commands of mirap read, right before they are to run."""
+        if step == "train":
+            self.__prepare_training(k)
+        else:
+            self.__prepare_grades(k)
 
     def __prepare_training(self, k: int) -> None:
         """The training set and the input of a round. Once mirap has begun they

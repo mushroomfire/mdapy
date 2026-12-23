@@ -1046,6 +1046,20 @@ def test_a_late_file_costs_no_job(here, cluster):
     assert [n[-7:] for n in cluster.names()] == ["start-1", "label-1"]
 
 
+def test_a_waiting_job_costs_nothing(here, cluster, monkeypatch):
+    # looks at the queue while a training waits do not write its files again
+    loop = on_cluster(rounds=1)
+    while not any("train" in name for name in cluster.names()):
+        cluster.work()
+        loop.step()
+    path = here / "loop/round-000/train/train.xyz"
+    before = path.stat().st_mtime_ns
+    monkeypatch.setattr(loop, "_ActiveLearning__labelled", None)
+    for _ in range(3):
+        assert loop.step() is False
+    assert path.stat().st_mtime_ns == before
+
+
 def test_a_queue_that_does_not_answer(here, cluster, capsys):
     loop = on_cluster(rounds=1)
     cluster.flag("silent")

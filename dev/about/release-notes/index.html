@@ -15227,6 +15227,9 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>swap_monte_carlo</code> and <code>SwapAtoms</code> take a <a href="../../simulation/swap-monte-carlo/#with-a-nep-potential">NEP</a>
+  too, on the processor. Only the atoms around a swap are computed again. Checked against
+  whole energies and the exact probabilities of small systems.</li>
 <li><code>swap_monte_carlo</code> and <code>SwapAtoms</code> swap only <a href="../../simulation/swap-monte-carlo/#swaps-of-neighbors">neighbors</a>
   with <code>max_distance</code>, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the <code>sweeps</code> over the pairs of neighbors recorded. Checked against

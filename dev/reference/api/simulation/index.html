@@ -17977,12 +17977,12 @@ place fixed.</p>
                 <code>calculator</code>
             </td>
             <td>
-                  <code>EAM</code>
+                  <code>EAM or NEP</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The potential, on the processor or on the GPU, which computes the
-swaps in double precision.</p>
+                <p>The potential, an EAM on the processor or on the GPU, a NEP on the
+processor. The swaps are computed in double precision.</p>
               </div>
             </td>
             <td>
@@ -18206,8 +18206,8 @@ stream. Default None, writing none.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For invalid options, a potential other than EAM, fewer than two
-elements, a pair without atoms, or no two atoms closer than
+                <p>For invalid options, a potential other than EAM and NEP, fewer
+than two elements, a pair without atoms, or no two atoms closer than
 <code>max_distance</code>.</p>
               </div>
             </td>
@@ -22675,8 +22675,8 @@ different elements trade places, each swap accepted or rejected by the
 change of the potential energy at a temperature, at constant composition.
 The two atoms take their velocities along, so that the kinetic energy and
 the momentum stay, and the forces are computed again. The dynamics
-relaxes the atoms between the swaps. For an EAM potential, in
-MDAPY's dynamics.</p>
+relaxes the atoms between the swaps. For an EAM or a
+NEP potential, in MDAPY's dynamics.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

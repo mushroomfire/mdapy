@@ -408,7 +408,11 @@ def test_refusals(potential):
     refused("two elements", [SwapAtoms(every=1, swaps=1, temperature=1.0, mask=system["element"] == "Cu")])  # fmt: skip
     movable = system.with_columns(movable=np.repeat(~some[:, None], 3, axis=1))
     refused("do not move freely", [swaps], dynamics(movable, potential))
-    refused("EAM potential", [swaps], dynamics(system, LennardJones([0.1, 2.3], 5.0)))
+    refused(
+        "an EAM or a NEP potential",
+        [swaps],
+        dynamics(system, LennardJones([0.1, 2.3], 5.0)),
+    )
     beads = dynamics(system, potential, beads=2)
     refused("no controls", [swaps], beads)
     # the refused runs left nothing behind

@@ -1,6 +1,6 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), with an [EAM](potentials/eam.md) potential</p>
+<p class="runs-on" markdown>**Runs on** the processor, with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential, and on the [GPU](gpu.md) with an EAM potential</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
@@ -202,9 +202,37 @@ seed=None, name=None)`:
   `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
   that are held, moved or not free along some direction must be outside `mask`.
 
+## With a NEP potential
+
+A [`NEP`](potentials/nep.md) on the processor is given in place of the EAM potential:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import NEP
+
+potential = NEP("nep.txt")  # of chromium, cobalt and nickel
+alloy = random_alloy(
+    build_crystal("fcc", 3.55, repeat=(10, 10, 10)),
+    {"Cr": 1 / 3, "Co": 1 / 3, "Ni": 1 / 3},
+)
+result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=200_000)
+swaps = SwapAtoms(every=100, swaps=2000, temperature=700.0)
+```
+
+A swap costs far more than with EAM: in 55 296 atoms of CrCoNi (cutoffs 6 and 4 Å, 80
+neurons) a Xeon Gold 6230 attempts 1100 swaps a second on one thread and 17 000 on 20, where
+an EAM potential of nickel and cobalt makes 120 000 and 370 000. The energy and forces of all the
+atoms take as long as some 2500 to 3000 attempts there, so that computing the whole energy
+for each swap would be thousands of times slower.
+
+In molecular dynamics each round of swaps costs, besides its swaps, what is kept of each
+atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on one
+thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
+round, which is `swaps` of about N/5, and make rounds less often instead.
+
 ## On the GPU
 
-A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
+An EAM potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
 there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
 precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
 one `seed` the swaps are those of the processor, but for the rounding of the energy
@@ -224,7 +252,7 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM` | | | the potential; with `device="cuda"` the swaps are made [on the GPU](#on-the-gpu) |
+| `calculator` | `EAM` or `NEP` | | | the potential; an `EAM` with `device="cuda"` makes the swaps [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
@@ -259,8 +287,8 @@ leave out the rows before.
 
 ## Errors
 
-`InvalidParameter` for an option out of range, a potential that is not an EAM one or is an
-average-atom one, fewer than two elements among the atoms that may
+`InvalidParameter` for an option out of range, a potential that is neither an EAM nor a
+NEP one, a NEP on the GPU, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among the atoms that may
 move, a pair of which an element has no atom among them, a `max_distance` beyond the
 cutoff of the potential, or no two atoms closer than it; `MissingProperty` if the
 system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
@@ -285,6 +313,12 @@ rejected on its own, on any thread. The number drawn at once depends on the numb
 atoms and of their neighbors only, and the swaps dropped are the same after a batch as
 before it: every batch keeps detailed balance, and the distribution is that of swaps
 made one by one.
+
+**With NEP.** The energy of an atom depends on its element and on those of its neighbors, so
+a swap changes the energies of the same atoms as with EAM: the two and their neighbors
+within the largest cutoff of the model. The sums over the neighbors that make the
+descriptors of each atom, and the inputs of its neurons, are kept: around a swap only the
+pairs with its two atoms are computed again, not all those of their neighbors.
 
 **Swaps of neighbors.** The pairs of places closer than `max_distance` are listed once and
 one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one

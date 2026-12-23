@@ -15321,6 +15321,10 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Fixed: a <code>MIRAP</code> model on the GPU stopped with <code>CUDA: invalid argument (kernel launch)</code> when
+  another model that needs less memory was made after it in the same process: in double
+  precision, and in mixed precision for models of other sizes than mirap's own. No result
+  was wrong. Since 2.3.0.</li>
 <li>Fixed: wrong forces of <code>NEP</code>, <code>MIRAP</code>, <code>MEAM</code>, <code>Tersoff</code> and <code>StillingerWeber</code> on the
   processor from a <code>NeighborList</code> given to them, then to an analysis that sorts the nearest
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to

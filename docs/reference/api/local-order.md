@@ -92,6 +92,12 @@
 
 ::: mdapy.analysis.VoronoiPolyhedra
 
+## Connected clusters
+
+::: mdapy.analysis.VoronoiConnections
+
+::: mdapy.analysis.VoronoiConnectionsResult
+
 ## Ring statistics
 
 ::: mdapy.analysis.RingStatistics

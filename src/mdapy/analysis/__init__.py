@@ -104,6 +104,10 @@ from mdapy.analysis._voronoi import (
     VoronoiPolyhedra,
     VoronoiResult,
 )
+from mdapy.analysis._voronoi_connections import (
+    VoronoiConnections,
+    VoronoiConnectionsResult,
+)
 from mdapy.analysis._waves import WaveVectors
 from mdapy.analysis._wigner_seitz import WignerSeitz, WignerSeitzResult
 from mdapy.core.mesh import TriangleMesh
@@ -198,6 +202,8 @@ __all__ = [
     "VoronoiAnalysis",
     "VoronoiPolyhedra",
     "VoronoiResult",
+    "VoronoiConnections",
+    "VoronoiConnectionsResult",
     "WarrenCowley",
     "WarrenCowleyResult",
     "SpeciesResult",

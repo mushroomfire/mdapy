@@ -909,11 +909,13 @@ def coming_back(tmp_path, device):
     system = system.with_columns(element=[c] + [a] * (len(system) - 1))
     path = tmp_path / f"{device}.restart"
     with dynamics(system, potential, timestep=0.001) as md:
-        md.run(60, controls=[Deposit(a, every=50, energy=20.0, seed=1)])
+        # it leaves at the end of the run, when none arrives
+        md.run(60, controls=[Deposit(a, every=100, energy=20.0, seed=1)])
         assert md.departed["element"].to_list() == [c]
         md.save(path)
     with MolecularDynamics.load(path, potential) as md:
-        md.run(40, controls=[Deposit(c, every=20, energy=20.0, seed=1)])
+        # until it meets the crystal
+        md.run(300, controls=[Deposit(c, every=300, energy=20.0, seed=1)])
         return md.system
 
 
@@ -926,7 +928,7 @@ def runs_after(potential):
     with dynamics(system, potential) as md:
         md.run(20, controls=[Deposit("Cu", every=10, energy=20.0, seed=1)])
         between = md.system
-        md.run(20)
+        md.run(150)  # until they meet the crystal
         after = md.system
     moved = np.abs(after["positions"] - between["positions"]).max(axis=1) > 0
     assert (moved == np.append(~held, [True, True])).all()

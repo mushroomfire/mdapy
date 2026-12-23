@@ -310,7 +310,9 @@ With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin i
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
 magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
-forces with them before their mean is taken out to 1e-9 hartree/bohr.
+forces with them before their mean is taken out to 1e-9 hartree/bohr. Compare with
+libxc 7 or newer: older ones cap the gradient where τ is below the bound of von Weizsäcker, which `pw.x`
+turns off only from 7 on, and its stress of iron is then off by 3e-6 hartree/bohr³ (0.9 kbar).
 
 **r2SCAN with PAW datasets**, which `pw.x` does not take, is checked otherwise:
 
@@ -353,8 +355,7 @@ spin to 2e-8 hartree.
 The JTH datasets are made to leave their compensation charge out of the exchange-correlation
 energy, as ABINIT does; MDAPY has it in, as Quantum ESPRESSO. With them MDAPY finds 3.642 Å for copper with PBE
 and 3.555 Å with r2SCAN, off by 0.014 and 0.027 Å, but 3.572 and 3.559 Å for
-carbon. The field of JTH's silicon does not converge with r2SCAN: its overlap matrix has a negative
-eigenvalue.
+carbon. The field of JTH's silicon does not converge with r2SCAN; that of pslibrary's does.
 
 !!! quote "Please cite"
     The pseudopotentials ([van Setten et al. 2018](../reference/references.md#vansetten2018)

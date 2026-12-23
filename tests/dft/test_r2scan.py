@@ -45,7 +45,8 @@ def test_against_pw(case, core_tau, tmp_path):
     """With core_tau, files that hold a kinetic energy density of the core. That
     of iron is a twentieth of the uniform gas's: of the whole, which the grid
     does not resolve, the waves at the edge of the core are below zero, where
-    pw.x leaves the exchange-correlation energy out and MDAPY does not."""
+    the two treat the floor of tau apart (3e-5 hartree; without spin pw.x leaves
+    the exchange-correlation energy of such points out, 0.2 hartree)."""
     if case == "Si":
         cell, positions, element = (
             fcc(5.431) @ SHEAR,
@@ -78,7 +79,9 @@ def test_against_pw(case, core_tau, tmp_path):
     assert r["energy"] == pytest.approx(qe["energy"], abs=1e-7)
     np.testing.assert_allclose(r["forces"], qe["forces"], atol=5e-8)
     stress = -r["strain_derivative"] / abs(np.linalg.det(cell))
-    np.testing.assert_allclose(stress, qe["stress"], atol=2e-8)
+    np.testing.assert_allclose(
+        stress, qe["stress"], atol=2e-8, err_msg="is the libxc of pw.x older than 7?"
+    )
     # the occupied bands, which pw.x converges tightly (the empty ones of
     # smearing more loosely)
     mine, theirs = np.asarray(r["eigenvalues"]), np.asarray(qe["eigenvalues"])

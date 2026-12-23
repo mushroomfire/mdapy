@@ -115,7 +115,9 @@ def _run(
     first), also the XML of that one; with dos, inputs of dos.x run after the
     second, which write dos0.dat, dos1.dat, ..., also the texts of those. With
     libxc, the pw.x built with libxc that MDAPY_PW_LIBXC names, for the
-    functionals of libxc alone (r2SCAN)."""
+    functionals of libxc alone (r2SCAN): libxc 7 or newer, or one configured with
+    --disable-fhc. Older ones cap sigma at 8 n tau, which pw.x turns off from 7
+    on, and the stress of iron is off by 3e-6."""
     exe = os.environ.get("MDAPY_PW_LIBXC") if libxc else shutil.which("pw.x")
     if exe is None:
         pytest.skip("no pw.x" + (" with libxc (MDAPY_PW_LIBXC)" if libxc else ""))

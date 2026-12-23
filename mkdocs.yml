@@ -417,6 +417,7 @@ nav:
           - Rates from transition state theory: simulation/transition-rates.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
+          - Parallel tempering: simulation/parallel-tempering.md
   - DFT:
       - dft/index.md
       - A first calculation: dft/first.md

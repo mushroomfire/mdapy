@@ -1078,6 +1078,213 @@ create_box {len(potential.elements)} box
         return group, extra
 
 
+def _planned(
+    count: int,
+    pbc: np.ndarray,
+    timestep: float,
+    steps: int,
+    ensemble: str,
+    temperature: float | tuple[float, float] | None,
+    pressure: float | tuple[float, float] | None,
+    barostat: str,
+    thermostat: str,
+    thermostat_damping: float | None,
+    barostat_damping: float | None,
+    seed: int | None,
+    thermo: int,
+    save_every: int | None,
+    controls: Any = None,
+    keep_momentum: bool = False,
+    hugoniot: tuple[float, float, float] | None = None,
+    shock_velocity: float | None = None,
+    msst: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """The checked options of a run of count atoms in a box periodic as pbc."""
+    checked = _controls.checked(controls, count)
+    electrons = next(
+        (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
+    )
+    if electrons is not None and ensemble != "nve":
+        raise InvalidParameter(
+            "a TwoTemperature takes the place of the thermostat and needs a box "
+            'that does not change: use it with "nve"'
+        )
+    if ensemble != "nve" and any(isinstance(c, _controls.Deposit) for c in checked):
+        raise InvalidParameter(
+            'a Deposit needs "nve": a thermostat or a barostat of every atom acts on '
+            "those in flight. Langevin controls hold the temperature of a layer"
+        )
+    if ensemble in ("nvt", "npt", "nphug") and any(
+        isinstance(c, _controls.Langevin) for c in checked
+    ):
+        raise InvalidParameter(
+            "Langevin controls take the place of the thermostat: use them with "
+            "nve or nph"
+        )
+    swaps = next((c for c in checked if isinstance(c, _controls.SwapAtoms)), None)
+    if swaps is not None:
+        if ensemble in ("nphug", "msst"):
+            raise InvalidParameter(
+                f"a SwapAtoms needs a temperature, which {ensemble} does not hold"
+            )
+        if ensemble in ("nve", "nph") and swaps.temperature is None:
+            raise InvalidParameter(
+                f"a SwapAtoms needs a temperature with {ensemble}, which has no "
+                "thermostat to follow"
+            )
+    reference = _hugoniot(hugoniot, ensemble)
+    steps = int(steps)
+    if steps < 0:
+        raise InvalidParameter(f"steps must not be negative, not {steps!r}")
+    if ensemble not in _ENSEMBLES:
+        raise InvalidParameter(
+            f"ensemble must be one of {_ENSEMBLES}, not {ensemble!r}"
+        )
+    if barostat not in _BAROSTATS:
+        raise InvalidParameter(
+            f"barostat must be one of {_BAROSTATS}, not {barostat!r}"
+        )
+    if thermostat not in _THERMOSTATS:
+        raise InvalidParameter(
+            f"thermostat must be one of {_THERMOSTATS}, not {thermostat!r}"
+        )
+    if not isinstance(keep_momentum, bool):
+        raise InvalidParameter(f"keep_momentum must be a bool, not {keep_momentum!r}")
+    if keep_momentum and not (thermostat == "langevin" and ensemble in ("nvt", "npt")):
+        raise InvalidParameter(
+            'keep_momentum is for the "langevin" thermostat of "nvt" or "npt"'
+        )
+    if keep_momentum and any(
+        isinstance(c, (_controls.Hold, _controls.Move)) for c in checked
+    ):
+        raise InvalidParameter(
+            "keep_momentum with atoms held or moved: there is no momentum to keep"
+        )
+    if thermostat_damping is not None and not float(thermostat_damping) > 0:
+        raise InvalidParameter(
+            "thermostat_damping must be positive, or math.inf for the free "
+            f"centroids of path integrals, not {thermostat_damping!r}"
+        )
+    if barostat_damping is not None and not 0 < float(barostat_damping) < math.inf:
+        raise InvalidParameter(
+            f"barostat_damping must be positive and finite, not {barostat_damping!r}"
+        )
+    if int(thermo) < 1 or (save_every is not None and int(save_every) < 1):
+        raise InvalidParameter("thermo and save_every must be positive")
+    if seed is not None and int(seed) < 1:
+        raise InvalidParameter(f"seed must be positive, not {seed!r}")
+    temperatures = _pair(temperature, "temperature")
+    pressures = _pair(pressure, "pressure")
+    if ensemble in ("nvt", "npt") and temperatures is None:
+        raise InvalidParameter(f"{ensemble} needs a temperature")
+    if ensemble in ("npt", "nph", "nphug") and pressures is None:
+        raise InvalidParameter(f"{ensemble} needs a pressure")
+    if ensemble == "nphug":
+        _check_nphug(pressures, temperatures, thermostat, barostat, pbc)
+    if ensemble != "msst" and (shock_velocity is not None or msst is not None):
+        raise InvalidParameter('shock_velocity and msst are for the ensemble "msst"')
+    settings = None
+    if ensemble == "msst":
+        settings = _check_msst(
+            {
+                "shock_velocity": shock_velocity,
+                "msst": msst,
+                "pressures": pressures,
+                "temperatures": temperatures,
+            },
+            barostat,
+            pbc,
+            checked,
+        )
+    if temperatures is not None and ensemble in ("nvt", "npt"):
+        if not min(temperatures) > 0:
+            raise InvalidParameter(
+                f"the temperature must be positive, not {temperature!r}"
+            )
+    sheet = bool(pbc[:2].all() and not pbc[2])
+    if ensemble in ("npt", "nph", "nphug"):
+        if barostat in ("x", "y", "z") and not pbc["xyz".index(barostat)]:
+            raise InvalidParameter(
+                f"a barostat along {barostat} needs a box periodic along it"
+            )
+        if barostat == "xy" and not pbc[:2].all():
+            raise InvalidParameter(
+                "this barostat needs a box periodic along its first two vectors"
+            )
+        if not (pbc.all() or sheet):
+            raise InvalidParameter(
+                "a barostat needs a box periodic in every direction, or along "
+                "its first two vectors for a sheet"
+            )
+    dt = timestep
+    return {
+        "steps": steps,
+        "ensemble": ensemble,
+        "temperatures": temperatures,
+        "pressures": pressures,
+        "barostat": barostat,
+        "thermostat": thermostat,
+        "thermostat_damping": 100 * dt
+        if thermostat_damping is None
+        else float(thermostat_damping),
+        "barostat_damping": 1000 * dt
+        if barostat_damping is None
+        else float(barostat_damping),
+        "seed": None if seed is None else int(seed),
+        "keep_momentum": bool(keep_momentum),
+        "hugoniot": reference,
+        "shock_velocity": None if shock_velocity is None else float(shock_velocity),
+        "msst": settings,
+        "thermo": int(thermo),
+        "save_every": None if save_every is None else int(save_every),
+        "controls": checked,
+    }
+
+
+def _restart_settings(
+    restart: str | os.PathLike | None, every: int | None
+) -> tuple[str, int] | None:
+    """The file of the restarts of a run and the steps between them."""
+    if restart is None:
+        if every is not None:
+            raise InvalidParameter("restart_every needs restart, the file")
+        return None
+    if every is None:
+        every = 1000
+    if isinstance(every, bool) or not isinstance(every, int) or every < 1:
+        raise InvalidParameter(
+            f"restart_every must be a positive integer, not {every!r}"
+        )
+    if not isinstance(restart, (str, os.PathLike)):
+        raise InvalidParameter(f"restart must be a path, not {restart!r}")
+    return os.fspath(restart), every
+
+
+def _thermo_table(rows: list[dict], more: dict[str, Any] | None = None) -> pl.DataFrame:
+    """The records of the runs, with more columns after the time."""
+    schema = {
+        "step": pl.Int64,
+        "time": pl.Float64,
+        **(more or {}),
+        **{name: pl.Float64 for _, name in _THERMO},
+        "stress": pl.Array(pl.Float64, 6),
+    }
+    # the forces on the groups the controls of some runs move
+    for row in rows:
+        for key, value in row.items():
+            if key not in schema:
+                schema[key] = (
+                    pl.Array(pl.Float64, 3)
+                    if isinstance(value, list)
+                    else pl.Int64  # the swaps of a SwapAtoms
+                    if isinstance(value, int)
+                    else pl.Float64
+                )
+    return pl.DataFrame(
+        [{k: row.get(k) for k in schema} for row in rows], schema=schema
+    )
+
+
 class MolecularDynamics:
     """Molecular dynamics of a system: in LAMMPS with a LAMMPS calculator,
     in MDAPY itself with any other calculator, or with a LAMMPS calculator
@@ -1361,25 +1568,7 @@ class MolecularDynamics:
         moment of the atoms that have one), mean_moment (Bohr magnetons, the
         mean size of those moments), magnetic_energy (eV, with a
         ``SpinHamiltonian`` alone) and spin_temperature (K)."""
-        schema = {
-            "step": pl.Int64,
-            "time": pl.Float64,
-            **{name: pl.Float64 for _, name in _THERMO},
-            "stress": pl.Array(pl.Float64, 6),
-        }
-        # the forces on the groups the controls of some runs move
-        for row in self.__rows:
-            for key, value in row.items():
-                if key not in schema:
-                    schema[key] = (
-                        pl.Array(pl.Float64, 3)
-                        if isinstance(value, list)
-                        else pl.Int64  # the swaps of a SwapAtoms
-                        if isinstance(value, int)
-                        else pl.Float64
-                    )
-        rows = [{key: row.get(key) for key in schema} for row in self.__rows]
-        return pl.DataFrame(rows, schema=schema)
+        return _thermo_table(self.__rows)
 
     @property
     def frames(self) -> tuple[System, ...]:
@@ -1400,24 +1589,6 @@ class MolecularDynamics:
             )
 
     # -- restarts ---------------------------------------------------------
-
-    @staticmethod
-    def __restart_settings(
-        restart: str | os.PathLike | None, every: int | None
-    ) -> tuple[str, int] | None:
-        if restart is None:
-            if every is not None:
-                raise InvalidParameter("restart_every needs restart, the file")
-            return None
-        if every is None:
-            every = 1000
-        if isinstance(every, bool) or not isinstance(every, int) or every < 1:
-            raise InvalidParameter(
-                f"restart_every must be a positive integer, not {every!r}"
-            )
-        if not isinstance(restart, (str, os.PathLike)):
-            raise InvalidParameter(f"restart must be a path, not {restart!r}")
-        return os.fspath(restart), every
 
     def __native_only(self) -> None:
         if not isinstance(self.__engine, (_Native, _RingPolymer)):
@@ -1522,14 +1693,11 @@ class MolecularDynamics:
         cls, path: Any, potential: Any, others: Any, log: Any, comm: Any
     ) -> "MolecularDynamics":
         _apart(log, potential)
-        state, names = _restart.read(path, [potential, *others])
-        kind = type(potential).__name__
-        # the repr of a class without one of its own holds its name and address
-        if names and not (
-            names[0].startswith(f"{kind}(") or f".{kind} object at 0x" in names[0]
-        ):
+        state = _restart.read_for(path, potential, others)
+        if "replicas" in state:
             raise InvalidParameter(
-                f"this restart file ran with {names[0]}, not a {kind}"
+                "this restart file is of a ParallelTempering: ParallelTempering.load "
+                "reads it"
             )
         md = cls(
             state["system"],
@@ -1752,7 +1920,7 @@ class MolecularDynamics:
             shock_velocity,
             msst,
         )
-        spec["restart"] = self.__restart_settings(restart, restart_every)
+        spec["restart"] = _restart_settings(restart, restart_every)
         if spec["restart"] is not None:
             self.__native_only()
         self.__idle()
@@ -1912,7 +2080,7 @@ class MolecularDynamics:
             shock_velocity,
             msst,
         )
-        spec["restart"] = self.__restart_settings(restart, restart_every)
+        spec["restart"] = _restart_settings(restart, restart_every)
         if spec["restart"] is not None:
             self.__native_only()
         return self.__read(spec, progress, cancel)
@@ -1939,177 +2107,19 @@ class MolecularDynamics:
             frames.close()
             self.__reading = None
 
-    def __plan(
-        self,
-        steps: int,
-        ensemble: str,
-        temperature: float | tuple[float, float] | None,
-        pressure: float | tuple[float, float] | None,
-        barostat: str,
-        thermostat: str,
-        thermostat_damping: float | None,
-        barostat_damping: float | None,
-        seed: int | None,
-        thermo: int,
-        save_every: int | None,
-        controls: Any = None,
-        keep_momentum: bool = False,
-        hugoniot: tuple[float, float, float] | None = None,
-        shock_velocity: float | None = None,
-        msst: dict[str, float] | None = None,
-    ) -> dict[str, Any]:
-        """The checked options of a run."""
-        checked = _controls.checked(controls, self.__engine.count)
-        electrons = next(
-            (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
-        )
-        if electrons is not None and ensemble != "nve":
-            raise InvalidParameter(
-                "a TwoTemperature takes the place of the thermostat and needs a box "
-                'that does not change: use it with "nve"'
-            )
-        if ensemble != "nve" and any(isinstance(c, _controls.Deposit) for c in checked):
-            raise InvalidParameter(
-                'a Deposit needs "nve": a thermostat or a barostat of every atom acts on '
-                "those in flight. Langevin controls hold the temperature of a layer"
-            )
-        if ensemble in ("nvt", "npt", "nphug") and any(
-            isinstance(c, _controls.Langevin) for c in checked
-        ):
-            raise InvalidParameter(
-                "Langevin controls take the place of the thermostat: use them with "
-                "nve or nph"
-            )
-        swaps = next((c for c in checked if isinstance(c, _controls.SwapAtoms)), None)
-        if swaps is not None:
-            if ensemble in ("nphug", "msst"):
-                raise InvalidParameter(
-                    f"a SwapAtoms needs a temperature, which {ensemble} does not hold"
-                )
-            if ensemble in ("nve", "nph") and swaps.temperature is None:
-                raise InvalidParameter(
-                    f"a SwapAtoms needs a temperature with {ensemble}, which has no "
-                    "thermostat to follow"
-                )
-        reference = _hugoniot(hugoniot, ensemble)
-        steps = int(steps)
-        if steps < 0:
-            raise InvalidParameter(f"steps must not be negative, not {steps!r}")
-        if ensemble not in _ENSEMBLES:
-            raise InvalidParameter(
-                f"ensemble must be one of {_ENSEMBLES}, not {ensemble!r}"
-            )
-        if barostat not in _BAROSTATS:
-            raise InvalidParameter(
-                f"barostat must be one of {_BAROSTATS}, not {barostat!r}"
-            )
-        if thermostat not in _THERMOSTATS:
-            raise InvalidParameter(
-                f"thermostat must be one of {_THERMOSTATS}, not {thermostat!r}"
-            )
-        if not isinstance(keep_momentum, bool):
-            raise InvalidParameter(
-                f"keep_momentum must be a bool, not {keep_momentum!r}"
-            )
-        if keep_momentum and not (
-            thermostat == "langevin" and ensemble in ("nvt", "npt")
-        ):
-            raise InvalidParameter(
-                'keep_momentum is for the "langevin" thermostat of "nvt" or "npt"'
-            )
-        if keep_momentum and any(
-            isinstance(c, (_controls.Hold, _controls.Move)) for c in checked
-        ):
-            raise InvalidParameter(
-                "keep_momentum with atoms held or moved: there is no momentum to keep"
-            )
-        if thermostat_damping is not None and not float(thermostat_damping) > 0:
-            raise InvalidParameter(
-                "thermostat_damping must be positive, or math.inf for the free "
-                f"centroids of path integrals, not {thermostat_damping!r}"
-            )
-        if barostat_damping is not None and not 0 < float(barostat_damping) < math.inf:
-            raise InvalidParameter(
-                f"barostat_damping must be positive and finite, not {barostat_damping!r}"
-            )
-        if int(thermo) < 1 or (save_every is not None and int(save_every) < 1):
-            raise InvalidParameter("thermo and save_every must be positive")
-        if seed is not None and int(seed) < 1:
-            raise InvalidParameter(f"seed must be positive, not {seed!r}")
-        temperatures = _pair(temperature, "temperature")
-        pressures = _pair(pressure, "pressure")
-        if ensemble in ("nvt", "npt") and temperatures is None:
-            raise InvalidParameter(f"{ensemble} needs a temperature")
-        if ensemble in ("npt", "nph", "nphug") and pressures is None:
-            raise InvalidParameter(f"{ensemble} needs a pressure")
-        if ensemble == "nphug":
-            _check_nphug(pressures, temperatures, thermostat, barostat, self.__pbc)
-        if ensemble != "msst" and (shock_velocity is not None or msst is not None):
-            raise InvalidParameter(
-                'shock_velocity and msst are for the ensemble "msst"'
-            )
-        settings = None
-        if ensemble == "msst":
-            settings = _check_msst(
-                {
-                    "shock_velocity": shock_velocity,
-                    "msst": msst,
-                    "pressures": pressures,
-                    "temperatures": temperatures,
-                },
-                barostat,
-                self.__pbc,
-                checked,
-            )
-        if temperatures is not None and ensemble in ("nvt", "npt"):
-            if not min(temperatures) > 0:
-                raise InvalidParameter(
-                    f"the temperature must be positive, not {temperature!r}"
-                )
-        sheet = bool(self.__pbc[:2].all() and not self.__pbc[2])
-        if ensemble in ("npt", "nph", "nphug"):
-            if barostat in ("x", "y", "z") and not self.__pbc["xyz".index(barostat)]:
-                raise InvalidParameter(
-                    f"a barostat along {barostat} needs a box periodic along it"
-                )
-            if barostat == "xy" and not self.__pbc[:2].all():
-                raise InvalidParameter(
-                    "this barostat needs a box periodic along its first two vectors"
-                )
-            if not (self.__pbc.all() or sheet):
-                raise InvalidParameter(
-                    "a barostat needs a box periodic in every direction, or along "
-                    "its first two vectors for a sheet"
-                )
+    def __plan(self, steps: int, *options: Any) -> dict[str, Any]:
+        """The checked options of a run, those of _planned after steps."""
+        spec = _planned(self.__engine.count, self.__pbc, self.timestep, steps, *options)
         self.__open()
-        dt = self.timestep
-        spec = {
-            "steps": steps,
-            "ensemble": ensemble,
-            "temperatures": temperatures,
-            "pressures": pressures,
-            "barostat": barostat,
-            "thermostat": thermostat,
-            "thermostat_damping": 100 * dt
-            if thermostat_damping is None
-            else float(thermostat_damping),
-            "barostat_damping": 1000 * dt
-            if barostat_damping is None
-            else float(barostat_damping),
-            "seed": None if seed is None else int(seed),
-            "keep_momentum": bool(keep_momentum),
-            "hugoniot": reference,
-            "shock_velocity": None if shock_velocity is None else float(shock_velocity),
-            "msst": settings,
-            "thermo": int(thermo),
-            "save_every": None if save_every is None else int(save_every),
-            "controls": checked,
-        }
         _domain.agree(
             self.__comm,
             "the settings of a run",
             *(value for key, value in spec.items() if key != "controls"),
-            *checked,
+            *spec["controls"],
+        )
+        electrons = next(
+            (c for c in spec["controls"] if isinstance(c, _controls.TwoTemperature)),
+            None,
         )
         if electrons is not None and electrons.temperature is None:
             # the grid the last run left, kept with the run for a restart

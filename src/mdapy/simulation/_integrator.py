@@ -2236,6 +2236,39 @@ class _Native:
                 self.__electrons.take(-self.__atoms.electronic_cells * self.__dt)
         self.__computed = True
 
+    # -- an exchange of temperatures (_tempering.py) --------------------------------
+
+    @property
+    def exchanging(self) -> tuple[float, float, tuple[int, int, float, float]]:
+        """What an exchange of temperatures needs, after a step whose energy
+        was computed: the potential energy with that in the indenters (eV), the
+        volume of the box (Å³), and the swaps so far, which stay with the
+        temperature."""
+        held = sum(e for e, _ in self.__atoms.indented) if self.__indenters else 0.0
+        return self.__energy + held, self.__volume(), self.__swap_counts
+
+    def set_temperature(
+        self, temperature: float, swaps: tuple[int, int, float, float]
+    ) -> None:
+        """The run goes on at another temperature, with the swaps made at it
+        before. The velocities are scaled, and the masses of the thermostats and
+        of the barostat go as the temperature while their rates stay, so that
+        each has the kinetic energy that its distribution at the new temperature
+        gives as likely as the old one gave the old: an exchange then depends on
+        the potential energy and the volume alone."""
+        before = self.__run["temperatures"][0]
+        ratio = temperature / before
+        self.__run = self.__run | {"temperatures": (temperature, temperature)}
+        self.__target = temperature
+        if self.__nh:
+            self.__eta_mass *= ratio
+        if self.__pstat:
+            self.__p_temperature = temperature
+            self.__omega_mass *= ratio
+            self.__etap_mass *= ratio
+        self.__atoms.scale(math.sqrt(ratio))
+        self.__swap_counts = swaps
+
     # -- a run ---------------------------------------------------------------------
 
     def start(self, run: dict[str, Any], again: bool = False) -> None:

@@ -7,7 +7,8 @@ time at a temperature and a pressure, under load, in a shock or in a cascade, an
 [dimer method](dimer.md) a saddle point from one, and
 [kinetic Monte Carlo](kinetic-monte-carlo.md) walks from event to event over times far
 beyond molecular dynamics. The [Monte Carlo of swaps](swap-monte-carlo.md) brings the
-order of an alloy to equilibrium. The others take any
+order of an alloy to equilibrium, and [parallel tempering](parallel-tempering.md) a small
+system with barriers between its states. The others take any
 [calculator](potentials/calculators.md): a potential of MDAPY, a
 machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 
@@ -129,6 +130,8 @@ included, and take their steps in MDAPY.
 | **Order of alloys** | | | | |
 | bring the arrangement of the elements to equilibrium by swaps of atoms | [`swap_monte_carlo`](swap-monte-carlo.md) | ✓ | ✓ | — |
 | do so during molecular dynamics, the atoms relaxing between the swaps | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | ✓ | ✓ | — |
+| **Equilibrium over barriers** | | | | |
+| sample a small system that stays in one state at low temperatures, by many temperatures at once | [`ParallelTempering`](parallel-tempering.md) | ✓ | ✓ | — |
 
 [Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU
 part of MDAPY: see [Installation](../getting-started/installation.md).

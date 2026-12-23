@@ -67,6 +67,20 @@ class _Reader(pickle.Unpickler):
         return self.calculators[k]
 
 
+def packed(state: Any, potential: Calculator) -> bytes:
+    """A state for another process that has the same potential, which stays."""
+    buffer = io.BytesIO()
+    writer = _Writer(buffer)
+    writer.calculators.append(potential)
+    writer.dump(state)
+    return buffer.getvalue()
+
+
+def unpacked(data: bytes, potential: Calculator) -> Any:
+    """The state that packed gives, with the potential of this process."""
+    return _Reader(io.BytesIO(data), [potential]).load()
+
+
 def write(
     path: str | os.PathLike, state: dict[str, Any], *, first: Any = None
 ) -> list[str]:
@@ -126,3 +140,17 @@ def read(
         )
     body = io.BytesIO(data[at + 8 + size :])
     return _Reader(body, calculators).load(), needed
+
+
+def read_for(
+    path: str | os.PathLike, potential: Any, others: Any = ()
+) -> dict[str, Any]:
+    """The state of a restart file whose runs had a potential of this kind."""
+    state, names = read(path, [potential, *others])
+    kind = type(potential).__name__
+    # the repr of a class without one of its own holds its name and address
+    if names and not (
+        names[0].startswith(f"{kind}(") or f".{kind} object at 0x" in names[0]
+    ):
+        raise InvalidParameter(f"this restart file ran with {names[0]}, not a {kind}")
+    return state

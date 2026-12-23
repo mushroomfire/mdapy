@@ -322,7 +322,8 @@ __global__ void moved(std::int64_t n, const double4a* x, const double4a* x0, dou
 // pairs of an atom in the order of their packed values, by the cell around and
 // then the place, so that the place is found by halves.
 __global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* indices,
-                             const std::int32_t* counts, std::int32_t* reverse, int* missing) {
+                             const std::int32_t* counts, const std::int32_t* near,
+                             std::int32_t* reverse, int* missing) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
     const int count = counts[i];
@@ -335,6 +336,7 @@ __global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* i
             return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]);
         };
         int found = -1, low = 0, high = counts[j];
+        if (near != nullptr) (k < near[i] ? high : low) = near[j];
         while (ordered && low + 1 < high) {  // wanted is in [low, high)
             const int middle = (low + high) / 2;
             (entry(middle) <= wanted ? low : high) = middle;
@@ -353,10 +355,12 @@ __global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* i
 }  // namespace
 
 void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
-                   const std::int32_t* counts, std::int32_t* reverse, Buffer<int>& flag) {
+                   const std::int32_t* counts, const std::int32_t* near,
+                   std::int32_t* reverse, Buffer<int>& flag) {
     flag.resize(1);
     flag.zero();
-    find_reverse<<<blocks(n), kBlock>>>(n, ordered, indices, counts, reverse, flag.data());
+    find_reverse<<<blocks(n), kBlock>>>(n, ordered, indices, counts, near, reverse,
+                                        flag.data());
     MDAPY_LAUNCHED();
     int missing = 0;
     flag.download(&missing, 1);
@@ -368,7 +372,8 @@ void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
 const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
-        reverse_pairs(n, with_cells, indices.data(), counts.data(), reverse.data(), found);
+        reverse_pairs(n, with_cells, indices.data(), counts.data(), nullptr, reverse.data(),
+                      found);
         reverse_build = builds;
     }
     return reverse.data();
